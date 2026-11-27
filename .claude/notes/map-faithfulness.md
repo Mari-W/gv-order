@@ -1,6 +1,6 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at f3afe0aa by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at 66e86ca9 by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
@@ -14,7 +14,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 
 ## Statements with no Rocq counterpart (other, 1)
 
-- **block fu-vs** (`Erel`, `FuelE`, `o_recv`, `f_recv`, `o_new`, `f_new`). The Rocq proves no lemma that merges `Erel` and `FuelE` into one fixed point. Such a fixed point would read at a receive only the values in both $V$ and $ZV$, and it would choose one session type at a creation where O-New and F-New choose one each. Its equivalence with the conjunction is unproved.
+- **block fu-vs** (`lf_term_merge`, `LFbody`, `Fren`, `Ebody`, `Fdef`, `o_recv`, `f_recv`, `o_new`, `f_new`). `lf_term_merge` proves `Erel` at `κ_L` and `FuelE` together equivalent to `LFbody`, the clauses of `Ebody` each paired with the clause of `Fdef` at the identity renaming, together with `Fren`. `Fren` asks the counter clauses at each renaming `g` injective on the held ends. Each part reads its own fixed point at its own levels, so a receive reads values in $V$ and in $ZV$ separately and a creation chooses one session type for each part.
 
 ## The map says less than the Rocq (simplified, 10)
 
@@ -118,6 +118,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **block r-new** (`acyc_new`, `cons_open`, `cbridge`). The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\mathsf{conserv}_{\Gamma}(\rho, C)$ at one base, as [[r-ex]] states.
 - **block fu** (`Fobl`). $e'\ \mathsf{at}\ \Phi'\ !\ d'$ abbreviates the premise that each obligation of `Fobl` states for its successor, `FuelE` at each lower level.
 - **block fu-obls** (`refill`, `fhand`, `mres`, `mrem`). $\Phi{\downarrow}[o \mapsto S^{m,m}]$ is `refill o φ` with the protocol of $o$ updated in the map `Π`, and $\Phi_M{\downarrow}$ is `fhand`. $\Phi = \Phi_M \uplus \Phi_r$ with $\mathrm{dom}\,\Phi_M = \mathsf{fends}(v)$ states the inclusion of `fends v` in the held ends and the maps `mres` and `mrem`.
+- **block soup** (`lfstate`, `s_q`, `s_K`, `s_W`, `erase`, `lf_semk`). The Rocq packs the numbered configuration, `K` and the world into one state `a : lfstate` and states `erase (s_q a) = p` in `lf_semk`. The map writes the state as the three witnesses of the relation and $P(t)$ for the thread with number $t$.
 - **block th-compose** (`conn`, `sem_p_connect_sw`). The Rocq states P-Connect with a second interface $\Sigma_D$ and asks in `conn` that $\Sigma_D$ has the domain of $\Sigma_C$ with dual types up to $\approx$. The map writes this interface as $\overline{\Sigma_C}$.
 - **block alg-annot** (`aexpr`). The Rocq names the opened variable by its index, `AOpen i U t`. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both modes, at $\infty$ in the deadlock-free one.
 - **block alg-judgment** (`tpart`, `lpart`). The Rocq keeps the ends in their own context $\Theta$, as [[t-contexts]] records, and splits it by the ends of the erased first subterm (`tpart`), and the variables by `lpart`. The map writes both as one split of $\Delta$.
@@ -148,7 +149,6 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note sj.proc** (`sem_ptyped`). The Rocq calls it `sem_ptyped`, with the notation $\Sigma \vDash_W P : T$. The map writes the quantifier out and keeps $\Sigma \vDash_W P : T$ for the judgment at each consistent extension of [[sj-all]].
 - **note sp.allR** (`lf_sems`). `lf_sems` quantifies over the ranked Rocq worlds of type `world` that `wmodels` relates to $W$, which the map writes as ranked extensions.
 - **note sp.lfsem** (`lf_sem`, `lf_sems`). The Rocq reads `lf_sem` at each ranked world, with the notation $\Sigma \Vvdash^{N}_W P : T$. The map writes it out and keeps $\Sigma \Vvdash^{N}_W P : T$ for `lf_sems`, the judgment at each ranked extension. `lf_sems` reads `lf_semk`, the judgment at the annotations `iann` of the interface, which the map writes into $\Sigma$.
-- **note sp.lfsem** (`lf_sem`, `s_q`, `erase`). $P_a \sim P$ stands for `erase (s_q a) = p`, the process of $a$ with its threads renamed.
 - **note sp.own** (`soup_invk`, `SoupK`, `soup_inv`, `khalf`). The map reads `soup_invk`, which bounds the tickets of an interface end by the tickets of its entry of $\Sigma$, as `SoupK` and `lf_sems` do. `soup_inv` and `lf_sem` fix the bound to $\lfloor N/2 \rfloor$ by `khalf`.
 - **note E-New.vanish** (`e_new_fld`). The Rocq types the field case at the product directly, and the map writes it as an existential with no bound point and no facts.
 - **note ty.up** (`frest`, `rest_of`, `abs_fut`, `rest_below`). The Rocq writes the rest of a future as `RAbove v` for ${\vartriangle}v$, `RAll` for ${\vartriangle}\bot$ and no rest for ${\vartriangle}\top$, and compares by `rest_below`, which is $x \preccurlyeq v$, false and true in the three cases.
