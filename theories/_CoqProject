@@ -64,6 +64,7 @@ fuel/FuelMono.v
 fuel/FuelValues.v
 fuel/FuelBind.v
 fuel/FuelSub.v
+fuel/Merged.v
 test/FuelNotations.v
 cost/Forwarder.v
 cost/Exact.v
