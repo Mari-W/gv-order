@@ -110,63 +110,48 @@ $\ranked\,W$ implies $\cons\,W$ (\cref{app:w-wf}). At a finite $N$, \ruleref{P-T
 % PAR: cost table kappa_L, the same E | example: - | figure/rule: fig:term-rel | map: ct-costs, e-rel
 % PAR: the relation reads the counters of def:lf-ann at run time, E extended with counters, the cost bound is the cost, no world, no readiness | example: ex-cycle | figure/rule: def:counters | map: fu, fu-vs
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
-\begin{definition}[Counters of a term \rocq{FuelE}]
+\begin{definition}[Lock-free term relation \rocq{FuelE} \rocq{LFbody}]
 \label{def:counters}
-A term keeps its counters, $\tm \in \Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}$, with the components
+The lock-free term relation is $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F} \cap \Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}$, rule E of \cref{fig:term-rel} with its shaded parts under the cost table $\kappa_L$, with the components of \cref{def:rel-anatomy} and
 \begin{center}
 \small
 \begin{tabular}{@{}l@{\quad}l@{}}
   $\cPhi$ & held ends, each with its protocol $\sty$, counter $f$ and tickets $m$, written $\sty^{f,m}$ \\
   $\sigma$ & type of the result, or $\mathsf{thread}$ for a thread, which returns holding no end \\
-  $d$ & cost bound, the number of actions $\tm$ may take before it returns
+  $d$ & cost bound, the number of actions $\tm$ may take before it returns \\
+  $N$ & bound on the tickets of the two ends of a channel
 \end{tabular}
 \end{center}
-It reads no point and no world and has no readiness clause. It holds at $\ix$ when the following hold (\cref{app:fu,app:fu-obls,app:fv}).
-\begin{itemize}
-  \item (stop) A value has its counters at least its credits. A closure has the counter of each captured end that is not idle at least its credit, and a box holds no end.
-  \item (step) Each step $\tm \xrightarrow{\ell} \tm'$ changes the held ends as its obligation in \cref{fig:term-rel} does, and $\tm'$ keeps its counters at each $\ixs < \ix$ as follows.
-  \item An action on $o$ asks $d \geq 1$ and a counter of at least $1$ on each other held end that is not idle. It lowers $d$ and those counters by one and resets the counter of $o$ to its tickets, or drops $o$ at a close.
-  \item A force asks $d \geq 1$ and a counter of at least $1$ on each held end that is not idle, and lowers $d$ and every counter by one.
-  \item A send passes on the ends of its payload, each with a counter of at least $1$, and lowers their counters by one. A creation starts its two ends at tickets $m_1$ and $m_2$ with $m_1 + m_2 \leq N$, each counter at its tickets. A link of two ends with counters $f_1, f_2$ and tickets $m_1, m_2$ asks $f_1 + m_2 > N$ and $f_2 + m_1 > N$. A $\beta$ step, a spawn and a link lower no counter.
-\end{itemize}
+The counter relation $Z^N$ alone consists of the shaded parts (\cref{app:fu,app:fu-obls,app:fv}). It reads no point and no world and has no readiness clause.
 \end{definition}
+% PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: lem:lf-merge, fig:term-rel | map: fu-vs
+
+\begin{lemma}[One figure for both relations \rocq{lf_term_merge}]
+\label{lem:lf-merge}
+$\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}$ and $\tm \in \Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}$ if and only if the premises of rule E of \cref{fig:term-rel} hold with their shaded parts, and the shaded parts hold of $g(\tm)$ at $g(\cPhi)$ for each map $g$ of ends that is injective on $\mathrm{dom}\,\cPhi$.
+\end{lemma}
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
 % PAR: link, the counters of the new dual ends fall | example: ex-link | figure/rule: app:fu-obls | map: fu-obls
 % PAR: received closures own their ends, exactness | example: ex-forwarder | figure/rule: app:fv | map: fv
 
 % PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
+% PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
 \begin{definition}[Lock-free process relation \rocq{SoupK}]
 \label{def:lf-rel}
-An annotated process is $a = (\proc_a, K, W_a)$ with
-\begin{center}
-\small
-\begin{tabular}{@{}l@{\quad}l@{}}
-  $\proc_a$ & process \\
-  $K$ & ownership map, $K(o) = (t, x, f, m)$ the owner, point, counter and tickets of each held end $o$ \\
-  $W_a$ & ranked world of the run so far
-\end{tabular}
-\end{center}
-$a \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $W \sqsubseteq W_a$, $\tfree\,\ty$, $K$ fits $\proc_a$ and $\senv$ (\cref{app:soup}), and for some session type and protocol per held end each thread $\tm = \proc_a(t)$ has
+$\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$ and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
 \[
-  \tm \in E[\kappa_L]^{W_a}_{\ix}\llbracket \cTheta_t \vdash \tyB_t \rrbracket^{\varnothing}
-  \qquad\text{and}\qquad
-  \tm \in \Fuel{N}{\ix}{\cPhi_t}{\mathsf{thread}\ !\ \infty}
+  \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t \rrbracket^{\varnothing} \cap \Fuel{N}{\ix}{\cPhi_t}{\mathsf{thread}\ !\ \infty}
 \]
-\begin{itemize}
-  \item $\cTheta_t$, $\cPhi_t$: the ends $K$ gives $t$, at their points and at their counters and tickets.
-  \item $\tyB_t$: $\ty$ for the main thread and $\ast$ otherwise.
-  \item $E[\kappa_L]$: the term relation of \cref{fig:term-rel} under the cost table $\kappa_L$, which charges $1$ for $\tforce$ and each session action and $0$ for $\beta$, $\tnew$, $\tspawn$ and $\tlink$ (\cref{app:ct-costs}).
-  \item $K$ fits $\proc_a$ and $\senv$: each held end belongs to a thread of $\proc_a$ and is restricted in $\proc_a$ or listed in $\senv$, both ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, each counter is at most its tickets and each ticket count at most $N$, and each end of $\senv$ carries the point and protocol of its entry of $\senv$ and at most the tickets of that entry.
-\end{itemize}
+for some session type and protocol of each held end. Here $\cTheta_t$ and $\cPhi_t$ are the ends $K$ gives $t$, at their points and at their counters and tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, and each end of $\senv$ is held at its entry (\cref{app:soup}).
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
 \begin{definition}[Lock-free judgment \rocq{lf_sems}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists a = (\proc_a, K, W_a).\ \proc_a \sim \proc \land a \in \LFrel{N,W'}{\ix}{\senv}{\ty}
+  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \proc \in \LFrel{N,W'}{\ix}{\senv}{\ty}
 \]
-Here $\proc_a \sim \proc$ holds when $\proc_a$ is $\proc$ with its threads renamed (\cref{app:syn-procs}).
+The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen at each $\ix$ (\cref{app:syn-procs}).
 \end{definition}
 
 % PAR: lock-free composition of two components at own worlds | example: ex-cs-split | figure/rule: thm:lf-compose | map: th-compose, w-ext

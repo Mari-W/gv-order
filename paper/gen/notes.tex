@@ -335,16 +335,16 @@ ${\lenv} \vDash^{F}_W {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} 
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \sqsubseteq W' \land \mathsf{ranked}\,W' \Rightarrow \ldots$ \\
 Annotations ${\lenv} : K$ & $\displaystyle {\lenv} : \mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})$ \\
 Chosen per level & $\displaystyle \exists {\lenv} : K,\ {\color{cTy}U} : \mathbb{N} \to {\mathsf{Ty}}$ \\
-$\forall \beta$ before $\exists a$ & $\displaystyle \exists N \in \mathbb{N}.\ \forall \beta.\ \exists a.\ P_a \sim P \land \ldots$ \\
-Each thread keeps its counters & $\displaystyle {\color{cTm}e} \in Z^{N}_{\beta}\llbracket {\lenv}^{Z}_t \vdash \mathsf{thread}\ !\ \infty \rrbracket$ \\
+$\forall \beta$ before the witnesses & $\displaystyle \exists N \in \mathbb{N}.\ \forall \beta.\ \exists P(\cdot), K, W'.\ \ldots$ \\
+Each thread in the lock-free term relation, part $Z^N$ & $\displaystyle {\color{cTm}e} \in Z^{N}_{\beta}\llbracket {\lenv}^{Z}_t \vdash \mathsf{thread}\ !\ \infty \rrbracket$ \\
 $K(o) = (t, x, f, m)$ & $\displaystyle K : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times \mathbb{N} \times \mathbb{N}$ \\
 ${\senv} \Vvdash^{\lfadd{N}}_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash^{\lfadd{N}}_{W} P : {\color{cTy}T}$ \\
-Well annotated, $\mathsf{wa}^{N}_{{\senv}}(a, {\lenv})$ & $\displaystyle \mathsf{wa}^{N}_{{\senv}} : \mathsf{LFState} \to (\mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})) \to \mathsf{Prop}$ \\
-Each thread in the relation at $\kappa_L$ & $\displaystyle \forall t, {\color{cTm}e}.\ P_a(t) = {\color{cTm}e} \Rightarrow {\color{cTm}e} \in E[\kappa_L]^{W_a}_{\beta}\llbracket {\lenv}^{E}_t \vdash {\color{cTy}U}_t \rrbracket^{\varnothing}$ \\
-Annotated process $a = (P_a, K, W_a)$ & $\displaystyle a = (P_a, K, W_a) \in \mathsf{Proc} \times \mathsf{Own} \times \mathsf{RWorld}$ \\
+Well annotated, $\mathsf{wa}^{N}_{{\senv}}(P, K, {\lenv})$ & $\displaystyle \mathsf{wa}^{N}_{{\senv}} : \mathsf{Proc} \times \mathsf{Own} \times (\mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})) \to \mathsf{Prop}$ \\
+Each thread in the lock-free term relation, part $E$ & $\displaystyle \forall t, {\color{cTm}e}.\ P(t) = {\color{cTm}e} \Rightarrow {\color{cTm}e} \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{E}_t \vdash {\color{cTy}U}_t \rrbracket^{\varnothing}$ \\
+Witnesses $P(\cdot)$, $K$, $W'$ & $\displaystyle \exists P(\cdot) : \mathbb{N} \rightharpoonup \mathsf{Expr},\ K \in \mathsf{Own},\ W' \in \mathsf{World}$ \\
 $\mathsf{tfree}\,{\color{cTy}T}$ & $\displaystyle \mathsf{tfree}\,{\color{cTy}T}$ \\
 ${\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ & $\displaystyle {\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ \\
-$W \sqsubseteq W_a$ & $\displaystyle W \sqsubseteq W_a$ \\
+$W \sqsubseteq W'$ & $\displaystyle W \sqsubseteq W'$ \\
 Counter relation $Z^N_\beta\llbracket{\cPhi} \vdash \sigma\ !\ d\rrbracket$ & $\displaystyle {\color{cTm}e} \in Z^{N}_{\beta}\llbracket {\cPhi} \vdash \sigma\ !\ d \rrbracket$ \\
 Counters of values, $ZV^N_{\beta}\llbracket{\cPhi} \vdash \sigma\rrbracket$ & $\displaystyle {\color{cTm}v} \in ZV^{N}_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket$ \\
 $\mathsf{act}\,o$ & $\displaystyle \mathsf{act}\,o \iff {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \neg\mathsf{idle}\,{\color{cTy}S} \land \mathsf{positive}({\cPhi} \setminus o) \land 1 \leq d$ \\
@@ -419,11 +419,10 @@ Fundamental theorem for lock-free typing & $\displaystyle \mathsf{world\_wf}\,W 
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
 $\mathsf{pterm}_N({\senv}, C_0, t, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}_N({\senv}, C_0, t, {\color{cTy}T}) : \mathsf{Prop}$ \\
-$P_a$ & $\displaystyle P_a : \mathsf{Proc}$ \\
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
 Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C \land t \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C, \{t\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
-The lock-free process relation $S^{N,W}_{\beta}$ & $\displaystyle S^{N,W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{LFState}$ \\
+The lock-free process relation $L^{N,W}_{\beta}$ & $\displaystyle L^{N,W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
 $\mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C$ & $\displaystyle \mathsf{sth} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}{\color{cTm}v},\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ {\color{cTm}v} \in \mathsf{Point} \cup \{\bot, \top\}$ \\

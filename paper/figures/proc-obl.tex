@@ -1,11 +1,23 @@
-% The obligations of process steps. From map block p-obls, deadlock-free
-% reading. The disjointness side conditions of Q-Tau, Q-Send and Q-Recv
+% The process relation and the obligations of process steps. From map
+% blocks p-rel and p-obls, deadlock-free reading. The disjointness side conditions of Q-Tau, Q-Send and Q-Recv
 % (C' disjoint from chans Sigma, ech[dom Theta_2] disjoint from C, the
 % first conjuncts of send_split and recv_ok) are covered by the convention
 % on disjoint contexts. send_split, recv_ok, recv_back and recv_env are
 % opened, matches, closed and iface of def:proc-conds.
 \begin{figure}[tbp]
   \small
+  \judghead{Processes}{\proc \in \Prel{W}{\ix}{\senv}{\ty}}
+  \begin{rules}
+    \infer*[lab=P-Zero]{ }{\proc \in \Prel{W}{0}{\senv}{\ty}}
+    \and
+    \infer*[lab=P]
+      {\ix > 0 \\\\
+       \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\senv}{\ty} \\\\
+       \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc) \\\\
+       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \mathsf{Pobl}^{W'}_{ev}(\proc')}
+      {\proc \in \Prel{W}{\ix}{\senv}{\ty}}
+    \label{rule:P}
+  \end{rules}
   \judghead{Obligations of process steps}{\mathsf{Pobl}^{W}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
@@ -33,7 +45,7 @@
     \label{rule:Q-Recv}
   \end{rules}
   \figrule
-  \Description{Inference rules for the obligations of an internal step, of a send to the environment and of a receive from the environment.}
-  \caption{Obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and a close, a choice and a link on an interface end repeat O-Close, O-Select, O-Branch and O-Link with $\Sigma$ in place of $\Theta$ (\cref{app:p-obls}).}
+  \Description{Inference rules for the process relation and for the obligations of an internal step, of a send to the environment and of a receive from the environment.}
+  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and a close, a choice and a link on an interface end repeat O-Close, O-Select, O-Branch and O-Link with $\Sigma$ in place of $\Theta$ (\cref{app:p-obls}).}
   \label{fig:proc-obl}
 \end{figure}

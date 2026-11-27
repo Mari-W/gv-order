@@ -1,73 +1,70 @@
-% The term relation, the reading of a successor at a cost, the obligations
-% of term steps and the process relation. From map blocks e-rel, e-obl,
-% p-rel, deadlock-free reading. O-Select, O-Branch, O-Link and the process
-% obligations are in the appendix.
+% The term relation, the reading of a successor at a cost and the obligations
+% of term steps. From map blocks e-rel, e-obl, deadlock-free reading. The
+% process relation P moved to figures/proc-obl.tex. O-Select, O-Branch, O-Link and the process
+% obligations are in the appendix. The shaded parts are the counter clauses
+% of map blocks fu and fu-obls, merged per clause (fuel/Merged.v,
+% lf_term_merge).
 \begin{figure}[tbp]
   \small
-  \judghead{Terms and the reading of a successor}{\tm \in \Erel{W}{\ix}{\cTheta}{\ty}{F} \quad \tm'\ \mathsf{at}\ \cTheta'}
+  \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
+  \judghead{Terms and the reading of a successor}{\tm \in \Erel{W}{\ix}{\cTheta}{\ty}{F}\lf{\,\cap\,\Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}} \quad \tm'\ \mathsf{at}\ \cTheta'\lf{,\ \cPhi'\ !\ d'}}
   \begin{rules}
     \infer*[lab=E]
-      {\forall W' \sqsupseteq W.\ \ \irred\,\tm \Rightarrow \tm \in \Vrel{W'}{\ix}{\cTheta}{\ty} \\\\
+      {\forall W' \sqsupseteq W.\ \ \irred\,\tm \Rightarrow \tm \in \Vrel{W'}{\ix}{\cTheta}{\ty}\lf{\,\land\,\tm \in \FuelV{N}{\ix}{\cPhi}{\sigma}} \\\\
        \forall W' \sqsupseteq W.\ \ \neg\irred\,\tm \Rightarrow \ready_{W'}(\cTheta \mid F, \tm) \\\\
        \forall W' \sqsupseteq W,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Obl^{W'}_{\ell}(\tm')}
-      {\tm \in \Erel{W}{\ix}{\cTheta}{\ty}{F}}
+      {\tm \in \Erel{W}{\ix}{\cTheta}{\ty}{F}\lf{\,\cap\,\Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}}}
     \label{rule:E}
     \and
     \infer*[lab=At-Free]
-      {\kappa(\ell) = 0 \\ \tm' \in \Erel{W}{\ix}{\cTheta'}{\ty}{F}}
-      {\tm'\ \mathsf{at}\ \cTheta'}
+      {\kappa(\ell) = 0 \\ \tm' \in \Erel{W}{\ix}{\cTheta'}{\ty}{F} \\\\ \lf{\forall \ixs < \ix.\ \tm' \in \Fuel{N}{\ixs}{\cPhi'}{\sigma\ !\ d'}}}
+      {\tm'\ \mathsf{at}\ \cTheta'\lf{,\ \cPhi'\ !\ d'}}
     \and
     \infer*[lab=At-Cost]
-      {\kappa(\ell) > 0 \\ \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty}{F}}
-      {\tm'\ \mathsf{at}\ \cTheta'}
+      {\kappa(\ell) > 0 \\ \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty}{F} \\\\ \lf{\forall \ixs < \ix.\ \tm' \in \Fuel{N}{\ixs}{\cPhi'}{\sigma\ !\ d'}}}
+      {\tm'\ \mathsf{at}\ \cTheta'\lf{,\ \cPhi'\ !\ d'}}
   \end{rules}
   \judghead{Obligations of term steps}{\Obl^{W}_{\ell}(\tm')}
   \begin{rules}
-    \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta}{\Obl^{W}_{\beta}(\tm')}
+    \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\lf{,\ \cPhi\ !\ d}}{\Obl^{W}_{\beta}(\tm')}
     \label{rule:O-Beta}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x \\ \tm'\ \mathsf{at}\ \cTheta \setminus \eo{}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x \\ \lf{\act\,\eo{},\ \cPhi(\eo{}) \doteq \Close^{f,m}} \\\\ \tm'\ \mathsf{at}\ \cTheta \setminus \eo{}\lf{,\ (\cPhi \setminus \eo{}){\downarrow}\ !\ d \mathbin{\dot-} 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
-      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \Vrel{W}{\ix}{\cTheta_M}{\ast \arr{\top}{\bot} \tyunit} \\ \tm'\ \mathsf{at}\ \cTheta_r}
+      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \Vrel{W}{\ix}{\cTheta_M}{\ast \arr{\top}{\bot} \tyunit} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{,\ \cPhi_r\ !\ d} \\\\
+       \lf{\cPhi = \cPhi_M \uplus \cPhi_r,\ \mathrm{dom}\,\cPhi_M = \fends(\val),\ \forall \ixs < \ix.\ \val\,\tunit \in \Fuel{N}{\ixs}{\cPhi_M}{\mathsf{thread}\ !\ \infty}}}
       {\Obl^{W}_{\tspawn\,\val}(\tm')}
     \label{rule:O-Spawn}
     \and
     \infer*[lab=O-New]
-      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta \\ \exists \sty, \pi, W' \sqsupseteq W.\ \ \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}]}
+      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\lf{\,\cup\,\mathrm{dom}\,\cPhi} \\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ \hat{\sty}, m_1, m_2.\ m_1 + m_2 \leq N}. \\\\
+       \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}]\lf{,\ \cPhi[\ch{}^{+} \mapsto \hat{\sty}^{m_1,m_1},\ \ch{}^{-} \mapsto \dual{\hat{\sty}}^{m_2,m_2}]\ !\ d}}
       {\Obl^{W}_{\tnew\,\ch}(\tm')}
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
       {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
-       \valB \in \Vrel{W}{\ix}{\cTheta_M}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r[\eo{} \mapsto \sty_{\pplus{x}}]}
+       \valB \in \Vrel{W}{\ix}{\cTheta_M}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r[\eo{} \mapsto \sty_{\pplus{x}}]\lf{,\ \cPhi_r{\downarrow}[\eo{} \mapsto \hat{\sty}^{m,m}]\ !\ d \mathbin{\dot-} 1} \\\\
+       \lf{\act\,\eo{},\ \cPhi(\eo{}) \doteq (\sSend{\bar\iota}{\hat{\tyB}}.\hat{\sty})^{f,m},\ \cPhi \setminus \eo{} = \cPhi_M \uplus \cPhi_r,\ \mathrm{dom}\,\cPhi_M = \fends(\valB)} \\\\
+       \lf{\positive(\cPhi_M),\ \forall \ixs < \ix.\ \valB \in \FuelV{N}{\ixs}{\cPhi_M{\downarrow}}{\hat{\tyB}}}}
       {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
       {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x} \\
-       \cTheta' = \cTheta[\eo{} \mapsto \sty_{\pplus{x}}] \\\\
+       \cTheta' = \cTheta[\eo{} \mapsto \sty_{\pplus{x}}] \\
        \forall \ixs < \ix.\ \forall \valB, \cTheta_{in}.\\\\
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
-       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{\cTheta' \cup \cTheta_{in}}{\ty}{F}}
+       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{\cTheta' \cup \cTheta_{in}}{\ty}{F} \\\\
+       \lf{\act\,\eo{},\ \cPhi(\eo{}) \doteq (\sRecvT{\bar\iota}{\hat{\tyB}}.\hat{\sty})^{f,m},\ \forall \ixs < \ix.\ \forall \valB, \cPhi_{in}.} \\\\
+       \lf{\valB \in \FuelV{N}{\ixs}{\cPhi_{in}}{\hat{\tyB}} \ \Rightarrow\ \tm' \in \Fuel{N}{\ixs}{\cPhi{\downarrow}[\eo{} \mapsto \hat{\sty}^{m,m}] \cup \cPhi_{in}}{\sigma\ !\ d \mathbin{\dot-} 1}}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Recv}
   \end{rules}
-  \judghead{Processes}{\proc \in \Prel{W}{\ix}{\senv}{\ty}}
-  \begin{rules}
-    \infer*[lab=P-Zero]{ }{\proc \in \Prel{W}{0}{\senv}{\ty}}
-    \and
-    \infer*[lab=P]
-      {\ix > 0 \\\\
-       \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\senv}{\ty} \\\\
-       \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc) \\\\
-       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \mathsf{Pobl}^{W'}_{ev}(\proc')}
-      {\proc \in \Prel{W}{\ix}{\senv}{\ty}}
-    \label{rule:P}
-  \end{rules}
   \figrule
-  \Description{Inference rules for the term relation, the reading of a successor at a cost, the obligations of term steps and the process relation.}
-  \caption{The term and process relations, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rules E and P are read inductively, so $E_\ix$ and $P_\ix$ are the least relations closed under them and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$ and $F$ of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps, $\mathsf{Pobl}$ is in \cref{fig:proc-obl}, and O-Select, O-Branch and O-Link are in \cref{app:e-obl}.}
+  \Description{Inference rules for the term relation, the reading of a successor at a cost and the obligations of term steps.}
+  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$ and $F$ of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps, and O-Select, O-Branch and O-Link are in \cref{app:e-obl}. The shaded parts give the lock-free term relation of \cref{def:counters} at $\kappa = \kappa_L$. $\act$, $\positive$, ${\downarrow}$ and the counter parts of the other obligations are in \cref{app:fu-obls}.}
   \label{fig:term-rel}
 \end{figure}
