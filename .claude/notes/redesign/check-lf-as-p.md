@@ -166,3 +166,25 @@ side by side. Honest, cheap, but it does not make LF "P plus clauses".
 My recommendation is B without the generality lemma only if the author
 accepts a stronger semantic judgment, otherwise A. Both need the author,
 because B reverses Q12 and C changes what a thread's relation is.
+
+## 6. Follow-up, the presentation route (2026-11-27)
+
+The author chose a presentation route. Commits 66e86ca9 to f1277257.
+
+- Rocq. theories/fuel/Merged.v defines `LFbody`, the clauses of `Ebody`
+  at κ_L each paired with the clause of `Fdef` of the same kind at the
+  identity renaming, and `Fren`, the counter clauses at each renaming
+  injective on the held ends. `lf_term_merge` proves
+  `E[κ_L] ∧ FuelE ↔ LFbody ∧ Fren`, `lf_term_merge_l` the direction
+  `E[κ_L] ∧ FuelE → LFbody`. The exact form needs `Fren` because `Fdef`
+  quantifies over renamings inside its definition. Each part keeps its
+  own fixed point and its own levels (E at the cost of the label, FuelE at
+  each lower level). make check 301 of 301 closed.
+- Paper. fig:term-rel carries the counter clauses as shaded parts.
+  def:counters is a short anatomy, lem:lf-merge states the merge with the
+  renaming clause. def:lf-rel reads P ∈ L^{N,W}_β⟦Σ ⊢ T⟧ with a numbering,
+  W' and K chosen inside, and def:lf-judgment is the mirror of the
+  process judgment. P and P-Zero moved to fig:proc-obl because the
+  shaded term figure fills its page.
+- Map. e-rel and e-obl carry the same shaded parts, fu-vs records the
+  merge lemma, soup and sj-all use L, scripts lf-merge-map*.py.
