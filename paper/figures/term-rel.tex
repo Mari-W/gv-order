@@ -1,7 +1,7 @@
 % The term relation, the reading of a successor at a cost and the obligations
 % of term steps. From map blocks e-rel, e-obl, deadlock-free reading. The
-% process relation P moved to figures/proc-obl.tex. O-Select, O-Branch, O-Link and the process
-% obligations are in the appendix. PRESENTATION OF THE MERGE TARGET
+% process relation P moved to figures/proc-obl.tex. the process
+% obligations are in figures/proc-obl.tex. PRESENTATION OF THE MERGE TARGET
 % (branch merged-lr): one environment, one result type, joint quantifiers,
 % one index. Not yet the Rocq.
 \begin{figure}[tbp]
@@ -35,7 +35,7 @@
   \]
   \figrule
   \Description{Inference rules for the term relation, the reading of a successor at a cost, and the counters of a step.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its counter and tickets as in \cref{fig:value-rel}, $\cTheta{\downarrow}$ lowers every counter by one, and $\positive(\cTheta, d)$ is the premise of a force and $\act_{\eo{}}(\cTheta, d)$ that of every action on $\eo{}$.}
+  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its counter and tickets as in \cref{fig:value-rel}, $\cTheta{\downarrow}$ lowers every counter by one, $\positive(\cTheta, d)$ is the premise of a force and $\act_{\eo{}}(\cTheta, d)$ that of every action on $\eo{}$, and $n \mathbin{\dot-} 1 = \max(n - 1, 0)$. $\kappa_L$ charges $1$ for $\tforce$ and each session action and $0$ for $\beta$, $\tnew$, $\tspawn$ and $\tlink$. The obligations are in \cref{fig:term-obl}.}
   \label{fig:term-rel}
 \end{figure}
 
@@ -66,13 +66,13 @@
     \and
     \infer*[lab=O-Send]
       {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{f,m}} \\ \lf{\act_{\eo{}}(\cTheta, d)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
-       \valB \in \Vrel{W}{\ix}{\cTheta_M\lf{{\downarrow}}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}]\eff{d \mathbin{\dot-} 1}}
+       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{{\downarrow}}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}]\eff{d \mathbin{\dot-} 1}}
       {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
       {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{f,m}} \\ \lf{\act_{\eo{}}(\cTheta, d)} \\\\
-       \forall \ixs < \ix,\ \valB, \cTheta_{in}.\ \
+       \forall \ixs < \ix,\ \cTheta_{in}.\ \
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
        \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{\cTheta\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}] \cup \cTheta_{in}}{\ty\eff{d \mathbin{\dot-} 1}}{F}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
@@ -98,6 +98,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules for the obligations of term steps.}
-  \caption{The obligations of term steps, under \cref{fig:term-rel}. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$. The shaded parts belong to the lock-free instance.}
+  \caption{The obligations of term steps, under \cref{fig:term-rel}. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$, and $\mathsf{at}_{W'}$ reads the successor in the world $W'$. In O-Spawn, $\top \prec F$ holds only for $F = \varnothing$, so the child runs with the empty future. The shaded parts belong to the lock-free instance.}
   \label{fig:term-obl}
 \end{figure}

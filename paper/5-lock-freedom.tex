@@ -127,7 +127,7 @@ $\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are 
 \[
   \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t\ !\ \infty \rrbracket^{\varnothing}
 \]
-for some session type of each held end. Here $\cTheta_t$ has the ends $K$ gives $t$, at their points, counters and tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, and each end of $\senv$ is held at its entry.
+for some session type of each held end. Here $\cTheta_t$ has the ends $K$ gives $t$, at their points, counters and tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
