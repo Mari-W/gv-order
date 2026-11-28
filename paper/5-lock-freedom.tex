@@ -38,8 +38,8 @@
 \label{def:lf-ann}
 Lock-free typing counts in two ways.
 \begin{itemize}
-  \item Counters. At run time each held end $o$ has a counter $f(o)$, the number of actions its thread may still take on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to the reset value of $o$. Every action of the thread lowers the counters of its other held ends by one, and a send lowers the counter of each end it sends by one.
-  \item Cost. The cost of a term bounds the number of actions it takes before it returns.
+  \item Counters. At run time each held end $o$ has a counter $f(o)$, the number of actions its thread may still take on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to the reset value of $o$. Every action or force of the thread lowers the counters of its other held ends by one, and a send lowers the counter of each end it sends by one.
+  \item Cost. The cost of a term bounds the number of session actions and forces it takes before it returns.
 \end{itemize}
 The types record both.
 \begin{center}
@@ -156,7 +156,7 @@ The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen 
 Let $N \in \mathbb{N}$.
 \begin{enumerate}
   \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf^{N}_{W} (C_0, \{\tm\}) : \ty$.
-  \item If $\pfree\,\senv_1$, $\pfree\,\senv_2$, $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf^{N}_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf^{N}_{W_2} \proc_2 : \tyunit$ and $\tk(o) + \tk(\dual{o}) \leq N$ for each $o \in \mathrm{dom}\,\senv_C$, then $\senv_1 \cup \senv_2 \semlf^{N}_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
+  \item If $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf^{N}_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf^{N}_{W_2} \proc_2 : \tyunit$ and $\tk(o) + \tk(\dual{o}) \leq N$ for each $o \in \mathrm{dom}\,\senv_C$, then $\senv_1 \cup \senv_2 \semlf^{N}_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
 \end{enumerate}
 \end{theorem}
 
@@ -165,7 +165,7 @@ Let $N \in \mathbb{N}$.
 \label{thm:lf-fundamental}
 Let $N \in \mathbb{N}$ and assume excluded middle.
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each ranked $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
   \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}

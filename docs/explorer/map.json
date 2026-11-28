@@ -6,7 +6,7 @@
  "source": {
   "root": "../../theories",
   "language": "rocq",
-  "revision": "deffac9"
+  "revision": "7e04acd"
  },
  "tex": {
   "macros": {
@@ -15152,19 +15152,19 @@
   },
   "sp.rel": {
    "title": "Each thread in the lock-free term relation, part $E$",
-   "meaning": "$\\forall t.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Delta^{E}_t \\vdash U_t\\rrbracket^{\\varnothing}$, where $\\Delta^{E}_t$ maps the ends that $K$ gives $t$ to their types.",
+   "meaning": "$\\forall t.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Theta_t \\vdash U_t\\ !\\ \\infty\\rrbracket^{\\varnothing}$, where $\\Theta_t$ has the entries $o : S_x^{f,m}$ for the ends that $K$ gives $t$, with $A(o) = S_x$.",
    "why": "The per-thread relation at $\\kappa_L$ excludes divergence by free steps and infinite chains of spawns.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$P(0) \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Delta^{E}_0 \\vdash T\\rrbracket^{\\varnothing}$.",
-   "signature": "\\forall t, e.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{E}_t \\vdash U_t \\rrbracket^{\\varnothing}",
+   "example": "$P(0) \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Theta_0 \\vdash T\\ !\\ \\infty\\rrbracket^{\\varnothing}$.",
+   "signature": "\\forall t, e.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Theta_t \\vdash U_t\\ !\\ \\infty \\rrbracket^{\\varnothing}",
    "args": [
     {
      "name": "t",
      "meaning": "a thread"
     },
     {
-     "name": "\\Delta^{E}_t",
-     "meaning": "the types of the ends held by $t$"
+     "name": "\\Theta_t",
+     "meaning": "the ends held by $t$ with their session types, points, counters as credits and tickets"
     }
    ],
    "source": [
@@ -15289,12 +15289,12 @@
    ]
   },
   "sp.own": {
-   "title": "Well annotated, $\\mathsf{wa}^{N}_{\\Sigma}(P, K, \\Delta)$",
-   "meaning": "The annotations $\\Delta$ fit the numbered process $P$, the ownership map $K$ and the interface $\\Sigma$. Each held end belongs to a thread of $P$ and is restricted in $P$ or in $\\Sigma$. Both ends of a restricted channel are held. Their types in $\\Delta$ have dual points and session types dual up to annotations, and their protocols are dual up to $\\sqsubseteq$. Their tickets sum to at most $N$. Each counter is finite and at most its tickets, and the tickets are at most $N$. An end of $\\Sigma$ has its entry of $\\Sigma$ as its type, the session type of that entry as its protocol, and at most the tickets of that entry.",
-   "why": "Lock-free adequacy reads the thread holding an end, its point and its counter from $K$, and concludes that the dual end of a restricted end is held by some thread at the dual protocol.",
+   "title": "Well annotated, $\\mathsf{wa}^{N}_{\\Sigma}(P, K, A)$",
+   "meaning": "The session types $A$ fit the numbered process $P$, the ownership map $K$ and the interface $\\Sigma$. Each held end belongs to a thread of $P$ and is restricted in $P$ or listed in $\\Sigma$. Both ends of a restricted channel are held. Their entries in $A$ have dual points, and their session types $S$ and $S'$ satisfy $\\overline{S} \\lesssim S'$. Their tickets sum to at most $N$. Each counter is finite and at most its tickets, and the tickets are at most $N$. An end of $\\Sigma$ has its entry of $\\Sigma$ in $A$ and at most the tickets of that entry.",
+   "why": "Lock-free adequacy reads the thread holding an end, its point and its counter from $K$, and concludes that the dual end of a restricted end is held by some thread at a dual session type.",
    "breaks": "Without it a thread could wait on an end whose dual end no thread holds, and the chain of waits in the proof of adequacy would break off.",
    "example": "Two threads closing $c^{+}$ and $c^{-}$, each holding one end, with $C = \\{c\\}$.",
-   "signature": "\\mathsf{wa}^{N}_{\\Sigma} : \\mathsf{Proc} \\times \\mathsf{Own} \\times (\\sym{type.End}{\\mathsf{End}} \\rightharpoonup (\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}) \\times (\\sym{type.STy}{\\mathsf{STy}} \\times \\mathbb{N} \\times \\mathbb{N})) \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{wa}^{N}_{\\Sigma} : \\mathsf{Proc} \\times \\mathsf{Own} \\times (\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}) \\to \\mathsf{Prop}",
    "args": [
     {
      "name": "N",
@@ -15309,8 +15309,8 @@
      "meaning": "the numbered process and the ownership map"
     },
     {
-     "name": "\\Delta",
-     "meaning": "the annotations of the held ends"
+     "name": "A",
+     "meaning": "the session types and points of the held ends"
     }
    ],
    "source": [
@@ -15347,7 +15347,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts` and `sp_dom`, which $\\Delta : K$ states.",
+     "reason": "$\\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts`, which $A : K$ states.",
      "names": [
       "soup_consistent"
      ]
@@ -17081,12 +17081,12 @@
    "def": "soup"
   },
   "sp.delta": {
-   "title": "Annotations $\\Delta : K$",
-   "meaning": "$\\Delta$ gives each end $o$ with $K(o) = (t, x, f, m)$ a session type $S$ at the point $x$ and a protocol $P$ at the counter $f$ and tickets $m$, one for each component of $E$, $\\Delta(o) = (S_x, P^{f,m})$. $\\Delta^{E}_t$ and $\\Delta^{\\Phi}_t$ are its two parts on the ends that $K$ gives $t$.",
-   "why": "The relation and the counter component of $E$ read the same held ends, the first with points and the second with counters. O-New and F-New choose the session type of a new channel in separate existentials, so $S$ and $P$ are two entries.",
+   "title": "Session types $A : K$",
+   "meaning": "$A$ gives each end $o$ with $K(o) = (t, x, f, m)$ a session type $S$ at the point $x$, $A(o) = S_x$. $\\Theta_t$ has the entries $o : S_x^{f,m}$ for the ends that $K$ gives $t$.",
+   "why": "The one relation reads each held end with its session type, point, counter and tickets. $A$ holds the first two and $K$ the last two.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$K(c^{+}) = (0, x, 2, 3)$ and $\\Delta(c^{+}) = (\\mathsf{Close}_x, \\mathsf{Close}^{2,3})$.",
-   "signature": "\\Delta : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup (\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}) \\times (\\sym{type.STy}{\\mathsf{STy}} \\times \\mathbb{N} \\times \\mathbb{N})",
+   "example": "$K(c^{+}) = (0, x, 2, 3)$ and $A(c^{+}) = \\mathsf{Close}_x$ give the entry $c^{+} : \\mathsf{Close}_x^{2,3}$ of $\\Theta_0$.",
+   "signature": "A : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}",
    "args": [
     {
      "name": "K",
@@ -17103,7 +17103,7 @@
      "names": [
       "soup_gen",
       "sp_pts",
-      "sp_dom",
+      "kenv",
       "kres",
       "ctrs"
      ]
@@ -17118,10 +17118,10 @@
    "deviations": [
     {
      "kind": "merged",
-     "reason": "The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\\Delta$ states the three maps.",
+     "reason": "The Rocq builds $\\Theta_t$ as `kenv A K t` from the session types and points of `A` and the counters and tickets of `K`. `sp_pts` gives `A` the domain and the points of `K`.",
      "names": [
-      "sp_pts",
-      "sp_dom"
+      "kenv",
+      "sp_pts"
      ]
     }
    ]
