@@ -46,6 +46,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules for the process relation and for the obligations of an internal step, of a send to the environment and of a receive from the environment.}
-  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and a close, a choice and a link on an interface end repeat O-Close, O-Select, O-Branch and O-Link with $\Sigma$ in place of $\Theta$ (\cref{app:p-obls}).}
+  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included. In Q-Tau, $\mathsf{at}_{W'}$ of \cref{fig:term-obl} reads the successor in $W'$ at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. A close, a choice and a link on an interface end repeat O-Close, O-Select, O-Branch and O-Link with $\Sigma$ in place of $\Theta$ (\cref{app:p-obls}).}
   \label{fig:proc-obl}
 \end{figure}
