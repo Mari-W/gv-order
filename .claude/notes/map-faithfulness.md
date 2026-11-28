@@ -1,6 +1,6 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at be0b515d by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at 31c94158 by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
@@ -9,8 +9,8 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 | other | 1 |
 | simplified | 10 |
 | merged | 14 |
-| renamed | 52 |
-| notation | 58 |
+| renamed | 58 |
+| notation | 75 |
 
 ## Statements with no Rocq counterpart (other, 1)
 
@@ -46,21 +46,26 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note E-New.pos** (`e_new`, `e_new_fld`). The two constructors e_new and e_new_fld are the two cases of the triple.
 - **note sp.delta** (`sp_pts`, `sp_dom`). The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\Delta$ states the three maps.
 
-## Renamed (renamed, 52)
+## Renamed (renamed, 58)
 
+- **block ty-payload** (`payload_at`). The Rocq function `payload_at m T x` takes the number $n$ of binders as its argument $m$. The map writes $T[x\cdot\bar\iota]$, as the paper does, and keeps $m$ for tickets.
 - **block w-wf** (`sacyc`). $\mathsf{cons}$ is `sacyc`. A world is consistent exactly when its order has no cycle.
 - **block w-wf** (`swf`). $\mathsf{ranked}$ for a world of typing is `swf`, which is `wf` of relation/Ranks.v at the order of the world, the existence of a rank function.
-- **block t-agecap** (`tage`, `lage`, `thage`). The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Idle and Lower-Arr.
+- **block t-agecap** (`tage`, `lage`, `thage`). The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Skip and Lower-Arr.
+- **block t-agecap** (`idle`, `idle_at`). The Rocq writes the predicate $S \doteq \mathsf{Skip}$ as `idle S`, and `idle_at` for the end entry of a context of ends. The map follows the paper, an end at such an $S$ has no action left.
 - **block fu** (`FuelE`, `Vfuel`, `fsem`, `LRelA`, `LRel_inr`). The Rocq calls the counter components of $E$ and $V$ fuel (`FuelE`, `Vfuel`, `fsem`) and the argument $d$ the frame. The map calls $d$ the cost bound, because $d$ bounds the actions of the term as its cost does. `LRelA` holds them with the relation at `κ_L` as one fixed point (`LRel_inr`).
 - **note syn.values** (`is_val`). The Rocq writes the injections as `Inj`, shown as $\mathsf{inj}_i$, and `is_val` decides which terms are values.
 - **note end.ech** (`ech`). The Rocq calls $\mathsf{chan}$ `ech`.
 - **note proc.proc** (`config`). The Rocq type `gmap nat expr` of the threads is shown as $\mathbb{N} \rightharpoonup \mathsf{Expr}$, with $\mathsf{Expr}$ for the type `expr` of terms.
+- **note pt.const** (`NConst`). The Rocq writes a constant as a natural number, `NConst n`. The map writes $\rho$, as the paper does.
 - **note sx.kappai** (`bfield`). The Rocq indexes the two branches by booleans, `false` for the first and `true` for the second. `bfield false` is $0$ and `bfield true` is $1$, shown as the fields $\kappa_1$ and $\kappa_2$. The relation keeps the booleans and writes $(\mathsf{if}\ i\ \mathsf{then}\ S''\ \mathsf{else}\ S')$ for $S_i$.
 - **note ev.event** (`event`). The constructors `EvSolo`, `EvSync` and `EvOffer` of `event` are shown as $\mathsf{solo}$, $\mathsf{sync}$ and $\mathsf{offer}$.
 - **note ev.tau** (`ev_tau`, `itstep`). `ev_tau` holds of the events whose process label is `PTau`, shown as a set of events. $\mathsf{Event}$ is the type `event`.
+- **note sty.skip** (`idle`, `idle_dual`). The Rocq writes $S \doteq \mathsf{Skip}$ as `idle S`, and the lemma `idle_dual` states that dual types agree on the predicate.
 - **note sty.seqv** (`seqv`). The relation `seqv` is shown as $\approx$. It is `sequiv` after `sty_df`, which is the identity on the types of the deadlock-free view.
+- **note ty.payload-at** (`payload_at`). The Rocq function `payload_at m T x` takes the number $n$ of binders first. The map writes $T[x\cdot\bar\iota]$, as the paper does.
 - **note ann.tsum** (`tsum_ok`). $\mathsf{tk}(o)$ reads the tickets of the end $o$, and `tsum_ok` states the bound on their sum.
-- **note w.tree** (`in_tree0`, `in_tree`, `pt_unroot`). $\mathsf{tree}(a)$ is the set of points with base $a$, which `in_tree0` states for the base of the variable $0$ and `in_tree m` for the variables below $m$.
+- **note w.tree** (`in_tree0`, `in_tree`, `pt_unroot`). $\mathsf{tree}(\rho)$ is the set of points with base $\rho$, which `in_tree0` states for the base of the variable $0$ and `in_tree m` for the variables below $m$.
 - **note w.lt** (`sw_lt`, `swstep`). `sw_lt` is defined as `tc (swstep W)`, shown as $\mathsf{tc}$ of the facts and program order.
 - **note w.lfworld** (`swf`, `wf`). $\mathsf{ranked}$ is `swf`, which is `wf` of relation/Ranks.v at the order of the world.
 - **note w.restrict** (`croot_in`). $\mathsf{base}(x) \in A \cap S$ is the Rocq predicate `croot_in`, which asks the base of $x$ to be a constant in the set.
@@ -70,6 +75,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note new.rank** (`new_ok`, `gen_new_rel`, `in_tree0`, `ctx_pt`). $\mathsf{rankable}_{\Gamma}(\bar\iota, C)$ names `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`, the part that `new_ok` adds at a finite bound. $\mathsf{tree}(\iota)$ stands for the points that `in_tree0` describes, and $\mathsf{Point}_{\Gamma}$ for the points of the context that `ctx_pt` gives.
 - **note tj.hage** (`thage`, `lage`). $\mathsf{def}(H - c)$ stands for the Rocq relations `thage` and `lage`, which lower the credits of the ends and the closures of $H$ by $c$ and which the Rocq calls aging.
 - **note lfi.measure** (`we`, `lf_rank`, `lf_adequacy`). $x$ is the point of $o$ that `we` reads from the ownership map.
+- **note age.idle** (`idle`). The Rocq writes the premise as `idle S`.
 - **note ct.give** (`c_give`). The cost field `c_give` applies to $\mathsf{send}$, $\mathsf{select}$ and $\mathsf{close}$, which the formula names by their keywords.
 - **note ct.takek** (`c_take`). The cost field `c_take` applies to $\mathsf{recv}$ and $\mathsf{branch}$, which the formula names by their keywords.
 - **note ct.sync** (`ev_cost`). $\kappa_\ell$ is `tcost κ ℓ` and $\kappa_\sigma$ is `scost κ σ`.
@@ -101,10 +107,13 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note sr.FE** (`FuelE`, `Fdef`, `FLevA`). $\mathsf{thread}$ is the constructor `RThread` of `rty`, the result of a thread.
 - **note new.wf** (`new_ok`). $\mathsf{wf}$ is `well_founded` of the Rocq standard library, which `new_ok` applies to `new_step C`.
 
-## Notation (notation, 58)
+## Notation (notation, 75)
 
+- **block syn-terms** (`Var`, `Lam`, `LetP`, `Case`, `Box`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block syn-let** (`ELet`). Derived form. Syntax.v defines `ELet e1 e2` as `LetP (Pair e1 EUnit) (LetU (Var 0) (rename S e2))`, the pair elimination and unit elimination shown.
+- **block syn-values** (`is_val`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block syn-procs** (`erase`). $P \sim P'$ stands for `erase` $P$ $=$ `erase` $P'$. Two finite maps have the same multiset of terms exactly when a bijection of their domains maps one to the other.
+- **block sem-head** (`Var`, `Lam`, `LetP`, `Case`, `Box`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box. Substitution $e[v/w]$ is the Rocq `subst`.
 - **block ty-equiv** (`seqv`, `sequiv`, `sty_df`). The deadlock-free view shows one equivalence, $\approx$ for `seqv`. `seqv` compares two session types after `sty_df`, which is the identity on the types of that view, so `seqv` and `sequiv` coincide there. The lock-free view shows both.
 - **block ty-heads** (`heads`, `hbot`, `lbound`, `ubound`, `lb_heads`). The Rocq has `heads T`, a finite set of points, and `hbot T`, a flag set when $T$ holds a closure or an existential at the lower bound `LBot`. The bounds are `lbound` with `LNone`, `LBot`, `LPt x` and `ubound` with `UNone`, `UPt x`, `UTop`. The map writes $l = \top$ for `LNone`, $l = \bot$ for `LBot`, $u = \bot$ for `UNone` and $u = \top$ for `UTop`. It writes $\mathsf{ap}(T)$ for `heads T` with $\bot$ added when `hbot T` holds and $\top$ added for each closure or existential at `LNone`. $\bot$ lies below each bound and $\top$ above each bound. Each check that reads a bound is then one comparison with a set, as [[t-side]] states, and it agrees with the Rocq case by case.
 - **block w-wf** (`sworld_wf`, `sacyc`, `swf`). The map folds `sworld_wf` into $\mathsf{cons}$ and $\mathsf{ranked}$. The Rocq states `sworld_wf W` as a separate conjunct next to `sacyc W` and `swf W`, and the term-level theorems ask `sworld_wf W` alone, which the map writes $\mathsf{world\_wf}\,W$.
@@ -113,24 +122,38 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **block t-contexts** (`hctx`, `hyps`, `fl`, `slt`). $\Gamma$ is `hctx`, a list of pairs `(C, xs)` that the map writes $C[\bar x]$. The three rules are the constructors `fl_w`, `fl_h` and `fl_trans` of `fl`, and `slt` is `fl`. Program order enters through `fl_w`, because the order of each world contains program order.
 - **block t-side** (`ub_below_u`, `ub_below_s`, `rest_below`, `below_ty`, `lbx_below_h`). The Rocq states these checks by cases on the bounds, and the map reads each case as one comparison, with $\bot$ below and $\top$ above each bound. `ub_below_u` gives `UNone` no condition, which is $\bot \prec F$, and `UTop` the empty future `(∅, None)`, which is $\top \prec F$. For `UPt x` it asks `ub_below_s`, $x$ below each point of the set and `rest_below x r`. That is $x \preccurlyeq u$ for `RAbove u`, false for `RAll` and nothing for no rest, the three values of $x \preccurlyeq v$ at $v = u$, $v = \bot$ and $v = \top$. `below_ty` asks `hbot T = false` and $x$ below each head, which is $x \prec \mathsf{ap}(T)$ with $\bot \in \mathsf{ap}(T)$ for `hbot`. `lbx_below_h` gives `LBot` no condition, `LNone` no head and no `hbot`, and `LPt x` the bound $x \preccurlyeq y$ for each head and no `hbot`. Each case is $l \preccurlyeq \mathsf{ap}(H)$, because $\bot \preccurlyeq y$ holds for each $y$, $\top \preccurlyeq y$ only for $y = \top$, and $x \preccurlyeq \bot$ for no point $x$.
 - **block r-fun** (`e_abs`, `e_app`, `abs_fut`, `lbx_below_h`, `ub_below_u`). E-Abs types the body under `abs_fut ub`, which is `(∅, Some RAll)` for `UNone`, `(∅, Some (RAbove u))` for `UPt u` and `(∅, None)` for `UTop`. Each is the future ${\vartriangle}u$ of [[ty-heads]]. Its premise on $l$ is `lbx_below_h`, which is $l \preccurlyeq \Delta$ of [[t-side]] in each case, and E-App asks `ub_below_u`, which is $u \prec F$.
+- **block r-fun** (`e_abs`, `e_app`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
+- **block r-data** (`e_letp`, `e_case`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box. The Rocq context lists the new entries before $\Delta_2$.
 - **block r-boxes** (`e_box`, `e_force`, `rest_of`, `ubound_of`, `ub_below_s`). The upper point of a box is an optional point in the Rocq, and the map writes $\bot$ for none. The body runs under `(∅, Some (rest_of ub))`, which is ${\vartriangle}u$. The thunk of a forced box has the arrow upper point `ubound_of ub`, which is $u$ itself, and E-Force asks `ub_below_s`, which is $u[\bar x] \prec F$.
 - **block r-ex** (`cons_open`, `bridge_at`, `cons_open_conservative`, `conserv`, `cons_open_iff`). $\mathsf{conserv}_{\Gamma}(\bar\iota, C)$ is `conserv W Γ m C`, stated over the points of $\Gamma$ shifted past the $m$ binders, which are the points outside the tree. The typing rules check the finite form `cons_open W Γ m C`. It asks $\Gamma$ to derive $z \prec y$ for each path `bridge_at` from an old point $z$ to an old point $y$. Such a path uses one fact of $C$, or it enters the tree by a fact of $C$, follows facts of $C$ and program order inside the tree and leaves by a fact of $C$. `cons_open_iff` proves `cons_open` and `conserv` equivalent for a world whose facts lie at constant bases.
 - **block r-new** (`acyc_new`, `cons_open`, `cbridge`). The Rocq bundles the premises as `acyc_new W Γ C`, which is $\mathsf{acyc}_{\bar\iota}(C) \land \mathsf{conserv}_{\Gamma}(\bar\iota, C)$, and `new_ok N W Γ C`, which adds $\mathsf{rankable}_{\Gamma}(\bar\iota, C)$ at a finite bound as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\mathsf{conserv}_{\Gamma}(\bar\iota, C)$ at one base, as [[r-ex]] states. The field case has no such premise in the Rocq, and $\mathsf{acyc}_{\cdot}(\varnothing)$ and $\mathsf{conserv}_{\Gamma}(\cdot, \varnothing)$ hold.
+- **block t-subs** (`e_contract`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box. The Rocq contraction renames the index $1$ to $0$.
 - **block fu** (`Fobl`). $e'\ \mathsf{at}\ \Phi'\ !\ d'$ abbreviates the premise that each obligation of `Fobl` states for its successor, `FuelE` at each lower level.
 - **block fu-obls** (`refill`, `fhand`, `mres`, `mrem`). $\Phi{\downarrow}[o \mapsto S^{m,m}]$ is `refill o φ` with the protocol of $o$ updated in the map `Π`, and $\Phi_M{\downarrow}$ is `fhand`. $\Phi = \Phi_M \uplus \Phi_r$ with $\mathrm{dom}\,\Phi_M = \mathsf{fends}(v)$ states the inclusion of `fends v` in the held ends and the maps `mres` and `mrem`.
 - **block soup** (`lfstate`, `s_q`, `s_K`, `s_W`, `erase`, `lf_semk`). The Rocq packs the numbered configuration, `K` and the world into one state `a : lfstate` and states `erase (s_q a) = p` in `lf_semk`. The map writes the state as the three witnesses of the relation and $P(t)$ for the thread with number $t$.
 - **block th-compose** (`conn`, `sem_p_connect_sw`). The Rocq states P-Connect with a second interface $\Sigma_D$ and asks in `conn` that $\Sigma_D$ has the domain of $\Sigma_C$ with dual types up to $\approx$. The map writes this interface as $\overline{\Sigma_C}$.
-- **block alg-annot** (`aexpr`). The Rocq names the opened variable by its index, `AOpen i U t`. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both modes, at $\infty$ in the deadlock-free one.
+- **block alg-annot** (`aexpr`). The Rocq names the opened variable by its de Bruijn index, `AOpen i U t`, and the map writes $w$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both modes, at $\infty$ in the deadlock-free one.
 - **block alg-judgment** (`tpart`, `lpart`). The Rocq keeps the ends in their own context $\Theta$, as [[t-contexts]] records, and splits it by the ends of the erased first subterm (`tpart`), and the variables by `lpart`. The map writes both as one split of $\Delta$.
+- **block alg-leaves** (`aexpr`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
+- **block alg-elim** (`aexpr`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block alg-intro** (`box_inst`, `box_base`). The fresh variables $\bar\zeta$ are `box_inst M k` with `M = box_base k U Δ`, the session variables $M, \ldots, M + k - 1$ above the free session variables of the box context. Checking returns the cost of the body, and Chk-Lam and Chk-Box ask it at most the cost in the type, which E-Sub then raises.
+- **block alg-intro** (`aexpr`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
+- **block alg-struct** (`aexpr`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block alg-thms** (`algo_complete`). Completeness is stated for each weakening of $\Delta$ by unlimited entries (`algo_complete`), and `algo_complete_at` is the form shown. The contractive context is `tenv_contr Θ` and `lenv_contr Δ`.
+- **note syn.var** (`Var`). The Rocq variable is a de Bruijn index $i \in \mathbb{N}$, the number of binders between the occurrence and its binder, and substitution and renaming need no side condition on fresh names.
+- **note syn.lam** (`Lam`). The Rocq abstraction `Lam e` has no name, and the argument is the index $0$ of $e$.
+- **note syn.letp** (`LetP`). The Rocq binds the two variables as the indices $1$ for $v_1$ and $0$ for $v_2$.
+- **note syn.case** (`Case`). The Rocq branch binds the index $0$.
+- **note syn.box** (`Box`). The Rocq box `Box e` binds itself as the index $0$ of $e$.
+- **note pt.var** (`pvar`). The Rocq names point variables by de Bruijn indices, and the map writes $\iota$ as the paper does.
 - **note ty.ubound** (`ubound`). `UNone` is $\bot$, `UPt x` is $x$ and `UTop` is $\top$.
 - **note ty.heads** (`heads`, `hbot`, `lb_heads`). The map writes $\mathsf{ap}$ for the Rocq function `heads`, with $\bot$ added when `hbot` holds and $\top$ added for a closure or existential at `LNone`, whose `lb_heads` is empty.
 - **note ty.lbound** (`lbound`). `LBot` is $\bot$, `LNone` is $\top$ and `LPt x` is $x$.
 - **note w.facts** (`sw_facts`, `fact`). $\mathsf{Point}$ is the Rocq type `point` of [[syn-points]]. The facts `sw_facts` of a world are a predicate on `fact`, the pairs of points, and the map writes that predicate as a subset of $\mathsf{Point}^{2}$.
 - **note w.lfworld** (`sworld_wf`). Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.
-- **note w.grow** (`wgrow`, `wgrow_ext`, `aw_W`, `aw_W_ext`, `Erel_new_acyc`, `Erel_new`). The Rocq growth `aw_W` builds the order as the transitive closure of the old order, the facts $C[a]$ and program order. The map adds the facts, whose order is that closure.
+- **note w.grow** (`wgrow`, `wgrow_ext`, `aw_W`, `aw_W_ext`, `Erel_new_acyc`, `Erel_new`). The Rocq growth `aw_W` builds the order as the transitive closure of the old order, the facts $C[\rho]$ and program order. The map adds the facts, whose order is that closure.
 - **note w.acyc** (`sworld_wf`). Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.
+- **note tj.Delta** (`Var`). The Rocq context lists the types of the variables by de Bruijn index, and a split leaves an empty entry at an index the other half owns.
 - **note tj.F** (`sfuture`, `frest`). `sfuture` is the pair of $X$ and an optional `frest`, written $X \cup {\vartriangle}v$ as [[t-contexts]] states.
 - **note ctx.hyps** (`hyps`, `hc_open`). The Rocq stores the pair `(C, xs)`.
 - **note side.ub** (`ub_below_s`, `ub_below_u`, `rest_below`). The Rocq gives the cases by `ub_below_u`, `ub_below_s` and `rest_below`, as [[t-side]] states.
