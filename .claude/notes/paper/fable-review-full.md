@@ -312,3 +312,58 @@ and in thm:lf-fundamental", which M2 contradicts for thm:lf-compose (1).
 - Of the 52 recorded deviations outside the semantic and theorem sections
   and the 14 inside them, each one describes a real difference correctly. The real
   differences without a record are D1, D2 and D3.
+
+## Resolution
+
+Branch fix-full, 2026-11-28. Each finding was checked against theories/
+before the fix.
+
+- W1 fixed. `mo_new` is `cfresh c (mproj Ψ) → ∃ …`. O-New in
+  fig:term-obl and e-obl reads `c^± ∉ dom Θ ⇒ ∃ S, π, W' ⊒ W. …`; the
+  note O-New.cfresh says it is a hypothesis.
+- W2 fixed. V-Box.noends is `fends(e) = ∅`, as `MVbody` at `TBox`.
+- W3 fixed. sr-reading caption reads the one relation in mode N.
+- M1 fixed. Q-Tau reads `∃ W' ⊒ W. P' at_{W'} Σ` in fig:proc-obl and
+  p-obls (`q_tau`), the p-obls caption says a creation may grow the world.
+- M2 fixed. thm:lf-compose (1) assumes excluded middle (`lf_p_term`), (2)
+  nothing (`lf_p_connect`). thm:lf-fundamental assumes excluded middle for
+  (1)-(3) (`lf_thread`, `lf_fundamental`) and functional choice in
+  addition at (3) (`lf_sems_adequacy`).
+- M3 fixed. def:sem-judgments quantifies over Y with `W ⊢ u ≺ Y`
+  (`rest_ok`), sj-all formula, df variant and caption the same.
+- M4 fixed. def:lf-rel: session types S, S' of the two ends with
+  `\overline{S} ≲ S'` (`sp_pdual`).
+- C1 fixed. def:ranked cites `swf` and `wf`, def:lf-judgment adds
+  `wranked`.
+- C2 fixed. lem:bind is stated for one evaluation frame f, as `Erel_bind`.
+- U1 fixed. The caption of fig:proc-obl defines κ(ev) (`ev_cost`), κ(ℓ)
+  for a step of one thread, κ(send) + κ(recv) for a message between two.
+- N1 fixed. The body writes `\Erel`, `\Vrel` (E^{W,N}_β) in def:counters,
+  def:lf-rel and thm:lf-fundamental. The map keeps its own E[κ_L].
+- N2 fixed. `opened(Σ, Σ_e, Θ_e)` in def:proc-conds and Q-Send.
+- N3 fixed. `S_{x^{+}}` in e-obl (O-Send, O-Recv) and p-obls (Q-Send, Σ').
+- N4 fixed. "each session action other than link" (`c_link κ_L = 0`).
+- N5 fixed. The sr-reading row reads `P ∈ L^{N,W}_β⟦Σ ⊢ T⟧`.
+- D1 fixed with M1 (formula, no deviation needed).
+- D2 partly wrong. The tags exist: the page shows the `assumes` of the
+  notes a block hovers (tools/proof-map/page/index.html, assumesOf), and
+  th.lf-p-term, th.lf-fundamental, th.lf-sems-adequacy and th.lf-soundness
+  carry EM or EM, FC. So th-compose, th-fund-proc, th-adeq and th-sound
+  have their tags and the intro sentence holds. The one gap was
+  th.lf-thread (`lf_thread` takes EM), which now assumes EM, so th-terms
+  shows the tag too.
+- D3 fixed. The ex-forkjoin listing keeps `let ∗ = u in` in its three
+  thunks (`fjr_main`, `wkr_body`).
+- S1 fixed. source.revision 7e04acd, the commit with the final theories/
+  of the branch (only a comment changed). gen/defs.tex prints it.
+- S2 fixed. Notes sp.own, sp.rel and sp.delta read A, Θ_t and ≲, and cite
+  no `sp_dom`.
+- S3 fixed. def:lf-ann counts forces in both items.
+- S4 fixed. thm:lf-fundamental (1) at each W' that models W.
+- S5 fixed. thm:lf-compose (2) asks pfree of Σ_C only.
+- S6 fixed. Comments of value-rel.tex and term-rel.tex.
+- S7 fixed. LFCycle.v header: the spawn costs nothing.
+- The overfull box of the oracle table is gone (second column p{0.4\linewidth}).
+- Open. The PAR line at paper/5-lock-freedom.tex after thm:lf ("excluded
+  middle and functional choice enter only here and in
+  thm:lf-fundamental") now contradicts thm:lf-compose (1).
