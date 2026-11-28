@@ -27,35 +27,34 @@ Theorem lfsoup_step N W T a n ev q' :
   ∀ lv, olt lv n → ∃ tc, tsum_ok (Some N) (tc_m1 tc) (tc_m2 tc) ∧
     wext (s_W a) (s_W (lf_next tc a ev q')) ∧ lf_next tc a ev q' ∈ S^{N,W} _ lv⟦∅ ⊢ T⟧.
 Proof.
-  destruct a as [[C Mq] K Wa]. intros (HWa & A & Π & U & Hs) [Hst Hτ] lv Hlv. cbn [s_q s_W] in *.
+  destruct a as [[C Mq] K Wa]. intros (HWa & A & U & Hs) [Hst Hτ] lv Hlv. cbn [s_q s_W] in *.
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hc
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst.
-  3: { destruct (step_new _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs i e c e' Hi Hs' HC) as (tn & A' & Π' & Htn & HWn & H).
-    exists tn. split; [done|]. split; [done|]. split; [by eapply wext_trans|]. by exists A', Π', U. }
+  3: { destruct (step_new _ _ lv Hlv _ _ _ _ _ _ _ _ Hs i e c e' Hi Hs' HC) as (tn & A' & Htn & HWn & H).
+    exists tn. split; [done|]. split; [done|]. split; [by eapply wext_trans|]. by exists A', U. }
   all: try (exists (tc0 Wa); split; [apply tc0_ok|]; split; [apply wext_refl|]; split; [done|]).
-  - exists A, Π, U. exact (step_beta _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
-  - exists A, Π, U. exact (step_force _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
-  - eexists _, _, _. exact (step_spawn _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e v e' Hi Hs' Hj).
-  - destruct (step_msg _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o v Hij Hi Hj He Hf) as (A' & Π' & H).
-    by exists A', Π', U.
-  - destruct (step_close _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o Hij Hi Hj He Hf) as (A' & Π' & H).
-    by exists A', Π', U.
-  - destruct (step_choice _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o b Hij Hi Hj He Hf) as (A' & Π' & H).
-    by exists A', Π', U.
-  - destruct (step_link _ _ lv Hlv _ _ _ _ _ _ _ _ _ Hs (tc0 Wa) i e o1 o2 e' Hi Hs') as (A' & Π' & H).
-    by exists A', Π', U.
+  - exists A, U. exact (step_beta _ _ lv Hlv _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
+  - exists A, U. exact (step_force _ _ lv Hlv _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
+  - eexists _, _. exact (step_spawn _ _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e v e' Hi Hs' Hj).
+  - destruct (step_msg _ _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o v Hij Hi Hj He Hf) as (A' & H).
+    by exists A', U.
+  - destruct (step_close _ _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o Hij Hi Hj He Hf) as (A' & H).
+    by exists A', U.
+  - destruct (step_choice _ _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o b Hij Hi Hj He Hf) as (A' & H).
+    by exists A', U.
+  - destruct (step_link _ _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i e o1 o2 e' Hi Hs') as (A' & H).
+    by exists A', U.
   - by unfold ev_tau in Hτ.
 Qed.
 
 (** The soup is down-closed in the level. *)
 Lemma Soup_down N W T a n m : ole m n → a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧ → a ∈ S^{N,W} _ m⟦∅ ⊢ T⟧.
 Proof.
-  intros Hm (HW & A & Π & U & Hs). split; [done|]. exists A, Π, U. constructor; try apply Hs.
-  - intros t e He. eapply Erel_down; [exact Hm|]. by apply (sp_rel _ _ _ _ _ _ _ _ _ _ Hs).
-  - intros t e He. eapply FuelE_down; [exact Hm|]. by apply (sp_fuel _ _ _ _ _ _ _ _ _ _ Hs).
+  intros Hm (HW & A & U & Hs). split; [done|]. exists A, U. constructor; try apply Hs.
+  intros t e He. eapply Em_down; [exact Hm|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 Section classical.

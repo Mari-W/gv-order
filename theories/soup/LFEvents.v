@@ -35,42 +35,45 @@ Proof. intros (h & H1 & <-) (h' & H2 & <-). congruence. Qed.
 Lemma owns_of {Y : Type} (K : own) t (m : gmap cend Y) o v : kres K t m !! o = Some v → owns K o t.
 Proof. intros H. apply lookup_kres in H as [_ H]. done. Qed.
 
-Lemma s_ev_ends N n W T C Mq K Ws A Π U ev q' :
-  olt ozero n → soup_inv N n W ∅ T (LFState (C, Mq) K Ws) A Π U →
+Lemma owns_of_k (A : senv) (K : own) t o v : kenv A K t !! o = Some v → owns K o t.
+Proof. destruct v as [sx f]. intros H. apply lookup_kenv in H as [H _]. exact (owns_of _ _ _ _ _ H). Qed.
+
+Lemma s_ev_ends N n W T C Mq K Ws A U ev q' :
+  olt ozero n → soup_inv N n W ∅ T (LFState (C, Mq) K Ws) A U →
   istep (C, Mq) ev q' → ev_tau ev → ev_ends K ev.
 Proof.
   intros Hn Hs Hst Hτ.
-  pose proof (l_obl _ _ _ _ _ _ _ _ Hs) as Hobl. cbn [s_q s_K] in Hobl.
+  pose proof (l_obl _ _ _ _ _ _ _ Hs) as Hobl. cbn [s_q s_K] in Hobl.
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hc
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
-  - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ _ _ Hs _ Hd).
-  - pose proof (Hobl i e _ e' Hi Hs') as H. cbn [Eobl] in H.
-    destruct H as (ΘM & Θr & Hd & HΘ & Hth & _).
-    assert (HM : dom ΘM = fends v) by (destruct Hth as (e1 & -> & Hfe & _); exact Hfe).
-    intros m Hm. destruct (split_mres _ _ _ _ Hd HΘ HM) as [-> _].
-    rewrite <-HM, dom_mres in Hm. apply elem_of_intersection in Hm as [Hm _].
-    apply elem_of_dom in Hm as [v' Hv']. exact (owns_of _ _ _ _ _ Hv').
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [Eobl] in H1, H2.
-    destruct H1 as (S0 & x & m & U0 & S & ΘM & Θr & Ho & _ & Hd & HΘ & HV & _).
-    assert (HM : dom ΘM = fends v).
-    { destruct (decide (c_give live = 0)) as [Hc|Hc];
-        [exact (Vrel_exact _ _ _ _ _ _ (proj1 HV Hc))|exact (Vrel_exact _ _ _ _ _ _ (proj2 HV Hc ozero Hn (or_intror eq_refl)))]. }
-    destruct H2 as (S0' & x' & m' & U0' & S' & Ho' & _).
-    split_and!; [exact (owns_of _ _ _ _ _ Ho)|exact (owns_of _ _ _ _ _ Ho')|].
-    intros m1 Hm. destruct (split_mres _ _ _ _ Hd HΘ HM) as [-> _].
-    rewrite <-HM, dom_mres in Hm. apply elem_of_intersection in Hm as [Hm _].
-    apply elem_of_dom in Hm as [v' Hv']. apply lookup_delete_Some in Hv' as [Hne Hv'].
-    split; [exact (owns_of _ _ _ _ _ Hv')|done].
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [Eobl] in H1, H2.
-    destruct H1 as (S0 & x & Ho & _). destruct H2 as (S0' & x' & Ho' & _).
-    split; [exact (owns_of _ _ _ _ _ Ho)|exact (owns_of _ _ _ _ _ Ho')].
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [Eobl] in H1, H2.
-    destruct H1 as (S0 & x & S1 & S2 & Ho & _). destruct H2 as (S0' & x' & S1' & S2' & Ho' & _).
-    split; [exact (owns_of _ _ _ _ _ Ho)|exact (owns_of _ _ _ _ _ Ho')].
-  - destruct (link_obl _ _ ozero Hn _ _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.
+  - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ _ Hs _ Hd).
+  - pose proof (Hobl i e _ e' Hi Hs') as H. cbn [MEobl] in H.
+    destruct H as (ΨM & Ψr & Hd & HΨ & Hth & _).
+    assert (HM : dom ΨM = fends v) by (destruct Hth as (e1 & -> & Hfe & _); exact Hfe).
+    intros m Hm. rewrite <-HM in Hm. apply elem_of_dom in Hm as [v' Hv'].
+    apply (owns_of_k A K i m v'). rewrite HΨ. by apply lookup_union_Some_l.
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+    destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _ & Hd & HΨ & _ & _ & HV & _).
+    assert (HM : dom ΨM = fends v).
+    { destruct (decide (c_give live = 0)) as [Hc|Hc].
+      - rewrite <-(Vm_exact _ _ _ _ _ _ _ (proj1 HV Hc)). by rewrite dom_mtick.
+      - rewrite <-(Vm_exact _ _ _ _ _ _ _ (proj2 HV Hc ozero Hn (or_intror eq_refl))). by rewrite dom_mtick. }
+    destruct H2 as (S0' & x' & fm' & m' & U0' & S' & Ho' & _).
+    split_and!; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')|].
+    intros m1 Hm. rewrite <-HM in Hm. apply elem_of_dom in Hm as [v' Hv'].
+    assert (delete o (kenv A K i) !! m1 = Some v') as Hv'' by (rewrite HΨ; by apply lookup_union_Some_l).
+    apply lookup_delete_Some in Hv'' as [Hne Hv''].
+    split; [exact (owns_of_k _ _ _ _ _ Hv'')|done].
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+    destruct H1 as (S0 & x & fm & Ho & _). destruct H2 as (S0' & x' & fm' & Ho' & _).
+    split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+    destruct H1 as (S0 & x & fm & S1 & S2 & Ho & _). destruct H2 as (S0' & x' & fm' & S1' & S2' & Ho' & _).
+    split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
+  - destruct (link_obl _ _ ozero Hn _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.
 Qed.
 
 (** ** Entries after an event *)

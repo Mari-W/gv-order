@@ -11,23 +11,18 @@
     relation/ExProp.v). The bound N on the tickets of a channel is
     finite.
 
-    At each index n the soup chooses an environment A of the relation
-    (an end to S@x), a protocol map Π of the fuel layer (an end to a
-    session type) and a result type per thread. Every thread t is in the
-    live relation E[live] at its part of A and in FuelE^N at its part of
-    Π and its counters with their tickets. The points of A are those of K, the
-    ends of A and Π are those of K, the two ends of an internal channel
-    are both held, at dual points, at dual session types up to
-    annotations in A, and at dual protocols up to ≈ in Π. An end of the
+    At each index n the soup chooses an environment A (an end to its
+    protocol S@x, with annotations) and a result type per thread. Every
+    thread t is in the one relation at mode [Some N] at its environment
+    [kenv A K t], the protocols and points of A next to the counters and
+    tickets of K. The points of A are those of K, the two ends of an
+    internal channel are both held, at dual points, at dual session types
+    up to annotations, and at dual protocols up to ⊑. An end of the
     interface Σ is held at its entry of Σ. Every counter is finite and at
     most the tickets of its end, and the tickets of the two ends of an
-    internal channel sum to at most N. The soup reads no term but
-    through E[live] and FuelE.
-
-    Π is chosen per index next to A and is not read off A. The fuel layer
-    and the relation pick the session type of a new channel each by an
-    existential of its own (O-New, F-New), so no soup can take one from
-    the other (.claude/notes/redesign/progress.md, S8).
+    internal channel sum to at most N. The soup reads no term but through
+    the one relation. A creation picks the session type of a new channel
+    by the one existential of O-New, so the soup has one environment.
 
     Along a run the state follows the events by one index-free update
     ([lf_next]): a new end starts at the point the creation chose, in the
@@ -43,53 +38,51 @@
     conjunct of the proposal was kept for. *)
 
 From stdpp Require Import relations.
-From GV Require Export soup.State soup.Idle relation.Adequacy lockfree.ThreadProgress.
+From GV Require Export soup.State soup.Idle relation.Adequacy relation.MRedex lockfree.ThreadProgress.
 
 
 (** ** The soup at one index
 
     The clauses are the generic record [soup_gen] of soup/State.v at the
-    live relation and at FuelE^N, with the interface annotations η.
-    [soup_inv] fixes η to N/2 at every end, which is all a run of a
-    closed process reads ([soup_gen_ann]). *)
+    one relation at mode [Some N], frame ∞ and future ∅, with the
+    interface annotations η. [soup_inv] fixes η to N/2 at every end,
+    which is all a run of a closed process reads ([soup_gen_ann]). *)
 
 Definition soup_invk (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
-    (A : senv) (Π : penv) (U : nat → ty) : Prop :=
-  soup_gen (Some N) η (λ Θ U e, e ∈ E[live]^W _ n⟦Θ ⊢ U⟧^∅)
-    (λ Π φ e, e ∈ F^(Some N) _ n⟦RThread ▷ None⟧(Π, φ)) Σ T a A Π U.
+    (A : senv) (U : nat → ty) : Prop :=
+  soup_gen (Some N) η (λ Ψ U e, Em live (Some (Some N)) n W Ψ U ∅ None e) Σ T a A U.
 
 Definition soup_inv (N : nat) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
-    (A : senv) (Π : penv) (U : nat → ty) : Prop :=
-  soup_gen (Some N) (khalf (Some N)) (λ Θ U e, e ∈ E[live]^W _ n⟦Θ ⊢ U⟧^∅)
-    (λ Π φ e, e ∈ F^(Some N) _ n⟦RThread ▷ None⟧(Π, φ)) Σ T a A Π U.
+    (A : senv) (U : nat → ty) : Prop :=
+  soup_gen (Some N) (khalf (Some N)) (λ Ψ U e, Em live (Some (Some N)) n W Ψ U ∅ None e) Σ T a A U.
 
 (** The soup reads its threads at the world of the state, which extends
     the world W of the judgment. *)
 Definition Soup (N : nat) (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
-  wext W (s_W a) ∧ ∃ A Π U, soup_inv N n (s_W a) Σ T a A Π U.
+  wext W (s_W a) ∧ ∃ A U, soup_inv N n (s_W a) Σ T a A U.
 
 Notation "a ∈ S^{ N , W } '_' n ⟦ Σ ⊢ T ⟧" := (Soup N W n Σ T a)
   (at level 70, N at level 0, W at level 0, n at level 0, Σ at level 60,
    format "a  ∈  S^{ N , W }  '_'  n ⟦ Σ  ⊢  T ⟧").
 
 (** The soup at one index is monotone in the world it reads its threads at. *)
-Lemma soup_inv_mono N n V V' Σ T a A Π U :
-  wext V V' → soup_inv N n V Σ T a A Π U → soup_inv N n V' Σ T a A Π U.
+Lemma soup_inv_mono N n V V' Σ T a A U :
+  wext V V' → soup_inv N n V Σ T a A U → soup_inv N n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Erel_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
 Qed.
 
-Lemma soup_invk_mono N η n V V' Σ T a A Π U :
-  wext V V' → soup_invk N η n V Σ T a A Π U → soup_invk N η n V' Σ T a A Π U.
+Lemma soup_invk_mono N η n V V' Σ T a A U :
+  wext V V' → soup_invk N η n V Σ T a A U → soup_invk N η n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Erel_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** The states of a component over an interface with annotations η. *)
 Definition SoupK (N : nat) (η : iann) (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
-  wext W (s_W a) ∧ ∃ A Π U, soup_invk N η n (s_W a) Σ T a A Π U.
+  wext W (s_W a) ∧ ∃ A U, soup_invk N η n (s_W a) Σ T a A U.
 
 (** ** The lock-free judgment *)
 
@@ -110,8 +103,8 @@ Definition lf_semk (N : nat) (η : iann) (W : world) (Σ : senv) (p : proc) (T :
 (** A closed component does not read its annotations. *)
 Lemma lf_semk_closed N η W p T : lf_semk N η W ∅ p T → ∅ ⊪^N _ W p : T.
 Proof.
-  intros H n. destruct (H n) as (a & Ha & HW & A & Π & U & Hs). exists a. split; [done|].
-  split; [done|]. exists A, Π, U. exact (soup_gen_ann _ _ _ _ _ _ _ _ _ _ Hs).
+  intros H n. destruct (H n) as (a & Ha & HW & A & U & Hs). exists a. split; [done|].
+  split; [done|]. exists A, U. exact (soup_gen_ann _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** ** The index-free update *)

@@ -4,7 +4,7 @@
     record syntax clashes with the notation of the typing judgment
     (.claude/notes/redesign/progress.md, S3, syntax). *)
 
-From GV Require Export fuel.Fuel lang.Process types.Erasure.
+From GV Require Export relation.Counters lang.Process types.Erasure.
 
 (** ** Ownership *)
 
@@ -32,86 +32,89 @@ Definition ctrs (K : own) (t : nat) : cenv := hctr <$> kth K t.
 Definition kres {Y : Type} (K : own) (t : nat) (m : gmap cend Y) : gmap cend Y :=
   filter (λ kv : cend * Y, kv.1 ∈ dom (kth K t)) m.
 
+(** The environment of thread t in the one relation: each end the thread
+    holds, at its protocol and point in A and its counter and tickets in K. *)
+Definition kenv (A : senv) (K : own) (t : nat) : gmap cend ((sty * point) * (fuel * fuel)) :=
+  map_zip (kres K t A) (ctrs K t).
+
 (** Every counter is finite. *)
 Definition kfin (K : own) : Prop := ∀ o h, K !! o = Some h → is_Some h.(h_ctr).
 
 (** ** The clauses of the soup at one index
 
-    [Erl Θ U e] is the relation of a thread at its environment and result
-    type, [Frl Π φ e] its fuel, φ the counters and tickets of its ends. soup/Soup.v instantiates them with
-    E[live] and FuelE^N at one index. The duality of session types up
-    to annotations is spelled out, [sdual S S'] of relation/Relation.v.
-    An end of the interface Σ is held at its entry of Σ in A and at the
-    session type of that entry in Π ([sp_sig], [sp_psig]). Every counter
+    [Erl Ψ U e] is the relation of a thread at its environment and result
+    type. soup/Soup.v instantiates it with the one relation at mode
+    [Some N] at one index. The environment of thread t is [kenv A K t],
+    the protocols and points of A next to the counters and tickets of K.
+    The duality of session types up to annotations is spelled out,
+    [sdual S S'] of relation/Relation.v, and the protocols of the two ends
+    of an internal channel are dual up to ⊑ ([sp_pdual]). An end of the
+    interface Σ is held at its entry of Σ in A ([sp_sig]). Every counter
     is at most the tickets of its end, which are at most N ([sp_cap]),
     and the tickets of the two ends of an internal channel sum to at most
     N ([sp_tsum], decision of 2026-11-21). An end o of the interface has
     at most the tickets (η o).2 of the interface annotations η
     ([sp_sigcap]), so a cut of two interfaces whose annotations meet the
     bound meets it. *)
-Record soup_gen (N : fuel) (η : iann) (Erl : senv → ty → expr → Prop) (Frl : penv → cenv → expr → Prop)
-    (Σ : senv) (T : ty) (a : lfstate) (A : senv) (Π : penv) (U : nat → ty) : Prop := SoupGen {
+Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel * fuel)) → ty → expr → Prop)
+    (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty) : Prop := SoupGen {
   sp_tfree : tfree T;
-  sp_rel t e : (s_q a).2 !! t = Some e → Erl (kres (s_K a) t A) (U t) e;
+  sp_rel t e : (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e;
   sp_ty t e : (s_q a).2 !! t = Some e → U t = T ∨ U t = TUnit;
-  sp_fuel t e : (s_q a).2 !! t = Some e → Frl (kres (s_K a) t Π) (ctrs (s_K a) t) e;
   sp_pts : snd <$> A = h_pt <$> s_K a;
-  sp_dom : dom Π = dom (s_K a);
   sp_owner o h : s_K a !! o = Some h → is_Some ((s_q a).2 !! h.(h_th));
   sp_closed o : o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ;
   sp_pair o : o ∈ dom (s_K a) → ech o ∈ (s_q a).1 → edual o ∈ dom (s_K a);
   sp_sdual o S x S' x' : A !! o = Some (S, x) → A !! edual o = Some (S', x') →
     ech o ∈ (s_q a).1 → x' = x‾ ∧ sequiv (sty_df S') (sty_df (dual S));
-  sp_pdual o P P' : Π !! o = Some P → Π !! edual o = Some P' → ech o ∈ (s_q a).1 →
+  sp_pdual o P x P' x' : A !! o = Some (P, x) → A !! edual o = Some (P', x') → ech o ∈ (s_q a).1 →
     ssub (dual P) P';
   sp_sig o y : Σ !! o = Some y → A !! o = Some y;
   sp_fin o h : s_K a !! o = Some h → is_Some h.(h_ctr);
-  sp_psig o S x : Σ !! o = Some (S, x) → Π !! o = Some S;
   sp_cap o h : s_K a !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) N;
   sp_tsum o h h' : s_K a !! o = Some h → s_K a !! edual o = Some h' → ech o ∈ (s_q a).1 →
     tsum_ok N h.(h_cap) h'.(h_cap);
   sp_sigcap o h : o ∈ dom Σ → s_K a !! o = Some h → fle h.(h_cap) (η o).2
 }.
 
-(** ** The soup as relation, fuel and consistency
+(** ** The soup as relation and consistency
 
-    The map reads a soup state as three parts: every thread in the
-    relation at its result type, every thread fueled, and the state
-    consistent with A and Π ([soup_consistent]). [soup_gen_iff] shows the
-    record is exactly the three parts beside [tfree T]. *)
-Definition soup_consistent (N : fuel) (η : iann) (Σ : senv) (a : lfstate) (A : senv) (Π : penv) : Prop :=
-  snd <$> A = h_pt <$> s_K a ∧ dom Π = dom (s_K a) ∧
+    The map reads a soup state as two parts: every thread in the relation
+    at its result type, and the state consistent with A
+    ([soup_consistent]). [soup_gen_iff] shows the record is exactly the
+    two parts beside [tfree T]. *)
+Definition soup_consistent (N : fuel) (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Prop :=
+  snd <$> A = h_pt <$> s_K a ∧
   (∀ o h, s_K a !! o = Some h → is_Some ((s_q a).2 !! h.(h_th))) ∧
   (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ) ∧
   (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 → edual o ∈ dom (s_K a)) ∧
   (∀ o S x S' x', A !! o = Some (S, x) → A !! edual o = Some (S', x') →
      ech o ∈ (s_q a).1 → x' = x‾ ∧ sequiv (sty_df S') (sty_df (dual S))) ∧
-  (∀ o P P', Π !! o = Some P → Π !! edual o = Some P' → ech o ∈ (s_q a).1 → ssub (dual P) P') ∧
+  (∀ o P x P' x', A !! o = Some (P, x) → A !! edual o = Some (P', x') → ech o ∈ (s_q a).1 →
+     ssub (dual P) P') ∧
   (∀ o y, Σ !! o = Some y → A !! o = Some y) ∧
   (∀ o h, s_K a !! o = Some h → is_Some h.(h_ctr)) ∧
-  (∀ o S x, Σ !! o = Some (S, x) → Π !! o = Some S) ∧
   (∀ o h, s_K a !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) N) ∧
   (∀ o h h', s_K a !! o = Some h → s_K a !! edual o = Some h' → ech o ∈ (s_q a).1 →
      tsum_ok N h.(h_cap) h'.(h_cap)) ∧
   (∀ o h, o ∈ dom Σ → s_K a !! o = Some h → fle h.(h_cap) (η o).2).
 
-Lemma soup_gen_iff N η Erl Frl Σ T a A Π U :
-  soup_gen N η Erl Frl Σ T a A Π U ↔
+Lemma soup_gen_iff N η Erl Σ T a A U :
+  soup_gen N η Erl Σ T a A U ↔
     tfree T ∧
-    (∀ t e, (s_q a).2 !! t = Some e → Erl (kres (s_K a) t A) (U t) e ∧ (U t = T ∨ U t = TUnit)) ∧
-    (∀ t e, (s_q a).2 !! t = Some e → Frl (kres (s_K a) t Π) (ctrs (s_K a) t) e) ∧
-    soup_consistent N η Σ a A Π.
+    (∀ t e, (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e ∧ (U t = T ∨ U t = TUnit)) ∧
+    soup_consistent N η Σ a A.
 Proof.
   split.
   - intros []. split_and!; try done; intros; split; eauto.
-  - intros (Ht & Hr & Hf & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12 & H13).
-    exact (SoupGen _ _ _ _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H)) Hf
-             H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13).
+  - intros (Ht & Hr & H1 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H11 & H12 & H13).
+    exact (SoupGen _ _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H))
+             H1 H3 H4 H5 H6 H7 H8 H9 H11 H12 H13).
 Qed.
 
 (** Over the empty interface the annotations are not read. *)
-Lemma soup_gen_ann N η η' Erl Frl T a A Π U :
-  soup_gen N η Erl Frl ∅ T a A Π U → soup_gen N η' Erl Frl ∅ T a A Π U.
+Lemma soup_gen_ann N η η' Erl T a A U :
+  soup_gen N η Erl ∅ T a A U → soup_gen N η' Erl ∅ T a A U.
 Proof.
   intros []. constructor; try done. all: intros o h Ho; by rewrite dom_empty_L in Ho.
 Qed.

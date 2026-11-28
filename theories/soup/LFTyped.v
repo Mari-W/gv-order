@@ -13,10 +13,9 @@
     interface annotations η. N bounds the tickets of every channel, and
     P-Connect types the cut at exactly dual types ([senv_dual]) with
     tickets that sum to at most N. The proof reads a component at the
-    world of its derivation, fsem^N off the typing through [fsem_of_cost] and
-    the live relation through [live_fundamental_ranked] on the
-    derivation at Some N, inside [lf_p_term]. The soup reads ranked
-    worlds. *)
+    world of its derivation, its thread in the one relation at mode
+    Some N through [lf_thread] (relation/MFund.v), inside [lf_p_term].
+    The soup reads ranked worlds. *)
 
 From GV Require Import soup.LFAdequacy lockfree.FairRun.
 From GV Require Export soup.LFCompose static.FundamentalProc.

@@ -212,3 +212,60 @@ Proof.
   by apply kcfin_khand, kcfin_ktick.
 Qed.
 
+
+(** ** The environment of a thread in the one relation *)
+
+Section kenv.
+  Implicit Types (Ψ : menv) (Θ : senv) (φ : cenv).
+
+  Lemma menv_ext Ψ1 Ψ2 : mproj Ψ1 = mproj Ψ2 → mctr Ψ1 = mctr Ψ2 → Ψ1 = Ψ2.
+  Proof.
+    intros H1 H2. apply map_eq. intros o.
+    pose proof (f_equal (.!! o) H1) as G1. pose proof (f_equal (.!! o) H2) as G2. simpl in G1, G2.
+    rewrite !lookup_mproj in G1. rewrite !lookup_mctr in G2.
+    destruct (Ψ1 !! o) as [[]|], (Ψ2 !! o) as [[]|]; simpl in *; congruence.
+  Qed.
+
+  Lemma mproj_zip Θ φ : dom Θ = dom φ → mproj (map_zip Θ φ) = Θ.
+  Proof.
+    intros Hd. apply map_eq. intros o. rewrite lookup_mproj, map_lookup_zip_with.
+    destruct (Θ !! o) eqn:E1, (φ !! o) eqn:E2; simpl; try done.
+    exfalso. apply elem_of_dom_2 in E1. rewrite Hd in E1. apply not_elem_of_dom in E2. done.
+  Qed.
+
+  Lemma mctr_zip Θ φ : dom Θ = dom φ → mctr (map_zip Θ φ) = φ.
+  Proof.
+    intros Hd. apply map_eq. intros o. rewrite lookup_mctr, map_lookup_zip_with.
+    destruct (Θ !! o) eqn:E1, (φ !! o) eqn:E2; simpl; try done.
+    exfalso. apply elem_of_dom_2 in E2. rewrite <-Hd in E2. apply not_elem_of_dom in E1. done.
+  Qed.
+
+  Lemma dom_kres_ctrs (A : senv) K t : dom A = dom K → dom (kres K t A) = dom (ctrs K t).
+  Proof.
+    intros Hd. rewrite dom_kres, dom_ctrs, Hd. apply set_eq. intros o.
+    rewrite elem_of_intersection, elem_of_dom_kth. split; [tauto|].
+    intros (h & Hh & Ht). split; [by eapply elem_of_dom_2|eauto].
+  Qed.
+
+  Lemma mproj_kenv A K t : dom A = dom K → mproj (kenv A K t) = kres K t A.
+  Proof. intros Hd. apply mproj_zip. by apply dom_kres_ctrs. Qed.
+
+  Lemma mctr_kenv A K t : dom A = dom K → mctr (kenv A K t) = ctrs K t.
+  Proof. intros Hd. apply mctr_zip. by apply dom_kres_ctrs. Qed.
+
+  Lemma dom_kenv A K t : dom A = dom K → dom (kenv A K t) = dom (kth K t).
+  Proof. intros Hd. rewrite <-dom_mproj, mproj_kenv by done. rewrite dom_kres, Hd.
+    apply set_eq. intros o. rewrite elem_of_intersection, elem_of_dom_kth. split; [tauto|].
+    intros (h & Hh & Ht). split; [by eapply elem_of_dom_2|eauto]. Qed.
+
+  (** An environment is the environment of thread t if its two parts are. *)
+  Lemma kenv_of A K t Ψ : dom A = dom K → mproj Ψ = kres K t A → mctr Ψ = ctrs K t → kenv A K t = Ψ.
+  Proof. intros Hd H1 H2. apply menv_ext; [by rewrite mproj_kenv|by rewrite mctr_kenv]. Qed.
+
+  Lemma lookup_kenv A K t o sx f :
+    kenv A K t !! o = Some (sx, f) ↔ kres K t A !! o = Some sx ∧ ctrs K t !! o = Some f.
+  Proof. unfold kenv. by rewrite map_lookup_zip_Some. Qed.
+
+  Lemma mpen_proj Ψ : mpen Ψ = fst <$> mproj Ψ.
+  Proof. unfold mpen, mproj. by rewrite <-map_fmap_compose. Qed.
+End kenv.

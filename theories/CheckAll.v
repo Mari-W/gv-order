@@ -6,7 +6,7 @@
 From GV Require Import types.Points types.Worlds static.Typing static.Conservativity static.Constants.
 From GV Require Import examples.ClientServer examples.Cycle examples.FreshBetween examples.FreshMany.
 From GV Require Import examples.FactoryEx examples.GrowRing relation.Relation relation.Adequacy.
-From GV Require Import cost.Forwarder cost.CostFund compat.Bind compat.LiveDF.
+From GV Require Import cost.Forwarder relation.MFund compat.Bind compat.LiveDF.
 From GV Require Import compat.ConnectP compat.PTerm static.Fundamental static.FundamentalProc.
 From GV Require Import examples.GuardEx examples.LFClose examples.LFCycle examples.LFFreshBetween.
 From GV Require Import examples.LFFreshMany examples.LFClientServer examples.LFClientServerSplit examples.LFFactoryEx examples.LFGrowRing.
@@ -87,11 +87,10 @@ Print Assumptions live_adequacy.
 (** cost/Forwarder.v *)
 Print Assumptions dead_thunk_rejected.
 Print Assumptions fw_ptyped.
-(** cost/CostFund.v *)
-Print Assumptions cost_fundamental.
-Print Assumptions fsem_of_cost.
+(** relation/MFund.v: the fundamental theorem of the one relation at mode Some N *)
+Print Assumptions typed_msem.
+Print Assumptions lf_thread.
 Print Assumptions typed_cr_tk.
-Print Assumptions fw_fsem.
 (** compat/Bind.v *)
 Print Assumptions Erel_bind.
 (** compat/LiveDF.v *)
@@ -217,13 +216,13 @@ Print Assumptions wf_iff_wellfounded.
     instantiation preserves typing over contractive contexts *)
 Print Assumptions unrN_sfuel.
 Print Assumptions sequiv_sinst.
-(** types/SessSub.v and fuel/FuelSub.v: session subtyping, payload
+(** types/SessSub.v and relation/MSub.v: session subtyping, payload
     credits with variance *)
 Print Assumptions ssub_trans.
 Print Assumptions ssub_dual.
 Print Assumptions ssub_df.
 Print Assumptions ssub_sinst.
-Print Assumptions Vfuel_crT.
+Print Assumptions Vm_crT.
 Print Assumptions typed_scontr.
 Print Assumptions typed_sinst.
 (** examples/SinstStuck.v: without contractive contexts instantiation

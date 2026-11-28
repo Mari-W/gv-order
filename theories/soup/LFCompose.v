@@ -23,7 +23,7 @@
 
 From stdpp Require Import relations.
 From GV Require Import soup.LFAdequacy.
-From GV Require Export soup.SoupCompose static.Fundamental cost.CostFund.
+From GV Require Export soup.SoupCompose static.Fundamental relation.MFund.
 From GV Require Import compat.Conv.
 
 (** ** Liftings at an interface *)
@@ -35,8 +35,8 @@ Proof.
   destruct a as [[C1 M1] K Wa], q as [C2 M2]. intros Hs Hq. unfold erase in Hq. simpl in Hq.
   injection Hq as -> HM. destruct (relabel_map M1 M2 (eq_sym HM)) as (f & g & H1 & H2).
   exists (LFState (C1, M2) (krelabel f K) Wa). split; [done|]. split; [done|].
-  destruct Hs as (HW & A & Π & U & Hsi). split; [done|]. exists A, Π, (U ∘ g).
-  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ _ f g H1 H2 Hsi).
+  destruct Hs as (HW & A & U & Hsi). split; [done|]. exists A, (U ∘ g).
+  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
 Qed.
 
 Lemma soup_lift N η W Σ T a q :
@@ -46,8 +46,8 @@ Proof.
   destruct a as [[C1 M1] K Wa], q as [C2 M2]. intros Hs Hq. unfold erase in Hq. simpl in Hq.
   injection Hq as -> HM. destruct (relabel_map M1 M2 (eq_sym HM)) as (f & g & H1 & H2).
   exists (LFState (C1, M2) (krelabel f K) Wa). split; [done|]. intros n.
-  destruct (Hs n) as (HW & A & Π & U & Hsi). split; [done|]. exists A, Π, (U ∘ g).
-  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ _ f g H1 H2 Hsi).
+  destruct (Hs n) as (HW & A & U & Hsi). split; [done|]. exists A, (U ∘ g).
+  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
 Qed.
 
 (** Thread identifiers shifted by k. *)
@@ -93,21 +93,21 @@ Proof.
   intros Hl1 Hl2 Hts Hf H12 H1C H2C HC HC1 HC2 n.
   destruct (Hl1 n) as ([[C1' M1] K1 V1] & He1 & Hs1).
   unfold erase in He1. simpl in He1. injection He1 as -> <-.
-  destruct Hs1 as (HV1 & A1 & Π1 & U1 & H1). simpl in HV1, H1.
+  destruct Hs1 as (HV1 & A1 & U1 & H1). simpl in HV1, H1.
   set (k := S (max_list (elements (dom M1)))).
   destruct (Hl2 V1 HV1 n) as ([[C2' M2'] K2' V2] & He2 & Hs2).
   unfold erase in He2. simpl in He2. injection He2 as -> <-.
   destruct (soup_lift1 N η V1 _ TUnit _ (C2, tshift k M2') n Hs2) as ([[C2'' M2] K2 V2'] & Hq & HWq & Hs2');
     [unfold erase; simpl; by rewrite soup_tshift|].
   simpl in Hq, HWq. injection Hq as -> ->. subst V2'.
-  destruct Hs2' as (HV2 & A2 & Π2 & U2 & H2). simpl in HV2, H2.
+  destruct Hs2' as (HV2 & A2 & U2 & H2). simpl in HV2, H2.
   assert (M1 ##ₘ tshift k M2') as HM.
   { apply tshift_disj. intros t Ht. subst k. apply Nat.lt_succ_r, max_list_elem_of_le.
     by apply elem_of_elements. }
   exists (LFState (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ tshift k M2') (K1 ∪ K2) V2). split.
   - unfold erase. simpl. by rewrite soup_union_c, soup_tshift.
-  - split; [simpl; by eapply wext_trans|]. eexists _, _, _.
-    eapply soup_connect; [exact (soup_invk_mono _ _ _ _ _ _ _ _ _ _ _ HV2 H1)|exact H2|exact Hts|done..].
+  - split; [simpl; by eapply wext_trans|]. eexists _, _.
+    eapply soup_connect; [exact (soup_invk_mono _ _ _ _ _ _ _ _ _ _ HV2 H1)|exact H2|exact Hts|done..].
 Qed.
 
 (** ** The judgment at a static world
@@ -160,35 +160,35 @@ Theorem lf_soup_term N η W Σ ΘB C0 t T :
   (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
   (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
      ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
-  (∀ n, t ∈ E[live]^W _ n⟦tenv_erase (tenv_ofk η Σ ∪ ΘB) ⊢ T⟧^∅) →
-  (∀ n, FuelT (Some N) n (te_sty <$> (tenv_ofk η Σ ∪ ΘB))
-          (tkenv (tenv_ofk η Σ ∪ ΘB)) t) →
+  (∀ n, Em live (Some (Some N)) n W (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
   lf_semk N η W Σ (C0, {[+ t +]}) T.
 Proof.
-  intros Hp HB HΣ Htk Hd He Hf n. exists (LFState (C0, {[0 := t]}) (kterm (tenv_ofk η Σ ∪ ΘB)) W).
+  intros Hp HB HΣ Htk Hd He n. exists (LFState (C0, {[0 := t]}) (kterm (tenv_ofk η Σ ∪ ΘB)) W).
   split.
   - unfold erase. simpl. by rewrite <-insert_empty, soup_insert, soup_empty, (left_id_L ∅ (⊎)).
-  - split; [apply wext_refl|]. eexists _, _, _. by apply soup_term.
+  - split; [apply wext_refl|]. eexists _, _. by apply soup_term.
 Qed.
 
-(** The thread of P-Term, typed at a finite N, in E[live],
-    by the term theorem on the derivation at N itself
-    ([live_fundamental_ranked]), whose creations take (gen-new). *)
-Lemma typed_live (EM : excluded_middle) W R N Θ t T c n :
-  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some N} t : T ▷ c → wmodels R W →
-  t ∈ E[live]^R _ n⟦tenv_erase Θ ⊢ T⟧^∅.
+(** The rule P-Term, given the thread in the one relation at mode
+    [Some N] at its tickets, at every ranked world R that models the
+    static world W and every level. *)
+Theorem lf_p_term_gen W N η Σ ΘB C0 t T :
+  tfree T →
+  (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
+  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
+  (∀ R, wmodels R W → wranked R → ∀ n,
+     Em live (Some (Some N)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
+  lf_sems N η W Σ (C0, {[+ t +]}) T.
 Proof.
-  intros HW Hty HR. pose proof (live_fundamental_ranked EM _ _ _ _ _ _ _ _ _ HW Hty HR ∅ ltac:(by intros u Hu)
-    n R ∅ Var (wext_refl _) (map_disjoint_empty_r _) eq_refl) as H.
-  rewrite subst_ids, map_union_empty in H.
-  assert (sf_den ∅ (∅, None) = ∅) as E.
-  { unfold sf_den. simpl. set_solver. }
-  rewrite E in H. apply (Erel_blind _ _ _ _ (ty_df T)); [apply ty_df_idem|].
-  refine (Erel_conv _ _ _ _ _ _ _ _ _ H). intros o. unfold tenv_erase, tenv_df. rewrite !lookup_fmap.
-  destruct (Θ !! o) as [te|]; constructor. split; [done|]. unfold seqv. simpl. rewrite sty_df_idem. apply sequiv_refl.
+  intros Hp HB HΣ Htk Hd Hth R HR Hr.
+  apply (lf_soup_term N η R Σ ΘB C0 t T); try done. by apply Hth.
 Qed.
 
-(** The rule P-Term: the premises of [p_term] at Some N, read at every ranked world R that models the static world W. *)
+(** The rule P-Term at Some N from the typing derivation: the thread is
+    in the one relation at every level of every model of W, every end at
+    its tickets ([lf_thread], relation/MFund.v). *)
 Theorem lf_p_term (EM : excluded_middle) W N η Σ ΘB C0 t T c :
   sworld_wf W → tfree T →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
@@ -198,10 +198,9 @@ Theorem lf_p_term (EM : excluded_middle) W N η Σ ΘB C0 t T c :
   tenv_ofk η Σ ∪ ΘB ; hc_empty ; [] ⊢^(∅, None) _{W,(Some N)} t : T ▷ c →
   lf_sems N η W Σ (C0, {[+ t +]}) T.
 Proof.
-  intros HW Hp HB HΣ Htk Hd Hty R HR _.
-  pose proof (fsem_of_cost _ _ _ _ _ _ Hty Hp) as Hf.
-  apply (lf_soup_term N η R Σ ΘB C0 t T); try done.
-  intros n. by eapply (typed_live EM W).
+  intros HW Hp HB HΣ Htk Hd Hty.
+  apply (lf_p_term_gen W N η Σ ΘB C0 t T); try done.
+  intros R HR _ n. exact (lf_thread EM W R N _ t T c HW Hty HR n).
 Qed.
 
 (** ** Adequacy at a static world

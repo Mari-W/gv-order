@@ -7,7 +7,7 @@
     acts on to its dual end. [idle_dual] is the step: S' ≈ dual S gives
     idle S ↔ idle S'. *)
 
-From GV Require Export fuel.Fuel types.Duality.
+From GV Require Export relation.Counters types.Duality.
 
 Lemma vdual_skip h : vdual h = HSkip ↔ h = HSkip.
 Proof. destruct h; done. Qed.

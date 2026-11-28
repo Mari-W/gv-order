@@ -4,11 +4,11 @@
         (∀ n, a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧) → no_free_divergence (erase (s_q a))
 
     The free steps of κ_L cost nothing, so the live relation reads them
-    inside the least fixpoint of one level. A thread in E[live] at a
+    inside the least fixpoint of one level. A thread in E at a
     positive level therefore admits no infinite sequence of
     administrative steps, its spawned children included, because O-Spawn
     reads the child at the parent's level inside the same fixpoint
-    ([Erel_tacc]). The τ steps of a soup replace one thread by smaller
+    ([Em_tacc]). The τ steps of a soup replace one thread by smaller
     ones and rename the others, so the multiset of the erased threads
     decreases in the multiset extension of the per-thread order
     ([mstep_acc]). The live process conjunct of LF is not needed. *)
@@ -19,31 +19,33 @@ From GV Require Export soup.SoupRun.
 (** The order [tRs] of one thread with its children and [admin_back]
     live in lockfree/TauThread.v. *)
 
-(** A thread in E[live] at a positive level, with its children, takes
+(** A thread in E at κ_L at a positive level, with its children, takes
     no infinite sequence of administrative steps. *)
-Lemma Erel_tacc n : ∀ W Θ T F e, Erel live n W Θ T F e → Acc tRs (cerase e).
+Lemma Em_tacc cm n : ∀ W Ψ T F d e, Em live cm n W Ψ T F d e → Acc tRs (cerase e).
 Proof.
-  apply (Erel_ind live n (λ W Θ T F e, Acc tRs (cerase e))).
-  intros W Θ T F e H. destruct (H W (wext_refl W)) as (_ & _ & Hsteps).
-  pose proof (proj1 (Esteps_iff _ _ _ _ _ _ _ _ _ _ _) Hsteps) as Hobl. clear H Hsteps.
+  apply (Em_ind live cm n (λ W Ψ T F d e, Acc tRs (cerase e))).
+  intros W Ψ T F d e H. destruct (H W (wext_refl W)) as (_ & _ & Hsteps).
+  pose proof (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) Hsteps) as Hobl. clear H Hsteps.
   constructor. intros y Hy.
   assert (∀ α x', tstep (cerase e) α x' → free_lbl α → Acc tRs (cerase x') ∧
             ∀ v, α = LSpawn v → Acc tRs (cerase (App v EUnit))) as Hall.
   { intros α x' Hst Hα.
-    destruct (admin_back e α x' (set_map ech (dom Θ)) Hst Hα) as (α0 & e0 & Hs0 & Hα0 & -> & Hn1 & Hsp).
+    destruct (admin_back e α x' (set_map ech (dom Ψ)) Hst Hα) as (α0 & e0 & Hs0 & Hα0 & -> & Hn1 & Hsp).
     pose proof (Hobl α0 e0 Hs0) as Ho.
-    destruct α0 as [| |c|v0|[| | | | |os]]; simpl in Hα0; try contradiction; cbn [Eobl] in Ho.
+    destruct α0 as [| |c|v0|[| | | | |os]]; simpl in Hα0; try contradiction; cbn [MEobl] in Ho.
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. by destruct (proj1 Ho eq_refl).
-    - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold o_new in Ho.
-      assert (cfresh c Θ) as Hcf.
-      { pose proof (Hn1 c eq_refl) as Hc. split; intros Hd; apply Hc; apply elem_of_map; [exists (EPos c)|exists (ENeg c)]; done. }
-      destruct (Ho Hcf) as (S & π & Wn & _ & HS).
+    - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_new in Ho.
+      assert (cfresh c (mproj Ψ)) as Hcf.
+      { pose proof (Hn1 c eq_refl) as Hc. unfold cfresh. rewrite !dom_mproj.
+        split; intros Hd; apply Hc; apply elem_of_map; [exists (EPos c)|exists (ENeg c)]; done. }
+      destruct (Ho Hcf) as (S & π & Wn & m1 & m2 & _ & _ & HS).
       by destruct (proj1 HS eq_refl).
-    - unfold o_spawn in Ho. destruct Ho as (ΘM & Θr & _ & _ & Hth & Hpar).
+    - unfold mo_spawn in Ho. destruct Ho as (ΨM & Ψr & _ & _ & Hth & Hpar).
       split; [by destruct (proj1 Hpar eq_refl)|].
       intros v -> . destruct (Hsp v eq_refl) as (v1 & [= <-] & ->).
-      destruct Hth as (eb & -> & _ & _ & Hb).
-      destruct (Hb W n ∅ EUnit ∅ (wext_refl W) ltac:(cbn; apply ole_refl) (map_disjoint_empty_r _) eq_refl) as [_ Hb2].
+      destruct Hth as (eb & -> & _ & _ & _ & Hb).
+      destruct (Hb W n ΨM ∅ EUnit ∅ (wext_refl W) ltac:(cbn; apply ole_refl) (map_disjoint_empty_r _) eq_refl
+                  eq_refl ltac:(destruct cm; [exact (ccall_refl _ _)|exact I])) as [_ Hb2].
       destruct (Hb2 eq_refl (conj eq_refl eq_refl)) as [_ Hacc].
       constructor. intros y' [(α' & x'' & _ & Hs' & ->)|(v' & x'' & Hs' & _)].
       + unfold cerase in Hs'. simpl in Hs'. fold cerase in Hs'.
@@ -55,8 +57,8 @@ Proof.
         apply tstep_inv in Hs' as [Hh|(f & e1 & e1' & Hf & Heq & -> & Hs1)]; [inversion Hh|].
         destruct f; simpl in Heq; try discriminate; injection Heq as <- <-;
           apply (val_no_tstep _ _ _ Hs1); simpl; rewrite ?is_val_emap; done.
-    - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold o_link in Ho.
-      destruct Ho as (o1 & o2 & S1 & S2 & x & _ & _ & _ & _ & _ & Hc). by destruct (proj1 Hc eq_refl). }
+    - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_link in Ho.
+      destruct Ho as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & _ & _ & _ & _ & _ & _ & Hc). by destruct (proj1 Hc eq_refl). }
   destruct Hy as [(α & x' & Hα & Hst & ->)|(v & x' & Hst & ->)].
   - by destruct (Hall α x' Hst Hα).
   - by apply (proj2 (Hall _ x' Hst I) v).
@@ -184,6 +186,6 @@ Proof.
   apply (padmin_acc (cmset (soup (s_q a').2))); [|done].
   apply mstep_acc. intros x Hx. unfold cmset in Hx. apply elem_of_gmultiset_map in Hx as (e & -> & He).
   apply elem_of_soup in He as [t Ht].
-  destruct Hsa' as (_ & A & Π & U & Hsi).
-  exact (Erel_tacc ozero (s_W a') _ _ _ e (s_rel Hsi t e Ht)).
+  destruct Hsa' as (_ & A & U & Hsi).
+  exact (Em_tacc _ ozero (s_W a') _ _ _ _ e (s_rel Hsi t e Ht)).
 Qed.
