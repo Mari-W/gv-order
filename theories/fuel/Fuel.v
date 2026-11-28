@@ -22,8 +22,10 @@
 
     Counters evolve by one update at every index. An action on o sets
     the counter of o back to its tickets and ticks every other counter of
-    the thread by one (truncated at 0). A send and a spawn hand the ends
-    of the value they move on with their counters minus one. New ends
+    the thread by one (truncated at 0). A send hands the ends of its
+    payload on with their counters minus one. A spawn moves the ends of
+    its value to the child at their current counters, unchanged, because
+    a spawn is no action. New ends
     start at their tickets m1 and m2, which the creation chooses with
     m1 + m2 ≤ N. A link moves no counter, and
     the counter of each linked end exceeds what the bound leaves the
