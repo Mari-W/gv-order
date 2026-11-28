@@ -531,15 +531,22 @@ def highlight_code(code, keywords):
 # process-typing.tex, and acyc, conserv, rankable, pairs and tk in def:creation
 # and def:proc-judgment. Blocks no part of the paper needs go to the supplement
 # (paper/supplement.tex).
+# Revision of 2026-11-28: every rule is in the body. The body states the
+# semantics (fig:reduction from sem-labels, sem-head, sem-ctx, sem-proc,
+# syn-csub), session types and payloads (fig:types), worlds with restriction
+# and the join lemma (fig:worlds from w-wf, w-ext), contexts, facts and side
+# conditions (fig:side from t-contexts, t-side), lowering (fig:lowering from
+# t-agecap), step costs (fig:term-rel from ct-costs), readiness
+# (def:readiness from rd), the process obligations (fig:proc-obl from
+# p-obls), the semantic judgments (def:sem-judgments from sj-all) and the
+# algorithmic rules (fig:alg-a, fig:alg-b, generated from alg-leaves,
+# alg-elim, alg-intro, alg-struct). syn-fends and syn-procs are stated in
+# words in def:rel-anatomy and def:runs, sem-props in def:df.
 APPENDIX = {
-    'syn-fends', 'syn-procs', 'syn-csub',
-    'sem-labels', 'sem-head', 'sem-ctx', 'sem-proc', 'sem-events', 'sem-props',
-    'ty-session', 'ty-dual', 'ty-equiv', 'ty-payload', 'w-wf', 'w-ext',
-    't-contexts', 't-side', 't-agecap',
-    # e-obl, fu, fu-obls, fv and soup: the body shows the one relation with its
-    # shaded counter parts (preview branch paper-merged-view).
-    'sr-ord', 'ct-costs', 'rd', 'p-obls', 'sj-all',
-    'alg-annot', 'alg-judgment', 'alg-leaves', 'alg-elim', 'alg-intro', 'alg-struct',
+    'sem-events',
+    'ty-dual', 'ty-equiv',
+    'sr-ord',
+    'alg-annot', 'alg-judgment',
 }
 SUPPLEMENT = {'t-consts', 't-lemmas', 'sr-reading', 'fu-vs', 'ty-kinds'}
 

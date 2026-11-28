@@ -1,6 +1,6 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at 689f10d3 by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at 8af02e19 by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
@@ -9,7 +9,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 | other | 1 |
 | simplified | 13 |
 | merged | 13 |
-| renamed | 52 |
+| renamed | 53 |
 | notation | 73 |
 
 ## Statements with no Rocq counterpart (other, 1)
@@ -46,9 +46,9 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note w.ext** (`swext`, `wext`). `swext` extends worlds of typing by their facts and `wext` worlds of the relation by their order. The map uses the order for both, as [[w-ext]] states.
 - **note w.ext** (`wmodels`, `wmodels_lt`). `wmodels` relates a world of typing to a world of the relation, which is consistent by its type. It asks the constants among the bases and each fact in the order of the larger world, which is ${\prec_W} \subseteq {\prec_{W'}}$ by `wmodels_lt`. The map writes this relation as $W \sqsubseteq W'$ with $\mathsf{cons}\,W'$.
 - **note E-New.pos** (`e_new`, `e_new_fld`). The two constructors e_new and e_new_fld are the two cases of the triple.
-- **note sp.delta** (`sp_pts`, `sp_dom`). The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\Delta$ states the three maps.
+- **note sp.delta** (`kenv`, `sp_pts`). The Rocq builds $\Theta_t$ as `kenv A K t` from the session types and points of `A` and the counters and tickets of `K`. `sp_pts` gives `A` the domain and the points of `K`.
 
-## Renamed (renamed, 52)
+## Renamed (renamed, 53)
 
 - **block ty-payload** (`payload_at`). The Rocq function `payload_at m T x` takes the number $n$ of binders as its argument $m$. The map writes $T[x\cdot\bar\iota]$, as the paper does, and keeps $m$ for tickets.
 - **block w-wf** (`sacyc`). $\mathsf{cons}$ is `sacyc`. A world is consistent exactly when its order has no cycle.
@@ -100,8 +100,9 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note Q-Recv.env** (`recv_env`). The Rocq calls $\mathsf{iface}$ `recv_env`.
 - **note Q-Link** (`q_close`, `q_select`, `q_branch`, `q_link`). Q-Close, Q-Select, Q-Branch and Q-Link are the clauses `q_close`, `q_select`, `q_branch` and `q_link`, shown as the term obligations they repeat.
 - **note sp.hold** (`hold`). $K$ maps an end to a record `hold` of thread, point, counter and tickets, shown as a tuple in $\mathbb{N} \times \mathsf{Point} \times \mathbb{N} \times \mathbb{N}$.
-- **note sp.own** (`soup_consistent`). $\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts` and `sp_dom`, which $\Delta : K$ states.
+- **note sp.own** (`soup_consistent`). $\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts`, which $A : K$ states.
 - **note new.wf** (`new_ok`). $\mathsf{wf}$ is `well_founded` of the Rocq standard library, which `new_ok` applies to `new_step C`.
+- **note sem.frames** (`frame`, `fill_frame`). The constructors `FAppL`, `FAppR`, `FPairL`, `FPairR`, `FLetU`, `FLetP`, `FInj`, `FCase` and `FOp` of `frame` are written as terms with a hole, and `fill_frame f e` as $f[e]$.
 
 ## Notation (notation, 73)
 

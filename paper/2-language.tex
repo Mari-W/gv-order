@@ -14,9 +14,10 @@
 % PAR: processes (C, E), restricted channels, threads with names, the scheduler after its creations and spawns as a process with six restricted channels and seven threads | example: ex-milner | figure/rule: fig:syntax, def:runs | map: syn-procs, sem-events
 % PAR: smallest process, two threads close one channel, listing in the appendix | example: ex-close | figure/rule: app:ex-close | map: syn-procs, sem-proc
 % PAR: events name the threads of a step, closed steps, runs, maximal and weakly fair runs, pending threads | example: - | figure/rule: def:runs | map: sem-events
+\input{figures/reduction}
 \begin{definition}[Steps and runs \rocq{istep} \rocq{maximal} \rocq{wfair}]
 \label{def:runs}
-Processes step as in \cref{app:sem-proc}.
+Processes step as in \cref{fig:reduction}.
 \begin{itemize}
   \item A step $\proc \xrightarrow{ev} \proc'$ has an event $ev$, which records the threads $\mathsf{parts}(ev)$ that take part and their labels (\cref{app:sem-events}).
   \item The event is internal unless a thread offers an action on a free channel to the environment. A closed step $\proc \to \proc'$ has an internal event.
@@ -38,7 +39,7 @@ $(C, \{\tm_1, \ldots, \tm_n\})$ is the process whose threads $\tm_1, \ldots, \tm
   \lfree\,\proc &\iff \text{each maximal weakly fair run } \proc_0 \proc_1 \ldots \text{ of } \proc \text{ has} \\
   &\qquad \forall i, t.\ t \text{ pending in } \proc_i \Rightarrow \exists j \geq i.\ t \in \mathsf{parts}(ev_j)
 \end{align*}
-Runs, pending threads and $\mathsf{parts}$ are those of \cref{def:runs} (\cref{app:sem-events,app:sem-props}).
+Runs, pending threads and $\mathsf{parts}$ are those of \cref{def:runs} (\cref{app:sem-events}).
 \end{definition}
 % GAP: sem-props shows the deadlocking reversed cycle only in its breaks text, no map example with a listing for a deadlocked process (the scheduler with A_1 reversed is a candidate)
 

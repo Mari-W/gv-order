@@ -1,0 +1,26 @@
+% Lowering credits by a cost. From map block t-agecap (static/Contexts.v,
+% tage, lage, thage; the map records the renaming to Lower-*).
+\begin{figure}[tbp]
+  \small
+  \judghead{Lowering by a cost}{\lf{\ty - c}}
+  \begin{rules}
+    \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - c = \ty}}
+    \and
+    \infer*[lab=Lower-Credit]{c \leq a}{\lf{\sty_x^{a,m} - c = \sty_x^{a - c,m}}}
+    \and
+    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m} - c = \sty_x^{\max(a - c, 0),m}}}
+    \and
+    \infer*[lab=Lower-Arr]{c \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - c = (\ty \tymultimap \tyB)^{a - c}}}
+  \end{rules}
+  \[
+    \lf{(\ty_1 \tyotimes \ty_2) - c = (\ty_1 - c) \tyotimes (\ty_2 - c)} \qquad
+    \lf{(\ty_1 \tyoplus \ty_2) - c = (\ty_1 - c) \tyoplus (\ty_2 - c)}
+  \]
+  \[
+    \lf{(\tyexists^{l}\bar\iota.\,C.\,\ty) - c = \tyexists^{l}\bar\iota.\,C.\,(\ty - c)}
+  \]
+  \figrule
+  \Description{Rules that lower the credits of a type by a cost.}
+  \caption{Lowering, under \cref{conv:lf}. $\ty - c$ lowers the credit of each end and closure in $\ty$ by $c$ and is defined only when each end with $\sty \not\doteq \Skip$ and each closure has credit at least $c$. An end with $\sty \doteq \Skip$ has no action left, and its credit is truncated at $0$. $\lenv - c$ lowers each entry of $\lenv$ and asks $a \leq m$ of each end $\eo{} : \sty_x^{a,m}$.}
+  \label{fig:lowering}
+\end{figure}

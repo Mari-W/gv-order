@@ -1,0 +1,52 @@
+% Labels, head steps, evaluation frames and process steps. From map blocks
+% sem-labels, sem-head, sem-ctx, sem-proc and syn-csub (lang/Semantics.v,
+% head_step, tstep, frame, frame_val; lang/Process.v, istep). The events of
+% the process steps are left to app:sem-events. The frame grammar spells
+% out frame and frame_val.
+\begin{figure}[tbp]
+  \small
+  \judghead{Labels and evaluation frames}{\ell \quad \sigma \quad f}
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \ell & ::= & \beta \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \sigma \qquad
+    \sigma \ ::= \ \eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid \eo{} \lhd i \mid \eo{} \rhd i \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\} \\[2pt]
+    f & ::= & [\,]\,\tm \mid \val\,[\,] \mid \tpair{[\,]}{\tm} \mid \tpair{\val}{[\,]} \mid \tletu{[\,]}{\tm} \\
+      & \mid & \tletp{\vr{}}{\vrB{}}{[\,]}{\tm}
+          \mid \tinj_i\,[\,] \mid \tcasee{[\,]}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \cst{}\,[\,]
+  \end{array}
+  \]
+  \judghead{Term steps}{\tm \xrightarrow{\ell} \tm'}
+  \[
+  \begin{array}{@{}l@{\qquad}l@{}}
+    (\tlam{\vr{}}{\tm})\,\val \xrightarrow{\beta} \tm[\val/\vr{}] & \tforce\,\tbox{\tmB{}}{\tm} \xrightarrow{\tforce} \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \\
+    \tletu{\tunit}{\tm} \xrightarrow{\beta} \tm & \tnew \xrightarrow{\tnew\,\ch{}} \tpair{\ch{}^{+}}{\ch{}^{-}} \\
+    \tletp{\vr{}}{\vrB{}}{\tpair{\val_1}{\val_2}}{\tm} \xrightarrow{\beta} \tm[\val_1/\vr{}, \val_2/\vrB{}] & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\
+    \tcasee{(\tinj_i\,\val)}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \xrightarrow{\beta} \tm_i[\val/\vr{}] & \tlink\,\tpair{\eo{}_1}{\eo{}_2} \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tunit \\
+    \tsend\,\tpair{\val}{\eo{}} \xrightarrow{\eo{}!\val} \eo{} \qquad \trecv\,\eo{} \xrightarrow{\eo{}?\val} \tpair{\val}{\eo{}} & \tclose\,\eo{} \xrightarrow{\eo{}\,\mathsf{end}} \tunit \\
+    \tselect_i\,\eo{} \xrightarrow{\eo{} \lhd i} \eo{} \qquad \tbranch\,\eo{} \xrightarrow{\eo{} \rhd i} \tinj_i\,\eo{} &
+    \tm \xrightarrow{\ell} \tm' \ \Rightarrow\ f[\tm] \xrightarrow{\ell} f[\tm'] \quad \textsf{(T-Act-Ctx)}
+  \end{array}
+  \]
+  \judghead{Process steps}{\proc \longrightarrow \proc'}
+  \[
+  \begin{array}{@{}l@{\ \ }l@{\ \ \Longrightarrow\ \ }l@{}}
+    \textsf{P-Act-Beta} & E(i) \xrightarrow{\ell} \tm',\ \ell \in \{\beta, \tforce\} & (C, E[i \mapsto \tm']) \\
+    \textsf{P-Act-New} & E(i) \xrightarrow{\tnew\,\ch{}} \tm',\ \ch{} \notin C \cup \chans(E) & (C \cup \{\ch{}\}, E[i \mapsto \tm']) \\
+    \textsf{P-Act-Spawn} & E(i) \xrightarrow{\tspawn\,\val} \tm',\ j \notin \mathrm{dom}\,E & (C, E[i \mapsto \tm'][j \mapsto \val\,\tunit]) \\
+    \textsf{P-Act-Msg} & E(i) \xrightarrow{\eo{}!\val} \tm',\ E(j) \xrightarrow{\dual{\eo{}}?\val} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
+    \textsf{P-Act-Close} & E(i) \xrightarrow{\eo{}\,\mathsf{end}} \tm',\ E(j) \xrightarrow{\dual{\eo{}}\,\mathsf{end}} \tm'',\ i \neq j,\ \ech\,\eo{} \in C & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm'][j \mapsto \tm'']) \\
+    \textsf{P-Act-Choice} & E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
+    \textsf{P-Act-Link} & E(i) \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tm',\ \ech\,\eo{}_1 \in C & (C \setminus \{\ech\,\eo{}_1\}, \csub_{\eo{}_1,\eo{}_2} \circ E[i \mapsto \tm']) \\
+    \textsf{P-Act-Session} & E(i) \xrightarrow{\sigma} \tm',\ \mathsf{subj}\,\sigma \cap C = \varnothing & (C \setminus \mathsf{sentc}\,\sigma, E[i \mapsto \tm'])
+  \end{array}
+  \]
+  \[
+    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \eo{}_2 \text{ if } \eo{} = \dual{\eo{}_1} \qquad
+    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \dual{\eo{}_2} \text{ if } \eo{} = \eo{}_1 \qquad
+    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \eo{} \text{ otherwise}
+  \]
+  \figrule
+  \Description{Labels, evaluation frames, the head steps of terms, their lifting through frames, and the steps of processes.}
+  \caption{Semantics of \OurLang\ for a process $\proc = (C, E)$. A frame $f$ never sits under $\lambda$ or $!$, $\val$ ranges over values and $\cst{}$ over constants. $\trecv\,\eo{}$ has a step for each value $\val$, and $\tbranch\,\eo{}$ one for each $i$. $\chans(E)$ is the set of channels of the ends in the threads of $E$, $\mathsf{subj}\,\sigma$ the set of channels of the ends $\sigma$ acts on, and $\mathsf{sentc}\,\sigma$ the set of channels of the ends in the payload $\val$ of a send $\sigma = \eo{}!\val$, empty for other labels. A link renames the other ends of the threads by $\csub_{\eo{}_1,\eo{}_2}$, applied to each end of each thread. P-Act-Session offers an action on a channel that is not restricted to the environment. Each step has an event that records its threads (\cref{app:sem-events}).}
+  \label{fig:reduction}
+\end{figure}

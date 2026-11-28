@@ -56,6 +56,7 @@ An end with $\sty \doteq \Skip$ has no action left, and no thread acts on it. Ev
 \end{definition}
 
 % PAR: worked example, the cycle at N = 4, two tickets per end, closing c costs one, the credit of d falls from 2 to 1 and so does its counter | example: ex-cycle | figure/rule: fig:lf-example | map: t-lf-counters, t-agecap
+\input{figures/lowering}
 \begin{example}[Cycle at $N = 4$ \rocq{cy_lock_free}]
 \label{ex:cycle}
 \input{gen/examples/ex-cycle}
@@ -88,7 +89,7 @@ Let every credit, cost and ticket in $\lenv$ and $\ty$ be $\infty$. Then $\cGamm
 \begin{gather*}
   \ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)
 \end{gather*}
-$\ranked\,W$ implies $\cons\,W$ (\cref{app:w-wf}). At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where \cref{sec:typing,sec:relation} read $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
+$\ranked\,W$ implies $\cons\,W$. At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where \cref{sec:typing,sec:relation} read $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
 \end{definition}
 % PAR: the scheduler's world is ranked, ranks read the field label first | example: ex-milner | figure/rule: fig:world-example | map: t-lf-wf
 % PAR: they differ only on infinite worlds | example: ex-forkjoin | figure/rule: def:ranked | map: w-wf
@@ -147,7 +148,7 @@ Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and t
 \[
   \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \proc \in \LFrel{N,W'}{\ix}{\senv}{\ty}
 \]
-The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen at each $\ix$ (\cref{app:syn-procs}).
+The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen at each $\ix$ (\cref{def:runs}).
 \end{definition}
 
 % PAR: lock-free composition of two components at own worlds | example: ex-cs-split | figure/rule: thm:lf-compose | map: th-compose, w-ext

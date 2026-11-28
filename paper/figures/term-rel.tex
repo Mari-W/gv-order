@@ -27,9 +27,17 @@
   \[
     \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
   \]
+  \judghead{Step costs}{\kappa(\ell)}
+  \[
+  \begin{array}{@{}l@{\quad}cccccc@{}}
+    \ell & \beta & \tforce & \tnew,\ \tspawn & \tlink & \tsend,\ \tselect,\ \tclose & \trecv,\ \tbranch \\ \hline
+    \kappa_{DF}(\ell) & 1 & 1 & 1 & 0 & 0 & 1 \\
+    \lf{\kappa_L(\ell)} & \lf{0} & \lf{1} & \lf{0} & \lf{0} & \lf{1} & \lf{1}
+  \end{array}
+  \]
   \figrule
   \Description{Inference rules for the term relation, the reading of a successor at a cost, and the counters of a step.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}. Each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\cTheta - 1$ and $\varepsilon - 1$ as in \cref{conv:lf}. Its premise $\spare(\cTheta, \varepsilon)$ says that these ends and the cost bound can spare that step, so the lowering is defined. An end with $\sty \doteq \Skip$ has no action left and needs no spare step. The end $\eo{}$ that the step acts on gets its tickets $m$ back as credit. $\kappa_L$ charges $1$ for $\tforce$ and each session action other than $\tlink$, and $0$ for $\beta$, $\tnew$, $\tspawn$ and $\tlink$. The obligations are in \cref{fig:term-obl}.}
+  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, and $\kappa = \kappa_{DF}$. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}. Each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\cTheta - 1$ and $\varepsilon - 1$ as in \cref{conv:lf}. Its premise $\spare(\cTheta, \varepsilon)$ says that these ends and the cost bound can spare that step, so the lowering is defined. An end with $\sty \doteq \Skip$ has no action left and needs no spare step. The end $\eo{}$ that the step acts on gets its tickets $m$ back as credit. The obligations are in \cref{fig:term-obl}.}
   \label{fig:term-rel}
 \end{figure}
 

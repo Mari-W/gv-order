@@ -27,7 +27,7 @@ with the components
   \lf{$N$} & \lf{bound on the tickets of the two ends of a channel, the bound of the typing judgment}
 \end{tabular}
 \end{center}
-The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$ (\cref{app:syn-fends}). $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V and E are one relation whose shaded part is absent in the deadlock-free instance, which reads only the session types and points of $\cTheta$. P reads V of the deadlock-free instance.
+The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V and E are one relation whose shaded part is absent in the deadlock-free instance, which reads only the session types and points of $\cTheta$. P reads V of the deadlock-free instance.
 \end{definition}
 
 \subsection{Values}
@@ -44,21 +44,34 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 \label{sec:term-rel}
 
 % PAR: readiness, a stuck term offers only ends whose points lie below the dual points of the rest and F, A_1 waiting on d_1 | example: ex-milner | figure/rule: def:readiness | map: rd
-\begin{definition}[Readiness \rocq{ready_t} \rocq{ready_p}]
+\begin{definition}[Readiness \rocq{ready_t} \rocq{ready_p} \rocq{below_rest} \rocq{above_offered}]
 \label{def:readiness}
-A term or process offers an end when it can take a session step on that end. A term is stable when each of its steps is a session action.
-$\ready_W(\cTheta \mid F, t)$ holds when $t$ is not stable or one of the following holds (\cref{app:rd}).
-\begin{itemize}
-  \item $t$ is a value.
-  \item $t$ offers an end of $\cTheta$ and is at a link.
-  \item $t$ offers an end of $\cTheta$, and the point of each end of $\cTheta$ it offers lies below, in $\ordW$, the dual point of each end of $\cTheta$ it does not offer and each point of $F$.
-\end{itemize}
-A process is stable when it has no internal step, and $\ready_W(\senv, \proc)$ holds when $\proc$ is not stable or one of the following holds.
-\begin{itemize}
-  \item $\proc$ is at a link.
-  \item $\proc$ is terminated and $\senv$ is empty.
-  \item $\proc$ offers an end of $\senv$, and each end of $\senv$ that $\proc$ does not offer has below its dual point, in $\ordW$, the point of an end of $\senv$ that $\proc$ offers.
-\end{itemize}
+Readiness of a term $t$ holding $\cTheta$ under the future $F$, and of a process $\proc$ with interface $\senv$, in the world $W$, is
+\[
+\begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+  \ready_W(\cTheta \mid F, t) & \iff & \stable\,t \Rightarrow \textsf{value} \land (\atlink\,t \lor \textsf{below}) \\
+  \textsf{value} & \iff & \cTheta|_{\offered\,t} = \varnothing \Rightarrow t \in \mathsf{Val} \\
+  \textsf{below} & \iff & \cTheta|_{\offered\,t} \ordW \dual{\cTheta \setminus \offered\,t} \cup F \\[1ex]
+  \ready_W(\senv, \proc) & \iff & \stable\,\proc \Rightarrow \atlink\,\proc \lor (\textsf{done} \land \textsf{above}) \\
+  \textsf{done} & \iff & \senv|_{\offered\,\proc} = \varnothing \Rightarrow \terminated\,\proc \\
+  \textsf{above} & \iff & \forall y \in \dual{\senv \setminus \offered\,\proc}.\ \exists x \in \senv|_{\offered\,\proc}.\ x \ordW y
+\end{array}
+\]
+with the following symbols.
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\quad}p{0.7\linewidth}@{}}
+  $\stable\,t$ & each step $t \xrightarrow{\ell} t'$ has a session label $\ell = \sigma$ (\cref{fig:reduction}) \\
+  $\stable\,\proc$ & $\proc$ has no internal step \\
+  $\offered\,t$, $\offered\,\proc$ & the ends of $\cTheta$ or $\senv$ that a session step of $t$ or $\proc$ acts on, both ends for a link \\
+  $\atlink\,t$, $\atlink\,\proc$ & $t$ or $\proc$ has a step with a link label ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
+  $\cTheta|_{O}$ & the set of points of the ends of $\cTheta$ in $O$ \\
+  $\dual{\cTheta \setminus O}$ & the set of dual points of the ends of $\cTheta$ not in $O$ \\
+  $A \ordW B$ & $x \ordW y$ for each $x \in A$ and each $y \in B$ \\
+  $\terminated\,\proc$ & $\proc$ is terminated (\cref{def:df})
+\end{tabular}
+\end{center}
+A term that is not stable is ready. A stable term is ready when it is a value or offers an end of $\cTheta$ (\textsf{value}), and it is at a link or the point of each end it offers lies below the dual point of each end it does not offer and below each point of $F$ (\textsf{below}). A process that is not stable is ready. A stable process is ready when it is at a link, or when it is terminated if it offers no end of $\senv$ (\textsf{done}) and each end of $\senv$ it does not offer has below its dual point the point of an end it offers (\textsf{above}). Restricted channels have no points.
 \end{definition}
 
 % PAR: term relation, stop, ready, step, least fixpoint, each extension of the world | example: ex-milner | figure/rule: fig:term-rel | map: e-rel
@@ -70,7 +83,7 @@ A process is stable when it has no internal step, and $\ready_W(\senv, \proc)$ h
 
 \begin{lemma}[Bind \rocq{Erel_bind}]
 \label{lem:bind}
-Let $f$ be an evaluation frame (\cref{app:sem-ctx}). If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $f[v] \in \Erel{W'}{\ixs}{\cTheta_v \cup \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $f[\tm] \in \Erel{W}{\ix}{\cTheta_1 \cup \cTheta_2}{\tyB}{F}$.
+Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $f[v] \in \Erel{W'}{\ixs}{\cTheta_v \cup \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $f[\tm] \in \Erel{W}{\ix}{\cTheta_1 \cup \cTheta_2}{\tyB}{F}$.
 \end{lemma}
 
 \subsection{Processes}
@@ -86,7 +99,7 @@ Let $\proc = (C, E)$ exchange a message with its environment on an end of its in
   \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv, \senv_e, \cTheta_e)$.
   \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface $\mathsf{iface}(\senv', \cTheta_2)$.
 \end{itemize}
-The formulas are in \cref{app:p-obls}.
+The formulas are in \cref{fig:proc-obl}.
 \end{definition}
 \input{figures/proc-obl}
 
@@ -101,7 +114,7 @@ The formulas are in \cref{app:p-obls}.
 \begin{itemize}
   \item $\gamma \in G^{W}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$: $\gamma$ substitutes for each variable of $\lenv$ a value in $V$ at its type, and these values own $\cTheta'$.
   \item $|\lenv|$: the ends of $\lenv$.
-  \item $\mathsf{den}_Y(F)$ is the finite set of points that $F$ stands for when the finite set $Y$ of points above $u$ stands for its part $\up{u}$ (\cref{app:sj-all}).
+  \item $\mathsf{den}_Y(F) = (X \cap \Point) \cup Y$ for $F = X \cup \up{u}$ (\cref{fig:side}) is the finite set of points that $F$ stands for when the finite set $Y$ of points above $u$ stands for its part $\up{u}$. The bounds in $X$ stand for no point.
 \end{itemize}
 \end{definition}
 

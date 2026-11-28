@@ -1,0 +1,26 @@
+% The algorithmic rules, generated from map blocks alg-leaves, alg-elim,
+% alg-intro and alg-struct (gen/defs.tex). Annotated terms and the split of
+% the judgment (alg-annot, alg-judgment) are in the appendix.
+\begin{figure}[tbp]
+  \small
+  \judghead{Leaves and creation}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \Rightarrow \ty \eff{\varepsilon}}
+  \mapfit{\mapblock{alg-leaves}}
+  \judghead{Application, pairs and let}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \mathrel{d} \ty \eff{\varepsilon}}
+  \mapfit{\mapblock{alg-elim}}
+  \figrule
+  \Description{Algorithmic rules for leaves, creation, application, pairs and let.}
+  \caption{Algorithmic typing, synthesis for leaves and creation, and the eliminations, under \cref{def:algo}. The leaves synthesize the types of \cref{fig:typing-core,fig:typing-rest} with the same premises, and $\tnew$ the type of \ruleref{E-New} at the base or field and constraint its annotation names. A let reads the mode $d \in \{\Rightarrow, \Leftarrow\}$ of its conclusion.}
+  \label{fig:alg-a}
+\end{figure}
+
+\begin{figure}[tbp]
+  \small
+  \judghead{Checked forms, constants, force and annotations}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \mathrel{d} \ty \eff{\varepsilon}}
+  \mapfit{\mapblock{alg-intro}}
+  \medskip
+  \mapfit{\mapblock{alg-struct}}
+  \figrule
+  \Description{Algorithmic rules for the checked forms, the constants, force and the annotation rules.}
+  \caption{Algorithmic typing, the checked forms and the remaining rules, under \cref{def:algo}. A $\lambda$, an injection, a case and a box are only checked, and Chk-Box checks the body once at fresh session variables $\bar\zeta$. Syn-Op stands for one rule per constant $k$, with the premises $\mathsf{prem}_k$ and the result $\mathsf{res}_k$ of its declarative rule\lf{ and the cost $\varepsilon_k$}.}
+  \label{fig:alg-b}
+\end{figure}
