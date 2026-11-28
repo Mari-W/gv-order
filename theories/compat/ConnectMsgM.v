@@ -71,6 +71,23 @@ Section msg_m.
     apply cnt_intro. intros N Ecm. pose proof (cnt_elim _ _ _ Ecm Hcnt) as (Hhop & Hext & Hwo & Hwe).
     pose proof (cnt_elim _ _ _ Ecm (proj2 Hm)) as (Hcut & W1 & WC & W2 & WD).
     intros c en en' Hc_ He2. assert (c ∈ dom Ψout) as Dc by (by eapply elem_of_dom_2).
+    apply lookup_union_Some_raw in He2 as [He2|[NE He2]].
+    2:{ (* both ends of a channel arrive *)
+      assert (edual c ∈ dom Ψout) as Dd by (by eapply elem_of_dom_2).
+      apply dout in Dc as [Dc|Dc].
+      - exfalso. apply elem_of_dom in Dc as [e1 E1]. destruct (Lv _ _ E1) as [F1 _].
+        apply dout in Dd as [Dd|Dd].
+        + apply elem_of_dom in Dd as [e2 E2]. destruct (Lv _ _ E2) as [F2 _].
+          apply (pfree_1C _ _ _ _ _ _ Hc c); rewrite <-mproj_union, dom_mproj; by eapply elem_of_dom_2.
+        + apply HΘe in Dd. rewrite ech_edual in Dd. destruct (not_c1 c Dd) as (N1 & NC & _).
+          apply elem_of_dom_2 in F1. rewrite dom_union_L in F1. set_solver.
+      - apply (Hext c en en' Dc Hc_). apply lookup_union_Some_raw. right. split; [|done].
+        apply not_elem_of_dom. intros Hin. assert (edual c ∈ dom Σe) as Hs by (by rewrite <-Hpe, dom_mproj).
+        destruct Hss as (_ & Hs2 & _). apply Hs2 in Hs as [_ Hn]. apply Hn.
+        apply dout in Dd as [Dd|Dd]; [|done]. exfalso.
+        apply elem_of_dom in Dd as [e2 E2]. destruct (Lv _ _ E2) as [F2 _].
+        apply HΘe in Dc. destruct (not_c1d c Dc) as (N1 & NC & _).
+        apply elem_of_dom_2 in F2. rewrite dom_union_L in F2. set_solver. }
     apply lookup_insert_Some in He2 as [[Ec _]|[Nc He2]].
     - apply edual_inj in Ec. subst c. exfalso. apply dout in Dc as [Dc|Dc].
       + apply elem_of_dom in Dc as [? Dc]. by destruct (Lv _ _ Dc) as [_ []].
@@ -148,7 +165,7 @@ Section msg_m.
           destruct (not_c1d c Hc1) as (_ & _ & N2 & ND). destruct H2' as [E|[?|?]]; [|done|done].
           apply edual_inj in E. subst. by apply NoC1.
         * apply mpair_sym. apply (Hext (edual c) en' en); [exact Dd|done|].
-          by rewrite edual_edual.
+          rewrite edual_edual. by apply lookup_union_Some_l.
   Qed.
 
   (** The composite's interface holds views of the entries of the two

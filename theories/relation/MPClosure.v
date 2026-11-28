@@ -259,11 +259,13 @@ Section mle.
 
   Lemma mrecv_ok_mle N Ψ Ψ' Ψin : mle Ψ Ψ' → mrecv_ok N Ψ' Ψin → mrecv_ok N Ψ Ψin.
   Proof.
-    intros H Hr o en en' Ho Hd. pose proof (H (edual o)) as Hu.
-    rewrite Hd in Hu. inversion Hu as [a b (B1 & B2 & B3) Ea Eb|]. subst a.
-    destruct (Hr o en b Ho (eq_sym Eb)) as [C1 C2]. split.
-    - eapply tsum_ok_mono; [apply fle_refl|exact B3|exact C1].
-    - by rewrite B1.
+    intros H Hr o en en' Ho Hd. apply lookup_union_Some_raw in Hd as [Hd|[Nd Hd]].
+    - pose proof (H (edual o)) as Hu. rewrite Hd in Hu. inversion Hu as [a b (B1 & B2 & B3) Ea Eb|]. subst a.
+      destruct (Hr o en b Ho ltac:(by apply lookup_union_Some_l)) as [C1 C2]. split.
+      + eapply tsum_ok_mono; [apply fle_refl|exact B3|exact C1].
+      + by rewrite B1.
+    - apply (Hr o en en' Ho). apply lookup_union_Some_raw. right. split; [|done].
+      apply not_elem_of_dom. rewrite <-(mle_dom _ _ H). by apply not_elem_of_dom.
   Qed.
 
   Lemma mixfit_mle N en en1 en' : eleq en en1 → mixfit N en en' → mixfit N en1 en'.

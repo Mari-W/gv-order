@@ -7,12 +7,14 @@
 From GV Require Export compat.ConnectCross compat.ConnectLink.
 
 Section tau.
-  Context (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel).
-  Context (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : proc) (CC : cctx κ n W1 T X1 X2 Σ1 ΣC Σ2 ΣD q1 q2).
+  Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
+  Context (Ψ1 ΨC Ψ2 ΨD : menv) (q1 q2 : proc) (CC : cctx κ cm n W1 T X1 X2 Ψ1 ΨC Ψ2 ΨD q1 q2).
+  Local Abbreviation Σ1 := (mproj Ψ1).
+  Local Abbreviation ΣC := (mproj ΨC).
+  Local Abbreviation Σ2 := (mproj Ψ2).
+  Local Abbreviation ΣD := (mproj ΨD).
   Let HT := cc_HT CC. Let Hc := cc_Hc CC.
-  Let H1 := cc_H1 CC. Let H2 := cc_H2 CC. Let L := cc_L CC.
-  Let X1P := cc_X1P CC. Let X2P := cc_X2P CC. Let HP1 := cc_HP1 CC. Let HP2 := cc_HP2 CC.
-  Let G1 := cc_G1 CC. Let G2 := cc_G2 CC.
+  Let H1 := cc_H1 CC. Let H2 := cc_H2 CC.
   Local Abbreviation K := (chans_of ΣC).
   Local Abbreviation pc := (pconn q1 q2 K).
 
@@ -30,11 +32,12 @@ Section tau.
     soup M1 = q1.2 → M1 !! i = Some e → M1 !! j = Some f →
     tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∉ q1.1 → False.
   Proof.
-    intros HM1 Hi Hj He Hf Hn. destruct H1 as (_ & _ & HP).
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q1.1, M1) i (SClose o) (q1.1 ∖ ∅, <[i := e']> M1) o (Hq1e M1 HM1))
+    intros HM1 Hi Hj He Hf Hn. pose proof (MPclauses_shape _ _ _ _ _ _ _ _ _ _ H1) as (_ & _ & HP).
+    destruct (HP (q1.1, M1) i (SClose o) (q1.1 ∖ ∅, <[i := e']> M1) o (Hq1e M1 HM1))
       as (S0 & x & La & _); [by eapply p_act_session; [eassumption|eassumption|simpl; cc_set_solver]|done|].
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q1.1, M1) j (SClose (edual o)) (q1.1 ∖ ∅, <[j := f']> M1) (edual o) (Hq1e M1 HM1))
+    destruct (HP (q1.1, M1) j (SClose (edual o)) (q1.1 ∖ ∅, <[j := f']> M1) (edual o) (Hq1e M1 HM1))
       as (S0' & x' & La' & _); [by eapply p_act_session; [eassumption|eassumption|simpl; rewrite ech_edual; cc_set_solver]|done|].
+    rewrite mproj_union in La, La'.
     apply (pfree_1C _ _ _ _ _ _ Hc o); by eapply elem_of_dom_2.
   Qed.
 
@@ -42,19 +45,21 @@ Section tau.
     soup M2 = q2.2 → M2 !! i = Some e → M2 !! j = Some f →
     tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∉ q2.1 → False.
   Proof.
-    intros HM2 Hi Hj He Hf Hn. destruct H2 as (_ & _ & HP).
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q2.1, M2) i (SClose o) (q2.1 ∖ ∅, <[i := e']> M2) o (Hq2e M2 HM2))
+    intros HM2 Hi Hj He Hf Hn. pose proof (MPclauses_shape _ _ _ _ _ _ _ _ _ _ H2) as (_ & _ & HP).
+    destruct (HP (q2.1, M2) i (SClose o) (q2.1 ∖ ∅, <[i := e']> M2) o (Hq2e M2 HM2))
       as (S0 & x & La & _); [by eapply p_act_session; [eassumption|eassumption|simpl; cc_set_solver]|done|].
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q2.1, M2) j (SClose (edual o)) (q2.1 ∖ ∅, <[j := f']> M2) (edual o) (Hq2e M2 HM2))
+    destruct (HP (q2.1, M2) j (SClose (edual o)) (q2.1 ∖ ∅, <[j := f']> M2) (edual o) (Hq2e M2 HM2))
       as (S0' & x' & La' & _); [by eapply p_act_session; [eassumption|eassumption|simpl; rewrite ech_edual; cc_set_solver]|done|].
+    rewrite mproj_union in La, La'.
     apply (pfree_1C _ _ _ _ _ _ (conn_sym _ _ _ _ _ _ Hc) o); by eapply elem_of_dom_2.
   Qed.
 
   Local Ltac side1 i Hi := match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ _ _ H) as [Hi|Hi] end.
 
   (** Every τ step of the composite. *)
-  Lemma tau_all q ev q' : erase q = pc → istep q ev q' → ev_tau ev → (erase q').1 ## chans_of (Σ1 ∪ Σ2) →
-    ∃ W', W1 ⊑ W' ∧ at_cost_P n (ev_cost κ ev) (Prel κ) (Prel κ n) W' (Σ1 ∪ Σ2) T (erase q').
+  Lemma tau_all q ev q' : erase q = pc → istep q ev q' → ev_tau ev → (erase q').1 ## chans_of (mproj (Ψ1 ∪ Ψ2)) →
+    ∃ W' Ψ', W1 ⊑ W' ∧ ctau cm pc.1 ev (Ψ1 ∪ Ψ2) Ψ' ∧
+      mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ψ' T (erase q').
   Proof.
     intros Hq Hst Hτ Hfr. destruct (pconn_lift _ _ _ _ Hq) as (M1 & M2 & -> & Hd & HM1 & HM2).
     assert (q1.1 ## q2.1) as HCC by (by destruct Hc).
@@ -63,7 +68,7 @@ Section tau.
     pose proof Hst as Hst0.
     Local Ltac loc1 := eapply tau_l1; try eassumption; split; simpl; [cc_set_solver|try done].
     Local Ltac loc2 := eapply tau_l2; try eassumption; split; simpl; [cc_set_solver|try done].
-    Local Ltac here := exists W1; split; [apply wext_refl|].
+    Local Ltac here := exists W1, (Ψ1 ∪ Ψ2); split_and!; [apply wext_refl|apply ctau_nolink; intros ? ? ? ?; discriminate|].
     inversion Hst0; subst; try (by unfold ev_tau in Hτ).
     - side1 i Hi; [loc1|loc2]; eauto.
     - side1 i Hi; [loc1|loc2]; eauto.
@@ -95,10 +100,12 @@ Section tau.
       + destruct (decide (ech o1 ∈ q1.1)) as [Ho1|Ho1]; [loc1; eauto|].
         destruct (decide (ech o2 ∈ q1.1)) as [Ho2|Ho2].
         * simpl. eapply tau_link_own1; try eassumption. match goal with H : ech o1 ∈ _ ∪ _ ∪ _ |- _ => clear -H Ho1; cc_set_solver end.
-        * here. simpl. eapply tau_link_ext1; eassumption.
+        * destruct (tau_link_ext1 _ _ _ _ _ _ _ _ _ _ _ _ _ CC M1 M2 i e e' o1 o2) as (Ψ' & Hct & A); try eassumption.
+          exists W1, Ψ'. split_and!; [apply wext_refl|exact Hct|exact A].
       + destruct (decide (ech o1 ∈ q2.1)) as [Ho1|Ho1]; [loc2; eauto|].
         destruct (decide (ech o2 ∈ q2.1)) as [Ho2|Ho2].
         * simpl. eapply tau_link_own2; try eassumption. match goal with H : ech o1 ∈ _ ∪ _ ∪ _ |- _ => clear -H Ho1; cc_set_solver end.
-        * here. simpl. eapply tau_link_ext2; eassumption.
+        * destruct (tau_link_ext2 _ _ _ _ _ _ _ _ _ _ _ _ _ CC M1 M2 i e e' o1 o2) as (Ψ' & Hct & A); try eassumption.
+          exists W1, Ψ'. split_and!; [apply wext_refl|exact Hct|exact A].
   Qed.
 End tau.

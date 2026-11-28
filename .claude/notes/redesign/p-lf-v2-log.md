@@ -84,3 +84,34 @@ over Pshape), compat/Fusion.v (generic, `Pm_gfuse`, `mfz`, ported by a
 fork, 3026 → 4257 lines), compat/ConnectCtx.v (`mconn`, `mcut`, `MConnL`,
 generic `cctx`, `side_ctau`, menv split helpers), compat/ConnectSteps.v
 (generic), compat/ConnectMsgM.v (new, the counter half of a cross message).
+
+## Stage 2 done (2026-11-28 evening)
+
+Full build green, 337 `Closed under the global context` (all of CheckAll),
+no Admitted, Axiom or Parameter. Diff against main in theories/: 20 files,
++6665 −1686.
+
+Ported (generic in cm over `menv`, DF theorems as corollaries at None with
+their statements): Connect.v, Fusion.v (`Pm_gfuse`; Prel_gfuse,
+Prel_fuse, Prel_rename corollaries), ConnectCtx.v, ConnectSteps.v,
+ConnectMsgM.v (new), ConnectCross.v, ConnectLink.v, ConnectTau.v,
+ConnectExt.v, ConnectExtMsg.v, ConnectP.v (`sem_pm_connect`,
+`mconn_all`; `sem_p_connect`, `conn_all` corollaries), RenameInd.v
+(`Em_ind_ren` at every mode), PTerm.v (`sem_pm_term` with `msth`;
+`sem_p_term` corollary). relation/Closure.v and compat/Conv.v keep their
+None lemmas (Prel_mono, Prel_down, Prel_conv hold through Prel_iff).
+
+- (D9) `mext` and `mrecv_ok` look the dual end up in the union (Ψe ∪ Ψout),
+  (Ψ ∪ Ψin): a message may carry both ends of a channel. Counterexample
+  without it (PTerm port): a thread receives both ends of a channel with
+  m + m' > N, then links an interface end with one of them; Q-Link-Mixed
+  needs a bound nothing supplies.
+- (D10) ConnectP inducts with a variant `Pm_ind_fuse_wf` whose transport
+  hypothesis assumes mwf, because at mode Some N `mle` lowers views and
+  mwf of the larger split does not give mwf of the smaller one.
+
+Edit ratio at stop point 2a: Connect.v +158/−?, Fusion.v 3026 → 4312
+(port by fork). Below the 1.5 bound per file line overall (6665 inserted
+lines for ~9.9k ported lines); no proof needed an idea beyond threading
+the counter conjuncts, except the design fixes D3–D10, each recorded with
+its counterexample.

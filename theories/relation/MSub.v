@@ -252,7 +252,7 @@ Section some.
       intros W' xs ss j F HW' Hxs Hss' Hsc Hsi HC Hj Hub.
       specialize (H W' xs ss j F HW' Hxs Hss' Hsc Hsi HC Hj Hub).
       eapply Em_ty_mono; [|exact Hc|exact H].
-      intros m' W2 Ψ2 v' _ _ Hv. refine (proj1 (Vm_teq _ _ _ _ _ _ _) Hv).
+      intros m' W2 Ψ2 v' _ _ Hv. refine (proj1 (Vm_teq κ N _ _ _ _ _ _ _) Hv).
       destruct kk as [|kk]; simpl in HU.
       2: { destruct HU as [->|(HU & HcU & HcU')]; [apply teq_refl|].
            unfold ty_inst. apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].

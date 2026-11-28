@@ -1067,12 +1067,12 @@ Definition mhop (Ψv Ψout : menv) : Prop :=
 Definition mpair (N : fuel) (en en' : mentry) : Prop := tsum_ok N en.2.2 en'.2.2 ∧ ssub (dual en.1.1) en'.1.1.
 
 Definition mext (N : fuel) (Θe : senv) (Ψout Ψe : menv) : Prop :=
-  ∀ c en en', c ∈ dom Θe → Ψout !! c = Some en → Ψe !! edual c = Some en' → mpair N en en'.
+  ∀ c en en', c ∈ dom Θe → Ψout !! c = Some en → (Ψe ∪ Ψout) !! edual c = Some en' → mpair N en en'.
 
 (** Q-Recv at mode [Some N]: an arriving end whose dual end the receiver
     holds makes a pair with it. *)
 Definition mrecv_ok (N : fuel) (Ψ Ψin : menv) : Prop :=
-  ∀ o en en', Ψin !! o = Some en → Ψ !! edual o = Some en' → mpair N en en'.
+  ∀ o en en', Ψin !! o = Some en → (Ψ ∪ Ψin) !! edual o = Some en' → mpair N en en'.
 
 (** Every counter is at most its tickets. Q-Send hands over, and Q-Recv
     receives, only environments of this kind. *)
