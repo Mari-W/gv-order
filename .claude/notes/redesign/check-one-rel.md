@@ -118,3 +118,21 @@ fixed point as recorded deviations.
   let At-Free and At-Cost read one premise for both components. It is a
   rewrite of fuel/, cost/ and soup/ of about 23 files.
 - A relation with joint quantifiers needs its own fundamental theorem.
+
+## 5. Result (stages 2 and 3)
+
+- Rocq. fuel/FuelUnfold.v proves `Fclauses_rename` and `FuelE_unfold`.
+  fuel/Merged.v defines `LRelA`, proves `LRel_inl`, `LRel_inr`, `LE_iff`,
+  `LV_iff` and `lf_unfold`, and states `lf_term_merge` without `Fren` under
+  `dom Π = dom φ`. `lf_term_merge_l` keeps its statement. make check closes
+  308 of 308 (301 before, 7 new lines). No other statement changes.
+- Paper. fig:term-rel and fig:value-rel carry the counter component as a
+  shaded bracket, `\Ecomp`, `\Ecnt` and `\Vcnt` in notation.tex. The value
+  figure gains the counter clauses of `Vty` and the shaded rule V-Thread.
+  def:counters names one E and one V over both brackets, lem:lf-merge is
+  gone, def:lf-rel reads the one relation. 0 undefined references.
+  Previews in .claude/notes/paper/previews/one-rel-{10,11,15,27,28}.png.
+- Map. Scripts .claude/notes/one-rel-map{,2,3,4}.py. Z and ZV are gone,
+  v-rel carries the shaded counter clauses, fu-vs records the one fixed
+  point and the domain condition. check.sh 0 errors, page test 15 of 15,
+  map-faithfulness regenerated.
