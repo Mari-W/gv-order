@@ -10,7 +10,7 @@
     \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{W}{\ix}{\varnothing}{\tyunit}}
     \label{rule:V-Unit}
     \and
-    \infer*[lab=V-Sess]{\lfalt{\sty' \approx \sty}{\sty' \sqsubseteq \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{W}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m}}\}}{\sty_x\lf{^{a,m}}}}
+    \infer*[lab=V-Sess]{\lfalt{\sty' \approx \sty}{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{W}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m}}\}}{\sty_x\lf{^{a,m}}}}
     \label{rule:V-Sess}
     \and
     \infer*[lab=V-Prod]

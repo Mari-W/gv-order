@@ -2,127 +2,127 @@
 
 \section{Syntax}\label{app:syntax}
 
-\mapblockhead{Ends a term mentions}{syn-fends}{}{appdef}{}
+\mapblockhead{Ends a term mentions}{syn-fends}{}{appdef}{\rocq{fends}\rocq{fchans}}
 \mapfit{\mapblock{syn-fends}}
 
-\mapblockhead{Processes}{syn-procs}{}{appdef}{}
+\mapblockhead{Processes}{syn-procs}{}{appdef}{\rocq{proc}\rocq{config}}
 \mapfit{\mapblock{syn-procs}}
 
-\mapblockhead{Link substitution}{syn-csub}{}{appdef}{}
+\mapblockhead{Link substitution}{syn-csub}{}{appdef}{\rocq{csub}}
 \mapfit{\mapblock{syn-csub}}
 
 \section{Semantics}\label{app:semantics}
 
-\mapblockhead{Thread labels}{sem-labels}{}{appdef}{}
+\mapblockhead{Thread labels}{sem-labels}{}{appdef}{\rocq{tlabel}\rocq{slabel}}
 \mapfit{\mapblock{sem-labels}}
 
-\mapblockhead{Head steps (T-Act rules)}{sem-head}{}{appdef}{}
+\mapblockhead{Head steps (T-Act rules)}{sem-head}{}{appdef}{\rocq{head_step}}
 \mapfit{\mapblock{sem-head}}
 
-\mapblockhead{Evaluation frames (T-Act-Ctx)}{sem-ctx}{}{appfig}{}
+\mapblockhead{Evaluation frames (T-Act-Ctx)}{sem-ctx}{}{appfig}{\rocq{tstep}\rocq{frame_val}}
 \mapfit{\mapblock{sem-ctx}}
 
-\mapblockhead{Process steps (P-Act rules)}{sem-proc}{}{appdef}{}
+\mapblockhead{Process steps (P-Act rules)}{sem-proc}{}{appdef}{\rocq{istep}}
 \mapfit{\mapblock{sem-proc}}
 
-\mapblockhead{Events and runs}{sem-events}{}{appdef}{}
+\mapblockhead{Events and runs}{sem-events}{}{appdef}{\rocq{event}\rocq{ev_parts}}
 \mapfit{\mapblock{sem-events}}
 
-\mapblockhead{Properties}{sem-props}{}{appdef}{}
+\mapblockhead{Properties}{sem-props}{}{appdef}{\rocq{deadlock_free}\rocq{no_tau_divergence}}
 \mapfit{\mapblock{sem-props}}
 
 \section{Types and worlds}\label{app:types}
 
-\mapblockhead{Session types}{ty-session}{}{appdef}{}
+\mapblockhead{Session types}{ty-session}{}{appdef}{\rocq{unfoldS}}
 \mapfit{\mapblock{ty-session}}
 
-\mapblockhead{Duality}{ty-dual}{}{appdef}{}
+\mapblockhead{Duality}{ty-dual}{}{appdef}{\rocq{dual}}
 \mapfit{\mapblock{ty-dual}}
 
-\mapblockhead{Session equivalence}{ty-equiv}{}{appdef}{}
+\mapblockhead{Session equivalence}{ty-equiv}{}{appdef}{\rocq{sequiv}\rocq{seqv}}
 \mapfit{\mapblock{ty-equiv}}
 \mapdfvariant
 \mapfit{\mapblockdf{ty-equiv}}
 
-\mapblockhead{Payloads}{ty-payload}{}{appdef}{}
+\mapblockhead{Payloads}{ty-payload}{}{appdef}{\rocq{payload_at}\rocq{pscoped}}
 \mapfit{\mapblock{ty-payload}}
 
-\mapblockhead{Consistent worlds}{w-wf}{}{appdef}{}
+\mapblockhead{Consistent worlds}{w-wf}{}{appdef}{\rocq{sworld_wf}\rocq{sacyc}}
 \mapfit{\mapblock{w-wf}}
 
-\mapblockhead{Extension, growth, join, restriction}{w-ext}{}{appdef}{}
+\mapblockhead{Extension, growth, join, restriction}{w-ext}{}{appdef}{\rocq{swext}\rocq{wext}}
 \mapfit{\mapblock{w-ext}}
 
 \section{Typing}\label{app:typing}
 
-\mapblockhead{Contexts and the fact theory}{t-contexts}{}{appfig}{}
+\mapblockhead{Contexts and the fact theory}{t-contexts}{}{appfig}{\rocq{lenv_split}\rocq{hctx}}
 \mapfit{\mapblock{t-contexts}}
 
-\mapblockhead{Side conditions on points}{t-side}{}{appdef}{}
+\mapblockhead{Side conditions on points}{t-side}{}{appdef}{\rocq{ub_below_u}\rocq{ub_below_s}}
 \mapfit{\mapblock{t-side}}
 
-\mapblockhead{Credits after a cost}{t-agecap}{lf}{appfig}{}
+\mapblockhead{Credits after a cost}{t-agecap}{lf}{appfig}{\rocq{tage}\rocq{lage}}
 \mapfit{\mapblock{t-agecap}}
 
-\mapblockhead{Unit, variables and ends}{r-base}{}{appfig}{}
+\mapblockhead{Unit, variables and ends}{r-base}{}{appfig}{\rocq{e_unit}\rocq{e_var}}
 \mapfit{\mapblock{r-base}}
 
-\mapblockhead{Functions}{r-fun}{}{appfig}{}
+\mapblockhead{Functions}{r-fun}{}{appfig}{\rocq{e_abs}\rocq{e_app}}
 \mapfit{\mapblock{r-fun}}
 
-\mapblockhead{Products, sums and let}{r-data}{}{appfig}{}
+\mapblockhead{Products, sums and let}{r-data}{}{appfig}{\rocq{e_pair}\rocq{e_letp}}
 \mapfit{\mapblock{r-data}}
 
-\mapblockhead{Boxes}{r-boxes}{}{appfig}{}
+\mapblockhead{Boxes}{r-boxes}{}{appfig}{\rocq{e_box}\rocq{e_force}}
 \mapfit{\mapblock{r-boxes}}
 
-\mapblockhead{Existentials}{r-ex}{}{appfig}{}
+\mapblockhead{Existentials}{r-ex}{}{appfig}{\rocq{e_pack}\rocq{e_open}}
 \mapfit{\mapblock{r-ex}}
 
-\mapblockhead{Actions and link}{r-act}{}{appfig}{}
+\mapblockhead{Actions and link}{r-act}{}{appfig}{\rocq{e_send}\rocq{e_recv}}
 \mapfit{\mapblock{r-act}}
 
-\mapblockhead{Spawn}{r-threads}{}{appfig}{}
+\mapblockhead{Spawn}{r-threads}{}{appfig}{\rocq{e_spawn}\rocq{d_spawn}}
 \mapfit{\mapblock{r-threads}}
 
-\mapblockhead{Creation}{r-new}{}{appdef}{}
+\mapblockhead{Creation}{r-new}{}{appdef}{\rocq{e_new}\rocq{e_new_fld}}
 \mapfit{\mapblock{r-new}}
 
-\mapblockhead{Subtyping and structural rules}{t-subs}{}{appfig}{}
+\mapblockhead{Subtyping and structural rules}{t-subs}{}{appfig}{\rocq{tsub}\rocq{e_sub}}
 \mapfit{\mapblock{t-subs}}
 \mapdfvariant
 \mapfit{\mapblockdf{t-subs}}
 
-\mapblockhead{Process typing}{p-typing}{}{appfig}{}
+\mapblockhead{Process typing}{p-typing}{}{appfig}{\rocq{p_term}\rocq{p_connect}}
 \mapfit{\mapblock{p-typing}}
 
 \section{Semantic typing}\label{app:semantic}
 
-\mapblockhead{Ordinal indices}{sr-ord}{}{appdef}{}
+\mapblockhead{Ordinal indices}{sr-ord}{}{appdef}{\rocq{ord}\rocq{ole}}
 \mapfit{\mapblock{sr-ord}}
 
-\mapblockhead{Step costs}{ct-costs}{}{appdef}{}
+\mapblockhead{Step costs}{ct-costs}{}{appdef}{\rocq{ev_cost}\rocq{ctable}}
 \mapfit{\mapblock{ct-costs}}
 \mapdfvariant
 \mapfit{\mapblockdf{ct-costs}}
 
-\mapblockhead{Readiness}{rd}{}{appdef}{}
+\mapblockhead{Readiness}{rd}{}{appdef}{\rocq{ready_t}\rocq{below_rest}}
 \mapfit{\mapblock{rd}}
 
-\mapblockhead{Obligations of process steps}{p-obls}{}{appfig}{}
+\mapblockhead{Obligations of process steps}{p-obls}{}{appfig}{\rocq{q_tau}\rocq{q_send}}
 \mapfit{\mapblock{p-obls}}
 
-\mapblockhead{Semantic judgments}{sj-all}{}{appdef}{}
+\mapblockhead{Semantic judgments}{sj-all}{}{appdef}{\rocq{Grel}\rocq{sem_typed_at}}
 \mapfit{\mapblock{sj-all}}
 \mapdfvariant
 \mapfit{\mapblockdf{sj-all}}
 
 \section{Algorithmic typing}\label{app:algorithmic}
 
-\mapblockhead{Annotated terms}{alg-annot}{}{appdef}{}
+\mapblockhead{Annotated terms}{alg-annot}{}{appdef}{\rocq{aexpr}\rocq{erase}}
 \mapfit{\mapblock{alg-annot}}
 
-\mapblockhead{Algorithmic judgments}{alg-judgment}{}{appdef}{}
+\mapblockhead{Algorithmic judgments}{alg-judgment}{}{appdef}{\rocq{syn}\rocq{fut1}}
 \mapfit{\mapblock{alg-judgment}}
 
 \mapblockhead{Leaves and creation}{alg-leaves}{}{appfig}{}
@@ -131,7 +131,7 @@
 \mapblockhead{Application, pairs and let}{alg-elim}{}{appfig}{}
 \mapfit{\mapblock{alg-elim}}
 
-\mapblockhead{Checked forms}{alg-intro}{}{appfig}{}
+\mapblockhead{Checked forms}{alg-intro}{}{appfig}{\rocq{by_sub}\rocq{box_inst}}
 \mapfit{\mapblock{alg-intro}}
 
 \mapblockhead{Constants, force and the annotation rules}{alg-struct}{}{appfig}{}

@@ -49,7 +49,7 @@ The types record both.
   $N$ & bound on the tickets of the two ends of a channel, $\tk(o) + \tk(\dual{o}) \leq N$ \\
   $(\ty \arr{u}{l}[c]\, \tyB)^{a}$ & credit $a \leq f(o)$ for each captured end $o$ that is not idle, latent cost $c$ of the body \\
   $\tm : \ty\ !\ \varepsilon$ & cost $\varepsilon$ of $\tm$ \\
-  $\lenv - \varepsilon$ & $\lenv$ with each credit lowered by $\varepsilon$, defined when $\varepsilon$ is at most each credit of a closure and of an end that is not idle (\cref{app:t-agecap})
+  $\lenv - \varepsilon$ & $\lenv$ with each credit lowered by $\varepsilon$, partial as in \cref{conv:lf}
 \end{tabular}
 \end{center}
 An end is idle when its session type unfolds to $\Skip$. Every annotation is in $\mathbb{N} \cup \{\infty\}$, and $\infty - c = \infty$.
