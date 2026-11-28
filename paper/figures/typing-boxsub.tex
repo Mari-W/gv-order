@@ -1,0 +1,79 @@
+% Boxes, existentials, subtyping and structural rules. From map blocks
+% r-boxes (E-Force), r-ex and t-subs.
+\begin{figure}[tbp]
+  \small
+  \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \begin{rules}
+    \infer*[lab=E-Force]
+      {\cGamma \vdash C[\bar x] \\ u[\bar x] \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar s][\bar x]}\eff{\varepsilon_0 + 1 + c}}
+    \label{rule:E-Force}
+    \and
+    \infer*[lab=E-Pack]
+      {\cGamma \vdash C[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, C(\bar\iota) \vdash l \preccurlyeq \ty \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ C.\ \ty}\eff{\varepsilon}}
+    \label{rule:E-Pack}
+    \and
+    \infer*[lab=E-Open]
+      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ C.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, C) \\\\
+       \tyj{\cGamma, C(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
+    \label{rule:E-Open}
+  \end{rules}
+  \judghead{Subsumption and structure}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \begin{rules}
+    \infer*[lab=E-Sub]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon'}}
+    \label{rule:E-Sub}
+    \and
+    \infer*[lab=E-Weak]
+      {\lenv' \preceq_{\mathsf{wk}} \lenv \\ \tyj{\cGamma}{\lenv'}{F}{\tm}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+    \label{rule:E-Weak}
+    \and
+    \infer*[lab=E-Contract]
+      {\unl\,\tyB \\ \tyj{\cGamma}{\lenv, \vr{} : \tyB, \vrB{} : \tyB}{F}{\tm}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv, \vr{} : \tyB}{F}{\tm[\vr{}/\vrB{}]}{\ty}\eff{\varepsilon}}
+    \label{rule:E-Contract}
+  \end{rules}
+  \judghead{Subtyping}{\ty \leq \ty'}
+  \begin{rules}
+    \infer*[lab=Sub-Sess]
+      {\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}
+      {\sty_x\lf{^{a,m}} \leq \sty'_x\lf{^{a',m}}}
+    \label{rule:Sub-Sess}
+    \and
+    \infer*[lab=Sub-Prod]
+      {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
+      {\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
+    \label{rule:Sub-Prod}
+    \and
+    \infer*[lab=Sub-Sum]
+      {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
+      {\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
+    \label{rule:Sub-Sum}
+    \and
+    \infer*[lab=Sub-Arr]
+      {\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{c \leq c'} \\ \lf{a' \leq a}}
+      {(\ty_1 \arr{u}{l}\lf{[c]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{u}{l}\lf{[c']}\,\tyB')\lf{^{a'}}}
+    \label{rule:Sub-Arr}
+    \and
+    \infer*[lab=Sub-Box]
+      {\tyB \equiv \tyB' \\ \lf{c \leq c'}}
+      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c']}\,\tyB')}
+    \label{rule:Sub-Box}
+    \and
+    \infer*[lab=Sub-Ex]
+      {\cGamma, C(\bar\iota) \vdash C'(\bar\iota) \\ l' = l \lor \cGamma, C(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
+       \cGamma, C(\bar\iota) \vdash \ty \leq \ty'}
+      {\cGamma \vdash \tyexists^{l}\bar\iota.\ C.\ \ty \leq \tyexists^{l'}\bar\iota.\ C'.\ \ty'}
+    \label{rule:Sub-Ex}
+  \end{rules}
+  \figrule
+  \Description{Typing rules for boxes, existentials, subtyping and structure.}
+  \caption{Typing rules for boxes, existentials, subtyping and structure, under \cref{conv:lf,conv:implicit}. E-Weak and E-Contract are admissible. $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type, and $\tyB \equiv \tyB'$ holds when the two types have the same shape and their session types are pairwise equivalent (\cref{app:ty-equiv}). Subtyping also has $\tyunit \leq \tyunit$.}
+  \label{fig:typing-boxsub}
+\end{figure}

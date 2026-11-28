@@ -1,0 +1,82 @@
+% The typing rules that fig:typing-core and fig:typing-orders do not show.
+% From map blocks r-base, r-fun (E-Abs), r-data, r-act, r-threads, r-boxes
+% (E-Force), r-ex and t-subs. Contractivity, payload scoping, well-formed
+% instances and fresh binders are left to conv:implicit.
+\begin{figure}[tbp]
+  \small
+  \judghead{Values, data and threads}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \begin{rules}
+    \infer*[lab=E-Unit]
+      {\unl\,\lenv}
+      {\tyj{\cGamma}{\lenv}{F}{\tunit}{\tyunit}\eff{0}}
+    \label{rule:E-Unit}
+    \and
+    \infer*[lab=E-Var]
+      {\unl\,\lenv}
+      {\tyj{\cGamma}{\lenv, \vr{} : \ty}{F}{\vr{}}{\ty}\eff{0}}
+    \label{rule:E-Var}
+    \and
+    \infer*[lab=E-Chan]
+      {\unl\,\lenv \\ \lf{a \leq m}}
+      {\tyj{\cGamma}{\lenv, \eo{} : \sty_x\lf{^{a,m}}}{F}{\eo{}}{\sty_x\lf{^{a,m}}}\eff{0}}
+    \label{rule:E-Chan}
+    \and
+    \infer*[lab=E-Abs]
+      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{u}}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{u}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+    \label{rule:E-Abs}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Pair]
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{\ty_1}\eff{\varepsilon_1} \\
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held \ty_1}{\tm_2}{\ty_2}\eff{\varepsilon_2}}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tpair{\tm_1}{\tm_2}}{\lf{(}\ty_1\lf{-\varepsilon_2)} \tyotimes \ty_2}\eff{\varepsilon_1 + \varepsilon_2}}
+    \label{rule:E-Pair}
+    \and
+    \infer*[lab=E-LetP]
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{\ty_1 \tyotimes \ty_2}\eff{\varepsilon_1} \\
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}, \vr{} : \ty_1, \vrB{} : \ty_2}{F}{\tm_2}{\ty}\eff{\varepsilon_2}}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tletp{\vr{}}{\vrB{}}{\tm_1}{\tm_2}}{\ty}\eff{\varepsilon_1 + \varepsilon_2}}
+    \label{rule:E-LetP}
+    \and
+    \infer*[lab=E-LetU]
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{\tyunit}\eff{\varepsilon_1} \\
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F}{\tm_2}{\ty}\eff{\varepsilon_2}}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tletu{\tm_1}{\tm_2}}{\ty}\eff{\varepsilon_1 + \varepsilon_2}}
+    \label{rule:E-LetU}
+    \and
+    \infer*[lab=E-Inj]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_i}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tinj_i\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
+    \label{rule:E-Inj}
+    \and
+    \infer*[lab=E-Spawn]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \arr{u}{l}\lf{[c]}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}\eff{\varepsilon}}
+    \label{rule:E-Spawn}
+  \end{rules}
+  \judghead{Session actions}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \begin{rules}
+    \infer*[lab=E-Recv]
+      {\unfold(\sty) = \sRecvT{\bar\iota}{\ty}.\sty' \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+    \label{rule:E-Recv}
+    \and
+    \infer*[lab=E-Select]
+      {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tselect_i\,\tm}{(\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+    \label{rule:E-Select}
+    \and
+    \infer*[lab=E-Branch]
+      {\unfold(\sty) = \&(\sty_1, \sty_2) \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tbranch\,\tm}{(\sty_1)_{\fld{x}{\kappa_1}}\lf{^{m,m}} \tyoplus (\sty_2)_{\fld{x}{\kappa_2}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+    \label{rule:E-Branch}
+  \end{rules}
+  \figrule
+  \Description{Typing rules for values, data, threads and session actions.}
+  \caption{Typing rules for values, data, threads and session actions, under \cref{conv:lf,conv:implicit}. E-Abs types the body under $\up{u}$ with $l \preccurlyeq \lenv$, so every point of the captured context $\lenv$ lies at or above $l$. In E-Abs the latent cost is the cost $\varepsilon$ of the body. In E-Select and E-Branch, $\kappa_1 = 0$ and $\kappa_2 = 1$ are the field labels of the two branches (\cref{fig:worlds}).}
+  \label{fig:typing-rest}
+\end{figure}

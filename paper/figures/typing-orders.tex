@@ -1,12 +1,12 @@
 % Creation and boxes. From map blocks r-new (one rule there with a triple,
 % two constructors e_new and e_new_fld in the Rocq) and r-boxes. E-Force,
-% E-Open and E-Pack are in the appendix, glossed in the caption.
+% E-Open and E-Pack are in fig:typing-boxsub.
 \begin{figure}[tbp]
   \small
   \judghead{Creation and boxes}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-New]
-      {(y, \bar\iota, C) \in \{(\rho, \rho, C)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
+      {(y, \bar\iota, C) \in \{(\iota, \iota, C)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
        \acyc_{\bar\iota}(C) \\ \conserv_{\cGamma}(\bar\iota, C) \\
        \lf{N \in \mathbb{N} \Rightarrow \rankable_{\cGamma}(\bar\iota, C)} \\ \lf{m_1 + m_2 \leq N}}
       {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists^{\bot}\bar\iota.\ C.\ \sty_{y}\lf{^{m_1,m_1}} \tyotimes \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2}}}\eff{0}}
@@ -20,6 +20,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules E-New and E-Box.}
-  \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. A creation takes a fresh base $\rho$ with facts $C$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. E-Force calls a box at points $\bar x$ with $\cGamma \vdash C[\bar x]$ and $u[\bar x] \prec F$, E-Open opens a held existential and assumes its constraint when the constraint is conservative over $\cGamma$, and E-Pack packs one (\cref{app:r-new,app:r-boxes,app:r-ex}).}
+  \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. A creation takes a fresh point variable $\iota$ as its base with facts $C$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. In E-Box the latent cost is the cost $\varepsilon$ of the body. E-Force, E-Open and E-Pack are in \cref{fig:typing-boxsub}.}
   \label{fig:typing-orders}
 \end{figure}

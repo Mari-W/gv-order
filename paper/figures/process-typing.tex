@@ -1,4 +1,4 @@
-% Process typing. From map block p-typing. P-Connect^n is in the appendix.
+% Process typing. From map block p-typing.
 % The conditions tfree, pfree, pairs are glossed in def:proc-judgment. The
 % interface annotations eta of the Rocq sit in Sigma (PLAN.md, revision 4).
 \begin{figure}[tb]
@@ -19,9 +19,17 @@
        \lfalt{\cons}{\ranked}(W_1 \wjoin W_2)}
       {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2}^{\lf{N}} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
     \label{rule:P-Connect}
+    \and
+    \infer*[lab=P-Connect$^{n}$]
+      {\senv_1 \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
+       \senv_i \cup \dual{\senv_{C,i}} \vdash_{W_i}^{\lf{N}} \proc_i : \tyunit\ \ (2 \leq i \leq n) \\\\
+       \lf{\forall i.\ \forall \eo{} \in \mathrm{dom}\,\senv_{C,i}.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq N} \\
+       \lfalt{\cons}{\ranked}(W_1 \wjoin \cdots \wjoin W_n)}
+      {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n}^{\lf{N}} \textstyle\parallel_i \proc_i : \ty}
+    \label{rule:P-Connect-n}
   \end{rules}
   \figrule
-  \Description{Inference rules P-Term and P-Connect.}
-  \caption{Process typing, under \cref{conv:lf,conv:implicit}, with the conditions of \cref{def:proc-judgment}. The $n$-ary rule P-Connect$^n$ is in \cref{app:p-typing}.}
+  \Description{Inference rules P-Term, P-Connect and P-Connect with n components.}
+  \caption{Process typing, under \cref{conv:lf,conv:implicit}, with the conditions of \cref{def:proc-judgment}. In P-Connect$^n$ component $i$ is cut over $\senv_{C,i}$ against the composite of the components $1$ to $i-1$, each step with the side conditions of P-Connect, and $\senv$ is the remaining interface.}
   \label{fig:process-typing}
 \end{figure}
