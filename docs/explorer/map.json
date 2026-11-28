@@ -1908,7 +1908,7 @@
     {
      "id": "sr-reading",
      "title": "Reading the relations",
-     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. The relations are indexed by a consistent [[w-world|world]] $W$, whose order they read, and an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the threads of the lock-free process relation}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each lower index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. They remain safe when their ends are renamed, which the proof that two safe processes compose uses. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{The counter relation is a second predicate on each thread, which holds the ends $\\Phi$ with their counters and returns within $d$ actions, the cost bound. The lock-free process relation requires both of each thread.}",
+     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. The relations are indexed by a consistent [[w-world|world]] $W$, whose order they read, and an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the threads of the lock-free process relation}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each lower index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. They remain safe when their ends are renamed, which the proof that two safe processes compose uses. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\kappa_L$, $E$ and $V$ have a second component, the counter component, which holds the ends $\\Phi$ with their counters and returns within $d$ actions, the cost bound. The lock-free process relation requires both components of each thread.}",
      "why": "Each row says in words what one judgment of this section means. The relation proves the typing rules as follows. Each rule becomes a lemma, the compatibility lemma, which says that if the subterms are in $E$ then the term is in $E$. The fundamental theorem is the induction over a derivation that applies these lemmas. Adequacy then reads deadlock freedom off readiness. A premise of a rule is justified exactly when the compatibility lemma of the rule uses the premise.",
      "source": [
       {
@@ -1949,7 +1949,7 @@
         "text": "$e'$ is safe holding $\\Theta'$, at the same index after a free step and at each $\\gamma$ with $\\gamma + c \\leq \\beta$ after a step of cost $c$"
        },
        {
-        "formula": "\\sym{sr.FE}{e \\in Z^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\ !\\ d \\rrbracket}",
+        "formula": "\\sym{sr.FE}{e \\in E_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\ !\\ d \\rrbracket^{N}}",
         "text": "the thread $e$, holding $\\Phi$ with counters and tickets, keeps its counters at index $\\beta$",
         "modes": [
          "lf"
@@ -1957,7 +1957,7 @@
        },
        {
         "formula": "\\sym{th.soup}{a \\in S^{N,W}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket}",
-        "text": "each thread of $a$ is in $E[\\kappa_L]$ and in the counter relation, under one ownership map",
+        "text": "each thread of $a$ is in both components of $E[\\kappa_L]$, under one ownership map",
         "modes": [
          "lf"
         ]
@@ -2028,8 +2028,8 @@
     {
      "id": "v-rel",
      "title": "The value relation",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{o \\mapsto \\sym{ty.sess}{{S'}_x}\\}} \\vdash \\sym{ty.sess}{S_x} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta} \\\\ \\sym{V-Arrow.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Arrow.level}{\\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\beta} \\leq \\beta}},\\ \\Theta' \\mathbin{\\#} \\Theta,\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{W' \\vdash u \\prec F}}. \\\\ w \\in \\sym{th.Vrel}{V^{W'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w] \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\Theta \\cup \\Theta' \\vdash U \\rrbracket^{F}}}\\end{array}}{\\lambda e \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}_{l} U \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Box.inst}{\\bar x,\\ W' \\vdash C[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s,\\ \\mathsf{contractive}\\,\\bar s,\\ \\mathsf{scoped}\\,\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\kappa_{\\mathrm{force}} \\leq \\beta \\land u[\\bar x] \\prec F \\Rightarrow e[!e] \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x] \\rrbracket^{F}}}\\end{array}}{!e \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u} U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{W \\vdash C[\\bar x]}\\quad v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,C.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
-     "caption": "Each rule is one clause of $V$ at a type of [[ty-grammar]], by recursion on the ordinal index and, within a level, on the type, the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ maps exactly the ends the [[syn-values|value]] owns, $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$ of [[syn-fends]]. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], at each lower level, for each argument $w$ and each future of the caller above $u$. This is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end, and it is safe when its unrolled body $e[!e]$ is safe at each instance, as [[r-boxes|E-Force]] may pick, at each level a force below. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\varnothing \\vdash \\ast \\rrbracket^{N}}}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad \\hat{S} \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} S\\quad \\sym{FV-Sess.counter}{a \\leq f}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{o \\mapsto \\sym{ty.sess}{{S'}_x}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m}} \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\{o \\mapsto \\hat{S}^{f,m}\\} \\vdash S_x^{a,m} \\rrbracket^{N}}}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi_1 \\vdash T_1 \\rrbracket^{N}}}\\quad v_2 \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi_2 \\vdash T_2 \\rrbracket^{N}}}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi_1 \\uplus \\Phi_2 \\vdash T_1 \\otimes T_2 \\rrbracket^{N}}}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi \\vdash T_i \\rrbracket^{N}}}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi \\vdash T_1 \\oplus T_2 \\rrbracket^{N}}}}}\\;\\textsf{V-Sum}\\inmode{lf}{\\qquad \\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{FV-Thread}{v \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\varnothing \\vdash \\sym{fu.rty}{\\mathsf{thread}} \\rrbracket^{N}}}}\\;\\textsf{V-Thread}}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta} \\\\ \\sym{V-Arrow.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Arrow.level}{\\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\beta} \\leq \\beta}},\\ \\Theta' \\mathbin{\\#} \\Theta,\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{W' \\vdash u \\prec F}}. \\\\ w \\in \\sym{th.Vrel}{V^{W'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w] \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\Theta \\cup \\Theta' \\vdash U \\rrbracket^{F}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{FV-Arrow.exact}{\\sym{syn.fends}{\\mathsf{fends}}\\,e = \\mathrm{dom}\\,\\Phi}\\quad \\sym{FV-Arrow.floor}{\\Phi(o) = S^{f} \\land \\neg\\sym{fu.idle}{\\mathsf{idle}}\\,S \\Rightarrow a \\leq f}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\forall \\gamma < \\beta,\\ \\sym{FV-Arrow.call}{\\Phi' \\geq \\Phi - a},\\ \\Phi_u.\\ u \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\Phi_u \\vdash T \\rrbracket^{N}} \\ \\Longrightarrow\\ \\sym{FV-Arrow.body}{e[u] \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi' \\uplus \\Phi_u \\vdash U\\ !\\ c \\rrbracket^{N}}}}\\end{array}}{\\lambda e \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}_{l}\\inmode{lf}{[c]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi \\vdash (T \\multimap^{u}_{l}[c]\\, U)^{a} \\rrbracket^{N}}}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Box.inst}{\\bar x,\\ W' \\vdash C[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s,\\ \\mathsf{contractive}\\,\\bar s,\\ \\mathsf{scoped}\\,\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\kappa_{\\mathrm{force}} \\leq \\beta \\land u[\\bar x] \\prec F \\Rightarrow e[!e] \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x] \\rrbracket^{F}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\forall \\gamma < \\beta,\\ \\bar s \\in \\sym{tp.sinsts}{\\mathsf{sinsts}}\\,N.\\ \\sym{FV-Box.body}{e[!e] \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s]\\ !\\ c \\rrbracket^{N}}}}\\end{array}}{!e \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\, U) \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,C.\\ \\ast \\multimap^{u}[c]\\, U) \\rrbracket^{N}}}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{W \\vdash C[\\bar x]}\\quad v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi \\vdash T \\rrbracket^{N}}}\\end{array}}{v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,C.\\,T \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\Phi \\vdash \\exists^{l}\\bar\\iota.\\,C.\\,T \\rrbracket^{N}}}}\\;\\textsf{V-Ex}\\end{array}",
+     "caption": "Each rule is one clause of $V$ at a type of [[ty-grammar]], by recursion on the ordinal index and, within a level, on the type, the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ maps exactly the ends the [[syn-values|value]] owns, $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$ of [[syn-fends]]. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], at each lower level, for each argument $w$ and each future of the caller above $u$. This is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end, and it is safe when its unrolled body $e[!e]$ is safe at each instance, as [[r-boxes|E-Force]] may pick, at each level a force below. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts give the [[fv|counter component]] of $V$ at $\\kappa_L$, which reads the annotations of the type and no point. A premise with only the shaded bracket reads that component. $\\Phi' \\geq \\Phi - a$ keeps the ends and tickets of $\\Phi$ with each counter at least its counter in $\\Phi$ minus $a$. Both components are one fixed point, [[fu-vs]].}",
      "why": "The clauses for closures and boxes quantify over larger worlds and lower levels. This quantification makes the relation compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own.",
      "source": [
       {
@@ -2063,6 +2063,20 @@
        "names": [
         "osfix"
        ]
+      },
+      {
+       "file": "fuel/Fuel.v",
+       "names": [
+        "Vty",
+        "Vres"
+       ]
+      },
+      {
+       "file": "fuel/Merged.v",
+       "names": [
+        "LV",
+        "LV_iff"
+       ]
       }
      ],
      "usedIn": [
@@ -2076,8 +2090,8 @@
     {
      "id": "e-rel",
      "title": "The term relation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}\\inmode{lf}{\\land e \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sym{fu.rty}{\\sigma} \\rrbracket}}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Obl}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}\\inmode{lf}{\\cap \\sym{sr.FE}{Z^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\ !\\ \\sym{fu.frame}{d} \\rrbracket}}}\\;\\textsf{E}\\\\[3ex]\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{,\\ \\Phi'\\ !\\ d'} \\iff \\begin{cases} \\sym{rel.lfp}{X(W, \\Theta', T, F, e')} & c = 0 \\\\ \\forall \\gamma.\\ \\gamma + c \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket^{F}} & c > 0 \\end{cases}\\inmode{lf}{\\land\\ \\sym{fu.at}{\\forall \\gamma < \\beta.\\ e' \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket}}} \\qquad c = \\inmodeplain{df}{\\sym{ct.DF}{\\kappa_{DF}}(\\ell)}\\inmode{lf}{\\sym{ct.table}{\\kappa}(\\ell)}\\end{array}",
-     "caption": "A term in $E$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible. Each of its steps meets its [[e-obl|obligation]]. This holds at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $c > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + c \\leq \\beta$, and after a free step at $\\beta$ itself. At a limit index this is each smaller index. The three rows of [[sr-reading]] say the same in words. At a fixed index the rule is read inductively, so $E_\\beta$ is the least relation closed under the rule. This matters only for the steps of cost $0$, whose successor is read at $\\beta$ itself.\\inmode{lf}{ The shaded parts give the lock-free term relation, a term in $E$ under $\\kappa_L$ and in the [[fu|counter relation]] $Z^N$ at the held ends $\\Phi$ with their counters and tickets. The counter part reads its successor at each $\\gamma < \\beta$. [[fu-vs]] states that the pair is exactly these clauses.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}\\inmode{lf}{\\sym{sr.FV}{\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sym{fu.rty}{\\sigma} \\rrbracket^{N}}}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Obl}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}\\inmode{lf}{\\sym{sr.FE}{\\llbracket \\Phi \\vdash \\sigma\\ !\\ \\sym{fu.frame}{d} \\rrbracket^{N}}}}\\;\\textsf{E}\\\\[3ex]\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{,\\ \\Phi'\\ !\\ d'} \\iff \\begin{cases} \\sym{rel.lfp}{X(W, \\Theta', T, F, e')} & c = 0 \\\\ \\forall \\gamma.\\ \\gamma + c \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket^{F}} & c > 0 \\end{cases}\\inmode{lf}{\\land\\ \\sym{fu.at}{\\forall \\gamma < \\beta.\\ e' \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket^{N}}}} \\qquad c = \\inmodeplain{df}{\\sym{ct.DF}{\\kappa_{DF}}(\\ell)}\\inmode{lf}{\\sym{ct.table}{\\kappa}(\\ell)}\\end{array}",
+     "caption": "A term in $E$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible. Each of its steps meets its [[e-obl|obligation]]. This holds at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $c > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + c \\leq \\beta$, and after a free step at $\\beta$ itself. At a limit index this is each smaller index. The three rows of [[sr-reading]] say the same in words. At a fixed index the rule is read inductively, so $E_\\beta$ is the least relation closed under the rule. This matters only for the steps of cost $0$, whose successor is read at $\\beta$ itself.\\inmode{lf}{ The shaded parts give the [[fu|counter component]] of the lock-free term relation, at the held ends $\\Phi$ with their counters and tickets. A premise with only the shaded bracket reads that component, and it reads its successor at each $\\gamma < \\beta$. Both components are one fixed point, [[fu-vs]].}",
      "why": "The term relation is the center of the logical relation. Values, obligations and readiness are its three clauses. A free step is read inside the least fixpoint at the same level, so a term may take only finitely many free steps in a row before a step of positive cost.",
      "source": [
       {
@@ -2102,7 +2116,7 @@
     {
      "id": "e-obl",
      "title": "Obligations of term steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{,\\ \\Phi\\ !\\ d}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Obl}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_M \\vdash \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot} \\ast \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{,\\ \\Phi_r\\ !\\ d}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Spawn.held}{\\Phi = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(v)}\\quad \\sym{F-Spawn.child}{\\forall \\gamma < \\beta.\\ v\\,\\ast \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\Phi_M \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket}}}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta}\\inmode{lf}{{} \\cup \\mathrm{dom}\\,\\Phi} \\\\ \\sym{O-New.grow}{\\exists S, \\pi, W'\\inmode{lf}{, \\hat S, m_1, m_2}.\\ W \\sym{w.ext}{\\sqsubseteq} W'}\\inmode{lf}{,\\ m_1 + m_2 \\leq N},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{W'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{\\pi},\\ c^{-} \\mapsto \\overline{S}_{\\overline{\\pi}}]}\\inmodeplain{lf}{\\\\}\\inmode{lf}{,\\ \\sym{F-New.cnew}{\\Phi[c^{+} \\mapsto \\hat S^{m_1,m_1},\\ c^{-} \\mapsto \\overline{\\hat S}^{m_2,m_2}]}\\ !\\ d}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{w \\in \\sym{th.Vrel}{V^{W}_{\\inmodeplain{df}{\\beta}\\inmode{lf}{\\gamma}}\\llbracket \\Theta_M \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r[o \\mapsto \\sym{ty.sess}{S_{x}^{+}}]}\\inmodeplain{lf}{\\\\}\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi_r{\\downarrow}}[o \\mapsto \\hat S^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ \\hat T)}.\\hat S)^{f,m}}\\quad \\sym{F-Send.notsubj}{\\Phi \\setminus o = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(w)}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi_M)\\quad \\sym{F-Send.payload}{\\forall \\gamma < \\beta.\\ w \\in \\sym{sr.FV}{ZV^{N}_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi_M{\\downarrow}} \\vdash \\hat T \\rrbracket}}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{send}\\,o\\,w}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\mathrm{take}} \\leq \\beta},\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta[o \\mapsto \\sym{ty.sess}{S_{x}^{+}}] \\cup \\Theta_{in} \\vdash T \\rrbracket^{F}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ \\hat T)}.\\hat S)^{f,m}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Recv.forall}{\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in \\sym{sr.FV}{ZV^{N}_{\\gamma}\\llbracket \\Phi_{in} \\vdash \\hat T \\rrbracket}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\Longrightarrow\\ e' \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\hat S^{m,m}] \\cup \\Phi_{in} \\vdash \\sigma\\ !\\ d \\mathbin{\\dot-} 1 \\rrbracket}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{recv}\\,o\\,w}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}^{f,m}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus o\\inmode{lf}{,\\ \\sym{fu.tick}{(\\Phi \\setminus o){\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{,\\ \\Phi \\setminus \\{o_1, o_2\\}\\ !\\ d}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Link.plink}{\\Phi(o_1) = \\hat S_1^{f_1,m_1},\\ \\Phi(o_2) = \\hat S_2^{f_2,m_2},\\ \\hat S_1 \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} \\overline{\\hat S_2}}\\quad \\sym{F-Link.ticket}{f_1 + m_2 > N,\\ f_2 + m_1 > N}}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S',S'')})_{x}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ \\hat S''\\ \\mathsf{else}\\ \\hat S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.plus}{\\oplus(\\hat S',\\hat S'')}^{f,m}}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S',S'')})_{x}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ \\hat S''\\ \\mathsf{else}\\ \\hat S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.with}{\\&(\\hat S',\\hat S'')}^{f,m}}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{,\\ \\Phi\\ !\\ d}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Obl}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_M \\vdash \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot} \\ast \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{,\\ \\Phi_r\\ !\\ d}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Spawn.held}{\\Phi = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(v)}\\quad \\sym{F-Spawn.child}{\\forall \\gamma < \\beta.\\ v\\,\\ast \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi_M \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket^{N}}}}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta}\\inmode{lf}{{} \\cup \\mathrm{dom}\\,\\Phi} \\\\ \\sym{O-New.grow}{\\exists S, \\pi, W'\\inmode{lf}{, \\hat S, m_1, m_2}.\\ W \\sym{w.ext}{\\sqsubseteq} W'}\\inmode{lf}{,\\ m_1 + m_2 \\leq N},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{W'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{\\pi},\\ c^{-} \\mapsto \\overline{S}_{\\overline{\\pi}}]}\\inmodeplain{lf}{\\\\}\\inmode{lf}{,\\ \\sym{F-New.cnew}{\\Phi[c^{+} \\mapsto \\hat S^{m_1,m_1},\\ c^{-} \\mapsto \\overline{\\hat S}^{m_2,m_2}]}\\ !\\ d}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{w \\in \\sym{th.Vrel}{V^{W}_{\\inmodeplain{df}{\\beta}\\inmode{lf}{\\gamma}}\\llbracket \\Theta_M \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r[o \\mapsto \\sym{ty.sess}{S_{x}^{+}}]}\\inmodeplain{lf}{\\\\}\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi_r{\\downarrow}}[o \\mapsto \\hat S^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ \\hat T)}.\\hat S)^{f,m}}\\quad \\sym{F-Send.notsubj}{\\Phi \\setminus o = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(w)}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi_M)\\quad \\sym{F-Send.payload}{\\forall \\gamma < \\beta.\\ w \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi_M{\\downarrow}} \\vdash \\hat T \\rrbracket^{N}}}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{send}\\,o\\,w}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\mathrm{take}} \\leq \\beta},\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta[o \\mapsto \\sym{ty.sess}{S_{x}^{+}}] \\cup \\Theta_{in} \\vdash T \\rrbracket^{F}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ \\hat T)}.\\hat S)^{f,m}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Recv.forall}{\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\Phi_{in} \\vdash \\hat T \\rrbracket^{N}}}}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\Longrightarrow\\ e' \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\hat S^{m,m}] \\cup \\Phi_{in} \\vdash \\sigma\\ !\\ d \\mathbin{\\dot-} 1 \\rrbracket^{N}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{recv}\\,o\\,w}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}^{f,m}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus o\\inmode{lf}{,\\ \\sym{fu.tick}{(\\Phi \\setminus o){\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{,\\ \\Phi \\setminus \\{o_1, o_2\\}\\ !\\ d}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{F-Link.plink}{\\Phi(o_1) = \\hat S_1^{f_1,m_1},\\ \\Phi(o_2) = \\hat S_2^{f_2,m_2},\\ \\hat S_1 \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} \\overline{\\hat S_2}}\\quad \\sym{F-Link.ticket}{f_1 + m_2 > N,\\ f_2 + m_1 > N}}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S',S'')})_{x}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ \\hat S''\\ \\mathsf{else}\\ \\hat S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.plus}{\\oplus(\\hat S',\\hat S'')}^{f,m}}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S',S'')})_{x}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\inmode{lf}{,\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ \\hat S''\\ \\mathsf{else}\\ \\hat S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}\\inmodeplain{lf}{\\\\}\\inmode{lf}{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.with}{\\&(\\hat S',\\hat S'')}^{f,m}}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Obl}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
      "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Obl}_\\ell(e')$, and the successor is read at the lower indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\beta$ step keeps the ends. A [[r-threads|spawn]] gives the child exactly the ends of its thunk, by $\\mathsf{fends}$ of [[syn-fends]], and a [[r-new|creation]] adds two dual ends at a fresh base or at a field. A send gives away exactly the ends of its payload, instantiated as in [[ty-payload]], and a receive is safe for each value that may arrive. A close removes the end, a choice moves it to the field of the branch, and a link removes two dual ends. These are the semantic counterparts of the [[r-act|action rules]]. A creation places $c^{+}$ at a position $\\pi$, and a message has a payload value $w$.\\inmode{lf}{ The shaded parts are the [[fu-obls|counter obligations]] of the same step. They read the held ends $\\Phi$ with protocols $\\hat S$, counters $f$ and tickets $m$, and the counter part of the successor at each $\\gamma < \\beta$. A force is in [[fu-obls]].}",
      "why": "The obligations say how each step changes ownership and points. The relation reads step labels only here. O-New chooses the position and the facts of the new channel inside the relation, so the semantics never reads a type, and the fundamental theorem supplies the choice of E-New.",
      "source": [
@@ -2236,8 +2250,8 @@
     },
     {
      "id": "fu-vs",
-     "title": "The relation and the counters side by side",
-     "caption": "The counter relation has the clauses $(\\mathsf{stop})$ and $(\\mathsf{step})$ of the relation and one obligation per step label, each with the same change of held ends as its counterpart. It has no $(\\mathsf{ready})$, reads no world and no point, adds counters, tickets and a cost bound, and lowers the index at each step. The relation gives each end a point, $S_x$, and the [[fu|counter relation]] gives it a counter and tickets, $S^{f,m}$. The [[soup|lock-free process relation]] asks both of each thread. The two stay separate fixed points. The pair is exactly the clauses of [[e-rel]] with their shaded parts, together with the counter clauses at each renaming that is injective on the held ends.",
+     "title": "The two components of the relation side by side",
+     "caption": "The counter component of $E$ has the clauses $(\\mathsf{stop})$ and $(\\mathsf{step})$ of the relation and one obligation per step label, each with the same change of held ends as its counterpart. It has no $(\\mathsf{ready})$, reads no world and no point, adds counters, tickets and a cost bound, and lowers the index at each step. The main component gives each end a point, $S_x$, and the [[fu|counter component]] gives it a counter and tickets, $S^{f,m}$. The [[soup|lock-free process relation]] asks both of each thread. The two components are one fixed point, and one unfolding of it is exactly the clauses of [[e-rel]] with their shaded parts.",
      "why": "The relation makes a stuck thread ready, and the counters bound how often the thread holding a dual end acts on other ends first. Lock freedom needs both.",
      "modes": [
       "lf"
@@ -2264,10 +2278,24 @@
       {
        "file": "fuel/Merged.v",
        "names": [
+        "LRelA",
+        "LRel_inl",
+        "LRel_inr",
+        "LE",
+        "LV",
+        "LE_iff",
+        "LV_iff",
+        "lf_unfold",
         "LFbody",
-        "lf_term_merge",
-        "lf_term_merge_l",
-        "Fren"
+        "lf_term_merge"
+       ]
+      },
+      {
+       "file": "fuel/FuelUnfold.v",
+       "names": [
+        "FuelE_unfold",
+        "Fclauses",
+        "Fclauses_rename"
        ]
       }
      ],
@@ -2289,7 +2317,7 @@
           "formula": "e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}"
          },
          {
-          "formula": "e \\in \\sym{sr.FE}{Z^{N}_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sigma\\ !\\ d \\rrbracket}"
+          "formula": "e \\in \\sym{sr.FE}{E_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sigma\\ !\\ d \\rrbracket^{N}}"
          }
         ]
        },
@@ -2311,7 +2339,7 @@
           "formula": "v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}"
          },
          {
-          "formula": "v \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash T^{a} \\rrbracket}"
+          "formula": "v \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash T^{a} \\rrbracket^{N}}"
          }
         ]
        },
@@ -2353,14 +2381,19 @@
      "deviations": [
       {
        "kind": "other",
-       "part": "the merged clauses",
-       "reason": "`lf_term_merge` proves `Erel` at `κ_L` and `FuelE` together equivalent to `LFbody`, the clauses of `Ebody` each paired with the clause of `Fdef` at the identity renaming, together with `Fren`. `Fren` asks the counter clauses at each renaming `g` injective on the held ends. Each part reads its own fixed point at its own levels, so a receive reads values in $V$ and in $ZV$ separately and a creation chooses one session type for each part.",
+       "part": "one fixed point",
+       "reason": "`LRelA` is one `osfix` over the arguments of the relation at `κ_L` and of the counters, and `LRel_inl` and `LRel_inr` prove its components equal to `RelA κ_L` and `FLevA`. `LE` and `LV` hold both components (`LE_iff`, `LV_iff`). `lf_unfold` proves `LE` equivalent to `LFbody` when the protocols and the counters have one domain, as the single map $\\Phi$ has (`FuelE_unfold`). `LFbody` pairs each clause of `Ebody` with the clause of `Fdef` at the identity renaming. Each component keeps its own index use, so a receive reads values in each component separately and a creation chooses one session type for each component.",
        "names": [
-        "lf_term_merge",
+        "LRelA",
+        "LRel_inl",
+        "LRel_inr",
+        "LE",
+        "LV",
+        "lf_unfold",
         "LFbody",
-        "Fren",
         "Ebody",
         "Fdef",
+        "FuelE_unfold",
         "o_recv",
         "f_recv",
         "o_new",
@@ -2372,9 +2405,9 @@
     {
      "id": "fu",
      "title": "Counters of a term",
-     "formula": "\\begin{array}{l}\ne \\in \\sym{sr.FE}{Z^{N}_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sym{fu.rty}{\\sigma}\\ !\\ \\sym{fu.frame}{d} \\rrbracket} \\iff \\\\\n\\quad \\sym{fu.val}{(\\mathsf{stop})\\ e \\in \\mathsf{Val} \\Rightarrow e \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket}} \\\\\n\\quad \\sym{fu.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.fobl}{\\mathsf{Fobl}_{\\ell}(e')}} \\\\[6pt]\n\\sym{fu.at}{e'\\ \\mathsf{at}\\ \\Phi'\\ !\\ d' \\iff \\forall \\gamma < \\beta.\\ e' \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket}} \\\\\n\\sym{fu.Phi}{\\Phi : \\mathsf{End} \\rightharpoonup \\mathsf{STy} \\times \\mathbb{N} \\times \\mathbb{N},\\quad \\Phi(o) = S^{f,m}} \\\\[6pt]\n\\sym{fu.fsem}{\\mathsf{fsem}\\,N\\,\\Phi\\,e \\iff \\forall \\beta.\\ e \\in \\sym{sr.FE}{Z^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket}}\n\\end{array}",
-     "caption": "The counter relation is a predicate on one thread with the clauses $(\\mathsf{stop})$ and $(\\mathsf{step})$ of the [[e-rel|term relation]] and without $(\\mathsf{ready})$. $e \\in Z^N_\\beta\\llbracket \\Phi \\vdash \\sigma\\ !\\ d\\rrbracket$ says that the thread $e$, which holds the ends $\\Phi$ with their counters and tickets, returns at $\\sigma$ within $d$ actions. The cost bound $d$ is the cost of the [[t-judgment|judgment]] at run time. A value is in $ZV$ of [[fv]]. Each step meets its [[fu-obls|counter obligation]], which reads the successor at each $\\gamma < \\beta$, so each step lowers the index. Its clauses are the shaded parts of [[e-rel]] and [[e-obl]], and [[fu-vs]] states that the pair is exactly the merged clauses.",
-     "why": "The counters bound how often a thread acts on other ends before it acts on an end it holds. Lock-free adequacy measures waits with these counters and tickets. The counter relation reads no point and no world. It is the run-time form of the [[t-lf-counters|counters]] of typing.",
+     "formula": "\\begin{array}{l}\ne \\in \\sym{sr.FE}{E_{\\beta}\\llbracket \\sym{fu.Phi}{\\Phi} \\vdash \\sym{fu.rty}{\\sigma}\\ !\\ \\sym{fu.frame}{d} \\rrbracket^{N}} \\iff \\\\\n\\quad \\sym{fu.val}{(\\mathsf{stop})\\ e \\in \\mathsf{Val} \\Rightarrow e \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket^{N}}} \\\\\n\\quad \\sym{fu.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.fobl}{\\mathsf{Fobl}_{\\ell}(e')}} \\\\[6pt]\n\\sym{fu.at}{e'\\ \\mathsf{at}\\ \\Phi'\\ !\\ d' \\iff \\forall \\gamma < \\beta.\\ e' \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket^{N}}} \\\\\n\\sym{fu.Phi}{\\Phi : \\mathsf{End} \\rightharpoonup \\mathsf{STy} \\times \\mathbb{N} \\times \\mathbb{N},\\quad \\Phi(o) = S^{f,m}} \\\\[6pt]\n\\sym{fu.fsem}{\\mathsf{fsem}\\,N\\,\\Phi\\,e \\iff \\forall \\beta.\\ e \\in \\sym{sr.FE}{E_{\\beta}\\llbracket \\Phi \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket^{N}}}\n\\end{array}",
+     "caption": "The counter component of $E$ is a predicate on one thread with the clauses $(\\mathsf{stop})$ and $(\\mathsf{step})$ of the [[e-rel|term relation]] and without $(\\mathsf{ready})$. $e \\in E_\\beta\\llbracket \\Phi \\vdash \\sigma\\ !\\ d\\rrbracket^N$ says that the thread $e$, which holds the ends $\\Phi$ with their counters and tickets, returns at $\\sigma$ within $d$ actions. The cost bound $d$ is the cost of the [[t-judgment|judgment]] at run time. A value is in the counter component of $V$ of [[fv]]. Each step meets its [[fu-obls|counter obligation]], which reads the successor at each $\\gamma < \\beta$, so each step lowers the index. Its clauses are the shaded parts of [[e-rel]] and [[e-obl]], and [[fu-vs]] states that both components of $E$ are one fixed point.",
+     "why": "The counters bound how often a thread acts on other ends before it acts on an end it holds. Lock-free adequacy measures waits with these counters and tickets. The counter component of $E$ reads no point and no world. It is the run-time form of the [[t-lf-counters|counters]] of typing.",
      "modes": [
       "lf"
      ],
@@ -2387,6 +2420,20 @@
         "FLevA",
         "fsem"
        ]
+      },
+      {
+       "file": "fuel/Merged.v",
+       "names": [
+        "LRelA",
+        "LRel_inr"
+       ]
+      },
+      {
+       "file": "fuel/FuelUnfold.v",
+       "names": [
+        "Fclauses",
+        "FuelE_unfold"
+       ]
       }
      ],
      "usedIn": [
@@ -2398,11 +2445,12 @@
       {
        "kind": "simplified",
        "part": "(stop), (step)",
-       "reason": "`Fdef` states both clauses for each renaming `g` of ends injective on the held ends (`kinj`, `renk`), at the term `emap g e`. The map shows the identity renaming. The closure under renamings is a proof device for a link, which renames the dual end of a removed end in another thread.",
+       "reason": "`Fdef` states both clauses for each renaming `g` of ends injective on the held ends (`kinj`, `renk`), at the term `emap g e`. The map shows the identity renaming. `FuelE_unfold` proves the two readings equivalent when the protocols and the counters have one domain, as the single map $\\Phi$ has. The closure under renamings is a proof device for a link, which renames the dual end of a removed end in another thread.",
        "names": [
         "Fdef",
         "kinj",
-        "renk"
+        "renk",
+        "FuelE_unfold"
        ]
       },
       {
@@ -2415,12 +2463,14 @@
       },
       {
        "kind": "renamed",
-       "part": "Z, ZV, d",
-       "reason": "The Rocq calls $Z$ and $ZV$ fuel (`FuelE`, `Vfuel`, `fsem`) and the argument $d$ the frame. The map calls $Z$ the counter relation, $ZV$ the counters of values and $d$ the cost bound, because $d$ bounds the actions of the term as its cost does. The letter $Z$ keeps $F$ for futures.",
+       "part": "E, V, d",
+       "reason": "The Rocq calls the counter components of $E$ and $V$ fuel (`FuelE`, `Vfuel`, `fsem`) and the argument $d$ the frame. The map calls $d$ the cost bound, because $d$ bounds the actions of the term as its cost does. `LRelA` holds them with the relation at `κ_L` as one fixed point (`LRel_inr`).",
        "names": [
         "FuelE",
         "Vfuel",
-        "fsem"
+        "fsem",
+        "LRelA",
+        "LRel_inr"
        ]
       }
      ]
@@ -2428,7 +2478,7 @@
     {
      "id": "fu-obls",
      "title": "Counter obligations",
-     "formula": "\\begin{array}{c}\n\\begin{array}{rcl}\n\\sym{sr.act}{\\mathsf{act}}\\,o & \\iff & \\sym{F-Wait}{\\Phi(o) = S^{f,m} \\land \\neg \\sym{fu.idle}{\\mathsf{idle}}\\,S} \\land \\sym{F-Tick}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi \\setminus o) \\land \\sym{F-Tick.frame}{1 \\leq d}} \\\\\n\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi) & \\iff & \\sym{fu.fspare}{\\forall o \\mapsto S^{f,m} \\in \\Phi.\\ \\neg\\mathsf{idle}\\,S \\Rightarrow 1 \\leq f} \\\\\n\\sym{fu.tick}{\\Phi{\\downarrow}} & = & \\sym{fu.tick}{\\{o \\mapsto S^{f \\mathbin{\\dot-} 1,\\,m} \\mid o \\mapsto S^{f,m} \\in \\Phi\\}} \\\\\n\\sym{fu.idle}{\\mathsf{idle}}\\,S & \\iff & \\sym{sty.unfold}{\\mathsf{unfold}}\\,S = \\sym{sty.skip}{\\mathsf{Skip}}\n\\end{array} \\\\[2.5ex]\n\\dfrac{\\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi\\ !\\ d}{\\sym{F-Beta}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\beta}(e')}}}\\;\\textsf{F-Beta} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-Spawn.held}{\\Phi = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(v)} \\\\ \\sym{F-Spawn.child}{\\forall \\gamma < \\beta.\\ v\\,\\ast \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\Phi_M \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi_r\\ !\\ d\\end{array}}{\\sym{F-Spawn}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{F-Spawn} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-New.fresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Phi} \\\\ \\Rightarrow \\exists S, m_1, m_2.\\ m_1 + m_2 \\leq N,\\ \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{F-New.cnew}{\\Phi[c^{+} \\mapsto S^{m_1,m_1},\\ c^{-} \\mapsto \\overline{S}^{m_2,m_2}]}\\ !\\ d\\end{array}}{\\sym{F-New}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{F-New} \\\\[2.5ex]\n\\dfrac{\\sym{F-Force.spare}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi) \\land 1 \\leq d}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Force}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{force}}(e')}}}\\;\\textsf{F-Force} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ T)}.S)^{f,m}}\\quad \\sym{F-Send.notsubj}{\\Phi \\setminus o = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(w)} \\\\ \\sym{fu.fspare}{\\mathsf{positive}}(\\Phi_M)\\quad \\sym{F-Send.payload}{\\forall \\gamma < \\beta.\\ w \\in \\sym{sr.FV}{ZV^{N}_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi_M{\\downarrow}} \\vdash T \\rrbracket}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi_r{\\downarrow}}[o \\mapsto S^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1\\end{array}}{\\sym{F-Send}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{send}\\,o\\,w}(e')}}}\\;\\textsf{F-Send} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ T)}.S)^{f,m}} \\\\ \\sym{F-Recv.forall}{\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in \\sym{sr.FV}{ZV^{N}_{\\gamma}\\llbracket \\Phi_{in} \\vdash T \\rrbracket}} \\ \\Longrightarrow\\ e' \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto S^{m,m}] \\cup \\Phi_{in} \\vdash \\sigma\\ !\\ d \\mathbin{\\dot-} 1 \\rrbracket}\\end{array}}{\\sym{F-Recv}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{recv}\\,o\\,w}(e')}}}\\;\\textsf{F-Recv} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{(\\Phi \\setminus o){\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Close}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{F-Close} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-Link.plink}{o_1 \\neq o_2,\\ \\Phi(o_1) = S^{f_1,m_1},\\ \\Phi(o_2) = S'^{f_2,m_2},\\ S \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} \\overline{S'}} \\\\ \\sym{F-Link.ticket}{f_1 + m_2 > N,\\ f_2 + m_1 > N}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi \\setminus \\{o_1, o_2\\}\\ !\\ d\\end{array}}{\\sym{F-Link}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{F-Link} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.plus}{\\oplus(S',S'')}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Select}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{F-Select} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.with}{\\&(S',S'')}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Branch}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{F-Branch}\n\\end{array}",
+     "formula": "\\begin{array}{c}\n\\begin{array}{rcl}\n\\sym{sr.act}{\\mathsf{act}}\\,o & \\iff & \\sym{F-Wait}{\\Phi(o) = S^{f,m} \\land \\neg \\sym{fu.idle}{\\mathsf{idle}}\\,S} \\land \\sym{F-Tick}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi \\setminus o) \\land \\sym{F-Tick.frame}{1 \\leq d}} \\\\\n\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi) & \\iff & \\sym{fu.fspare}{\\forall o \\mapsto S^{f,m} \\in \\Phi.\\ \\neg\\mathsf{idle}\\,S \\Rightarrow 1 \\leq f} \\\\\n\\sym{fu.tick}{\\Phi{\\downarrow}} & = & \\sym{fu.tick}{\\{o \\mapsto S^{f \\mathbin{\\dot-} 1,\\,m} \\mid o \\mapsto S^{f,m} \\in \\Phi\\}} \\\\\n\\sym{fu.idle}{\\mathsf{idle}}\\,S & \\iff & \\sym{sty.unfold}{\\mathsf{unfold}}\\,S = \\sym{sty.skip}{\\mathsf{Skip}}\n\\end{array} \\\\[2.5ex]\n\\dfrac{\\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi\\ !\\ d}{\\sym{F-Beta}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\beta}(e')}}}\\;\\textsf{F-Beta} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-Spawn.held}{\\Phi = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(v)} \\\\ \\sym{F-Spawn.child}{\\forall \\gamma < \\beta.\\ v\\,\\ast \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi_M \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket^{N}}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi_r\\ !\\ d\\end{array}}{\\sym{F-Spawn}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{F-Spawn} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-New.fresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Phi} \\\\ \\Rightarrow \\exists S, m_1, m_2.\\ m_1 + m_2 \\leq N,\\ \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{F-New.cnew}{\\Phi[c^{+} \\mapsto S^{m_1,m_1},\\ c^{-} \\mapsto \\overline{S}^{m_2,m_2}]}\\ !\\ d\\end{array}}{\\sym{F-New}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{F-New} \\\\[2.5ex]\n\\dfrac{\\sym{F-Force.spare}{\\sym{fu.fspare}{\\mathsf{positive}}(\\Phi) \\land 1 \\leq d}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Force}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{force}}(e')}}}\\;\\textsf{F-Force} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ T)}.S)^{f,m}}\\quad \\sym{F-Send.notsubj}{\\Phi \\setminus o = \\Phi_M \\uplus \\Phi_r,\\ \\mathrm{dom}\\,\\Phi_M = \\sym{syn.fends}{\\mathsf{fends}}(w)} \\\\ \\sym{fu.fspare}{\\mathsf{positive}}(\\Phi_M)\\quad \\sym{F-Send.payload}{\\forall \\gamma < \\beta.\\ w \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi_M{\\downarrow}} \\vdash T \\rrbracket^{N}}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi_r{\\downarrow}}[o \\mapsto S^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1\\end{array}}{\\sym{F-Send}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{send}\\,o\\,w}(e')}}}\\;\\textsf{F-Send} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ T)}.S)^{f,m}} \\\\ \\sym{F-Recv.forall}{\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\Phi_{in} \\vdash T \\rrbracket^{N}}} \\ \\Longrightarrow\\ e' \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto S^{m,m}] \\cup \\Phi_{in} \\vdash \\sigma\\ !\\ d \\mathbin{\\dot-} 1 \\rrbracket^{N}}\\end{array}}{\\sym{F-Recv}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{recv}\\,o\\,w}(e')}}}\\;\\textsf{F-Recv} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{(\\Phi \\setminus o){\\downarrow}}\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Close}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{F-Close} \\\\[2.5ex]\n\\dfrac{\\begin{array}{c}\\sym{F-Link.plink}{o_1 \\neq o_2,\\ \\Phi(o_1) = S^{f_1,m_1},\\ \\Phi(o_2) = S'^{f_2,m_2},\\ S \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} \\overline{S'}} \\\\ \\sym{F-Link.ticket}{f_1 + m_2 > N,\\ f_2 + m_1 > N}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\Phi \\setminus \\{o_1, o_2\\}\\ !\\ d\\end{array}}{\\sym{F-Link}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{F-Link} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.plus}{\\oplus(S',S'')}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Select}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{F-Select} \\\\[2.5ex]\n\\dfrac{\\sym{sr.act}{\\mathsf{act}}\\,o\\quad \\sym{fu.head}{\\Phi(o) \\doteq \\sym{sty.with}{\\&(S',S'')}^{f,m}}\\quad \\sym{fu.at}{e'\\ \\mathsf{at}}\\ \\sym{fu.tick}{\\Phi{\\downarrow}}[o \\mapsto \\sym{sty.choice}{(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')}^{m,m}]\\ !\\ d \\mathbin{\\dot-} 1}{\\sym{F-Branch}{\\sym{sr.fobl}{\\mathsf{Fobl}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{F-Branch}\n\\end{array}",
      "caption": "Each rule has the name and the shape of the obligation of [[e-obl]] with O in place of F, and it changes the held ends in the same way. Counters, tickets and the cost bound are the only addition. An action on $o$ asks $\\mathsf{act}\\,o$, uses one unit of the cost bound, lowers the other counters by $\\Phi{\\downarrow}$ and resets the counter of $o$ to its tickets $m$. A force keeps the ends, as a $\\beta$ step does, and lowers each counter and the cost bound. A $\\beta$ step, a spawn, a creation and a link lower no counter. A creation starts each new end at its tickets. A send hands the ends of its payload on with their counters minus one, read in [[fv]]. A link asks the counter of each linked end to exceed $N$ minus the tickets of the other. [[fu]] asks these obligations at each step, and [[e-obl]] shows each of them, but the force, as the shaded part of its counterpart.",
      "why": "Each kind of step changes the held ends, counters and tickets in one way, the same at each index. The rules of the [[t-lf-counters|counters block]] are their static images, credit for the counter and the same resets, decrements and link condition.",
      "modes": [
@@ -2481,8 +2531,8 @@
     {
      "id": "fv",
      "title": "Counters of values",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} S\\quad \\sym{FV-Sess.counter}{a \\leq f}\\end{array}}{\\sym{FV-Sess}{o \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\{o \\mapsto S'^{f,m}\\} \\vdash S_x\\inmode{lf}{^{a,m}} \\rrbracket}}}\\;\\textsf{FV-Sess} \\qquad\n\\dfrac{\\begin{array}{c}\\Phi = \\varnothing\\end{array}}{\\sym{FV-Thread}{v \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sym{fu.rty}{\\mathsf{thread}} \\rrbracket}}}\\;\\textsf{FV-Thread} \\\\[10pt]\n\\dfrac{\\begin{array}{c}\\sym{FV-Arrow.exact}{\\sym{syn.fends}{\\mathsf{fends}}\\,e = \\mathrm{dom}\\,\\Phi}\\quad \\sym{FV-Arrow.floor}{\\Phi(o) = S^{f} \\land \\neg\\sym{fu.idle}{\\mathsf{idle}}\\,S \\Rightarrow a \\leq f} \\\\ \\forall \\gamma < \\beta,\\ \\sym{FV-Arrow.call}{\\Phi' \\geq \\Phi - a},\\ u \\in \\sym{sr.FV}{ZV^{N}_{\\gamma}\\llbracket \\Phi_u \\vdash T \\rrbracket} \\\\ \\sym{FV-Arrow.body}{e[u] \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c \\rrbracket}}\\end{array}}{\\sym{FV-Arrow}{\\lambda e \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}[c]\\, U)\\inmode{lf}{^{a}} \\rrbracket}}}\\;\\textsf{FV-Arrow} \\\\[10pt]\n\\dfrac{\\begin{array}{c}\\sym{FV-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}\\,e = \\varnothing} \\\\ \\forall \\gamma < \\beta,\\ \\bar s \\in \\sym{tp.sinsts}{\\mathsf{sinsts}}\\,N \\\\ \\sym{FV-Box.body}{e[!e] \\in \\sym{sr.FE}{Z^{N}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s]\\ !\\ c \\rrbracket}}\\end{array}}{\\sym{FV-Box}{!e \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}[c]\\, U) \\rrbracket}}}\\;\\textsf{FV-Box} \\\\[6pt]\n\\sym{sr.fvagg}{\\langle v_1, v_2\\rangle \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\Phi_1 \\uplus \\Phi_2 \\vdash T_1 \\otimes T_2 \\rrbracket} \\iff v_i \\in \\sym{sr.FV}{ZV^{N}_{\\beta}\\llbracket \\Phi_i \\vdash T_i \\rrbracket}}\n\\end{array}",
-     "caption": "The counters of a value, by recursion on the type. The counter of an end is at least its [[t-lf-counters|credit]]. A closure keeps the counters of its captured ends that are not idle at least at its credit $a$. Its body is in the counter relation at each call whose counters are at least the counters at creation minus $a$. A box holds no end, and its body is in the counter relation at each force. The [[fu-obls|counter obligations]] read $ZV$ at payloads and thunks.",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.ssub}{\\sqsubseteq}} S\\quad \\sym{FV-Sess.counter}{a \\leq f}\\end{array}}{\\sym{FV-Sess}{o \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\{o \\mapsto S'^{f,m}\\} \\vdash S_x\\inmode{lf}{^{a,m}} \\rrbracket^{N}}}}\\;\\textsf{FV-Sess} \\qquad\n\\dfrac{\\begin{array}{c}\\Phi = \\varnothing\\end{array}}{\\sym{FV-Thread}{v \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\Phi \\vdash \\sym{fu.rty}{\\mathsf{thread}} \\rrbracket^{N}}}}\\;\\textsf{FV-Thread} \\\\[10pt]\n\\dfrac{\\begin{array}{c}\\sym{FV-Arrow.exact}{\\sym{syn.fends}{\\mathsf{fends}}\\,e = \\mathrm{dom}\\,\\Phi}\\quad \\sym{FV-Arrow.floor}{\\Phi(o) = S^{f} \\land \\neg\\sym{fu.idle}{\\mathsf{idle}}\\,S \\Rightarrow a \\leq f} \\\\ \\forall \\gamma < \\beta,\\ \\sym{FV-Arrow.call}{\\Phi' \\geq \\Phi - a},\\ u \\in \\sym{sr.FV}{V_{\\gamma}\\llbracket \\Phi_u \\vdash T \\rrbracket^{N}} \\\\ \\sym{FV-Arrow.body}{e[u] \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c \\rrbracket^{N}}}\\end{array}}{\\sym{FV-Arrow}{\\lambda e \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\Phi \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}[c]\\, U)\\inmode{lf}{^{a}} \\rrbracket^{N}}}}\\;\\textsf{FV-Arrow} \\\\[10pt]\n\\dfrac{\\begin{array}{c}\\sym{FV-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}\\,e = \\varnothing} \\\\ \\forall \\gamma < \\beta,\\ \\bar s \\in \\sym{tp.sinsts}{\\mathsf{sinsts}}\\,N \\\\ \\sym{FV-Box.body}{e[!e] \\in \\sym{sr.FE}{E_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s]\\ !\\ c \\rrbracket^{N}}}\\end{array}}{\\sym{FV-Box}{!e \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}[c]\\, U) \\rrbracket^{N}}}}\\;\\textsf{FV-Box} \\\\[6pt]\n\\sym{sr.fvagg}{\\langle v_1, v_2\\rangle \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\Phi_1 \\uplus \\Phi_2 \\vdash T_1 \\otimes T_2 \\rrbracket^{N}} \\iff v_i \\in \\sym{sr.FV}{V_{\\beta}\\llbracket \\Phi_i \\vdash T_i \\rrbracket^{N}}}\n\\end{array}",
+     "caption": "The counters of a value, by recursion on the type. The counter of an end is at least its [[t-lf-counters|credit]]. A closure keeps the counters of its captured ends that are not idle at least at its credit $a$. Its body is in the counter component of $E$ at each call whose counters are at least the counters at creation minus $a$. A box holds no end, and its body is in the counter component of $E$ at each force. The [[fu-obls|counter obligations]] read the counter component of $V$ at payloads and thunks.",
      "why": "The counters of values connect credits in types with counters at run time.",
      "modes": [
       "lf"
@@ -2494,6 +2544,13 @@
         "Vty",
         "Vres"
        ]
+      },
+      {
+       "file": "fuel/Merged.v",
+       "names": [
+        "LV",
+        "LV_iff"
+       ]
       }
      ],
      "usedIn": [
@@ -2503,7 +2560,7 @@
     {
      "id": "soup",
      "title": "The lock-free process relation",
-     "caption": "A process $P$ is in the lock-free process relation at the ordinal index $\\beta$ when there are a numbering of its threads, an ownership map $K$ and a world $W' \\sqsupseteq W$ that fit together. Each thread is then in the [[e-rel|lock-free term relation]] at the ends $K$ gives it, $E[\\kappa_L]$ and the [[fu|counter relation]] $Z^N$, merged as in [[fu-vs]]. $K$ gives each held end its owner, point, counter and tickets. The annotations $\\Delta$ add to each end of $K$ a session type for $E$ and a protocol for $Z^N$. $\\mathsf{wa}$ asks them to fit $P$ and $\\Sigma$, and it bounds the tickets by $N$ of the [[t-lf-counters|counters block]]. The lock-free relation replaces the [[p-rel|process relation]] by this condition on the whole configuration.",
+     "caption": "A process $P$ is in the lock-free process relation at the ordinal index $\\beta$ when there are a numbering of its threads, an ownership map $K$ and a world $W' \\sqsupseteq W$ that fit together. Each thread is then in the [[e-rel|lock-free term relation]] at the ends $K$ gives it, in both components of $E[\\kappa_L]$ ([[fu-vs]]). $K$ gives each held end its owner, point, counter and tickets. The annotations $\\Delta$ add to each end of $K$ a session type for the main component and a protocol for the [[fu|counter component]]. $\\mathsf{wa}$ asks them to fit $P$ and $\\Sigma$, and it bounds the tickets by $N$ of the [[t-lf-counters|counters block]]. The lock-free relation replaces the [[p-rel|process relation]] by this condition on the whole configuration.",
      "why": "The lock-free process relation reads each thread in the lock-free term relation over one ownership map. Lock-free adequacy reads the points and counters that $K$ records, and the bound on tickets makes the measure fall at a link.",
      "modes": [
       "lf"
@@ -2585,7 +2642,7 @@
           "text": ""
          },
          {
-          "formula": "\\quad {}\\cap \\sym{sp.fuel}{\\sym{sr.FE}{Z^{N}_{\\beta}\\llbracket \\Delta^{Z}_t \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket}}"
+          "formula": "\\quad \\sym{sp.fuel}{\\sym{sr.FE}{\\llbracket \\Delta^{\\Phi}_t \\vdash \\sym{fu.rty}{\\mathsf{thread}}\\ !\\ \\infty \\rrbracket^{N}}}"
          },
          {
           "text": ""
@@ -2611,7 +2668,7 @@
        {
         "cells": [
          {
-          "formula": "\\sym{sp.delta}{\\Delta^{E}_t,\\ \\Delta^{Z}_t}"
+          "formula": "\\sym{sp.delta}{\\Delta^{E}_t,\\ \\Delta^{\\Phi}_t}"
          },
          {
           "text": ""
@@ -2627,7 +2684,7 @@
       {
        "kind": "merged",
        "part": "\\Delta : K",
-       "reason": "The Rocq chooses an environment `A` of the relation and a protocol map `Π` of the counter relation per index, and reads counters and tickets off `K` by `ctrs`. The map writes them as one map $\\Delta$. `sp_pts` and `sp_dom` make this exact, because they give `A` the points of `K` and give `A`, `Π` and `K` one domain.",
+       "reason": "The Rocq chooses an environment `A` of the relation and a protocol map `Π` of the counter component of $E$ per index, and reads counters and tickets off `K` by `ctrs`. The map writes them as one map $\\Delta$. `sp_pts` and `sp_dom` make this exact, because they give `A` the points of `K` and give `A`, `Π` and `K` one domain.",
        "names": [
         "sp_pts",
         "sp_dom",
@@ -2881,7 +2938,7 @@
      "id": "th-terms",
      "title": "Fundamental theorem for terms",
      "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} t : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} t : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.live-fundamental-ranked}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W\\inmode{lf}{,N}} t : T\\ !\\ \\varepsilon \\\\ \\land\\ N \\in \\mathbb{N} \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\end{array} \\\\ \\quad\\Longrightarrow\\ \\sym{th.df}{\\Delta_{df}} \\mathrel{\\sym{sj.term}{\\vDash[\\kappa_L]}}^{F}_{W'} t : T_{df}\\end{array}}}\\end{array}",
-     "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A term typed at a finite bound is in the judgment at $\\kappa_L$, and it is in the [[fu|counter relation]] under the annotations of [[ty-ann]].}",
+     "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A term typed at a finite bound is in the judgment at $\\kappa_L$, and it is in the [[fu|counter component]] under the annotations of [[ty-ann]].}",
      "why": "The case of P-Term in the fundamental theorem for processes is this theorem.",
      "source": [
       {
@@ -4680,7 +4737,7 @@
   "lbl.send": {
    "title": "Send label $o!v$",
    "meaning": "An offer to send the value $v$ on the end $o$.",
-   "why": "\\inmode{lf}{The relation, the counter relation and scope extrusion read the ends that leave as $\\mathsf{fends}(v)$.} For $v$ in $V$ at $\\Theta_v$ this set is $\\mathrm{dom}\\,\\Theta_v$.",
+   "why": "\\inmode{lf}{The relation, the counter component of $E$ and scope extrusion read the ends that leave as $\\mathsf{fends}(v)$.} For $v$ in $V$ at $\\Theta_v$ this set is $\\mathrm{dom}\\,\\Theta_v$.",
    "breaks": "Nothing. It is a definition.",
    "example": "Sending the end $a$ on $o$ has the label $o!a$.",
    "signature": "o!v \\in \\mathsf{SLabel}",
@@ -6328,7 +6385,7 @@
   "sty.skip": {
    "title": "$\\mathsf{Skip}$",
    "meaning": "The empty protocol, and an end at $S$ with $\\mathsf{unfold}(S) = \\mathsf{Skip}$ is idle.",
-   "why": "No thread waits for an action on an idle end. \\inmode{lf}{The counter relation drops for idle ends the checks that counters are at least $1$, so they may be held indefinitely.}",
+   "why": "No thread waits for an action on an idle end. \\inmode{lf}{The counter component of $E$ drops for idle ends the checks that counters are at least $1$, so they may be held indefinitely.}",
    "breaks": "Nothing. It is a definition.",
    "example": "A control end that is passed around and never used is at $\\mathsf{Skip}$.",
    "signature": "\\mathsf{Skip} \\in \\mathsf{STy}",
@@ -8815,7 +8872,7 @@
   "act.refill": {
    "title": "Credit $m$ after an action",
    "meaning": "An end returned by an action, or created fresh, has credit equal to its tickets $m$.",
-   "why": "The counter relation sets the counter of an end to its tickets at each action on the end, and the static credit is a lower bound on that counter.",
+   "why": "The counter component of $E$ sets the counter of an end to its tickets at each action on the end, and the static credit is a lower bound on that counter.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{send}$ returns $S_{x^{+}}\\inmode{lf}{^{m,m}}$.",
    "signature": "S_x\\inmode{lf}{^{m,m}}",
@@ -10437,7 +10494,7 @@
   "E-New.dual": {
    "title": "Dual pair",
    "meaning": "$c^{+}$ has type $S_{p}\\inmode{lf}{^{m_1,m_1}}$ and $c^{-}$ type $\\overline{S}_{\\overline{p}}\\inmode{lf}{^{m_2,m_2}}$ for the position $p$, the fresh base or the field. \\inmode{lf}{Each end starts at credit equal to its tickets.}",
-   "why": "\\inmode{lf}{The counter relation starts each counter of a new channel at the tickets of its end\\inmode{lf}{, and the credits} are lower bounds on these counters.}",
+   "why": "\\inmode{lf}{The counter component of $E$ starts each counter of a new channel at the tickets of its end\\inmode{lf}{, and the credits} are lower bounds on these counters.}",
    "breaks": "Nothing. It is a definition.",
    "example": "$S_{\\rho}\\inmode{lf}{^{3,3}} \\otimes \\overline{S}_{\\overline{\\rho}}\\inmode{lf}{^{1,1}}$\\inmode{lf}{ at $N = 4$}.",
    "signature": "S_{p}\\inmode{lf}{^{m_1,m_1}} \\otimes \\overline{S}_{\\overline{p}}\\inmode{lf}{^{m_2,m_2}}",
@@ -12093,7 +12150,7 @@
   "V-Sess": {
    "title": "$V$ at $S_x$",
    "meaning": "$v \\in V\\llbracket\\Theta \\vdash S_x\\rrbracket \\iff \\exists o, S'.\\ v = o \\land \\Theta = \\{o \\mapsto {S'}_x\\} \\land S' \\approx S$.",
-   "why": "\\inmode{lf}{$\\Theta$ keeps its annotations for the counter relation, and $V$ compares session types erased.}",
+   "why": "\\inmode{lf}{$\\Theta$ keeps its annotations for the counter component of $E$, and $V$ compares session types erased.}",
    "breaks": "Nothing. It is a definition.",
    "example": "$c^{+} \\in V\\llbracket\\{c^{+} \\mapsto {S'}_{\\rho}\\} \\vdash S_{\\rho}\\rrbracket$ for $S' \\approx S$.",
    "signature": "v \\in V\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
@@ -14856,7 +14913,7 @@
   "fu.Phi": {
    "title": "Held ends $\\Phi$",
    "meaning": "$\\Phi$ maps each end the thread holds to its protocol $S$, a session type with annotations, its counter $f$ and its tickets $m$, written $o \\mapsto S^{f,m}$.",
-   "why": "The counter bounds how many actions of the thread holding it may pass before the end acts again, and an action sets it back to $m$. The protocol says when the end is idle and what it sends and receives. Where the relation gives an end a point, the counter relation gives it a counter and tickets.",
+   "why": "The counter bounds how many actions of the thread holding it may pass before the end acts again, and an action sets it back to $m$. The protocol says when the end is idle and what it sends and receives. Where the relation gives an end a point, the counter component of $E$ gives it a counter and tickets.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\Phi = \\{a \\mapsto S^{3,3}\\}$.",
    "signature": "\\Phi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\mathbb{N} \\times \\mathbb{N}",
@@ -14917,11 +14974,11 @@
   },
   "fu.val": {
    "title": "$(\\mathsf{stop})$",
-   "meaning": "$e \\in \\mathsf{Val} \\Rightarrow e \\in ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\rrbracket$.",
-   "why": "A returning term gives its context a value whose counters meet its credits, which the bind lemma of the counter relation consumes.",
+   "meaning": "$e \\in \\mathsf{Val} \\Rightarrow e \\in V_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\rrbracket^{N}$.",
+   "why": "A returning term gives its context a value whose counters meet its credits, which the bind lemma of the counter component of $E$ consumes.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\ast$ returns at $\\Phi = \\varnothing$.",
-   "signature": "e \\in \\mathsf{Val} \\Rightarrow e \\in ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket",
+   "signature": "e \\in \\mathsf{Val} \\Rightarrow e \\in V_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket^{N}",
    "args": [
     {
      "name": "e",
@@ -15323,11 +15380,11 @@
   },
   "F-Spawn.child": {
    "title": "The child",
-   "meaning": "$v\\,\\ast \\in Z^N_\\gamma\\llbracket\\Phi_M \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket$ at each $\\gamma < \\beta$.",
-   "why": "The child is a new thread of the lock-free process relation. So it must be in the counter relation as a thread at exactly the ends and counters the lock-free process relation moves to the child.",
+   "meaning": "$v\\,\\ast \\in E_\\gamma\\llbracket\\Phi_M \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket^N$ at each $\\gamma < \\beta$.",
+   "why": "The child is a new thread of the lock-free process relation. So it must be in the counter component of $E$ as a thread at exactly the ends and counters the lock-free process relation moves to the child.",
    "breaks": "Nothing. It is a definition.",
    "example": "$(\\lambda u.\\,\\mathsf{close}\\,d')\\,\\ast$.",
-   "signature": "\\forall \\gamma < \\beta.\\ v\\,\\ast \\in Z^{N}_{\\gamma}\\llbracket \\Phi_M \\vdash \\mathsf{thread}\\ !\\ \\infty \\rrbracket",
+   "signature": "\\forall \\gamma < \\beta.\\ v\\,\\ast \\in E_{\\gamma}\\llbracket \\Phi_M \\vdash \\mathsf{thread}\\ !\\ \\infty \\rrbracket^{N}",
    "args": [
     {
      "name": "v\\,\\ast",
@@ -15349,7 +15406,7 @@
   },
   "F-Send": {
    "title": "F-Send",
-   "meaning": "An action on $o$ that passes on $M = \\mathsf{fends}(w)$ one lower, the payload in $ZV$, and the continuation with $o$ back at its tickets $m$.",
+   "meaning": "An action on $o$ that passes on $M = \\mathsf{fends}(w)$ one lower, the payload in the counter component of $V$, and the continuation with $o$ back at its tickets $m$.",
    "why": "A send is an action, so F-Count applies, and a transfer, so $\\mathsf{positive}$ applies.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{send}\\,\\langle a, y\\rangle$ in the growing ring.",
@@ -15414,12 +15471,12 @@
    ]
   },
   "F-Send.payload": {
-   "title": "Payload in $ZV$",
-   "meaning": "$w \\in ZV^N_{\\gamma}\\llbracket\\Phi_M{\\downarrow} \\vdash T\\rrbracket$ at each $\\gamma < \\beta$, with each transferred counter lowered by one.",
-   "why": "$ZV$ reads no point, so the raw payload type and its placed form agree.",
+   "title": "Payload in the counter component of $V$",
+   "meaning": "$w \\in V_{\\gamma}\\llbracket\\Phi_M{\\downarrow} \\vdash T\\rrbracket^N$ at each $\\gamma < \\beta$, with each transferred counter lowered by one.",
+   "why": "The counter component of $V$ reads no point, so the raw payload type and its placed form agree.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$ZV^N_{\\beta}\\llbracket \\{a \\mapsto S^{2}\\} \\vdash S_x^{2}\\rrbracket$ for a payload end promised at credit $2$.",
-   "signature": "\\forall \\gamma < \\beta.\\ w \\in ZV^{N}_{\\gamma}\\llbracket \\Phi_M{\\downarrow} \\vdash T \\rrbracket",
+   "example": "$V_{\\beta}\\llbracket \\{a \\mapsto S^{2}\\} \\vdash S_x^{2}\\rrbracket^N$ for a payload end promised at credit $2$.",
+   "signature": "\\forall \\gamma < \\beta.\\ w \\in V_{\\gamma}\\llbracket \\Phi_M{\\downarrow} \\vdash T \\rrbracket^{N}",
    "args": [
     {
      "name": "w",
@@ -15441,7 +15498,7 @@
   },
   "F-Recv": {
    "title": "F-Recv",
-   "meaning": "An action on $o$ that continues for each incoming value in $ZV$ at each index $\\delta \\leq \\gamma$ with ends disjoint from $\\Phi$.",
+   "meaning": "An action on $o$ that continues for each incoming value in the counter component of $V$ at each index $\\delta \\leq \\gamma$ with ends disjoint from $\\Phi$.",
    "why": "The receiver continues for each value its type admits, and the lock-free process relation supplies the sender's transferred ends.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{recv}\\,b$ in the client loop.",
@@ -15471,11 +15528,11 @@
   },
   "F-Recv.forall": {
    "title": "Each incoming value",
-   "meaning": "$\\forall \\gamma < \\beta, \\Phi_{in}.\\ w \\in ZV^N_\\gamma\\llbracket\\Phi_{in} \\vdash T\\rrbracket$, for each value that may arrive with ends disjoint from $\\Phi$.",
-   "why": "Each value in $ZV$ is exact, so incoming closures hold exactly what they mention.",
+   "meaning": "$\\forall \\gamma < \\beta, \\Phi_{in}.\\ w \\in V_\\gamma\\llbracket\\Phi_{in} \\vdash T\\rrbracket^N$, for each value that may arrive with ends disjoint from $\\Phi$.",
+   "why": "Each value in the counter component of $V$ is exact, so incoming closures hold exactly what they mention.",
    "breaks": "Without exactness, a received closure owning nothing but mentioning an end could not be spawned.",
    "example": "$\\Phi_i = \\{e \\mapsto S^{2,2}\\}$.",
-   "signature": "\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in ZV^{N}_{\\gamma}\\llbracket \\Phi_{in} \\vdash T \\rrbracket \\Rightarrow \\ldots",
+   "signature": "\\forall \\gamma, \\Phi_{in}.\\ \\gamma < \\beta,\\ \\Phi_{in} \\mathbin{\\#} \\Phi,\\ w \\in V_{\\gamma}\\llbracket \\Phi_{in} \\vdash T \\rrbracket^{N} \\Rightarrow \\ldots",
    "args": [
     {
      "name": "\\Phi_i",
@@ -15596,12 +15653,12 @@
    ]
   },
   "FV-Sess": {
-   "title": "$ZV$ at $S_x$",
+   "title": "Counter component of $V$ at $S_x$",
    "meaning": "An end with protocol $S' \\sqsubseteq S$, counter $f \\geq a$ and the tickets $m$ of its type.",
-   "why": "Credits are lower bounds on counters, and the tickets of the type are those the counter relation resets the counter to. The protocol held at run time lies below the type by $\\sqsubseteq$, so Sub-Sess keeps a value in $ZV$.",
+   "why": "Credits are lower bounds on counters, and the tickets of the type are those the counter component of $E$ resets the counter to. The protocol held at run time lies below the type by $\\sqsubseteq$, so Sub-Sess keeps a value in the counter component of $V$.",
    "breaks": "Nothing. It is a definition.",
    "example": "$o \\mapsto S^{3,3}$ at $S_x\\inmode{lf}{^{2,3}}$.",
-   "signature": "o \\in ZV^{N}_{\\beta}\\llbracket \\{o \\mapsto S'^{f,m}\\} \\vdash S_x\\inmode{lf}{^{a,m}} \\rrbracket",
+   "signature": "o \\in V_{\\beta}\\llbracket \\{o \\mapsto S'^{f,m}\\} \\vdash S_x\\inmode{lf}{^{a,m}} \\rrbracket^{N}",
    "args": [
     {
      "name": "o",
@@ -15657,12 +15714,12 @@
    ]
   },
   "FV-Arrow": {
-   "title": "$ZV$ at an arrow",
-   "meaning": "A closure whose body is in the counter relation at each lower level, with counters at or above the counters at creation minus its credit and argument in $ZV$.",
+   "title": "Counter component of $V$ at an arrow",
+   "meaning": "A closure whose body is in the counter component of $E$ at each lower level, with counters at or above the counters at creation minus its credit and argument in the counter component of $V$.",
    "why": "The clause reads costs and credits, the data typing attaches to arrows.",
    "breaks": "Nothing. It is a definition.",
    "example": "A loop body at cost $\\infty$.",
-   "signature": "\\lambda e \\in ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash (T \\multimap\\inmode{lf}{[c; h]}\\, U)\\inmode{lf}{^{a}} \\rrbracket",
+   "signature": "\\lambda e \\in V_{\\beta}\\llbracket \\Phi \\vdash (T \\multimap\\inmode{lf}{[c; h]}\\, U)\\inmode{lf}{^{a}} \\rrbracket^{N}",
    "args": [
     {
      "name": "c, h",
@@ -15690,7 +15747,7 @@
    "title": "$\\mathsf{fends}\\,e = \\mathrm{dom}\\,\\Phi$",
    "meaning": "The closure holds exactly the ends it mentions.",
    "why": "It mirrors exactness of $V$, and the cost fundamental theorem needs it to read the counters off typing.",
-   "breaks": "A closure mentioning an end it does not hold would be in $ZV$, and a forwarder receiving that closure could not spawn the closure.",
+   "breaks": "A closure mentioning an end it does not hold would be in the counter component of $V$, and a forwarder receiving that closure could not spawn the closure.",
    "example": "$\\lambda\\_.\\,\\mathsf{close}\\,a$ holds $\\{a\\}$.",
    "signature": "\\mathsf{fends}\\,e = \\mathrm{dom}\\,\\Phi",
    "args": [
@@ -15741,11 +15798,11 @@
   },
   "FV-Arrow.body": {
    "title": "Counters of the body",
-   "meaning": "$e[u] \\in Z^{N}_{\\gamma}\\llbracket\\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c\\rrbracket$.",
-   "why": "The caller supplies an argument and counters lowered by at most $a$ by its own actions, and the body is in the counter relation with cost bound $c$.",
+   "meaning": "$e[u] \\in E_{\\gamma}\\llbracket\\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c\\rrbracket^{N}$.",
+   "why": "The caller supplies an argument and counters lowered by at most $a$ by its own actions, and the body is in the counter component of $E$ with cost bound $c$.",
    "breaks": "Nothing. It is a definition.",
    "example": "A call of a closure of cost $1$.",
-   "signature": "e[u] \\in Z^{N}_{\\gamma}\\llbracket \\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c \\rrbracket",
+   "signature": "e[u] \\in E_{\\gamma}\\llbracket \\Phi' \\cup \\Phi_u \\vdash U\\ !\\ c \\rrbracket^{N}",
    "args": [
     {
      "name": "\\gamma",
@@ -15775,12 +15832,12 @@
    ]
   },
   "FV-Box": {
-   "title": "$ZV$ at a box",
-   "meaning": "A box with no ends whose body is in the counter relation per force at each lower level and session instance in $\\mathsf{sinsts}\\,N$.",
+   "title": "Counter component of $V$ at a box",
+   "meaning": "A box with no ends whose body is in the counter component of $E$ per force at each lower level and session instance in $\\mathsf{sinsts}\\,N$.",
    "why": "A box is unlimited, so it holds no counters and works at each use.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{ring}$ at $N = 4$.",
-   "signature": "!e \\in ZV^{N}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\ldots) \\rrbracket",
+   "signature": "!e \\in V_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\ldots) \\rrbracket^{N}",
    "args": [
     {
      "name": "e",
@@ -15822,11 +15879,11 @@
   },
   "FV-Box.body": {
    "title": "Body per force",
-   "meaning": "$e[!e] \\in Z^{N}_{\\gamma}\\llbracket\\varnothing \\vdash U[\\bar s]\\ !\\ c\\rrbracket$ for each $\\gamma < \\beta$ and $\\bar s \\in \\mathsf{sinsts}\\,N$.",
+   "meaning": "$e[!e] \\in E_{\\gamma}\\llbracket\\varnothing \\vdash U[\\bar s]\\ !\\ c\\rrbracket^{N}$ for each $\\gamma < \\beta$ and $\\bar s \\in \\mathsf{sinsts}\\,N$.",
    "why": "Each force unrolls the box once, at an instance the forcing context chooses.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\bar s \\in \\mathsf{sinsts}\\,N$.",
-   "signature": "e[!e] \\in Z^{N}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s]\\ !\\ c \\rrbracket",
+   "signature": "e[!e] \\in E_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s]\\ !\\ c \\rrbracket^{N}",
    "args": [
     {
      "name": "\\gamma",
@@ -15853,11 +15910,11 @@
   },
   "FV-Thread": {
    "title": "Thread result",
-   "meaning": "$v \\in ZV\\llbracket\\Phi \\vdash \\mathsf{thread}\\rrbracket \\iff \\Phi = \\varnothing$.",
+   "meaning": "$v \\in V\\llbracket\\Phi \\vdash \\mathsf{thread}\\rrbracket^{N} \\iff \\Phi = \\varnothing$.",
    "why": "A finished thread holds no end.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\Phi = \\varnothing$.",
-   "signature": "v \\in ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\mathsf{thread} \\rrbracket",
+   "signature": "v \\in V_{\\beta}\\llbracket \\Phi \\vdash \\mathsf{thread} \\rrbracket^{N}",
    "args": [
     {
      "name": "v",
@@ -15875,8 +15932,8 @@
   },
   "fu.fsem": {
    "title": "$\\mathsf{fsem}$",
-   "meaning": "$\\mathsf{fsem}\\,N\\,\\Phi\\,e$ iff $e \\in Z^N_\\beta\\llbracket\\Phi \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket$ for each ordinal $\\beta$.",
-   "why": "It is the counter relation of a thread that the lock-free process relation requires, and the cost fundamental theorem derives it from typing. It is the one statement about counters that holds at each index.",
+   "meaning": "$\\mathsf{fsem}\\,N\\,\\Phi\\,e$ iff $e \\in E_\\beta\\llbracket\\Phi \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket^N$ for each ordinal $\\beta$.",
+   "why": "It is the counter component of $E$ of a thread that the lock-free process relation requires, and the cost fundamental theorem derives it from typing. It is the one statement about counters that holds at each index.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{fsem}\\,N\\,\\{c^{+} \\mapsto \\mathsf{Close}^{2,2}\\}\\,(\\mathsf{close}\\,c^{+})$.",
    "signature": "\\mathsf{fsem} : (\\mathbb{N} \\cup \\{\\infty\\}) \\to (\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\mathbb{N} \\times \\mathbb{N}) \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
@@ -16129,19 +16186,19 @@
    ]
   },
   "sp.fuel": {
-   "title": "Each thread in the lock-free term relation, part $Z^N$",
-   "meaning": "$\\forall t.\\ P(t) = e \\Rightarrow e \\in Z^N_\\beta\\llbracket \\Delta^{Z}_t \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket$, where $\\Delta^{Z}_t$ maps the ends that $K$ gives $t$ to their protocols, counters and tickets.",
-   "why": "The counters and tickets of $\\Delta^{Z}_t$ are those recorded in $K$.",
+   "title": "Each thread in the counter component of the lock-free term relation",
+   "meaning": "$\\forall t.\\ P(t) = e \\Rightarrow e \\in E_\\beta\\llbracket \\Delta^{\\Phi}_t \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket^N$, where $\\Delta^{\\Phi}_t$ maps the ends that $K$ gives $t$ to their protocols, counters and tickets.",
+   "why": "The counters and tickets of $\\Delta^{\\Phi}_t$ are those recorded in $K$.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$\\Delta^{Z}_0 = \\{a \\mapsto S^{2,3}\\}$.",
-   "signature": "e \\in Z^{N}_{\\beta}\\llbracket \\Delta^{Z}_t \\vdash \\mathsf{thread}\\ !\\ \\infty \\rrbracket",
+   "example": "$\\Delta^{\\Phi}_0 = \\{a \\mapsto S^{2,3}\\}$.",
+   "signature": "e \\in E_{\\beta}\\llbracket \\Delta^{\\Phi}_t \\vdash \\mathsf{thread}\\ !\\ \\infty \\rrbracket^{N}",
    "args": [
     {
      "name": "t",
      "meaning": "a thread"
     },
     {
-     "name": "\\Delta^{Z}_t",
+     "name": "\\Delta^{\\Phi}_t",
      "meaning": "the protocols, counters and tickets of the ends held by $t$"
     }
    ],
@@ -16322,12 +16379,12 @@
    ]
   },
   "sr.FE": {
-   "title": "Counter relation $Z^N_\\beta\\llbracket\\Phi \\vdash \\sigma\\ !\\ d\\rrbracket$",
+   "title": "Counter component $E_\\beta\\llbracket\\Phi \\vdash \\sigma\\ !\\ d\\rrbracket^N$",
    "meaning": "The thread holds the ends $\\Phi$, each with counter and tickets, and at the ordinal index $\\beta$ it returns at $\\sigma$ within $d$ actions.",
    "why": "It bounds postponement per thread, independent of points. It is indexed by $\\beta$, as $E$ is, so it is written as membership and not as a judgment.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$Z^{4}_\\beta\\llbracket\\{a \\mapsto S^{3,3}\\} \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket$.",
-   "signature": "e \\in Z^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\ !\\ d \\rrbracket",
+   "example": "$E_\\beta\\llbracket\\{a \\mapsto S^{3,3}\\} \\vdash \\mathsf{thread}\\ !\\ \\infty\\rrbracket^{4}$.",
+   "signature": "e \\in E_{\\beta}\\llbracket \\Phi \\vdash \\sigma\\ !\\ d \\rrbracket^{N}",
    "args": [
     {
      "name": "N",
@@ -16377,12 +16434,12 @@
    ]
   },
   "sr.FV": {
-   "title": "Counters of values, $ZV^N_{\\beta}\\llbracket\\Phi \\vdash \\sigma\\rrbracket$",
+   "title": "Counters of values, $V_{\\beta}\\llbracket\\Phi \\vdash \\sigma\\rrbracket^N$",
    "meaning": "The value holds exactly the ends $\\Phi$, and their counters meet the credits of $\\sigma$.",
    "why": "Values have the protocols and counters of their ends.",
    "breaks": "Nothing. It is a definition.",
-   "example": "$o \\in ZV\\llbracket\\{o \\mapsto S^{3}\\} \\vdash S_x^2\\rrbracket$.",
-   "signature": "v \\in ZV^{N}_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket",
+   "example": "$o \\in V\\llbracket\\{o \\mapsto S^{3}\\} \\vdash S_x^2\\rrbracket^{N}$.",
+   "signature": "v \\in V_{\\beta}\\llbracket \\Phi \\vdash \\sigma \\rrbracket^{N}",
    "args": [
     {
      "name": "N",
@@ -16707,7 +16764,7 @@
    "why": "Only ends and closures have credits, so these types only pass $\\Phi$ on.",
    "breaks": "Nothing. It is a definition.",
    "example": "$S_x^{2} \\otimes \\ast$ gives $o$ to the first part.",
-   "signature": "ZV\\ \\mathsf{at}\\  \\otimes, \\oplus, \\exists",
+   "signature": "V\\llbracket \\cdot \\rrbracket^{N}\\ \\mathsf{at}\\ \\otimes, \\oplus, \\exists",
    "args": [
     {
      "name": "\\Phi",
@@ -18238,8 +18295,8 @@
   },
   "sp.delta": {
    "title": "Annotations $\\Delta : K$",
-   "meaning": "$\\Delta$ gives each end $o$ with $K(o) = (t, x, f, m)$ a session type $S$ at the point $x$ for the relation and a protocol $P$ at the counter $f$ and tickets $m$ for the counter relation, $\\Delta(o) = (S_x, P^{f,m})$. $\\Delta^{E}_t$ and $\\Delta^{Z}_t$ are its two parts on the ends that $K$ gives $t$.",
-   "why": "The relation and the counter relation read the same held ends, the first with points and the second with counters. O-New and F-New choose the session type of a new channel in separate existentials, so $S$ and $P$ are two entries.",
+   "meaning": "$\\Delta$ gives each end $o$ with $K(o) = (t, x, f, m)$ a session type $S$ at the point $x$ and a protocol $P$ at the counter $f$ and tickets $m$, one for each component of $E$, $\\Delta(o) = (S_x, P^{f,m})$. $\\Delta^{E}_t$ and $\\Delta^{\\Phi}_t$ are its two parts on the ends that $K$ gives $t$.",
+   "why": "The relation and the counter component of $E$ read the same held ends, the first with points and the second with counters. O-New and F-New choose the session type of a new channel in separate existentials, so $S$ and $P$ are two entries.",
    "breaks": "Nothing. It is a definition.",
    "example": "$K(c^{+}) = (0, x, 2, 3)$ and $\\Delta(c^{+}) = (\\mathsf{Close}_x, \\mathsf{Close}^{2,3})$.",
    "signature": "\\Delta : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup (\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}) \\times (\\sym{type.STy}{\\mathsf{STy}} \\times \\mathbb{N} \\times \\mathbb{N})",
@@ -18274,7 +18331,7 @@
    "deviations": [
     {
      "kind": "merged",
-     "reason": "The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter relation, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\\Delta$ states the three maps.",
+     "reason": "The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\\Delta$ states the three maps.",
      "names": [
       "sp_pts",
       "sp_dom"
@@ -18284,11 +18341,11 @@
   },
   "fu.at": {
    "title": "$e'\\ \\mathsf{at}\\ \\Phi'\\ !\\ d'$",
-   "meaning": "The successor $e'$ is in the counter relation at the held ends $\\Phi'$ and the cost bound $d'$ at each index $\\gamma < \\beta$, at the result $\\sigma$ of the thread.",
-   "why": "Each step of the counter relation lowers the index, whatever its kind. The counterpart $e'\\ \\mathsf{at}\\ \\Theta'$ of the relation reads the cost of the step instead.",
+   "meaning": "The successor $e'$ is in the counter component of $E$ at the held ends $\\Phi'$ and the cost bound $d'$ at each index $\\gamma < \\beta$, at the result $\\sigma$ of the thread.",
+   "why": "Each step of the counter component of $E$ lowers the index, whatever its kind. The counterpart $e'\\ \\mathsf{at}\\ \\Theta'$ of the relation reads the cost of the step instead.",
    "breaks": "Nothing. It is a definition.",
    "example": "F-Close reads $e'\\ \\mathsf{at}\\ (\\Phi \\setminus o){\\downarrow}\\ !\\ d \\mathbin{\\dot-} 1$.",
-   "signature": "e'\\ \\mathsf{at}\\ \\Phi'\\ !\\ d' \\iff \\forall \\gamma < \\beta.\\ e' \\in Z^{N}_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket",
+   "signature": "e'\\ \\mathsf{at}\\ \\Phi'\\ !\\ d' \\iff \\forall \\gamma < \\beta.\\ e' \\in E_{\\gamma}\\llbracket \\Phi' \\vdash \\sigma\\ !\\ d' \\rrbracket^{N}",
    "args": [
     {
      "name": "e'",
@@ -19187,9 +19244,9 @@
   {
    "id": "ex-forwarder",
    "title": "The spawn forwarder",
-   "lead": "A thread that receives closures and spawns them types in the lock-free judgment and is in the counter relation at each bound on its counters. A received closure owns the ends it mentions, by the exactness of the [[v-rel|value relation]] and of [[fv|counters of values]].",
+   "lead": "A thread that receives closures and spawns them types in the lock-free judgment and is in the counter component of $E$ at each bound on its counters. A received closure owns the ends it mentions, by the exactness of the [[v-rel|value relation]] and of [[fv|counters of values]].",
    "code": "fw o = let ⟨w, c⟩ = recv o in let ∗ = close c in spawn w\no : ?((∗ ⊸ ∗)^2).Close\ndead_thunk q = λ_. let ∗ = Ω in close q",
-   "meaning": "The forwarder receives a closure on $o$ and spawns the closure as a new thread. $\\mathsf{dead\\_thunk}\\,q$ mentions the end $q$ without owning it, so it is not a value in $ZV$ and cannot arrive on $o$. Each closure the forwarder receives therefore owns its ends, and $\\mathsf{fw}$ is in the counter relation at each bound on its counters.",
+   "meaning": "The forwarder receives a closure on $o$ and spawns the closure as a new thread. $\\mathsf{dead\\_thunk}\\,q$ mentions the end $q$ without owning it, so it is not a value in the counter component of $V$ and cannot arrive on $o$. Each closure the forwarder receives therefore owns its ends, and $\\mathsf{fw}$ is in the counter component of $E$ at each bound on its counters.",
    "modes": [
     "lf"
    ],
