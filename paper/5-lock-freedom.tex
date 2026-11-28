@@ -112,7 +112,7 @@ $\ranked\,W$ implies $\cons\,W$ (\cref{app:w-wf}). At a finite $N$, \ruleref{P-T
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
 \begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
 \label{def:counters}
-The lock-free term and value relations at a bound $N$ are $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty\ !\ \varepsilon \rrbracket^{F}$ and $\val \in V[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$.
+The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$.
 \begin{center}
 \small
 \begin{tabular}{@{}l@{\quad}l@{}}
@@ -136,7 +136,7 @@ The shaded parts read no point and no world. $E$ is upward closed in the credits
 \label{def:lf-rel}
 $\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$, a map $A$ of the held ends to their session types and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
 \[
-  \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t\ !\ \infty \rrbracket^{\varnothing}
+  \tm \in \Erel{W'}{\ix}{\cTheta_t}{\ty_t\eff{\infty}}{\varnothing}
 \]
 Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points with session types $\sty$ and $\sty'$ such that $\dual{\sty} \ssub \sty'$ and with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
 \end{definition}
@@ -165,7 +165,7 @@ Let $N \in \mathbb{N}$.
 \label{thm:lf-fundamental}
 Let $N \in \mathbb{N}$ and assume excluded middle.
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \lenv^{\top} \vdash \ty\ !\ \infty \rrbracket^{\varnothing}$ for each ranked $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each ranked $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
   \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}

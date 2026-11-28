@@ -83,7 +83,7 @@ Let $f$ be an evaluation frame (\cref{app:sem-ctx}). If $\tm \in \Erel{W}{\ix}{\
 \label{def:proc-conds}
 Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
 \begin{itemize}
-  \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv_e, \cTheta_e)$.
+  \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv, \senv_e, \cTheta_e)$.
   \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface $\mathsf{iface}(\senv', \cTheta_2)$.
 \end{itemize}
 The formulas are in \cref{app:p-obls}.
