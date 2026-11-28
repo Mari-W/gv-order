@@ -49,50 +49,20 @@ $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 (ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{W'}({\cTheta} \mid F, {\color{cTm}e})$ \\
 (step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Obl}_\ell({\color{cTm}e}')$ \\
 (stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in V^{W'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
-F-Beta & $\displaystyle \mathsf{f\_beta} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-F-Branch & $\displaystyle \mathsf{f\_branch} : \mathsf{End} \to \mathbb{B} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-F-Close & $\displaystyle \mathsf{f\_close} : \mathsf{End} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-F-Force & $\displaystyle \mathsf{f\_force} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-$\mathsf{positive}({\cPhi}) \land 1 \leq d$ & $\displaystyle \mathsf{positive}({\cPhi}) \land 1 \leq d$ \\
-F-Link & $\displaystyle \mathsf{f\_link} : \mathcal{P}_{\mathrm{fin}}(\mathsf{End}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-Dual held ends & $\displaystyle {\cPhi}(o_1) = {\color{cTy}S}^{f_1,m_1},\ {\cPhi}(o_2) = {\color{cTy}S}'^{f_2,m_2},\ o_1 \neq o_2,\ {\color{cTy}S} \sqsubseteq \overline{{\color{cTy}S}'}$ \\
-$f_1 + m_2 > N$ and $f_2 + m_1 > N$ & $\displaystyle f_1 + m_2 > N \land f_2 + m_1 > N$ \\
-F-New & $\displaystyle \mathsf{f\_new} : \mathsf{Chan} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-New ends at their tickets & $\displaystyle {\cPhi}[c^{+} \mapsto {\color{cTy}S}^{m_1,m_1}, c^{-} \mapsto \overline{{\color{cTy}S}}^{m_2,m_2}]$ \\
-Fresh against the thread & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cPhi}$ \\
-F-Recv & $\displaystyle \mathsf{f\_recv} : \mathsf{End} \to {\mathsf{Val}} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-Each incoming value & $\displaystyle \forall \gamma, {\cPhi}_{in}.\ \gamma < \beta,\ {\cPhi}_{in} \mathbin{\#} {\cPhi},\ {\color{cTm}w} \in V_{\gamma}\llbracket {\cPhi}_{in} \vdash {\color{cTy}T} \rrbracket^{N} \Rightarrow \ldots$ \\
-F-Select & $\displaystyle \mathsf{f\_select} : \mathsf{End} \to \mathbb{B} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-F-Send & $\displaystyle \mathsf{f\_send} : \mathsf{End} \to {\mathsf{Val}} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-${\cPhi} \setminus o = {\cPhi}_M \uplus {\cPhi}_r$ & $\displaystyle {\cPhi} \setminus o = {\cPhi}_M \uplus {\cPhi}_r,\ \mathrm{dom}\,{\cPhi}_M = \mathsf{fends}({\color{cTm}w})$ \\
-Payload in the counter component of $V$ & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}w} \in V_{\gamma}\llbracket {\cPhi}_M{\downarrow} \vdash {\color{cTy}T} \rrbracket^{N}$ \\
-F-Spawn & $\displaystyle \mathsf{f\_spawn} : \mathsf{Val} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-The child & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}v}\,\ast \in E_{\gamma}\llbracket {\cPhi}_M \vdash \mathsf{thread}\ !\ \infty \rrbracket^{N}$ \\
-${\cPhi} = {\cPhi}_M \uplus {\cPhi}_r$ & $\displaystyle {\cPhi} = {\cPhi}_M \uplus {\cPhi}_r,\ \mathrm{dom}\,{\cPhi}_M = \mathsf{fends}({\color{cTm}v})$ \\
-F-Count & $\displaystyle \mathsf{positive}({\cPhi} \setminus o)$ \\
-$1 \leq d$ & $\displaystyle 1 \leq d$ \\
-F-Wait & $\displaystyle {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \neg\mathsf{idle}\,{\color{cTy}S}$ \\
-Counter component of $V$ at an arrow & $\displaystyle {\color{cTm}\lambda} {\color{cTm}e} \in V_{\beta}\llbracket {\cPhi} \vdash ({\color{cTy}T} \tymultimap \lfadd{[c; h]}\, {\color{cTy}U})^{\lfadd{a}} \rrbracket^{N}$ \\
-Counters of the body & $\displaystyle {\color{cTm}e}[u] \in E_{\gamma}\llbracket {\cPhi}' \cup {\cPhi}_u \vdash {\color{cTy}U}\ !\ c \rrbracket^{N}$ \\
-${\cPhi}' \geq {\cPhi} - a$ & $\displaystyle \forall o.\ {\cPhi}(o) = {\color{cTy}S}^{f} \Rightarrow {\cPhi}'(o) = {\color{cTy}S}^{f'} \land f' \geq f - a$ \\
-$\mathsf{fends}\,{\color{cTm}e} = \mathrm{dom}\,{\cPhi}$ & $\displaystyle \mathsf{fends}\,{\color{cTm}e} = \mathrm{dom}\,{\cPhi}$ \\
-Counters $\geq a$ & $\displaystyle {\cPhi}(o) = {\color{cTy}S}^{f} \Rightarrow h + a \leq f$ \\
-Counter component of $V$ at a box & $\displaystyle !{\color{cTm}e} \in V_{\beta}\llbracket \varnothing \vdash \tyBox(\ldots) \rrbracket^{N}$ \\
-Body per force & $\displaystyle {\color{cTm}e}[!{\color{cTm}e}] \in E_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s]\ !\ c \rrbracket^{N}$ \\
-$\mathsf{fends}\,{\color{cTm}e} = \varnothing$ & $\displaystyle \mathsf{fends}\,{\color{cTm}e} = \varnothing$ \\
-Counter component of $V$ at ${\color{cTy}S}_x$ & $\displaystyle o \in V_{\beta}\llbracket \{o \mapsto {\color{cTy}S}'^{f,m}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m}} \rrbracket^{N}$ \\
-$a \leq f$ & $\displaystyle a \leq f$ \\
-Thread result & $\displaystyle {\color{cTm}v} \in V_{\beta}\llbracket {\cPhi} \vdash \mathsf{thread} \rrbracket^{N}$ \\
 O-Beta & $\displaystyle \mathsf{o\_beta} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 O-Branch & $\displaystyle \mathsf{o\_branch} : \mathsf{End} \to \mathbb{B} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 O-Close & $\displaystyle \mathsf{o\_close} : \mathsf{End} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
+O-Force & $\displaystyle \mathsf{Obl}_{\kw{force}}({\color{cTm}e}')$ \\
+$\mathsf{spare}({\cTheta}, \varepsilon)$ at a force & $\displaystyle \mathsf{spare}({\cTheta}, \varepsilon)$ \\
 O-Link & $\displaystyle \mathsf{o\_link} : \mathcal{P}_{\mathrm{fin}}(\mathsf{End}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $o_1 \neq o_2$ & $\displaystyle o_1 \neq o_2 : \mathsf{Prop}$ \\
 Dual at dual points & $\displaystyle {\cTheta}(o_1) = {\color{cTy}S}_x \land {\cTheta}(o_2) = {{\color{cTy}S}'}_{\overline{x}} \land \mathsf{sdual}\,{\color{cTy}S}\,{\color{cTy}S}'$ \\
+$a_1 + m_2 > N$, $a_2 + m_1 > N$ & $\displaystyle a_1 + m_2 > N \land a_2 + m_1 > N$ \\
 O-New & $\displaystyle \mathsf{o\_new} : \mathsf{Chan} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $c^{\pm} \notin \mathrm{dom}\,{\cTheta}$ & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cTheta} : \mathsf{Prop}$ \\
 Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{\pi},\ c^{-} \mapsto \overline{{\color{cTy}S}}_{\overline{\pi}}] \in \mathsf{Env}$ \\
 Position and world & $\displaystyle \exists {\color{cTy}S}, \pi, W'.\ W \sqsubseteq W'$ \\
+$m_1 + m_2 \leq N$ & $\displaystyle m_1 + m_2 \leq N$ \\
 O-Recv & $\displaystyle \mathsf{o\_recv} : \mathsf{End} \to {\mathsf{Val}} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \lfalt{\gamma < \beta}{\gamma + \kappa_{\mathrm{take}} \leq \beta} \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}w} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
 Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in E^{W}_{\gamma}\llbracket {\cTheta}[o \mapsto {\color{cTy}S}_{x^{+}}] \cup {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
@@ -155,7 +125,9 @@ T-Act-Select & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{
 T-Act-Send & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Spawn & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 Body in $E$ & $\displaystyle {\color{cTm}e}[{\color{cTm}w}] \in E^{W'}_{\gamma}\llbracket {\cTheta} \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
+${\cTheta}_c \geq {\cTheta} - a$ & $\displaystyle {\cTheta}_c \geq {\cTheta} - a$ \\
 $\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e}) : \mathsf{Prop}$ \\
+Credits of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 Level of the body & $\displaystyle \lfalt{\gamma < \beta}{\gamma + \kappa_\beta \leq \beta} : \mathsf{Prop}$ \\
@@ -171,6 +143,7 @@ A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{m}.\ W \vda
 $V$ at $\tyotimes $ & $\displaystyle {\color{cTm}v} \in V\lfadd{[\kappa]}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
 $V$ at ${\color{cTy}S}_x$ & $\displaystyle {\color{cTm}v} \in V\lfadd{[\kappa]}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
+$a \leq a'$ & $\displaystyle a \leq a'$ \\
 ${\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\}$ & $\displaystyle {\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\} : \mathsf{Prop}$ \\
 $V$ at $\tyoplus $ & $\displaystyle {\color{cTm}v} \in V\lfadd{[\kappa]}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
 $V$ at $\ast$ & $\displaystyle {\color{cTm}v} \in V\lfadd{[\kappa]}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
@@ -218,17 +191,6 @@ Administrative events & $\displaystyle \mathsf{admin} \subseteq \mathsf{Event}$ 
 Event & $\displaystyle ev \in \mathsf{Event}$ \\
 Pick $k$ & $\displaystyle k \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
 $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
-Held ends ${\cPhi}$ & $\displaystyle {\cPhi} : \mathsf{End} \rightharpoonup {\mathsf{STy}} \times \mathbb{N} \times \mathbb{N}$ \\
-${\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d'$ & $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d' \iff \forall \gamma < \beta.\ {\color{cTm}e}' \in E_{\gamma}\llbracket {\cPhi}' \vdash \sigma\ !\ d' \rrbracket^{N}$ \\
-Cost bound $d$ & $\displaystyle d \in \mathbb{N} \cup \{\infty\}$ \\
-$\mathsf{fsem}$ & $\displaystyle \mathsf{fsem} : (\mathbb{N} \cup \{\infty\}) \to (\mathsf{End} \rightharpoonup {\mathsf{STy}} \times \mathbb{N} \times \mathbb{N}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-$\mathsf{positive}$ & $\displaystyle \mathsf{positive}({\cPhi}) \iff \forall o \mapsto {\color{cTy}S}^{f,m} \in {\cPhi}.\ \neg\mathsf{idle}\,{\color{cTy}S} \Rightarrow 1 \leq f$ \\
-Head of a held end ${\cPhi}(o) \doteq H^{f,m}$ & $\displaystyle {\cPhi}(o) \doteq H^{f,m} \iff \exists {\color{cTy}S}.\ {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
-$\mathsf{idle}$ & $\displaystyle \mathsf{idle} : \mathsf{STy} \to \mathsf{Prop}$ \\
-Result $\sigma$ & $\displaystyle \sigma \in \{{\color{cTy}T}^{\lfadd{a}}\} \cup \{\mathsf{thread}\}$ \\
-(step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Fobl}_{\ell}({\color{cTm}e}')$ \\
-${\cPhi}{\downarrow}$ & $\displaystyle {\cPhi}{\downarrow} = \{o \mapsto {\color{cTy}S}^{f \mathbin{\dot-} 1,\,m} \mid o \mapsto {\color{cTy}S}^{f,m} \in {\cPhi}\}$ \\
-$(\mathsf{stop})$ & $\displaystyle {\color{cTm}e} \in \mathsf{Val} \Rightarrow {\color{cTm}e} \in V_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket^{N}$ \\
 $\beta$ label & $\displaystyle \beta \in \mathsf{TLabel}$ \\
 Branch label $o \rhd i$ & $\displaystyle o \rhd i \in \mathsf{SLabel}$ \\
 Close label $o\,\mathsf{end}$ & $\displaystyle o\,\mathsf{end} \in \mathsf{SLabel}$ \\
@@ -302,7 +264,11 @@ ${\senv}|_{\mathsf{offered}\,P} = \varnothing \Rightarrow \mathsf{terminated}\,P
 $\mathsf{stable}\,t$ & $\displaystyle \mathsf{stable} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 ${\cTheta}|_{\mathsf{offered}\,t} = \varnothing \Rightarrow t \in \mathsf{Val}$ & $\displaystyle (\forall o.\ \neg\mathsf{offered}_{\cTheta}(t, o)) \Rightarrow t \in \mathsf{Val}$ \\
 ${\color{cTm}e}'$ at ${\cTheta}'$ & $\displaystyle {\color{cTm}e}' \mathsf{at}\ {\cTheta}' : \mathsf{Prop}$ \\
+The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
+An entry $o : {\color{cTy}S}_x^{\lfadd{a,m}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m}}$ \\
 Least fixpoint $X$ & $\displaystyle X : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to \mathcal{P}(\mathsf{Point}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
+${\cTheta} - 1$ and $\varepsilon - 1$ & $\displaystyle {\cTheta} - 1,\quad \varepsilon - 1$ \\
+$\mathsf{spare}({\cTheta}, \varepsilon)$ & $\displaystyle \mathsf{spare}({\cTheta}, \varepsilon) \iff 1 \leq \varepsilon \land \forall (o : {\color{cTy}S}_x^{a,m}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow 1 \leq a$ \\
 Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle V : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
 Accessibility $\mathsf{Acc}$ & $\displaystyle \mathsf{Acc} : (X \to X \to \mathsf{Prop}) \to X \to \mathsf{Prop}$ \\
 $\mathsf{echans}(E)$ & $\displaystyle \mathsf{echans} : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
@@ -333,7 +299,6 @@ $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \s
 Annotations ${\lenv} : K$ & $\displaystyle {\lenv} : \mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})$ \\
 Chosen per level & $\displaystyle \exists {\lenv} : K,\ {\color{cTy}U} : \mathbb{N} \to {\mathsf{Ty}}$ \\
 $\forall \beta$ before the witnesses & $\displaystyle \exists N \in \mathbb{N}.\ \forall \beta.\ \exists P(\cdot), K, W'.\ \ldots$ \\
-Each thread in the counter component of the lock-free term relation & $\displaystyle {\color{cTm}e} \in E_{\beta}\llbracket {\lenv}^{{\cPhi}}_t \vdash \mathsf{thread}\ !\ \infty \rrbracket^{N}$ \\
 $K(o) = (t, x, f, m)$ & $\displaystyle K : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times \mathbb{N} \times \mathbb{N}$ \\
 ${\senv} \Vvdash^{\lfadd{N}}_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash^{\lfadd{N}}_{W} P : {\color{cTy}T}$ \\
 Well annotated, $\mathsf{wa}^{N}_{{\senv}}(P, K, {\lenv})$ & $\displaystyle \mathsf{wa}^{N}_{{\senv}} : \mathsf{Proc} \times \mathsf{Own} \times (\mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})) \to \mathsf{Prop}$ \\
@@ -342,11 +307,6 @@ Witnesses $P(\cdot)$, $K$, $W'$ & $\displaystyle \exists P(\cdot) : \mathbb{N} \
 $\mathsf{tfree}\,{\color{cTy}T}$ & $\displaystyle \mathsf{tfree}\,{\color{cTy}T}$ \\
 ${\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ & $\displaystyle {\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ \\
 $W \sqsubseteq W'$ & $\displaystyle W \sqsubseteq W'$ \\
-Counter component $E_\beta\llbracket{\cPhi} \vdash \sigma\ !\ d\rrbracket^N$ & $\displaystyle {\color{cTm}e} \in E_{\beta}\llbracket {\cPhi} \vdash \sigma\ !\ d \rrbracket^{N}$ \\
-Counters of values, $V_{\beta}\llbracket{\cPhi} \vdash \sigma\rrbracket^N$ & $\displaystyle {\color{cTm}v} \in V_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket^{N}$ \\
-$\mathsf{act}\,o$ & $\displaystyle \mathsf{act}\,o \iff {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \neg\mathsf{idle}\,{\color{cTy}S} \land \mathsf{positive}({\cPhi} \setminus o) \land 1 \leq d$ \\
-$\mathsf{Fobl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Fobl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-Products, sums and existentials in $FV$ & $\displaystyle V\llbracket \cdot \rrbracket^{N}\ \mathsf{at}\ \tyotimes , \tyoplus , \exists$ \\
 Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{Obl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Obl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
@@ -412,6 +372,7 @@ P-Connect in the lock-free judgment & $\displaystyle \mathsf{conn} \land {\senv}
 P-Term in the lock-free judgment & $\displaystyle N \in \mathbb{N} \land \mathsf{world\_wf}\,W \land \mathsf{pterm}_N({\senv}, C_0, t, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash^{\lfadd{N}}_W (C_0, \{t\}) : {\color{cTy}T}$ \\
 Lock-free adequacy at a world of typing & $\displaystyle \mathsf{ranked}\,W \land \varnothing \Vvdash^{\lfadd{N}}_W P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 Lock-free soundness & $\displaystyle \varnothing \vdash^{\lfadd{N}}_{W} P : {\color{cTy}T} \land N \in \mathbb{N} \Rightarrow \mathsf{lock\_free}\,P$ \\
+The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W,N} t : {\color{cTy}T}\ !\ \varepsilon \land W' \models W \Rightarrow \forall \beta.\ t \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
 Fundamental theorem for lock-free typing & $\displaystyle \mathsf{world\_wf}\,W \land \varnothing ; {\lenv} \vdash^{F}_{W\lfadd{,N}} t : {\color{cTy}T}\ !\ c \land N \in \mathbb{N} \land W \sqsubseteq W' \land \mathsf{cons}\,W' \Rightarrow {\lenv}_{df} \mathrel{\vDash[\kappa_L]}^{F}_{W'} t : {\color{cTy}T}_{df}$ \\
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
