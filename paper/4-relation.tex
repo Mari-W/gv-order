@@ -1,4 +1,4 @@
-\section{A Logical Relation for Deadlock Freedom}
+\section{A Logical Relation}
 \label{sec:relation}
 
 % PAR: section overview, semantic typing of untyped terms and processes, rules as lemmas, the flag of sec:compose as the showcase | example: ex-flag | figure/rule: app:sr-reading | map: sr-reading
@@ -111,6 +111,10 @@ The formulas are in \cref{fig:proc-obl}.
 \end{definition}
 \input{figures/proc-obl}
 
+\FloatBarrier
+\subsection{Deadlock Freedom}
+\label{sec:deadlock-freedom}
+
 % PAR: semantic judgments for terms and processes, consistent extensions | example: - | figure/rule: def:sem-judgments | map: sj-all
 \begin{definition}[Semantic judgments \rocq{sem_typed} \rocq{sem_ptyped_sw}]
 \label{def:sem-judgments}
@@ -126,7 +130,7 @@ The formulas are in \cref{fig:proc-obl}.
 \end{itemize}
 \end{definition}
 
-\subsection{Compositionality}
+\subsubsection{Compositionality}
 \label{sec:compose}
 
 % PAR: semantic P-Term, a thread in E with an interface | example: ex-flag | figure/rule: thm:compose | map: th-compose
@@ -139,6 +143,38 @@ Let $\tfree\,\ty$.
 \end{enumerate}
 \end{theorem}
 % PAR: semantic P-Connect, components at their own worlds, joined world | example: ex-flag | figure/rule: thm:compose, fig:composition-example | map: th-compose, w-ext
+
+\subsubsection{Fundamental Theorems and Deadlock Freedom}
+\label{sec:fundamental}
+
+% PAR: fundamental theorem for terms, every typing rule a compatibility lemma | example: - | figure/rule: thm:fundamental-terms | map: th-terms
+\begin{theorem}[Fundamental theorem for terms \rocq{fundamental}]
+\label{thm:fundamental-terms}
+If $\varnothing ; \lenv \vdash^{F}_{W} \tm : \ty$, then $\lenv \semt^{F}_{W'} \tm : \ty$ for each consistent $W' \sqsupseteq W$.
+\end{theorem}
+
+% PAR: fundamental theorem for processes, P-Term and P-Connect by thm:compose | example: ex-milner | figure/rule: thm:fundamental-proc | map: th-fund-proc
+\begin{theorem}[Fundamental theorem for processes \rocq{fundamental_proc}]
+\label{thm:fundamental-proc}
+If $\senv \vdash_{W} \proc : \ty$, then $\senv \semt_{W} \proc : \ty$.
+\end{theorem}
+
+% PAR: adequacy, consistent world, deadlock freedom | example: ex-flag | figure/rule: thm:adequacy | map: th-adeq
+\begin{theorem}[Adequacy \rocq{adequacy_sw}]
+\label{thm:adequacy}
+If $\cons\,W$ and $\varnothing \semt_{W} \proc : \ty$, then $\proc$ is deadlock free.
+\end{theorem}
+
+% PAR: deadlock freedom of well-typed programs, corollary of the fundamental theorem and adequacy, the scheduler | example: ex-milner | figure/rule: thm:df | map: th-sound
+\begin{theorem}[Deadlock freedom \rocq{soundness}]
+\label{thm:df}
+Every closed well-typed process is deadlock free. If $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is deadlock free (\cref{def:df}).
+\end{theorem}
+% PAR: footnote slot, the proof of thm:df uses no axiom beyond the Rocq kernel | example: - | figure/rule: thm:df | map: th-sound
+% PAR: a ring that grows forever, deadlock freedom over an infinite consistent world | example: ex-ring | figure/rule: thm:df | map: th-terms
+
+\subsubsection{A Self-Computed Flag}
+\label{sec:flag}
 
 % PAR: showcase, the self-computed flag, a thread that computes its own flag, the arm that never runs | example: ex-flag | figure/rule: ex:flag | map: r-data, p-typing
 \begin{example}[Self-computed flag \rocq{sbv_deadlock_free}]
@@ -177,33 +213,198 @@ $(\{c, d\}, \{\mathit{thread}, \mathit{other}\})$ is deadlock free.
 % PAR: a tree of three threads | example: ex-tree | figure/rule: thm:compose | map: th-compose
 % PAR: limit, a whole-process proof where per-thread proofs fail | example: ex-flagpair | figure/rule: fig:term-rel | map: p-rel, e-rel
 
-\subsection{Fundamental Theorems and Deadlock Freedom}
-\label{sec:fundamental}
+\FloatBarrier
+\subsection{Lock Freedom}
+\label{sec:lock-freedom}
 
-% PAR: fundamental theorem for terms, every typing rule a compatibility lemma | example: - | figure/rule: thm:fundamental-terms | map: th-terms
-\begin{theorem}[Fundamental theorem for terms \rocq{fundamental}]
-\label{thm:fundamental-terms}
-If $\varnothing ; \lenv \vdash^{F}_{W} \tm : \ty$, then $\lenv \semt^{F}_{W'} \tm : \ty$ for each consistent $W' \sqsupseteq W$.
+% PAR: section overview, the shaded parts of the earlier figures (conv:lf), no new rules, thm:lf mirrors thm:df | example: - | figure/rule: conv:lf, thm:lf | map: ty-ann
+
+\subsubsection{Three Ways to Wait Forever}
+\label{sec:lf-why}
+
+% PAR: lock freedom as defined in def:lf, every pending thread eventually takes part | example: - | figure/rule: def:lf | map: sem-props
+% PAR: order alone gives only deadlock freedom, a thread waits forever in three ways, each excluded by one rule on counters (fig:lf-failures) | example: rx-postpone, rx-delegate, rx-relink | figure/rule: fig:lf-failures | map: sem-props, t-lf-counters
+% PAR: LF typing = DF typing + annotations, the shaded parts of every figure, two kinds of counting | example: - | figure/rule: conv:lf, def:lf-ann | map: ty-grammar, t-judgment, ty-ann
+\begin{definition}[Counters and costs \rocq{tsum_ok} \rocq{tage}]
+\label{def:lf-ann}
+Lock-free typing counts in two ways.
+\begin{itemize}
+  \item Counters. At run time each held end $o$ has a counter $f(o)$, the number of actions its thread may still take on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to the reset value of $o$. Every action or force of the thread lowers the counters of its other held ends by one, and a send lowers the counter of each end it sends by one.
+  \item Cost. The cost of a term bounds the number of session actions and forces it takes before it returns.
+\end{itemize}
+The types record both.
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\quad}p{0.68\linewidth}@{}}
+  $o : \sty_x^{a,m}$ & credit $a$, a static lower bound $a \leq f(o)$, and tickets $\tk(o) = m$, the reset value, so $f(o) \leq m$ \\
+  $N$ & bound on the tickets of the two ends of a channel, $\tk(o) + \tk(\dual{o}) \leq N$ \\
+  $(\ty \arr{u}{l}[c]\, \tyB)^{a}$ & credit $a \leq f(o)$ for each captured end $o$ with a session type $\sty \not\doteq \Skip$, latent cost $c$ of the body \\
+  $\tm : \ty\ !\ \varepsilon$ & cost $\varepsilon$ of $\tm$ \\
+  $\lenv - \varepsilon$ & $\lenv$ with each credit lowered by $\varepsilon$, partial as in \cref{conv:lf}
+\end{tabular}
+\end{center}
+An end with $\sty \doteq \Skip$ has no action left, and no thread acts on it. Every annotation is in $\mathbb{N} \cup \{\infty\}$, and $\infty - c = \infty$.
+\end{definition}
+
+% PAR: endless postponement, a thread holds an end across a loop that never acts on it, every action lowers the counter of the held end, a cost lowers its credit | example: rx-postpone | figure/rule: ex:postpone, fig:lf-failures, app:t-agecap | map: t-agecap
+
+\begin{example}[Postponement \rocq{rx_postpone_rejected}]
+\label{ex:postpone}
+\input{gen/examples/rx-postpone}
+% PAR: deadlock free, not lock free, the credit of b drops by the cost of each round | example: rx-postpone | figure/rule: app:t-agecap | map: t-agecap
+\end{example}
+
+% PAR: endless passing, an end sent back and forth, a send lowers the counter of each sent end by one | example: rx-delegate | figure/rule: ex:delegate, E-Send | map: r-act
+\begin{example}[Endless delegation \rocq{rx_delegate_rejected}]
+\label{ex:delegate}
+\input{gen/examples/rx-delegate}
+% PAR: payload premise of E-Send rejects | example: rx-delegate | figure/rule: E-Send | map: r-act
+\end{example}
+
+% Listing in the supplement (rx-relink).
+% PAR: endless links, each link hands the waiting end a new dual end, the new dual end has a lower counter, so a wait meets at most N links | example: rx-relink | figure/rule: fig:lf-failures, E-Link | map: r-act
+\input{figures/lf-failures}
+
+% PAR: counters alone do not exclude cyclic waits, orders and counters in one judgment | example: ex-milner | figure/rule: def:lf-ann | map: t-lf-counters, fu-vs
+% GAP: no map example for "counters alone admit a cyclic wait"
+
+\subsubsection{Counters and Costs}
+\label{sec:lf-annotations}
+
+% PAR: worked example, the cycle at N = 4, two tickets per end, closing c costs one, the credit of d falls from 2 to 1 and so does its counter | example: ex-cycle | figure/rule: fig:lf-example | map: t-lf-counters, t-agecap
+\input{figures/lowering}
+\begin{example}[Cycle at $N = 4$ \rocq{cy_lock_free}]
+\label{ex:cycle}
+\input{gen/examples/ex-cycle}
+\end{example}
+\input{figures/lf-example}
+
+% PAR: shaded parts of E-App, E-Pair, E-Case, sequencing of costs, the held closure asks the cost of the argument below its credit | example: - | figure/rule: fig:typing-core | map: r-fun, r-data
+% PAR: actions reset to m, cost one | example: ex-cycle | figure/rule: E-Send, E-Close | map: r-act
+% PAR: payload credit, a sent end loses one | example: rx-delegate | figure/rule: E-Send | map: r-act
+% PAR: link tickets, a1 + m2 > N | example: rx-relink | figure/rule: E-Link | map: r-act
+% PAR: creation splits the tickets, m1 + m2 <= N | example: ex-cycle | figure/rule: E-New | map: r-new
+% PAR: loops charged one force, loops that hold an end | example: ex-guard-neg, ex-guard-pos | figure/rule: E-Force | map: r-boxes, t-agecap
+% PAR: process typing at N, credits and tickets of interface ends in Sigma | example: - | figure/rule: fig:process-typing | map: p-typing
+% PAR: erasure gives DF typing, conservativity | example: - | figure/rule: thm:conserv | map: th-conserv
+
+\begin{theorem}[Conservativity \rocq{conservative}]
+\label{thm:conserv}
+Let every credit, cost and ticket in $\lenv$ and $\ty$ be $\infty$. Then $\cGamma ; \lenv \vdash^{F}_{W,\infty} \tm : \ty\ !\ \varepsilon$ for some $\varepsilon$ if and only if $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty$.
 \end{theorem}
 
-% PAR: fundamental theorem for processes, P-Term and P-Connect by thm:compose | example: ex-milner | figure/rule: thm:fundamental-proc | map: th-fund-proc
-\begin{theorem}[Fundamental theorem for processes \rocq{fundamental_proc}]
-\label{thm:fundamental-proc}
-If $\senv \vdash_{W} \proc : \ty$, then $\senv \semt_{W} \proc : \ty$.
+% Listing in the supplement (ex-controller).
+% PAR: idle end held across an unbounded loop, its credit truncated at 0 by the cost | example: ex-controller | figure/rule: app:t-agecap | map: t-agecap
+
+\subsubsection{Ranked Worlds}
+\label{sec:lf-ranked}
+
+% PAR: consistent worlds become ranked worlds, ordinal ranks, well-founded | example: ex-milner | figure/rule: def:ranked, fig:world-example | map: w-world, w-wf, t-lf-wf
+\begin{definition}[Ranked worlds \rocq{swf} \rocq{wf}]
+\label{def:ranked}
+\begin{gather*}
+  \ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)
+\end{gather*}
+$\ranked\,W$ implies $\cons\,W$. At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where \cref{sec:typing,sec:relation} read $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
+\end{definition}
+% PAR: the scheduler's world is ranked, ranks read the field label first | example: ex-milner | figure/rule: fig:world-example | map: t-lf-wf
+% PAR: they differ only on infinite worlds | example: ex-forkjoin | figure/rule: def:ranked | map: w-wf
+% PAR: new_ok_N, the new tree rankable | example: ex-gennew | figure/rule: E-New | map: r-new
+% PAR: a waiting chain that grows forever | example: rx-chain | figure/rule: E-New | map: r-new
+
+% Listing in the supplement (rx-chain).
+% PAR: ranks admit no infinite descent, rejected at a finite bound | example: rx-chain | figure/rule: def:ranked | map: t-lf-wf
+
+\subsubsection{The Lock-Free Relation}
+\label{sec:lf-relation}
+
+% PAR: cost table kappa_L, the same E | example: - | figure/rule: fig:term-rel | map: ct-costs, e-rel
+% PAR: the relation reads the counters of def:lf-ann at run time, E extended with counters, the cost bound is the cost, no world, no readiness | example: ex-cycle | figure/rule: def:counters | map: fu, fu-vs
+% PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
+\begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
+\label{def:counters}
+The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$.
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+  $\eo{} : \sty_x^{a,m}$ in $\cTheta$ & credit $a$, a lower bound on the counter of $\eo{}$, tickets $m$ \\
+  $\varepsilon$ & cost bound, the actions and forces left before the term returns \\
+  $\spare(\cTheta, \varepsilon)$ & each end with $\sty \not\doteq \Skip$ and the cost bound can spare one step \\
+  $\cTheta - 1$, $\varepsilon - 1$ & lowering after a step of cost $1$, as in \cref{conv:lf} \\
+  $N$ & bound on $a_1 + m_2$ and $a_2 + m_1$ at a link and on $m_1 + m_2$ at a creation
+\end{tabular}
+\end{center}
+The shaded parts read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
+\end{definition}
+% PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
+% PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
+% PAR: link, the counters of the new dual ends fall | example: ex-link | figure/rule: app:fu-obls | map: fu-obls
+% PAR: received closures own their ends, exactness | example: ex-forwarder | figure/rule: app:fv | map: fv
+
+% PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
+% PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
+\begin{definition}[Lock-free process relation \rocq{SoupK} \rocq{soup_gen}]
+\label{def:lf-rel}
+$\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$, a map $A$ of the held ends to their session types and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
+\[
+  \tm \in \Erel{W'}{\ix}{\cTheta_t}{\ty_t\eff{\infty}}{\varnothing}
+\]
+Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points with session types $\sty$ and $\sty'$ such that $\dual{\sty} \ssub \sty'$ and with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
+\end{definition}
+
+% PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
+\begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{wranked}]
+\label{def:lf-judgment}
+\[
+  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \proc \in \LFrel{N,W'}{\ix}{\senv}{\ty}
+\]
+The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen at each $\ix$ (\cref{def:runs}).
+\end{definition}
+
+\subsubsection{Fundamental Theorems and Lock Freedom}
+\label{sec:lf-theorem}
+
+% PAR: lock-free composition of two components at own worlds | example: ex-cs-split | figure/rule: thm:lf-compose | map: th-compose, w-ext
+\begin{theorem}[Lock-free composition \rocq{lf_p_term} \rocq{lf_p_connect}]
+\label{thm:lf-compose}
+Let $N \in \mathbb{N}$.
+\begin{enumerate}
+  \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf^{N}_{W} (C_0, \{\tm\}) : \ty$.
+  \item If $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf^{N}_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf^{N}_{W_2} \proc_2 : \tyunit$ and $\fits_N(\senv_C)$, then $\senv_1 \cup \senv_2 \semlf^{N}_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
+\end{enumerate}
 \end{theorem}
 
-% PAR: adequacy, consistent world, deadlock freedom | example: ex-flag | figure/rule: thm:adequacy | map: th-adeq
-\begin{theorem}[Adequacy \rocq{adequacy_sw}]
-\label{thm:adequacy}
-If $\cons\,W$ and $\varnothing \semt_{W} \proc : \ty$, then $\proc$ is deadlock free.
+% PAR: shaded lines of thm:fundamental-terms, thm:fundamental-proc, thm:adequacy | example: ex-cs | figure/rule: sec:fundamental | map: th-terms, th-fund-proc, th-adeq
+\begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy}]
+\label{thm:lf-fundamental}
+Let $N \in \mathbb{N}$ and assume excluded middle.
+\begin{enumerate}
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that holds the bases of $W$ and orders each fact of $W$, and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
+  \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
+  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
+\end{enumerate}
 \end{theorem}
+% PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq
 
-% PAR: deadlock freedom of well-typed programs, corollary of the fundamental theorem and adequacy, the scheduler | example: ex-milner | figure/rule: thm:df | map: th-sound
-\begin{theorem}[Deadlock freedom \rocq{soundness}]
-\label{thm:df}
-Every closed well-typed process is deadlock free. If $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is deadlock free (\cref{def:df}).
+% PAR: the main theorem, mirror of thm:df, corollary of thm:lf-fundamental (2) and (3) | example: ex-cycle | figure/rule: thm:lf, thm:df | map: th-sound
+\begin{theorem}[Lock freedom \rocq{lf_soundness}]
+\label{thm:lf}
+Every closed process that is well typed at a finite bound is lock free. Assume excluded middle and functional choice. If $N \in \mathbb{N}$ and $\varnothing \vdash^{N}_{W} \proc : \ty$, then $\proc$ is lock free (\cref{def:lf}).
 \end{theorem}
-% PAR: footnote slot, the proof of thm:df uses no axiom beyond the Rocq kernel | example: - | figure/rule: thm:df | map: th-sound
-% PAR: a ring that grows forever, deadlock freedom over an infinite consistent world | example: ex-ring | figure/rule: thm:df | map: th-terms
+% PAR: footnote slot, excluded middle and functional choice enter only here and in thm:lf-fundamental, deadlock freedom needs neither | example: - | figure/rule: thm:lf, thm:df | map: sr-ord, th-sound
+% PAR: the cycle is lock free at N = 4 | example: ex-cycle | figure/rule: ex:cycle, thm:lf | map: th-sound
+
+% Listing in the appendix (app:ex-cs-split), cut from the body for space.
+% PAR: worlds of their own, join ranked, lock-free composition | example: ex-cs-split | figure/rule: app:ex-cs-split, thm:lf-compose | map: th-compose
+
+\subsubsection{Recursive Fork-Join}
+\label{sec:lf-forkjoin}
+
+% PAR: recursive fork-join, infinite descending chain, typable in DF, no LF typing | example: ex-forkjoin | figure/rule: ex:forkjoin | map: r-new, t-lemmas
+\begin{example}[Recursive fork-join with replies \rocq{fjr_deadlock_free}]
+\label{ex:forkjoin}
+\input{gen/examples/ex-forkjoin}
+% PAR: infinite descending chain, consistent, deadlock free, typable in the deadlock-free instance | example: ex-forkjoin | figure/rule: E-New | map: r-new, w-wf
+\end{example}
 
 \FloatBarrier
