@@ -62,6 +62,10 @@ relation/MClosure.v
 relation/MBind.v
 relation/MRename.v
 relation/MSub.v
+relation/MRedex.v
+relation/MSem.v
+relation/MRules.v
+relation/MFund.v
 relation/Adequacy.v
 test/RelationNotations.v
 fuel/Fuel.v
