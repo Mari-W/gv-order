@@ -101,6 +101,7 @@ compat/PTerm.v
 lockfree/OpenRun.v
 lockfree/OpenPolicy.v
 lockfree/RunsOf.v
+lockfree/CStep.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
