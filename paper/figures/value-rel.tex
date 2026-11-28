@@ -32,7 +32,7 @@
        \forall W' \sqsupseteq W,\ \ixs < \ix,\ F,\ \cTheta',\ \valB. \\\\
        W' \vdash u \prec F \land \valB \in \Vrel{W'}{\ixs}{\cTheta'}{\ty} \\\\
        \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\cTheta \cup \cTheta'}{\tyB}{F} \\\\
-       \lf{\fends(\tm) = \mathrm{dom}\,\cPhi,\ \forall o.\ \cPhi(o) = \sty^{f,m} \land \neg\mathsf{idle}\,\sty \Rightarrow a \leq f} \\\\
+       \lf{\fends(\tm) = \mathrm{dom}\,\cPhi,\ \forall o.\ \cPhi(o) = \sty^{f,m} \land \sty \not\doteq \Skip \Rightarrow a \leq f} \\\\
        \lf{\forall \ixs < \ix,\ \cPhi' \geq \cPhi - a,\ \cPhi_{u},\ \valB.\ \valB \in \Vcnt{N}{\ixs}{\cPhi_{u}}{\ty} \Rightarrow \tm[\valB/\vrB{}] \in \Ecnt{N}{\ixs}{\cPhi' \uplus \cPhi_{u}}{\tyB\ !\ c}}}
       {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}}}\Ecomp{N}{\cPhi}{(\ty \arr{u}{l}[c]\, \tyB)^{a}}}
     \label{rule:V-Arrow}

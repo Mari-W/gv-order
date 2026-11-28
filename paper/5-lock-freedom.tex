@@ -47,12 +47,12 @@ The types record both.
 \begin{tabular}{@{}l@{\quad}p{0.68\linewidth}@{}}
   $o : \sty_x^{a,m}$ & credit $a$, a static lower bound $a \leq f(o)$, and tickets $\tk(o) = m$, the reset value, so $f(o) \leq m$ \\
   $N$ & bound on the tickets of the two ends of a channel, $\tk(o) + \tk(\dual{o}) \leq N$ \\
-  $(\ty \arr{u}{l}[c]\, \tyB)^{a}$ & credit $a \leq f(o)$ for each captured end $o$ that is not idle, latent cost $c$ of the body \\
+  $(\ty \arr{u}{l}[c]\, \tyB)^{a}$ & credit $a \leq f(o)$ for each captured end $o$ with a session type $\sty \not\doteq \Skip$, latent cost $c$ of the body \\
   $\tm : \ty\ !\ \varepsilon$ & cost $\varepsilon$ of $\tm$ \\
-  $\lenv - \varepsilon$ & $\lenv$ with each credit lowered by $\varepsilon$, defined when $\varepsilon$ is at most each credit of a closure and of an end that is not idle (\cref{app:t-agecap})
+  $\lenv - \varepsilon$ & $\lenv$ with each credit lowered by $\varepsilon$, partial as in \cref{conv:lf}
 \end{tabular}
 \end{center}
-An end is idle when its session type unfolds to $\Skip$. Every annotation is in $\mathbb{N} \cup \{\infty\}$, and $\infty - c = \infty$.
+An end with $\sty \doteq \Skip$ has no action left, and no thread acts on it. Every annotation is in $\mathbb{N} \cup \{\infty\}$, and $\infty - c = \infty$.
 \end{definition}
 
 % PAR: worked example, the cycle at N = 4, two tickets per end, closing c costs one, the credit of d falls from 2 to 1 and so does its counter | example: ex-cycle | figure/rule: fig:lf-example | map: t-lf-counters, t-agecap
