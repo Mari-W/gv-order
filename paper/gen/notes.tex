@@ -29,10 +29,10 @@ Contractive protocol & $\displaystyle \mathsf{contr}\,{\color{cTy}S}$ \\
 Dual pair & $\displaystyle {\color{cTy}S}_{p}^{\lfadd{m_1,m_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{p}}^{\lfadd{m_2,m_2}}$ \\
 The constraint $C$ & $\displaystyle C \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 A field $x\cdot\kappa$ & $\displaystyle x\cdot\kappa \in \mathsf{Point}$ \\
-Position of a creation & $\displaystyle (p, \bar\rho, C) \in \{(\rho, \rho, C) \mid \mathsf{acyc\_new}\,{\cGamma}\,\rho\,C\lfadd{ \land (N \in \mathbb{N} \Rightarrow \mathsf{new\_ok}_N\,{\cGamma}\,\rho\,C)}\} \cup \{(x\cdot\kappa, \cdot, \top)\}$ \\
+Position of a creation & $\displaystyle (y, \bar\iota, C) \in \{(\iota, \iota, C)\} \cup \{(x\cdot\kappa, \cdot, \varnothing)\}$ \\
 $m_1 + m_2 \leq N$ & $\displaystyle m_1 + m_2 \leq N$ \\
-An empty existential & $\displaystyle \tyexists^{\bot}\cdot.\ \top.\ {\color{cTy}T} = {\color{cTy}T}$ \\
-$\lfalt{\mathsf{acyc\_new}}{\mathsf{new\_ok}_N}\,{\cGamma}\,\rho\,C$ & $\displaystyle \lfalt{\mathsf{acyc\_new}}{\mathsf{new\_ok}_N}\,{\cGamma}\,\rho\,C : \mathsf{Prop}$ \\
+An empty existential & $\displaystyle \tyexists^{\bot}\cdot.\ \varnothing.\ {\color{cTy}T} = {\color{cTy}T}$ \\
+$\mathsf{acyc}_{\bar\iota}(C),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, C)\lfadd{,\ N \in \mathbb{N} \Rightarrow \mathsf{rankable}_{{\cGamma}}(\bar\iota, C)}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}(C) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, C)\lfadd{ \land (N \in \mathbb{N} \Rightarrow \mathsf{rankable}_{{\cGamma}}(\bar\iota, C))} : \mathsf{Prop}$ \\
 Body after opening & $\displaystyle {\cGamma}, C(\bar\iota) ; {\lenv}[i \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, C)$ & $\displaystyle \mathsf{conserv}_{{\cGamma}}(\bar\iota, C) \iff \forall z, y \notin \mathsf{tree}(\bar\iota).\ {\cGamma}, C(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y$ \\
 Opened entry & $\displaystyle {\lenv}(i) = \tyexists^{l}\bar\iota.\,C.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
@@ -41,7 +41,7 @@ Well-formed existential & $\displaystyle {\cGamma}, C \vdash_W l \preccurlyeq {\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}', {\color{cTy}S}'')$ \\
-The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot i]$ \\
+The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
 Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Subtyping keeps contractivity & $\displaystyle \mathsf{contr}\,{\color{cTy}T} \Rightarrow \mathsf{contr}\,{\color{cTy}T}'$ \\
@@ -247,17 +247,17 @@ $N \in \mathbb{N}$ & $\displaystyle N \in \mathbb{N}$ \\
 Cost, credits and tickets, the counting & $\displaystyle {\color{cTm}e} : {\color{cTy}T}\ !\ c,\ {\lenv} - c,\ {\color{cTy}S}_{x^{+}}^{\lfadd{m,m}}$ \\
 Counters, two bounds & $\displaystyle f : \mathsf{End} \rightharpoonup \mathbb{N}$ \\
 Credits, a static lower bound on the counter & $\displaystyle {\color{cTy}S}_x^{\lfadd{a}},\ ({\color{cTy}T} \tymultimap  {\color{cTy}U})^{\lfadd{a}},\ a \in \mathbb{N} \cup \{\infty\}$ \\
-Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot i]$ \\
+Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 Links, at most $N$ per wait & $\displaystyle a_1 + m_2 > N \land a_2 + m_1 > N$ \\
 The measure, rank of the awaited end & $\displaystyle \varrho(x) \in \mathsf{Ord}$ \\
 Tickets, the reset value of the counter & $\displaystyle {\color{cTy}S}_x^{\lfadd{a,m}},\ a \leq m,\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq N$ \\
 Ranked worlds & $\displaystyle \varrho_a : \mathsf{tree}(a) \to {\mathsf{Ord}}$ \\
 $\mathsf{csub}$ & $\displaystyle \mathsf{csub} : \mathsf{End} \to {\mathsf{End}} \to {\mathsf{End}} \to {\mathsf{End}}$ \\
-$\mathsf{acyc\_new}\,{\cGamma}\,\rho\,C$ & $\displaystyle \mathsf{acyc\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
-$\mathsf{gen\_new}\,{\cGamma}\,\rho\,C$ & $\displaystyle \mathsf{gen\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
+$\mathsf{acyc}_{\bar\iota}(C)$ & $\displaystyle \mathsf{acyc\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
+$\mathsf{gen\_new}\,{\cGamma}\,\iota\,C$ & $\displaystyle \mathsf{gen\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
 $\mathsf{new\_ok}_N$ & $\displaystyle \mathsf{new\_ok} : (\mathbb{N} \cup \{\infty\}) \to {\mathsf{Ctx}} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
-Rankable, $\mathsf{rankable}_{{\cGamma}}(\rho, C)$ & $\displaystyle \mathsf{rankable}_{{\cGamma}}(\rho, C) \iff \exists \mathcal{S} \subseteq \mathsf{tree}(\rho) \times \mathcal{P}^{+}_{\mathrm{fin}}(\mathsf{Point}_{{\cGamma}}). (\forall (u \prec y) \in C.\ u \in \mathsf{tree}(\rho),\ y \notin \mathsf{tree}(\rho) \Rightarrow \exists (u, Y) \in \mathcal{S}.\ \forall t \in Y.\ {\cGamma} \vdash_W t \prec y) \land\ (\forall (s, Y) \in \mathcal{S}.\ \forall s' \prec^{\rho}_{C} s.\ \exists (s', Y') \in \mathcal{S}.\ \forall t' \in Y'.\ \exists t \in Y.\ {\cGamma} \vdash_W t' \prec t) \land\ (\forall (s, Y) \in \mathcal{S}.\ \forall (z \prec s) \in C.\ z \notin \mathsf{tree}(\rho) \Rightarrow \exists t \in Y.\ {\cGamma} \vdash_W z \prec t))$ \\
-Order on the new tree $\prec^{\rho}_{C}$ & $\displaystyle \prec^{\rho}_{C} \subseteq \mathsf{tree}(\rho)^{2}$ \\
+Rankable, $\mathsf{rankable}_{{\cGamma}}(\bar\iota, C)$ & $\displaystyle \mathsf{rankable}_{{\cGamma}}(\bar\iota, C) \iff \mathsf{wf}(\prec^{\bar\iota}_{C}) \land \exists \mathcal{S} \subseteq \mathsf{tree}(\iota) \times \mathcal{P}^{+}_{\mathrm{fin}}(\mathsf{Point}_{{\cGamma}}). (\forall (u \prec y) \in C.\ u \in \mathsf{tree}(\iota),\ y \notin \mathsf{tree}(\iota) \Rightarrow \exists (u, Y) \in \mathcal{S}.\ \forall t \in Y.\ {\cGamma} \vdash_W t \prec y) \land\ (\forall (s, Y) \in \mathcal{S}.\ \forall s' \prec^{\iota}_{C} s.\ \exists (s', Y') \in \mathcal{S}.\ \forall t' \in Y'.\ \exists t \in Y.\ {\cGamma} \vdash_W t' \prec t) \land\ (\forall (s, Y) \in \mathcal{S}.\ \forall (z \prec s) \in C.\ z \notin \mathsf{tree}(\iota) \Rightarrow \exists t \in Y.\ {\cGamma} \vdash_W z \prec t))$ \\
+Order on the new tree $\prec^{\iota}_{C}$ & $\displaystyle \prec^{\iota}_{C} \subseteq \mathsf{tree}(\iota)^{2}$ \\
 $\mathsf{wf}$ of a relation & $\displaystyle \mathsf{wf} : (\mathsf{Point} \to {\mathsf{Point}} \to \mathsf{Prop}) \to \mathsf{Prop}$ \\
 $\gamma + c$ & $\displaystyle + : \mathsf{Ord} \to \mathbb{N} \to {\mathsf{Ord}}$ \\
 The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta$ \\
@@ -265,13 +265,13 @@ Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
-$\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x\cdot\kappa_{\mathsf{false}}} \tyoplus  {{\color{cTy}S}''}_{x\cdot\kappa_{\mathsf{true}}}$ \\
+$\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
 $\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ C.\ \ast\tymultimap ^{u} {\color{cTy}U}) \tymultimap ^{u[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
-$\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot i] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
-$\kw{select}_i$ & $\displaystyle \kw{select}_i : {\color{cTy}S}_x \tymultimap ^{x} (\mathsf{if}\ i\ \mathsf{then}\ {\color{cTy}S}''\ \mathsf{else}\ {\color{cTy}S}')_{\overline{x\cdot\kappa_i}}$ \\
-$\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot i] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
+$\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
+$\kw{select}_i$ & $\displaystyle \kw{select}_i : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_i)_{\overline{x\cdot\kappa_i}}$ \\
+$\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{spawn}$ & $\displaystyle \kw{spawn} : (\ast \tymultimap ^{u}_{l} \ast) \tymultimap  \ast$ \\
 Process $P = (C, E)$ & $\displaystyle P = (C, E) \in \mathsf{Proc} = \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \times (\mathbb{N} \rightharpoonup_{\mathrm{fin}} \mathsf{Expr})$ \\
 $P \sim P'$ & $\displaystyle P \sim P' \iff C = C' \land \exists \pi.\ \forall t.\ E(t) = E'(\pi(t))$ \\
@@ -374,13 +374,13 @@ Sequencing & $\displaystyle {\color{cTy}S}.{\color{cTy}S}' \in \mathsf{STy}$ \\
 Session equivalence $\simeq$ & $\displaystyle \cdot \simeq \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 Protocol equivalence $\approx$ & $\displaystyle \cdot \approx \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 $\tyc{Skip}$ & $\displaystyle \tyc{Skip} \in \mathsf{STy}$ \\
-Session subtyping $\sqsubseteq$ & $\displaystyle \cdot \sqsubseteq \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
+Session subtyping $\lesssim$ & $\displaystyle \cdot \lesssim \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 Head normal form & $\displaystyle \mathsf{unfold} : \mathsf{STy} \to {\mathsf{STy}}$ \\
 Session variable ${\tvar}$ & $\displaystyle {\tvar} \in \mathsf{STy}$ \\
 Dual variable $\overline{{\tvar}}$ & $\displaystyle \overline{{\tvar}} \in \mathsf{STy}$ \\
 External choice & $\displaystyle \&({\color{cTy}S}', {\color{cTy}S}'') \in \mathsf{STy}$ \\
 Subtyping ${\cGamma} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ & $\displaystyle {\color{cTy}T} \leq {\color{cTy}T}' \subseteq \mathsf{Ty} \times \mathsf{Ty}$ \\
-Field of a choice $\kappa_i$ & $\displaystyle \kappa_{(\cdot)} : \mathbb{B} \to \mathbb{N}$ \\
+Field of a choice $\kappa_i$ & $\displaystyle \kappa_{(\cdot)} : \{1, 2\} \to \mathbb{N}$ \\
 Application & $\displaystyle {\color{cTm}e}_1\,{\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Box $!{\color{cTm}e}$ & $\displaystyle !{\color{cTm}e} \in \mathsf{Val}$ \\
 Case & $\displaystyle \kw{case}\ {\color{cTm}e}\,(a.{\color{cTm}e}_1)\,(a.{\color{cTm}e}_2) \in \mathsf{Expr}$ \\
@@ -433,7 +433,7 @@ Effect $\varepsilon$ & $\displaystyle \varepsilon = c \in \mathsf{Eff} = \mathbb
 $\mathsf{def}(H - c)$, the credits of what is held after a cost & $\displaystyle H - c$ \\
 Holding $F \triangleleft H$ & $\displaystyle F \triangleleft H = F \cup \mathsf{ap}(H)$ \\
 One action $1$ & $\displaystyle 1 \in \mathsf{Eff}$ \\
-Sequencing $\varepsilon_1 \cdot \varepsilon_2$ & $\displaystyle \cdot : \mathsf{Eff} \times \mathsf{Eff} \rightharpoonup \mathsf{Eff}$ \\
+Sequencing $\varepsilon_1 + \varepsilon_2$ & $\displaystyle + : \mathsf{Eff} \times \mathsf{Eff} \to \mathsf{Eff}$ \\
 No effect $0$ & $\displaystyle 0 \in \mathsf{Eff}$ \\
 $\mathsf{chans}\,{\senv}$ & $\displaystyle \mathsf{chans} : (\mathsf{End} \rightharpoonup X) \to \mathcal{P}(\mathsf{Chan})$ \\
 $\mathsf{ends}(C)$ & $\displaystyle \mathsf{ends} : \mathcal{P}(\mathsf{Chan}) \to \mathcal{P}(\mathsf{End})$ \\
@@ -452,7 +452,7 @@ Credits may fall & $\displaystyle a' \leq a$ \\
 An existential may weaken its constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash C'(\bar\iota)$ \\
 Bodies under the opened constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
 The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, C(\bar\iota) \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
-Session types up to subtyping & $\displaystyle {\color{cTy}S} \sqsubseteq {\color{cTy}S}'$ \\
+Session types up to subtyping & $\displaystyle {\color{cTy}S} \lesssim {\color{cTy}S}'$ \\
 Equal up to $\lfalt{\approx}{\simeq}$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
 \lfw{$\mathsf{tk}(o)$} & $\displaystyle \mathsf{tk}(o) = m \iff {\senv}(o) = {\color{cTy}S}_x^{a,m}$ \\
