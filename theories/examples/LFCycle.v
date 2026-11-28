@@ -1,8 +1,8 @@
 (** * cycle is lock free (stage S9)
 
     The program of examples/Cycle.v types at the bound N = 4, so every end has N/2 = 2 tickets. Each end
-    is created with credit 2. The thunk loses 1 at the spawn and 1 more
-    on d′ while it closes c′, and main loses 1 on d while it closes c.
+    is created with credit 2. The spawn costs nothing (e_spawn). The thunk
+    loses 1 on d′ while it closes c′, and main loses 1 on d while it closes c.
     The world is a lock-free world by the measure (field sum,
     offset, depth). *)
 
