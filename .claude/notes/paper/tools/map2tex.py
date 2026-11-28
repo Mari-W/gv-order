@@ -523,15 +523,19 @@ def highlight_code(code, keywords):
 
 # The appendix holds the definitions and rules the body refers to and does not
 # state itself. Blocks the body states in full (syntax, points and worlds, the
-# grammar of types, the annotations, ranked worlds, the value, term and process
-# relations, the bind lemma, the theorems, the oracles) are left out. Blocks no
-# part of the paper needs go to the supplement (paper/supplement.tex).
+# grammar of types, the annotations, ranked worlds, the typing rules and their
+# side definitions, the process typing rules, the value, term and process
+# relations, the bind lemma, the theorems, the oracles) are left out. The typing
+# rule blocks r-base, r-fun, r-data, r-boxes, r-ex, r-act, r-threads, r-new,
+# t-subs and p-typing are stated in paper/figures/typing-*.tex and
+# process-typing.tex, and acyc, conserv, rankable, pairs and tk in def:creation
+# and def:proc-judgment. Blocks no part of the paper needs go to the supplement
+# (paper/supplement.tex).
 APPENDIX = {
     'syn-fends', 'syn-procs', 'syn-csub',
     'sem-labels', 'sem-head', 'sem-ctx', 'sem-proc', 'sem-events', 'sem-props',
     'ty-session', 'ty-dual', 'ty-equiv', 'ty-payload', 'w-wf', 'w-ext',
-    't-contexts', 't-side', 't-agecap', 'r-base', 'r-fun', 'r-data', 'r-boxes', 'r-ex',
-    'r-act', 'r-threads', 'r-new', 't-subs', 'p-typing',
+    't-contexts', 't-side', 't-agecap',
     'sr-ord', 'ct-costs', 'e-obl', 'rd', 'p-obls', 'fu', 'fu-obls', 'fv', 'soup', 'sj-all',
     'alg-annot', 'alg-judgment', 'alg-leaves', 'alg-elim', 'alg-intro', 'alg-struct',
 }
