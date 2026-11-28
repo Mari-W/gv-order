@@ -12,12 +12,10 @@
     \dual{\dual{x}} = x \qquad \fld{\dual{x}}{\kappa} = \fld{x}{\kappa} \qquad \dual{\pplus{x}} = \pplus{\dual{x}}
   \end{array}
   \]
-  \judghead{Where an end moves, where a payload arrives}{x \mapsto x'}
+  \judghead{Where an end moves}{x \mapsto x'}
   \[
     x \mapsto \pplus{x} \qquad
-    \mathsf{sel}(x, i) = \dual{\fld{x}{i}} \qquad
-    \mathsf{bra}(x, i) = \fld{x}{i} \qquad
-    \mathsf{payload}(x, n) = (\fld{x}{0}, \ldots, \fld{x}{(n{-}1)})
+    \kappa_1 = 0 \qquad \kappa_2 = 1
   \]
   \judghead{Worlds}{W}
   \[
@@ -33,6 +31,6 @@
   \]
   \figrule
   \Description{Grammar of points, the moves of an end, and the definitions of worlds, their order, consistency, extension, growth and join.}
-  \caption{Points over constant bases $\rho$ and point variables $\iota$, moves and worlds. An action moves its end from $x$ to $\pplus{x}$, a choice to $\mathsf{sel}$ or $\mathsf{bra}$, the payload ends of a message at $x$ arrive at $\mathsf{payload}(x, n)$, $A$ is the set of bases of $W$, $\Point_A$ the set of points with a base in $A$, $\mathsf{tc}$ the transitive closure, and $W \grow{\rho}{C}$ adds the base $\rho$ with the facts $C[\rho]$ of a constraint $C$, a set of facts over a point variable instantiated at $\rho$ (restriction and the join lemma in \cref{app:w-ext}).}
+  \caption{Points over constant bases $\rho$ and point variables $\iota$, moves and worlds. An action moves its end from $x$ to $\pplus{x}$, and a choice of branch $i$ to the field $\fld{x}{\kappa_i}$ or its dual, $\Point$ is the set of points, $A$ the set of bases of $W$, $\Point_A$ the set of points with a base in $A$, $\mathsf{tc}$ the transitive closure, and $W \grow{\rho}{C}$ adds the base $\rho$ with the facts $C[\rho]$ of a constraint $C$, a set of facts over a point variable instantiated at $\rho$ (restriction and the join lemma in \cref{app:w-ext}).}
   \label{fig:worlds}
 \end{figure}
