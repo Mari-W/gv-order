@@ -5,7 +5,7 @@
 % PAR: standard step-indexed machinery, pointer, ordinal indices | example: - | figure/rule: app:sr-ord | map: sr-ord
 % PAR: mechanization insight, transfinite indices, a receive quantifies over values at all smaller indices | example: - | figure/rule: O-Recv | map: sr-ord, e-obl
 
-\begin{definition}[The relations \rocq{Vrel} \rocq{Erel} \rocq{Prel}]
+\begin{definition}[The relations \rocq{MRelA} \rocq{Vrel} \rocq{Erel} \rocq{Prel} \rocq{mnone_indep}]
 \label{def:rel-anatomy}
 The relations have the forms
 \[
@@ -27,7 +27,7 @@ with the components
   \lf{$N$} & \lf{bound on the tickets of the two ends of a channel, the bound of the typing judgment}
 \end{tabular}
 \end{center}
-The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$ (\cref{app:syn-fends}). $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$.
+The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$ (\cref{app:syn-fends}). $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V and E are one relation whose shaded part is absent in the deadlock-free instance, which reads only the session types and points of $\cTheta$. P reads V of the deadlock-free instance.
 \end{definition}
 
 \subsection{Values}

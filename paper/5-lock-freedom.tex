@@ -110,9 +110,20 @@ $\ranked\,W$ implies $\cons\,W$ (\cref{app:w-wf}). At a finite $N$, \ruleref{P-T
 % PAR: cost table kappa_L, the same E | example: - | figure/rule: fig:term-rel | map: ct-costs, e-rel
 % PAR: the relation reads the counters of def:lf-ann at run time, E extended with counters, the cost bound is the cost, no world, no readiness | example: ex-cycle | figure/rule: def:counters | map: fu, fu-vs
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
-\begin{definition}[Lock-free term relation \rocq{LRelA} \rocq{LE} \rocq{lf_unfold}]
+\begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
 \label{def:counters}
-The lock-free term and value relations are $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty\ !\ \varepsilon \rrbracket^{F}$ and $\val \in V[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket$ at a bound $N$, \cref{fig:value-rel,fig:term-rel} read with their shaded parts under the cost table $\kappa_L$. The components are those of \cref{def:rel-anatomy}, where each end of $\cTheta$ carries a credit $a$, a lower bound on its counter, and its tickets $m$, written $\sty_x^{a,m}$ as in a typing context. The counter parts read no point and no world.
+The lock-free term and value relations at a bound $N$ are $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty\ !\ \varepsilon \rrbracket^{F}$ and $\val \in V[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$.
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+  $\eo{} : \sty_x^{a,m}$ in $\cTheta$ & credit $a$, a lower bound on the counter of $\eo{}$, tickets $m$ \\
+  $\varepsilon$ & cost bound, the actions and forces left before the term returns \\
+  $\spare(\cTheta, \varepsilon)$ & each end with $\sty \not\doteq \Skip$ and the cost bound can spare one step \\
+  $\cTheta - 1$, $\varepsilon - 1$ & lowering after a step of cost $1$, as in \cref{conv:lf} \\
+  $N$ & bound on $a_1 + m_2$ and $a_2 + m_1$ at a link and on $m_1 + m_2$ at a creation
+\end{tabular}
+\end{center}
+The shaded parts read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
 \end{definition}
 % PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
@@ -121,13 +132,13 @@ The lock-free term and value relations are $\tm \in E[\kappa_L]^{W}_{\ix}\llbrac
 
 % PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
-\begin{definition}[Lock-free process relation \rocq{SoupK}]
+\begin{definition}[Lock-free process relation \rocq{SoupK} \rocq{soup_gen}]
 \label{def:lf-rel}
-$\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$ and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
+$\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$, a map $A$ of the held ends to their session types and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
 \[
   \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t\ !\ \infty \rrbracket^{\varnothing}
 \]
-for some session type of each held end. Here $\cTheta_t$ has the ends $K$ gives $t$, at their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
+Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
@@ -150,11 +161,11 @@ Let $N \in \mathbb{N}$.
 \end{theorem}
 
 % PAR: shaded lines of thm:fundamental-terms, thm:fundamental-proc, thm:adequacy | example: ex-cs | figure/rule: sec:fundamental | map: th-terms, th-fund-proc, th-adeq
-\begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{live_fundamental_ranked} \rocq{lf_fundamental} \rocq{lf_sems_adequacy}]
+\begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy}]
 \label{thm:lf-fundamental}
 Let $N \in \mathbb{N}$.
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{F}_{W,N} \tm : \ty\ !\ \varepsilon$, then $|\lenv| \semt[\kappa_L]^{F}_{W'} \tm : |\ty|$ for each consistent $W' \sqsupseteq W$, where $|{\cdot}|$ erases the annotations and $\semt[\kappa_L]$ is the term judgment of \cref{def:sem-judgments} over $E[\kappa_L]$.
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \lenv^{\top} \vdash \ty\ !\ \infty \rrbracket^{\varnothing}$ for each ranked $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
   \item If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}

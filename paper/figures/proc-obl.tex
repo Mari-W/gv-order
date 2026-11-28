@@ -38,7 +38,7 @@
     \infer*[lab=Q-Recv]
       {\senv(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x} \\
        \senv' = \senv[\eo{} \mapsto \sty_{\pplus{x}}] \\\\
-       \forall \ixs < \ix.\ \forall \valB, \cTheta_2. \\\\
+       \forall \ixs < \ix,\ \cTheta_2. \\\\
        \mathsf{matches}(\senv', \cTheta_2) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
        \Rightarrow\ (C' \cup \mathsf{closed}(\senv', \cTheta_2),\ E') \in \Prel{W}{\ixs}{\mathsf{iface}(\senv', \cTheta_2)}{\ty}}
       {\mathsf{Pobl}^{W}_{\trecv\,\eo{}\,\valB}(\proc')}
