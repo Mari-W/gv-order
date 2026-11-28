@@ -2,7 +2,7 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-\lstcmt{-- c and e at the constant 0, d and f at its field 0·0}
+\lstcmt{-- c and e at ρ, d and f at its field ρ·0}
 P(c, d)  = (\lstkw{let} ∗ = \lstkw{close} c⁺ \lstkw{in} \lstkw{close} d⁺) ∥ (\lstkw{let} ∗ = \lstkw{close} c⁻ \lstkw{in} \lstkw{close} d⁻)
 P′(e, f) = (\lstkw{let} ∗ = \lstkw{close} f⁺ \lstkw{in} \lstkw{close} e⁺) ∥ (\lstkw{let} ∗ = \lstkw{close} f⁻ \lstkw{in} \lstkw{close} e⁻)
 main     = P(c, d) ∥ P′(e, f)          \lstcmt{-- over the empty cut}
