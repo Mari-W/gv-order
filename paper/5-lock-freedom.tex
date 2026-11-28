@@ -110,9 +110,9 @@ $\ranked\,W$ implies $\cons\,W$ (\cref{app:w-wf}). At a finite $N$, \ruleref{P-T
 % PAR: cost table kappa_L, the same E | example: - | figure/rule: fig:term-rel | map: ct-costs, e-rel
 % PAR: the relation reads the counters of def:lf-ann at run time, E extended with counters, the cost bound is the cost, no world, no readiness | example: ex-cycle | figure/rule: def:counters | map: fu, fu-vs
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
-\begin{definition}[Lock-free term relation \rocq{FuelE} \rocq{LFbody}]
+\begin{definition}[Lock-free term relation \rocq{LRelA} \rocq{LE} \rocq{lf_unfold}]
 \label{def:counters}
-The lock-free term relation is $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F} \cap \Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}$, rule E of \cref{fig:term-rel} with its shaded parts under the cost table $\kappa_L$, with the components of \cref{def:rel-anatomy} and
+The lock-free term relation is $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}\llbracket \cPhi \vdash \sigma\ !\ d \rrbracket^{N}$, rule E of \cref{fig:term-rel} with its shaded parts under the cost table $\kappa_L$, and the lock-free value relation is $\val \in V[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket\llbracket \cPhi \vdash \sigma \rrbracket^{N}$, \cref{fig:value-rel} with its shaded parts. Each has the components of \cref{def:rel-anatomy} and a second bracket with
 \begin{center}
 \small
 \begin{tabular}{@{}l@{\quad}l@{}}
@@ -122,14 +122,9 @@ The lock-free term relation is $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta 
   $N$ & bound on the tickets of the two ends of a channel
 \end{tabular}
 \end{center}
-The counter relation $Z^N$ alone consists of the shaded parts (\cref{app:fu,app:fu-obls,app:fv}). It reads no point and no world and has no readiness clause.
+$E$ and $V$ are one fixed point over both brackets. A membership with both brackets holds when both components hold, and $\Ecnt{N}{\ix}{\cPhi}{\sigma\ !\ d}$ and $\Vcnt{N}{\ix}{\cPhi}{\sigma}$, the second bracket alone, read the counter component (\cref{app:fu,app:fu-obls,app:fv}). The counter component reads no point and no world and has no readiness clause.
 \end{definition}
-% PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: lem:lf-merge, fig:term-rel | map: fu-vs
-
-\begin{lemma}[One figure for both relations \rocq{lf_term_merge}]
-\label{lem:lf-merge}
-$\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}$ and $\tm \in \Fuel{N}{\ix}{\cPhi}{\sigma\ !\ d}$ if and only if the premises of rule E of \cref{fig:term-rel} hold with their shaded parts, and the shaded parts hold of $g(\tm)$ at $g(\cPhi)$ for each map $g$ of ends that is injective on $\mathrm{dom}\,\cPhi$.
-\end{lemma}
+% PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
 % PAR: link, the counters of the new dual ends fall | example: ex-link | figure/rule: app:fu-obls | map: fu-obls
 % PAR: received closures own their ends, exactness | example: ex-forwarder | figure/rule: app:fv | map: fv
@@ -140,7 +135,7 @@ $\tm \in E[\kappa_L]^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}$ and 
 \label{def:lf-rel}
 $\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$ and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
 \[
-  \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t \rrbracket^{\varnothing} \cap \Fuel{N}{\ix}{\cPhi_t}{\mathsf{thread}\ !\ \infty}
+  \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t \rrbracket^{\varnothing}\llbracket \cPhi_t \vdash \mathsf{thread}\ !\ \infty \rrbracket^{N}
 \]
 for some session type and protocol of each held end. Here $\cTheta_t$ and $\cPhi_t$ are the ends $K$ gives $t$, at their points and at their counters and tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, and each end of $\senv$ is held at its entry (\cref{app:soup}).
 \end{definition}

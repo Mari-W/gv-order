@@ -63,28 +63,28 @@ F-New & $\displaystyle \mathsf{f\_new} : \mathsf{Chan} \to {\mathsf{Expr}} \to \
 New ends at their tickets & $\displaystyle {\cPhi}[c^{+} \mapsto {\color{cTy}S}^{m_1,m_1}, c^{-} \mapsto \overline{{\color{cTy}S}}^{m_2,m_2}]$ \\
 Fresh against the thread & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cPhi}$ \\
 F-Recv & $\displaystyle \mathsf{f\_recv} : \mathsf{End} \to {\mathsf{Val}} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-Each incoming value & $\displaystyle \forall \gamma, {\cPhi}_{in}.\ \gamma < \beta,\ {\cPhi}_{in} \mathbin{\#} {\cPhi},\ {\color{cTm}w} \in ZV^{N}_{\gamma}\llbracket {\cPhi}_{in} \vdash {\color{cTy}T} \rrbracket \Rightarrow \ldots$ \\
+Each incoming value & $\displaystyle \forall \gamma, {\cPhi}_{in}.\ \gamma < \beta,\ {\cPhi}_{in} \mathbin{\#} {\cPhi},\ {\color{cTm}w} \in V_{\gamma}\llbracket {\cPhi}_{in} \vdash {\color{cTy}T} \rrbracket^{N} \Rightarrow \ldots$ \\
 F-Select & $\displaystyle \mathsf{f\_select} : \mathsf{End} \to \mathbb{B} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 F-Send & $\displaystyle \mathsf{f\_send} : \mathsf{End} \to {\mathsf{Val}} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 ${\cPhi} \setminus o = {\cPhi}_M \uplus {\cPhi}_r$ & $\displaystyle {\cPhi} \setminus o = {\cPhi}_M \uplus {\cPhi}_r,\ \mathrm{dom}\,{\cPhi}_M = \mathsf{fends}({\color{cTm}w})$ \\
-Payload in $ZV$ & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}w} \in ZV^{N}_{\gamma}\llbracket {\cPhi}_M{\downarrow} \vdash {\color{cTy}T} \rrbracket$ \\
+Payload in the counter component of $V$ & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}w} \in V_{\gamma}\llbracket {\cPhi}_M{\downarrow} \vdash {\color{cTy}T} \rrbracket^{N}$ \\
 F-Spawn & $\displaystyle \mathsf{f\_spawn} : \mathsf{Val} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-The child & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}v}\,\ast \in Z^{N}_{\gamma}\llbracket {\cPhi}_M \vdash \mathsf{thread}\ !\ \infty \rrbracket$ \\
+The child & $\displaystyle \forall \gamma < \beta.\ {\color{cTm}v}\,\ast \in E_{\gamma}\llbracket {\cPhi}_M \vdash \mathsf{thread}\ !\ \infty \rrbracket^{N}$ \\
 ${\cPhi} = {\cPhi}_M \uplus {\cPhi}_r$ & $\displaystyle {\cPhi} = {\cPhi}_M \uplus {\cPhi}_r,\ \mathrm{dom}\,{\cPhi}_M = \mathsf{fends}({\color{cTm}v})$ \\
 F-Count & $\displaystyle \mathsf{positive}({\cPhi} \setminus o)$ \\
 $1 \leq d$ & $\displaystyle 1 \leq d$ \\
 F-Wait & $\displaystyle {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \neg\mathsf{idle}\,{\color{cTy}S}$ \\
-$ZV$ at an arrow & $\displaystyle {\color{cTm}\lambda} {\color{cTm}e} \in ZV^{N}_{\beta}\llbracket {\cPhi} \vdash ({\color{cTy}T} \tymultimap \lfadd{[c; h]}\, {\color{cTy}U})^{\lfadd{a}} \rrbracket$ \\
-Counters of the body & $\displaystyle {\color{cTm}e}[u] \in Z^{N}_{\gamma}\llbracket {\cPhi}' \cup {\cPhi}_u \vdash {\color{cTy}U}\ !\ c \rrbracket$ \\
+Counter component of $V$ at an arrow & $\displaystyle {\color{cTm}\lambda} {\color{cTm}e} \in V_{\beta}\llbracket {\cPhi} \vdash ({\color{cTy}T} \tymultimap \lfadd{[c; h]}\, {\color{cTy}U})^{\lfadd{a}} \rrbracket^{N}$ \\
+Counters of the body & $\displaystyle {\color{cTm}e}[u] \in E_{\gamma}\llbracket {\cPhi}' \cup {\cPhi}_u \vdash {\color{cTy}U}\ !\ c \rrbracket^{N}$ \\
 ${\cPhi}' \geq {\cPhi} - a$ & $\displaystyle \forall o.\ {\cPhi}(o) = {\color{cTy}S}^{f} \Rightarrow {\cPhi}'(o) = {\color{cTy}S}^{f'} \land f' \geq f - a$ \\
 $\mathsf{fends}\,{\color{cTm}e} = \mathrm{dom}\,{\cPhi}$ & $\displaystyle \mathsf{fends}\,{\color{cTm}e} = \mathrm{dom}\,{\cPhi}$ \\
 Counters $\geq a$ & $\displaystyle {\cPhi}(o) = {\color{cTy}S}^{f} \Rightarrow h + a \leq f$ \\
-$ZV$ at a box & $\displaystyle !{\color{cTm}e} \in ZV^{N}_{\beta}\llbracket \varnothing \vdash \tyBox(\ldots) \rrbracket$ \\
-Body per force & $\displaystyle {\color{cTm}e}[!{\color{cTm}e}] \in Z^{N}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s]\ !\ c \rrbracket$ \\
+Counter component of $V$ at a box & $\displaystyle !{\color{cTm}e} \in V_{\beta}\llbracket \varnothing \vdash \tyBox(\ldots) \rrbracket^{N}$ \\
+Body per force & $\displaystyle {\color{cTm}e}[!{\color{cTm}e}] \in E_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s]\ !\ c \rrbracket^{N}$ \\
 $\mathsf{fends}\,{\color{cTm}e} = \varnothing$ & $\displaystyle \mathsf{fends}\,{\color{cTm}e} = \varnothing$ \\
-$ZV$ at ${\color{cTy}S}_x$ & $\displaystyle o \in ZV^{N}_{\beta}\llbracket \{o \mapsto {\color{cTy}S}'^{f,m}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m}} \rrbracket$ \\
+Counter component of $V$ at ${\color{cTy}S}_x$ & $\displaystyle o \in V_{\beta}\llbracket \{o \mapsto {\color{cTy}S}'^{f,m}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m}} \rrbracket^{N}$ \\
 $a \leq f$ & $\displaystyle a \leq f$ \\
-Thread result & $\displaystyle {\color{cTm}v} \in ZV^{N}_{\beta}\llbracket {\cPhi} \vdash \mathsf{thread} \rrbracket$ \\
+Thread result & $\displaystyle {\color{cTm}v} \in V_{\beta}\llbracket {\cPhi} \vdash \mathsf{thread} \rrbracket^{N}$ \\
 O-Beta & $\displaystyle \mathsf{o\_beta} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 O-Branch & $\displaystyle \mathsf{o\_branch} : \mathsf{End} \to \mathbb{B} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 O-Close & $\displaystyle \mathsf{o\_close} : \mathsf{End} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
@@ -222,7 +222,7 @@ Event & $\displaystyle ev \in \mathsf{Event}$ \\
 Pick $k$ & $\displaystyle k \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
 $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
 Held ends ${\cPhi}$ & $\displaystyle {\cPhi} : \mathsf{End} \rightharpoonup {\mathsf{STy}} \times \mathbb{N} \times \mathbb{N}$ \\
-${\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d'$ & $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d' \iff \forall \gamma < \beta.\ {\color{cTm}e}' \in Z^{N}_{\gamma}\llbracket {\cPhi}' \vdash \sigma\ !\ d' \rrbracket$ \\
+${\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d'$ & $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cPhi}'\ !\ d' \iff \forall \gamma < \beta.\ {\color{cTm}e}' \in E_{\gamma}\llbracket {\cPhi}' \vdash \sigma\ !\ d' \rrbracket^{N}$ \\
 Cost bound $d$ & $\displaystyle d \in \mathbb{N} \cup \{\infty\}$ \\
 $\mathsf{fsem}$ & $\displaystyle \mathsf{fsem} : (\mathbb{N} \cup \{\infty\}) \to (\mathsf{End} \rightharpoonup {\mathsf{STy}} \times \mathbb{N} \times \mathbb{N}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{positive}$ & $\displaystyle \mathsf{positive}({\cPhi}) \iff \forall o \mapsto {\color{cTy}S}^{f,m} \in {\cPhi}.\ \neg\mathsf{idle}\,{\color{cTy}S} \Rightarrow 1 \leq f$ \\
@@ -231,7 +231,7 @@ $\mathsf{idle}$ & $\displaystyle \mathsf{idle} : \mathsf{STy} \to \mathsf{Prop}$
 Result $\sigma$ & $\displaystyle \sigma \in \{{\color{cTy}T}^{\lfadd{a}}\} \cup \{\mathsf{thread}\}$ \\
 (step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Fobl}_{\ell}({\color{cTm}e}')$ \\
 ${\cPhi}{\downarrow}$ & $\displaystyle {\cPhi}{\downarrow} = \{o \mapsto {\color{cTy}S}^{f \mathbin{\dot-} 1,\,m} \mid o \mapsto {\color{cTy}S}^{f,m} \in {\cPhi}\}$ \\
-$(\mathsf{stop})$ & $\displaystyle {\color{cTm}e} \in \mathsf{Val} \Rightarrow {\color{cTm}e} \in ZV^{N}_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket$ \\
+$(\mathsf{stop})$ & $\displaystyle {\color{cTm}e} \in \mathsf{Val} \Rightarrow {\color{cTm}e} \in V_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket^{N}$ \\
 $\beta$ label & $\displaystyle \beta \in \mathsf{TLabel}$ \\
 Branch label $o \rhd i$ & $\displaystyle o \rhd i \in \mathsf{SLabel}$ \\
 Close label $o\,\mathsf{end}$ & $\displaystyle o\,\mathsf{end} \in \mathsf{SLabel}$ \\
@@ -336,7 +336,7 @@ $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \s
 Annotations ${\lenv} : K$ & $\displaystyle {\lenv} : \mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})$ \\
 Chosen per level & $\displaystyle \exists {\lenv} : K,\ {\color{cTy}U} : \mathbb{N} \to {\mathsf{Ty}}$ \\
 $\forall \beta$ before the witnesses & $\displaystyle \exists N \in \mathbb{N}.\ \forall \beta.\ \exists P(\cdot), K, W'.\ \ldots$ \\
-Each thread in the lock-free term relation, part $Z^N$ & $\displaystyle {\color{cTm}e} \in Z^{N}_{\beta}\llbracket {\lenv}^{Z}_t \vdash \mathsf{thread}\ !\ \infty \rrbracket$ \\
+Each thread in the counter component of the lock-free term relation & $\displaystyle {\color{cTm}e} \in E_{\beta}\llbracket {\lenv}^{{\cPhi}}_t \vdash \mathsf{thread}\ !\ \infty \rrbracket^{N}$ \\
 $K(o) = (t, x, f, m)$ & $\displaystyle K : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times \mathbb{N} \times \mathbb{N}$ \\
 ${\senv} \Vvdash^{\lfadd{N}}_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash^{\lfadd{N}}_{W} P : {\color{cTy}T}$ \\
 Well annotated, $\mathsf{wa}^{N}_{{\senv}}(P, K, {\lenv})$ & $\displaystyle \mathsf{wa}^{N}_{{\senv}} : \mathsf{Proc} \times \mathsf{Own} \times (\mathsf{End} \rightharpoonup (\mathsf{STy} \times {\mathsf{Point}}) \times (\mathsf{STy} \times \mathbb{N} \times \mathbb{N})) \to \mathsf{Prop}$ \\
@@ -345,11 +345,11 @@ Witnesses $P(\cdot)$, $K$, $W'$ & $\displaystyle \exists P(\cdot) : \mathbb{N} \
 $\mathsf{tfree}\,{\color{cTy}T}$ & $\displaystyle \mathsf{tfree}\,{\color{cTy}T}$ \\
 ${\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ & $\displaystyle {\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ \\
 $W \sqsubseteq W'$ & $\displaystyle W \sqsubseteq W'$ \\
-Counter relation $Z^N_\beta\llbracket{\cPhi} \vdash \sigma\ !\ d\rrbracket$ & $\displaystyle {\color{cTm}e} \in Z^{N}_{\beta}\llbracket {\cPhi} \vdash \sigma\ !\ d \rrbracket$ \\
-Counters of values, $ZV^N_{\beta}\llbracket{\cPhi} \vdash \sigma\rrbracket$ & $\displaystyle {\color{cTm}v} \in ZV^{N}_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket$ \\
+Counter component $E_\beta\llbracket{\cPhi} \vdash \sigma\ !\ d\rrbracket^N$ & $\displaystyle {\color{cTm}e} \in E_{\beta}\llbracket {\cPhi} \vdash \sigma\ !\ d \rrbracket^{N}$ \\
+Counters of values, $V_{\beta}\llbracket{\cPhi} \vdash \sigma\rrbracket^N$ & $\displaystyle {\color{cTm}v} \in V_{\beta}\llbracket {\cPhi} \vdash \sigma \rrbracket^{N}$ \\
 $\mathsf{act}\,o$ & $\displaystyle \mathsf{act}\,o \iff {\cPhi}(o) = {\color{cTy}S}^{f,m} \land \neg\mathsf{idle}\,{\color{cTy}S} \land \mathsf{positive}({\cPhi} \setminus o) \land 1 \leq d$ \\
 $\mathsf{Fobl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Fobl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
-Products, sums and existentials in $FV$ & $\displaystyle ZV\ \mathsf{at}\  \tyotimes , \tyoplus , \exists$ \\
+Products, sums and existentials in $FV$ & $\displaystyle V\llbracket \cdot \rrbracket^{N}\ \mathsf{at}\ \tyotimes , \tyoplus , \exists$ \\
 Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{Obl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Obl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
