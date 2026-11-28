@@ -99,6 +99,8 @@ compat/ConnectP.v
 compat/RenameInd.v
 compat/PTerm.v
 lockfree/OpenRun.v
+lockfree/OpenPolicy.v
+lockfree/RunsOf.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
@@ -151,6 +153,9 @@ soup/LFEvents.v
 soup/LFAdequacy.v
 soup/SoupCompose.v
 soup/LFCompose.v
+soup/LFOpenAdequacy.v
+soup/PSoup.v
+soup/PLFConnect.v
 soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v

@@ -80,28 +80,30 @@ Section open.
 
   (** The interface after an offer, by the Q clauses. A receive reads an
       input admissible in the grown world. *)
-  Definition ooffer (C : gset chan) (σ : slabel) (Ψ : menv) (W : world) (Ψ' : menv) (W' : world) : Prop :=
+  Definition ooffer (C : gset chan) (σ : slabel) (Ψ : menv) (W : world) (Ψ' : menv) (W' : world) (K : gset chan) : Prop :=
     match σ with
-    | SSend o w => W' = W ∧
+    | SSend o w => W' = W ∧ K = ∅ ∧
         ∃ (S0 : sty) (x : point) (fm : fuel * fuel) m U S (Ψv Ψr : menv) (Θe Σe : senv) (Ψout Ψe : menv), Ψ !! o = Some ((S0, x), fm) ∧
           unfoldS S0 = SSeq (SSnd m U) S ∧ Ψv ##ₘ Ψr ∧ delete o Ψ = Ψv ∪ Ψr ∧
           (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ C) ∧ send_split (mproj Ψ) Σe Θe ∧
           mproj Ψout = mproj Ψv ∪ Θe ∧ mproj Ψe = Σe ∧
           cnt (Some N) (λ N, mhop Ψv Ψout ∧ mext N Θe Ψout Ψe ∧ mwf Ψout ∧ mwf Ψe) ∧
-          Ψ' = <[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> (Ψr ∪ Ψe)
+          (∀ j, Vm κ (Some N) j W Ψout (payload_at m U x) w) ∧
+          Ψ' = <[o :=((S, pt_shift 1 x), (fm.2, fm.2))]> (Ψr ∪ Ψe)
     | SRecv o w => wext W W' ∧
         ∃ (S0 : sty) (x : point) (fm : fuel * fuel) m U S (Ψin : menv), Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
           set_map ech (dom Ψin) ## C ∧
           recv_ok (mproj (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) (mproj Ψin) ∧
           cnt (Some N) (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin) ∧
           (∀ j, Vm κ (Some N) j W' Ψin (payload_at m U x) w) ∧
-          Ψ' = mrecv_env (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin
-    | SClose o => W' = W ∧ ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ Ψ' = delete o Ψ
-    | SSel o i => W' = W ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧
+          Ψ' = mrecv_env (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin ∧
+          K = recv_back (mproj (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) (mproj Ψin)
+    | SClose o => W' = W ∧ K = ∅ ∧ ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ Ψ' = delete o Ψ
+    | SSel o i => W' = W ∧ K = ∅ ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧
         Ψ' = <[o := ((bsel i S1 S2, sel_pt x i), (fm.2, fm.2))]> Ψ
-    | SBra o i => W' = W ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧
+    | SBra o i => W' = W ∧ K = ∅ ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧
         Ψ' = <[o := ((bsel i S1 S2, bra_pt x i), (fm.2, fm.2))]> Ψ
-    | SLink os => W' = W ∧ ∃ o1 o2 S1 S2 x fm1 fm2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
+    | SLink os => W' = W ∧ K = ∅ ∧ ∃ o1 o2 S1 S2 x fm1 fm2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
         Ψ !! o1 = Some ((S1, x), fm1) ∧ Ψ !! o2 = Some ((S2, pt_dual x), fm2) ∧ Ψ' = delete o1 (delete o2 Ψ)
     end.
 
@@ -109,8 +111,9 @@ Section open.
   Definition ostep (A : policy) (ρ : orun) (k : nat) : Prop :=
     (∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
        ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k))) ∨
-    (∃ i σ, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) (or_q ρ (S k)) ∧
-       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k)) ∧
+    (∃ i σ q' K, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) q' ∧
+       or_q ρ (S k) = (q'.1 ∪ K, q'.2) ∧
+       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k)) K ∧
        (∀ o v, σ = SSend o v → A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k)))) ∨
     (stuck (or_q ρ k) ∧ or_q ρ (S k) = or_q ρ k ∧ or_l ρ k = None ∧
        or_Ψ ρ (S k) = or_Ψ ρ k ∧ or_W ρ (S k) = or_W ρ k).
@@ -146,14 +149,14 @@ Section open.
         (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)) →
         ∃ w Ψ', ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) Ψ' ∧ A k ρ w Ψ') ∧
       (∀ i o v, or_l ρ k = Some (EvOffer i (SSend o v)) → istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) →
-        ∃ Ψ', ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' (or_W ρ k) ∧ A k ρ (or_W ρ k) Ψ').
+        ∃ Ψ', ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' (or_W ρ k) ∅ ∧ A k ρ (or_W ρ k) Ψ').
 
   Definition pvalid (A : policy) : Prop :=
     ∀ k ρ w Ψ', (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) → A k ρ w Ψ' →
       ((∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
           ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) Ψ') ∨
        (∃ i o v, or_l ρ k = Some (EvOffer i (SSend o v)) ∧ istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) ∧
-          ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' w)) →
+          ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' w ∅)) →
       wext (or_W ρ k) w ∧ ∀ n, Pm κ (Some N) n w Ψ' T (erase (or_q ρ (S k))).
 
   Definition Runs (R : world) (Ψ0 : menv) (p : proc) : Prop :=
