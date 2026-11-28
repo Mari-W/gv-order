@@ -261,3 +261,78 @@ Fine as is.
 - Appendix parts for sections 2, 3 and 6 are generated from the map and
   agree with the Rocq up to the recorded deviations. The differences to the
   body are I1, I5, I6, I7 above and de Bruijn indices versus names.
+
+## Resolution
+
+Branch `fix-s236`, 2026-11-28. Every finding was checked against the Rocq
+before the fix. All findings hold. None was rejected.
+
+- W1. conv:lf says that in the deadlock-free instance every shaded
+  annotation is ∞ and every shaded premise holds (`lgt` is `True` at
+  `N = None`).
+- W2. fig:worlds drops `sel`, `bra` and `payload(x, n)`, which nothing in
+  the body used, and states `κ_1 = 0`, `κ_2 = 1` (`bfield false = 0`,
+  `bfield true = 1`, `e_select` gives branch 1 at `false`). The caption of
+  fig:typing-rest repeats the two values. The map's syn-moves, t-consts and
+  r-act write `κ_1`, `κ_2`, `S_i` and `⊕(S_1, S_2)`, and the note
+  `sx.kappai` records the booleans as a deviation.
+- W3. def:judgment and the map's t-judgment say "an upper bound on the
+  number of session actions and forces".
+- M1. conv:lf defines `T − ε` and `Δ − ε` as partial (`tage`, `lage`,
+  `thage`). Closures and ends that are not idle need credit at least ε,
+  entries `o : S^{a,m}` need `a ≤ m`, idle ends truncate at 0, and a rule
+  that writes the lowering asks that it is defined.
+- M2, I8. conv:implicit covers contexts, interfaces and channel sets, with
+  the one exception that both sides of a split may hold the same box entry
+  (`lsplit_unl`). The ∥ clause of def:proc-judgment states the disjointness
+  of the restricted channels (`p_connect`). The map's ∪/⊎ convention reads
+  the same.
+- M3. The caption of fig:typing-boxsub says that subtyping has `∗ ≤ ∗`. The
+  map's t-subs shows Sub-Unit (`sub_unit`).
+- M4. def:oracles names E-Force, E-Pack and Sub-Ex (`o_hold`).
+- U1. def:side defines `C(ῑ)`. E-Pack and the map's r-ex write
+  `Γ, C(ῑ) ⊢ l ≼ T`.
+- U2. conv:lf defines session subtyping. It is written `S ≲ S'` (macro
+  `\ssub`) in Sub-Sess, def:oracles, and the map's t-subs, alg-oracles,
+  ty-equiv and notes `sty.ssub`, `tp.sub-sess`. World extension keeps ⊑,
+  which sections 4 and 5 use far more often.
+- U3. def:side defines `unl T` on types (`unlimited`).
+- U4. `\payload` prints `T[x·ῑ]`, the caption of fig:types names
+  `ῑ = ι_0 … ι_{n−1}`, and fig:worlds defines `Point`. The map writes
+  `T[x·ῑ]` in place of `T[x·i]`.
+- I1. The map writes costs with `+` (`fadd` is addition with ∞ absorbing).
+  Note `tj.seq` changed with it.
+- I2. def:side and the caption of the map's t-subs read `≤` under the Γ and
+  W of the rule.
+- I3. The term metavariables `\vr`, `\vrB` print `w` and `w'`.
+- I4. E-App, E-Force, Sub-Arr and Sub-Box write the latent cost `[c]`, the
+  conclusions add `c`. E-Abs and E-Box keep `[ε]`, the cost of the body, as
+  their captions say. The map's r-fun, r-boxes, t-subs, alg-elim
+  (Syn-App) and alg-struct (Syn-Force) follow.
+- I5, I7. E-New picks `(ι, ι, C)` with ι a point variable (`pvar 0`). The
+  map's r-new, alg-leaves (Syn-New) and the creation notes use `y`, `ι` and
+  the empty constraint `∅`.
+- I6. The map's r-new now has the body's premises `acyc_ῑ(C)`,
+  `conserv_Γ(ῑ, C)` and `N ∈ ℕ ⇒ rankable_Γ(ῑ, C)`, with `wf` inside
+  `rankable`. A deviation records `acyc_new` and `new_ok`. def:oracles and
+  alg-oracles use `ῑ`.
+- I9. Not changed. Contexts use the comma and interfaces use ∪ throughout,
+  in the body and in the map, so each sort has one notation.
+- I10. The `\Description` of fig:process-typing names the three rules.
+- I11. fig:typing-boxsub heads E-Sub, E-Weak and E-Contract with the typing
+  judgment and the Sub-* rules with `T ≤ T'`.
+- I12. The caption of fig:types says that the upper point of a box is a
+  point or ⊥.
+- H1. The caption of fig:typing-boxsub says that E-Weak and E-Contract are
+  admissible (`e_weak`, `e_contract`), as the map's t-subs does.
+- H2, H4. Nothing to do, as the review says.
+- H3. def:side says that no point lies below ⊥.
+
+Left for the agent that owns the relation (off limits here):
+`figures/value-rel.tex` (V-Sess) and the map blocks v-rel, e-obl, fu-obls
+and fv still write session subtyping as ⊑. The notes of the relation
+(O-Select, O-Branch, V-Sum, the labels) keep the booleans, which the note
+`sty.choice` explains. `5-lock-freedom.tex` def:lf-ann defines `Δ − ε`
+without the idle truncation and `a ≤ m`. The `\payload` macro change also
+shows `T[x·ῑ]` in term-rel and proc-obl. The map still writes constant bases
+`a` where the paper writes ρ.
