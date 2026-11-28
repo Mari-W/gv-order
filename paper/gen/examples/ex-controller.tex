@@ -9,6 +9,6 @@ main = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨b, b′
 cli  = !(f = λp. \lstkw{let} ⟨q, k⟩ = p \lstkw{in} \lstkw{let} ⟨a, b⟩ = q \lstkw{in}
                 \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} \lstkw{let} ⟨u, b⟩ = \lstkw{recv} b \lstkw{in}
                 \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) ⟨⟨a, b⟩, k⟩)
-\lstcmt{-- c sits at Skip on each side, an idle end}
+\lstcmt{-- c sits at Skip on each side, no action left}
 \end{maplisting}
 \end{minipage}

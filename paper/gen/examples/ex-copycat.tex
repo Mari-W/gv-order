@@ -8,6 +8,6 @@ fwd o₁ o₂ = \lstkw{let} ⟨v, o₁⟩ = \lstkw{recv} o₁ \lstkw{in} \lstkw{
             \lstkw{let} ∗ = \lstkw{close} o₁ \lstkw{in} \lstkw{close} o₂
 ring      = fwd(o₁, o₂) ∥ fwd(ō₂, ō₁)        \lstcmt{-- cut on both channels}
 P ∥ Q              \lstcmt{-- cut on a, Q holds a⁺ at x}
-P ∥ fwd(a⁺, b⁻) ∥ Q′ \lstcmt{-- Q′ = Q with b for a and the constant of y for that of x}
+P ∥ fwd(a⁺, b⁻) ∥ Q′ \lstcmt{-- Q′ = Q with b for a and the base of y for that of x}
 \end{maplisting}
 \end{minipage}
