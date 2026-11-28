@@ -1,0 +1,14 @@
+% Generated from map example ex-spin (A dead arm that spins while an end is held). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+spin    = \lstkw{force} !(f = \lstkw{force} f)                   \lstcmt{-- never returns}
+not     = λz. \lstkw{case} z (w. inj₂ w) (w. inj₁ w)
+thread  = \lstkw{let} ∗ = \lstkw{case} not (inj₂ ∗)
+                    (w. w)                        \lstcmt{-- runs}
+                    (w. \lstkw{let} ∗ = w \lstkw{in} spin)        \lstcmt{-- never runs}
+          \lstkw{in} \lstkw{close} d
+other   = \lstkw{close} \ensuremath{\bar{d}}
+\lstcmt{-- the process (\textbraceleft{}d\textbraceright{}, \textbraceleft{}thread, other\textbraceright{}), at N = 2}
+\end{maplisting}
+\end{minipage}

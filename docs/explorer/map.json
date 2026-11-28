@@ -18438,6 +18438,46 @@
    }
   },
   {
+   "id": "ex-spin",
+   "title": "A dead arm that spins while an end is held",
+   "lead": "Only the semantic relation shows that a thread whose dead arm would spin forever is lock free. Static typing lowers the credit of the held end by the [[t-agecap|cost]] of [[r-data|E-Case]], the larger of its two arm costs, and the arm that spins costs $\\infty$. The [[th-compose|composition rules]] and [[th-adeq|adequacy]] accept the process.",
+   "code": "spin    = force !(f = force f)                   -- never returns\nnot     = λz. case z (w. inj₂ w) (w. inj₁ w)\nthread  = let ∗ = case not (inj₂ ∗)\n                    (w. w)                        -- runs\n                    (w. let ∗ = w in spin)        -- never runs\n          in close d\nother   = close d̄\n-- the process ({d}, {thread, other}), at N = 2",
+   "meaning": "The flag is always $\\mathsf{inj}_1\\,\\ast$, so the thread closes $d$ after three $\\beta$ steps. A force costs $1$ plus the cost $c$ of its box, and the box of $\\mathsf{spin}$ forces itself, so $1 + c \\leq c$ and $c = \\infty$. E-Case costs the larger arm, so the case costs $\\infty$. The thread holds $d$ across the case and closes $d$ after it, so $d$ has $S \\not\\doteq \\mathsf{Skip}$, and typing asks the cost $\\infty$ below the credit of $d$. The credit of $d$ is at most its tickets, and these are finite at a finite bound $N$. So no bound, annotation or world types the process. At $N = \\infty$ the credit of $d$ is $\\infty$ and the process types, so the rejection comes from the counting alone. The relation reads only the steps the thread takes. The $\\beta$ steps cost $0$ at $\\kappa_L$ and leave the counters unchanged. The fundamental theorem places the rest of the thread, which closes $d$, in $E$ at the tickets of $d$. Semantic P-Term and P-Connect compose the thread with the other thread, and adequacy gives lock freedom.",
+   "modes": [
+    "lf"
+   ],
+   "source": [
+    {
+     "file": "examples/LFSemSpin.v",
+     "names": [
+      "sp_thread_E",
+      "sp_lock_free",
+      "sk_spin_cost",
+      "sp_thread_rejected",
+      "sp_thread_side_rejected",
+      "sp_rejected",
+      "sp_df_typed",
+      "sp_deadlock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "sp_df_typed and sp_deadlock_free, at N = ∞ where the credit of d is ∞"
+    },
+    "lf": {
+     "ok": false,
+     "part": "E-Case",
+     "rocq": "sp_rejected, for every finite bound, annotation and world. The case costs ∞ by sk_spin_cost, and sp_thread_rejected ages the held end by it"
+    },
+    "lfsem": {
+     "ok": true,
+     "rocq": "sp_thread_E and sp_lock_free"
+    }
+   }
+  },
+  {
    "id": "ex-cs-split",
    "title": "Client and server as two components",
    "lead": "Two components typed at worlds of their own compose to a lock-free process, by [[th-compose|lock-free composition]] and the [[w-ext|join]] of their worlds.",

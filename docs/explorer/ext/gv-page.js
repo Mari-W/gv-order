@@ -1,6 +1,6 @@
 // Page extension of the GV relation map (docs/explorer/map.json). Builds on tools/proof-map.
 //
-// 1. Verdict badges on examples. Each example may carry "x-gv-accepts": {df|sem|lf: {ok, N?, part?,
+// 1. Verdict badges on examples. Each example may carry "x-gv-accepts": {df|sem|lf|lfsem: {ok, N?, part?,
 //    rocq?, claim?}}, one verdict per judgment. claim: "typed" shows the typing alone, without the
 //    property. The deadlock-free mode shows the deadlock-free verdicts only.
 // 2. Under docs/explorer/serve.sh, the page posts what the reader points at to /cursor, so the
@@ -20,7 +20,7 @@ ProofMap.register({
   exampleHeader(x, { mode, esc }) {
     const acc = x['x-gv-accepts'];
     if (!acc) return '';
-    const J = [['df', 'statically typed', 'deadlock free'], ['sem', 'semantically typed', 'deadlock free'], ['lf', 'statically typed', 'lock free']];
+    const J = [['df', 'statically typed', 'deadlock free'], ['sem', 'semantically typed', 'deadlock free'], ['lf', 'statically typed', 'lock free'], ['lfsem', 'semantically typed', 'lock free']];
     return `<div class="gv-badges">${J.map(([m, judg, prop]) => {
       const a = acc[m];
       if (a === undefined || (mode === 'df' && m !== 'df' && m !== 'sem')) return '';

@@ -7,7 +7,7 @@
 //    needs, the guard, fuel, ranked worlds, lock freedom itself) shows in the deadlock-free mode,
 //    in a formula, a caption, a table or the prose of a note a deadlock-free reader reaches.
 // 3. Unicode math in prose outside $..$, as gen/gen.js counted it.
-// 4. The verdicts of examples, x-gv-accepts: judgments df, sem and lf, a boolean ok, and Rocq
+// 4. The verdicts of examples, x-gv-accepts: judgments df, sem, lf and lfsem, a boolean ok, and Rocq
 //    names behind them that exist.
 'use strict';
 
@@ -27,7 +27,7 @@ const LEAK = [
 ];
 // Greek letters, arrows, relations, sub- and superscripts and combining marks
 const UMATH = /[Ͱ-Ͽ⁰-₟←-⋿⟨-⟯⨀-⫿̀-ͯ]/;
-const JUDGMENTS = ['df', 'sem', 'lf'];
+const JUDGMENTS = ['df', 'sem', 'lf', 'lfsem'];
 
 module.exports = {
   proseRules: [
