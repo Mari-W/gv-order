@@ -24,16 +24,31 @@
       {\kappa(\ell) > 0 \\ \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty\eff{d'}}{F}}
       {\tm'\ \mathsf{at}\ \cTheta'\eff{d'}}
   \end{rules}
-  \judghead{Counters of an action}{\lf{\cTheta{\downarrow} \quad \act_{\eo{}}(\cTheta, d)}}
+  \judghead{Counters of a step}{\lf{\cTheta{\downarrow} \quad \positive(\cTheta, d) \quad \act_{\eo{}}(\cTheta, d)}}
   \[
+  \begin{array}{@{}l@{}}
     \lf{\cTheta{\downarrow}(\eo{}') = \sty_y^{f \dot- 1, m} \text{ for } \cTheta(\eo{}') = \sty_y^{f,m}}
     \qquad
-    \lf{\act_{\eo{}}(\cTheta, d) \iff \neg\idle\,\eo{} \land 1 \leq d \land \forall \eo{}' \in \mathrm{dom}\,\cTheta \setminus \eo{}.\ \neg\idle\,\eo{}' \Rightarrow 1 \leq f(\eo{}')}
+    \lf{\positive(\cTheta, d) \iff 1 \leq d \land \forall \eo{}' \in \mathrm{dom}\,\cTheta.\ \neg\idle\,\eo{}' \Rightarrow 1 \leq f(\eo{}')} \\[2pt]
+    \lf{\act_{\eo{}}(\cTheta, d) \iff \neg\idle\,\eo{} \land \positive(\cTheta \setminus \eo{}, d)}
+  \end{array}
   \]
+  \figrule
+  \Description{Inference rules for the term relation, the reading of a successor at a cost, and the counters of a step.}
+  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its counter and tickets as in \cref{fig:value-rel}, $\cTheta{\downarrow}$ lowers every counter by one, and $\positive(\cTheta, d)$ is the premise of a force and $\act_{\eo{}}(\cTheta, d)$ that of every action on $\eo{}$.}
+  \label{fig:term-rel}
+\end{figure}
+
+\begin{figure}[tbp]
+  \small
+  \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
   \judghead{Obligations of term steps}{\Obl^{W}_{\ell}(\tm')}
   \begin{rules}
     \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{d}}{\Obl^{W}_{\beta}(\tm')}
     \label{rule:O-Beta}
+    \and
+    \infer*[lab=O-Force]{\lf{\positive(\cTheta, d)} \\ \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}\eff{d \mathbin{\dot-} 1}}{\Obl^{W}_{\tforce}(\tm')}
+    \label{rule:O-Force}
     \and
     \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{f,m}} \\ \lf{\act_{\eo{}}(\cTheta, d)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{{\downarrow}}\eff{d \mathbin{\dot-} 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
@@ -62,9 +77,27 @@
        \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{\cTheta\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}] \cup \cTheta_{in}}{\ty\eff{d \mathbin{\dot-} 1}}{F}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Recv}
+    \and
+    \infer*[lab=O-Select]
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{f,m}} \\ \lf{\act_{\eo{}}(\cTheta, d)} \\\\
+       \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}[\eo{} \mapsto (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}]\eff{d \mathbin{\dot-} 1}}
+      {\Obl^{W}_{\tselect_i\,\eo{}}(\tm')}
+    \label{rule:O-Select}
+    \and
+    \infer*[lab=O-Branch]
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{f,m}} \\ \lf{\act_{\eo{}}(\cTheta, d)} \\\\
+       \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}[\eo{} \mapsto (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m}}]\eff{d \mathbin{\dot-} 1}}
+      {\Obl^{W}_{\tbranch_i\,\eo{}}(\tm')}
+    \label{rule:O-Branch}
+    \and
+    \infer*[lab=O-Link]
+      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lf{^{f_1,m_1}} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lf{^{f_2,m_2}} \\ \lfalt{\sty' \approx \dual{\sty}}{\sty \sqsubseteq \dual{\sty'}} \\\\
+       \lf{f_1 + m_2 > N} \\ \lf{f_2 + m_1 > N} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{d}}
+      {\Obl^{W}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
+    \label{rule:O-Link}
   \end{rules}
   \figrule
-  \Description{Inference rules for the term relation, the reading of a successor at a cost and the obligations of term steps.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps, and O-Select, O-Branch and O-Link are in \cref{app:e-obl}. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its counter and tickets as in \cref{fig:value-rel}, $\cTheta{\downarrow}$ lowers every counter by one, and $\act_{\eo{}}(\cTheta, d)$ is the premise of every action on $\eo{}$.}
-  \label{fig:term-rel}
+  \Description{Inference rules for the obligations of term steps.}
+  \caption{The obligations of term steps, under \cref{fig:term-rel}. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $d$} of $e$. The shaded parts belong to the lock-free instance.}
+  \label{fig:term-obl}
 \end{figure}
