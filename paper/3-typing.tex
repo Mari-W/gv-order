@@ -19,7 +19,7 @@
 
 \begin{convention}[Lock-free parts]
 \label{conv:lf}
-A shaded part $\lf{X}$ belongs to the lock-free instance at a finite bound $N$. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. A replacement $\lfalt{X}{Y}$ reads $X$ in the deadlock-free instance and $Y$ in the lock-free one. The shaded annotations are the credit $a$ and the tickets $m$ of an end type $\sty_x^{a,m}$, a static lower bound on the counter of the end and its reset value, the credit $a$ and the latent cost $[c]$ of a closure, the cost $\varepsilon$ of a term and the bound $N$ (\cref{def:lf-ann}). $\ty - \varepsilon$ and $\lenv - \varepsilon$ lower each credit of $\ty$ or $\lenv$ by $\varepsilon$. They are defined when each closure and each end that is not idle has credit at least $\varepsilon$ and each entry $o : \sty_x^{a,m}$ of $\lenv$ has $a \leq m$. An end is idle when its session type unfolds to $\Skip$, and its credit $a$ becomes $\max(a - \varepsilon, 0)$. A rule that writes $\ty - \varepsilon$ or $\lenv - \varepsilon$ asks that it is defined (\cref{app:t-agecap}). Session subtyping $\sty \ssub \sty'$ is $\sty \approx \sty'$ except that a received payload may lose credit and a sent payload may gain credit (\cref{app:t-subs}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{def:ranked}).
+A shaded part $\lf{X}$ belongs to the lock-free instance at a finite bound $N$. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. A replacement $\lfalt{X}{Y}$ reads $X$ in the deadlock-free instance and $Y$ in the lock-free one. The shaded annotations are the credit $a$ and the tickets $m$ of an end type $\sty_x^{a,m}$, a static lower bound on the counter of the end and its reset value, the credit $a$ and the latent cost $[c]$ of a closure, the cost $\varepsilon$ of a term and the bound $N$ (\cref{def:lf-ann}). $\ty - \varepsilon$ and $\lenv - \varepsilon$ lower each credit of $\ty$ or $\lenv$ by $\varepsilon$. They are defined when each closure and each end that is not idle has credit at least $\varepsilon$ and each entry $o : \sty_x^{a,m}$ of $\lenv$ has $a \leq m$. An end is idle when its session type unfolds to $\Skip$, and its credit $a$ becomes $\max(a - \varepsilon, 0)$. A rule that writes $\ty - \varepsilon$ or $\lenv - \varepsilon$ asks that it is defined (\cref{app:t-agecap}). Session subtyping $\sty \ssub \sty'$ is $\sty \approx \sty'$ except that a received payload may lose credit and a sent payload may gain credit (\cref{fig:typing-boxsub}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{def:ranked}).
 \end{convention}
 
 \begin{convention}[Implicit premises]
@@ -28,7 +28,7 @@ The rules of \cref{sec:rules,sec:creation,sec:proc-typing} are read under the fo
 \begin{itemize}
   \item Contexts, interfaces and channel sets combined in one rule are disjoint, except that both sides of a split $\lenv_1, \lenv_2$ may hold the same entry of box type.
 \end{itemize}
-A derivation uses only well-formed types and instances, whose session types are contractive and whose payloads mention only their own point variables, and binds only fresh point variables (\cref{app:ty-session,app:ty-payload,app:r-boxes}).
+A derivation uses only well-formed types and instances, whose session types are contractive and whose payloads mention only their own point variables, and binds only fresh point variables (\cref{app:ty-session,app:ty-payload}).
 \end{convention}
 
 \subsection{The Typing Judgment}
@@ -59,7 +59,7 @@ with the components
 \label{def:side}
 $\unl\,\ty$ holds when $\ty$ is a box type, and $\unl\,\lenv$ when every entry of $\lenv$ has a box type. The order judgment $\cGamma \vdash_W x \prec y$ is the transitive closure of $\ordW$ and the facts of the instances $C[\bar x]$ in $\cGamma$ (\cref{app:t-contexts}). $\cGamma \vdash_W x \preccurlyeq y$ adds $x = y$, and $\cGamma \vdash_W C[\bar x]$ holds when each fact of $C[\bar x]$ does. $C(\bar\iota)$ is the instance of $C$ at its bound point variables $\bar\iota$, added to $\cGamma$ as a hypothesis.
 
-A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x \prec y$ for each $y \in F$. $F \held H = F \cup \ap(H)$ adds the active points of a type or context $H$. $x \prec H$ holds when $x$ lies below each active point of $H$, and $l \preccurlyeq H$ when $l$ lies at or below each. A closure body with upper bound $u$ runs under the future $\up{u}$, and $x \prec \up{u}$ holds when $\cGamma \vdash_W x \preccurlyeq u$. The general form of futures also admits the bounds $\bot$ and $\top$ (\cref{app:t-contexts,app:t-side}). No point lies below $\bot$, so $x \prec F$ and $x \prec H$ fail when $F$ or $\ap(H)$ contains $\bot$. $\lenv_1, \lenv_2$ splits a context. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule, and \ruleref{Sub-Ex} shows $\cGamma$ because it extends it (\cref{app:t-subs}).
+A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x \prec y$ for each $y \in F$. $F \held H = F \cup \ap(H)$ adds the active points of a type or context $H$. $x \prec H$ holds when $x$ lies below each active point of $H$, and $l \preccurlyeq H$ when $l$ lies at or below each. A closure body with upper bound $u$ runs under the future $\up{u}$, and $x \prec \up{u}$ holds when $\cGamma \vdash_W x \preccurlyeq u$. The general form of futures also admits the bounds $\bot$ and $\top$ (\cref{app:t-contexts,app:t-side}). No point lies below $\bot$, so $x \prec F$ and $x \prec H$ fail when $F$ or $\ap(H)$ contains $\bot$. $\lenv_1, \lenv_2$ splits a context. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule, and \ruleref{Sub-Ex} shows $\cGamma$ because it extends it (\cref{fig:typing-boxsub}).
 \end{definition}
 % PAR: fact theory, hypotheses from boxes and existentials, Ord rules | example: ex-cs | figure/rule: def:side, app:t-contexts | map: t-contexts
 % PAR: side conditions u < F, x < H, l below H, the first action of A_1 asks rho-bar below the duals of the points of a_1 and c_1 | example: ex-milner | figure/rule: def:side | map: t-side
@@ -116,7 +116,7 @@ A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x 
 % PAR: acyc_new, acyclic in the new tree, conservative over the context, the scheduler's constraint acyclic because its facts rise with the field label | example: ex-milner | figure/rule: def:creation, fig:world-example | map: r-new, r-ex
 \begin{definition}[Creation constraints \rocq{acyc_new} \rocq{new_ok}]
 \label{def:creation}
-The new points of the bases $\bar\iota$ are the points with a base in $\bar\iota$, and the other points are old. Below means derivably below in $\cGamma \vdash_W$ (\cref{app:r-new,app:r-ex}).
+The new points of the bases $\bar\iota$ are the points with a base in $\bar\iota$, and the other points are old. Below means derivably below in $\cGamma \vdash_W$ (\cref{fig:typing-orders,fig:typing-boxsub}).
 \begin{itemize}
   \item $\acyc_{\bar\iota}(C)$ holds when the facts of $C$ among the new points of $\bar\iota$ form no cycle together with program order, the facts $x \prec \pplus{x}$ and $x \prec \pplus{\dual{x}}$.
   \item $\conserv_{\cGamma}(\bar\iota, C)$ holds when each fact between two old points that $\cGamma, C(\bar\iota)$ derives, $\cGamma$ derives alone.
@@ -157,7 +157,7 @@ with the components
   $\lf{N}$ & bound on the tickets of the two ends of a channel
 \end{tabular}
 \end{center}
-The rules use the following conditions (\cref{app:p-typing}).
+The rules use the following conditions (\cref{fig:process-typing}).
 \begin{itemize}
   \item $\tfree\,\ty$ holds when $\ty$ is built from $\tyunit$, box types, products and sums, so a value of type $\ty$ holds no ends.
   \item $\pfree\,\senv$ holds when $\senv$ never holds both ends of a channel.
