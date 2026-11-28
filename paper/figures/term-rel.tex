@@ -54,7 +54,7 @@
     \label{rule:O-Spawn}
     \and
     \infer*[lab=O-New]
-      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta \\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ m_1, m_2.\ m_1 + m_2 \leq N}. \\\\
+      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ m_1, m_2.\ m_1 + m_2 \leq N}. \\\\
        \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi}\lf{^{m_1,m_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}\lf{^{m_2,m_2}}]\eff{\varepsilon}}
       {\Obl^{W}_{\tnew\,\ch}(\tm')}
     \label{rule:O-New}
