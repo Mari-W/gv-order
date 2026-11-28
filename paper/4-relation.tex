@@ -10,7 +10,7 @@
 The relations have the forms
 \[
   v \in \Vrel{W}{\ix}{\cTheta}{\ty} \qquad
-  \tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{d}}{F} \qquad
+  \tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F} \qquad
   \proc \in \Prel{W}{\ix}{\senv}{\ty}
 \]
 with the components
@@ -19,11 +19,11 @@ with the components
 \begin{tabular}{@{}l@{\quad}l@{}}
   $W$ & world whose order the relation reads \\
   $\ix$ & ordinal index (\cref{app:sr-ord}) \\
-  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{f,m}}$, \lf{its counter $f$ and its tickets $m$} \\
+  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m}}$, \lf{with its credit $a$ and its tickets $m$} \\
   $\senv$ & interface of the process \\
   $\ty$ & type of the value \\
   $F$ & future of the term, a finite set of points \\
-  \lf{$d$} & \lf{cost bound of the term, written $\ty\ !\ d$} \\
+  \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$} \\
   \lf{$N$} & \lf{bound on the tickets of the two ends of a channel}
 \end{tabular}
 \end{center}
