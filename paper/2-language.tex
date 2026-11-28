@@ -17,7 +17,7 @@
 \input{figures/reduction}
 \begin{definition}[Steps and runs \rocq{istep} \rocq{maximal} \rocq{wfair}]
 \label{def:runs}
-Processes step as in \cref{fig:reduction}.
+Processes (\cref{fig:syntax}) step as in \cref{fig:reduction}.
 \begin{itemize}
   \item A step $\proc \xrightarrow{ev} \proc'$ has an event $ev$, which records the threads $\mathsf{parts}(ev)$ that take part and their labels (\cref{app:sem-events}).
   \item The event is internal unless a thread offers an action on a free channel to the environment. A closed step $\proc \to \proc'$ has an internal event.

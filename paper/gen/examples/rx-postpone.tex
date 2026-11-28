@@ -3,10 +3,11 @@
 \begin{minipage}{\linewidth}
 \begin{maplisting}
 chat = !(f = λa. \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} (\lstkw{force} f) a)
-loop = !(f = λ⟨a, b⟩. \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) ⟨a, b⟩)
+loop = !(f = λp. \lstkw{let} ⟨a, b⟩ = p \lstkw{in} \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} \lstkw{let} ∗ = u \lstkw{in}
+               (\lstkw{force} f) ⟨a, b⟩)
 main = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨b, b′⟩ = \lstkw{new} \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. (\lstkw{force} chat) a′) \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} b′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} chat) a′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} b′) \lstkw{in}
        (\lstkw{force} loop) ⟨a, b⟩            \lstcmt{-- holds b forever, close b′ waits forever}
 \end{maplisting}
 \end{minipage}

@@ -2,13 +2,13 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-pass = !(f = λ⟨e, x, y⟩. \lstkw{let} x = \lstkw{send} ⟨e, x⟩ \lstkw{in} \lstkw{let} ⟨e, y⟩ = \lstkw{recv} y \lstkw{in}
-               (\lstkw{force} f) ⟨e, x, y⟩)
-back = !(f = λ⟨x, y⟩. \lstkw{let} ⟨e, x⟩ = \lstkw{recv} x \lstkw{in} \lstkw{let} y = \lstkw{send} ⟨e, y⟩ \lstkw{in}
+pass = !(f = λp. \lstkw{let} ⟨e, r⟩ = p \lstkw{in} \lstkw{let} ⟨x, y⟩ = r \lstkw{in} \lstkw{let} x = \lstkw{send} ⟨e, x⟩ \lstkw{in}
+               \lstkw{let} ⟨e, y⟩ = \lstkw{recv} y \lstkw{in} (\lstkw{force} f) ⟨e, ⟨x, y⟩⟩)
+back = !(f = λp. \lstkw{let} ⟨x, y⟩ = p \lstkw{in} \lstkw{let} ⟨e, x⟩ = \lstkw{recv} x \lstkw{in} \lstkw{let} y = \lstkw{send} ⟨e, y⟩ \lstkw{in}
                (\lstkw{force} f) ⟨x, y⟩)
 main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨y, y′⟩ = \lstkw{new} \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} e′) \lstkw{in}       \lstcmt{-- waits for e forever}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. (\lstkw{force} back) ⟨x′, y′⟩) \lstkw{in}
-       (\lstkw{force} pass) ⟨e, x, y⟩                \lstcmt{-- e goes back and forth forever}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} e′) \lstkw{in}       \lstcmt{-- waits for e forever}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} back) ⟨x′, y′⟩) \lstkw{in}
+       (\lstkw{force} pass) ⟨e, ⟨x, y⟩⟩                \lstcmt{-- e goes back and forth forever}
 \end{maplisting}
 \end{minipage}
