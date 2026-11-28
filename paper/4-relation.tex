@@ -46,32 +46,39 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 % PAR: readiness, a stuck term offers only ends whose points lie below the dual points of the rest and F, A_1 waiting on d_1 | example: ex-milner | figure/rule: def:readiness | map: rd
 \begin{definition}[Readiness \rocq{ready_t} \rocq{ready_p} \rocq{below_rest} \rocq{above_offered}]
 \label{def:readiness}
-Readiness of a term $t$ holding $\cTheta$ under the future $F$, and of a process $\proc$ with interface $\senv$, in the world $W$, is
-\[
-\begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-  \ready_W(\cTheta \mid F, t) & \iff & \stable\,t \Rightarrow \textsf{value} \land (\atlink\,t \lor \textsf{below}) \\
-  \textsf{value} & \iff & \cTheta|_{\offered\,t} = \varnothing \Rightarrow t \in \mathsf{Val} \\
-  \textsf{below} & \iff & \cTheta|_{\offered\,t} \ordW \dual{\cTheta \setminus \offered\,t} \cup F \\[1ex]
-  \ready_W(\senv, \proc) & \iff & \stable\,\proc \Rightarrow \atlink\,\proc \lor (\textsf{done} \land \textsf{above}) \\
-  \textsf{done} & \iff & \senv|_{\offered\,\proc} = \varnothing \Rightarrow \terminated\,\proc \\
-  \textsf{above} & \iff & \forall y \in \dual{\senv \setminus \offered\,\proc}.\ \exists x \in \senv|_{\offered\,\proc}.\ x \ordW y
-\end{array}
-\]
-with the following symbols.
+A stuck term waits on the ends it offers. It is ready when those ends come first in $W$, before everything else it holds and before its future. Write $O = \offered\,t$ for the ends of $\cTheta$ on which $t$ can take a session step, and $O = \offered\,\proc$ for the ends of $\senv$ on which $\proc$ can. $\ready_W(\cTheta \mid F, t)$ and $\ready_W(\senv, \proc)$ hold when one of the following rules applies.
+\judghead{Readiness of a term}{\ready_W(\cTheta \mid F, t)}
+\begin{rules}
+  \infer*[lab=RT-Step]{\neg\stable\,t}{\ready_W(\cTheta \mid F, t)}
+  \and
+  \infer*[lab=RT-Value]{t \in \mathsf{Val}}{\ready_W(\cTheta \mid F, t)}
+  \and
+  \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,t}{\ready_W(\cTheta \mid F, t)}
+  \and
+  \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta \setminus O} \cup F}{\ready_W(\cTheta \mid F, t)}
+\end{rules}
+\judghead{Readiness of a process}{\ready_W(\senv, \proc)}
+\begin{rules}
+  \infer*[lab=RP-Step]{\neg\stable\,\proc}{\ready_W(\senv, \proc)}
+  \and
+  \infer*[lab=RP-Link]{\atlink\,\proc}{\ready_W(\senv, \proc)}
+  \and
+  \infer*[lab=RP-Done]{\terminated\,\proc \\ \senv = \varnothing}{\ready_W(\senv, \proc)}
+  \and
+  \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
+\end{rules}
 \begin{center}
 \small
-\begin{tabular}{@{}l@{\quad}p{0.7\linewidth}@{}}
-  $\stable\,t$ & each step $t \xrightarrow{\ell} t'$ has a session label $\ell = \sigma$ (\cref{fig:reduction}) \\
-  $\stable\,\proc$ & $\proc$ has no internal step \\
-  $\offered\,t$, $\offered\,\proc$ & the ends of $\cTheta$ or $\senv$ that a session step of $t$ or $\proc$ acts on, both ends for a link \\
-  $\atlink\,t$, $\atlink\,\proc$ & $t$ or $\proc$ has a step with a link label ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
-  $\cTheta|_{O}$ & the set of points of the ends of $\cTheta$ in $O$ \\
-  $\dual{\cTheta \setminus O}$ & the set of dual points of the ends of $\cTheta$ not in $O$ \\
-  $A \ordW B$ & $x \ordW y$ for each $x \in A$ and each $y \in B$ \\
-  $\terminated\,\proc$ & $\proc$ is terminated (\cref{def:df})
+\begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
+  $\stable\,t$, $\stable\,\proc$ & every step of $t$ is a session step (\cref{fig:reduction}), and $\proc$ has no internal step \\
+  $\atlink\,t$, $\atlink\,\proc$ & $t$ or $\proc$ can link two ends, ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
+  $\cTheta|_{O}$, $\senv|_{O}$ & the points of the offered ends \\
+  $\dual{\cTheta \setminus O}$, $\dual{\senv \setminus O}$ & the dual points of the ends that are not offered \\
+  $A \ordW B$ & $x \ordW y$ for each $x \in A$ and $y \in B$ \\
+  $\terminated\,\proc$ & $\proc$ has no restricted channel, its main thread is a value and each other thread is $\tunit$ (\cref{def:df})
 \end{tabular}
 \end{center}
-A term that is not stable is ready. A stable term is ready when it is a value or offers an end of $\cTheta$ (\textsf{value}), and it is at a link or the point of each end it offers lies below the dual point of each end it does not offer and below each point of $F$ (\textsf{below}). A process that is not stable is ready. A stable process is ready when it is at a link, or when it is terminated if it offers no end of $\senv$ (\textsf{done}) and each end of $\senv$ it does not offer has below its dual point the point of an end it offers (\textsf{above}). Restricted channels have no points.
+RT-Below asks every offered point below each dual point of a held end and each point of $F$. RP-Above asks each end of the interface that $\proc$ does not offer to have an offered end below its dual point. Restricted channels have no points.
 \end{definition}
 
 % PAR: term relation, stop, ready, step, least fixpoint, each extension of the world | example: ex-milner | figure/rule: fig:term-rel | map: e-rel

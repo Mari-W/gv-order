@@ -40,10 +40,14 @@
     \textsf{P-Act-Session} & E(i) \xrightarrow{\sigma} \tm',\ \mathsf{subj}\,\sigma \cap C = \varnothing & (C \setminus \mathsf{sentc}\,\sigma, E[i \mapsto \tm'])
   \end{array}
   \]
+  \judghead{Link substitution}{\csub_{\eo{}_1,\eo{}_2}(\eo{})}
   \[
-    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \eo{}_2 \text{ if } \eo{} = \dual{\eo{}_1} \qquad
-    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \dual{\eo{}_2} \text{ if } \eo{} = \eo{}_1 \qquad
-    \csub_{\eo{}_1,\eo{}_2}(\eo{}) = \eo{} \text{ otherwise}
+    \csub_{\eo{}_1,\eo{}_2}(\eo{}) =
+    \begin{cases}
+      \eo{}_2 & \text{if } \eo{} = \dual{\eo{}_1} \\
+      \dual{\eo{}_2} & \text{if } \eo{} = \eo{}_1 \\
+      \eo{} & \text{otherwise}
+    \end{cases}
   \]
   \figrule
   \Description{Labels, evaluation frames, the head steps of terms, their lifting through frames, and the steps of processes.}
