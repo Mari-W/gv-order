@@ -146,6 +146,10 @@ soup/SyncMaps.v
 soup/SoupSync.v
 soup/LinkMaps.v
 soup/SoupLink.v
+soup/OSoupStep.v
+soup/OSoupSync.v
+soup/OSoupLink.v
+soup/SoupOffer.v
 soup/SoupRun.v
 soup/SoupTau.v
 soup/LFLocal.v
