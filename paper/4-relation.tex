@@ -70,7 +70,7 @@ A process is stable when it has no internal step, and $\ready_W(\senv, \proc)$ h
 
 \begin{lemma}[Bind \rocq{Erel_bind}]
 \label{lem:bind}
-Let $\mathcal{E}$ be an evaluation context (\cref{app:sem-ctx}) whose ends are $\cTheta_2$. If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $\mathcal{E}[v] \in \Erel{W'}{\ixs}{\cTheta_v \cup \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $\mathcal{E}[\tm] \in \Erel{W}{\ix}{\cTheta_1 \cup \cTheta_2}{\tyB}{F}$.
+Let $f$ be an evaluation frame (\cref{app:sem-ctx}). If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $f[v] \in \Erel{W'}{\ixs}{\cTheta_v \cup \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $f[\tm] \in \Erel{W}{\ix}{\cTheta_1 \cup \cTheta_2}{\tyB}{F}$.
 \end{lemma}
 
 \subsection{Processes}

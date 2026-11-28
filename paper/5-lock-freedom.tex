@@ -83,7 +83,7 @@ Let every credit, cost and ticket in $\lenv$ and $\ty$ be $\infty$. Then $\cGamm
 \label{sec:lf-ranked}
 
 % PAR: consistent worlds become ranked worlds, ordinal ranks, well-founded | example: ex-milner | figure/rule: def:ranked, fig:world-example | map: w-world, w-wf, t-lf-wf
-\begin{definition}[Ranked worlds \rocq{wranked}]
+\begin{definition}[Ranked worlds \rocq{swf} \rocq{wf}]
 \label{def:ranked}
 \begin{gather*}
   \ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)
@@ -142,7 +142,7 @@ Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and t
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
-\begin{definition}[Lock-free judgment \rocq{lf_sems}]
+\begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
   \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \proc \in \LFrel{N,W'}{\ix}{\senv}{\ty}
