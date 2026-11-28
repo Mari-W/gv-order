@@ -749,8 +749,8 @@
     {
      "id": "ty-payload",
      "title": "Payloads",
-     "formula": "\\begin{array}{l}\n\\sym{ty.payload-at}{\\mathsf{payload\\_at}\\,m\\,T\\,x = T[x\\cdot 0, \\ldots, x\\cdot(m{-}1) / \\iota_0, \\ldots, \\iota_{m-1}]} \\\\\n\\sym{ty.pscoped}{\\mathsf{pscoped}\\,\\bar\\iota\\,T}\n\\end{array}",
-     "caption": "A payload $!(\\bar\\iota.\\,T)$ mentions only its own point variables $\\iota_0, \\ldots, \\iota_{m-1}$. A message at the carrier point $x$ places them at the fields $x\\cdot 0, \\ldots, x\\cdot(m{-}1)$ of [[syn-moves]], the same fields for sender and receiver because $\\overline{x}\\cdot\\kappa = x\\cdot\\kappa$. The [[r-act|rules for send and receive]] and the [[e-obl|obligations]] of the relation instantiate payloads this way.",
+     "formula": "\\begin{array}{l}\n\\sym{ty.payload-at}{T[x\\cdot\\bar\\iota] = T[x\\cdot 0, \\ldots, x\\cdot(n{-}1) / \\iota_0, \\ldots, \\iota_{n-1}]} \\\\\n\\sym{ty.pscoped}{\\mathsf{pscoped}\\,\\bar\\iota\\,T}\n\\end{array}",
+     "caption": "A payload $!(\\bar\\iota.\\,T)$ mentions only its own point variables $\\iota_0, \\ldots, \\iota_{n-1}$. A message at the carrier point $x$ places them at the fields $x\\cdot 0, \\ldots, x\\cdot(n{-}1)$ of [[syn-moves]], the same fields for sender and receiver because $\\overline{x}\\cdot\\kappa = x\\cdot\\kappa$. The [[r-act|rules for send and receive]] and the [[e-obl|obligations]] of the relation instantiate payloads this way.",
      "why": "A payload is described relative to the end that sends it, so one session type serves each point the end may have. A loop that sends one channel per round therefore needs no fresh point variable per round.",
      "source": [
       {
@@ -764,6 +764,16 @@
      "usedIn": [
       "r-act",
       "e-obl"
+     ],
+     "deviations": [
+      {
+       "kind": "renamed",
+       "part": "T[x\\cdot\\bar\\iota]",
+       "reason": "The Rocq function `payload_at m T x` takes the number $n$ of binders as its argument $m$. The map writes $T[x\\cdot\\bar\\iota]$, as the paper does, and keeps $m$ for tickets.",
+       "names": [
+        "payload_at"
+       ]
+      }
      ]
     },
     {
@@ -3670,8 +3680,8 @@
      "meaning": "The session type of the end before the action and its continuation."
     },
     {
-     "name": "T, m",
-     "meaning": "The payload type and the number $m$ of point variables it binds, instantiated at the fields $x\\cdot i$."
+     "name": "T, n",
+     "meaning": "The payload type and the number $n$ of point variables it binds, instantiated at the fields $x\\cdot 0, \\ldots, x\\cdot(n{-}1)$."
     }
    ],
    "source": [
@@ -3706,8 +3716,8 @@
      "meaning": "The session type of the end before the action and its continuation."
     },
     {
-     "name": "T, m",
-     "meaning": "The payload type and the number $m$ of point variables it binds, instantiated at the fields $x\\cdot i$."
+     "name": "T, n",
+     "meaning": "The payload type and the number $n$ of point variables it binds, instantiated at the fields $x\\cdot 0, \\ldots, x\\cdot(n{-}1)$."
     }
    ],
    "source": [
@@ -6457,7 +6467,7 @@
   },
   "sty.recv": {
    "title": "Receive",
-   "meaning": "$?(\\bar\\iota.\\ T)$ receives a value of $T[x\\cdot 0, \\ldots, x\\cdot(m{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{m-1}$ when the end is at $x$.",
+   "meaning": "$?(\\bar\\iota.\\ T)$ receives a value of $T[x\\cdot 0, \\ldots, x\\cdot(n{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{n-1}$ when the end is at $x$.",
    "why": "A plain protocol action. The binder $\\bar\\iota$ is no existential, because the points of the payload are determined, the fields of $x$. It lets a message have ends whose points the receiver learns as fields of $x$.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mu \\alpha.\\,?(\\kappa.\\ \\alpha_{\\kappa}).\\mathsf{Close}$ receives an end of the same protocol at a field.",
@@ -6465,7 +6475,7 @@
    "args": [
     {
      "name": "\\bar\\iota",
-     "meaning": "The point variables of the payload, $\\iota_0, \\ldots, \\iota_{m-1}$, placed at $x\\cdot 0, \\ldots, x\\cdot(m{-}1)$ for the carrier point $x$."
+     "meaning": "The point variables of the payload, $\\iota_0, \\ldots, \\iota_{n-1}$, placed at $x\\cdot 0, \\ldots, x\\cdot(n{-}1)$ for the carrier point $x$."
     },
     {
      "name": "T",
@@ -6483,7 +6493,7 @@
   },
   "sty.send": {
    "title": "Send",
-   "meaning": "$!(\\bar\\iota.\\ T)$ sends a value of $T[x\\cdot 0, \\ldots, x\\cdot(m{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{m-1}$. \\inmode{lf}{The ends of $T$ have their credits, and the sender lowers the credits of the payload by one.}",
+   "meaning": "$!(\\bar\\iota.\\ T)$ sends a value of $T[x\\cdot 0, \\ldots, x\\cdot(n{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{n-1}$. \\inmode{lf}{The ends of $T$ have their credits, and the sender lowers the credits of the payload by one.}",
    "why": "A plain protocol action, $\\mathsf{dual}$ of receive.",
    "breaks": "Nothing. It is a definition.",
    "example": "$!\\ast.\\mathsf{Close}$.",
@@ -6911,20 +6921,20 @@
    ]
   },
   "ty.payload-at": {
-   "title": "$\\mathsf{payload\\_at}$",
-   "meaning": "$\\mathsf{payload\\_at}\\,m\\,T\\,x = T[x\\cdot 0, \\ldots, x\\cdot(m{-}1) / \\iota_0, \\ldots, \\iota_{m-1}]$.",
+   "title": "$T[x\\cdot\\bar\\iota]$",
+   "meaning": "$T[x\\cdot\\bar\\iota] = T[x\\cdot 0, \\ldots, x\\cdot(n{-}1) / \\iota_0, \\ldots, \\iota_{n-1}]$ for the $n$ binders $\\bar\\iota$ of the payload.",
    "why": "$\\overline{x}\\cdot j = x\\cdot j$, so sender at $x$ and receiver at $\\overline{x}$ compute the same payload type.",
    "breaks": "Nothing. It is a definition.",
    "example": "A payload $\\alpha_{\\iota_0}$ sent at $Y$ has type $\\alpha_{Y\\cdot 0}$.",
-   "signature": "\\mathsf{payload\\_at} : \\mathbb{N} \\to \\sym{type.Ty}{\\mathsf{Ty}} \\to \\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Ty}{\\mathsf{Ty}}",
+   "signature": "T[x\\cdot\\bar\\iota] : \\sym{type.Ty}{\\mathsf{Ty}}",
    "args": [
     {
-     "name": "m",
+     "name": "n",
      "meaning": "The number of point variables of the payload."
     },
     {
      "name": "T",
-     "meaning": "The payload type over $\\iota_0, \\ldots, \\iota_{m-1}$."
+     "meaning": "The payload type over $\\iota_0, \\ldots, \\iota_{n-1}$."
     },
     {
      "name": "x",
@@ -6934,6 +6944,15 @@
    "source": [
     {
      "file": "types/Types.v",
+     "names": [
+      "payload_at"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq function `payload_at m T x` takes the number $n$ of binders first. The map writes $T[x\\cdot\\bar\\iota]$, as the paper does.",
      "names": [
       "payload_at"
      ]
