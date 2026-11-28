@@ -23,6 +23,7 @@
     \infer*[lab=P-Connect$^{n}$]
       {\senv_1 \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
        \senv_i \cup \dual{\senv_{C,i}} \vdash_{W_i}^{\lf{N}} \proc_i : \tyunit\ \ (2 \leq i \leq n) \\\\
+       \lf{\forall i.\ \forall \eo{} \in \mathrm{dom}\,\senv_{C,i}.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq N} \\
        \lfalt{\cons}{\ranked}(W_1 \wjoin \cdots \wjoin W_n)}
       {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n}^{\lf{N}} \textstyle\parallel_i \proc_i : \ty}
     \label{rule:P-Connect-n}
