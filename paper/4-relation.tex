@@ -107,9 +107,10 @@ Let $\proc = (C, E)$ exchange a message with its environment on an end of its in
   \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv, \senv_e, \cTheta_e)$.
   \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface $\mathsf{iface}(\senv', \cTheta_2)$.
 \end{itemize}
-The formulas are in \cref{fig:proc-obl}.
+The formulas are in \cref{fig:proc-conds}.
 \end{definition}
 \input{figures/proc-obl}
+\input{figures/proc-conds}
 
 \FloatBarrier
 \subsection{Deadlock Freedom}
