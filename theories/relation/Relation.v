@@ -1061,15 +1061,28 @@ Definition mhop (Ψv Ψout : menv) : Prop :=
     Ψout, and the dual ends that join the interface, at their entries in
     Ψe: counters below tickets, and the tickets of the two ends of a
     channel within N. *)
+(** The entries of the two ends of a channel: their tickets within N, and
+    their protocols dual up to ⊑ with annotations (as the soup pairs the
+    two ends of an internal channel). *)
+Definition mpair (N : fuel) (en en' : mentry) : Prop := tsum_ok N en.2.2 en'.2.2 ∧ ssub (dual en.1.1) en'.1.1.
+
 Definition mext (N : fuel) (Θe : senv) (Ψout Ψe : menv) : Prop :=
-  ∀ c en, c ∈ dom Θe → Ψout !! c = Some en → fle en.2.1 en.2.2 ∧
-    ∀ en', Ψe !! edual c = Some en' → tsum_ok N en.2.2 en'.2.2 ∧ fle en'.2.1 en'.2.2.
+  ∀ c en en', c ∈ dom Θe → Ψout !! c = Some en → Ψe !! edual c = Some en' → mpair N en en'.
+
+(** Q-Recv at mode [Some N]: an arriving end whose dual end the receiver
+    holds makes a pair with it. *)
+Definition mrecv_ok (N : fuel) (Ψ Ψin : menv) : Prop :=
+  ∀ o en en', Ψin !! o = Some en → Ψ !! edual o = Some en' → mpair N en en'.
+
+(** Every counter is at most its tickets. Q-Send hands over, and Q-Recv
+    receives, only environments of this kind. *)
+Definition mwf (Ψ : menv) : Prop := ∀ o en, Ψ !! o = Some en → fle en.2.1 en.2.2.
 
 (** Q-Link-Mixed: the entry en of the interface end o becomes en', the
     view of the end c‾ that o replaces, for some tickets mc and counter fc
     of c. *)
 Definition mixfit (N : fuel) (en en' : mentry) : Prop :=
-  en'.1 = en.1 ∧ fle en'.2.1 en'.2.2 ∧
+  en'.1.2 = en.1.2 ∧ ssub en.1.1 en'.1.1 ∧ fle en'.2.1 en'.2.2 ∧
   ∃ mc fc, tsum_ok N mc en'.2.2 ∧ fle fc mc ∧ lgt N en.2.1 mc ∧ lgt N fc en.2.2.
 
 (** The event is the solo link of the interface end o with an end c of a
@@ -1081,6 +1094,16 @@ Definition mlinked (C : gset chan) (Ψ : menv) (ev : event) (o : cend) : Prop :=
 Definition mtau_env (N : fuel) (C : gset chan) (ev : event) (Ψ Ψ' : menv) : Prop :=
   (∀ o, mlinked C Ψ ev o → ∃ en en', Ψ !! o = Some en ∧ mixfit N en en' ∧ Ψ' = <[o := en']> Ψ) ∧
   ((∀ o, ¬ mlinked C Ψ ev o) → Ψ' = Ψ).
+
+(** A solo link of an end c of a restricted channel names a held end:
+    one of the interface or of a restricted channel. *)
+Definition mheld (C : gset chan) (Ψ : menv) (ev : event) : Prop :=
+  ∀ i c o, ev = EvSolo i (LSess (SLink ({[c]} ∪ {[o]}))) (PickLink c o) → ech c ∈ C → o ∈ dom Ψ ∨ ech o ∈ C.
+
+(** The interface after a τ step, at a mode: the same protocols and
+    points at mode None, [mtau_env] at mode [Some N]. *)
+Definition ctau (cm : option fuel) (C : gset chan) (ev : event) (Ψ Ψ' : menv) : Prop :=
+  match cm with None => mproj Ψ' = mproj Ψ | Some N => mtau_env N C ev Ψ Ψ' ∧ mheld C Ψ ev end.
 
 (** Q-Recv on an [menv]: the receiver drops the channels whose two ends
     meet in it. *)
@@ -1096,8 +1119,8 @@ Section mpbodies.
       (W : world) (Ψ : menv) (T : ty) (p : proc).
 
     Definition mq_tau (ev : event) (p' : proc) : Prop :=
-      p'.1 ## chans_of (mproj Ψ) → ∃ W' Ψ', W ⊑ W' ∧ mproj Ψ' = mproj Ψ ∧
-        cnt cm (λ N, mtau_env N p.1 ev Ψ Ψ') ∧ mat_cost_P n (ev_cost κ ev) Pl X W' Ψ' T p'.
+      p'.1 ## chans_of (mproj Ψ) → ∃ W' Ψ', W ⊑ W' ∧
+        ctau cm p.1 ev Ψ Ψ' ∧ mat_cost_P n (ev_cost κ ev) Pl X W' Ψ' T p'.
 
     Definition mq_send (o : cend) (w : expr) (p' : proc) : Prop :=
       ∃ S0 x fm m U S Ψv Ψr Θe Σe Ψout Ψe, Ψ !! o = Some ((S0, x), fm) ∧
@@ -1106,7 +1129,7 @@ Section mpbodies.
         (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ p.1) ∧
         send_split (mproj Ψ) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧ mproj Ψe = Σe ∧
-        cnt cm (λ N, mhop Ψv Ψout ∧ mext N Θe Ψout Ψe) ∧
+        cnt cm (λ N, mhop Ψv Ψout ∧ mext N Θe Ψout Ψe ∧ mwf Ψout ∧ mwf Ψe) ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W (<[o := ((S, x⁺), (fm.2, fm.2))]> (Ψr ∪ Ψe)) T p'.
 
@@ -1114,6 +1137,7 @@ Section mpbodies.
       ∃ S0 x fm m U S, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
         ∀ j Ψin, ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## p.1 →
           recv_ok (mproj (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ)) (mproj Ψin) →
+          cnt cm (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) Ψin) →
           Vl j W Ψin (payload_at m U x) w →
           Pl j W (mrecv_env (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) Ψin) T
             (p'.1 ∪ recv_back (mproj (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ)) (mproj Ψin), p'.2).
@@ -1133,7 +1157,7 @@ Section mpbodies.
     Definition mq_link (os : gset cend) (p' : proc) : Prop :=
       ∃ o1 o2 S1 S2 x fm1 fm2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
         Ψ !! o1 = Some ((S1, x), fm1) ∧ Ψ !! o2 = Some ((S2, x‾), fm2) ∧ sdual S1 S2 ∧
-        cnt cm (λ N, lok N (mctr Ψ) os) ∧
+        cnt cm (λ N, lok N (mctr Ψ) os ∧ plink (mpen Ψ) os) ∧
         mat_cost_P n (c_link κ) Pl X W (delete o1 (delete o2 Ψ)) T p'.
 
     Definition MPsteps : Prop :=
@@ -1661,8 +1685,8 @@ Section mpmaps.
     intros (H1 & H2 & H3 & H4 & H5 & H6 & H7).
     split.
     { intros q ev q' Hq Hs Hτ Hd.
-      destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW' & HΨ & Hc & A).
-      exists W', Ψ'. split; [exact HW'|]. split; [exact HΨ|]. split; [exact Hc|].
+      destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW' & Hc & A).
+      exists W', Ψ'. split; [exact HW'|]. split; [exact Hc|].
       exact (mat_cost_P_map _ _ _ _ _ _ _ _ _ (f _ _ _ _) A). }
     split.
     { intros q i o w q' Hq Hs.
@@ -1736,8 +1760,8 @@ Section mpmono.
     assert (∀ c W Ψ p, mat_cost_P n c Pl1 X1 W Ψ T p → mat_cost_P n c Pl2 X2 W Ψ T p) as Hac.
     { intros c W0 Ψ0 p0. apply mat_cost_P_mono; [|apply HX]. intros j Hj. by apply HPl. }
     split_and!.
-    - intros q ev q' Hq Hs Hτ Hd. destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW' & HΨ & Hc & A).
-      exists W', Ψ'. split_and!; [done|done|done|by apply Hac].
+    - intros q ev q' Hq Hs Hτ Hd. destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW' & Hc & A).
+      exists W', Ψ'. split_and!; [done|done|by apply Hac].
     - intros q i o w q' Hq Hs.
       destruct (H2 q i o w q' Hq Hs)
         as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11).
@@ -1746,8 +1770,8 @@ Section mpmono.
       intros Hc j Hj Hj'. apply HVl; [done|by apply B2].
     - intros q i o w q' Hq Hs. destruct (H3 q i o w q' Hq Hs) as (S0 & x & fm & m & U & S & A1 & A2 & A3).
       exists S0, x, fm, m, U, S. split_and!; [done|done|].
-      intros j Ψin Hj Hd Hok Hw. pose proof (c_take_lt κ n j Hj) as Hjn. apply HPl; [done|].
-      apply A3; [done|done|done|]. apply HVl; [done|done].
+      intros j Ψin Hj Hd Hok Hwf Hw. pose proof (c_take_lt κ n j Hj) as Hjn. apply HPl; [done|].
+      apply A3; [done|done|done|done|]. apply HVl; [done|done].
     - intros q i o q' Hq Hs. destruct (H4 q i o q' Hq Hs) as (S0 & x & fm & A1 & A2 & A3).
       exists S0, x, fm. split_and!; [done|done|by apply Hac].
     - intros q i o b q' Hq Hs. destruct (H5 q i o b q' Hq Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & A3).
@@ -2389,7 +2413,7 @@ Section none.
     Proof.
       split.
       - intros (H1 & H2 & H3 & H4 & H5 & H6 & H7). split_and!.
-        + intros q ev q' Hq Hs Hτ Hd. destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW & HΨ & _ & A).
+        + intros q ev q' Hq Hs Hτ Hd. destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & Ψ' & HW & HΨ & A).
           exists W'. split; [done|]. by eapply HacP_l.
         + intros q i o w q' Hq Hs.
           destruct (H2 q i o w q' Hq Hs)
@@ -2411,7 +2435,7 @@ Section none.
           unfold pP. apply (pinv_l _ _ HPl j Hjn _ (mrecv_env (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) (mlift Θ2))).
           { by rewrite !mproj_mrecv_env, E, !mproj_mlift. }
           pose proof (A3 j (mlift Θ2) Hj) as A3'. rewrite E, !mproj_mlift, dom_mlift in A3'.
-          exact (A3' Hd Hok Hw).
+          exact (A3' Hd Hok I Hw).
         + intros q i o q' Hq Hs. destruct (H4 q i o q' Hq Hs) as (S0 & x & fm & A1 & A2 & A3).
           exists S0, x. split_and!; [apply lookup_mproj_Some; eauto|done|].
           eapply HacP_l; [|exact A3]. by rewrite mproj_delete.
@@ -2428,7 +2452,7 @@ Section none.
           eapply HacP_l; [|exact A7]. by rewrite !mproj_delete.
       - intros (H1 & H2 & H3 & H4 & H5 & H6 & H7). split_and!.
         + intros q ev q' Hq Hs Hτ Hd. destruct (H1 q ev q' Hq Hs Hτ Hd) as (W' & HW & A).
-          exists W', Ψ. split_and!; [done|done|exact I|]. by eapply HacP_r.
+          exists W', Ψ. split_and!; [done|reflexivity|]. by eapply HacP_r.
         + intros q i o w q' Hq Hs.
           destruct (H2 q i o w q' Hq Hs)
             as (S0 & x & m & U & S & Σv & Σr & Θe & Σe & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8).
@@ -2441,7 +2465,7 @@ Section none.
         + intros q i o w q' Hq Hs. destruct (H3 q i o w q' Hq Hs) as (S0 & x & m & U & S & A1 & A2 & A3).
           apply lookup_mproj_Some in A1 as [fm A1].
           exists S0, x, fm, m, U, S. split_and!; [done|done|].
-          intros j Ψin Hj Hd Hok Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
+          intros j Ψin Hj Hd Hok _ Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
           assert (mproj (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) = <[o := (S, x⁺)]> (mproj Ψ)) as E
             by (by rewrite mproj_insert).
           rewrite E in Hok |- *.

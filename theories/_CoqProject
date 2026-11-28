@@ -61,6 +61,7 @@ relation/Relation.v
 relation/Closure.v
 relation/MClosure.v
 relation/MPClosure.v
+relation/MTeq.v
 relation/MBind.v
 relation/MRename.v
 relation/MSub.v
@@ -86,6 +87,7 @@ compat/ConnectCtx.v
 compat/ConnectSteps.v
 compat/ConnectSplit.v
 compat/ConnectMsg.v
+compat/ConnectMsgM.v
 compat/ConnectCross.v
 compat/ConnectRen.v
 compat/ConnectLink.v

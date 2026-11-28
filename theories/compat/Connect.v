@@ -221,6 +221,77 @@ Section psteps.
   Qed.
 End psteps.
 
+(** ** What readiness reads of the clauses
+
+    Readiness of a composite reads P-Stop at a value reader [VN], P-Ready
+    and the heads of the offers of each component ([Pshape]). Both the
+    counter-free clauses and the clauses at a mode give it, at the
+    protocols and points of the interface. *)
+Definition Pshape (VN : vrel) (W1 : world) (Σ : senv) (T : ty) (p : proc) : Prop :=
+  (pirred p → ∃ v E, p = (∅, {[+ v +]} ⊎ E) ∧ VN W1 Σ T v ∧ ∀ e, e ∈ E → e = EUnit) ∧
+  (¬ pirred p → ready _ W1(Σ, p)) ∧
+  (∀ q i σ q' o, erase q = p → istep q (EvOffer i σ) q' → ssubj σ = Some o →
+     ∃ S0 x, Σ !! o = Some (S0, x) ∧ hd_ok σ (unfoldS S0)).
+
+Definition vn_ok (VN : vrel) : Prop :=
+  (∀ W Σ T v, VN W Σ T v → is_val v) ∧ (∀ W Σ T v, tfree T → VN W Σ T v → Σ = ∅) ∧
+  (∀ W Σ v, VN W Σ TUnit v → v = EUnit).
+
+(** V at a mode, read at the protocols and points. *)
+Definition VNm (κ : ctable) (cm : option fuel) (n : Ix) : vrel :=
+  λ W Σ T v, ∃ Ψ, mproj Ψ = Σ ∧ Vm κ cm n W Ψ T v.
+
+Lemma VNm_ok κ cm n : vn_ok (VNm κ cm n).
+Proof.
+  split_and!.
+  - intros W Σ T v (Ψ & _ & H). by eapply Vm_val.
+  - intros W Σ T v HT (Ψ & <- & H). rewrite (Vm_tfree_nil _ _ _ _ _ _ _ HT H). apply mproj_empty.
+  - intros W Σ v (Ψ & _ & H). by apply Vm_unit_iff in H as [_ ->].
+Qed.
+
+Lemma Vrel_ok κ n : vn_ok (Vrel κ n).
+Proof.
+  split_and!.
+  - intros W Σ T v H. by eapply Vrel_val.
+  - intros W Σ T v HT H. by eapply Vrel_tfree_empty.
+  - intros W Σ v H. by apply Vrel_unit_iff in H as [_ ->].
+Qed.
+
+Lemma Pclauses_shape κ n Vl Pl VN X W1 Σ T p :
+  Pclauses κ n Vl Pl VN X W1 Σ T p → Pshape VN W1 Σ T p.
+Proof.
+  intros (Hs & Hr & HP). split_and!; [done|done|]. intros q i σ q' o Hq Hst Ho.
+  destruct HP as (_ & H2 & H3 & H4 & H5 & H6 & H7).
+  destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Ho; injection Ho as <- || discriminate.
+  - destruct (H2 _ _ _ _ _ Hq Hst) as (S0 & x & m & U & S & ? & ? & ? & ? & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
+  - destruct (H3 _ _ _ _ _ Hq Hst) as (S0 & x & m & U & S & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
+  - destruct (H4 _ _ _ _ Hq Hst) as (S0 & x & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
+  - destruct (H5 _ _ _ _ _ Hq Hst) as (S0 & x & S1 & S2 & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
+  - destruct (H6 _ _ _ _ _ Hq Hst) as (S0 & x & S1 & S2 & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
+Qed.
+
+Lemma MPclauses_shape κ cm n Vl Pl X W1 Ψ T p :
+  MPclauses κ cm n Vl Pl (Vm κ cm n) X W1 Ψ T p → Pshape (VNm κ cm n) W1 (mproj Ψ) T p.
+Proof.
+  intros (Hs & Hr & HP). split_and!.
+  - intros Hi. destruct (Hs Hi) as (v & E & -> & Hv & HE). exists v, E. split_and!; [done| |done].
+    by exists Ψ.
+  - done.
+  - intros q i σ q' o Hq Hst Ho.
+    destruct HP as (_ & H2 & H3 & H4 & H5 & H6 & H7).
+    destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Ho; injection Ho as <- || discriminate.
+    + destruct (H2 _ _ _ _ _ Hq Hst) as (S0 & x & fm & m & U & S & ? & ? & ? & ? & ? & ? & A & B & _).
+      exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
+    + destruct (H3 _ _ _ _ _ Hq Hst) as (S0 & x & fm & m & U & S & A & B & _).
+      exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
+    + destruct (H4 _ _ _ _ Hq Hst) as (S0 & x & fm & A & B & _).
+      exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
+    + destruct (H5 _ _ _ _ _ Hq Hst) as (S0 & x & fm & S1 & S2 & A & B & _).
+      exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
+    + destruct (H6 _ _ _ _ _ Hq Hst) as (S0 & x & fm & S1 & S2 & A & B & _).
+      exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
+Qed.
+
 (** Two labels on the two ends of a channel, at dual types. *)
 Definition sync (σ1 σ2 : slabel) : Prop :=
   match σ1, σ2 with
@@ -248,10 +319,7 @@ Qed.
 (** ** Offers of the composite *)
 
 Section offers.
-  Context (κ : ctable) (n : Ix) (W1 : world) (T1 T2 : ty) (X1 X2 : prel).
   Context (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : proc) (Hc : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1).
-  Context (H1 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T1 q1).
-  Context (H2 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) T2 q2).
   Local Abbreviation K := (chans_of ΣC).
   Local Abbreviation pc := (pconn q1 q2 K).
 
@@ -318,10 +386,10 @@ Lemma disj_lookup_n {A} (m1 m2 : gmap nat A) i x y : m1 ##ₘ m2 → m1 !! i = S
 Proof. intros Hd H1 H2. exact (proj1 (map_disjoint_spec m1 m2) Hd i x y H1 H2). Qed.
 
 (** An offer on a cut end and an offer on its dual end meet. *)
-Lemma dual_offers κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 o :
+Lemma dual_offers VN1 VN2 W1 T1 T2 Σ1 ΣC Σ2 ΣD q1 q2 o :
   conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 →
-  Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T1 q1 →
-  Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) T2 q2 →
+  Pshape VN1 W1 (Σ1 ∪ ΣC) T1 q1 →
+  Pshape VN2 W1 (Σ2 ∪ ΣD) T2 q2 →
   o ∈ dom ΣC → offered_p (Σ1 ∪ ΣC) q1 o → offered_p (Σ2 ∪ ΣD) q2 (edual o) →
   ¬ stable_p (pconn q1 q2 (chans_of ΣC)).
 Proof.
@@ -337,19 +405,19 @@ Proof.
   rename i into i1, i0 into i2.
   (* links meet a restricted channel *)
   destruct (sends_ssubj _ _ Ho1) as [[os ->]|E1].
-  { apply (link_tau κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2 M1 M2 i1 os r1 Hd HM1 HM2 Hi1); [|done].
+  { apply (link_tau Σ1 ΣC Σ2 ΣD q1 q2 Hc M1 M2 i1 os r1 Hd HM1 HM2 Hi1); [|done].
     intros Hs. apply (Hs (ech o)); [|set_solver]. simpl. apply elem_of_map. by exists o. }
   destruct (sends_ssubj _ _ Ho2) as [[os ->]|E2].
   { pose proof (conn_sym _ _ _ _ _ _ Hc) as Hc'. rewrite pconn_sym in Hstab.
     rewrite <-(cut_dual_chans ΣC ΣD) in Hstab by (by destruct Hc).
-    apply (link_tau κ n W1 T2 T1 X2 X1 Σ2 ΣD Σ1 ΣC q2 q1 Hc' H2 H1 M2 M1 i2 os r2 (map_disjoint_sym _ _ Hd) HM2 HM1 Hi2);
+    apply (link_tau Σ2 ΣD Σ1 ΣC q2 q1 Hc' M2 M1 i2 os r2 (map_disjoint_sym _ _ Hd) HM2 HM1 Hi2);
       [|by rewrite (cut_dual_chans ΣC ΣD) in Hstab |- * by (by destruct Hc)].
     intros Hs. apply (Hs (ech o)); [|rewrite (cut_dual_chans ΣC ΣD) by (by destruct Hc); set_solver].
     simpl. apply elem_of_map. exists (edual o). by rewrite ech_edual. }
   assert (erase (q1.1, M1) = q1) as Hq1e by (unfold erase; simpl; rewrite HM1; by destruct q1).
   assert (erase (q2.1, M2) = q2) as Hq2e by (unfold erase; simpl; rewrite HM2; by destruct q2).
-  destruct (Psteps_head κ _ _ _ _ _ _ _ _ _ (proj2 (proj2 H1)) _ _ _ _ o Hq1e Hi1 E1) as (S0 & x & L1 & D1).
-  destruct (Psteps_head κ _ _ _ _ _ _ _ _ _ (proj2 (proj2 H2)) _ _ _ _ (edual o) Hq2e Hi2 E2) as (S0' & x' & L2 & D2).
+  destruct (proj2 (proj2 H1) _ _ _ _ o Hq1e Hi1 E1) as (S0 & x & L1 & D1).
+  destruct (proj2 (proj2 H2) _ _ _ _ (edual o) Hq2e Hi2 E2) as (S0' & x' & L2 & D2).
   destruct Hc as [Hd1 Hd2 [Hcd Hct] ? ? HfC ? ? ? ? ? ?].
   assert (ΣC !! o = Some (S0, x)) as L1'.
   { rewrite lookup_union_r in L1; [done|]. apply eq_None_not_Some. intros [? ?].
@@ -407,17 +475,17 @@ Qed.
 
 (** One component, stable and without a link offer, at a primitive
     type. *)
-Lemma comp_ready κ n W1 T X Σ q :
-  tfree T → Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X W1 Σ T q →
+Lemma comp_ready VN W1 T Σ q :
+  vn_ok VN → tfree T → Pshape VN W1 Σ T q →
   stable_p q →
   link_p q ∨
   (above_offered W1 Σ (offered_p Σ q) ∧
    ((∀ o, ¬ offered_p Σ q o) →
-      ∃ v E, q = (∅, {[+ v +]} ⊎ E) ∧ Vrel κ n W1 Σ T v ∧ ∀ e, e ∈ E → e = EUnit)).
+      ∃ v E, q = (∅, {[+ v +]} ⊎ E) ∧ VN W1 Σ T v ∧ ∀ e, e ∈ E → e = EUnit)).
 Proof.
-  intros HT (Hs & Hr & _) Hstab.
+  intros HVN HT (Hs & Hr & _) Hstab.
   assert (pirred q → Σ = ∅) as HΣ.
-  { intros Hi. destruct (Hs Hi) as (v & E & _ & Hv & _). by eapply Vrel_tfree_empty. }
+  { intros Hi. destruct (Hs Hi) as (v & E & _ & Hv & _). by eapply (proj1 (proj2 HVN)). }
   destruct (decide (Forall is_val (elements q.2))) as [Hall|Hall].
   - assert (pirred q) as Hi.
     { apply all_vals_pirred. intros e He. apply gmultiset_elem_of_elements in He.
@@ -429,7 +497,7 @@ Proof.
     { intros Hi. destruct (Hs Hi) as (v & E & Hq & Hv & HE). apply Hall. apply Forall_forall.
       intros e He. apply list_elem_of_In, gmultiset_elem_of_elements in He. rewrite Hq in He. simpl in He.
       apply gmultiset_elem_of_disj_union in He as [He|He].
-      - apply gmultiset_elem_of_singleton in He as ->. by eapply Vrel_val.
+      - apply gmultiset_elem_of_singleton in He as ->. by eapply (proj1 HVN).
       - by rewrite (HE e He). }
     destruct (Hr Hni Hstab) as [?|[Ht Ha]]; [by left|right]. split; [done|].
     intros Hno. destruct (Ht Hno) as (v & E & Hq & Hv & HE). exfalso. apply Hall. apply Forall_forall.
@@ -439,13 +507,11 @@ Proof.
     + by rewrite (HE e He).
 Qed.
 
-Lemma link_p_lift κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 :
+Lemma link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 :
   conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 →
-  Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T1 q1 →
-  Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) T2 q2 →
   link_p q1 → stable_p (pconn q1 q2 (chans_of ΣC)) → link_p (pconn q1 q2 (chans_of ΣC)).
 Proof.
-  intros Hc H1 H2 (os & p1' & Hst) Hs. set (K := chans_of ΣC).
+  intros Hc (os & p1' & Hst) Hs. set (K := chans_of ΣC).
   destruct (erase_surj (pconn q1 q2 K)) as [q Hq]. destruct (pconn_lift _ _ _ _ Hq) as (M1 & M2 & -> & Hd & HM1 & HM2).
   destruct (pstep_lift (q1.1, M1) (PSess (SLink os)) p1') as (ev & q1' & Hi & Hl & _).
   { unfold erase. simpl. rewrite HM1. by destruct q1. }
@@ -453,7 +519,7 @@ Proof.
   destruct (decide (subjs (SLink os) ## q1.1 ∪ q2.1 ∪ K)) as [Hsj|Hsj].
   - destruct (sess_lift ΣC q1 q2 M1 M2 i _ q1' Hd Hi Hsj) as [q' Hq'].
     exists os, (erase q'). rewrite <-Hq. by exists (q1.1 ∪ q2.1 ∪ K, M1 ∪ M2), (EvOffer i (SLink os)), q'.
-  - exfalso. by apply (link_tau κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2 M1 M2 i os q1' Hd HM1 HM2 Hi).
+  - exfalso. by apply (link_tau Σ1 ΣC Σ2 ΣD q1 q2 Hc M1 M2 i os q1' Hd HM1 HM2 Hi).
 Qed.
 
 Definition pts (Σ : senv) : list point := (λ kv : cend * (sty * point), kv.2.2) <$> map_to_list Σ.
@@ -469,10 +535,10 @@ Lemma lookup_union_disj_r (m1 m2 : senv) o v : m1 ##ₘ m2 → m2 !! o = Some v 
 Proof. intros Hd H. by apply lookup_union_Some_r. Qed.
 
 Section rdy.
-  Context (κ : ctable) (n : Ix) (W1 : world) (T1 T2 : ty) (X1 X2 : prel).
+  Context (VN1 VN2 : vrel) (HV1 : vn_ok VN1) (HV2 : vn_ok VN2) (W1 : world) (T1 T2 : ty).
   Context (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : proc) (Hc : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1).
-  Context (H1 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T1 q1).
-  Context (H2 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) T2 q2).
+  Context (H1 : Pshape VN1 W1 (Σ1 ∪ ΣC) T1 q1).
+  Context (H2 : Pshape VN2 W1 (Σ2 ∪ ΣD) T2 q2).
   Context (HT1 : tfree T1) (HT2 : tfree T2).
   Local Abbreviation K := (chans_of ΣC).
   Local Abbreviation pc := (pconn q1 q2 K).
@@ -492,25 +558,25 @@ Section rdy.
   Lemma offered_2_c o : o ∈ dom Σ2 → stable_p pc → offered_p (Σ2 ∪ ΣD) q2 o → offered_p (Σ1 ∪ Σ2) pc o.
   Proof.
     intros Ho Hs H. apply offered_p_comm. rewrite <-pc_sym.
-    apply (offered_1_c κ n W1 T2 T1 X2 X1 Σ2 ΣD Σ1 ΣC q2 q1 Hc' H2 H1); [done| |done].
+    apply (offered_1_c Σ2 ΣD Σ1 ΣC q2 q1 Hc'); [done| |done].
     by rewrite pc_sym.
   Qed.
 
   Lemma link_p_2 : link_p q2 → stable_p pc → link_p pc.
   Proof.
     intros Hl Hs. rewrite <-pc_sym.
-    apply (link_p_lift κ n W1 T2 T1 X2 X1 Σ2 ΣD Σ1 ΣC q2 q1 Hc' H2 H1); [done|by rewrite pc_sym].
+    apply (link_p_lift Σ2 ΣD Σ1 ΣC q2 q1 Hc'); [done|by rewrite pc_sym].
   Qed.
 
   Lemma not_offered_dual_1 o : o ∈ dom ΣC → stable_p pc → offered_p (Σ1 ∪ ΣC) q1 o →
     ¬ offered_p (Σ2 ∪ ΣD) q2 (edual o).
-  Proof. intros Ho Hs H1o H2o. by apply (dual_offers κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 o Hc H1 H2 Ho H1o H2o). Qed.
+  Proof. intros Ho Hs H1o H2o. by apply (dual_offers VN1 VN2 W1 T1 T2 Σ1 ΣC Σ2 ΣD q1 q2 o Hc H1 H2 Ho H1o H2o). Qed.
 
   Lemma not_offered_dual_2 o : o ∈ dom ΣD → stable_p pc → offered_p (Σ2 ∪ ΣD) q2 o →
     ¬ offered_p (Σ1 ∪ ΣC) q1 (edual o).
   Proof.
     intros Ho Hs H2o H1o. rewrite <-pc_sym in Hs.
-    by apply (dual_offers κ n W1 T2 T1 X2 X1 Σ2 ΣD Σ1 ΣC q2 q1 o Hc' H2 H1 Ho H2o H1o).
+    by apply (dual_offers VN2 VN1 W1 T2 T1 Σ2 ΣD Σ1 ΣC q2 q1 o Hc' H2 H1 Ho H2o H1o).
   Qed.
 
   Local Lemma HdC : Σ1 ##ₘ ΣC.
@@ -547,7 +613,7 @@ Section rdy.
       { by apply not_offered_dual_2; [eapply elem_of_dom_2|..]. }
       rewrite pt_dual_dual in Hlt.
       destruct (lookup_union_cases _ _ _ _ L1) as [L|[_ L]].
-      + exists o1, S1, x1. split_and!; [apply (offered_1_c κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2);
+      + exists o1, S1, x1. split_and!; [apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc);
           [by eapply elem_of_dom_2|done|done]| |done].
         by apply lookup_union_Some_l.
       + destruct (IH x1) with o1 S1 as (o' & S3 & y' & H1' & H2' & H3').
@@ -559,15 +625,15 @@ Section rdy.
   Lemma pc_ready : T2 = TUnit → ready _ W1(Σ1 ∪ Σ2, pc).
   Proof.
     intros HTU Hs. pose proof (stable_pconn_l _ _ _ Hs) as Hs1. pose proof (stable_pconn_r _ _ _ Hs) as Hs2.
-    destruct (comp_ready κ n W1 T1 X1 _ _ HT1 H1 Hs1) as [Hl1|[A1 R1]].
-    { left. by apply (link_p_lift κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2). }
-    destruct (comp_ready κ n W1 T2 X2 _ _ HT2 H2 Hs2) as [Hl2|[A2 R2]].
+    destruct (comp_ready VN1 W1 T1 _ _ HV1 HT1 H1 Hs1) as [Hl1|[A1 R1]].
+    { left. by apply (link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 Hc). }
+    destruct (comp_ready VN2 W1 T2 _ _ HV2 HT2 H2 Hs2) as [Hl2|[A2 R2]].
     { left. by apply link_p_2. }
     assert (∀ o, offered_p (Σ1 ∪ ΣC) q1 o → offered_p (Σ1 ∪ Σ2) pc o ∨
               ∃ o' S' y', offered_p (Σ1 ∪ Σ2) pc o' ∧ (Σ1 ∪ Σ2) !! o' = Some (S', y')) as F1.
     { intros o Ho. destruct Ho as [Hd Ho']. apply elem_of_dom in Hd as [[S x] L].
       destruct (lookup_union_cases _ _ _ _ L) as [L'|[_ L']].
-      - left. apply (offered_1_c κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2); [by eapply elem_of_dom_2|done|].
+      - left. apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|].
         split; [rewrite dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2|done].
       - right. destruct (chain Hs A1 A2 x o S) as (o' & S' & y' & ? & ? & _); [left; split; [done|by split; [eapply elem_of_dom_2|]]|].
         eauto. }
@@ -585,23 +651,23 @@ Section rdy.
       { intros o Ho. destruct (F1 o Ho) as [?|(o' & _ & _ & ? & _)]; by eapply Hno. }
       destruct (R2) as (v2 & E2 & Hq2 & Hv2 & HE2).
       { intros o Ho. destruct (F2 o Ho) as [?|(o' & _ & _ & ? & _)]; by eapply Hno. }
-      pose proof (Vrel_tfree_empty _ _ _ _ _ _ HT1 Hv1) as HE1'.
+      pose proof (proj1 (proj2 HV1) _ _ _ _ HT1 Hv1) as HE1'.
       assert (ΣC = ∅) as HC0.
       { apply dom_empty_iff_L. apply (f_equal dom) in HE1'. rewrite dom_union_L, dom_empty_L in HE1'. set_solver. }
-      rewrite HTU in Hv2. apply Vrel_unit_iff in Hv2 as [_ ->].
+      rewrite HTU in Hv2. pose proof (proj2 (proj2 HV2) _ _ _ Hv2) as ->.
       exists v1, (E1 ⊎ ({[+ EUnit +]} ⊎ E2)). unfold pconn. rewrite Hq1, Hq2. simpl.
       rewrite HC0. unfold chans_of. rewrite dom_empty_L, set_map_empty. split_and!.
       + f_equal. multiset_solver.
-      + by eapply Vrel_val.
+      + by eapply (proj1 HV1).
       + intros e He. apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply HE1|].
         apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He|by apply HE2].
     - intros o S x Ho Hno. destruct (lookup_union_cases _ _ _ _ Ho) as [L|[Ln L]].
       + destruct (A1 o S x) as (o1 & S1 & x1 & Ho1 & L1 & Hlt).
         { by apply lookup_union_Some_l. }
-        { intros Hof. apply Hno. apply (offered_1_c κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2); [by eapply elem_of_dom_2|done|done]. }
+        { intros Hof. apply Hno. apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|done]. }
         destruct (lookup_union_cases _ _ _ _ L1) as [L1'|[_ L1']].
         * exists o1, S1, x1. split_and!; [|by apply lookup_union_Some_l|done].
-          apply (offered_1_c κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2); [by eapply elem_of_dom_2|done|done].
+          apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|done].
         * destruct (chain Hs A1 A2 x1 o1 S1) as (o' & S' & y' & ? & ? & ?); [by left|].
           exists o', S', y'. split_and!; [done|done|by eapply w_lt_trans].
       + destruct (A2 o S x) as (o2 & S2 & x2 & Ho2 & L2 & Hlt).
@@ -615,21 +681,21 @@ Section rdy.
   Qed.
 
   Lemma pc_stop : T2 = TUnit → pirred pc →
-    ∃ v E, pc = (∅, {[+ v +]} ⊎ E) ∧ Vrel κ n W1 (Σ1 ∪ Σ2) T1 v ∧ ∀ e, e ∈ E → e = EUnit.
+    ∃ v E, pc = (∅, {[+ v +]} ⊎ E) ∧ VN1 W1 (Σ1 ∪ Σ2) T1 v ∧ ∀ e, e ∈ E → e = EUnit.
   Proof.
     intros HTU Hi.
     assert (stable_p pc) as Hs by (intros p' Hp; by apply (Hi PTau p')).
     assert (∀ o, ¬ offered_p (Σ1 ∪ Σ2) pc o) as Hno by (intros o [_ (σ & p' & Hp & _)]; by apply (Hi (PSess σ) p')).
     assert (¬ link_p pc) as Hnl by (intros (os & p' & Hp); by apply (Hi (PSess (SLink os)) p')).
     pose proof (stable_pconn_l _ _ _ Hs) as Hs1. pose proof (stable_pconn_r _ _ _ Hs) as Hs2.
-    destruct (comp_ready κ n W1 T1 X1 _ _ HT1 H1 Hs1) as [Hl1|[A1 R1]].
-    { exfalso. apply Hnl. by apply (link_p_lift κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2). }
-    destruct (comp_ready κ n W1 T2 X2 _ _ HT2 H2 Hs2) as [Hl2|[A2 R2]].
+    destruct (comp_ready VN1 W1 T1 _ _ HV1 HT1 H1 Hs1) as [Hl1|[A1 R1]].
+    { exfalso. apply Hnl. by apply (link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 Hc). }
+    destruct (comp_ready VN2 W1 T2 _ _ HV2 HT2 H2 Hs2) as [Hl2|[A2 R2]].
     { exfalso. apply Hnl. by apply link_p_2. }
     destruct R1 as (v1 & E1 & Hq1 & Hv1 & HE1).
     { intros o [Hd Ho]. apply elem_of_dom in Hd as [[S x] L].
       destruct (lookup_union_cases _ _ _ _ L) as [L'|[_ L']].
-      - apply (Hno o). apply (offered_1_c κ n W1 T1 T2 X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 Hc H1 H2); [by eapply elem_of_dom_2|done|].
+      - apply (Hno o). apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|].
         split; [rewrite dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2|done].
       - destruct (chain Hs A1 A2 x o S) as (o' & S' & y' & ? & ? & _); [left; split; [done|by split; [eapply elem_of_dom_2|]]|].
         by apply (Hno o'). }
@@ -640,13 +706,13 @@ Section rdy.
         split; [rewrite dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2|done].
       - destruct (chain Hs A1 A2 x o S) as (o' & S' & y' & ? & ? & _); [right; split; [done|by split; [eapply elem_of_dom_2|]]|].
         by apply (Hno o'). }
-    pose proof (Vrel_tfree_empty _ _ _ _ _ _ HT1 Hv1) as HE1'.
-    pose proof (Vrel_tfree_empty _ _ _ _ _ _ HT2 Hv2) as HE2'.
+    pose proof (proj1 (proj2 HV1) _ _ _ _ HT1 Hv1) as HE1'.
+    pose proof (proj1 (proj2 HV2) _ _ _ _ HT2 Hv2) as HE2'.
     assert (ΣC = ∅) as HC0.
     { apply dom_empty_iff_L. apply (f_equal dom) in HE1'. rewrite dom_union_L, dom_empty_L in HE1'. set_solver. }
     assert (Σ2 = ∅) as H20.
     { apply dom_empty_iff_L. apply (f_equal dom) in HE2'. rewrite dom_union_L, dom_empty_L in HE2'. set_solver. }
-    rewrite HTU in Hv2. apply Vrel_unit_iff in Hv2 as [_ ->].
+    rewrite HTU in Hv2. pose proof (proj2 (proj2 HV2) _ _ _ Hv2) as ->.
     exists v1, (E1 ⊎ ({[+ EUnit +]} ⊎ E2)). unfold pconn. rewrite Hq1, Hq2. simpl.
     rewrite HC0. unfold chans_of. rewrite dom_empty_L, set_map_empty. split_and!.
     - f_equal. multiset_solver.

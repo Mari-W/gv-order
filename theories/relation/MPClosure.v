@@ -38,8 +38,8 @@ Section mpclosure.
     - intros Hirr. destruct (Hs Hirr) as (v & E & -> & Hv & HE). exists v, E.
       split_and!; [done| |done]. eapply Vm_down; [exact Hmn|exact Hv].
     - done.
-    - intros q ev q' Hq Hst Hτ Hd. destruct (H1 q ev q' Hq Hst Hτ Hd) as (Wn & Ψn & HWn & HΨ & Hc & Hqn).
-      exists Wn, Ψn. split_and!; [done|done|done|]. apply Hac. exact Hqn.
+    - intros q ev q' Hq Hst Hτ Hd. destruct (H1 q ev q' Hq Hst Hτ Hd) as (Wn & Ψn & HWn & Hc & Hqn).
+      exists Wn, Ψn. split_and!; [done|done|]. apply Hac. exact Hqn.
     - intros q i o w q' Hq Hst.
       destruct (H2 q i o w q' Hq Hst)
         as (S0 & x & fm & m' & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11).
@@ -47,7 +47,7 @@ Section mpclosure.
       eapply mat_cost_V_down; [exact Hmn|exact A10].
     - intros q i o w q' Hq Hst. destruct (H3 q i o w q' Hq Hst) as (S0 & x & fm & m' & U & S & A1 & A2 & A3).
       exists S0, x, fm, m', U, S. split_and!; [done|done|].
-      intros j Ψin Hj Hd Hok Hw. apply A3; [exact (ole_trans _ _ _ Hj Hmn)|done..].
+      intros j Ψin Hj Hd Hok Hwf Hw. apply A3; [exact (ole_trans _ _ _ Hj Hmn)|done..].
     - intros q i o q' Hq Hst. destruct (H4 q i o q' Hq Hst) as (S0 & x & fm & A1 & A2 & A3).
       exists S0, x, fm. split_and!; [done|done|by apply Hac].
     - intros q i o b q' Hq Hst. destruct (H5 q i o b q' Hq Hst) as (S0 & x & fm & S1 & S2 & A1 & A2 & A3).
@@ -137,6 +137,12 @@ Section mle.
   Lemma mle_mproj Ψ Ψ' : mle Ψ Ψ' → mproj Ψ = mproj Ψ'.
   Proof.
     intros H. apply map_eq. intros o. rewrite !lookup_mproj. specialize (H o).
+    inversion H as [a b (Hab & _ & _)|]; simpl; [by rewrite Hab|done].
+  Qed.
+
+  Lemma mpen_mle Ψ Ψ' : mle Ψ Ψ' → mpen Ψ = mpen Ψ'.
+  Proof.
+    intros H. apply map_eq. intros o. unfold mpen. rewrite !lookup_fmap. specialize (H o).
     inversion H as [a b (Hab & _ & _)|]; simpl; [by rewrite Hab|done].
   Qed.
 
@@ -251,9 +257,19 @@ Section mle.
       + by eapply fle_trans.
   Qed.
 
+  Lemma mrecv_ok_mle N Ψ Ψ' Ψin : mle Ψ Ψ' → mrecv_ok N Ψ' Ψin → mrecv_ok N Ψ Ψin.
+  Proof.
+    intros H Hr o en en' Ho Hd. pose proof (H (edual o)) as Hu.
+    rewrite Hd in Hu. inversion Hu as [a b (B1 & B2 & B3) Ea Eb|]. subst a.
+    destruct (Hr o en b Ho (eq_sym Eb)) as [C1 C2]. split.
+    - eapply tsum_ok_mono; [apply fle_refl|exact B3|exact C1].
+    - by rewrite B1.
+  Qed.
+
   Lemma mixfit_mle N en en1 en' : eleq en en1 → mixfit N en en' → mixfit N en1 en'.
   Proof.
-    intros (A1 & A2 & A3) (B1 & B2 & mc & fc & C1 & C2 & C3 & C4). split; [congruence|]. split; [done|].
+    intros (A1 & A2 & A3) (B0 & B1 & B2 & mc & fc & C1 & C2 & C3 & C4).
+    split; [by rewrite <-A1|]. split; [by rewrite <-A1|]. split; [done|].
     exists mc, fc. split_and!; [done|done|eapply lgt_mono; [exact A2|apply fle_refl|done]
       |eapply lgt_mono; [apply fle_refl|exact A3|done]].
   Qed.
@@ -287,14 +303,14 @@ Section cle.
       split_and!; done.
     - rewrite <-Hp. done.
     - intros q ev q' Hq Hst Hτ Hc. rewrite <-Hp in Hc.
-      destruct (H1 q ev q' Hq Hst Hτ Hc) as (Wn & Ψn & HWn & HΨn & Hcn & Hqn).
+      destruct (H1 q ev q' Hq Hst Hτ Hc) as (Wn & Ψn & HWn & Hcn & Hqn).
       destruct cm as [N|].
-      + destruct Hcn as [Hm1 Hm2].
+      + destruct Hcn as [[Hm1 Hm2] Hh].
         destruct (mlinked_dec p.1 Ψ ev) as [[o Ho]|Hno].
         * destruct (Hm1 o Ho) as (en & en' & E & Hfit & ->).
           destruct (mle_lookup _ _ _ _ HΨ E) as (en1 & E1 & Hen).
-          exists Wn, (<[o := en']> Ψ'). split_and!; [done|rewrite mproj_insert in HΨn |- *; rewrite <-Hp; exact HΨn| |].
-          -- split.
+          exists Wn, (<[o := en']> Ψ'). split_and!; [done| |].
+          -- split; [split|by unfold mheld in *; rewrite <-Hd].
              ++ intros o' Ho'. pose proof Ho' as Ho''. apply (mlinked_mle _ _ _ _ _ HΨ) in Ho''.
                 destruct Ho as (i & c & Hev & _ & _). destruct Ho' as (i' & c' & Hev' & _ & _).
                 rewrite Hev in Hev'. injection Hev'. intros; subst.
@@ -302,11 +318,11 @@ Section cle.
              ++ intros Hn. exfalso. apply (Hn o). by apply (mlinked_mle _ _ _ _ _ HΨ).
           -- eapply Hac; [|exact Hqn]. apply mle_insert; [done|apply eleq_refl].
         * assert (Ψn = Ψ) as -> by (apply Hm2; exact Hno).
-          exists Wn, Ψ'. split_and!; [done|done| |by eapply Hac].
-          split.
+          exists Wn, Ψ'. split_and!; [done| |by eapply Hac].
+          split; [split|by unfold mheld in *; rewrite <-Hd].
           -- intros o Ho. exfalso. apply (Hno o). by apply (mlinked_mle _ _ _ _ _ HΨ).
           -- done.
-      + exists Wn, Ψn. split_and!; [done|by rewrite HΨn|done|]. eapply Hac; [apply mle_refl|exact Hqn].
+      + exists Wn, Ψn. split_and!; [done|simpl in *; by rewrite Hcn|]. eapply Hac; [apply mle_refl|exact Hqn].
     - intros q i o w q' Hq Hst.
       destruct (H2 q i o w q' Hq Hst)
         as (S0 & x & fm & m' & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11).
@@ -322,7 +338,10 @@ Section cle.
       exists S0, x, fm', m', U, S. split_and!; [done|done|].
       assert (mle (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) (<[o := ((S, x⁺), (fm'.2, fm'.2))]> Ψ')) as HΨ2
         by (apply mle_insert; [done|split_and!; done]).
-      intros j Ψin Hj Hdj Hok Hw. rewrite <-(mle_mproj _ _ HΨ2) in Hok |- *.
+      intros j Ψin Hj Hdj Hok Hwf Hw.
+      assert (cnt cm (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) Ψin)) as Hwf'.
+      { destruct cm; [|done]. destruct Hwf as [Hwf1 Hwf2]. split; [done|]. by eapply mrecv_ok_mle. }
+      clear Hwf. rename Hwf' into Hwf. rewrite <-(mle_mproj _ _ HΨ2) in Hok |- *.
       apply (IHn j (c_take_lt κ n j Hj) _ (mrecv_env (<[o := ((S, x⁺), (fm.2, fm.2))]> Ψ) Ψin)); [done| |].
       + by apply mle_mrecv_env.
       + by apply A3.
@@ -342,11 +361,36 @@ Section cle.
       destruct (mle_lookup _ _ _ _ HΨ A3) as ([sx1 fm1'] & A3' & Hs1 & _ & _). simpl in Hs1. subst sx1.
       destruct (mle_lookup _ _ _ _ HΨ A4) as ([sx2 fm2'] & A4' & Hs2 & _ & _). simpl in Hs2. subst sx2.
       exists o1, o2, S1, S2, x, fm1', fm2'. split_and!; [done..| |].
-      + destruct cm; [|done]. by eapply lok_mle.
+      + destruct cm; [|done]. destruct A6 as [A6 A6']. split; [by eapply lok_mle|by rewrite <-(mpen_mle _ _ HΨ)].
       + eapply Hac; [|exact A7]. by apply mle_delete, mle_delete.
   Qed.
 End cle.
 
+
+(** The two ends of a channel, in either order. *)
+Lemma mpair_sym N en en' : mpair N en en' → mpair N en' en.
+Proof.
+  intros [H1 H2]. split; [by apply tsum_ok_comm|].
+  apply ssub_dual in H2. by rewrite dual_involutive in H2.
+Qed.
+
+(** A pair stays a pair when one end falls to lower tickets and moves up
+    in ⊑. *)
+Lemma mpair_mono N en en1 en' : fle en1.2.2 en.2.2 → ssub en.1.1 en1.1.1 → mpair N en en' → mpair N en1 en'.
+Proof.
+  intros Ht Hs [H1 H2]. split; [by eapply tsum_ok_mono; [exact Ht|apply fle_refl|]|].
+  eapply ssub_trans; [apply ssub_dual; exact Hs|exact H2].
+Qed.
+
+(** A mixed link keeps the pair of the linked end with its old partner. *)
+Lemma mpair_mixfit N en en' ep : fle en.2.1 en.2.2 → mixfit N en en' → mpair N en ep → mpair N en' ep.
+Proof.
+  intros Hw (_ & Hs & _ & mc & fc & H1 & _ & H3 & _) [P1 P2]. split.
+  - unfold tsum_ok, lgt in *. destruct N as [k|]; [|apply fle_inf].
+    destruct en as [sx [f m]], en' as [sx' [f' m']], ep as [sp [fp mp]]; simpl in *.
+    destruct f, m, m', mp, mc; simpl in *; try done; lia.
+  - eapply ssub_trans; [apply ssub_dual; exact Hs|exact P2].
+Qed.
 (** At mode None, P is [Prel] at the projection. *)
 Lemma Pm_none_lift κ n W Σ T p : Pm κ None n W (mlift Σ) T p ↔ Prel κ n W Σ T p.
 Proof. done. Qed.
