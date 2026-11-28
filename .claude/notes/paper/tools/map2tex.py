@@ -536,7 +536,9 @@ APPENDIX = {
     'sem-labels', 'sem-head', 'sem-ctx', 'sem-proc', 'sem-events', 'sem-props',
     'ty-session', 'ty-dual', 'ty-equiv', 'ty-payload', 'w-wf', 'w-ext',
     't-contexts', 't-side', 't-agecap',
-    'sr-ord', 'ct-costs', 'e-obl', 'rd', 'p-obls', 'fu', 'fu-obls', 'fv', 'soup', 'sj-all',
+    # e-obl, fu, fu-obls, fv and soup: the body shows the one relation with its
+    # shaded counter parts (preview branch paper-merged-view).
+    'sr-ord', 'ct-costs', 'rd', 'p-obls', 'sj-all',
     'alg-annot', 'alg-judgment', 'alg-leaves', 'alg-elim', 'alg-intro', 'alg-struct',
 }
 SUPPLEMENT = {'t-consts', 't-lemmas', 'sr-reading', 'fu-vs', 'ty-kinds'}

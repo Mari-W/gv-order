@@ -24,18 +24,9 @@
       {\kappa(\ell) > 0 \\ \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F}}
       {\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}}
   \end{rules}
-  \judghead{Counters of a step}{\lf{\cTheta{\downarrow} \quad \positive(\cTheta, \varepsilon) \quad \act_{\eo{}}(\cTheta, \varepsilon)}}
-  \[
-  \begin{array}{@{}l@{}}
-    \lf{\cTheta{\downarrow}(\eo{}') = \sty_y^{a \dot- 1, m} \text{ for } \cTheta(\eo{}') = \sty_y^{a,m}}
-    \qquad
-    \lf{\positive(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{}' : \sty_y^{a,m}) \in \cTheta.\ \neg\idle\,\sty \Rightarrow 1 \leq a} \\[2pt]
-    \lf{\act_{\eo{}}(\cTheta, \varepsilon) \iff \cTheta(\eo{}) = \sty_x^{a,m} \land \neg\idle\,\sty \land \positive(\cTheta \setminus \eo{}, \varepsilon)}
-  \end{array}
-  \]
   \figrule
   \Description{Inference rules for the term relation, the reading of a successor at a cost, and the counters of a step.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}, $\cTheta{\downarrow}$ lowers every credit by one, $\positive(\cTheta, \varepsilon)$ is the premise of a force and $\act_{\eo{}}(\cTheta, \varepsilon)$ that of every action on $\eo{}$, and $n \mathbin{\dot-} 1 = \max(n - 1, 0)$. $\kappa_L$ charges $1$ for $\tforce$ and each session action and $0$ for $\beta$, $\tnew$, $\tspawn$ and $\tlink$. The obligations are in \cref{fig:term-obl}.}
+  \caption{The term relation, under \cref{def:rel-anatomy}. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ (At-Free) ends, an obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, $\kappa = \kappa_{DF}$ charges $1$ for $\beta$, $\tforce$, $\tnew$, $\tspawn$, $\trecv$ and $\tbranch$ and $0$ for the other steps. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}. A step lowers the credits of the ends it does not act on by one, $\cTheta - 1$ of \cref{conv:lf}, and the cost bound by one, $\varepsilon - 1$, and an obligation that writes a lowering asks that it is defined. So each such end that is not idle has credit at least $1$, and $\varepsilon \geq 1$. $\kappa_L$ charges $1$ for $\tforce$ and each session action and $0$ for $\beta$, $\tnew$, $\tspawn$ and $\tlink$. The obligations are in \cref{fig:term-obl}.}
   \label{fig:term-rel}
 \end{figure}
 
@@ -47,10 +38,10 @@
     \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{\varepsilon}}{\Obl^{W}_{\beta}(\tm')}
     \label{rule:O-Beta}
     \and
-    \infer*[lab=O-Force]{\lf{\positive(\cTheta, \varepsilon)} \\ \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}\eff{\varepsilon \mathbin{\dot-} 1}}{\Obl^{W}_{\tforce}(\tm')}
+    \infer*[lab=O-Force]{\tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m}} \\ \lf{\act_{\eo{}}(\cTheta, \varepsilon)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{{\downarrow}}\eff{\varepsilon \mathbin{\dot-} 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m}} \\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
@@ -65,28 +56,28 @@
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
-      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\ \lf{\act_{\eo{}}(\cTheta, \varepsilon)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
-       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{{\downarrow}}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}]\eff{\varepsilon \mathbin{\dot-} 1}}
+      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
+       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
-      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\ \lf{\act_{\eo{}}(\cTheta, \varepsilon)} \\\\
+      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\\\
        \forall \ixs < \ix,\ \cTheta_{in}.\ \
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
-       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{\cTheta\lf{{\downarrow}}[\eo{} \mapsto \sty_{\pplus{x}}\lf{^{m,m}}] \cup \cTheta_{in}}{\ty\eff{\varepsilon \mathbin{\dot-} 1}}{F}}
+       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Recv}
     \and
     \infer*[lab=O-Select]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m}} \\ \lf{\act_{\eo{}}(\cTheta, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}[\eo{} \mapsto (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}]\eff{\varepsilon \mathbin{\dot-} 1}}
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m}} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tselect_i\,\eo{}}(\tm')}
     \label{rule:O-Select}
     \and
     \infer*[lab=O-Branch]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m}} \\ \lf{\act_{\eo{}}(\cTheta, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ \cTheta\lf{{\downarrow}}[\eo{} \mapsto (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m}}]\eff{\varepsilon \mathbin{\dot-} 1}}
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m}} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tbranch_i\,\eo{}}(\tm')}
     \label{rule:O-Branch}
     \and
