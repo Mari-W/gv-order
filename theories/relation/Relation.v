@@ -1227,12 +1227,6 @@ Section equations.
       |intros ? ? ? ? H; exact H|].
     intros ? ? ? [H1 H2]; split; [apply (proj2 (Prel_unfold n _ _ _ _)); intros _; exact H1|exact H2].
   Qed.
-  (** The clauses of the identity fusion are the clauses. *)
-  Lemma Pclauses_id_fuse n Vl Pl VN X W1 Σ T p :
-    Pclauses κ n Vl Pl VN X W1 (sdrop ∅ (kren id Σ)) T (pfuse id ∅ p) →
-    Pclauses κ n Vl Pl VN X W1 Σ T p.
-  Proof. by rewrite pfuse_empty, sdrop_empty, kren_id_map, pmap_id. Qed.
-
   (** The clauses in a later world. *)
   Lemma Pbody_id n Vl Pl VN X W Σ T p :
     Pbody κ n Vl Pl VN X W Σ T p → ∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p.
