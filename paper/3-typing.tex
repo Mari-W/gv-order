@@ -70,6 +70,7 @@ A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x 
 
 % PAR: E-Abs, body under the future of u, l below the captured ends | example: - | figure/rule: E-Abs | map: r-fun
 \input{figures/typing-core}
+\input{figures/typing-rest}
 
 % PAR: E-App, call waits at most at u, u < F | example: - | figure/rule: E-App | map: r-fun
 % PAR: E-Pair, left component typed under the future extended by the right | example: - | figure/rule: app:r-data | map: r-data
@@ -110,6 +111,7 @@ A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x 
 
 % PAR: E-New, fresh base with a constraint or a field of a held point, the scheduler's first creation and its five field creations | example: ex-milner | figure/rule: E-New | map: r-new
 \input{figures/typing-orders}
+\input{figures/typing-boxsub}
 
 % PAR: acyc_new, acyclic in the new tree, conservative over the context, the scheduler's constraint acyclic because its facts rise with the field label | example: ex-milner | figure/rule: def:creation, fig:world-example | map: r-new, r-ex
 \begin{definition}[Creation constraints \rocq{acyc_new} \rocq{new_ok}]

@@ -20,6 +20,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules E-New and E-Box.}
-  \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. A creation takes a fresh base $\rho$ with facts $C$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. E-Force calls a box at points $\bar x$ with $\cGamma \vdash C[\bar x]$ and $u[\bar x] \prec F$, E-Open opens a held existential and assumes its constraint when the constraint is conservative over $\cGamma$, and E-Pack packs one (\cref{app:r-new,app:r-boxes,app:r-ex}).}
+  \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. A creation takes a fresh base $\rho$ with facts $C$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. E-Force, E-Open and E-Pack are in \cref{fig:typing-boxsub}.}
   \label{fig:typing-orders}
 \end{figure}
