@@ -101,6 +101,26 @@ the value (Q14), so no clause reads `fends` of a term.
 The arrow at κ_L reads its body at level n itself (κβ = 0), through the
 same two-reader construction as `Varr` (`VNa`, `ENb`).
 
+## 1b. One environment, one result type (author, 2026-11-28)
+
+The author asked for one environment, one result type and the frame and
+future as parameters. The Rocq follows.
+
+- One environment Ψ (`menv`). Each held end o has one entry
+  `o ↦ ((S, x), (f, m))`, the protocol with its annotations, the point,
+  the counter and the tickets. There is no separate Θ and φ, and no Π.
+  `mproj Ψ` is the part the counter-free clauses read, `mlift Θ` puts
+  counter and tickets ∞ on every end. A split of an environment splits
+  the counters with it, so `mres`/`mrem` leave the clauses. An action on
+  o is `<[o := ((S, x⁺), (m, m))]> (mtick (delete o Ψ))`.
+- One result type. A thread is a term of result type ∗ at frame ∞ that
+  returns holding no end (V at ∗ is Ψ = ∅). The main thread has a type T
+  with `tfree T`, whose values hold no end. No `RThread`, no V-Thread.
+- E reads `W Ψ T F d e`, V reads `W Ψ T v`. N is the mode `Some N`.
+- Mode None reads `mproj Ψ` alone (`mnone_indep`), so
+  `Vrel κ n W Θ T v := V[κ,None] at mlift Θ` and
+  `Erel κ n W Θ T F e := E[κ,None] at mlift Θ, d = ∞`.
+
 ## 2. The three goals
 
 **Merged relation.** One fixed point, one argument type, the counter

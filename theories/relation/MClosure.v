@@ -1,0 +1,190 @@
+(** * Downward closure and monotonicity of the one relation, at every mode
+
+    The lemmas of relation/Closure.v for V[κ,cm] and E[κ,cm]: values
+    are values ([Vm_val]) and exact ([Vm_exact]), values are terms
+    ([Vm_Em]), both are monotone in the world ([Vm_mono], [Em_mono]),
+    downward closed in the index ([Vm_down], [Em_down]), and E is
+    antitone in the future ([Em_future]). *)
+
+From GV Require Export relation.Closure.
+
+Section mclosure.
+  Context (κ : ctable) (cm : option fuel).
+
+  Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
+  Proof.
+    revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
+    - by intros [_ ->]%Vm_unit_iff.
+    - by intros (e & -> & _)%Vm_lolli_iff.
+    - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & _ & H1 & H2)%Vm_prod_iff. simpl.
+      apply andb_True. split; [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; simpl;
+        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - by intros (_ & e & -> & _)%Vm_box_iff.
+    - by intros (o & s' & fm & -> & _)%Vm_sess_iff.
+    - intros (_ & xs & _ & _ & H)%Vm_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+  Qed.
+
+  (** A value holds exactly the ends it mentions. *)
+  Lemma Vm_exact n W Ψ T v : Vm κ cm n W Ψ T v → dom Ψ = fends v.
+  Proof.
+    revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
+    - intros [-> ->]%Vm_unit_iff. by rewrite dom_empty_L.
+    - by intros (e & -> & Hfe & _)%Vm_lolli_iff.
+    - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & -> & H1 & H2)%Vm_prod_iff. simpl.
+      rewrite dom_union_L, (IH T1 ltac:(simpl; lia) _ _ _ H1), (IH U ltac:(simpl; lia) _ _ _ H2). done.
+    - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; simpl;
+        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - intros (-> & e & -> & Hfe & _)%Vm_box_iff. simpl. by rewrite Hfe, dom_empty_L.
+    - intros (o & s' & fm & -> & -> & _)%Vm_sess_iff. simpl. by rewrite dom_singleton_L.
+    - intros (_ & xs & _ & _ & H)%Vm_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+  Qed.
+
+  Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
+  Proof.
+    intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
+    - by rewrite !Vm_unit_iff.
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hc & H). exists e.
+      split_and!; [done|done|by eapply lbx_le_mono|done|].
+      intros W'' j Ψ0 Ψ' w F HW'' Hj Hd Hub Hp Hc' Hw.
+      apply H; [by eapply wext_trans|done..].
+    - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
+      exists v1, v2, Ψ1, Ψ2. split_and!; [done|done|done| |];
+        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
+        (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - rewrite !Vm_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
+      split; [done|]. intros W'' xs ss j F HW'' Hxs Hss Hsc Hsi HC Hj Hub.
+      apply H; [by eapply wext_trans|done..].
+    - by rewrite !Vm_sess_iff.
+    - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
+      exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+  Qed.
+
+  Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
+  Proof.
+    intros HV. pose proof (Vm_val _ _ _ _ _ HV) as Hv.
+    apply Em_iff. intros W1 HW1.
+    split_and!.
+    - intros _. by eapply Vm_mono.
+    - intros Hirr. exfalso. by apply Hirr, val_irred.
+    - split_and!; intros; exfalso; eauto using val_no_tstep.
+  Qed.
+
+  Lemma Em_mono n W W' Ψ T F d e : W ⊑ W' → Em κ cm n W Ψ T F d e → Em κ cm n W' Ψ T F d e.
+  Proof.
+    intros HW. rewrite !Em_iff.
+    intros H W1 HW1. apply H. by eapply wext_trans.
+  Qed.
+
+  Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
+  Proof.
+    intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m' kk C ub c U|s x a mt|lb m' C T1].
+    - by rewrite !Vm_unit_iff.
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hc & H). exists e.
+      split_and!; [done|done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
+      apply H; [done|exact (ole_trans _ _ _ Hj Hmn)|done..].
+    - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
+      exists v1, v2, Ψ1, Ψ2. split_and!; [done|done|done| |];
+        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
+        (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
+    - rewrite !Vm_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
+      split; [done|]. intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub.
+      apply H; [done..|exact (ole_trans _ _ _ Hj Hmn)|done].
+    - by rewrite !Vm_sess_iff.
+    - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
+      exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+  Qed.
+
+  Lemma mat_cost_V_down n m c W Ψ T v :
+    ole m n → mat_cost_V n c (Vm κ cm) (Vm κ cm n) W Ψ T v → mat_cost_V m c (Vm κ cm) (Vm κ cm m) W Ψ T v.
+  Proof.
+    intros Hmn [H1 H2]. split; intros Hc; [eapply Vm_down; [exact Hmn|by apply H1]|].
+    intros j Hj Hj'. apply H2; [done|exact (olt_trans_le _ _ _ Hj Hmn)|].
+    destruct Hj' as [Hj2|Hj2]; [left; exact (ole_trans _ _ _ Hj2 Hmn)|by right].
+  Qed.
+
+  (** E at level n and future F is E at every level m ≤ n and every
+      future F' ⊆ F. *)
+  Lemma Em_weaken m : ∀ n W Ψ T F F' d e,
+    ole m n → F' ⊆ F → Em κ cm n W Ψ T F d e → Em κ cm m W Ψ T F' d e.
+  Proof.
+    induction m as [m IHm] using oind. intros n W Ψ T F F' d e Hmn HF HE.
+    revert W Ψ T F d e HE F' HF.
+    refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) _).
+    intros W Ψ T F d e H F' HF. apply Em_iff. intros W1 HW1.
+    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    assert (∀ c W Ψ T0 F0 F0' d0 e', F0' ⊆ F0 →
+      mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
+                                     ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) W Ψ T0 F0 d0 e' →
+      mat_cost_E m c (Em κ cm) (Em κ cm m) W Ψ T0 F0' d0 e') as Hac.
+    { intros c W0 Ψ0 T0 F0 F0' d0 e' HF0 [A1 A2]. split.
+      - intros Hc. by apply A1.
+      - intros Hc j Hj. apply (IHm j (oadd_lt _ _ _ Hc Hj) j W0 Ψ0 T0 F0 F0' d0 e');
+          [apply ole_refl|done|]. apply A2; [done|exact (ole_trans _ _ _ Hj Hmn)]. }
+    split; [|split; [|unfold MEsteps; split_and!]].
+    - intros Hirr. eapply Vm_down; [exact Hmn|by apply Hs].
+    - intros Hirr. eapply ready_t_future; [done|by apply Hr].
+    - intros e' Hst. eapply Hac; [done|by apply H1].
+    - intros e' Hst. destruct (H3 e' Hst) as [A1 A2]. split; [done|]. eapply Hac; [done|exact A2].
+    - intros c e' Hst Hc. destruct (H2 c e' Hst Hc) as (S & π & Wn & m1 & m2 & HWn & Hm & HS).
+      exists S, π, Wn, m1, m2. split_and!; [done|done|]. eapply Hac; [done|exact HS].
+    - intros v e' Hst. destruct (H4 v e' Hst) as (ΨM & Ψr & A1 & A2 & A4 & A5).
+      exists ΨM, Ψr. split_and!; [done|done| |eapply Hac; [done|exact A5]].
+      destruct A4 as (eb & -> & Hfe & Hlb & Hc & A4). exists eb. split_and!; [done|done|done|done|].
+      intros W' j Ψ0 Ψ' w F0 HW Hj Hd Hub Hp Hc'.
+      destruct (A4 W' j Ψ0 Ψ' w F0 HW (ole_trans _ _ _ Hj Hmn) Hd Hub Hp Hc') as [B1 B2].
+      split; [intros Hjm; apply B1; exact (olt_trans_le _ _ _ Hjm Hmn)|].
+      intros Hb Hw. apply (B2 Hb Hw). done.
+    - intros o w e' Hst.
+      destruct (H5 o w e' Hst) as (S0 & x & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      exists S0, x, fm, m', U, S, ΨM, Ψr. split_and!; [done..| |eapply Hac; [done|exact A7]].
+      eapply mat_cost_V_down; [exact Hmn|exact A6].
+    - intros o w e' Hst. destruct (H6 o w e' Hst) as (S0 & x & fm & m' & U & S & A1 & A2 & A2' & A3).
+      exists S0, x, fm, m', U, S. split_and!; [done|done|done|].
+      intros j Ψin Hj Hd Hw.
+      apply (IHm j (c_take_lt κ m j Hj) j W1 _ T F F'); [apply ole_refl|done|].
+      apply A3; [exact (ole_trans _ _ _ Hj Hmn)|done|done].
+    - intros o e' Hst. destruct (H7 o e' Hst) as (S0 & x & fm & A1 & A2 & A2' & A3).
+      exists S0, x, fm. split_and!; [done|done|done|eapply Hac; [done|exact A3]].
+    - intros o i e' Hst. destruct (H8 o i e' Hst) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split_and!; [done|done|done|eapply Hac; [done|exact A3]].
+    - intros o i e' Hst. destruct (H9 o i e' Hst) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split_and!; [done|done|done|eapply Hac; [done|exact A3]].
+    - intros os e' Hst.
+      destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
+      exists o1, o2, S1, S2, x, fm1, fm2. split_and!; [done..|eapply Hac; [done|exact A6]].
+  Qed.
+
+  Lemma Em_down n m W Ψ T F d e : ole m n → Em κ cm n W Ψ T F d e → Em κ cm m W Ψ T F d e.
+  Proof. intros Hmn. by apply Em_weaken. Qed.
+
+  Lemma Em_future n W Ψ T F F' d e : F' ⊆ F → Em κ cm n W Ψ T F d e → Em κ cm n W Ψ T F' d e.
+  Proof. intros HF. apply Em_weaken; [apply ole_refl|done]. Qed.
+
+  (** ** The step clauses, read off the label *)
+
+  Lemma Em_step n W W1 Ψ T F d e α e' :
+    Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
+    MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e'.
+  Proof.
+    intros HE HW Hst. apply Em_iff in HE. destruct (HE W1 HW) as (_ & _ & H).
+    exact (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
+  Qed.
+
+  Lemma Em_stop n W Ψ T F d e : Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.
+  Proof. intros HE. apply Em_iff in HE. by destruct (HE W (wext_refl W)) as (? & _). Qed.
+
+  Lemma Em_ready n W Ψ T F d e :
+    Em κ cm n W Ψ T F d e → ¬ irred e → ready _ W(mproj Ψ ∣ F, e).
+  Proof. intros HE. apply Em_iff in HE. by destruct (HE W (wext_refl W)) as (_ & ? & _). Qed.
+End mclosure.

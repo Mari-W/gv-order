@@ -20,7 +20,7 @@ From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
-From GV Require Import algorithmic.Decide fuel.Merged.
+From GV Require Import algorithmic.Decide.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -92,16 +92,6 @@ Print Assumptions cost_fundamental.
 Print Assumptions fsem_of_cost.
 Print Assumptions typed_cr_tk.
 Print Assumptions fw_fsem.
-(** fuel/FuelUnfold.v *)
-Print Assumptions FuelE_unfold.
-(** fuel/Merged.v *)
-Print Assumptions LRel_inl.
-Print Assumptions LRel_inr.
-Print Assumptions LE_iff.
-Print Assumptions LV_iff.
-Print Assumptions lf_unfold.
-Print Assumptions lf_term_merge.
-Print Assumptions lf_term_merge_l.
 (** compat/Bind.v *)
 Print Assumptions Erel_bind.
 (** compat/LiveDF.v *)

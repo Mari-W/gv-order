@@ -51,12 +51,14 @@ examples/PointReuse.v
 examples/FlagPair.v
 examples/TreeTopo.v
 relation/Ord.v
+relation/Counters.v
 relation/ExProp.v
 relation/Ranks.v
 relation/CostTable.v
 relation/Readiness.v
 relation/Relation.v
 relation/Closure.v
+relation/MClosure.v
 relation/Adequacy.v
 test/RelationNotations.v
 fuel/Fuel.v
@@ -64,8 +66,6 @@ fuel/FuelMono.v
 fuel/FuelValues.v
 fuel/FuelBind.v
 fuel/FuelSub.v
-fuel/FuelUnfold.v
-fuel/Merged.v
 test/FuelNotations.v
 cost/Forwarder.v
 cost/Exact.v
