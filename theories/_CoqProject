@@ -98,6 +98,7 @@ compat/ConnectExtMsg.v
 compat/ConnectP.v
 compat/RenameInd.v
 compat/PTerm.v
+lockfree/OpenRun.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v

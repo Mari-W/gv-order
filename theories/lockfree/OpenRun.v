@@ -1,0 +1,286 @@
+(** * Open runs and the lock-free relation (P_LF v2, stage 3)
+
+    An open run of a component over an interface carries, at every
+    position, the configuration, the event, the interface (views at mode
+    [Some N]) and a world:
+
+      ρ = (q, l, Ψ, W) : ℕ → config × option event × menv × world
+
+    A τ step of the component keeps the interface but at a mixed link
+    ([ctau]); its world is chosen by a creation policy A of the component.
+    An offer to the environment updates the interface by the Q clauses
+    ([ooffer]); a receive reads an input admissible at the trace world (V
+    at every level), the environment may grow the world. A stuck
+    configuration may stutter while its offers stay pending.
+
+    Two predicates read the run: [starve ρ o k] (from k on, o stays in the
+    interface, some thread has its redex on o and no event acts on o) and
+    [neglect ρ o k] (the same, no thread has its redex on o). The run
+    clauses:
+
+      (L1) if no interface end is ever starved, every pending thread takes
+           part in an event later;
+      (L2) a neglected non-idle interface end o at point y is matched by a
+           starved interface end at a point below y‾ in the trace world.
+
+    [Runs] asks a causal, total and valid creation policy such that every
+    open-fair open run following it satisfies (L1) and (L2). The lock-free
+    relation is P at a finite bound with the run clauses:
+
+      P_LF^{N,R}⟦Ψ ⊢ T⟧ p := (∀ n, p ∈ Pm live (Some N) n R Ψ T) ∧ Runs N R Ψ T p
+
+    At the empty interface the open runs that follow the policy are the
+    closed runs of lockfree/Fair.v with a world trace, and (L1) is
+    lock freedom ([plf_adequacy]). *)
+
+From GV Require Export compat.ConnectP lockfree.Fair.
+From GV Require Import lockfree.FairRun.
+
+(** ** Ends an event acts on *)
+
+Definition ev_acts (ev : event) (o : cend) : Prop :=
+  match ev with
+  | EvOffer _ σ => o ∈ sends σ ∨ (∃ o' v, σ = SSend o' v ∧ o ∈ fends v)
+  | EvSync _ _ σ => o ∈ sends σ ∨ edual o ∈ sends σ ∨ (∃ o' v, σ = SSend o' v ∧ o ∈ fends v)
+  | EvSolo _ (LSess (SLink os)) _ => o ∈ os
+  | _ => False
+  end.
+
+Definition lacts (l : option event) (o : cend) : Prop :=
+  match l with Some ev => ev_acts ev o | None => False end.
+
+(** Some thread has its redex on o. *)
+Definition redex_on (q : config) (o : cend) : Prop :=
+  ∃ t e σ e', q.2 !! t = Some e ∧ tstep e (LSess σ) e' ∧ o ∈ sends σ.
+
+(** ** Open runs *)
+
+Inductive orun := ORun (q : nat → config) (l : nat → option event) (Ψ : nat → menv) (W : nat → world).
+Definition or_q (ρ : orun) : nat → config := match ρ with ORun q _ _ _ => q end.
+Definition or_l (ρ : orun) : nat → option event := match ρ with ORun _ l _ _ => l end.
+Definition or_Ψ (ρ : orun) : nat → menv := match ρ with ORun _ _ Ψ _ => Ψ end.
+Definition or_W (ρ : orun) : nat → world := match ρ with ORun _ _ _ W => W end.
+
+(** Two runs agree on the prefix that decides the world after position k. *)
+Definition oagree (ρ ρ' : orun) (k : nat) : Prop :=
+  (∀ j, j ≤ S k → or_q ρ j = or_q ρ' j) ∧ (∀ j, j ≤ k → or_l ρ j = or_l ρ' j) ∧
+  (∀ j, j ≤ S k → or_Ψ ρ j = or_Ψ ρ' j) ∧ (∀ j, j ≤ k → or_W ρ j = or_W ρ' j).
+
+(** A creation policy: the world after a τ step at position k, read off
+    the prefix. *)
+Definition policy := nat → orun → world → Prop.
+
+Definition pcausal (A : policy) : Prop := ∀ k ρ ρ' w, oagree ρ ρ' k → A k ρ w → A k ρ' w.
+
+Section open.
+  Context (κ : ctable) (N : fuel) (T : ty).
+
+  (** The interface after an offer, by the Q clauses. A receive reads an
+      input admissible in the grown world. *)
+  Definition ooffer (C : gset chan) (σ : slabel) (Ψ : menv) (W : world) (Ψ' : menv) (W' : world) : Prop :=
+    match σ with
+    | SSend o w => W' = W ∧
+        ∃ (S0 : sty) (x : point) (fm : fuel * fuel) m U S (Ψv Ψr : menv) (Θe Σe : senv) (Ψout Ψe : menv), Ψ !! o = Some ((S0, x), fm) ∧
+          unfoldS S0 = SSeq (SSnd m U) S ∧ Ψv ##ₘ Ψr ∧ delete o Ψ = Ψv ∪ Ψr ∧
+          (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ C) ∧ send_split (mproj Ψ) Σe Θe ∧
+          mproj Ψout = mproj Ψv ∪ Θe ∧ mproj Ψe = Σe ∧
+          cnt (Some N) (λ N, mhop Ψv Ψout ∧ mext N Θe Ψout Ψe ∧ mwf Ψout ∧ mwf Ψe) ∧
+          Ψ' = <[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> (Ψr ∪ Ψe)
+    | SRecv o w => wext W W' ∧
+        ∃ (S0 : sty) (x : point) (fm : fuel * fuel) m U S (Ψin : menv), Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
+          set_map ech (dom Ψin) ## C ∧
+          recv_ok (mproj (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) (mproj Ψin) ∧
+          cnt (Some N) (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin) ∧
+          (∀ j, Vm κ (Some N) j W' Ψin (payload_at m U x) w) ∧
+          Ψ' = mrecv_env (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin
+    | SClose o => W' = W ∧ ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ Ψ' = delete o Ψ
+    | SSel o i => W' = W ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧
+        Ψ' = <[o := ((bsel i S1 S2, sel_pt x i), (fm.2, fm.2))]> Ψ
+    | SBra o i => W' = W ∧ ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧
+        Ψ' = <[o := ((bsel i S1 S2, bra_pt x i), (fm.2, fm.2))]> Ψ
+    | SLink os => W' = W ∧ ∃ o1 o2 S1 S2 x fm1 fm2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
+        Ψ !! o1 = Some ((S1, x), fm1) ∧ Ψ !! o2 = Some ((S2, pt_dual x), fm2) ∧ Ψ' = delete o1 (delete o2 Ψ)
+    end.
+
+  (** One position of an open run following the policy A. *)
+  Definition ostep (A : policy) (ρ : orun) (k : nat) : Prop :=
+    (∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
+       ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ (or_W ρ (S k))) ∨
+    (∃ i σ, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) (or_q ρ (S k)) ∧
+       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k))) ∨
+    (stuck (or_q ρ k) ∧ or_q ρ (S k) = or_q ρ k ∧ or_l ρ k = None ∧
+       or_Ψ ρ (S k) = or_Ψ ρ k ∧ or_W ρ (S k) = or_W ρ k).
+
+  (** An open run of p over Ψ0 from the ranked world R, following A. *)
+  Definition orun_of (A : policy) (R : world) (Ψ0 : menv) (p : proc) (ρ : orun) : Prop :=
+    erase (or_q ρ 0) = p ∧ or_Ψ ρ 0 = Ψ0 ∧ or_W ρ 0 = R ∧
+    (∀ k, wext (or_W ρ k) (or_W ρ (S k))) ∧ (∀ k, ostep A ρ k).
+
+  (** Open weak fairness: a thread continuously enabled for a τ step
+      takes part. *)
+  Definition ofair (ρ : orun) : Prop :=
+    ∀ t i, ∃ j, i ≤ j ∧ (t ∈ lparts (or_l ρ j) ∨ ¬ tenabled (or_q ρ j) t).
+
+  Definition starve (ρ : orun) (o : cend) (k : nat) : Prop :=
+    ∀ j, k ≤ j → o ∈ dom (or_Ψ ρ j) ∧ redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o.
+
+  Definition neglect (ρ : orun) (o : cend) (k : nat) : Prop :=
+    ∀ j, k ≤ j → o ∈ dom (or_Ψ ρ j) ∧ ¬ redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o.
+
+  Definition rl1 (ρ : orun) : Prop :=
+    (∀ o k, ¬ starve ρ o k) → ∀ i t, pend (or_q ρ i) t → ∃ j, i ≤ j ∧ t ∈ lparts (or_l ρ j).
+
+  Definition rl2 (ρ : orun) : Prop :=
+    ∀ k o S y fm, or_Ψ ρ k !! o = Some ((S, y), fm) → ¬ idle S → neglect ρ o k →
+      ∃ o' k' S' x fm', or_Ψ ρ k' !! o' = Some ((S', x), fm') ∧ starve ρ o' k' ∧ or_W ρ k' ⊢ x ≺ pt_dual y.
+
+  (** The policy offers a world after every τ step of a component in P,
+      and every world it offers keeps P. *)
+  Definition ptotal (A : policy) : Prop :=
+    ∀ k ρ ev, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) →
+      or_l ρ k = Some ev → itstep (or_q ρ k) ev (or_q ρ (S k)) →
+      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) →
+      (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)) →
+      ∃ w, A k ρ w.
+
+  Definition pvalid (A : policy) : Prop :=
+    ∀ k ρ ev w, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) →
+      or_l ρ k = Some ev → itstep (or_q ρ k) ev (or_q ρ (S k)) →
+      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) → A k ρ w →
+      wext (or_W ρ k) w ∧ ∀ n, Pm κ (Some N) n w (or_Ψ ρ (S k)) T (erase (or_q ρ (S k))).
+
+  Definition Runs (R : world) (Ψ0 : menv) (p : proc) : Prop :=
+    ∃ A, pcausal A ∧ ptotal A ∧ pvalid A ∧
+      ∀ ρ, orun_of A R Ψ0 p ρ → ofair ρ → rl1 ρ ∧ rl2 ρ.
+
+  (** The lock-free relation. *)
+  Definition PLF (R : world) (Ψ : menv) (p : proc) : Prop :=
+    (∀ n, Pm κ (Some N) n R Ψ T p) ∧ Runs R Ψ p.
+End open.
+
+(** ** Adequacy at the empty interface *)
+
+Section adequacy.
+  Context (κ : ctable) (N : fuel) (T : ty).
+
+  (** P at the empty interface: a τ step keeps the interface empty, and its
+      solo links name held ends. *)
+  Lemma ctau_empty_step W q ev q' :
+    (∀ n, Pm κ (Some N) n W ∅ T (erase q)) → itstep q ev q' → ctau (Some N) q.1 ev ∅ ∅ ∧
+      (erase q').1 ## chans_of (mproj (∅ : menv)).
+  Proof.
+    intros HP [Hst Hτ].
+    assert ((erase q').1 ## chans_of (mproj (∅ : menv))) as Hc.
+    { rewrite mproj_empty. unfold chans_of. rewrite dom_empty_L, set_map_empty. apply disjoint_empty_r. }
+    split; [|done].
+    destruct (Pm_clauses κ (Some N) (onat 1) W ∅ T (erase q) ltac:(exact (onat_lt 0 1 ltac:(lia))) (HP (onat 1)) W (wext_refl _)) as (_ & _ & Ht & _).
+    destruct (Ht q ev q' eq_refl Hst Hτ Hc) as (W' & Ψ' & _ & [[Hm1 Hm2] Hh] & _).
+    assert (∀ o, ¬ mlinked q.1 ∅ ev o) as Hno by (intros o (? & ? & _ & _ & Ho); by rewrite dom_empty_L in Ho).
+    pose proof (Hm2 Hno) as ->. split; [split|]; [|done|done].
+    intros o Ho. by destruct (Hno o).
+  Qed.
+End adequacy.
+
+(** A closed run with a world trace chosen by the policy. *)
+Section closed_run.
+  Context (EM : excluded_middle) (FC : functional_choice).
+  Context (κ : ctable) (N : fuel) (T : ty) (R : world) (A : policy).
+  Context (r : nat → config) (l : nat → option event).
+
+  (** The choice of the policy, where its premises hold. *)
+  Local Definition prem (k : nat) (ρ : orun) : Prop :=
+    ∃ ev, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) ∧
+      or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
+      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧
+      (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)).
+
+  Local Lemma choice_ex (Htot : ptotal κ N T A) :
+    ∃ f : nat * orun → world, ∀ kr, prem kr.1 kr.2 → A kr.1 kr.2 (f kr).
+  Proof.
+    apply (FC (nat * orun)%type world (λ kr w, prem kr.1 kr.2 → A kr.1 kr.2 w)).
+    intros [k ρ]. destruct (EM (prem k ρ)) as [(ev & H1 & H2 & H3 & H4 & H5)|Hn].
+    - destruct (Htot k ρ ev H1 H2 H3 H4 H5) as [w Hw]. by exists w.
+    - exists R. intros H. by destruct Hn.
+  Qed.
+
+  Context (f : nat * orun → world).
+
+  (** The world prefix, built position by position. *)
+  Local Fixpoint wl (k : nat) : list world :=
+    match k with
+    | 0 => [R]
+    | S k' => wl k' ++ [match l k' with
+                        | Some _ => f (k', ORun r l (λ _, ∅) (λ j, nth j (wl k') R))
+                        | None => nth k' (wl k') R
+                        end]
+    end.
+
+  Local Lemma wl_length k : length (wl k) = S k.
+  Proof. induction k as [|k IH]; simpl; [done|]. rewrite length_app, IH. simpl. lia. Qed.
+
+  Local Lemma wl_prefix k j : j ≤ k → nth j (wl (S k)) R = nth j (wl k) R.
+  Proof. intros Hj. simpl. rewrite app_nth1; [done|]. rewrite wl_length. lia. Qed.
+
+  Local Definition wt (j : nat) : world := nth j (wl j) R.
+
+  Local Lemma wt_stable k j : j ≤ k → nth j (wl k) R = wt j.
+  Proof.
+    intros Hj. induction k as [|k IH].
+    - by assert (j = 0) as -> by lia.
+    - destruct (decide (j = S k)) as [->|Hne]; [done|]. rewrite wl_prefix by lia. apply IH. lia.
+  Qed.
+
+  Local Lemma wt_S k : wt (S k) = match l k with
+                                   | Some _ => f (k, ORun r l (λ _, ∅) (λ j, nth j (wl k) R))
+                                   | None => wt k
+                                   end.
+  Proof.
+    unfold wt. simpl. rewrite app_nth2; rewrite wl_length; [|lia]. rewrite Nat.sub_diag. simpl.
+    destruct (l k); [done|]. by rewrite wt_stable.
+  Qed.
+
+  Local Definition ρc : orun := ORun r l (λ _, ∅) wt.
+
+  Local Lemma agree_k k : oagree (ORun r l (λ _, ∅) (λ j, nth j (wl k) R)) ρc k.
+  Proof. split_and!; try done. intros j Hj. simpl. by apply wt_stable. Qed.
+End closed_run.
+
+Section plf_adequacy.
+  Context (EM : excluded_middle) (FC : functional_choice).
+
+  (** At the empty interface the lock-free relation gives lock freedom. *)
+  Theorem plf_adequacy κ N T R p : PLF κ N T R ∅ p → lock_free p.
+  Proof.
+    intros [HP (A & Hca & Htot & Hval & HR)] r l Hr0 Hmax Hfair.
+    destruct (choice_ex EM FC κ N T R A Htot) as [f Hf].
+    set (ρ := ρc R r l f).
+    (* P along the run, and each position a step following A *)
+    assert (∀ k, (∀ n, Pm κ (Some N) n (or_W ρ k) ∅ T (erase (r k))) ∧ ostep κ N A ρ k ∧
+                 wext (or_W ρ k) (or_W ρ (S k))) as Hrun.
+    { assert (∀ k, ∀ n, Pm κ (Some N) n (or_W ρ k) ∅ T (erase (r k))) as HPk.
+      { induction k as [|k IH].
+        - simpl. unfold wt. simpl. by rewrite <-Hr0 in HP.
+        - destruct (Hmax k) as [(ev & Hl & Hst)|(Hstk & Hr & Hl)].
+          + destruct (ctau_empty_step κ N T _ _ _ _ IH Hst) as [Hct Hc].
+            assert (A k ρ (or_W ρ (S k))) as HA.
+            { simpl. rewrite (wt_S R r l f k), Hl. eapply Hca; [apply agree_k|].
+              apply (Hf (k, _)). exists ev. simpl. rewrite wt_stable by lia.
+              split; [exact IH|]; split; [exact Hl|]; split; [exact Hst|]; split; [exact Hct|exact Hc]. }
+            by destruct (Hval k ρ ev _ IH Hl Hst Hct HA) as [_ HP'].
+          + simpl. rewrite (wt_S R r l f k), Hl, Hr. exact IH. }
+      intros k. split; [done|]. destruct (Hmax k) as [(ev & Hl & Hst)|(Hstk & Hr & Hl)].
+      - destruct (ctau_empty_step κ N T _ _ _ _ (HPk k) Hst) as [Hct Hc].
+        assert (A k ρ (or_W ρ (S k))) as HA.
+        { simpl. rewrite (wt_S R r l f k), Hl. eapply Hca; [apply agree_k|].
+          apply (Hf (k, _)). exists ev. simpl. rewrite wt_stable by lia.
+          split; [exact (HPk k)|]; split; [exact Hl|]; split; [exact Hst|]; split; [exact Hct|exact Hc]. }
+        split; [left; exists ev; split_and!; done|].
+        by destruct (Hval k ρ ev _ (HPk k) Hl Hst Hct HA) as [HW _].
+      - split; [right; right; split_and!; simpl; [done|done|done|done|by rewrite (wt_S R r l f k), Hl]|].
+        simpl. rewrite (wt_S R r l f k), Hl. apply wext_refl. }
+    assert (orun_of κ N A R ∅ p ρ) as Hρ.
+    { split_and!; [done|done|done|intros k; apply Hrun|intros k; apply Hrun]. }
+    destruct (HR ρ Hρ Hfair) as [HL1 _].
+    intros i t Hp. apply (HL1 ltac:(intros o k Hs; destruct (Hs k (le_n k)) as [Ho _]; simpl in Ho; set_solver) i t Hp).
+  Qed.
+End plf_adequacy.
