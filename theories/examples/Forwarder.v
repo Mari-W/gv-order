@@ -1,17 +1,18 @@
 (** * The forwarder of S7.1, after decision Q15 (stage S7)
 
-    Before Q15, [Vfuel] held the closure
+    Before Q15, a value of the counter relation could be the closure
       dead_thunk q = λ_. let ∗ = Ω in close q,
     which mentions q and holds nothing, and the thread
       fw o = let ⟨w, c⟩ = recv o in let ∗ = close c in spawn w
-    was typed by P-Term at every bound and not in [fsem]
-    (.claude/notes/redesign/progress.md, S7.1). Q15 asks a closure in [Vfuel] to
-    hold exactly the ends it mentions. [dead_thunk_rejected] checks that
-    the closure is gone, and [fw_typed] and [fw_ptyped] keep the typing
-    of the forwarder, so that [fw_fsem] (cost/CostFund.v) gets its
-    [fsem] from [fsem_of_cost]. *)
+    was typed by P-Term at every bound and had no counters
+    (.claude/notes/redesign/progress.md, S7.1). Q15 asks a closure to hold
+    exactly the ends it mentions. [dead_thunk_rejected] checks that the
+    closure is no value of the one relation at an environment without q,
+    at any mode, and [fw_typed] and [fw_ptyped] keep the typing of the
+    forwarder, whose thread [lf_thread] (relation/MFund.v) puts in the
+    relation of mode Some N. *)
 
-From GV Require Export fuel.FuelSub static.Typing.
+From GV Require Export relation.MClosure static.Typing.
 
 
 (** ** The closure Q15 rejects *)
@@ -27,11 +28,11 @@ Definition T_thk : ty := TLolli UNone LNone (Some 0) TUnit TUnit (Some 2).
 Lemma fends_dead q : q ∈ fends (dead_thunk q).
 Proof. simpl. set_solver. Qed.
 
-(** A closure in [Vfuel] at ∅ mentions no end, so [dead_thunk q] is in
-    [Vfuel] at no map that misses q. *)
-Lemma dead_thunk_rejected N n q Π φ :
-  q ∉ dom Π → ¬ dead_thunk q ∈ FV^N _ n⟦RTy T_thk⟧(Π, φ).
-Proof. intros Hq H. apply Vfuel_exact in H. apply Hq. rewrite <-H. apply fends_dead. Qed.
+(** A value mentions exactly the ends of its environment, so
+    [dead_thunk q] is a value at no environment that misses q. *)
+Lemma dead_thunk_rejected κ cm n W q Ψ :
+  q ∉ dom Ψ → ¬ Vm κ cm n W Ψ T_thk (dead_thunk q).
+Proof. intros Hq H. apply Vm_exact in H. apply Hq. rewrite H. apply fends_dead. Qed.
 
 
 (** ** The spawn forwarder *)

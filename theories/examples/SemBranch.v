@@ -33,7 +33,7 @@
     - [sbv_rejected]      : no world and no bound type the variant. *)
 
 From GV Require Export examples.Tools static.FundamentalProc compat.Redex.
-From GV Require Import static.Inversion cost.Exact.
+From GV Require Import static.Inversion static.Exact.
 
 (** ** The program *)
 

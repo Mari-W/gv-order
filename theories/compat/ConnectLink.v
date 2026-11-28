@@ -5,7 +5,6 @@
     compat/ConnectSteps.v. *)
 
 From GV Require Export compat.ConnectSteps compat.ConnectRen.
-From GV Require Import fuel.FuelMono.
 
 Lemma gch_csub o1 o2 c : gch (csub o1 o2) c = if decide (c = ech o1) then ech o2 else c.
 Proof.

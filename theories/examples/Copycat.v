@@ -34,7 +34,7 @@
       on the protocol, with identity expansion and semantic soundness. *)
 
 From GV Require Export examples.SemBranch examples.Tools2.
-From GV Require Import static.Inversion cost.Exact.
+From GV Require Import static.Inversion static.Exact.
 
 (** ** The session type and the program *)
 

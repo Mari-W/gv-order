@@ -4,7 +4,7 @@
     entry that is not unlimited occurs. [fends_ground] then computes the
     ends of a grounded instance: those of Θ and those of the values the
     grounding puts in. E-Abs and E-Box need it to show the
-    closure or box they build exact, as Q15 asks of [Vfuel].
+    closure or box they build exact, as Q15 asks of a value.
 
     These are lemmas about derivations and terms. No relation reads
     them. *)

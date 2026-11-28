@@ -16,7 +16,6 @@
     the interface. *)
 
 From GV Require Export compat.Conv.
-From GV Require Import fuel.FuelMono.
 
 (** ** Environments of a cut *)
 

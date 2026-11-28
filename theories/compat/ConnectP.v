@@ -8,7 +8,6 @@
     joins two cut ends of the other (compat/ConnectLink.v). *)
 
 From GV Require Export compat.ConnectExtMsg.
-From GV Require Import fuel.FuelMono.
 
 Section wrapper.
   Context (κ : ctable) (n : Ix) (T : ty) (HT : tfree T).

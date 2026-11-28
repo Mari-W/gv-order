@@ -28,7 +28,7 @@
     subterm mentions it. A linear variable goes to the first premise when
     the first subterm mentions it. An unlimited variable goes to both. *)
 
-From GV Require Export static.Sinst cost.Exact.
+From GV Require Export static.Sinst static.Exact.
 
 Inductive aexpr :=
   | AVar (x : nat)

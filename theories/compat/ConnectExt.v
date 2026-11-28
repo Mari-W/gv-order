@@ -5,7 +5,6 @@
     and link change the interface of that component only. *)
 
 From GV Require Export compat.ConnectTau.
-From GV Require Import fuel.FuelMono.
 
 Lemma conn_del_iface1 Σ1 ΣC C1 Σ2 ΣD C2 o :
   conn Σ1 ΣC C1 Σ2 ΣD C2 → conn (delete o Σ1) ΣC C1 Σ2 ΣD C2.

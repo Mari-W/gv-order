@@ -6,7 +6,7 @@
 From GV Require Import types.Points types.Worlds static.Typing static.Conservativity static.Constants.
 From GV Require Import examples.ClientServer examples.Cycle examples.FreshBetween examples.FreshMany.
 From GV Require Import examples.FactoryEx examples.GrowRing relation.Relation relation.Adequacy.
-From GV Require Import cost.Forwarder relation.MFund compat.Bind compat.LiveDF.
+From GV Require Import examples.Forwarder relation.MFund relation.MMono compat.Bind compat.LiveDF.
 From GV Require Import compat.ConnectP compat.PTerm static.Fundamental static.FundamentalProc.
 From GV Require Import examples.GuardEx examples.LFClose examples.LFCycle examples.LFFreshBetween.
 From GV Require Import examples.LFFreshMany examples.LFClientServer examples.LFClientServerSplit examples.LFFactoryEx examples.LFGrowRing.
@@ -84,12 +84,19 @@ Print Assumptions Vrel_ex_iff.
 Print Assumptions adequacy_gen.
 Print Assumptions adequacy.
 Print Assumptions live_adequacy.
-(** cost/Forwarder.v *)
+(** examples/Forwarder.v *)
 Print Assumptions dead_thunk_rejected.
 Print Assumptions fw_ptyped.
 (** relation/MFund.v: the fundamental theorem of the one relation at mode Some N *)
 Print Assumptions typed_msem.
 Print Assumptions lf_thread.
+(** relation/Relation.v, MBind.v, MRename.v, MMono.v: the one relation *)
+Print Assumptions mnone_indep.
+Print Assumptions Erel_iff.
+Print Assumptions Em_bind.
+Print Assumptions Em_rename.
+Print Assumptions Em_cle.
+Print Assumptions Em_credits.
 Print Assumptions typed_cr_tk.
 (** compat/Bind.v *)
 Print Assumptions Erel_bind.

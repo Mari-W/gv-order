@@ -27,7 +27,6 @@
     involution ([Vrel_swap_rename], [Erel_swap_rename]). *)
 
 From GV Require Export compat.Bind compat.Redex compat.Blind lang.ChannelSwap relation.Adequacy.
-From GV Require Import fuel.FuelMono.
 
 (** ** Labels under a map of ends *)
 

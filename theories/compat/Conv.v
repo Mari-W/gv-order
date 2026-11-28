@@ -12,7 +12,6 @@
     ask the two types dual up to ≈ only. *)
 
 From GV Require Export compat.Rename.
-From GV Require Import fuel.FuelMono.
 
 (** ** Environments up to ≈ *)
 

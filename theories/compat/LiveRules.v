@@ -34,7 +34,7 @@
       at the empty future, so spawn (λe) needs no rule of its own
       (entry 12). *)
 
-From GV Require Export compat.SemTyped compat.Redex compat.EFacts cost.Exact compat.BindActs.
+From GV Require Export compat.SemTyped compat.Redex compat.EFacts static.Exact compat.BindActs.
 
 (** ** Environments *)
 

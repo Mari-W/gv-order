@@ -5,7 +5,6 @@
     or contradicts the clauses of a component. *)
 
 From GV Require Export compat.ConnectCross compat.ConnectLink.
-From GV Require Import fuel.FuelMono.
 
 Section tau.
   Context (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel).

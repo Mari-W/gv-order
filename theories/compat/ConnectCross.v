@@ -5,7 +5,7 @@
     compat/ConnectSteps.v. The cut is re-split by compat/ConnectMsg.v. *)
 
 From GV Require Export compat.ConnectSteps compat.ConnectMsg.
-From GV Require Import fuel.FuelMono compat.Blind.
+From GV Require Import compat.Blind.
 
 Section cross.
   Context (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel).

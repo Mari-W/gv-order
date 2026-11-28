@@ -4,7 +4,6 @@
     two components (compat/Connect.v). *)
 
 From GV Require Export compat.ConnectCtx.
-From GV Require Import fuel.FuelMono.
 
 (** ** The step clause of the composite *)
 

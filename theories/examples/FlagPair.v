@@ -149,7 +149,7 @@ Qed.
     holds x ≺ ȳ ≺ x, against the well-foundedness that P-Term and
     P-Connect ask ([fp_static_rejected]). *)
 
-From GV Require Import static.Inversion cost.Exact.
+From GV Require Import static.Inversion static.Exact.
 
 Definition fpv_case (a b : cend) (z : expr) : expr :=
   Case z (LetU (Var 0) (cl2 a b)) (LetU (Var 0) (cl2 b a)).

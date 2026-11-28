@@ -13,7 +13,7 @@
     world, at frame ∞ and future ∅. Creations at a ranked world take
     excluded middle, as [live_fundamental_ranked]. *)
 
-From GV Require Export relation.MRules static.Fundamental cost.Exact.
+From GV Require Export relation.MRules static.Fundamental static.Exact.
 
 Section mfund.
   Context (κ : ctable).

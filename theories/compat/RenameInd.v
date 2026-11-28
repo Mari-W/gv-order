@@ -12,7 +12,6 @@
     renamed. *)
 
 From GV Require Export compat.Rename.
-From GV Require Import fuel.FuelMono.
 
 Section ren_ind.
   Context (κ : ctable).

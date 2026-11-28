@@ -7,7 +7,6 @@
     composite's new interface (compat/ConnectSendEnv.v). *)
 
 From GV Require Export compat.ConnectExt compat.ConnectSendEnv.
-From GV Require Import fuel.FuelMono.
 
 Section extmsg.
   Context (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel).

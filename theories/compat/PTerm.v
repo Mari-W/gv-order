@@ -19,7 +19,6 @@
     the parent and the child ([spawn_split], [conn_all]). *)
 
 From GV Require Export compat.ConnectP compat.RenameInd.
-From GV Require Import fuel.FuelMono.
 
 (** ** The environments of a single thread *)
 

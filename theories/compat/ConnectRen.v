@@ -5,7 +5,6 @@
     restricted and cut channels rename the composite this way. *)
 
 From GV Require Export compat.ConnectSplit.
-From GV Require Import fuel.FuelMono.
 
 (** A renaming identifies the channels of two held ends only if they
     share a channel. *)

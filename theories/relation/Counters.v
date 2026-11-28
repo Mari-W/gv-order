@@ -172,3 +172,24 @@ Definition ccall (a : fuel) (φ φ0 : cenv) : Prop :=
 (** A new channel is fresh against the counters. *)
 Definition cfreshk (c : chan) (φ : cenv) : Prop := (EPos c ∉ dom φ) ∧ (ENeg c ∉ dom φ).
 
+(** ** Facts the relation reads *)
+
+Lemma fle_ftick f f' : fle f f' → fle (ftick f) (ftick f').
+Proof. destruct f, f'; simpl; lia. Qed.
+
+Lemma kinj_dom {Y Z : Type} (g : cend → cend) (m : gmap cend Y) (m1 : gmap cend Z) :
+  dom m1 ⊆ dom m → kinj g m → kinj g m1.
+Proof.
+  intros Hd Hk o1 o2 v1 v2 H1 H2 Heq.
+  apply elem_of_dom_2 in H1, H2. apply Hd, elem_of_dom in H1 as [w1 W1], H2 as [w2 W2].
+  exact (Hk o1 o2 w1 w2 W1 W2 Heq).
+Qed.
+
+Lemma renk_dom {Y : Type} (g : cend → cend) (m m' : gmap cend Y) :
+  renk g m m' → dom m' = set_map g (dom m).
+Proof.
+  intros [A B]. apply set_eq. intros o'. rewrite elem_of_map. split.
+  - intros [v Hv]%elem_of_dom. destruct (B o' v Hv) as (o & -> & Ho).
+    exists o. split; [done|]. by apply elem_of_dom_2 in Ho.
+  - intros (o & -> & [v Hv]%elem_of_dom). apply elem_of_dom. eauto.
+Qed.

@@ -233,3 +233,52 @@ Kept: `soundness`, `soundness_source`, `live_soundness`, `lf_soundness`
 when they land): `soup_gen`, `soup_inv`, `Soup`, `SoupK`, `lf_p_term`,
 `cost_fundamental` and `fsem_of_cost` (replaced by the fundamental theorem
 of mode `Some N`), `lf_term_merge`, `lf_unfold` (gone with Merged.v).
+
+## 7. Result (Rocq)
+
+All three goals landed, with the author's additions of 2026-11-28 (one
+environment, one result type, frame and future as parameters).
+
+- relation/Relation.v. One fixpoint `MRelA κ` over `marg`, the mode
+  `cm` an argument of V and E, P reading V at mode None. `Vrel`, `Erel`,
+  `Prel` are mode None at `mlift Θ`. `mnone_indep` shows that mode None
+  reads `mproj Ψ` alone, `MEsteps_none_iff` compares its clauses with the
+  counter-free `Esteps`, and the old equations (`Vrel_*_iff`, `Erel_iff`,
+  `Erel_ind`, `Prel_iff`, `Prel_ind`) are theorems with their old
+  statements. compat/, static/ and the DF examples are untouched.
+- relation/MClosure.v (values, exactness, world, level, future),
+  MBind.v (`Em_bind` with the frame accounting of F1), MRename.v
+  (`Em_rename`, `Vm_rename`, any mode), MSub.v (teq, crT, aging,
+  subtyping, constructors), MRedex.v (every redex at mode Some N),
+  MSem.v and MRules.v (the semantic judgment `msem` and one lemma per
+  typing rule), MFund.v (`typed_msem`, `lf_thread`), MMono.v (`Em_cle`,
+  `Em_credits`, the relation is upward closed in the counters, so an
+  entry `o : S_x^{a,m}` may read its credit as a lower bound).
+- soup/. `soup_gen` takes one thread relation over one environment
+  `kenv A K t` (protocol and point of A, counter and tickets of K), no Π,
+  `sp_pdual` on A. `lf_p_term` keeps its statement, through
+  `lf_p_term_gen` and `lf_thread`.
+- fuel/ and cost/ are gone. relation/Counters.v keeps the counter
+  primitives, static/Exact.v the exactness of typed terms,
+  examples/Forwarder.v the forwarder (`dead_thunk_rejected` now reads V
+  of the one relation at any mode).
+
+No guard, no new premise in a typing rule, no syntactic clause. The
+counter clauses at mode Some N are the clauses of FuelE at the identity
+renaming, with the moved ends read off the split of the environment.
+
+Changed statements: `soup_gen`, `soup_inv`, `soup_invk`, `Soup`,
+`SoupK`, `soup_term`, `lf_soup_term`, `dead_thunk_rejected`. Gone:
+`cost_fundamental`, `fsem_of_cost`, `fw_fsem`, `lf_term_merge`,
+`lf_term_merge_l`, `lf_unfold`, `LRel_inl`, `LRel_inr`, `LE_iff`,
+`LV_iff`, `FuelE_unfold`, `Vfuel_crT`. New: `typed_msem`, `lf_thread`,
+`lf_p_term_gen`, `mnone_indep`, `Em_bind`, `Em_rename`, `Em_cle`,
+`Em_credits`, `Vm_crT`. Every top-level result keeps its statement.
+
+Counter updates and the paper's lowering. `mtick Ψ` lowers every counter
+by one, truncated at 0, and every clause that lowers asks `fspare` (every
+end with S ≭ Skip has counter at least 1) and `1 ≤ d` first, so the
+lowering is the partial lowering Θ − 1 of conv:lf exactly where the paper
+writes it. The Rocq states it on counters, not through tage/lage/thage,
+because a run-time environment has counters, not credits. `Em_cle` makes
+the two readings agree.

@@ -36,7 +36,6 @@
     removed channel. *)
 
 From GV Require Export compat.Occ compat.Connect.
-From GV Require Import fuel.FuelMono.
 
 (** ** Fusions of processes *)
 
