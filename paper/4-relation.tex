@@ -305,18 +305,7 @@ $\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. At a 
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
 \begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
 \label{def:counters}
-The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$.
-\begin{center}
-\small
-\begin{tabular}{@{}l@{\quad}l@{}}
-  $\eo{} : \sty_x^{a,m}$ in $\cTheta$ & credit $a$, a lower bound on the counter of $\eo{}$, tickets $m$ \\
-  $\varepsilon$ & cost bound, the actions and forces left before the term returns \\
-  $\spare(\cTheta, \varepsilon)$ & each end with $\sty \not\doteq \Skip$ and the cost bound can spare one step \\
-  $\cTheta - 1$, $\varepsilon - 1$ & lowering after a step of cost $1$, as in \cref{conv:lf} \\
-  $N$ & bound on $a_1 + m_2$ and $a_2 + m_1$ at a link and on $m_1 + m_2$ at a creation
-\end{tabular}
-\end{center}
-The shaded parts read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
+The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$. The shaded parts read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
 \end{definition}
 % PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
