@@ -94,14 +94,14 @@ The formulas are in \cref{app:p-obls}.
 \begin{definition}[Semantic judgments \rocq{sem_typed} \rocq{sem_ptyped_sw}]
 \label{def:sem-judgments}
 \begin{align*}
-  \lenv \semt^{F}_{W} \tm : \ty &\iff \forall Y.\ \lenv \semt^{\mathsf{den}_Y(F)}_{W} \tm : \ty \\
+  \lenv \semt^{F}_{W} \tm : \ty &\iff \forall Y.\ W \vdash u \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{W} \tm : \ty \\
   \lenv \semt^{X}_{W} \tm : \ty &\iff \forall \ix, W' \sqsupseteq W, \cTheta', \gamma.\ \gamma \in G^{W'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{W'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
   \senv \semt_{W} \proc : \ty &\iff \forall W' \sqsupseteq W.\ \cons\,W' \Rightarrow \forall \ix.\ \proc \in \Prel{W'}{\ix}{\senv}{\ty}
 \end{align*}
 \begin{itemize}
   \item $\gamma \in G^{W}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$: $\gamma$ substitutes for each variable of $\lenv$ a value in $V$ at its type, and these values own $\cTheta'$.
   \item $|\lenv|$: the ends of $\lenv$.
-  \item $\mathsf{den}_Y(F)$ is the finite set of points that $F$ stands for when the finite set $Y$ stands for its part $\up{u}$ (\cref{app:sj-all}).
+  \item $\mathsf{den}_Y(F)$ is the finite set of points that $F$ stands for when the finite set $Y$ of points above $u$ stands for its part $\up{u}$ (\cref{app:sj-all}).
 \end{itemize}
 \end{definition}
 

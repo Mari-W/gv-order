@@ -138,7 +138,7 @@ $\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are 
 \[
   \tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \cTheta_t \vdash \ty_t\ !\ \infty \rrbracket^{\varnothing}
 \]
-Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points and dual protocols with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
+Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points with session types $\sty$ and $\sty'$ such that $\dual{\sty} \ssub \sty'$ and with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
@@ -155,7 +155,7 @@ The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen 
 \label{thm:lf-compose}
 Let $N \in \mathbb{N}$.
 \begin{enumerate}
-  \item If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf^{N}_{W} (C_0, \{\tm\}) : \ty$.
+  \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf^{N}_{W} (C_0, \{\tm\}) : \ty$.
   \item If $\pfree\,\senv_1$, $\pfree\,\senv_2$, $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf^{N}_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf^{N}_{W_2} \proc_2 : \tyunit$ and $\tk(o) + \tk(\dual{o}) \leq N$ for each $o \in \mathrm{dom}\,\senv_C$, then $\senv_1 \cup \senv_2 \semlf^{N}_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
 \end{enumerate}
 \end{theorem}
@@ -163,11 +163,11 @@ Let $N \in \mathbb{N}$.
 % PAR: shaded lines of thm:fundamental-terms, thm:fundamental-proc, thm:adequacy | example: ex-cs | figure/rule: sec:fundamental | map: th-terms, th-fund-proc, th-adeq
 \begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy}]
 \label{thm:lf-fundamental}
-Let $N \in \mathbb{N}$.
+Let $N \in \mathbb{N}$ and assume excluded middle.
 \begin{enumerate}
   \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in E[\kappa_L]^{W'}_{\ix}\llbracket \lenv^{\top} \vdash \ty\ !\ \infty \rrbracket^{\varnothing}$ for each ranked $W'$ that models $W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
-  \item If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
+  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}
 \end{theorem}
 % PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq

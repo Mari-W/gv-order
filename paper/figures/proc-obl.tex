@@ -21,7 +21,7 @@
   \judghead{Obligations of process steps}{\mathsf{Pobl}^{W}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\proc'\ \mathsf{at}\ \senv}
+      {\exists W' \sqsupseteq W.\ \proc'\ \mathsf{at}_{W'}\ \senv}
       {\mathsf{Pobl}^{W}_{\tau}(\proc')}
     \label{rule:Q-Tau}
     \and
