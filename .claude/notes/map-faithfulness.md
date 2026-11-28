@@ -1,6 +1,6 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at be0b515d by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at c7df67da by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
@@ -9,7 +9,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 | other | 1 |
 | simplified | 10 |
 | merged | 14 |
-| renamed | 52 |
+| renamed | 55 |
 | notation | 58 |
 
 ## Statements with no Rocq counterpart (other, 1)
@@ -46,11 +46,12 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note E-New.pos** (`e_new`, `e_new_fld`). The two constructors e_new and e_new_fld are the two cases of the triple.
 - **note sp.delta** (`sp_pts`, `sp_dom`). The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\Delta$ states the three maps.
 
-## Renamed (renamed, 52)
+## Renamed (renamed, 55)
 
 - **block w-wf** (`sacyc`). $\mathsf{cons}$ is `sacyc`. A world is consistent exactly when its order has no cycle.
 - **block w-wf** (`swf`). $\mathsf{ranked}$ for a world of typing is `swf`, which is `wf` of relation/Ranks.v at the order of the world, the existence of a rank function.
-- **block t-agecap** (`tage`, `lage`, `thage`). The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Idle and Lower-Arr.
+- **block t-agecap** (`tage`, `lage`, `thage`). The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Skip and Lower-Arr.
+- **block t-agecap** (`idle`, `idle_at`). The Rocq writes the predicate $S \doteq \mathsf{Skip}$ as `idle S`, and `idle_at` for the end entry of a context of ends. The map follows the paper, an end at such an $S$ has no action left.
 - **block fu** (`FuelE`, `Vfuel`, `fsem`, `LRelA`, `LRel_inr`). The Rocq calls the counter components of $E$ and $V$ fuel (`FuelE`, `Vfuel`, `fsem`) and the argument $d$ the frame. The map calls $d$ the cost bound, because $d$ bounds the actions of the term as its cost does. `LRelA` holds them with the relation at `κ_L` as one fixed point (`LRel_inr`).
 - **note syn.values** (`is_val`). The Rocq writes the injections as `Inj`, shown as $\mathsf{inj}_i$, and `is_val` decides which terms are values.
 - **note end.ech** (`ech`). The Rocq calls $\mathsf{chan}$ `ech`.
@@ -58,6 +59,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note sx.kappai** (`bfield`). The Rocq indexes the two branches by booleans, `false` for the first and `true` for the second. `bfield false` is $0$ and `bfield true` is $1$, shown as the fields $\kappa_1$ and $\kappa_2$. The relation keeps the booleans and writes $(\mathsf{if}\ i\ \mathsf{then}\ S''\ \mathsf{else}\ S')$ for $S_i$.
 - **note ev.event** (`event`). The constructors `EvSolo`, `EvSync` and `EvOffer` of `event` are shown as $\mathsf{solo}$, $\mathsf{sync}$ and $\mathsf{offer}$.
 - **note ev.tau** (`ev_tau`, `itstep`). `ev_tau` holds of the events whose process label is `PTau`, shown as a set of events. $\mathsf{Event}$ is the type `event`.
+- **note sty.skip** (`idle`, `idle_dual`). The Rocq writes $S \doteq \mathsf{Skip}$ as `idle S`, and `idle_dual` states that dual types agree on it.
 - **note sty.seqv** (`seqv`). The relation `seqv` is shown as $\approx$. It is `sequiv` after `sty_df`, which is the identity on the types of the deadlock-free view.
 - **note ann.tsum** (`tsum_ok`). $\mathsf{tk}(o)$ reads the tickets of the end $o$, and `tsum_ok` states the bound on their sum.
 - **note w.tree** (`in_tree0`, `in_tree`, `pt_unroot`). $\mathsf{tree}(a)$ is the set of points with base $a$, which `in_tree0` states for the base of the variable $0$ and `in_tree m` for the variables below $m$.
@@ -70,6 +72,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note new.rank** (`new_ok`, `gen_new_rel`, `in_tree0`, `ctx_pt`). $\mathsf{rankable}_{\Gamma}(\bar\iota, C)$ names `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`, the part that `new_ok` adds at a finite bound. $\mathsf{tree}(\iota)$ stands for the points that `in_tree0` describes, and $\mathsf{Point}_{\Gamma}$ for the points of the context that `ctx_pt` gives.
 - **note tj.hage** (`thage`, `lage`). $\mathsf{def}(H - c)$ stands for the Rocq relations `thage` and `lage`, which lower the credits of the ends and the closures of $H$ by $c$ and which the Rocq calls aging.
 - **note lfi.measure** (`we`, `lf_rank`, `lf_adequacy`). $x$ is the point of $o$ that `we` reads from the ownership map.
+- **note age.idle** (`idle`). The Rocq writes the premise as `idle S`.
 - **note ct.give** (`c_give`). The cost field `c_give` applies to $\mathsf{send}$, $\mathsf{select}$ and $\mathsf{close}$, which the formula names by their keywords.
 - **note ct.takek** (`c_take`). The cost field `c_take` applies to $\mathsf{recv}$ and $\mathsf{branch}$, which the formula names by their keywords.
 - **note ct.sync** (`ev_cost`). $\kappa_\ell$ is `tcost κ ℓ` and $\kappa_\sigma$ is `scost κ σ`.

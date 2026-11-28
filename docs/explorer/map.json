@@ -1174,7 +1174,7 @@
        },
        {
         "formula": "\\sym{age.idle}{\\mathsf{Skip}_x\\inmode{lf}{^{a}} - c}",
-        "text": "an idle end loses credit without the check"
+        "text": "an end with $S \\doteq \\mathsf{Skip}$ loses credit without the check"
        },
        {
         "formula": "\\sym{ty.tickets}{S_x\\inmode{lf}{^{a,m}},\\ a \\leq m}",
@@ -1351,9 +1351,9 @@
     {
      "id": "t-agecap",
      "title": "Credits after a cost",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - c = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a}} - c = S_x^{a - c}}\\;\\textsf{Lower-Credit} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.idle}{\\sym{fu.idle}{\\mathsf{idle}}\\,S}\\end{array}}{S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}}\\;\\textsf{Lower-Idle} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - c = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - c}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - c = (T_1 - c) \\otimes (T_2 - c) \\qquad (T_1 \\oplus T_2) - c = (T_1 - c) \\oplus (T_2 - c) \\qquad (\\exists^{l}\\bar\\iota.\\,C.\\,T) - c = \\exists^{l}\\bar\\iota.\\,C.\\,(T - c)}\\end{array}\\end{array}",
-     "caption": "$T - c$ lowers the credits of [[ty-ann]] on the ends and closures in $T$ by the cost $c$. It requires $c \\leq a$ for ends that are not idle and for closures, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Idle applies to an end type held by a variable and to an entry $o : S_x^{a,m}$ of $\\Delta$ for an end the term names directly. A closure at credit $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own credit minus $a$. The [[t-judgment|judgment]] lowers the credits of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
-     "why": "An action of the thread postpones the ends the thread holds by one step. $T - c$ records this on the types of held values, and capture records it for the ends a closure takes along. No thread waits for an action on an idle end, so its credit may fall to $0$ without a check, which lets the [[t-lf-counters|counters]] of idle ends stay unbounded across a loop.",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - c = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a}} - c = S_x^{a - c}}\\;\\textsf{Lower-Credit} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.idle}{S \\doteq \\mathsf{Skip}}\\end{array}}{S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}}\\;\\textsf{Lower-Skip} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - c = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - c}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - c = (T_1 - c) \\otimes (T_2 - c) \\qquad (T_1 \\oplus T_2) - c = (T_1 - c) \\oplus (T_2 - c) \\qquad (\\exists^{l}\\bar\\iota.\\,C.\\,T) - c = \\exists^{l}\\bar\\iota.\\,C.\\,(T - c)}\\end{array}\\end{array}",
+     "caption": "$T - c$ lowers the credits of [[ty-ann]] on the ends and closures in $T$ by the cost $c$. It requires $c \\leq a$ for ends with $S \\not\\doteq \\mathsf{Skip}$ and for closures, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Skip applies to an end type held by a variable and to an entry $o : S_x^{a,m}$ of $\\Delta$ for an end the term names directly. A closure at credit $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own credit minus $a$. The [[t-judgment|judgment]] lowers the credits of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
+     "why": "An action of the thread postpones the ends the thread holds by one step. $T - c$ records this on the types of held values, and capture records it for the ends a closure takes along. No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so its credit may fall to $0$ without a check, which lets the [[t-lf-counters|counters]] of such ends stay unbounded across a loop.",
      "modes": [
       "lf"
      ],
@@ -1381,12 +1381,21 @@
      "deviations": [
       {
        "kind": "renamed",
-       "part": "T - c, Lower-Free, Lower-Credit, Lower-Idle, Lower-Arr",
-       "reason": "The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Idle and Lower-Arr.",
+       "part": "T - c, Lower-Free, Lower-Credit, Lower-Skip, Lower-Arr",
+       "reason": "The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Skip and Lower-Arr.",
        "names": [
         "tage",
         "lage",
         "thage"
+       ]
+      },
+      {
+       "kind": "renamed",
+       "part": "S \\doteq \\mathsf{Skip}",
+       "reason": "The Rocq writes the predicate $S \\doteq \\mathsf{Skip}$ as `idle S`, and `idle_at` for the end entry of a context of ends. The map follows the paper, an end at such an $S$ has no action left.",
+       "names": [
+        "idle",
+        "idle_at"
        ]
       }
      ]
@@ -6134,7 +6143,7 @@
   },
   "ty.credit": {
    "title": "Credit $a$",
-   "meaning": "$a \\in \\mathbb{N} \\cup \\{\\infty\\}$ on an end type $S_x^{a,m}$ is a lower bound on the counter of that end. On a closure type $(T \\multimap [c]\\, U)^{a}$ each captured end that is not idle has counter at least $a$.",
+   "meaning": "$a \\in \\mathbb{N} \\cup \\{\\infty\\}$ on an end type $S_x^{a,m}$ is a lower bound on the counter of that end. On a closure type $(T \\multimap [c]\\, U)^{a}$ each captured end with $S \\not\\doteq \\mathsf{Skip}$ has counter at least $a$.",
    "why": "A counter bounds how many actions of other ends an end may still wait through. Only ends and closures hold ends of their own. A pair, a sum or an existential holds the ends of its parts, and their types have the credits.",
    "breaks": "A send of an end whose counter may be $0$ lets the end be sent on forever while the thread holding its dual end waits.",
    "example": "A fresh end with $m$ tickets has type $S_{\\rho}\\inmode{lf}{^{m,m}}$, credit $m$ and tickets $m$. A closure keeps its credit in the superscript, $(T \\multimap [c]\\, U)\\inmode{lf}{^{a}}$.",
@@ -6384,8 +6393,8 @@
   },
   "sty.skip": {
    "title": "$\\mathsf{Skip}$",
-   "meaning": "The empty protocol, and an end at $S$ with $\\mathsf{unfold}(S) = \\mathsf{Skip}$ is idle.",
-   "why": "No thread waits for an action on an idle end. \\inmode{lf}{The counter component of $E$ drops for idle ends the checks that counters are at least $1$, so they may be held indefinitely.}",
+   "meaning": "The empty protocol. $S \\doteq \\mathsf{Skip}$ says that $S$ unfolds to $\\mathsf{Skip}$, and an end at such an $S$ has no action left.",
+   "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$. \\inmode{lf}{The counter component of $E$ drops for these ends the checks that counters are at least $1$, so they may be held indefinitely.}",
    "breaks": "Nothing. It is a definition.",
    "example": "A control end that is passed around and never used is at $\\mathsf{Skip}$.",
    "signature": "\\mathsf{Skip} \\in \\mathsf{STy}",
@@ -6400,6 +6409,16 @@
     {
      "file": "soup/Idle.v",
      "names": [
+      "idle_dual"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes $S \\doteq \\mathsf{Skip}$ as `idle S`, and `idle_dual` states that dual types agree on it.",
+     "names": [
+      "idle",
       "idle_dual"
      ]
     }
@@ -8183,7 +8202,7 @@
   },
   "tj.hage": {
    "title": "$\\mathsf{def}(H - c)$, the credits of what is held after a cost",
-   "meaning": "$H - c$ lowers the credit of each entry of $H$ by the cost $c$ of $e$. It is defined when each end and closure in $H$ that is not idle has credit at least $c$, and on a context of ends when each end has credit at most its tickets.",
+   "meaning": "$H - c$ lowers the credit of each entry of $H$ by the cost $c$ of $e$. It is defined when each closure and each end with $S \\not\\doteq \\mathsf{Skip}$ in $H$ has credit at least $c$, and on a context of ends when each end has credit at most its tickets.",
    "why": "The thread holds $H$ while $e$ runs, and each of the up to $c$ actions of $e$ lowers the counters of the held ends by $1$.",
    "breaks": "Without it a thread holds an end across unboundedly many actions on other ends, and the thread holding the dual end waits without bound.",
    "example": "$S_x^{2} - 1 = S_x^{1}$ is defined, $S_x\\inmode{lf}{^{0}} - 1$ is not.",
@@ -8249,7 +8268,7 @@
   },
   "lfi.cost": {
    "title": "Cost, credits and tickets, the counting",
-   "meaning": "The cost $c$ of a term bounds its actions before it returns. Each rule that runs a subterm while holding $\\Delta$ lowers the credits of $\\Delta$ by that cost, $\\Delta - c$, which asks each credit to be at least the cost. An action on an end resets its counter to its tickets $m$, so the end returns as $S_{x^{+}}\\inmode{lf}{^{m,m}}$. Idle ends, $\\mathsf{Skip}$, lose credit without the check, because no thread waits on an idle end.",
+   "meaning": "The cost $c$ of a term bounds its actions before it returns. Each rule that runs a subterm while holding $\\Delta$ lowers the credits of $\\Delta$ by that cost, $\\Delta - c$, which asks each credit to be at least the cost. An action on an end resets its counter to its tickets $m$, so the end returns as $S_{x^{+}}\\inmode{lf}{^{m,m}}$. Ends with $S \\doteq \\mathsf{Skip}$ lose credit without the check, because no thread acts on them.",
    "why": "Credits bound postponement only if the holding thread's actions lower the credits. The cost says how much, $\\Delta - c$ applies it to everything held, and the reset starts the count again after the holding thread acted on the end.",
    "breaks": "Without the reset a long-running protocol would run out of credit after $m$ actions.",
    "example": "$\\langle c, \\mathsf{send}\\,\\langle\\ast, d\\rangle\\rangle$ lowers the credit of $c$ by $1$ while the send on $d$ runs.",
@@ -9071,16 +9090,16 @@
    ]
   },
   "age.idle": {
-   "title": "Lowering an idle end",
-   "meaning": "$S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}$ when $\\mathsf{unfold}(S) = \\mathsf{Skip}$, for an end type held by a variable and for an entry $o : S_x^{a,m}$ of a context of ends alike.",
-   "why": "No thread acts on an idle end, so no action counter bounds an idle end. Truncation keeps its credit at or below its counter, which decrements and truncates at $0$ in the same way.",
-   "breaks": "With $c \\leq a$ required an idle end held across a loop loses credit each round and no finite $N$ types the loop. Keeping the credit instead exceeds the counter after one decrement.",
+   "title": "Lowering an end with $S \\doteq \\mathsf{Skip}$",
+   "meaning": "$S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}$ when $S \\doteq \\mathsf{Skip}$, for an end type held by a variable and for an entry $o : S_x^{a,m}$ of a context of ends alike.",
+   "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so no action counter bounds it. Truncation keeps its credit at or below its counter, which decrements and truncates at $0$ in the same way.",
+   "breaks": "With $c \\leq a$ required an end with $S \\doteq \\mathsf{Skip}$ held across a loop loses credit each round and no finite $N$ types the loop. Keeping the credit instead exceeds the counter after one decrement.",
    "example": "$\\mathsf{Skip}_{\\chi}\\inmode{lf}{^{0}} - 1 = \\mathsf{Skip}_{\\chi}\\inmode{lf}{^{0}}$.",
-   "signature": "\\mathsf{idle}\\,S \\Rightarrow S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}",
+   "signature": "S \\doteq \\mathsf{Skip} \\Rightarrow S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}",
    "args": [
     {
      "name": "S",
-     "meaning": "a session type with $\\mathsf{unfold}(S) = \\mathsf{Skip}$"
+     "meaning": "a session type with $S \\doteq \\mathsf{Skip}$"
     },
     {
      "name": "x",
@@ -9104,6 +9123,15 @@
      "names": [
       "age_idle",
       "thage"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes the premise as `idle S`.",
+     "names": [
+      "idle"
      ]
     }
    ]
@@ -17806,8 +17834,8 @@
   "E-Force.one": {
    "title": "The force costs $1$",
    "meaning": "E-Force has effect $\\varepsilon_0 \\cdot 1 \\cdot \\varepsilon$, the effect of $e$, one unit for the force and the effect of the body.",
-   "why": "The unit accounts for the counter decrement of [[fu-obls|F-Force]]. The rule that holds an end across the force lowers the credit of the end by the effect. So a loop that holds a non-idle end has effect $\\infty$ and fails the check $c \\leq a$ at a finite bound.",
-   "breaks": "Without it a loop could hold a non-idle end forever, and the thread holding its dual end would wait without bound.",
+   "why": "The unit accounts for the counter decrement of [[fu-obls|F-Force]]. The rule that holds an end across the force lowers the credit of the end by the effect. So a loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ has effect $\\infty$ and fails the check $c \\leq a$ at a finite bound.",
+   "breaks": "Without it a loop could hold an end with $S \\not\\doteq \\mathsf{Skip}$ forever, and the thread holding its dual end would wait without bound.",
    "example": "$(\\mathsf{force}\\,f)\\,\\langle a, b\\rangle$ lowers the credits of $\\langle a, b\\rangle$ by one before the call.",
    "signature": "\\varepsilon_0 \\cdot 1 \\cdot \\varepsilon",
    "args": [
@@ -19211,9 +19239,9 @@
   {
    "id": "ex-guard-pos",
    "title": "A loop that holds an end",
-   "lead": "A loop that holds a non-idle end across its force is rejected, because each force lowers the credit of the end.",
+   "lead": "A loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ across its force is rejected, because each force lowers the credit of the end.",
    "code": "spawn_loop  = !(f = λc. spawn (λ_. (force f) c))      -- passes c on forever\nmain        = let ⟨a, a′⟩ = new in let ∗ = spawn (λ_. close a′) in\n              (force spawn_loop) a",
-   "meaning": "The child runs $(\\mathsf{force}\\,f)\\,c$ and holds $c$ while the force runs, so [[r-fun|E-App]] lowers the credit of $c$ by one. The self call then asks $c$ back at the credit $a$ of the parameter, and credits only fall, so $a \\leq a - 1$, which no finite credit meets unless the protocol of $c$ is idle. Typing keeps $a \\leq m$ on each end, and P-Term and E-New give each end finite tickets. The program $\\mathsf{main}$ passes the loop the end $a$ of a new channel and closes the other end $a'$ in a second thread. So the protocol of $a$ is not idle and its tickets are finite, and $\\mathsf{main}$ types at no finite bound $N$.",
+   "meaning": "The child runs $(\\mathsf{force}\\,f)\\,c$ and holds $c$ while the force runs, so [[r-fun|E-App]] lowers the credit of $c$ by one. The self call then asks $c$ back at the credit $a$ of the parameter, and credits only fall, so $a \\leq a - 1$, which no finite credit meets unless $c$ has $S \\doteq \\mathsf{Skip}$. Typing keeps $a \\leq m$ on each end, and P-Term and E-New give each end finite tickets. The program $\\mathsf{main}$ passes the loop the end $a$ of a new channel and closes the other end $a'$ in a second thread. So $a$ has $S \\not\\doteq \\mathsf{Skip}$ and its tickets are finite, and $\\mathsf{main}$ types at no finite bound $N$.",
    "modes": [
     "lf"
    ],
@@ -19278,9 +19306,9 @@
   {
    "id": "ex-controller",
    "title": "The controller",
-   "lead": "An end that no thread ever acts on may be held across a loop of unbounded length, because a [[t-agecap|cost]] truncates the credit of an idle end instead of rejecting the loop.",
-   "code": "main = let ⟨a, a′⟩ = new in let ⟨b, b′⟩ = new in   -- a at ρ, b at ρ·0\n       let ⟨c, c′⟩ = new in                              -- c at ρ·2\n       let ∗ = spawn (λu. let ∗ = u in (force srv) ⟨⟨a′, b′⟩, c′⟩) in\n       (force cli) ⟨⟨a, b⟩, c⟩\ncli  = !(f = λp. let ⟨q, k⟩ = p in let ⟨a, b⟩ = q in\n                let a = send ⟨∗, a⟩ in let ⟨u, b⟩ = recv b in\n                let ∗ = u in (force f) ⟨⟨a, b⟩, k⟩)\n-- c sits at Skip on each side, an idle end",
-   "meaning": "The client sends on $a$ and receives on $b$ in each round, and holds the end $k$ at $\\mathsf{Skip}_{\\chi}$ throughout. A cost requires $c \\leq a$ only of ends that are not idle. The idle end $k$ therefore has credit $0$ across rounds of unbounded cost.",
+   "lead": "An end that no thread ever acts on may be held across a loop of unbounded length, because a [[t-agecap|cost]] truncates the credit of an end with $S \\doteq \\mathsf{Skip}$ instead of rejecting the loop.",
+   "code": "main = let ⟨a, a′⟩ = new in let ⟨b, b′⟩ = new in   -- a at ρ, b at ρ·0\n       let ⟨c, c′⟩ = new in                              -- c at ρ·2\n       let ∗ = spawn (λu. let ∗ = u in (force srv) ⟨⟨a′, b′⟩, c′⟩) in\n       (force cli) ⟨⟨a, b⟩, c⟩\ncli  = !(f = λp. let ⟨q, k⟩ = p in let ⟨a, b⟩ = q in\n                let a = send ⟨∗, a⟩ in let ⟨u, b⟩ = recv b in\n                let ∗ = u in (force f) ⟨⟨a, b⟩, k⟩)\n-- c sits at Skip on each side, no action left",
+   "meaning": "The client sends on $a$ and receives on $b$ in each round, and holds the end $k$ at $\\mathsf{Skip}_{\\chi}$ throughout. A cost requires $c \\leq a$ only of ends with $S \\not\\doteq \\mathsf{Skip}$. The end $k$ with $S \\doteq \\mathsf{Skip}$ therefore has credit $0$ across rounds of unbounded cost.",
    "modes": [
     "lf"
    ],
@@ -19758,7 +19786,7 @@
    "title": "Postponement, a holding thread that never serves",
    "lead": "A deadlock-free program in which one thread waits forever, because the thread holding its dual end never acts on that end. The [[t-agecap|credits after a cost]] reject the program, and the rejection is proved.",
    "code": "chat = !(f = λa. let a = send ⟨∗, a⟩ in (force f) a)\nloop = !(f = λ⟨a, b⟩. let ⟨u, a⟩ = recv a in let ∗ = u in (force f) ⟨a, b⟩)\nmain = let ⟨a, a′⟩ = new in let ⟨b, b′⟩ = new in\n       let ∗ = spawn (λ_. (force chat) a′) in\n       let ∗ = spawn (λ_. close b′) in\n       (force loop) ⟨a, b⟩            -- holds b forever, close b′ waits forever",
-   "meaning": "Main holds $b$ across a loop that never returns, and the thread with $b'$ waits forever while other threads step. The thread of $\\mathsf{close}\\,b'$ makes the session of $b$ not idle. Each round receives on $a$ while it holds $b$, so typing asks the cost of the receive, at least $1$, below the credit of $b$ and lowers that credit by the cost. The recursive call passes $b$ where the parameter asks the old credit. That credit is finite, because $b$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
+   "meaning": "Main holds $b$ across a loop that never returns, and the thread with $b'$ waits forever while other threads step. The thread of $\\mathsf{close}\\,b'$ gives the session of $b$ $S \\not\\doteq \\mathsf{Skip}$. Each round receives on $a$ while it holds $b$, so typing asks the cost of the receive, at least $1$, below the credit of $b$ and lowers that credit by the cost. The recursive call passes $b$ where the parameter asks the old credit. That credit is finite, because $b$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
    "modes": [
     "lf"
    ],
@@ -19797,7 +19825,7 @@
    "title": "Endless delegation, an end that travels forever",
    "lead": "A deadlock-free program in which an end is sent back and forth forever while the thread holding its dual end waits. The payload premise of [[r-act|E-Send]] rejects the program, and the rejection is proved.",
    "code": "pass = !(f = λ⟨e, x, y⟩. let x = send ⟨e, x⟩ in let ⟨e, y⟩ = recv y in\n               (force f) ⟨e, x, y⟩)\nback = !(f = λ⟨x, y⟩. let ⟨e, x⟩ = recv x in let y = send ⟨e, y⟩ in\n               (force f) ⟨x, y⟩)\nmain = let ⟨e, e′⟩ = new in let ⟨x, x′⟩ = new in let ⟨y, y′⟩ = new in\n       let ∗ = spawn (λ_. close e′) in       -- waits for e forever\n       let ∗ = spawn (λ_. (force back) ⟨x′, y′⟩) in\n       (force pass) ⟨e, x, y⟩                -- e goes back and forth forever",
-   "meaning": "Two threads send the end $e$ back and forth forever, and the thread with $e'$ waits. The thread of $\\mathsf{close}\\,e'$ makes the session of $e$ not idle. E-Send lowers the credit of the payload by $1$, so $\\mathsf{pass}$ sends $e$ on $x$ at a payload credit $p_x$ below the credit $b$ that its parameter gives $e$. The thread $\\mathsf{back}$ sends the received $e$ on $y'$ at a payload credit $p_y < p_x$. The two ends of a channel have the same payloads, so $\\mathsf{pass}$ receives $e$ at credit $p_y$ and passes it where its parameter asks $b$. Then $b \\leq p_y < p_x < b$, and $b$ is finite because $e$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
+   "meaning": "Two threads send the end $e$ back and forth forever, and the thread with $e'$ waits. The thread of $\\mathsf{close}\\,e'$ gives the session of $e$ $S \\not\\doteq \\mathsf{Skip}$. E-Send lowers the credit of the payload by $1$, so $\\mathsf{pass}$ sends $e$ on $x$ at a payload credit $p_x$ below the credit $b$ that its parameter gives $e$. The thread $\\mathsf{back}$ sends the received $e$ on $y'$ at a payload credit $p_y < p_x$. The two ends of a channel have the same payloads, so $\\mathsf{pass}$ receives $e$ at credit $p_y$ and passes it where its parameter asks $b$. Then $b \\leq p_y < p_x < b$, and $b$ is finite because $e$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
    "modes": [
     "lf"
    ],
