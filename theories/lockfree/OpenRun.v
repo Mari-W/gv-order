@@ -61,16 +61,19 @@ Definition or_l (ρ : orun) : nat → option event := match ρ with ORun _ l _ _
 Definition or_Ψ (ρ : orun) : nat → menv := match ρ with ORun _ _ Ψ _ => Ψ end.
 Definition or_W (ρ : orun) : nat → world := match ρ with ORun _ _ _ W => W end.
 
-(** Two runs agree on the prefix that decides the world after position k. *)
+(** Two runs agree on the prefix that decides the choice at position k:
+    the configurations up to k+1, the events, views and worlds up to k. *)
 Definition oagree (ρ ρ' : orun) (k : nat) : Prop :=
   (∀ j, j ≤ S k → or_q ρ j = or_q ρ' j) ∧ (∀ j, j ≤ k → or_l ρ j = or_l ρ' j) ∧
-  (∀ j, j ≤ S k → or_Ψ ρ j = or_Ψ ρ' j) ∧ (∀ j, j ≤ k → or_W ρ j = or_W ρ' j).
+  (∀ j, j ≤ k → or_Ψ ρ j = or_Ψ ρ' j) ∧ (∀ j, j ≤ k → or_W ρ j = or_W ρ' j).
 
-(** A creation policy: the world after a τ step at position k, read off
-    the prefix. *)
-Definition policy := nat → orun → world → Prop.
+(** A creation policy: the component's own choices at position k, read off
+    the prefix: the world and the interface after a τ step (a creation, a
+    mixed link) and after a send (the views of the ends that leave and of
+    the dual ends that join). *)
+Definition policy := nat → orun → world → menv → Prop.
 
-Definition pcausal (A : policy) : Prop := ∀ k ρ ρ' w, oagree ρ ρ' k → A k ρ w → A k ρ' w.
+Definition pcausal (A : policy) : Prop := ∀ k ρ ρ' w Ψ', oagree ρ ρ' k → A k ρ w Ψ' → A k ρ' w Ψ'.
 
 Section open.
   Context (κ : ctable) (N : fuel) (T : ty).
@@ -105,9 +108,10 @@ Section open.
   (** One position of an open run following the policy A. *)
   Definition ostep (A : policy) (ρ : orun) (k : nat) : Prop :=
     (∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
-       ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ (or_W ρ (S k))) ∨
+       ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k))) ∨
     (∃ i σ, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) (or_q ρ (S k)) ∧
-       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k))) ∨
+       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k)) ∧
+       (∀ o v, σ = SSend o v → A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k)))) ∨
     (stuck (or_q ρ k) ∧ or_q ρ (S k) = or_q ρ k ∧ or_l ρ k = None ∧
        or_Ψ ρ (S k) = or_Ψ ρ k ∧ or_W ρ (S k) = or_W ρ k).
 
@@ -134,20 +138,23 @@ Section open.
     ∀ k o S y fm, or_Ψ ρ k !! o = Some ((S, y), fm) → ¬ idle S → neglect ρ o k →
       ∃ o' k' S' x fm', or_Ψ ρ k' !! o' = Some ((S', x), fm') ∧ starve ρ o' k' ∧ or_W ρ k' ⊢ x ≺ pt_dual y.
 
-  (** The policy offers a world after every τ step of a component in P,
-      and every world it offers keeps P. *)
+  (** The policy offers a choice after every τ step and every send of a
+      component in P, and every choice it offers keeps P. *)
   Definition ptotal (A : policy) : Prop :=
-    ∀ k ρ ev, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) →
-      or_l ρ k = Some ev → itstep (or_q ρ k) ev (or_q ρ (S k)) →
-      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) →
-      (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)) →
-      ∃ w, A k ρ w.
+    ∀ k ρ, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) →
+      (∀ ev, or_l ρ k = Some ev → itstep (or_q ρ k) ev (or_q ρ (S k)) →
+        (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)) →
+        ∃ w Ψ', ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) Ψ' ∧ A k ρ w Ψ') ∧
+      (∀ i o v, or_l ρ k = Some (EvOffer i (SSend o v)) → istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) →
+        ∃ Ψ', ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' (or_W ρ k) ∧ A k ρ (or_W ρ k) Ψ').
 
   Definition pvalid (A : policy) : Prop :=
-    ∀ k ρ ev w, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) →
-      or_l ρ k = Some ev → itstep (or_q ρ k) ev (or_q ρ (S k)) →
-      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) → A k ρ w →
-      wext (or_W ρ k) w ∧ ∀ n, Pm κ (Some N) n w (or_Ψ ρ (S k)) T (erase (or_q ρ (S k))).
+    ∀ k ρ w Ψ', (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) → A k ρ w Ψ' →
+      ((∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
+          ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) Ψ') ∨
+       (∃ i o v, or_l ρ k = Some (EvOffer i (SSend o v)) ∧ istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) ∧
+          ooffer (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' w)) →
+      wext (or_W ρ k) w ∧ ∀ n, Pm κ (Some N) n w Ψ' T (erase (or_q ρ (S k))).
 
   Definition Runs (R : world) (Ψ0 : menv) (p : proc) : Prop :=
     ∃ A, pcausal A ∧ ptotal A ∧ pvalid A ∧
@@ -181,6 +188,12 @@ Section adequacy.
   Qed.
 End adequacy.
 
+(** From the empty interface a τ step reaches the empty interface. *)
+Lemma ctau_empty_inv N C ev Ψ' : ctau (Some N) C ev ∅ Ψ' → Ψ' = ∅.
+Proof.
+  intros [[_ Hm2] _]. apply Hm2. intros o (? & ? & _ & _ & Ho). by rewrite dom_empty_L in Ho.
+Qed.
+
 (** A closed run with a world trace chosen by the policy. *)
 Section closed_run.
   Context (EM : excluded_middle) (FC : functional_choice).
@@ -191,26 +204,29 @@ Section closed_run.
   Local Definition prem (k : nat) (ρ : orun) : Prop :=
     ∃ ev, (∀ n, Pm κ (Some N) n (or_W ρ k) (or_Ψ ρ k) T (erase (or_q ρ k))) ∧
       or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
-      ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧
       (or_q ρ (S k)).1 ## chans_of (mproj (or_Ψ ρ k)).
 
   Local Lemma choice_ex (Htot : ptotal κ N T A) :
-    ∃ f : nat * orun → world, ∀ kr, prem kr.1 kr.2 → A kr.1 kr.2 (f kr).
+    ∃ f : nat * orun → world * menv, ∀ kr, prem kr.1 kr.2 →
+      ∃ ev, or_l kr.2 kr.1 = Some ev ∧ ctau (Some N) (or_q kr.2 kr.1).1 ev (or_Ψ kr.2 kr.1) (f kr).2 ∧
+        A kr.1 kr.2 (f kr).1 (f kr).2.
   Proof.
-    apply (FC (nat * orun)%type world (λ kr w, prem kr.1 kr.2 → A kr.1 kr.2 w)).
-    intros [k ρ]. destruct (EM (prem k ρ)) as [(ev & H1 & H2 & H3 & H4 & H5)|Hn].
-    - destruct (Htot k ρ ev H1 H2 H3 H4 H5) as [w Hw]. by exists w.
-    - exists R. intros H. by destruct Hn.
+    apply (FC (nat * orun)%type (world * menv)%type (λ kr wΨ, prem kr.1 kr.2 →
+      ∃ ev, or_l kr.2 kr.1 = Some ev ∧ ctau (Some N) (or_q kr.2 kr.1).1 ev (or_Ψ kr.2 kr.1) wΨ.2 ∧
+        A kr.1 kr.2 wΨ.1 wΨ.2)).
+    intros [k ρ]. destruct (EM (prem k ρ)) as [(ev & H1 & H2 & H3 & H5)|Hn].
+    - destruct (proj1 (Htot k ρ H1) ev H2 H3 H5) as (w & Ψ' & Hc & Hw). exists (w, Ψ'). intros _. by exists ev.
+    - exists (R, ∅). intros H. by destruct Hn.
   Qed.
 
-  Context (f : nat * orun → world).
+  Context (f : nat * orun → world * menv).
 
   (** The world prefix, built position by position. *)
   Local Fixpoint wl (k : nat) : list world :=
     match k with
     | 0 => [R]
     | S k' => wl k' ++ [match l k' with
-                        | Some _ => f (k', ORun r l (λ _, ∅) (λ j, nth j (wl k') R))
+                        | Some _ => (f (k', ORun r l (λ _, ∅) (λ j, nth j (wl k') R))).1
                         | None => nth k' (wl k') R
                         end]
     end.
@@ -231,7 +247,7 @@ Section closed_run.
   Qed.
 
   Local Lemma wt_S k : wt (S k) = match l k with
-                                   | Some _ => f (k, ORun r l (λ _, ∅) (λ j, nth j (wl k) R))
+                                   | Some _ => (f (k, ORun r l (λ _, ∅) (λ j, nth j (wl k) R))).1
                                    | None => wt k
                                    end.
   Proof.
@@ -262,20 +278,26 @@ Section plf_adequacy.
         - simpl. unfold wt. simpl. by rewrite <-Hr0 in HP.
         - destruct (Hmax k) as [(ev & Hl & Hst)|(Hstk & Hr & Hl)].
           + destruct (ctau_empty_step κ N T _ _ _ _ IH Hst) as [Hct Hc].
-            assert (A k ρ (or_W ρ (S k))) as HA.
-            { simpl. rewrite (wt_S R r l f k), Hl. eapply Hca; [apply agree_k|].
-              apply (Hf (k, _)). exists ev. simpl. rewrite wt_stable by lia.
-              split; [exact IH|]; split; [exact Hl|]; split; [exact Hst|]; split; [exact Hct|exact Hc]. }
-            by destruct (Hval k ρ ev _ IH Hl Hst Hct HA) as [_ HP'].
+            assert (A k ρ (or_W ρ (S k)) ∅) as HA.
+            { simpl. rewrite (wt_S R r l f k), Hl.
+              destruct (Hf (k, ORun r l (λ _, ∅) (λ j, nth j (wl R r l f k) R))) as (ev' & Hl' & Hct' & HA').
+              { exists ev. simpl. rewrite wt_stable by lia.
+                split; [exact IH|]; split; [exact Hl|]; split; [exact Hst|exact Hc]. }
+              simpl in Hct'. rewrite (ctau_empty_inv _ _ _ _ Hct') in HA'.
+              eapply Hca; [apply agree_k|exact HA']. }
+            by destruct (Hval k ρ _ _ IH HA ltac:(left; exists ev; split_and!; done)) as [_ HP'].
           + simpl. rewrite (wt_S R r l f k), Hl, Hr. exact IH. }
       intros k. split; [done|]. destruct (Hmax k) as [(ev & Hl & Hst)|(Hstk & Hr & Hl)].
       - destruct (ctau_empty_step κ N T _ _ _ _ (HPk k) Hst) as [Hct Hc].
-        assert (A k ρ (or_W ρ (S k))) as HA.
-        { simpl. rewrite (wt_S R r l f k), Hl. eapply Hca; [apply agree_k|].
-          apply (Hf (k, _)). exists ev. simpl. rewrite wt_stable by lia.
-          split; [exact (HPk k)|]; split; [exact Hl|]; split; [exact Hst|]; split; [exact Hct|exact Hc]. }
+        assert (A k ρ (or_W ρ (S k)) ∅) as HA.
+        { simpl. rewrite (wt_S R r l f k), Hl.
+          destruct (Hf (k, ORun r l (λ _, ∅) (λ j, nth j (wl R r l f k) R))) as (ev' & Hl' & Hct' & HA').
+          { exists ev. simpl. rewrite wt_stable by lia.
+            split; [exact (HPk k)|]; split; [exact Hl|]; split; [exact Hst|exact Hc]. }
+          simpl in Hct'. rewrite (ctau_empty_inv _ _ _ _ Hct') in HA'.
+          eapply Hca; [apply agree_k|exact HA']. }
         split; [left; exists ev; split_and!; done|].
-        by destruct (Hval k ρ ev _ (HPk k) Hl Hst Hct HA) as [HW _].
+        by destruct (Hval k ρ _ _ (HPk k) HA ltac:(left; exists ev; split_and!; done)) as [HW _].
       - split; [right; right; split_and!; simpl; [done|done|done|done|by rewrite (wt_S R r l f k), Hl]|].
         simpl. rewrite (wt_S R r l f k), Hl. apply wext_refl. }
     assert (orun_of κ N A R ∅ p ρ) as Hρ.
