@@ -94,7 +94,8 @@ Section open.
         ∃ (S0 : sty) (x : point) (fm : fuel * fuel) m U S (Ψin : menv), Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
           set_map ech (dom Ψin) ## C ∧
           recv_ok (mproj (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) (mproj Ψin) ∧
-          cnt (Some N) (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin) ∧
+          cnt (Some N) (λ N, mwf Ψin ∧ mrecv_ok N (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin ∧
+            ∀ o' en, Ψin !! o' = Some en → fle en.2.2 N) ∧
           (∀ j, Vm κ (Some N) j W' Ψin (payload_at m U x) w) ∧
           Ψ' = mrecv_env (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ) Ψin ∧
           K = recv_back (mproj (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) (mproj Ψin)
@@ -128,8 +129,12 @@ Section open.
   Definition ofair (ρ : orun) : Prop :=
     ∀ t i, ∃ j, i ≤ j ∧ (t ∈ lparts (or_l ρ j) ∨ ¬ tenabled (or_q ρ j) t).
 
+  (** o is starved from k: a redex on o stays and no event acts on o, and
+      o is an interface end infinitely often. Its dual end may come back
+      from the environment at fresh views between two visits (D15). *)
   Definition starve (ρ : orun) (o : cend) (k : nat) : Prop :=
-    ∀ j, k ≤ j → o ∈ dom (or_Ψ ρ j) ∧ redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o.
+    (∀ j, k ≤ j → redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o) ∧
+    (∀ j, k ≤ j → ∃ j', j ≤ j' ∧ o ∈ dom (or_Ψ ρ j')).
 
   Definition neglect (ρ : orun) (o : cend) (k : nat) : Prop :=
     ∀ j, k ≤ j → o ∈ dom (or_Ψ ρ j) ∧ ¬ redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o.
@@ -306,6 +311,6 @@ Section plf_adequacy.
     assert (orun_of κ N A R ∅ p ρ) as Hρ.
     { split_and!; [done|done|done|intros k; apply Hrun|intros k; apply Hrun]. }
     destruct (HR ρ Hρ Hfair) as [HL1 _].
-    intros i t Hp. apply (HL1 ltac:(intros o k Hs; destruct (Hs k (le_n k)) as [Ho _]; simpl in Ho; set_solver) i t Hp).
+    intros i t Hp. apply (HL1 ltac:(intros o k [_ Hs]; destruct (Hs k (le_n k)) as (j' & _ & Ho); simpl in Ho; set_solver) i t Hp).
   Qed.
 End plf_adequacy.

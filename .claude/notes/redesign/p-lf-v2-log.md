@@ -202,3 +202,53 @@ lemmas at an interface with mixed links, SoupOffer.v, instantiating
 `runs_of_inv`, (L1) and (L2)), P-Connect runs about 4k to 5k lines (inverting
 composite steps, projection with index maps and renaming, the cut invariant
 along a run, the composite policy, (M1) to (M3) and the descents).
+
+## Stage 3, checkpoint 3.2 (D14 renumbered D16, D15)
+
+The P-Term fork's items: soup step lemmas at an interface (OSoupStep.v,
+OSoupSync.v, OSoupLink.v, closed, no EM or FC; a mixed link needs η = top
+because it moves the tickets of c̄ onto an interface end). SoupOffer.v is
+half done (select, branch, close, link; receive and send remain).
+
+- (D16, the fork's "D14"; D14 above is the judgment change) The receive
+  clause of `ooffer` bounds the tickets of every received entry by N.
+  Counterexample without it: a received end with no partner inside has
+  tickets fixed only by the payload annotation, which may exceed N, and the
+  soup's `kcap_ok` (tickets ≤ N) fails at the receive. Removes runs only.
+  In P-Connect the sender's tickets are at most N because every end of a
+  closed composite is paired within N (`mpair`) or came from Σ with its
+  tickets capped.
+- (D15) `starve` asks "o is an interface end infinitely often" instead of
+  "o is an interface end at every position from k".
+  Counterexample to the old definition (P-Term fork): thread t waits on the
+  interface end o. Thread s loops, it receives d = ō on the interface end
+  a and sends d out on b. At each receive `mrecv_env` drops o from Ψ (the
+  channel is internal), at each send o comes back through Ψe, and the
+  environment returns d at fresh views, which `mrecv_ok` allows. The run is
+  open-fair, o is never in the interface for good, no end is starved in
+  the old sense, t pends forever, and (L1) fails for a component P-Term
+  must accept. A closed partner cannot bounce d forever, because each hop
+  lowers its view (`mhop`, M1).
+  Candidates tested against the bounce run and against the P-Connect
+  descent.
+  * Fix A, `o ∈ dom (Ψ k)` only at k. The bounce run starves o, but so does
+    every run where o is internalized for good after k and t then waits on
+    an internal partner. (L1) becomes vacuous there, and P-Connect loses the
+    component's internal liveness: after p1 receives ō from p2 for good,
+    discharging "o not starved" is the very claim to prove. Rejected.
+  * Fix B, a rely on returning views (at most the view handed out, lowered
+    per hop, unless an event acted on o in between). It needs the handed-out
+    views in the run, and a relink outside (Q-Link-Mixed in the
+    environment) lowers the tickets but may raise the counter, so the rely
+    needs a lexicographic measure on (tickets, view). Heavier, and it
+    constrains the environment beyond P. Not taken.
+  * Fix A', taken: o is starved from k when the redex on o stays, nothing
+    acts on o, and o is an interface end infinitely often. The bounce run
+    starves o, so (L1) holds for it vacuously. A run where o is internal
+    for good after some point does not starve o, so (L1) still demands
+    internal progress. In P-Connect, (M1) bounds the side changes of ō, so
+    from some position o is either an interface end of p1 for good, where
+    A' and the old definition agree and the descent runs as before, or
+    internal to p1 for good, where p1's own (L1) applies.
+  `plf_adequacy` keeps its proof up to the destructuring (at Ψ = ∅ no end
+  is ever an interface end).

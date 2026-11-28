@@ -175,7 +175,7 @@ Section along.
           destruct (Pm_clauses κ (Some N) L _ _ T _ I (IH L) (or_W ρ (S k)) HW) as (_ & _ & _ & _ & Hr & _).
           destruct (Hr (or_q ρ k) i o v q' eq_refl Hs) as (S0' & x' & fm' & m' & U' & Sx' & C1 & C2 & C3).
           rewrite B1 in C1. injection C1 as E1 E2 E3. subst. rewrite B2 in C2. injection C2 as E1 E2 E3. subst.
-          rewrite B7. apply (C3 n Ψin); [apply olt_ole, olt_succ|exact B3|exact B4|exact B5|apply B6].
+          rewrite B7. apply (C3 n Ψin); [apply olt_ole, olt_succ|exact B3|exact B4|exact (conj (proj1 B5) (proj1 (proj2 B5)))|apply B6].
         * destruct Ho as (EW & -> & S0 & x & fm & B1 & B2 & B3). rewrite union_empty_cfg in Eq.
           rewrite Eq, EW, B3. apply (mcp_all (c_give κ)). intros L HL.
           destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) (or_W ρ k) (wext_refl _)) as (_ & _ & _ & _ & _ & Hc & _).
