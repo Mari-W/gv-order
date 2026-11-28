@@ -59,6 +59,9 @@ relation/Readiness.v
 relation/Relation.v
 relation/Closure.v
 relation/MClosure.v
+relation/MBind.v
+relation/MRename.v
+relation/MSub.v
 relation/Adequacy.v
 test/RelationNotations.v
 fuel/Fuel.v
