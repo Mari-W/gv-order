@@ -379,8 +379,8 @@
     {
      "id": "syn-points",
      "title": "Points",
-     "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{a} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
-     "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $a$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A path step $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset, and $x\\cdot\\kappa$ takes a field with a [[syn-labels|field label]] $\\kappa$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
+     "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
+     "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A path step $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset, and $x\\cdot\\kappa$ takes a field with a [[syn-labels|field label]] $\\kappa$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
      "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order.",
      "source": [
       {
@@ -954,8 +954,8 @@
     {
      "id": "w-ext",
      "title": "Extension, growth, join, restriction",
-     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{k \\sqsubseteq k'}}} \\\\\n\\sym{w.grow}{W \\oplus_{a} C = (A \\cup \\{a\\},\\ {\\prec_A} \\cup C[a])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (a, \\varrho_a)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})} \\qquad \\sym{w.restrict}{W|_S = (A \\cap S,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap S\\})} \\\\\n\\sym{w.R7}{\\begin{array}{l} \\sym{w.acyc}{\\mathsf{cons}}(W_1 \\sqcup W_2) \\iff {} \\\\ \\qquad \\mathsf{cons}\\,W_1 \\land \\mathsf{cons}\\,W_2 \\land \\mathsf{cons}(W_1|_S \\sqcup W_2|_S),\\ S = A_1 \\cap A_2 \\end{array}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.R7}{\\sym{w.lfworld}{\\mathsf{ranked}}(W_1 \\sqcup W_2) \\iff \\mathsf{ranked}\\,W_1 \\land \\mathsf{ranked}\\,W_2 \\land \\mathsf{ranked}(W_1|_S \\sqcup W_2|_S)}}\n\\end{array}",
-     "caption": "A world extends another when it has at least its bases and its order. \\inmode{lf}{Extension keeps the kind and each rank.} A well-formed consistent world $W$ has a consistent extension, $W$ itself\\inmode{lf}{, which is strict}, so the relation reads each world that process typing accepts. \\inmode{lf}{A well-formed ranked world of typing has a ranked extension, ranked by the rank function of its order.} A [[r-new|creation]] at a fresh base $a$ adds $a$ and the facts $C[a]$ of the creation. \\inmode{lf}{A ranked world grows by the ranks $\\varrho_a$ of the new tree.} The join of two worlds takes the unions, and $W|_S$ keeps the order $W$ derives between points with bases in $S$. The join is consistent exactly when both worlds are and the join of their restrictions to the shared constants $S = A_1 \\cap A_2$ is consistent. \\inmode{lf}{The same holds for well-founded joins.} [[p-typing|P-Connect]] joins the worlds of two components, and the [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations quantify over extensions.",
+     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{k \\sqsubseteq k'}}} \\\\\n\\sym{w.grow}{W \\oplus_{\\rho} C = (A \\cup \\{\\rho\\},\\ {\\prec_A} \\cup C[\\rho])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (\\rho, \\varrho_\\rho)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})} \\qquad \\sym{w.restrict}{W|_S = (A \\cap S,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap S\\})} \\\\\n\\sym{w.R7}{\\begin{array}{l} \\sym{w.acyc}{\\mathsf{cons}}(W_1 \\sqcup W_2) \\iff {} \\\\ \\qquad \\mathsf{cons}\\,W_1 \\land \\mathsf{cons}\\,W_2 \\land \\mathsf{cons}(W_1|_S \\sqcup W_2|_S),\\ S = A_1 \\cap A_2 \\end{array}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.R7}{\\sym{w.lfworld}{\\mathsf{ranked}}(W_1 \\sqcup W_2) \\iff \\mathsf{ranked}\\,W_1 \\land \\mathsf{ranked}\\,W_2 \\land \\mathsf{ranked}(W_1|_S \\sqcup W_2|_S)}}\n\\end{array}",
+     "caption": "A world extends another when it has at least its bases and its order. \\inmode{lf}{Extension keeps the kind and each rank.} A well-formed consistent world $W$ has a consistent extension, $W$ itself\\inmode{lf}{, which is strict}, so the relation reads each world that process typing accepts. \\inmode{lf}{A well-formed ranked world of typing has a ranked extension, ranked by the rank function of its order.} A [[r-new|creation]] at a fresh base $\\rho$ adds $\\rho$ and the facts $C[\\rho]$ of the creation. \\inmode{lf}{A ranked world grows by the ranks $\\varrho_\\rho$ of the new tree.} The join of two worlds takes the unions, and $W|_S$ keeps the order $W$ derives between points with bases in $S$. The join is consistent exactly when both worlds are and the join of their restrictions to the shared constants $S = A_1 \\cap A_2$ is consistent. \\inmode{lf}{The same holds for well-founded joins.} [[p-typing|P-Connect]] joins the worlds of two components, and the [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations quantify over extensions.",
      "why": "Worlds grow during a run and never lose order, and the relation holds in each larger world. The semantic judgments at a world $W$ read the relation at each consistent extension of $W$. Composition joins two worlds and checks only what they share. A chain of the join changes sides only at points with shared bases, so a cycle of the join is a cycle of one side or of the joined restrictions.",
      "source": [
       {
@@ -4091,21 +4091,30 @@
    ]
   },
   "pt.const": {
-   "title": "Constant $a$",
-   "meaning": "A constant base $a \\in A$ of the world $W$, shared with the environment through an interface or added when $\\mathsf{new}$ creates a fresh base.",
+   "title": "Constant $\\rho$",
+   "meaning": "A constant base $\\rho \\in A$ of the world $W$, shared with the environment through an interface or added when $\\mathsf{new}$ creates a fresh base.",
    "why": "Each point of a held end has a base in $A$. The facts $\\prec_A$ mention only such points.",
    "breaks": "Nothing. It is a definition.",
    "example": "The constants $1, 2$ with the fact $1 \\prec \\overline{2}$.",
-   "signature": "a \\in \\mathbb{N}",
+   "signature": "\\rho \\in \\mathbb{N}",
    "args": [
     {
-     "name": "a",
-     "meaning": "A constant, $a \\in A$ for the world $W$ in use."
+     "name": "\\rho",
+     "meaning": "A constant, $\\rho \\in A$ for the world $W$ in use."
     }
    ],
    "source": [
     {
      "file": "types/Points.v",
+     "names": [
+      "NConst"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes a constant as a natural number, `NConst n`. The map writes $\\rho$, as the paper does.",
      "names": [
       "NConst"
      ]
@@ -7170,15 +7179,15 @@
    ]
   },
   "w.tree": {
-   "title": "Tree $\\mathsf{tree}(a)$",
-   "meaning": "The points whose base is $a$, that is $a$, its steps, its dual side and its fields at each depth with their steps and duals. $\\mathsf{tree}(\\bar\\iota)$ is the union of the trees of the variables $\\bar\\iota$.",
+   "title": "Tree $\\mathsf{tree}(\\rho)$",
+   "meaning": "The points whose base is $\\rho$, that is $\\rho$, its steps, its dual side and its fields at each depth with their steps and duals. $\\mathsf{tree}(\\bar\\iota)$ is the union of the trees of the variables $\\bar\\iota$.",
    "why": "A creation orders the tree of its fresh base, and conservativity compares the points outside the tree. \\inmode{lf}{A rank function is chosen for the whole tree of a base at once.}",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\rho\\cdot 0^{+} \\in \\mathsf{tree}(\\rho)$.",
    "signature": "\\mathsf{tree} : \\sym{type.Base}{\\mathsf{Base}} \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}})",
    "args": [
     {
-     "name": "a",
+     "name": "\\rho",
      "meaning": "A base."
     }
    ],
@@ -7200,7 +7209,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{tree}(a)$ is the set of points with base $a$, which `in_tree0` states for the base of the variable $0$ and `in_tree m` for the variables below $m$.",
+     "reason": "$\\mathsf{tree}(\\rho)$ is the set of points with base $\\rho$, which `in_tree0` states for the base of the variable $0$ and `in_tree m` for the variables below $m$.",
      "names": [
       "in_tree0",
       "in_tree",
@@ -7520,7 +7529,7 @@
    "meaning": "$W \\sqsubseteq W'$ when $A \\subseteq A'$ and $\\prec_W \\subseteq \\prec_{W'}$\\inmode{lf}{, and the kind stays, with each rank unchanged at a ranked world}.",
    "why": "Each fact true in $W$ stays true in each $W' \\sqsupseteq W$, so the relation is monotone in the world. \\inmode{lf}{A world and its extensions have one kind, so the relation at a world reads only worlds of its kind.}",
    "breaks": "Nothing. It is a definition.",
-   "example": "$W \\sqsubseteq W \\oplus_a C$ and $W \\sqsubseteq W \\sqcup W'$.",
+   "example": "$W \\sqsubseteq W \\oplus_\\rho C$ and $W \\sqsubseteq W \\sqcup W'$.",
    "signature": "\\cdot \\sqsubseteq \\cdot \\subseteq \\mathsf{World}^{2}",
    "args": [
     {
@@ -7562,27 +7571,27 @@
   },
   "w.grow": {
    "title": "Growth of a world",
-   "meaning": "A creation at a fresh base $a$ grows $W$ to $W \\oplus_a C$, which adds the base $a$ and the facts $C[a]$ of the creation. \\inmode{lf}{A ranked world becomes $W \\oplus (a, \\varrho_a)$, which ranks the tree of $a$ by $\\varrho_a$ and keeps each other rank.}",
+   "meaning": "A creation at a fresh base $\\rho$ grows $W$ to $W \\oplus_\\rho C$, which adds the base $\\rho$ and the facts $C[\\rho]$ of the creation. \\inmode{lf}{A ranked world becomes $W \\oplus (\\rho, \\varrho_\\rho)$, which ranks the tree of $\\rho$ by $\\varrho_\\rho$ and keeps each other rank.}",
    "why": "The world of a run grows with each creation at a fresh base and never loses a fact. The grown world stays consistent when the creation meets $\\mathsf{acyc\\_new}$. \\inmode{lf}{At a ranked world the union of the worlds of a run is one rank assignment, which lock-free adequacy uses as its measure.}",
    "breaks": "Nothing. It is a definition.\\inmode{lf}{ If ranks could change along a run, the measure of a waiting thread could rise.}",
    "example": "\\inmode{lf}{$W \\oplus (\\rho, \\varrho_\\rho)$ with $\\varrho_\\rho(x) = \\sigma + \\varrho_C(x)$ for $\\sigma$ above each context point below the tree.}",
-   "signature": "\\cdot \\oplus_{a} \\cdot : \\sym{type.World}{\\mathsf{World}} \\to \\mathsf{Bcs} \\to \\sym{type.World}{\\mathsf{World}}",
+   "signature": "\\cdot \\oplus_{\\rho} \\cdot : \\sym{type.World}{\\mathsf{World}} \\to \\mathsf{Bcs} \\to \\sym{type.World}{\\mathsf{World}}",
    "args": [
     {
      "name": "W",
      "meaning": "A world."
     },
     {
-     "name": "a",
-     "meaning": "The fresh base, $a \\notin A$."
+     "name": "\\rho",
+     "meaning": "The fresh base, $\\rho \\notin A$."
     },
     {
      "name": "C",
-     "meaning": "The facts of the creation, $C[a]$ at the base $a$."
+     "meaning": "The facts of the creation, $C[\\rho]$ at the base $\\rho$."
     },
     {
-     "name": "\\varrho_a",
-     "meaning": "At a ranked world, the ranks of $\\mathsf{tree}(a)$.",
+     "name": "\\varrho_\\rho",
+     "meaning": "At a ranked world, the ranks of $\\mathsf{tree}(\\rho)$.",
      "modes": [
       "lf"
      ]
@@ -7609,7 +7618,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The Rocq growth `aw_W` builds the order as the transitive closure of the old order, the facts $C[a]$ and program order. The map adds the facts, whose order is that closure.",
+     "reason": "The Rocq growth `aw_W` builds the order as the transitive closure of the old order, the facts $C[\\rho]$ and program order. The map adds the facts, whose order is that closure.",
      "names": [
       "wgrow",
       "wgrow_ext",
@@ -8366,10 +8375,10 @@
    "why": "A waiting thread waits on a holding thread whose own waiting point lies lower. Ranks are ordinals and never change along a run, so this chain ends, and the thread at its bottom can act.",
    "breaks": "A strict world that grows along a run could hold an infinite descending chain in the union of its worlds, and a wait could pass down it forever.",
    "example": "Client and server rank their points below $\\omega^{2} + 2$.",
-   "signature": "\\varrho_a : \\mathsf{tree}(a) \\to \\sym{type.Ord}{\\mathsf{Ord}}",
+   "signature": "\\varrho_\\rho : \\mathsf{tree}(\\rho) \\to \\sym{type.Ord}{\\mathsf{Ord}}",
    "args": [
     {
-     "name": "a",
+     "name": "\\rho",
      "meaning": "a base of the ranked world"
     }
    ],
