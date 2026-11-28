@@ -1,59 +1,61 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at 31c94158 by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at 689f10d3 by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
 | kind | count |
 |---|---|
 | other | 1 |
-| simplified | 10 |
-| merged | 14 |
-| renamed | 58 |
-| notation | 75 |
+| simplified | 13 |
+| merged | 13 |
+| renamed | 52 |
+| notation | 73 |
 
 ## Statements with no Rocq counterpart (other, 1)
 
-- **block fu-vs** (`LRelA`, `LRel_inl`, `LRel_inr`, `LE`, `LV`, `lf_unfold`, `LFbody`, `Ebody`, `Fdef`, `FuelE_unfold`, `o_recv`, `f_recv`, `o_new`, `f_new`). `LRelA` is one `osfix` over the arguments of the relation at `κ_L` and of the counters, and `LRel_inl` and `LRel_inr` prove its components equal to `RelA κ_L` and `FLevA`. `LE` and `LV` hold both components (`LE_iff`, `LV_iff`). `lf_unfold` proves `LE` equivalent to `LFbody` when the protocols and the counters have one domain, as the single map $\Phi$ has (`FuelE_unfold`). `LFbody` pairs each clause of `Ebody` with the clause of `Fdef` at the identity renaming. Each component keeps its own index use, so a receive reads values in each component separately and a creation chooses one session type for each component.
+- **block fu-vs** (`MRelA`, `marg`, `mnone_indep`, `MEsteps_none_iff`, `Ebody`, `Erel_iff`). `MRelA` is one `osfix` over `marg`, whose value and term arguments have the mode `cm : option fuel`. Mode `None` is the relation of deadlock freedom and of liveness, mode `Some N` the lock-free one. `MEsteps_none_iff` and `mnone_indep` show that mode `None` reads only the session types and points, so the counter-free clauses `Ebody` and `Erel_iff` keep their statements.
 
-## The map says less than the Rocq (simplified, 10)
+## The map says less than the Rocq (simplified, 13)
 
 - **block t-lf-wf** (`wok`, `swf`, `wfit`, `wstrict`, `wranked`). The Rocq asks `wok N W` of process typing, which is `swf W` at a finite bound. The induction behind the fundamental theorems reads worlds under `wfit N W`, which is `wstrict W`, or `wranked W` with $N$ finite and excluded middle. The lock-free view shows the ranked case only.
 - **block p-typing** (`wok`, `sacyc`, `swf`). The Rocq premise is `wok N W`, which is `sacyc W` at $N = \infty$ and `swf W` at a finite $N$. The lock-free view shows the finite case as $\mathsf{ranked}\,W$, and the deadlock-free view the case $N = \infty$ as $\mathsf{cons}\,W$.
 - **block p-typing** (`iann`, `tenv_ofk`, `ptyped_iann_local`, `p_connect_iann`). The Rocq keeps the credits and tickets of the interface ends in a map `iann` beside $\Sigma$ and lifts $\Sigma$ to a context of ends by `tenv_ofk`. The map writes them into $\Sigma$, $o : S_x^{a,m}$ with $\mathsf{tk}(o) = m$. A derivation reads `iann` only at the ends of its interface and of its restricted channels (`ptyped_iann_local`, `p_connect_iann`), so each component may annotate its own interface.
-- **block fu** (`Fdef`, `kinj`, `renk`, `FuelE_unfold`). `Fdef` states both clauses for each renaming `g` of ends injective on the held ends (`kinj`, `renk`), at the term `emap g e`. The map shows the identity renaming. `FuelE_unfold` proves the two readings equivalent when the protocols and the counters have one domain, as the single map $\Phi$ has. The closure under renamings is a proof device for a link, which renames the dual end of a removed end in another thread.
-- **block soup** (`soup_consistent`, `soup_gen`). $\mathsf{wa}$ names the other eleven conjuncts of `soup_consistent`, the fields `sp_owner` to `sp_sigcap` of `soup_gen`. Its note lists each conjunct.
+- **block v-rel** (`menv`, `Em_cle`, `Vm_cle`, `Em_credits`). The Rocq environment `menv` gives each end its session type, point, exact counter and tickets, and the clauses read the exact counter. The map reads the counter entry as a credit, a lower bound. The relation is upward closed in the counters and the cost bound (`Em_cle`, `Vm_cle`), so a premise at counters equal to the credits gives each larger counter (`Em_credits`).
+- **block e-rel** (`cact`, `fspare`, `idle_at`, `idle`). `cact` asks of an action on o that o is held and `idle_at` fails, and `fspare` of each other end and `1 ≤ d`. The map writes $\mathsf{spare}(\Theta \setminus o, \varepsilon)$ and leaves the rest to $\Theta(o) \doteq$ the action type. The Rocq name of $S \doteq \mathsf{Skip}$ is `idle`.
+- **block e-obl** (`plink`). `plink` asks $S \lesssim \overline{S'}$ for the two linked ends in either order, the map writes the order of $o_1, o_2$.
+- **block e-obl** (`mo_spawn`, `MVarr`). `mo_spawn` reads the thunk through `MVarr` at credit 0, frame $\infty$, upper point $\top$ and lower point $\bot$, which is V-Arrow at that type.
+- **block e-obl** (`mat_cost_V`). `mat_cost_V` reads the payload at each level $\gamma < \beta$ with $\gamma + \kappa(\mathsf{send}) \leq \beta$ or $\gamma = 0$, and at $\beta$ when the send is free. The level 0 is the truncated level of finite indices.
+- **block soup** (`soup_consistent`, `soup_gen`). $\mathsf{wa}$ names the other conjuncts of `soup_consistent`, the fields `sp_owner` to `sp_sigcap` of `soup_gen`. Its note lists each conjunct.
 - **note se.r0** (`lock_free`, `erase`). `lock_free` asks `erase (r 0) = p` of the `config` `r 0` and the `proc` `p`, so a run may start at each naming of the threads of $P$. The map starts it at $P$. The Rocq form implies the map form, which takes $r_0 = P$.
 - **note tp.msunion** (`proc`, `erase`). The Rocq composes two `proc`s and adds their multisets of terms. The map composes processes at disjoint thread names, whose union erases to that sum.
-- **note fu.Phi** (`sp_fin`, `sp_cap`). Counters and tickets range over $\mathbb{N} \cup \{\infty\}$, the type `fuel`. The map writes $\mathbb{N}$, and the lock-free process relation keeps both finite by `sp_fin` and `sp_cap`.
 - **note P-Term.ann** (`iann`, `p_term`). The Rocq reads the credit and tickets from `iann`, the map from the entry of $\Sigma$.
 - **note tp.tk** (`iann`). The Rocq reads the tickets as the second component of `iann` at $o$.
 
-## One notion in the map, two in the Rocq (merged, 14)
+## One notion in the map, two in the Rocq (merged, 13)
 
 - **block syn-procs** (`proc`, `config`, `erase`). The Rocq has two kinds of processes. `proc` pairs a set of channels with a multiset of terms, `config` with a finite map from thread names to terms, and `erase` forgets the names. The map shows one kind, `config`. Where the Rocq states a definition for `proc`, the map states it for $P$ and means `erase` of $P$.
 - **block w-world** (`sworld`, `world`, `wmodels`, `wstrict_of`). The Rocq has two types of world, `sworld` with constants and facts for typing and `world` with bases and a strict order `w_ord` for the relation, linked by `wmodels`. The map shows one notion. A world of the relation is the world whose facts are its order, because a strict order that contains program order is the order it generates, so no generality is lost. A consistent world of typing gives a world of the relation with its own order, `wstrict_of`, as [[w-ext]] states.
 - **block w-order** (`sw_lt`, `w_lt`). The Rocq orders a world of typing by `sw_lt`, the closure `tc (swstep W)`, and a world of the relation by `w_lt`, which is program order or `w_ord` between points of its bases. Both are $\prec_W$ of the one notion, because `w_ord` is transitive and contains program order on the points of its bases.
 - **block w-ext** (`swext`, `wext`, `wmodels`, `aw_W`, `dmodels_exists`, `wstrict_of`). The Rocq extends a world of typing by `swext`, which asks the facts themselves, and a world of the relation by `wext`, which asks the order. Inclusion of facts implies inclusion of orders, and the map uses the order for both. The Rocq relates a world of typing to a larger world of the relation by `wmodels`, the constants among the bases and each fact in the order of the larger world. That is the inclusion of orders, because that order is transitive and contains program order, and the map writes it $W \sqsubseteq W'$ with $W'$ consistent. The growth `aw_W` of a world of the relation closes its order transitively, and the map adds the facts, whose order is the same closure. The consistent extension of a consistent world is `dmodels_exists`, through `wstrict_of`.
 - **block r-new** (`e_new`, `e_new_fld`). The Rocq has two constructors, e_new for a fresh base with a constraint and e_new_fld for a field without one. The map shows one rule whose triple $(y, \bar\iota, C)$ picks the case. The fresh base is the point variable $\iota$, which the Rocq writes `pvar 0` under the one binder of `TEx LBot 1 C`. With no bound point and the empty constraint $\varnothing$ the existential is the plain product, so the field case is e_new_fld as stated.
-- **block soup** (`sp_pts`, `sp_dom`, `ctrs`, `kres`). The Rocq chooses an environment `A` of the relation and a protocol map `Π` of the counter component of $E$ per index, and reads counters and tickets off `K` by `ctrs`. The map writes them as one map $\Delta$. `sp_pts` and `sp_dom` make this exact, because they give `A` the points of `K` and give `A`, `Π` and `K` one domain.
+- **block soup** (`kenv`, `sp_pts`, `ctrs`, `kres`). The Rocq builds the thread environment `kenv A K t` from the session types and points of `A` and the counters and tickets of `K` (`ctrs`, `kres`). `sp_pts` gives `A` the points of `K`.
 - **note proc.proc** (`proc`, `config`). The Rocq keeps `proc`, with a multiset of terms, beside `config`, with named threads. The map shows `config` and reads each definition on `proc` at the erasure of $P$.
 - **note w.world** (`sworld`, `world`). The Rocq has `sworld` for typing and `world` for the relation, shown as one notion in [[w-world]].
 - **note w.rlt** (`w_lt`, `sw_lt`). `w_lt` orders a world of the relation and `sw_lt` a world of typing. Both are $\prec_W$ of [[w-order]].
 - **note w.ext** (`swext`, `wext`). `swext` extends worlds of typing by their facts and `wext` worlds of the relation by their order. The map uses the order for both, as [[w-ext]] states.
 - **note w.ext** (`wmodels`, `wmodels_lt`). `wmodels` relates a world of typing to a world of the relation, which is consistent by its type. It asks the constants among the bases and each fact in the order of the larger world, which is ${\prec_W} \subseteq {\prec_{W'}}$ by `wmodels_lt`. The map writes this relation as $W \sqsubseteq W'$ with $\mathsf{cons}\,W'$.
-- **note fu.Phi** (`cenv`). The Rocq keeps the protocols in a map `penv` and the counters and tickets in a map `cenv`, and the formula shows both in one map $\Phi$ from $\mathsf{End}$ to $\mathsf{STy} \times \mathbb{N} \times \mathbb{N}$.
 - **note E-New.pos** (`e_new`, `e_new_fld`). The two constructors e_new and e_new_fld are the two cases of the triple.
 - **note sp.delta** (`sp_pts`, `sp_dom`). The Rocq keeps an environment `A` of the relation and a protocol map `Π` of the counter component of $E$, chosen per index, and the counters and tickets in `K`. `sp_pts` and `sp_dom` give the three maps one domain and the points of `K`, so one map $\Delta$ states the three maps.
 
-## Renamed (renamed, 58)
+## Renamed (renamed, 52)
 
 - **block ty-payload** (`payload_at`). The Rocq function `payload_at m T x` takes the number $n$ of binders as its argument $m$. The map writes $T[x\cdot\bar\iota]$, as the paper does, and keeps $m$ for tickets.
 - **block w-wf** (`sacyc`). $\mathsf{cons}$ is `sacyc`. A world is consistent exactly when its order has no cycle.
 - **block w-wf** (`swf`). $\mathsf{ranked}$ for a world of typing is `swf`, which is `wf` of relation/Ranks.v at the order of the world, the existence of a rank function.
 - **block t-agecap** (`tage`, `lage`, `thage`). The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the credits drop by the cost and names the rules Lower-Free, Lower-Credit, Lower-Skip and Lower-Arr.
 - **block t-agecap** (`idle`, `idle_at`). The Rocq writes the predicate $S \doteq \mathsf{Skip}$ as `idle S`, and `idle_at` for the end entry of a context of ends. The map follows the paper, an end at such an $S$ has no action left.
-- **block fu** (`FuelE`, `Vfuel`, `fsem`, `LRelA`, `LRel_inr`). The Rocq calls the counter components of $E$ and $V$ fuel (`FuelE`, `Vfuel`, `fsem`) and the argument $d$ the frame. The map calls $d$ the cost bound, because $d$ bounds the actions of the term as its cost does. `LRelA` holds them with the relation at `κ_L` as one fixed point (`LRel_inr`).
+- **block e-rel** (`Em`). The Rocq calls the cost bound the frame `d` of `Em`, a value in $\mathbb{N} \cup \{\infty\}$.
 - **note syn.values** (`is_val`). The Rocq writes the injections as `Inj`, shown as $\mathsf{inj}_i$, and `is_val` decides which terms are values.
 - **note end.ech** (`ech`). The Rocq calls $\mathsf{chan}$ `ech`.
 - **note proc.proc** (`config`). The Rocq type `gmap nat expr` of the threads is shown as $\mathbb{N} \rightharpoonup \mathsf{Expr}$, with $\mathsf{Expr}$ for the type `expr` of terms.
@@ -97,17 +99,11 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note Q-Recv.back** (`recv_back`). The Rocq calls $\mathsf{closed}$ `recv_back`.
 - **note Q-Recv.env** (`recv_env`). The Rocq calls $\mathsf{iface}$ `recv_env`.
 - **note Q-Link** (`q_close`, `q_select`, `q_branch`, `q_link`). Q-Close, Q-Select, Q-Branch and Q-Link are the clauses `q_close`, `q_select`, `q_branch` and `q_link`, shown as the term obligations they repeat.
-- **note fu.rty** (`rty`). $\mathsf{thread}$ is the constructor `RThread` of `rty`.
-- **note fu.val** (`Fdef`). $(\mathsf{stop})$ labels the value clause of `Fdef`, and $\mathsf{Val}$ is the set of terms that `is_val` accepts.
-- **note fu.step** (`Fdef`, `Fobl`). $(\mathsf{step})$ labels the step clause of `Fdef`, stated through `Fobl`.
-- **note F-Beta** (`f_beta`). $\mathsf{Fobl}_\beta$ is the clause `f_beta` of the counter obligation.
-- **note fu.fspare** (`fspare`). $\mathsf{positive}$ is the Rocq predicate `fspare`, and $\mathsf{idle}$ is `idle_at`.
 - **note sp.hold** (`hold`). $K$ maps an end to a record `hold` of thread, point, counter and tickets, shown as a tuple in $\mathbb{N} \times \mathsf{Point} \times \mathbb{N} \times \mathbb{N}$.
 - **note sp.own** (`soup_consistent`). $\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts` and `sp_dom`, which $\Delta : K$ states.
-- **note sr.FE** (`FuelE`, `Fdef`, `FLevA`). $\mathsf{thread}$ is the constructor `RThread` of `rty`, the result of a thread.
 - **note new.wf** (`new_ok`). $\mathsf{wf}$ is `well_founded` of the Rocq standard library, which `new_ok` applies to `new_step C`.
 
-## Notation (notation, 75)
+## Notation (notation, 73)
 
 - **block syn-terms** (`Var`, `Lam`, `LetP`, `Case`, `Box`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block syn-let** (`ELet`). Derived form. Syntax.v defines `ELet e1 e2` as `LetP (Pair e1 EUnit) (LetU (Var 0) (rename S e2))`, the pair elimination and unit elimination shown.
@@ -128,8 +124,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **block r-ex** (`cons_open`, `bridge_at`, `cons_open_conservative`, `conserv`, `cons_open_iff`). $\mathsf{conserv}_{\Gamma}(\bar\iota, C)$ is `conserv W Γ m C`, stated over the points of $\Gamma$ shifted past the $m$ binders, which are the points outside the tree. The typing rules check the finite form `cons_open W Γ m C`. It asks $\Gamma$ to derive $z \prec y$ for each path `bridge_at` from an old point $z$ to an old point $y$. Such a path uses one fact of $C$, or it enters the tree by a fact of $C$, follows facts of $C$ and program order inside the tree and leaves by a fact of $C$. `cons_open_iff` proves `cons_open` and `conserv` equivalent for a world whose facts lie at constant bases.
 - **block r-new** (`acyc_new`, `cons_open`, `cbridge`). The Rocq bundles the premises as `acyc_new W Γ C`, which is $\mathsf{acyc}_{\bar\iota}(C) \land \mathsf{conserv}_{\Gamma}(\bar\iota, C)$, and `new_ok N W Γ C`, which adds $\mathsf{rankable}_{\Gamma}(\bar\iota, C)$ at a finite bound as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\mathsf{conserv}_{\Gamma}(\bar\iota, C)$ at one base, as [[r-ex]] states. The field case has no such premise in the Rocq, and $\mathsf{acyc}_{\cdot}(\varnothing)$ and $\mathsf{conserv}_{\Gamma}(\cdot, \varnothing)$ hold.
 - **block t-subs** (`e_contract`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box. The Rocq contraction renames the index $1$ to $0$.
-- **block fu** (`Fobl`). $e'\ \mathsf{at}\ \Phi'\ !\ d'$ abbreviates the premise that each obligation of `Fobl` states for its successor, `FuelE` at each lower level.
-- **block fu-obls** (`refill`, `fhand`, `mres`, `mrem`). $\Phi{\downarrow}[o \mapsto S^{m,m}]$ is `refill o φ` with the protocol of $o$ updated in the map `Π`, and $\Phi_M{\downarrow}$ is `fhand`. $\Phi = \Phi_M \uplus \Phi_r$ with $\mathrm{dom}\,\Phi_M = \mathsf{fends}(v)$ states the inclusion of `fends v` in the held ends and the maps `mres` and `mrem`.
+- **block e-obl** (`mtick`, `fspare`). $\Theta - 1$ is `mtick`, which lowers each counter by one with truncation at 0, after `fspare` asked each end with $S \not\doteq \mathsf{Skip}$ for a counter of at least 1. The end acted on is reset to its tickets by an insert of `(fm.2, fm.2)`.
 - **block soup** (`lfstate`, `s_q`, `s_K`, `s_W`, `erase`, `lf_semk`). The Rocq packs the numbered configuration, `K` and the world into one state `a : lfstate` and states `erase (s_q a) = p` in `lf_semk`. The map writes the state as the three witnesses of the relation and $P(t)$ for the thread with number $t$.
 - **block th-compose** (`conn`, `sem_p_connect_sw`). The Rocq states P-Connect with a second interface $\Sigma_D$ and asks in `conn` that $\Sigma_D$ has the domain of $\Sigma_C$ with dual types up to $\approx$. The map writes this interface as $\overline{\Sigma_C}$.
 - **block alg-annot** (`aexpr`). The Rocq names the opened variable by its de Bruijn index, `AOpen i U t`, and the map writes $w$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both modes, at $\infty$ in the deadlock-free one.
@@ -175,7 +170,6 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note sp.own** (`soup_invk`, `SoupK`, `soup_inv`, `khalf`). The map reads `soup_invk`, which bounds the tickets of an interface end by the tickets of its entry of $\Sigma$, as `SoupK` and `lf_sems` do. `soup_inv` and `lf_sem` fix the bound to $\lfloor N/2 \rfloor$ by `khalf`.
 - **note E-New.vanish** (`e_new_fld`). The Rocq types the field case at the product directly, and the map writes it as an existential with no bound point and no facts.
 - **note ty.up** (`frest`, `rest_of`, `abs_fut`, `rest_below`). The Rocq writes the rest of a future as `RAbove v` for ${\vartriangle}v$, `RAll` for ${\vartriangle}\bot$ and no rest for ${\vartriangle}\top$, and compares by `rest_below`, which is $x \preccurlyeq v$, false and true in the three cases.
-- **note fu.at** (`Fobl`). The Rocq repeats the premise in each obligation of `Fobl`, as `FuelE` at each lower level.
 - **note alg.erase** (`erase`). The Rocq function `erase` maps each annotation constructor of `aexpr` to the term former it marks or to its subterm.
 - **note alg.new** (`aexpr`). The Rocq writes this form as a constructor of `aexpr`.
 - **note alg.newf** (`aexpr`). The Rocq writes this form as a constructor of `aexpr`.
