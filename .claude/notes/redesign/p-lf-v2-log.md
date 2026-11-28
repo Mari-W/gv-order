@@ -115,3 +115,53 @@ Edit ratio at stop point 2a: Connect.v +158/−?, Fusion.v 3026 → 4312
 lines for ~9.9k ported lines); no proof needed an idea beyond threading
 the counter conjuncts, except the design fixes D3–D10, each recorded with
 its counterexample.
+
+## Stage 3, checkpoint 3.0 (2026-11-28 night)
+
+lockfree/OpenRun.v is in the build (commits 1219a1ad, 93c97ab9): `ev_acts`,
+`lacts`, `redex_on`, `orun` (configuration, event, view and world traces),
+`oagree`, `policy`, `pcausal`, `ooffer`, `ostep`, `orun_of`, `ofair`,
+`starve`, `neglect`, `rl1`, `rl2`, `ptotal`, `pvalid`, `Runs`, `PLF`, and
+`plf_adequacy` (EM, FC): `PLF κ N T R ∅ p → lock_free p`. Closed under the
+global context up to EM and FC.
+
+- (D11) The policy chooses the interface together with the world:
+  `policy := nat → orun → world → menv → Prop`. The τ case of `ostep` asks
+  `A k ρ (W (k+1)) (Ψ (k+1))`, the send case of `ooffer` reads `Ψout`, `Ψe`
+  from the policy, receives stay universal. `oagree` compares views up to
+  k only. Counterexample without it (P-Connect fork): a component holds
+  interface ends o, o2, a restricted c and its partner c‾, relinks o with
+  c, then offers a link on {o, o2}. The view (0,0) for o's new entry
+  satisfies `mixfit` (mc := N, fc := 0), so a run may set it, and the later
+  Q-Link needs `lok N`, 0 + m2 > N, which no view m2 ≤ N meets. `pvalid`
+  then fails for every policy and `Runs` rejects a component P-Term must
+  accept. At sends the free `Ψout` breaks the invariant real counter ≤
+  view that (L1) and (L2) use.
+- (G2, closed without change) The P-Term fork asked for `wranked W'` at a
+  receive. `wext_ranked` (types/Worlds.v) keeps the kind along ⊑, so every
+  world of a run from a ranked R is ranked already.
+
+Findings of the two Stage 3 forks (nothing copied into the tree yet).
+
+- P-Term, (S) half: proved in scratch, `lf_term_pm` with `term_msth`,
+  needing `pfree Σ`, which `p_term` already has. No typing rule changes.
+- P-Term, run half, (G1): `pvalid` asks P at every world the policy offers,
+  and the soup proof of (L1), (L2) needs the policy to offer the soup's
+  creation world. `mq_tau`'s `∃ W'` is a different world, and the join of
+  the two can be cyclic. Needed: a P-Soup theorem, a soup at world Ws over
+  Ψ with views above the counters of K gives `∀ n, Pm (Some N) n Ws Ψ T`.
+  It is P-Term generalised to soups of any shape. Estimate 2k to 4k lines,
+  plus the soup step lemmas at an interface (they fix Σ = ∅ today),
+  SoupOffer.v, the criterion case for an interface redex, and (L2), about
+  2.5k lines more.
+- P-Connect, run half: a composite run does not project to component runs
+  position by position. A link in p2 of a cut end renames p1's threads by
+  `csub`, a link of two cut ends fuses a channel of p1 so that one
+  composite step becomes two p1 offers, and maximality projects only through
+  fairness. Needed: invariance of `Runs` under renaming and fusion,
+  projection with index maps and an accumulated renaming, the composite
+  policy with a fallback, then (M1) to (M3) and the two descents. Estimate
+  3k to 5k lines.
+
+`lf_sems` stays the soup judgment until `lf_p_term` and `lf_p_connect` are
+proved for `PLF`. Switching it earlier would need Admitted.
