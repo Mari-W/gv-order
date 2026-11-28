@@ -24,7 +24,7 @@ with the components
   $\ty$ & type of the value \\
   $F$ & future of the term, a finite set of points \\
   \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$} \\
-  \lf{$N$} & \lf{bound on the tickets of the two ends of a channel}
+  \lf{$N$} & \lf{bound on the tickets of the two ends of a channel, the bound of the typing judgment}
 \end{tabular}
 \end{center}
 The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$ (\cref{app:syn-fends}). $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$.

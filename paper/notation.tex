@@ -115,8 +115,8 @@
 \DeclareRobustCommand{\pj}[4]{#1 \vdash_{#2} #3 : #4}
 
 % ------------------------------------------------------------------ relations
-\DeclareRobustCommand{\Vrel}[4]{V^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
-\DeclareRobustCommand{\Erel}[5]{E^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
+\DeclareRobustCommand{\Vrel}[4]{V^{#1\lf{,N}}_{#2}\llbracket #3 \vdash #4 \rrbracket}
+\DeclareRobustCommand{\Erel}[5]{E^{#1\lf{,N}}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
 \DeclareRobustCommand{\Prel}[4]{P^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
 % The counter component of E and V at kappa_L (def:counters): a shaded
 % bracket after the main one (\Ecomp), or the bracket alone (\Ecnt, \Vcnt).
