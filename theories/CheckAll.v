@@ -20,6 +20,7 @@ From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
+From GV Require Import examples.LFSemSpin.
 From GV Require Import algorithmic.Decide.
 
 (** types/Points.v *)
@@ -203,6 +204,10 @@ Print Assumptions opened_cons.
 Print Assumptions Tbad_not_cons.
 Print Assumptions sbv_deadlock_free.
 Print Assumptions sbv_rejected.
+(** examples/LFSemSpin.v: a dead arm that spins, lock free only in the relation *)
+Print Assumptions sp_lock_free.
+Print Assumptions sp_rejected.
+Print Assumptions sp_deadlock_free.
 (** examples/BranchExt.v: one world per arm of E-Case fails in the relation *)
 Print Assumptions bx_not_E.
 Print Assumptions bx_rejected.

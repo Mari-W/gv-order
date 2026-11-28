@@ -149,6 +149,7 @@ soup/SoupCompose.v
 soup/LFCompose.v
 soup/LFTyped.v
 soup/LFConnectN.v
+examples/LFSemSpin.v
 test/SoupNotations.v
 algorithmic/Annot.v
 algorithmic/Algo.v
