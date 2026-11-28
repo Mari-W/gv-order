@@ -103,6 +103,7 @@ lockfree/OpenPolicy.v
 lockfree/RunsOf.v
 lockfree/CStep.v
 lockfree/CRen.v
+lockfree/CBack.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
@@ -161,6 +162,7 @@ soup/SoupCompose.v
 soup/LFCompose.v
 soup/LFOpenAdequacy.v
 soup/PSoup.v
+soup/SoupOfferMsg.v
 soup/PLFConnect.v
 soup/LFTyped.v
 soup/LFConnectN.v
