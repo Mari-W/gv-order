@@ -1,6 +1,7 @@
 % Types, session types, bounds and active points. From map blocks
 % ty-grammar, ty-session, ty-heads, ty-payload. Duality, equivalence,
-% contractivity and the kinds of types are in the appendix.
+% contractivity and the kinds of types are in the appendix. The shaded box
+% of lock-free annotations is map block ty-ann.
 \begin{figure}[tb]
   \small
   \judghead{Types and session types}{\ty \quad \sty}
@@ -23,8 +24,17 @@
     & \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing
   \end{array}
   \]
+  \judghead{Lock-free annotations}{\lf{\sty_x^{a,m} \quad (\ty \arr{u}{l}[c]\, \tyB)^{a} \quad N}}
+  \begin{center}
+  \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
+    $\lf{\eo{} : \sty_x^{a,m}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$,} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
+    $\lf{(\ty \arr{u}{l}[c]\, \tyB)^{a}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{each} \lfw{captured} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$,} \lfw{and} \lfw{latent} \lfw{cost} \lfw{$c$} \lfw{of} \lfw{the} \lfw{body} \\
+    $\lf{N}$ & \lfw{bound} \lfw{on} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{a} \lfw{channel,} \lfw{$\tk(\eo{}) + \tk(\dual{\eo{}}) \leq N$} \\
+    $\lf{a, c, m, N \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - c = \infty$}
+  \end{tabular}
+  \end{center}
   \figrule
-  \Description{Grammar of types and session types, bounds, active points and payload instantiation.}
-  \caption{Types, under \cref{conv:lf}. A constraint $C$ is a finite or infinite set of facts, an arrow written without $u$ has $u = \bot$ and one without $l$ has $l = \top$, the upper point $u$ of a box is a point or $\bot$, the payload instantiation $\payload{\ty}{x}$ is for the binders $\bar\iota = \iota_0 \ldots \iota_{n-1}$ of the payload, and a payload mentions only its own point variables $\bar\iota$. $\unfold(\sty)$ is the head normal form of $\sty$. It unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable comes first. $\sty$ is contractive when in each $\tymu\tvar{}.\sty'$ inside $\sty$ each occurrence of $\tvar{}$ in $\sty'$ follows an action. Duality $\dual{S}$ and equivalence $S \approx S'$ are standard (\cref{app:ty-dual,app:ty-equiv}).}
+  \Description{Grammar of types and session types, bounds, active points and payload instantiation, and the lock-free annotations.}
+  \caption{Types, under \cref{conv:lf}. A constraint $C$ is a finite or infinite set of facts, an arrow written without $u$ has $u = \bot$ and one without $l$ has $l = \top$, the upper point $u$ of a box is a point or $\bot$, the payload instantiation $\payload{\ty}{x}$ is for the binders $\bar\iota = \iota_0 \ldots \iota_{n-1}$ of the payload, and a payload mentions only its own point variables $\bar\iota$. $\unfold(\sty)$ is the head normal form of $\sty$. It unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable comes first. $\sty$ is contractive when in each $\tymu\tvar{}.\sty'$ inside $\sty$ each occurrence of $\tvar{}$ in $\sty'$ follows an action. Duality $\dual{S}$ and equivalence $S \approx S'$ are standard (\cref{app:ty-dual,app:ty-equiv}). \lfw{$\sty \doteq \Skip$} \lfw{says} \lfw{that} \lfw{$\sty$} \lfw{unfolds} \lfw{to} \lfw{$\Skip$,} \lfw{so} \lfw{an} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left.}}
   \label{fig:types}
 \end{figure}

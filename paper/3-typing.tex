@@ -19,7 +19,7 @@
 
 \begin{convention}[Lock-free parts]
 \label{conv:lf}
-A shaded part $\lf{X}$ belongs to the lock-free instance at a finite bound $N$. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. A replacement $\lfalt{X}{Y}$ reads $X$ in the deadlock-free instance and $Y$ in the lock-free one. The shaded annotations are the credit $a$ and the tickets $m$ of an end type $\sty_x^{a,m}$ (\cref{fig:types}), a static lower bound on the counter of the end and its reset value, the credit $a$ and the latent cost $[c]$ of a closure, the cost $\varepsilon$ of a term and the bound $N$ (\cref{def:lf-ann}). $\ty - \varepsilon$ and $\lenv - \varepsilon$ lower each credit of $\ty$ or $\lenv$ by $\varepsilon$ and are partial (\cref{fig:typing-core}). Session subtyping $\sty \ssub \sty'$ is $\sty \approx \sty'$ except that a received payload may lose credit and a sent payload may gain credit (\cref{fig:typing-boxsub}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{def:ranked}).
+A shaded part $\lf{X}$ belongs to the lock-free instance at a finite bound $N$. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. A replacement $\lfalt{X}{Y}$ reads $X$ in the deadlock-free instance and $Y$ in the lock-free one. The shaded annotations are the credit $a$ and the tickets $m$ of an end type $\sty_x^{a,m}$ (\cref{fig:types}), a static lower bound on the counter of the end and its reset value, the credit $a$ and the latent cost $[c]$ of a closure, the cost $\varepsilon$ of a term and the bound $N$ (\cref{fig:types,def:judgment}). $\ty - \varepsilon$ and $\lenv - \varepsilon$ lower each credit of $\ty$ or $\lenv$ by $\varepsilon$ and are partial (\cref{fig:typing-core}). Session subtyping $\sty \ssub \sty'$ is $\sty \approx \sty'$ except that a received payload may lose credit and a sent payload may gain credit (\cref{fig:typing-boxsub}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{def:ranked}).
 \end{convention}
 
 \begin{convention}[Implicit premises]
@@ -164,7 +164,6 @@ The rules use the following conditions (\cref{fig:process-typing}).
   \item $\pfree\,\senv$ holds when $\senv$ never holds both ends of a channel.
   \item $\pairs^{\lf{N}}(\cTheta_B, C_0)$ holds when $\cTheta_B$ holds exactly the two ends of each channel in $C_0$, the restricted channels of the thread, at dual points with dual protocols\lf{,} \lfw{each} \lfw{end} \lfw{with} \lfw{credit} \lfw{equal} \lfw{to} \lfw{its} \lfw{tickets} \lfw{and} \lfw{the} \lfw{two} \lfw{tickets} \lfw{summing} \lfw{to} \lfw{at} \lfw{most} \lfw{$N$.}
   \item $\dual{\senv_C}$ holds the dual ends of $\senv_C$ at dual points with dual protocols\lf{,} \lfw{with} \lfw{credits} \lfw{and} \lfw{tickets} \lfw{of} \lfw{their} \lfw{own,} and $\proc_1 \cpar{\senv_C} \proc_2$ runs $\proc_1$ beside $\proc_2$, with their threads at disjoint names and their restricted channels disjoint from each other and from the channels of $\senv_1$, $\senv_2$ and $\senv_C$, and restricts the channels of $\senv_C$.
-  \item \lfw{$\tk(o)$} \lfw{is} \lfw{the} \lfw{number} \lfw{of} \lfw{tickets} \lfw{$m$} \lfw{of} \lfw{an} \lfw{end} \lfw{$o : \sty_x^{a,m}$.}
 \end{itemize}
 \end{definition}
 
