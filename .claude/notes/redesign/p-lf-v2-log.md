@@ -165,3 +165,40 @@ Findings of the two Stage 3 forks (nothing copied into the tree yet).
 
 `lf_sems` stays the soup judgment until `lf_p_term` and `lf_p_connect` are
 proved for `PLF`. Switching it earlier would need Admitted.
+
+## Stage 3, checkpoint 3.1 (commit 62a75e47)
+
+In the build, closed up to EM and FC: lockfree/OpenPolicy.v (`pgen`,
+`pm_tau_all`, `pm_send_all`, `pgen_ok`, `orun_P`: a run that follows a
+valid policy stays in P), lockfree/RunsOf.v (`runs_of_inv`: Runs from a
+causal invariant J), soup/PSoup.v (`pm_soup`, `pm_threads`: a soup gives P
+at mode Some N with its real counters as views, which closes G1 through
+`Pm_cle`), soup/LFOpenAdequacy.v (`lf_term_pm`, the (S) half of P-Term),
+soup/PLFConnect.v (`plf_connect_pm`, the (S) half of P-Connect).
+
+- (D12) The send clause of `ooffer` asks `∀ j, Vm κ (Some N) j W Ψout
+  (payload_at m U x) w`. Counterexample without it: at a sync across the
+  cut, p1's projected step is a send and p2's a receive, and p2's receive
+  needs its input in V at every level. A valid policy of p1 promises P
+  after the send and nothing about `Ψout`, so the projected trace is not a
+  run of p2.
+- (D13) A receive internalizes the channels whose two ends meet in the
+  receiver: `ooffer` takes K, `K = recv_back …` at a receive and ∅
+  otherwise, and the configuration after the offer is `(q'.1 ∪ K, q'.2)`.
+  Counterexample without it (both forks): a thread receives c⁺ and c⁻ of a
+  free channel in one message (D9), spawns a child with c⁻, and both close
+  c. `mrecv_env` drops both ends from Ψ while C keeps c out, so no close
+  step exists, both threads pend, nothing is starved and (L1) fails,
+  although Q-Recv continues at `(p'.1 ∪ recv_back …, p'.2)` and P accepts.
+- (D14, pending) `lf_p_connect` has no `tfree T` premise and
+  `sem_pm_connect` needs it, and `conn_of` needs `pfree` of each interface
+  and the restricted channels apart from it. The judgment will carry them:
+  `lf_sems := tfree T ∧ pfree Σ ∧ p.1 ## chans_of Σ ∧ ∀ R, wmodels R W →
+  wranked R → PLF …`. A change of the definition of lf_sems only. `p_term`
+  has all three, and the composite gets them from `lf_p_connect`'s premises.
+
+Remaining, by the forks' estimates: P-Term runs about 4k lines (soup step
+lemmas at an interface with mixed links, SoupOffer.v, instantiating
+`runs_of_inv`, (L1) and (L2)), P-Connect runs about 4k to 5k lines (inverting
+composite steps, projection with index maps and renaming, the cut invariant
+along a run, the composite policy, (M1) to (M3) and the descents).
