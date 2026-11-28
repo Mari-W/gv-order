@@ -288,13 +288,7 @@ Let every credit, cost and ticket in $\lenv$ and $\ty$ be $\infty$. Then $\cGamm
 \label{sec:lf-ranked}
 
 % PAR: consistent worlds become ranked worlds, ordinal ranks, well-founded | example: ex-milner | figure/rule: def:ranked, fig:world-example | map: w-world, w-wf, t-lf-wf
-\begin{definition}[Ranked worlds \rocq{swf} \rocq{wf}]
-\label{def:ranked}
-\begin{gather*}
-  \ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)
-\end{gather*}
-$\ranked\,W$ implies $\cons\,W$. At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where \cref{sec:typing,sec:relation} read $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
-\end{definition}
+$\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where the deadlock-free instance reads $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
 % PAR: the scheduler's world is ranked, ranks read the field label first | example: ex-milner | figure/rule: fig:world-example | map: t-lf-wf
 % PAR: they differ only on infinite worlds | example: ex-forkjoin | figure/rule: def:ranked | map: w-wf
 % PAR: new_ok_N, the new tree rankable | example: ex-gennew | figure/rule: E-New | map: r-new
