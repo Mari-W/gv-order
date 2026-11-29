@@ -55,3 +55,22 @@ Design fixes:
   Q-Recv holds vacuously, but fused with a matching send (or across a cut)
   the internal sync needs that decrement and Q-Tau fails. E's fspare gives it
   at P-Term.
+
+## Stage 2a in progress (scratch RX)
+
+X7 applied. compat/Fusion.v ported with general D at mode Some N, every case
+closed except the Q-Recv case `off_recv_some`. Prel_gfuse, Prel_fuse and
+Prel_rename keep their statements and are closed. New: `Pm_cup`, P at mode
+Some N is closed under raising credits within tickets; a self-close or a
+self-choice of the fused configuration fixes one decrement while p chooses
+one per level, so q takes the largest (`hlmax`) and `Pm_cup` lifts each
+level's choice to it.
+
+- (X8) A moved idle end stays within its tickets: in `hmove` and
+  `hsend_out`, `idle en.1.1 ∨ flt a' en.2.1` becomes `(idle en.1.1 ∧ fle a'
+  en.2.2) ∨ flt a' en.2.1`. Counterexample: thread i sends an idle end
+  e : Skip with entry (1,1) as payload of type `TSess Skip x 5 1`. V forces
+  Ψout's credit ≥ 5 > 1, which the old clause allowed for an idle end, the
+  receiver's Q-Recv asks `mwf Ψin` and is vacuous for every input V accepts,
+  and in the fused or connected configuration the receiver holds e with
+  credit ≤ 1 by hk_cap and nothing about its continuation is known.
