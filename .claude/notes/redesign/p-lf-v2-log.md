@@ -468,3 +468,49 @@ premise left, `cDesc` (the descents).
 - plf_connect now has two open premises, `cF2` (the composite policy meets
   F2; needs `comp` and the message lemmas to expose their witnesses) and
   `cDesc`.
+
+## Stage 3, checkpoint 3.8, and the author decision for P_Ξ (2026-11-29)
+
+State at this checkpoint, in the build, closed up to EM and FC: P-Term's run
+half (`lf_term_plf`), the spare unit in F2 (F-A; counterexample: a fused pair
+in side a after b links its two cut ends, e loops through c1 → c2 over an
+internal channel at annotation 0, side a sees ē as an interface end between
+the send and the receive, and ftick 0 = 0 lets this go forever), `cF2_holds`,
+and `plf_connect` with one premise, `cDesc`.
+
+`cDesc` is false as the run clauses stand (run 11). CE3, internal juggling:
+a closed composite with ΣC = {o, ō}, side a is the typed `close o`, side b
+passes ō between two of its threads over an internal channel forever and
+never acts on it. Side b is in P_LF (internal syncs keep the interface, P-Ready
+is vacuous for a thread that never stabilizes, F2 says nothing without sends,
+`neglect` fails because ō moves at every step). The composite with the empty
+interface is not lock-free. CE1: a side bounces or relinks the partner of a
+starved thread's end once and the end comes back at another point, so the
+rank descent fails. CE2: an internal link replaces the partner of the waited
+end by a fresh end whose counter starts over, so the crossing measure resets.
+
+Author decision, 2026-11-29: the run-based P_LF is replaced by P_Ξ, ghost
+held ends Ξ inside P at mode Some N, the update `hnext` with the strict
+decrease `hdec`, per-thread readiness `hready`, generic adequacy through
+lockfree/Criterion.v. Design in .claude/notes/redesign/p-xi-design.md
+(copied from the main checkout with lf-ranking-clause.md). Ordinal counters:
+no. Implementation on branch p-xi from this checkpoint. The stage-3 files of
+p-lf-v2 stay in its history.
+
+Stage-3 work reusable for P_Ξ, per step:
+- soup/OSoupStep.v, OSoupSync.v, OSoupLink.v: the soup across τ steps at an
+  interface, mixed links included; they show `own_next` meets the actor's
+  decrement, the message, creation, spawn and link cases of `hnext`.
+- soup/PSoup.v: `kfull`, `pm_soup`, `pm_threads`, the base of `pm_soup'`.
+- soup/OLocal.v, OCriterion.v: the LFLocal facts over an interface and the
+  criterion guarded by interface waits; the closed criterion is what
+  adequacy uses, so these serve as templates only.
+- lockfree/CCut.v, CMsg.v, CMsg2.v: `cutinv` is the shape of P-Held across
+  the cut (disjoint images, paired ends with dual points and `mpair`, caps),
+  to read for the P-Connect cases of `sem_pm_connect` on Ξ1 ∪ Ξ2.
+- lockfree/CBack.v, CRen.v: istep along injective renamings and fusions,
+  possibly useful for `Pm_relabel` and the `kmapr (csub …)` link case.
+Not reusable: OpenRun.v, OpenPolicy.v, RunsOf.v, RunsSeq.v, CStep.v,
+CSplit.v, CJinv.v, CComp.v, CPm.v, CKc.v, CRun.v, CSide.v, CF2.v, CBounce.v,
+CDesc.v, soup/Open*.v, OTermL*.v, SoupOffer*.v, LFOpenAdequacy.v,
+PLFConnect*.v (runs, policies, projection, descents).

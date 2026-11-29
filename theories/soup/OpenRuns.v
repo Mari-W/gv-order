@@ -296,7 +296,8 @@ Section assemble.
   Context (Hsnd : ∀ Ψ W a A U i o v q', oinv N T Ψ W a A U → istep (s_q a) (EvOffer i (SSend o v)) q' →
     ∃ Ψ' K' X', ooffer_x live (Some N) (s_q a).1 (SSend o v) Ψ W Ψ' W ∅ X' ∧ osuccK a (Some (EvOffer i (SSend o v))) K' ∧
       (∃ A' U', oinv N T Ψ' W (LFState q' K' W) A' U') ∧
-      (∀ e en, X' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 (ftick h.(h_ctr))) ∧
+      (∀ e en, X' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 (ftick h.(h_ctr)) ∧
+         (idle en.1.1 ∨ fle (Some 1) h.(h_ctr))) ∧
       ∀ e en, ech e ∈ (s_q a).1 → Ψ' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 h.(h_ctr)).
   Context (Hoff : ∀ Ψ W a A U i σ q' Kc Ψ' W' X, oinv N T Ψ W a A U → istep (s_q a) (EvOffer i σ) q' →
     ooffer_x live (Some N) (s_q a).1 σ Ψ W Ψ' W' Kc X → (∀ o v, σ ≠ SSend o v) →
@@ -432,8 +433,9 @@ Section assemble.
           intros m Hm. simpl. split; [done|]. by rewrite decide_False by lia. }
         pose proof (Hh k (le_n k)) as Hk. split.
         * intros He en' HXk. simpl in HXk. rewrite decide_True in HXk by done.
-          destruct (HX' e en' HXk) as (h & Hh0 & L).
-          eapply fle_trans; [exact L|]. apply fle_ftick. exact (Hk e j f h Hq' Hh0).
+          destruct (HX' e en' HXk) as (h & Hh0 & L & Hsp). pose proof (Hk e j f h Hq' Hh0) as Lf. split.
+          -- eapply fle_trans; [exact L|]. apply fle_ftick. exact Lf.
+          -- destruct Hsp as [Hid|Hsp]; [by left|right]. exact (fle_trans _ _ _ Hsp Lf).
         * intros He en' HΨk. pose proof Hq' as (Hjk & _ & Hres & _).
           destruct (HΨ' e en' ltac:(rewrite ost_q; apply Hres; lia) HΨk) as (h & Hh0 & L).
           eapply fle_trans; [exact L|]. exact (Hk e j f h Hq' Hh0).

@@ -130,11 +130,14 @@ Definition quiet (ρ : orun) (j k : nat) (e : cend) (f : fuel) : Prop :=
 
 (** At a send at k with the interface Ψ' after it, every quiet end e of
     counter f that leaves gets at most one unit below f in the payload
-    environment, and every quiet end that joins the interface (its dual
-    end leaves) gets at most f. *)
+    environment, and f has a unit to spare unless e is idle there (the
+    hand-over of a quiet end, as of an interface end ([mhop]), needs a
+    spare unit: without it a fused pair could bounce an end forever at
+    counter 0); every quiet end that joins the interface (its dual end
+    leaves) gets at most f. *)
 Definition f2 (ρ : orun) (k : nat) (Ψ' : menv) : Prop :=
   ∀ i o v e j f, or_l ρ k = Some (EvOffer i (SSend o v)) → quiet ρ j k e f →
-    (e ∈ fends v → ∀ en, or_X ρ k !! e = Some en → fle en.2.1 (ftick f)) ∧
+    (e ∈ fends v → ∀ en, or_X ρ k !! e = Some en → fle en.2.1 (ftick f) ∧ (idle en.1.1 ∨ fle (Some 1) f)) ∧
     (e ∉ fends v → ∀ en, Ψ' !! e = Some en → fle en.2.1 f).
 
 Section open.

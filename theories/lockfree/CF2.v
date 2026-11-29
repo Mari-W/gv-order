@@ -28,6 +28,13 @@ Proof. unfold ftick, fsub. destruct f as [k|]; simpl; [lia|done]. Qed.
 
 (** ** The bound of a side end along an open run *)
 
+(** The bound of an end that moves at a send: one unit below f, and a
+    unit to spare at f unless the end is idle ([f2], [mhop]). *)
+Definition fsp (en : mentry) (f : fuel) : Prop := fle en.2.1 (ftick f) ∧ (idle en.1.1 ∨ fle (Some 1) f).
+
+Lemma fsp_le en f : fsp en f → fle en.2.1 (ftick f).
+Proof. by intros [H _]. Qed.
+
 Definition sb (ρ : orun) (k : nat) (y : cend) (f : fuel) : Prop :=
   (∃ en, or_Ψ ρ k !! y = Some en ∧ fle en.2.1 f ∧ ech y ∉ (or_q ρ k).1) ∨
   (∃ j fs, quiet ρ j k y fs ∧ fle fs f).
@@ -100,7 +107,7 @@ Section sb_step.
     (∀ ev, OpenRun.or_l ρ k = Some ev → ev_tau ev → y ∈ dom Ψ' → ech y ∉ q'.1) →
     ech y ∉ lsubj (OpenRun.or_l ρ k) → sb ρ k y f →
     (∃ i o v, OpenRun.or_l ρ k = Some (EvOffer i (SSend o v)) ∧ y ∈ fends v ∧
-       ∀ en, X !! y = Some en → fle en.2.1 (ftick f)) ∨
+       ∀ en, X !! y = Some en → fsp en f) ∨
     ((∀ i o v, OpenRun.or_l ρ k = Some (EvOffer i (SSend o v)) → y ∉ fends v) ∧ sb ρ (S k) y f).
   Proof.
     intros Hτf Hns Hsb.
@@ -134,8 +141,16 @@ Section sb_step.
           rewrite Hdel in Hd. apply lookup_union_Some_raw in Hd as [Hv|[Hv Hr]].
           -- left. exists i, o, v. split_and!; [done| |].
              ++ rewrite <-Hdx. apply Hdx'. left. by eapply elem_of_dom_2.
-             ++ intros en' Hx. destruct Hhop as [_ Hh]. destruct (Hh y en en' Hv Hx) as [Hc _].
-                eapply fle_trans; [exact Hc|]. by apply fle_ftick.
+             ++ intros en' Hx. destruct Hhop as [Hsp Hh]. destruct (Hh y en en' Hv Hx) as [Hc _]. split.
+                ** eapply fle_trans; [exact Hc|]. by apply fle_ftick.
+                ** assert (en'.1 = en.1) as E1.
+                   { assert (mproj X !! y = Some en'.1) as G by (by rewrite lookup_mproj, Hx).
+                     rewrite Hpo in G. apply lookup_union_Some_raw in G as [G|[G _]]; rewrite lookup_mproj, Hv in G;
+                       [by injection G|discriminate]. }
+                   assert (Hd : idle en.1.1 ∨ ¬ idle en.1.1) by (unfold idle; destruct (unfoldS en.1.1); (by left) || (right; discriminate)).
+                   destruct Hd as [Hid|Hid]; [left; by rewrite E1|right].
+                   eapply fle_trans; [|exact H2]. apply (Hsp y en.2); [by eapply elem_of_dom_2|by unfold mctr; rewrite lookup_fmap, Hv|].
+                   intros (S' & HSp & Hi'). unfold mpen in HSp. rewrite lookup_fmap, Hv in HSp. injection HSp as <-. done.
           -- right. split.
              ++ intros i' o' v' E. rewrite Hl in E. injection E as <- <- <-. intros Hyv.
                 rewrite <-Hdx in Hyv. apply Hdx' in Hyv as [Hyv|Hyv]; [by apply (elem_of_dom_2 _ _ _) in Hr; apply not_elem_of_dom in Hv|].
@@ -145,7 +160,9 @@ Section sb_step.
         * pose proof (quiet_in _ _ _ _ _ Hq) as Hyq.
           destruct (decide (y ∈ fends v)) as [Hyv|Hyv].
           -- left. exists i, o, v. split_and!; [done|done|]. intros en Hx.
-             destruct (Hf2 i o v y j fs Hl Hq) as [Hf _]. eapply fle_trans; [by apply Hf|]. by apply fle_ftick.
+             destruct (Hf2 i o v y j fs Hl Hq) as [Hf _]. destruct (Hf Hyv en Hx) as [L1 L2]. split.
+             ++ eapply fle_trans; [exact L1|]. by apply fle_ftick.
+             ++ destruct L2 as [L2|L2]; [by left|right]. by eapply fle_trans.
           -- right. split; [intros i' o' v' E; rewrite Hl in E; by injection E as <- <- <-|].
              destruct (decide (edual y ∈ fends v)) as [Hdv|Hdv].
              ++ assert (edual y ∈ dom Θe) as HdΘ by (apply HΘ; rewrite ech_edual; done).
@@ -450,7 +467,7 @@ Section side_tr.
   Lemma side_send1 i o w Xs q1 Ψ1 y f :
     hok κ N R Ψ0 p0 Af (H' [RSend i o w Xs q1 Ψ1]) q1 Ψ1 W' → ech y ∉ ev_subj (EvOffer i (SSend o w)) →
     sb (hrun H q Ψ W) (length H) y f →
-    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fle en.2.1 (ftick f)) ∨
+    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fsp en f) ∨
     (y ∉ fends w ∧ sb (ρ' [RSend i o w Xs q1 Ψ1]) (length (H' [RSend i o w Xs q1 Ψ1])) y f).
   Proof.
     intros Hh Hns Hsb.
@@ -499,7 +516,7 @@ Section side_tr.
     hok κ N R Ψ0 p0 Af (H' (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: [])) q2 Ψ2 W' →
     (ech y ∉ ev_subj (EvOffer i (SSend o w)) → ech y ∉ ev_subj (EvOffer j (SRecv ob wb)) →
       sb (hrun H q Ψ W) (length H) y f →
-      (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fle en.2.1 (ftick f)) ∨
+      (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fsp en f) ∨
       sb (ρ' (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: [])) (length (H' (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: []))) y f) ∧
     (∀ en, Xr !! y = Some en → fle en.2.1 f →
       sb (ρ' (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: [])) (length (H' (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: []))) y f).
@@ -572,7 +589,7 @@ Section core_side.
 
   Lemma core_send1 i o w Xs q1 Ψ1 y e f : spost κ N T R Ψ0 p0 Af W W' h h' H q Ψ [RSend i o w Xs q1 Ψ1] ev →
     h y = e → ech e ∉ ev_subj ev → sb (hrun H q Ψ W) (length H) y f →
-    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fle en.2.1 (ftick f)) ∨
+    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fsp en f) ∨
     (y ∉ fends w ∧ h' y = e ∧ sb (post [RSend i o w Xs q1 Ψ1]) (postn [RSend i o w Xs q1 Ψ1]) y f).
   Proof.
     intros Hs E He Hsb. destruct (rep_ok _ y e f Hs E He Hsb) as [E' Hns].
@@ -594,7 +611,7 @@ Section core_side.
   Lemma core_two_a i o w Xs q1 Ψ1 j ob wb Xr q2 Ψ2 y e f :
     spost κ N T R Ψ0 p0 Af W W' h h' H q Ψ (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: []) ev →
     h y = e → ech e ∉ ev_subj ev → sb (hrun H q Ψ W) (length H) y f →
-    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fle en.2.1 (ftick f)) ∨
+    (y ∈ fends w ∧ ∃ en, Xs !! y = Some en ∧ fsp en f) ∨
     (h' y = e ∧ sb (post (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: []))
       (postn (RSend i o w Xs q1 Ψ1 :: ROff j (SRecv ob wb) Xr q2 Ψ2 :: [])) y f).
   Proof.
@@ -671,7 +688,7 @@ Section core.
           as [(Hyw & en & Hx & Hle)|(_ & E' & Hs')]; [|left; by exists y].
         right. destruct (Hfl y en Hx) as (y' & Ey' & Hy'). exists y'. split; [by rewrite Ey'|].
         apply (core_recv1 κ N Tt R Ψt0 pt Aft Hrt W W' ht ht' Ht qt Ψt ev j ob wb Xr q2 Ψ2 y' e f Spt).
-        right. exists en. split; [done|]. eapply fle_trans; [exact Hle|apply ftick_le].
+        right. exists en. split; [done|]. eapply fle_trans; [exact (fsp_le _ _ Hle)|apply ftick_le].
       + right. exists y. split; [by destruct (rep_ok κ N Tt R Ψt0 pt Aft W W' ht ht' Ht qt Ψt ev _ y e f Spt E He Hsb)|].
         apply (core_recv1 κ N Tt R Ψt0 pt Aft Hrt W W' ht ht' Ht qt Ψt ev j ob wb Xr q2 Ψ2 y e f Spt). by left.
     - (* a message on a fused pair *)
@@ -680,7 +697,7 @@ Section core.
         as [(Hyw & en & Hx & Hle)|(E' & Hs')]; [|by exists y].
       destruct (Hfl y en Hx) as (y' & Ey' & Hy'). exists y'. split; [by rewrite Ey'|].
       apply (core_two_b κ N Tu R Ψu0 pu Afu Hru W W' hu hu' Hu qu Ψu ev i o w Xs q1 Ψ1 j ob wb Xr q2 Ψ2 y' f en Spu Hy').
-      eapply fle_trans; [exact Hle|apply ftick_le].
+      eapply fle_trans; [exact (fsp_le _ _ Hle)|apply ftick_le].
     - (* a receive from the outside *)
       destruct Hpre as [(y & E & Hsb)|Hb]; [|right; by apply core_nil_t].
       left. exists y. split; [by destruct (rep_ok κ N Tu R Ψu0 pu Afu W W' hu hu' Hu qu Ψu ev _ y e f Spu E He Hsb)|].
@@ -724,7 +741,7 @@ Section core_final.
     (∀ x y, held (qt' rt) (Ψt' rt) x → held (qt' rt) (Ψt' rt) y → ht' x = ht' y → x = y) →
     (∀ x y, held (qu' ru) (Ψu' ru) x → held (qt' rt) (Ψt' rt) y → hu' x ≠ ht' y) →
     ech e ∉ ev_subj ev → sbs hu Hu qu Ψu W e f ∨ sbs ht Ht qt Ψt W e f →
-    (∀ en, X !! e = Some en → fle en.2.1 (ftick f)) ∧
+    (∀ en, X !! e = Some en → fsp en f) ∧
     (e ∉ fends v → ∀ en, (∃ z, (hu' z = e ∧ Ψu' ru !! z = Some en) ∨ (ht' z = e ∧ Ψt' rt !! z = Some en)) → fle en.2.1 f).
   Proof.
     intros Spu Spt Hfl -> Uu Uut Uu' Ut' Uut' He Hpre.

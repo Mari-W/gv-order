@@ -177,6 +177,21 @@ Section send.
       split; [by apply fle_ftick|done].
   Qed.
 
+  (** F2's spare unit: a moved end that is not idle has real counter at
+      least 1 (F-Tick's [fspare] on the hand-over). *)
+  Lemma s_spare : fspare (mpen (kenv A K i)) (mctr (kenv A K i)) Mv →
+    ∀ p en, sΨout !! p = Some en → ∃ hp, K !! p = Some hp ∧ (idle en.1.1 ∨ fle (Some 1) hp.(h_ctr)).
+  Proof.
+    intros Hsp p en Hp. apply lk_out in Hp as [HpM (hp & sx & Hk & HA & ->)]. exists hp. split; [done|].
+    destruct (HMK p HpM) as (hp' & Hk' & Ht). rewrite Hk in Hk'. injection Hk' as <-.
+    assert (kenv A K i !! p = Some (sx, hctr hp)) as Hke.
+    { apply lookup_kenv. split; [apply lookup_kres; split; [done|by exists hp]|apply lookup_ctrs; by exists hp]. }
+    assert (Hd : idle sx.1 ∨ ¬ idle sx.1) by (unfold idle; destruct (unfoldS sx.1); (by left) || (right; discriminate)).
+    destruct Hd as [Hid|Hid]; [by left|right].
+    apply (Hsp p (hctr hp) HpM ltac:(by rewrite lookup_mctr, Hke)).
+    intros (S' & HS & Hidle). rewrite lookup_mpen, Hke in HS. injection HS as <-. done.
+  Qed.
+
   Lemma s_mext : mext (Some N) sΘe sΨout sΨe.
   Proof.
     intros p en en' Hp H1 H2. apply s_Θe_dom in Hp as [HpM HpC].
@@ -328,7 +343,8 @@ Theorem osnd_all N T Ψ W a A U i o w q' :
   oinv N T Ψ W a A U → istep (s_q a) (EvOffer i (SSend o w)) q' →
   ∃ Ψ' K' X', ooffer_x live (Some N) (s_q a).1 (SSend o w) Ψ W Ψ' W ∅ X' ∧ osuccK a (Some (EvOffer i (SSend o w))) K' ∧
     (∃ A' U', oinv N T Ψ' W (LFState q' K' W) A' U') ∧
-    (∀ e en, X' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 (ftick h.(h_ctr))) ∧
+    (∀ e en, X' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 (ftick h.(h_ctr)) ∧
+       (idle en.1.1 ∨ fle (Some 1) h.(h_ctr))) ∧
     ∀ e en, ech e ∈ (s_q a).1 → Ψ' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 h.(h_ctr).
 Proof.
   destruct a as [[C M] K Ws]. simpl. intros Hi Hstep.
@@ -373,8 +389,10 @@ Proof.
       eapply soup_invk_setW. exact Hs'.
     + eapply uok_upd; [by eexists|exact (proj1 (proj2 Hi))].
     + simpl. rewrite Hx. exact (s_ostat N T Ψ W C M K Ws A U Hi i o Mv HoM Hc _ fm HΨo h HKo S _ _ _ W).
-  - intros e0 en He0. apply (lk_out K A i Mv HMi) in He0 as [_ (hp & sx & Hk & _ & ->)].
-    exists hp. split; [done|]. simpl. apply fle_refl.
+  - intros e0 en He0.
+    destruct (s_spare K A i Mv HMi Hsp e0 en He0) as (hp0 & Hk0 & Hsp0).
+    apply (lk_out K A i Mv HMi) in He0 as [_ (hp & sx & Hk & _ & ->)]. rewrite Hk in Hk0. injection Hk0 as <-.
+    exists hp. split; [done|]. split; [simpl; apply fle_refl|exact Hsp0].
   - intros e0 en Hc0 He0. simpl in Hc0. unfold Ψ' in He0. rewrite lookup_insert_ne in He0 by (intros ->; done).
     apply lookup_union_Some_raw in He0 as [He0|[_ He0]].
     + unfold sΨr in He0. apply lookup_mrem_Some in He0 as [He0 _]. apply lookup_delete_Some in He0 as [_ He0].
