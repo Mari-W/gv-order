@@ -393,3 +393,46 @@ through `Pm_fuse` and `sem_pm_connect`. Side interfaces stay `pfree`
   strays at an internal link. Estimate 1.5k to 2.5k lines, semantic, keeps
   the judgment. Taken under the instruction to continue, (a) stays the
   author's shortcut.
+
+## Stage 3, checkpoint 3.6
+
+In the build: the stray-aware projection (Issue S closed without a
+condition on free ends: side maps injective on restricted channels only,
+inert channels never representatives, a renaming of the other side's inert
+ends at an internal link), `kcover`, side runs as limits with fairness and
+the run clauses (`side_runs`), the composite policy (`plf_connect_runs_of`
+from `runs_of_seq`), and `plf_connect` (soup/PLFConnectR.v) with one
+premise left, `cDesc` (the descents).
+
+- (D21, Bounce) `cDesc` is false for the run clauses as they stand, so
+  `plf_connect` without it is false. Counterexample (closed composite,
+  Σ1 = Σ2 = ∅, N = 3): ΣC = {o, c : μX.?(S^{1,2}).X, c' : μX.!(S^{2,2}).X},
+  η(o) = (1,1), η(ō) = (2,2). Side a: t has its redex on o, s_a loops
+  `x ← recv c; send x on c'`. Side b: s_b loops `send ō on c̄; ō ← recv c̄'`.
+  b sends ō with a hop (view 2 to 1), a receives it while holding o, so the
+  channel becomes restricted in a, a extrudes ō at a fresh view 2 (Q-Send
+  asks only `mext` and `mwf` of an extruded restricted end), b receives it
+  at view 2, and so on forever. Each side is in P_LF (side b typed, side a
+  the bounce component up to a payload annotation the run clauses do not
+  read). The composite has the empty interface and t pends forever in a
+  fair run. Per-move conditions checked in lockfree/CBounce.v. In typed
+  code the real counter of ō drops at every crossing, and P forgets it when
+  the channel turns internal.
+  Fix taken, F2: a guarantee in the run data. When a send extrudes an end e
+  whose channel became restricted at a receive of e with view f_in, and no
+  event since had e or ē as subject, the policy's view of e is at most
+  `ftick f_in`. It lives in the send case of `ostep` and in `pvalid` for
+  prefixes that follow the policy. P-Term proves it from the soup's real
+  counters, and with it each crossing of ō lowers its view, which gives
+  (M1). Rejected for now, F1: P keeps ghost views of channels that turned
+  internal and Q-Send bounds the extruded view by them. Cleaner, but it
+  changes the relation and the whole compat/ port.
+- Judgment switch, prepared in scratch (RS): lf_sems as planned (D14, D19).
+  Two statement changes beyond those allowed came up. (1) `lf_p_connect`
+  needs EM and FC (the composite policy chooses by FC, splits by EM). Taken:
+  the PLF conjunct of lf_sems is guarded, `excluded_middle →
+  functional_choice → ∀ R, …`, which changes only the definition and keeps
+  every statement. (2) `lf_p_term`, `lf_p_term_gen` need `pfree Σ`, which
+  the judgment now carries and P-Term's soup needs (`st_free`). The typing
+  rule `p_term` has it, so `lf_fundamental` is unaffected, but the two
+  semantic lemmas gain a premise. Open for the author.
