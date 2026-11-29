@@ -104,6 +104,7 @@ lockfree/RunsOf.v
 lockfree/CStep.v
 lockfree/CRen.v
 lockfree/CBack.v
+lockfree/CSplit.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
@@ -163,6 +164,14 @@ soup/LFCompose.v
 soup/LFOpenAdequacy.v
 soup/PSoup.v
 soup/SoupOfferMsg.v
+soup/OpenInv.v
+soup/OpenRuns.v
+soup/OpenOffer.v
+soup/OpenInit.v
+soup/OpenTau.v
+soup/OpenSend.v
+soup/OpenTerm.v
+soup/OpenRunFacts.v
 soup/PLFConnect.v
 soup/LFTyped.v
 soup/LFConnectN.v

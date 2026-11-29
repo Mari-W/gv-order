@@ -13,15 +13,17 @@
     at every level), the environment may grow the world. A stuck
     configuration may stutter while its offers stay pending.
 
-    Two predicates read the run: [starve ρ o k] (from k on, o stays in the
-    interface, some thread has its redex on o and no event acts on o) and
-    [neglect ρ o k] (the same, no thread has its redex on o). The run
-    clauses:
+    Two predicates read the run: [tstarve ρ t k] (from k on, thread t
+    takes part in no event, has its redex on some end, and that end is an
+    interface end infinitely often) and [neglect ρ o k] (from k on, o stays
+    in the interface, no thread has its redex on o and no event acts on o).
+    The run clauses:
 
-      (L1) if no interface end is ever starved, every pending thread takes
-           part in an event later;
+      (L1) if no thread is ever starved, every pending thread takes part in
+           an event later;
       (L2) a neglected non-idle interface end o at point y is matched by a
-           starved interface end at a point below y‾ in the trace world.
+           starved thread waiting on an interface end at a point below y‾
+           in the trace world.
 
     [Runs] asks a causal, total and valid creation policy such that every
     open-fair open run following it satisfies (L1) and (L2). The lock-free
@@ -48,6 +50,10 @@ Definition ev_acts (ev : event) (o : cend) : Prop :=
 
 Definition lacts (l : option event) (o : cend) : Prop :=
   match l with Some ev => ev_acts ev o | None => False end.
+
+(** Thread t has its redex on o. *)
+Definition waits (q : config) (t : nat) (o : cend) : Prop :=
+  ∃ e σ e', q.2 !! t = Some e ∧ tstep e (LSess σ) e' ∧ o ∈ sends σ.
 
 (** Some thread has its redex on o. *)
 Definition redex_on (q : config) (o : cend) : Prop :=
@@ -136,15 +142,25 @@ Section open.
     (∀ j, k ≤ j → redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o) ∧
     (∀ j, k ≤ j → ∃ j', j ≤ j' ∧ o ∈ dom (or_Ψ ρ j')).
 
+  (** Thread t is starved from k (Fix T): from k on it takes part in no
+      event and has its redex on some end, and infinitely often that end
+      is an interface end. The end may change its name along the run: a
+      link of the dual end with an interface end renames it ([csub]), and
+      a receive of the dual end makes it internal again. *)
+  Definition tstarve (ρ : orun) (t : nat) (k : nat) : Prop :=
+    (∀ j, k ≤ j → t ∉ lparts (or_l ρ j) ∧ ∃ o, waits (or_q ρ j) t o) ∧
+    (∀ j, k ≤ j → ∃ j' o, j ≤ j' ∧ waits (or_q ρ j') t o ∧ o ∈ dom (or_Ψ ρ j')).
+
   Definition neglect (ρ : orun) (o : cend) (k : nat) : Prop :=
     ∀ j, k ≤ j → o ∈ dom (or_Ψ ρ j) ∧ ¬ redex_on (or_q ρ j) o ∧ ¬ lacts (or_l ρ j) o.
 
   Definition rl1 (ρ : orun) : Prop :=
-    (∀ o k, ¬ starve ρ o k) → ∀ i t, pend (or_q ρ i) t → ∃ j, i ≤ j ∧ t ∈ lparts (or_l ρ j).
+    (∀ t k, ¬ tstarve ρ t k) → ∀ i t, pend (or_q ρ i) t → ∃ j, i ≤ j ∧ t ∈ lparts (or_l ρ j).
 
   Definition rl2 (ρ : orun) : Prop :=
     ∀ k o S y fm, or_Ψ ρ k !! o = Some ((S, y), fm) → ¬ idle S → neglect ρ o k →
-      ∃ o' k' S' x fm', or_Ψ ρ k' !! o' = Some ((S', x), fm') ∧ starve ρ o' k' ∧ or_W ρ k' ⊢ x ≺ pt_dual y.
+      ∃ t o' k' S' x fm', tstarve ρ t k' ∧ waits (or_q ρ k') t o' ∧ or_Ψ ρ k' !! o' = Some ((S', x), fm') ∧
+        or_W ρ k' ⊢ x ≺ pt_dual y.
 
   (** The policy offers a choice after every τ step and every send of a
       component in P, and every choice it offers keeps P. *)
@@ -311,6 +327,6 @@ Section plf_adequacy.
     assert (orun_of κ N A R ∅ p ρ) as Hρ.
     { split_and!; [done|done|done|intros k; apply Hrun|intros k; apply Hrun]. }
     destruct (HR ρ Hρ Hfair) as [HL1 _].
-    intros i t Hp. apply (HL1 ltac:(intros o k [_ Hs]; destruct (Hs k (le_n k)) as (j' & _ & Ho); simpl in Ho; set_solver) i t Hp).
+    intros i t Hp. apply (HL1 ltac:(intros t' k [_ Hs]; destruct (Hs k (le_n k)) as (j' & o & _ & _ & Ho); simpl in Ho; set_solver) i t Hp).
   Qed.
 End plf_adequacy.

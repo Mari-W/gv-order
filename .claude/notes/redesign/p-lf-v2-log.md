@@ -252,3 +252,55 @@ half done (select, branch, close, link; receive and send remain).
     internal to p1 for good, where p1's own (L1) applies.
   `plf_adequacy` keeps its proof up to the destructuring (at Ψ = ∅ no end
   is ever an interface end).
+
+## Stage 3, checkpoint 3.3
+
+In the build, closed up to EM and FC.
+
+- P-Term, items 2 and 3 (soup/SoupOfferMsg.v, soup/OpenInv.v, OpenRuns.v,
+  OpenOffer.v, OpenInit.v, OpenTau.v, OpenSend.v, OpenTerm.v,
+  OpenRunFacts.v). The open soup invariant `oinv` (one A and U for all
+  levels, the views of Ψ exactly the held ends outside C with real counter
+  ≤ view) gives P at every level (`oinv_pm`) and is kept along every τ step,
+  offer and send. `runs_of_oinv` instantiates `runs_of_inv`. The run half of
+  P-Term is reduced to (L1) and (L2) along runs that carry soup states:
+  `lf_term_runs_of`, `lf_term_plf_of` take the premises of `lf_p_term_gen`,
+  `pfree Σ`, and `oruns_inv` (item 4), and give `Runs`, `PLF` at
+  `tkmenv (tenv_ofk η Σ)`.
+- P-Connect, items 1 and 2 (lockfree/CStep.v, CRen.v, CBack.v, CSplit.v).
+  A composite step at a projection gives component moves (`csplit_step`,
+  four kinds: local, two offers of a fused channel, cross-cut sync, link of
+  a cut end with renaming). Each side's map only needs injectivity on its
+  restricted channels, and a factorisation into an injective renaming and a
+  fusion is built afresh at each step (`factor`).
+
+- (D17, Fix T) Starvation is a property of a thread, not of an end:
+  `waits q t o` (thread t has its redex on o), `tstarve ρ t k` (from k on t
+  takes part in no event and waits on some end, and infinitely often the end
+  it waits on is an interface end). (L1) asks no thread to be starved,
+  (L2) concludes a starved thread waiting on an interface end below ȳ.
+  Counterexample to D15 (P-Term successor): t waits on the interface end
+  q0, s loops `p ← recv a; q ← recv a; link p q`. The environment sends p_n,
+  the partner of t's current end q_n (`recv_back` makes q_n's channel
+  internal), then a fresh interface end q_{n+1}, and s links p_n with q_{n+1}.
+  That mixed link renames t's end from q_n to q_{n+1} by `csub`. With N = 2
+  and views p at (1,1), q at (2,2), every lok, mixfit, mrecv_ok and D16
+  condition holds forever. The run is open-fair, every fixed end is an
+  interface end only finitely often, so no end is starved in the D15 sense,
+  t pends forever, and (L1) fails for a component P-Term accepts. In a closed
+  composite each relink lowers the tickets (`lgt_tsum_lt`, M2), so the
+  renaming chain is finite, and from then on the end t waits on has a fixed
+  name. `tstarve` follows the thread across renamings. `starve` stays
+  defined and unused. `plf_adequacy` changed by one line.
+- Item 3 of P-Connect needs a fused part ΨF per side in the cut invariant:
+  `conn` asks `pfree ΣC` and `cut_dual`, so both ends of one composite
+  channel in one side's interface cannot sit in the cut. The safety proof
+  fuses the component (`Pm_gfuse`), a run in the component's own names
+  cannot, so the run proof carries ΨF with `mpair` between its two entries.
+
+Remaining: P-Term item 4, (L1) by the closed criterion from the point where
+a never-acting thread waits only on internal ends (`no_tstarve_internal`),
+about 1.2k to 1.8k lines, and (L2), 600 to 900. P-Connect items 3 (cut
+invariant, 1.5k to 2.5k), 2c (trace, index maps, 400 to 700), 4 (composite
+policy, 500), 5 (fairness, (M1) to (M3), the descents, no redex on an idle
+end, 1.5k to 2k).
