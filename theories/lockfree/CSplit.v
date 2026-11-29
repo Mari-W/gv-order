@@ -52,11 +52,17 @@ Proof. intros Hh. apply (live_cmap h q Hh). Qed.
 (** ** Factoring a renaming into a fusion after an injective renaming *)
 
 Section factor.
-  Context (g : cend → cend) (Hg : dcomm g) (L Cr X : gset chan)
+  (** P: preferred representatives (the channels of the side interface). *)
+  Context (g : cend → cend) (Hg : dcomm g) (L Cr X P : gset chan)
     (Hr : ∀ c c', c ∈ Cr → c' ∈ L → gch g c = gch g c' → c = c').
 
+  Local Definition before (c' c : chan) : Prop :=
+    (c' ∈ P ∧ c ∉ P) ∨ ((c' ∈ P ↔ c ∈ P) ∧ (encode c' < encode c)%positive).
+  Local Instance before_dec c' c : Decision (before c' c).
+  Proof. unfold before. apply _. Defined.
+
   Local Definition earlier (c : chan) : Prop :=
-    set_Exists (λ c', gch g c' = gch g c ∧ (encode c' < encode c)%positive) L.
+    set_Exists (λ c', gch g c' = gch g c ∧ before c' c) L.
   Local Instance earlier_dec c : Decision (earlier c).
   Proof. unfold earlier. apply _. Defined.
 
@@ -65,23 +71,27 @@ Section factor.
   Local Lemma Cr_rep c : c ∈ Cr → c ∉ NR.
   Proof.
     intros Hc Hn. apply elem_of_filter in Hn as [(c' & Hc' & E & Hlt) _].
-    assert (c = c') as <- by (apply Hr; [done|done|done]). lia.
+    assert (c = c') as <- by (apply Hr; [done|done|done]). destruct Hlt as [[? ?]|[_ ?]]; [done|lia].
   Qed.
 
   Local Lemma rep_uniq c1 c2 : c1 ∈ L → c2 ∈ L → c1 ∉ NR → c2 ∉ NR → gch g c1 = gch g c2 → c1 = c2.
   Proof.
     intros H1 H2 N1 N2 E. destruct (decide (c1 = c2)) as [|Hne]; [done|]. exfalso.
     assert (encode c1 ≠ encode c2) as Hne' by (intros Ee; by apply Hne, (inj encode)).
-    destruct (Pos.lt_total (encode c1) (encode c2)) as [Hlt|[Heq|Hlt]]; [|done|].
-    - apply N2, elem_of_filter. split; [|done]. exists c1. done.
-    - apply N1, elem_of_filter. split; [|done]. exists c2. done.
+    destruct (decide (c1 ∈ P)) as [P1|P1], (decide (c2 ∈ P)) as [P2|P2].
+    2:{ apply N2, elem_of_filter. split; [|done]. exists c1. split_and!; [done|done|by left]. }
+    2:{ apply N1, elem_of_filter. split; [|done]. exists c2. split_and!; [done|done|by left]. }
+    all: destruct (Pos.lt_total (encode c1) (encode c2)) as [Hlt|[Heq|Hlt]]; [|done|].
+    all: try (apply N2, elem_of_filter; split; [|done]; exists c1; split_and!; [done|done|right; split; [tauto|done]]).
+    all: try (apply N1, elem_of_filter; split; [|done]; exists c2; split_and!; [done|done|right; split; [tauto|done]]).
   Qed.
 
   Lemma factor : ∃ h0 φ D, dcomm h0 ∧ cinj h0 L ∧ dcomm φ ∧ (∀ o, ech o ∉ D → φ o = o) ∧
     (∀ o, ech o ∈ D → ech (φ o) ∉ (set_map (gch g) Cr : gset chan) ∧ ech (φ o) ∉ D ∧
        ech (φ o) ∈ (set_map (gch g) L : gset chan)) ∧
     D ## set_map (gch g) Cr ∧ D ## X ∧ (∀ o, ech o ∈ L → φ (h0 o) = g o) ∧
-    (∀ c, c ∈ Cr → gch h0 c = gch g c).
+    (∀ c, c ∈ Cr → gch h0 c = gch g c) ∧
+    (∀ o, ech o ∈ L → ech o ∈ P → (∀ c', c' ∈ L → c' ∈ P → gch g c' = gch g (ech o) → c' = ech o) → h0 o = g o).
   Proof.
     set (IL := set_map (gch g) L : gset chan).
     set (ICr := set_map (gch g) Cr : gset chan).
@@ -120,6 +130,10 @@ Section factor.
       + unfold φ. rewrite decide_False; [done|]. intros Hin. apply (HD _ Hin). rewrite (ech_g g Hg).
         pose proof (HIL _ Ho). tss.
     - intros c Hc. rewrite Eh0. by rewrite decide_False by (by apply Cr_rep).
+    - intros o Ho HP Hs. unfold h0. rewrite decide_False; [done|].
+      intros Hn. apply elem_of_filter in Hn as [(c' & Hc' & E & Hb) _].
+      destruct Hb as [[_ Hb]|[Hb Hlt]]; [done|].
+      assert (c' = ech o) as -> by (apply Hs; [done|tauto|done]). lia.
   Qed.
 End factor.
 
@@ -145,15 +159,23 @@ Section side.
     istep (cimg ha qa, sideM ha qa) ev qs →
     evnew ev ## set_map (gch ha) Xa →
     (∃ ea qa' ha', istep qa ea qa' ∧ ev = evmap ha' ea ∧ qs = (cimg ha' qa', sideM ha' qa') ∧ dcomm ha' ∧
-       rinj ha' qa' ∧ (∀ o, ech o ∈ live qa ∪ Xa → ha' o = ha o)) ∨
+       rinj ha' qa' ∧ (∀ o, ech o ∈ live qa ∪ Xa → ha' o = ha o) ∧
+       (∀ i o w, ea = EvOffer i (SRecv o w) → cinj ha' (fchans w) ∧
+          ∀ u a, u ∈ fends w → ech a ∈ Xa → (∀ c', c' ∈ Xa → gch ha c' = gch ha (ech a) → c' = ech a) →
+            ha' u = edual (ha' a) → u = edual a)) ∨
     (∃ i j σ1 σ2 qm qa' g ha', ev = EvSync i j (smap g σ1) ∧ istep qa (EvOffer i σ1) qm ∧
        istep qm (EvOffer j σ2) qa' ∧ smap ha' σ2 = sdual_lbl (smap g σ1) ∧
        qs = (cimg ha qa, sideM ha' qa') ∧ dcomm g ∧ dcomm ha' ∧ rinj ha' qa' ∧
-       (∀ o, ech o ∈ live qa ∪ Xa → g o = ha o) ∧ (∀ o, ech o ∈ live qm ∪ Xa → ha' o = g o) ∧
-       cimg ha' qa' ⊆ cimg ha qa ∧ ((∃ o v, σ1 = SSend o v) ∨ (∃ o b, σ1 = SSel o b))).
+       (∀ o, ech o ∈ live qa ∪ Xa → g o = ha o) ∧ (∀ o, ech o ∈ live qm ∪ Xa ∪ live qa → ha' o = g o) ∧
+       cimg ha' qa' ⊆ cimg ha qa ∧ ((∃ o v, σ1 = SSend o v) ∨ (∃ o b, σ1 = SSel o b)) ∧
+       (∀ o1 v1 o2 w, σ1 = SSend o1 v1 → σ2 = SRecv o2 w →
+          ((∀ y y', y ∈ fends v1 → y' ∈ fends v1 → g y = g y' → y = y') →
+             ∀ u u', u ∈ fends w → u' ∈ fends w → ha' u = ha' u' → u = u') ∧
+          (∀ u y, u ∈ fends w → (y ∈ fends w ∨ ech y ∈ live qm ∪ Xa ∪ live qa) → ech (ha' y) ∈ cimg ha qa →
+             ha' u = edual (ha' y) → u = edual y))).
   Proof.
     intros Hst Hnew. destruct qa as [Ca Ma].
-    destruct (factor ha Hha (live (Ca, Ma) ∪ Xa) Ca (evchans ev)) as (h0 & φ & D & Hh0 & Hinj & Hφ & Hid & Himg & HDC & HDX & Eφ & Eh0).
+    destruct (factor ha Hha (live (Ca, Ma) ∪ Xa) Ca (evchans ev) Xa) as (h0 & φ & D & Hh0 & Hinj & Hφ & Hid & Himg & HDC & HDX & Eφ & Eh0 & Eh0P).
     { intros c c' Hc Hc' E. apply elem_of_union in Hc' as [Hc'|Hc']; [by apply Hr|by apply HrX]. }
     set (C0 := cimg ha (Ca, Ma)).
     set (IL := set_map (gch ha) (live (Ca, Ma) ∪ Xa) : gset chan).
@@ -175,7 +197,7 @@ Section side.
     rewrite EM in Hst.
     assert ((C0, emap h0 <$> Ma) = cmap h0 (Ca, Ma)) as Ecm by (unfold cmap; simpl; by rewrite EC0).
     destruct (istep_fuse_back φ D C0 Hφ Hid Himg' HDC (emap h0 <$> Ma) ev qs ltac:(tss) Hst)
-      as [(ev0 & q0 & Hst0 & Eev & Eqs)|(i & j & σ & σ' & q1 & q2 & Eev & Hfs & Hs1 & Hs2 & Eqs)].
+      as [(ev0 & q0 & Hst0 & Eev & Eqs & Hfx)|(i & j & σ & σ' & q1 & q2 & Eev & Hfs & Hs1 & Hs2 & Eqs)].
     - (* a step of the defused side *)
       left. rewrite Ecm in Hst0.
       assert (evnew ev0 ## set_map (gch h0) (live (Ca, Ma) ∪ Xa)) as Hnew0.
@@ -221,17 +243,37 @@ Section side.
         destruct (HK1 c Hc) as [HcD Hc2]. rewrite (Hfix _ HcD) in E.
         destruct (decide (gch h' c' ∈ D)) as [HD|HD].
         * exfalso. destruct (HDimg _ HD) as [Hi1 Hi2]. rewrite <-E in Hi1, Hi2. tss.
-        * rewrite (Hfix _ HD) in E. apply Hinj'; [|tss|done]. apply elem_of_union_r. by apply live_l.
+        * rewrite (Hfix _ HD) in E. apply Hinj'; [|tss|done]. apply elem_of_union_l, elem_of_union_r. by apply live_l.
       + intros o Ho. simpl. rewrite Hag by done. by apply Eφ.
+      + intros i0 o0 w ->. simpl in Eev0.
+        assert (∀ u, u ∈ fends w → φ (h' u) = h' u) as Hfw.
+        { intros u Hu. apply (Hfx i0 (h' o0) (emap h' w) Eev0). rewrite fends_emap. by apply elem_of_map_2. }
+        assert (∀ c, c ∈ fchans w → c ∈ evchans (EvOffer i0 (SRecv o0 w))) as Hwe.
+        { intros c (u & Hu & <-)%elem_of_fchans. unfold evchans. simpl. apply elem_of_map_2. tss. }
+        assert (∀ c, c ∈ fchans w → gch φ (gch h' c) = gch h' c) as Hfc.
+        { intros c (u & Hu & <-)%elem_of_fchans. rewrite <-(ech_gch h' u Hh'), <-(ech_gch φ _ Hφ), Hfw by done. done. }
+        split.
+        * intros c c' Hc Hc' E. rewrite <-!(gch_compose φ h' _ Hφ), !Hfc in E by done.
+          apply Hinj'; [apply elem_of_union_r; by apply Hwe|apply elem_of_union_r; by apply Hwe|done].
+        * intros u a Hu Ha Hs E. simpl in E. rewrite Hfw in E by done.
+          assert (h' a = ha a) as Ea.
+          { rewrite Hag by tss. apply Eh0P; [tss|done|]. intros c' _ Hc' Ec'. by apply Hs. }
+          rewrite (Hag a), Eφ, <-Ea, <-Hh' in E by tss.
+          assert (ech u = ech (edual a)) as Ec.
+          { apply Hinj'; [apply elem_of_union_r; apply Hwe; apply elem_of_fchans; eauto| |].
+            - apply elem_of_union_l, elem_of_union_l. rewrite ech_edual. tss.
+            - rewrite <-!(ech_gch h' _ Hh'). by rewrite E. }
+          destruct (ech_eq u (edual a) Ec) as [E'|E']; [done|]. exfalso.
+          apply (f_equal edual) in E'. rewrite !edual_edual in E'. subst u. rewrite Hh' in E. by apply (edual_ne (h' a)).
     - (* a sync on a fused pair: two offers of the defused side *)
       right. rewrite Ecm in Hs1.
       destruct (istep_cmap_back_gen h0 Hh0 (live (Ca, Ma) ∪ Xa) Hinj Ca Ma (EvOffer i σ) q1 ltac:(tss) ltac:(simpl; apply disjoint_empty_l) Hs1)
         as (h' & ea1 & qm & Hsa1 & Eev1 & Eq1 & Hh' & Hag1 & Hinj1 & Hlive1).
       destruct ea1 as [| |i' σ1]; simpl in Eev1; try discriminate. injection Eev1 as <- Eσ.
       rewrite Eq1 in Hs2. destruct qm as [Cm Mm].
-      assert (cinj h' (live (Cm, Mm) ∪ Xa)) as Hinjm.
+      assert (cinj h' (live (Cm, Mm) ∪ Xa ∪ live (Ca, Ma))) as Hinjm.
       { intros c c' Hc Hc'. apply Hinj1; tss. }
-      destruct (istep_cmap_back_gen h' Hh' (live (Cm, Mm) ∪ Xa) Hinjm Cm Mm (EvOffer j σ') q2 ltac:(tss) ltac:(simpl; apply disjoint_empty_l) Hs2)
+      destruct (istep_cmap_back_gen h' Hh' (live (Cm, Mm) ∪ Xa ∪ live (Ca, Ma)) Hinjm Cm Mm (EvOffer j σ') q2 ltac:(tss) ltac:(simpl; apply disjoint_empty_l) Hs2)
         as (h'' & ea2 & qa' & Hsa2 & Eev2 & Eq2 & Hh'' & Hag2 & Hinj2 & Hlive2).
       destruct ea2 as [| |j' σ2]; simpl in Eev2; try discriminate. injection Eev2 as <- Eσ'.
       assert (qa'.1 ⊆ Ca) as HCa.
@@ -239,7 +281,7 @@ Section side.
       assert (∀ c, c ∈ qa'.1 → gch h'' c = gch h0 c) as Eh''.
       { intros c Hc. unfold gch. rewrite Hag2.
         - rewrite Hag1; [done|]. simpl. apply elem_of_union_l, live_l. by apply HCa.
-        - simpl. apply elem_of_union_l, live_l. simpl. pose proof (offer_C _ _ _ _ Hsa2). simpl in *. tss. }
+        - simpl. apply elem_of_union_l, elem_of_union_l, live_l. simpl. pose proof (offer_C _ _ _ _ Hsa2). simpl in *. tss. }
       assert (∀ c, c ∈ qa'.1 → gch h0 c ∈ C0) as HinC0.
       { intros c Hc. rewrite <-EC0. apply elem_of_map_2. by apply HCa. }
       exists i, j, σ1, σ2, (Cm, Mm), qa', (φ ∘ h'), (φ ∘ h''). split_and!.
@@ -258,13 +300,43 @@ Section side.
         rewrite (Hfix (gch h0 c)) in E by tss.
         destruct (decide (gch h'' c' ∈ D)) as [HD|HD].
         * exfalso. destruct (HDimg _ HD) as [_ Hi2]. rewrite <-E in Hi2. tss.
-        * rewrite (Hfix _ HD), <-(Eh'' c Hc) in E. apply Hinj2; [|tss|done]. apply elem_of_union_r. by apply live_l.
+        * rewrite (Hfix _ HD), <-(Eh'' c Hc) in E. apply Hinj2; [|tss|done]. apply elem_of_union_l, elem_of_union_r. by apply live_l.
       + intros o Ho. simpl. rewrite Hag1 by done. by apply Eφ.
       + intros o Ho. simpl. by rewrite Hag2.
       + intros c (c' & -> & Hc')%elem_of_map. rewrite <-(gch_compose φ h'' c' Hφ), Eh'' by done.
         pose proof (HinC0 c' Hc'). rewrite Hfix; [by apply HinC0|tss].
       + destruct Hfs as [(o & p & v & E & _)|(o & p & b & E & _)]; rewrite E in Eσ;
           destruct σ1; simpl in Eσ; try discriminate; injection Eσ as -> ->; eauto.
+      + intros o1 v1 o2 w -> ->.
+        destruct Hfs as [(o & p & v & E1 & E2 & _ & _)|(o & p & b & E1 & _)]; [|rewrite Eσ in E1; discriminate].
+        rewrite Eσ in E1. rewrite Eσ' in E2. simpl in E1, E2. injection E1 as _ Ev1. injection E2 as _ Ev2.
+        assert (emap h'' w = emap h' v1) as Ev by congruence.
+        assert (∀ e, ech (φ e) ∈ C0 → φ e = e) as Hfixc.
+        { intros e He. destruct (decide (ech e ∈ D)) as [HD|HD]; [by destruct (Himg' e HD)|by apply Hid]. }
+        assert (∀ k u, u ∈ fends w → ech u ∈ evchans (EvOffer k (SRecv o2 w))) as Hwe.
+        { intros k u Hu. unfold evchans. simpl. apply elem_of_map_2, elem_of_union_r, Hu. }
+        assert (∀ u, u ∈ fends w → ∃ y, y ∈ fends v1 ∧ h' y = h'' u) as Hpre.
+        { intros u Hu. assert (h'' u ∈ fends (emap h'' w)) as H by (rewrite fends_emap; by apply elem_of_map_2).
+          rewrite Ev, fends_emap in H. apply elem_of_map in H as (y & Ey & Hy). eauto. }
+        split.
+        * intros Hsnd u u' Hu Hu' E. simpl in E.
+          destruct (Hpre u Hu) as (y & Hy & Ey). destruct (Hpre u' Hu') as (y' & Hy' & Ey').
+          assert (y = y') as <-. { apply Hsnd; [done|done|]. simpl. by rewrite Ey, Ey'. }
+          rewrite Ey in Ey'.
+          assert (ech u = ech u') as Ec.
+          { apply Hinj2; [apply elem_of_union_r; by apply Hwe|apply elem_of_union_r; by apply Hwe|].
+            rewrite <-!(ech_gch h'' _ Hh''), Ey'. done. }
+          destruct (ech_eq u u' Ec) as [-> | ->]; [done|]. exfalso. rewrite Hh'' in Ey'. by apply (edual_ne (h'' u)).
+        * intros u y Hu Hy Hc E. simpl in E, Hc.
+          rewrite (Hfixc (h'' y) Hc) in E.
+          assert (φ (h'' u) = h'' u) as Eu. { apply Hfixc. rewrite E, ech_edual. by rewrite (Hfixc (h'' y) Hc) in Hc. }
+          rewrite Eu, <-Hh'' in E.
+          assert (ech u = ech (edual y)) as Ec.
+          { apply Hinj2; [apply elem_of_union_r; by apply Hwe| |rewrite <-!(ech_gch h'' _ Hh''), E; done].
+            rewrite ech_edual. destruct Hy as [Hy|Hy]; [apply elem_of_union_r; by apply Hwe|].
+            by apply elem_of_union_l, elem_of_union_l. }
+          destruct (ech_eq u (edual y) Ec) as [E'|E']; [done|]. exfalso.
+          apply (f_equal edual) in E'. rewrite !edual_edual in E'. subst y. rewrite Hh'' in E. by apply (edual_ne (h'' u)).
   Qed.
 End side.
 
@@ -378,28 +450,52 @@ Qed.
 Lemma echans_sideM h q c : dcomm h → c ∈ echans (soup (sideM h q)) ↔ ∃ c', c = gch h c' ∧ c' ∈ echans (soup q.2).
 Proof. intros Hh. apply (echans_emap h Hh). Qed.
 
+(** The pulled back value of a receive: the map is injective on its
+    channels, and an arriving end whose image is dual to the image of an
+    end a of the side interface is the dual of a, when no other channel
+    of the interface has the image channel of a. *)
+Definition recvx (Xa : gset chan) (ha ha' : cend → cend) (ea : event) : Prop :=
+  ∀ i o w, ea = EvOffer i (SRecv o w) → cinj ha' (fchans w) ∧
+    ∀ u a, u ∈ fends w → ech a ∈ Xa → (∀ c', c' ∈ Xa → gch ha c' = gch ha (ech a) → c' = ech a) →
+      ha' u = edual (ha' a) → u = edual a.
+
+Lemma offer_send_live q i o v q' : istep q (EvOffer i (SSend o v)) q' → fchans v ⊆ live q.
+Proof.
+  destruct q as [C M]. intros (e & e' & HM & Hs & _ & _)%offer_inv c (u & Hu & <-)%elem_of_fchans.
+  pose proof (tstep_tlends _ _ _ Hs u ltac:(simpl; tss)) as H. simpl in H.
+  apply elem_of_union_r, echans_lookup. exists i, e. split; [done|]. apply elem_of_fchans. exists u. split; [tss|done].
+Qed.
+
 (** The kinds of moves of the components under a composite step, the
     side a acting. *)
 Inductive cmove (Xa Xb : gset chan) (ha hb ha' hb' : cend → cend) (qa qb qa' qb' : config) (ev : event) : Prop :=
   | MLoc ea :
       istep qa ea qa' → ev = evmap ha' ea → hb' = hb → qb' = qb → (∀ o, ech o ∈ live qa ∪ Xa → ha' o = ha o) →
+      recvx Xa ha ha' ea →
       cmove Xa Xb ha hb ha' hb' qa qb qa' qb' ev
   | MTwo i j σ1 σ2 qm g :
       ev = EvSync i j (smap g σ1) → istep qa (EvOffer i σ1) qm → istep qm (EvOffer j σ2) qa' →
       smap ha' σ2 = sdual_lbl (smap g σ1) → (∀ o, ech o ∈ live qa ∪ Xa → g o = ha o) →
-      (∀ o, ech o ∈ live qm ∪ Xa → ha' o = g o) → hb' = hb → qb' = qb →
+      (∀ o, ech o ∈ live qm ∪ Xa → ha' o = g o) → (∀ o v, σ1 = SSend o v → ∀ u, ech u ∈ fchans v → ha' u = g u) →
+      (∀ o1 v1 o2 w, σ1 = SSend o1 v1 → σ2 = SRecv o2 w →
+          ((∀ y y', y ∈ fends v1 → y' ∈ fends v1 → g y = g y' → y = y') →
+             ∀ u u', u ∈ fends w → u' ∈ fends w → ha' u = ha' u' → u = u') ∧
+          (∀ u y, u ∈ fends w → (y ∈ fends w ∨ ech y ∈ live qm ∪ Xa ∪ live qa) → ech (ha' y) ∈ cimg ha qa →
+             ha' u = edual (ha' y) → u = edual y)) →
+      hb' = hb → qb' = qb → dcomm g →
       cmove Xa Xb ha hb ha' hb' qa qb qa' qb' ev
   | MCross i j σ σa σb :
       ev = EvSync i j σ → istep qa (EvOffer i σa) qa' → istep qb (EvOffer j σb) qb' →
       smap ha' σa = σ → smap hb' σb = sdual_lbl σ →
       (∀ o, ech o ∈ live qa ∪ Xa → ha' o = ha o) → (∀ o, ech o ∈ live qb ∪ Xb → hb' o = hb o) →
+      recvx Xa ha ha' (EvOffer i σa) → recvx Xb hb hb' (EvOffer j σb) →
       cmove Xa Xb ha hb ha' hb' qa qb qa' qb' ev
   | MLinkX i o1 o2 ea g :
       ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2) → istep qa ea qa' →
       (∀ o, ech o ∈ live qa ∪ Xa → g o = ha o) → ha' = csub o1 o2 ∘ g → hb' = csub o1 o2 ∘ hb → qb' = qb →
       ech o1 ∉ cimg ha qa → ech o1 ∉ cimg hb qb →
       (evmap g ea = EvSolo i (LSess (SLink ({[o2]} ∪ {[o1]}))) (PickLink o2 o1) ∨
-       evmap g ea = EvOffer i (SLink ({[o1]} ∪ {[o2]}))) →
+       evmap g ea = EvOffer i (SLink ({[o1]} ∪ {[o2]}))) → dcomm g →
       cmove Xa Xb ha hb ha' hb' qa qb qa' qb' ev.
 
 (** The channels Xa keep apart from the restricted channels after a step
@@ -496,8 +592,8 @@ Proof.
   - (* a step of side a alone *)
     pose proof (istep_C_sub _ _ _ Hsa) as F1. pose proof (istep_echans _ _ _ Hsa) as F2. simpl in F1, F2.
     destruct (side_pull ha Hha qa Hra Xa HXa ev qa'' Hsa Hnew) as
-      [(ea & qa' & ha' & Hsa' & Eev & Eqa & Hha' & Hra' & Hag)
-      |(i & j & σ1 & σ2 & qm & qa' & g & ha' & Eev & Hs1 & Hs2 & Eσ & Eqa & Hg & Hha' & Hra' & Hag1 & Hag2 & Hsub & Hshape)].
+      [(ea & qa' & ha' & Hsa' & Eev & Eqa & Hha' & Hra' & Hag & Hrx)
+      |(i & j & σ1 & σ2 & qm & qa' & g & ha' & Eev & Hs1 & Hs2 & Eσ & Eqa & Hg & Hha' & Hra' & Hag1 & Hag2 & Hsub & Hshape & Hrx2)].
     + exists ha', hb, qa', qb. split; [|by apply (MLoc _ _ _ _ _ _ _ _ _ _ _ ea)].
       rewrite Eqa in F1, F2. simpl in F1, F2. rewrite Eq'. rewrite Eqa. simpl.
       split_and!; try done.
@@ -509,7 +605,10 @@ Proof.
         -- apply (Hn1 c Hc), HCb, Hc'.
         -- apply (Hrecv c Hc), HCb, Hc'.
       * intros c Hc Hc'. apply F1 in Hc'. apply elem_of_union in Hc' as [Hc'|Hc']; [tss|]. tss.
-    + exists ha', hb, qa', qb. split; [|by apply (MTwo _ _ _ _ _ _ _ _ _ _ _ i j σ1 σ2 qm g)].
+    + exists ha', hb, qa', qb. split.
+      2:{ apply (MTwo _ _ _ _ _ _ _ _ _ _ _ i j σ1 σ2 qm g); try done.
+          - intros o Ho. apply Hag2. tss.
+          - intros o v -> u Hu. apply Hag2. apply elem_of_union_r. by apply (offer_send_live _ _ _ _ _ Hs1). }
       subst ev. rewrite Eqa in F2. simpl in F2. rewrite Eq', Eqa. simpl.
       assert (cimg ha' qa' ⊆ C1) as Hsub' by exact Hsub.
       split_and!; try done.
@@ -521,7 +620,7 @@ Proof.
       * intros c Hc Hc'. apply (Heb c); [done|by apply Hsub'].
   - (* a close of a cut channel whose two ends side a holds *)
     destruct (side_pull ha Hha qa Hra Xa HXa _ qa1 Hs1 ltac:(simpl; apply disjoint_empty_l)) as
-      [(ea1 & qm & ha1 & Hsa1 & Eev1 & Eqa1 & Hha1 & Hra1 & Hag1)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+      [(ea1 & qm & ha1 & Hsa1 & Eev1 & Eqa1 & Hha1 & Hra1 & Hag1 & _)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
       [|discriminate].
     destruct ea1 as [| |i' σ1]; simpl in Eev1; try discriminate. injection Eev1 as <- Eσ1.
     pose proof (offer_C _ _ _ _ Hs1) as G1. pose proof (offer_C _ _ _ _ Hs2) as G2.
@@ -530,7 +629,7 @@ Proof.
     assert (rinjX ha1 qm Xa) as HXm.
     { apply (rinjX_mono ha ha1 qa qm Xa HXa); [|done]. apply (offer_C _ _ _ _ Hsa1). }
     destruct (side_pull ha1 Hha1 qm Hra1 Xa HXm _ qa2 Hs2 ltac:(simpl; apply disjoint_empty_l)) as
-      [(ea2 & qa' & ha2 & Hsa2 & Eev2 & Eqa2 & Hha2 & Hra2 & Hag2)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+      [(ea2 & qa' & ha2 & Hsa2 & Eev2 & Eqa2 & Hha2 & Hra2 & Hag2 & _)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
       [|discriminate].
     destruct ea2 as [| |j' σ2]; simpl in Eev2; try discriminate. injection Eev2 as <- Eσ2.
     exists ha2, hb, qa', qb. split.
@@ -547,12 +646,14 @@ Proof.
     + apply (MTwo _ _ _ _ _ _ _ _ _ _ _ i j σ1 σ2 qm ha1); try done.
       * by rewrite Eev, <-Eσ1.
       * by rewrite <-Eσ2, <-Eσ1.
+      * intros o0 v0 ->. simpl in Eσ1. discriminate.
+      * intros o0 v0 ? ? ->. simpl in Eσ1. discriminate.
   - (* a sync across the cut *)
     destruct (side_pull ha Hha qa Hra Xa HXa _ qa'' Hsa ltac:(simpl; apply disjoint_empty_l)) as
-      [(ea & qa' & ha' & Hsa' & Eeva & Eqa & Hha' & Hra' & Hag)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+      [(ea & qa' & ha' & Hsa' & Eeva & Eqa & Hha' & Hra' & Hag & Hrxa)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
       [|discriminate].
     destruct (side_pull hb Hhb qb Hrb Xb HXb _ qb'' Hsb ltac:(simpl; apply disjoint_empty_l)) as
-      [(eb & qb' & hb' & Hsb' & Eevb & Eqb & Hhb' & Hrb' & Hagb)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+      [(eb & qb' & hb' & Hsb' & Eevb & Eqb & Hhb' & Hrb' & Hagb & Hrxb)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
       [|discriminate].
     destruct ea as [| |i' σa]; simpl in Eeva; try discriminate. injection Eeva as <- Eσa.
     destruct eb as [| |j' σb]; simpl in Eevb; try discriminate. injection Eevb as <- Eσb.
@@ -596,7 +697,7 @@ Proof.
     { rewrite dom_insert_L, Edom1. apply elem_of_dom_2 in He. rewrite Edom1 in He. tss. }
     destruct (decide (ech o2 ∈ C1)) as [H2|H2].
     + destruct (side_pull ha Hha qa Hra Xa HXa _ _ (Hin H2) ltac:(simpl; apply disjoint_empty_l)) as
-        [(ea & qa' & g & Hsa' & Eeva & Eqa & Hg & Hrg & Hag)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+        [(ea & qa' & g & Hsa' & Eeva & Eqa & Hg & Hrg & Hag & _)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
         [|discriminate].
       injection Eqa as EC EMa.
       exists (csub o1 o2 ∘ g), (csub o1 o2 ∘ hb), qa', qb. split.
@@ -629,7 +730,7 @@ Proof.
            ++ apply elem_of_difference in Hc' as [Hc' _]. by apply (Heb c).
       * apply (MLinkX _ _ _ _ _ _ _ _ _ _ _ i o1 o2 ea g); try done. left. done.
     + destruct (side_pull ha Hha qa Hra Xa HXa _ _ (Hout H2) ltac:(simpl; apply disjoint_empty_l)) as
-        [(ea & qa' & g & Hsa' & Eeva & Eqa & Hg & Hrg & Hag)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
+        [(ea & qa' & g & Hsa' & Eeva & Eqa & Hg & Hrg & Hag & _)|(? & ? & ? & ? & ? & ? & ? & ? & E & _)];
         [|discriminate].
       injection Eqa as EC EMa.
       exists (csub o1 o2 ∘ g), (csub o1 o2 ∘ hb), qa', qb. split.
@@ -760,7 +861,7 @@ Theorem csplit_ostep κ N A ρ k Xa Xb ha hb qa qb :
   (∃ ev ha' hb' qa' qb', OpenRun.or_l ρ k = Some ev ∧ csplit ha' hb' qa' qb' (or_q ρ (S k)) ∧
      (cmove Xa Xb ha hb ha' hb' qa qb qa' qb' ev ∨ cmove Xb Xa hb ha hb' ha' qb qa qb' qa' ev)).
 Proof.
-  intros [(ev & Hl & [Hst Hτ] & _)|[(i & σ & q' & K & Hl & Hst & Hq & Ho & _)|(_ & Hq & Hl & _)]] Hcs HXa HXb Hnew.
+  intros [(ev & wW & Hl & [Hst Hτ] & _)|[(i & σ & q' & K & wW & Hl & Hst & Hq & Ho & _)|(_ & Hq & Hl & _)]] Hcs HXa HXb Hnew.
   - right. destruct (csplit_step Xa Xb ha hb qa qb _ ev _ Hcs HXa HXb (Hnew ev Hl) Hst) as (ha' & hb' & qa' & qb' & H1 & H2).
     { rewrite evrecv_tau by done. apply disjoint_empty_l. }
     exists ev, ha', hb', qa', qb'. done.

@@ -346,3 +346,50 @@ send).
   lower tickets, while ctau keeps the composite interface unchanged at that
   τ step. V is upward closed only in counters, so b cannot be handed the
   composite's view.
+
+## Stage 3, checkpoint 3.5
+
+P-Connect: closed in the build, `cut_two_msg` (lockfree/CMsg2.v, with ghost
+pairs: entries a side keeps on two side channels that the composite's
+`mrecv_env` drops), the exports of `side_pull`, `jinv` with one lemma per
+composite move (lockfree/CJinv.v), the composite policy position `comp`
+(lockfree/CComp.v), and `cut_pm` (lockfree/CPm.v): composite P at every
+level from the sides' P, `cutinv`, `csplit` and `kcover` (every composite
+restricted channel is a side's restricted channel or a paired channel),
+through `Pm_fuse` and `sem_pm_connect`. Side interfaces stay `pfree`
+(`pfree_ooffer`, `pfree_ctau`).
+
+- (D20, Fix W) The environment may grow the world at every position: each
+  case of `ostep` asks only `wext w (W (k+1))` of the component's world w,
+  a stutter asks `wext (W k) (W (k+1))`. `runs_of_inv` gains "J survives
+  world growth" (`oinv_wext` for P-Term). Counterexample to the old
+  definition: p1 and p2 each create a channel, A1 answers p1's creation at
+  R by adding a base at rank 1, A2 answers p2's creation by the same base at
+  rank 2. In the composite p2 creates first, p1's projected run has no
+  position since R, A1 answers at R, and no world extends both answers
+  because ranks of existing bases are fixed along ⊑. With the old `ostep` a
+  run absorbs other creations only at its own receives, so no projected run
+  follows A1 at the trace world.
+
+- Issue S (open, an author decision). P lets a thread hold a stray end,
+  neither an interface end nor on a restricted channel, inert in a closure.
+  Counterexample (S2): p1 holds unused the strays p̄ (dual of its own cut end
+  p) and ō2 (o2 an unpaired interface end of p2). p2 links its cut end o1,
+  p's partner, with o2, so two live channels of side a, ech p and ech o2,
+  map to one composite channel X. Side a sends p out, so X is neither
+  restricted nor an interface channel of the composite. The environment
+  sends o2 and ō2 together and the composite's `recv_back` restricts X.
+  Side a must receive both ends on one side channel d (injectivity on the
+  payload) and restrict d, and no d is apart from both stray channels, so
+  the projection fails at the next position for every choice of side maps.
+  A variant (S3) uses only strays on the side's own interface channels.
+  Two ways out. (a) End-based closedness in the judgment, `pclosedE Σ p :=
+  ∀ e ∈ p.2, ∀ o ∈ fends e, o ∈ dom Σ ∨ ech o ∈ p.1`, a fact of typing, kept
+  along side runs. It is a condition on the free ends of terms, the kind of
+  syntactic premise reserved to the author, so it is not applied. (b) A
+  stray-aware projection: side maps injective only on non-stray live
+  channels, inert free channels fused into restricted ones in `factor` and
+  `istep_fuse_back`, ghost pairs at receives, a renaming of the other side's
+  strays at an internal link. Estimate 1.5k to 2.5k lines, semantic, keeps
+  the judgment. Taken under the instruction to continue, (a) stays the
+  author's shortcut.

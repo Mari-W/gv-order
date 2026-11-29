@@ -25,7 +25,7 @@ Section ofacts.
   Lemma orun_step k :
     (∃ ev q', l k = Some ev ∧ istep (r k) ev q' ∧ (r (S k)).2 = q'.2) ∨ (l k = None ∧ r (S k) = r k).
   Proof.
-    destruct (ostep_at k) as [(ev & Hl & [Hs _] & _)|[(i & σ & q' & K & Hl & Hs & Hq & _)|(_ & Hq & Hl & _)]].
+    destruct (ostep_at k) as [(ev & wW & Hl & [Hs _] & _)|[(i & σ & q' & K & wW & Hl & Hs & Hq & _)|(_ & Hq & Hl & _)]].
     - left. by exists ev, (r (S k)).
     - left. exists (EvOffer i σ), q'. split_and!; [done|done|]. by rewrite Hq.
     - by right.

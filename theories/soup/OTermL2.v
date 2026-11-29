@@ -66,7 +66,7 @@ Section oterm2.
   Lemma psi_keep k o : o ∈ dom (Ψ k) → o ∈ dom (Ψ (S k)) → ¬ lacts (l k) o → Ψ (S k) !! o = Ψ k !! o.
   Proof.
     intros Hd Hd' Hla. apply elem_of_dom in Hd as [en Hen]. rewrite Hen.
-    destruct (ostep_cases' k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & HΨ & HK)]].
+    destruct (ostep_cases' k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & HΨ & HK)]].
     - destruct Hct as [[Hm1 Hm2] _]. destruct (EM (∃ o2, mlinked (r k).1 (Ψ k) ev o2)) as [[o2 Ho2]|Hn].
       + destruct (Hm1 o2 Ho2) as (en1 & en' & _ & _ & ->). rewrite lookup_insert_ne; [done|].
         intros <-. apply Hla. rewrite Hl. destruct Ho2 as (i & c & -> & _). simpl. set_solver.
@@ -240,7 +240,7 @@ Section oterm2.
     assert (Hsp : ∀ p0, p0 ≠ o → cact None (mpen (kenv A (Kk k) s)) (ctrs (Kk k) s) p0 → 1 ≤ m).
     { intros p0 Hne (_ & _ & Htk & _). eapply (fspare_one' _ _ _ o _ _ Htk); [|exact Hφ|done].
       apply elem_of_difference. split; [by apply elem_of_dom_2 in Hφ|by rewrite elem_of_singleton]. }
-    destruct (ostep_cases' k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & HΨ' & HK)]].
+    destruct (ostep_cases' k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & HΨ' & HK)]].
     3: { apply Hkeep; [by rewrite HK|]. intros Hx. rewrite Hl in Hx. simpl in Hx. set_solver. }
     2: { rewrite Hl in Hla. simpl in Hla.
       assert (o ∉ sends σ) as Hns by (intros Hx; apply Hla; by left).

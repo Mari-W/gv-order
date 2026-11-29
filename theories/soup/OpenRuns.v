@@ -164,13 +164,19 @@ Section assemble.
       + apply (oJ_next N T g0 g Hg k _ K' A' U').
         * rewrite ost_oset. simpl. by rewrite Hl.
         * simpl. rewrite !decide_True by done. exact Hi'.
-    - intros k ρ i σ q' Kc [(A & U & Hi) _] Hl Hst Hq Ho Hns. rewrite <-(ost_q g0 g ρ k) in Hst, Ho.
-
+    - intros k ρ i σ q' Kc w [(A & U & Hi) _] Hl Hst Hq Ho Hns. rewrite <-(ost_q g0 g ρ k) in Hst, Ho.
       destruct (Hoff _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho Hns) as (K' & Hs & A' & U' & Hi').
-      apply (oJ_next N T g0 g Hg k _ K' A' U'); [by rewrite Hl|by rewrite Hq].
-    - intros k ρ [(A & U & Hi) _] _ Hq Hl HΨ HW.
-      apply (oJ_next N T g0 g Hg k _ (s_K (ost g0 g ρ k)) A U); [by rewrite Hl|].
-      rewrite Hq, HΨ, HW. by rewrite <-ost_eta.
+      apply (oJ_next N T g0 g Hg k _ K' A' U').
+      + rewrite ost_oset. simpl. by rewrite Hl.
+      + simpl. rewrite !decide_True by done. by rewrite Hq.
+    - intros k ρ [(A & U & Hi) _] _ Hq Hl HΨ.
+      apply (oJ_next N T g0 g Hg k _ (s_K (ost g0 g ρ k)) A U).
+      + rewrite ost_oset. simpl. by rewrite Hl.
+      + simpl. rewrite !decide_True by done. rewrite Hq, HΨ. by rewrite <-ost_eta.
+    - intros k ρ w [(A & U & Hi) Hs] Hw.
+      rewrite ost_eta in Hi. cbn [oset or_q or_Ψ or_W] in Hi. rewrite !decide_True in Hi by done.
+      rewrite ost_oset in Hs. cbn [oset OpenRun.or_l] in Hs.
+      apply (oJ_next N T g0 g Hg k ρ _ A U Hs). exact (oinv_wext _ _ _ _ _ _ _ _ _ Hw Hi).
     - intros ρ Hρ Hf HJ. apply (HL ρ Hρ Hf (ost g0 g ρ)).
       + apply ost_q.
       + intros k. apply HJ.

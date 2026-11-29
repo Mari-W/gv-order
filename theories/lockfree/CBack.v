@@ -255,6 +255,30 @@ Qed.
 Lemma istep_new_fresh' C M i c k q' : istep (C, M) (EvSolo i (LNew c) k) q' → c ∉ C ∧ c ∉ echans (soup M).
 Proof. inversion 1; subst; try (match goal with H : beta_lbl _ |- _ => destruct H as [Hb|Hb]; discriminate end); done. Qed.
 
+Lemma slends_smap g σ : slends (smap g σ) = set_map g (slends σ).
+Proof. destruct σ; simpl; rewrite ?fends_emap, ?set_map_union_L, ?set_map_singleton_L; done. Qed.
+
+Lemma pkends_pkmap g k : pkends (pkmap g k) = set_map g (pkends k).
+Proof. destruct k; simpl; rewrite ?set_map_union_L, ?set_map_singleton_L, ?set_map_empty; done. Qed.
+
+Lemma set_map_ech_g g (X : gset cend) : dcomm g →
+  (set_map ech (set_map g X : gset cend) : gset chan) = set_map (gch g) (set_map ech X : gset chan).
+Proof.
+  intros Hg. apply set_eq. intros c. rewrite !elem_of_map. split.
+  - intros (o' & -> & Ho'). apply elem_of_map in Ho' as (o & -> & Ho). exists (ech o).
+    split; [by apply ech_gch|by apply elem_of_map_2].
+  - intros (c' & -> & Hc'). apply elem_of_map in Hc' as (o & -> & Ho). exists (g o).
+    split; [symmetry; by apply ech_gch|by apply elem_of_map_2].
+Qed.
+
+Lemma evchans_evmap g ev : dcomm g → evchans (evmap g ev) = set_map (gch g) (evchans ev).
+Proof.
+  intros Hg. unfold evchans. destruct ev as [i α k|i j σ|i σ]; simpl; [|by rewrite slends_smap, set_map_ech_g..].
+  rewrite pkends_pkmap, !set_map_union_L, set_map_ech_g by done. f_equal.
+  destruct α as [| |c|v|σ]; simpl; [by rewrite ?set_map_empty..| |by rewrite fends_emap, set_map_ech_g|by rewrite slends_smap, set_map_ech_g].
+  rewrite !set_map_union_L, !set_map_singleton_L. simpl. set_solver.
+Qed.
+
 Section back.
   Context (h : cend → cend) (Hh : dcomm h) (L : gset chan) (Hinj : cinj h L).
 
@@ -280,7 +304,7 @@ Section back.
     live (C, M) ⊆ L → evnew ev' ## set_map (gch h) L →
     istep (cmap h (C, M)) ev' q'' →
     ∃ h' ev q', istep (C, M) ev q' ∧ ev' = evmap h' ev ∧ q'' = cmap h' q' ∧ dcomm h' ∧
-      (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q') ∧ live q' ⊆ L ∪ evchans ev.
+      (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q' ∪ evchans ev) ∧ live q' ⊆ L ∪ evchans ev.
   Proof.
     intros HL Hnew Hst.
     set (IL := set_map (gch h) L : gset chan).
@@ -362,8 +386,11 @@ Section back.
         apply Hlive in Hl. tss.
     - by apply Hk5.
     - done.
-    - assert (∀ c, c ∈ L ∪ live (cmap g q'') → ∃ c', c' ∈ IL ∪ Y ∧ c = gch g c') as Hpre.
+    - assert (∀ c, c ∈ L ∪ live (cmap g q'') ∪ evchans (evmap g ev') → ∃ c', c' ∈ IL ∪ Y ∧ c = gch g c') as Hpre.
       { intros c Hc. apply elem_of_union in Hc as [Hc|Hc].
+        2:{ rewrite (evchans_evmap g ev' Hg) in Hc. apply elem_of_map in Hc as (c' & -> & Hc'). exists c'.
+            split; [by apply HevY|done]. }
+        apply elem_of_union in Hc as [Hc|Hc].
         - exists (gch h c). rewrite Hgc by done. split; [|done]. apply elem_of_union_l. by apply elem_of_map_2.
         - rewrite (live_cmap g q'' Hg) in Hc. apply elem_of_map in Hc as (c' & -> & Hc'). exists c'.
           split; [|done]. apply Hlive in Hc'. tss. }
@@ -376,7 +403,7 @@ Section back.
     live (C, M) = L →
     istep (cmap h (C, M)) ev' q'' →
     ∃ h' ev q', istep (C, M) ev q' ∧ ev' = evmap h' ev ∧ q'' = cmap h' q' ∧ dcomm h' ∧
-      (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q') ∧ live q' ⊆ L ∪ evchans ev.
+      (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q' ∪ evchans ev) ∧ live q' ⊆ L ∪ evchans ev.
   Proof.
     intros HLe Hst. apply istep_cmap_back_gen; [by rewrite HLe| |done].
     destruct ev' as [i [| |c| |] k| |]; simpl; try apply disjoint_empty_l.
@@ -484,9 +511,18 @@ Section fuse.
     destruct α0 as [| | | |σ0]; simpl in Eα; try discriminate. injection Eα as ->. eauto.
   Qed.
 
+  Lemma sess_pull' e σ x : tstep (emap φ e) (LSess σ) x → (∀ o, o ∈ lnew (LSess σ) → φ o = o) →
+    ∃ σ0 e0, tstep e (LSess σ0) e0 ∧ σ = smap φ σ0 ∧ x = emap φ e0 ∧ lnew (LSess σ0) = lnew (LSess σ).
+  Proof.
+    intros Hs Hfix. destruct (tstep_pull φ e _ x Hs Hfix) as (α0 & e0 & Hs0 & Eα & -> & Hn).
+    destruct α0 as [| | | |σ0]; simpl in Eα; try discriminate. injection Eα as Eσ.
+    exists σ0, e0. split_and!; [done|done|done|]. rewrite Hn. by rewrite Eσ.
+  Qed.
+
   Theorem istep_fuse_back M0 ev q :
     D ## evchans ev → istep (C0, emap φ <$> M0) ev q →
-    (∃ ev0 q0, istep (C0, M0) ev0 q0 ∧ ev = evmap φ ev0 ∧ q = (q0.1, emap φ <$> q0.2)) ∨
+    (∃ ev0 q0, istep (C0, M0) ev0 q0 ∧ ev = evmap φ ev0 ∧ q = (q0.1, emap φ <$> q0.2) ∧
+       ∀ i o v0, ev0 = EvOffer i (SRecv o v0) → ∀ u, u ∈ fends v0 → φ u = u) ∨
     (∃ i j σ σ' q1 q2, ev = EvSync i j (smap φ σ) ∧ fsync φ σ σ' ∧ istep (C0, M0) (EvOffer i σ) q1 ∧
        istep q1 (EvOffer j σ') q2 ∧ q = (C0, emap φ <$> q2.2)).
   Proof.
@@ -504,6 +540,7 @@ Section fuse.
       + apply p_act_beta with e; [done|done|]. destruct α0; destruct Hb as [Hb|Hb]; simpl in Hb; try discriminate; red; auto.
       + done.
       + simpl. by rewrite fmap_insert.
+      + by intros ? ? ? [=].
     - (* new *)
       apply lookup_emap in HM as (e & HM0 & ->).
       destruct (tstep_pull φ e (LNew c) x Hs) as (α0 & e0 & Hs0 & Eα & -> & Hn).
@@ -522,6 +559,7 @@ Section fuse.
         set_solver.
       + simpl. unfold gch. rewrite (Hfix (EPos c)); [done|simpl; set_solver].
       + simpl. by rewrite fmap_insert.
+      + by intros ? ? ? [=].
     - (* spawn *)
       apply lookup_emap in HM as (e & HM0 & ->).
       destruct (tstep_pull φ e (LSpawn v) x Hs) as (α0 & e0 & Hs0 & Eα & -> & _).
@@ -531,6 +569,7 @@ Section fuse.
       + apply p_act_spawn with e; [done|done|]. rewrite lookup_fmap in Hj. by destruct (M0 !! j).
       + done.
       + simpl. by rewrite !fmap_insert.
+      + by intros ? ? ? [=].
     - (* message *)
       apply lookup_emap in HMi as (e & HMi0 & ->). apply lookup_emap in HMj as (f & HMj0 & ->).
       destruct (sess_pull e _ x Hs) as (σ0 & e0 & Hs0 & Eσ & ->); [simpl; set_solver|].
@@ -541,6 +580,7 @@ Section fuse.
         * by apply p_act_msg with e f.
         * done.
         * simpl. by rewrite !fmap_insert.
+        * by intros ? ? ? [=].
       + right. destruct (fused_out o p Hne Ep) as [Ho Hp].
         exists i, j, (SSend o v0), (SRecv p v0), (C0 ∖ fchans v0, <[i := e0]> M0),
           (C0 ∖ fchans v0 ∖ ∅, <[j := f0]> (<[i := e0]> M0)). split_and!.
@@ -561,6 +601,7 @@ Section fuse.
       * by apply p_act_close with e f.
       * simpl. by rewrite Eo.
       * simpl. by rewrite !fmap_insert.
+      * by intros ? ? ? [=].
     - (* choice *)
       apply lookup_emap in HMi as (e & HMi0 & ->). apply lookup_emap in HMj as (f & HMj0 & ->).
       destruct (sess_pull e _ x Hs) as (σ0 & e0 & Hs0 & Eσ & ->); [simpl; set_solver|].
@@ -571,6 +612,7 @@ Section fuse.
         * by apply p_act_choice with e f.
         * done.
         * simpl. by rewrite !fmap_insert.
+        * by intros ? ? ? [=].
       + right. destruct (fused_out o p Hne Ep) as [Ho Hp].
         exists i, j, (SSel o b0), (SBra p b0), (C0 ∖ ∅, <[i := e0]> M0),
           (C0 ∖ ∅ ∖ ∅, <[j := f0]> (<[i := e0]> M0)). split_and!.
@@ -611,9 +653,10 @@ Section fuse.
         rewrite <-E1 at 2. rewrite <-Eb2. apply (csub_comm φ Hφ).
         * intros E. rewrite Hφ, E1 in E. rewrite <-(fix_C0 o); [done|]. rewrite E, ech_edual. set_solver.
         * intros E. rewrite E1 in E. rewrite <-(fix_C0 o); [done|]. rewrite E. set_solver.
+      + by intros ? ? ? [=].
     - (* offer *)
       apply lookup_emap in HM as (e & HM0 & ->).
-      destruct (sess_pull e σ x Hs) as (σ0 & e0 & Hs0 & -> & ->).
+      destruct (sess_pull' e σ x Hs) as (σ0 & e0 & Hs0 & -> & -> & Hln).
       { intros o Ho'. apply Hfix. destruct σ; simpl in *; set_solver. }
       assert (subjs σ0 ## C0) as Hsub.
       { rewrite subjs_sends'. intros c Hc HcC. apply elem_of_map in Hc as (o0 & -> & Ho0).
@@ -629,6 +672,8 @@ Section fuse.
           split; [|done]. apply elem_of_map. exists o. split; [by rewrite (fix_C0' o HcC)|done].
         * intros [HcC Hn]. split; [done|]. intros (o & Ho1 & <-). apply elem_of_map in Ho1 as (o2 & -> & Ho2).
           apply Hn. exists o2. rewrite (fix_C0 o2 HcC). done.
+      + intros i' o' v0' [= _ ->] u Hu. apply Hfix. simpl in Hln |- *. rewrite fends_emap in Hln |- *.
+        rewrite <-Hln. set_solver.
   Qed.
 End fuse.
 

@@ -72,6 +72,14 @@ Proof.
   intros Hs. apply kview_mle'; [exact (os_domA _ _ _ _ _ _ _ _ _ Hs)|exact (sp_sig _ _ _ _ _ _ _ _ Hs)].
 Qed.
 
+(** The invariant is monotone in the world (Fix W): the soup reads its
+    threads at the world, and the state's own world is not read. *)
+Lemma oinv_wext N T Ψ W W' q K A U : wext W W' → oinv N T Ψ W (LFState q K W) A U → oinv N T Ψ W' (LFState q K W') A U.
+Proof.
+  intros HW (Hs & Hu & Hst). split_and!; [|exact Hu|exact Hst].
+  intros n. apply (soup_invk_mono _ _ _ W); [done|]. destruct (Hs n). by constructor.
+Qed.
+
 Section oinv_p.
   Context (N : nat) (T : ty).
 

@@ -119,16 +119,21 @@ Section open.
         Ψ !! o1 = Some ((S1, x), fm1) ∧ Ψ !! o2 = Some ((S2, pt_dual x), fm2) ∧ Ψ' = delete o1 (delete o2 Ψ)
     end.
 
-  (** One position of an open run following the policy A. *)
+  (** One position of an open run following the policy A. The component
+      reaches the world w (its choice after a τ step or a send, the
+      input's world after a receive); the environment may grow the world
+      beyond w at every position (Fix W): in P-Connect the other component
+      creates, and the outside sends to it, between two events of one
+      component. *)
   Definition ostep (A : policy) (ρ : orun) (k : nat) : Prop :=
-    (∃ ev, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
-       ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k))) ∨
-    (∃ i σ q' K, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) q' ∧
+    (∃ ev w, or_l ρ k = Some ev ∧ itstep (or_q ρ k) ev (or_q ρ (S k)) ∧
+       ctau (Some N) (or_q ρ k).1 ev (or_Ψ ρ k) (or_Ψ ρ (S k)) ∧ A k ρ w (or_Ψ ρ (S k)) ∧ wext w (or_W ρ (S k))) ∨
+    (∃ i σ q' K w, or_l ρ k = Some (EvOffer i σ) ∧ istep (or_q ρ k) (EvOffer i σ) q' ∧
        or_q ρ (S k) = (q'.1 ∪ K, q'.2) ∧
-       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k)) K ∧
-       (∀ o v, σ = SSend o v → A k ρ (or_W ρ (S k)) (or_Ψ ρ (S k)))) ∨
+       ooffer (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) w K ∧ wext w (or_W ρ (S k)) ∧
+       (∀ o v, σ = SSend o v → A k ρ w (or_Ψ ρ (S k)))) ∨
     (stuck (or_q ρ k) ∧ or_q ρ (S k) = or_q ρ k ∧ or_l ρ k = None ∧
-       or_Ψ ρ (S k) = or_Ψ ρ k ∧ or_W ρ (S k) = or_W ρ k).
+       or_Ψ ρ (S k) = or_Ψ ρ k ∧ wext (or_W ρ k) (or_W ρ (S k))).
 
   (** An open run of p over Ψ0 from the ranked world R, following A. *)
   Definition orun_of (A : policy) (R : world) (Ψ0 : menv) (p : proc) (ρ : orun) : Prop :=
@@ -325,9 +330,9 @@ Section plf_adequacy.
             split; [exact (HPk k)|]; split; [exact Hl|]; split; [exact Hst|exact Hc]. }
           simpl in Hct'. rewrite (ctau_empty_inv _ _ _ _ Hct') in HA'.
           eapply Hca; [apply agree_k|exact HA']. }
-        split; [left; exists ev; split_and!; done|].
+        split; [left; exists ev, (or_W ρ (S k)); split_and!; [done|done|done|done|apply wext_refl]|].
         by destruct (Hval k ρ _ _ (HPk k) HA ltac:(left; exists ev; split_and!; done)) as [HW _].
-      - split; [right; right; split_and!; simpl; [done|done|done|done|by rewrite (wt_S R r l f k), Hl]|].
+      - split; [right; right; split_and!; simpl; [done|done|done|done|rewrite (wt_S R r l f k), Hl; apply wext_refl]|].
         simpl. rewrite (wt_S R r l f k), Hl. apply wext_refl. }
     assert (orun_of κ N A R ∅ p ρ) as Hρ.
     { split_and!; [done|done|done|intros k; apply Hrun|intros k; apply Hrun]. }

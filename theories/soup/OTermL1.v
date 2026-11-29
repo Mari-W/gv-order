@@ -182,18 +182,18 @@ Section oterm.
   Lemma ostep_cases k :
     (∃ ev tc, l k = Some ev ∧ itstep (r k) ev (r (S k)) ∧ ctau (Some (Some N)) (r k).1 ev (Ψ k) (Ψ (S k)) ∧
        Kk (S k) = own_next tc ev (Kk k)) ∨
-    (∃ i σ q' Kc Ψin, l k = Some (EvOffer i σ) ∧ istep (r k) (EvOffer i σ) q' ∧ r (S k) = (q'.1 ∪ Kc, q'.2) ∧
-       ooffer live (Some N) (r k).1 σ (Ψ k) (or_W ρ k) (Ψ (S k)) (or_W ρ (S k)) Kc ∧
+    (∃ i σ q' Kc Ψin wW, l k = Some (EvOffer i σ) ∧ istep (r k) (EvOffer i σ) q' ∧ r (S k) = (q'.1 ∪ Kc, q'.2) ∧
+       ooffer live (Some N) (r k).1 σ (Ψ k) (or_W ρ k) (Ψ (S k)) wW Kc ∧
        Kk (S k) = koffer i σ Ψin (Kk k)) ∨
     (l k = None ∧ r (S k) = r k ∧ Ψ (S k) = Ψ k ∧ Kk (S k) = Kk k).
   Proof.
     pose proof (Hsucc k) as Hs. destruct Hρ as (_ & _ & _ & _ & Hst).
-    destruct (Hst k) as [(ev & Hl & Hit & Hct & _)|[(i & σ & q' & Kc & Hl & Hi & Hr & Ho & _)|(_ & Hr & Hl & HΨ & _)]].
+    destruct (Hst k) as [(ev & wW & Hl & Hit & Hct & _)|[(i & σ & q' & Kc & wW & Hl & Hi & Hr & Ho & _)|(_ & Hr & Hl & HΨ & _)]].
     - left. rewrite Hl in Hs. destruct Hs as [(_ & tc & HK)|(i & σ & Ψin & -> & _)].
       + exists ev, tc. done.
       + destruct Hit as [_ Hτ]. by unfold ev_tau in Hτ.
     - right; left. rewrite Hl in Hs. destruct Hs as [(Hτ & _)|(i' & σ' & Ψin & Hev & HK)]; [by unfold ev_tau in Hτ|].
-      injection Hev as <- <-. exists i, σ, q', Kc, Ψin. done.
+      injection Hev as <- <-. exists i, σ, q', Kc, Ψin, wW. done.
     - right; right. rewrite Hl in Hs. done.
   Qed.
 
@@ -299,7 +299,7 @@ Section oterm.
     ∃ α e2 g, free_lbl α ∧ tstep es α e2 ∧ (r (S k)).2 !! s = Some (emap g e2).
   Proof.
     intros Hs Hes Ha Hf.
-    destruct (ostep_cases k) as [(ev & tc & Hl & Hit & _)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr & _)|(Hl & _)]].
+    destruct (ostep_cases k) as [(ev & tc & Hl & Hit & _)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr & _)|(Hl & _)]].
     - rewrite Hl in Hs. destruct (admin_step _ _ _ s es a Hit Hs Hes Ha (free_admin a Hf)) as (α & e' & g & _ & Hst & Hg).
       exists α, e', g. split_and!; [|done|done].
       destruct (act_step _ _ _ Hst) as (a' & Ha' & Ho). rewrite Ha in Ha'. injection Ha' as <-.
@@ -343,7 +343,7 @@ Section oterm.
   Proof.
     intros Hp Ht. destruct (npend_end' _ _ Hp) as (e & a1 & o & He & Ha & Ho & Hr).
     unfold we. rewrite Hr. destruct (held_at k t e a1 o He Ha Ho) as (h & Kh & Eh).
-    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr' & _ & HK)|(Hl & Hr' & _ & HK)]].
+    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr' & _ & HK)|(Hl & Hr' & _ & HK)]].
     - rewrite Hl in Ht. simpl in Ht. pose proof (tau_ev_ends k ev Hst Hct) as Hen.
       destruct ev as [u α [|j|o1 o2]|i j σ|i σ];
         try (rewrite (rend_emap' _ t id e a1 o); [|rewrite emap_id; apply (istep_other_eq _ _ _ t e (proj1 Hst));
@@ -396,7 +396,7 @@ Section oterm.
       pose proof (aend_amap g a1 o Ho) as Hx. rewrite Hcl in Hx |- *. done. }
     pose proof Hen as Hen0. destruct Hen as (ev0 & q0 & [Hst0 Hτ0] & Ht0).
     destruct (ev_partner _ _ _ t e a1 o Hst0 Hτ0 Ht0 He Ha Ho) as (s & es & a2 & _ & Hst' & Hes & Ha2 & Ho2 & Hcp).
-    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr' & _ & HK)|(Hl & Hr' & _ & HK)]].
+    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr' & _ & HK)|(Hl & Hr' & _ & HK)]].
     - rewrite Hl in Ht. simpl in Ht.
       assert (Hs : s ∉ ev_parts ev).
       { intros Hsin. destruct (ev_partner _ _ _ s es a2 (edual o) (proj1 Hst) (proj2 Hst) Hsin Hes Ha2 Ho2)
@@ -489,7 +489,7 @@ Section oterm.
         rewrite (owns_unique _ _ _ _ Hown (ex_intro _ h' (conj Kh' Eh'))) in Hsin |- *. by apply Had. }
     assert (Hdrop : rend (r (S k)) t = Some o → kval (Kk (S k)) (edual o) < kval (Kk k) (edual o) → fu (S k) t < fu k t).
     { intros Hr' Hlt. unfold fu. rewrite Hr', Hr. exact Hlt. }
-    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & _ & HK)]].
+    destruct (ostep_cases k) as [(ev & tc & Hl & Hst & Hct & HK)|[(i & σ & q' & Kc & Ψin & wW & Hl & Hi & Hr' & Hoo & HK)|(Hl & Hr' & _ & HK)]].
     3: { right. apply Hconv. unfold fu, wt. rewrite Hr', HK.
          split_and!; [done|done|]. intros s0 _ Hs0. rewrite Hl in Hs0. simpl in Hs0. set_solver. }
     2: { (* an offer of thread i *)

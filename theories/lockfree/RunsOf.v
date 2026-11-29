@@ -29,9 +29,9 @@ Definition jcausal (J : nat → orun → Prop) : Prop :=
 
 Lemma ostep_true κ N A ρ k : ostep κ N A ρ k → ostep κ N (λ _ _ _ _, True) ρ k.
 Proof.
-  intros [(ev & H1 & H2 & H3 & _)|[(i & σ & q' & K & H1 & H2 & H3 & H4 & _)|H]].
-  - left. by exists ev.
-  - right. left. exists i, σ, q', K. split_and!; done.
+  intros [(ev & w & H1 & H2 & H3 & _ & H5)|[(i & σ & q' & K & w & H1 & H2 & H3 & H4 & H5 & _)|H]].
+  - left. by exists ev, w.
+  - right. left. exists i, σ, q', K, w. split_and!; done.
   - by right; right.
 Qed.
 
@@ -48,12 +48,14 @@ Section runs_of.
     istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) →
     ∃ Ψ', ooffer κ N (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' (or_W ρ k) ∅ ∧
       (∀ n, Pm κ (Some N) n (or_W ρ k) Ψ' T (erase (or_q ρ (S k)))) ∧ J (S k) (oset ρ (S k) (or_W ρ k) Ψ')).
-  Context (HJo : ∀ k ρ i σ q' K, J k ρ → or_l ρ k = Some (EvOffer i σ) → istep (or_q ρ k) (EvOffer i σ) q' →
+  Context (HJo : ∀ k ρ i σ q' K w, J k ρ → or_l ρ k = Some (EvOffer i σ) → istep (or_q ρ k) (EvOffer i σ) q' →
     or_q ρ (S k) = (q'.1 ∪ K, q'.2) →
-    ooffer κ N (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) (or_W ρ (S k)) K →
-    (∀ o v, σ ≠ SSend o v) → J (S k) ρ).
+    ooffer κ N (or_q ρ k).1 σ (or_Ψ ρ k) (or_W ρ k) (or_Ψ ρ (S k)) w K →
+    (∀ o v, σ ≠ SSend o v) → J (S k) (oset ρ (S k) w (or_Ψ ρ (S k)))).
   Context (HJst : ∀ k ρ, J k ρ → stuck (or_q ρ k) → or_q ρ (S k) = or_q ρ k → or_l ρ k = None →
-    or_Ψ ρ (S k) = or_Ψ ρ k → or_W ρ (S k) = or_W ρ k → J (S k) ρ).
+    or_Ψ ρ (S k) = or_Ψ ρ k → J (S k) (oset ρ (S k) (or_W ρ k) (or_Ψ ρ (S k)))).
+  (** Fix W: J survives the environment's growth of the world. *)
+  Context (HJw : ∀ k ρ w, J (S k) (oset ρ (S k) w (or_Ψ ρ (S k))) → wext w (or_W ρ (S k)) → J (S k) ρ).
   Context (HJL : ∀ ρ, orun_of κ N (λ _ _ _ _, True) R Ψ0 p ρ → ofair ρ → (∀ k, J k ρ) → rl1 ρ ∧ rl2 ρ).
 
   Definition gstep (k : nat) (ρ : orun) (w : world) (Ψ' : menv) : Prop :=
@@ -112,12 +114,12 @@ Section runs_of.
     intros ρ (H0 & HΨ0 & HW0 & Hext & Hst) Hfair.
     assert (∀ k, J k ρ) as HJ.
     { induction k as [|k IH]; [by apply HJ0|].
-      destruct (Hst k) as [(ev & Hl & Hs & Hc & HA)|[(i & σ & q' & K & Hl & Hs & Hq & Ho & HA)|(Hk & Hq & Hl & HΨ & HW)]].
-      - apply oset_same. by apply HA.
-      - destruct σ as [o v| | | | |];
+      destruct (Hst k) as [(ev & w & Hl & Hs & Hc & HA & Hw)|[(i & σ & q' & K & w & Hl & Hs & Hq & Ho & Hw & HA)|(Hk & Hq & Hl & HΨ & HW)]].
+      - eapply HJw; [|exact Hw]. by apply HA.
+      - eapply HJw; [|exact Hw]. destruct σ as [o v| | | | |];
           try (eapply HJo; [exact IH|exact Hl|exact Hs|exact Hq|exact Ho|intros o' v'; discriminate]).
-        apply oset_same. by apply (HA o v eq_refl).
-      - by apply HJst. }
+        by apply (HA o v eq_refl).
+      - eapply HJw; [|exact HW]. by apply HJst. }
     apply HJL; [|done|done]. split_and!; [done|done|done|done|]. intros k. eapply ostep_true, Hst.
   Qed.
 End runs_of.

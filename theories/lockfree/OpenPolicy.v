@@ -163,16 +163,17 @@ Section along.
     intros Hval (Hq0 & HΨ0 & HW0 & Hext & Hst) HP k.
     induction k as [|k IH].
     - rewrite Hq0, HΨ0, HW0. exact HP.
-    - destruct (Hst k) as [(ev & Hl & Hs & Hc & HA)|[(i & σ & q' & K & Hl & Hs & Eq & Ho & HA)|(_ & Eq & _ & EΨ & EW)]].
-      + apply (Hval k ρ _ _ IH HA). left. by exists ev.
-      + destruct σ as [o v|o v|o|o b|o b|os].
+    - destruct (Hst k) as [(ev & w & Hl & Hs & Hc & HA & Hw)|[(i & σ & q' & K & w & Hl & Hs & Eq & Ho & Hw & HA)|(_ & Eq & _ & EΨ & EW)]].
+      + intros n. eapply Pm_mono; [exact Hw|]. revert n. apply (Hval k ρ _ _ IH HA). left. by exists ev.
+      + intros n0. eapply Pm_mono; [exact Hw|]. revert n0.
+        destruct σ as [o v|o v|o|o b|o b|os].
         * assert (K = ∅) as -> by apply Ho. rewrite union_empty_cfg in Eq.
           apply (Hval k ρ _ _ IH (HA o v eq_refl)). right. exists i, o, v.
           split; [done|]. split; [by rewrite Eq|exact Ho].
         * intros n. rewrite Eq.
           destruct Ho as (HW & S0 & x & fm & m & U & Sx & Ψin & B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8).
           set (L := osucc (oadd n (c_take κ))).
-          destruct (Pm_clauses κ (Some N) L _ _ T _ I (IH L) (or_W ρ (S k)) HW) as (_ & _ & _ & _ & Hr & _).
+          destruct (Pm_clauses κ (Some N) L _ _ T _ I (IH L) w HW) as (_ & _ & _ & _ & Hr & _).
           destruct (Hr (or_q ρ k) i o v q' eq_refl Hs) as (S0' & x' & fm' & m' & U' & Sx' & C1 & C2 & C3).
           rewrite B1 in C1. injection C1 as E1 E2 E3. subst. rewrite B2 in C2. injection C2 as E1 E2 E3. subst.
           rewrite B7. apply (C3 n Ψin); [apply olt_ole, olt_succ|exact B3|exact B4|exact (conj (proj1 B5) (proj1 (proj2 B5)))|apply B6].
@@ -195,6 +196,42 @@ Section along.
           destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) (or_W ρ k) (wext_refl _)) as (_ & _ & _ & _ & _ & _ & _ & _ & Hc).
           destruct (Hc (or_q ρ k) i os q' eq_refl Hs) as (o1' & o2' & S1' & S2' & x' & fm1' & fm2' & C1 & _ & _ & _ & _ & _ & C3).
           rewrite (del2_eq _ o1 o2 o1' o2'); [exact C3|]. by rewrite <-B1, <-C1.
-      + intros n. rewrite Eq, EΨ, EW. apply IH.
+      + intros n. rewrite Eq, EΨ. eapply Pm_mono; [exact EW|]. apply IH.
+  Qed.
+
+  (** P after an offer other than a send, by its Q clause (the offer case
+      of [orun_P] at one position). *)
+  Lemma pm_after_offer W Ψ q i σ q' Ψ' W' K :
+    (∀ n, Pm κ (Some N) n W Ψ T (erase q)) → istep q (EvOffer i σ) q' →
+    ooffer κ N q.1 σ Ψ W Ψ' W' K → (∀ o v, σ ≠ SSend o v) →
+    ∀ n, Pm κ (Some N) n W' Ψ' T (erase (q'.1 ∪ K, q'.2)).
+  Proof.
+    intros IH Hs Ho Hns. destruct σ as [o v|o v|o|o b|o b|os].
+    - by destruct (Hns o v).
+    - intros n. destruct Ho as (HW & S0 & x & fm & m & U & Sx & Ψin & B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8).
+      set (L := osucc (oadd n (c_take κ))).
+      destruct (Pm_clauses κ (Some N) L _ _ T _ I (IH L) W' HW) as (_ & _ & _ & _ & Hr & _).
+      destruct (Hr q i o v q' eq_refl Hs) as (S0' & x' & fm' & m' & U' & Sx' & C1 & C2 & C3).
+      rewrite B1 in C1. injection C1 as E1 E2 E3. subst. rewrite B2 in C2. injection C2 as E1 E2 E3. subst.
+      apply (C3 n Ψin); [apply olt_ole, olt_succ|exact B3|exact B4|exact (conj (proj1 B5) (proj1 (proj2 B5)))|apply B6].
+    - destruct Ho as (EW & -> & S0 & x & fm & B1 & B2 & B3). rewrite union_empty_cfg.
+      rewrite EW, B3. apply (mcp_all (c_give κ)). intros L HL.
+      destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) W (wext_refl _)) as (_ & _ & _ & _ & _ & Hc & _).
+      destruct (Hc q i o q' eq_refl Hs) as (S0' & x' & fm' & C1 & C2 & C3). exact C3.
+    - destruct Ho as (EW & -> & S0 & x & fm & S1 & S2 & B1 & B2 & B3). rewrite union_empty_cfg.
+      rewrite EW, B3. apply (mcp_all (c_give κ)). intros L HL.
+      destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) W (wext_refl _)) as (_ & _ & _ & _ & _ & _ & Hc & _).
+      destruct (Hc q i o b q' eq_refl Hs) as (S0' & x' & fm' & S1' & S2' & C1 & C2 & C3).
+      rewrite B1 in C1. injection C1 as E1 E2 E3. subst. rewrite B2 in C2. injection C2 as E1 E2. subst. exact C3.
+    - destruct Ho as (EW & -> & S0 & x & fm & S1 & S2 & B1 & B2 & B3). rewrite union_empty_cfg.
+      rewrite EW, B3. apply (mcp_all (c_take κ)). intros L HL.
+      destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) W (wext_refl _)) as (_ & _ & _ & _ & _ & _ & _ & Hc & _).
+      destruct (Hc q i o b q' eq_refl Hs) as (S0' & x' & fm' & S1' & S2' & C1 & C2 & C3).
+      rewrite B1 in C1. injection C1 as E1 E2 E3. subst. rewrite B2 in C2. injection C2 as E1 E2. subst. exact C3.
+    - destruct Ho as (EW & -> & o1 & o2 & S1 & S2 & x & fm1 & fm2 & B1 & B2 & B3 & B4 & B5). rewrite union_empty_cfg.
+      rewrite EW, B5. apply (mcp_all (c_link κ)). intros L HL.
+      destruct (Pm_clauses κ (Some N) L _ _ T _ HL (IH L) W (wext_refl _)) as (_ & _ & _ & _ & _ & _ & _ & _ & Hc).
+      destruct (Hc q i os q' eq_refl Hs) as (o1' & o2' & S1' & S2' & x' & fm1' & fm2' & C1 & _ & _ & _ & _ & _ & C3).
+      rewrite (del2_eq _ o1 o2 o1' o2'); [exact C3|]. by rewrite <-B1, <-C1.
   Qed.
 End along.
