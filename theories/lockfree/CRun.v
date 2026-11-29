@@ -126,19 +126,6 @@ Proof.
     split_and!; try done. eapply wext_trans; [exact H5|exact HW].
 Qed.
 
-(** An offer at the payload environment X. *)
-Definition soffer_x κ N (q : config) (Ψ : menv) (W : world) (i : nat) (σ : slabel) (q' : config) (Ψ' : menv) (W' : world)
-    (X : menv) : Prop :=
-  ∃ q0 K, istep q (EvOffer i σ) q0 ∧ q' = (q0.1 ∪ K, q0.2) ∧ ooffer_x κ N q.1 σ Ψ W Ψ' W' K X.
-
-Lemma soffer_soffer_x κ N q Ψ W i σ q' Ψ' W' : soffer κ N q Ψ W i σ q' Ψ' W' → ∃ X, soffer_x κ N q Ψ W i σ q' Ψ' W' X.
-Proof.
-  intros (q0 & K & H1 & H2 & H3). destruct (ooffer_ooffer_x κ N _ _ _ _ _ _ _ H3) as [X HX]. exists X, q0, K. done.
-Qed.
-
-Lemma soffer_x_soffer κ N q Ψ W i σ q' Ψ' W' X : soffer_x κ N q Ψ W i σ q' Ψ' W' X → soffer κ N q Ψ W i σ q' Ψ' W'.
-Proof. intros (q0 & K & H1 & H2 & H3). exists q0, K. split_and!; [done|done|]. by eapply ooffer_x_ooffer. Qed.
-
 Section side.
   Context (κ : ctable) (N : fuel) (T : ty) (R : world) (Ψ0 : menv) (p : proc) (Af : world → policy).
 
@@ -245,7 +232,7 @@ Section side.
   (** The threads of the records are threads of the side. *)
   Lemma srec_parts W q Ψ r Ct Cs : srec_ok κ N Ct Cs W q Ψ r → ev_parts (rev_ev r) ⊆ dom q.2.
   Proof.
-    destruct r as [ea q1 w Ψ1|i o v q1 Ψ1|i σ q1 Ψ1]; cbn [srec_ok rev_ev]; intros Hr t Ht.
+    destruct r as [ea q1 w Ψ1|i o v X q1 Ψ1|i σ X q1 Ψ1]; cbn [srec_ok rev_ev]; intros Hr t Ht.
     - destruct Hr as (Hs & _). destruct (istep_parts_some _ _ _ t Hs Ht) as [? H]. by eapply elem_of_dom_2.
     - destruct Hr as (Hs & _). destruct (istep_parts_some _ _ _ t Hs Ht) as [? H]. by eapply elem_of_dom_2.
     - destruct Hr as (_ & q0 & K & Hs & _ & _). destruct (istep_parts_some _ _ _ t Hs Ht) as [? H]. by eapply elem_of_dom_2.
@@ -254,7 +241,7 @@ Section side.
   Lemma rparts_off W q Ψ rs q2 Ψ2 Ct Cs : Forall roff rs → schain κ N Ct Cs W q Ψ rs q2 Ψ2 → rparts rs ⊆ dom q.2.
   Proof.
     intros Hf. revert q Ψ. induction Hf as [|r rs Hr Hf IH]; intros q Ψ Hc; [simpl; set_solver|].
-    destruct r as [| |i σ q1 Ψ1]; try done. destruct Hc as [Hr1 Hc].
+    destruct r as [| |i σ X q1 Ψ1]; try done. destruct Hc as [Hr1 Hc].
     pose proof (srec_parts W q Ψ _ Ct Cs Hr1) as H1.
     destruct Hr1 as [_ (q0 & K & Hs & -> & _)].
     pose proof (IH _ _ Hc) as H2. cbn [rq] in H2. simpl in H2. rewrite (offer_dom _ _ _ _ Hs) in H2.
@@ -263,7 +250,7 @@ Section side.
 
   Lemma rparts_dom W w q Ψ rs q2 Ψ2 Ct Cs : schain κ N Ct Cs W q Ψ rs q2 Ψ2 → cshape w rs → rparts rs ⊆ dom q.2.
   Proof.
-    intros Hc [Hf|[(r & -> & _)|(i & o & v & q1 & Ψ1 & rs' & -> & Hf)]].
+    intros Hc [Hf|[(r & -> & _)|(i & o & v & X & q1 & Ψ1 & rs' & -> & Hf)]].
     - by eapply rparts_off.
     - destruct Hc as [Hr _]. pose proof (srec_parts W q Ψ _ Ct Cs Hr). cbn [rparts foldr]. set_solver.
     - destruct Hc as [Hr Hc]. pose proof (srec_parts W q Ψ _ Ct Cs Hr) as H1.
@@ -275,46 +262,41 @@ Section side.
   Definition ctp (H : list spos) (W : world) (q : config) (Ψ : menv) (ea : event) (q1 : config) (w : world) (Ψ1 : menv) : Prop :=
     Af (hR H W) (length H) (hrun (H ++ [SPos q ea Ψ W ∅]) q1 Ψ1 w) w Ψ1 ∧ ∀ n, Pm κ (Some N) n w Ψ1 T (erase q1).
   (** At a send the policy also chooses the payload environment X. *)
-  Definition csp (H : list spos) (W : world) (q : config) (Ψ : menv) (i : nat) (o : cend) (v : expr) (q1 : config) (Ψ1 : menv) : Prop :=
-    (∃ X, ooffer_x κ N q.1 (SSend o v) Ψ W Ψ1 W ∅ X ∧
-      Af (hR H W) (length H) (hrun (H ++ [SPos q (EvOffer i (SSend o v)) Ψ W X]) q1 Ψ1 W) W Ψ1) ∧
+  Definition csp (H : list spos) (W : world) (q : config) (Ψ : menv) (i : nat) (o : cend) (v : expr) (X : menv) (q1 : config) (Ψ1 : menv) : Prop :=
+    Af (hR H W) (length H) (hrun (H ++ [SPos q (EvOffer i (SSend o v)) Ψ W X]) q1 Ψ1 W) W Ψ1 ∧
     ∀ n, Pm κ (Some N) n W Ψ1 T (erase q1).
 
   Lemma hok_off H q Ψ W rs q2 Ψ2 Ct Cs :
-    Forall roff rs → hok H q Ψ W → schain κ N Ct Cs W q Ψ rs q2 Ψ2 → ∃ xs, hok (hpush W H q Ψ rs xs) q2 Ψ2 W.
+    Forall roff rs → hok H q Ψ W → schain κ N Ct Cs W q Ψ rs q2 Ψ2 → hok (hpush W H q Ψ rs (map rX rs)) q2 Ψ2 W.
   Proof.
     intros Hf. revert H q Ψ. induction Hf as [|r rs Hr Hf IH]; intros H q Ψ Hh Hc.
-    - destruct Hc as [-> ->]. by exists [].
-    - destruct r as [| |i σ q1 Ψ1]; try done. destruct Hc as [[Hns Hso] Hc].
-      destruct (soffer_soffer_x κ N _ _ _ _ _ _ _ _ Hso) as [X HX].
-      destruct (IH (H ++ [SPos q (EvOffer i σ) Ψ W X]) q1 Ψ1) as [xs Hxs]; [|done|].
-      + apply hok_snoc; [done|apply wext_refl|].
-        apply (ostep_roff H q Ψ W i σ X q1 Ψ1 W W HX Hns (wext_refl _)).
-      + exists (X :: xs). exact Hxs.
+    - by destruct Hc as [-> ->].
+    - destruct r as [| |i σ X q1 Ψ1]; try done. destruct Hc as [[Hns HX] Hc].
+      apply (IH (H ++ [SPos q (EvOffer i σ) Ψ W X]) q1 Ψ1); [|done].
+      apply hok_snoc; [done|apply wext_refl|].
+      apply (ostep_roff H q Ψ W i σ X q1 Ψ1 W W HX Hns (wext_refl _)).
   Qed.
 
   Lemma hok_chain H q Ψ W w rs q2 Ψ2 W1 :
     hok H q Ψ W → schain κ N (ctp H W) (csp H W) W q Ψ rs q2 Ψ2 → cshape w rs → wext W w → wext w W1 →
-    ∃ xs, hok (hpush W H q Ψ rs xs) q2 Ψ2 W1.
+    hok (hpush W H q Ψ rs (map rX rs)) q2 Ψ2 W1.
   Proof.
     intros Hh Hc Hsh HWw Hw1. pose proof (wext_trans _ _ _ HWw Hw1) as HW1.
     assert (pcausal (Af (hR H W))) as Hca by (apply HAc, Hh).
-    destruct Hsh as [Hf|[(r & -> & Hr)|(i & o & v & q1 & Ψ1 & rs' & -> & Hf)]].
-    - destruct (hok_off H q Ψ W rs q2 Ψ2 _ _ Hf Hh Hc) as [xs Hxs]. exists xs. by eapply hok_mono.
-    - destruct Hc as [Hok [-> ->]]. destruct r as [ea q1 w' Ψ1|i o v q1 Ψ1|i σ q1 Ψ1]; simpl in Hr |- *.
-      + subst w'. destruct Hok as (Hs & Hτ & Hct & _ & HA & _). exists [∅]. simpl. apply hok_snoc; [done|done|].
+    destruct Hsh as [Hf|[(r & -> & Hr)|(i & o & v & X & q1 & Ψ1 & rs' & -> & Hf)]].
+    - eapply hok_mono; [|exact HW1]. exact (hok_off H q Ψ W rs q2 Ψ2 _ _ Hf Hh Hc).
+    - destruct Hc as [Hok [-> ->]]. destruct r as [ea q1 w' Ψ1|i o v X q1 Ψ1|i σ X q1 Ψ1]; simpl in Hr |- *.
+      + subst w'. destruct Hok as (Hs & Hτ & Hct & _ & HA & _). apply hok_snoc; [done|done|].
         by apply (ostep_rtau H q Ψ W ea ∅ q1 w Ψ1 W1).
-      + destruct Hok as (Hs & Ho & (X & HoX & HA) & _). exists [X]. simpl. apply hok_snoc; [done|done|].
+      + destruct Hok as (Hs & HoX & HA & _). apply hok_snoc; [done|done|].
         by apply (ostep_rsend H q Ψ W i o v X q1 Ψ1 W1).
-      + destruct Hok as (Hns & Hso). destruct (soffer_soffer_x κ N _ _ _ _ _ _ _ _ Hso) as [X HX].
-        exists [X]. simpl. apply hok_snoc; [done|done|].
+      + destruct Hok as (Hns & HX). apply hok_snoc; [done|done|].
         exact (ostep_roff H q Ψ W i σ X q1 Ψ1 W W1 HX Hns HW1).
-    - destruct Hc as [(Hs & Ho & (X & HoX & HA) & _) Hc].
-      destruct (hok_off (H ++ [SPos q (EvOffer i (SSend o v)) Ψ W X]) q1 Ψ1 W rs' q2 Ψ2 (ctp H W) (csp H W) Hf) as [xs Hxs];
-        [|exact Hc|].
-      + apply hok_snoc; [done|apply wext_refl|].
-        apply (ostep_rsend H q Ψ W i o v X q1 Ψ1 W); try done. apply wext_refl.
-      + exists (X :: xs). simpl. by eapply hok_mono.
+    - destruct Hc as [(Hs & HoX & HA & _) Hc].
+      pose proof (hok_off (H ++ [SPos q (EvOffer i (SSend o v)) Ψ W X]) q1 Ψ1 W rs' q2 Ψ2 (ctp H W) (csp H W) Hf) as Hxs.
+      simpl. eapply hok_mono; [|exact HW1]. apply Hxs; [|exact Hc].
+      apply hok_snoc; [done|apply wext_refl|].
+      apply (ostep_rsend H q Ψ W i o v X q1 Ψ1 W); try done. apply wext_refl.
   Qed.
 
   (** P and pfree along the records. *)
@@ -324,8 +306,8 @@ Section side.
   Proof.
     intros Hf. revert q Ψ. induction Hf as [|r rs Hr Hf IH]; intros q Ψ HP Hc.
     - by destruct Hc as [-> ->].
-    - destruct r as [| |i σ q1 Ψ1]; try done. destruct Hc as [[Hns (q0 & K & Hs & -> & Ho)] Hc].
-      apply (IH _ _ (pm_after_offer κ N T W Ψ q i σ q0 Ψ1 W K HP Hs Ho Hns) Hc).
+    - destruct r as [| |i σ X q1 Ψ1]; try done. destruct Hc as [[Hns (q0 & K & Hs & -> & Ho)] Hc].
+      apply (IH _ _ (pm_after_offer κ N T W Ψ q i σ q0 Ψ1 W K HP Hs (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ Ho) Hns) Hc).
   Qed.
 
   Lemma pm_chain H W w q Ψ rs q2 Ψ2 :
@@ -333,13 +315,13 @@ Section side.
     ∀ n, Pm κ (Some N) n w Ψ2 T (erase q2).
   Proof.
     intros HP Hc Hsh HWw.
-    destruct Hsh as [Hf|[(r & -> & Hr)|(i & o & v & q1 & Ψ1 & rs' & -> & Hf)]].
+    destruct Hsh as [Hf|[(r & -> & Hr)|(i & o & v & X & q1 & Ψ1 & rs' & -> & Hf)]].
     - intros n. eapply Pm_mono; [exact HWw|]. by apply (pm_off W q Ψ rs q2 Ψ2 (ctp H W) (csp H W)).
-    - destruct Hc as [Hok [-> ->]]. destruct r as [ea q1 w' Ψ1|i o v q1 Ψ1|i σ q1 Ψ1]; simpl in Hr |- *.
+    - destruct Hc as [Hok [-> ->]]. destruct r as [ea q1 w' Ψ1|i o v X q1 Ψ1|i σ X q1 Ψ1]; simpl in Hr |- *.
       + subst w'. by destruct Hok as (_ & _ & _ & _ & _ & HP').
       + destruct Hok as (_ & _ & _ & HP'). intros n. eapply Pm_mono; [exact HWw|apply HP'].
       + destruct Hok as (Hns & (q0 & K & Hs & -> & Ho)). intros n. eapply Pm_mono; [exact HWw|].
-        apply (pm_after_offer κ N T W Ψ q i σ q0 Ψ1 W K HP Hs Ho Hns).
+        apply (pm_after_offer κ N T W Ψ q i σ q0 Ψ1 W K HP Hs (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ Ho) Hns).
     - destruct Hc as [(Hs & Ho & _ & HP1) Hc]. intros n. eapply Pm_mono; [exact HWw|].
       by apply (pm_off W q1 Ψ1 rs' q2 Ψ2 (ctp H W) (csp H W)).
   Qed.
@@ -349,10 +331,10 @@ Section side.
   Proof.
     revert q Ψ. induction rs as [|r rs IH]; intros q Ψ Hf Hc.
     - by destruct Hc as [_ ->].
-    - destruct Hc as [Hr Hc]. apply (IH (rq r) (rΨ r)); [|exact Hc]. clear IH Hc. destruct r as [ea q1 w Ψ1|i o v q1 Ψ1|i σ q1 Ψ1]; cbn [srec_ok rq rΨ] in *.
+    - destruct Hc as [Hr Hc]. apply (IH (rq r) (rΨ r)); [|exact Hc]. clear IH Hc. destruct r as [ea q1 w Ψ1|i o v X q1 Ψ1|i σ X q1 Ψ1]; cbn [srec_ok rq rΨ] in *.
       + destruct Hr as (_ & _ & Hct & _). by eapply pfree_ctau.
-      + destruct Hr as (_ & Ho & _). by eapply pfree_ooffer.
-      + destruct Hr as (_ & (q0 & K & _ & _ & Ho)). by eapply pfree_ooffer.
+      + destruct Hr as (_ & Ho & _). eapply pfree_ooffer; [done|]. by eapply ooffer_x_ooffer.
+      + destruct Hr as (_ & (q0 & K & _ & _ & Ho)). eapply pfree_ooffer; [done|]. by eapply ooffer_x_ooffer.
   Qed.
 
   (** ** The side's policy as the oracles of [comp] *)
@@ -391,7 +373,7 @@ Section side.
       by eapply ooffer_x_ooffer. }
     unfold ρ in Ho, HP', HA. rewrite hrun_len_q, hrun_len_Ψ, hrun_len_W in Ho. cbn [osx or_q or_W] in HP'.
     rewrite hrun_S_q, hrun_len_W in HP'. rewrite hrun_len_W in HA.
-    exists Ψ'. split; [by eapply ooffer_x_ooffer|]. split; [done|]. split; [|done]. exists X'. split; [done|].
+    exists Ψ', X'. split; [done|]. split; [done|]. split; [|done].
     eapply HAc; [done| |exact HA]. split_and!; intros j Hj; cbn [osx or_q OpenRun.or_l or_Ψ or_W or_X].
     - destruct (decide (j = S (length H))) as [->|Hne]; [by rewrite !hrun_S_q|].
       rewrite !hrun_snoc_q by lia. done.
@@ -415,6 +397,23 @@ Proof.
   - intros (-> & _). apply wext_refl.
   - intros (-> & _). apply wext_refl.
 Qed.
+
+(** A τ record stands alone in the records of its side. *)
+Definition rtau1 (rs : list srec) : Prop := ∀ ea q1 w Ψ1, RTau ea q1 w Ψ1 ∈ rs → rs = [RTau ea q1 w Ψ1].
+
+Lemma rtau1_of w rs : cshape w rs → rtau1 rs.
+Proof.
+  intros [Hf|[(r & -> & _)|(i & o & v & X & q0 & Ψ0 & rs' & -> & Hf)]] ea q1 w' Ψ1 Hin.
+  - rewrite Forall_forall in Hf. apply list_elem_of_In in Hin. by apply Hf in Hin.
+  - by apply list_elem_of_singleton in Hin as ->.
+  - apply elem_of_cons in Hin as [Hin|Hin]; [discriminate|]. rewrite Forall_forall in Hf. apply list_elem_of_In in Hin. by apply Hf in Hin.
+Qed.
+
+Lemma rtau1_nil : rtau1 [].
+Proof. intros ? ? ? ? H. by apply elem_of_nil in H. Qed.
+
+Lemma rtau1_roff i σ X q1 Ψ1 : rtau1 [ROff i σ X q1 Ψ1].
+Proof. intros ? ? ? ? H. by apply list_elem_of_singleton in H. Qed.
 
 Inductive cst := CSt (ha hb : cend → cend) (Ha Hb : list spos) (qa : config) (Ψa : menv) (qb : config) (Ψb : menv).
 Definition c_ha (s : cst) := match s with CSt ha _ _ _ _ _ _ _ => ha end.
@@ -463,11 +462,32 @@ Section conn.
     - by eapply hok_mono.
   Qed.
 
-  (** A composite τ step or send at the run invariant. *)
+  (** F2: the records of a position carry their payload environments into
+      the histories, and [cflow] relates them to the composite's. A τ
+      record stands alone, and a send of the composite removes the
+      channels of its payload. *)
+  Definition cextra (s : cst) (q : config) (Ψ : menv) (W : world) (l : option event) (X : menv) (q' : config) (Ψ' : menv)
+      (W' : world) (s' : cst) : Prop :=
+    match l with
+    | None => s' = s
+    | Some ev => ∃ ra rb, c_Ha s' = hpush W (c_Ha s) (c_qa s) (c_Ψa s) ra (map rX ra) ∧
+        (c_qa s', c_Ψa s') = hend (c_qa s) (c_Ψa s) ra ∧
+        c_Hb s' = hpush W (c_Hb s) (c_qb s) (c_Ψb s) rb (map rX rb) ∧
+        (c_qb s', c_Ψb s') = hend (c_qb s) (c_Ψb s) rb ∧
+        cflow ev X (c_ha s) (c_hb s) (c_ha s') (c_hb s') (c_qa s) (c_Ψa s) (c_qb s) (c_Ψb s) ra rb ∧
+        rtau1 ra ∧ rtau1 rb ∧ (∀ i o v, ev = EvOffer i (SSend o v) → q'.1 = q.1 ∖ fchans v)
+    end.
+
+  (** A composite τ step or send at the run invariant. At a send the
+      composite's payload environment X' is the side's, renamed, and an
+      end that joins the composite interface gets its side view. *)
   Lemma cinv_comp q Ψ W s ev X q' :
     cinv q Ψ W s → istep q ev q' → (ev_tau ev ∧ q'.1 ## chans_of (mproj Ψ)) ∨ (∃ i o v, ev = EvOffer i (SSend o v)) →
-    ∃ w Ψ' s', cchoice κ N q ev Ψ W w Ψ' ∧ (∀ n, Pm κ (Some N) n w Ψ' T (erase q')) ∧
-      csucc s q Ψ W (Some ev) X q' Ψ' w s' ∧ cinv q' Ψ' w s'.
+    ∃ w Ψ' s' X', cchoice κ N q ev Ψ W w Ψ' ∧ (∀ n, Pm κ (Some N) n w Ψ' T (erase q')) ∧
+      csucc s q Ψ W (Some ev) X q' Ψ' w s' ∧ cextra s q Ψ W (Some ev) X' q' Ψ' w s' ∧ cinv q' Ψ' w s' ∧
+      (ev_tau ev → cextra s q Ψ W (Some ev) X q' Ψ' w s') ∧
+      (∀ i o v, ev = EvOffer i (SSend o v) → ooffer_x κ N q.1 (SSend o v) Ψ W Ψ' W ∅ X' ∧
+         ∀ e en, e ∉ dom Ψ → Ψ' !! e = Some en → cU (c_ha s') (c_hb s') (c_Ψa s') (c_Ψb s') !! e = Some en).
   Proof.
     destruct s as [ha hb Ha Hb qa Ψa qb Ψb].
     intros (HR & HJ & HPa & HPb & Fa & Fb & Hha & Hhb) Hst Hk. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb] in *.
@@ -483,38 +503,63 @@ Section conn.
       W Ψ ha hb ha' hb' Ψa Ψb qa qb q qa' qb' q' ev HJ HPa HPb Hcs' Hst
       (otau_of κ N T R Ψa0 pa Af HAc HAt HAv Ha qa Ψa W Hha HPa) (osend_of κ N T R Ψa0 pa Af HAc HAt HAv Ha qa Ψa W Hha HPa)
       (otau_of κ N TUnit R Ψb0 pb Bf HBc HBt HBv Hb qb Ψb W Hhb HPb) (osend_of κ N TUnit R Ψb0 pb Bf HBc HBt HBv Hb qb Ψb W Hhb HPb)
-      Hm Hk) as (w & Ψ' & Ψa' & Ψb' & ra & rb & Za & Zb & (Csa & Csb & Cp) & Hcc & Hca & Hcb & HJ').
+      Hm Hk) as (w & Ψ' & Ψa' & Ψb' & ra & rb & Za & Zb & X' & (Csa & Csb & Cp) & Hcc & Hca & Hcb & HJ' & Hfl & Hsx).
     assert (wext W w) as HWw by (destruct Hcc as [(_ & _ & H)|(? & ? & ? & _ & _ & ->)]; [done|apply wext_refl]).
     pose proof (pm_chain κ N T Af Ha W w qa Ψa ra _ _ HPa Hca Csa HWw) as HPa'.
     pose proof (pm_chain κ N TUnit Bf Hb W w qb Ψb rb _ _ HPb Hcb Csb HWw) as HPb'.
     pose proof (pfree_chain κ N W qa Ψa ra _ _ _ _ Fa Hca) as Fa'.
     pose proof (pfree_chain κ N W qb Ψb rb _ _ _ _ Fb Hcb) as Fb'.
-    destruct (hok_chain κ N T R Ψa0 pa Af HAc Ha qa Ψa W w ra _ _ w Hha Hca Csa HWw (wext_refl _)) as [xa Hxa].
-    destruct (hok_chain κ N TUnit R Ψb0 pb Bf HBc Hb qb Ψb W w rb _ _ w Hhb Hcb Csb HWw (wext_refl _)) as [xb Hxb].
-    exists w, Ψ', (CSt ha' hb' (hpush W Ha qa Ψa ra xa) (hpush W Hb qb Ψb rb xb) (qa'.1 ∪ Za, qa'.2) Ψa' (qb'.1 ∪ Zb, qb'.2) Ψb').
-    split_and!; [done| |exists ra, rb, xa, xb; split_and!; [done|symmetry; by eapply schain_end|done|symmetry; by eapply schain_end|done|by eapply rparts_dom|by eapply rparts_dom]|].
+    pose proof (hok_chain κ N T R Ψa0 pa Af HAc Ha qa Ψa W w ra _ _ w Hha Hca Csa HWw (wext_refl _)) as Hxa.
+    pose proof (hok_chain κ N TUnit R Ψb0 pb Bf HBc Hb qb Ψb W w rb _ _ w Hhb Hcb Csb HWw (wext_refl _)) as Hxb.
+    exists w, Ψ', (CSt ha' hb' (hpush W Ha qa Ψa ra (map rX ra)) (hpush W Hb qb Ψb rb (map rX rb)) (qa'.1 ∪ Za, qa'.2) Ψa' (qb'.1 ∪ Zb, qb'.2) Ψb'), X'.
+    split_and!; [done| |exists ra, rb, (map rX ra), (map rX rb); split_and!; [done|symmetry; by eapply schain_end|done|symmetry; by eapply schain_end|done|by eapply rparts_dom|by eapply rparts_dom]
+      |exists ra, rb; split_and!; [done|symmetry; by eapply schain_end|done|symmetry; by eapply schain_end|done|by eapply rtau1_of|by eapply rtau1_of|intros i o v ->; exact (proj1 (CMsg.offer_C_eq _ _ _ _ Hst))]| | |done].
     - exact (jinvk_pm κ N Ψ' ha' hb' Ψa' Ψb' _ _ q' w T HJ' HT Fa' Fb' HPa' HPb').
     - unfold cinv. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb]. split_and!; try done.
       by eapply wext_trans.
+    - intros Hτ. exists ra, rb. split_and!; [done|symmetry; by eapply schain_end|done|symmetry; by eapply schain_end| |by eapply rtau1_of|by eapply rtau1_of|].
+      + by eapply cflow_tau.
+      + intros i o v ->. inversion Hτ.
   Qed.
 
-  (** An offer of the composite other than a send. *)
+  (** An offer of the composite other than a send, at its payload
+      environment X. *)
   Lemma cinv_off q Ψ W s i σ X q'' K Ψ' W' :
-    cinv q Ψ W s → istep q (EvOffer i σ) q'' → ooffer κ N q.1 σ Ψ W Ψ' W' K → (∀ o v, σ ≠ SSend o v) →
-    ∃ s', csucc s q Ψ W (Some (EvOffer i σ)) X (q''.1 ∪ K, q''.2) Ψ' W' s' ∧ cinv (q''.1 ∪ K, q''.2) Ψ' W' s'.
+    cinv q Ψ W s → istep q (EvOffer i σ) q'' → ooffer_x κ N q.1 σ Ψ W Ψ' W' K X → (∀ o v, σ ≠ SSend o v) →
+    ∃ s', csucc s q Ψ W (Some (EvOffer i σ)) X (q''.1 ∪ K, q''.2) Ψ' W' s' ∧
+      cextra s q Ψ W (Some (EvOffer i σ)) X (q''.1 ∪ K, q''.2) Ψ' W' s' ∧ cinv (q''.1 ∪ K, q''.2) Ψ' W' s'.
   Proof.
     destruct s as [ha hb Ha Hb qa Ψa qb Ψb].
-    intros (HR & HJ & HPa & HPb & Fa & Fb & Hha & Hhb) Hst Ho Hns. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb] in *.
+    intros (HR & HJ & HPa & HPb & Fa & Fb & Hha & Hhb) Hst HoX Hns. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb] in *.
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
     pose proof (ooffer_wext _ _ _ _ _ _ _ _ _ Ho) as HWW.
-    destruct (jinvk_env_offer κ N T TUnit Ψ Ψ' W W' K ha hb Ψa Ψb qa qb q i σ q'' HJ HPa HPb Hst Ho Hns)
-      as (ha' & hb' & qa' & qb' & qa1 & qb1 & Ψa' & Ψb' & σs & Hcs' &
-          [(Hso & Eσ & -> & -> & -> & HJ')|(Hso & Eσ & -> & -> & -> & HJ')]).
+    destruct (jinvk_env_offer_x κ N T TUnit Ψ Ψ' W W' K ha hb Ψa Ψb qa qb q i σ q'' X HJ HPa HPb Hst HoX Hns)
+      as (ha' & hb' & qa' & qb' & qa1 & qb1 & Ψa' & Ψb' & σs & Xs & Hcs' &
+          [(HXa & Eσ & -> & -> & -> & HJ' & Hxf & Hag)|(HXb & Eσ & -> & -> & -> & HJ' & Hxf & Hag)]).
     - assert (∀ o v, σs ≠ SSend o v) as Hna by (intros o v ->; by apply (Hns (ha' o) (emap ha' v))).
-      destruct (soffer_soffer_x κ N _ _ _ _ _ _ _ _ Hso) as [Xa HXa].
-      exists (CSt ha' hb (Ha ++ [SPos qa (EvOffer i σs) Ψa W Xa]) Hb qa1 Ψa' qb Ψb). split.
-      + exists [ROff i σs qa1 Ψa'], [], [Xa], []. split_and!; [done|done|done|done|cbn; set_solver| |cbn; set_solver].
+      pose proof (soffer_x_soffer _ _ _ _ _ _ _ _ _ _ _ HXa) as Hso.
+      assert (Hcf : cflow (EvOffer i σ) X ha hb ha' hb qa Ψa qb Ψb [ROff i σs Xs qa1 Ψa'] []).
+      { assert (dcomm ha') as Hha' by apply (proj1 Hcs').
+        split_and!.
+        - apply csubj_cons; [|apply csubj_nil]. cbn [rev_ev ev_subj]. rewrite Eσ, (subjs_smap _ _ Hha'). done.
+        - apply csubj_nil.
+        - by apply cag_of.
+        - apply cag_refl.
+        - assert ({o & {w | σs = SRecv o w}} + (∀ o w, σs ≠ SRecv o w)) as [[o [w ->]]|Hnr].
+          { destruct σs as [o v|o v|o|o b|o b|os]; [right; intros ? ? ?; discriminate|left; eauto|right; intros ? ? ?; discriminate..]. }
+          + right. left. right. right. right. exists i, o, w, Xs, qa1, Ψa'. split_and!; [done|done| | |].
+            * rewrite Eσ. by eexists _, _, _.
+            * by destruct (Hxf o w eq_refl).
+            * by destruct (Hxf o w eq_refl).
+          + left. split_and!; [repeat constructor; [exact Hnr|exact Hna]|constructor| |].
+            * intros i' o w [= _ E]. rewrite Eσ in E. by apply (smap_norecv ha' σs Hnr o w).
+            * intros i' o w [= _ E]. by destruct (Hns o w E). }
+      exists (CSt ha' hb (Ha ++ [SPos qa (EvOffer i σs) Ψa W Xs]) Hb qa1 Ψa' qb Ψb). split_and!.
+      + exists [ROff i σs Xs qa1 Ψa'], [], [Xs], []. split_and!; [done|done|done|done|cbn; set_solver| |cbn; set_solver].
         destruct Hso as (q0 & K0 & Hs0 & _ & _). cbn [rparts foldr rev_ev c_qa].
         pose proof (istep_parts_some _ _ _ i Hs0 ltac:(simpl; set_solver)) as [? Hx]. apply elem_of_dom_2 in Hx. set_solver.
+      + exists [ROff i σs Xs qa1 Ψa'], []. split_and!; [done..|apply rtau1_roff|apply rtau1_nil|].
+        intros i' o v [= _ E]. by destruct (Hns o v E).
       + pose proof Hso as (q0 & K0 & Hs0 & Eq1 & Ho0).
         unfold cinv. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb]. split_and!; try done.
         * by eapply wext_trans.
@@ -522,14 +567,32 @@ Section conn.
         * intros n. eapply Pm_mono; [exact HWW|apply HPb].
         * exact (pfree_ooffer κ N _ _ _ _ _ _ _ Fa Ho0).
         * apply (hok_snoc κ N R Ψa0 pa Af HAc); [done|done|].
-          exact (ostep_roff κ N Af Ha qa Ψa W i σs Xa qa1 Ψa' W' W' HXa Hna (wext_refl _)).
+          exact (ostep_roff κ N Af Ha qa Ψa W i σs Xs qa1 Ψa' W' W' HXa Hna (wext_refl _)).
         * by eapply hok_mono.
     - assert (∀ o v, σs ≠ SSend o v) as Hna by (intros o v ->; by apply (Hns (hb' o) (emap hb' v))).
-      destruct (soffer_soffer_x κ N _ _ _ _ _ _ _ _ Hso) as [Xb HXb].
-      exists (CSt ha hb' Ha (Hb ++ [SPos qb (EvOffer i σs) Ψb W Xb]) qa Ψa qb1 Ψb'). split.
-      + exists [], [ROff i σs qb1 Ψb'], [], [Xb]. split_and!; [done|done|done|done|cbn; set_solver|cbn; set_solver|].
+      pose proof (soffer_x_soffer _ _ _ _ _ _ _ _ _ _ _ HXb) as Hso.
+      assert (Hcf : cflow (EvOffer i σ) X ha hb ha hb' qa Ψa qb Ψb [] [ROff i σs Xs qb1 Ψb']).
+      { assert (dcomm hb') as Hhb' by apply (proj1 (proj2 Hcs')).
+        split_and!.
+        - apply csubj_nil.
+        - apply csubj_cons; [|apply csubj_nil]. cbn [rev_ev ev_subj]. rewrite Eσ, (subjs_smap _ _ Hhb'). done.
+        - apply cag_refl.
+        - by apply cag_of.
+        - assert ({o & {w | σs = SRecv o w}} + (∀ o w, σs ≠ SRecv o w)) as [[o [w ->]]|Hnr].
+          { destruct σs as [o v|o v|o|o b|o b|os]; [right; intros ? ? ?; discriminate|left; eauto|right; intros ? ? ?; discriminate..]. }
+          + right. right. right. right. right. exists i, o, w, Xs, qb1, Ψb'. split_and!; [done|done| | |].
+            * rewrite Eσ. by eexists _, _, _.
+            * by destruct (Hxf o w eq_refl).
+            * by destruct (Hxf o w eq_refl).
+          + left. split_and!; [constructor|repeat constructor; [exact Hnr|exact Hna]| |].
+            * intros i' o w [= _ E]. rewrite Eσ in E. by apply (smap_norecv hb' σs Hnr o w).
+            * intros i' o w [= _ E]. by destruct (Hns o w E). }
+      exists (CSt ha hb' Ha (Hb ++ [SPos qb (EvOffer i σs) Ψb W Xs]) qa Ψa qb1 Ψb'). split_and!.
+      + exists [], [ROff i σs Xs qb1 Ψb'], [], [Xs]. split_and!; [done|done|done|done|cbn; set_solver|cbn; set_solver|].
         destruct Hso as (q0 & K0 & Hs0 & _ & _). cbn [rparts foldr rev_ev c_qb].
         pose proof (istep_parts_some _ _ _ i Hs0 ltac:(simpl; set_solver)) as [? Hx]. apply elem_of_dom_2 in Hx. set_solver.
+      + exists [], [ROff i σs Xs qb1 Ψb']. split_and!; [done..|apply rtau1_nil|apply rtau1_roff|].
+        intros i' o v [= _ E]. by destruct (Hns o v E).
       + pose proof Hso as (q0 & K0 & Hs0 & Eq1 & Ho0).
         unfold cinv. cbn [c_ha c_hb c_Ha c_Hb c_qa c_Ψa c_qb c_Ψb]. split_and!; try done.
         * by eapply wext_trans.
@@ -538,7 +601,7 @@ Section conn.
         * exact (pfree_ooffer κ N _ _ _ _ _ _ _ Fb Ho0).
         * by eapply hok_mono.
         * apply (hok_snoc κ N R Ψb0 pb Bf HBc); [done|done|].
-          exact (ostep_roff κ N Bf Hb qb Ψb W i σs Xb qb1 Ψb' W' W' HXb Hna (wext_refl _)).
+          exact (ostep_roff κ N Bf Hb qb Ψb W i σs Xs qb1 Ψb' W' W' HXb Hna (wext_refl _)).
   Qed.
 End conn.
 
@@ -565,11 +628,13 @@ Definition cF2 κ N T (R : world) (Ψa0 Ψb0 Ψ : menv) (pa pb p : proc) : Prop 
   ∀ Af Bf, rpol κ N T R Ψa0 pa Af → rpol κ N TUnit R Ψb0 pb Bf →
   ∀ ρ k (sk : nat → cst) i o v,
   (∀ j, j ≤ k → cinv κ N T R Ψa0 Ψb0 pa pb Af Bf (or_q ρ j) (or_Ψ ρ j) (or_W ρ j) (sk j)) →
-  (∀ j, j < k → csucc (sk j) (or_q ρ j) (or_Ψ ρ j) (or_W ρ j) (OpenRun.or_l ρ j) (or_X ρ j) (or_q ρ (S j)) (or_Ψ ρ (S j)) (or_W ρ (S j)) (sk (S j))) →
+  (∀ j, j < k → csucc (sk j) (or_q ρ j) (or_Ψ ρ j) (or_W ρ j) (OpenRun.or_l ρ j) (or_X ρ j) (or_q ρ (S j)) (or_Ψ ρ (S j)) (or_W ρ (S j)) (sk (S j)) ∧
+    cextra (sk j) (or_q ρ j) (or_Ψ ρ j) (or_W ρ j) (OpenRun.or_l ρ j) (or_X ρ j) (or_q ρ (S j)) (or_Ψ ρ (S j)) (or_W ρ (S j)) (sk (S j))) →
   OpenRun.or_l ρ k = Some (EvOffer i (SSend o v)) → istep (or_q ρ k) (EvOffer i (SSend o v)) (or_q ρ (S k)) →
   ∃ Ψ' X' s', ooffer_x κ N (or_q ρ k).1 (SSend o v) (or_Ψ ρ k) (or_W ρ k) Ψ' (or_W ρ k) ∅ X' ∧
     (∀ n, Pm κ (Some N) n (or_W ρ k) Ψ' T (erase (or_q ρ (S k)))) ∧
-    csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (Some (EvOffer i (SSend o v))) X' (or_q ρ (S k)) Ψ' (or_W ρ k) s' ∧
+    (csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (Some (EvOffer i (SSend o v))) X' (or_q ρ (S k)) Ψ' (or_W ρ k) s' ∧
+     cextra (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (Some (EvOffer i (SSend o v))) X' (or_q ρ (S k)) Ψ' (or_W ρ k) s') ∧
     cinv κ N T R Ψa0 Ψb0 pa pb Af Bf (or_q ρ (S k)) Ψ' (or_W ρ k) s' ∧ f2 (osx ρ k X') k Ψ'.
 
 Section assemble.
@@ -602,7 +667,8 @@ Section assemble.
     pose proof (λ R' H, proj1 (HBf R' H)) as HBc. pose proof (λ R' H, proj1 (proj2 (HBf R' H))) as HBt.
     pose proof (λ R' H, proj1 (proj2 (proj2 (HBf R' H)))) as HBv.
     set (I := cinv κ N T R (Ψ1 ∪ ΨC) (Ψ2 ∪ ΨD) (C1, E1) (C2, E2) Af Bf).
-    apply (runs_of_seq EM FC κ N T R (Ψ1 ∪ Ψ2) _ cst (CSt id id [] [] (∅, ∅) ∅ (∅, ∅) ∅) I csucc).
+    apply (runs_of_seq EM FC κ N T R (Ψ1 ∪ Ψ2) _ cst (CSt id id [] [] (∅, ∅) ∅ (∅, ∅) ∅) I
+      (λ s q Ψ W l X q' Ψ' W' s', csucc s q Ψ W l X q' Ψ' W' s' ∧ cextra s q Ψ W l X q' Ψ' W' s')).
     - intros [C M] Hq. unfold erase in Hq. simpl in Hq. injection Hq as -> HM.
       destruct (soup_split M E1 E2 HM) as (M1 & M2 & -> & Hd & HE1 & HE2).
       exists (CSt id id [] [] (C1, M1) (Ψ1 ∪ ΨC) (C2, M2) (Ψ2 ∪ ΨD)).
@@ -617,19 +683,20 @@ Section assemble.
       + intros j Hj. simpl in Hj. lia.
     - intros q Ψ W a ev X q' Hi Hst Hfr.
       destruct (cinv_comp κ N T R _ _ _ _ Af Bf HAc HAt HAv HBc HBt HBv HT q Ψ W a ev X q' Hi (proj1 Hst)
-        (or_introl (conj (proj2 Hst) Hfr))) as (w & Ψ' & s' & Hcc & HP & Hsu & Hi').
+        (or_introl (conj (proj2 Hst) Hfr))) as (w & Ψ' & s' & X' & Hcc & HP & Hsu & _ & Hi' & Hτx & _).
       destruct Hcc as [(_ & Hct & HWw)|(i & o & v & -> & _)]; [|destruct Hst as [_ Hτ]; inversion Hτ].
-      exists w, Ψ'. split_and!; [done|done|done|]. by exists s'.
+      exists w, Ψ'. split_and!; [done|done|done|]. exists s'. split; [|done]. split; [done|]. apply Hτx, (proj2 Hst).
     - intros g0 g ρ k i o v HJ Hl Hst.
-      assert (∀ j, j ≤ k → sJ cst I csucc g0 g j ρ) as HJ' by exact HJ.
+      assert (∀ j, j ≤ k → sJ cst I (λ s q Ψ W l X q' Ψ' W' s', csucc s q Ψ W l X q' Ψ' W' s' ∧ cextra s q Ψ W l X q' Ψ' W' s') g0 g j ρ) as HJ' by exact HJ.
       destruct (HF Af Bf HAf HBf ρ k (sst cst g0 g ρ) i o v) as (Ψ' & X' & s' & Ho & HP & Hsu & Hi' & Hf); [| |exact Hl|exact Hst|].
       + intros j Hj. exact (proj1 (HJ' j Hj)).
       + intros j Hj. exact (proj2 (HJ' (S j) ltac:(lia))).
       + exists Ψ', X'. split_and!; [done|done| |done]. by exists s'.
     - intros q Ψ W a i σ q' K Ψ' W' X Hi Hst Ho Hns.
-      apply ooffer_x_ooffer in Ho. eapply cinv_off; eassumption.
-    - intros q Ψ W a X Hi _. exists a. by split.
+      destruct (cinv_off κ N T R _ _ _ _ Af Bf HAc HAt HAv HBc HBt HBv HT q Ψ W a i σ X q' K Ψ' W' Hi Hst Ho Hns) as (s' & H1 & H2 & H3).
+      exists s'. split; [split|]; done.
+    - intros q Ψ W a X Hi _. exists a. split; [split|]; done.
     - intros a q Ψ W l X q' Ψ' w W' a' Hsu Hi Hw. exists a'. split; [done|]. by eapply cinv_mono.
-    - intros ρ Hρ Hf sk Hsk Hsu. exact (HL Af Bf HAf HBf ρ Hρ Hf sk Hsk Hsu).
+    - intros ρ Hρ Hf sk Hsk Hsu. exact (HL Af Bf HAf HBf ρ Hρ Hf sk Hsk (λ k, proj1 (Hsu k))).
   Qed.
 End assemble.

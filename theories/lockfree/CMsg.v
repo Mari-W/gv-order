@@ -826,7 +826,65 @@ Section send_out.
     - apply K7.
     - apply K8.
   Qed.
+
+  (** F2: the composite's payload environment is side a's, renamed, and
+      an end that joins the composite interface gets its side view. *)
+  Theorem send_out_x : ooffer_x κ N q.1 (SSend (h oa) (emap h wa)) Ψ W Ψ' W ∅ O.
+  Proof.
+    split; [done|]. split; [done|].
+    exists S0, x, fm, m, T0, S, Vu, Ψrc, Θc, Σc, Ψec. split_and!.
+    - apply Ψ_oa.
+    - done.
+    - apply C1.
+    - apply C2.
+    - apply C3.
+    - apply C4.
+    - apply C5.
+    - apply C6.
+    - simpl. split_and!; [apply C7|apply C8|apply C9|apply C9].
+    - apply C10.
+    - done.
+  Qed.
+
+  Theorem send_out_join o en : o ∉ dom Ψ → Ψ' !! o = Some en → cU h hb Ψa' Ψb !! o = Some en.
+  Proof.
+    intros Ho H. apply U'_lookup. unfold Ψ' in H. apply lookup_insert_Some in H as [[<- _]|[Hne H]].
+    { exfalso. apply Ho. apply elem_of_dom_2 with ((S0, x), fm). apply Ψ_oa. }
+    right. split; [done|]. apply lookup_union_Some_raw in H as [H|[_ H]].
+    { exfalso. apply Ho. apply Ψrc_lookup in H as (_ & H & _). by eapply elem_of_dom_2. }
+    unfold Ψec in H. apply lookup_union_Some_raw in H as [H|[_ H]]; [by right|].
+    apply Σp_lookup in H as (H1 & _ & H3). by left.
+  Qed.
 End send_out.
+
+(** [cut_send_out_a] at the side's payload environment X. *)
+Theorem cut_send_out_a_x κ N ha hb ha' Ψa Ψa' Ψb Ψ W qa qb q qa' q'' i oa wa X :
+  cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' →
+  istep qa (EvOffer i (SSend oa wa)) qa' →
+  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+  ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψa' W ∅ X →
+  istep q (EvOffer i (SSend (ha' oa) (emap ha' wa))) q'' →
+  ∃ Ψ', ooffer_x κ N q.1 (SSend (ha' oa) (emap ha' wa)) Ψ W Ψ' W ∅ (mren ha' X) ∧ cutinv N ha' hb Ψa' Ψb Ψ' qa' qb q'' ∧
+    ∀ o en, o ∉ dom Ψ → Ψ' !! o = Some en → cU ha' hb Ψa' Ψb !! o = Some en.
+Proof.
+  intros Hci Hcs Hha' Hst Hag Ho Hst'.
+  pose proof (cutinv_ag _ _ _ _ _ _ _ _ _ _ Hag Hci) as Hci'.
+  assert (csplit ha' hb qa qb q) as Hcs'.
+  { apply (csplit_ag ha); [done| |done]. intros o Ho'. apply Hag. by apply elem_of_union_l. }
+  pose proof (cutinv_rinjX _ _ _ _ _ _ _ _ _ Hci' Hcs') as HrX.
+  pose proof (cutinv_side_free _ _ _ _ _ _ _ _ _ Hci' Hcs') as Hsf.
+  pose proof Hcs' as (_ & _ & Hrj & _ & _ & _ & HCa & _).
+  destruct Hci' as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
+  destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψe & HΨo & HS & Hvr & Hdel &
+    HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).
+  eexists. split_and!.
+  - eapply (send_out_x κ N ha' hb Ψa Ψb Ψ qa qb q qa' q'' i oa wa W) with (S0 := S0) (m := m) (T0 := T0)
+      (Θe := Θe) (Σe := Σe) (Ψout := X) (Ψv := Ψv) (Ψr := Ψr) (Ψe := Ψe); done.
+  - eapply (send_out_main κ N ha' hb Ψa Ψb Ψ qa qb q qa' q'' i oa wa W) with (S0 := S0) (m := m) (T0 := T0)
+      (Θe := Θe) (Σe := Σe) (Ψout := X) (Ψv := Ψv) (Ψr := Ψr) (Ψe := Ψe); done.
+  - intros o en. eapply (send_out_join κ N ha' hb Ψa Ψb Ψ qa qb q qa' q'' i oa wa W) with (S0 := S0) (m := m) (T0 := T0)
+      (Θe := Θe) (Σe := Σe) (Ψout := X) (Ψv := Ψv) (Ψr := Ψr) (Ψe := Ψe); done.
+Qed.
 
 Theorem cut_send_out_a κ N ha hb ha' Ψa Ψa' Ψb Ψ W qa qb q qa' q'' i oa wa :
   cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' →
@@ -1380,8 +1438,59 @@ Section recv_out.
       + rewrite <-ech_edual. apply newcut; [done|by rewrite edual_edual].
     - intros o Ho. by apply newfree.
   Qed.
+
+  (** F2: side a receives the composite's arriving entries, renamed. *)
+  Theorem recv_out_x : wext W W' → ooffer_x κ N qa.1 (SRecv oa wa) Ψa W Ψa' W' Ka Ψin_a.
+  Proof.
+    intros HW. split; [done|]. exists S0, x, fm, m, T0, S. split_and!.
+    - apply oa_entry.
+    - done.
+    - apply SR1.
+    - apply SR2.
+    - simpl. split_and!; [apply SR4|apply SR3|apply SR4].
+    - apply SR5.
+    - done.
+    - done.
+  Qed.
+
+  Theorem recv_out_flow : (∀ u en, Ψin_a !! u = Some en → Ψin !! h u = Some en) ∧
+    (∀ o en, Ψin !! o = Some en → ∃ u, h u = o ∧ Ψin_a !! u = Some en).
+  Proof.
+    split.
+    - intros u en H. by apply ina_lookup in H as [_ H].
+    - intros o en H. pose proof (elem_of_dom_2 _ _ _ H) as (u & -> & Hu)%din.
+      exists u. split; [done|]. by apply ina_lookup.
+  Qed.
 End recv_out.
 End RecvOut.
+
+Theorem cut_recv_out_a_x κ N ha hb ha' Ψa Ψb Ψ Ψ' W W' K qa qb q qa' q'' i oa wa X :
+  cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' →
+  istep qa (EvOffer i (SRecv oa wa)) qa' →
+  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+  oa ∈ dom Ψa →
+  cinj ha' (fchans wa) →
+  (∀ u a, u ∈ fends wa → a ∈ dom Ψa → ha' u = edual (ha' a) → u = edual a) →
+  istep q (EvOffer i (SRecv (ha' oa) (emap ha' wa))) q'' →
+  ooffer_x κ N q.1 (SRecv (ha' oa) (emap ha' wa)) Ψ W Ψ' W' K X →
+  ∃ Ψa' Ka Xa, ooffer_x κ N qa.1 (SRecv oa wa) Ψa W Ψa' W' Ka Xa ∧
+    cutinv N ha' hb Ψa' Ψb Ψ' (qa'.1 ∪ Ka, qa'.2) qb (q''.1 ∪ K, q''.2) ∧
+    (∀ u en, Xa !! u = Some en → X !! ha' u = Some en) ∧ (∀ o en, X !! o = Some en → ∃ u, ha' u = o ∧ Xa !! u = Some en).
+Proof.
+  intros Hci Hcs Hha' Hst Hag Hoa HR1 HR2 Hst' Ho.
+  pose proof (cutinv_ag _ _ _ _ _ _ _ _ _ _ Hag Hci) as Hci'.
+  assert (csplit ha' hb qa qb q) as Hcs'.
+  { apply (csplit_ag ha); [done| |done]. intros o Ho'. apply Hag. by apply elem_of_union_l. }
+  pose proof Hcs' as (_ & _ & _ & _ & _ & _ & HCa & HCb & _).
+  destruct Hci' as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
+  destruct Ho as (HW & S0 & x & fm & m & T0 & S & HΨo & HS & HCin & Hrok & (Hwin & Hmrok & Hcap) & HV & -> & ->).
+  eexists _, _, _. split_and!.
+  - eapply RecvOut.recv_out_x; eauto.
+  - eapply RecvOut.recv_out_inv; eauto.
+  - eapply RecvOut.recv_out_flow; eauto.
+  - eapply RecvOut.recv_out_flow; eauto.
+Qed.
+
 
 Theorem cut_recv_out_a κ N ha hb ha' Ψa Ψb Ψ Ψ' W W' K qa qb q qa' q'' i oa wa :
   cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' →
@@ -1500,6 +1609,52 @@ Proof.
     + by rewrite <-(mle_mproj _ _ Hlv).
     + simpl. split_and!; [by eapply mhop_mle|done|done|done].
   - apply mle_insert; [apply mle_union; [done|apply mle_refl]|]. split_and!; [done|done|done].
+Qed.
+
+(** The same at the payload environment X; outside the old interface the
+    two interfaces after the send agree. *)
+Lemma ooffer_x_mle_up_send κ N C o w Ψs Ψ W Ψs' X : mle Ψs Ψ →
+  ooffer_x κ N C (SSend o w) Ψs W Ψs' W ∅ X → ∃ Ψ', ooffer_x κ N C (SSend o w) Ψ W Ψ' W ∅ X ∧ mle Ψs' Ψ' ∧
+    ∀ y, y ∉ dom Ψ → Ψ' !! y = Ψs' !! y.
+Proof.
+  intros Hle (_ & _ & S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψe & HΨ & HS & Hvr & Hdel &
+    HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).
+  destruct (mle_lookup _ _ _ _ Hle HΨ) as ([[S0' x'] fmC] & HΨC & (E1 & E2 & E3)). simpl in E1, E2, E3.
+  injection E1 as <- <-.
+  destruct (mle_split _ _ Ψv Ψr (mle_delete _ _ o Hle) Hdel Hvr) as (Ψv' & Ψr' & Hdel' & Hvr' & Hlv & Hlr).
+  exists (<[o := ((S, pt_shift 1 x), (fmC.2, fmC.2))]> (Ψr' ∪ Ψe)). split_and!.
+  - split; [done|]. split; [done|].
+    exists S0, x, fmC, m, U, S, Ψv', Ψr', Θe, Σe, Ψe. split_and!; try done.
+    + by rewrite <-(mle_mproj _ _ Hle).
+    + by rewrite <-(mle_mproj _ _ Hlv).
+    + simpl. split_and!; [by eapply mhop_mle|done|done|done].
+  - apply mle_insert; [apply mle_union; [done|apply mle_refl]|]. split_and!; [done|done|done].
+  - intros y Hy. assert (y ≠ o) as Hne by (intros ->; apply Hy; by eapply elem_of_dom_2).
+    rewrite !lookup_insert_ne by done.
+    assert (y ∉ dom Ψr') as Hr'.
+    { intros Hr. apply Hy. assert (y ∈ dom (delete o Ψ)) as Hd by (rewrite Hdel', dom_union_L; tss).
+      rewrite dom_delete_L in Hd. tss. }
+    assert (y ∉ dom Ψr) as Hr.
+    { intros Hr. apply Hr'. by rewrite <-(mle_dom _ _ Hlr). }
+    rewrite !lookup_union_r; [done| |]; by apply not_elem_of_dom.
+Qed.
+
+(** [ooffer_mle_down] for a receive at the arriving entries X. *)
+Lemma ooffer_x_mle_down_recv κ N C o w Ψs Ψ W Ψ' W' K X : mle Ψs Ψ →
+  ooffer_x κ N C (SRecv o w) Ψ W Ψ' W' K X → ∃ Ψs', ooffer_x κ N C (SRecv o w) Ψs W Ψs' W' K X ∧ mle Ψs' Ψ'.
+Proof.
+  intros Hle Ho. destruct (ooffer_mle_down κ N C (SRecv o w) Ψs Ψ W Ψ' W' K ltac:(intros ? ? ?; discriminate) Hle
+    (ooffer_x_ooffer κ N C _ _ _ _ _ _ X Ho)) as (Ψs' & _ & Hle').
+  destruct Ho as (HW & S0 & x & fm & m & U & S & HΨ & HS & HC & Hrok & (Hwin & Hm & Hcap) & HV & -> & ->).
+  destruct (mle_lookup_r _ _ _ _ Hle HΨ) as ([[S0' x'] fmS] & HΨs & (E1 & E2 & E3)). simpl in E1, E2, E3.
+  injection E1 as -> ->.
+  assert (mle (<[o := ((S, pt_shift 1 x), (fmS.2, fmS.2))]> Ψs) (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) as Hle1.
+  { apply mle_insert; [done|]. split_and!; [done|done|done]. }
+  pose proof (mle_mproj _ _ Hle1) as Ep.
+  exists (mrecv_env (<[o := ((S, pt_shift 1 x), (fmS.2, fmS.2))]> Ψs) X). split.
+  - split; [done|]. exists S0, x, fmS, m, U, S. rewrite Ep. split_and!; try done.
+    simpl. split_and!; [done|by eapply mrecv_ok_mle|done].
+  - by apply mle_mrecv_env.
 Qed.
 
 (** ** A message across the cut
@@ -2500,8 +2655,66 @@ Section cross.
       + rewrite <-ech_edual. apply cut_ii; [done|by rewrite edual_edual].
     - intros o Ho. rewrite q''_C. apply Hf. rewrite Ei, (mle_dom _ _ mle_cross) in Ho. done.
   Qed.
+
+  (** F2: side b receives side a's payload environment, renamed. *)
+  Theorem cross_x : ooffer_x κ N qb.1 (SRecv ob wb) Ψb W Ψb' W Kb Ψin_b.
+  Proof.
+    split; [apply wext_refl|]. exists S0', x', fm', m', T0', S'. split_and!.
+    - done.
+    - done.
+    - apply SRb1.
+    - apply SRb2.
+    - simpl. split_and!; [by apply mwf_mren, mwf_mren|apply SRb2|].
+      intros u en (_ & Hu)%inb_lookup. by apply (O_cap (hb u)).
+    - apply SRb5.
+    - done.
+    - done.
+  Qed.
+
+  Theorem cross_flow u en : Ψout !! u = Some en → ∃ y, hb y = h u ∧ Ψin_b !! y = Some en.
+  Proof.
+    intros H. pose proof (O_lookup u en H) as HO.
+    pose proof (elem_of_dom_2 _ _ _ HO) as (y & Ey & Hy)%dO_b.
+    exists y. split; [done|]. apply inb_lookup. split; [done|]. by rewrite <-Ey.
+  Qed.
 End cross.
 End CrossMsg.
+
+(** [cut_cross_msg] at the payload environment of side a. *)
+Theorem cut_cross_msg_x κ N ha hb ha' hb' Ψa Ψb Ψ Ψa' W qa qb q qa' qb' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xa :
+  cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' → dcomm hb' →
+  istep qa (EvOffer i (SSend oa wa)) qa' → istep qb (EvOffer j (SRecv ob wb)) qb' →
+  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+  (∀ o, ech o ∈ live qb ∪ chans_of (mproj Ψb) → hb' o = hb o) →
+  hb' ob = edual (ha' oa) → emap hb' wb = emap ha' wa →
+  cinj hb' (fchans wb) → (∀ u b, u ∈ fends wb → b ∈ dom Ψb → hb' u = edual (hb' b) → u = edual b) →
+  ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψa' W ∅ Xa →
+  Ψb !! ob = Some ((S0', x'), fm') → unfoldS S0' = SSeq (SRcv m' T0') S' →
+  istep q (EvSync i j (SSend (ha' oa) (emap ha' wa))) q' →
+  ∃ Ψb' Kb Ψs' Xb, ooffer_x κ N qb.1 (SRecv ob wb) Ψb W Ψb' W Kb Xb ∧
+    cutinv N ha' hb' Ψa' Ψb' Ψs' qa' (qb'.1 ∪ Kb, qb'.2) q' ∧ mle Ψs' Ψ ∧
+    ∀ u en, Xa !! u = Some en → ∃ y, hb' y = ha' u ∧ Xb !! y = Some en.
+Proof.
+  intros Hci Hcs Hha' Hhb' Hsta Hstb Haga Hagb Hob Hwv HR1 HR2 Ho HΨob HS' Hst'.
+  pose proof (cutinv_ag _ _ _ _ _ _ _ _ _ _ Haga Hci) as Hci1.
+  pose proof (cutinv_sym _ _ _ _ _ _ _ _ _ (cutinv_ag _ _ _ _ _ _ _ _ _ _ Hagb (cutinv_sym _ _ _ _ _ _ _ _ _ Hci1))) as Hci2.
+  assert (csplit ha' hb' qa qb q) as Hcs2.
+  { apply (csplit_ag ha); [done| |].
+    - intros o Ho'. apply Haga. by apply elem_of_union_l.
+    - apply csplit_sym. apply (csplit_ag hb); [done| |by apply csplit_sym].
+      intros o Ho'. apply Hagb. by apply elem_of_union_l. }
+  pose proof (cutinv_rinjX _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as HrX.
+  pose proof (cutinv_side_free _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as Hsf.
+  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab).
+  destruct Hci2 as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
+  destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψe & HΨo & HS & Hvr & Hdel &
+    HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).
+  eexists _, _, _, _. split_and!.
+  - eapply (CrossMsg.cross_x κ N ha' hb' Ψa Ψb Ψ qa qb q qa' qb' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm) (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xa) (Ψe := Ψe); eauto.
+  - eapply (CrossMsg.cross_main κ N ha' hb' Ψa Ψb Ψ qa qb q qa' qb' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm) (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xa) (Ψe := Ψe); eauto.
+  - eapply (CrossMsg.cross_main κ N ha' hb' Ψa Ψb Ψ qa qb q qa' qb' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm) (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xa) (Ψe := Ψe); eauto.
+  - intros u en. eapply (CrossMsg.cross_flow κ N ha' hb' Ψa Ψb Ψ qa qb q qa' qb' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm) (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xa) (Ψe := Ψe); eauto.
+Qed.
 
 Theorem cut_cross_msg κ N ha hb ha' hb' Ψa Ψb Ψ Ψa' W qa qb q qa' qb' q' i j oa ob wa wb S0' x' fm' m' T0' S' :
   cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' → dcomm hb' →

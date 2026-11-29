@@ -5,10 +5,10 @@
     annotated ends. Each component is read at every world above R (its run
     starts at the composite's world of its first event, lockfree/CRun.v),
     and the interface tickets are capped (D19). The descents of item 5
-    ([cDesc], lockfree/CSide.v) and F2 of the composite ([cF2],
-    lockfree/CRun.v) are the premises not discharged yet. *)
+    ([cDesc], lockfree/CSide.v) are the premise not discharged yet; F2 of
+    the composite is [cF2_holds] (lockfree/CF2.v). *)
 
-From GV Require Import soup.LFCompose lockfree.OpenRun static.FundamentalProc soup.PLFConnect lockfree.FairRun lockfree.CPm lockfree.CCut lockfree.CRun lockfree.CSide.
+From GV Require Import soup.LFCompose lockfree.OpenRun static.FundamentalProc soup.PLFConnect lockfree.FairRun lockfree.CPm lockfree.CCut lockfree.CRun lockfree.CSide lockfree.CF2.
 
 Lemma mcap_tkm_ofk N η (Σ : senv) : (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) → mcap (Some N) (tkmenv (tenv_ofk η Σ)).
 Proof.
@@ -30,11 +30,9 @@ Section plf_connect.
     C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
     cDesc κ (Some N) T R (tkmenv (tenv_ofk η (Σ1 ∪ ΣC))) (tkmenv (tenv_ofk η (Σ2 ∪ senv_dual ΣC)))
       (tkmenv (tenv_ofk η (Σ1 ∪ Σ2))) (C1, E1) (C2, E2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) →
-    cF2 κ (Some N) T R (tkmenv (tenv_ofk η (Σ1 ∪ ΣC))) (tkmenv (tenv_ofk η (Σ2 ∪ senv_dual ΣC)))
-      (tkmenv (tenv_ofk η (Σ1 ∪ Σ2))) (C1, E1) (C2, E2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) →
     PLF κ (Some N) T R (tkmenv (tenv_ofk η (Σ1 ∪ Σ2))) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2).
   Proof.
-    intros HT F1 F2 K1 K2 HP1 HP2 Hts Hcap H12 H1C H2C HC HC1 HC2 HD HF. split.
+    intros HT F1 F2 K1 K2 HP1 HP2 Hts Hcap H12 H1C H2C HC HC1 HC2 HD. split.
     - apply (plf_connect_pm κ N η R Σ1 Σ2 ΣC C1 C2 E1 E2 T HT F1 F2 K1 K2); try done.
       + apply (HP1 R (wext_refl _)).
       + apply (HP2 R (wext_refl _)).
@@ -52,6 +50,6 @@ Section plf_connect.
       + done.
       + done.
       + by apply cHL_of_desc.
-      + done.
+      + by apply cF2_holds.
   Qed.
 End plf_connect.

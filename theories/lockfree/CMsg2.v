@@ -1232,6 +1232,28 @@ Section two.
     rewrite <-ech_edual. apply Hp_; [by apply G_dual|done].
   Qed.
 
+  (** F2: side a receives its own payload environment back, renamed. *)
+  Theorem two_x : ooffer_x κ N qm.1 (SRecv ob wb) Ψm W Ψa2 W Ka Ψin_a.
+  Proof.
+    split; [apply wext_refl|]. exists S0', x', fm', m', T0', S'. split_and!.
+    - exact HΨob.
+    - done.
+    - apply SRb1.
+    - apply SRb2.
+    - simpl. split_and!; [by apply mwf_mren, mwf_mren|apply SRb2|].
+      intros u en (_ & Hu)%inb_lookup. by apply (O_cap (h2 u)).
+    - apply SRb5.
+    - done.
+    - done.
+  Qed.
+
+  Theorem two_flow u en : Ψout !! u = Some en → ∃ y, h2 y = h u ∧ Ψin_a !! y = Some en.
+  Proof.
+    intros H. pose proof (O_lookup u en H) as HO.
+    pose proof (elem_of_dom_2 _ _ _ HO) as (y & Ey & Hy)%dO_b.
+    exists y. split; [done|]. apply inb_lookup. split; [done|]. by rewrite <-Ey.
+  Qed.
+
   Theorem two_main : ooffer κ N qm.1 (SRecv ob wb) Ψm W Ψa2 W Ka ∧
     cutinv N h2 hb Ψa2 Ψb (ifilt (cU h2 hb Ψa2 Ψb)) (qa'.1 ∪ Ka, qa'.2) qb q'' ∧
     mle (ifilt (cU h2 hb Ψa2 Ψb)) Ψ.
@@ -1319,4 +1341,41 @@ Proof.
   destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & HΨo & HS & Hvr & Hdel &
     HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).
   eexists _, _, _. eapply (TwoMsg.two_main κ N g ha' hb); eauto.
+Qed.
+
+(** [cut_two_msg] at side a's payload environment Xs; the receive reads Xr. *)
+Theorem cut_two_msg_x κ N ha hb g ha' Ψa Ψb Ψ Ψm W qa qb q qm qa' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xs :
+  cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm g → dcomm ha' →
+  istep qa (EvOffer i (SSend oa wa)) qm → istep qm (EvOffer j (SRecv ob wb)) qa' →
+  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → g o = ha o) →
+  (∀ o, ech o ∈ live qm ∪ chans_of (mproj Ψa) ∪ fchans wa → ha' o = g o) →
+  ha' ob = edual (g oa) → emap ha' wb = emap g wa →
+  (∀ u u', u ∈ fends wb → u' ∈ fends wb → ha' u = ha' u' → u = u') →
+  (∀ u y, u ∈ fends wb → (y ∈ fends wb ∨ y ∈ dom Ψm) → ech (ha' y) ∈ cimg g qa → ha' u = edual (ha' y) → u = edual y) →
+  ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψm W ∅ Xs →
+  Ψm !! ob = Some ((S0', x'), fm') → unfoldS S0' = SSeq (SRcv m' T0') S' →
+  istep q (EvSync i j (SSend (g oa) (emap g wa))) q' →
+  ∃ Ψa' Ka Ψs' Xr, ooffer_x κ N qm.1 (SRecv ob wb) Ψm W Ψa' W Ka Xr ∧
+    cutinv N ha' hb Ψa' Ψb Ψs' (qa'.1 ∪ Ka, qa'.2) qb q' ∧ mle Ψs' Ψ ∧
+    ∀ u en, Xs !! u = Some en → ∃ y, ha' y = g u ∧ Xr !! y = Some en.
+Proof.
+  intros Hci Hcs Hg Hha' Hsta Hstm Hagg Hag2 Hob Hwv HR1 HR2 Ho HΨob HS' Hst'.
+  pose proof (cutinv_ag _ _ _ _ _ _ _ _ _ _ Hagg Hci) as Hci2.
+  assert (csplit g hb qa qb q) as Hcs2.
+  { apply (csplit_ag ha); [done| |done]. intros o Ho'. apply Hagg. by apply elem_of_union_l. }
+  pose proof (cutinv_rinjX _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as HrX.
+  pose proof (cutinv_side_free _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as Hsf.
+  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab).
+  destruct Hci2 as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
+  destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψe & HΨo & HS & Hvr & Hdel &
+    HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).
+  eexists _, _, _, _. split_and!.
+  - eapply (TwoMsg.two_x κ N g ha' hb Ψa Ψb Ψ qa qb q qm qa' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm)
+      (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xs) (Ψe := Ψe); eauto.
+  - eapply (TwoMsg.two_main κ N g ha' hb Ψa Ψb Ψ qa qb q qm qa' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm)
+      (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xs) (Ψe := Ψe); eauto.
+  - eapply (TwoMsg.two_main κ N g ha' hb Ψa Ψb Ψ qa qb q qm qa' q' i j oa ob wa wb W) with (S0 := S0) (x := x) (fm := fm)
+      (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xs) (Ψe := Ψe); eauto.
+  - intros u en. eapply (TwoMsg.two_flow κ N g ha' hb Ψa Ψb Ψ qa qb q qm qa' q' i j oa ob wa wb W) with (S0 := S0) (x := x)
+      (fm := fm) (m := m) (T0 := T0) (S := S) (Ψv := Ψv) (Ψr := Ψr) (Θe := Θe) (Σe := Σe) (Ψout := Xs) (Ψe := Ψe); eauto.
 Qed.

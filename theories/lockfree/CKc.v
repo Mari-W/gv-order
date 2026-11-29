@@ -851,3 +851,82 @@ Proof.
   apply (Pm_cle κ (Some N) n W Ψs Ψ T _ HT Hle).
   by apply (cut_pm κ N ha hb Ψa Ψb Ψs qa qb q Hc Hcs Hk n W T).
 Qed.
+
+(** ** F2: an offer of the environment at its payload environment *)
+
+(** At a receive, the side's arriving entries are the composite's, renamed. *)
+Definition xflow (h : cend → cend) (Xs X : menv) (σs : slabel) : Prop :=
+  ∀ o w, σs = SRecv o w → (∀ u en, Xs !! u = Some en → X !! h u = Some en) ∧
+    (∀ o' en, X !! o' = Some en → ∃ u, h u = o' ∧ Xs !! u = Some en).
+
+Lemma env_offer_ak_x κ N Ta Ψ Ψ' W W' K ha hb ha' hb' Ψa Ψb qa qb q qa' qb' i σ q'' X :
+  dcomm hb' →
+  jinvk N Ψ ha hb Ψa Ψb qa qb q → (∀ n, Pm κ (Some N) n W Ψa Ta (erase qa)) →
+  csplit ha' hb' qa' qb' q'' →
+  cmove (chans_of (mproj Ψa)) (chans_of (mproj Ψb)) ha hb ha' hb' qa qb qa' qb' (EvOffer i σ) →
+  istep q (EvOffer i σ) q'' → ooffer_x κ N q.1 σ Ψ W Ψ' W' K X → (∀ o v, σ ≠ SSend o v) →
+  ∃ qa1 Ψa' σs Xs, soffer_x κ N qa Ψa W i σs qa1 Ψa' W' Xs ∧ σ = smap ha' σs ∧ hb' = hb ∧ qb' = qb ∧
+    jinvk N Ψ' ha' hb Ψa' Ψb qa1 qb (q''.1 ∪ K, q''.2) ∧ xflow ha' Xs X σs ∧
+    (∀ o, ech o ∈ qa.1 ∪ chans_of (mproj Ψa) → ha' o = ha o).
+Proof.
+  intros _ [HJ Hk] HPa Hcs' Hm Hst HoX Hns.
+  pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
+  pose proof HJ as (Ψs0 & Hc0 & Hcs0 & Hle0).
+  destruct Hm as [ea Hsta Hev Ehb -> Hag0 Hagl _ Hrx|? ? ? ? ? ? Hev|? ? ? ? ? Hev|? ? ? ? ? Hev]; try discriminate.
+  destruct (evmap_offer_inv _ _ _ _ (eq_sym Hev)) as (σa & -> & ->).
+  rewrite (Ehb ltac:(intros ? ? ? ? [=])) in Hcs' |- *.
+  pose proof (Hagl ltac:(intros ? ? ? ? [=])) as Hag.
+  assert (∀ o v, σa ≠ SSend o v) as Hna by (intros o v ->; by apply (Hns (ha' o) (emap ha' v))).
+  pose proof (csplit_grow_q _ _ _ _ _ K Hcs') as Hcs''.
+  pose proof (pm_offer_dom κ N W Ψa Ta qa i σa qa' HPa Hsta) as Hd.
+  assert (dcomm ha') as Hha' by apply (proj1 Hcs').
+  assert ({oa & {wa | σa = SRecv oa wa}} + (∀ o v, σa ≠ SRecv o v)) as [[oa [wa ->]]|Hnr'].
+  { destruct σa as [o v|o v|o|o b|o b|os]; [right; intros ? ? ?; discriminate|left; eauto|right; intros ? ? ?; discriminate..]. }
+  - destruct (jinv_recv_out_a_x κ N Ψ Ψ' W W' K ha hb ha' Ψa Ψb qa qb q qa' q'' i oa wa X HJ Hcs'' Hha' Hsta Hag)
+      as (Ψa' & Ka & Xa & HoaX & HJ' & Hf1 & Hf2); [simpl in Hd; set_solver|done|done|done|].
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoaX) as Hoa.
+    exists (qa'.1 ∪ Ka, qa'.2), Ψa', (SRecv oa wa), Xa. split_and!; [by exists qa', Ka|done|done|done| | |done].
+    + split; [exact HJ'|]. pose proof HJ' as (Ψs1 & Hc1 & _ & _).
+      by apply (kc_recv_out_a κ N ha hb ha' Ψa Ψa' Ψb Ψs0 Ψs1 Ψ Ψ' W W' K Ka qa qb q qa' q'' i oa wa Hc0 Hcs0 Hle0 Hc1 Hha' Hsta Hag Hrx Hst Hoa Ho).
+    + intros o w [= <- <-]. done.
+  - destruct (jinv_offer_a κ N Ψ Ψ' W W' K ha hb ha' Ψa Ψb qa qb q qa' q'' i σa HJ Hcs'' Hha' Hsta Hna Hnr'
+      Hag Hd Hst Ho) as (Ψa' & Hoa & HJ').
+    exists qa', Ψa', σa, ∅. split_and!; [|done|done|done| | |done].
+    { exists qa', ∅. rewrite cfg_union_empty. split_and!; [done|done|]. by apply ooffer_x_other. }
+    + split; [exact HJ'|]. pose proof HJ' as (Ψs1 & Hc1 & _ & _).
+      assert (∀ o v, smap ha' σa ≠ SRecv o v) as Hnrc.
+      { intros o v E. destruct σa as [o' v'|o' v'|o'|o' b|o' b|os]; simpl in E; try discriminate. exact (Hnr' o' v' eq_refl). }
+      destruct (ooffer_sends κ N _ _ _ _ _ _ _ Ho Hnrc (smap_nosend ha' σa Hna)) as [Hsc _].
+      destruct (ooffer_sends κ N _ _ _ _ _ _ _ Hoa Hnr' Hna) as [_ Hka].
+      rewrite sends_smap in Hsc.
+      apply (kc_offer_a N ha hb ha' Ψa Ψa' Ψb Ψs0 Ψs1 Ψ qa qb q qa' q'' K i σa Hc0 Hc1 Hle0 Hsta Hna
+        (ooffer_K0 κ N _ _ _ _ _ _ _ Ho Hnrc)); try done.
+    + intros o w ->. by destruct (Hnr' o w).
+Qed.
+
+Theorem jinvk_env_offer_x κ N Ta Tb Ψ Ψ' W W' K ha hb Ψa Ψb qa qb q i σ q'' X :
+  jinvk N Ψ ha hb Ψa Ψb qa qb q →
+  (∀ n, Pm κ (Some N) n W Ψa Ta (erase qa)) → (∀ n, Pm κ (Some N) n W Ψb Tb (erase qb)) →
+  istep q (EvOffer i σ) q'' → ooffer_x κ N q.1 σ Ψ W Ψ' W' K X → (∀ o v, σ ≠ SSend o v) →
+  ∃ ha' hb' qa' qb' qa1 qb1 Ψa' Ψb' σs Xs, csplit ha' hb' qa' qb' q'' ∧
+    ((soffer_x κ N qa Ψa W i σs qa1 Ψa' W' Xs ∧ σ = smap ha' σs ∧ hb' = hb ∧ qb1 = qb ∧ Ψb' = Ψb ∧
+       jinvk N Ψ' ha' hb Ψa' Ψb qa1 qb (q''.1 ∪ K, q''.2) ∧ xflow ha' Xs X σs ∧
+       (∀ o, ech o ∈ qa.1 ∪ chans_of (mproj Ψa) → ha' o = ha o)) ∨
+     (soffer_x κ N qb Ψb W i σs qb1 Ψb' W' Xs ∧ σ = smap hb' σs ∧ ha' = ha ∧ qa1 = qa ∧ Ψa' = Ψa ∧
+       jinvk N Ψ' ha hb' Ψa Ψb' qa qb1 (q''.1 ∪ K, q''.2) ∧ xflow hb' Xs X σs ∧
+       (∀ o, ech o ∈ qb.1 ∪ chans_of (mproj Ψb) → hb' o = hb o))).
+Proof.
+  intros HJ HPa HPb Hst HoX Hns.
+  pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
+  destruct (jinv_pre κ N Ta Tb W Ψ ha hb Ψa Ψb qa qb q (proj1 HJ) HPa HPb) as (HXa & HXb & HSa & HSb & HIa & HIb).
+  destruct (csplit_step (chans_of (mproj Ψa)) (chans_of (mproj Ψb)) ha hb qa qb q (EvOffer i σ) q''
+    (jinv_csplit _ _ _ _ _ _ _ _ _ (proj1 HJ)) HXa HXb HSa HSb HIa HIb ltac:(simpl; apply disjoint_empty_l) Hst (evrecv_ooffer _ _ _ _ _ _ _ _ _ _ Ho))
+    as (ha' & hb' & qa' & qb' & Hcs' & [Hm|Hm]).
+  - destruct (env_offer_ak_x κ N Ta Ψ Ψ' W W' K ha hb ha' hb' Ψa Ψb qa qb q qa' qb' i σ q'' X (proj1 (proj2 Hcs')) HJ HPa Hcs' Hm Hst HoX Hns)
+      as (qa1 & Ψa' & σs & Xs & Hso & Eσ & -> & -> & HJ' & Hfl & Hag).
+    exists ha', hb, qa', qb, qa1, qb, Ψa', Ψb, σs, Xs. split; [done|]. left. split_and!; done.
+  - destruct (env_offer_ak_x κ N Tb Ψ Ψ' W W' K hb ha hb' ha' Ψb Ψa qb qa q qb' qa' i σ q'' X (proj1 Hcs') (jinvk_sym _ _ _ _ _ _ _ _ _ HJ) HPb
+      (csplit_sym _ _ _ _ _ Hcs') Hm Hst HoX Hns) as (qb1 & Ψb' & σs & Xs & Hso & Eσ & -> & -> & HJ' & Hfl & Hag).
+    exists ha, hb', qa, qb', qa, qb1, Ψa, Ψb', σs, Xs. split; [done|]. right. split_and!; [done..| |done|done].
+    by apply jinvk_sym.
+Qed.

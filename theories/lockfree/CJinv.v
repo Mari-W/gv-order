@@ -250,6 +250,44 @@ Proof.
       * by apply elem_of_union_l.
 Qed.
 
+Theorem two_msg_of_x κ N ha hb g ha' Ψa Ψb Ψs Ψm W qa qb q qm qa' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xs :
+  cutinv N ha hb Ψa Ψb Ψs qa qb q → csplit ha hb qa qb q → dcomm g → dcomm ha' →
+  istep qa (EvOffer i (SSend oa wa)) qm → istep qm (EvOffer j (SRecv ob wb)) qa' →
+  smap ha' (SRecv ob wb) = sdual_lbl (smap g (SSend oa wa)) →
+  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → g o = ha o) →
+  (∀ o, ech o ∈ live qm ∪ chans_of (mproj Ψa) → ha' o = g o) →
+  (∀ u, ech u ∈ fchans wa → ha' u = g u) →
+  ((∀ y y', y ∈ fends wa → y' ∈ fends wa → g y = g y' → y = y') →
+     ∀ u u', u ∈ fends wb → u' ∈ fends wb → ha' u = ha' u' → u = u') →
+  (∀ u y, u ∈ fends wb → (y ∈ fends wb ∨ ech y ∈ qa.1 ∪ chans_of (mproj Ψa)) →
+     ech (ha' y) ∈ cimg ha qa → ha' u = edual (ha' y) → u = edual y) →
+  ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψm W ∅ Xs →
+  Ψm !! ob = Some ((S0', x'), fm') → unfoldS S0' = SSeq (SRcv m' T0') S' →
+  istep q (EvSync i j (SSend (g oa) (emap g wa))) q' →
+  ∃ Ψa' Ka Ψs' Xr, ooffer_x κ N qm.1 (SRecv ob wb) Ψm W Ψa' W Ka Xr ∧
+    cutinv N ha' hb Ψa' Ψb Ψs' (qa'.1 ∪ Ka, qa'.2) qb q' ∧ mle Ψs' Ψs ∧
+    ∀ u en, Xs !! u = Some en → ∃ y, ha' y = g u ∧ Xr !! y = Some en.
+Proof.
+  intros Hc Hcs Hg Hha' Hst1 Hst2 Hsm Hag1 Hag2 Hagw HA HB HoX Hob HS Hst.
+  pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
+  simpl in Hsm. injection Hsm as Eob Ew.
+  assert (∀ u, u ∈ fends wa → ech u ∈ live qa) as Hlv.
+  { intros u Hu. apply (offer_send_live _ _ _ _ _ Hst1). apply elem_of_fchans. by exists u. }
+  apply (cut_two_msg_x κ N ha hb g ha' Ψa Ψb Ψs Ψm W qa qb q qm qa' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xs
+    Hc Hcs Hg Hha' Hst1 Hst2 Hag1); [|done|done| | |done|done|done|done].
+  - intros o Ho'. apply elem_of_union in Ho' as [Ho'|Ho']; [by apply Hag2|by apply Hagw].
+  - apply HA. intros y y' Hy Hy' E. apply (send_inj κ N ha hb Ψa Ψb Ψs Ψm W qa qb q qm i oa wa Hc Hcs Hst1 Ho y y' Hy Hy').
+    rewrite <-!Hag1; [done| |]; apply elem_of_union_l; by apply Hlv.
+  - intros u y Hu Hy Hcy E. apply HB; [done| |by rewrite <-(cimg_ag g ha qa (chans_of (mproj Ψa)) Hag1)|done].
+    destruct Hy as [Hy|Hy]; [by left|right].
+    destruct (send_dom κ N _ _ _ _ _ _ y Ho Hy) as [Hy'|Hy'].
+    + apply elem_of_union_r. by apply chans_mproj.
+    + apply elem_of_fchans in Hy' as (y0 & Hy0 & Ey0). rewrite <-Ey0.
+      destruct (send_fends κ N _ _ _ _ _ _ y0 Ho Hy0) as [[H0 _]|H0].
+      * apply elem_of_union_r. by apply chans_mproj.
+      * by apply elem_of_union_l.
+Qed.
+
 (** The cut invariant reads a side map on the restricted channels and the
     interface channels of its side only. *)
 Lemma cutinv_ag' N ha ha' hb Ψa Ψb Ψ qa qb q :
@@ -376,6 +414,27 @@ Section cases.
       as (Ψs' & Ho' & Hc').
     destruct (ooffer_mle_up_send κ N _ _ _ _ _ _ _ Hle Ho') as (Ψ' & HoΨ & Hle').
     exists Ψ'. split; [done|]. by exists Ψs'.
+  Qed.
+
+  (** The same at the side's payload environment X: the composite's is X
+      renamed, and an end that joins the composite interface gets its
+      side view. *)
+  Lemma jinv_send_out_a_x Ψ W ha hb ha' Ψa Ψa' Ψb qa qb q qa' q'' i oa wa X :
+    jinv N Ψ ha hb Ψa Ψb qa qb q → csplit ha' hb qa' qb q'' → dcomm ha' →
+    istep qa (EvOffer i (SSend oa wa)) qa' →
+    (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+    ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψa' W ∅ X →
+    istep q (EvOffer i (SSend (ha' oa) (emap ha' wa))) q'' →
+    ∃ Ψ', ooffer_x κ N q.1 (SSend (ha' oa) (emap ha' wa)) Ψ W Ψ' W ∅ (mren ha' X) ∧ jinv N Ψ' ha' hb Ψa' Ψb qa' qb q'' ∧
+      ∀ o en, o ∉ dom Ψ → Ψ' !! o = Some en → cU ha' hb Ψa' Ψb !! o = Some en.
+  Proof.
+    intros (Ψs & Hc & Hcs & Hle) Hcs' Hha' Hst Hag Ho Hst'.
+    destruct (cut_send_out_a_x κ N ha hb ha' Ψa Ψa' Ψb Ψs W qa qb q qa' q'' i oa wa X Hc Hcs Hha' Hst Hag Ho Hst')
+      as (Ψs' & Ho' & Hc' & Hj).
+    destruct (ooffer_x_mle_up_send κ N _ _ _ _ _ _ _ _ Hle Ho') as (Ψ' & HoΨ & Hle' & Ho2).
+    exists Ψ'. split_and!; [done|by exists Ψs'|]. intros o en Ho1 H. apply Hj.
+    - by rewrite (mle_dom _ _ Hle).
+    - by rewrite <-Ho2.
   Qed.
 
   (** The premises of [csplit_grow_a] for the channels a receive of side a
@@ -830,6 +889,103 @@ Section cases.
     destruct (jinv_grow N Ψs' ha' hb Ψa' Ψb qa' qb q' Ka Hc' Hcs' HG) as [H1 H2]. split_and!; [done|done|by eapply mle_trans].
   Qed.
 
+  (** F2: the payload environments of the messages. Across the cut, side
+      b reads side a's, renamed. *)
+  Lemma jinv_cross_msg_x Ψ W ha hb ha' hb' Ψa Ψb Ψa' qa qb q qa' qb' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xa :
+    jinv N Ψ ha hb Ψa Ψb qa qb q → csplit ha' hb' qa' qb' q' → dcomm ha' → dcomm hb' →
+    istep qa (EvOffer i (SSend oa wa)) qa' → istep qb (EvOffer j (SRecv ob wb)) qb' →
+    (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+    (∀ o, ech o ∈ live qb ∪ chans_of (mproj Ψb) → hb' o = hb o) →
+    smap hb' (SRecv ob wb) = sdual_lbl (smap ha' (SSend oa wa)) →
+    recvx (chans_of (mproj Ψb)) hb hb' (EvOffer j (SRecv ob wb)) →
+    ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψa' W ∅ Xa →
+    Ψb !! ob = Some ((S0', x'), fm') → unfoldS S0' = SSeq (SRcv m' T0') S' →
+    istep q (EvSync i j (SSend (ha' oa) (emap ha' wa))) q' →
+    ∃ Ψb' Kb Xb, ooffer_x κ N qb.1 (SRecv ob wb) Ψb W Ψb' W Kb Xb ∧
+      jinv N Ψ ha' hb' Ψa' Ψb' qa' (qb'.1 ∪ Kb, qb'.2) q' ∧
+      ∀ u en, Xa !! u = Some en → ∃ y, hb' y = ha' u ∧ Xb !! y = Some en.
+  Proof.
+    intros (Ψs & Hc & Hcs & Hle) Hcs' Hha' Hhb' Hsta Hstb Haga Hagb Hsm Hrx HoX Hob HS Hst.
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
+    simpl in Hsm. injection Hsm as Eob Ew.
+    assert (∀ y, y ∈ fends wa → ech y ∈ live qa) as Hlv.
+    { intros u Hu. apply (offer_send_live _ _ _ _ _ Hsta). apply elem_of_fchans. by exists u. }
+    destruct (cut_cross_msg_x κ N ha hb ha' hb' Ψa Ψb Ψs Ψa' W qa qb q qa' qb' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xa
+      Hc Hcs Hha' Hhb' Hsta Hstb Haga Hagb Eob Ew (proj1 (Hrx j ob wb eq_refl))) as (Ψb' & Kb & Ψs' & Xb & HobX & Hc' & Hle' & Hfl);
+      [exact (cross_R2 κ N ha hb ha' hb' Ψa Ψb Ψs Ψa' W qa qb q j oa wa ob wb Hc Hcs Ho Haga Hagb Hlv Ew Hrx)|done..|].
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HobX) as Hob'.
+    exists Ψb', Kb, Xb. split; [done|]. split; [|done]. exists Ψs'. split_and!; [done| |by eapply mle_trans].
+    pose proof (cgrow_cross Ψs Ψa' Ψb' W Kb ha hb ha' hb' Ψa Ψb qa qb q qa' qb' q' i j oa ob wa wb
+      Hc Hcs Hha' Hhb' Hsta Hstb Haga Hagb Ew (proj1 (Hrx j ob wb eq_refl)) Ho Hob' Hst) as HG.
+    apply csplit_sym.
+    destruct (jinv_grow N Ψs' hb' ha' Ψb' Ψa' qb' qa' q' Kb (cutinv_sym _ _ _ _ _ _ _ _ _ Hc') (csplit_sym _ _ _ _ _ Hcs') HG)
+      as [_ H2]. done.
+  Qed.
+
+  (** On a fused pair, side a reads its own payload environment back. *)
+  Lemma jinv_two_msg_x Ψ W ha hb g ha' Ψa Ψb Ψm qa qb q qm qa' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xs :
+    jinv N Ψ ha hb Ψa Ψb qa qb q → csplit ha' hb qa' qb q' → dcomm g → dcomm ha' →
+    istep qa (EvOffer i (SSend oa wa)) qm → istep qm (EvOffer j (SRecv ob wb)) qa' →
+    smap ha' (SRecv ob wb) = sdual_lbl (smap g (SSend oa wa)) →
+    (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → g o = ha o) →
+    (∀ o, ech o ∈ live qm ∪ chans_of (mproj Ψa) → ha' o = g o) →
+    (∀ u, ech u ∈ fchans wa → ha' u = g u) →
+    ((∀ y y', y ∈ fends wa → y' ∈ fends wa → g y = g y' → y = y') →
+       ∀ u u', u ∈ fends wb → u' ∈ fends wb → ha' u = ha' u' → u = u') →
+    (∀ u y, u ∈ fends wb → (y ∈ fends wb ∨ ech y ∈ qa.1 ∪ chans_of (mproj Ψa)) →
+       ech (ha' y) ∈ cimg ha qa → ha' u = edual (ha' y) → u = edual y) →
+    ooffer_x κ N qa.1 (SSend oa wa) Ψa W Ψm W ∅ Xs →
+    Ψm !! ob = Some ((S0', x'), fm') → unfoldS S0' = SSeq (SRcv m' T0') S' →
+    istep q (EvSync i j (SSend (g oa) (emap g wa))) q' →
+    ∃ Ψa' Ka Xr, ooffer_x κ N qm.1 (SRecv ob wb) Ψm W Ψa' W Ka Xr ∧
+      jinv N Ψ ha' hb Ψa' Ψb (qa'.1 ∪ Ka, qa'.2) qb q' ∧
+      ∀ u en, Xs !! u = Some en → ∃ y, ha' y = g u ∧ Xr !! y = Some en.
+  Proof.
+    intros (Ψs & Hc & Hcs & Hle) Hcs' Hg Hha' Hst1 Hst2 Hsm Hag1 Hag2 Hagw HA HB HoX Hob HS Hst.
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho.
+    destruct (two_msg_of_x κ N ha hb g ha' Ψa Ψb Ψs Ψm W qa qb q qm qa' q' i j oa ob wa wb S0' x' fm' m' T0' S' Xs
+      Hc Hcs Hg Hha' Hst1 Hst2 Hsm Hag1 Hag2 Hagw HA HB HoX Hob HS Hst) as (Ψa' & Ka & Ψs' & Xr & HoX' & Hc' & Hle' & Hfl).
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX') as Ho'.
+    exists Ψa', Ka, Xr. split; [done|]. split; [|done]. exists Ψs'.
+    assert (∀ u, u ∈ fends wa → ech u ∈ live qa) as Hlv.
+    { intros u Hu. apply (offer_send_live _ _ _ _ _ Hst1). apply elem_of_fchans. by exists u. }
+    assert (∀ u u', u ∈ fends wb → u' ∈ fends wb → ha' u = ha' u' → u = u') as Hinjw.
+    { apply HA. intros y y' Hy Hy' E. apply (send_inj κ N ha hb Ψa Ψb Ψs Ψm W qa qb q qm i oa wa Hc Hcs Hst1 Ho y y' Hy Hy').
+      rewrite <-!Hag1; [done| |]; apply elem_of_union_l; by apply Hlv. }
+    simpl in Hsm. injection Hsm as _ Ew.
+    pose proof (cgrow_two Ψs Ψm Ψa' W Ka ha hb g ha' Ψa Ψb qa qb q qm qa' q' i j oa ob wa wb
+      Hc Hcs Hg Hha' Hst1 Hst2 Ew Hag1 Hag2 Hagw Hinjw HB Ho Ho' Hst) as HG.
+    destruct (jinv_grow N Ψs' ha' hb Ψa' Ψb qa' qb q' Ka Hc' Hcs' HG) as [H1 H2]. split_and!; [done|done|by eapply mle_trans].
+  Qed.
+
+  (** From the outside, side a reads the composite's arriving entries. *)
+  Lemma jinv_recv_out_a_x Ψ Ψ' W W' K ha hb ha' Ψa Ψb qa qb q qa' q'' i oa wa X :
+    jinv N Ψ ha hb Ψa Ψb qa qb q → csplit ha' hb qa' qb (q''.1 ∪ K, q''.2) → dcomm ha' →
+    istep qa (EvOffer i (SRecv oa wa)) qa' →
+    (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+    oa ∈ dom Ψa → recvx (chans_of (mproj Ψa)) ha ha' (EvOffer i (SRecv oa wa)) →
+    istep q (EvOffer i (SRecv (ha' oa) (emap ha' wa))) q'' →
+    ooffer_x κ N q.1 (SRecv (ha' oa) (emap ha' wa)) Ψ W Ψ' W' K X →
+    ∃ Ψa' Ka Xa, ooffer_x κ N qa.1 (SRecv oa wa) Ψa W Ψa' W' Ka Xa ∧
+      jinv N Ψ' ha' hb Ψa' Ψb (qa'.1 ∪ Ka, qa'.2) qb (q''.1 ∪ K, q''.2) ∧
+      (∀ u en, Xa !! u = Some en → X !! ha' u = Some en) ∧ (∀ o en, X !! o = Some en → ∃ u, ha' u = o ∧ Xa !! u = Some en).
+  Proof.
+    intros (Ψs & Hc & Hcs & Hle) Hcs' Hha' Hst Hag Hoa Hrx Hst' HoX.
+    destruct (ooffer_x_mle_down_recv κ N q.1 (ha' oa) (emap ha' wa) Ψs Ψ W Ψ' W' K X Hle HoX) as (Ψs' & HoX' & Hle').
+    pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX') as Ho'.
+    destruct (cut_recv_out_a_x κ N ha hb ha' Ψa Ψb Ψs Ψs' W W' K qa qb q qa' q'' i oa wa X Hc Hcs Hha' Hst Hag Hoa)
+      as (Ψa' & Ka & Xa & Hoa' & Hc' & Hf1 & Hf2); [exact (proj1 (Hrx i oa wa eq_refl))| |exact Hst'|exact HoX'|].
+    - apply (recv_R2 N ha hb ha' Ψa Ψb Ψs qa qb q i oa wa Hc Hcs Hrx Hag).
+      exact (recv_fresh κ N q.1 _ ha' wa Ψs W Ψs' W' K Ho').
+    - exists Ψa', Ka, Xa. split; [done|]. split; [|done]. exists Ψs'.
+      pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ Hoa') as Hoa1.
+      pose proof (ooffer_x_ooffer _ _ _ _ _ _ _ _ _ _ HoX) as Ho1.
+      assert (cgrow ha' hb qa' qb (q''.1 ∪ K, q''.2) Ka) as HG.
+      { apply (cgrow_recv_out Ψ Ψ' Ψs W W' K Ka ha hb ha' Ψa Ψa' Ψb qa qb q qa' q'' i oa wa Hc Hcs Hle Hha' Hst); [|exact (proj1 (Hrx i oa wa eq_refl))|done|done].
+        intros o Hoo. apply Hag. apply elem_of_union in Hoo as [Hoo|Hoo]; [apply elem_of_union_l, live_l, Hoo|by apply elem_of_union_r]. }
+      destruct (jinv_grow N Ψs' ha' hb Ψa' Ψb qa' qb _ Ka Hc' Hcs' HG) as [H1 H2]. split_and!; done.
+  Qed.
+
   (* CASES-CONTINUE *)
 End cases.
 
@@ -955,6 +1111,28 @@ Proof. destruct ea as [| |i' σ']; simpl; try discriminate. intros E. injection 
 (** The side move of an environment offer. *)
 Definition soffer κ N (q : config) (Ψ : menv) (W : world) (i : nat) (σ : slabel) (q' : config) (Ψ' : menv) (W' : world) : Prop :=
   ∃ q0 K, istep q (EvOffer i σ) q0 ∧ q' = (q0.1 ∪ K, q0.2) ∧ ooffer κ N q.1 σ Ψ W Ψ' W' K.
+
+(** An offer at the payload environment X. *)
+Definition soffer_x κ N (q : config) (Ψ : menv) (W : world) (i : nat) (σ : slabel) (q' : config) (Ψ' : menv) (W' : world)
+    (X : menv) : Prop :=
+  ∃ q0 K, istep q (EvOffer i σ) q0 ∧ q' = (q0.1 ∪ K, q0.2) ∧ ooffer_x κ N q.1 σ Ψ W Ψ' W' K X.
+
+Lemma soffer_soffer_x κ N q Ψ W i σ q' Ψ' W' : soffer κ N q Ψ W i σ q' Ψ' W' → ∃ X, soffer_x κ N q Ψ W i σ q' Ψ' W' X.
+Proof.
+  intros (q0 & K & H1 & H2 & H3). destruct (ooffer_ooffer_x κ N _ _ _ _ _ _ _ H3) as [X HX]. exists X, q0, K. done.
+Qed.
+
+Lemma soffer_x_soffer κ N q Ψ W i σ q' Ψ' W' X : soffer_x κ N q Ψ W i σ q' Ψ' W' X → soffer κ N q Ψ W i σ q' Ψ' W'.
+Proof. intros (q0 & K & H1 & H2 & H3). exists q0, K. split_and!; [done|done|]. by eapply ooffer_x_ooffer. Qed.
+
+(** An offer other than a message reads no payload environment. *)
+Lemma ooffer_x_other κ N C σ Ψ W Ψ' W' K X : (∀ o v, σ ≠ SSend o v) → (∀ o v, σ ≠ SRecv o v) →
+  ooffer κ N C σ Ψ W Ψ' W' K → ooffer_x κ N C σ Ψ W Ψ' W' K X.
+Proof. intros H1 H2. destruct σ as [o v|o v| | | |]; [by destruct (H1 o v)|by destruct (H2 o v)|done..]. Qed.
+
+Lemma soffer_x_other κ N q Ψ W i σ q' Ψ' W' X : (∀ o v, σ ≠ SSend o v) → (∀ o v, σ ≠ SRecv o v) →
+  soffer κ N q Ψ W i σ q' Ψ' W' → soffer_x κ N q Ψ W i σ q' Ψ' W' X.
+Proof. intros H1 H2 (q0 & K & Hs & -> & Ho). exists q0, K. split_and!; [done|done|]. by apply ooffer_x_other. Qed.
 
 (** An offer of side a to the environment of the composite. *)
 Lemma env_offer_a κ N Ta Ψ Ψ' W W' K ha hb ha' hb' Ψa Ψb qa qb q qa' qb' i σ q'' :

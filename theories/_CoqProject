@@ -115,6 +115,7 @@ lockfree/CComp.v
 lockfree/RunsSeq.v
 lockfree/CRun.v
 lockfree/CSide.v
+lockfree/CF2.v
 lockfree/CBounce.v
 compat/EFacts.v
 compat/BindActs.v
