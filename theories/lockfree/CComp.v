@@ -114,6 +114,29 @@ Qed.
 
 (** ** The composite's position, side a acting *)
 
+(** The shape of the side records of one composite position: only the
+    first record may be a τ step (alone, at the composite's world) or a
+    send; the threads of the records are those of the composite event. *)
+Definition rev_ev (r : srec) : event :=
+  match r with RTau ea _ _ _ => ea | RSend i o v _ _ => EvOffer i (SSend o v) | ROff i σ _ _ => EvOffer i σ end.
+Definition roff (r : srec) : Prop := match r with ROff _ _ _ _ => True | _ => False end.
+Definition rwle (r : srec) (w : world) : Prop := match r with RTau _ _ w' _ => w' = w | _ => True end.
+Definition cshape (w : world) (rs : list srec) : Prop :=
+  Forall roff rs ∨ (∃ r, rs = [r] ∧ rwle r w) ∨ (∃ i o v q1 Ψ1 rs', rs = RSend i o v q1 Ψ1 :: rs' ∧ Forall roff rs').
+Definition rparts (rs : list srec) : gset nat := foldr (λ r acc, ev_parts (rev_ev r) ∪ acc) ∅ rs.
+Definition cshape2 (w : world) (ev : event) (ra rb : list srec) : Prop :=
+  cshape w ra ∧ cshape w rb ∧ ev_parts ev = rparts ra ∪ rparts rb.
+
+Lemma ev_parts_evmap g e : ev_parts (evmap g e) = ev_parts e.
+Proof. by destruct e. Qed.
+
+Lemma cshape2_sym w ev ra rb : cshape2 w ev ra rb → cshape2 w ev rb ra.
+Proof. intros (H1 & H2 & H3). split_and!; [done|done|]. rewrite H3. apply union_comm_L. Qed.
+
+Ltac cs_shape := first [ left; solve [repeat constructor] | right; left; eexists; split; [reflexivity|cbn; done]
+  | right; right; do 6 eexists; split; [reflexivity|solve [repeat constructor]] ].
+Ltac cs_tac := split_and!; [cs_shape|cs_shape|cbn [rparts foldr rev_ev]; rewrite ?ev_parts_evmap; set_solver].
+
 Section comp.
   Context (κ : ctable) (N : fuel) (Ta Tb : ty).
   Context (Cta Ctb : config → menv → event → config → world → menv → Prop)
@@ -121,6 +144,7 @@ Section comp.
 
   Definition comp_concl W Ψ ha' hb' Ψa Ψb qa qb q qa' qb' q' ev : Prop :=
     ∃ w Ψ' Ψa' Ψb' ra rb Za Zb,
+      cshape2 w ev ra rb ∧
       cchoice κ N q ev Ψ W w Ψ' ∧
       schain κ N Cta Csa W qa Ψa ra (qa'.1 ∪ Za, qa'.2) Ψa' ∧
       schain κ N Ctb Csb W qb Ψb rb (qb'.1 ∪ Zb, qb'.2) Ψb' ∧
@@ -161,7 +185,7 @@ Section comp.
           as (Ψ' & Hct' & HJ').
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_tau_a N ha hb ha' hb' Ψa Ψa1 Ψb Ψs0 Ψs1 qa qb q qa' q' ea Hc0 Hc1 Hha' Hsta Hag Hagb Hst (ctau_dom _ _ _ _ _ Hct) Hk) as HK'.
-        exists w, Ψ', Ψa1, Ψb, [RTau ea qa' w Ψa1], [], ∅, ∅. split_and!.
+        exists w, Ψ', Ψa1, Ψb, [RTau ea qa' w Ψa1], [], ∅, ∅. split_and!; [cs_tac|..].
         * left. split_and!; [by apply ev_tau_evmap|done|done].
         * cbn [schain srec_ok rq rΨ]. split_and!; try done. by rewrite cfg_union_empty.
         * cbn [schain srec_ok rq rΨ]. by rewrite cfg_union_empty.
@@ -175,7 +199,7 @@ Section comp.
           as (Ψ' & Ho' & HJ').
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_send_out_a κ N ha hb ha' Ψa Ψa1 Ψb Ψs0 Ψs1 W qa qb q qa' q' i oa wa Hc0 Hc1 Hha' Hsta Hag Ho Hst Hk) as HK'.
-        exists W, Ψ', Ψa1, Ψb, [RSend i oa wa qa' Ψa1], [], ∅, ∅. split_and!.
+        exists W, Ψ', Ψa1, Ψb, [RSend i oa wa qa' Ψa1], [], ∅, ∅. split_and!; [cs_tac|..].
         * right. exists i, (ha' oa), (emap ha' wa). done.
         * cbn [schain srec_ok rq rΨ]. split_and!; try done. by rewrite cfg_union_empty.
         * cbn [schain srec_ok rq rΨ]. by rewrite cfg_union_empty.
@@ -196,7 +220,7 @@ Section comp.
           HJ Hcs' Hg Hha' Hs1 Hs2 Hsm Hag1 Hag2 (Hagw oa wa eq_refl) HA HB Ho Hob HS Hst) as (Ψa' & Ka & Hoa & HJ').
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_two_msg κ N ha hb g ha' Ψa Ψb Ψm Ψa' Ψs0 Ψs1 W Ka qa qb q qm qa' q' i j oa ob wa wb Hc0 Hcs0 Hc1 Hg Hha' Hs1 Hs2 Ew Hag1 Hag2 (Hagw oa wa eq_refl) HB Ho Hoa Hst Hk) as HK'.
-        exists W, Ψ, Ψa', Ψb, (RSend i oa wa qm Ψm :: ROff j (SRecv ob wb) (qa'.1 ∪ Ka, qa'.2) Ψa' :: []), [], Ka, ∅. split_and!.
+        exists W, Ψ, Ψa', Ψb, (RSend i oa wa qm Ψm :: ROff j (SRecv ob wb) (qa'.1 ∪ Ka, qa'.2) Ψa' :: []), [], Ka, ∅. split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try done; try (intros ? ? ?; discriminate); by exists qa', Ka.
         * cbn [schain srec_ok rq rΨ]. by rewrite cfg_union_empty.
@@ -215,7 +239,7 @@ Section comp.
         pose proof (kc_two_close N ha hb g ha' Ψa Ψb Ψs0 Ψs1 qa qb q qm qa' q' i j oa ob Hc0 Hc1 Hs1 Hs2 Hag1 Hag2 Eob ltac:(by eapply elem_of_dom_2) ltac:(by eapply elem_of_dom_2) Hst Hk) as HK'.
         exists W, Ψ, (delete ob (delete oa Ψa)), Ψb,
           (ROff i (SClose oa) qm (delete oa Ψa) :: ROff j (SClose ob) qa' (delete ob (delete oa Ψa)) :: []), [], ∅, ∅.
-        split_and!.
+        split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
           -- by apply soffer_of.
@@ -241,7 +265,7 @@ Section comp.
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_two_choice N ha hb g ha' Ψa Ψb Ψs0 Ψs1 qa qb q qm qa' q' i j oa ob b1 _ _ Hc0 Hc1 Hs1 Hs2 Hag1 Hag2 Hst Hk) as HK'.
         eexists W, Ψ, _, Ψb, (ROff i (SSel oa b1) qm _ :: ROff j (SBra ob b1) qa' _ :: []), [], ∅, ∅.
-        split_and!.
+        split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
           -- by apply soffer_of.
@@ -267,7 +291,7 @@ Section comp.
         pose proof Hsm as Hsm2. simpl in Hsm2. injection Hsm2 as _ Ew'.
         pose proof (kc_cross_msg κ N ha hb ha' hb' Ψa Ψb Ψa1 Ψb' Ψs0 Ψs1 W Kb qa qb q qa' qb' q' i j oa ob wa wb Hc0 Hcs0 Hc1 Hha' Hhb' Hsa Hsb Haga Hagb Ew' (proj1 (Hrxb j ob wb eq_refl)) Ho Hob' Hst Hk) as HK'.
         exists W, Ψ, Ψa1, Ψb', [RSend i oa wa qa' Ψa1], [ROff j (SRecv ob wb) (qb'.1 ∪ Kb, qb'.2) Ψb'], ∅, Kb.
-        split_and!.
+        split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try done. by rewrite cfg_union_empty.
         * cbn [schain srec_ok rq rΨ]. split_and!; try done; try (intros ? ? ?; discriminate); by exists qb', Kb.
@@ -283,7 +307,7 @@ Section comp.
         pose proof (kc_cross_close N ha hb ha' hb' Ψa Ψb Ψs0 Ψs1 qa qb q qa' qb' q' i j oa ob Hc0 Hc1 Hsa Hsb Haga Hagb Eob ltac:(by eapply elem_of_dom_2) ltac:(by eapply elem_of_dom_2) Hst Hk) as HK'.
         exists W, Ψ, (delete oa Ψa), (delete ob Ψb), [ROff i (SClose oa) qa' (delete oa Ψa)],
           [ROff j (SClose ob) qb' (delete ob Ψb)], ∅, ∅.
-        split_and!.
+        split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
           -- apply soffer_of; [done|]. by apply (ooffer_close _ _ _ _ _ _ S0 x fm).
@@ -304,7 +328,7 @@ Section comp.
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_cross_choice N ha hb ha' hb' Ψa Ψb Ψs0 Ψs1 qa qb q qa' qb' q' i j oa ob b1 _ _ Hc0 Hc1 Hsa Hsb Haga Hagb Hst Hk) as HK'.
         eexists W, Ψ, _, _, [ROff i (SSel oa b1) qa' _], [ROff j (SBra ob b1) qb' _], ∅, ∅.
-        split_and!.
+        split_and!; [cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
           -- apply soffer_of; [done|]. by apply (ooffer_sel _ _ _ _ _ _ _ S0 x fm).
@@ -331,7 +355,7 @@ Section comp.
           as (Ψ' & Hct' & HJ').
         pose proof HJ' as (Ψs1 & Hc1 & _ & _).
         pose proof (kc_linkx_pick N ha hb g Ψa Ψa1 Ψb Ψs0 Ψs1 qa qb q qa' q' i o1 o2 _ Hc0 Hcs0 Hc1 Hg Hsa Hag Ho1a Ho1b Hpk Hct Hst Hk) as HK'.
-        exists w, Ψ', Ψa1, Ψb, [RTau (EvSolo i' α k) qa' w Ψa1], [], ∅, ∅. split_and!.
+        exists w, Ψ', Ψa1, Ψb, [RTau (EvSolo i' α k) qa' w Ψa1], [], ∅, ∅. split_and!; [pose proof Hpk as Hpk'; injection Hpk' as -> _ _; cs_tac|..].
         * by left.
         * cbn [schain srec_ok rq rΨ]. split_and!; try done. by rewrite cfg_union_empty.
         * cbn [schain srec_ok rq rΨ]. by rewrite cfg_union_empty.
@@ -354,7 +378,7 @@ Section comp.
           pose proof (kc_linkx_offer N ha hb g Ψa Ψb Ψs0 Ψs1 qa qb q qa' q' i o1 o2 a1 a2 Hc0 Hcs0 Hc1 Hg Hsa ltac:(intros o Ho'; apply Hag; apply elem_of_union in Ho' as [Ho'|Ho']; [apply elem_of_union_l, live_l, Ho'|by apply elem_of_union_r]) E1 E2 ltac:(by eapply elem_of_dom_2) ltac:(by eapply elem_of_dom_2) Ho1a Ho1b Hst Hk) as HK'.
           exists W, Ψ', (delete a1 (delete a2 Ψa)), Ψb, [ROff i (SLink ({[a1]} ∪ {[a2]})) qa' (delete a1 (delete a2 Ψa))],
             [], ∅, ∅.
-          split_and!.
+          split_and!; [cs_tac|..].
           -- left. split_and!; [done|done|apply wext_refl].
           -- cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
              ++ by apply soffer_of.
@@ -371,7 +395,7 @@ Section comp.
           pose proof (kc_linkx_offer N ha hb g Ψa Ψb Ψs0 Ψs1 qa qb q qa' q' i o1 o2 a2 a1 Hc0 Hcs0 Hc1 Hg Hsa ltac:(intros o Ho'; apply Hag; apply elem_of_union in Ho' as [Ho'|Ho']; [apply elem_of_union_l, live_l, Ho'|by apply elem_of_union_r]) E2 E1 ltac:(by eapply elem_of_dom_2) ltac:(by eapply elem_of_dom_2) Ho1a Ho1b Hst Hk) as HK'.
           exists W, Ψ', (delete a2 (delete a1 Ψa)), Ψb, [ROff i (SLink ({[a2]} ∪ {[a1]})) qa' (delete a2 (delete a1 Ψa))],
             [], ∅, ∅.
-          split_and!.
+          split_and!; [cs_tac|..].
           -- left. split_and!; [done|done|apply wext_refl].
           -- cbn [schain srec_ok rq rΨ]. split_and!; try (intros ? ? ?; discriminate).
              ++ by apply soffer_of.
@@ -399,6 +423,6 @@ Proof.
   - by apply (comp_a κ N Ta Tb Cta Ctb Csa Csb W Ψ ha hb ha' hb' Ψa Ψb qa qb q qa' qb' q' ev).
   - destruct (comp_a κ N Tb Ta Ctb Cta Csb Csa W Ψ hb ha hb' ha' Ψb Ψa qb qa q qb' qa' q' ev
       (jinvk_sym _ _ _ _ _ _ _ _ _ HJ) HPb HPa (csplit_sym _ _ _ _ _ Hcs') Hst Otb Osb Hm Hk)
-      as (w & Ψ' & Ψb' & Ψa' & rb & ra & Zb & Za & Hc & Hb & Ha & HJ').
-    exists w, Ψ', Ψa', Ψb', ra, rb, Za, Zb. split_and!; [done|done|done|]. by apply jinvk_sym.
+      as (w & Ψ' & Ψb' & Ψa' & rb & ra & Zb & Za & Hcs2 & Hc & Hb & Ha & HJ').
+    exists w, Ψ', Ψa', Ψb', ra, rb, Za, Zb. split_and!; [by apply cshape2_sym|done|done|done|]. by apply jinvk_sym.
 Qed.

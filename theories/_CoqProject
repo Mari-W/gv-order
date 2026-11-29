@@ -112,6 +112,9 @@ lockfree/CJinv.v
 lockfree/CPm.v
 lockfree/CKc.v
 lockfree/CComp.v
+lockfree/RunsSeq.v
+lockfree/CRun.v
+lockfree/CSide.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
@@ -184,6 +187,7 @@ soup/OCriterion.v
 soup/OTermL1.v
 soup/OTermL2.v
 soup/PLFConnect.v
+soup/PLFConnectR.v
 soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v
