@@ -79,11 +79,26 @@ Definition sdual_lbl (σ : slabel) : slabel :=
 
 Definition ev_nolinkx (ev : event) : Prop := ∀ i os o1 o2, ev ≠ EvSolo i (LSess (SLink os)) (PickLink o1 o2).
 
+(** The renaming a step applies to every thread: [csub] at a link of a
+    restricted end, the identity otherwise. *)
+Definition evsub (ev : event) : cend → cend :=
+  match ev with EvSolo _ _ (PickLink o1 o2) => csub o1 o2 | _ => id end.
+
+Lemma fmap_emap_id (M : gmap nat expr) : emap id <$> M = M.
+Proof.
+  apply map_eq. intros i. rewrite lookup_fmap. destruct (M !! i) as [e|]; [simpl|done]. by rewrite emap_id.
+Qed.
+
+(** The redexes of a soup: their subjects avoid Z, and the values of its
+    offers (the subjects avoid C) avoid Z too. *)
+Definition ract (M : gmap nat expr) (C Z : gset chan) : Prop :=
+  ∀ i e σ e', M !! i = Some e → tstep e (LSess σ) e' → subjs σ ## Z ∧ (subjs σ ## C → sentc σ ## Z).
+
 (** One step of the composite, the side a acting (or both sides). *)
 Inductive cside (Ca Cb K : gset chan) (Ma Mb : gmap nat expr) (ev : event) (q' : config) : Prop :=
   | CLoc qa' :
       ev_parts ev ⊆ dom Ma → istep (Ca, Ma) ev qa' →
-      q' = (qa'.1 ∪ Cb ∪ (K ∖ evsent ev), qa'.2 ∪ Mb) → cside Ca Cb K Ma Mb ev q'
+      q' = (qa'.1 ∪ Cb ∪ (K ∖ evsent ev), qa'.2 ∪ (emap (evsub ev) <$> Mb)) → cside Ca Cb K Ma Mb ev q'
   | CClose2 i j o qa1 qa2 :
       ev = EvSync i j (SClose o) → i ∈ dom Ma → j ∈ dom Ma → ech o ∈ K →
       istep (Ca, Ma) (EvOffer i (SClose o)) qa1 → istep qa1 (EvOffer j (SClose (edual o))) qa2 →
@@ -119,7 +134,7 @@ Proof. destruct 1; simpl; by eapply elem_of_dom_2. Qed.
 
 Section side.
   Context (Ca Cb K : gset chan) (Ma Mb : gmap nat expr).
-  Context (Hd : Ma ##ₘ Mb) (Ha : echans (soup Ma) ## Cb) (Hb : echans (soup Mb) ## Ca)
+  Context (Hd : Ma ##ₘ Mb) (Ha : ract Ma Ca Cb) (Hb : ract Mb Cb Ca)
     (Hab : Ca ## Cb) (HaK : Ca ## K) (HbK : Cb ## K).
 
   Local Lemma ina i e : Ma !! i = Some e → fchans e ⊆ echans (soup Ma).
@@ -132,6 +147,10 @@ Section side.
   Proof. intros H. destruct (Ma !! i) eqn:E; [|done]. exfalso. by eapply (disj_lookup_n Ma Mb). Qed.
   Local Lemma lookup_l i e : Ma !! i = Some e → (Ma ∪ Mb) !! i = Some e.
   Proof. intros H. by apply lookup_union_Some_l. Qed.
+  Local Lemma sa i e σ e' : Ma !! i = Some e → tstep e (LSess σ) e' → subjs σ ## Cb.
+  Proof. intros H1 H2. exact (proj1 (Ha i e σ e' H1 H2)). Qed.
+  Local Lemma sb i e σ e' : Mb !! i = Some e → tstep e (LSess σ) e' → subjs σ ## Ca.
+  Proof. intros H1 H2. exact (proj1 (Hb i e σ e' H1 H2)). Qed.
 
   Lemma side_inv ev q' : istep (Ca ∪ Cb ∪ K, Ma ∪ Mb) ev q' → ev_actor ev ∈ dom Ma → cside Ca Cb K Ma Mb ev q'.
   Proof.
@@ -145,49 +164,49 @@ Section side.
       apply (CLoc _ _ _ _ _ _ _ (Ca, <[i := e']> Ma)); simpl.
       + intros x Hx. apply elem_of_singleton in Hx as ->. by eapply elem_of_dom_2.
       + by eapply p_act_beta.
-      + by rewrite difference_empty_L, insert_union_l.
+      + by rewrite difference_empty_L, insert_union_l, fmap_emap_id.
     - (* new *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HM. injection HM as <-.
       rewrite soup_union, echans_disj_union in Hc2 by done.
       apply (CLoc _ _ _ _ _ _ _ (Ca ∪ {[c]}, <[i := e']> Ma)); simpl.
       + intros x Hx. apply elem_of_singleton in Hx as ->. by eapply elem_of_dom_2.
       + eapply p_act_new; [exact He0|exact Hs|set_solver|set_solver].
-      + rewrite difference_empty_L, insert_union_l. f_equal. set_solver.
+      + rewrite difference_empty_L, insert_union_l, fmap_emap_id. f_equal. set_solver.
     - (* spawn *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HM. injection HM as <-.
       apply lookup_union_None in Hj as [Hj1 Hj2].
       apply (CLoc _ _ _ _ _ _ _ (Ca, <[j := App v EUnit]> (<[i := e']> Ma))); simpl.
       + intros x Hx. apply elem_of_singleton in Hx as ->. by eapply elem_of_dom_2.
       + by eapply p_act_spawn.
-      + by rewrite difference_empty_L, !insert_union_l.
+      + by rewrite difference_empty_L, !insert_union_l, fmap_emap_id.
     - (* message *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HMi. injection HMi as <-.
       apply (lookup_union_Some Ma Mb j f Hd) in HMj as [HMj|HMj].
       + apply (CLoc _ _ _ _ _ _ _ (Ca, <[j := f']> (<[i := e']> Ma))); simpl.
         * intros x Hx. apply elem_of_union in Hx as [Hx|Hx]; apply elem_of_singleton in Hx as ->; by eapply elem_of_dom_2.
         * by eapply p_act_msg.
-        * by rewrite difference_empty_L, !insert_union_l.
+        * by rewrite difference_empty_L, !insert_union_l, fmap_emap_id.
       + apply (CCross _ _ _ _ _ _ _ i j (SSend o v) (Ca ∖ fchans v, <[i := e']> Ma) (Cb, <[j := f']> Mb)); simpl.
         * done.
         * by eapply elem_of_dom_2.
         * by eapply elem_of_dom_2.
         * apply (p_act_session Ca Ma i e0 (SSend o v) e'); [done|done|]. simpl.
-          pose proof (tstep_subjs _ _ _ Hf) as Hs'. pose proof (inb _ _ HMj) as Hb'. simpl in Hs'.
+          pose proof (sb _ _ _ _ HMj Hf) as Hs'. simpl in Hs'.
           rewrite ech_edual in Hs'. set_solver.
         * pose proof (p_act_session Cb Mb j f (SRecv (edual o) v) f' HMj Hf) as H. simpl in H.
           rewrite difference_empty_L in H. apply H.
-          pose proof (tstep_subjs _ _ _ Hs) as Hs'. pose proof (ina _ _ He0) as Ha'. simpl in Hs'.
+          pose proof (sa _ _ _ _ He0 Hs) as Hs'. simpl in Hs'.
           rewrite ech_edual. set_solver.
         * rewrite difference_empty_L. f_equal. rewrite insert_union_l, insert_union_r; [done|]. rewrite lookup_insert_ne by done. by eapply nonea.
     - (* close *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HMi. injection HMi as <-.
-      pose proof (tstep_subjs _ _ _ Hs) as Hs'. pose proof (ina _ _ He0) as Ha'. simpl in Hs'.
+      pose proof (sa _ _ _ _ He0 Hs) as Hs'. simpl in Hs'.
       apply (lookup_union_Some Ma Mb j f Hd) in HMj as [HMj|HMj].
       + destruct (decide (ech o ∈ Ca)) as [HoA|HoA].
         * apply (CLoc _ _ _ _ _ _ _ (Ca ∖ {[ech o]}, <[j := f']> (<[i := e']> Ma))); simpl.
           -- intros x Hx. apply elem_of_union in Hx as [Hx|Hx]; apply elem_of_singleton in Hx as ->; by eapply elem_of_dom_2.
           -- by eapply p_act_close.
-          -- rewrite difference_empty_L, !insert_union_l. f_equal. set_solver.
+          -- rewrite difference_empty_L, !insert_union_l, fmap_emap_id. f_equal. set_solver.
         * assert (ech o ∈ K) as HoK by set_solver.
           pose proof (p_act_session Ca Ma i e0 (SClose o) e' He0 Hs) as H1. simpl in H1. rewrite difference_empty_L in H1.
           assert (<[i := e']> Ma !! j = Some f) as HMj' by (rewrite lookup_insert_ne; done).
@@ -204,7 +223,7 @@ Section side.
         * by eapply elem_of_dom_2.
         * by eapply elem_of_dom_2.
         * pose proof (p_act_session Ca Ma i e0 (SClose o) e' He0 Hs) as H. simpl in H. rewrite difference_empty_L in H.
-          apply H. pose proof (tstep_subjs _ _ _ Hf) as Hf'. pose proof (inb _ _ HMj) as Hb'. simpl in Hf'.
+          apply H. pose proof (sb _ _ _ _ HMj Hf) as Hf'. simpl in Hf'.
           rewrite ech_edual in Hf'. set_solver.
         * pose proof (p_act_session Cb Mb j f (SClose (edual o)) f' HMj Hf) as H. simpl in H.
           rewrite difference_empty_L in H. apply H. rewrite ech_edual. set_solver.
@@ -215,28 +234,28 @@ Section side.
       + apply (CLoc _ _ _ _ _ _ _ (Ca, <[j := f']> (<[i := e']> Ma))); simpl.
         * intros x Hx. apply elem_of_union in Hx as [Hx|Hx]; apply elem_of_singleton in Hx as ->; by eapply elem_of_dom_2.
         * by eapply p_act_choice.
-        * by rewrite difference_empty_L, !insert_union_l.
+        * by rewrite difference_empty_L, !insert_union_l, fmap_emap_id.
       + apply (CCross _ _ _ _ _ _ _ i j (SSel o b) (Ca, <[i := e']> Ma) (Cb, <[j := f']> Mb)); simpl.
         * done.
         * by eapply elem_of_dom_2.
         * by eapply elem_of_dom_2.
         * pose proof (p_act_session Ca Ma i e0 (SSel o b) e' He0 Hs) as H. simpl in H. rewrite difference_empty_L in H.
-          apply H. pose proof (tstep_subjs _ _ _ Hf) as Hf'. pose proof (inb _ _ HMj) as Hb'. simpl in Hf'.
+          apply H. pose proof (sb _ _ _ _ HMj Hf) as Hf'. simpl in Hf'.
           rewrite ech_edual in Hf'. set_solver.
         * pose proof (p_act_session Cb Mb j f (SBra (edual o) b) f' HMj Hf) as H. simpl in H.
           rewrite difference_empty_L in H. apply H.
-          pose proof (tstep_subjs _ _ _ Hs) as Hs'. pose proof (ina _ _ He0) as Ha'. simpl in Hs'.
+          pose proof (sa _ _ _ _ He0 Hs) as Hs'. simpl in Hs'.
           rewrite ech_edual. set_solver.
         * rewrite difference_empty_L. f_equal. rewrite insert_union_l, insert_union_r; [done|]. rewrite lookup_insert_ne by done. by eapply nonea.
     - (* link *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HM. injection HM as <-.
-      pose proof (tstep_subjs _ _ _ Hs) as Hs'. pose proof (ina _ _ He0) as Ha'. simpl in Hs'.
+      pose proof (sa _ _ _ _ He0 Hs) as Hs'. simpl in Hs'.
       rewrite set_map_union_L, !set_map_singleton_L in Hs'.
       destruct (decide (ech o1 ∈ Ca)) as [H1|H1].
       + apply (CLoc _ _ _ _ _ _ _ (Ca ∖ {[ech o1]}, emap (csub o1 o2) <$> <[i := e']> Ma)); simpl.
         * intros x Hx. apply elem_of_singleton in Hx as ->. by eapply elem_of_dom_2.
         * by eapply p_act_link.
-        * rewrite difference_empty_L, insert_union_l, map_fmap_union, (csub_soup_id Mb) by set_solver.
+        * rewrite difference_empty_L, insert_union_l, map_fmap_union.
           f_equal. set_solver.
       + assert (ech o1 ∈ K) as HK by set_solver.
         apply (CLinkX _ _ _ _ _ _ _ i e0 e' o1 o2); try done.
@@ -246,17 +265,17 @@ Section side.
         * by rewrite insert_union_l, map_fmap_union.
     - (* offer *)
       rewrite (lookup_union_Some_l _ _ _ _ He0) in HM. injection HM as <-.
-      pose proof (tstep_sent _ _ _ Hs) as Hs'. pose proof (ina _ _ He0) as Ha'.
+      assert (sentc σ ## Cb) as Hs' by (apply (proj2 (Ha i e0 σ e' He0 Hs)); set_solver).
       apply (CLoc _ _ _ _ _ _ _ (Ca ∖ sentc σ, <[i := e']> Ma)); simpl.
       + intros x Hx. apply elem_of_singleton in Hx as ->. by eapply elem_of_dom_2.
       + eapply p_act_session; [exact He0|exact Hs|set_solver].
-      + rewrite insert_union_l. f_equal. set_solver.
+      + rewrite insert_union_l, fmap_emap_id. f_equal. set_solver.
   Qed.
 End side.
 
 (** Every step of a composite is a step of one of its sides. *)
 Theorem cstep_inv C1 C2 K M1 M2 ev q' :
-  M1 ##ₘ M2 → echans (soup M1) ## C2 → echans (soup M2) ## C1 → C1 ## C2 → C1 ## K → C2 ## K →
+  M1 ##ₘ M2 → ract M1 C1 C2 → ract M2 C2 C1 → C1 ## C2 → C1 ## K → C2 ## K →
   istep (C1 ∪ C2 ∪ K, M1 ∪ M2) ev q' →
   cside C1 C2 K M1 M2 ev q' ∨ cside C2 C1 K M2 M1 ev q'.
 Proof.

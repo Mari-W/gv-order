@@ -161,6 +161,18 @@ Proof. inversion 1; subst; simpl; tss. Qed.
 Lemma evnew_evmap g ev : evnew (evmap g ev) = set_map (gch g) (evnew ev).
 Proof. destruct ev as [i [| |c| |] k| |]; simpl; try by rewrite set_map_empty. by rewrite set_map_singleton_L. Qed.
 
+Lemma cimg_step' ha ha' qa qa' ea (X : gset chan) :
+  istep qa ea qa' → (∀ o, ech o ∈ qa.1 ∪ X → ha' o = ha o) →
+  cimg ha' qa' ⊆ cimg ha qa ∪ evnew (evmap ha' ea).
+Proof.
+  intros Hst Hag c (c0 & -> & Hc0)%elem_of_map. apply (istep_C_sub _ _ _ Hst) in Hc0.
+  apply elem_of_union in Hc0 as [Hc0|Hc0].
+  - apply elem_of_union_l. assert (gch ha' c0 = gch ha c0) as ->.
+    { unfold gch. rewrite Hag; [done|]. simpl. by apply elem_of_union_l. }
+    by apply elem_of_map_2.
+  - apply elem_of_union_r. rewrite evnew_evmap. by apply elem_of_map_2.
+Qed.
+
 (** The restricted channels of a side after one of its steps. *)
 Lemma cimg_step ha ha' qa qa' ea (X : gset chan) :
   istep qa ea qa' → (∀ o, ech o ∈ live qa ∪ X → ha' o = ha o) →
@@ -225,6 +237,21 @@ Qed.
 Lemma kinj_insert_in {Y : Type} h (m : gmap cend Y) o v : o ∈ dom m → kinj h m → kinj h (<[o := v]> m).
 Proof. intros Ho. apply kinj_mono. rewrite dom_insert_L. tss. Qed.
 
+Lemma evrm_side' ha ha' qa ea qa' (X : gset chan) :
+  dcomm ha' → istep qa ea qa' → ev_tau ea → (∀ o, ech o ∈ qa.1 ∪ X → ha' o = ha o) →
+  evrm (evmap ha' ea) ⊆ cimg ha qa.
+Proof.
+  intros Hd Hst Hτ Hag. inversion Hst; subst; simpl; try apply empty_subseteq; try done.
+  - intros c ->%elem_of_singleton. rewrite (ech_gch ha' o Hd). unfold cimg. simpl.
+    assert (gch ha' (ech o) = gch ha (ech o)) as ->.
+    { unfold gch. rewrite Hag; [done|]. simpl. apply elem_of_union_l. simpl. done. }
+    by apply elem_of_map_2.
+  - intros c ->%elem_of_singleton. rewrite (ech_gch ha' o1 Hd). unfold cimg. simpl.
+    assert (gch ha' (ech o1) = gch ha (ech o1)) as ->.
+    { unfold gch. rewrite Hag; [done|]. simpl. apply elem_of_union_l. simpl. done. }
+    by apply elem_of_map_2.
+Qed.
+
 (** The channels a τ step of a side removes are restricted channels of the side. *)
 Lemma evrm_side ha ha' qa ea qa' (X : gset chan) :
   dcomm ha' → istep qa ea qa' → ev_tau ea → (∀ o, ech o ∈ live qa ∪ X → ha' o = ha o) →
@@ -246,21 +273,21 @@ Qed.
 Theorem cut_tau_a N ha hb ha' Ψa Ψa' Ψb Ψ qa qb q qa' q' ea :
   cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm ha' →
   istep qa ea qa' → ev_tau ea →
-  (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → ha' o = ha o) →
+  (∀ o, ech o ∈ qa.1 ∪ chans_of (mproj Ψa) → ha' o = ha o) →
   istep q (evmap ha' ea) q' → q'.1 ## chans_of (mproj Ψ) →
   ctau (Some N) qa.1 ea Ψa Ψa' →
   ∃ Ψ', ctau (Some N) q.1 (evmap ha' ea) Ψ Ψ' ∧ cutinv N ha' hb Ψa' Ψb Ψ' qa' qb q'.
 Proof.
   intros [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf] Hcs Hha' Hst Hτ Hag Hst' Hfr [[Hm1 Hm2] Hh].
   pose proof Hcs as (Hha & Hhb & _ & _ & _ & _ & HCa & _).
-  set (X := live qa ∪ chans_of (mproj Ψa)) in *.
+  set (X := qa.1 ∪ chans_of (mproj Ψa)) in *.
   assert (mren ha' Ψa = mren ha Ψa) as EA by (apply (mren_ag ha ha' Ψa X Hag); unfold X; tss).
   assert (kinj ha' Ψa) as Hka' by (apply (kinj_ag ha ha' Ψa X Hag); [unfold X; tss|done]).
   assert (∀ o, o ∈ dom Ψa → ha' o = ha o) as Hago.
   { intros o Ho. apply Hag. unfold X. apply elem_of_union_r. by apply chans_mproj. }
   set (U := cU ha hb Ψa Ψb) in *.
-  pose proof (evrm_side ha ha' qa ea qa' (chans_of (mproj Ψa)) Hha' Hst Hτ Hag) as Hrm.
-  pose proof (cimg_step ha ha' qa qa' ea (chans_of (mproj Ψa)) Hst Hag) as Hcimg'.
+  pose proof (evrm_side' ha ha' qa ea qa' (chans_of (mproj Ψa)) Hha' Hst Hτ Hag) as Hrm.
+  pose proof (cimg_step' ha ha' qa qa' ea (chans_of (mproj Ψa)) Hst Hag) as Hcimg'.
   destruct (istep_evnew _ _ _ Hst') as [Hnew _].
   pose proof (istep_C_keep _ _ _ Hst') as HCk.
   assert (∀ o, o ∈ dom U → edual o ∈ dom U → ech o ∈ q'.1 ∧ ech o ∉ cimg ha' qa' ∧ ech o ∉ cimg hb qb) as Hcut'.
@@ -272,7 +299,7 @@ Proof.
   { intros o Ho Hq. apply (Hfr (ech o) Hq). by apply chans_mproj. }
   assert (∀ c, ech c ∈ qa.1 → ech (ha' c) ∈ q.1) as Hcq.
   { intros c Hc0. rewrite (ech_gch ha' c Hha'). assert (gch ha' (ech c) = gch ha (ech c)) as ->.
-    { unfold gch. rewrite Hag; [done|]. unfold X. apply elem_of_union_l, live_l. simpl. done. }
+    { unfold gch. rewrite Hag; [done|]. unfold X. apply elem_of_union_l. simpl. done. }
     apply HCa. by apply elem_of_map_2. }
   destruct (mlinked_dec qa.1 Ψa ea) as [[o Hml]|Hno].
   - (* a mixed link of the side *)
@@ -1111,7 +1138,7 @@ Proof. intros Hh Hn. rewrite cimg_compose by apply csub_dcomm_all. by apply set_
 
 Theorem cut_linkx_pick N ha hb g Ψa Ψa' Ψb Ψ qa qb q qa' q' i o1 o2 ea :
   cutinv N ha hb Ψa Ψb Ψ qa qb q → csplit ha hb qa qb q → dcomm g →
-  istep qa ea qa' → (∀ o, ech o ∈ live qa ∪ chans_of (mproj Ψa) → g o = ha o) →
+  istep qa ea qa' → (∀ o, ech o ∈ qa.1 ∪ chans_of (mproj Ψa) → g o = ha o) →
   ech o1 ∉ cimg ha qa →
   evmap g ea = EvSolo i (LSess (SLink ({[o2]} ∪ {[o1]}))) (PickLink o2 o1) →
   ctau (Some N) qa.1 ea Ψa Ψa' →
@@ -1121,10 +1148,10 @@ Theorem cut_linkx_pick N ha hb g Ψa Ψa' Ψb Ψ qa qb q qa' q' i o1 o2 ea :
 Proof.
   intros Hci Hcs Hg Hst Hag Hn1 Eev [[Hm1 Hm2] Hh] Hst'.
   pose proof Hci as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
-  pose proof Hcs as (Hha & Hhb & Hra & _ & _ & _ & HCa & HCb & Hab & _).
+  pose proof Hcs as (Hha & Hhb & Hra & _ & _ & _ & HCa & HCb & Hab).
   destruct (evmap_picklink _ _ _ _ _ _ _ Eev Hst) as (c0 & o0 & Eea & Ec0 & Eo0 & Hc0).
   assert (∀ c, c ∈ qa.1 → gch g c = gch ha c) as Hgc.
-  { intros c Hc1. unfold gch. rewrite Hag; [done|]. apply elem_of_union_l, live_l. done. }
+  { intros c Hc1. unfold gch. rewrite Hag; [done|]. apply elem_of_union_l. done. }
   assert (ech o2 ∈ cimg ha qa) as Ho2.
   { rewrite <-Ec0, (ech_gch g c0 Hg), Hgc by done. by apply elem_of_map_2. }
   assert (o0 ∈ dom Ψa) as Ho0.
@@ -1156,7 +1183,7 @@ Proof.
       by apply ifilt_dom in Ho'' as [? _].
     - intros i'' c'' o'' E'' _. injection E'' as <- _ <- <-. right. by apply HCa. }
   (* the new U *)
-  set (X := live qa ∪ chans_of (mproj Ψa)) in *.
+  set (X := qa.1 ∪ chans_of (mproj Ψa)) in *.
   assert (chans_of (mproj (<[o0 := en']> Ψa)) ⊆ X) as HX.
   { intros c (o & -> & Ho)%chans_mproj_inv. rewrite dom_insert_L in Ho. apply elem_of_union_r, chans_mproj.
     apply elem_of_dom_2 in Len. tss. }
@@ -1198,7 +1225,7 @@ Proof.
     assert (gch ha c' ∈ cimg ha qa) as Hin by (by apply elem_of_map_2).
     rewrite gch_csub, decide_False by (intros E; apply Hn1; by rewrite <-E).
     apply elem_of_difference. split; [done|]. intros E%elem_of_singleton. apply Hn'. apply elem_of_singleton.
-    apply (Hra c' (ech c0)); [done|apply live_l; done|]. rewrite E, <-Ec0, (ech_gch g c0 Hg), Hgc by done. done. }
+    apply (Hra c' (ech c0)); [done|done|]. rewrite E, <-Ec0, (ech_gch g c0 Hg), Hgc by done. done. }
   assert (cimg (csub o1 o2 ∘ hb) qb = cimg hb qb) as Hcb by (by apply cimg_csub).
   constructor.
   - apply kinj_comp; [done|]. rewrite Eg. eapply kinj_mono; [|exact HkV]. rewrite EV', dom_union_L. tss.
@@ -1274,7 +1301,7 @@ Proof.
   intros Hci Hcs Hg Hst Hag Eo1 Eo2 Hab12 L1 L2 Hlok Hpl Hst'.
   split. { split; [done|]. split; [done|]. exists oa1, oa2, S1, S2, x, fm1, fm2. done. }
   pose proof Hci as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
-  pose proof Hcs as (Hha & Hhb & Hra & _ & _ & _ & HCa & HCb & Hab & _).
+  pose proof Hcs as (Hha & Hhb & Hra & _ & _ & _ & HCa & HCb & Hab).
   assert (∀ o, o ∈ dom Ψa → g o = ha o) as Hgo.
   { intros o Ho. apply Hag. apply elem_of_union_r. by apply chans_mproj. }
   rewrite (Hgo oa1) in Eo1 by (by eapply elem_of_dom_2). rewrite (Hgo oa2) in Eo2 by (by eapply elem_of_dom_2).

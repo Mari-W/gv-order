@@ -138,7 +138,7 @@ Section two.
     by rewrite ech_edual in Hd'.
   Qed.
 
-  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ live qa → h u = h u' → u = u'.
+  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ qa.1 → h u = h u' → u = u'.
   Proof.
     intros H1 H2 E'. assert (ech u = ech u') as Ec.
     { apply Hrj; [done|done|]. by rewrite <-!(ech_gch h _ Hh), E'. }
@@ -172,7 +172,7 @@ Section two.
   Local Lemma ke : kinj h Ψe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. rewrite dom_e in H1, H2.
-    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|by apply live_l].
+    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|done].
   Qed.
 
   Local Lemma ko : kinj h Ψout.
@@ -182,7 +182,7 @@ Section two.
     - apply ka_dom; [apply (dv _ H1)|apply (dv _ H2)|done].
     - exfalso. apply (inj_qa u2 u1); [apply (Θq _ H2)|apply (dv _ H1)|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Θq _ H1)|apply (dv _ H2)|done].
-    - apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)|done].
+    - apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)|done].
   Qed.
 
   Local Lemma V_lookup o en : V !! o = Some en ↔ ∃ u, o = h u ∧ Ψv !! u = Some en.
@@ -249,13 +249,13 @@ Section two.
 
   Local Lemma kΘ : kinj h Θe.
   Proof.
-    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)].
+    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)].
   Qed.
 
   Local Lemma kΣ : kinj h Σe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2).
-    apply inj_q; [done|by apply live_l].
+    apply inj_q; [done|done].
   Qed.
 
   Local Lemma out_v u ev eo : Ψv !! u = Some ev → Ψout !! u = Some eo → eo.1 = ev.1.
@@ -294,7 +294,7 @@ Section two.
     - by apply ka_dom.
     - exfalso. apply (inj_qa u2 u1); [apply (Σq _ H2)|done|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Σq _ H1)|done|done].
-    - apply inj_q; [apply (Σq _ H1)|apply live_l, (Σq _ H2)|done].
+    - apply inj_q; [apply (Σq _ H1)|apply (Σq _ H2)|done].
   Qed.
 
   Local Lemma R_lookup o en : mren h Ψr !! o = Some en → UU !! o = Some en ∧ o ∉ dom V ∧ o ≠ h oa.
@@ -333,7 +333,7 @@ Section two.
     intros (s & -> & Hs)%E_dom (s' & E' & Hs')%E_dom. rewrite <-Hh in E'.
     destruct (Σq s Hs) as (H1 & _ & H3). destruct (Σq s' Hs') as (_ & H2' & _).
     assert (edual s = s') as <-.
-    { apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s' Hs')|done]. }
+    { apply inj_q; [by rewrite ech_edual|apply (Σq s' Hs')|done]. }
     done.
   Qed.
   (* RECEIVER *)
@@ -472,7 +472,7 @@ Section two.
     - apply (U_cimg o); [by apply dV|done].
     - apply E_dom in HE as (s & E' & Hs). pose proof (proj2 (proj2 (Σq s Hs))) as Hq.
       assert (s = u) as ->.
-      { apply inj_q; [done|apply live_l, (Θq _ Hu)|by rewrite E']. }
+      { apply inj_q; [done|apply (Θq _ Hu)|by rewrite E']. }
       by destruct (Σq u Hs) as (_ & ? & _).
   Qed.
 
@@ -614,7 +614,7 @@ Section two.
         assert (ech u ∈ qa.1) as Hq by apply (Θq u Hu).
         assert (s ∈ dom Σe) as HsΣ by (rewrite <-dom_e; by eapply elem_of_dom_2).
         assert (s = edual u) as ->.
-        { symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s HsΣ)|done]. }
+        { symmetry. apply inj_q; [by rewrite ech_edual|apply (Σq s HsΣ)|done]. }
         assert ((Ψe ∪ Ψout) !! edual u = Some en') as Hl by (by apply lookup_union_Some_l).
         split; [by apply (Hext u en en' Hu Ho Hl)|].
         assert (u ∉ dom Ψv) as Hnv by (intros Hv; apply (inj_qa u u Hq (proj1 (dv _ Hv))); done).
@@ -630,7 +630,7 @@ Section two.
         assert (u2 = edual u) as ->.
         { assert (u2 ∈ dom Ψout) as Hd2 by (by eapply elem_of_dom_2). apply dom_out' in Hd2 as [Hd2|Hd2].
           - exfalso. apply (inj_qa (edual u) u2); [by rewrite ech_edual|apply (dv _ Hd2)|done].
-          - symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Θq _ Hd2)|done]. }
+          - symmetry. apply inj_q; [by rewrite ech_edual|apply (Θq _ Hd2)|done]. }
         assert (edual u ∉ dom Ψe) as HnE.
         { rewrite dom_e. intros HΣ. destruct (Σq _ HΣ) as (_ & H2 & _). apply H2.
           assert (edual u ∈ dom Ψout) as Hd3 by (by eapply elem_of_dom_2). apply dom_out' in Hd3 as [Hd3|Hd3]; [|done].
@@ -675,7 +675,7 @@ Section two.
     rewrite qm_C in Hq. apply elem_of_difference in Hq as [Hqa Hnw].
     destruct (O_cases (h2 u) ltac:(apply dO_b; eauto)) as [Hv|(u' & E' & Hu' & _)].
     - apply (U_cimg (h2 u)); [by apply dV|]. rewrite Eh. by apply img_q.
-    - rewrite Eh in E'. assert (u = u') as <- by (apply inj_q; [done|apply live_l, (Θq _ Hu')|done]).
+    - rewrite Eh in E'. assert (u = u') as <- by (apply inj_q; [done|apply (Θq _ Hu')|done]).
       apply Hnw. apply fchans_elem. exists u. split; [apply (Θq _ Hu')|done].
   Qed.
 
@@ -1005,7 +1005,7 @@ Section two.
           assert (ech u ∈ qa.1) as Hq by apply (Θq u Hu).
           assert (s ∈ dom Σe) as HsΣ by (rewrite <-dom_e; by eapply elem_of_dom_2).
           assert (s = edual u) as ->.
-          { symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s HsΣ)|done]. }
+          { symmetry. apply inj_q; [by rewrite ech_edual|apply (Σq s HsΣ)|done]. }
           assert ((Ψe ∪ Ψout) !! edual u = Some en') as Hl by (by apply lookup_union_Some_l).
           split; [by apply (Hext u en en' Hu Ho Hl)|].
           assert (u ∉ dom Ψv) as Hnv by (intros Hv; apply (inj_qa u u Hq (proj1 (dv _ Hv))); done).
@@ -1314,7 +1314,7 @@ Proof.
   { apply (csplit_ag ha); [done| |done]. intros o Ho'. apply Hagg. by apply elem_of_union_l. }
   pose proof (cutinv_rinjX _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as HrX.
   pose proof (cutinv_side_free _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as Hsf.
-  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab & _).
+  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab).
   destruct Hci2 as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
   destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & HΨo & HS & Hvr & Hdel &
     HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).

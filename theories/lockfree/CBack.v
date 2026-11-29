@@ -454,23 +454,33 @@ Definition fsync (φ : cend → cend) (σ σ' : slabel) : Prop :=
   (∃ o p v, σ = SSend o v ∧ σ' = SRecv p v ∧ p ≠ edual o ∧ φ p = edual (φ o)) ∨
   (∃ o p b, σ = SSel o b ∧ σ' = SBra p b ∧ p ≠ edual o ∧ φ p = edual (φ o)).
 
-Section fuse.
-  Context (φ : cend → cend) (D C0 : gset chan) (Hφ : dcomm φ)
-    (Hid : ∀ o, ech o ∉ D → φ o = o)
-    (Himg : ∀ o, ech o ∈ D → ech (φ o) ∉ C0 ∧ ech (φ o) ∉ D) (HD : D ## C0).
+(** The fused channels Di of an inert part: their ends may land on any
+    channel, a restricted one included, and no redex of the defused
+    threads mentions them ([ract]). The other fused channels land outside
+    D and C0. *)
+Definition fsub (Di : gset chan) (ev : event) (φ φ' : cend → cend) : Prop :=
+  dcomm φ' ∧ (∀ o, ech o ∉ Di → φ' o = φ o) ∧ (ev_nolinkx ev → φ' = φ) ∧ (∀ o, o ∈ evends ev → φ' o = φ o).
 
-  Lemma fix_C0 o : ech (φ o) ∈ C0 → φ o = o.
-  Proof. intros H. apply Hid. intros Ho. by destruct (Himg o Ho) as [H1 _]. Qed.
+Section fuse.
+  Context (φ : cend → cend) (D C0 Di : gset chan) (Hφ : dcomm φ)
+    (Hid : ∀ o, ech o ∉ D → φ o = o)
+    (Himg : ∀ o, ech o ∈ D → ech o ∉ Di → ech (φ o) ∉ C0 ∧ ech (φ o) ∉ D) (HD : D ## C0) (HDi : Di ⊆ D).
+
+  Lemma fsub_refl ev : fsub Di ev φ φ.
+  Proof. by split. Qed.
+
+  Lemma fix_C0 o : ech o ∉ Di → ech (φ o) ∈ C0 → φ o = o.
+  Proof. intros Hi H. apply Hid. intros Ho. by destruct (Himg o Ho Hi) as [H1 _]. Qed.
 
   Lemma fix_C0' o : ech o ∈ C0 → φ o = o.
   Proof. intros H. apply Hid. set_solver. Qed.
 
-  Lemma fused_out o p : p ≠ edual o → φ p = edual (φ o) → ech o ∉ C0 ∧ ech p ∉ C0.
+  Lemma fused_out o p : ech o ∉ Di → ech p ∉ Di → p ≠ edual o → φ p = edual (φ o) → ech o ∉ C0 ∧ ech p ∉ C0.
   Proof.
-    intros Hne E. destruct (decide (ech o ∈ D)) as [Do|Do]; destruct (decide (ech p ∈ D)) as [Dp|Dp].
+    intros Io Ip Hne E. destruct (decide (ech o ∈ D)) as [Do|Do]; destruct (decide (ech p ∈ D)) as [Dp|Dp].
     - set_solver.
-    - split; [set_solver|]. rewrite <-(Hid p Dp), E, ech_edual. by destruct (Himg o Do).
-    - split; [|set_solver]. rewrite <-(Hid o Do), <-(ech_edual (φ o)), <-E. by destruct (Himg p Dp).
+    - split; [set_solver|]. rewrite <-(Hid p Dp), E, ech_edual. by destruct (Himg o Do Io).
+    - split; [|set_solver]. rewrite <-(Hid o Do), <-(ech_edual (φ o)), <-E. by destruct (Himg p Dp Ip).
     - exfalso. apply Hne. rewrite <-(Hid p Dp), E, (Hid o Do). done.
   Qed.
 
@@ -520,13 +530,19 @@ Section fuse.
   Qed.
 
   Theorem istep_fuse_back M0 ev q :
-    D ## evchans ev → istep (C0, emap φ <$> M0) ev q →
-    (∃ ev0 q0, istep (C0, M0) ev0 q0 ∧ ev = evmap φ ev0 ∧ q = (q0.1, emap φ <$> q0.2) ∧
-       ∀ i o v0, ev0 = EvOffer i (SRecv o v0) → ∀ u, u ∈ fends v0 → φ u = u) ∨
+    D ## evchans ev →
+    (∀ i e σ e', i ∈ ev_parts ev → M0 !! i = Some e → tstep e (LSess σ) e' →
+       subjs σ ## Di ∧ (subjs σ ## C0 → sentc σ ## Di)) →
+    istep (C0, emap φ <$> M0) ev q →
+    (∃ ev0 q0 φ', istep (C0, M0) ev0 q0 ∧ ev = evmap φ ev0 ∧ q = (q0.1, emap φ' <$> q0.2) ∧
+       fsub Di ev0 φ φ' ∧ ∀ i o v0, ev0 = EvOffer i (SRecv o v0) → ∀ u, u ∈ fends v0 → ech u ∉ D) ∨
     (∃ i j σ σ' q1 q2, ev = EvSync i j (smap φ σ) ∧ fsync φ σ σ' ∧ istep (C0, M0) (EvOffer i σ) q1 ∧
-       istep q1 (EvOffer j σ') q2 ∧ q = (C0, emap φ <$> q2.2)).
+       istep q1 (EvOffer j σ') q2 ∧ q = (C0, emap φ <$> q2.2) ∧ sentc σ ## Di).
   Proof.
-    intros Hev Hst.
+    intros Hev Hact Hst.
+    assert (∀ i e σ e', i ∈ ev_parts ev → M0 !! i = Some e → tstep e (LSess σ) e' → ∀ o, o ∈ sends σ → ech o ∉ Di) as Hsd.
+    { intros i0 e0 σ0 e0' H0 H1 H2 o Ho Hd. apply (proj1 (Hact i0 e0 σ0 e0' H0 H1 H2) (ech o)); [|done].
+      rewrite subjs_sends'. by apply elem_of_map_2. }
     assert (∀ o, o ∈ evends ev → φ o = o) as Hfix.
     { intros o Ho. apply Hid. intros HoD. assert (ech o ∈ evchans ev) by (unfold evchans; by apply elem_of_map_2). set_solver. }
     inversion Hst as [C M i α e' x HM Hs Hb | C M i e' c x HM Hs Hc1 Hc2 | C M i j e' v x HM Hs Hj
@@ -536,10 +552,11 @@ Section fuse.
       apply lookup_emap in HM as (e & HM0 & ->).
       destruct (tstep_pull φ e α x Hs) as (α0 & e0 & Hs0 & -> & -> & _).
       { intros o. destruct Hb as [-> | ->]; simpl; set_solver. }
-      left. exists (EvSolo i α0 PickNone), (C0, <[i := e0]> M0). split_and!.
+      left. exists (EvSolo i α0 PickNone), (C0, <[i := e0]> M0), φ. split_and!.
       + apply p_act_beta with e; [done|done|]. destruct α0; destruct Hb as [Hb|Hb]; simpl in Hb; try discriminate; red; auto.
       + done.
       + simpl. by rewrite fmap_insert.
+      + apply fsub_refl.
       + by intros ? ? ? [=].
     - (* new *)
       apply lookup_emap in HM as (e & HM0 & ->).
@@ -549,7 +566,7 @@ Section fuse.
       assert (c0 = c) as ->.
       { assert (EPos c0 ∈ ({[EPos c]} ∪ {[ENeg c]} : gset cend)) as H by (rewrite <-Hn; set_solver).
         apply elem_of_union in H as [H|H]; apply elem_of_singleton in H; congruence. }
-      left. exists (EvSolo i (LNew c) PickNone), (C0 ∪ {[c]}, <[i := e0]> M0). split_and!.
+      left. exists (EvSolo i (LNew c) PickNone), (C0 ∪ {[c]}, <[i := e0]> M0), φ. split_and!.
       + apply p_act_new with e; [done|done|done|]. intros Hc. apply Hc2.
         apply echans_lookup in Hc as (k & f & Hk & Hcf). apply elem_of_fchans in Hcf as (o & Ho & <-).
         apply echans_lookup. exists k, (emap φ f). split; [by rewrite lookup_fmap, Hk|].
@@ -559,16 +576,18 @@ Section fuse.
         set_solver.
       + simpl. unfold gch. rewrite (Hfix (EPos c)); [done|simpl; set_solver].
       + simpl. by rewrite fmap_insert.
+      + apply fsub_refl.
       + by intros ? ? ? [=].
     - (* spawn *)
       apply lookup_emap in HM as (e & HM0 & ->).
       destruct (tstep_pull φ e (LSpawn v) x Hs) as (α0 & e0 & Hs0 & Eα & -> & _).
       { intros o Ho. simpl in Ho. set_solver. }
       destruct α0 as [| | |v0|]; simpl in Eα; try discriminate. injection Eα as ->.
-      left. exists (EvSolo i (LSpawn v0) (PickChild j)), (C0, <[j := App v0 EUnit]> (<[i := e0]> M0)). split_and!.
+      left. exists (EvSolo i (LSpawn v0) (PickChild j)), (C0, <[j := App v0 EUnit]> (<[i := e0]> M0)), φ. split_and!.
       + apply p_act_spawn with e; [done|done|]. rewrite lookup_fmap in Hj. by destruct (M0 !! j).
       + done.
       + simpl. by rewrite !fmap_insert.
+      + apply fsub_refl.
       + by intros ? ? ? [=].
     - (* message *)
       apply lookup_emap in HMi as (e & HMi0 & ->). apply lookup_emap in HMj as (f & HMj0 & ->).
@@ -576,12 +595,13 @@ Section fuse.
       destruct σ0 as [o v0| | | | |]; simpl in Eσ; try discriminate. injection Eσ as -> ->.
       destruct (recv_pull f _ _ y Hf v0 eq_refl) as (p & f0 & Ep & Hf0 & ->).
       destruct (decide (p = edual o)) as [->|Hne].
-      + left. exists (EvSync i j (SSend o v0)), (C0, <[j := f0]> (<[i := e0]> M0)). split_and!.
+      + left. exists (EvSync i j (SSend o v0)), (C0, <[j := f0]> (<[i := e0]> M0)), φ. split_and!.
         * by apply p_act_msg with e f.
         * done.
         * simpl. by rewrite !fmap_insert.
+        * apply fsub_refl.
         * by intros ? ? ? [=].
-      + right. destruct (fused_out o p Hne Ep) as [Ho Hp].
+      + right. destruct (fused_out o p (Hsd i _ _ _ ltac:(simpl; set_solver) HMi0 Hs0 o ltac:(simpl; set_solver)) (Hsd j _ _ _ ltac:(simpl; set_solver) HMj0 Hf0 p ltac:(simpl; set_solver)) Hne Ep) as [Ho Hp].
         exists i, j, (SSend o v0), (SRecv p v0), (C0 ∖ fchans v0, <[i := e0]> M0),
           (C0 ∖ fchans v0 ∖ ∅, <[j := f0]> (<[i := e0]> M0)). split_and!.
         * done.
@@ -589,18 +609,21 @@ Section fuse.
         * apply p_act_session with e; [done|done|simpl; set_solver].
         * apply (p_act_session _ _ j f (SRecv p v0) f0); [by rewrite lookup_insert_ne|done|simpl; set_solver].
         * simpl. by rewrite !fmap_insert.
+        * exact (proj2 (Hact i e _ _ ltac:(simpl; set_solver) HMi0 Hs0) ltac:(simpl; set_solver)).
     - (* close *)
       apply lookup_emap in HMi as (e & HMi0 & ->). apply lookup_emap in HMj as (f & HMj0 & ->).
       destruct (sess_pull e _ x Hs) as (σ0 & e0 & Hs0 & Eσ & ->); [simpl; set_solver|].
       destruct σ0 as [| |o| | |]; simpl in Eσ; try discriminate. injection Eσ as ->.
-      pose proof (fix_C0 o Ho) as Eo. rewrite Eo in *.
+      pose proof (fix_C0 o (Hsd i _ _ _ ltac:(simpl; set_solver) HMi0 Hs0 o ltac:(simpl; set_solver)) Ho) as Eo. rewrite Eo in *.
       destruct (close_pull f _ y Hf) as (p & f0 & Ep & Hf0 & ->).
       assert (p = edual o) as ->.
-      { assert (φ p = p) as Hp by (apply fix_C0; by rewrite Ep, ech_edual). by rewrite <-Hp. }
-      left. exists (EvSync i j (SClose o)), (C0 ∖ {[ech o]}, <[j := f0]> (<[i := e0]> M0)). split_and!.
+      { assert (φ p = p) as Hp by (apply fix_C0; [exact (Hsd j _ _ _ ltac:(simpl; set_solver) HMj0 Hf0 p ltac:(simpl; set_solver))|by rewrite Ep, ech_edual]).
+        by rewrite <-Hp. }
+      left. exists (EvSync i j (SClose o)), (C0 ∖ {[ech o]}, <[j := f0]> (<[i := e0]> M0)), φ. split_and!.
       * by apply p_act_close with e f.
       * simpl. by rewrite Eo.
       * simpl. by rewrite !fmap_insert.
+      * apply fsub_refl.
       * by intros ? ? ? [=].
     - (* choice *)
       apply lookup_emap in HMi as (e & HMi0 & ->). apply lookup_emap in HMj as (f & HMj0 & ->).
@@ -608,12 +631,13 @@ Section fuse.
       destruct σ0 as [| | |o b0| |]; simpl in Eσ; try discriminate. injection Eσ as -> ->.
       destruct (bra_pull f _ _ y Hf) as (p & f0 & Ep & Hf0 & ->).
       destruct (decide (p = edual o)) as [->|Hne].
-      + left. exists (EvSync i j (SSel o b0)), (C0, <[j := f0]> (<[i := e0]> M0)). split_and!.
+      + left. exists (EvSync i j (SSel o b0)), (C0, <[j := f0]> (<[i := e0]> M0)), φ. split_and!.
         * by apply p_act_choice with e f.
         * done.
         * simpl. by rewrite !fmap_insert.
+        * apply fsub_refl.
         * by intros ? ? ? [=].
-      + right. destruct (fused_out o p Hne Ep) as [Ho Hp].
+      + right. destruct (fused_out o p (Hsd i _ _ _ ltac:(simpl; set_solver) HMi0 Hs0 o ltac:(simpl; set_solver)) (Hsd j _ _ _ ltac:(simpl; set_solver) HMj0 Hf0 p ltac:(simpl; set_solver)) Hne Ep) as [Ho Hp].
         exists i, j, (SSel o b0), (SBra p b0), (C0 ∖ ∅, <[i := e0]> M0),
           (C0 ∖ ∅ ∖ ∅, <[j := f0]> (<[i := e0]> M0)). split_and!.
         * done.
@@ -621,38 +645,61 @@ Section fuse.
         * apply p_act_session with e; [done|done|simpl; set_solver].
         * apply (p_act_session _ _ j f (SBra p b0) f0); [by rewrite lookup_insert_ne|done|simpl; set_solver].
         * simpl. rewrite !fmap_insert. done.
+        * simpl. apply disjoint_empty_l.
     - (* link *)
       apply lookup_emap in HM as (e & HM0 & ->).
       destruct (tstep_emap_act φ e _ x Hs) as (a & Ha & Hoff).
       destruct a as [| | | | | |o|a1 a2| |]; simpl in Hoff; try done.
+      destruct (act_offer e (ALink a1 a2) (LSess (SLink ({[a1]} ∪ {[a2]}))) Ha eq_refl) as [ea0 Hea0].
+      assert (ech a1 ∉ Di ∧ ech a2 ∉ Di) as [Ia1 Ia2].
+      { split; apply (Hsd i _ _ _ ltac:(simpl; set_solver) HM0 Hea0); simpl; set_solver. }
       assert (∃ b2, ({[a1]} ∪ {[a2]} : gset cend) = {[o1]} ∪ {[b2]} ∧ φ b2 = o2) as (b2 & Eb & Eb2).
       { assert (o1 ∈ ({[φ a1]} ∪ {[φ a2]} : gset cend)) as H1 by (rewrite <-Hoff; set_solver).
         assert (o2 ∈ ({[φ a1]} ∪ {[φ a2]} : gset cend)) as H2 by (rewrite <-Hoff; set_solver).
         assert (φ a1 ∈ ({[o1]} ∪ {[o2]} : gset cend)) as H3 by (rewrite Hoff; set_solver).
         assert (φ a2 ∈ ({[o1]} ∪ {[o2]} : gset cend)) as H4 by (rewrite Hoff; set_solver).
         apply elem_of_union in H1 as [H1|H1]; apply elem_of_singleton in H1.
-        - assert (a1 = o1) as -> by (rewrite <-(fix_C0 a1); [done|]; by rewrite <-H1).
+        - assert (a1 = o1) as -> by (rewrite <-(fix_C0 a1); [done|done|]; by rewrite <-H1).
           exists a2. split; [done|].
           apply elem_of_union in H4 as [H4|H4]; apply elem_of_singleton in H4; [|done].
           apply elem_of_union in H2 as [H2|H2]; apply elem_of_singleton in H2; congruence.
-        - assert (a2 = o1) as -> by (rewrite <-(fix_C0 a2); [done|]; by rewrite <-H1).
+        - assert (a2 = o1) as -> by (rewrite <-(fix_C0 a2); [done|done|]; by rewrite <-H1).
           exists a1. split; [set_solver|].
           apply elem_of_union in H3 as [H3|H3]; apply elem_of_singleton in H3; [|done].
           apply elem_of_union in H2 as [H2|H2]; apply elem_of_singleton in H2; congruence. }
       assert (φ o1 = o1) as E1 by (apply fix_C0'; set_solver).
+      assert (ech b2 ∉ Di) as Ib2.
+      { assert (b2 ∈ ({[a1]} ∪ {[a2]} : gset cend)) as Hb2 by (rewrite Eb; set_solver).
+        apply elem_of_union in Hb2 as [Hb2|Hb2]; apply elem_of_singleton in Hb2 as ->; done. }
+      assert (ech o1 ∉ Di) as Io1 by set_solver.
       destruct (act_offer e (ALink a1 a2) (LSess (SLink ({[o1]} ∪ {[b2]}))) Ha ltac:(simpl; by rewrite Eb)) as [e0 Hs0].
       assert (x = emap φ e0) as ->.
       { eapply tstep_det; [exact Hs|]. pose proof (tstep_emap φ e _ e0 Hs0 I) as H. simpl in H.
         rewrite set_map_union_L, !set_map_singleton_L, E1, Eb2 in H. exact H. }
+      set (φ' := λ o, if decide (ech o ∈ Di) then csub o1 o2 (φ o) else φ o).
+      assert (fsub Di (EvSolo i (LSess (SLink ({[o1]} ∪ {[b2]}))) (PickLink o1 b2)) φ φ') as Hφ'.
+      { split_and!.
+        - intros o. unfold φ'. rewrite ech_edual. case_decide; [|done]. by rewrite Hφ, (csub_dcomm_all o1 o2).
+        - intros o Ho'. unfold φ'. by rewrite decide_False.
+        - intros Hn. exfalso. exact (Hn i _ o1 b2 eq_refl).
+        - intros o Ho'. unfold φ'. rewrite decide_False; [done|]. simpl in Ho'.
+          assert (o = o1 ∨ o = b2) as [-> | ->] by set_solver; done. }
       left. exists (EvSolo i (LSess (SLink ({[o1]} ∪ {[b2]}))) (PickLink o1 b2)),
-        (C0 ∖ {[ech o1]}, emap (csub o1 b2) <$> <[i := e0]> M0). split_and!.
+        (C0 ∖ {[ech o1]}, emap (csub o1 b2) <$> <[i := e0]> M0), φ'. split_and!.
       + by apply p_act_link with e.
       + simpl. by rewrite set_map_union_L, !set_map_singleton_L, E1, Eb2.
       + simpl. f_equal. rewrite <-fmap_insert, <-!map_fmap_compose. apply map_fmap_ext. intros k y Hy. simpl.
         rewrite !emap_emap. apply emap_ext_on. intros o Hoy. simpl. symmetry.
-        rewrite <-E1 at 2. rewrite <-Eb2. apply (csub_comm φ Hφ).
-        * intros E. rewrite Hφ, E1 in E. rewrite <-(fix_C0 o); [done|]. rewrite E, ech_edual. set_solver.
-        * intros E. rewrite E1 in E. rewrite <-(fix_C0 o); [done|]. rewrite E. set_solver.
+        destruct (decide (ech o ∈ Di)) as [Io|Io].
+        * assert (ech o ≠ ech o1) as Hne by (intros E; apply (HD (ech o)); [by apply HDi|by rewrite E]).
+          rewrite (csub_ne o1 b2 o Hne). unfold φ'. by rewrite decide_True.
+        * assert (ech (csub o1 b2 o) ∉ Di) as Ic.
+          { destruct (csub_cases o1 b2 o) as [(_ & ->)|[(_ & ->)|(_ & _ & ->)]]; [done|by rewrite ech_edual|done]. }
+          unfold φ'. rewrite decide_False by done.
+          rewrite <-E1 at 2. rewrite <-Eb2. apply (csub_comm φ Hφ).
+          -- intros E. rewrite Hφ, E1 in E. rewrite <-(fix_C0 o); [done|done|]. rewrite E, ech_edual. set_solver.
+          -- intros E. rewrite E1 in E. rewrite <-(fix_C0 o); [done|done|]. rewrite E. set_solver.
+      + done.
       + by intros ? ? ? [=].
     - (* offer *)
       apply lookup_emap in HM as (e & HM0 & ->).
@@ -663,7 +710,8 @@ Section fuse.
         apply (Ho (ech o0)); [|done]. rewrite subjs_sends', sends_smap. apply elem_of_map.
         exists (φ o0). rewrite (fix_C0' o0 HcC). split; [done|]. apply elem_of_map. exists o0.
         by rewrite (fix_C0' o0 HcC). }
-      left. exists (EvOffer i σ0), (C0 ∖ sentc σ0, <[i := e0]> M0). split_and!.
+      pose proof (proj2 (Hact i e σ0 e0 ltac:(simpl; set_solver) HM0 Hs0) Hsub) as Hsent.
+      left. exists (EvOffer i σ0), (C0 ∖ sentc σ0, <[i := e0]> M0), φ. split_and!.
       + by apply p_act_session with e.
       + done.
       + simpl. rewrite fmap_insert. f_equal. destruct σ0 as [o0 v0| | | | |]; simpl; [|done..].
@@ -671,9 +719,12 @@ Section fuse.
         * intros [HcC Hn]. split; [done|]. intros (o & Ho1 & <-). apply Hn. exists o.
           split; [|done]. apply elem_of_map. exists o. split; [by rewrite (fix_C0' o HcC)|done].
         * intros [HcC Hn]. split; [done|]. intros (o & Ho1 & <-). apply elem_of_map in Ho1 as (o2 & -> & Ho2).
-          apply Hn. exists o2. rewrite (fix_C0 o2 HcC). done.
-      + intros i' o' v0' [= _ ->] u Hu. apply Hfix. simpl in Hln |- *. rewrite fends_emap in Hln |- *.
-        rewrite <-Hln. set_solver.
+          apply Hn. exists o2. rewrite (fix_C0 o2); [done| |done]. simpl in Hsent.
+          intros Hi. apply (Hsent (ech o2)); [|done]. apply elem_of_fchans. by exists o2.
+      + apply fsub_refl.
+      + intros i' o' v0' [= _ ->] u Hu HuD. simpl in Hln. rewrite fends_emap in Hln.
+        assert (u ∈ fends (emap φ v0')) as Hu' by (rewrite fends_emap, <-Hln; done).
+        apply (Hev (ech u)); [done|]. unfold evchans, evends. simpl. apply elem_of_map_2. set_solver.
   Qed.
 End fuse.
 

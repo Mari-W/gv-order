@@ -188,7 +188,7 @@ Section side.
     { intros o1 o2 H1 H2 E. destruct (ends_free (ha o1)) as [N1 _]; [by apply A_in_U, ha_dom|].
       apply N1. rewrite E, (ech_gch ha o2 Hha). by apply elem_of_map_2. }
     assert (∀ o1 o2, ech o1 ∈ qa.1 → ech o2 ∈ qa.1 → ech (ha o1) = ech (ha o2) → ech o1 = ech o2) as Hres.
-    { intros o1 o2 H1 H2 E. rewrite !(ech_gch _ _ Hha) in E. apply (Hra _ _ H1); [by apply live_l|done]. }
+    { intros o1 o2 H1 H2 E. rewrite !(ech_gch _ _ Hha) in E. apply (Hra _ _ H1); [done|done]. }
     split_and!.
     - done.
     - intros o1 o2 H1 H2 E. apply Hph in H1, H2.
@@ -284,7 +284,7 @@ Section cut_pm.
 
   Lemma conn_cut : mconn (Some N) (sΨ1 A B) (sΨC A B) (cimg ha qa ∪ fch A) (sΨ2 A B) (sΨD A B) (cimg hb qb ∪ fch B).
   Proof.
-    pose proof Hcs as (_ & _ & _ & _ & _ & _ & HCa & HCb & Hab & _).
+    pose proof Hcs as (_ & _ & _ & _ & _ & _ & HCa & HCb & Hab).
     destruct Hc as [_ _ _ _ _ _ Hw _ _].
     assert (∀ o1 o2, ech o1 = ech o2 → o2 = o1 ∨ o2 = edual o1) as Ee by (intros; by apply ech_eq).
     split; [split|].

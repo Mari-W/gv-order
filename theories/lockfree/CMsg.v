@@ -55,7 +55,7 @@ Qed.
 Lemma csplit_ag ha ha' hb qa qb q :
   dcomm ha' → (∀ o, ech o ∈ live qa → ha' o = ha o) → csplit ha hb qa qb q → csplit ha' hb qa qb q.
 Proof.
-  intros Hd' Hag (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
+  intros Hd' Hag (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9).
   assert (∀ c, c ∈ live qa → gch ha' c = gch ha c) as Eg by (intros c Hc; unfold gch; rewrite Hag; done).
   assert (cimg ha' qa = cimg ha qa) as EC.
   { unfold cimg. apply set_eq. intros c. rewrite !elem_of_map. split; intros (c0 & -> & H0); exists c0;
@@ -65,7 +65,7 @@ Proof.
     simpl. f_equal. apply emap_ext_on. intros o Ho. apply Hag. unfold live. apply elem_of_union_r.
     apply echans_lookup. exists i, e. split; [done|]. apply fchans_elem. eauto. }
   unfold csplit. rewrite EC, EM. split_and!; try done.
-  intros c c' Hc Hc' E. apply H3; [done|done|]. rewrite <-!Eg; [done|done|by apply live_l].
+  intros c c' Hc Hc' E. apply H3; [done|done|]. rewrite <-!Eg; [done|by apply live_l|by apply live_l].
 Qed.
 
 (** ** A send of side a to the environment of the composite *)
@@ -167,7 +167,7 @@ Section send_out.
     by rewrite ech_edual in Hd'.
   Qed.
 
-  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ live qa → h u = h u' → u = u'.
+  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ qa.1 → h u = h u' → u = u'.
   Proof.
     intros H1 H2 E'. assert (ech u = ech u') as Ec.
     { apply Hrj; [done|done|]. by rewrite <-!(ech_gch h _ Hh), E'. }
@@ -209,7 +209,7 @@ Section send_out.
   Local Lemma ke : kinj h Ψe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. rewrite dom_e in H1, H2.
-    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|by apply live_l].
+    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|done].
   Qed.
 
   Local Lemma ko : kinj h Ψout.
@@ -219,7 +219,7 @@ Section send_out.
     - apply ka_dom; [apply (dv _ H1)|apply (dv _ H2)|done].
     - exfalso. apply (inj_qa u2 u1); [apply (Θq _ H2)|apply (dv _ H1)|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Θq _ H1)|apply (dv _ H2)|done].
-    - apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)|done].
+    - apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)|done].
   Qed.
 
   Local Lemma V_lookup o en : V !! o = Some en ↔ ∃ u, o = h u ∧ Ψv !! u = Some en.
@@ -320,13 +320,13 @@ Section send_out.
 
   Local Lemma kΘ : kinj h Θe.
   Proof.
-    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)].
+    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)].
   Qed.
 
   Local Lemma kΣ : kinj h Σe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2).
-    apply inj_q; [done|by apply live_l].
+    apply inj_q; [done|done].
   Qed.
 
   Local Lemma dom_Θc o : o ∈ dom Θc ↔ (∃ u, o = h u ∧ u ∈ dom Θe) ∨ o ∈ dom Vp.
@@ -393,7 +393,7 @@ Section send_out.
         * destruct (Σq s Hs) as (H1 & H2 & H3). split.
           -- left. exists (edual s). split; [by rewrite Hh|done].
           -- intros [(u & E' & Hu)|[Hv _]].
-             ++ apply H2. rewrite (inj_q s u H3 (live_l _ _ (proj1 (Θq _ Hu))) E'). done.
+             ++ apply H2. rewrite (inj_q s u H3 (proj1 (Θq _ Hu)) E'). done.
              ++ apply (proj1 (img_U s H3)). apply (dV _ Hv).
         * split; [right; split; [done|by rewrite edual_edual]|].
           intros [(u & -> & Hu)|[Hv' _]]; [|done]. apply (proj1 (img_U u (proj1 (Θq _ Hu)))). done.
@@ -412,7 +412,7 @@ Section send_out.
         { destruct (Σe !! edual u) as [z|] eqn:Ez; [by apply gren_lookup; [apply kΣ|]|].
           apply eq_None_not_Some. intros [z (s & Es & Hs)%gren_lookup_inv].
           assert (s = edual u) as ->.
-          { symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s ltac:(by eapply elem_of_dom_2))|done]. }
+          { symmetry. apply inj_q; [by rewrite ech_edual|apply (Σq s ltac:(by eapply elem_of_dom_2))|done]. }
           congruence. }
         assert (mproj Σp !! h (edual u) = None) as EΣp.
         { unfold mproj; rewrite lookup_fmap. apply fmap_None. apply eq_None_not_Some. intros [z (Hz & _)%Σp_lookup].
@@ -531,14 +531,14 @@ Section send_out.
       apply (Hext u en en' Hu Ho). apply lookup_union_Some_raw in Ho' as [Ho'|[Hn Ho']].
       + rewrite (Ψec_E _ HnΣ) in Ho'. apply gren_lookup_inv in Ho' as (s & Es & Hs).
         assert (s = edual u) as ->.
-        { symmetry. apply inj_q; [by rewrite ech_edual| |done]. apply live_l. apply (Σq s).
+        { symmetry. apply inj_q; [by rewrite ech_edual| |done]. apply (Σq s).
           rewrite <-dom_e. by eapply elem_of_dom_2. }
         by apply lookup_union_Some_l.
       + apply gren_lookup_inv in Ho' as (u' & Eu & Hu'').
         assert (u' = edual u) as ->.
         { assert (u' ∈ dom Ψout) as Hd' by (by eapply elem_of_dom_2). apply dom_out' in Hd' as [Hd'|Hd'].
           - exfalso. apply (inj_qa (edual u) u'); [by rewrite ech_edual|apply (dv _ Hd')|done].
-          - symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Θq _ Hd')|done]. }
+          - symmetry. apply inj_q; [by rewrite ech_edual|apply (Θq _ Hd')|done]. }
         apply lookup_union_Some_raw. right. split; [|done].
         rewrite (Ψec_E _ HnΣ) in Hn. apply eq_None_not_Some. intros [z Hz].
         by rewrite (E_lookup _ _ Hz) in Hn.
@@ -618,7 +618,7 @@ Section send_out.
     - by apply ka_dom.
     - exfalso. apply (inj_qa u2 u1); [apply (Σq _ H2)|done|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Σq _ H1)|done|done].
-    - apply inj_q; [apply (Σq _ H1)|apply live_l, (Σq _ H2)|done].
+    - apply inj_q; [apply (Σq _ H1)|apply (Σq _ H2)|done].
   Qed.
 
   Local Lemma R_lookup o en : mren h Ψr !! o = Some en → UU !! o = Some en ∧ o ∉ dom V ∧ o ≠ h oa.
@@ -692,7 +692,7 @@ Section send_out.
     intros (s & -> & Hs)%E_dom (s' & E' & Hs')%E_dom. rewrite <-Hh in E'.
     destruct (Σq s Hs) as (H1 & _ & H3). destruct (Σq s' Hs') as (_ & H2' & _).
     assert (edual s = s') as <-.
-    { apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s' Hs')|done]. }
+    { apply inj_q; [by rewrite ech_edual|apply (Σq s' Hs')|done]. }
     done.
   Qed.
 
@@ -1610,7 +1610,7 @@ Section cross.
     by rewrite ech_edual in Hd'.
   Qed.
 
-  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ live qa → h u = h u' → u = u'.
+  Local Lemma inj_q u u' : ech u ∈ qa.1 → ech u' ∈ qa.1 → h u = h u' → u = u'.
   Proof.
     intros H1 H2 E'. assert (ech u = ech u') as Ec.
     { apply Hrj; [done|done|]. by rewrite <-!(ech_gch h _ Hh), E'. }
@@ -1644,7 +1644,7 @@ Section cross.
   Local Lemma ke : kinj h Ψe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. rewrite dom_e in H1, H2.
-    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|by apply live_l].
+    apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2). apply inj_q; [done|done].
   Qed.
 
   Local Lemma ko : kinj h Ψout.
@@ -1654,7 +1654,7 @@ Section cross.
     - apply ka_dom; [apply (dv _ H1)|apply (dv _ H2)|done].
     - exfalso. apply (inj_qa u2 u1); [apply (Θq _ H2)|apply (dv _ H1)|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Θq _ H1)|apply (dv _ H2)|done].
-    - apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)|done].
+    - apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)|done].
   Qed.
 
   Local Lemma V_lookup o en : V !! o = Some en ↔ ∃ u, o = h u ∧ Ψv !! u = Some en.
@@ -1721,13 +1721,13 @@ Section cross.
 
   Local Lemma kΘ : kinj h Θe.
   Proof.
-    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply live_l, (Θq _ H2)].
+    apply kinj_dom. intros u1 u2 H1 H2. apply inj_q; [apply (Θq _ H1)|apply (Θq _ H2)].
   Qed.
 
   Local Lemma kΣ : kinj h Σe.
   Proof.
     apply kinj_dom. intros u1 u2 H1 H2. apply Σq in H1 as (_ & _ & H1), H2 as (_ & _ & H2).
-    apply inj_q; [done|by apply live_l].
+    apply inj_q; [done|done].
   Qed.
 
   Local Lemma out_v u ev eo : Ψv !! u = Some ev → Ψout !! u = Some eo → eo.1 = ev.1.
@@ -1766,7 +1766,7 @@ Section cross.
     - by apply ka_dom.
     - exfalso. apply (inj_qa u2 u1); [apply (Σq _ H2)|done|done].
     - exfalso. apply (inj_qa u1 u2); [apply (Σq _ H1)|done|done].
-    - apply inj_q; [apply (Σq _ H1)|apply live_l, (Σq _ H2)|done].
+    - apply inj_q; [apply (Σq _ H1)|apply (Σq _ H2)|done].
   Qed.
 
   Local Lemma R_lookup o en : mren h Ψr !! o = Some en → UU !! o = Some en ∧ o ∉ dom V ∧ o ≠ h oa.
@@ -1805,7 +1805,7 @@ Section cross.
     intros (s & -> & Hs)%E_dom (s' & E' & Hs')%E_dom. rewrite <-Hh in E'.
     destruct (Σq s Hs) as (H1 & _ & H3). destruct (Σq s' Hs') as (_ & H2' & _).
     assert (edual s = s') as <-.
-    { apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s' Hs')|done]. }
+    { apply inj_q; [by rewrite ech_edual|apply (Σq s' Hs')|done]. }
     done.
   Qed.
   (** The cut pair of the message, and the payload ends. *)
@@ -1977,7 +1977,7 @@ Section cross.
         assert (u2 = edual u) as ->.
         { assert (u2 ∈ dom Ψout) as Hd2 by (by eapply elem_of_dom_2). apply dom_out' in Hd2 as [Hd2|Hd2].
           - exfalso. apply (inj_qa (edual u) u2); [by rewrite ech_edual|apply (dv _ Hd2)|done].
-          - symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Θq _ Hd2)|done]. }
+          - symmetry. apply inj_q; [by rewrite ech_edual|apply (Θq _ Hd2)|done]. }
         assert (edual u ∉ dom Ψe) as HnE.
         { rewrite dom_e. intros HΣ. destruct (Σq _ HΣ) as (_ & H2 & _). apply H2.
           assert (edual u ∈ dom Ψout) as Hd3 by (by eapply elem_of_dom_2). apply dom_out' in Hd3 as [Hd3|Hd3]; [|done].
@@ -2115,7 +2115,7 @@ Section cross.
     - apply (U_cimg o); [by apply dV|done].
     - apply E_dom in HE as (s & E' & Hs). pose proof (proj2 (proj2 (Σq s Hs))) as Hq.
       assert (s = u) as ->.
-      { apply inj_q; [done|apply live_l, (Θq _ Hu)|by rewrite E']. }
+      { apply inj_q; [done|apply (Θq _ Hu)|by rewrite E']. }
       by destruct (Σq u Hs) as (_ & ? & _).
   Qed.
 
@@ -2268,7 +2268,7 @@ Section cross.
           assert (ech u ∈ qa.1) as Hq by apply (Θq u Hu).
           assert (s ∈ dom Σe) as HsΣ by (rewrite <-dom_e; by eapply elem_of_dom_2).
           assert (s = edual u) as ->.
-          { symmetry. apply inj_q; [by rewrite ech_edual|apply live_l, (Σq s HsΣ)|done]. }
+          { symmetry. apply inj_q; [by rewrite ech_edual|apply (Σq s HsΣ)|done]. }
           assert ((Ψe ∪ Ψout) !! edual u = Some en') as Hl by (by apply lookup_union_Some_l).
           split; [by apply (Hext u en en' Hu Ho Hl)|].
           assert (u ∉ dom Ψv) as Hnv by (intros Hv; apply (inj_qa u u Hq (proj1 (dv _ Hv))); done).
@@ -2450,7 +2450,7 @@ Section cross.
       + apply HCa, img_q, (Θq u Hu).
       + unfold cimg. rewrite qa'_C. intros (c & Ec & Hcc)%elem_of_map. apply elem_of_difference in Hcc as [Hcc Hnc].
         rewrite (ech_gch h u Hh) in Ec. assert (c = ech u) as ->.
-        { apply Hrj; [exact Hcc|apply live_l, (Θq u Hu)|done]. }
+        { apply Hrj; [exact Hcc|apply (Θq u Hu)|done]. }
         apply Hnc. apply fchans_elem. exists u. split; [apply (Θq u Hu)|done].
       + destruct (Kb_apart _ Ho Hd') as [?|Hc']; [done|]. exfalso.
         apply (Hab (ech (h u))); [apply img_q, (Θq u Hu)|done].
@@ -2526,7 +2526,7 @@ Proof.
       intros o Ho'. apply Hagb. by apply elem_of_union_l. }
   pose proof (cutinv_rinjX _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as HrX.
   pose proof (cutinv_side_free _ _ _ _ _ _ _ _ _ Hci2 Hcs2) as Hsf.
-  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab & _).
+  pose proof Hcs2 as (Hd1 & Hd2 & Hrj & _ & _ & _ & HCa & HCb & Hab).
   destruct Hci2 as [Hka Hkb Hd Hi Hp Hc Hw Hcut Hf].
   destruct Ho as (_ & _ & S0 & x & fm & m & T0 & S & Ψv & Ψr & Θe & Σe & Ψout & Ψe & HΨo & HS & Hvr & Hdel &
     HΘ & Hss & Hpo & Hpe & (Hhop & Hext & Hwo & Hwe) & HV & ->).

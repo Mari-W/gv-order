@@ -109,8 +109,9 @@ lockfree/CCut.v
 lockfree/CMsg.v
 lockfree/CMsg2.v
 lockfree/CJinv.v
-lockfree/CComp.v
 lockfree/CPm.v
+lockfree/CKc.v
+lockfree/CComp.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
