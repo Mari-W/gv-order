@@ -23,7 +23,8 @@
            an event later;
       (L2) a neglected non-idle interface end o at point y is matched by a
            starved thread waiting on an interface end at a point below y‾
-           in the trace world.
+           in the trace world, or on a link (Fix L: a link compares no
+           points).
 
     [Runs] asks a causal, total and valid creation policy such that every
     open-fair open run following it satisfies (L1) and (L2). The lock-free
@@ -54,6 +55,10 @@ Definition lacts (l : option event) (o : cend) : Prop :=
 (** Thread t has its redex on o. *)
 Definition waits (q : config) (t : nat) (o : cend) : Prop :=
   ∃ e σ e', q.2 !! t = Some e ∧ tstep e (LSess σ) e' ∧ o ∈ sends σ.
+
+(** Thread t has a link redex. *)
+Definition link_at (q : config) (t : nat) : Prop :=
+  ∃ e os e', q.2 !! t = Some e ∧ tstep e (LSess (SLink os)) e'.
 
 (** Some thread has its redex on o. *)
 Definition redex_on (q : config) (o : cend) : Prop :=
@@ -160,7 +165,7 @@ Section open.
   Definition rl2 (ρ : orun) : Prop :=
     ∀ k o S y fm, or_Ψ ρ k !! o = Some ((S, y), fm) → ¬ idle S → neglect ρ o k →
       ∃ t o' k' S' x fm', tstarve ρ t k' ∧ waits (or_q ρ k') t o' ∧ or_Ψ ρ k' !! o' = Some ((S', x), fm') ∧
-        or_W ρ k' ⊢ x ≺ pt_dual y.
+        (or_W ρ k' ⊢ x ≺ pt_dual y ∨ link_at (or_q ρ k') t).
 
   (** The policy offers a choice after every τ step and every send of a
       component in P, and every choice it offers keeps P. *)

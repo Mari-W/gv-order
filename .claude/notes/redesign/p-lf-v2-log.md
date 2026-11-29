@@ -304,3 +304,45 @@ about 1.2k to 1.8k lines, and (L2), 600 to 900. P-Connect items 3 (cut
 invariant, 1.5k to 2.5k), 2c (trace, index maps, 400 to 700), 4 (composite
 policy, 500), 5 (fairness, (M1) to (M3), the descents, no redex on an idle
 end, 1.5k to 2k).
+
+## Stage 3, checkpoint 3.4
+
+P-Term run half closed (soup/OLocal.v, OCriterion.v, OTermL1.v,
+OTermL2.v): `oruns_inv_ok : wranked R → oruns_inv …`, and `lf_term_runs`,
+`lf_term_plf` (EM, FC) with the premises of `lf_term_runs_of` and
+`wranked R` in place of `oruns_inv`. The rank argument needs a ranked R,
+which the judgment supplies.
+
+P-Connect, item 3 (lockfree/CCut.v, CMsg.v): the cut invariant `cutinv`
+(the images of the side interfaces are disjoint, the composite interface
+is the unpaired part, paired ends satisfy `mpair` both ways with dual
+points, caps and mwf) holds at the start (`cutinv_init`) and across every
+non-message move and three of the four message moves (outward send,
+outward receive, cross-cut message). Open: the fused message
+(`cut_two_msg`), and two exports from `side_pull` (injectivity on the
+received payload's channels, agreement on the channels that leave at a
+send).
+
+- (D18, Fix L) (L2) concludes `x ≺ ȳ` or a starved thread at a link:
+  `link_at q t` (t's redex is a link). Counterexample to the old (L2): the
+  single thread `link(o1,o2); close o` over Σ = {o : end@y, o1 : T@x,
+  o2 : T‾@x‾} with x, y unrelated in a ranked R. E-Link has no point
+  premise and `ready_t` exempts link redexes, so the thread is in E. No end
+  is restricted, so no τ step exists, the run stutters, o is neglected and
+  not idle, and the only starved thread waits on o1 or o2 at x or x‾,
+  neither below ȳ. In a composite the link fires because its cut end is
+  restricted there, so the descent discharges the link disjunct by fairness.
+- (D19) The judgment caps the tickets of the interface:
+  `∀ o ∈ dom Σ, fle (η o).2 (Some N)`. Counterexample without it: p1 sends
+  an end of Σ1 with tickets ∞ across the cut, and p2's projected receive
+  violates D16, so p2's Runs say nothing about the trace. `lf_p_term` has
+  the cap as a premise, `lf_p_connect` gets it from its two premises, and
+  adequacy is at Σ = ∅. Together with D14 the judgment becomes
+  `tfree T ∧ pfree Σ ∧ p.1 ## chans_of Σ ∧ cap ∧ ∀ R, wmodels R W → wranked R → PLF …`.
+- The run invariant of P-Connect is `∃ Ψs, cutinv … Ψs … ∧ mle Ψs Ψ`, not
+  `Ψ = ifilt U`. Counterexample to equality: side a sends one of its own
+  interface ends, also a composite interface end, across the cut to side b.
+  Q-Send's hop gives b the payload view, with a lower counter and possibly
+  lower tickets, while ctau keeps the composite interface unchanged at that
+  τ step. V is upward closed only in counters, so b cannot be handed the
+  composite's view.

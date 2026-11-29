@@ -252,6 +252,9 @@ Proof.
   rewrite elem_of_union, (echans_emap g Hg), !elem_of_map. setoid_rewrite elem_of_union. naive_solver.
 Qed.
 
+Lemma istep_new_fresh' C M i c k q' : istep (C, M) (EvSolo i (LNew c) k) q' → c ∉ C ∧ c ∉ echans (soup M).
+Proof. inversion 1; subst; try (match goal with H : beta_lbl _ |- _ => destruct H as [Hb|Hb]; discriminate end); done. Qed.
+
 Section back.
   Context (h : cend → cend) (Hh : dcomm h) (L : gset chan) (Hinj : cinj h L).
 
@@ -271,13 +274,15 @@ Section back.
     - exists (ENeg c). split; [by apply elem_of_lends_of|]. change (ENeg c) with (edual (EPos c)). rewrite Hh, E. apply edual_edual.
   Qed.
 
-  Theorem istep_cmap_back C M ev' q'' :
-    live (C, M) = L →
+  (** L may be larger than the live channels, provided the image step
+      creates no image of L. *)
+  Theorem istep_cmap_back_gen C M ev' q'' :
+    live (C, M) ⊆ L → evnew ev' ## set_map (gch h) L →
     istep (cmap h (C, M)) ev' q'' →
     ∃ h' ev q', istep (C, M) ev q' ∧ ev' = evmap h' ev ∧ q'' = cmap h' q' ∧ dcomm h' ∧
       (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q') ∧ live q' ⊆ L ∪ evchans ev.
   Proof.
-    intros HLe Hst. assert (live (C, M) ⊆ L) as HL by (rewrite HLe; done).
+    intros HL Hnew Hst.
     set (IL := set_map (gch h) L : gset chan).
     set (Y := evchans ev' ∖ IL).
     destruct (fresh_pull h Y L) as (kc & h' & Hk1 & Hk2 & Hk3 & Hk4 & Hk5).
@@ -321,10 +326,6 @@ Section back.
     { intros c' Hc'. rewrite (gch_compose h' g c' (Hk5 Hh)). unfold gch. simpl. rewrite Hhg; [done|]. simpl. done. }
     assert (∀ c', c' ∈ Y → gch g c' = kc c') as HgY.
     { intros c' Hc'. unfold gch, g. simpl. by rewrite decide_True. }
-    assert (IL ⊆ live (cmap h (C, M))) as HIL'.
-    { intros c' (c & -> & Hc)%elem_of_map. rewrite <-HLe in Hc. unfold live, cmap in *. simpl.
-      apply elem_of_union in Hc as [Hc|Hc]; [apply elem_of_union_l; by apply elem_of_map_2|].
-      apply elem_of_union_r, (echans_emap h Hh). eauto. }
     assert (evchans ev' ⊆ IL ∪ Y) as HevY.
     { intros c Hc. destruct (decide (c ∈ IL)); [tss | ]. apply elem_of_union_r, elem_of_difference. done. }
     (* the image step under g *)
@@ -340,8 +341,7 @@ Section back.
       - intros i c k ->. assert (c ∈ Y) as Hc.
         { apply elem_of_difference. split.
           - unfold evchans. simpl. rewrite !set_map_union_L, !set_map_singleton_L. tss.
-          - intros Hc. apply HIL' in Hc. unfold live in Hc. simpl in Hc.
-            inversion Hst; subst; try (match goal with H : beta_lbl _ |- _ => destruct H as [Hb|Hb]; discriminate end); apply elem_of_union in Hc as [Hc|Hc]; contradiction. }
+          - intros Hc. apply (Hnew c); [simpl; tss|exact Hc]. }
         unfold gpol, gch, g. simpl. rewrite !decide_True by done. done. }
     rewrite Eid in Hst'.
     exists h', (evmap g ev'), (cmap g q''). split_and!.
@@ -369,7 +369,19 @@ Section back.
           split; [|done]. apply Hlive in Hc'. tss. }
       intros c1 c2 Hc1 Hc2 E. destruct (Hpre c1 Hc1) as (c1' & H1 & ->). destruct (Hpre c2 Hc2) as (c2' & H2 & ->).
       apply elem_of_union in H1, H2. by rewrite <-(Hgch c1' H1), <-(Hgch c2' H2), E.
-    - rewrite <-HLe. by apply istep_live.
+    - intros c Hc. apply (istep_live _ _ _ Hst') in Hc. tss.
+  Qed.
+
+  Theorem istep_cmap_back C M ev' q'' :
+    live (C, M) = L →
+    istep (cmap h (C, M)) ev' q'' →
+    ∃ h' ev q', istep (C, M) ev q' ∧ ev' = evmap h' ev ∧ q'' = cmap h' q' ∧ dcomm h' ∧
+      (∀ o, ech o ∈ L → h' o = h o) ∧ cinj h' (L ∪ live q') ∧ live q' ⊆ L ∪ evchans ev.
+  Proof.
+    intros HLe Hst. apply istep_cmap_back_gen; [by rewrite HLe| |done].
+    destruct ev' as [i [| |c| |] k| |]; simpl; try apply disjoint_empty_l.
+    destruct (cmap h (C, M)) as [C0 M0] eqn:E0. destruct (istep_new_fresh' C0 M0 i c k q'' Hst) as [H1 H2].
+    rewrite <-HLe, <-(live_cmap h (C, M) Hh), E0. unfold live. simpl. tss.
   Qed.
 End back.
 
