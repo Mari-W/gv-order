@@ -186,13 +186,13 @@ Qed.
 Section recv.
   Context (N : nat) (T : ty).
 
-  Lemma off_recv Ψ W a A U i o w q' Kc Ψ' W' :
+  Lemma off_recv Ψ W a A U i o w q' Kc Ψ' W' Ψin :
     oinv N T Ψ W a A U → istep (s_q a) (EvOffer i (SRecv o w)) q' →
-    ooffer live (Some N) (s_q a).1 (SRecv o w) Ψ W Ψ' W' Kc →
-    ∃ Ψin A', oinv N T Ψ' W' (LFState (q'.1 ∪ Kc, q'.2) (koffer i (SRecv o w) Ψin (s_K a)) W') A' U.
+    ooffer_x live (Some N) (s_q a).1 (SRecv o w) Ψ W Ψ' W' Kc Ψin →
+    ∃ A', oinv N T Ψ' W' (LFState (q'.1 ∪ Kc, q'.2) (koffer i (SRecv o w) Ψin (s_K a)) W') A' U.
   Proof.
     destruct a as [[C M] K Ws]. simpl.
-    intros (Hs & Hu & Hst) Hstep (HW & S0 & x & fm & m & U0 & S & Ψin & HΨ & Hun & HC & Hrok & Hcn & HV & -> & ->).
+    intros (Hs & Hu & Hst) Hstep (HW & S0 & x & fm & m & U0 & S & HΨ & Hun & HC & Hrok & Hcn & HV & -> & ->).
     destruct Hcn as (Hwf & Hmok & Hcap).
     destruct (istep_offer_inv _ _ _ _ Hstep) as (e & e' & He & Ht & Hsub & ->). simpl in *.
     assert (ech o ∉ C) as Hc by (simpl in Hsub; set_solver).
@@ -217,7 +217,7 @@ Section recv.
       rewrite lookup_insert_ne by done. exact (sp_sig _ _ _ _ _ _ _ _ (Hs ozero) p sx Hp). }
     pose proof (kview_mle' C K1 A1 Ψu HdA Hsig1 (proj1 Hst1)) as Hle.
     assert (Hrok' : recv_ok (<[o := (S, (pt_shift 1 x))]> (mproj Ψ)) (mproj Ψin)) by (unfold Ψu in Hrok; by rewrite mproj_insert in Hrok).
-    exists Ψin, (A1 ∪ mproj Ψin). split_and!.
+    exists (A1 ∪ mproj Ψin). split_and!.
     - intros n. pose proof (ooffer_recv N (ktop N) (ktop_top N) (mproj Ψ) (osucc n) n (olt_succ n) W T C M K Ws A U
         (Hs (osucc n)) i e e' o w S0 x m U0 S W' W' Ψin He Ht Hc HA Hun HW HC Hrok'
         (mrecv_ok_real _ _ _ _ Hle Hmok) Hwf Hcap (HV n)) as Hs'.
@@ -232,22 +232,42 @@ End recv.
 Section off.
   Context (N : nat) (T : ty).
 
-  Theorem ooff_all Ψ W a A U i σ q' Kc Ψ' W' :
+  Theorem ooff_all Ψ W a A U i σ q' Kc Ψ' W' X :
     oinv N T Ψ W a A U → istep (s_q a) (EvOffer i σ) q' →
-    ooffer live (Some N) (s_q a).1 σ Ψ W Ψ' W' Kc → (∀ o v, σ ≠ SSend o v) →
-    ∃ K', osuccK a (Some (EvOffer i σ)) K' ∧ ∃ A' U', oinv N T Ψ' W' (LFState (q'.1 ∪ Kc, q'.2) K' W') A' U'.
+    ooffer_x live (Some N) (s_q a).1 σ Ψ W Ψ' W' Kc X → (∀ o v, σ ≠ SSend o v) →
+    ∃ K', osuccX a (Some (EvOffer i σ)) X K' ∧ ∃ A' U', oinv N T Ψ' W' (LFState (q'.1 ∪ Kc, q'.2) K' W') A' U'.
   Proof.
-    intros Hi Hst Ho Hns. destruct σ as [o v|o v|o|o b|o b|os].
+    intros Hi Hst Ho Hns.
+    assert (∀ K', (∀ o v, σ ≠ SRecv o v) → osuccK a (Some (EvOffer i σ)) K' → osuccX a (Some (EvOffer i σ)) X K') as HX.
+    { intros K' Hr Hk. split; [done|]. intros i' o' w' E. injection E as -> ->. by destruct (Hr o' w'). }
+    destruct σ as [o v|o v|o|o b|o b|os].
     - by destruct (Hns o v).
-    - destruct (off_recv N T _ _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (Ψin & A' & H).
-      eexists. split; [right; by exists i, (SRecv o v), Ψin|by exists A', U].
+    - destruct (off_recv N T _ _ _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (A' & H).
+      eexists. split; [|by exists A', U]. split; [right; by exists i, (SRecv o v), X|].
+      intros i' o' w' E. by injection E as -> -> ->.
     - destruct (off_close N T _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (A' & H).
-      eexists. split; [right; by exists i, (SClose o), ∅|by exists A', U].
+      eexists. split; [apply HX; [done|right; by exists i, (SClose o), ∅]|by exists A', U].
     - destruct (off_sel N T _ _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (A' & H).
-      eexists. split; [right; by exists i, (SSel o b), ∅|by exists A', U].
+      eexists. split; [apply HX; [done|right; by exists i, (SSel o b), ∅]|by exists A', U].
     - destruct (off_bra N T _ _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (A' & H).
-      eexists. split; [right; by exists i, (SBra o b), ∅|by exists A', U].
+      eexists. split; [apply HX; [done|right; by exists i, (SBra o b), ∅]|by exists A', U].
     - destruct (off_link N T _ _ _ _ _ _ _ _ _ _ _ Hi Hst Ho) as (A' & H).
-      eexists. split; [right; by exists i, (SLink os), ∅|by exists A', U].
+      eexists. split; [apply HX; [done|right; by exists i, (SLink os), ∅]|by exists A', U].
+  Qed.
+
+  (** The received ends are new to the soup (F2). *)
+  Lemma recv_fresh Ψ W a A U i o w q' Ψ' W' Kc X :
+    oinv N T Ψ W a A U → istep (s_q a) (EvOffer i (SRecv o w)) q' →
+    ooffer_x live (Some N) (s_q a).1 (SRecv o w) Ψ W Ψ' W' Kc X →
+    ∀ e, e ∈ dom X → ech e ∉ (s_q a).1 ∧ s_K a !! e = None ∧ e ≠ o.
+  Proof.
+    destruct a as [[C M] K Ws]. simpl.
+    intros (_ & _ & Hv & _) _ (_ & S0 & x & fm & m & U0 & S & HΨ & _ & HC & [Hrok _] & _) e He.
+    assert (ech e ∉ C) as HeC by (intros Hx; apply (HC (ech e)); [by apply elem_of_map_2|done]).
+    assert (e ∉ dom (<[o := ((S, pt_shift 1 x), (fm.2, fm.2))]> Ψ)) as Hn.
+    { rewrite <-dom_mproj. apply Hrok. by rewrite dom_mproj. }
+    rewrite dom_insert_L, elem_of_union, elem_of_singleton in Hn.
+    split_and!; [done| |naive_solver].
+    apply not_elem_of_dom. intros HK. apply Hn. right. apply (Hv e). by split.
   Qed.
 End off.

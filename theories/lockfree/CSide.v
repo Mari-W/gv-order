@@ -116,7 +116,7 @@ Qed.
     and worlds before n, and the world at n may grow. *)
 Definition hle (ρ1 ρ2 : orun) (n : nat) : Prop :=
   (∀ i, i ≤ n → or_q ρ1 i = or_q ρ2 i ∧ or_Ψ ρ1 i = or_Ψ ρ2 i) ∧
-  (∀ i, i < n → OpenRun.or_l ρ1 i = OpenRun.or_l ρ2 i ∧ or_W ρ1 i = or_W ρ2 i) ∧
+  (∀ i, i < n → OpenRun.or_l ρ1 i = OpenRun.or_l ρ2 i ∧ or_W ρ1 i = or_W ρ2 i ∧ or_X ρ1 i = or_X ρ2 i) ∧
   wext (or_W ρ1 n) (or_W ρ2 n).
 
 Lemma hle_refl' ρ n : hle ρ ρ n.
@@ -126,12 +126,12 @@ Lemma hle_trans ρ1 ρ2 ρ3 n m : hle ρ1 ρ2 n → hle ρ2 ρ3 m → n ≤ m �
 Proof.
   intros (A1 & B1 & C1) (A2 & B2 & C2) Hnm. split_and!.
   - intros i Hi. destruct (A1 i Hi) as [-> ->]. apply A2. lia.
-  - intros i Hi. destruct (B1 i Hi) as [-> ->]. apply B2. lia.
-  - destruct (decide (n = m)) as [->|Hne]; [by eapply wext_trans|]. destruct (B2 n ltac:(lia)) as [_ <-]. done.
+  - intros i Hi. destruct (B1 i Hi) as (-> & -> & ->). apply B2. lia.
+  - destruct (decide (n = m)) as [->|Hne]; [by eapply wext_trans|]. destruct (B2 n ltac:(lia)) as (_ & <- & _). done.
 Qed.
 
-Lemma hpush_len W H q Ψ rs : length (hpush W H q Ψ rs) = length H + length rs.
-Proof. revert H q Ψ. induction rs as [|r rs IH]; intros H q Ψ; simpl; [lia|]. rewrite IH, length_app. simpl. lia. Qed.
+Lemma hpush_len W H q Ψ rs xs : length (hpush W H q Ψ rs xs) = length H + length rs.
+Proof. revert H q Ψ xs. induction rs as [|r rs IH]; intros H q Ψ xs; simpl; [lia|]. rewrite IH, length_app. simpl. lia. Qed.
 
 Lemma hrun_ge H q Ψ W j : length H ≤ j →
   or_q (hrun H q Ψ W) j = q ∧ OpenRun.or_l (hrun H q Ψ W) j = None ∧ or_Ψ (hrun H q Ψ W) j = Ψ ∧ or_W (hrun H q Ψ W) j = W.
@@ -140,11 +140,11 @@ Proof. intros Hj. simpl. by rewrite lookup_ge_None_2. Qed.
 Lemma hrun_lt_W H q Ψ W W' j : j < length H → or_W (hrun H q Ψ W) j = or_W (hrun H q Ψ W') j.
 Proof. intros Hj. simpl. destruct (H !! j) eqn:E; [done|]. apply lookup_ge_None in E. lia. Qed.
 
-Lemma hle_snoc H q Ψ W ev q1 Ψ1 X : hle (hrun H q Ψ W) (hrun (H ++ [SPos q ev Ψ W]) q1 Ψ1 X) (length H).
+Lemma hle_snoc H q Ψ W ev Y q1 Ψ1 X : hle (hrun H q Ψ W) (hrun (H ++ [SPos q ev Ψ W Y]) q1 Ψ1 X) (length H).
 Proof.
   split_and!.
   - intros i Hi. rewrite hrun_snoc_q, hrun_snoc_Ψ by lia. done.
-  - intros i Hi. rewrite hrun_snoc_l, hrun_snoc_W by lia. done.
+  - intros i Hi. rewrite hrun_snoc_l, hrun_snoc_W, hrun_snoc_X by lia. done.
   - rewrite hrun_len_W. destruct (hrun_ge H q Ψ W (length H) (le_n _)) as (_ & _ & _ & ->). apply wext_refl.
 Qed.
 
@@ -152,17 +152,17 @@ Lemma hle_same H q Ψ W X : wext W X → hle (hrun H q Ψ W) (hrun H q Ψ X) (le
 Proof.
   intros HX. split_and!.
   - intros i Hi. done.
-  - intros i Hi. split; [done|]. by apply hrun_lt_W.
+  - intros i Hi. split_and!; [done|by apply hrun_lt_W|done].
   - destruct (hrun_ge H q Ψ W (length H) (le_n _)) as (_ & _ & _ & ->).
     by destruct (hrun_ge H q Ψ X (length H) (le_n _)) as (_ & _ & _ & ->).
 Qed.
 
-Lemma hle_push W H q Ψ rs X : wext W X →
-  hle (hrun H q Ψ W) (hrun (hpush W H q Ψ rs) (hend q Ψ rs).1 (hend q Ψ rs).2 X) (length H).
+Lemma hle_push W H q Ψ rs xs X : wext W X →
+  hle (hrun H q Ψ W) (hrun (hpush W H q Ψ rs xs) (hend q Ψ rs).1 (hend q Ψ rs).2 X) (length H).
 Proof.
-  revert H q Ψ. induction rs as [|r rs IH]; intros H q Ψ HX; simpl.
+  revert H q Ψ xs. induction rs as [|r rs IH]; intros H q Ψ xs HX; simpl.
   - by apply hle_same.
-  - eapply hle_trans; [apply (hle_snoc H q Ψ W (rev_ev r) (rq r) (rΨ r) W)|apply IH, HX|rewrite length_app; simpl; lia].
+  - eapply hle_trans; [apply (hle_snoc H q Ψ W (rev_ev r) (default ∅ (head xs)) (rq r) (rΨ r) W)|apply IH, HX|rewrite length_app; simpl; lia].
 Qed.
 
 Lemma hle_W0 ρ1 ρ2 n : hle ρ1 ρ2 n → 0 < n → or_W ρ1 0 = or_W ρ2 0.
@@ -189,7 +189,7 @@ Section limit.
   Context (Wk : nat → world) (HW : ∀ k, wext (Wk k) (Wk (S k))).
   Context (Hs : nat → list spos) (qs : nat → config) (Ψs : nat → menv).
   Context (Hok : ∀ k, hok κ N R Ψ0 p Af (Hs k) (qs k) (Ψs k) (Wk k)).
-  Context (Hstep : ∀ k, ∃ rs, Hs (S k) = hpush (Wk k) (Hs k) (qs k) (Ψs k) rs ∧
+  Context (Hstep : ∀ k, ∃ rs xs, Hs (S k) = hpush (Wk k) (Hs k) (qs k) (Ψs k) rs xs ∧
     (qs (S k), Ψs (S k)) = hend (qs k) (Ψs k) rs).
 
   Definition hv (k : nat) : orun := hrun (Hs k) (qs k) (Ψs k) (Wk k).
@@ -197,13 +197,13 @@ Section limit.
 
   Lemma hv_step k : hle (hv k) (hv (S k)) (hL k).
   Proof.
-    destruct (Hstep k) as (rs & E1 & E2). unfold hv, hL. rewrite E1.
+    destruct (Hstep k) as (rs & xs & E1 & E2). unfold hv, hL. rewrite E1.
     assert (qs (S k) = (hend (qs k) (Ψs k) rs).1 ∧ Ψs (S k) = (hend (qs k) (Ψs k) rs).2) as [-> ->] by (by rewrite <-E2).
     apply hle_push, HW.
   Qed.
 
   Lemma hL_step k : hL k ≤ hL (S k).
-  Proof. destruct (Hstep k) as (rs & E1 & _). unfold hL. rewrite E1, hpush_len. lia. Qed.
+  Proof. destruct (Hstep k) as (rs & xs & E1 & _). unfold hL. rewrite E1, hpush_len. lia. Qed.
 
   Lemma hL_mono k k' : k ≤ k' → hL k ≤ hL k'.
   Proof. induction 1; [done|]. etrans; [done|apply hL_step]. Qed.
@@ -227,11 +227,11 @@ Section limit.
 
   Lemma hv_cmp k k' j : j < hL k → j < hL k' →
     or_q (hv k) j = or_q (hv k') j ∧ OpenRun.or_l (hv k) j = OpenRun.or_l (hv k') j ∧
-    or_Ψ (hv k) j = or_Ψ (hv k') j ∧ or_W (hv k) j = or_W (hv k') j.
+    or_Ψ (hv k) j = or_Ψ (hv k') j ∧ or_W (hv k) j = or_W (hv k') j ∧ or_X (hv k) j = or_X (hv k') j.
   Proof.
     intros Hj Hj'. destruct (decide (k ≤ k')) as [Hk|Hk].
-    - destruct (hv_mono k k' Hk) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj). done.
-    - destruct (hv_mono k' k ltac:(lia)) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj'). done.
+    - destruct (hv_mono k k' Hk) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj) as (? & ? & ?). done.
+    - destruct (hv_mono k' k ltac:(lia)) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj') as (? & ? & ?). done.
   Qed.
 
   Lemma hv_cur k : or_q (hv k) (hL k) = qs k ∧ or_Ψ (hv k) (hL k) = Ψs k.
@@ -242,17 +242,17 @@ Section limit.
     Context (kf : nat → nat) (Hkf : ∀ j, j < hL (kf j)).
 
     Definition ρu : orun := ORun (λ j, or_q (hv (kf j)) j) (λ j, OpenRun.or_l (hv (kf j)) j)
-      (λ j, or_Ψ (hv (kf j)) j) (λ j, or_W (hv (kf j)) j).
+      (λ j, or_Ψ (hv (kf j)) j) (λ j, or_W (hv (kf j)) j) (λ j, or_X (hv (kf j)) j).
 
     Lemma ρu_lt k j : j < hL k →
       or_q ρu j = or_q (hv k) j ∧ OpenRun.or_l ρu j = OpenRun.or_l (hv k) j ∧
-      or_Ψ ρu j = or_Ψ (hv k) j ∧ or_W ρu j = or_W (hv k) j.
+      or_Ψ ρu j = or_Ψ (hv k) j ∧ or_W ρu j = or_W (hv k) j ∧ or_X ρu j = or_X (hv k) j.
     Proof. intros Hj. apply hv_cmp; [apply Hkf|done]. Qed.
 
     Lemma ρu_le k j : j ≤ hL k → or_q ρu j = or_q (hv k) j ∧ or_Ψ ρu j = or_Ψ (hv k) j ∧ wext (or_W (hv k) j) (or_W ρu j).
     Proof.
       intros Hj. destruct (decide (j < hL k)) as [Hlt|Hge].
-      - destruct (ρu_lt k j Hlt) as (-> & _ & -> & ->). split_and!; [done|done|apply wext_refl].
+      - destruct (ρu_lt k j Hlt) as (-> & _ & -> & -> & _). split_and!; [done|done|apply wext_refl].
       - assert (j = hL k) as -> by lia. pose proof (Hkf (hL k)) as Hk.
         destruct (decide (k ≤ kf (hL k))) as [Hle|Hgt].
         + destruct (hv_mono k (kf (hL k)) Hle) as (A & _ & C). destruct (A (hL k) (le_n _)) as [E1 E2].
@@ -268,12 +268,13 @@ Section limit.
       destruct (Hok k) as (HR & _ & _ & Hst). destruct (Hst j Hj) as [Hw Hos].
       rewrite (hR_const (kf 0) k) in Hos; [|lia|lia].
       destruct (ρu_le k (S j) ltac:(lia)) as (Eq1 & EΨ1 & HW1).
-      destruct (ρu_lt k j Hj) as (Eq0 & El0 & EΨ0 & EW0).
+      destruct (ρu_lt k j Hj) as (Eq0 & El0 & EΨ0 & EW0 & EX0).
       split.
       - rewrite EW0. eapply wext_trans; [exact Hw|exact HW1].
       - apply (ostep_agree κ N _ (hv k)); [apply HAc; rewrite <-(hR_const (kf 0) k); [exact HR|lia|lia]| | |exact HW1|exact Hos].
         + split_and!; intros i Hi.
           * symmetry. by apply (ρu_le k i ltac:(lia)).
+          * symmetry. by apply (ρu_lt k i ltac:(lia)).
           * symmetry. by apply (ρu_lt k i ltac:(lia)).
           * symmetry. by apply (ρu_lt k i ltac:(lia)).
           * symmetry. by apply (ρu_lt k i ltac:(lia)).
@@ -283,7 +284,7 @@ Section limit.
     Theorem ρu_run : orun_of κ N (Af (hR (Hs (kf 0)) (Wk (kf 0)))) (hR (Hs (kf 0)) (Wk (kf 0))) Ψ0 p ρu.
     Proof.
       pose proof (Hkf 0) as H0. destruct (Hok (kf 0)) as (HR & Hp & HΨ & _).
-      destruct (ρu_lt (kf 0) 0 H0) as (Eq & _ & EΨ & EW).
+      destruct (ρu_lt (kf 0) 0 H0) as (Eq & _ & EΨ & EW & _).
       split_and!.
       - by rewrite Eq.
       - by rewrite EΨ.
@@ -300,7 +301,7 @@ Section limit.
     Lemma fin_const k : k0 ≤ k → Hs k = Hs k0 ∧ qs k = qs k0 ∧ Ψs k = Ψs k0.
     Proof.
       induction 1 as [|k Hk IH]; [done|]. destruct IH as (E1 & E2 & E3).
-      destruct (Hstep k) as (rs & F1 & F2).
+      destruct (Hstep k) as (rs & xs & F1 & F2).
       assert (rs = []) as ->.
       { pose proof (Hk0 (S k) ltac:(lia)) as H1. pose proof (Hk0 k Hk) as H2. unfold hL in H1, H2.
         rewrite F1, hpush_len in H1. destruct rs; [done|simpl in H1; lia]. }
@@ -326,7 +327,7 @@ Section limit.
     (∀ k0, (∀ k, k0 ≤ k → hL k = hL k0) → stuck (qs k0)) →
     ∃ R0 ρa, wext R R0 ∧ orun_of κ N (Af R0) R0 Ψ0 p ρa ∧
       (∀ k j, j < hL k → or_q ρa j = or_q (hv k) j ∧ OpenRun.or_l ρa j = OpenRun.or_l (hv k) j ∧
-         or_Ψ ρa j = or_Ψ (hv k) j ∧ or_W ρa j = or_W (hv k) j) ∧
+         or_Ψ ρa j = or_Ψ (hv k) j ∧ or_W ρa j = or_W (hv k) j ∧ or_X ρa j = or_X (hv k) j) ∧
       (∀ k, or_q ρa (hL k) = qs k ∧ or_Ψ ρa (hL k) = Ψs k) ∧
       (∀ j, (∀ k, hL k ≤ j) → OpenRun.or_l ρa j = None ∧
          ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = qs k ∧ or_Ψ ρa j = Ψs k ∧ stuck (qs k)).
@@ -349,9 +350,9 @@ Section limit.
       + apply (Hok k0).
       + by apply ρf_run.
       + intros k j Hj. destruct (decide (k ≤ k0)) as [Hk|Hk].
-        * destruct (hv_mono k k0 Hk) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj). done.
+        * destruct (hv_mono k k0 Hk) as (A & B & _). destruct (A j ltac:(lia)), (B j Hj) as (? & ? & ?). done.
         * destruct (fin_const k0 Hk0 k ltac:(lia)) as (E1 & E2 & E3).
-          unfold hv in *. rewrite E1, E2, E3. rewrite Hk0 in Hj by lia. split_and!; [done|done|done|]. apply hrun_lt_W. done.
+          unfold hv in *. rewrite E1, E2, E3. rewrite Hk0 in Hj by lia. split_and!; [done|done|done| |done]. apply hrun_lt_W. done.
       + intros k. destruct (decide (k ≤ k0)) as [Hk|Hk].
         * destruct (hv_mono k k0 Hk) as (A & _ & _). destruct (A (hL k) (le_n _)) as [E1 E2].
           rewrite <-E1, <-E2. apply hv_cur.
@@ -365,20 +366,20 @@ End limit.
 
 (** ** Fairness of the side runs *)
 
-Lemma hpush_lookup_lt W H q Ψ rs i : i < length H → hpush W H q Ψ rs !! i = H !! i.
+Lemma hpush_lookup_lt W H q Ψ rs xs i : i < length H → hpush W H q Ψ rs xs !! i = H !! i.
 Proof.
-  revert H q Ψ. induction rs as [|r rs IH]; intros H q Ψ Hi; simpl; [done|].
+  revert H q Ψ xs. induction rs as [|r rs IH]; intros H q Ψ xs Hi; simpl; [done|].
   rewrite IH by (rewrite length_app; simpl; lia). by rewrite lookup_app_l.
 Qed.
 
-Lemma hpush_lookup W H q Ψ rs n r : rs !! n = Some r →
-  ∃ e, hpush W H q Ψ rs !! (length H + n) = Some e ∧ sp_ev e = rev_ev r.
+Lemma hpush_lookup W H q Ψ rs xs n r : rs !! n = Some r →
+  ∃ e, hpush W H q Ψ rs xs !! (length H + n) = Some e ∧ sp_ev e = rev_ev r.
 Proof.
-  revert H q Ψ n. induction rs as [|r0 rs IH]; intros H q Ψ n Hn; [done|].
+  revert H q Ψ xs n. induction rs as [|r0 rs IH]; intros H q Ψ xs n Hn; [done|].
   destruct n as [|n]; simpl in Hn |- *.
   - injection Hn as ->. rewrite hpush_lookup_lt by (rewrite length_app; simpl; lia).
     rewrite Nat.add_0_r, lookup_app_r, Nat.sub_diag by lia. by eexists.
-  - destruct (IH (H ++ [SPos q (rev_ev r0) Ψ W]) (rq r0) (rΨ r0) n Hn) as (e & He & Ee).
+  - destruct (IH (H ++ [SPos q (rev_ev r0) Ψ W (default ∅ (head xs))]) (rq r0) (rΨ r0) (tail xs) n Hn) as (e & He & Ee).
     rewrite length_app in He. simpl in He. replace (length H + 1 + n) with (length H + S n) in He by lia.
     by exists e.
 Qed.
@@ -397,12 +398,12 @@ Section fairproj.
   Context (EM : excluded_middle).
   Context (ρ : orun) (HW : ∀ k, wext (or_W ρ k) (or_W ρ (S k))) (Hfair : ofair ρ).
   Context (Hs : nat → list spos) (qs : nat → config) (Ψs : nat → menv) (qo : nat → config).
-  Context (Hstep : ∀ k, ∃ rs, Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs ∧
+  Context (Hstep : ∀ k, ∃ rs xs, Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs xs ∧
     (qs (S k), Ψs (S k)) = hend (qs k) (Ψs k) rs).
   Context (Hdis : ∀ k, dom (qs k).2 ## dom (qo k).2).
   Context (Hfwd : ∀ k t, tenabled (qs k) t → tenabled (or_q ρ k) t).
-  Context (Hpart : ∀ k ev, OpenRun.or_l ρ k = Some ev → ∃ rs rs',
-    Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
+  Context (Hpart : ∀ k ev, OpenRun.or_l ρ k = Some ev → ∃ rs xs rs',
+    Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs xs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
     rparts rs' ⊆ dom (qo k).2).
 
   Lemma side_stuck k0 : (∀ k, k0 ≤ k → hL Hs k = hL Hs k0) → stuck (qs k0).
@@ -412,7 +413,7 @@ Section fairproj.
     assert (∀ k, k0 ≤ k → qs k = qs k0) as Hc by (intros k Hk; by destruct (fin_const _ _ _ _ Hstep k0 Hk0 k Hk) as (_ & ? & _)).
     destruct (Hfair t k0) as (j & Hj & [Hl|Hn]).
     - destruct (OpenRun.or_l ρ j) as [ev'|] eqn:El; simpl in Hl; [|set_solver].
-      destruct (Hpart j ev' El) as (rs & rs' & E1 & E2 & E3).
+      destruct (Hpart j ev' El) as (rs & xs & rs' & E1 & E2 & E3).
       assert (rs = []) as ->.
       { pose proof (Hk0 (S j) ltac:(lia)) as H1. pose proof (Hk0 j Hj) as H2. unfold hL in H1, H2.
         rewrite E1, hpush_len in H1. destruct rs; [done|simpl in H1; lia]. }
@@ -423,7 +424,8 @@ Section fairproj.
 
   Lemma side_fair ρa :
     (∀ k j, j < hL Hs k → or_q ρa j = or_q (hv (or_W ρ) Hs qs Ψs k) j ∧ OpenRun.or_l ρa j = OpenRun.or_l (hv (or_W ρ) Hs qs Ψs k) j ∧
-       or_Ψ ρa j = or_Ψ (hv (or_W ρ) Hs qs Ψs k) j ∧ or_W ρa j = or_W (hv (or_W ρ) Hs qs Ψs k) j) →
+       or_Ψ ρa j = or_Ψ (hv (or_W ρ) Hs qs Ψs k) j ∧ or_W ρa j = or_W (hv (or_W ρ) Hs qs Ψs k) j ∧
+       or_X ρa j = or_X (hv (or_W ρ) Hs qs Ψs k) j) →
     (∀ k, or_q ρa (hL Hs k) = qs k ∧ or_Ψ ρa (hL Hs k) = Ψs k) →
     (∀ j, (∀ k, hL Hs k ≤ j) → OpenRun.or_l ρa j = None ∧
        ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = qs k ∧ or_Ψ ρa j = Ψs k ∧ stuck (qs k)) →
@@ -440,10 +442,10 @@ Section fairproj.
       { intros k Hk. destruct (A2 k) as [<- _]. apply Hj. pose proof (hL_mono _ _ _ _ Hstep k1 k Hk) as Hm. lia. }
       destruct (Hfair t k1) as (j & Hj1 & [Hl|Hn]).
       + destruct (OpenRun.or_l ρ j) as [ev'|] eqn:El; simpl in Hl; [|set_solver].
-        destruct (Hpart j ev' El) as (rs & rs' & E1 & E2 & E3).
+        destruct (Hpart j ev' El) as (rs & xs & rs' & E1 & E2 & E3).
         pose proof (E2 t Hl) as Hl2. apply elem_of_union in Hl2. destruct Hl2 as [Hl2|Hl2].
         * destruct (rparts_elem rs t Hl2) as (n & r & Hn & Ht).
-          destruct (hpush_lookup (or_W ρ j) (Hs j) (qs j) (Ψs j) rs n r Hn) as (e & He & Ee).
+          destruct (hpush_lookup (or_W ρ j) (Hs j) (qs j) (Ψs j) rs xs n r Hn) as (e & He & Ee).
           rewrite <-E1 in He.
           assert (hL Hs j + n < hL Hs (S j)) as Hlt.
           { unfold hL. rewrite E1, hpush_len. apply lookup_lt_Some in Hn. lia. }
@@ -470,7 +472,7 @@ Section sides.
   Context (ρ : orun) (Hρ : orun_of κ N (λ _ _ _ _, True) R Ψ p ρ) (Hfair : ofair ρ).
   Context (sk : nat → cst).
   Context (Hsk : ∀ k, cinv κ N T R Ψa0 Ψb0 pa pb Af Bf (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (sk k)).
-  Context (Hsu : ∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))).
+  Context (Hsu : ∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_X ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))).
 
   Definition sHa k := c_Ha (sk k). Definition sqa k := c_qa (sk k). Definition sΨa k := c_Ψa (sk k).
   Definition sHb k := c_Hb (sk k). Definition sqb k := c_qb (sk k). Definition sΨb k := c_Ψb (sk k).
@@ -478,38 +480,38 @@ Section sides.
   Lemma sk_csplit k : csplit (c_ha (sk k)) (c_hb (sk k)) (sqa k) (sqb k) (or_q ρ k).
   Proof. destruct (Hsk k) as (_ & HJ & _). exact (jinv_csplit _ _ _ _ _ _ _ _ _ (proj1 HJ)). Qed.
 
-  Lemma sk_step_a k : ∃ rs, sHa (S k) = hpush (or_W ρ k) (sHa k) (sqa k) (sΨa k) rs ∧
+  Lemma sk_step_a k : ∃ rs xs, sHa (S k) = hpush (or_W ρ k) (sHa k) (sqa k) (sΨa k) rs xs ∧
     (sqa (S k), sΨa (S k)) = hend (sqa k) (sΨa k) rs.
   Proof.
     pose proof (Hsu k) as H. unfold csucc in H. unfold sHa, sqa, sΨa.
     destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & E1 & E2 & _). by exists ra.
-    - rewrite H. by exists [].
+    - destruct H as (ra & rb & xa & xb & E1 & E2 & _). by exists ra, xa.
+    - rewrite H. by exists [], [].
   Qed.
 
-  Lemma sk_step_b k : ∃ rs, sHb (S k) = hpush (or_W ρ k) (sHb k) (sqb k) (sΨb k) rs ∧
+  Lemma sk_step_b k : ∃ rs xs, sHb (S k) = hpush (or_W ρ k) (sHb k) (sqb k) (sΨb k) rs xs ∧
     (sqb (S k), sΨb (S k)) = hend (sqb k) (sΨb k) rs.
   Proof.
     pose proof (Hsu k) as H. unfold csucc in H. unfold sHb, sqb, sΨb.
     destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & _ & _ & E1 & E2 & _). by exists rb.
-    - rewrite H. by exists [].
+    - destruct H as (ra & rb & xa & xb & _ & _ & E1 & E2 & _). by exists rb, xb.
+    - rewrite H. by exists [], [].
   Qed.
 
-  Lemma sk_part_a k ev : OpenRun.or_l ρ k = Some ev → ∃ rs rs',
-    sHa (S k) = hpush (or_W ρ k) (sHa k) (sqa k) (sΨa k) rs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
+  Lemma sk_part_a k ev : OpenRun.or_l ρ k = Some ev → ∃ rs xs rs',
+    sHa (S k) = hpush (or_W ρ k) (sHa k) (sqa k) (sΨa k) rs xs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
     rparts rs' ⊆ dom (sqb k).2.
   Proof.
     intros El. pose proof (Hsu k) as H. rewrite El in H.
-    destruct H as (ra & rb & E1 & _ & _ & _ & Ep & _ & Db). exists ra, rb. split_and!; [done|by rewrite Ep|done].
+    destruct H as (ra & rb & xa & xb & E1 & _ & _ & _ & Ep & _ & Db). exists ra, xa, rb. split_and!; [done|by rewrite Ep|done].
   Qed.
 
-  Lemma sk_part_b k ev : OpenRun.or_l ρ k = Some ev → ∃ rs rs',
-    sHb (S k) = hpush (or_W ρ k) (sHb k) (sqb k) (sΨb k) rs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
+  Lemma sk_part_b k ev : OpenRun.or_l ρ k = Some ev → ∃ rs xs rs',
+    sHb (S k) = hpush (or_W ρ k) (sHb k) (sqb k) (sΨb k) rs xs ∧ ev_parts ev ⊆ rparts rs ∪ rparts rs' ∧
     rparts rs' ⊆ dom (sqa k).2.
   Proof.
     intros El. pose proof (Hsu k) as H. rewrite El in H.
-    destruct H as (ra & rb & _ & _ & E1 & _ & Ep & Da & _). exists rb, ra. split_and!; [done|rewrite Ep; set_solver|done].
+    destruct H as (ra & rb & xa & xb & _ & _ & E1 & _ & Ep & Da & _). exists rb, xb, ra. split_and!; [done|rewrite Ep; set_solver|done].
   Qed.
 
   Lemma HWρ k : wext (or_W ρ k) (or_W ρ (S k)).
@@ -519,17 +521,21 @@ Section sides.
     (∃ Ra ρa, wext R Ra ∧ orun_of κ N (Af Ra) Ra Ψa0 pa ρa ∧ ofair ρa ∧ rl1 ρa ∧ rl2 ρa ∧
       (∀ k j, j < hL sHa k → or_q ρa j = or_q (hv (or_W ρ) sHa sqa sΨa k) j ∧
          OpenRun.or_l ρa j = OpenRun.or_l (hv (or_W ρ) sHa sqa sΨa k) j ∧
-         or_Ψ ρa j = or_Ψ (hv (or_W ρ) sHa sqa sΨa k) j ∧ or_W ρa j = or_W (hv (or_W ρ) sHa sqa sΨa k) j) ∧
+         or_Ψ ρa j = or_Ψ (hv (or_W ρ) sHa sqa sΨa k) j ∧ or_W ρa j = or_W (hv (or_W ρ) sHa sqa sΨa k) j ∧
+         or_X ρa j = or_X (hv (or_W ρ) sHa sqa sΨa k) j) ∧
       (∀ k, or_q ρa (hL sHa k) = sqa k ∧ or_Ψ ρa (hL sHa k) = sΨa k) ∧
       (∀ j, (∀ k, hL sHa k ≤ j) → OpenRun.or_l ρa j = None ∧
-         ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = sqa k ∧ or_Ψ ρa j = sΨa k ∧ stuck (sqa k))) ∧
+         ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = sqa k ∧ or_Ψ ρa j = sΨa k ∧ stuck (sqa k)) ∧
+      pf2 κ N (Af Ra) Ra Ψa0 pa) ∧
     (∃ Rb ρb, wext R Rb ∧ orun_of κ N (Bf Rb) Rb Ψb0 pb ρb ∧ ofair ρb ∧ rl1 ρb ∧ rl2 ρb ∧
       (∀ k j, j < hL sHb k → or_q ρb j = or_q (hv (or_W ρ) sHb sqb sΨb k) j ∧
          OpenRun.or_l ρb j = OpenRun.or_l (hv (or_W ρ) sHb sqb sΨb k) j ∧
-         or_Ψ ρb j = or_Ψ (hv (or_W ρ) sHb sqb sΨb k) j ∧ or_W ρb j = or_W (hv (or_W ρ) sHb sqb sΨb k) j) ∧
+         or_Ψ ρb j = or_Ψ (hv (or_W ρ) sHb sqb sΨb k) j ∧ or_W ρb j = or_W (hv (or_W ρ) sHb sqb sΨb k) j ∧
+         or_X ρb j = or_X (hv (or_W ρ) sHb sqb sΨb k) j) ∧
       (∀ k, or_q ρb (hL sHb k) = sqb k ∧ or_Ψ ρb (hL sHb k) = sΨb k) ∧
       (∀ j, (∀ k, hL sHb k ≤ j) → OpenRun.or_l ρb j = None ∧
-         ∃ k0, ∀ k, k0 ≤ k → or_q ρb j = sqb k ∧ or_Ψ ρb j = sΨb k ∧ stuck (sqb k))).
+         ∃ k0, ∀ k, k0 ≤ k → or_q ρb j = sqb k ∧ or_Ψ ρb j = sΨb k ∧ stuck (sqb k)) ∧
+      pf2 κ N (Bf Rb) Rb Ψb0 pb).
   Proof.
     split.
     - assert (∀ k, dom (sqa k).2 ## dom (sqb k).2) as Hdis by (intros k; by destruct (sk_csplit k) as (_ & _ & _ & _ & _ & ? & _)).
@@ -538,7 +544,7 @@ Section sides.
         (λ k, proj1 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (Hsk k)))))))) sk_step_a EM FC
         (side_stuck EM ρ HWρ Hfair sHa sqa sΨa sqb sk_step_a Hdis Hfwd sk_part_a))
         as (Ra & ρa & HRa & Hrun & A1 & A2 & A3).
-      destruct (HAf Ra HRa) as (_ & _ & _ & HL).
+      destruct (HAf Ra HRa) as (_ & _ & _ & HF2 & HL).
       pose proof (side_fair EM ρ HWρ Hfair sHa sqa sΨa sqb sk_step_a Hdis Hfwd sk_part_a ρa A1 A2 A3) as Hf.
       destruct (HL ρa Hrun Hf) as [L1 L2].
       exists Ra, ρa. done.
@@ -549,7 +555,7 @@ Section sides.
         (λ k, proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (proj2 (Hsk k)))))))) sk_step_b EM FC
         (side_stuck EM ρ HWρ Hfair sHb sqb sΨb sqa sk_step_b Hdis Hfwd sk_part_b))
         as (Rb & ρb & HRb & Hrun & A1 & A2 & A3).
-      destruct (HBf Rb HRb) as (_ & _ & _ & HL).
+      destruct (HBf Rb HRb) as (_ & _ & _ & HF2 & HL).
       pose proof (side_fair EM ρ HWρ Hfair sHb sqb sΨb sqa sk_step_b Hdis Hfwd sk_part_b ρb A1 A2 A3) as Hf.
       destruct (HL ρb Hrun Hf) as [L1 L2].
       exists Rb, ρb. done.
@@ -558,16 +564,16 @@ End sides.
 
 (** ** Events of a side run are events of the composite *)
 
-Lemma hpush_lookup_ge W H q Ψ rs n e : hpush W H q Ψ rs !! (length H + n) = Some e →
+Lemma hpush_lookup_ge W H q Ψ rs xs n e : hpush W H q Ψ rs xs !! (length H + n) = Some e →
   ∃ r, rs !! n = Some r ∧ sp_ev e = rev_ev r.
 Proof.
-  revert H q Ψ n. induction rs as [|r0 rs IH]; intros H q Ψ n He; simpl in He.
+  revert H q Ψ xs n. induction rs as [|r0 rs IH]; intros H q Ψ xs n He; simpl in He.
   - rewrite lookup_ge_None_2 in He by lia. done.
   - destruct n as [|n].
     + rewrite hpush_lookup_lt in He by (rewrite length_app; simpl; lia).
       rewrite Nat.add_0_r, lookup_app_r, Nat.sub_diag in He by lia. simpl in He. injection He as <-. by exists r0.
-    + replace (length H + S n) with (length (H ++ [SPos q (rev_ev r0) Ψ W]) + n) in He by (rewrite length_app; simpl; lia).
-      destruct (IH _ _ _ n He) as (r & Hr & Er). by exists r.
+    + replace (length H + S n) with (length (H ++ [SPos q (rev_ev r0) Ψ W (default ∅ (head xs))]) + n) in He by (rewrite length_app; simpl; lia).
+      destruct (IH _ _ _ _ n He) as (r & Hr & Er). by exists r.
 Qed.
 
 Lemma rparts_lookup rs n r : rs !! n = Some r → ev_parts (rev_ev r) ⊆ rparts rs.
@@ -595,7 +601,7 @@ Qed.
 Section lift.
   Context (EM : excluded_middle).
   Context (ρ : orun) (Hs : nat → list spos) (qs : nat → config) (Ψs : nat → menv).
-  Context (Hstep : ∀ k, ∃ rs, Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs ∧
+  Context (Hstep : ∀ k, ∃ rs xs, Hs (S k) = hpush (or_W ρ k) (Hs k) (qs k) (Ψs k) rs xs ∧
     (qs (S k), Ψs (S k)) = hend (qs k) (Ψs k) rs).
   Context (Hev : ∀ k e n, Hs (S k) !! (hL Hs k + n) = Some e → hL Hs k + n < hL Hs (S k) →
     ∃ ev, OpenRun.or_l ρ k = Some ev ∧ ev_parts (sp_ev e) ⊆ ev_parts ev).
@@ -632,14 +638,14 @@ Section lift2.
   Context (κ : ctable) (N : fuel) (T : ty) (R : world) (Ψa0 Ψb0 Ψ : menv) (pa pb p : proc) (Af Bf : world → policy).
   Context (ρ : orun) (sk : nat → cst).
   Context (Hsk : ∀ k, cinv κ N T R Ψa0 Ψb0 pa pb Af Bf (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (sk k)).
-  Context (Hsu : ∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))).
+  Context (Hsu : ∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_X ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))).
 
   Lemma sk_ev_a k e n : sHa sk (S k) !! (hL (sHa sk) k + n) = Some e → hL (sHa sk) k + n < hL (sHa sk) (S k) →
     ∃ ev, OpenRun.or_l ρ k = Some ev ∧ ev_parts (sp_ev e) ⊆ ev_parts ev.
   Proof.
     intros He Hlt. pose proof (Hsu k) as H. unfold csucc in H. destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & E1 & _ & _ & _ & Ep & _). exists ev. split; [done|].
-      unfold sHa, hL in He. rewrite E1 in He. destruct (hpush_lookup_ge _ _ _ _ _ _ _ He) as (r & Hr & Er).
+    - destruct H as (ra & rb & xa & xb & E1 & _ & _ & _ & Ep & _). exists ev. split; [done|].
+      unfold sHa, hL in He. rewrite E1 in He. destruct (hpush_lookup_ge _ _ _ _ _ _ _ _ He) as (r & Hr & Er).
       rewrite Er, Ep. pose proof (rparts_lookup ra n r Hr). set_solver.
     - exfalso. unfold sHa, hL in Hlt. rewrite H in Hlt. lia.
   Qed.
@@ -648,28 +654,28 @@ Section lift2.
     ∃ ev, OpenRun.or_l ρ k = Some ev ∧ ev_parts (sp_ev e) ⊆ ev_parts ev.
   Proof.
     intros He Hlt. pose proof (Hsu k) as H. unfold csucc in H. destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & _ & _ & E1 & _ & Ep & _). exists ev. split; [done|].
-      unfold sHb, hL in He. rewrite E1 in He. destruct (hpush_lookup_ge _ _ _ _ _ _ _ He) as (r & Hr & Er).
+    - destruct H as (ra & rb & xa & xb & _ & _ & E1 & _ & Ep & _). exists ev. split; [done|].
+      unfold sHb, hL in He. rewrite E1 in He. destruct (hpush_lookup_ge _ _ _ _ _ _ _ _ He) as (r & Hr & Er).
       rewrite Er, Ep. pose proof (rparts_lookup rb n r Hr). set_solver.
     - exfalso. unfold sHb, hL in Hlt. rewrite H in Hlt. lia.
   Qed.
 
-  Lemma sk_step_a' k : ∃ rs, sHa sk (S k) = hpush (or_W ρ k) (sHa sk k) (sqa sk k) (sΨa sk k) rs ∧
+  Lemma sk_step_a' k : ∃ rs xs, sHa sk (S k) = hpush (or_W ρ k) (sHa sk k) (sqa sk k) (sΨa sk k) rs xs ∧
     (sqa sk (S k), sΨa sk (S k)) = hend (sqa sk k) (sΨa sk k) rs.
   Proof.
     pose proof (Hsu k) as H. unfold csucc in H. unfold sHa, sqa, sΨa.
     destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & E1 & E2 & _). by exists ra.
-    - rewrite H. by exists [].
+    - destruct H as (ra & rb & xa & xb & E1 & E2 & _). by exists ra, xa.
+    - rewrite H. by exists [], [].
   Qed.
 
-  Lemma sk_step_b' k : ∃ rs, sHb sk (S k) = hpush (or_W ρ k) (sHb sk k) (sqb sk k) (sΨb sk k) rs ∧
+  Lemma sk_step_b' k : ∃ rs xs, sHb sk (S k) = hpush (or_W ρ k) (sHb sk k) (sqb sk k) (sΨb sk k) rs xs ∧
     (sqb sk (S k), sΨb sk (S k)) = hend (sqb sk k) (sΨb sk k) rs.
   Proof.
     pose proof (Hsu k) as H. unfold csucc in H. unfold sHb, sqb, sΨb.
     destruct (OpenRun.or_l ρ k) as [ev|].
-    - destruct H as (ra & rb & _ & _ & E1 & E2 & _). by exists rb.
-    - rewrite H. by exists [].
+    - destruct H as (ra & rb & xa & xb & _ & _ & E1 & E2 & _). by exists rb, xb.
+    - rewrite H. by exists [], [].
   Qed.
 
   Lemma sk_csplit' k : csplit (c_ha (sk k)) (c_hb (sk k)) (sqa sk k) (sqb sk k) (or_q ρ k).
@@ -706,10 +712,12 @@ Definition sfacts κ N R (Ψ0 : menv) (p : proc) (Af : world → policy) (ρ : o
   wext R Ra ∧ orun_of κ N (Af Ra) Ra Ψ0 p ρa ∧ ofair ρa ∧ rl1 ρa ∧ rl2 ρa ∧
   (∀ k j, j < hL Hs k → or_q ρa j = or_q (hv (or_W ρ) Hs qs Ψs k) j ∧
      OpenRun.or_l ρa j = OpenRun.or_l (hv (or_W ρ) Hs qs Ψs k) j ∧
-     or_Ψ ρa j = or_Ψ (hv (or_W ρ) Hs qs Ψs k) j ∧ or_W ρa j = or_W (hv (or_W ρ) Hs qs Ψs k) j) ∧
+     or_Ψ ρa j = or_Ψ (hv (or_W ρ) Hs qs Ψs k) j ∧ or_W ρa j = or_W (hv (or_W ρ) Hs qs Ψs k) j ∧
+     or_X ρa j = or_X (hv (or_W ρ) Hs qs Ψs k) j) ∧
   (∀ k, or_q ρa (hL Hs k) = qs k ∧ or_Ψ ρa (hL Hs k) = Ψs k) ∧
   (∀ j, (∀ k, hL Hs k ≤ j) → OpenRun.or_l ρa j = None ∧
-     ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = qs k ∧ or_Ψ ρa j = Ψs k ∧ stuck (qs k)).
+     ∃ k0, ∀ k, k0 ≤ k → or_q ρa j = qs k ∧ or_Ψ ρa j = Ψs k ∧ stuck (qs k)) ∧
+  pf2 κ N (Af Ra) Ra Ψ0 p.
 
 (** The descents (item 5, open): along a fair composite run with a state
     sequence and its two side runs, (i) a thread starved in a side gives a
@@ -718,7 +726,7 @@ Definition cDesc κ N T (R : world) (Ψa0 Ψb0 Ψ : menv) (pa pb p : proc) : Pro
   ∀ Af Bf, rpol κ N T R Ψa0 pa Af → rpol κ N TUnit R Ψb0 pb Bf →
   ∀ ρ, orun_of κ N (λ _ _ _ _, True) R Ψ p ρ → ofair ρ →
   ∀ sk : nat → cst, (∀ k, cinv κ N T R Ψa0 Ψb0 pa pb Af Bf (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (sk k)) →
-  (∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))) →
+  (∀ k, csucc (sk k) (or_q ρ k) (or_Ψ ρ k) (or_W ρ k) (OpenRun.or_l ρ k) (or_X ρ k) (or_q ρ (S k)) (or_Ψ ρ (S k)) (or_W ρ (S k)) (sk (S k))) →
   ∀ Ra ρa Rb ρb, sfacts κ N R Ψa0 pa Af ρ (sHa sk) (sqa sk) (sΨa sk) Ra ρa →
     sfacts κ N R Ψb0 pb Bf ρ (sHb sk) (sqb sk) (sΨb sk) Rb ρb →
   ((∀ t k, ¬ tstarve ρ t k) → (∀ t k, ¬ tstarve ρa t k) ∧ (∀ t k, ¬ tstarve ρb t k)) ∧ rl2 ρ.
@@ -732,7 +740,7 @@ Proof.
   destruct (HD Af Bf HAf HBf ρ Hρ Hfair sk Hsk Hsu Ra ρa Rb ρb Fa Fb) as [HS HL2].
   split; [|done].
   intros Hn. destruct (HS Hn) as [Na Nb].
-  destruct Fa as (_ & _ & _ & La & _ & A1 & A2 & A3). destruct Fb as (_ & _ & _ & Lb & _ & B1 & B2 & B3).
+  destruct Fa as (_ & _ & _ & La & _ & A1 & A2 & A3 & _). destruct Fb as (_ & _ & _ & Lb & _ & B1 & B2 & B3 & _).
   eapply (rl1_lift EM FC κ N T R Ψa0 Ψb0 pa pb Af Bf ρ sk Hsk Hsu ρa ρb); [| | | | | |exact Na|exact Nb|exact La|exact Lb].
   - intros k j Hj. apply (A1 k j Hj).
   - intros k. apply (A2 k).

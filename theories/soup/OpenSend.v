@@ -322,10 +322,14 @@ Qed.
 
 (** ** The send *)
 
+(** The payload environment is the policy's choice: the real counters of
+    the moved ends ticked, which gives F2. *)
 Theorem osnd_all N T Ψ W a A U i o w q' :
   oinv N T Ψ W a A U → istep (s_q a) (EvOffer i (SSend o w)) q' →
-  ∃ Ψ' K', ooffer live (Some N) (s_q a).1 (SSend o w) Ψ W Ψ' W ∅ ∧ osuccK a (Some (EvOffer i (SSend o w))) K' ∧
-    ∃ A' U', oinv N T Ψ' W (LFState q' K' W) A' U'.
+  ∃ Ψ' K' X', ooffer_x live (Some N) (s_q a).1 (SSend o w) Ψ W Ψ' W ∅ X' ∧ osuccK a (Some (EvOffer i (SSend o w))) K' ∧
+    (∃ A' U', oinv N T Ψ' W (LFState q' K' W) A' U') ∧
+    (∀ e en, X' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 (ftick h.(h_ctr))) ∧
+    ∀ e en, ech e ∈ (s_q a).1 → Ψ' !! e = Some en → ∃ h, s_K a !! e = Some h ∧ fle en.2.1 h.(h_ctr).
 Proof.
   destruct a as [[C M] K Ws]. simpl. intros Hi Hstep.
   destruct (istep_offer_inv _ _ _ _ Hstep) as (e & e' & He & Ht & Hsub & ->). simpl in *.
@@ -345,10 +349,10 @@ Proof.
   { intros j. destruct (ooffer_send N (ktop N) (ktop_top N) (mproj Ψ) (osucc j) j (olt_succ j) W T C M K Ws A U (Hs _)
       i e e' o w He Ht Hc) as (S0' & x' & m' & U0' & S' & h' & HA' & Hun' & _ & _ & _ & _ & _ & HV & _).
     rewrite HA in HA'. injection HA' as <- <-. rewrite Hun in Hun'. injection Hun' as <- <- <-. exact HV. }
-  exists Ψ', (koffer i (SSend o w) ∅ K). split; [|split].
+  exists Ψ', (koffer i (SSend o w) ∅ K), (sΨout K A i Mv). split; [|split; [|split; [|split]]].
   - destruct (s_split Ψ o Mv) as [Hd1 Hd2].
     split; [done|split; [done|]].
-    exists S0, x, fm, m, U0, S, (sΨv Ψ o Mv), (sΨr Ψ o Mv), (sΘe C A Mv), (sendsig A C Mv), (sΨout K A i Mv), (sΨe C K A Mv).
+    exists S0, x, fm, m, U0, S, (sΨv Ψ o Mv), (sΨr Ψ o Mv), (sΘe C A Mv), (sendsig A C Mv), (sΨe C K A Mv).
     refine (conj HΨo (conj Hun (conj Hd1 (conj Hd2 (conj _ (conj _ (conj _ (conj _ (conj _ (conj HV eq_refl)))))))))).
     + intros o'. apply (s_Θe_dom N T Ψ W C M K Ws A U Hi i Mv HMi).
     + exact (s_send_split N T Ψ W C M K Ws A U Hi i Mv HMi).
@@ -369,4 +373,11 @@ Proof.
       eapply soup_invk_setW. exact Hs'.
     + eapply uok_upd; [by eexists|exact (proj1 (proj2 Hi))].
     + simpl. rewrite Hx. exact (s_ostat N T Ψ W C M K Ws A U Hi i o Mv HoM Hc _ fm HΨo h HKo S _ _ _ W).
+  - intros e0 en He0. apply (lk_out K A i Mv HMi) in He0 as [_ (hp & sx & Hk & _ & ->)].
+    exists hp. split; [done|]. simpl. apply fle_refl.
+  - intros e0 en Hc0 He0. simpl in Hc0. unfold Ψ' in He0. rewrite lookup_insert_ne in He0 by (intros ->; done).
+    apply lookup_union_Some_raw in He0 as [He0|[_ He0]].
+    + unfold sΨr in He0. apply lookup_mrem_Some in He0 as [He0 _]. apply lookup_delete_Some in He0 as [_ He0].
+      destruct Hi as (_ & _ & Hv & _). simpl in Hv. destruct (proj1 (proj1 (Hv e0)) (elem_of_dom_2 _ _ _ He0)). done.
+    + apply (lk_e C K A Mv) in He0 as (_ & _ & _ & _ & hp & Hk & Ec). exists hp. split; [done|]. rewrite <-Ec. apply fle_refl.
 Qed.

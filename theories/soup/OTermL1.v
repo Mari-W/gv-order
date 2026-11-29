@@ -193,7 +193,7 @@ Section oterm.
       + exists ev, tc. done.
       + destruct Hit as [_ Hτ]. by unfold ev_tau in Hτ.
     - right; left. rewrite Hl in Hs. destruct Hs as [(Hτ & _)|(i' & σ' & Ψin & Hev & HK)]; [by unfold ev_tau in Hτ|].
-      injection Hev as <- <-. exists i, σ, q', Kc, Ψin, wW. done.
+      injection Hev as <- <-. exists i, σ, q', Kc, Ψin, wW. split_and!; try done. by eapply ooffer_x_ooffer.
     - right; right. rewrite Hl in Hs. done.
   Qed.
 

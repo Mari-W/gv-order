@@ -436,3 +436,35 @@ premise left, `cDesc` (the descents).
   the judgment now carries and P-Term's soup needs (`st_free`). The typing
   rule `p_term` has it, so `lf_fundamental` is unaffected, but the two
   semantic lemmas gain a premise. Open for the author.
+
+## Author decisions, 2026-11-29
+
+- The PLF conjunct of lf_sems is guarded, `excluded_middle →
+  functional_choice → ∀ R, …`. Approved.
+- `lf_p_term` and `lf_p_term_gen` gain the premise `pfree Σ`. Approved.
+
+## Stage 3, checkpoint 3.7
+
+- (D22, F2') The run records the payload environment of each event and
+  bounds the views of quiet ends. `orun` gains `or_X` (Ψin at a receive,
+  Ψout at a send). `ooffer_x` fixes the witness to X. `qstart ρ j e f`: the
+  receive at j restricts ech e, f is e's counter there. `quiet ρ j k e f`:
+  ech e stays restricted on (j, k] and no event acts on it. `f2 ρ k Ψ'`: a
+  quiet end that leaves at a send gets at most `ftick f` in X k, a quiet end
+  that joins the interface gets at most f. `Runs` gains `pf2` (every choice
+  of the policy on a prefix that follows it satisfies `f2`).
+  Why X: F2 as first stated needs e's counter in Ψin and its view in Ψout,
+  both existential witnesses inside `ooffer`, so not run data, and bounds by
+  payload annotations fail for ends captured in closures.
+  Counterexample to the first statement ("late restriction"): the composite
+  receives e into side a at counter 1 while ē is in side b, b then sends ē
+  to a, so a's channel becomes restricted by ē's arrival, and a sends e to
+  the environment. The first version says nothing, a's policy may give e
+  counter 2, and the composite, which is in P and lock-free, has no policy
+  that meets F2 at that send.
+  The bounce (D21) is excluded: F2 caps a's extruded ō at 0 and V at S^{2,2}
+  asks 2 (`bounce_f2`, lockfree/CBounce.v). P-Term proves F2 from the soup's
+  real counters (`hinv`: the real counter of a quiet end is at most f).
+- plf_connect now has two open premises, `cF2` (the composite policy meets
+  F2; needs `comp` and the message lemmas to expose their witnesses) and
+  `cDesc`.

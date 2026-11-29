@@ -1015,7 +1015,7 @@ Proof.
     { rewrite evrecv_tau by done. apply disjoint_empty_l. }
     exists ev, ha', hb', qa', qb'. done.
   - right. destruct (csplit_step Xa Xb ha hb qa qb _ _ _ Hcs HXa HXb HSa HSb HIa HIb (Hnew _ Hl) Hst) as (ha' & hb' & qa' & qb' & H1 & H2).
-    { by eapply evrecv_ooffer. }
+    { eapply evrecv_ooffer. by eapply ooffer_x_ooffer. }
     exists (EvOffer i σ), ha', hb', qa', qb'. split_and!; [done| |done].
     rewrite Hq. by apply csplit_grow_q.
   - by left.

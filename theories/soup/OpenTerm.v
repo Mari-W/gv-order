@@ -33,7 +33,8 @@ Section term.
     apply (runs_of_oinv EM FC N T R _ _).
     - intros Ψ W a A U ev q' Hi Hst Hd'. exact (otau_all EM FC N T Ψ W a A U ev q' Hi Hst Hd').
     - intros Ψ W a A U i o v q' Hi Hst. exact (osnd_all N T Ψ W a A U i o v q' Hi Hst).
-    - intros Ψ W a A U i σ q' Kc Ψ' W' Hi Hst Ho Hns. exact (ooff_all N T Ψ W a A U i σ q' Kc Ψ' W' Hi Hst Ho Hns).
+    - intros Ψ W a A U i σ q' Kc Ψ' W' X Hi Hst Ho Hns. exact (ooff_all N T Ψ W a A U i σ q' Kc Ψ' W' X Hi Hst Ho Hns).
+    - intros Ψ W a A U i o w q' Ψ' W' Kc X Hi Hst Ho. exact (recv_fresh N T Ψ W a A U i o w q' Ψ' W' Kc X Hi Hst Ho).
     - intros q Hq. exact (oinv_init N η Σ ΘB C0 t T R HT HB HΣ Hf Htk Hd He q Hq).
     - exact HL.
   Qed.

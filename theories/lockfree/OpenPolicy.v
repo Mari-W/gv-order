@@ -23,7 +23,7 @@ Section gen.
 
   Lemma pgen_causal : pcausal pgen.
   Proof.
-    intros k ρ ρ' w Ψ' (Hq & Hl & HΨ & HW) H. unfold pgen in *.
+    intros k ρ ρ' w Ψ' (Hq & Hl & HΨ & HW & _) H. unfold pgen in *.
     rewrite <-(HW k (le_n k)), <-(Hq (S k) (le_n _)), <-(Hq k ltac:(lia)), <-(Hl k (le_n k)), <-(HΨ k (le_n k)).
     exact H.
   Qed.
@@ -110,7 +110,8 @@ Section gen.
       - intros ev Hl Hst Hd. destruct (pm_tau_all _ _ _ _ _ HP Hst Hd) as (W' & Ψ' & HW & Hc & HP').
         exists W', Ψ'. split; [done|]. split; [done|]. split; [done|]. left. by exists ev.
       - intros i o v Hl Hst. destruct (pm_send_all _ _ _ _ _ _ _ HP Hst) as (Ψ' & Ho & HP').
-        exists Ψ'. split; [done|]. split; [apply wext_refl|]. split; [done|]. right. by exists i, o, v.
+        destruct (ooffer_ooffer_x κ N _ _ _ _ _ _ _ Ho) as [X' HoX].
+        exists Ψ', X'. split; [done|]. split; [apply wext_refl|]. split; [done|]. right. by exists i, o, v.
     Qed.
 
     Theorem pgen_ok : pcausal pgen ∧ ptotal κ N T pgen ∧ pvalid κ N T pgen.
@@ -165,7 +166,7 @@ Section along.
     - rewrite Hq0, HΨ0, HW0. exact HP.
     - destruct (Hst k) as [(ev & w & Hl & Hs & Hc & HA & Hw)|[(i & σ & q' & K & w & Hl & Hs & Eq & Ho & Hw & HA)|(_ & Eq & _ & EΨ & EW)]].
       + intros n. eapply Pm_mono; [exact Hw|]. revert n. apply (Hval k ρ _ _ IH HA). left. by exists ev.
-      + intros n0. eapply Pm_mono; [exact Hw|]. revert n0.
+      + intros n0. eapply Pm_mono; [exact Hw|]. revert n0. apply ooffer_x_ooffer in Ho.
         destruct σ as [o v|o v|o|o b|o b|os].
         * assert (K = ∅) as -> by apply Ho. rewrite union_empty_cfg in Eq.
           apply (Hval k ρ _ _ IH (HA o v eq_refl)). right. exists i, o, v.
