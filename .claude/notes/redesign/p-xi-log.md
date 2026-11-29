@@ -74,3 +74,13 @@ level's choice to it.
   receiver's Q-Recv asks `mwf Ψin` and is vacuous for every input V accepts,
   and in the fused or connected configuration the receiver holds e with
   credit ≤ 1 by hk_cap and nothing about its continuation is known.
+
+Checkpoint 2a (scratch RX): compat/Fusion.v closed, one lemma `off_recv` for
+Q-Recv at every mode (D' = D ∪ RB, p's held ends from the pullback of q's
+decrement, the renaming equals q's held ends exactly). Stage 2b in
+progress: ConnectCtx (composite `qconn`, `hconn` with the cut pairs under
+`mpair`), ConnectSteps, ConnectMsgM, ConnectCross (the receiver takes the
+sender's lowered entries, its decrement is X7's), ConnectTau (`hok_comp`,
+`hready_comp`) compile; ConnectP compiles against a temporary stub for
+`pc_clauses`. Open: the non-local links (ConnectLink), `tau_all`, the
+composite's offers (ConnectExt, ConnectExtMsg), `pc_clauses`, then PTerm.
