@@ -185,6 +185,12 @@ Print Assumptions hnext_close_msg.
 Print Assumptions hsend_out_iff.
 Print Assumptions hmove_iff.
 Print Assumptions mq_recv_uniform.
+Print Assumptions ssub_dual_sdual.
+Print Assumptions hlow_minus.
+Print Assumptions hlow_minus_back.
+Print Assumptions ifc_close.
+Print Assumptions ifc_choice.
+Print Assumptions ifc_link.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
 Print Assumptions lf_soup_term.

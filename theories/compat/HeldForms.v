@@ -19,6 +19,12 @@
       ([mq_recv_uniform]). The conditions on the arriving ends are one
       condition on the held ends after the receive ([recv_okN]), and the
       interface equation of the clause holds of that update.
+    - The payment of an actor on Ξ without the acted ends is the Rocq's
+      payment on Ξ with them exempt ([hlow_minus], [hlow_minus_back]).
+    - Q-Link replaces the duality of the deadlock-free instance by the
+      annotated one ([ssub_dual_sdual]).
+    - The interface equations of Q-Close, Q-Select, Q-Branch and Q-Link
+      hold of the update ([ifc_close], [ifc_choice], [ifc_link]).
 
     An end is live when its protocol is not Skip ([idle]). *)
 
@@ -351,6 +357,73 @@ Section moved.
   Qed.
 End moved.
 
+(** ** Q-Link: the annotated duality of the lock-free instance implies
+    the duality of the deadlock-free one, so Q-Link replaces the one by
+    the other. *)
+Lemma ssub_dual_sdual S1 S2 : ssub S1 (dual S2) → sdual S1 S2.
+Proof.
+  intros H. apply ssub_dual in H. rewrite dual_involutive in H. exact (ssub_df _ _ H).
+Qed.
+
+(** ** The payment of an actor on the ends other than those it acts on
+
+    The paper lowers the live ends of t in Ξ ∖ o (or in the ends a send
+    keeps); the Rocq lowers them in Ξ with o (and the sent ends) exempt.
+    The two agree once the exempt ends are removed. *)
+Lemma hlow_minus i X Ξ Ξ1 : hlow i X Ξ Ξ1 →
+  hlow i ∅ (filter (λ oe : cend * hentry, oe.1 ∉ X) Ξ) (filter (λ oe : cend * hentry, oe.1 ∉ X) Ξ1).
+Proof.
+  intros (Hd & Hk & Hdec). split_and!.
+  - apply set_eq. intros k. rewrite !elem_of_dom.
+    destruct (decide (k ∈ X)) as [Hx|Hx].
+    + rewrite !map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto). done.
+    + destruct (Ξ1 !! k) eqn:E1; destruct (Ξ !! k) eqn:E.
+      * rewrite (map_lookup_filter_Some_2 _ _ _ _ E1), (map_lookup_filter_Some_2 _ _ _ _ E) by done. split; eauto.
+      * exfalso. apply not_elem_of_dom in E. apply E. rewrite <-Hd. by eapply elem_of_dom_2.
+      * exfalso. apply not_elem_of_dom in E1. apply E1. rewrite Hd. by eapply elem_of_dom_2.
+      * rewrite !map_lookup_filter_None_2 by (by left). done.
+  - intros k he E Hc. apply map_lookup_filter_Some in E as [E Hx]. apply map_lookup_filter_Some_2; [|done].
+    apply Hk; [done|]. destruct Hc as [Hc|Hc]; [by left|set_solver].
+  - intros k en E _ _. apply map_lookup_filter_Some in E as [E Hx]. simpl in Hx.
+    destruct (Hdec k en E Hx ltac:(set_solver)) as [D1 D2]. split.
+    + intros Hi. apply map_lookup_filter_Some_2; [by apply D1|done].
+    + intros Hi. destruct (D2 Hi) as (a' & E' & Ha). exists a'. split; [|done]. by apply map_lookup_filter_Some_2.
+Qed.
+
+Lemma hlow_minus_back i X Ξ Ξ1' : X ⊆ dom Ξ →
+  hlow i ∅ (filter (λ oe : cend * hentry, oe.1 ∉ X) Ξ) Ξ1' →
+  ∃ Ξ1, hlow i X Ξ Ξ1 ∧ filter (λ oe : cend * hentry, oe.1 ∉ X) Ξ1 = Ξ1'.
+Proof.
+  intros HX (Hd & Hk & Hdec).
+  exists (filter (λ oe : cend * hentry, oe.1 ∈ X) Ξ ∪ Ξ1').
+  assert (∀ k, k ∉ X → (filter (λ oe : cend * hentry, oe.1 ∈ X) Ξ ∪ Ξ1') !! k = Ξ1' !! k) as L1.
+  { intros k Hx. rewrite lookup_union, map_lookup_filter_None_2; [by destruct (Ξ1' !! k)|]. right. intros ? _. done. }
+  assert (∀ k, k ∈ X → (filter (λ oe : cend * hentry, oe.1 ∈ X) Ξ ∪ Ξ1') !! k = Ξ !! k) as L2.
+  { intros k Hx. rewrite lookup_union. destruct (Ξ !! k) eqn:E.
+    - rewrite (map_lookup_filter_Some_2 _ _ _ _ E) by done. by destruct (Ξ1' !! k).
+    - rewrite map_lookup_filter_None_2 by (by left). simpl.
+      assert (Ξ1' !! k = None) as N1; [|by rewrite N1].
+      apply not_elem_of_dom. rewrite Hd. intros Hin. apply elem_of_dom in Hin as [he Hf].
+      apply map_lookup_filter_Some in Hf as [_ Hf]. by apply Hf. }
+  split; [split_and!|].
+  - apply set_eq. intros k. destruct (decide (k ∈ X)) as [Hx|Hx].
+    + rewrite !elem_of_dom. by rewrite L2.
+    + rewrite elem_of_dom, L1 by done. rewrite <-elem_of_dom, Hd, !elem_of_dom. split.
+      * intros [he Hf]. apply map_lookup_filter_Some in Hf as [Hf _]. by eexists.
+      * intros [he Hf]. exists he. by apply map_lookup_filter_Some_2.
+  - intros k he E Hc. destruct (decide (k ∈ X)) as [Hx|Hx]; [by rewrite L2|].
+    rewrite L1 by done. apply Hk; [by apply map_lookup_filter_Some_2|]. destruct Hc as [Hc|Hc]; [by left|done].
+  - intros k en E Hx _. rewrite L1 by done.
+    apply (Hdec k en); [by apply map_lookup_filter_Some_2|set_solver|set_solver].
+  - apply map_eq. intros k. destruct (decide (k ∈ X)) as [Hx|Hx].
+    + rewrite map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto).
+      symmetry. apply not_elem_of_dom. rewrite Hd. intros Hin. apply elem_of_dom in Hin as [he Hf].
+      apply map_lookup_filter_Some in Hf as [_ Hf]. by apply Hf.
+    + rewrite <-(L1 k Hx). destruct ((filter (λ oe : cend * hentry, oe.1 ∈ X) Ξ ∪ Ξ1') !! k) eqn:E.
+      * by apply map_lookup_filter_Some_2.
+      * by apply map_lookup_filter_None_2; left.
+Qed.
+
 (** ** Q-Recv: the receiver pays like any actor *)
 
 (** The arriving ends Ψin of a receive whose receiver holds Ξ0 after its
@@ -582,3 +655,30 @@ Section recv.
       revert HP. apply Pm_cup. apply hcup_union, hcup_insert. exact (hlmax_max i {[o]} Ξ Ξ1 Hcap' HL).
   Qed.
 End recv.
+
+(** ** The interface equations of Q-Close, Q-Select, Q-Branch and Q-Link
+    hold of the update (X4): the interface after the action is the
+    interface before it, updated at the acted ends. *)
+Section ifc.
+  Implicit Types (Ξ : held).
+
+  Lemma ifc_close C i o Ξ Ξ1 : hlow i {[o]} Ξ Ξ1 →
+    mproj (hifc C (delete o Ξ1)) = delete o (mproj (hifc C Ξ)).
+  Proof.
+    intros HL. rewrite !mproj_hifc_hfst. unfold hfst at 1. rewrite fmap_delete.
+    change ((λ he : hentry, he.2.1) <$> Ξ1) with (hfst Ξ1). rewrite (hfst_hlow _ _ _ _ HL).
+    by rewrite map_filter_delete.
+  Qed.
+
+  Lemma ifc_choice C i o Ξ Ξ1 he : hlow i {[o]} Ξ Ξ1 → ech o ∉ C →
+    mproj (hifc C (<[o := he]> Ξ1)) = <[o := he.2.1]> (mproj (hifc C Ξ)).
+  Proof.
+    intros HL Ho. rewrite !mproj_hifc_hfst. unfold hfst at 1. rewrite fmap_insert.
+    change ((λ he : hentry, he.2.1) <$> Ξ1) with (hfst Ξ1). rewrite (hfst_hlow _ _ _ _ HL).
+    by rewrite map_filter_insert_True.
+  Qed.
+
+  Lemma ifc_link C o1 o2 Ξ :
+    mproj (hifc C (delete o1 (delete o2 Ξ))) = delete o1 (delete o2 (mproj (hifc C Ξ))).
+  Proof. rewrite !mproj_hifc_hfst. unfold hfst. by rewrite !fmap_delete, !map_filter_delete. Qed.
+End ifc.
