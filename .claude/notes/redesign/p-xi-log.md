@@ -84,3 +84,15 @@ sender's lowered entries, its decrement is X7's), ConnectTau (`hok_comp`,
 `hready_comp`) compile; ConnectP compiles against a temporary stub for
 `pc_clauses`. Open: the non-local links (ConnectLink), `tau_all`, the
 composite's offers (ConnectExt, ConnectExtMsg), `pc_clauses`, then PTerm.
+
+## Checkpoint 2 (2026-11-30, in the tree at e8c73af7)
+
+The scratch copies were lost in a restart, but the tree at e8c73af7 holds
+the whole of stage 2. A forced rebuild from relation/Relation.v (16 min,
+-j10) is green through CheckAll, with no Admitted, Axiom or Parameter.
+ConnectLink.v (`tau_all`), ConnectExt.v and ConnectExtMsg.v (the offers of
+the composite and `pc_clauses`, no stub left), ConnectP.v (`sem_pm_connect`
+on Ξ1 ∪ Ξ2 at every mode, `sem_p_connect` with its statement) and PTerm.v
+(`sem_p_term` with its statement and `sem_pm_term` at mode None) compile.
+Checkpoints 2a, 2b and 2c hold. `lf_sems` is still the soup judgment, and
+soup/PSoup.v is out of the build (it read P at the old interface).
