@@ -2571,7 +2571,16 @@
         "ifc_choice",
         "ifc_link",
         "ssub_dual_sdual",
-        "hsend_out_iff"
+        "hsend_out_iff",
+        "mq_send_u",
+        "mq_send_uniform",
+        "mlow",
+        "send_ifc",
+        "send_split_sent",
+        "sent_restr",
+        "sent_duals",
+        "hlow_minus",
+        "hlow_minus_back"
        ]
       }
      ],
@@ -2583,38 +2592,6 @@
       "t"
      ],
      "deviations": [
-      {
-       "kind": "simplified",
-       "part": "\\Xi",
-       "modes": [
-        "lf"
-       ],
-       "reason": "At mode $N$ the Rocq clauses read the interface as `hifc C Ξ` and state its equation after the step at each mode (X4). The map reads one environment $\\Xi$, with $\\Sigma = \\Xi \\setminus C$. The equations hold of the update, `ifc_close`, `ifc_choice` and `ifc_link` for a close, a choice and a link, and `recv_ifc` for a receive. At a send they follow from `hnext` and `hok`, recorded and not proved.",
-       "names": [
-        "hifc",
-        "mq_send",
-        "mq_recv",
-        "ifc_close",
-        "ifc_choice",
-        "ifc_link",
-        "recv_ifc"
-       ]
-      },
-      {
-       "kind": "notation",
-       "part": "\\Xi_v",
-       "modes": [
-        "lf"
-       ],
-       "reason": "The map splits $\\Xi \\setminus o$ into the payload $\\Xi_v$ and the rest $\\Xi_r$. `mq_send` splits the interface into `Ψv` and `Ψr` and reads the restricted ends of the payload through $\\Theta_e$, and `hsend_out` gives the payload entries `Ψout`, written $\\Xi_v'$ (`hsend_out_iff`). $\\Xi_r' \\leq \\Xi_r -_{t} 1$ is `hlow` with the payload and $o$ exempt (`hlow_minus`).",
-       "names": [
-        "mq_send",
-        "hsend_out",
-        "hsend_out_iff",
-        "hlow",
-        "hlow_minus"
-       ]
-      },
       {
        "kind": "simplified",
        "part": "\\Xi_0",

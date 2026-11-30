@@ -191,6 +191,9 @@ Print Assumptions hlow_minus_back.
 Print Assumptions ifc_close.
 Print Assumptions ifc_choice.
 Print Assumptions ifc_link.
+Print Assumptions mq_send_uniform.
+Print Assumptions send_ifc.
+Print Assumptions send_split_sent.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
 Print Assumptions lf_soup_term.

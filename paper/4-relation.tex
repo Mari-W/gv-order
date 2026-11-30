@@ -315,7 +315,7 @@ The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}
 
 % PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
-\begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hnext_msg} \rocq{mq_recv_uniform}]
+\begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hnext_msg} \rocq{mq_recv_uniform} \rocq{mq_send_uniform}]
 \label{def:lf-rel}
 The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m}$.
 \begin{itemize}
