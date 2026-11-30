@@ -105,7 +105,7 @@ Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}
 Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
 \begin{itemize}
   \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv, \senv_e, \cTheta_e)$.
-  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface $\mathsf{iface}(\senv', \cTheta_2)$.
+  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface.
 \end{itemize}
 The formulas are in \cref{fig:proc-conds}.
 \end{definition}
@@ -315,15 +315,15 @@ The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}
 
 % PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
-\begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready}]
+\begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hnext_msg} \rocq{mq_recv_uniform}]
 \label{def:lf-rel}
-The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\senv;\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = (t, \sty_x^{a,m})$.
+The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m}$.
 \begin{itemize}
   \item $t$ is the thread holding $\eo{}$, and $\sty_x^{a,m}$ is the end type of $\eo{}$ with its credit $a$ and its tickets $m$.
-  \item $\senv = \{\eo{} : \sty_x^{a,m} \mid \Xi(\eo{}) = (t, \sty_x^{a,m}),\ \ech(\eo{}) \notin C\}$ is the interface.
-  \item $\Xi_t$ is the part of $\Xi$ held by $t$, $\Xi|_M$ and $\Xi \setminus M$ restrict $\Xi$ to $M$ and to the ends outside $M$, and $\Xi \cup \cTheta$ and $\Xi|_M$ read $\Xi$ without the threads.
-  \item $\Xi\hgive{t}{\cTheta}$ is $\Xi$ with $\Xi(\eo{}) = (t, \cTheta(\eo{}))$ for each $\eo{} \in \mathrm{dom}\,\cTheta$, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
-  \item $\ends(\ell)$ is the set of ends of a session label $\ell$, and $\fends(\ell) = \fends(\valB)$ for $\ell = \tsend\,\eo{}\,\valB$ and $\varnothing$ otherwise.
+  \item $\senv = \Xi \setminus C = \{\eo{} : \sty_x^{a,m} \mid \Xi(\eo{}) = t{:}\,\sty_x^{a,m},\ \ech(\eo{}) \notin C\}$ is the interface. The deadlock-free instance reads $\Xi$ only through $\senv$, and there $\Xi = \senv$.
+  \item $\Xi$ holds the ends of the restricted channels too, so in \ruleref{Q-Send} $\Xi_v$ holds the ends of $\cTheta_e$ and $\Xi_r$ those of $\senv_e$.
+  \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
+  \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
 \end{itemize}
 \end{definition}
 
@@ -331,7 +331,7 @@ The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\senv;
 \begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{lf_semx} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \forall \ix.\ \proc \in \Prel{W'}{\ix}{\senv^{\top};\Xi}{\ty}
+  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \forall \ix.\ \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
 \]
 The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the interface of $\Xi$ is $\senv^{\top}$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
 \end{definition}

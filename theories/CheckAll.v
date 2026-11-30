@@ -12,6 +12,7 @@ From GV Require Import examples.GuardEx examples.LFClose examples.LFCycle exampl
 From GV Require Import examples.LFFreshMany examples.LFClientServer examples.LFClientServerSplit examples.LFFactoryEx examples.LFGrowRing.
 From GV Require Import examples.LFController soup.SoupRun soup.SoupTau soup.LFAdequacy.
 From GV Require Import soup.LFCompose soup.LFTyped lockfree.FairRun lockfree.PAdequacy compat.PTermLF5.
+From GV Require Import compat.HeldForms.
 From GV Require Import examples.SemBranch examples.BranchExt examples.PointReuse static.Inversion relation.Ord relation.ExProp relation.Ranks examples.LFLink compat.Redex static.PointSubst.
 From GV Require Import examples.SinstStuck static.Sinst examples.SharedRoots static.Hiding examples.GenNew.
 From GV Require Import soup.LFConnectN examples.Ring.
@@ -177,6 +178,19 @@ Print Assumptions plf_thread_progress.
 (** compat/PTermLF*.v *)
 Print Assumptions sem_pm_term_lf.
 Print Assumptions pm_term_lf.
+(** compat/HeldForms.v: the held ends in the form of the paper *)
+Print Assumptions hnext_msg.
+Print Assumptions hnext_choice.
+Print Assumptions hnext_close_msg.
+Print Assumptions hsend_out_iff.
+Print Assumptions hmove_iff.
+Print Assumptions mq_recv_uniform.
+Print Assumptions ssub_dual_sdual.
+Print Assumptions hlow_minus.
+Print Assumptions hlow_minus_back.
+Print Assumptions ifc_close.
+Print Assumptions ifc_choice.
+Print Assumptions ifc_link.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
 Print Assumptions lf_soup_term.

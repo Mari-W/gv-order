@@ -103,6 +103,7 @@ compat/PTermLF2.v
 compat/PTermLF3.v
 compat/PTermLF4.v
 compat/PTermLF5.v
+compat/HeldForms.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v

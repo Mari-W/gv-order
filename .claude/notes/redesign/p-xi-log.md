@@ -197,3 +197,84 @@ soup/PSoup.v is out of the build (it read P at the old interface).
   320 and 390 px).
 - Open for the author: def:runs in §2 still says the relations do not
   read thread names, which P_Ξ now does (left, not in the LF subsection).
+
+## Clean-up of P_Ξ (branch p-xi-clean off main 3f8b50a9, 2026-11-30)
+
+The author listed seven complaints about the presentation of P_Ξ. The
+Rocq definitions in relation/Relation.v are unchanged, because hnext,
+hlow, hmove and mq_recv are destructed at 54 sites in compat/, lockfree/
+and examples/. The compact form of the paper is proved equal to them in
+a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
+
+- (C1) One environment. The paper's P is over Ξ alone, with Σ := Ξ ∖ C
+  its interface. The deadlock-free instance reads Ξ only through Σ
+  (Pm_none_rel), so there Ξ = Σ. Rocq P was already over Ξ alone (MAP cm
+  W Ξ T q). The interface equations X4 stay in the Rocq clauses. They are
+  the whole content of the clauses at mode None, and the compat proofs
+  are generic over the mode, so they are not definitional. At mode Some
+  N they hold of the update. ifc_close, ifc_choice and ifc_link prove it
+  for a close, a choice and a link, recv_ifc for a receive. For a send it
+  is recorded in the map and not proved (it needs the restricted entries
+  through hk_restr and the sent channels through istep).
+- (C2) The held ends after an event. The paper keeps the principles. A
+  force lowers the live ends of its thread, a spawn hands t:Θ to the
+  child, a creation adds both ends, a link and an action update Ξ as
+  their obligation does, and a message is the update of the sender
+  followed by that of the receiver. hnext_msg, hnext_choice and
+  hnext_close_msg prove the message cases of hnext equal to the offered
+  update of the sender composed with that of the receiver (hrecv_by for
+  a receive, i ≠ j). hlow_minus and hlow_minus_back prove the payment on
+  Ξ ∖ o equal to hlow with o exempt. The map block p-next keeps the full
+  one-sided table as formulas, the paper body has the four-line form.
+- (X11) Skip ends keep a credit. The attempt "Skip ends carry no credit"
+  fails. Counterexample. V reads the credit at every session type
+  (Vm_sess_iff, `fle a fm.1`), Skip included, so P-Stop at a value e
+  with T = Skip_x^{2,3} asks a credit of at least 2 for e. An entry
+  without a credit cannot state it. The same holds for a payload at a
+  Skip type, and the X8 bound lets a moved Skip end take any credit up
+  to its tickets, which such a payload may need. Credit ∞ for Skip ends
+  was also tried. It makes the decrement uniform (fpred ∞ = ∞, flt ∞ ∞),
+  but hk_cap's a ≤ m ≤ N, hready and mwf then need the same exemption,
+  and P-Stop's V would accept any annotation. Closest clean form, now in
+  the paper and the map. One predicate live S := ¬ idle S, used in the
+  payment Ξ' ≤ Ξ −_t 1, in ready^Ξ and in P-Held's step condition. X8's
+  `(idle ∧ a' ≤ m) ∨ a' < a` becomes `a' ≤ m ∧ (live S ⇒ a' < a)`, the
+  moved-end relation Θ' ≤ Θ − 1, equal under hk_cap's a ≤ m
+  (hsend_out_iff, hmove_iff). spare_t is gone with C4.
+- (C4) Q-Recv. The receiver's update Ξ_0 = Ξ'[o ↦ t:S_{x⁺}^{m,m}] with
+  Ξ' ≤ (Ξ ∖ o) −_t 1 is named once, before the arrivals, as in every
+  other obligation. mq_recv_uniform proves Rocq's mq_recv at mode Some N
+  (X7 conjunct, ∀ over arrivals with the exact hlmax of X10, interface
+  equation, recv_ok, mrecv_ok, mwf, cap) equal to mq_recv_u (∃ one hlow,
+  ∀ arrivals, one condition recv_okN on the whole of Ξ_0), under hok. X10's
+  counterexample was against a ∀ over every decrement, and with the ∃
+  first the receiver chooses. The two agree by Pm_cup. The arrival
+  conditions are one shaded part of matches, matches_N, and pair_N is
+  gone. iface is gone, P reads its interface. closed reads Ξ_0, equal by
+  recv_back_whole.
+- (C5) EM. Print Assumptions, lf_p_term_gen closed with no EM argument,
+  lf_p_term closed with EM as an explicit argument. EM is used. lf_p_term
+  calls lf_thread, which builds `wfit (Some N) R` for typed_msem, and
+  wfit (static/Fundamental.v) is `wstrict W ∨ (wranked W ∧ is_Some N ∧
+  excluded_middle)`. So the term fundamental theorem at a ranked world
+  needs EM, thm:lf-compose (1), whose premises are those of P-Term with
+  the typing derivation, needs it, and its text matches the Rocq. The
+  design's "EM and FC appear in the adequacy theorems only" is wrong for
+  EM. The semantic P-Term, lf_p_term_gen, needs neither.
+- (C6) Definitions in fig:proc-conds. New, one line each, live, t:Θ,
+  Ξ' ≤ Ξ −_t 1, Θ' ≤ Θ − 1. Gone, Ξ_t, Ξ|_M, Ξ[t:Θ], next_ℓ, spare_t,
+  pair_N, iface, δ. notation.tex drops \pairok, \nextS, \hgive, \iface,
+  \hdec takes one argument, \live is new.
+- (C7) Odd conditions. Removed from the presentation and proved equal,
+  X7 and X10 (C4), X8's disjunct (X11), the interface equations X4 for
+  close, choice, link and receive (C1), Q-Link's two dualities (lfalt,
+  ssub_dual_sdual). Kept with a reason. The Skip exemption (X11). The
+  link exemption of ready^Ξ (E-Link has no point premise, D18). hk_kind
+  and hk_busy (X9). The spawn's chosen set of ends (X6). recv_back into
+  C (D13). The caps on arrivals and payloads (D16, X8). Kept and only
+  recorded. The paper splits all of Ξ ∖ o at a send, the Rocq splits the
+  interface and reads the restricted payload ends through Θe, and X4 at
+  a send is not proved.
+- Builds. Forced full build (make -B, -j10) green, 171 files, CheckAll 328 of 328 Print Assumptions closed (357 closed lines in the whole build), no Admitted, Axiom or Parameter. Map check 0 errors (1 old warning).
+  page-test 15 of 16, the old overflow failure of the LF examples block
+  at 320 and 390 px.
