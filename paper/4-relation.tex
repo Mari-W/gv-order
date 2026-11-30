@@ -315,22 +315,25 @@ The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}
 
 % PAR: LF process relation = E at kappa_L plus the counters under one ownership map, the term relation extended with counters at cost bound infinity | example: ex-cycle | figure/rule: def:lf-rel | map: soup
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
-\begin{definition}[Lock-free process relation \rocq{SoupK} \rocq{soup_gen}]
+\begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready}]
 \label{def:lf-rel}
-$\proc \in \LFrel{N,W}{\ix}{\senv}{\ty}$ holds when $\tfree\,\ty$ and there are a numbering of the threads of $\proc$, a world $W' \sqsupseteq W$, a map $A$ of the held ends to their session types and a map $K$ with $K(o) = (t, x, f, m)$, the owner, point, counter and tickets of each held end $o$, such that $K$ fits $\proc$ and $\senv$, and each thread $\tm$ with number $t$ has
-\[
-  \tm \in \Erel{W'}{\ix}{\cTheta_t}{\ty_t\eff{\infty}}{\varnothing}
-\]
-Here $\cTheta_t$ has the ends $K$ gives $t$, at their session types in $A$ and their points, with their counters as credits and their tickets, and $\ty_t \in \{\ty, \ast\}$. $K$ fits $\proc$ and $\senv$ when each held end belongs to a thread and is restricted in $\proc$ or listed in $\senv$, the two ends of a restricted channel are held at dual points with session types $\sty$ and $\sty'$ such that $\dual{\sty} \ssub \sty'$ and with tickets of sum at most $N$, each counter is finite with $f \leq m \leq N$, and each end of $\senv$ is held at its entry with tickets at most those of the entry.
+The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\senv;\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = (t, \sty_x^{a,m})$.
+\begin{itemize}
+  \item $t$ is the thread holding $\eo{}$, and $\sty_x^{a,m}$ is the end type of $\eo{}$ with its credit $a$ and its tickets $m$.
+  \item $\senv = \{\eo{} : \sty_x^{a,m} \mid \Xi(\eo{}) = (t, \sty_x^{a,m}),\ \ech(\eo{}) \notin C\}$ is the interface.
+  \item $\Xi_t$ is the part of $\Xi$ held by $t$, $\Xi|_M$ and $\Xi \setminus M$ restrict $\Xi$ to $M$ and to the ends outside $M$, and $\Xi \cup \cTheta$ and $\Xi|_M$ read $\Xi$ without the threads.
+  \item $\Xi\hgive{t}{\cTheta}$ is $\Xi$ with $\Xi(\eo{}) = (t, \cTheta(\eo{}))$ for each $\eo{} \in \mathrm{dom}\,\cTheta$, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
+  \item $\ends(\ell)$ is the set of ends of a session label $\ell$, and $\fends(\ell) = \fends(\valB)$ for $\ell = \tsend\,\eo{}\,\valB$ and $\varnothing$ otherwise.
+\end{itemize}
 \end{definition}
 
 % PAR: lock-free judgment over ranked extensions | example: - | figure/rule: def:lf-judgment | map: sj-all
-\begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{wranked}]
+\begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{lf_semx} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \proc \in \LFrel{N,W'}{\ix}{\senv}{\ty}
+  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \forall \ix.\ \proc \in \Prel{W'}{\ix}{\senv^{\top};\Xi}{\ty}
 \]
-The numbering of the threads, $K$ and the world of \cref{def:lf-rel} are chosen at each $\ix$ (\cref{def:runs}).
+The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the interface of $\Xi$ is $\senv^{\top}$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
 \end{definition}
 
 \subsubsection{Fundamental Theorems and Lock Freedom}
@@ -347,13 +350,13 @@ Let $N \in \mathbb{N}$.
 \end{theorem}
 
 % PAR: shaded lines of thm:fundamental-terms, thm:fundamental-proc, thm:adequacy | example: ex-cs | figure/rule: sec:fundamental | map: th-terms, th-fund-proc, th-adeq
-\begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy}]
+\begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy} \rocq{plf_adequacy}]
 \label{thm:lf-fundamental}
 Let $N \in \mathbb{N}$ and assume excluded middle.
 \begin{enumerate}
   \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that holds the bases of $W$ and orders each fact of $W$, and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
-  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free.
+  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free. For a thread waiting on an end $\eo{}$ the measure is the credit of $\dual{\eo{}}$ in $\Xi$ and the rank is the point of $\eo{}$.
 \end{enumerate}
 \end{theorem}
 % PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq

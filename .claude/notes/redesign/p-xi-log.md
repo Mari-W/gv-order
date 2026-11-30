@@ -147,3 +147,53 @@ soup/PSoup.v is out of the build (it read P at the old interface).
   level by `exist_prop`, `PX_acc` gives no free divergence from `Pm_ind`,
   `ssub_compat` is the ssub form of `sdual_compat`. No design problem
   beyond X9. Full build green with X9 and X10 (2026-11-30).
+
+## Checkpoint 3 (2026-11-30)
+
+- compat/PTermLF.v … PTermLF5.v (1147 lines, helper): `sem_pm_term_lf`
+  (any κ, thread id and world, `Em` at level n ⟹ `Pm` at mode Some N at
+  level n) and `pm_term_lf` (the premises of P-Term plus `pfree Σ` ⟹ a
+  lifting and held ends in P at every level). Changed against the design:
+  P-Term goes per thread, the stage-2 None proof plus the cnt clauses,
+  with a spawn through `sem_pm_connect` at mode Some N, not through the
+  soup (§1.11). The soup ticks idle ends while `hdec` keeps them, so P is
+  proved at E's environment and raised by `Pm_cup` (`hcup_tick`).
+  soup/PSoup.v deleted.
+- soup/LFCompose.v: `lf_semx N η R Σ p T := ∃ q Ξ, erase q = p ∧ hifc q.1 Ξ
+  = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some N)) n R Ξ T q`,
+  `lf_sems` at every ranked model of W. `lf_p_connect` (statement kept)
+  reads both sides at the one ranked world, shifts the second side's
+  thread names (`rlb_tshift`, `Pm_relabel`), and composes with
+  `sem_pm_connect` (`comp_ifc`, `comp_hcut`). `lf_p_term_gen` and
+  `lf_p_term` gain `pfree Σ` (approved), `lf_sems_adequacy` and
+  `lf_connect_adequacy` (statements kept) go through `plf_adequacy`.
+  `lf_fundamental`, `lf_soundness` and every `*_lock_free` keep their
+  statements. The soup lemmas `lf_soup_connect`, `lf_soup_term` and
+  soup/LFAdequacy.v stay as closed results.
+- Full build green, CheckAll 316 of 316 `Print Assumptions` closed, EM and
+  FC only as explicit hypotheses of the adequacy results. No Admitted,
+  Axiom or Parameter.
+
+## Checkpoint 4 (2026-11-30)
+
+- examples/LFFlagPair.v (974 lines, helper): closed FlagPair (A and B
+  branch on a flag that a third thread S sends, both channels f1, f2 and
+  a, b restricted) is in P_Ξ (`fp_closed_P`, 29 reachable states checked
+  by `vm_compute`) and lock free (`fp_closed_lock_free` by
+  `plf_adequacy`). N = 6, not 4 as §6 guessed: A acts three times before
+  b (recv f1‾, close f1‾, close a), so b needs credit 3, and `hk_tsum`
+  asks 3 + 3 ≤ N. Outside E by `fp_unrealizable`.
+- Paper (helper): figures/proc-obl.tex and proc-conds.tex shade P_Ξ
+  (held ends after an event, P-Held, per-thread readiness, one Q-Link,
+  Q-Recv with the exact decrement); Q-Link-Mixed, hop and mixfit gone.
+  4-relation.tex def:lf-rel, def:lf-judgment and the measure sentence of
+  the adequacy item (formal parts only, no `% PAR:` line touched).
+  notation.tex macros. Paper builds clean, PDF copied to the main
+  checkout.
+- Map (helper): p-rel, p-obls rewritten, blocks p-held and p-next replace
+  `soup`, sj-all, th-compose, th-adeq and notes updated. check.sh 0
+  errors (1 old warning). page-test 15 of 16, the failing overflow check
+  fails identically on the map before the change (an LF example block at
+  320 and 390 px).
+- Open for the author: def:runs in §2 still says the relations do not
+  read thread names, which P_Ξ now does (left, not in the LF subsection).

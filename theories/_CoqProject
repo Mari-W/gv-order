@@ -98,6 +98,11 @@ compat/ConnectExtMsg.v
 compat/ConnectP.v
 compat/RenameInd.v
 compat/PTerm.v
+compat/PTermLF.v
+compat/PTermLF2.v
+compat/PTermLF3.v
+compat/PTermLF4.v
+compat/PTermLF5.v
 compat/EFacts.v
 compat/BindActs.v
 static/Fundamental.v
@@ -157,6 +162,7 @@ soup/LFCompose.v
 soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v
+examples/LFFlagPair.v
 test/SoupNotations.v
 algorithmic/Annot.v
 algorithmic/Algo.v
