@@ -278,3 +278,38 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
 - Builds. Forced full build (make -B, -j10) green, 171 files, CheckAll 328 of 328 Print Assumptions closed (357 closed lines in the whole build), no Admitted, Axiom or Parameter. Map check 0 errors (1 old warning).
   page-test 15 of 16, the old overflow failure of the LF examples block
   at 320 and 390 px.
+
+## Q-Send closed (branch send-uniform off main 318ecdc2, 2026-11-30)
+
+- (C8) The split of Q-Send, proved. compat/HeldForms.v defines
+  mq_send_u, the paper's Q-Send at mode Some N. It splits all of Ξ ∖ o
+  into the moved ends Ψv of t and the rest Ξr, asks Ψv' ≤ Ψv − 1 (mlow)
+  and Ξr' ≤ Ξr −_t 1 (hlow with nothing exempt), keeps dom Θe and
+  opened, and reads V at Ψv' and P at Ξr'[o ↦ t:S^{m,m}].
+  mq_send_uniform proves mq_send at mode Some N equal to mq_send_u under
+  hok, the step and a positive level, at the instance of Pm_iff (Vl = Vm,
+  VN = Vm n, Pl = Pm). The level serves one direction. The paper does not
+  fix dom Ψv, and V fixes it to fends w only at a positive level
+  (mat_cost_V_exact). Rule P has ix > 0, so the paper formula stands.
+  From the Rocq to the paper, Ψv is hpart (fends w) Ξ and Ξr the entries
+  off o and fends w. o ∉ fends w, because the Rocq Ψv sits in the
+  interface without o. From the paper to the Rocq, the interface split
+  is Ψv and Ξr off C, Θe is sent_restr, Σe is sent_duals (the ends that
+  stay of the restricted channels of the value, at their protocols in
+  Ξ), and the update comes from hlow_minus_back. send_split_sent proves
+  opened for sent_restr and sent_duals from hk_restr and hk_dual.
+- (C8) X4 at a send, proved. send_ifc proves the interface equation of
+  mq_send from the update hlow i ({o} ∪ fends w) and an interface split
+  whose moved part is fends w off C. It uses C' = C ∖ fchans w from
+  istep and needs neither hk_restr nor hk_dual. Σe matters. send_split
+  fixes Σe only up to sdual, so the equation does not hold for every Σe
+  the other conjuncts admit. It holds for sent_duals, and
+  mq_send_uniform shows that the clause asks no more. No formula change.
+  The X4 note and the Ξ_v note of map block p-obls are removed, its
+  source list names the new lemmas, the comment of proc-obl.tex names
+  mq_send_uniform and send_ifc, and def:lf-rel cites mq_send_uniform.
+  CheckAll prints mq_send_uniform, send_ifc and send_split_sent.
+- Builds. Forced full build (make -B, -j10) green, 171 files, CheckAll
+  331 of 331 Print Assumptions closed (360 closed lines in the whole
+  build), no Admitted, Axiom or Parameter. HeldForms.v 684 to 1027
+  lines. Map check 0 errors (1 old warning).

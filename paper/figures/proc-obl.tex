@@ -14,9 +14,13 @@
 % Q-Tau is hnext. Q-Recv names the receiver's update once, before the
 % arrivals, as compat/HeldForms.v mq_recv_u, equal to mq_recv at mode
 % Some N with its exact decrement (X10) and its conjunct X7
-% (mq_recv_uniform). The interface equations of the Rocq clauses (X4)
-% hold of the update and are left out. The holder t of the end of an
-% offer is the thread of the event (hk_redex).
+% (mq_recv_uniform). Q-Send splits all of Xi \ o as compat/HeldForms.v
+% mq_send_u, equal at mode Some N and a positive level to mq_send, which
+% splits the interface and reads the moved ends on restricted channels
+% through Theta_e (mq_send_uniform). The interface equations of the Rocq
+% clauses (X4) hold of the update and are left out (ifc_close,
+% ifc_choice, ifc_link, recv_ifc, send_ifc). The holder t of the end of
+% an offer is the thread of the event (hk_redex).
 \begin{figure}[tbp]
   \small
   \judghead{Processes}{\proc \in \Prel{W}{\ix}{\Xi}{\ty}}
