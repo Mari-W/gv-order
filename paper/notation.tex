@@ -112,18 +112,15 @@
 \DeclareRobustCommand{\opened}{\mathsf{opened}}
 \DeclareRobustCommand{\matches}{\mathsf{matches}}
 \DeclareRobustCommand{\closedc}{\mathsf{closed}}
-\DeclareRobustCommand{\iface}{\mathsf{iface}}
-\DeclareRobustCommand{\pairok}{\mathsf{pair}}
 % The held ends Xi of the lock-free process relation (def:lf-rel,
 % fig:proc-conds): P-Held, the readiness of the threads, the kind of a
-% label, the update after an event, the decrement of a thread outside X
-% and the entries of an environment given to a thread.
+% label, a live end, the update after an internal step and the payment
+% of a thread on its live ends.
 \DeclareRobustCommand{\hheld}{\mathsf{held}}
 \DeclareRobustCommand{\kind}{\mathsf{kind}}
-\DeclareRobustCommand{\nextS}{\mathsf{next}}
+\DeclareRobustCommand{\live}{\mathsf{live}}
 \DeclareRobustCommand{\hnext}[1]{\mathrel{\longrightarrow_{#1}}}
-\DeclareRobustCommand{\hdec}[2]{\mathbin{-^{#2}_{#1}} 1}
-\DeclareRobustCommand{\hgive}[2]{[#1 : #2]}
+\DeclareRobustCommand{\hdec}[1]{\mathbin{-_{#1}} 1}
 \DeclareRobustCommand{\stable}{\mathsf{stable}}
 \DeclareRobustCommand{\atlink}{\mathsf{link}}
 \DeclareRobustCommand{\csub}{\mathsf{csub}}

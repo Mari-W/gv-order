@@ -1,65 +1,57 @@
 % The conditions on messages across the interface and the held ends of
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
-% clauses of P at mode Some N (relation/Relation.v). pair_N is mrecv_ok
-% with mwf and mpair, held_N is hok (hk_thread, hk_restr, hk_dual, hk_ifc,
-% hk_cap, hk_tsum, hk_redex, hk_kind, hk_busy, with hk_tfree in rule P),
-% ready^Xi is hready, kind is skind, spare_t is hpay, and the update is
-% hnext with hlow (Xi' <= Xi -_t^X 1), hlmax (Xi -_t^X 1), hmove and
-% hsend_out (Theta <= Xi|_M - 1), hown (spawn), hlinkok and kmapr with
-% csub (link). The offered and the internal cases of a link are one line:
-% an offered link deletes in the Rocq, and the renaming of the dual end,
-% which no thread holds there, is the identity (X5). Q-Recv's update is
-% hrecv, in fig:proc-obl.
+% clauses of P at mode Some N (relation/Relation.v). The shaded part of
+% matches is recv_okN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
+% cap on arrivals (mq_recv_uniform). held_N is hok (hk_thread, hk_restr,
+% hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_kind, hk_busy, with
+% hk_tfree in rule P), ready^Xi is hready, kind is skind, live is the
+% negation of idle, Xi' <= Xi -_t 1 is hlow, Theta' <= Theta - 1 is
+% hsend_out and hmove (hsend_out_iff, hmove_iff). The update of an
+% internal step is hnext: hlow at a force, hown at a spawn, hlinkok with
+% kmapr and csub at a link, and at a message the update of the offered
+% action of the sender followed by that of the receiver (hnext_msg,
+% hnext_choice, hnext_close_msg). The renaming of Q-Link is the identity
+% at an offered link, whose dual ends no thread holds (X5).
 \begin{figure}[tbp]
   \small
-  \judghead{Messages across the interface}{\opened(\senv, \senv_e, \cTheta_e) \quad \matches(\senv, \cTheta_2)\lf{\quad \pairok_N(\cTheta, \Xi)}}
+  \judghead{Messages across the interface}{\opened(\senv, \senv_e, \cTheta_e) \quad \matches_{\lf{N}}(\senv, \cTheta_2) \quad \closedc(\senv, \cTheta_2)}
   \[
   \begin{array}{@{}l@{}}
     \opened(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
     \qquad {} \land (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty}) \\[2pt]
-    \matches(\senv, \cTheta_2) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y \land (\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty}) \\[2pt]
-    \closedc(\senv, \cTheta_2) = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\} \\[2pt]
-    \iface(\senv, \cTheta_2) = \{\eo{} \mapsto \sty_y \in \senv \mid \dual{\eo{}} \notin \mathrm{dom}\,\cTheta_2\} \cup \{\eo{} \mapsto \sty_y \in \cTheta_2 \mid \dual{\eo{}} \notin \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\} \\[2pt]
-    \lf{\pairok_N(\cTheta, \Xi) \iff \forall \eo{}.\ \cTheta(\eo{}) = \sty_x^{a,m} \Rightarrow a \leq m \leq N \land ((\Xi \cup \cTheta)(\dual{\eo{}}) = \sty'^{a',m'}_{y} \Rightarrow m + m' \leq N \land \dual{\sty} \ssub \sty')}
+    \matches_{\lf{N}}(\senv, \cTheta_2) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m}} \Rightarrow \lf{a \leq m \leq N \land {}} \\
+    \qquad ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m'}}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land \dual{\sty} \ssub \sty' \land m + m' \leq N}) \\[2pt]
+    \closedc(\senv, \cTheta_2) = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\}
   \end{array}
   \]
-  \judghead{Held ends}{\lf{\hheld_N(\proc, \Xi) \quad \ready^{\Xi}_W(\proc) \quad \spare_t(\Xi) \quad \kind(\ell, \sty)}}
+  \judghead{Held ends}{\lf{\Xi' \leq \Xi \hdec{t} \quad \cTheta' \leq \cTheta - 1 \quad \hheld_N(\proc, \Xi) \quad \ready^{\Xi}_W(\proc) \quad \kind(\ell, \sty)}}
   \[
   \begin{array}{@{}l@{}}
+    \lf{\live\,\sty \iff \sty \not\doteq \Skip} \qquad \lf{(t{:}\,\cTheta)(\eo{}) = t{:}\,\cTheta(\eo{})} \\
+    \lf{\Xi' \leq \Xi \hdec{t} \iff \mathrm{dom}\,\Xi' = \mathrm{dom}\,\Xi \land \forall \eo{}.\ \Xi(\eo{}) = s{:}\,\sty_x^{a,m} \Rightarrow \Xi'(\eo{}) = s{:}\,\sty_x^{a',m} \land {}} \\
+    \qquad \lf{(s = t \land \live\,\sty \Rightarrow a' < a) \land (s \neq t \lor \neg\live\,\sty \Rightarrow a' = a)} \\
+    \lf{\cTheta' \leq \cTheta - 1 \iff \mathrm{dom}\,\cTheta' = \mathrm{dom}\,\cTheta \land \forall \eo{}.\ \cTheta(\eo{}) = \sty_x^{a,m} \Rightarrow \cTheta'(\eo{}) = \sty_x^{a',m} \land a' \leq m \land (\live\,\sty \Rightarrow a' < a)} \\[2pt]
     \lf{\hheld_N(\proc, \Xi) \iff \pfree\,\senv \land (\forall \eo{}.\ \ech(\eo{}) \in C \Rightarrow \eo{}, \dual{\eo{}} \in \mathrm{dom}\,\Xi) \land {}} \\
-    \qquad \lf{\forall \eo{}.\ \Xi(\eo{}) = (t, \sty_x^{a,m}) \Rightarrow t \in \mathrm{dom}\,E \land a \leq m \leq N \land (\sty \not\doteq \Skip \Rightarrow \exists \ell.\ E(t) \xrightarrow{\ell}) \land {}} \\
-    \qquad \qquad \lf{(\ech(\eo{}) \in C \land \Xi(\dual{\eo{}}) = (s, \sty'^{a',m'}_{y}) \Rightarrow y = \dual{x} \land \dual{\sty} \ssub \sty' \land m + m' \leq N) \land {}} \\
-    \qquad \lf{\forall t, \ell, \eo{}.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \Rightarrow \exists \sty_x^{a,m}.\ \Xi(\eo{}) = (t, \sty_x^{a,m}) \land \kind(\ell, \sty)} \\
-    \lf{\ready^{\Xi}_W(\proc) \iff \forall t, \ell, \eo{}, \eo{}'.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(t) \land \Xi(\eo{}) = (t, \sty_x^{a,m}) \land {}} \\
-    \qquad \lf{\eo{}' \neq \eo{} \land \Xi(\eo{}') = (t, \sty'^{a',m'}_{y}) \land \sty' \not\doteq \Skip \Rightarrow x \ordW \dual{y}} \\
-    \lf{\spare_t(\Xi) \iff \forall \eo{}.\ \Xi(\eo{}) = (t, \sty_x^{a,m}) \land \sty \not\doteq \Skip \Rightarrow 1 \leq a} \qquad \lf{\kind(\tclose\,\eo{}, \sty) \iff \sty \doteq \Close} \\
-    \lf{\kind(\tsend\,\eo{}\,\valB, \sty) \iff \sty \doteq \sSend{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\trecv\,\eo{}\,\valB, \sty) \iff \sty \doteq \sRecvT{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\tlink\,\eo{}_1\,\eo{}_2, \sty)} \\
-    \lf{\kind(\tselect_k\,\eo{}, \sty) \iff \sty \doteq \tyoplus(\sty_1, \sty_2)} \qquad \lf{\kind(\tbranch_k\,\eo{}, \sty) \iff \sty \doteq \&(\sty_1, \sty_2)}
+    \qquad \lf{\forall \eo{}.\ \Xi(\eo{}) = t{:}\,\sty_x^{a,m} \Rightarrow t \in \mathrm{dom}\,E \land a \leq m \leq N \land (\live\,\sty \Rightarrow \exists \ell.\ E(t) \xrightarrow{\ell}) \land {}} \\
+    \qquad \qquad \lf{(\ech(\eo{}) \in C \land \Xi(\dual{\eo{}}) = s{:}\,\sty'^{a',m'}_{y} \Rightarrow y = \dual{x} \land \dual{\sty} \ssub \sty' \land m + m' \leq N) \land {}} \\
+    \qquad \lf{\forall t, \ell, \eo{}.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \Rightarrow \exists \sty_x^{a,m}.\ \Xi(\eo{}) = t{:}\,\sty_x^{a,m} \land \kind(\ell, \sty)} \\
+    \lf{\ready^{\Xi}_W(\proc) \iff \forall t, \ell, \eo{}, \eo{}'.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(t) \land \Xi(\eo{}) = t{:}\,\sty_x^{a,m} \land {}} \\
+    \qquad \lf{\eo{}' \neq \eo{} \land \Xi(\eo{}') = t{:}\,\sty'^{a',m'}_{y} \land \live\,\sty' \Rightarrow x \ordW \dual{y}} \\
+    \lf{\kind(\tsend\,\eo{}\,\valB, \sty) \iff \sty \doteq \sSend{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\trecv\,\eo{}\,\valB, \sty) \iff \sty \doteq \sRecvT{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\tclose\,\eo{}, \sty) \iff \sty \doteq \Close} \\
+    \lf{\kind(\tselect_k\,\eo{}, \sty) \iff \sty \doteq \tyoplus(\sty_1, \sty_2)} \qquad \lf{\kind(\tbranch_k\,\eo{}, \sty) \iff \sty \doteq \&(\sty_1, \sty_2)} \qquad \lf{\kind(\tlink\,\eo{}_1\,\eo{}_2, \sty)}
   \end{array}
   \]
-  \judghead{Held ends after an event}{\lf{\Xi \hnext{ev} \Xi'}}
+  \judghead{Held ends after an internal step}{\lf{\Xi \hnext{\tau} \Xi'}}
   \[
   \begin{array}{@{}l@{}}
-    \lf{\Xi' \leq \Xi \hdec{t}{X} \iff \forall \eo{} \notin X.\ \Xi(\eo{}) = (t, \sty_x^{a,m}) \land \sty \not\doteq \Skip \Rightarrow \Xi'(\eo{}) = (t, \sty_x^{a',m}) \land a' < a} \\
-    \qquad \lf{{} \land \mathrm{dom}\,\Xi' = \mathrm{dom}\,\Xi \text{ and } \Xi'(\eo{}) = \Xi(\eo{}) \text{ at every other } \eo{}} \qquad \lf{\Xi \hdec{t}{X} \text{ is that } \Xi' \text{ at } a' = a - 1} \\
-    \lf{\cTheta \leq \Xi|_M - 1 \iff \mathrm{dom}\,\cTheta = M \land \forall \eo{} \in M.\ \Xi(\eo{}) = (s, \sty_x^{a,m}) \Rightarrow \cTheta(\eo{}) = \sty_x^{a',m},\ a' < a \lor \sty \doteq \Skip \land a' \leq m} \\
-    \lf{\nextS_{\tsend}((\sSend{\bar\iota}{\tyB}.\sty)_x) = \nextS_{\trecv}((\sRecvT{\bar\iota}{\tyB}.\sty)_x) = \sty_{\pplus{x}}} \\
-    \lf{\nextS_{\tselect_k}(\tyoplus(\sty_1, \sty_2)_x) = (\sty_k)_{\dual{\fld{x}{\kappa_k}}} \qquad \nextS_{\tbranch_k}(\&(\sty_1, \sty_2)_x) = (\sty_k)_{\fld{x}{\kappa_k}}} \\[4pt]
-    \lf{\Xi \hnext{t:\beta} \Xi \quad\ \Xi \hnext{t:\tforce} \Xi' \iff \Xi' \leq \Xi \hdec{t}{\varnothing} \quad\ \Xi \hnext{t:\tspawn\,s} \Xi' \iff M \subseteq \mathrm{dom}\,\Xi_t \land \Xi' = \Xi\hgive{s}{\Xi|_M}} \\
-    \lf{\Xi \hnext{t:\tnew\,\ch} \Xi' \iff m_1 + m_2 \leq N \land \Xi' = \Xi\hgive{t}{\ch^{+} : \sty_{\pi}^{m_1,m_1},\ \ch^{-} : \dual{\sty}_{\dual{\pi}}^{m_2,m_2}}} \\
-    \lf{\Xi \hnext{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi' \iff \Xi(\eo{}_1) = (t, \sty_x^{a_1,m_1}) \land \Xi(\eo{}_2) = (t, \sty'^{a_2,m_2}_{\dual{x}}) \land \sty \ssub \dual{\sty'} \land a_1 + m_2 > N \land {}} \\
-    \qquad \lf{a_2 + m_1 > N \land \Xi' = (\Xi \setminus \{\eo{}_1, \eo{}_2\})[\dual{\eo{}_1} := \eo{}_2]} \\
-    \lf{\Xi \hnext{t:\tclose\,\eo{}} \Xi' \iff \eo{} \in \mathrm{dom}\,\Xi_t \land \Xi_1 \leq \Xi \hdec{t}{\eo{}} \land \Xi' = \Xi_1 \setminus \eo{}} \\
-    \lf{\Xi \hnext{t \to s:\tclose\,\eo{}} \Xi' \iff \eo{} \in \mathrm{dom}\,\Xi_t \land \dual{\eo{}} \in \mathrm{dom}\,\Xi_s \land \Xi_1 \leq \Xi \hdec{t}{\eo{}} \land \Xi_2 \leq \Xi_1 \hdec{s}{\dual{\eo{}}} \land \Xi' = \Xi_2 \setminus \{\eo{}, \dual{\eo{}}\}} \\
-    \lf{\Xi \hnext{t:\ell} \Xi' \iff \Xi(\eo{}) = (t, \sty_x^{a,m}) \land \fends(\ell) \subseteq \mathrm{dom}\,\Xi_t \land \Xi_1 \leq \Xi \hdec{t}{\{\eo{}\} \cup \fends(\ell)} \land {}} \\
-    \qquad \lf{\Xi' = (\Xi_1 \setminus \fends(\ell))\hgive{t}{\eo{} : \nextS_{\ell}(\sty_x)^{m,m}}} \\
-    \lf{\Xi \hnext{t \to s:\ell} \Xi' \iff \Xi(\eo{}) = (t, \sty_x^{a,m}) \land \Xi(\dual{\eo{}}) = (s, \sty'^{a',m'}_{y}) \land \fends(\ell) \subseteq \mathrm{dom}\,\Xi_t \land {}} \\
-    \qquad \lf{\Xi_1 \leq \Xi \hdec{t}{\{\eo{}\} \cup \fends(\ell)} \land \Xi_2 \leq \Xi_1 \hdec{s}{\dual{\eo{}}} \land \cTheta \leq \Xi_2|_{\fends(\ell)} - 1 \land {}} \\
-    \qquad \lf{\Xi' = \Xi_2\hgive{s}{\cTheta}\hgive{t}{\eo{} : \nextS_{\ell}(\sty_x)^{m,m}}\hgive{s}{\dual{\eo{}} : \nextS_{\dual{\ell}}(\sty'_y)^{m',m'}}}
+    \lf{\Xi \hnext{t:\beta} \Xi \qquad \Xi \hnext{t:\tforce} \Xi' \iff \Xi' \leq \Xi \hdec{t} \qquad \Xi \uplus t{:}\,\cTheta \hnext{t:\tspawn\,s} \Xi \uplus s{:}\,\cTheta} \\
+    \lf{m_1 + m_2 \leq N \Rightarrow \Xi \hnext{t:\tnew\,\ch} \Xi \uplus t{:}\,\{\ch^{+} : \sty_{\pi}^{m_1,m_1},\ \ch^{-} : \dual{\sty}_{\dual{\pi}}^{m_2,m_2}\}} \\
+    \lf{\Xi \hnext{t:\ell} \Xi' \iff \Xi' \text{ is the environment that the obligation of } \ell \text{ for } t \text{ gives } \proc'} \\
+    \lf{\Xi \hnext{t \to s:\ell} \Xi'' \iff \Xi \hnext{t:\ell} \Xi' \hnext{s:\dual{\ell}} \Xi'' \text{ with } \cTheta_2 = \Xi_v' \text{ at a send}}
   \end{array}
   \]
   \figrule
-  \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends and of the held ends after an event.}
-  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $(t, \sty_x^{a,m})$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). Two linked ends meet the bound of \ruleref{E-Link}. \ruleref{Q-Tau} covers every internal link. In the lock-free instance a moved end leaves at a lower credit, the two ends of a channel that crosses the interface keep their tickets within $N$ and dual protocols, $\pairok_N$, and $\ell$ is a send, a selection or a branch on $\eo{}$ in an offered action and a send or a selection in a message, with $\dual{\ell}$ the matching receive or branch.}
+  \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends and of the held ends after an internal step.}
+  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). An end is live when its protocol is not $\Skip$. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. A link and an action $\ell$ on an end update $\Xi$ as their obligation does, and a message from $t$ to $s$ is the update of the send, selection or close of $t$ followed by that of the matching receive, branch or close $\dual{\ell}$ of $s$.}
   \label{fig:proc-conds}
 \end{figure}
