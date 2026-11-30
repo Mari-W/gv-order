@@ -463,9 +463,18 @@ Section offers.
         + rewrite chans_of_union, chans_of_insert_dom by done. pose proof Hc as [_ _ _ _ _ _ _ _ _ _ HC1 _]. clear -HC1. set_solver.
         + unfold Θ2. rewrite dom_mproj. clear -HdjA. set_solver.
       - destruct (cnt_elim _ _ _ Hcm Hcnt) as (Hw & Hcap & Hmr & Hrv).
-        destruct Hrv as (S0' & x' & a & m' & ξ' & U' & S' & Ξq & L & Uf & HL & EΞ').
+        destruct Hrv as (S0' & x' & a & m' & ξ' & U' & S' & Ξq & L & Uf & HL & EΞq & EΞ').
         destruct (hlow_split i {[o]} ΞA ΞB Ξq HL) as (Ξqa & HLa & ->); [|exact Hdis|].
         { intros o' he E Eh. apply (othB N i Hcm HiA o' he E). rewrite Eh. clear. set_solver. }
+        assert (Ξqa = hlmax i {[o]} ΞA) as EΞqa.
+        { apply map_eq. intros k. unfold hlmax. rewrite map_lookup_imap.
+          destruct (ΞA !! k) as [he|] eqn:LA0.
+          - assert (is_Some (Ξqa !! k)) as [hq Hq].
+            { apply elem_of_dom. rewrite (hlow_dom _ _ _ _ HLa). by eapply elem_of_dom_2. }
+            rewrite Hq. pose proof (lookup_union_Some_l Ξqa ΞB k hq Hq) as U0.
+            rewrite EΞq in U0. unfold hlmax in U0. rewrite map_lookup_imap, (lookup_union_Some_l ΞA ΞB k he LA0) in U0.
+            simpl in U0 |- *. by rewrite U0.
+          - apply not_elem_of_dom. rewrite (hlow_dom _ _ _ _ HLa). by apply not_elem_of_dom. }
         assert (ΞA !! o = Some (i, ((S0', x'), (a, m')))) as LA.
         { apply lookup_union_Some_raw in L as [L|[N0 L]]; [done|]. exfalso.
           unfold hifc in Lo. apply map_lookup_filter_Some in Lo as [Lo0 _]. rewrite lookup_hview, N0 in Lo0. done. }

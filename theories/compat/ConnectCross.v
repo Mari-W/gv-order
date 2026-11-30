@@ -248,11 +248,17 @@ Section cmsg.
     set (Σ := Σ1 ∪ Σ2) in *.
     (* the receiver's held ends: its decrement (X7) and the arrivals *)
     assert (∃ Ξ2a, dom Ξ2a = dom Ξ2 ∧ hfst Ξ2a = hfst Ξ2 ∧
-        cnt cm (λ _, hlow j {[edual o]} Ξ2 Ξ2a)) as (Ξ2a & D2a & F2a & L2a).
+        cnt cm (λ _, hlow j {[edual o]} Ξ2 Ξ2a ∧ Ξ2a = hlmax j {[edual o]} Ξ2)) as (Ξ2a & D2a & F2a & L2a0).
     { destruct (cm_cases cm) as [Hcm|[N Hcm]].
       - exists Ξ2. split_and!; [done|done|by rewrite Hcm].
-      - rewrite Hcm in HX7. destruct HX7 as [Ξ2a HL]. exists Ξ2a.
+      - rewrite Hcm in HX7. destruct HX7 as [Ξw HLw].
+        assert (hlow j {[edual o]} Ξ2 (hlmax j {[edual o]} Ξ2)) as HL by (apply hlmax_hlow; exact (hpay_of_hlow _ _ _ _ HLw)).
+        exists (hlmax j {[edual o]} Ξ2).
         split_and!; [exact (hlow_dom _ _ _ _ HL)|exact (hfst_hlow _ _ _ _ HL)|by rewrite Hcm]. }
+    assert (cnt cm (λ _, hlow j {[edual o]} Ξ2 Ξ2a)) as L2a.
+    { destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm in L2a0 |- *; [done|exact (proj1 L2a0)]. }
+    assert (∀ N, cm = Some N → Ξ2a = hlmax j {[edual o]} Ξ2) as E2a.
+    { intros N Hcm. rewrite Hcm in L2a0. exact (proj2 L2a0). }
     set (Ξ2' := <[edual o := (j, ((Sc', (x⁺)‾), (fm'.2, fm'.2)))]> Ξ2a ∪ ((λ en : mentry, (j, en)) <$> Ψout)).
     assert (edual o ∈ dom Ξ2) as Hd2o by (by eapply elem_of_dom_2).
     assert (o ∈ dom Ξ1) as Hd1o by (by eapply elem_of_dom_2).
@@ -322,7 +328,7 @@ Section cmsg.
           * rewrite Q2, Q2'. apply (hk_tsum Hk1 e0 ene ene'); [done|unfold hview; by rewrite lookup_fmap, Ee|unfold hview; by rewrite lookup_fmap, Ee'].
           * rewrite Q1, Q1'. destruct ene as [[S5 x5] fm5]. destruct ene' as [[S6 x6] fm6].
             exact (proj2 (hk_dual Hk1 e0 i i S5 x5 S6 x6 fm5 fm6 Hk1' Ee Ee')).
-      - exists S0', (x‾), a'', m'', m, U', Sc', Ξ2a. split_and!; [done|done|done|].
+      - exists S0', (x‾), a'', m'', m, U', Sc', Ξ2a. split_and!; [done|done|done|exact (E2a N Hcm)|].
         unfold Ξ2'. by rewrite (pt_dual_shift 1 x).
       - intros k he he' _ F1 F2. rewrite EΞ1' in F1.
         destruct (decide (k = o)) as [->|Nk].
@@ -479,11 +485,17 @@ Section cmsg.
     set (E2' := <[edual o := (Sc', (x⁺)‾)]> (Σ1 ∪ ΣC)) in *.
     set (Σ := Σ2 ∪ Σ1) in *.
     assert (∃ Ξ1a, dom Ξ1a = dom Ξ1 ∧ hfst Ξ1a = hfst Ξ1 ∧
-        cnt cm (λ _, hlow j {[edual o]} Ξ1 Ξ1a)) as (Ξ1a & D1a & F1a & L1a).
+        cnt cm (λ _, hlow j {[edual o]} Ξ1 Ξ1a ∧ Ξ1a = hlmax j {[edual o]} Ξ1)) as (Ξ1a & D1a & F1a & L1a0).
     { destruct (cm_cases cm) as [Hcm|[N Hcm]].
       - exists Ξ1. split_and!; [done|done|by rewrite Hcm].
-      - rewrite Hcm in HX7. destruct HX7 as [Ξ1a HL]. exists Ξ1a.
+      - rewrite Hcm in HX7. destruct HX7 as [Ξw HLw].
+        assert (hlow j {[edual o]} Ξ1 (hlmax j {[edual o]} Ξ1)) as HL by (apply hlmax_hlow; exact (hpay_of_hlow _ _ _ _ HLw)).
+        exists (hlmax j {[edual o]} Ξ1).
         split_and!; [exact (hlow_dom _ _ _ _ HL)|exact (hfst_hlow _ _ _ _ HL)|by rewrite Hcm]. }
+    assert (cnt cm (λ _, hlow j {[edual o]} Ξ1 Ξ1a)) as L1a.
+    { destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm in L1a0 |- *; [done|exact (proj1 L1a0)]. }
+    assert (∀ N, cm = Some N → Ξ1a = hlmax j {[edual o]} Ξ1) as E1a.
+    { intros N Hcm. rewrite Hcm in L1a0. exact (proj2 L1a0). }
     set (Ξ1' := <[edual o := (j, ((Sc', (x⁺)‾), (fm'.2, fm'.2)))]> Ξ1a ∪ ((λ en : mentry, (j, en)) <$> Ψout)).
     assert (edual o ∈ dom Ξ1) as Hd1o by (by eapply elem_of_dom_2).
     assert (o ∈ dom Ξ2) as Hd2o by (by eapply elem_of_dom_2).
@@ -549,7 +561,7 @@ Section cmsg.
           * rewrite Q2, Q2'. apply (hk_tsum Hk2 e0 ene ene'); [done|unfold hview; by rewrite lookup_fmap, Ee|unfold hview; by rewrite lookup_fmap, Ee'].
           * rewrite Q1, Q1'. destruct ene as [[S5 x5] fm5]. destruct ene' as [[S6 x6] fm6].
             exact (proj2 (hk_dual Hk2 e0 i i S5 x5 S6 x6 fm5 fm6 Hk2' Ee Ee')).
-      - exists S0', (x‾), a'', m'', m, U', Sc', Ξ1a. split_and!; [done|done|done|].
+      - exists S0', (x‾), a'', m'', m, U', Sc', Ξ1a. split_and!; [done|done|done|exact (E1a N Hcm)|].
         unfold Ξ1'. by rewrite (pt_dual_shift 1 x).
       - intros k he he' _ F1 F2. rewrite EΞ2' in F1.
         destruct (decide (k = o)) as [->|Nk].

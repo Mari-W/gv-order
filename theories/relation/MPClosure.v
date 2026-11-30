@@ -115,9 +115,7 @@ Qed.
     the held ends relabelled by f ([Pm_relabel]), so the choice of a
     lifting is immaterial. *)
 
-(** Whether an end is idle is decided by the head of its unfolding. *)
-Global Instance idle_dec S : Decision (idle S).
-Proof. unfold idle. destruct (unfoldS S); first [left; reflexivity|right; discriminate]. Defined.
+(** [idle_dec] is in relation/Relation.v. *)
 
 Definition hrelabel (f : nat → nat) (Ξ : held) : held := (λ he : hentry, (f he.1, he.2)) <$> Ξ.
 
@@ -402,18 +400,31 @@ Section relabel_facts.
         by rewrite !hrelabel_delete.
   Qed.
 
+  Lemma hlmax_rl f A i X Ξ : finj f A → hth Ξ A → A i → hrelabel f (hlmax i X Ξ) = hlmax (f i) X (hrelabel f Ξ).
+  Proof.
+    intros Hinj Hth Hi. apply map_eq. intros o. unfold hrelabel, hlmax. rewrite lookup_fmap, !map_lookup_imap, lookup_fmap.
+    destruct (Ξ !! o) as [[t en]|] eqn:E; simpl; [|done].
+    assert (A t) as Ht by exact (Hth o t en E).
+    destruct (decide (t = i ∧ o ∉ X ∧ ¬ idle en.1.1)) as [H|H];
+      destruct (decide (f t = f i ∧ o ∉ X ∧ ¬ idle en.1.1)) as [H'|H']; simpl.
+    - destruct H as (-> & _). done.
+    - exfalso. apply H'. destruct H as (-> & ?). done.
+    - exfalso. apply H. destruct H' as (Hf & ?). split; [|done]. by apply Hinj.
+    - done.
+  Qed.
+
   Lemma hrecv_rl f A i o Ψin Ξ Ξ' : finj f A → hth Ξ A → A i →
     hrecv i o Ψin Ξ Ξ' → hrecv (f i) o Ψin (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
-    intros Hinj Hth Hi (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & U1 & H1 & ->).
+    intros Hinj Hth Hi (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & U1 & H1 & EΞ1 & ->).
     exists S0, x, a, m, ξ, U, S, (hrelabel f Ξ1). split_and!; [apply hrelabel_Some; eauto|done
-      |by apply (hlow_rl f A)|].
+      |by apply (hlow_rl f A)|by rewrite EΞ1, (hlmax_rl f A)|].
     by rewrite hrelabel_union, hrelabel_insert, hrelabel_arrive.
   Qed.
 
   Lemma hrecv_hth i o Ψin Ξ Ξ' A : hrecv i o Ψin Ξ Ξ' → hth Ξ A → A i → hth Ξ' A.
   Proof.
-    intros (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & U1 & H1 & ->) Hth Hi.
+    intros (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & U1 & H1 & _ & ->) Hth Hi.
     apply hth_union; [apply hth_insert; [by eapply hlow_hth|done]|by apply hth_arrive].
   Qed.
 
@@ -607,6 +618,10 @@ Section relabel_clauses.
     - rewrite hview_hrelabel. exact (hk_tsum Hh).
     - intros s o Hw. destruct (waits_rl s o Hw) as [Hw' Hfg]. rewrite <-Hfg. apply holds_rl.
       exact (hk_redex Hh _ _ Hw').
+    - intros s o e σ e' en Es Hst Ho. rewrite hview_hrelabel. destruct (proj2 Hr s e Es) as [E' _].
+      exact (hk_kind Hh (g s) o e σ e' en E' Hst Ho).
+    - intros o i en (t0 & E & ->)%hrelabel_Some Hid. destruct (hk_busy Hh o t0 en E Hid) as (e & α & e' & Ee & Hst).
+      destruct (proj1 Hr t0 e Ee) as [E' _]. by exists e, α, e'.
   Qed.
 
   Lemma hready_rl W Ξ : hth Ξ A → hready W (C, M1) Ξ → hready W (C, M2) (hrelabel f Ξ).

@@ -96,3 +96,54 @@ on Ξ1 ∪ Ξ2 at every mode, `sem_p_connect` with its statement) and PTerm.v
 (`sem_p_term` with its statement and `sem_pm_term` at mode None) compile.
 Checkpoints 2a, 2b and 2c hold. `lf_sems` is still the soup judgment, and
 soup/PSoup.v is out of the build (it read P at the old interface).
+
+## Stage 3 in progress
+
+- (X9) P-Held reads the redexes of the holders. Two new fields of `hok`,
+  both stated through step labels:
+  `hk_kind`, a session step of thread s on o has the kind of the protocol
+  of o's entry (`skind σ S`: a send on `!ξ(U).S`, a receive on `?ξ(U).S`,
+  a close on End, a selection on ⊕, a branch on &, a link on anything);
+  `hk_busy`, a thread holding a non-idle end has a step.
+  Counterexample to plf_adequacy without them (mechanised by a helper,
+  `plf_adequacy_counterexample`, Print Assumptions closed):
+  q = ({c}, 0 ↦ recv c⁺, 1 ↦ recv c⁻, 2 ↦ Ω) with Ω a force loop holding
+  nothing, Ξ = c⁺ ↦ (0, End_x^{1,1}), c⁻ ↦ (1, End_{x‾}^{1,1}), N = 2. q is
+  never stable, so P-Ready asks nothing, `hready` is vacuous (each waiter
+  holds only its redex end), `hok` holds, and Q-Tau of the force returns to
+  q with Ξ' = Ξ. The run forcing Ω forever is weakly fair and threads 0 and
+  1 never fire. A second variant replaces thread 1 by ∗ holding c⁻. With
+  the fields, the holder of the dual end of a waited-on end steps
+  (`hk_busy`, the end is non-idle by `hk_kind` and `hk_dual`), and a
+  session step of the holder on that dual end fits the waiter's
+  (`hk_kind` on both ends, `hk_dual`), which is §1.9's HLP. In the soup
+  both facts came from E of each thread (`s_holder_act`, `s_compat`).
+  Preservation: `hok_rl` (relabel), `hok_cup` and `hok_q` (Fusion, through
+  `sess_back` and `crel_busy`), `hok_comp` (ConnectTau). P-Term gets them
+  from E (the step obligations of E name the protocol, and a value at ∗
+  or at a primitive type holds no end).
+- (X10) At an offered receive the receiver, not the environment, fixes
+  its decrement. `hrecv` asks `Ξ1 = hlmax i {[o]} Ξ`, one unit off each
+  other non-idle end of the receiver (`fpred`, `hlmax`, `hpay` moved from
+  compat/Fusion.v to relation/Relation.v). Counterexample to Q-Recv's
+  `∀ Ξ'` over every `hlow`: one thread at N = 4 over o : (?∗.?∗.End)_x^{2,2}
+  and e : End_y^{2,2}, R with x, x⁺ ≺ y‾, running `recv o; recv o; close e;
+  close o`. E accepts it (e goes 2, 1, 0, then `close e` needs only o ≥ 1).
+  Q-Recv of the first receive had to hold at the Ξ' with e at credit 0
+  (2 → 0 is a strict decrease), where the second receive's X7 conjunct asks
+  e to drop below 0. Mechanised by a helper (compat/PTermLFCex.v, out of
+  the build: `hlow_stuck`, `Pm_recv_stuck`, `hrecv_drop`). No generality is
+  lost: P at mode Some N is closed under raising credits within tickets
+  (`Pm_cup`), so the exact unit drop is the best choice of every receiver,
+  and it is E's `mtick` and the soup's `ktick`. The sites: `hrecv_rl`
+  (`hlmax_rl`), `hrecv_cup_back` (`hcup_hlmax`), Fusion's `off_recv`
+  (`hlmax_gren`), ConnectExt's `off_recv` (the composite's `hlmax` restricts
+  to the side's), ConnectCross (the receiver's decrement is `hlmax`, X7's
+  witness gives `hpay`).
+- lockfree/PAdequacy.v (950 lines, helper): `plf_adequacy` and
+  `plf_thread_progress` with EM and FC as section hypotheses, Print
+  Assumptions closed. Criterion.v unchanged. `closed_next` keeps the
+  interface empty along a closed run, `PX_step` picks (W', Ξ') for every
+  level by `exist_prop`, `PX_acc` gives no free divergence from `Pm_ind`,
+  `ssub_compat` is the ssub form of `sdual_compat`. No design problem
+  beyond X9. Full build green with X9 and X10 (2026-11-30).

@@ -1068,6 +1068,17 @@ Definition link_at (q : config) (t : nat) : Prop :=
 (** A strict decrease of a credit, a' + 1 ≤ a. *)
 Definition flt (a' a : fuel) : Prop := fle (fadd a' (Some 1)) a.
 
+(** The kind of a session step against the protocol of its end. *)
+Definition skind (σ : slabel) (S0 : sty) : Prop :=
+  match σ with
+  | SSend _ _ => ∃ m U S, unfoldS S0 = SSeq (SSnd m U) S
+  | SRecv _ _ => ∃ m U S, unfoldS S0 = SSeq (SRcv m U) S
+  | SClose _ => unfoldS S0 = SEnd
+  | SSel _ _ => ∃ S1 S2, unfoldS S0 = SPlus S1 S2
+  | SBra _ _ => ∃ S1 S2, unfoldS S0 = SWith S1 S2
+  | SLink _ => True
+  end.
+
 (** *** P-Held, the consistency of Ξ *)
 
 Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
@@ -1083,6 +1094,10 @@ Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
     (∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →     (* hk_tsum *)
        tsum_ok N en.2.2 en'.2.2) →
     (∀ s o, waits q s o → holds Ξ s o) →                                (* hk_redex *)
+    (∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →   (* hk_kind *)
+       hview Ξ !! o = Some en → skind σ en.1.1) →
+    (∀ o i en, Ξ !! o = Some (i, en) → ¬ idle en.1.1 →                  (* hk_busy *)
+       ∃ e α e', q.2 !! i = Some e ∧ tstep e α e') →
     hok N T q Ξ.
 
 Section hok_fields.
@@ -1105,6 +1120,12 @@ Section hok_fields.
     tsum_ok N en.2.2 en'.2.2.
   Proof. by destruct H. Qed.
   Lemma hk_redex : ∀ s o, waits q s o → holds Ξ s o.
+  Proof. by destruct H. Qed.
+  Lemma hk_kind : ∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →
+    hview Ξ !! o = Some en → skind σ en.1.1.
+  Proof. by destruct H. Qed.
+  Lemma hk_busy : ∀ o i en, Ξ !! o = Some (i, en) → ¬ idle en.1.1 →
+    ∃ e α e', q.2 !! i = Some e ∧ tstep e α e'.
   Proof. by destruct H. Qed.
 End hok_fields.
 
@@ -1190,12 +1211,29 @@ Definition hnext (N : fuel) (ev : event) (Ξ Ξ' : held) : Prop :=
       ∃ o1 o2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧ Ξ' = delete o1 (delete o2 Ξ)
   end.
 
+(** Whether an end is idle is decided by the head of its unfolding. *)
+Global Instance idle_dec S : Decision (idle S).
+Proof. unfold idle. destruct (unfoldS S); first [left; reflexivity|right; discriminate]. Defined.
+
+(** The largest decrement of i outside X: every non-idle end of i other
+    than those of X loses exactly one unit. *)
+Definition fpred (a : fuel) : fuel := match a with Some k => Some (k - 1) | None => None end.
+
+Definition hlmax (i : nat) (X : gset cend) (Ξ : held) : held :=
+  map_imap (λ o he, Some (if decide (he.1 = i ∧ o ∉ X ∧ ¬ idle he.2.1.1)
+                          then (i, (he.2.1, (fpred he.2.2.1, he.2.2.2))) else he)) Ξ.
+
+(** i can pay its decrement outside X. *)
+Definition hpay (i : nat) (X : gset cend) (Ξ : held) : Prop :=
+  ∀ o en, Ξ !! o = Some (i, en) → o ∉ X → ¬ idle en.1.1 → ∃ a1, flt a1 en.2.1.
+
 (** An offered receive on o by i with arriving entries Ψin: the decrement
-    of i, o at its next protocol and point back at its tickets, and the
-    arrivals held by i. *)
+    of i (one unit off each other non-idle end, the receiver's choice and
+    not the environment's, X10), o at its next protocol and point back at
+    its tickets, and the arrivals held by i. *)
 Definition hrecv (i : nat) (o : cend) (Ψin : menv) (Ξ Ξ' : held) : Prop :=
   ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SRcv ξ U) S ∧
-    hlow i {[o]} Ξ Ξ1 ∧ Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin).
+    hlow i {[o]} Ξ Ξ1 ∧ Ξ1 = hlmax i {[o]} Ξ ∧ Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin).
 
 (** The payload environment of an offered send: exactly the ends of the
     value, each held end of the sender at its entry, a non-idle one at a

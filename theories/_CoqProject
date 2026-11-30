@@ -152,6 +152,7 @@ soup/LFRunFacts.v
 soup/LFEvents.v
 soup/LFAdequacy.v
 soup/SoupCompose.v
+lockfree/PAdequacy.v
 soup/LFCompose.v
 soup/LFTyped.v
 soup/LFConnectN.v
