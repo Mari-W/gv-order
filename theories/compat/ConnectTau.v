@@ -1,104 +1,169 @@
-(** * P-Connect, the τ steps of the composite (stage S4)
+(** * P-Connect, P-Held and P-Ready of the composite (on held ends)
 
-    Every τ step of the composite is one of the cases of
-    compat/ConnectSteps.v, compat/ConnectCross.v and compat/ConnectLink.v,
-    or contradicts the clauses of a component. *)
+    At mode [Some N] the composite's held ends Ξ1 ∪ Ξ2 are consistent
+    ([hok_comp]): the cut channels are restricted in the composite, their
+    two entries are dual by [conn] and make a pair by [hcut]. A thread of
+    the composite is a thread of one side, so P-Ready's order condition
+    is that side's ([hready_comp]). *)
 
-From GV Require Export compat.ConnectCross compat.ConnectLink.
+From GV Require Export compat.ConnectCross.
 
-Section tau.
-  Context (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel).
-  Context (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : proc) (CC : cctx κ n W1 T X1 X2 Σ1 ΣC Σ2 ΣD q1 q2).
-  Let HT := cc_HT CC. Let Hc := cc_Hc CC.
-  Let H1 := cc_H1 CC. Let H2 := cc_H2 CC. Let L := cc_L CC.
-  Let X1P := cc_X1P CC. Let X2P := cc_X2P CC. Let HP1 := cc_HP1 CC. Let HP2 := cc_HP2 CC.
-  Let G1 := cc_G1 CC. Let G2 := cc_G2 CC.
+(** A thread with a redex rules out P-Stop's irreducible configuration. *)
+Lemma waits_not_irred κ cm n Vl Pl X W1 Ξ T (q : config) s o :
+  MPclauses κ cm n Vl Pl (Vm κ cm n) X W1 Ξ T q → waits q s o → ¬ pirred (erase q).
+Proof.
+  intros (Hs & _) (e & σ & e' & He & Hst & _) Hi. destruct (Hs Hi) as (v & E & Eq & Hv & HE).
+  assert (e ∈ (erase q).2) as Hin by (apply elem_of_soup; eauto). rewrite Eq in Hin. simpl in Hin.
+  apply gmultiset_elem_of_disj_union in Hin as [Hin|Hin].
+  - apply gmultiset_elem_of_singleton in Hin as ->. apply (val_no_tstep v _ e' Hst). by eapply Vm_val.
+  - rewrite (HE e Hin) in Hst. by apply (val_no_tstep EUnit _ e' Hst).
+Qed.
+
+Section held.
+  Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
+  Context (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config).
+  Context (CC : cctx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2).
   Local Abbreviation K := (chans_of ΣC).
-  Local Abbreviation pc := (pconn q1 q2 K).
+  Local Abbreviation qc := (qconn q1 q2 (chans_of ΣC)).
 
-  Local Lemma Hq1e M1 : soup M1 = q1.2 → erase (q1.1, M1) = q1.
-  Proof. intros H. unfold erase. simpl. rewrite H. by destruct q1. Qed.
-  Local Lemma Hq2e M2 : soup M2 = q2.2 → erase (q2.1, M2) = q2.
-  Proof. intros H. unfold erase. simpl. rewrite H. by destruct q2. Qed.
+  Local Lemma Hm : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD.
+  Proof. exact (cc_Hm _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). Qed.
+  Local Lemma Hc : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1.
+  Proof. exact (cc_Hc _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). Qed.
+  Local Lemma HMd : q1.2 ##ₘ q2.2.
+  Proof. exact (hc_M _ _ _ _ _ _ _ _ _ Hm). Qed.
+  Local Lemma Hdis : dom Ξ1 ## dom Ξ2.
+  Proof. exact (hc_disj _ _ _ _ _ _ _ _ _ Hm). Qed.
+  Local Lemma hok1 N : cm = Some N → hok N T q1 Ξ1.
+  Proof. intros Hcm. pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & H & _). by rewrite Hcm in H. Qed.
+  Local Lemma hok2 N : cm = Some N → hok N TUnit q2 Ξ2.
+  Proof. intros Hcm. pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & H & _). by rewrite Hcm in H. Qed.
+  Local Lemma hcut0 N : cm = Some N → hcut N K Ξ1 Ξ2.
+  Proof. intros Hcm. pose proof (hc_cut _ _ _ _ _ _ _ _ _ Hm) as H. by rewrite Hcm in H. Qed.
+  Local Lemma nd12 t : t ∈ dom q1.2 → t ∉ dom q2.2.
+  Proof. intros A B. pose proof HMd as H. apply map_disjoint_dom in H. by apply (H t). Qed.
+  Local Lemma lkΞ1 o he : Ξ1 !! o = Some he → (Ξ1 ∪ Ξ2) !! o = Some he.
+  Proof. intros E. by apply lookup_union_Some_l. Qed.
+  Local Lemma lkΞ2 o he : Ξ2 !! o = Some he → (Ξ1 ∪ Ξ2) !! o = Some he.
+  Proof. intros E. rewrite lookup_union_r_held; [done|]. intros A. apply (Hdis o); [done|by eapply elem_of_dom_2]. Qed.
+  Local Lemma lkΞ o he : (Ξ1 ∪ Ξ2) !! o = Some he → Ξ1 !! o = Some he ∨ Ξ2 !! o = Some he.
+  Proof. intros E. apply lookup_union_Some_raw in E as [?|[_ ?]]; auto. Qed.
+  Local Lemma lkq t e : qc.2 !! t = Some e → q1.2 !! t = Some e ∨ q2.2 !! t = Some e.
+  Proof. intros E. apply lookup_union_Some_raw in E as [?|[_ ?]]; auto. Qed.
 
-  Local Lemma side (M1 M2 : gmap nat expr) i e : (M1 ∪ M2) !! i = Some e → M1 !! i = Some e ∨ M2 !! i = Some e.
-  Proof. intros [H|[_ H]]%lookup_union_Some_raw; auto. Qed.
-
-  (** Two threads of p1 close the two ends of a channel p1 does not
-      restrict: both ends would be in Σ1 ∪ ΣC. *)
-  Local Lemma close_same1 M1 i j o e e' f f' :
-    soup M1 = q1.2 → M1 !! i = Some e → M1 !! j = Some f →
-    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∉ q1.1 → False.
+  (** The entries of the two ends of a channel of the composite. *)
+  Local Lemma both N o he he' : cm = Some N → ech o ∈ qc.1 → (Ξ1 ∪ Ξ2) !! o = Some he → (Ξ1 ∪ Ξ2) !! edual o = Some he' →
+    (Ξ1 !! o = Some he ∧ Ξ1 !! edual o = Some he' ∧ ech o ∈ q1.1) ∨
+    (Ξ2 !! o = Some he ∧ Ξ2 !! edual o = Some he' ∧ ech o ∈ q2.1) ∨
+    (Ξ1 !! o = Some he ∧ Ξ2 !! edual o = Some he' ∧ ech o ∈ K) ∨
+    (Ξ2 !! o = Some he ∧ Ξ1 !! edual o = Some he' ∧ ech o ∈ K).
   Proof.
-    intros HM1 Hi Hj He Hf Hn. destruct H1 as (_ & _ & HP).
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q1.1, M1) i (SClose o) (q1.1 ∖ ∅, <[i := e']> M1) o (Hq1e M1 HM1))
-      as (S0 & x & La & _); [by eapply p_act_session; [eassumption|eassumption|simpl; cc_set_solver]|done|].
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q1.1, M1) j (SClose (edual o)) (q1.1 ∖ ∅, <[j := f']> M1) (edual o) (Hq1e M1 HM1))
-      as (S0' & x' & La' & _); [by eapply p_act_session; [eassumption|eassumption|simpl; rewrite ech_edual; cc_set_solver]|done|].
-    apply (pfree_1C _ _ _ _ _ _ Hc o); by eapply elem_of_dom_2.
+    intros Hcm Ho E1 E2. pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
+    pose proof (hc_KD _ _ _ _ _ _ _ _ _ Hm) as HKD.
+    destruct (lkΞ _ _ E1) as [A|A], (lkΞ _ _ E2) as [B|B].
+    - left. split_and!; [done|done|]. apply (hk_both N T q1 Ξ1 o (hok1 N Hcm)); by eapply elem_of_dom_2.
+    - right; right; left. split_and!; [done|done|]. pose proof (hc_ch1 _ _ _ _ _ _ _ _ _ Hm o (elem_of_dom_2 _ _ _ A)) as Z.
+      pose proof (hc_ch2 _ _ _ _ _ _ _ _ _ Hm (edual o) (elem_of_dom_2 _ _ _ B)) as Z'.
+      rewrite ech_edual in Z'. destruct Z as [Z|[Z|Z]], Z' as [Z'|[Z'|Z']]; try done; set_solver.
+    - right; right; right. split_and!; [done|done|]. pose proof (hc_ch2 _ _ _ _ _ _ _ _ _ Hm o (elem_of_dom_2 _ _ _ A)) as Z.
+      pose proof (hc_ch1 _ _ _ _ _ _ _ _ _ Hm (edual o) (elem_of_dom_2 _ _ _ B)) as Z'.
+      rewrite ech_edual in Z'. destruct Z as [Z|[Z|Z]], Z' as [Z'|[Z'|Z']]; try done; set_solver.
+    - right; left. split_and!; [done|done|]. apply (hk_both N TUnit q2 Ξ2 o (hok2 N Hcm)); by eapply elem_of_dom_2.
   Qed.
 
-  Local Lemma close_same2 M2 i j o e e' f f' :
-    soup M2 = q2.2 → M2 !! i = Some e → M2 !! j = Some f →
-    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∉ q2.1 → False.
+  Lemma hok_comp N : cm = Some N → hok N T qc (Ξ1 ∪ Ξ2).
   Proof.
-    intros HM2 Hi Hj He Hf Hn. destruct H2 as (_ & _ & HP).
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q2.1, M2) i (SClose o) (q2.1 ∖ ∅, <[i := e']> M2) o (Hq2e M2 HM2))
-      as (S0 & x & La & _); [by eapply p_act_session; [eassumption|eassumption|simpl; cc_set_solver]|done|].
-    destruct (Psteps_head _ _ _ _ _ _ _ _ _ _ HP (q2.1, M2) j (SClose (edual o)) (q2.1 ∖ ∅, <[j := f']> M2) (edual o) (Hq2e M2 HM2))
-      as (S0' & x' & La' & _); [by eapply p_act_session; [eassumption|eassumption|simpl; rewrite ech_edual; cc_set_solver]|done|].
-    apply (pfree_1C _ _ _ _ _ _ (conn_sym _ _ _ _ _ _ Hc) o); by eapply elem_of_dom_2.
+    intros Hcm. pose proof (hok1 N Hcm) as Hk1. pose proof (hok2 N Hcm) as Hk2. pose proof (hcut0 N Hcm) as Hct.
+    pose proof Hc as [Hd1 Hd2 [Hcd Hcl] Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
+    pose proof (hc_KD _ _ _ _ _ _ _ _ _ Hm) as HKD.
+    assert (∀ o, o ∈ dom ΣC → o ∈ dom Ξ1) as DC.
+    { intros o Ho. apply (hc_sub1 _ _ _ _ _ _ _ _ _ Hm). rewrite dom_union_L. set_solver. }
+    assert (∀ o, o ∈ dom ΣD → o ∈ dom Ξ2) as DD.
+    { intros o Ho. apply (hc_sub2 _ _ _ _ _ _ _ _ _ Hm). rewrite dom_union_L. set_solver. }
+    (* the protocols and points of the two ends of a cut channel *)
+    assert (∀ o t t' S x S' x' fm fm', ech o ∈ K → Ξ1 !! o = Some (t, ((S, x), fm)) → Ξ2 !! edual o = Some (t', ((S', x'), fm')) →
+      x' = x‾) as Pt.
+    { intros o t t' S x S' x' fm fm' Ho E1 E2.
+      assert ((Σ1 ∪ ΣC) !! o = Some (S, x)) as L1.
+      { rewrite (hc_look1 _ _ _ _ _ _ _ _ _ Hm). rewrite decide_False by set_solver. by rewrite lookup_hfst, E1. }
+      assert ((Σ2 ∪ ΣD) !! edual o = Some (S', x')) as L2.
+      { rewrite (hc_look2 _ _ _ _ _ _ _ _ _ Hm). rewrite decide_False by (rewrite ech_edual; set_solver). by rewrite lookup_hfst, E2. }
+      apply lookup_union_Some_raw in L1 as [L1|[_ L1]].
+      { exfalso. apply (H1C (ech o)); [apply elem_of_chans_of; by eapply elem_of_dom_2|done]. }
+      apply lookup_union_Some_raw in L2 as [L2|[_ L2]].
+      { exfalso. apply (H2C (ech o)); [rewrite <-ech_edual; apply elem_of_chans_of; by eapply elem_of_dom_2|done]. }
+      destruct (Hcl _ _ _ L1) as (S'' & L2' & _). rewrite L2 in L2'. by injection L2' as _ ->. }
+    constructor.
+    - exact (hk_tfree Hk1).
+    - intros o i en E. destruct (lkΞ _ _ E) as [A|A].
+      + destruct (hk_thread Hk1 o i en A) as [e He]. exists e. by apply lookup_union_Some_l.
+      + destruct (hk_thread Hk2 o i en A) as [e He]. exists e. apply lookup_union_Some_r; [exact HMd|done].
+    - intros o Ho. simpl in Ho. rewrite !dom_union_L, !elem_of_union.
+      apply elem_of_union in Ho as [Ho|Ho]; [apply elem_of_union in Ho as [Ho|Ho]|].
+      + destruct (hk_restr Hk1 o Ho). tauto.
+      + destruct (hk_restr Hk2 o Ho). tauto.
+      + apply chans_of_elem in Ho as (u & Hu & Eu). apply ech_eq in Eu as [->| ->].
+        * split; [left; by apply DC|right; apply DD, Hcd; by rewrite edual_edual].
+        * split; [right; apply DD, Hcd; by rewrite edual_edual|left; rewrite edual_edual; by apply DC].
+    - intros o i i' S x S' x' fm fm' Ho E1 E2.
+      destruct (both N o _ _ Hcm Ho E1 E2) as [(A & B & C)|[(A & B & C)|[(A & B & C)|(A & B & C)]]].
+      + exact (hk_dual Hk1 o i i' S x S' x' fm fm' C A B).
+      + exact (hk_dual Hk2 o i i' S x S' x' fm fm' C A B).
+      + split; [exact (Pt o i i' S x S' x' fm fm' C A B)|]. exact (proj2 (Hct o _ _ C A B)).
+      + split.
+        * pose proof (Pt (edual o) i' i S' x' S x fm' fm ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual)) as P.
+          rewrite P. by rewrite pt_dual_dual.
+        * pose proof (mpair_sym _ _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual))) as [_ P].
+          exact P.
+    - rewrite (hc_iface _ _ _ _ _ _ _ _ _ Hm). by apply pfree_union.
+    - intros o en E. unfold hview in E. rewrite lookup_fmap in E. apply fmap_Some in E as (he & E & ->).
+      destruct (lkΞ _ _ E) as [A|A].
+      + apply (hk_cap Hk1 o). unfold hview. by rewrite lookup_fmap, A.
+      + apply (hk_cap Hk2 o). unfold hview. by rewrite lookup_fmap, A.
+    - intros o en en' Ho E1 E2. unfold hview in E1, E2. rewrite lookup_fmap in E1, E2.
+      apply fmap_Some in E1 as (he & E1 & ->). apply fmap_Some in E2 as (he' & E2 & ->).
+      destruct (both N o _ _ Hcm Ho E1 E2) as [(A & B & C)|[(A & B & C)|[(A & B & C)|(A & B & C)]]].
+      + apply (hk_tsum Hk1 o); [done|unfold hview; by rewrite lookup_fmap, A|unfold hview; by rewrite lookup_fmap, B].
+      + apply (hk_tsum Hk2 o); [done|unfold hview; by rewrite lookup_fmap, A|unfold hview; by rewrite lookup_fmap, B].
+      + exact (proj1 (Hct o _ _ C A B)).
+      + exact (proj1 (mpair_sym _ _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual)))).
+    - intros s o (e & σ & e' & He & Hst & Ho). destruct (lkq _ _ He) as [A|A].
+      + destruct (hk_redex Hk1 s o) as [en E]; [by exists e, σ, e'|]. exists en. by apply lkΞ1.
+      + destruct (hk_redex Hk2 s o) as [en E]; [by exists e, σ, e'|]. exists en. by apply lkΞ2.
+    - intros s o e σ e' en He Hst Ho E. unfold hview in E. rewrite lookup_fmap in E. apply fmap_Some in E as (he & E & ->).
+      destruct (lkq _ _ He) as [A|A].
+      + destruct (hk_redex Hk1 s o) as [en1 E1]; [by exists e, σ, e'|]. rewrite (lkΞ1 _ _ E1) in E. simplify_eq.
+        refine (hk_kind Hk1 s o e σ e' en1 A Hst Ho _). unfold hview. by rewrite lookup_fmap, E1.
+      + destruct (hk_redex Hk2 s o) as [en1 E1]; [by exists e, σ, e'|]. rewrite (lkΞ2 _ _ E1) in E. simplify_eq.
+        refine (hk_kind Hk2 s o e σ e' en1 A Hst Ho _). unfold hview. by rewrite lookup_fmap, E1.
+    - intros o i en E Hid. destruct (lkΞ _ _ E) as [B|B].
+      + destruct (hk_busy Hk1 o i en B Hid) as (e & α & e' & He & Hs). exists e, α, e'. split; [by apply lookup_union_Some_l|done].
+      + destruct (hk_busy Hk2 o i en B Hid) as (e & α & e' & He & Hs). exists e, α, e'.
+        split; [apply lookup_union_Some_r; [exact HMd|done]|done].
   Qed.
 
-  Local Ltac side1 i Hi := match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ _ _ H) as [Hi|Hi] end.
-
-  (** Every τ step of the composite. *)
-  Lemma tau_all q ev q' : erase q = pc → istep q ev q' → ev_tau ev → (erase q').1 ## chans_of (Σ1 ∪ Σ2) →
-    ∃ W', W1 ⊑ W' ∧ at_cost_P n (ev_cost κ ev) (Prel κ) (Prel κ n) W' (Σ1 ∪ Σ2) T (erase q').
+  Lemma hready_comp N : cm = Some N → hready W1 qc (Ξ1 ∪ Ξ2).
   Proof.
-    intros Hq Hst Hτ Hfr. destruct (pconn_lift _ _ _ _ Hq) as (M1 & M2 & -> & Hd & HM1 & HM2).
-    assert (q1.1 ## q2.1) as HCC by (by destruct Hc).
-    assert (∀ i e, M1 !! i = Some e → i ∈ dom M1) as D1 by (intros; by eapply elem_of_dom_2).
-    assert (∀ i e, M2 !! i = Some e → i ∈ dom M2) as D2 by (intros; by eapply elem_of_dom_2).
-    pose proof Hst as Hst0.
-    Local Ltac loc1 := eapply tau_l1; try eassumption; split; simpl; [cc_set_solver|try done].
-    Local Ltac loc2 := eapply tau_l2; try eassumption; split; simpl; [cc_set_solver|try done].
-    Local Ltac here := exists W1; split; [apply wext_refl|].
-    inversion Hst0; subst; try (by unfold ev_tau in Hτ).
-    - side1 i Hi; [loc1|loc2]; eauto.
-    - side1 i Hi; [loc1|loc2]; eauto.
-    - side1 i Hi; [loc1|loc2]; eauto.
-    - (* message *)
-      side1 i Hi; side1 j Hj.
-      + loc1; apply D1 in Hi, Hj; cc_set_solver.
-      + here. simpl. eapply tau_msg12; eassumption.
-      + here. simpl. eapply tau_msg21; eassumption.
-      + loc2; apply D2 in Hi, Hj; cc_set_solver.
-    - (* close *)
-      side1 i Hi; side1 j Hj.
-      + destruct (decide (ech o ∈ q1.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same1 M1 i j o)].
-        loc1; apply D1 in Hi, Hj; cc_set_solver.
-      + here. simpl. eapply tau_close; eassumption.
-      + here. simpl. replace (ech o) with (ech (edual o)) by apply ech_edual.
-        rewrite insert_insert_ne by (intros ->; eapply (disj_lookup_n M1 M2); eassumption).
-        eapply tau_close; try eassumption; [rewrite edual_edual; eassumption|by rewrite ech_edual].
-      + destruct (decide (ech o ∈ q2.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same2 M2 i j o)].
-        loc2; apply D2 in Hi, Hj; cc_set_solver.
-    - (* choice *)
-      side1 i Hi; side1 j Hj.
-      + loc1; apply D1 in Hi, Hj; cc_set_solver.
-      + here. simpl. eapply tau_choice12; eassumption.
-      + here. simpl. eapply tau_choice21; eassumption.
-      + loc2; apply D2 in Hi, Hj; cc_set_solver.
-    - (* link *)
-      side1 i Hi.
-      + destruct (decide (ech o1 ∈ q1.1)) as [Ho1|Ho1]; [loc1; eauto|].
-        destruct (decide (ech o2 ∈ q1.1)) as [Ho2|Ho2].
-        * simpl. eapply tau_link_own1; try eassumption. match goal with H : ech o1 ∈ _ ∪ _ ∪ _ |- _ => clear -H Ho1; cc_set_solver end.
-        * here. simpl. eapply tau_link_ext1; eassumption.
-      + destruct (decide (ech o1 ∈ q2.1)) as [Ho1|Ho1]; [loc2; eauto|].
-        destruct (decide (ech o2 ∈ q2.1)) as [Ho2|Ho2].
-        * simpl. eapply tau_link_own2; try eassumption. match goal with H : ech o1 ∈ _ ∪ _ ∪ _ |- _ => clear -H Ho1; cc_set_solver end.
-        * here. simpl. eapply tau_link_ext2; eassumption.
+    intros Hcm s o (e & σ & e' & He & Hst & Ho) Nl k en Ek Nk Nid.
+    destruct (lkq _ _ He) as [A|A].
+    - pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as H1. pose proof H1 as (_ & Hr & _).
+      assert (waits q1 s o) as W by (by exists e, σ, e').
+      destruct (Hr (waits_not_irred _ _ _ _ _ _ _ _ _ _ _ _ H1 W)) as [_ Hrd]. rewrite Hcm in Hrd.
+      destruct (lkΞ _ _ Ek) as [B|B].
+      + destruct (hk_redex (hok1 N Hcm) s o W) as [eno Eo].
+        unfold hpt. rewrite (lkΞ1 _ _ Eo). pose proof (Hrd s o W) as Hr1.
+        assert (¬ link_at q1 s) as Nl1 by (intros (e1 & os & e1' & E1 & S1); apply Nl; exists e1, os, e1'; split; [by apply lookup_union_Some_l|done]).
+        pose proof (Hr1 Nl1 k en B Nk Nid) as R. unfold hpt in R. by rewrite Eo in R.
+      + exfalso. destruct (hk_thread (hok2 N Hcm) k s en B) as [? ?]. apply (nd12 s); by eapply elem_of_dom_2.
+    - pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as H2. pose proof H2 as (_ & Hr & _).
+      assert (waits q2 s o) as W by (by exists e, σ, e').
+      destruct (Hr (waits_not_irred _ _ _ _ _ _ _ _ _ _ _ _ H2 W)) as [_ Hrd]. rewrite Hcm in Hrd.
+      destruct (lkΞ _ _ Ek) as [B|B].
+      + exfalso. destruct (hk_thread (hok1 N Hcm) k s en B) as [? ?]. apply (nd12 s); by eapply elem_of_dom_2.
+      + destruct (hk_redex (hok2 N Hcm) s o W) as [eno Eo].
+        unfold hpt. rewrite (lkΞ2 _ _ Eo). pose proof (Hrd s o W) as Hr1.
+        assert (¬ link_at q2 s) as Nl1.
+        { intros (e1 & os & e1' & E1 & S1). apply Nl. exists e1, os, e1'. split; [apply lookup_union_Some_r; [exact HMd|done]|done]. }
+        pose proof (Hr1 Nl1 k en B Nk Nid) as R. unfold hpt in R. by rewrite Eo in R.
   Qed.
-End tau.
+End held.

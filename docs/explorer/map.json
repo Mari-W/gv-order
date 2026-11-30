@@ -112,7 +112,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). They read only the restricted channels and the terms, and the steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
+   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation also reads the names of the threads, and the lock-free judgment chooses them (\\`lf_semx\\`, \\`erase\\`). In both instances and the steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
    "appliesTo": {
     "keys": [
      "prop.df",
@@ -1253,7 +1253,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the holding thread postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. The two ends of a channel have at most $N$ tickets together, so the dual end of an end with $m$ tickets has a counter of at most $N - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets at most $N$ links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] splits $N$ tickets between the two new ends. An interface end has its credit and tickets in $\\Sigma$, $o : S_x^{a,m}$, which [[p-typing|P-Term]] reads, and P-Connect asks the tickets of the two ends of each cut channel to sum to at most $N$. The [[v-rel|counters of values]] and the [[soup|lock-free process relation]] read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the holding thread postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. The two ends of a channel have at most $N$ tickets together, so the dual end of an end with $m$ tickets has a counter of at most $N - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets at most $N$ links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] splits $N$ tickets between the two new ends. An interface end has its credit and tickets in $\\Sigma$, $o : S_x^{a,m}$, which [[p-typing|P-Term]] reads, and P-Connect asks the tickets of the two ends of each cut channel to sum to at most $N$. The [[v-rel|counters of values]] and the [[p-held|held ends]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The holding thread needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "At $N = 4$ a new channel gives its ends $3$ and $1$ tickets. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets asks its credit to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -1300,10 +1300,10 @@
        ]
       },
       {
-       "file": "soup/State.v",
+       "file": "relation/Relation.v",
        "names": [
-        "sp_cap",
-        "sp_tsum"
+        "hk_cap",
+        "hk_tsum"
        ]
       }
      ],
@@ -1315,7 +1315,7 @@
       "r-new",
       "p-typing",
       "ty-ann",
-      "soup"
+      "p-held"
      ]
     },
     {
@@ -2057,7 +2057,7 @@
     {
      "id": "sr-reading",
      "title": "Reading the relations",
-     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. The relations are indexed by a consistent [[w-world|world]] $W$, whose order they read, and an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the threads of the lock-free process relation}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each lower index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. They remain safe when their ends are renamed, which the proof that two safe processes compose uses. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\kappa_L$ the same relation is read in mode $N$, with credits, tickets and the cost bound $\\varepsilon$ in its clauses. The lock-free process relation reads each thread in that mode.}",
+     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. The relations are indexed by a consistent [[w-world|world]] $W$, whose order they read, and an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each lower index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. They remain safe when their ends are renamed, which the proof that two safe processes compose uses. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\kappa_L$ the same relation is read in mode $N$, with credits, tickets and the cost bound $\\varepsilon$ in its clauses. The process relation in that mode also reads the held ends $\\Xi$ of each process.}",
      "why": "Each row says in words what one judgment of this section means. The relation proves the typing rules as follows. Each rule becomes a lemma, the compatibility lemma, which says that if the subterms are in $E$ then the term is in $E$. The fundamental theorem is the induction over a derivation that applies these lemmas. Adequacy then reads deadlock freedom off readiness. A premise of a rule is justified exactly when the compatibility lemma of the rule uses the premise.",
      "source": [
       {
@@ -2105,8 +2105,8 @@
         ]
        },
        {
-        "formula": "P \\in \\sym{th.soup}{L^{N,W}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket}",
-        "text": "each thread of $P$ is in $E[\\kappa_L]$, under one ownership map",
+        "formula": "P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Sigma;\\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}",
+        "text": "the process $P$ with held ends $\\Xi$ is safe with interface $\\Sigma$ at the bound $N$",
         "modes": [
          "lf"
         ]
@@ -2114,8 +2114,7 @@
       ]
      },
      "introduces": [
-      "Z",
-      "L"
+      "Z"
      ]
     },
     {
@@ -2481,8 +2480,8 @@
     {
      "id": "p-rel",
      "title": "The process relation",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{P^{W}_{0}\\llbracket \\Sigma \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall t' \\neq t.\\ E(t') = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{W'}(\\Sigma, P)}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket}}\\;\\textsf{P}\n\\end{array}",
-     "caption": "A [[syn-procs|process]] at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|process obligations]], in each larger world of [[w-ext]]. At index $0$ it holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause, and [[sr-reading]] says the clauses in words. Renaming the ends a process holds and restricting the dual pairs that the renaming creates in its interface preserve the relation, for a process at a primitive type without dual pairs in its interface. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is.",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{P^{W}_{0}\\llbracket \\Sigma\\inmode{lf}{;\\sym{p.xi}{\\Xi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall t' \\neq t.\\ E(t') = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{W'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Xi}_{W'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Held}{(\\mathsf{held})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.held}{\\mathsf{held}_N(P, \\Xi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{;\\Xi} \\vdash T \\rrbracket}}\\;\\textsf{P}\n\\end{array}",
+     "caption": "A [[syn-procs|process]] at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|process obligations]], in each larger world of [[w-ext]]. At index $0$ it holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause, and [[sr-reading]] says the clauses in words. Renaming the ends a process holds and restricting the dual pairs that the renaming creates in its interface preserve the relation, for a process at a primitive type without dual pairs in its interface. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance at a bound $N$ the relation also reads the [[p-held|held ends]] $\\Xi$, which give each end of $P$ the thread holding it, its end type, its credit and its tickets. The interface $\\Sigma$ is then the part of $\\Xi$ on the channels outside $C$. The process satisfies $\\mathsf{held}_N$, each thread is ready over the points of the ends it holds, and each step updates $\\Xi$ as the [[p-obls|process obligations]] say.}",
      "why": "The relation reads a process only at its interface. The semantic P-Connect is proved by an induction over the steps of both components.",
      "source": [
       {
@@ -2499,6 +2498,17 @@
        "names": [
         "Prel_gfuse"
        ]
+      },
+      {
+       "file": "relation/Relation.v",
+       "names": [
+        "MPclauses",
+        "MPbody",
+        "MPind",
+        "MPtop",
+        "hok",
+        "hready"
+       ]
       }
      ],
      "usedIn": [
@@ -2510,8 +2520,8 @@
     {
      "id": "p-obls",
      "title": "Obligations of process steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\inmodeplain{df}{\\sym{ct.DF}{\\kappa_{DF}}(ev)}\\inmode{lf}{\\sym{ct.table}{\\kappa}(ev)}},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\inmodeplain{df}{\\beta}\\inmode{lf}{\\gamma}}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2.\\ \\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\mathrm{take}} \\leq \\beta},\\ \\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma'\\,\\Theta_2},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup \\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma'\\,\\Theta_2}, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma\\,\\Theta_2} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma\\,\\Theta_2 = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}]} \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}",
-     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $W'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of internal channels, and a receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-rel|term obligations]] with the interface $\\Sigma$ in place of $\\Theta$. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$.",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{\\Xi \\longrightarrow_{ev} \\Xi'}\\quad }\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\inmodeplain{df}{\\sym{ct.DF}{\\kappa_{DF}}(ev)}\\inmode{lf}{\\sym{ct.table}{\\kappa}(ev)}},\\, W'}\\ \\Sigma\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{p.moved}{\\Theta_v \\leq \\Xi|_{\\mathsf{fends}(w)} - 1}}\\inmode{lf}{\\quad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\mathsf{send}\\,o\\,w} \\Xi'}} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\inmodeplain{df}{\\beta}\\inmode{lf}{\\gamma}}\\llbracket \\inmodeplain{df}{\\Sigma_v \\cup \\Theta_e}\\inmode{lf}{\\Theta_v} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}}\\inmode{lf}{^{a,m}}\\inmode{lf}{\\quad \\sym{p.spare}{\\mathsf{spare}_t(\\Xi \\setminus o)}\\quad \\Xi_0 = (\\sym{p.dec}{\\Xi -^{o}_{t} 1})\\sym{p.give}{[t : o : S^{m,m}_{x^{+}}]}} \\\\ \\forall \\gamma, \\Theta_2.\\ \\inmodeplain{df}{\\gamma < \\beta}\\inmode{lf}{\\gamma + \\kappa_{\\mathrm{take}} \\leq \\beta},\\ \\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma'\\,\\Theta_2},\\inmode{lf}{\\ \\sym{p.pair}{\\mathsf{pair}_N\\,\\Theta_2\\,\\Xi_0},}\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup \\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma'\\,\\Theta_2}, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2}\\inmode{lf}{;\\Xi_0\\sym{p.give}{[t : \\Theta_2]}} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\mathsf{close}\\,o} \\Xi'}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\inmodeplain{df}{\\qquad}\\inmodeplain{lf}{\\\\[2ex]} \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\inmode{lf}{\\quad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\mathsf{select}_i\\,o} \\Xi'}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\inmode{lf}{\\quad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\mathsf{branch}_i\\,o} \\Xi'}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\inmodeplain{df}{\\qquad}\\inmodeplain{lf}{\\\\[2ex]} \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\mathsf{link}\\,o_1\\,o_2} \\Xi'}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\inmode{lf}{;\\Xi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma\\,\\Theta_2} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma\\,\\Theta_2 = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}]} \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\\inmode{lf}{ \\\\\n\\sym{p.pair}{\\mathsf{pair}_N\\,\\Theta\\,\\Xi} \\iff \\forall o.\\ \\Theta(o) = S_x^{a,m} \\Rightarrow a \\leq m \\leq N \\land {} \\\\\n\\quad ((\\Xi \\cup \\Theta)(\\overline{o}) = {S'}_y^{a',m'} \\Rightarrow m + m' \\leq N \\land \\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S')}\n\\end{array}\\end{array}",
+     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $W'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of internal channels, and a receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-rel|term obligations]] with the interface $\\Sigma$ in place of $\\Theta$. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance at a bound $N$ each clause also gives the held ends $\\Xi'$ after the event by the [[p-next|update]] of the [[p-held|held ends]], and $\\Sigma$ is the part of $\\Xi$ outside $C$. A send gives its payload the entries $\\Theta_v$, each at a lower credit than in $\\Xi$ unless its end has no action left. A receive lowers each other end of the receiving thread $t$ with an action left by exactly one unit of credit, and $t$ must have that unit. The arriving ends $\\Theta_2$ keep their tickets within $N$ and dual protocols with their dual ends. Two linked ends meet the bound of E-Link, and the internal links are steps of Q-Tau.}",
      "why": "Each case says how the interface changes at a step and where the successor must be safe.",
      "source": [
       {
@@ -2529,6 +2539,25 @@
         "recv_back",
         "recv_env"
        ]
+      },
+      {
+       "file": "relation/Relation.v",
+       "names": [
+        "mq_tau",
+        "mq_send",
+        "mq_recv",
+        "mq_close",
+        "mq_select",
+        "mq_branch",
+        "mq_link",
+        "hsend_out",
+        "hrecv",
+        "hlmax",
+        "hpay",
+        "mpair",
+        "mrecv_ok",
+        "mwf"
+       ]
       }
      ],
      "usedIn": [
@@ -2536,12 +2565,54 @@
      ],
      "introduces": [
       "r"
+     ],
+     "deviations": [
+      {
+       "kind": "simplified",
+       "part": "\\Sigma",
+       "modes": [
+        "lf"
+       ],
+       "reason": "At mode $N$ the clauses read the interface as \\`hifc C Ξ\\`, the entries of $\\Xi$ on the channels outside $C$, and state its equation after the step at each mode. The map writes $\\Sigma$ and $\\Xi$ side by side, and at mode $N$ the equations follow from \\`hnext\\` and \\`hok\\`.",
+       "names": [
+        "hifc",
+        "mq_send",
+        "mq_recv"
+       ]
+      },
+      {
+       "kind": "notation",
+       "part": "\\Theta_v",
+       "modes": [
+        "lf"
+       ],
+       "reason": "\\`hsend_out\\` gives the payload environment \\`Ψout\\`, written $\\Theta_v$, and \\`mq_send\\` asks that its session types and points are those of $\\Sigma_v \\cup \\Theta_e$.",
+       "names": [
+        "hsend_out",
+        "mq_send"
+       ]
+      },
+      {
+       "kind": "notation",
+       "part": "\\Xi_0",
+       "modes": [
+        "lf"
+       ],
+       "reason": "\\`hrecv\\` builds the held ends after a receive from \\`hlmax\\`, the exact decrement $\\Xi -^{o}_{t} 1$, and the arriving entries. \\`hpay\\` is $\\mathsf{spare}_t$, and \\`mrecv_ok\\` with \\`mwf\\` and the bound on tickets is $\\mathsf{pair}_N$.",
+       "names": [
+        "hrecv",
+        "hlmax",
+        "hpay",
+        "mrecv_ok",
+        "mwf"
+       ]
+      }
      ]
     },
     {
      "id": "fu-vs",
      "title": "The two instances of the relation",
-     "caption": "$V$ and $E$ are one relation with a mode. The deadlock-free instance has no shaded part. The lock-free instance at a bound $N$ adds credits, tickets and the cost bound in the clauses of [[e-rel]], [[e-obl]] and [[v-rel]], read at the index use of $E$. A receive and a closure argument quantify once, over the values of the one relation. A creation picks session type, point, world and tickets by one existential. The [[soup|lock-free process relation]] reads each thread in the lock-free instance.",
+     "caption": "$V$ and $E$ are one relation with a mode. The deadlock-free instance has no shaded part. The lock-free instance at a bound $N$ adds credits, tickets and the cost bound in the clauses of [[e-rel]], [[e-obl]] and [[v-rel]], read at the index use of $E$. A receive and a closure argument quantify once, over the values of the one relation. A creation picks session type, point, world and tickets by one existential. The [[p-rel|process relation]] of the lock-free instance reads the [[p-held|held ends]] of each process.",
      "why": "The relation makes a stuck thread ready, and the credits bound how often the thread holding a dual end acts on other ends first. Lock freedom needs both, and one relation states both.",
      "modes": [
       "lf"
@@ -2580,17 +2651,9 @@
        "names": [
         "Em_cle"
        ]
-      },
-      {
-       "file": "soup/Soup.v",
-       "names": [
-        "Soup"
-       ]
       }
      ],
-     "usedIn": [
-      "soup"
-     ],
+     "usedIn": [],
      "table": {
       "header": [
        "",
@@ -2661,160 +2724,131 @@
      ]
     },
     {
-     "id": "soup",
-     "title": "The lock-free process relation",
-     "caption": "A process $P$ is in the lock-free process relation at the ordinal index $\\beta$ when a numbering of its threads, an ownership map $K$, session types $A$ and a world $W' \\sqsupseteq W$ fit together. Each thread is then in the [[e-rel|lock-free term relation]] at the ends $K$ gives it, at their session types in $A$, with their counters as credits and their tickets, at cost bound $\\infty$. $K$ gives each held end its owner, point, counter and tickets. $\\mathsf{wa}$ asks them to fit $P$ and $\\Sigma$, and it bounds the tickets by $N$ of the [[t-lf-counters|counters block]]. The lock-free relation replaces the [[p-rel|process relation]] by this condition on the whole configuration, and [[fu-vs]] compares the two instances of the term relation.",
-     "why": "The lock-free process relation reads each thread in the lock-free term relation over one ownership map. Lock-free adequacy reads the points and counters that $K$ records, and the bound on tickets makes the measure fall at a link.",
+     "id": "p-held",
+     "title": "Held ends",
+     "formula": "\\begin{array}{l}\n\\sym{p.xi}{\\Xi(o) = (t, S_x^{a,m})} \\qquad \\Sigma = \\{o \\mapsto S_x^{a,m} \\mid \\Xi(o) = (t, S_x^{a,m}),\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\notin C\\} \\\\[1.5ex]\n\\sym{p.held}{\\mathsf{held}_N(P, \\Xi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land (\\forall o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\Rightarrow o, \\overline{o} \\in \\mathrm{dom}\\,\\Xi) \\land {} \\\\\n\\quad \\forall o.\\ \\Xi(o) = (t, S_x^{a,m}) \\Rightarrow t \\in \\mathrm{dom}\\,E \\land a \\leq m \\leq N \\land (S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow \\exists \\ell.\\ E(t) \\xrightarrow{\\ell}) \\land {} \\\\\n\\qquad (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\Xi(\\overline{o}) = (s, {S'}_y^{a',m'}) \\Rightarrow y = \\overline{x} \\land \\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq N) \\land {} \\\\\n\\quad \\forall t, \\ell, o.\\ E(t) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}(\\ell)} \\Rightarrow \\exists S, x, a, m.\\ \\Xi(o) = (t, S_x^{a,m}) \\land \\sym{p.kind}{\\mathsf{kind}(\\ell, S)} \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Xi}_W(P)} \\iff \\forall t, \\ell, o, o'.\\ E(t) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}(\\ell)} \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(t) \\land \\Xi(o) = (t, S_x^{a,m}) \\land {} \\\\\n\\quad o' \\neq o \\land \\Xi(o') = (t, {S'}_y^{a',m'}) \\land S' \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow \\sym{w.rlt}{W \\vdash x \\prec \\overline{y}} \\\\[1.5ex]\n\\sym{p.spare}{\\mathsf{spare}_t(\\Xi)} \\iff \\forall o.\\ \\Xi(o) = (t, S_x^{a,m}) \\land S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow 1 \\leq a \\\\[1.5ex]\n\\sym{p.kind}{\\mathsf{kind}(\\mathsf{send}\\,o\\,w, S) \\iff S \\doteq \\sym{sty.send}{!(\\bar\\iota.\\ U)}.S'} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{recv}\\,o\\,w, S) \\iff S \\doteq \\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S'} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{close}\\,o, S) \\iff S \\doteq \\sym{sty.close}{\\mathsf{Close}}} \\\\\n\\sym{p.kind}{\\mathsf{kind}(\\mathsf{select}_k\\,o, S) \\iff S \\doteq \\sym{sty.plus}{\\oplus(S_1,S_2)}} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{branch}_k\\,o, S) \\iff S \\doteq \\sym{sty.with}{\\&(S_1,S_2)}} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{link}\\,o_1\\,o_2, S)}\n\\end{array}",
+     "caption": "In the lock-free instance at a bound $N$ the [[p-rel|process relation]] reads a process $P = (C, E)$ whose threads $E(t)$ have names, together with its held ends $\\Xi$. An entry $\\Xi(o) = (t, S_x^{a,m})$ gives the thread $t$ holding $o$ and the end type of $o$ with the credit $a$ and the tickets $m$ of [[t-lf-counters]]. The interface $\\Sigma$ is the part of $\\Xi$ outside $C$. The condition $\\mathsf{held}_N$ asks five things. The thread holding an end is a thread of $P$. Both ends of a restricted channel are held at dual points with dual protocols and tickets within $N$. A credit lies within its tickets and $N$. A thread holding an end with an action left can step. A session step of a thread acts on ends it holds, of the kind their protocols allow. $\\mathsf{ready}^{\\Xi}_W$ asks of a thread with a session step on $o$ and no link step that the point of $o$ lies below the dual points of the other ends it holds with an action left. The [[p-next|update]] changes $\\Xi$ at each event.",
+     "why": "Lock-free adequacy follows a pending thread $t$ waiting on $o$ through the thread holding $\\overline{o}$, which $\\Xi$ names uniquely. That thread can step by $\\mathsf{held}_N$, and its step acts on $\\overline{o}$ or on an end whose point lies below by $\\mathsf{ready}^{\\Xi}_W$. The update lowers the credit of $\\overline{o}$ at each action elsewhere, at each send of $\\overline{o}$ and at each link of $\\overline{o}$, which bounds how long $t$ waits.",
+     "breaks": "Take two threads waiting on the two ends of a channel and a third thread that loops and holds nothing. Without the step condition of $\\mathsf{held}_N$ and the kind of a step, this process satisfies the remaining clauses, and it is not lock free.",
      "modes": [
       "lf"
      ],
      "source": [
       {
-       "file": "soup/State.v",
+       "file": "relation/Relation.v",
        "names": [
-        "hold",
-        "lfstate",
-        "soup_gen",
-        "soup_consistent",
-        "kres",
-        "ctrs",
-        "kenv"
-       ]
-      },
-      {
-       "file": "soup/Soup.v",
-       "names": [
-        "soup_inv",
-        "Soup",
-        "SoupK",
-        "soup_invk"
+        "held",
+        "hview",
+        "hifc",
+        "holds",
+        "hpt",
+        "waits",
+        "link_at",
+        "skind",
+        "hok",
+        "hready",
+        "hpay"
        ]
       }
      ],
      "usedIn": [
+      "p-rel",
+      "p-obls",
       "sj-all",
-      "th-adeq"
+      "th-adeq",
+      "p-next"
      ],
-     "table": {
-      "align": "rcll",
-      "rows": [
-       {
-        "cells": [
-         {
-          "formula": "\\sym{sp.hold}{K(o) = (t, x, f, m)}"
-         }
-        ]
-       },
-       {
-        "cells": [
-         {
-          "formula": "P \\in \\sym{th.soup}{L^{N,W}_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket}"
-         },
-         {
-          "formula": "\\iff"
-         },
-         {
-          "formula": "\\sym{sp.state}{\\exists P(\\cdot), K, W'}.\\ \\sym{sp.world}{W \\sqsubseteq W'} \\land \\sym{sp.tfree}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T} \\land \\sym{sp.exists}{\\exists \\sym{sp.delta}{A : K},\\ U}.\\ \\sym{sp.own}{\\mathsf{wa}^{N}_{\\Sigma}(P, K, A)} \\land \\forall t.\\ P(t) = e \\Rightarrow"
-         },
-         {
-          "text": ""
-         }
-        ]
-       },
-       {
-        "cells": [
-         {
-          "text": ""
-         },
-         {
-          "text": ""
-         },
-         {
-          "formula": "\\quad \\sym{sp.rel}{e \\in \\sym{th.Erel}{E[\\kappa_L]^{W'}_\\beta\\llbracket \\Theta_t \\vdash U_t\\ !\\ \\infty\\rrbracket^{\\varnothing}}}"
-         },
-         {
-          "text": "the lock-free term relation at the ends of $t$"
-         }
-        ]
-       },
-       {
-        "cells": [
-         {
-          "formula": "\\sym{sp.delta}{A : K}"
-         },
-         {
-          "formula": "\\iff"
-         },
-         {
-          "formula": "\\sym{sp.delta}{\\mathrm{dom}\\,A = \\mathrm{dom}\\,K \\land (K(o) = (t, x, f, m) \\Rightarrow A(o) = S_x)}"
-         },
-         {
-          "formula": "\\sym{sp.ty}{U_t \\in \\{T, \\ast\\}}"
-         }
-        ]
-       },
-       {
-        "cells": [
-         {
-          "formula": "\\sym{sp.delta}{\\Theta_t}"
-         },
-         {
-          "text": ""
-         },
-         {
-          "text": "the entries $o : S_x^{f,m}$ for the ends that $K$ gives $t$, with $A(o) = S_x$"
-         }
-        ]
-       }
-      ]
-     },
      "deviations": [
       {
-       "kind": "merged",
-       "part": "\\Theta_t",
-       "reason": "The Rocq builds the thread environment `kenv A K t` from the session types and points of `A` and the counters and tickets of `K` (`ctrs`, `kres`). `sp_pts` gives `A` the points of `K`.",
-       "names": [
-        "kenv",
-        "sp_pts",
-        "ctrs",
-        "kres"
-       ]
-      },
-      {
        "kind": "simplified",
-       "part": "\\mathsf{wa}",
-       "reason": "$\\mathsf{wa}$ names the other conjuncts of `soup_consistent`, the fields `sp_owner` to `sp_sigcap` of `soup_gen`. Its note lists each conjunct.",
+       "part": "\\mathsf{held}_N",
+       "reason": "$\\mathsf{held}_N$ states the fields of \\`hok\\` other than \\`hk_tfree\\`, which rule P states as $\\mathsf{tfree}\\,T$. A step of a thread is \\`tstep\\`, the ends of a session label are \\`sends\\`, and a thread with a session step on $o$ is \\`waits\\`.",
        "names": [
-        "soup_consistent",
-        "soup_gen"
-       ]
-      },
-      {
-       "kind": "notation",
-       "part": "\\exists P(\\cdot), K, W'",
-       "reason": "The Rocq packs the numbered configuration, `K` and the world into one state `a : lfstate` and states `erase (s_q a) = p` in `lf_semk`. The map writes the state as the three witnesses of the relation and $P(t)$ for the thread with number $t$.",
-       "names": [
-        "lfstate",
-        "s_q",
-        "s_K",
-        "s_W",
-        "erase",
-        "lf_semk"
+        "hok",
+        "tstep",
+        "sends",
+        "waits"
        ]
       }
      ],
      "introduces": [
-      "L"
+      "t",
+      "s"
+     ]
+    },
+    {
+     "id": "p-next",
+     "title": "Held ends after an event",
+     "formula": "\\begin{array}{l}\n\\sym{p.dec}{\\delta^{X}_{t}(o) = 1 \\iff \\Xi(o) = (t, S_x^{a,m}) \\land o \\notin X \\land S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}}} \\qquad \\sym{p.dec}{\\Xi(o) = (s, S_x^{a,m}) \\Rightarrow (\\Xi -^{X}_{t} 1)(o) = (s, S_x^{a - \\delta^{X}_{t}(o),m})} \\\\\n\\sym{p.dec}{\\Xi' \\leq \\Xi -^{X}_{t} 1 \\iff \\mathrm{dom}\\,\\Xi' = \\mathrm{dom}\\,\\Xi \\land \\forall o.\\ \\Xi(o) = (s, S_x^{a,m}) \\Rightarrow \\Xi'(o) = (s, S_x^{a',m}) \\land a' + \\delta^{X}_{t}(o) \\leq a \\land (\\delta^{X}_{t}(o) = 0 \\Rightarrow a' = a)} \\\\\n\\sym{p.moved}{\\Theta \\leq \\Xi|_M - 1 \\iff \\mathrm{dom}\\,\\Theta = M \\land \\forall o \\in M.\\ \\Xi(o) = (s, S_x^{a,m}) \\Rightarrow \\Theta(o) = S_x^{a',m} \\land (a' < a \\lor S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land a' \\leq m)} \\\\\n\\sym{p.give}{o \\in \\mathrm{dom}\\,\\Theta \\Rightarrow \\Xi[t : \\Theta](o) = (t, \\Theta(o))} \\qquad \\sym{p.give}{o \\notin \\mathrm{dom}\\,\\Theta \\Rightarrow \\Xi[t : \\Theta](o) = \\Xi(o)} \\\\\n\\sym{p.nextS}{\\mathsf{next}}_{\\sym{lbl.send}{\\mathsf{send}}}((!(\\bar\\iota.\\ U).S)_x) = \\sym{p.nextS}{\\mathsf{next}}_{\\sym{lbl.recv}{\\mathsf{recv}}}((?(\\bar\\iota.\\ U).S)_x) = S_{x^{+}} \\qquad \\sym{p.nextS}{\\mathsf{next}}_{\\sym{lbl.sel}{\\mathsf{select}}_k}(\\oplus(S_1,S_2)_x) = (S_k)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_k}}} \\qquad \\sym{p.nextS}{\\mathsf{next}}_{\\sym{lbl.bra}{\\mathsf{branch}}_k}(\\&(S_1,S_2)_x) = (S_k)_{\\sym{pt.bra}{x\\cdot\\kappa_k}} \\\\[1.5ex]\n\\sym{p.next}{\\Xi \\longrightarrow_{t:\\beta} \\Xi} \\qquad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\sym{lbl.force}{\\mathsf{force}}} \\Xi' \\iff \\Xi' \\leq \\Xi -^{\\varnothing}_{t} 1} \\qquad \\sym{p.next}{\\Xi \\longrightarrow_{t:\\sym{lbl.spawn}{\\mathsf{spawn}}\\,s} \\Xi' \\iff M \\subseteq \\mathrm{dom}\\,\\Xi_t \\land \\Xi' = \\Xi[s : \\Xi|_M]} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t:\\sym{lbl.new}{\\mathsf{new}}\\,c} \\Xi' \\iff m_1 + m_2 \\leq N \\land \\Xi' = \\Xi[t : c^{+} : S_{\\pi}^{m_1,m_1},\\ c^{-} : \\overline{S}_{\\overline{\\pi}}^{m_2,m_2}]} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t:\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2} \\Xi' \\iff \\Xi(o_1) = (t, S_x^{a_1,m_1}) \\land \\Xi(o_2) = (t, {S'}_{\\overline{x}}^{a_2,m_2}) \\land S \\lesssim \\overline{S'} \\land a_1 + m_2 > N \\land a_2 + m_1 > N \\land {}} \\\\\n\\quad \\sym{p.next}{\\Xi' = (\\Xi \\setminus \\{o_1, o_2\\})[\\overline{o_1} := o_2]} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t:\\sym{lbl.close}{\\mathsf{close}}\\,o} \\Xi' \\iff o \\in \\mathrm{dom}\\,\\Xi_t \\land \\Xi_1 \\leq \\Xi -^{o}_{t} 1 \\land \\Xi' = \\Xi_1 \\setminus o} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t \\to s:\\sym{lbl.close}{\\mathsf{close}}\\,o} \\Xi' \\iff o \\in \\mathrm{dom}\\,\\Xi_t \\land \\overline{o} \\in \\mathrm{dom}\\,\\Xi_s \\land \\Xi_1 \\leq \\Xi -^{o}_{t} 1 \\land \\Xi_2 \\leq \\Xi_1 -^{\\overline{o}}_{s} 1 \\land \\Xi' = \\Xi_2 \\setminus \\{o, \\overline{o}\\}} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t:\\ell} \\Xi' \\iff \\Xi(o) = (t, S_x^{a,m}) \\land \\sym{syn.fends}{\\mathsf{fends}}(\\ell) \\subseteq \\mathrm{dom}\\,\\Xi_t \\land \\Xi_1 \\leq \\Xi -^{\\{o\\} \\cup \\sym{syn.fends}{\\mathsf{fends}}(\\ell)}_{t} 1 \\land \\Xi' = (\\Xi_1 \\setminus \\sym{syn.fends}{\\mathsf{fends}}(\\ell))[t : o : \\sym{p.nextS}{\\mathsf{next}}_{\\ell}(S_x)^{m,m}]} \\\\\n\\sym{p.next}{\\Xi \\longrightarrow_{t \\to s:\\ell} \\Xi' \\iff \\Xi(o) = (t, S_x^{a,m}) \\land \\Xi(\\overline{o}) = (s, {S'}_y^{a',m'}) \\land \\sym{syn.fends}{\\mathsf{fends}}(\\ell) \\subseteq \\mathrm{dom}\\,\\Xi_t \\land \\Xi_1 \\leq \\Xi -^{\\{o\\} \\cup \\sym{syn.fends}{\\mathsf{fends}}(\\ell)}_{t} 1 \\land {}} \\\\\n\\quad \\sym{p.next}{\\Xi_2 \\leq \\Xi_1 -^{\\overline{o}}_{s} 1 \\land \\Theta \\leq \\Xi_2|_{\\sym{syn.fends}{\\mathsf{fends}}(\\ell)} - 1 \\land \\Xi' = \\Xi_2[s : \\Theta][t : o : \\sym{p.nextS}{\\mathsf{next}}_{\\ell}(S_x)^{m,m}][s : \\overline{o} : \\sym{p.nextS}{\\mathsf{next}}_{\\overline{\\ell}}({S'}_y)^{m',m'}]}\n\\end{array}",
+     "caption": "The update $\\Xi \\longrightarrow_{ev} \\Xi'$ gives the [[p-held|held ends]] after an event. An action of $t$ on $o$ lowers the credit of each other end of $t$ with an action left by at least one, $\\Xi' \\leq \\Xi -^{X}_{t} 1$. A moved end leaves at a lower credit, and $o$ gets its tickets back as credit at its next protocol and point. A spawn hands ends of $t$ to the child $s$, a creation gives both ends to $t$, and a link removes its two ends and renames the dual end of the removed channel. In the offered cases $\\ell$ is a send, a selection or a branch on $o$. In a message between $t$ and $s$ it is a send or a selection, and $\\overline{\\ell}$ is the matching receive or branch. $\\mathsf{fends}(\\ell)$ are the ends of the payload of a send and no end otherwise.",
+     "why": "Each [[p-obls|obligation of a process step]] names the held ends of its successor through this update. The update lowers the credit of the dual end of an awaited end at each action elsewhere, at each send of that end and at each link of that end. This bounds how long a pending thread waits.",
+     "modes": [
+      "lf"
+     ],
+     "source": [
+      {
+       "file": "relation/Relation.v",
+       "names": [
+        "hdec",
+        "hlow",
+        "hmove",
+        "hown",
+        "hlinkok",
+        "kmapr",
+        "hnext",
+        "hlmax",
+        "fpred"
+       ]
+      },
+      {
+       "file": "lang/Syntax.v",
+       "names": [
+        "csub"
+       ]
+      }
+     ],
+     "usedIn": [
+      "p-obls"
+     ],
+     "deviations": [
+      {
+       "kind": "merged",
+       "part": "\\longrightarrow_{t:\\ell}",
+       "reason": "\\`hnext\\` has one case per event. The map merges the offered send, selection and branch into one line through $\\mathsf{next}_\\ell$, and the messages \\`EvSync\\` of a send and of a selection into another, with the moved ends given by \\`hmove\\`. The offered link in \\`hnext\\` only deletes its two ends, and the renaming of the map is the identity there, because the dual end of an interface end is not held.",
+       "names": [
+        "hnext",
+        "hmove"
+       ]
+      },
+      {
+       "kind": "notation",
+       "part": "\\delta^{X}_{t}",
+       "reason": "\\`hlow\\` and \\`hdec\\` state the decrement entry by entry, and \\`hlmax\\` is the exact decrement $\\Xi -^{X}_{t} 1$ through \\`fpred\\`. The map writes the condition of a lowered entry as $\\delta^{X}_{t}(o) = 1$.",
+       "names": [
+        "hlow",
+        "hdec",
+        "hlmax",
+        "fpred"
+       ]
+      }
+     ],
+     "introduces": [
+      "t",
+      "s",
+      "M",
+      "X",
+      "k",
+      "\\delta"
      ]
     },
     {
      "id": "sj-all",
      "title": "Semantic judgments",
-     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\kappa]}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G[\\kappa]^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E[\\kappa]^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\kappa]^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash[\\kappa]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\kappa]_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P[\\kappa]^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash\\inmode{lf}{^{N}}_W P : T \\iff \\sym{sp.exists-before-forall}{\\sym{sp.allR}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'} \\Rightarrow \\forall \\beta.\\ P \\in \\sym{th.soup}{L^{N,W'}_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\kappa]}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G[\\kappa]^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E[\\kappa]^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\kappa]^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash[\\kappa]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\kappa]_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P[\\kappa]^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash\\inmode{lf}{^{N}}_W P : T \\iff \\sym{sp.allR}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'} \\Rightarrow \\sym{sp.exists-before-forall}{\\exists \\sym{p.xi}{\\Xi}.\\ \\forall \\beta.\\ P \\in \\sym{th.Prel}{P^{W'}_\\beta\\llbracket\\Sigma^{\\top};\\Xi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
      "variants": {
       "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
      },
-     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. Each finite set $Y$ of points above $u$ in $W$ stands for the part ${\\vartriangle}u$ of the future $F$. \\inmode{lf}{The lock-free judgment at the bound $N$ holds at each ranked extension of $W$ and reads $P$ in the [[soup|lock-free process relation]] at each index. That relation chooses the numbering, the ownership map and the world inside. The creation choice of each channel is an existential inside O-New.}",
+     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. Each finite set $Y$ of points above $u$ in $W$ stands for the part ${\\vartriangle}u$ of the future $F$. \\inmode{lf}{The lock-free judgment at the bound $N$ holds at each ranked extension of $W$. It chooses names for the threads of $P$ and [[p-held|held ends]] $\\Xi$ once, and reads $P$ in the lock-free [[p-rel|process relation]] at each index. The interface of $\\Xi$ is $\\Sigma^{\\top}$, which puts the credit of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
      "why": "The fundamental theorems conclude the semantic judgments, and adequacy takes a semantic judgment as its premise. The judgment at a world is what makes a component reusable. It holds at each consistent extension of the world, so a component composed with another is read at an extension of the join.",
      "source": [
       {
@@ -2839,23 +2873,9 @@
        ]
       },
       {
-       "file": "soup/Soup.v",
-       "names": [
-        "lf_sem",
-        "lf_next",
-        "own_next",
-        "world_next"
-       ]
-      },
-      {
-       "file": "soup/State.v",
-       "names": [
-        "tchoice"
-       ]
-      },
-      {
        "file": "soup/LFCompose.v",
        "names": [
+        "lf_semx",
         "lf_sems"
        ]
       }
@@ -2910,7 +2930,8 @@
       {
        "file": "compat/ConnectP.v",
        "names": [
-        "sem_p_connect"
+        "sem_p_connect",
+        "sem_pm_connect"
        ]
       },
       {
@@ -2924,6 +2945,12 @@
        "names": [
         "lf_p_term",
         "lf_p_connect"
+       ]
+      },
+      {
+       "file": "compat/PTermLF5.v",
+       "names": [
+        "pm_term_lf"
        ]
       }
      ],
@@ -2969,7 +2996,7 @@
      "id": "th-adeq",
      "title": "Adequacy",
      "formula": "\\begin{array}{l}\\sym{th.adequacy-h}{\\begin{array}{l}\\sym{w.acyc}{\\mathsf{cons}}\\,W \\land \\varnothing \\mathrel{\\sym{sj.sw}{\\vDash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-sems-adequacy}{\\begin{array}{l}\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\land \\varnothing \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}^{N}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. The measure is the rank of the awaited point and the counter of the [[soup|lock-free process relation]].}",
+     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. For a thread waiting on an end $o$ the measure is the credit of $\\overline{o}$ in the [[p-held|held ends]] $\\Xi$, and the rank is the point of $o$.}",
      "why": "Adequacy connects the relation with the safety property. In a stuck process each thread is ready, so each offered end lies below the dual points of the ends its thread keeps. A minimal offered point then has its dual end offered too, and the two threads can step.",
      "source": [
       {
@@ -2986,9 +3013,10 @@
        ]
       },
       {
-       "file": "soup/LFAdequacy.v",
+       "file": "lockfree/PAdequacy.v",
        "names": [
-        "lf_adequacy"
+        "plf_adequacy",
+        "plf_thread_progress"
        ]
       },
       {
@@ -8582,17 +8610,17 @@
      ]
     },
     {
-     "file": "soup/LFAdequacy.v",
+     "file": "lockfree/PAdequacy.v",
      "names": [
-      "lf_adequacy"
+      "plf_adequacy"
      ]
     }
    ]
   },
   "lfi.measure": {
    "title": "The measure, rank of the awaited end",
-   "meaning": "A pending thread $t$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run, and then by the counter of $\\overline{o}$.",
-   "why": "The thread holding $\\overline{o}$ either acts or waits on an end whose point lies below, so the rank falls along each chain of waits. Within one rank the counter of $\\overline{o}$ falls at each step of that thread on other ends, at each send of $\\overline{o}$ and at each link. A spawn passes $\\overline{o}$ to the child at its counter, and the administrative steps of a thread and its children terminate, so this happens finitely often between two decrements.",
+   "meaning": "A pending thread $t$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the credit of $\\overline{o}$ in the held ends $\\Xi$.",
+   "why": "The thread holding $\\overline{o}$ can step, and its step acts on $\\overline{o}$ or on an end whose point lies below, so the rank falls along each chain of waits. Within one rank the credit of $\\overline{o}$ falls at each action of that thread on other ends, at each send of $\\overline{o}$ and at each link of $\\overline{o}$. A spawn passes $\\overline{o}$ to the child at its credit, and the administrative steps terminate, so this happens finitely often between two decrements.",
    "breaks": "Without ranks a chain of waits could descend forever along an infinite chain of points.",
    "example": "A thread waiting on $c$ at $\\rho$ with $\\varrho(\\rho) = \\omega$.",
    "signature": "\\varrho(x) \\in \\mathsf{Ord}",
@@ -8603,27 +8631,27 @@
     },
     {
      "name": "x",
-     "meaning": "its point, recorded in the ownership map"
+     "meaning": "its point, recorded in $\\Xi$"
     }
    ],
    "source": [
     {
-     "file": "soup/LFAdequacy.v",
+     "file": "lockfree/PAdequacy.v",
      "names": [
-      "we",
-      "lf_rank",
-      "lf_adequacy"
+      "wt",
+      "hcr",
+      "plf_adequacy"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$x$ is the point of $o$ that `we` reads from the ownership map.",
+     "reason": "\\`wt\\` relates the pending thread to the thread holding $\\overline{o}$, and \\`hcr\\` reads the credit of $\\overline{o}$ from the held ends of the run.",
      "names": [
-      "we",
-      "lf_rank",
-      "lf_adequacy"
+      "wt",
+      "hcr",
+      "plf_adequacy"
      ]
     }
    ]
@@ -14360,7 +14388,7 @@
   "P-Step": {
    "title": "P-Step",
    "meaning": "Each step $P \\xrightarrow{ev} P'$ meets $\\mathsf{Pobl}_{ev}$.",
-   "why": "The obligations read the event and the result, and no thread number. \\inmode{lf}{Thread numbers matter only to the lock-free process relation, which records the thread holding each end.}",
+   "why": "The obligations read the event and the result. \\inmode{lf}{Thread names matter only to the lock-free instance, whose held ends record the thread holding each end.}",
    "breaks": "Nothing. It is a definition.",
    "example": "A message between two threads meets Q-Tau.",
    "signature": "\\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\mathsf{Pobl}_{ev}(P')",
@@ -14991,63 +15019,6 @@
     }
    ]
   },
-  "sp.state": {
-   "title": "Witnesses $P(\\cdot)$, $K$, $W'$",
-   "meaning": "A numbering of the threads of $P$, written $P(t)$ for the thread with number $t$, an ownership map $K$ and the world $W'$ of the run so far, chosen at each index.",
-   "why": "Ranks and counters of the termination measure are read off $K$.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$P(0) = e$, $K(c^{+}) = (0, x, 2, 3)$ and $W' = W$.",
-   "signature": "\\exists P(\\cdot) : \\mathbb{N} \\rightharpoonup \\mathsf{Expr},\\ K \\in \\mathsf{Own},\\ W' \\in \\mathsf{World}",
-   "args": [
-    {
-     "name": "P(\\cdot)",
-     "meaning": "the numbering of the threads of $P$"
-    },
-    {
-     "name": "K",
-     "meaning": "the ownership map"
-    },
-    {
-     "name": "W'",
-     "meaning": "the world of the run so far"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "lfstate"
-     ]
-    }
-   ]
-  },
-  "sp.world": {
-   "title": "$W \\sqsubseteq W'$",
-   "meaning": "The world $W'$ of the process extends the ranked world $W$ the relation is read at.",
-   "why": "A process may start at an extension of $W$, and a creation grows $W'$ along a run. Composition reads the second component at the ranked world the first one starts at, so the fresh bases of the two never collide.",
-   "breaks": "Asking $W' = W$ would make each component start at the world of the composite, which only a common ranked world of both sides provides.",
-   "example": "$W' = W \\oplus (a, \\varrho_a)$ after one creation at the fresh base $a$.",
-   "signature": "W \\sqsubseteq W'",
-   "args": [
-    {
-     "name": "W",
-     "meaning": "the ranked world the relation is read at"
-    },
-    {
-     "name": "W'",
-     "meaning": "the world of the process"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "Soup",
-      "soup_inv_mono"
-     ]
-    }
-   ]
-  },
   "sp.allR": {
    "title": "$\\forall W' \\sqsupseteq W$",
    "meaning": "The judgment holds at each ranked extension $W'$ of the world $W$.",
@@ -15084,137 +15055,10 @@
     }
    ]
   },
-  "sp.hold": {
-   "title": "$K(o) = (t, x, f, m)$",
-   "meaning": "The holding thread $t$, point $x$, counter $f$ and tickets $m$ of a held end $o$.",
-   "why": "One map records the data the measure and the invariant on tickets read.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$K(a) = (0, \\rho, 2, 3)$.",
-   "signature": "K : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N} \\times \\sym{type.Point}{\\mathsf{Point}} \\times \\mathbb{N} \\times \\mathbb{N}",
-   "args": [
-    {
-     "name": "t, x, f, m",
-     "meaning": "holding thread, point, counter and tickets"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "hold"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "renamed",
-     "reason": "$K$ maps an end to a record `hold` of thread, point, counter and tickets, shown as a tuple in $\\mathbb{N} \\times \\mathsf{Point} \\times \\mathbb{N} \\times \\mathbb{N}$.",
-     "names": [
-      "hold"
-     ]
-    }
-   ]
-  },
-  "sp.exists": {
-   "title": "Chosen per level",
-   "meaning": "$\\exists \\Delta : K,\\ U$, the annotations of the held ends and the result type of each thread, chosen at each index.",
-   "why": "O-New and F-New choose the session type of a new channel in separate existentials, so the protocols in $\\Phi$ are not determined by $A$.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$\\Delta(c^{+}) = (\\mathsf{Close}_x, \\mathsf{Close}^{2,3})$ and $U_0 = T$.",
-   "signature": "\\exists \\Delta : K,\\ U : \\mathbb{N} \\to \\sym{type.Ty}{\\mathsf{Ty}}",
-   "args": [
-    {
-     "name": "\\Delta",
-     "meaning": "the annotations of the held ends"
-    },
-    {
-     "name": "U",
-     "meaning": "the result type of each thread"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "Soup"
-     ]
-    }
-   ]
-  },
-  "sp.tfree": {
-   "title": "$\\mathsf{tfree}\\,T$",
-   "meaning": "The result type holds no end.",
-   "why": "A main thread returning an end would leave the thread holding the dual end waiting.",
-   "breaks": "$\\mathsf{main}$ returning an end.",
-   "example": "$\\mathsf{tfree}\\,\\ast$.",
-   "signature": "\\mathsf{tfree}\\,T",
-   "args": [
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "sp_tfree"
-     ]
-    }
-   ]
-  },
-  "sp.rel": {
-   "title": "Each thread in the lock-free term relation, part $E$",
-   "meaning": "$\\forall t.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Theta_t \\vdash U_t\\ !\\ \\infty\\rrbracket^{\\varnothing}$, where $\\Theta_t$ has the entries $o : S_x^{f,m}$ for the ends that $K$ gives $t$, with $A(o) = S_x$.",
-   "why": "The per-thread relation at $\\kappa_L$ excludes divergence by free steps and infinite chains of spawns.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$P(0) \\in E[\\kappa_L]^{W'}_\\beta\\llbracket \\Theta_0 \\vdash T\\ !\\ \\infty\\rrbracket^{\\varnothing}$.",
-   "signature": "\\forall t, e.\\ P(t) = e \\Rightarrow e \\in E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Theta_t \\vdash U_t\\ !\\ \\infty \\rrbracket^{\\varnothing}",
-   "args": [
-    {
-     "name": "t",
-     "meaning": "a thread"
-    },
-    {
-     "name": "\\Theta_t",
-     "meaning": "the ends held by $t$ with their session types, points, counters as credits and tickets"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "sp_rel"
-     ]
-    }
-   ]
-  },
-  "sp.ty": {
-   "title": "$U_t \\in \\{T, \\ast\\}$",
-   "meaning": "Each thread returns at $T$ or at $\\ast$.",
-   "why": "A thread that returns has a value in $V$ at $U_t$, and for $U_t \\in \\{T, \\ast\\}$ with $\\mathsf{tfree}\\,T$ that value holds no end, which the termination argument uses.",
-   "breaks": "Without it, a finished thread could still hold an end.",
-   "example": "$\\mathsf{main}$ at $T$, spawned threads at $\\ast$.",
-   "signature": "U_t \\in \\{T, \\ast\\}",
-   "args": [
-    {
-     "name": "t",
-     "meaning": "a thread"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "sp_ty"
-     ]
-    }
-   ]
-  },
   "sp.lfsem": {
    "title": "$\\Sigma \\Vvdash\\inmode{lf}{^{N}}_W P : T$",
-   "meaning": "$\\forall W' \\sqsupseteq W.\\ \\mathsf{ranked}\\,W' \\Rightarrow \\forall \\beta.\\ P \\in L^{N,W'}_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket$, at each ranked extension $W'$ of the world $W$ and each ordinal index $\\beta$.",
-   "why": "The lock-free process relation alone suffices, and absence of divergence by free steps of the lock-free process relation gives what a process conjunct would.",
+   "meaning": "$\\forall W' \\sqsupseteq W.\\ \\mathsf{ranked}\\,W' \\Rightarrow \\exists \\Xi.\\ \\forall \\beta.\\ P \\in P^{W'}_\\beta\\llbracket\\Sigma^{\\top};\\Xi \\vdash T\\rrbracket$, at each ranked extension $W'$ of the world $W$ and each ordinal index $\\beta$, where $\\Sigma^{\\top}$ puts the credit of each end of $\\Sigma$ at its tickets.",
+   "why": "The process relation of the lock-free instance with its held ends suffices, and its clauses give lock freedom at a closed process.",
    "breaks": "Nothing. It is a definition.",
    "example": "The lock-free fundamental theorem concludes this judgment.",
    "signature": "\\Sigma \\Vvdash\\inmode{lf}{^{N}}_{W} P : T",
@@ -15242,14 +15086,9 @@
    ],
    "source": [
     {
-     "file": "soup/Soup.v",
-     "names": [
-      "lf_sem"
-     ]
-    },
-    {
      "file": "soup/LFCompose.v",
      "names": [
+      "lf_semx",
       "lf_sems"
      ]
     }
@@ -15257,122 +15096,43 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The Rocq reads `lf_sem` at each ranked world, with the notation $\\Sigma \\Vvdash^{N}_W P : T$. The map writes it out and keeps $\\Sigma \\Vvdash^{N}_W P : T$ for `lf_sems`, the judgment at each ranked extension. `lf_sems` reads `lf_semk`, the judgment at the annotations `iann` of the interface, which the map writes into $\\Sigma$.",
+     "reason": "\\`lf_sems\\` reads \\`lf_semx\\` at each ranked Rocq world that models $W$. \\`lf_semx\\` chooses a configuration with thread names whose erasure is $P$. Its held ends have the interface \\`tkmenv (tenv_ofk η Σ)\\` at the tickets \\`η\\`, which the map writes $\\Sigma^{\\top}$.",
      "names": [
-      "lf_sem",
-      "lf_sems"
+      "lf_sems",
+      "lf_semx",
+      "erase",
+      "hifc"
      ]
     }
    ]
   },
   "sp.exists-before-forall": {
-   "title": "$\\forall \\beta$ before the witnesses",
-   "meaning": "The bound $N$ is a parameter of the judgment, and the numbering, the ownership map and the world of the lock-free process relation are ordinary existentials at each ordinal index $\\beta$. The creation of a channel chooses its position, facts and tickets inside O-New.",
-   "why": "The relation holds at each ordinal of a universe above the space of creation choices. The existential property, proved from excluded middle and choice, turns $\\forall \\beta.\\ \\exists$ into $\\exists.\\ \\forall \\beta$, so along a run each choice holds at each index.",
+   "title": "$\\exists \\Xi$ before $\\forall \\beta$",
+   "meaning": "The names of the threads and the held ends $\\Xi$ are chosen once, before the ordinal index $\\beta$. The creation of a channel chooses its position, facts and tickets inside O-New and in the update of the held ends.",
+   "why": "P-Term and P-Connect build one $\\Xi$ for the indices. Along a run, lock-free adequacy picks the held ends of the successor at each index with the existential property, proved from excluded middle and choice.",
    "breaks": "At the finite indices alone the existential property fails for an infinite space of choices, the example $\\exists n.\\ \\triangleright^{n}\\bot$ of transfinite step indexing.",
-   "example": "$\\forall \\beta.\\ P \\in L^{N,W'}_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket$ for the fixed bound $N$.",
-   "signature": "\\exists N \\in \\mathbb{N}.\\ \\forall \\beta.\\ \\exists P(\\cdot), K, W'.\\ \\ldots",
+   "signature": "\\exists \\Xi.\\ \\forall \\beta.\\ \\ldots",
    "args": [
-    {
-     "name": "N",
-     "meaning": "the bound on the tickets of a channel, $N \\in \\mathbb{N} \\cup \\{\\infty\\}$"
-    },
     {
      "name": "\\beta",
      "meaning": "an ordinal index"
     },
     {
-     "name": "P(\\cdot), K, W'",
-     "meaning": "the witnesses of the lock-free process relation"
+     "name": "\\Xi",
+     "meaning": "the held ends"
     }
    ],
    "source": [
+    {
+     "file": "soup/LFCompose.v",
+     "names": [
+      "lf_semx"
+     ]
+    },
     {
      "file": "relation/ExProp.v",
      "names": [
       "exist_prop"
-     ]
-    },
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "lf_sem"
-     ]
-    }
-   ]
-  },
-  "sp.own": {
-   "title": "Well annotated, $\\mathsf{wa}^{N}_{\\Sigma}(P, K, A)$",
-   "meaning": "The session types $A$ fit the numbered process $P$, the ownership map $K$ and the interface $\\Sigma$. Each held end belongs to a thread of $P$ and is restricted in $P$ or listed in $\\Sigma$. Both ends of a restricted channel are held. Their entries in $A$ have dual points, and their session types $S$ and $S'$ satisfy $\\overline{S} \\lesssim S'$. Their tickets sum to at most $N$. Each counter is finite and at most its tickets, and the tickets are at most $N$. An end of $\\Sigma$ has its entry of $\\Sigma$ in $A$ and at most the tickets of that entry.",
-   "why": "Lock-free adequacy reads the thread holding an end, its point and its counter from $K$, and concludes that the dual end of a restricted end is held by some thread at a dual session type.",
-   "breaks": "Without it a thread could wait on an end whose dual end no thread holds, and the chain of waits in the proof of adequacy would break off.",
-   "example": "Two threads closing $c^{+}$ and $c^{-}$, each holding one end, with $C = \\{c\\}$.",
-   "signature": "\\mathsf{wa}^{N}_{\\Sigma} : \\mathsf{Proc} \\times \\mathsf{Own} \\times (\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}) \\to \\mathsf{Prop}",
-   "args": [
-    {
-     "name": "N",
-     "meaning": "the bound on the tickets of a channel"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface"
-    },
-    {
-     "name": "P, K",
-     "meaning": "the numbered process and the ownership map"
-    },
-    {
-     "name": "A",
-     "meaning": "the session types and points of the held ends"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "soup_consistent",
-      "sp_owner",
-      "sp_closed",
-      "sp_pair",
-      "sp_sdual",
-      "sp_pdual",
-      "sp_sig",
-      "sp_fin",
-      "sp_cap",
-      "sp_tsum",
-      "sp_sigcap"
-     ]
-    },
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "soup_inv",
-      "soup_invk"
-     ]
-    },
-    {
-     "file": "types/Types.v",
-     "names": [
-      "khalf"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "renamed",
-     "reason": "$\\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts`, which $A : K$ states.",
-     "names": [
-      "soup_consistent"
-     ]
-    },
-    {
-     "kind": "notation",
-     "reason": "The map reads `soup_invk`, which bounds the tickets of an interface end by the tickets of its entry of $\\Sigma$, as `SoupK` and `lf_sems` do. `soup_inv` and `lf_sem` fix the bound to $\\lfloor N/2 \\rfloor$ by `khalf`.",
-     "names": [
-      "soup_invk",
-      "SoupK",
-      "soup_inv",
-      "khalf"
      ]
     }
    ]
@@ -15839,7 +15599,6 @@
      "file": "soup/LFCompose.v",
      "names": [
       "lf_p_connect",
-      "lf_soup_connect",
       "join_models",
       "lf_connect_adequacy"
      ]
@@ -15849,13 +15608,19 @@
      "names": [
       "cs_split_lock_free"
      ]
+    },
+    {
+     "file": "compat/ConnectP.v",
+     "names": [
+      "sem_pm_connect"
+     ]
     }
    ]
   },
   "th.lf-p-term": {
    "title": "P-Term in the lock-free judgment",
    "meaning": "A thread that meets the premises of P-Term at a finite $N$ satisfies $\\Sigma \\Vvdash\\inmode{lf}{^{N}}_W (C_0, \\{t\\}) : T$.",
-   "why": "It is P-Term read in the lock-free process relation. The relation of the thread at each ranked world comes from the fundamental theorem at $\\kappa_L$ at ranked worlds.",
+   "why": "It is P-Term read in the lock-free process relation with its held ends. The relation of the thread at each ranked world comes from the fundamental theorem at $\\kappa_L$ at ranked worlds.",
    "breaks": "Nothing. It is a theorem.",
    "example": "One thread closing its end $c^{+}$.",
    "signature": "N \\in \\mathbb{N} \\land \\mathsf{world\\_wf}\\,W \\land \\mathsf{pterm}_N(\\Sigma, C_0, t, T) \\Rightarrow \\Sigma \\Vvdash\\inmode{lf}{^{N}}_W (C_0, \\{t\\}) : T",
@@ -15894,6 +15659,12 @@
      "file": "static/Fundamental.v",
      "names": [
       "live_fundamental_ranked"
+     ]
+    },
+    {
+     "file": "compat/PTermLF5.v",
+     "names": [
+      "pm_term_lf"
      ]
     }
    ],
@@ -16139,54 +15910,6 @@
     }
    ]
   },
-  "th.soup": {
-   "title": "The lock-free process relation $L^{N,W}_{\\beta}$",
-   "meaning": "$P \\in L^{N,W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$ holds when there are a numbering of the threads of $P$, an ownership map $K$ and a world $W' \\sqsupseteq W$ that fit $P$ and $\\Sigma$. Each thread is then in the lock-free term relation at the ordinal index $\\beta$ at the ends $K$ gives it.Ownership, points, counters and tickets are those that $K$ records.",
-   "why": "The lock-free judgment reads $P$ in this relation at each index, and the existential property gives one numbering, map and world for each index.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "The state of two threads closing $c^{+}$ and $c^{-}$.",
-   "signature": "L^{N,W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket \\subseteq \\mathsf{Proc}",
-   "args": [
-    {
-     "name": "N",
-     "meaning": "\\inmode{lf}{the bound on the tickets of a channel, a natural number for lock freedom}"
-    },
-    {
-     "name": "W",
-     "meaning": "a ranked world, which the world of each process extends"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the ordinal index"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface of the process"
-    },
-    {
-     "name": "T",
-     "meaning": "the result type of the main thread"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "Soup",
-      "lf_sem"
-     ]
-    },
-    {
-     "file": "soup/SoupRun.v",
-     "names": [
-      "lfsoup_step",
-      "lfsoup_step_all",
-      "lfsoup_run",
-      "lfsoup_isteps"
-     ]
-    }
-   ]
-  },
   "th.conn": {
    "title": "$\\mathsf{conn}$",
    "meaning": "The side conditions of P-Connect, with $\\Sigma_D$ the dual ends of $\\Sigma_C$ dual up to $\\approx$ at dual points.",
@@ -16342,6 +16065,12 @@
       "lf_sems_adequacy",
       "lf_connect_adequacy",
       "join_models"
+     ]
+    },
+    {
+     "file": "lockfree/PAdequacy.v",
+     "names": [
+      "plf_adequacy"
      ]
     }
    ],
@@ -17087,57 +16816,6 @@
    "title": "$\\mathsf{Ord}$",
    "meaning": "The ordinal indices of the relation.",
    "def": "sr-ord"
-  },
-  "type.LFState": {
-   "title": "$\\mathsf{LFState}$",
-   "meaning": "The states of the lock-free process relation.",
-   "def": "soup"
-  },
-  "sp.delta": {
-   "title": "Session types $A : K$",
-   "meaning": "$A$ gives each end $o$ with $K(o) = (t, x, f, m)$ a session type $S$ at the point $x$, $A(o) = S_x$. $\\Theta_t$ has the entries $o : S_x^{f,m}$ for the ends that $K$ gives $t$.",
-   "why": "The one relation reads each held end with its session type, point, counter and tickets. $A$ holds the first two and $K$ the last two.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$K(c^{+}) = (0, x, 2, 3)$ and $A(c^{+}) = \\mathsf{Close}_x$ give the entry $c^{+} : \\mathsf{Close}_x^{2,3}$ of $\\Theta_0$.",
-   "signature": "A : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}",
-   "args": [
-    {
-     "name": "K",
-     "meaning": "the ownership map"
-    },
-    {
-     "name": "t",
-     "meaning": "a thread"
-    }
-   ],
-   "source": [
-    {
-     "file": "soup/State.v",
-     "names": [
-      "soup_gen",
-      "sp_pts",
-      "kenv",
-      "kres",
-      "ctrs"
-     ]
-    },
-    {
-     "file": "soup/Soup.v",
-     "names": [
-      "Soup"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "merged",
-     "reason": "The Rocq builds $\\Theta_t$ as `kenv A K t` from the session types and points of `A` and the counters and tickets of `K`. `sp_pts` gives `A` the domain and the points of `K`.",
-     "names": [
-      "kenv",
-      "sp_pts"
-     ]
-    }
-   ]
   },
   "new.wf": {
    "title": "$\\mathsf{wf}$ of a relation",
@@ -17915,6 +17593,322 @@
      "names": [
       "frame",
       "fill_frame"
+     ]
+    }
+   ]
+  },
+  "p.pair": {
+   "title": "$\\mathsf{pair}_N\\,\\Theta\\,\\Xi$",
+   "meaning": "Each arriving end of $\\Theta$ has its credit within its tickets and its tickets within $N$. If its dual end is held or arrives too, the tickets of the two ends sum to at most $N$ and their protocols are dual up to annotations.",
+   "why": "The two ends of a channel keep the bound on tickets that E-New sets, so a later link of the channel meets the bound of E-Link and the held ends after the receive satisfy $\\mathsf{held}_N$.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "mrecv_ok",
+      "mpair",
+      "mwf"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq states $\\mathsf{pair}_N$ as \\`mrecv_ok\\` through \\`mpair\\`, with the bound on credits \\`mwf\\` and the bound on tickets as further conjuncts of \\`mq_recv\\`.",
+     "names": [
+      "mrecv_ok",
+      "mpair",
+      "mwf"
+     ]
+    }
+   ]
+  },
+  "p.xi": {
+   "title": "Held ends $\\Xi$",
+   "meaning": "A finite map from ends to entries $(t, S_x^{a,m})$, the thread $t$ holding the end and its end type with credit $a$ and tickets $m$. Its part outside the restricted channels $C$ is the interface $\\Sigma$.",
+   "why": "One map names the thread holding each end, so lock-free adequacy finds the thread holding the dual end of an awaited end and reads its credit.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "held",
+      "hview",
+      "hifc"
+     ]
+    }
+   ],
+   "signature": "\\Xi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N} \\times \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}} \\times \\mathbb{N} \\times \\mathbb{N}",
+   "args": [
+    {
+     "name": "t",
+     "meaning": "the thread holding the end"
+    },
+    {
+     "name": "S_x^{a,m}",
+     "meaning": "the end type with its credit and tickets"
+    }
+   ]
+  },
+  "p.held": {
+   "title": "$\\mathsf{held}_N(P, \\Xi)$",
+   "meaning": "The condition P-Held of the held ends of $P$ at the bound $N$, the fields of \\`hok\\`.",
+   "why": "Lock-free adequacy reads from it that the dual end of an awaited end is held, that the thread holding it can step and that the step fits the waiting one.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hok",
+      "hk_thread",
+      "hk_restr",
+      "hk_dual",
+      "hk_ifc",
+      "hk_cap",
+      "hk_tsum",
+      "hk_redex",
+      "hk_kind",
+      "hk_busy"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{held}_N$ is \\`hok\\`, whose fields are \\`hk_thread\\` to \\`hk_busy\\`.",
+     "names": [
+      "hok",
+      "hk_thread",
+      "hk_restr",
+      "hk_dual",
+      "hk_ifc",
+      "hk_cap",
+      "hk_tsum",
+      "hk_redex",
+      "hk_kind",
+      "hk_busy"
+     ]
+    }
+   ]
+  },
+  "P-Held": {
+   "title": "P-Held",
+   "meaning": "$\\mathsf{tfree}\\,T \\land \\mathsf{held}_N(P, \\Xi)$, in the lock-free instance only.",
+   "why": "It is the consistency of the held ends, asked at each index as the other clauses are.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "MPclauses",
+      "hok"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$(\\mathsf{held})$ labels the third clause of \\`MPclauses\\`.",
+     "names": [
+      "MPclauses"
+     ]
+    }
+   ]
+  },
+  "p.hready": {
+   "title": "$\\mathsf{ready}^{\\Xi}_W(P)$",
+   "meaning": "Each thread with a session step on $o$ and no link step has the point of $o$ below the dual point of each other end it holds with an action left.",
+   "why": "It is the readiness of a term for each thread of the process, read over the held ends, and it makes the chain of waits in lock-free adequacy descend in the world.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hready"
+     ]
+    }
+   ]
+  },
+  "p.spare": {
+   "title": "$\\mathsf{spare}_t(\\Xi)$",
+   "meaning": "Each end that $t$ holds with an action left has credit at least one.",
+   "why": "A receive lowers the other ends of the receiving thread by one unit, which needs that unit. Without the condition a receive by a thread at credit zero would have no successor, the clause would hold vacuously, and the matching internal message would fail Q-Tau.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hpay",
+      "mq_recv"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{spare}_t$ is \\`hpay\\`, and Q-Recv asks it as the conjunct of \\`mq_recv\\` that a decrement exists.",
+     "names": [
+      "hpay",
+      "mq_recv"
+     ]
+    }
+   ]
+  },
+  "p.kind": {
+   "title": "$\\mathsf{kind}(\\ell, S)$",
+   "meaning": "A send acts on a protocol $!(\\bar\\iota.\\ U).S'$, a receive on $?(\\bar\\iota.\\ U).S'$, a close on $\\mathsf{Close}$, a selection on $\\oplus$ and a branch on $\\&$, each up to unfolding. A link acts on each protocol.",
+   "why": "The step of the thread holding a dual end then fits the waiting step.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "skind"
+     ]
+    }
+   ]
+  },
+  "p.dec": {
+   "title": "$\\Xi -^{X}_{t} 1$",
+   "meaning": "The decrement of thread $t$ outside the ends $X$. Each end of $t$ outside $X$ with an action left loses one unit of credit in $\\Xi -^{X}_{t} 1$ and at least one in $\\Xi' \\leq \\Xi -^{X}_{t} 1$. The other entries stay.",
+   "why": "It is the lowering $\\Theta - 1$ of the term relation, read over the held ends of one thread.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hlow",
+      "hdec",
+      "hlmax"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\Xi' \\leq \\Xi -^{X}_{t} 1$ is \\`hlow\\` with \\`hdec\\`, $\\Xi -^{X}_{t} 1$ is \\`hlmax\\`, and $S \\doteq \\mathsf{Skip}$ is \\`idle\\`.",
+     "names": [
+      "hlow",
+      "hdec",
+      "hlmax",
+      "idle"
+     ]
+    }
+   ]
+  },
+  "p.moved": {
+   "title": "$\\Theta \\leq \\Xi|_M - 1$",
+   "meaning": "The entries $\\Theta$ of the moved ends $M$. Each has the end type of its entry in $\\Xi$, at a lower credit when it has an action left and at a credit within its tickets otherwise.",
+   "why": "A moved end loses one unit of credit, as the payload premise of E-Send asks, so an end cannot move between threads forever.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hmove",
+      "hsend_out"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The moved entries are \\`hmove\\` in a message and \\`hsend_out\\` in an offered send. $\\mathsf{fends}$ is \\`fends\\` and $S \\doteq \\mathsf{Skip}$ is \\`idle\\`.",
+     "names": [
+      "hmove",
+      "hsend_out",
+      "fends",
+      "idle"
+     ]
+    }
+   ]
+  },
+  "p.give": {
+   "title": "$\\Xi[t : \\Theta]$",
+   "meaning": "$\\Xi$ with each end of $\\Theta$ held by $t$ at its entry in $\\Theta$.",
+   "why": "A receive, a creation, a spawn and the reset of an acted end change entries this way.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hrecv",
+      "hown",
+      "hnext"
+     ]
+    }
+   ]
+  },
+  "p.next": {
+   "title": "$\\Xi \\longrightarrow_{ev} \\Xi'$",
+   "meaning": "The held ends after the event $ev$, by cases on the event. A $\\beta$ step changes nothing, a force decrements its thread, and a spawn hands ends to the child. A creation adds both ends, and a link removes its ends and renames. A channel action decrements, resets the acted end and moves the payload.",
+   "why": "Each obligation of a process step names the held ends of its successor through this update.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hnext",
+      "hlow",
+      "hmove",
+      "hown",
+      "hlinkok",
+      "kmapr"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "The map writes an event by its threads and its label, $t:\\ell$ for a step of one thread and $t \\to s:\\ell$ for a message between two threads. `hnext` matches the events `EvSolo`, `EvOffer` and `EvSync`.",
+     "names": [
+      "hnext",
+      "EvSolo",
+      "EvOffer",
+      "EvSync"
+     ]
+    }
+   ]
+  },
+  "p.ends": {
+   "title": "$\\mathsf{ends}(\\ell)$",
+   "meaning": "The ends a session label $\\ell$ acts on, both ends for a link.",
+   "why": "A thread with a session step on $o$ waits on $o$, and $\\mathsf{held}_N$ asks that it holds $o$.",
+   "source": [
+    {
+     "file": "relation/Readiness.v",
+     "names": [
+      "sends"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{ends}(\\ell)$ is \\`sends\\`.",
+     "names": [
+      "sends"
+     ]
+    }
+   ]
+  },
+  "p.nextS": {
+   "title": "$\\mathsf{next}_\\ell(S_x)$",
+   "meaning": "The protocol and point of an end after the action $\\ell$ on that end. A send or a receive moves to $S_{x^{+}}$, a selection to the chosen protocol at the dual point of the field, and a branch to the chosen protocol at the field.",
+   "why": "An action resets its end to its tickets at this protocol and point, as O-Send to O-Branch do.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hnext"
+     ]
+    },
+    {
+     "file": "types/Points.v",
+     "names": [
+      "sel_pt",
+      "bra_pt"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "\\`hnext\\` writes the protocol and point of each case inline, with \\`sel_pt\\` and \\`bra_pt\\`.",
+     "names": [
+      "hnext",
+      "sel_pt",
+      "bra_pt"
      ]
     }
    ]

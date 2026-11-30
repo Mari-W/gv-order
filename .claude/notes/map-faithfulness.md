@@ -1,6 +1,6 @@
 # Faithfulness of the map
 
-Generated from docs/explorer/map.json at 8af02e19 by map-faithfulness.py. Do not edit by hand.
+Generated from docs/explorer/map.json at 88f0ae7f by map-faithfulness.py. Do not edit by hand.
 
 check.sh confirms that every cited Rocq name exists. No tool compares a formula with the statement it cites. The formulas are checked by hand. The differences below are the recorded ones.
 
@@ -9,8 +9,8 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 | other | 1 |
 | simplified | 13 |
 | merged | 13 |
-| renamed | 53 |
-| notation | 73 |
+| renamed | 56 |
+| notation | 74 |
 
 ## Statements with no Rocq counterpart (other, 1)
 
@@ -48,7 +48,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note E-New.pos** (`e_new`, `e_new_fld`). The two constructors e_new and e_new_fld are the two cases of the triple.
 - **note sp.delta** (`kenv`, `sp_pts`). The Rocq builds $\Theta_t$ as `kenv A K t` from the session types and points of `A` and the counters and tickets of `K`. `sp_pts` gives `A` the domain and the points of `K`.
 
-## Renamed (renamed, 53)
+## Renamed (renamed, 56)
 
 - **block ty-payload** (`payload_at`). The Rocq function `payload_at m T x` takes the number $n$ of binders as its argument $m$. The map writes $T[x\cdot\bar\iota]$, as the paper does, and keeps $m$ for tickets.
 - **block w-wf** (`sacyc`). $\mathsf{cons}$ is `sacyc`. A world is consistent exactly when its order has no cycle.
@@ -103,8 +103,11 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **note sp.own** (`soup_consistent`). $\mathsf{wa}$ names the conjuncts of `soup_consistent` other than `sp_pts`, which $A : K$ states.
 - **note new.wf** (`new_ok`). $\mathsf{wf}$ is `well_founded` of the Rocq standard library, which `new_ok` applies to `new_step C`.
 - **note sem.frames** (`frame`, `fill_frame`). The constructors `FAppL`, `FAppR`, `FPairL`, `FPairR`, `FLetU`, `FLetP`, `FInj`, `FCase` and `FOp` of `frame` are written as terms with a hole, and `fill_frame f e` as $f[e]$.
+- **note p.hop** (`mhop`). The Rocq calls $\mathsf{hop}$ `mhop`.
+- **note p.pair** (`mext`, `mrecv_ok`, `mpair`, `mwf`). The Rocq calls $\mathsf{pair}_N$ `mext` at a send and `mrecv_ok` at a receive, both through `mpair`, and states the bound on views as `mwf`.
+- **note p.relink** (`mixfit`, `mtau_env`). The Rocq calls $\mathsf{relink}_N$ `mixfit`, and `mtau_env` applies it at a mixed link.
 
-## Notation (notation, 73)
+## Notation (notation, 74)
 
 - **block syn-terms** (`Var`, `Lam`, `LetP`, `Case`, `Box`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box.
 - **block syn-let** (`ELet`). Derived form. Syntax.v defines `ELet e1 e2` as `LetP (Pair e1 EUnit) (LetU (Var 0) (rename S e2))`, the pair elimination and unit elimination shown.
@@ -126,6 +129,7 @@ check.sh confirms that every cited Rocq name exists. No tool compares a formula 
 - **block r-new** (`acyc_new`, `cons_open`, `cbridge`). The Rocq bundles the premises as `acyc_new W Γ C`, which is $\mathsf{acyc}_{\bar\iota}(C) \land \mathsf{conserv}_{\Gamma}(\bar\iota, C)$, and `new_ok N W Γ C`, which adds $\mathsf{rankable}_{\Gamma}(\bar\iota, C)$ at a finite bound as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\mathsf{conserv}_{\Gamma}(\bar\iota, C)$ at one base, as [[r-ex]] states. The field case has no such premise in the Rocq, and $\mathsf{acyc}_{\cdot}(\varnothing)$ and $\mathsf{conserv}_{\Gamma}(\cdot, \varnothing)$ hold.
 - **block t-subs** (`e_contract`). The Rocq names variables by de Bruijn indices. The map names them as the paper does, $w$ and $w'$, and the self variable $f$ of a box. The Rocq contraction renames the index $1$ to $0$.
 - **block e-obl** (`mtick`, `fspare`). $\Theta - 1$ is `mtick`, which lowers each counter by one with truncation at 0, after `fspare` asked each end with $S \not\doteq \mathsf{Skip}$ for a counter of at least 1. The end acted on is reset to its tickets by an insert of `(fm.2, fm.2)`.
+- **block rd** (`ready_t`, `ready_p`). The Rocq states term readiness as one implication, $\mathsf{stable}\,t \Rightarrow (O = \varnothing \Rightarrow t \in \mathsf{Val}) \land (\mathsf{link}\,t \lor \mathsf{below})$, and process readiness likewise. The rules RT-Step to RT-Below and RP-Step to RP-Above split each implication into its cases and are equivalent to the implication.
 - **block soup** (`lfstate`, `s_q`, `s_K`, `s_W`, `erase`, `lf_semk`). The Rocq packs the numbered configuration, `K` and the world into one state `a : lfstate` and states `erase (s_q a) = p` in `lf_semk`. The map writes the state as the three witnesses of the relation and $P(t)$ for the thread with number $t$.
 - **block th-compose** (`conn`, `sem_p_connect_sw`). The Rocq states P-Connect with a second interface $\Sigma_D$ and asks in `conn` that $\Sigma_D$ has the domain of $\Sigma_C$ with dual types up to $\approx$. The map writes this interface as $\overline{\Sigma_C}$.
 - **block alg-annot** (`aexpr`). The Rocq names the opened variable by its de Bruijn index, `AOpen i U t`, and the map writes $w$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both modes, at $\infty$ in the deadlock-free one.

@@ -11,7 +11,7 @@
     o1‾, and the interface keeps o2 at its own type. O-Link and Q-Link
     ask the two types dual up to ≈ only. *)
 
-From GV Require Export compat.Rename.
+From GV Require Export compat.Rename relation.MTeq.
 
 (** ** Environments up to ≈ *)
 
@@ -512,3 +512,13 @@ Theorem Prel_conv κ n W Σ Σ' T p :
 Proof.
   intros H Hp. by eapply Prel_conv_lvl.
 Qed.
+
+(** ** P along ≈ at mode None
+
+    At mode None P reads the protocols of its interface up to ≈
+    ([Prel_conv]). At mode [Some N] V reads the annotations of a
+    protocol, and the held ends carry exact entries, so there is no
+    transport. *)
+Lemma Pm_none_conv κ n W Ξ Ξ' T q :
+  senv_eqv (mproj (hifc q.1 Ξ)) (mproj (hifc q.1 Ξ')) → Pm κ None n W Ξ T q → Pm κ None n W Ξ' T q.
+Proof. intros H HP. apply Pm_none_rel. apply Pm_none_rel in HP. by eapply Prel_conv. Qed.

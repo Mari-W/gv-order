@@ -8,7 +8,7 @@
     the sender's. A link joins the dual ends of its two ends, which are
     related again. *)
 
-From GV Require Export soup.OwnFacts compat.Blind static.PointSubst.
+From GV Require Export soup.OwnFacts compat.Blind static.PointSubst relation.MTeq.
 
 (** ** Up to annotations *)
 
@@ -83,38 +83,3 @@ Proof.
   eexists _, _. split_and!; [|done|done]. by rewrite unfoldS_unview, Hs.
 Qed.
 
-(** The two ends of a channel hold protocols P and P′ with dual P ⊑ P′.
-    What one end sends, the other receives at a credit no higher. *)
-Lemma pdual_snd P0 P0' m T P m' T' P' :
-  ssub (dual P0) P0' → unfoldS P0 = SSeq (SSnd m T) P → unfoldS P0' = SSeq (SRcv m' T') P' →
-  m' = m ∧ crT T T' ∧ ssub (dual P) P'.
-Proof.
-  intros Hd Hu Hu'.
-  assert (unfoldS (dual P0) = SSeq (SRcv m T) (dual P)) as Hdu by (by rewrite <-dual_unfoldS, Hu).
-  destruct (ssub_unfold_rcv _ _ _ _ _ Hd Hdu) as (T'' & P'' & Hu'' & HT & HP).
-  rewrite Hu' in Hu''. simplify_eq. done.
-Qed.
-
-Lemma pdual_plus P0 P0' P1 P2 P1' P2' :
-  ssub (dual P0) P0' → unfoldS P0 = SPlus P1 P2 → unfoldS P0' = SWith P1' P2' →
-  ssub (dual P1) P1' ∧ ssub (dual P2) P2'.
-Proof.
-  intros Hd Hu Hu'.
-  assert (unfoldS (dual P0) = SWith (dual P1) (dual P2)) as Hdu by (by rewrite <-dual_unfoldS, Hu).
-  destruct (ssub_unfold_with _ _ _ _ Hd Hdu) as (R1 & R2 & Hu'' & H1 & H2).
-  rewrite Hu' in Hu''. simplify_eq. done.
-Qed.
-
-Lemma pdual_sym P P' : ssub (dual P) P' → ssub (dual P') P.
-Proof. intros H. apply ssub_dual in H. by rewrite dual_involutive in H. Qed.
-
-(** The two ends of a link, P ⊑ dual P′. *)
-Lemma plink_sym P P' : ssub P (dual P') → ssub P' (dual P).
-Proof. intros H. apply ssub_dual in H. by rewrite dual_involutive in H. Qed.
-
-Lemma pdual_link P1 P2 R1 R2 :
-  ssub P1 (dual P2) → ssub (dual P1) R1 → ssub (dual P2) R2 → ssub (dual R1) R2.
-Proof.
-  intros H12 H1 H2. apply pdual_sym in H1.
-  eapply ssub_trans; [exact H1|]. by eapply ssub_trans.
-Qed.

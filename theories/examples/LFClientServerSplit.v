@@ -169,6 +169,9 @@ Proof.
   apply (lf_p_term EM W_cli 6 (khalf (Some 6)) ΣC ∅ ∅ t_cli TUnit c).
   - apply W_side_wf.
   - constructor.
+  - intros o Ho. unfold ΣC in *. rewrite dom_insert_L, dom_singleton_L in *.
+    apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
+      rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
   - intros; apply fhalf_le.
@@ -190,6 +193,9 @@ Proof.
   apply (lf_p_term EM W_srv 6 (khalf (Some 6)) (senv_dual ΣC) ∅ ∅ t_srv TUnit c).
   - apply W_side_wf.
   - constructor.
+  - rewrite senv_dual_ΣC. intros o Ho. rewrite dom_insert_L, dom_singleton_L in *.
+    apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
+      rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
   - intros; apply fhalf_le.

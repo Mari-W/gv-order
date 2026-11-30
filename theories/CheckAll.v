@@ -11,7 +11,7 @@ From GV Require Import compat.ConnectP compat.PTerm static.Fundamental static.Fu
 From GV Require Import examples.GuardEx examples.LFClose examples.LFCycle examples.LFFreshBetween.
 From GV Require Import examples.LFFreshMany examples.LFClientServer examples.LFClientServerSplit examples.LFFactoryEx examples.LFGrowRing.
 From GV Require Import examples.LFController soup.SoupRun soup.SoupTau soup.LFAdequacy.
-From GV Require Import soup.LFCompose soup.LFTyped lockfree.FairRun.
+From GV Require Import soup.LFCompose soup.LFTyped lockfree.FairRun lockfree.PAdequacy compat.PTermLF5.
 From GV Require Import examples.SemBranch examples.BranchExt examples.PointReuse static.Inversion relation.Ord relation.ExProp relation.Ranks examples.LFLink compat.Redex static.PointSubst.
 From GV Require Import examples.SinstStuck static.Sinst examples.SharedRoots static.Hiding examples.GenNew.
 From GV Require Import soup.LFConnectN examples.Ring.
@@ -20,7 +20,7 @@ From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
-From GV Require Import examples.LFSemSpin.
+From GV Require Import examples.LFSemSpin examples.LFFlagPair.
 From GV Require Import algorithmic.Decide.
 
 (** types/Points.v *)
@@ -171,9 +171,17 @@ Print Assumptions soup_no_free_divergence.
 (** soup/LFAdequacy.v *)
 Print Assumptions lf_adequacy.
 Print Assumptions lf_thread_progress.
+(** lockfree/PAdequacy.v *)
+Print Assumptions plf_adequacy.
+Print Assumptions plf_thread_progress.
+(** compat/PTermLF*.v *)
+Print Assumptions sem_pm_term_lf.
+Print Assumptions pm_term_lf.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
+Print Assumptions lf_soup_term.
 Print Assumptions lf_p_connect.
+Print Assumptions lf_p_term_gen.
 Print Assumptions join_models.
 Print Assumptions lf_sems_adequacy.
 Print Assumptions lf_connect_adequacy.
@@ -412,3 +420,6 @@ Print Assumptions chk_det.
 Print Assumptions syn_dec.
 Print Assumptions chk_dec.
 Print Assumptions typed_annot_dec.
+(** examples/LFFlagPair.v *)
+Print Assumptions fp_closed_P.
+Print Assumptions fp_closed_lock_free.

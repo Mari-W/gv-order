@@ -90,110 +90,252 @@ Proof. intros H. split; (eapply ole_trans; [|exact H]); apply oadd_mono_r; lia. 
 Lemma sync_lt κ j n : ole (oadd j (c_give κ + c_take κ)) n → olt j n.
 Proof. apply oadd_lt. pose proof (c_take_pos κ). lia. Qed.
 
-Definition ConnL (κ : ctable) (j : Ix) (W : world) (T : ty) : Prop :=
-  ∀ Σ1 ΣC Σ2 ΣD p1 p2, Prel κ j W (Σ1 ∪ ΣC) T p1 → Prel κ j W (Σ2 ∪ ΣD) TUnit p2 →
-    conn Σ1 ΣC p1.1 Σ2 ΣD p2.1 → Prel κ j W (Σ1 ∪ Σ2) T (pconn p1 p2 (chans_of ΣC)).
+
+(** ** The cut over held ends
+
+    The composite of q1 = (C1, M1) and q2 = (C2, M2) over the cut K is
+    [qconn q1 q2 K] = (C1 ∪ C2 ∪ K, M1 ∪ M2), the thread maps disjoint,
+    and its held ends are Ξ1 ∪ Ξ2. [hconn] splits the interface of each
+    side into its own part and the cut part (as [conn]), and at mode
+    [Some N] the two entries of every cut channel make a pair ([hcut]). *)
+
+Definition hcut (N : fuel) (K : gset chan) (Ξ1 Ξ2 : held) : Prop :=
+  ∀ o he he', ech o ∈ K → Ξ1 !! o = Some he → Ξ2 !! edual o = Some he' → mpair N he.2 he'.2.
+
+Definition qconn (q1 q2 : config) (K : gset chan) : config := (q1.1 ∪ q2.1 ∪ K, q1.2 ∪ q2.2).
+
+Definition hconn (cm : option fuel) (Ξ1 : held) (q1 : config) (Ξ2 : held) (q2 : config)
+    (Σ1 ΣC Σ2 ΣD : senv) : Prop :=
+  mproj (hifc q1.1 Ξ1) = Σ1 ∪ ΣC ∧ mproj (hifc q2.1 Ξ2) = Σ2 ∪ ΣD ∧ q1.2 ##ₘ q2.2 ∧
+  conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 ∧ cnt cm (λ N, hcut N (chans_of ΣC) Ξ1 Ξ2).
+
+Section hconn_facts.
+  Context (cm : option fuel) (Ξ1 Ξ2 : held) (q1 q2 : config) (Σ1 ΣC Σ2 ΣD : senv).
+  Context (H : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD).
+
+  Lemma hc_E1 : mproj (hifc q1.1 Ξ1) = Σ1 ∪ ΣC.
+  Proof. by destruct H. Qed.
+  Lemma hc_E2 : mproj (hifc q2.1 Ξ2) = Σ2 ∪ ΣD.
+  Proof. by destruct H as (_ & ? & _). Qed.
+  Lemma hc_M : q1.2 ##ₘ q2.2.
+  Proof. by destruct H as (_ & _ & ? & _). Qed.
+  Lemma hc_conn : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1.
+  Proof. by destruct H as (_ & _ & _ & ? & _). Qed.
+  Lemma hc_cut : cnt cm (λ N, hcut N (chans_of ΣC) Ξ1 Ξ2).
+  Proof. by destruct H as (_ & _ & _ & _ & ?). Qed.
+
+  Lemma hc_look1 o : (Σ1 ∪ ΣC) !! o = if decide (ech o ∈ q1.1) then None else hfst Ξ1 !! o.
+  Proof. by rewrite <-hc_E1, lookup_mproj_hifc. Qed.
+  Lemma hc_look2 o : (Σ2 ∪ ΣD) !! o = if decide (ech o ∈ q2.1) then None else hfst Ξ2 !! o.
+  Proof. by rewrite <-hc_E2, lookup_mproj_hifc. Qed.
+
+  (** Every held end of a side is on a restricted channel of that side or
+      in its interface. *)
+  Lemma hc_dom1 o : o ∈ dom Ξ1 → ech o ∈ q1.1 ∨ o ∈ dom (Σ1 ∪ ΣC).
+  Proof.
+    intros Ho. destruct (decide (ech o ∈ q1.1)) as [|Nc]; [by left|right].
+    rewrite <-hc_E1, dom_mproj. apply dom_hifc. by split.
+  Qed.
+  Lemma hc_dom2 o : o ∈ dom Ξ2 → ech o ∈ q2.1 ∨ o ∈ dom (Σ2 ∪ ΣD).
+  Proof.
+    intros Ho. destruct (decide (ech o ∈ q2.1)) as [|Nc]; [by left|right].
+    rewrite <-hc_E2, dom_mproj. apply dom_hifc. by split.
+  Qed.
+  Lemma hc_sub1 o : o ∈ dom (Σ1 ∪ ΣC) → o ∈ dom Ξ1 ∧ ech o ∉ q1.1.
+  Proof. rewrite <-hc_E1, dom_mproj, dom_hifc. tauto. Qed.
+  Lemma hc_sub2 o : o ∈ dom (Σ2 ∪ ΣD) → o ∈ dom Ξ2 ∧ ech o ∉ q2.1.
+  Proof. rewrite <-hc_E2, dom_mproj, dom_hifc. tauto. Qed.
+
+  Lemma hc_KD : chans_of ΣD = chans_of ΣC.
+  Proof. destruct hc_conn. by apply cut_dual_chans. Qed.
+
+  (** The channels of each side. *)
+  Lemma hc_ch1 o : o ∈ dom Ξ1 → ech o ∈ q1.1 ∨ ech o ∈ chans_of Σ1 ∨ ech o ∈ chans_of ΣC.
+  Proof.
+    intros Ho. destruct (hc_dom1 o Ho) as [|Hd]; [by left|right].
+    rewrite dom_union_L, elem_of_union in Hd. destruct Hd as [A|A]; [left|right]; by apply elem_of_chans_of.
+  Qed.
+  Lemma hc_ch2 o : o ∈ dom Ξ2 → ech o ∈ q2.1 ∨ ech o ∈ chans_of Σ2 ∨ ech o ∈ chans_of ΣC.
+  Proof.
+    intros Ho. destruct (hc_dom2 o Ho) as [|Hd]; [by left|right].
+    rewrite dom_union_L, elem_of_union in Hd. destruct Hd as [A|A]; [left|right]; [|rewrite <-hc_KD]; by apply elem_of_chans_of.
+  Qed.
+
+  Lemma hc_disj : dom Ξ1 ## dom Ξ2.
+  Proof.
+    intros o Ho1 Ho2. pose proof hc_conn as [Hd1 Hd2 [Hcd _] Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
+    destruct (hc_ch1 o Ho1) as [A|[A|A]], (hc_ch2 o Ho2) as [B|[B|B]].
+    - by apply (HCC (ech o)).
+    - apply (HC1 (ech o) A). set_solver.
+    - apply (HC1 (ech o) A). set_solver.
+    - apply (HC2 (ech o) B). set_solver.
+    - by apply (H12 (ech o)).
+    - by apply (H1C (ech o)).
+    - apply (HC2 (ech o) B). set_solver.
+    - by apply (H2C (ech o)).
+    - destruct (hc_dom1 o Ho1) as [Hc|Hd]; [apply (HC1 (ech o) Hc); set_solver|].
+      destruct (hc_dom2 o Ho2) as [Hc|Hd']; [apply (HC2 (ech o) Hc); set_solver|].
+      rewrite dom_union_L, elem_of_union in Hd, Hd'.
+      destruct Hd as [Hd|Hd], Hd' as [Hd'|Hd'].
+      + apply (H12 (ech o)); by apply elem_of_chans_of.
+      + apply (H1C (ech o)); [by apply elem_of_chans_of|]. rewrite <-hc_KD. by apply elem_of_chans_of.
+      + apply (H2C (ech o)); [by apply elem_of_chans_of|by apply elem_of_chans_of].
+      + apply (HfC o); [done|]. by apply Hcd.
+  Qed.
+
+  (** The interface of the composite. *)
+  Lemma hc_iface : mproj (hifc (qconn q1 q2 (chans_of ΣC)).1 (Ξ1 ∪ Ξ2)) = Σ1 ∪ Σ2.
+  Proof.
+    pose proof hc_conn as [Hd1 Hd2 [Hcd _] Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
+    pose proof hc_KD as HKD.
+    apply map_eq. intros o. rewrite lookup_mproj_hifc. simpl.
+    assert (∀ o, o ∈ dom Σ1 → ech o ∉ q1.1 ∪ q2.1 ∪ chans_of ΣC ∧ o ∉ dom Σ2) as F1.
+    { intros u Hu. apply elem_of_chans_of in Hu as Hc. split; [set_solver|]. intros Hu2.
+      apply (H12 (ech u)); [done|by apply elem_of_chans_of]. }
+    assert (∀ o, o ∈ dom Σ2 → ech o ∉ q1.1 ∪ q2.1 ∪ chans_of ΣC ∧ o ∉ dom Σ1) as F2.
+    { intros u Hu. apply elem_of_chans_of in Hu as Hc. split; [set_solver|]. intros Hu1.
+      apply (H12 (ech u)); [by apply elem_of_chans_of|done]. }
+    rewrite lookup_hfst, lookup_union.
+    destruct (Ξ1 !! o) as [he1|] eqn:E1, (Ξ2 !! o) as [he2|] eqn:E2.
+    - exfalso. apply (hc_disj o); by eapply elem_of_dom_2.
+    - simpl. pose proof (hc_look1 o) as L. rewrite lookup_hfst, E1 in L. simpl in L.
+      destruct (decide (ech o ∈ q1.1 ∪ q2.1 ∪ chans_of ΣC)) as [Hc|Hc].
+      + symmetry. apply lookup_union_None. split.
+        * apply not_elem_of_dom. intros A. by apply (proj1 (F1 o A)).
+        * apply not_elem_of_dom. intros A. by apply (proj1 (F2 o A)).
+      + destruct (decide (ech o ∈ q1.1)) as [Hc1|Hc1]; [exfalso; apply Hc; set_solver|].
+        apply lookup_union_Some_raw in L as [L|[L0 L]].
+        * symmetry. by apply lookup_union_Some_l.
+        * exfalso. apply Hc. apply elem_of_union_r. apply elem_of_chans_of. by eapply elem_of_dom_2.
+    - simpl. pose proof (hc_look2 o) as L. rewrite lookup_hfst, E2 in L. simpl in L.
+      destruct (decide (ech o ∈ q1.1 ∪ q2.1 ∪ chans_of ΣC)) as [Hc|Hc].
+      + symmetry. apply lookup_union_None. split.
+        * apply not_elem_of_dom. intros A. by apply (proj1 (F1 o A)).
+        * apply not_elem_of_dom. intros A. by apply (proj1 (F2 o A)).
+      + destruct (decide (ech o ∈ q2.1)) as [Hc2|Hc2]; [exfalso; apply Hc; set_solver|].
+        apply lookup_union_Some_raw in L as [L|[L0 L]].
+        * symmetry. apply lookup_union_Some_raw. right. split; [|done].
+          apply not_elem_of_dom. intros A. by apply (proj2 (F2 o (elem_of_dom_2 _ _ _ L))).
+        * exfalso. apply Hc. apply elem_of_union_r. rewrite <-HKD. apply elem_of_chans_of. by eapply elem_of_dom_2.
+    - simpl. destruct (decide (ech o ∈ q1.1 ∪ q2.1 ∪ chans_of ΣC)); symmetry; apply lookup_union_None; split; apply not_elem_of_dom; intros A.
+      + apply not_elem_of_dom in E1. apply E1, (proj1 (hc_sub1 o ltac:(rewrite dom_union_L; set_solver))).
+      + apply not_elem_of_dom in E2. apply E2, (proj1 (hc_sub2 o ltac:(rewrite dom_union_L; set_solver))).
+      + apply not_elem_of_dom in E1. apply E1, (proj1 (hc_sub1 o ltac:(rewrite dom_union_L; set_solver))).
+      + apply not_elem_of_dom in E2. apply E2, (proj1 (hc_sub2 o ltac:(rewrite dom_union_L; set_solver))).
+  Qed.
+
+  Lemma hc_erase : erase (qconn q1 q2 (chans_of ΣC)) = pconn (erase q1) (erase q2) (chans_of ΣC).
+  Proof. unfold erase, pconn, qconn. simpl. by rewrite soup_union by exact hc_M. Qed.
+End hconn_facts.
+
+Lemma hcut_sym N K Ξ1 Ξ2 : hcut N K Ξ1 Ξ2 → hcut N K Ξ2 Ξ1.
+Proof.
+  intros H o he he' Ho E1 E2. apply mpair_sym. apply (H (edual o) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
+Qed.
+
+Lemma hconn_sym cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD →
+  hconn cm Ξ2 q2 Ξ1 q1 Σ2 ΣD Σ1 ΣC.
+Proof.
+  intros H. pose proof (hc_KD _ _ _ _ _ _ _ _ _ H) as HKD. destruct H as (E1 & E2 & HM & Hc & Hk).
+  split_and!; [done|done|by apply map_disjoint_sym|by apply conn_sym|]. rewrite HKD.
+  destruct cm; [|done]. by apply hcut_sym.
+Qed.
+
+(** P-Connect at level j. *)
+Definition MConnL (κ : ctable) (cm : option fuel) (j : Ix) (W : world) (T : ty) : Prop :=
+  ∀ Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD, Pm κ cm j W Ξ1 T q1 → Pm κ cm j W Ξ2 TUnit q2 →
+    hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm j W (Ξ1 ∪ Ξ2) T (qconn q1 q2 (chans_of ΣC)).
+
+(** A component fused and its held ends, at a mode. *)
+Definition fz (cm : option fuel) (Ξ : held) (T : ty) (q : config) (h : cend → cend) (D : gset chan)
+    (q' : config) (Ξ' : held) : Prop :=
+  fside D (mproj (hifc q.1 Ξ)) T (erase q) ∧ qfuse h D (mproj (hifc q.1 Ξ)) q q' ∧ hfz cm h D Ξ ∧
+  hcrel cm q'.1 (gren h Ξ) Ξ'.
 
 (** One constructor with named premises, as [sth] (compat/PTerm.v). A
     [Record] does not parse here, because the typing notation
     Θ ; Γ ; Δ ⊢ … makes ';' a term token. *)
-Inductive cctx (κ : ctable) (n : Ix) (W1 : world) (T : ty) (X1 X2 : prel)
-    (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : proc) : Prop :=
+Inductive cctx (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel)
+    (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config) : Prop :=
   | CCtx
       (cc_Hn : olt ozero n)
       (cc_HT : tfree T)
-      (cc_Hc : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1)
-      (cc_H1 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T q1)
-      (cc_H2 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) TUnit q2)
-      (cc_LW : ∀ j W', olt j n → ConnL κ j W' T)
-      (cc_X1P : ∀ W Σ T p, X1 W Σ T p → Prel κ n W Σ T p)
-      (cc_X2P : ∀ W Σ T p, X2 W Σ T p → Prel κ n W Σ T p)
-      (cc_HP1 : ∀ h D, fuse_ok h D (Σ1 ∪ ΣC) q1 →
-        Prel κ n W1 (sdrop D (kren h (Σ1 ∪ ΣC))) T (pfuse h D q1))
-      (cc_HP2 : ∀ h D, fuse_ok h D (Σ2 ∪ ΣD) q2 →
-        Prel κ n W1 (sdrop D (kren h (Σ2 ∪ ΣD))) TUnit (pfuse h D q2))
-      (cc_G1W0 : ∀ W' p1' Σa h Σ1' ΣC' Σ2' ΣD' p2', W1 ⊑ W' → X1 W' Σa T p1' → fuse_ok h ∅ Σa p1' →
-        sdrop ∅ (kren h Σa) = Σ1' ∪ ΣC' → Prel κ n W' (Σ2' ∪ ΣD') TUnit p2' →
-        conn Σ1' ΣC' (pfuse h ∅ p1').1 Σ2' ΣD' p2'.1 →
-        Prel κ n W' (Σ1' ∪ Σ2') T (pconn (pfuse h ∅ p1') p2' (chans_of ΣC')))
-      (cc_G2W0 : ∀ W' p2' Σb h Σ1' ΣC' Σ2' ΣD' h1 D1, W1 ⊑ W' → X2 W' Σb TUnit p2' → fuse_ok h ∅ Σb p2' →
-        sdrop ∅ (kren h Σb) = Σ2' ∪ ΣD' → fuse_ok h1 D1 (Σ1 ∪ ΣC) q1 →
-        sdrop D1 (kren h1 (Σ1 ∪ ΣC)) = Σ1' ∪ ΣC' →
-        conn Σ1' ΣC' (pfuse h1 D1 q1).1 Σ2' ΣD' (pfuse h ∅ p2').1 →
-        Prel κ n W' (Σ1' ∪ Σ2') T (pconn (pfuse h1 D1 q1) (pfuse h ∅ p2') (chans_of ΣC'))).
+      (cc_Hm : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD)
+      (cc_H1 : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X1 W1 Ξ1 T q1)
+      (cc_H2 : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X2 W1 Ξ2 TUnit q2)
+      (cc_LW : ∀ j W', olt j n → MConnL κ cm j W' T)
+      (cc_X1P : ∀ W Ξ T q, X1 W Ξ T q → Pm κ cm n W Ξ T q)
+      (cc_X2P : ∀ W Ξ T q, X2 W Ξ T q → Pm κ cm n W Ξ T q)
+      (cc_HP1 : ∀ h D q' Ξ', fz cm Ξ1 T q1 h D q' Ξ' → Pm κ cm n W1 Ξ' T q')
+      (cc_HP2 : ∀ h D q' Ξ', fz cm Ξ2 TUnit q2 h D q' Ξ' → Pm κ cm n W1 Ξ' TUnit q')
+      (cc_G1W : ∀ W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X1 W' Ξa T qa →
+        fz cm Ξa T qa h ∅ q1' Ξ1' → Pm κ cm n W' Ξ2' TUnit q2' →
+        hconn cm Ξ1' q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+        Pm κ cm n W' (Ξ1' ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')))
+      (cc_G2W : ∀ W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X2 W' Ξb TUnit qb →
+        fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (gren h1 Ξ1) →
+        hconn cm (gren h1 Ξ1) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+        Pm κ cm n W' (gren h1 Ξ1 ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC'))).
 
 Section cctx_proj.
-  Context κ n W1 T X1 X2 Σ1 ΣC Σ2 ΣD q1 q2 (H : cctx κ n W1 T X1 X2 Σ1 ΣC Σ2 ΣD q1 q2).
+  Context κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 (H : cctx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2).
   Lemma cc_Hn : olt ozero n.
   Proof. by destruct H. Qed.
   Lemma cc_HT : tfree T.
   Proof. by destruct H. Qed.
+  Lemma cc_Hm : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD.
+  Proof. by destruct H. Qed.
   Lemma cc_Hc : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1.
+  Proof. apply (hc_conn cm Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD), cc_Hm. Qed.
+  Lemma cc_H1 : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X1 W1 Ξ1 T q1.
   Proof. by destruct H. Qed.
-  Lemma cc_H1 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X1 W1 (Σ1 ∪ ΣC) T q1.
+  Lemma cc_H2 : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X2 W1 Ξ2 TUnit q2.
   Proof. by destruct H. Qed.
-  Lemma cc_H2 : Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) X2 W1 (Σ2 ∪ ΣD) TUnit q2.
+  Lemma cc_LW : ∀ j W', olt j n → MConnL κ cm j W' T.
   Proof. by destruct H. Qed.
-  Lemma cc_LW : ∀ j W', olt j n → ConnL κ j W' T.
-  Proof. by destruct H. Qed.
-  Lemma cc_L : ∀ j, olt j n → ConnL κ j W1 T.
+  Lemma cc_L : ∀ j, olt j n → MConnL κ cm j W1 T.
   Proof. intros j Hj. by apply cc_LW. Qed.
-  Lemma cc_X1P : ∀ W Σ T p, X1 W Σ T p → Prel κ n W Σ T p.
+  Lemma cc_X1P : ∀ W Ξ T q, X1 W Ξ T q → Pm κ cm n W Ξ T q.
   Proof. by destruct H. Qed.
-  Lemma cc_X2P : ∀ W Σ T p, X2 W Σ T p → Prel κ n W Σ T p.
+  Lemma cc_X2P : ∀ W Ξ T q, X2 W Ξ T q → Pm κ cm n W Ξ T q.
   Proof. by destruct H. Qed.
-  Lemma cc_HP1 : ∀ h D, fuse_ok h D (Σ1 ∪ ΣC) q1 →
-    Prel κ n W1 (sdrop D (kren h (Σ1 ∪ ΣC))) T (pfuse h D q1).
+  Lemma cc_HP1 : ∀ h D q' Ξ', fz cm Ξ1 T q1 h D q' Ξ' → Pm κ cm n W1 Ξ' T q'.
   Proof. by destruct H. Qed.
-  Lemma cc_HP2 : ∀ h D, fuse_ok h D (Σ2 ∪ ΣD) q2 →
-    Prel κ n W1 (sdrop D (kren h (Σ2 ∪ ΣD))) TUnit (pfuse h D q2).
+  Lemma cc_HP2 : ∀ h D q' Ξ', fz cm Ξ2 TUnit q2 h D q' Ξ' → Pm κ cm n W1 Ξ' TUnit q'.
   Proof. by destruct H. Qed.
-  Lemma cc_G1 : ∀ p1' Σa h Σ1' ΣC' Σ2' ΣD' p2', X1 W1 Σa T p1' → fuse_ok h ∅ Σa p1' →
-    sdrop ∅ (kren h Σa) = Σ1' ∪ ΣC' → Prel κ n W1 (Σ2' ∪ ΣD') TUnit p2' →
-    conn Σ1' ΣC' (pfuse h ∅ p1').1 Σ2' ΣD' p2'.1 →
-    Prel κ n W1 (Σ1' ∪ Σ2') T (pconn (pfuse h ∅ p1') p2' (chans_of ΣC')).
-  Proof. destruct H. intros. eapply cc_G1W0; [apply wext_refl|done..]. Qed.
-  Lemma cc_G1W : ∀ W' p1' Σa h Σ1' ΣC' Σ2' ΣD' p2', W1 ⊑ W' → X1 W' Σa T p1' → fuse_ok h ∅ Σa p1' →
-    sdrop ∅ (kren h Σa) = Σ1' ∪ ΣC' → Prel κ n W' (Σ2' ∪ ΣD') TUnit p2' →
-    conn Σ1' ΣC' (pfuse h ∅ p1').1 Σ2' ΣD' p2'.1 →
-    Prel κ n W' (Σ1' ∪ Σ2') T (pconn (pfuse h ∅ p1') p2' (chans_of ΣC')).
+  Lemma cc_G1W : ∀ W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X1 W' Ξa T qa →
+    fz cm Ξa T qa h ∅ q1' Ξ1' → Pm κ cm n W' Ξ2' TUnit q2' →
+    hconn cm Ξ1' q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+    Pm κ cm n W' (Ξ1' ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')).
   Proof. by destruct H. Qed.
-  Lemma cc_G2 : ∀ p2' Σb h Σ1' ΣC' Σ2' ΣD' h1 D1, X2 W1 Σb TUnit p2' → fuse_ok h ∅ Σb p2' →
-    sdrop ∅ (kren h Σb) = Σ2' ∪ ΣD' → fuse_ok h1 D1 (Σ1 ∪ ΣC) q1 →
-    sdrop D1 (kren h1 (Σ1 ∪ ΣC)) = Σ1' ∪ ΣC' →
-    conn Σ1' ΣC' (pfuse h1 D1 q1).1 Σ2' ΣD' (pfuse h ∅ p2').1 →
-    Prel κ n W1 (Σ1' ∪ Σ2') T (pconn (pfuse h1 D1 q1) (pfuse h ∅ p2') (chans_of ΣC')).
-  Proof. destruct H. intros. eapply cc_G2W0; [apply wext_refl|done..]. Qed.
-  Lemma cc_G2W : ∀ W' p2' Σb h Σ1' ΣC' Σ2' ΣD' h1 D1, W1 ⊑ W' → X2 W' Σb TUnit p2' → fuse_ok h ∅ Σb p2' →
-    sdrop ∅ (kren h Σb) = Σ2' ∪ ΣD' → fuse_ok h1 D1 (Σ1 ∪ ΣC) q1 →
-    sdrop D1 (kren h1 (Σ1 ∪ ΣC)) = Σ1' ∪ ΣC' →
-    conn Σ1' ΣC' (pfuse h1 D1 q1).1 Σ2' ΣD' (pfuse h ∅ p2').1 →
-    Prel κ n W' (Σ1' ∪ Σ2') T (pconn (pfuse h1 D1 q1) (pfuse h ∅ p2') (chans_of ΣC')).
+  Lemma cc_G2W : ∀ W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X2 W' Ξb TUnit qb →
+    fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (gren h1 Ξ1) →
+    hconn cm (gren h1 Ξ1) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+    Pm κ cm n W' (gren h1 Ξ1 ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')).
   Proof. by destruct H. Qed.
 End cctx_proj.
-Arguments cc_Hn {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_HT {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_Hc {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_H1 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_H2 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_L {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_X1P {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_X2P {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_HP1 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_HP2 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_G1 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_G2 {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_G1W {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_G2W {_ _ _ _ _ _ _ _ _ _ _ _} _.
-Arguments cc_LW {_ _ _ _ _ _ _ _ _ _ _ _} _.
 
-(** [set_solver] with the premises of [cctx] that are no facts about sets
-    cleared first. Their unfolding is most of the time [set_solver]
-    spends in the sections that name them. *)
+(** The identity is a fusion. *)
+Lemma fz_id cm Ξ T q : fside ∅ (mproj (hifc q.1 Ξ)) T (erase q) → fz cm Ξ T q id ∅ q Ξ.
+Proof.
+  intros Hs. split_and!; [done| |apply hfz_id|rewrite gren_id; [apply hcrel_refl|done]].
+  split_and!; [apply fuse_ok_id| |].
+  - simpl. symmetry. rewrite (right_id_L ∅ (∪)). apply set_eq. intros c. rewrite elem_of_map. unfold gch. simpl.
+    split; [by intros (? & -> & ?)|eauto].
+  - intros i. destruct (q.2 !! i); [apply crel_refl; by intros|done].
+Qed.
+
 Ltac cc_set_solver :=
   repeat match goal with
-  | H := cc_G1 _ |- _ => clear H | H := cc_G2 _ |- _ => clear H
+  | H := cc_G1W _ |- _ => clear H | H := cc_G2W _ |- _ => clear H
   | H := cc_HP1 _ |- _ => clear H | H := cc_HP2 _ |- _ => clear H
   | H := cc_H1 _ |- _ => clear H | H := cc_H2 _ |- _ => clear H
   | H := cc_L _ |- _ => clear H | H := cc_Hn _ |- _ => clear H | H := cc_X1P _ |- _ => clear H | H := cc_X2P _ |- _ => clear H
+  | H := cc_Hm _ |- _ => clear H
   end; set_solver.
+
+Lemma cnt_intro (cm : option fuel) (P : fuel → Prop) : (∀ N, cm = Some N → P N) → cnt cm P.
+Proof. destruct cm; simpl; [|done]. intros H. by apply H. Qed.
+
+Lemma cnt_elim (cm : option fuel) (P : fuel → Prop) N : cm = Some N → cnt cm P → P N.
+Proof. by intros ->. Qed.

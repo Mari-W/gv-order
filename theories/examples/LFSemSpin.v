@@ -121,6 +121,7 @@ Lemma sp_thread_sems : lf_sems 2 sp_η W_cl ΣS (∅, {[+ sp_thread +]}) TUnit.
 Proof.
   apply (lf_p_term_gen W_cl 2 sp_η ΣS ∅ ∅ sp_thread TUnit).
   - constructor.
+  - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
   - intros; apply fhalf_le.

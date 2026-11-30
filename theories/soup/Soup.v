@@ -141,9 +141,7 @@ Definition kact (o : cend) (i : nat) (y : point) (K : own) : own :=
 
 Definition kpt (K : own) (o : cend) : point := default (pvar 0) (h_pt <$> K !! o).
 
-(** A map of ends renames the keys. *)
-Definition kmapr {Y : Type} (g : cend → cend) (m : gmap cend Y) : gmap cend Y :=
-  list_to_map ((λ p : cend * Y, (g p.1, p.2)) <$> map_to_list m).
+(** [kmapr], the renaming of the keys, is defined in relation/Relation.v. *)
 
 (** A synchronization of thread i on o with thread j on o‾: the actors
     tick their other ends, the ends M of the moved value go to j, and the two

@@ -223,6 +223,7 @@ The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\be
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
+Held ends $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{STy}} \times {\mathsf{Point}} \times \mathbb{N} \times \mathbb{N}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
@@ -297,17 +298,8 @@ The process relation at each index & $\displaystyle \forall \beta.\ P \in P^{W}_
 Semantic judgment at a world & $\displaystyle {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\lenv} \vDash^{F}_W {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} \vDash^{F}_{W} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \sqsubseteq W' \land \mathsf{ranked}\,W' \Rightarrow \ldots$ \\
-Session types $A : K$ & $\displaystyle A : \mathsf{End} \rightharpoonup {\mathsf{STy}} \times {\mathsf{Point}}$ \\
-Chosen per level & $\displaystyle \exists {\lenv} : K,\ {\color{cTy}U} : \mathbb{N} \to {\mathsf{Ty}}$ \\
-$\forall \beta$ before the witnesses & $\displaystyle \exists N \in \mathbb{N}.\ \forall \beta.\ \exists P(\cdot), K, W'.\ \ldots$ \\
-$K(o) = (t, x, f, m)$ & $\displaystyle K : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times \mathbb{N} \times \mathbb{N}$ \\
+$\exists \Xi$ before $\forall \beta$ & $\displaystyle \exists \Xi.\ \forall \beta.\ \ldots$ \\
 ${\senv} \Vvdash^{\lfadd{N}}_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash^{\lfadd{N}}_{W} P : {\color{cTy}T}$ \\
-Well annotated, $\mathsf{wa}^{N}_{{\senv}}(P, K, A)$ & $\displaystyle \mathsf{wa}^{N}_{{\senv}} : \mathsf{Proc} \times \mathsf{Own} \times (\mathsf{End} \rightharpoonup {\mathsf{STy}} \times {\mathsf{Point}}) \to \mathsf{Prop}$ \\
-Each thread in the lock-free term relation, part $E$ & $\displaystyle \forall t, {\color{cTm}e}.\ P(t) = {\color{cTm}e} \Rightarrow {\color{cTm}e} \in E[\kappa_L]^{W'}_{\beta}\llbracket {\cTheta}_t \vdash {\color{cTy}U}_t\ !\ \infty \rrbracket^{\varnothing}$ \\
-Witnesses $P(\cdot)$, $K$, $W'$ & $\displaystyle \exists P(\cdot) : \mathbb{N} \rightharpoonup \mathsf{Expr},\ K \in \mathsf{Own},\ W' \in \mathsf{World}$ \\
-$\mathsf{tfree}\,{\color{cTy}T}$ & $\displaystyle \mathsf{tfree}\,{\color{cTy}T}$ \\
-${\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ & $\displaystyle {\color{cTy}U}_t \in \{{\color{cTy}T}, \ast\}$ \\
-$W \sqsubseteq W'$ & $\displaystyle W \sqsubseteq W'$ \\
 Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{Obl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Obl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
@@ -381,7 +373,6 @@ $\mathsf{pterm}_N({\senv}, C_0, t, {\color{cTy}T})$ & $\displaystyle \mathsf{pte
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
 Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C \land t \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C, \{t\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
-The lock-free process relation $L^{N,W}_{\beta}$ & $\displaystyle L^{N,W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
 $\mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C$ & $\displaystyle \mathsf{sth} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}{\color{cTm}v},\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ {\color{cTm}v} \in \mathsf{Point} \cup \{\bot, \top\}$ \\

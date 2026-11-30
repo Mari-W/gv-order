@@ -874,6 +874,53 @@ End link.
 
 (** ** The clauses of a single thread *)
 
+(** Renaming-closed readers of E, the predicate at every renaming, and E
+    under a renaming at one unfolding (compat/RenameInd.v read at mode
+    None). *)
+Definition erel_ren (X : erel) : Prop :=
+  ∀ W Θ T F e h, kinj h Θ → X W Θ T F e → X W (kren h Θ) T F (emap h e).
+
+Definition Φrd (Φ : erel) : erel := λ W Θ T F e, ∀ h, kinj h Θ → Φ W (kren h Θ) T F (emap h e).
+
+Lemma Ebody_rename_df κ n (X : erel) W Θ T F e h : erel_ren X → kinj h Θ → Erel κ n W Θ T F e →
+  Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W Θ T F e →
+  Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W (kren h Θ) T F (emap h e).
+Proof.
+  intros HX Hk HE Hb.
+  set (Xm := (λ W Ψ T F (d : fuel) e, X W (mproj Ψ) T F e) : merel).
+  assert (merel_ren Xm) as HXm.
+  { intros W' Ψ T' F' d e' h' Hk' H. unfold Xm in *. rewrite mproj_mren by done. apply HX; [by apply kinj_mproj_iff|done]. }
+  assert (einv0 Xm) as HX0 by (intros W' Ψ1 Ψ2 T' F' d1 d2 e' Hp; unfold Xm; by rewrite Hp).
+  assert (vinv0 (Vm κ None n)) as HV0 by (intros W' Ψ1 Ψ2 T' v Hp; by apply Vm_none).
+  assert (kinj h (mlift Θ)) as Hk' by (apply kinj_mproj_iff; by rewrite mproj_mlift).
+  pose proof (MEbody_none_iff κ n (Vm κ None) (Em κ None) (Vm κ None n) Xm
+    (Relation.Vm_none_vinv κ n) (Relation.Em_none_einv κ n) HV0 HX0) as Hiff.
+  assert (MEbody κ None n (Vm κ None) (Em κ None) (Vm κ None n) Xm W (mlift Θ) T F None e) as Bm.
+  { apply Hiff. rewrite mproj_mlift. revert Hb.
+    apply Ebody_mono; [intros; reflexivity|by intros|by intros|by intros| |];
+      intros W' Θ' F' e' H; unfold pE0, Xm; by rewrite mproj_mlift. }
+  pose proof (MEbody_rename κ None n Xm W (mlift Θ) T F None e h HXm Hk' HE Bm) as Bm'.
+  apply Hiff in Bm'. rewrite mproj_mren, mproj_mlift in Bm' by done. revert Bm'.
+  apply Ebody_mono; [intros; reflexivity|by intros|by intros|by intros| |];
+    intros W' Θ' F' e' H; unfold pE0, Xm in H; by rewrite mproj_mlift in H.
+Qed.
+
+(** Induction over the steps of cost 0, closed under renaming. *)
+Lemma Erel_ind_ren κ n (Φ : erel) :
+  (∀ W Θ T F e,
+     Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n)
+       (λ W Θ T F e, Erel κ n W Θ T F e ∧ Φrd Φ W Θ T F e) W Θ T F e →
+     Φ W Θ T F e) →
+  ∀ W Θ T F e, Erel κ n W Θ T F e → Φrd Φ W Θ T F e.
+Proof.
+  intros Hind. refine (Erel_ind κ n _ _). intros W Θ T F e Hb h Hk.
+  assert (Erel κ n W Θ T F e) as HE.
+  { apply Erel_iff. revert Hb. apply Ebody_mapX. by intros ? ? ? ? ? [? _]. }
+  apply Hind. apply Ebody_rename_df; [|done|done|done].
+  intros W' Θ' T' F' e' h' Hk' [H1 H2]. split; [by apply Erel_rename|].
+  intros g Hg. rewrite kren_kren by done. rewrite emap_emap. apply H2. by apply kinj_kren.
+Qed.
+
 Definition PTermL (κ : ctable) (m : Ix) : Prop :=
   ∀ W Θ T t Σ ΘB C, tfree T → sth Θ Σ ΘB C → t ∈ E[κ]^W _ m⟦Θ ⊢ T⟧^∅ →
     (C, {[+ t +]}) ∈ P[κ]^W _ m⟦Σ ⊢ T⟧.
@@ -1080,7 +1127,7 @@ Section node.
 
   Definition Φt : erel := λ W Θ T F e, F = ∅ → tfree T → ∀ Σ ΘB C, sth Θ Σ ΘB C →
     Prel κ n W Σ T (C, {[+ e +]}).
-  Definition Xt : erel := λ W Θ T F e, Erel κ n W Θ T F e ∧ Φren Φt W Θ T F e.
+  Definition Xt : erel := λ W Θ T F e, Erel κ n W Θ T F e ∧ Φrd Φt W Θ T F e.
 
   Lemma Xt_ren : erel_ren Xt.
   Proof.
@@ -1171,7 +1218,7 @@ Section node.
   Proof.
     intros Hb. apply node_gen; [done|]. intros h Σ ΘB C Hk HT Hs W1 HW1 v e' Hst.
     pose proof (Xt_E _ _ _ _ _ Hb) as HE.
-    refine (spawn_case W (kren h Θ) T (emap h e) Σ ΘB C HT Hs _ W1 HW1 v e' Hst). by apply Ebody_rename; [apply Xt_ren| | |].
+    refine (spawn_case W (kren h Θ) T (emap h e) Σ ΘB C HT Hs _ W1 HW1 v e' Hst). by apply Ebody_rename_df; [apply Xt_ren| | |].
   Qed.
 End node.
 
@@ -1181,7 +1228,7 @@ Lemma pterm_level κ n : (∀ j, olt j n → PTermL κ j) → PTermL κ n.
 Proof.
   intros IH W Θ T t Σ ΘB C HT Hs Ht.
   assert (∀ W Θ T F e, Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n)
-            (λ W Θ T F e, Erel κ n W Θ T F e ∧ Φren (Φt κ n) W Θ T F e) W Θ T F e →
+            (λ W Θ T F e, Erel κ n W Θ T F e ∧ Φrd (Φt κ n) W Θ T F e) W Θ T F e →
             Φt κ n W Θ T F e) as Hnode.
   { intros W' Θ' T' F e Hb ->. by apply (node κ n IH). }
   pose proof (Erel_ind_ren κ n (Φt κ n) Hnode W Θ T ∅ t Ht id (kinj_id Θ)) as H.
@@ -1198,3 +1245,15 @@ Qed.
 Theorem sem_p_term κ n W Θ Σ ΘB C t T :
   tfree T → sth Θ Σ ΘB C → t ∈ E[κ]^W _ n⟦Θ ⊢ T⟧^∅ → (C, {[+ t +]}) ∈ P[κ]^W _ n⟦Σ ⊢ T⟧.
 Proof. intros HT Hs Ht. exact (pterm_all κ n W Θ T t Σ ΘB C HT Hs Ht). Qed.
+
+(** P-Term on held ends at mode None: a single thread in E at the empty
+    future, over held ends Ξ whose interface is free of dual pairs, with
+    the dual pairs Θ_B of its restricted channels, is in P. The reading at
+    mode [Some N] is the soup's (design §1.11, stage 3). *)
+Theorem sem_pm_term κ n W Θ Ξ ΘB C (M : gmap nat expr) t T :
+  tfree T → sth Θ (mproj (hifc C Ξ)) ΘB C → soup M = {[+ t +]} → t ∈ E[κ]^W _ n⟦Θ ⊢ T⟧^∅ →
+  Pm κ None n W Ξ T (C, M).
+Proof.
+  intros HT Hs HM Ht. apply Pm_none_rel. unfold erase. simpl. rewrite HM.
+  exact (sem_p_term κ n W Θ _ ΘB C t T HT Hs Ht).
+Qed.
