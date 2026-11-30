@@ -275,6 +275,6 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   recorded. The paper splits all of Ξ ∖ o at a send, the Rocq splits the
   interface and reads the restricted payload ends through Θe, and X4 at
   a send is not proved.
-- Builds. FORCED_BUILD_LINE Map check 0 errors (1 old warning).
+- Builds. Forced full build (make -B, -j10) green, 171 files, CheckAll 328 of 328 Print Assumptions closed (357 closed lines in the whole build), no Admitted, Axiom or Parameter. Map check 0 errors (1 old warning).
   page-test 15 of 16, the old overflow failure of the LF examples block
   at 320 and 390 px.

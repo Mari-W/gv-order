@@ -37,8 +37,9 @@
     \qquad \lf{\forall t, \ell, \eo{}.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \Rightarrow \exists \sty_x^{a,m}.\ \Xi(\eo{}) = t{:}\,\sty_x^{a,m} \land \kind(\ell, \sty)} \\
     \lf{\ready^{\Xi}_W(\proc) \iff \forall t, \ell, \eo{}, \eo{}'.\ E(t) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(t) \land \Xi(\eo{}) = t{:}\,\sty_x^{a,m} \land {}} \\
     \qquad \lf{\eo{}' \neq \eo{} \land \Xi(\eo{}') = t{:}\,\sty'^{a',m'}_{y} \land \live\,\sty' \Rightarrow x \ordW \dual{y}} \\
-    \lf{\kind(\tsend\,\eo{}\,\valB, \sty) \iff \sty \doteq \sSend{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\trecv\,\eo{}\,\valB, \sty) \iff \sty \doteq \sRecvT{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\tclose\,\eo{}, \sty) \iff \sty \doteq \Close} \\
-    \lf{\kind(\tselect_k\,\eo{}, \sty) \iff \sty \doteq \tyoplus(\sty_1, \sty_2)} \qquad \lf{\kind(\tbranch_k\,\eo{}, \sty) \iff \sty \doteq \&(\sty_1, \sty_2)} \qquad \lf{\kind(\tlink\,\eo{}_1\,\eo{}_2, \sty)}
+    \lf{\kind(\tsend\,\eo{}\,\valB, \sty) \iff \sty \doteq \sSend{\bar\iota}{\tyB}.\sty'} \qquad \lf{\kind(\trecv\,\eo{}\,\valB, \sty) \iff \sty \doteq \sRecvT{\bar\iota}{\tyB}.\sty'} \\
+    \lf{\kind(\tselect_k\,\eo{}, \sty) \iff \sty \doteq \tyoplus(\sty_1, \sty_2)} \qquad \lf{\kind(\tbranch_k\,\eo{}, \sty) \iff \sty \doteq \&(\sty_1, \sty_2)} \\
+    \lf{\kind(\tclose\,\eo{}, \sty) \iff \sty \doteq \Close} \qquad \lf{\kind(\tlink\,\eo{}_1\,\eo{}_2, \sty)}
   \end{array}
   \]
   \judghead{Held ends after an internal step}{\lf{\Xi \hnext{\tau} \Xi'}}
