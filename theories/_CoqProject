@@ -153,7 +153,6 @@ soup/LFEvents.v
 soup/LFAdequacy.v
 soup/SoupCompose.v
 soup/LFCompose.v
-soup/PSoup.v
 soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v

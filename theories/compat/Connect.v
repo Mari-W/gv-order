@@ -270,25 +270,27 @@ Proof.
   - destruct (H6 _ _ _ _ _ Hq Hst) as (S0 & x & S1 & S2 & A & B & _). exists S0, x. split; [done|simpl; eauto 10].
 Qed.
 
-Lemma MPclauses_shape κ cm n Vl Pl X W1 Ψ T p :
-  MPclauses κ cm n Vl Pl (Vm κ cm n) X W1 Ψ T p → Pshape (VNm κ cm n) W1 (mproj Ψ) T p.
+Lemma MPclauses_shape κ cm n Vl Pl X W1 Ξ T q :
+  MPclauses κ cm n Vl Pl (Vm κ cm n) X W1 Ξ T q → Pshape (VNm κ cm n) W1 (mproj (hifc q.1 Ξ)) T (erase q).
 Proof.
-  intros (Hs & Hr & HP). split_and!.
-  - intros Hi. destruct (Hs Hi) as (v & E & -> & Hv & HE). exists v, E. split_and!; [done| |done].
-    by exists Ψ.
-  - done.
-  - intros q i σ q' o Hq Hst Ho.
+  intros (Hs & Hr & _ & HP). split_and!.
+  - intros Hi. destruct (Hs Hi) as (v & E & Hq & Hv & HE). exists v, E. split_and!; [done| |done].
+    by exists (hifc q.1 Ξ).
+  - intros Hi. by destruct (Hr Hi).
+  - intros q0 i σ q0' o Hq Hst0 Ho.
+    destruct (istep_relift q0 _ q0' q Hq Hst0) as (ev & q' & Hst & _ & Hl & _).
+    destruct (ev_plabel_offer ev _ Hl) as [i' ->].
     destruct HP as (_ & H2 & H3 & H4 & H5 & H6 & H7).
     destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Ho; injection Ho as <- || discriminate.
-    + destruct (H2 _ _ _ _ _ Hq Hst) as (S0 & x & fm & m & U & S & ? & ? & ? & ? & ? & ? & A & B & _).
+    + destruct (H2 _ _ _ _ Hst) as (S0 & x & fm & m & U & S & ? & ? & ? & ? & ? & ? & A & B & _).
       exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
-    + destruct (H3 _ _ _ _ _ Hq Hst) as (S0 & x & fm & m & U & S & A & B & _).
+    + destruct (H3 _ _ _ _ Hst) as (S0 & x & fm & m & U & S & A & B & _).
       exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
-    + destruct (H4 _ _ _ _ Hq Hst) as (S0 & x & fm & A & B & _).
+    + destruct (H4 _ _ _ Hst) as (S0 & x & fm & ? & A & B & _).
       exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
-    + destruct (H5 _ _ _ _ _ Hq Hst) as (S0 & x & fm & S1 & S2 & A & B & _).
+    + destruct (H5 _ _ _ _ Hst) as (S0 & x & fm & S1 & S2 & ? & A & B & _).
       exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
-    + destruct (H6 _ _ _ _ _ Hq Hst) as (S0 & x & fm & S1 & S2 & A & B & _).
+    + destruct (H6 _ _ _ _ Hst) as (S0 & x & fm & S1 & S2 & ? & A & B & _).
       exists S0, x. split; [apply lookup_mproj_Some; eauto|simpl; eauto 10].
 Qed.
 

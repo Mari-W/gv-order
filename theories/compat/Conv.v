@@ -513,23 +513,12 @@ Proof.
   intros H Hp. by eapply Prel_conv_lvl.
 Qed.
 
-(** ** P along ≈ at mode None and along views at mode [Some N]
+(** ** P along ≈ at mode None
 
-    At mode None P reads protocols up to ≈ ([Prel_conv]). At mode
-    [Some N] V reads the annotations of a protocol, so P transports only
-    along views with the same protocols ([Pm_cle]). *)
-Definition cmrel (cm : option fuel) (Ψ Ψ' : menv) : Prop :=
-  match cm with None => senv_eqv (mproj Ψ) (mproj Ψ') | Some _ => mle Ψ Ψ' end.
-
-Lemma cmrel_mle cm Ψ Ψ' : mle Ψ Ψ' → cmrel cm Ψ Ψ'.
-Proof. destruct cm; simpl; [done|]. intros H. rewrite (mle_mproj _ _ H). apply senv_eqv_refl. Qed.
-
-Lemma cmrel_refl cm Ψ : cmrel cm Ψ Ψ.
-Proof. apply cmrel_mle, mle_refl. Qed.
-
-Lemma Pm_crel κ cm n W Ψ Ψ' T p : tfree T → cmrel cm Ψ Ψ' → Pm κ cm n W Ψ T p → Pm κ cm n W Ψ' T p.
-Proof.
-  destruct cm as [N|]; simpl; intros HT H HP.
-  - by eapply Pm_cle.
-  - apply Pm_none_rel. apply Pm_none_rel in HP. by eapply Prel_conv.
-Qed.
+    At mode None P reads the protocols of its interface up to ≈
+    ([Prel_conv]). At mode [Some N] V reads the annotations of a
+    protocol, and the held ends carry exact entries, so there is no
+    transport. *)
+Lemma Pm_none_conv κ n W Ξ Ξ' T q :
+  senv_eqv (mproj (hifc q.1 Ξ)) (mproj (hifc q.1 Ξ')) → Pm κ None n W Ξ T q → Pm κ None n W Ξ' T q.
+Proof. intros H HP. apply Pm_none_rel. apply Pm_none_rel in HP. by eapply Prel_conv. Qed.
