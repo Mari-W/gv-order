@@ -6,7 +6,7 @@
   \judghead{Typing processes}{\senv \vdash_{W}^{\lf{N}} \proc : \ty}
   \begin{rules}
     \infer*[lab=P-Term]
-      {\tfree\,\ty \\ \pfree\,\senv \\ \lfalt{\cons}{\ranked}\,W \\ \pairs^{\lf{N}}(\cTheta_B, C_0) \\\\
+      {\tfree\,\ty \\ \pfree\,\senv \\ \wok_{\lf{N}}\,W \\ \pairs^{\lf{N}}(\cTheta_B, C_0) \\\\
        \lf{\capped_N(\senv)} \\
        \tyj{\varnothing}{\senv, \cTheta_B}{\varnothing}{\tm}{\ty}\eff{\varepsilon}}
       {\senv \vdash_{W}^{\lf{N}} (C_0, \{\tm\}) : \ty}
@@ -16,7 +16,7 @@
       {\senv_1 \cup \senv_C \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
        \senv_2 \cup \dual{\senv_C} \vdash_{W_2}^{\lf{N}} \proc_2 : \tyunit \\\\
        \lf{\fits_N(\senv_C)} \\
-       \lfalt{\cons}{\ranked}(W_1 \wjoin W_2)}
+       \wok_{\lf{N}}(W_1 \wjoin W_2)}
       {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2}^{\lf{N}} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
     \label{rule:P-Connect}
     \and
@@ -24,7 +24,7 @@
       {\senv_1 \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
        \senv_i \cup \dual{\senv_{C,i}} \vdash_{W_i}^{\lf{N}} \proc_i : \tyunit\ \ (2 \leq i \leq n) \\\\
        \lf{\forall i.\ \fits_N(\senv_{C,i})} \\
-       \lfalt{\cons}{\ranked}(W_1 \wjoin \cdots \wjoin W_n)}
+       \wok_{\lf{N}}(W_1 \wjoin \cdots \wjoin W_n)}
       {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n}^{\lf{N}} \textstyle\parallel_i \proc_i : \ty}
     \label{rule:P-Connect-n}
   \end{rules}

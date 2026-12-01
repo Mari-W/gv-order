@@ -25,16 +25,16 @@
     x \preccurlyeq_W y \iff x = y \lor x \ordW y \\[3pt]
     \cons\,W & \iff & \forall x.\ x \not\ordW x \\[3pt]
     \lf{\ranked\,W} & \lf{\iff} & \lf{\exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)} \\[3pt]
+    \wok_{\lf{N}}\,W & \iff & \cons\,W \lf{{} \land \ranked\,W} \\[3pt]
     W \wext W' & \iff & A \subseteq A' \land {\ordW} \subseteq {\ordW[W']} \\[3pt]
     W_1 \wjoin W_2 & = & (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \\[3pt]
     W \grow{\rho}{C} & = & (A \cup \{\rho\},\ {\prec_A} \cup C[\rho]) \\[3pt]
     W|_S & = & (A \cap S,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap S\}) \\[3pt]
-    \lfalt{\cons}{\ranked}(W_1 \wjoin W_2) & \iff & \lfalt{\cons}{\ranked}\,W_1 \land \lfalt{\cons}{\ranked}\,W_2 \\
-    & & {} \land \lfalt{\cons}{\ranked}(W_1|_S \wjoin W_2|_S) \quad (S = A_1 \cap A_2)
+    \wok_{\lf{N}}(W_1 \wjoin W_2) & \iff & \wok_{\lf{N}}\,W_1 \land \wok_{\lf{N}}\,W_2 \land \wok_{\lf{N}}(W_1|_S \wjoin W_2|_S) \quad (S = A_1 \cap A_2)
   \end{array}
   \]
   \figrule
   \Description{Grammar of points, the moves of an end, and the definitions of worlds, their order, consistency, ranked worlds, extension, growth and join.}
-  \caption{Points over constant bases $\rho$ and point variables $\iota$, moves and worlds. An action moves its end from $x$ to $\pplus{x}$, and $x{+}k$ is $x$ moved $k$ times, and a choice of branch $i$ to the field $\fld{x}{\kappa_i}$ or its dual, $\Point$ is the set of points, $A$ the set of bases of $W$, $\Point_A$ the set of points with a base in $A$, $\mathsf{tc}$ the transitive closure, and $W \grow{\rho}{C}$ adds the base $\rho$ with the facts $C[\rho]$ of a constraint $C$, a set of facts over a point variable instantiated at $\rho$. $W|_S$ keeps the order that $W$ derives between points with bases in $S$, and the last line is a lemma, the join of two worlds is consistent exactly when both are and the join of their restrictions to the shared bases is. \lfw{In} \lfw{the} \lfw{lock-free} \lfw{instance} \lfw{an} \lfw{extension} \lfw{keeps} \lfw{each} \lfw{rank,} \lfw{and} \lfw{a} \lfw{ranked} \lfw{world} \lfw{grows} \lfw{by} \lfw{the} \lfw{ranks} \lfw{of} \lfw{a} \lfw{new} \lfw{tree} \lfw{(\cref{conv:lf}).}}
+  \caption{Points over constant bases $\rho$ and point variables $\iota$, moves and worlds. An action moves its end from $x$ to $\pplus{x}$, and $x{+}k$ is $x$ moved $k$ times, and a choice of branch $i$ to the field $\fld{x}{\kappa_i}$ or its dual, $\Point$ is the set of points, $A$ the set of bases of $W$, $\Point_A$ the set of points with a base in $A$, $\mathsf{tc}$ the transitive closure, and $W \grow{\rho}{C}$ adds the base $\rho$ with the facts $C[\rho]$ of a constraint $C$, a set of facts over a point variable instantiated at $\rho$. $W|_S$ keeps the order that $W$ derives between points with bases in $S$. $\wok_{\lf{N}}\,W$ is the world condition of process typing (\cref{fig:process-typing}), and the last line is a lemma, the join of two worlds meets it exactly when both do and the join of their restrictions to the shared bases does. \lfw{In} \lfw{the} \lfw{lock-free} \lfw{instance} \lfw{an} \lfw{extension} \lfw{keeps} \lfw{each} \lfw{rank,} \lfw{and} \lfw{a} \lfw{ranked} \lfw{world} \lfw{grows} \lfw{by} \lfw{the} \lfw{ranks} \lfw{of} \lfw{a} \lfw{new} \lfw{tree} \lfw{(\cref{conv:lf}).}}
   \label{fig:worlds}
 \end{figure}

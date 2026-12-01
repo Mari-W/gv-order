@@ -42,7 +42,7 @@
   \judghead{Subtyping}{\ty \leq \ty'}
   \begin{rules}
     \infer*[lab=Sub-Sess]
-      {\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}
+      {\sty \approx \sty' \\ \lf{\sty \ssub \sty'} \\ \lf{a' \leq a}}
       {\sty_x\lf{^{a,m}} \leq \sty'_x\lf{^{a',m}}}
     \label{rule:Sub-Sess}
     \and
