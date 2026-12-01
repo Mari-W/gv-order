@@ -1,9 +1,11 @@
 % The value relation, one rule per type constructor. From map block v-rel.
-% The lock-free index arithmetic (gamma <= beta in V-Arrow under kappa_L)
-% is stated in the caption, the appendix has no v-rel.
 % One relation (relation/Relation.v, MVbody and MVarr), the shaded parts
 % are the clauses of mode Some N. Rocq environments carry exact counters,
-% the credits here are lower bounds, equivalent by Em_cle.
+% the credits here are lower bounds, equivalent by Em_cle. V-Arrow reads
+% the body at gamma + c_beta kappa <= beta in both instances and at Theta_c
+% with mproj Theta_c = mproj Theta and ccall at mode Some N; at mode None
+% the relation reads only mproj, so Theta_c = Theta there (mnone_indep).
+% V-Sess, O-Link and Q-Link show seqv and, shaded, the ssub of mode Some N.
 \begin{figure}[tbp]
   \small
   \judghead{Values}{\val \in \Vrel{W}{\ix}{\cTheta}{\ty}}
@@ -11,7 +13,7 @@
     \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{W}{\ix}{\varnothing}{\tyunit}}
     \label{rule:V-Unit}
     \and
-    \infer*[lab=V-Sess]{\lfalt{\sty' \approx \sty}{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{W}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m}}\}}{\sty_x\lf{^{a,m}}}}
+    \infer*[lab=V-Sess]{\sty' \approx \sty \\ \lf{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{W}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m}}\}}{\sty_x\lf{^{a,m}}}}
     \label{rule:V-Sess}
     \and
     \infer*[lab=V-Prod]
@@ -27,9 +29,9 @@
   \begin{rules}
     \infer*[lab=V-Arrow]
       {l \preccurlyeq_W \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
-       \forall W' \sqsupseteq W,\ \ixs < \ix,\ F,\ \lf{\cTheta_c \geq \cTheta - a},\ \cTheta',\ \valB. \\\\
+       \forall W' \sqsupseteq W,\ \ixs + \kappa(\beta) \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta',\ \valB. \\\\
        W' \vdash u \prec F \land \valB \in \Vrel{W'}{\ixs}{\cTheta'}{\ty}
-       \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\lfalt{\cTheta}{\cTheta_c} \cup \cTheta'}{\tyB\eff{c}}{F}}
+       \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\cTheta_c \cup \cTheta'}{\tyB\eff{c}}{F}}
       {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}}}}
     \label{rule:V-Arrow}
     \and
@@ -47,6 +49,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules for the value relation, one per type constructor.}
-  \caption{The value relation, by recursion on $\ix$ and then on $T$, under \cref{def:rel-anatomy}. Each rule is one clause, and $W' \sqsupseteq W$ ranges over the larger worlds of \cref{fig:worlds}. In the lock-free instance an entry $\eo{} : \sty_x^{a,m}$ of $\cTheta$ carries a credit $a$, a lower bound on the counter of $\eo{}$, and its tickets $m$, as in a typing context, $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so the end has no action left, and $\cTheta_c \geq \cTheta - a$ has the entries of $\cTheta$ with each credit at least its credit in $\cTheta$ minus $a$. In V-Arrow the body is read at each $\ixs < \ix$ under $\kappa_{DF}$ and at each $\ixs \leq \ix$ under $\kappa_L$ (\cref{fig:term-rel}), which charges $0$ for a $\beta$ step.}
+  \caption{The value relation, by recursion on $\ix$ and then on $T$, under \cref{def:rel-anatomy}. Each rule is one clause, and $W' \sqsupseteq W$ ranges over the larger worlds of \cref{fig:worlds}. In the lock-free instance an entry $\eo{} : \sty_x^{a,m}$ of $\cTheta$ carries a credit $a$, a lower bound on the counter of $\eo{}$, and its tickets $m$, as in a typing context, $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so the end has no action left, and $\cTheta_c \geq \cTheta - a$ has the entries of $\cTheta$ with each credit at least its credit in $\cTheta$ minus $a$, so in the deadlock-free instance $\cTheta_c = \cTheta$. In V-Arrow the body is read at each index that the cost $\kappa(\beta)$ of a $\beta$ step leaves (\cref{fig:term-rel}), each $\ixs < \ix$ under $\kappa_{DF}$ and each $\ixs \leq \ix$ under $\kappa_L$.}
   \label{fig:value-rel}
 \end{figure}
