@@ -69,11 +69,9 @@
     \infer*[lab=Q-Send]
       {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m}} \\
        \Xi \setminus \eo{} = \lf{t{:}}\,\Xi_v \uplus \Xi_r \\
-       \lf{\Xi_v' \leq \Xi_v - 1} \\ \lf{\Xi_r' \leq \Xi_r \hdec{t}} \\\\
-       \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \\
-       \opened(\senv, \senv_e, \cTheta_e) \\\\
-       \valB \in \Vrel{W}{\ix}{\lfalt{\Xi_v \cup \cTheta_e}{\Xi_v'}}{\payload{\tyB}{x}} \\
-       \proc'\ \mathsf{at}\ (\lfalt{\Xi_r \cup \senv_e}{\Xi_r'})[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}]}
+       \Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \\\\
+       \valB \in \Vrel{W}{\ix}{\Xi_v'}{\payload{\tyB}{x}} \\
+       \proc'\ \mathsf{at}\ \Xi_r'[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}]}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and

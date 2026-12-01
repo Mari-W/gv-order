@@ -14,9 +14,12 @@
 % at an offered link, whose dual ends no thread holds (X5).
 \begin{figure}[tbp]
   \small
-  \judghead{Messages across the interface}{\opened(\senv, \senv_e, \cTheta_e) \quad \matches_{\lf{N}}(\senv, \cTheta_2) \quad \closedc(\senv, \cTheta_2)}
+  \judghead{Messages across the interface}{\Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \quad \opened(\senv, \senv_e, \cTheta_e) \quad \matches_{\lf{N}}(\senv, \cTheta_2) \quad \closedc(\senv, \cTheta_2)}
   \[
   \begin{array}{@{}l@{}}
+    \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \opened(\senv, \senv_e, \cTheta_e) \\
+    \Xi_v, \Xi_r \sendenv{\valB} \Xi_v', \Xi_r' \iff \exists \cTheta_e, \senv_e.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \Xi_v' = \Xi_v \cup \cTheta_e \land \Xi_r' = \Xi_r \cup \senv_e \\
+    \lf{\Xi_v, \Xi_r \sendenv{t,\valB} \Xi_v', \Xi_r' \iff \exists \cTheta_e, \senv_e.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \Xi_v' \leq \Xi_v - 1 \land \Xi_r' \leq \Xi_r \hdec{t}} \\[2pt]
     \opened(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
     \qquad {} \land (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty}) \\[2pt]
     \matches_{\lf{N}}(\senv, \cTheta_2) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m}} \Rightarrow \lf{a \leq m \leq N \land {}} \\
@@ -53,6 +56,6 @@
   \]
   \figrule
   \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends and of the held ends after an internal step.}
-  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). An end is live when its protocol is not $\Skip$. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. A link and an action $\ell$ on an end update $\Xi$ as their obligation does, and a message from $t$ to $s$ is the update of the send, selection or close of $t$ followed by that of the matching receive, branch or close $\dual{\ell}$ of $s$.}
+  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay, and the lock-free instance holds them in $\Xi$ already. An end is live when its protocol is not $\Skip$. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. A link and an action $\ell$ on an end update $\Xi$ as their obligation does, and a message from $t$ to $s$ is the update of the send, selection or close of $t$ followed by that of the matching receive, branch or close $\dual{\ell}$ of $s$.}
   \label{fig:proc-conds}
 \end{figure}
