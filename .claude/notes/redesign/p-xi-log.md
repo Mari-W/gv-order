@@ -390,7 +390,7 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   p only as PickLink c⁺ a. p re-protocols c⁻ (renamed to a), q can only
   re-protocol d⁻, so the results differ in the protocol of a restricted
   end of q' of equal liveness.
-- (C12, proposed, not adopted) Release instead of the liveness bit. A
+- (C12, first proposal, rejected by the counterexample below) Plain release instead of the liveness bit. A
   restricted end carries no bit, the ghost removes ends from Ξ, every
   held restricted end is decremented and busy, a redex needs both ends
   held, a released end cannot be sent or come back. Counterexample, a
@@ -407,3 +407,25 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   to re-acquire a released end with a fresh point, credit and tickets,
   the deletion variant of the design §2.1, with its clauses at the
   extrusion and at links of unheld ends.
+- (C12, adopted 2026-12-02) Release with re-acquisition at the boundary,
+  design p-xi-internal-protocols.md §8. A restricted entry is t:x^{a,m}
+  (Rocq, the constant sres in the protocol field, hk_shape). Both ends of
+  a restricted channel are held or released (hk_restr), a non-link redex
+  needs its end held (hk_redex), hk_wait and the liveness bit are gone,
+  every held restricted end is decremented and busy. Release by hrel at
+  creation and after a synchronisation, a send carries released ends
+  unchecked, a receive forgets the closed channels (hforget, idle ends
+  leave), the offered send acquires a released channel whose end stays
+  again, idle (hopen), and Q-Send asks the tickets of each sent
+  restricted end and its dual within N. The A/B program, LFController,
+  FlagPair, LFValueDep and the adequacy argument are checked in §8.4.
+  Pm_reproto and the liveness choices of step one are gone.
+- (X15) The τ link of a released o1 with an idle interface o2 acquires o2
+  again (point kept, a chosen holder, a protocol above, credit within
+  tickets within N), not with its own entry. Counterexample to keeping
+  the entry. In p, b and b' interface ends fused to d⁺ and d⁻ (D = {d}),
+  both idle, so released in q. a2 another idle interface end at the
+  point of b'. Thread 0 runs link(b, a2). q's step PickLink d⁺ (h a2)
+  keeps a2's entry at h a2 with tickets m_a, but the fused successor
+  holds b''s entry there with tickets m_b' ≠ m_a, and thread 1 later
+  sends that end at payload type Skip^{·,m_b'}, so V fails in q.
