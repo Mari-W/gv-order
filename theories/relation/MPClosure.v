@@ -387,13 +387,13 @@ Section relabel_facts.
         by rewrite hrelabel_kmapr, hrelabel_delete, hrelabel_delete, hrelabel_hsty1.
     - assert (A i) as Hi by (apply Hparts; set_solver). assert (A j) as Hj by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & S0' & x' & a' & m' & S & S' & Ξa & Ξb & Ξc &
-          E1 & E2 & HS & Hw & Ha & Hb & Hc & ->).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & S & S' & Ξa & Ξb & Ξc & Ξd &
+          E1 & E2 & HS & Hw & Ha & Hb & Hc & Hq & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha. pose proof (hlow_hth _ _ _ _ _ Hb Htha) as Hthb.
         assert (∀ e, e ∈ fends w → holds Ξb i e) as Hwb.
         { intros e He. apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha), Hw, He. }
         exists S0, x, a, m, S0', x', a', m', S, S',
-          (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc). split_and!.
+          (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc), (hrelabel f Ξd). split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
         * done.
@@ -401,6 +401,7 @@ Section relabel_facts.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
         * by apply (hmove_rl f A).
+        * by apply hreq_rl.
         * by rewrite !hrelabel_insert.
       + intros (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha.
@@ -840,7 +841,7 @@ Proof.
   - apply list_elem_of_fmap. exists (o, v). split; [done|]. by apply elem_of_map_to_list.
 Qed.
 
-Lemma kinj_csub {Y : Type} o1 o2 (m : gmap cend Y) : o1 ∉ dom m → o2 ∉ dom m → kinj (csub o1 o2) m.
+Lemma hkinj_csub {Y : Type} o1 o2 (m : gmap cend Y) : o1 ∉ dom m → o2 ∉ dom m → kinj (csub o1 o2) m.
 Proof.
   intros H1 H2 a b va vb Ea Eb. apply elem_of_dom_2 in Ea, Eb. unfold csub.
   repeat case_decide; intros Heq; subst; set_solver.
@@ -1223,8 +1224,8 @@ Section reproto_facts.
       apply (hreq_sub C); [set_solver|]. by apply hreq_insert, hreq_insert.
     - destruct Hn as (M0 & HM0 & ->). exists (hown M0 j Ξ2). split; [|by apply hown_hreq].
       exists M0. split; [|done]. intros e0 He0. exact (holds_hreq C Ξ1 Ξ2 i e0 Hq (HM0 e0 He0)).
-    - destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & S & S' & Ξa & Ξb & Ξc &
-        E1 & E1' & HS & Hw & Ha & Hb & Hc & ->).
+    - destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & S & S' & Ξa & Ξb & Ξc & Ξd &
+        E1 & E1' & HS & Hw & Ha & Hb & Hc & Hd & ->).
       destruct (hreq_lookup C Ξ1 Ξ2 o _ Hq E1) as (T0 & F1 & _).
       destruct (hreq_lookup C Ξ1 Ξ2 (edual o) _ Hq E1') as (T0' & F1' & _). simpl in F1, F1'.
       pose proof (hreq_step C Ξ1 Ξ2 Ξa Hq (hlow_keep _ _ _ _ Ha)) as Qa.
@@ -1232,14 +1233,15 @@ Section reproto_facts.
       assert (∀ e0, e0 ∈ fends v → holds Ξb i e0) as Hwb.
       { intros e0 He0. apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha), Hw, He0. }
       pose proof (hreq_step C Ξb _ Ξc Qb (hmove_keep _ _ _ _ _ Hwb Hc)) as Qc.
-      eexists. split.
+      exists (<[o := (i, ((S, x⁺), (m, m)))]> (<[edual o := (j, ((S', x'⁺), (m', m')))]> Ξd)). split.
       + exists T0, x, a, m, T0', x', a', m', S, S', (hrestyle Ξ2 Ξa), (hrestyle (hrestyle Ξ2 Ξa) Ξb),
-          (hrestyle (hrestyle (hrestyle Ξ2 Ξa) Ξb) Ξc). split_and!; [done|done|done| | | | |reflexivity].
+          (hrestyle (hrestyle (hrestyle Ξ2 Ξa) Ξb) Ξc), Ξd. split_and!; [done|done|done| | | | | |reflexivity].
         * intros e0 He0. exact (holds_hreq C Ξ1 Ξ2 i e0 Hq (Hw e0 He0)).
         * exact (hlow_hreq C i _ Ξ1 Ξ2 Ξa Hq Ha).
         * exact (hlow_hreq C j _ Ξa _ Ξb Qa Hb).
         * exact (hmove_hreq C i j _ Ξb _ Ξc Qb Hc).
-      + by apply hreq_insert, hreq_insert.
+        * exact (hreq_trans C _ Ξc _ (hreq_sym _ _ _ Qc) Hd).
+      + apply hreq_refl.
     - destruct Hn as (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
       pose proof (hreq_step C Ξ1 Ξ2 Ξa Hq (hlow_keep _ _ _ _ Ha)) as Qa.
       pose proof (hreq_step C Ξa _ Ξb Qa (hlow_keep _ _ _ _ Hb)) as Qb.
@@ -1268,7 +1270,7 @@ Section reproto_facts.
       + split; [exact (hlinkok_tau_hreq N C i o1 o2 Ξ1 Ξ2 Hq Hl)|]. exists S'.
         split; [exact (hrelink_hreq C o1 o2 S' Ξ1 Ξ2 Hq Hrl)|reflexivity].
       + pose proof (hreq_delete C _ _ o1 (hreq_delete C _ _ o2 (hreq_hsty1 C Ξ1 Ξ2 (edual o1) S' Hq))) as Q.
-        apply hreq_kmapr; [apply kinj_csub; rewrite ?dom_delete_L; set_solver|exact (hreq_dom _ _ _ Q)|].
+        apply hreq_kmapr; [apply hkinj_csub; rewrite ?dom_delete_L; set_solver|exact (hreq_dom _ _ _ Q)|].
         intros k he1 he2 E1 E2. destruct (proj2 Q k he1 he2 E1 E2) as (A1 & A2 & A3 & A4 & A5).
         apply lookup_delete_Some in E1 as [Hk1 E1]. apply lookup_delete_Some in E1 as [Hk2 E1].
         apply lookup_delete_Some in E2 as [_ E2]. apply lookup_delete_Some in E2 as [_ E2].

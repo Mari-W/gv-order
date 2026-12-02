@@ -1219,8 +1219,9 @@ Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
 (** One relation, by cases on the event, over the restricted channels C.
     A β step acts on nothing, a force lowers every non-idle end of its
     thread. A synchronisation and a creation read no protocol and choose
-    the liveness of the ends after them. An offered send chooses the
-    protocols of the restricted ends whose channel it opens. *)
+    the liveness of the ends after them. A send, offered or synchronised,
+    chooses the protocols of the restricted ends ([hreq]), invisible to
+    P but for the ends whose channel an offered send opens. *)
 Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
@@ -1233,11 +1234,11 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
       ∃ S', hrelink C o1 o2 S' Ξ ∧ Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))
   | EvSolo _ _ _ => Ξ' = Ξ
   | EvSync i j (SSend o w) =>
-      ∃ S0 x a m S0' x' a' m' S S' Ξa Ξb Ξc,
+      ∃ S0 x a m S0' x' a' m' S S' Ξa Ξb Ξc Ξd,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         (idle S ↔ idle S') ∧ (∀ e, e ∈ fends w → holds Ξ i e) ∧
-        hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
-        Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (<[edual o := (j, ((S', x'⁺), (m', m')))]> Ξc)
+        hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧ hreq C Ξc Ξd ∧
+        Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (<[edual o := (j, ((S', x'⁺), (m', m')))]> Ξd)
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)
