@@ -164,6 +164,7 @@ soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v
 examples/LFFlagPair.v
+examples/LFValueDep.v
 test/SoupNotations.v
 algorithmic/Annot.v
 algorithmic/Algo.v
