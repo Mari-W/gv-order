@@ -912,11 +912,13 @@ Section relabel.
       assert (is_Some (q1'.2 !! i1)) as Hi1 by (apply Hp; simpl; set_solver).
       exists S0, x, fm, m, U, S, Ψv, Ψr, Θe, Σe, Ψout, (hrelabel f' Ξ1').
       rewrite !hifc_hrelabel. split_and!; [done..| | |by eapply Hac].
-      + simpl in A9 |- *. destruct A9 as (B1 & B2 & B3 & B4). rewrite Ef. split_and!.
+      + simpl in A9 |- *. destruct A9 as (B1 & B2 & B3 & B4 & B5 & B6). rewrite Ef. split_and!.
         * by apply (hsend_out_rl f' (λ t, is_Some (q1'.2 !! t))).
         * by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSend o w))).
         * done.
         * rewrite hview_hrelabel, dom_hrelabel. exact B4.
+        * rewrite dom_hrelabel. exact B5.
+        * rewrite dom_hrelabel. exact B6.
       + done.
     - intros i2 o w q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.

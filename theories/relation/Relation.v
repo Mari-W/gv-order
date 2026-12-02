@@ -1393,8 +1393,10 @@ Definition mpair (N : fuel) (en en' : mentry) : Prop := tsum_ok N en.2.2 en'.2.2
 
 (** Q-Recv at mode [Some N]: an arriving end whose dual end the receiver
     holds makes a pair with it. *)
+Definition mpairi (N : fuel) (en en' : mentry) : Prop := mpair N en en' ∨ (idle en.1.1 ∧ idle en'.1.1).
+
 Definition mrecv_ok (N : fuel) (Ψ Ψin : menv) : Prop :=
-  ∀ o en en', Ψin !! o = Some en → (Ψ ∪ Ψin) !! edual o = Some en' → mpair N en en'.
+  ∀ o en en', Ψin !! o = Some en → (Ψ ∪ Ψin) !! edual o = Some en' → mpairi N en en'.
 
 (** Every counter is at most its tickets. Q-Recv receives only
     environments of this kind. *)
@@ -1421,8 +1423,11 @@ Section mpbodies.
         mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
         cnt cm (λ N, hsend_out q.1 i w Ξ Ψout ∧ hnext N q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
-          ∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
+          (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tsum_ok N en.2.2 en'.2.2) ∧
+          (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N) ∧
+          ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
+            mpairi N en en') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 

@@ -487,3 +487,17 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   ghost step over its restricted channels. The variant that allows
   release then acquisition when no thread waits on the channel is
   rejected, it reads the configuration inside the ghost step.
+- (X19, C12) Q-Send bounds the released sent restricted ends like Q-Recv
+  bounds arrivals: credit within tickets within N, and two released ends
+  of one channel sent together make a pair up to idleness (mpairi, mpair
+  or both idle; it reads the protocols Θe gives them at the boundary).
+  mrecv_ok pairs arrivals up to idleness too (mpairi). Counterexample
+  without it (breaks Pm_gfuse). Cp = {c}, c released, thread i sends
+  (c⁺, c⁻) over b at payload type !(S_x^{a,m1} ⊗ S‾_x‾^{a',m2}).End with
+  m1 + m2 > N and S live, j receives on b' (b, b' fused to d) and runs
+  recv on c⁺, nothing sends on c⁻. p is in P, because Q-Send carries
+  released ends unchecked and j's Q-Recv is vacuous (no arrivals meet
+  mrecv_ok), while q is not lock free. mpairi in mrecv_ok: the fusion
+  invariant pairs idle fused ends only up to idleness (X17), so p's own
+  receive of two idle fused ends with tickets above N would be vacuous
+  while q must continue.

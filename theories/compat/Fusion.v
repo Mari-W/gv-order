@@ -204,7 +204,7 @@ Lemma msdrop_sub D Ψ : msdrop D Ψ ⊆ Ψ.
 Proof. apply map_filter_subseteq. Qed.
 
 (** Two entries make a pair, or both are idle. *)
-Definition mpairi (N : fuel) (en en' : mentry) : Prop := mpair N en en' ∨ (idle en.1.1 ∧ idle en'.1.1).
+(** [mpairi] is in relation/Relation.v. *)
 
 Lemma mpairi_sym N en en' : mpairi N en en' → mpairi N en' en.
 Proof. intros [H|[A B]]; [left; by apply mpair_sym|by right]. Qed.
