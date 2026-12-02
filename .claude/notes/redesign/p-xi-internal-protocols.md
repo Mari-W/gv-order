@@ -546,3 +546,94 @@ reads `lf_thread` as today. Generality, section 3, strictly more than
 today, and nothing accepted today is rejected (section 4). EM and FC as
 today, `lf_p_term` through `wfit` and the adequacy theorems. No Admitted,
 Axiom or Parameter at the end.
+
+## 8. C12, restricted entries without protocol and without liveness (adopted 2026-12-02)
+
+The author rejected any protocol-derived data on a restricted end,
+including the liveness bit of §1.1 and §2.1. Plain release fails (log
+C12, the program A/B). The adopted design is release with re-acquisition
+at the boundary. It replaces §1.1 to §1.3 where they differ. Step one's
+bit (`idle` on a restricted entry, `Pm_reproto`) is gone.
+
+### 8.1 Entries
+
+```
+Ξ(o) = t:S_x^{a,m}    ech o ∉ C     an interface end
+Ξ(o) = t:x^{a,m}      ech o ∈ C     a restricted end, no protocol
+```
+
+A restricted channel is held with both ends or released with both. A
+released end is absent from Ξ. Every held restricted end is live, so
+every action of its holder lowers its credit and its holder must have a
+step. An interface end is live when its protocol is not Skip, as before.
+
+Rocq. The entry type stays `nat * mentry`. A restricted entry carries the
+constant `sres := SEnd` in the protocol field (`hk_shape`), never idle,
+so `hdec`, `hlow`, `hmove`, `hlmax`, `hpay`, `hready`, `hk_busy` need no
+change and treat every restricted end as live. This is the step-two
+encoding with a sentinel instead of a sum type; no protocol information
+is stored. Recorded deviation on map block p-held.
+
+### 8.2 P-Held
+
+```
+hk_restr : ech o ∈ C → o ∈ dom Ξ → o‾ ∈ dom Ξ
+hk_shape : ech o ∈ C → Ξ(o) = t:S_x^{a,m} → S = sres
+hk_dual  : ech o ∈ C, both held → points dual
+hk_redex : waits q s o → (o ∈ dom Ξ ∨ ¬ link_at q s) → holds Ξ s o
+hk_fit, hk_cap, hk_tsum, hk_busy, hk_ifc, hk_thread as before
+```
+
+hk_wait is gone: a non-link redex needs its end held (hk_redex), the
+partner end is held (hk_restr) and live, hence busy (hk_busy). On an
+interface end the kind is derivable (`ifc_kind`).
+
+### 8.3 The held ends after an event
+
+```
+new c:      m1 + m2 ≤ N, both ends at t:π^{m1,m1}, t:π‾^{m2,m2}, or both released
+sync send:  as before with the payload ends that are held moving to s,
+            released payload ends carried unchecked, o and o‾ at x⁺ and x'⁺,
+            then the ghost may release channels (hrel)
+sync sel:   likewise, then hrel
+sync close: as before
+τ link of the restricted o1 with o2 (hlink):
+  both held: both by t at dual points, the two lgt, the renamed entry of o1‾ at o2,
+             with a protocol S' ⊒ S2 if o2 is an interface end
+  o1 released, o2 restricted: the channel of o2 is released
+  o1 released, o2 an interface end: o2 is idle and keeps its entry under a chosen holder
+  o1 held, o2 released: the channel of o1 is released
+offered send of w (hopen): the held ends that stay of the restricted channels of w
+  take a protocol (Σe), a released channel whose end stays is acquired again with
+  that end idle at a chosen holder, point, credit ≤ tickets ≤ N; the Q-Send conjunct
+  asks the ⊑-duality of Θe and Σe and the tickets sum of each sent restricted end
+  with its dual within N
+offered receive (hrecv K): the channels K = closed(...) become restricted by hforget,
+  an idle end leaves Ξ (both ends are idle together by matches), any other entry
+  forgets its protocol
+```
+
+### 8.4 Checks
+
+- A/B (log C12). c, c‾ are released at creation, the third send carries
+  them unchecked, B receives nothing held. Accepted.
+- LFController. The credit-0 ends c, c' are released at creation, the
+  spawns hand only held ends. Accepted through P-Term, which releases
+  exactly the restricted channels at Skip in E.
+- FlagPair, LFValueDep. Every restricted channel is live until its close.
+- Adequacy. A waiting thread on a restricted o holds o (hk_redex), o‾ is
+  held (hk_restr) and live, its holder busy (hk_busy), the labels fit
+  (hk_fit), the rank is the point of o, the measure the credit of o‾,
+  lowered at every other action of its holder. A link touching a released
+  end releases the affected channel, so the forwarding chain argument of
+  the held-held link (lgt) is the only one left. The infinite forwarder
+  `rec f o2 = let (c, c') = new in spawn (f c'); link(c, o2)` with c
+  released is rejected: the link releases o2's channel and the partner
+  waiting on o2‾ fails hk_redex.
+- Composites. A channel becoming restricted by composition (P-Connect's
+  cut, Fusion's D, P-Term's E) is forgotten the same way: the composite's
+  held ends are `hforget K (Ξ1 ∪ Ξ2)`, the fused `hforget D (gren h Ξ)`,
+  P-Term's `hforget C (tag i Θ)`.
+- Re-acquisition only at Q-Send, with the end idle. A released end that
+  became visible at a live protocol would have to be acted on by its
+  holder, whom P does not know without reading the term.
