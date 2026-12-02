@@ -1829,9 +1829,10 @@ Section hnext_gren.
              rewrite E1' in E0. injection E0 as ->. by apply Hid.
     - rewrite gren_insert.
       + rewrite hforget_insert by set_solver. f_equal. rewrite gren_filter_notinX by done. rewrite fends_emap. fold G.
+        rewrite hforget_filter_key; [|intros; simpl; tauto].
         apply map_eq. intros k. rewrite !map_lookup_filter.
         destruct (decide (k ∈ (set_map h (fends w) : gset cend))) as [Hk1|Hk1].
-        * destruct (hforget D' G !! k), ((Y ∪ hforget D G) !! k); simpl; rewrite ?option_guard_False; try done; simpl; intros HH; by apply HH.
+        * destruct (hforget D' G !! k), ((Y ∪ hforget D G) !! k); simpl; rewrite ?option_guard_False; try done; simpl; try (intros HH; by apply HH).
         * destruct (decide (ech k ∈ D ∧ ech k ∉ D')) as [[A B]|A].
           -- assert ((Y ∪ hforget D G) !! k = G !! k) as ->.
              { unfold Y. destruct (G !! k) as [g|] eqn:Gk.

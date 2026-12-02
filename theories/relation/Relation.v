@@ -1247,27 +1247,40 @@ Definition hacq (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
      ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N ∧
      ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tsum_ok N he'.2.2.2 he''.2.2.2).
 
-(** One relation, by cases on the event, over the restricted channels C.
-    A β step acts on nothing, a force lowers every live end of its
-    thread. A creation and a synchronisation may release channels, a
-    send carries released ends unchecked, and a synchronised send may
-    acquire the released channels of its value again ([hacq]). *)
-Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
+(** The restricted channels after an event, as in the P-Act rules. *)
+Definition cpost (C : gset chan) (ev : event) : gset chan :=
+  match ev with
+  | EvSolo _ (LNew c) _ => C ∪ {[c]}
+  | EvSolo _ (LSess (SLink _)) (PickLink o1 _) => C ∖ {[ech o1]}
+  | EvSync _ _ (SClose o) => C ∖ {[ech o]}
+  | EvOffer _ σ => C ∖ sentc σ
+  | _ => C
+  end.
+
+(** The ghost step after every event: it acquires released channels of K
+    again, then releases channels of K. A channel held after the event is
+    kept as it is or released, never acquired anew in the same step. *)
+Definition hghost (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
+  ∃ Ξa, hacq N K Ξ Ξa ∧ hrel K Ξa Ξ'.
+
+(** The update of the event itself, by cases, over the restricted channels
+    C. A β step acts on nothing, a force lowers every live end of its
+    thread, a send carries released ends unchecked. *)
+Definition hstep (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
   | EvSolo i (LNew c) _ =>
       ∃ π m1 m2, tsum_ok N m1 m2 ∧
-        (Ξ' = <[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ) ∨ Ξ' = Ξ)
+        Ξ' = <[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ)
   | EvSolo i (LSpawn _) (PickChild j) => ∃ M, (∀ e, e ∈ M → holds Ξ i e) ∧ Ξ' = hown M j Ξ
   | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink N C i o1 o2 Ξ Ξ'
   | EvSolo _ _ _ => Ξ' = Ξ
   | EvSync i j (SSend o w) =>
-      ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc Ξd,
+      ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
         hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
-        hacq N (fchans w ∩ C) (<[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)) Ξd ∧
-        hrel C Ξd Ξ'
+        Ξ' = <[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)
@@ -1275,11 +1288,12 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
       ∃ S0 x a m S0' x' a' m' Ξa Ξb,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
-        hrel C (<[o := (i, ((sres, sel_pt x b), (m, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m', m')))]> Ξb)) Ξ'
+        Ξ' = <[o := (i, ((sres, sel_pt x b), (m, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m', m')))]> Ξb)
   | EvSync _ _ _ => False
   | EvOffer i (SSend o w) =>
       ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
-        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧ hopen N C w Ξ1 Ξ2 ∧
+        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧
+        hopen N C w Ξ1 Ξ2 ∧
         Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
   | EvOffer _ (SRecv _ _) => False
   | EvOffer i (SClose o) => ∃ Ξ1, holds Ξ i o ∧ hlow i {[o]} Ξ Ξ1 ∧ Ξ' = delete o Ξ1
@@ -1292,6 +1306,11 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
   | EvOffer i (SLink os) =>
       ∃ o1 o2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧ Ξ' = delete o1 (delete o2 Ξ)
   end.
+
+(** The update of an event: its own update, then the ghost step over the
+    restricted channels after it. *)
+Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
+  ∃ Ξ0, hstep N C ev Ξ Ξ0 ∧ hghost N (cpost C ev) Ξ0 Ξ'.
 
 (** Whether an end is idle is decided by the head of its unfolding. *)
 Global Instance idle_dec S : Decision (idle S).
