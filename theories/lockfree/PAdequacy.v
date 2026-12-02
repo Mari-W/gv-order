@@ -187,6 +187,9 @@ Proof. intros Hs. exists Ξ'. split; [done|]. exists Ξ'. split; [apply hacq_ref
 Lemma istep_cpost q ev q' : istep q ev q' → cpost q.1 ev = q'.1.
 Proof. intros Hst. inversion Hst as [C M i α e e' _ _ Hb| | | | | | |]; subst; simpl; try done. by destruct Hb as [-> | ->]. Qed.
 
+Lemma cghost_sub C ev : cghost C ev ⊆ cpost C ev.
+Proof. unfold cghost. repeat case_match; set_solver. Qed.
+
 (** An entry whose end or dual end is held after the ghost step is kept. *)
 Lemma hghost_keep N K Ξ Ξ' o he : hghost N K Ξ Ξ' → Ξ !! o = Some he → o ∈ dom Ξ' ∨ edual o ∈ dom Ξ' →
   Ξ' !! o = Some he.
@@ -219,7 +222,7 @@ Proof.
   intros [Hst Hτ] (Ξ0 & Hn & Hg) Hc Hr.
   enough (closedX q' Ξ0) as Hc0.
   { intros k Hk. destruct (hghost_dom _ _ _ _ k Hg Hk) as [Hk0|Hk0]; [by apply Hc0|].
-    by rewrite <-(istep_cpost _ _ _ Hst). }
+    rewrite <-(istep_cpost _ _ _ Hst). by apply cghost_sub. }
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
@@ -481,19 +484,19 @@ Proof.
     apply Hr' in Ho. rewrite edual_edual in Ho. by destruct Hn.
 Qed.
 
-(** After a releasing link and the ghost step, an end held before and
-    renamed to a held end afterwards is not renamed and keeps its entry. *)
-Lemma link_rel_keep N K (C : gset chan) (Ξ Ξ0 Ξ' : held) o1 o2 o he : (∀ p, p ∈ dom Ξ → ech p ∈ C) →
+(** After a releasing link and its ghost step, which acquires nothing, an
+    end held before and renamed to a held end afterwards is not renamed
+    and keeps its entry. *)
+Lemma link_rel_keep N (C : gset chan) (Ξ Ξ0 Ξ' : held) o1 o2 o he : (∀ p, p ∈ dom Ξ → ech p ∈ C) →
   (∀ p, ech p ∈ C → p ∈ dom Ξ → edual p ∈ dom Ξ) → Ξ0 ⊆ Ξ → (o1 ∉ dom Ξ ∨ o2 ∉ dom Ξ) →
-  hghost N K Ξ0 Ξ' → Ξ !! o = Some he → csub o1 o2 o ∈ dom Ξ' → o ≠ o1 ∧ o ≠ edual o1 ∧ Ξ' !! o = Some he.
+  hghost N ∅ Ξ0 Ξ' → Ξ !! o = Some he → csub o1 o2 o ∈ dom Ξ' → o ≠ o1 ∧ o ≠ edual o1 ∧ Ξ' !! o = Some he.
 Proof.
   intros Hc Hr Hs Hn Hg Ho Hd. destruct (decide (csub o1 o2 o ∈ dom Ξ0)) as [Hd0|Hd0].
   - destruct (link_sub_off C Ξ Ξ0 o1 o2 o Hc Hr Hs Hn (elem_of_dom_2 _ _ _ Ho) Hd0) as [H1 H2].
     rewrite csub_eq_off in Hd0, Hd by done. split_and!; [done|done|].
     apply elem_of_dom in Hd0 as [he0 Ho0]. pose proof (lookup_weaken _ _ _ _ Ho0 Hs) as E.
     rewrite Ho in E. injection E as <-. exact (hghost_keep _ _ _ _ _ _ Hg Ho0 (or_introl Hd)).
-  - (* the end is held again only through an acquisition of its channel *)
-    exfalso. destruct (hghost_dom _ _ _ _ _ Hg Hd) as [?|HK]; [done|].
+  - exfalso. destruct (hghost_dom _ _ _ _ _ Hg Hd) as [?|HK]; [done|set_solver].
 Qed.
 
 Lemma link_keep' N {C : gset chan} i o1 o2 Ξ Ξ' o he :
@@ -731,7 +734,7 @@ Section run.
                [exact (holds_ne _ _ _ _ _ (ex_intro _ _ Hen) H1 Htu)|exact (holds_ne _ _ _ _ _ (ex_intro _ _ Hen) H2 Htu)|].
              pose proof (hghost_keep _ _ _ _ _ _ Hg HS' (or_introl (elem_of_dom_2 _ _ _ Hen2))) as HS2.
              unfold hpt. by rewrite HS2, Hen.
-           - destruct (link_rel_keep _ _ _ _ _ _ o1 o2 o _ (xk_cl k) (hk_restr (xk_hok k)) Hsub Hnd Hg Hen
+           - destruct (link_rel_keep _ _ _ _ _ o1 o2 o _ (xk_cl k) (hk_restr (xk_hok k)) Hsub Hnd Hg Hen
                (elem_of_dom_2 _ _ _ Hen2)) as (Ho1 & Ho1' & HS).
              rewrite csub_eq_off by done. unfold hpt. by rewrite HS, Hen. }
       all: assert (He' : (r (S k)).2 !! t = Some e)
@@ -968,12 +971,12 @@ Section run.
       destruct (link_cases _ _ _ _ _ _ _ _ Hn Hc) as [Hn0|(Hsub & Hnd)].
       2: { (* a releasing link renames nothing t sees *)
         right. destruct Hto as [en1 Hen1].
-        destruct (link_rel_keep _ _ _ _ _ _ o1 o2 o _ Hc (hk_restr Hh) Hsub Hnd Hg Hen1 Hdt) as (Ho1 & Ho1' & Hen2).
+        destruct (link_rel_keep _ _ _ _ _ o1 o2 o _ Hc (hk_restr Hh) Hsub Hnd Hg Hen1 Hdt) as (Ho1 & Ho1' & Hen2).
         assert (Hc0 : csub o1 o2 o = o) by (apply csub_eq_off; done).
         assert (Hce : csub o1 o2 (edual o) = edual o) by (by rewrite csub_edual, Hc0).
         assert (edual o ∈ dom (xk (S k))) as Hd3.
         { apply (hk_restr (xk_hok (S k))); [apply (xk_cl (S k))|]; by apply elem_of_dom_2 in Hen2. }
-        destruct (link_rel_keep _ _ _ _ _ _ o1 o2 (edual o) _ Hc (hk_restr Hh) Hsub Hnd Hg Ho'
+        destruct (link_rel_keep _ _ _ _ _ o1 o2 (edual o) _ Hc (hk_restr Hh) Hsub Hnd Hg Ho'
           ltac:(by rewrite Hce)) as (_ & _ & Hen3).
         apply (Hstay en'); [|exact Hen3|done|].
         * rewrite <-Hc0. exact (rend_emap _ t (csub o1 o2) e a1 o He' Ha Ho).
