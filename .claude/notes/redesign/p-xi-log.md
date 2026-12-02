@@ -359,3 +359,51 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   map keeps one renamed deviation for it with that reason. The renamed
   deviations of matches and closed are gone. mrecv_ok kept (it is the
   mode-N part, not the paper predicate).
+
+## Restricted entries without a protocol, step one (branch internal-noproto off main 4dfaebc1, 2026-12-02)
+
+- (X12) Design p-xi-internal-protocols.md §6.1, implemented through compat/.
+  hok has hk_dual on points and liveness, hk_wait, hk_fit (lfit), no
+  hk_kind. hnext takes C, the syncs and the creation choose protocols of
+  equal liveness, the τ link takes S' by hrelink (liveness of o1‾, and
+  S2 ⊑ S' for an interface o2), the offered send re-protocols restricted
+  ends by hreq, hsend_out chooses the protocols of restricted sent ends,
+  Q-Send has the ⊑-duality of Θe and Σe. Pm_reproto (relation/MPClosure.v)
+  proves that P reads a restricted protocol only through idle. ifc_kind
+  (compat/Fusion.v) derives the kind of an interface end from the
+  Q-clauses, skind_fit gives the fit at a cut. LFValueDep.v proves the
+  §3 program accepted (vd_P) at the configuration after new and spawn
+  (vd_prefix reaches it from the program). P at the program itself needs
+  a channel renaming lemma for Pm, not mechanized. The rejection under
+  the old design is the §3 argument, not mechanized.
+- (X13) The message synchronisation also re-protocols restricted ends
+  (hreq C Ξc Ξd). Reason. A message across a cut or across a fusion is
+  the sender's offered send, which re-protocols p1's restricted ends and
+  chooses the protocols of its restricted payload ends, followed by the
+  receive. The composite's sync must reach that held map exactly,
+  because the cost-0 part of mat_cost_P reads the fixpoint and not P.
+  Invisible in the paper form.
+- (X14) hcrel (compat/Fusion.v) at mode Some N is hreq C, not equality,
+  with Pm_hcrel by Pm_reproto. Counterexample to equality. Cp = {c},
+  thread 0 holds c⁺ and an interface end a, thread 1 holds c⁻, h maps a
+  to d⁺ and a' to d⁻, D = {d}. q takes link(c⁺, d⁺) as PickLink d⁺ c⁺,
+  p only as PickLink c⁺ a. p re-protocols c⁻ (renamed to a), q can only
+  re-protocol d⁻, so the results differ in the protocol of a restricted
+  end of q' of equal liveness.
+- (C12, proposed, not adopted) Release instead of the liveness bit. A
+  restricted end carries no bit, the ghost removes ends from Ξ, every
+  held restricted end is decremented and busy, a redex needs both ends
+  held, a released end cannot be sent or come back. Counterexample, a
+  closed lock-free program typed at N = 1.
+    A = let (c, c‾) = new in let (a, ā) = new in spawn (λ_. B ā);
+        send a (); send a (); send a (c, c‾); close a
+    B ā = recv ā; recv ā; let _ = recv ā in close ā
+  with c, c‾ at Skip. E exempts the idle c, c‾ from the decrement
+  (fspare). Under release, keeping c, c‾ in Ξ needs a strict decrease of
+  their credit at each of A's three actions, impossible within tickets
+  1, and releasing them makes the third send fail, since a send needs
+  its payload ends held. So P-Term fails on a typed program. The same
+  holds for a link of a Skip end. A repair needs the send (and a link)
+  to re-acquire a released end with a fresh point, credit and tickets,
+  the deletion variant of the design §2.1, with its clauses at the
+  extrusion and at links of unheld ends.
