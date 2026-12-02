@@ -522,7 +522,7 @@ Proof.
   cbn [hnext].
   exists (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
-    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
+    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))). eexists.
   split_and!.
   - exact (Ξl_alookup _ _ _ E1).
   - exact (Ξl_alookup _ _ _ E2).
@@ -530,6 +530,7 @@ Proof.
   - apply hlow_hdl; [|done]. intros o0. rewrite fends_fl. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite fends_fl. apply hmove_id.
+  - apply hacq_refl.
   - assert (Hc : ∀ k0 c0 L0, Ξl ((k0, c0) :: L0) = <[k0 := decE c0]> (Ξl L0)) by done.
     rewrite !Hc. apply hrel_refl.
 Qed.

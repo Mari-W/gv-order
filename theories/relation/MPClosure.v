@@ -485,6 +485,29 @@ Section relabel_facts.
     - right; right; right. rewrite !dom_hrelabel. split_and!; [done..|]. apply hrelabel_filter_key. intros; simpl; tauto.
   Qed.
 
+  Lemma hacq_keep N K Ξ Ξ' o he : hacq N K Ξ Ξ' → Ξ !! o = Some he → Ξ' !! o = Some he.
+  Proof. intros [H _]. apply H. Qed.
+
+  Lemma hacq_dom N K Ξ Ξ' k : hacq N K Ξ Ξ' → k ∈ dom Ξ' → k ∈ dom Ξ ∨ ech k ∈ K.
+  Proof.
+    intros [_ H] (he & Hk)%elem_of_dom. destruct (Ξ !! k) as [he0|] eqn:E; [left; by apply elem_of_dom_2 in E|].
+    right. by destruct (H k he Hk E).
+  Qed.
+
+  Lemma hacq_refl N K Ξ : hacq N K Ξ Ξ.
+  Proof. split; [done|]. intros o he E E'. by rewrite E in E'. Qed.
+
+  Lemma hacq_rl f N K Ξ Ξ' : hacq N K Ξ Ξ' → hacq N K (hrelabel f Ξ) (hrelabel f Ξ').
+  Proof.
+    intros [H1 H2]. split.
+    - intros o [t en] (t0 & E & ->)%hrelabel_Some. apply hrelabel_Some. exists t0. split; [|done].
+      exact (H1 o _ E).
+    - intros o [t en] (t0 & E & ->)%hrelabel_Some Hn. apply hrelabel_None in Hn.
+      destruct (H2 o _ E Hn) as (A1 & A2 & A3 & A4 & A5 & [t1 en1] & E1 & A6 & A7).
+      split_and!; [done|by apply hrelabel_None|done..|]. exists (f t1, en1). split; [|done].
+      apply hrelabel_Some. eauto.
+  Qed.
+
   Lemma hopen_rl N f C w Ξ Ξ' : hopen N C w Ξ Ξ' → hopen N C w (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [H1 H2]. split.
@@ -520,10 +543,11 @@ Section relabel_facts.
       + apply hlink_rl.
     - assert (A i) as Hi by (apply Hparts; set_solver). assert (A j) as Hj by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-          E1 & E2 & Hw & Ha & Hb & Hc & Hr).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ξd &
+          E1 & E2 & Hw & Ha & Hb & Hc & Hq & Hr).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha. pose proof (hlow_hth _ _ _ _ _ Hb Htha) as Hthb.
-        exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc). split_and!.
+        exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc), (hrelabel f Ξd).
+        split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
         * intros e He. destruct (Hw e He) as [Hh|[Hd0 Hc0]]; [left; by apply holds_rl|right].
@@ -531,7 +555,8 @@ Section relabel_facts.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
         * by apply (hmove_rl f A).
-        * pose proof (hrel_rl f _ _ _ Hr) as Hr'. by rewrite !hrelabel_insert in Hr'.
+        * pose proof (hacq_rl f _ _ _ _ Hq) as Hq'. by rewrite !hrelabel_insert in Hq'.
+        * exact (hrel_rl f _ _ _ Hr).
       + intros (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha.
         exists (hrelabel f Ξa), (hrelabel f Ξb). split_and!; [by apply holds_rl|by apply holds_rl

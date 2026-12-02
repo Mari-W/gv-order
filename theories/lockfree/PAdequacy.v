@@ -200,10 +200,11 @@ Proof.
     + apply elem_of_union_l. by apply Hc.
   - destruct Hn as (M & _ & ->). intros k (he & Hk)%elem_of_dom. rewrite lookup_hown' in Hk.
     apply fmap_Some in Hk as (he0 & Hk & _). apply Hc. by apply elem_of_dom_2 in Hk.
-  - destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-      Ho & Ho' & _ & [Ha _] & [Hb _] & [Hm _] & Hrl).
-    intros k Hk. pose proof (proj1 (elem_of_subseteq _ _) (hrel_dom _ _ _ Hrl) k Hk) as Hk'. clear Hk. revert Hk'.
-    rewrite !dom_insert_L, Hm, Hb, Ha. intros Hk.
+  - destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ξd &
+      Ho & Ho' & _ & [Ha _] & [Hb _] & [Hm _] & Hq & Hrl).
+    intros k Hk. pose proof (proj1 (elem_of_subseteq _ _) (hrel_dom _ _ _ Hrl) k Hk) as Hk'. clear Hk.
+    destruct (hacq_dom _ _ _ _ k Hq Hk') as [Hk|Hk]; [|apply elem_of_intersection in Hk as [_ Hk]; exact Hk].
+    revert Hk. rewrite !dom_insert_L, Hm, Hb, Ha. intros Hk.
     apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply Hc; by apply elem_of_dom_2 in Ho|].
     apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply Hc; by apply elem_of_dom_2 in Ho'|].
     by apply Hc.
@@ -393,13 +394,13 @@ Proof.
     rewrite !lookup_insert_ne; [done|intros <-; simpl in Ho1; done|intros <-; simpl in Ho1; done].
   - left. destruct Hn as (M & HM & ->). rewrite lookup_hown', Ho. simpl. rewrite decide_False; [done|].
     intros HoM. destruct (HM o HoM) as [en' Ho']. rewrite Ho in Ho'. injection Ho' as -> _. set_solver.
-  - left. destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-      Ho1 & Ho2 & HM & [_ [Ha _]] & [_ [Hb _]] & [_ [Hm _]] & Hrl).
+  - left. destruct Hn as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ξd &
+      Ho1 & Ho2 & HM & [_ [Ha _]] & [_ [Hb _]] & [_ [Hm _]] & Hq & Hrl).
     assert (h ≠ i) by set_solver. assert (h ≠ j) by set_solver.
     assert (Ξc !! o = Some (h, en)) as Hoc.
     { apply Hm; [apply Hb; [apply Ha; [done|by left]|by left]|].
       intros HoM. destruct (HM o HoM) as [[en' Ho']|[Hn' _]]; [|by apply elem_of_dom_2 in Ho]. rewrite Ho in Ho'. congruence. }
-    apply (hrel_keep _ _ _ _ _ Hrl); [|done].
+    apply (hrel_keep _ _ _ _ _ Hrl); [apply (proj1 Hq)|done].
     rewrite !lookup_insert_ne; [exact Hoc| intros <-; rewrite Ho in Ho2; congruence | intros <-; rewrite Ho in Ho1; congruence].
   - left. destruct Hn as (Ξa & Ξb & [en1 Ho1] & [en2 Ho2] & [_ [Ha _]] & [_ [Hb _]] & ->).
     assert (h ≠ i) by set_solver. assert (h ≠ j) by set_solver.
@@ -846,8 +847,8 @@ Section run.
       2: { right. apply Hkeep; [intros ?????; discriminate|simpl; set_solver|apply Hnl; intros ?????; discriminate|].
            intros Hx; rewrite Hl in Hx; simpl in Hx; set_solver. }
       left. pose proof (istep_sync_ne _ _ _ _ _ (proj1 Hst')) as Hij.
-      cbn [hnext] in Hn. destruct Hn as (S0 & x & a & m0 & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-        Hi1 & Hj1 & HM & Ha' & Hb' & Hm' & Hrl).
+      cbn [hnext] in Hn. destruct Hn as (S0 & x & a & m0 & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ξd &
+        Hi1 & Hj1 & HM & Ha' & Hb' & Hm' & Hq & Hrl).
       simpl in Ht.
       assert (edual o ≠ o') as Hn1.
       { intros Hx. apply Ht. assert (o = edual o') as -> by (by rewrite <-Hx, edual_edual).
@@ -862,7 +863,7 @@ Section run.
       assert (Hdc : ∀ s' en'', Ξc !! edual o = Some (s', en'') → (∃ m', en''.2.1 = Some m' ∧ m' < m) →
         fu (S k) t < fu k t).
       { intros s' en'' Hxc Hlt. apply (Hdrop o s' en'' Hr'); [|exact Hlt].
-        apply (hrel_keep _ _ _ _ _ Hrl); [rewrite !lookup_insert_ne by done; exact Hxc|].
+        apply (hrel_keep _ _ _ _ _ Hrl); [apply (proj1 Hq); rewrite !lookup_insert_ne by done; exact Hxc|].
         right. apply Hdo. intros ?????; discriminate. }
       destruct Hsij as [->| ->].
       + destruct (decide (edual o ∈ fends w)) as [Hw|Hw].

@@ -446,3 +446,13 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   conjunct in q. With the fix, the Fusion invariant hdpairs/hfz asks the
   pair condition mpair only of live fused pairs and mpairi (both ends
   idle) of idle ones.
+- (X18, C12) The synchronised send may acquire released channels of its
+  value again (hacq, both ends at once, restricted entries at chosen
+  holders and dual points, credits within tickets within N, the tickets
+  of the two ends within N), before the release hrel. Channels not taken
+  stay released. Counterexample without it (breaks Pm_gfuse). c⁺, c⁻
+  released and live in p, sent together over the fused b. In q the
+  message is a synchronisation, which left them released, while the
+  receive of p holds them at their live arrival protocols and the
+  receiver acts on them, so q fails hk_redex. An idle test at release
+  (option c) is rejected, it would read a protocol of a restricted end.

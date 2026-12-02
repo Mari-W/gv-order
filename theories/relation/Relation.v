@@ -1238,10 +1238,20 @@ Definition hopen (N : fuel) (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
      ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w ∧ idle he'.2.1.1 ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N).
 
+(** The ghost acquires released channels of K again: both ends at once,
+    restricted entries at chosen holders and dual points, credits within
+    tickets within N, the tickets of the two ends within N. *)
+Definition hacq (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
+  (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
+  (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
+     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N ∧
+     ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tsum_ok N he'.2.2.2 he''.2.2.2).
+
 (** One relation, by cases on the event, over the restricted channels C.
     A β step acts on nothing, a force lowers every live end of its
     thread. A creation and a synchronisation may release channels, a
-    send carries released ends unchecked. *)
+    send carries released ends unchecked, and a synchronised send may
+    acquire the released channels of its value again ([hacq]). *)
 Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
@@ -1252,11 +1262,12 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
   | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink N C i o1 o2 Ξ Ξ'
   | EvSolo _ _ _ => Ξ' = Ξ
   | EvSync i j (SSend o w) =>
-      ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc,
+      ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc Ξd,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
         hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
-        hrel C (<[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)) Ξ'
+        hacq N (fchans w ∩ C) (<[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)) Ξd ∧
+        hrel C Ξd Ξ'
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)

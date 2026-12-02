@@ -558,7 +558,7 @@ Proof.
   cbn [hnext].
   exists (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
-    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
+    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))). eexists.
   split_and!.
   - exact (Ξl_alookup _ _ _ E1).
   - exact (Ξl_alookup _ _ _ E2).
@@ -566,6 +566,7 @@ Proof.
   - apply hlow_hdl; [|done]. intros o0. rewrite Hv. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite Hv. apply hmove_id.
+  - apply hacq_refl.
   - rewrite !Ξl_cons. apply hrel_refl.
 Qed.
 
