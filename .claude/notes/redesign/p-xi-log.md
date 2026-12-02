@@ -437,3 +437,12 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   the fusion maps f to h u, held by thread 2 in q. The send of p passes
   the weak clause, while in q the payload end h u is held by a thread
   other than the sender.
+- (X17, C12) The tickets-sum conjunct of Q-Send sums only held sent ends
+  (`e ∈ dom Ξ`). Counterexample to summing released ones (breaks
+  Pm_gfuse). b2 and b2' interface ends of p fused into d⁺ and d⁻, idle,
+  so released in q. link(c⁺, b2) of p re-acquires b2 in q at chosen
+  tickets T (hlink case 3), and a later send of b2' at tickets m' with
+  T + m' > N passes in p (b2 is no restricted end there) and fails the
+  conjunct in q. With the fix, the Fusion invariant hdpairs/hfz asks the
+  pair condition mpair only of live fused pairs and mpairi (both ends
+  idle) of idle ones.

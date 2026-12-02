@@ -875,7 +875,7 @@ Section relabel.
         * by apply (hsend_out_rl f' (λ t, is_Some (q1'.2 !! t))).
         * by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSend o w))).
         * done.
-        * by rewrite hview_hrelabel.
+        * rewrite hview_hrelabel, dom_hrelabel. exact B4.
       + done.
     - intros i2 o w q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.

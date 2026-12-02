@@ -1383,7 +1383,7 @@ Section mpbodies.
         mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
         cnt cm (λ N, hsend_out q.1 i w Ξ Ψout ∧ hnext N q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
-          ∀ e en en', ech e ∈ q.1 → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
+          ∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tsum_ok N en.2.2 en'.2.2) ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
