@@ -16,10 +16,10 @@
                                          | inr _ ⇒ close c‾
 
     No single protocol describes c. After the first message A sends a unit
-    on c if b = inl and closes c if b = inr. P_Ξ reads the entry of a
-    restricted end only through its liveness ([hk_dual], [hk_wait]) and
-    the fit of the two pending actions on c ([hk_fit]), so the protocol
-    stored for c is SEnd at every state.
+    on c if b = inl and closes c if b = inr. The entry of a restricted end
+    carries no protocol, the field holds the constant [sres] = SEnd
+    ([hk_shape]), and P_Ξ reads only the fit of the two pending actions
+    on c ([hk_fit]). No step releases c.
 
     The configuration [vd_q0] is the one after A has created c (named "c")
     and spawned B (thread 1). Its held ends are those of the design, c at
@@ -556,19 +556,17 @@ Proof.
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
   cbn [hnext].
-  exists (pty k), x, a, m, (pty k'), x', a', m', SEnd, SEnd,
+  exists (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
-    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
+    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.
   - exact (Ξl_alookup _ _ _ E1).
   - exact (Ξl_alookup _ _ _ E2).
-  - done.
   - rewrite Hv. set_solver.
   - apply hlow_hdl; [|done]. intros o0. rewrite Hv. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite Hv. apply hmove_id.
-  - apply hreq_refl.
-  - done.
+  - rewrite !Ξl_cons. apply hrel_refl.
 Qed.
 
 Lemma hnext_close N C i j o L L' : close_target i j o L = Some L' →
@@ -608,10 +606,10 @@ Lemma unfoldS_end : unfoldS (pty KEnd) = SEnd.
 Proof. done. Qed.
 
 (** The offered receive: the receiver's decrement exists, and hrecv
-    with no arriving ends is the table update. *)
+    with no arriving ends, hence no channel closed, is the table update. *)
 Lemma recv_off_spec i o L L' : recv_off i o L = Some L' →
   ∃ x a m, Ξl L !! o = Some (i, ((pty KRcv, x), (a, m))) ∧ (∃ Ξ1, hlow i {[o]} (Ξl L) Ξ1) ∧
-    ∀ Ξ', hrecv i o ∅ (Ξl L) Ξ' → Ξ' = Ξl L'.
+    ∀ K Ξ', K = ∅ → hrecv K i o ∅ (Ξl L) Ξ' → Ξ' = Ξl L'.
 Proof.
   unfold recv_off. destruct (alookup o L) as [[i1 [[[| |] x] [a m]]]|] eqn:E1; try done.
   destruct ((i1 =? i) && credok i (o :: []) L) eqn:Hb; [|done].
@@ -619,7 +617,7 @@ Proof.
   exists x, a, m. split_and!.
   - exact (Ξl_alookup _ _ _ E1).
   - exists (Ξl (hdl i (o :: []) L)). apply hlow_hdl; [|done]. intros o0. set_solver.
-  - intros Ξ' (S0 & x0 & a0 & m0 & ξ & U & S & Ξ1 & Ho & Hu & _ & -> & ->).
+  - intros K Ξ' -> (S0 & x0 & a0 & m0 & ξ & U & S & Ξ1 & Ho & Hu & _ & -> & ->). rewrite hforget_empty.
     rewrite (Ξl_alookup _ _ _ E1) in Ho. injection Ho as <- <- <- <-.
     assert (SSeq (SRcv 0 U0) SEnd = SSeq (SRcv ξ U) S) as Hu2 by (rewrite <-Hu; reflexivity). injection Hu2 as <- <- <-.
     rewrite fmap_empty, map_union_empty.
@@ -786,12 +784,6 @@ End steps.
 
 (** ** P-Held of a state *)
 
-(** Both ends live or both idle. *)
-Definition liveb (k k' : pk) : bool := Bool.eqb (bool_decide (idle (pty k))) (bool_decide (idle (pty k'))).
-
-Lemma liveb_sound k k' : liveb k k' = true → idle (pty k) ↔ idle (pty k').
-Proof. unfold liveb. case_bool_decide; case_bool_decide; simpl; intros Hb; done || tauto. Qed.
-
 (** The fit of two pending labels. *)
 Definition lfitb (σ σ' : slabel) : bool :=
   match σ, σ' with
@@ -838,8 +830,9 @@ Definition hok_b (N : nat) (s : stt) : bool :=
   forallb (λ p, (p.2.1 <=? 1) && bool_decide (is_Some (lab s p.2.1))) L &&
   forallb (λ c, bool_decide (EPos c ∈ L.*1) && bool_decide (ENeg c ∈ L.*1)) (cl s) &&
   forallb (λ p, if bool_decide (ech p.1 ∈ cl s) then
+                  bool_decide (p.2.2.1.1 = KEnd) &&
                   match alookup (edual p.1) L with
-                  | Some c' => bool_decide (c'.2.1.2 = pt_dual p.2.2.1.2) && liveb p.2.2.1.1 c'.2.1.1
+                  | Some c' => bool_decide (c'.2.1.2 = pt_dual p.2.2.1.2)
                   | None => true end else true) L &&
   ifcb s &&
   forallb (λ p, match p.2.2.2 with (Some a, Some m) => (a <=? m) && (m <=? N) | _ => false end) L &&
@@ -889,15 +882,19 @@ Proof.
   - intros o i en Ho. destruct (Ξl_Some _ _ _ _ Ho) as (c & _ & <- & _ & Hin).
     pose proof (forallb_at _ _ _ Hth Hin) as Hx. apply andb_true_iff in Hx as [Hx _].
     apply Nat.leb_le in Hx. eexists. by apply Mof_tm.
-  - intros o Ho. simpl in Ho. apply elem_of_list_to_set in Ho.
+  - intros o Ho _. simpl in Ho. apply elem_of_list_to_set in Ho.
     pose proof (forallb_at _ _ _ Hre Ho) as Hx. apply andb_true_iff in Hx as [H1 H2].
     apply bool_decide_eq_true in H1, H2. unfold vd_Ξ. rewrite !dom_Ξl. destruct o; simpl; done.
+  - intros o i S x fm Hoc H1. simpl in Hoc. apply elem_of_list_to_set in Hoc.
+    destruct (Ξl_Some _ _ _ _ H1) as (c & Hc & _ & Hen & Hin).
+    pose proof (forallb_at _ _ _ Hdu Hin) as Hx. simpl in Hx. rewrite bool_decide_true in Hx by done.
+    apply andb_true_iff in Hx as [Hk _]. apply bool_decide_eq_true in Hk.
+    injection Hen as -> _ _. by rewrite Hk.
   - intros o i i' S x S' x' fm fm' Hoc H1 H2. simpl in Hoc. apply elem_of_list_to_set in Hoc.
     destruct (Ξl_Some _ _ _ _ H1) as (c & Hc & _ & Hen & Hin). destruct (Ξl_Some _ _ _ _ H2) as (c' & Hc' & _ & Hen' & _).
     pose proof (forallb_at _ _ _ Hdu Hin) as Hx. simpl in Hx. rewrite bool_decide_true in Hx by done. rewrite Hc' in Hx.
-    apply andb_true_iff in Hx as [Hx Hk]. apply bool_decide_eq_true in Hx.
-    injection Hen as -> -> _. injection Hen' as -> -> _. split; [done|].
-    exact (liveb_sound _ _ Hk).
+    apply andb_true_iff in Hx as [_ Hx]. apply bool_decide_eq_true in Hx.
+    injection Hen as -> -> _. injection Hen' as -> -> _. done.
   - rewrite (ifc_eq s Hifc). apply ifc_of_pfree.
   - intros o en Ho. destruct (hview_Ξl _ _ _ Ho) as [i Hi].
     destruct (Ξl_Some _ _ _ _ Hi) as (c & _ & _ & -> & Hin).
@@ -910,13 +907,11 @@ Proof.
     pose proof (forallb_at _ _ _ Hts Hin) as Hx. simpl in Hx. rewrite bool_decide_true in Hx by done. rewrite Hc' in Hx.
     destruct c as [h [[k y] [a [m1|]]]], c' as [h' [[k' y'] [a' [m2|]]]]; simpl in *; try done.
     apply Nat.leb_le in Hx. unfold tsum_ok. simpl. lia.
-  - intros s0 o Hw. destruct (waits_lab s s0 o Hw) as (Hi & σ0 & Hl & Ho).
+  - intros s0 o Hw _. destruct (waits_lab s s0 o Hw) as (Hi & σ0 & Hl & Ho).
     pose proof (forallb_at _ _ _ Hred (proj2 (list_elem_of_In _ _) (idx_in s0 Hi))) as Hx. cbv beta in Hx.
     rewrite Hl, Ho in Hx. destruct (alookup o (vd_xl s)) as [c|] eqn:Hc; [|done].
     apply Nat.eqb_eq in Hx.
     exists (decE c).2. unfold vd_Ξ. rewrite (Ξl_alookup _ _ _ Hc). destruct c; simpl in *; by subst.
-  - intros s0 o e σ e' en _ _ _ _ Hen. destruct (hview_Ξl _ _ _ Hen) as [i Hi'].
-    destruct (Ξl_Some _ _ _ _ Hi') as (c & _ & _ & -> & _). apply pty_nidle.
   - intros s0 s1 e e' f f' σ σ' o _ He Hs Ho Hf Hs' Ho'.
     destruct (sess_lab s s0 e σ e' He Hs) as (Hi & σ0 & Hl & Hσ & Hk & _).
     destruct (sess_lab s s1 f σ' f' Hf Hs') as (Hj & σ1 & Hl' & Hσ' & _ & Hk').
@@ -1186,7 +1181,7 @@ Proof.
       assert (payload_at 0 U0 x = U0) as Hpl by done. rewrite Hpl in HV.
       destruct Hc as (_ & _ & _ & Hrv).
       apply Vm_sum_iff in HV as [(v' & -> & Hv)|(v' & -> & Hv)]; apply Vm_unit_iff in Hv as [-> ->];
-        rewrite (Hdet Ξ' Hrv); cbn [fst snd].
+        rewrite (Hdet _ Ξ' (closed_empty _) Hrv); cbn [fst snd].
       * rewrite (Hq false _ Hr1). exact (Hgo false Hr1 j W1 HR1).
       * rewrite (Hq true _ Hr2). exact (Hgo true Hr2 j W1 HR1).
     + (* Q-Close: the close of d *) intros i o q' Hst.
