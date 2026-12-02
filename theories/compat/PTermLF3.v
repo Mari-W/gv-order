@@ -205,7 +205,7 @@ Section lf.
         + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
           * intros (v' & Hv & Hc'). split; [|done]. rewrite <-dom_mproj. by eapply elem_of_dom_2.
           * intros [Hv Hc']. rewrite <-dom_mproj in Hv. apply elem_of_dom in Hv as [v' Hv]. eauto.
-        + rewrite EΣ. exact (snd_send_split (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
+        + rewrite EΣ. exact (snd_opens (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
         + by rewrite mproj_mtick, ER, snd_ΘM.
         + rewrite (mproj_hifc_cup _ _ _ Hcup), (iface_sth _ i _ _ _ Hs2), ER. done.
         + simpl. split.
@@ -275,7 +275,7 @@ Section lf.
                split_and!; [|done|done]. destruct en as [? [[?|] [?|]]]; simpl in *; try done; by eexists.
           * unfold Θu. apply (rcv_mdp NN Θ Ψin C o v Hdp Hc HoΘ Hd HinC Hmr).
             intros c Hc'. apply elem_of_union in Hc' as [?|Hc']; [by left|right].
-            unfold recv_back in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
+            unfold closed in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
             rewrite dom_mproj in Hk. eauto.
       - (* Q-Close *)
         intros i' o q' Hst. destruct (istep_one_offer _ _ _ _ _ _ Hst) as (-> & e' & Hs' & Hsub & ->).

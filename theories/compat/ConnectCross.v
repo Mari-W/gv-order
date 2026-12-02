@@ -16,8 +16,8 @@ From GV Require Import compat.Blind.
     which reads a decrement). *)
 Lemma recv_env_held i o Ψin (Ξ Ξ1 : held) C S x m :
   hfst Ξ1 = hfst Ξ → dom Ξ1 = dom Ξ → o ∈ dom Ξ → ech o ∉ C → set_map ech (dom Ψin) ## C →
-  recv_ok (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
-  mproj (hifc (C ∪ recv_back (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
+  matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
+  mproj (hifc (C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
     (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en : mentry, (i, en)) <$> Ψin))) =
     recv_env (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin).
 Proof.
@@ -54,14 +54,14 @@ Proof.
       destruct H as [[A _]|[A _]].
       * rewrite LΣ', decide_False, decide_True in A by done. done.
       * apply (NC2 k); [by eapply elem_of_dom_2|done].
-    + apply recv_back_elem' in Hb as (u & Hu & Eu & Hd). apply ech_eq in Eu as [<-| ->].
+    + apply closed_elem' in Hb as (u & Hu & Eu & Hd). apply ech_eq in Eu as [<-| ->].
       * destruct H as [[A _]|[_ [B1 B2]]].
         -- apply (proj1 Hok k Hu). by eapply elem_of_dom_2.
         -- by destruct Hd.
       * rewrite edual_edual in H. destruct H as [[_ A]|[_ [_ A]]]; done.
   - assert (ech k ∉ C) as Hc by (intros A; apply Hin; by apply elem_of_union_l).
     assert (∀ u, u ∈ dom Θ2 → ech u = ech k → edual u ∉ dom Σ' ∧ edual u ∉ dom Θ2) as NRB.
-    { intros u Hu Eu. split; intros A; apply Hin, elem_of_union_r, recv_back_elem'; exists u; eauto. }
+    { intros u Hu Eu. split; intros A; apply Hin, elem_of_union_r, closed_elem'; exists u; eauto. }
     rewrite LΣ'. destruct (decide (k = o)) as [->|Nk].
     + split.
       * intros [=<-]. left. split; [done|]. intros A. apply (proj1 (NRB (edual o) A ltac:(by rewrite ech_edual))).
@@ -238,7 +238,7 @@ Section cmsg.
     { unfold Σv, Σr. rewrite <-mproj_union, <-Edel, mproj_delete, E1. done. }
     rewrite E1 in Hss.
     assert (∀ o', o' ∈ dom Θe → ech o' ∈ q1.1) as HΘe' by (intros o' Ho'; by apply HΘe).
-    pose proof (msg_recv_ok Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o S0 x Lcs Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hok.
+    pose proof (msg_matches Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o S0 x Lcs Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hok.
     pose proof (msg_recv_disj Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o S0 x Lcs Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hdj.
     pose proof (msg_conn Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o S0 x Lcs Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hc'.
     pose proof (msg_iface Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o S0 x Lcs Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hif.
@@ -264,7 +264,7 @@ Section cmsg.
     assert (o ∈ dom Ξ1) as Hd1o by (by eapply elem_of_dom_2).
     assert (set_map ech (dom Ψout) ## q2.1) as HdjΨ.
     { rewrite <-dom_mproj, HΨo. exact Hdj. }
-    assert (mproj (hifc (q2.1 ∪ recv_back E2' (mproj Ψout)) Ξ2') = recv_env E2' (mproj Ψout)) as Eenv2.
+    assert (mproj (hifc (q2.1 ∪ closed E2' (mproj Ψout)) Ξ2') = recv_env E2' (mproj Ψout)) as Eenv2.
     { unfold Ξ2', E2'. rewrite <-E2. rewrite <-(pt_dual_shift 1 x).
       apply (recv_env_held j (edual o) Ψout Ξ2 Ξ2a q2.1 Sc' (x‾) fm'.2); [done|done|done|by rewrite ech_edual|done|].
       rewrite E2, HΨo. rewrite (pt_dual_shift 1 x). exact Hok. }
@@ -282,7 +282,7 @@ Section cmsg.
     rewrite ?Efc in EΣ1, AP. unfold fchans in EΣ1, AP. rewrite ?Hfw, ?DΨo in EΣ1, AP.
     destruct fm' as [a'' m''].
     set (q1' := (q1.1 ∖ set_map ech (dom Σv ∪ dom Θe), <[i := e']> q1.2)).
-    set (q2' := (q2.1 ∪ recv_back E2' (Σv ∪ Θe), <[j := f']> q2.2)).
+    set (q2' := (q2.1 ∪ closed E2' (Σv ∪ Θe), <[j := f']> q2.2)).
     (* the facts at mode [Some N] *)
     assert (∀ N, cm = Some N →
       (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) ∧
@@ -476,7 +476,7 @@ Section cmsg.
     { unfold Σv, Σr. rewrite <-mproj_union, <-Edel, mproj_delete, E2. done. }
     rewrite E2 in Hss.
     assert (∀ o', o' ∈ dom Θe → ech o' ∈ q2.1) as HΘe' by (intros o' Ho'; by apply HΘe).
-    pose proof (msg_recv_ok Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o S0 x Lds Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hok.
+    pose proof (msg_matches Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o S0 x Lds Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hok.
     pose proof (msg_recv_disj Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o S0 x Lds Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hdj.
     pose proof (msg_conn Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o S0 x Lds Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hc'.
     pose proof (msg_iface Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o S0 x Lds Σv Σr Θe Σe Dvr' Edel' HΘe' Hss Sc Sc' (x⁺) HdS) as Hif.
@@ -501,7 +501,7 @@ Section cmsg.
     assert (o ∈ dom Ξ2) as Hd2o by (by eapply elem_of_dom_2).
     assert (set_map ech (dom Ψout) ## q1.1) as HdjΨ.
     { rewrite <-dom_mproj, HΨo. exact Hdj. }
-    assert (mproj (hifc (q1.1 ∪ recv_back E2' (mproj Ψout)) Ξ1') = recv_env E2' (mproj Ψout)) as Eenv1.
+    assert (mproj (hifc (q1.1 ∪ closed E2' (mproj Ψout)) Ξ1') = recv_env E2' (mproj Ψout)) as Eenv1.
     { unfold Ξ1', E2'. rewrite <-E1. rewrite <-(pt_dual_shift 1 x).
       apply (recv_env_held j (edual o) Ψout Ξ1 Ξ1a q1.1 Sc' (x‾) fm'.2); [done|done|done|by rewrite ech_edual|done|].
       rewrite E1, HΨo. rewrite (pt_dual_shift 1 x). exact Hok. }
@@ -519,7 +519,7 @@ Section cmsg.
     rewrite ?Efc in EΣ2, AP. unfold fchans in EΣ2, AP. rewrite ?Hfw, ?DΨo in EΣ2, AP.
     destruct fm' as [a'' m''].
     set (q2' := (q2.1 ∖ set_map ech (dom Σv ∪ dom Θe), <[i := e']> q2.2)).
-    set (q1' := (q1.1 ∪ recv_back E2' (Σv ∪ Θe), <[j := f']> q1.2)).
+    set (q1' := (q1.1 ∪ closed E2' (Σv ∪ Θe), <[j := f']> q1.2)).
     assert (∀ N, cm = Some N →
       (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) ∧
        mrecv_ok N (<[edual o := ((Sc', (x‾)⁺), (m'', m''))]> (hview Ξ1)) Ψout ∧ hrecv j (edual o) Ψout Ξ1 Ξ1') ∧

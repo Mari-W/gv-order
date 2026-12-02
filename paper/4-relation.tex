@@ -46,7 +46,7 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 % PAR: readiness, a stuck term offers only ends whose points lie below the dual points of the rest and F, A_1 waiting on d_1 | example: ex-milner | figure/rule: def:readiness | map: rd
 \begin{definition}[Readiness \rocq{ready_t} \rocq{ready_p} \rocq{below_rest} \rocq{above_offered}]
 \label{def:readiness}
-A stuck term waits on the ends it offers. It is ready when those ends come first in $W$, before everything else it holds and before its future. Write $O = \offered\,t$ for the ends of $\cTheta$ on which $t$ can take a session step, and $O = \offered\,\proc$ for the ends of $\senv$ on which $\proc$ can. $\ready_W(\cTheta \mid F, t)$ and $\ready_W(\senv, \proc)$ hold when one of the following rules applies.
+A stuck term waits on the ends it offers. It is ready when those ends come first in $W$, before everything else it holds and before its future. Write $O = \offered\,t$ for the ends of $\cTheta$ on which $t$ can take a session step, and $O = \offered\,\proc$ for the ends of $\senv$ on which $\proc$ can. $\ready_W(\cTheta \mid F, t)$ and the interface readiness $\ready_W(\senv, \proc)$ hold when one of the following rules applies.
 \judghead{Readiness of a term}{\ready_W(\cTheta \mid F, t)}
 \begin{rules}
   \infer*[lab=RT-Step]{\neg\stable\,t}{\ready_W(\cTheta \mid F, t)}
@@ -57,7 +57,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   \and
   \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta \setminus O} \cup F}{\ready_W(\cTheta \mid F, t)}
 \end{rules}
-\judghead{Readiness of a process}{\ready_W(\senv, \proc)}
+\judghead{Interface readiness of a process}{\ready_W(\senv, \proc)}
 \begin{rules}
   \infer*[lab=RP-Step]{\neg\stable\,\proc}{\ready_W(\senv, \proc)}
   \and
@@ -100,7 +100,7 @@ Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}
 % PAR: process relation, stop with a terminated process, ready, step per event | example: ex-milner | figure/rule: P | map: p-rel
 % PAR: process readiness, some offered point below each other dual point | example: ex-milner | figure/rule: def:readiness | map: rd
 % PAR: process obligations, internal steps keep Sigma, send and receive across the interface, a sent end of a restricted channel hands its dual to the interface, an arriving end may meet its dual inside | example: - | figure/rule: fig:proc-obl | map: p-obls
-\begin{definition}[Messages across the interface \rocq{send_split} \rocq{recv_ok}]
+\begin{definition}[Messages across the interface \rocq{opens} \rocq{matches} \rocq{closed}]
 \label{def:proc-conds}
 Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
 \begin{itemize}
@@ -324,6 +324,7 @@ The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\
   \item $\Xi$ holds the ends of the restricted channels too, so in \ruleref{Q-Send} $\Xi_v$ holds the ends of $\cTheta_e$ and $\Xi_r$ those of $\senv_e$.
   \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
   \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
+  \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\Xi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}, which asks each thread to act below every other live end it holds.
 \end{itemize}
 \end{definition}
 

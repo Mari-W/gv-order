@@ -91,7 +91,7 @@ Tickets at a cut, $\mathsf{fits}_N({\senv}_C)$ & $\displaystyle \mathsf{fits}_N(
 The join of the two worlds is checked & $\displaystyle \mathsf{ok}_{\lfadd{N}}(W_1 \sqcup W_2)$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{W'}({\senv}, P)$ \\
 P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Pobl}_{ev}(P')$ \\
-P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists t.\ E(t) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
+P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists t.\ E(t) \in V\llbracket\Xi \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}_N({\senv})$ & $\displaystyle \mathsf{capped}_N({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) \leq N$ \\
 Empty future & $\displaystyle F = \varnothing$ \\

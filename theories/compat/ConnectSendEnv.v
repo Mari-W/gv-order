@@ -16,7 +16,7 @@ Section send_env.
   Context (Σ1 ΣC Σ2 ΣD : senv) (C1 C2 : gset chan) (Hc : conn Σ1 ΣC C1 Σ2 ΣD C2).
   Context (o : cend) (Do : o ∈ dom Σ1).
   Context (Σv1 Σr1 Θe1 Σe1 : senv) (Dvr : Σv1 ##ₘ Σr1) (Edel : delete o (Σ1 ∪ ΣC) = Σv1 ∪ Σr1).
-  Context (HΘe : ∀ o', o' ∈ dom Θe1 → ech o' ∈ C1) (Hss : send_split (Σ1 ∪ ΣC) Σe1 Θe1).
+  Context (HΘe : ∀ o', o' ∈ dom Θe1 → ech o' ∈ C1) (Hss : opens (Σ1 ∪ ΣC) Σe1 Θe1).
   Context (vo : sty * point).
 
   Local Abbreviation Σ := (Σ1 ∪ Σ2).
@@ -143,7 +143,7 @@ Section send_env.
       destruct B as [[B|B]|B]; [tauto|tauto|clear -B Hch H1C; set_solver].
   Qed.
 
-  Lemma snd_split : send_split Σ Σe Θe.
+  Lemma snd_split : opens Σ Σe Θe.
   Proof.
     destruct Hss as (Hs1 & Hs2 & Hs3). split_and!.
     - intros o' H. rewrite dom_union_L, !not_elem_of_union. apply DΘe in H as [[A B]|A].
@@ -389,7 +389,7 @@ Section recv_env.
   #[local] Set Default Proof Using "All".
   Context (Σ1 ΣC Σ2 ΣD : senv) (C1 C2 : gset chan) (Hc : conn Σ1 ΣC C1 Σ2 ΣD C2).
   Context (Θ2 : senv) (HΘ : set_map ech (dom Θ2) ## C1 ∪ C2 ∪ chans_of ΣC).
-  Context (Hok : recv_ok (Σ1 ∪ Σ2) Θ2).
+  Context (Hok : matches (Σ1 ∪ Σ2) Θ2).
 
   Local Abbreviation Σ := (Σ1 ∪ Σ2).
   Local Abbreviation E1 := (recv_env (Σ1 ∪ ΣC) Θ2).
@@ -415,7 +415,7 @@ Section recv_env.
     - clear -Hm HΘ. set_solver.
   Qed.
 
-  Lemma rcv_ok1 : recv_ok (Σ1 ∪ ΣC) Θ2.
+  Lemma rcv_ok1 : matches (Σ1 ∪ ΣC) Θ2.
   Proof.
     destruct Hok as [Hok1 Hok2]. split.
     - intros o' H. pose proof (CΘ o' H). rewrite dom_union_L, not_elem_of_union. tauto.
@@ -511,12 +511,12 @@ Section recv_env.
       rewrite <-ech_edual. by apply elem_of_chans_of.
   Qed.
 
-  Local Abbreviation C1' := (C1 ∪ recv_back (Σ1 ∪ ΣC) Θ2).
+  Local Abbreviation C1' := (C1 ∪ closed (Σ1 ∪ ΣC) Θ2).
 
   Lemma rcv_conn : conn (fin Σ' E1) (fout Σ' E1) C1' (fin Σ' E2) (fout Σ' E2) C2.
   Proof.
     pose proof Hc as Hc0. destruct Hc0 as [_ _ _ _ _ _ H12 H1C H2C HCC HC1 HC2].
-    pose proof (recv_back_sub (Σ1 ∪ ΣC) Θ2) as Hb.
+    pose proof (closed_sub (Σ1 ∪ ΣC) Θ2) as Hb.
     apply conn_filter.
     - apply rcv_disj.
     - apply pfree_recv_env; [apply rcv_ok1|apply (pfree_1C _ _ _ _ _ _ Hc)].
@@ -531,8 +531,8 @@ Section recv_env.
         * destruct (rchans_E1 c H) as [H'|H']; [clear -HC1 Hc1 H'; set_solver|clear -HΘ Hc1 H'; set_solver].
         * apply rchans_E2 in H. clear -HC1 Hc1 H. set_solver.
       + apply elem_of_union in Hc2 as [H|H].
-        * by apply (recv_back_env_disj _ _ rcv_ok1 c).
-        * apply recv_back_elem in Hc1 as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P.
+        * by apply (closed_env_disj _ _ rcv_ok1 c).
+        * apply closed_elem in Hc1 as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P.
           apply elem_of_chans_of_iff in H as (o'' & H & E). apply RE2 in H.
           apply ech_eq in E as [E|E]; subst; [tauto|]. rewrite edual_edual in *.
           rewrite dom_union_L, elem_of_union in Hp.
@@ -557,7 +557,7 @@ Section recv_env.
   Lemma rcv_iface : fin Σ' E1 ∪ fin Σ' E2 = Σ'.
   Proof. apply fin_union; [apply rcv_disj|apply rcv_cover]. Qed.
 
-  Lemma rcv_chans : C1 ∪ C2 ∪ chans_of ΣC ∪ recv_back Σ Θ2 = C1' ∪ C2 ∪ chans_of (fout Σ' E1).
+  Lemma rcv_chans : C1 ∪ C2 ∪ chans_of ΣC ∪ closed Σ Θ2 = C1' ∪ C2 ∪ chans_of (fout Σ' E1).
   Proof.
     apply set_eq. intros c. rewrite !elem_of_union. split.
     - intros [[[Hc1|Hc2]|HK]|Hb]; [tauto|tauto| |].
@@ -566,23 +566,23 @@ Section recv_env.
         assert (o' ∉ dom Θ2 ∧ edual o' ∉ dom Θ2) as [N N'].
         { split; intros D; pose proof (CΘ _ D) as P'; rewrite ?edual_edual in P'; tauto. }
         rewrite RE1, RΣ'. tauto.
-      + apply recv_back_elem in Hb as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P.
+      + apply closed_elem in Hb as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P.
         rewrite dom_union_L, elem_of_union in Hp. destruct Hp as [[Hp|Hp]|Hp].
-        * left. left. right. apply recv_back_elem. exists o'. split_and!; [done|done|]. left.
+        * left. left. right. apply closed_elem. exists o'. split_and!; [done|done|]. left.
           rewrite dom_union_L. set_solver.
         * right. apply elem_of_chans_of, fout_dom. pose proof (cls_2 _ _ _ _ _ _ _ Hc Hp) as P2.
           assert (edual o' ∉ dom Θ2) as N by (intros D; by apply (proj1 Hok (edual o')); [|rewrite dom_union_L; set_solver]).
           rewrite RE1, RΣ'. tauto.
-        * left. left. right. apply recv_back_elem. exists o'. split_and!; [done|done|by right].
+        * left. left. right. apply closed_elem. exists o'. split_and!; [done|done|by right].
     - intros [[[Hc1|Hb]|Hc2]|Hf]; [tauto| |tauto|].
-      + apply recv_back_elem in Hb as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P. right.
-        apply recv_back_elem. exists o'. split_and!; [done|done|].
+      + apply closed_elem in Hb as (o' & Ho' & <- & Hp). pose proof (CΘ o' Ho') as P. right.
+        apply closed_elem. exists o'. split_and!; [done|done|].
         rewrite !dom_union_L, !elem_of_union in Hp |- *. tauto.
       + apply elem_of_chans_of_iff in Hf as (o' & Hf & <-). apply fout_dom in Hf as [H HΣ].
         rewrite RE1 in H. rewrite RΣ' in HΣ. destruct H as [[[D|D] N]|[D N]].
         * tauto.
         * left. right. by apply elem_of_chans_of.
-        * right. apply recv_back_elem. exists o'. split_and!; [done|done|]. left.
+        * right. apply closed_elem. exists o'. split_and!; [done|done|]. left.
           rewrite dom_union_L, elem_of_union. destruct (decide (edual o' ∈ dom Σ2)); tauto.
   Qed.
 End recv_env.

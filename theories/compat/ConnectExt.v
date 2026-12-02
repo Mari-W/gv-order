@@ -438,7 +438,7 @@ Section offers.
     pose proof (rcv_chans _ ΣCA ΣB ΣDB qA.1 qB.1 Hc1 Θ2 HΘ Hok) as Hch.
     set (E1 := recv_env (<[o := vS]> ΣA ∪ ΣCA) Θ2) in *.
     set (Σ' := recv_env (<[o := vS]> ΣA ∪ ΣB) Θ2) in *.
-    set (RB1 := recv_back (<[o := vS]> ΣA ∪ ΣCA) Θ2).
+    set (RB1 := closed (<[o := vS]> ΣA ∪ ΣCA) Θ2).
     assert (<[o := vS]> (mproj (hifc qA.1 ΞA)) = <[o := vS]> ΣA ∪ ΣCA) as EA' by (by rewrite EA, insert_union_l).
     assert (set_map ech (dom Ψin) ## qA.1) as HdjA by (clear -Hdj; simpl in Hdj; set_solver).
     (* Ψin is fresh for the composite *)
@@ -484,7 +484,7 @@ Section offers.
         set (ΞA' := <[o := (i, ((S', x⁺), (m', m')))]> Ξqa ∪ ((λ en : mentry, (i, en)) <$> Ψin)).
         assert (hrecv i o Ψin ΞA ΞA') as HrA by (exists S0, x, a, m', ξ', U', S', Ξqa; split_and!; done).
         exists ΞA'. split_and!.
-        + unfold E1, RB1. rewrite <-EA'. eapply (hrecv_env i o Ψin ΞA ΞA' qA.1 S0 x (a, m') m U S); [exact LA|exact Uo| |exact HrA|exact HdjA|change (recv_ok (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2); rewrite EA'; exact Hok1].
+        + unfold E1, RB1. rewrite <-EA'. eapply (hrecv_env i o Ψin ΞA ΞA' qA.1 S0 x (a, m') m U S); [exact LA|exact Uo| |exact HrA|exact HdjA|change (matches (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2); rewrite EA'; exact Hok1].
           intros C. apply Ho. simpl. clear -C. set_solver.
         + rewrite Hcm. split_and!; [done|done| |done].
           intros o' en en' E1' E2'. apply (Hmr o' en en' E1').
@@ -536,7 +536,7 @@ Section offers.
       - apply cnt_intro. intros N Hcm. exact (proj2 (HΞ' N Hcm)). }
     pose proof (CompL j ΞA' (qA.1 ∪ RB1, <[i := e']> qA.2) _ _ _ _ (c_take_lt κ n j Hj) AR' Hc') as HL.
     assert (qconn (qA.1 ∪ RB1, <[i := e']> qA.2) qB (chans_of (fout Σ' E1)) =
-      (qc.1 ∪ recv_back (<[o := vS]> ΣA ∪ ΣB) Θ2, <[i := e']> qc.2)) as Eq'.
+      (qc.1 ∪ closed (<[o := vS]> ΣA ∪ ΣB) Θ2, <[i := e']> qc.2)) as Eq'.
     { unfold qconn. simpl. f_equal; [symmetry; exact Hch|by rewrite insert_union_l]. }
     pose proof (hc_iface _ _ _ _ _ _ _ _ _ Hc') as I1. rewrite Hifc in I1.
     pose proof (eq_rect _ (λ q, Pm κ cm j W1 (ΞA' ∪ ΞB) T q) HL _ Eq') as HL'.

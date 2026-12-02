@@ -538,7 +538,7 @@ Section send.
   Lemma snd_ΘM : rout C ΘM ∪ rin C ΘM = ΘM.
   Proof. unfold rout, rin. mcrush. Qed.
 
-  Lemma snd_send_split : send_split Σ (rpart C ΘM Θr) (rin C ΘM).
+  Lemma snd_opens : opens Σ (rpart C ΘM Θr) (rin C ΘM).
   Proof.
     split_and!.
     - intros o' Ho'. apply elem_of_dom_filter in Ho' as (w & _ & Hc'). simpl in Hc'.
@@ -618,11 +618,11 @@ End send.
 (** ** The environments of Q-Recv *)
 
 Definition rback (Σ Θ2 : senv) : senv :=
-  filter (λ oe : cend * (sty * point), ech oe.1 ∈ recv_back Σ Θ2) (Σ ∪ Θ2).
+  filter (λ oe : cend * (sty * point), ech oe.1 ∈ closed Σ Θ2) (Σ ∪ Θ2).
 
 Section recv.
   Context (Θ Σ ΘB : senv) (C : gset chan) (Hs : sth Θ Σ ΘB C).
-  Context (Θ2 : senv) (HC2 : set_map ech (dom Θ2) ## C) (Hok : recv_ok Σ Θ2).
+  Context (Θ2 : senv) (HC2 : set_map ech (dom Θ2) ## C) (Hok : matches Σ Θ2).
 
   Lemma rcv_Σ2 o : o ∈ dom Θ2 → o ∉ dom Σ.
   Proof. apply Hok. Qed.
@@ -640,9 +640,9 @@ Section recv.
 
   (** The channel of an end of Σ ∪ Θ2 is brought back iff its dual end is
       held as well. *)
-  Lemma rcv_back o : o ∈ dom Σ ∪ dom Θ2 → ech o ∈ recv_back Σ Θ2 ↔ edual o ∈ dom Σ ∪ dom Θ2 ∧ (o ∈ dom Θ2 ∨ edual o ∈ dom Θ2).
+  Lemma rcv_back o : o ∈ dom Σ ∪ dom Θ2 → ech o ∈ closed Σ Θ2 ↔ edual o ∈ dom Σ ∪ dom Θ2 ∧ (o ∈ dom Θ2 ∨ edual o ∈ dom Θ2).
   Proof.
-    intros Ho. unfold recv_back. rewrite elem_of_map. split.
+    intros Ho. unfold closed. rewrite elem_of_map. split.
     - intros (o' & Heq & Ho'). apply elem_of_filter in Ho' as [Hp Ho'].
       destruct (ech_inj_dual o o' Heq) as [-> | ->]; [set_solver|]. rewrite edual_edual. set_solver.
     - intros [Hd [H2|H2]].
@@ -650,11 +650,11 @@ Section recv.
       + exists (edual o). rewrite ech_edual. split; [done|]. apply elem_of_filter. split; [rewrite edual_edual|]; set_solver.
   Qed.
 
-  Lemma rcv_sth : sth (Θ ∪ Θ2) (recv_env Σ Θ2) (ΘB ∪ rback Σ Θ2) (C ∪ recv_back Σ Θ2).
+  Lemma rcv_sth : sth (Θ ∪ Θ2) (recv_env Σ Θ2) (ΘB ∪ rback Σ Θ2) (C ∪ closed Σ Θ2).
   Proof.
     pose proof (sth_disj _ _ _ _ Hs) as HdB.
-    assert (recv_back Σ Θ2 ## C) as HRC.
-    { intros c H1 H2. unfold recv_back in H1. apply elem_of_map in H1 as (o & -> & Ho).
+    assert (closed Σ Θ2 ## C) as HRC.
+    { intros c H1 H2. unfold closed in H1. apply elem_of_map in H1 as (o & -> & Ho).
       apply elem_of_filter in Ho as [_ Ho]. by apply (rcv_C2 o). }
     assert (∀ o, ech o ∈ C → Σ !! o = None ∧ Θ2 !! o = None) as HnC.
     { intros o Hc. split; apply not_elem_of_dom; intros Ho.
@@ -685,7 +685,7 @@ Section recv.
       rewrite elem_of_dom_filter. split; [intros [?|(w & _ & ?)]; auto|].
       intros [?|Hb]; [by left|right].
       assert (o ∈ dom Σ ∪ dom Θ2) as Hd.
-      { unfold recv_back in Hb. apply elem_of_map in Hb as (o' & Heq & Ho'). apply elem_of_filter in Ho' as [Hp Ho'].
+      { unfold closed in Hb. apply elem_of_map in Hb as (o' & Heq & Ho'). apply elem_of_filter in Ho' as [Hp Ho'].
         destruct (ech_inj_dual o o' Heq) as [-> | ->]; set_solver. }
       rewrite <-dom_union_L in Hd. apply elem_of_dom in Hd as [w Hw]. eauto.
     - intros c H1 H2. apply elem_of_chans_of_iff in H1 as (o & -> & Ho). unfold recv_env in Ho.
@@ -713,7 +713,7 @@ Section recv.
         assert (∀ o', ech o' = ech o → ΘB !! o' = None) as HN.
         { intros o' Heq. destruct (ΘB !! o') eqn:E; [|done]. exfalso. apply Hc. rewrite <-Heq. apply HBC. by rewrite E. }
         assert (o ∈ dom Σ ∪ dom Θ2) as Hd.
-        { unfold recv_back in Hb. apply elem_of_map in Hb as (o' & Heq & Ho'). apply elem_of_filter in Ho' as [Hp Ho'].
+        { unfold closed in Hb. apply elem_of_map in Hb as (o' & Heq & Ho'). apply elem_of_filter in Ho' as [Hp Ho'].
           destruct (ech_inj_dual o o' Heq) as [-> | ->]; set_solver. }
         pose proof (proj1 (rcv_back o Hd) Hb) as [Hd' H2].
         assert (∀ o' w, ech o' = ech o → (Σ ∪ Θ2) !! o' = Some w → (ΘB ∪ rback Σ Θ2) !! o' = Some w) as Hl.
@@ -1067,7 +1067,7 @@ Section core.
       + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
         * intros (v & Hv & Hc'). split; [by eapply elem_of_dom_2|done].
         * intros [Hv Hc']. apply elem_of_dom in Hv as [v Hv]. eauto.
-      + exact (snd_send_split Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ).
+      + exact (snd_opens Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ).
       + by rewrite (snd_ΘM C ΘM).
       + simpl. unfold fchans. rewrite <-HM. eapply ac_EP; [done|exact (snd_sth Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ _)|exact HA].
     - (* Q-Recv *)

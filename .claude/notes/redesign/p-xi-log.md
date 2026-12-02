@@ -313,3 +313,49 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   331 of 331 Print Assumptions closed (360 closed lines in the whole
   build), no Admitted, Axiom or Parameter. HeldForms.v 684 to 1027
   lines. Map check 0 errors (1 old warning).
+
+## Readiness names, P-Stop at Ξ, one name per predicate (branch p-cleanup-names off main 89cee465, 2026-12-02)
+
+- (C9) Names. ready_W(Σ, q) (ready_p) is the interface readiness, global
+  over the interface. ready^Ξ_W(q) (hready) is the thread readiness, each
+  thread acts below each other live end it holds. The paper (judghead of
+  RP, def:readiness, def:lf-rel, captions of fig:proc-obl and
+  fig:proc-conds) and the map (notes sr.readyp, p.hready, P-Ready,
+  captions of rd, p-rel, p-held) use these names. RT/RP rule names kept.
+- (C9) The lemma "hok ∧ hready ∧ ¬pirred ⇒ ready_p over Σ = Ξ ∖ C" at
+  mode Some N fails. Counterexample, at any world W with two points x, y
+  and W ⊬ y ≺ x‾:
+    q = (∅, {0 ↦ v, 1 ↦ recv c2⁺}) with v a value,
+    Ξ = {c1⁺ ↦ 0 : Skip_x^{0,0},  c2⁺ ↦ 1 : (?U.End)_y^{1,1}}, N ≥ 1, T = Unit.
+  hok holds: no restricted channel, the interface {c1⁺, c2⁺} is pfree,
+  credits within tickets within N, the only redex (thread 1 on c2⁺) is
+  on an end thread 1 holds at the right kind, and c1⁺ is idle so
+  hk_busy asks nothing of thread 0. hready holds: thread 1 holds no
+  other end, thread 0 has no redex. q is reducible (thread 1 offers its
+  receive) and stable (no τ step, no link). ready_p asks, for the
+  interface end c1⁺ that q does not offer, an offered end below x‾. The
+  only offered end is c2⁺ at y, and W ⊬ y ≺ x‾. So ready_p fails.
+  The gap is the idle end. hready (and hk_busy) skip idle ends, while
+  above_offered ranges over all of Σ. A second gap is the world. The
+  least-waiting-end argument needs ≺ well founded on W, and P quantifies
+  over every W' ⊒ W, ranked or not. A cycle of threads waiting on
+  restricted channels in a cyclic W, with a third thread offering an
+  interface end unrelated to a live interface end of the cycle, again
+  has hok and hready and not ready_p. For live interface ends and a
+  well-founded W the argument of PAdequacy.v goes through (not
+  mechanized). Rule P keeps both conjuncts.
+- (C10) P-Stop at Ξ. hifc_stop (compat/HeldForms.v, in CheckAll):
+  erase q = (∅, E) → hifc q.1 Ξ = hview Ξ. Rule P and map P-Stop write
+  v ∈ V⟦Ξ ⊢ T⟧, with a notation deviation naming hifc_stop. Σ now shows
+  in rule P only inside the interface readiness.
+- (C11) Renames over theories/ (sed with word boundaries):
+  send_split → opens, recv_ok → matches, recv_back → closed,
+  recv_okN → matchesN, msg_recv_ok → msg_matches, snd_send_split →
+  snd_opens, send_split_conv → opens_conv, send_split_sent → opens_sent,
+  recv_ok_conv → matches_conv, recv_back_{conv,sub,env_disj,elem,elem',
+  whole} → closed_*. opened clashes with the Inductive opened of
+  static/Inversion.v (imported together with Relation.v in CheckAll,
+  soup/LFRunFacts.v and examples), so the Rocq name is opens, and the
+  map keeps one renamed deviation for it with that reason. The renamed
+  deviations of matches and closed are gone. mrecv_ok kept (it is the
+  mode-N part, not the paper predicate).
