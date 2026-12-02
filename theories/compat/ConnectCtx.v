@@ -95,12 +95,14 @@ Proof. apply oadd_lt. pose proof (c_take_pos κ). lia. Qed.
 
     The composite of q1 = (C1, M1) and q2 = (C2, M2) over the cut K is
     [qconn q1 q2 K] = (C1 ∪ C2 ∪ K, M1 ∪ M2), the thread maps disjoint,
-    and its held ends are Ξ1 ∪ Ξ2. [hconn] splits the interface of each
-    side into its own part and the cut part (as [conn]), and at mode
-    [Some N] the two entries of every cut channel make a pair ([hcut]). *)
+    and its held ends are hforget K (Ξ1 ∪ Ξ2): the cut channels become
+    restricted, an idle cut pair leaves, a live one forgets its protocol.
+    [hconn] splits the interface of each side into its own part and the
+    cut part (as [conn]), and at mode [Some N] the two entries of every
+    cut channel make a pair up to idleness ([hcut], [mpairi]). *)
 
 Definition hcut (N : fuel) (K : gset chan) (Ξ1 Ξ2 : held) : Prop :=
-  ∀ o he he', ech o ∈ K → Ξ1 !! o = Some he → Ξ2 !! edual o = Some he' → mpair N he.2 he'.2.
+  ∀ o he he', ech o ∈ K → Ξ1 !! o = Some he → Ξ2 !! edual o = Some he' → mpairi N he.2 he'.2.
 
 Definition qconn (q1 q2 : config) (K : gset chan) : config := (q1.1 ∪ q2.1 ∪ K, q1.2 ∪ q2.2).
 
@@ -224,13 +226,16 @@ Section hconn_facts.
       + apply not_elem_of_dom in E2. apply E2, (proj1 (hc_sub2 o ltac:(rewrite dom_union_L; set_solver))).
   Qed.
 
+  Lemma hc_iface_f : mproj (hifc (qconn q1 q2 (chans_of ΣC)).1 (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2))) = Σ1 ∪ Σ2.
+  Proof. rewrite hifc_hforget; [exact hc_iface|simpl; set_solver]. Qed.
+
   Lemma hc_erase : erase (qconn q1 q2 (chans_of ΣC)) = pconn (erase q1) (erase q2) (chans_of ΣC).
   Proof. unfold erase, pconn, qconn. simpl. by rewrite soup_union by exact hc_M. Qed.
 End hconn_facts.
 
 Lemma hcut_sym N K Ξ1 Ξ2 : hcut N K Ξ1 Ξ2 → hcut N K Ξ2 Ξ1.
 Proof.
-  intros H o he he' Ho E1 E2. apply mpair_sym. apply (H (edual o) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
+  intros H o he he' Ho E1 E2. apply mpairi_sym. apply (H (edual o) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
 Qed.
 
 Lemma hconn_sym cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD →
@@ -244,13 +249,13 @@ Qed.
 (** P-Connect at level j. *)
 Definition MConnL (κ : ctable) (cm : option fuel) (j : Ix) (W : world) (T : ty) : Prop :=
   ∀ Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD, Pm κ cm j W Ξ1 T q1 → Pm κ cm j W Ξ2 TUnit q2 →
-    hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm j W (Ξ1 ∪ Ξ2) T (qconn q1 q2 (chans_of ΣC)).
+    hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm j W (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2)) T (qconn q1 q2 (chans_of ΣC)).
 
 (** A component fused and its held ends, at a mode. *)
 Definition fz (cm : option fuel) (Ξ : held) (T : ty) (q : config) (h : cend → cend) (D : gset chan)
     (q' : config) (Ξ' : held) : Prop :=
   fside D (mproj (hifc q.1 Ξ)) T (erase q) ∧ qfuse h D (mproj (hifc q.1 Ξ)) q q' ∧ hfz cm h D Ξ ∧
-  hcrel cm q'.1 (gren h Ξ) Ξ'.
+  hcrel cm q'.1 (hforget D (gren h Ξ)) Ξ'.
 
 (** One constructor with named premises, as [sth] (compat/PTerm.v). A
     [Record] does not parse here, because the typing notation
@@ -271,11 +276,11 @@ Inductive cctx (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (
       (cc_G1W : ∀ W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X1 W' Ξa T qa →
         fz cm Ξa T qa h ∅ q1' Ξ1' → Pm κ cm n W' Ξ2' TUnit q2' →
         hconn cm Ξ1' q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-        Pm κ cm n W' (Ξ1' ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')))
+        Pm κ cm n W' (hforget (chans_of ΣC') (Ξ1' ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC')))
       (cc_G2W : ∀ W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X2 W' Ξb TUnit qb →
-        fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (gren h1 Ξ1) →
-        hconn cm (gren h1 Ξ1) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-        Pm κ cm n W' (gren h1 Ξ1 ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC'))).
+        fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (hforget D1 (gren h1 Ξ1)) →
+        hconn cm (hforget D1 (gren h1 Ξ1)) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+        Pm κ cm n W' (hforget (chans_of ΣC') (hforget D1 (gren h1 Ξ1) ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC'))).
 
 Section cctx_proj.
   Context κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 (H : cctx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2).
@@ -306,19 +311,19 @@ Section cctx_proj.
   Lemma cc_G1W : ∀ W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X1 W' Ξa T qa →
     fz cm Ξa T qa h ∅ q1' Ξ1' → Pm κ cm n W' Ξ2' TUnit q2' →
     hconn cm Ξ1' q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-    Pm κ cm n W' (Ξ1' ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')).
+    Pm κ cm n W' (hforget (chans_of ΣC') (Ξ1' ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC')).
   Proof. by destruct H. Qed.
   Lemma cc_G2W : ∀ W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X2 W' Ξb TUnit qb →
-    fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (gren h1 Ξ1) →
-    hconn cm (gren h1 Ξ1) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-    Pm κ cm n W' (gren h1 Ξ1 ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC')).
+    fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (hforget D1 (gren h1 Ξ1)) →
+    hconn cm (hforget D1 (gren h1 Ξ1)) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+    Pm κ cm n W' (hforget (chans_of ΣC') (hforget D1 (gren h1 Ξ1) ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC')).
   Proof. by destruct H. Qed.
 End cctx_proj.
 
 (** The identity is a fusion. *)
 Lemma fz_id cm Ξ T q : fside ∅ (mproj (hifc q.1 Ξ)) T (erase q) → fz cm Ξ T q id ∅ q Ξ.
 Proof.
-  intros Hs. split_and!; [done| |apply hfz_id|rewrite gren_id; [apply hcrel_refl|done]].
+  intros Hs. split_and!; [done| |apply hfz_id|rewrite gren_id, hforget_empty; [apply hcrel_refl|done]].
   split_and!; [apply fuse_ok_id| |].
   - simpl. symmetry. rewrite (right_id_L ∅ (∪)). apply set_eq. intros c. rewrite elem_of_map. unfold gch. simpl.
     split; [by intros (? & -> & ?)|eauto].
