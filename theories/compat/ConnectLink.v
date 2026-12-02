@@ -66,6 +66,16 @@ Proof.
   - intros Hc j Hj. eapply Pm_gfuse; [by apply A1|done|done|apply hfz_nil].
 Qed.
 
+(** P reads the protocols of restricted ends only through their
+    liveness ([Pm_reproto]). *)
+Lemma mcost_reproto κ cm n c W (Ξa Ξb : held) T (q : config) : hreq q.1 Ξa Ξb →
+  mat_cost_P n c (Pm κ cm) (Pm κ cm n) W Ξa T q → mat_cost_P n c (Pm κ cm) (Pm κ cm n) W Ξb T q.
+Proof.
+  intros Hq [A0 A1]. split.
+  - intros H0. exact (Pm_reproto κ cm n _ _ _ _ _ Hq (A0 H0)).
+  - intros H0 j Hj. exact (Pm_reproto κ cm j _ _ _ _ _ Hq (A1 H0 j Hj)).
+Qed.
+
 (** ** The "own" link: the same link removing the other channel, renamed *)
 
 Lemma link_swap κ cm n W1 T (q : config) Ξ (Σ : senv) i e' o1 o2 :
@@ -107,21 +117,32 @@ Proof.
     - replace (emap h <$> (<[i := e']> q.2)) with (emap h <$> q2.2); [apply mrel_emap_hrel|].
       apply map_eq. intros k. simpl. rewrite !lookup_fmap. destruct (<[i := e']> q.2 !! k); simpl; [|done].
       f_equal. rewrite emap_emap. apply emap_ext. intros o. simpl. unfold h. by apply csub_csub. }
-  exists W', (gren h Ξ''). split_and!; [done| |exact (ren_cost κ cm n _ W' Ξ'' T q2 _ h A Hfs Hqf)].
-  destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm in Hτ |- *; simpl in Hτ |- *.
-  - rewrite (mproj_hifc_fused h ∅ q2 Ξ'' _ Hfo); [|unfold q2, h; simpl; by rewrite ESw, (right_id_L ∅ (∪))]. rewrite sdrop_empty.
+  pose proof (ren_cost κ cm n _ W' Ξ'' T q2 _ h A Hfs Hqf) as RC.
+  destruct (cm_cases cm) as [Hcm|[N Hcm]].
+  - exists W', (gren h Ξ''). split_and!; [done| |exact RC]. rewrite Hcm in Hτ |- *; simpl in Hτ |- *.
+    rewrite (mproj_hifc_fused h ∅ q2 Ξ'' _ Hfo); [|unfold q2, h; simpl; by rewrite ESw, (right_id_L ∅ (∪))]. rewrite sdrop_empty.
     fold Σ''. rewrite kren_id; [unfold Σ''; simpl; by rewrite Hτ|].
     intros o Ho. apply csub_ne. intros Eo. rewrite ED in Ho. apply elem_of_chans_of in Ho. rewrite Eo in Ho. exact (HqΣ _ Ho1 Ho).
-  - destruct Hτ as (Hl & ->). split; [by apply hlinkok_sym|].
-    destruct (hlinkok_dom _ _ _ _ _ Hl) as [D2 D1]. pose proof (hlinkok_ne _ _ _ _ _ Hl) as N21.
-    assert (gren id Ξ = Ξ) as Eid by (apply gren_id; by intros).
-    etransitivity; [apply (link_gren id h o2 o1 o1 o2 Ξ)|by rewrite Eid].
-    + intros a b va vb _ _ E. exact E.
-    + done.
-    + done.
-    + done.
-    + simpl. clear. set_solver.
-    + intros o _ _ _. simpl. unfold h. by apply csub_csub.
+  - (* the swapped link gives o2‾ the protocol S'; the link o1 o2 keeps o1‾'s, the two differ on a restricted end only *)
+    rewrite Hcm in Hτ. simpl in Hτ. destruct Hτ as (Hl & S' & [Hr1 _] & EΞ'').
+    destruct (hlinkok_tau_dom _ _ _ _ _ Hl) as [D2 D1]. pose proof (hlinkok_tau_ne _ _ _ _ _ Hl) as N21.
+    destruct (hk_restr (Hok N Hcm) o1 Ho1) as [_ Hd1']. apply elem_of_dom in Hd1' as [he1 E1'].
+    set (X := hsty1 (edual o2) S' Ξ).
+    assert (gren h Ξ'' = kmapr (csub o1 o2) (delete o1 (delete o2 X))) as EG.
+    { rewrite EΞ''. assert (gren id X = X) as Eid by (apply gren_id; by intros).
+      etransitivity; [apply (link_gren id h o2 o1 o1 o2 X)|by rewrite Eid].
+      + intros a b va vb _ _ E. exact E.
+      + unfold X. by rewrite dom_hsty1.
+      + unfold X. by rewrite dom_hsty1.
+      + done.
+      + simpl. clear. set_solver.
+      + intros o _ _ _. simpl. unfold h. by apply csub_csub. }
+    assert (hreq (q.1 ∖ {[ech o1]}) (gren h Ξ'') (kmapr (csub o1 o2) (delete o1 (delete o2 Ξ)))) as Hq.
+    { rewrite EG. unfold X. apply hreq_link_hsty1; [by apply not_eq_sym|intros _; set_solver|exact Hr1]. }
+    exists W', (kmapr (csub o1 o2) (delete o1 (delete o2 Ξ))). split_and!; [done| |exact (mcost_reproto κ cm n _ W' _ _ T (q.1 ∖ {[ech o1]}, emap h <$> <[i:=e']> q.2) Hq RC)].
+    rewrite Hcm. simpl. split; [by apply hlinkok_tau_sym|]. exists he1.2.1.1. split.
+    + split; [intros he E; rewrite E1' in E; by injection E as <-|intros Hn; exfalso; by apply Hn].
+    + by rewrite (hsty1_id _ _ _ E1').
 Qed.
 
 (** ** The "ext" link: environments *)
@@ -326,6 +347,54 @@ Section ext_env.
 End ext_env.
 
 (** ** The "ext" link: held ends *)
+
+(** ** A link of a cut end, seen by the composite
+
+    A side offers a link of a cut end o1 with o2. In the composite o1 is
+    restricted, so the link is a τ step that renames o1‾, held by the
+    other side, to o2. It chooses for the renamed end the protocol the
+    other side holds o1‾ at, above the protocol of o2 when o2 is an
+    interface end, because o2 ⊑ o1‾ by the link's duality and the pair of
+    the cut. *)
+
+Lemma mpair_link_c N e1 e1' e2 e2' :
+  mpair N e1 e1' → mpair N e2 e2' → ssub e1.1.1 (dual e2.1.1) →
+  lgt N e1.2.1 e2.2.2 → lgt N e2.2.1 e1.2.2 → fle e1.2.1 e1.2.2 → fle e2.2.1 e2.2.2 →
+  mpair N e1' e2'.
+Proof.
+  intros [T1 P1] [T2 P2] Hl L1 L2 W1 W2. split.
+  - exact (tsum_link N e1.2.1 e1.2.2 e1'.2.2 e2.2.1 e2.2.2 e2'.2.2 T1 T2 L1 L2 W1 W2).
+  - apply ssub_dual in P1. rewrite dual_involutive in P1. eapply ssub_trans; [exact P1|].
+    eapply ssub_trans; [exact Hl|exact P2].
+Qed.
+
+Lemma hpaired_link_ok N i (X : held) o1 o2 : hlinkok N i o1 o2 X → (∀ o he, X !! o = Some he → fle he.2.2.1 he.2.2.2) →
+  hpaired N (ech o1) X → hpaired N (ech o2) X → hpaired N (ech o2) (kmapr (csub o1 o2) (delete o1 (delete o2 X))).
+Proof.
+  intros Hl Hcap P1 P2. pose proof (hlinkok_ne _ _ _ _ _ Hl) as Ne.
+  apply (hpaired_link N X o1 o2 Ne (ech o2) (λ _ Nn, False_rect _ (Nn eq_refl))). intros _ Nc he1 he2 F1 F2.
+  destruct Hl as (S1 & S2 & x & a1 & m1 & a2 & m2 & L1 & L2 & Hs & G1 & G2).
+  apply (mpair_link_c N ((S1, x), (a1, m1)) he1.2 ((S2, x‾), (a2, m2)) he2.2).
+  - exact (P1 o1 _ _ eq_refl L1 F1).
+  - exact (P2 o2 _ _ eq_refl L2 F2).
+  - exact Hs.
+  - exact G1.
+  - exact G2.
+  - exact (Hcap o1 _ L1).
+  - exact (Hcap o2 _ L2).
+Qed.
+
+Lemma link_ext_hnext N C i os o1 o2 (Ξ : held) he1 : hlinkok N i o1 o2 Ξ → Ξ !! edual o1 = Some he1 →
+  (ech o2 ∉ C → ∀ he, Ξ !! o1 = Some he → mpair N he.2 he1.2) →
+  hnext N C (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) Ξ (kmapr (csub o1 o2) (delete o1 (delete o2 Ξ))).
+Proof.
+  intros Hl E Hp. cbn [hnext]. split; [by apply hlinkok_tau_of|]. exists he1.2.1.1.
+  split; [split|by rewrite (hsty1_id _ _ _ E)].
+  - intros he E'. rewrite E in E'. by injection E' as <-.
+  - intros Hn he E2. destruct Hl as (S1 & S2 & x & a1 & m1 & a2 & m2 & L1 & L2 & Hs & _). rewrite L2 in E2. injection E2 as <-.
+    destruct (Hp Hn _ L1) as [_ P]. simpl in P |- *. eapply ssub_trans; [|exact P].
+    apply ssub_dual in Hs. rewrite dual_involutive in Hs. exact Hs.
+Qed.
 
 Lemma hcut_ext N K K' (Ξa Ξb : held) o1 o2 : hcut N K Ξa Ξb → K' ⊆ K → ech o1 ∉ K' → ech o2 ∉ K' →
   o1 ∉ dom Ξb → o2 ∉ dom Ξb → o1 ≠ o2 → hcut N K' (delete o1 (delete o2 Ξa)) (kmapr (csub o1 o2) Ξb).
@@ -556,6 +625,29 @@ Section links.
       apply mpair_sym. apply (hcut0 N Hcm (edual o) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
   Qed.
 
+  (** The composite's update at a link of a cut end o1 offered by a side. *)
+  Local Lemma ext_hnext1 N i os o1 o2 : cm = Some N → hlinkok N i o1 o2 (Ξ1 ∪ Ξ2) → ech o1 ∈ K → o1 ∈ dom Ξ1 →
+    edual o1 ∉ dom Ξ1 →
+    hnext N qc.1 (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) (Ξ1 ∪ Ξ2) (kmapr (csub o1 o2) (delete o1 (delete o2 (Ξ1 ∪ Ξ2)))).
+  Proof.
+    intros Hcm Hl K1 D1 N1. assert (edual o1 ∈ dom Ξ2) as [he1 E1']%elem_of_dom by (by apply one1).
+    apply (link_ext_hnext N qc.1 i os o1 o2 (Ξ1 ∪ Ξ2) he1 Hl); [by rewrite lookup_union_r_held|].
+    intros _ he E. apply lookup_union_Some_raw in E as [E|[_ E]].
+    - exact (hcut0 N Hcm o1 he he1 K1 E E1').
+    - exfalso. apply (Hdis o1); [done|by eapply elem_of_dom_2].
+  Qed.
+
+  Local Lemma ext_hnext2 N i os o1 o2 : cm = Some N → hlinkok N i o1 o2 (Ξ1 ∪ Ξ2) → ech o1 ∈ K → o1 ∈ dom Ξ2 →
+    edual o1 ∉ dom Ξ2 →
+    hnext N qc.1 (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) (Ξ1 ∪ Ξ2) (kmapr (csub o1 o2) (delete o1 (delete o2 (Ξ1 ∪ Ξ2)))).
+  Proof.
+    intros Hcm Hl K1 D1 N1. assert (edual o1 ∈ dom Ξ1) as [he1 E1']%elem_of_dom by (by apply one2).
+    apply (link_ext_hnext N qc.1 i os o1 o2 (Ξ1 ∪ Ξ2) he1 Hl); [by apply lookup_union_Some_l|].
+    intros _ he E. apply lookup_union_Some_raw in E as [E|[_ E]].
+    - exfalso. apply (Hdis o1); [by eapply elem_of_dom_2|done].
+    - apply mpair_sym. apply (hcut0 N Hcm (edual o1) he1 he); [by rewrite ech_edual|done|by rewrite edual_edual].
+  Qed.
+
   (** A link of q1 on two ends it does not restrict: q1 offers it. *)
   Lemma tau_link_ext1 i e e' o1 o2 :
     q1.2 !! i = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' → ech o1 ∈ qc.1 → ech o1 ∉ q1.1 → ech o2 ∉ q1.1 →
@@ -668,7 +760,8 @@ Section links.
         * rewrite Hcm. cbn [htau]. rewrite EΞ'. symmetry. exact Ec.
         * rewrite Hcm in P |- *. eapply mcost_conv; [|exact P]. rewrite EΞ', (hc_iface _ _ _ _ _ _ _ _ _ Hc').
           exact (extA_eqv Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o1 o2 S1 S1' x L1c L1d Hne S2 L2' Hs12).
-      + exists (Ξ1' ∪ gren h Ξ2). split; [|exact P]. rewrite Hcm. cbn [htau hnext]. split; [exact (Hlu N Hcm)|]. symmetry. exact (EΞ N Hcm).
+      + exists (Ξ1' ∪ gren h Ξ2). split; [|exact P]. rewrite Hcm. cbn [htau]. rewrite <-(EΞ N Hcm).
+        apply ext_hnext1; [done|exact (Hlu N Hcm)|by apply elem_of_chans_of|exact (proj1 (DΞ N Hcm))|exact N1d].
     - (* o2 is a cut end: q2 is fused on the channel of o2 *)
       pose proof (cls_C _ _ _ _ _ _ Hc o2 D2) as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9).
       destruct (proj2 Hcut _ _ _ L2') as (S2' & L2d & Hs2). rewrite pt_dual_dual in L2d.
@@ -682,8 +775,7 @@ Section links.
         apply hdpairs_of_paired; [by apply kinj_csub|]. intros c Hc0. apply elem_of_singleton in Hc0 as ->.
         assert (ech o1 ∈ K) as K1 by (by apply elem_of_chans_of).
         assert (ech o2 ∈ K) as K2 by (by apply elem_of_chans_of).
-        pose proof (hpaired_link N (Ξ1 ∪ Ξ2) i o1 o2 (Hlu N Hcm) No (cap12 N Hcm) (paired_cut N _ Hcm K1) (paired_cut N _ Hcm K2)
-          (ech o2) (λ _ Nn, False_rect _ (Nn eq_refl))) as PL.
+        pose proof (hpaired_link_ok N i (Ξ1 ∪ Ξ2) o1 o2 (Hlu N Hcm) (cap12 N Hcm) (paired_cut N _ Hcm K1) (paired_cut N _ Hcm K2)) as PL.
         fold h in PL. rewrite (EΞ N Hcm) in PL. eapply hpaired_sub; [|exact PL]. apply map_union_subseteq_r.
         rewrite EΞ1'. apply ext_disj; [exact Hdis|done|done|done]. }
       assert (fz cm Ξ2 TUnit q2 h {[ech o2]} q2f (gren h Ξ2)) as Hz2.
@@ -707,9 +799,10 @@ Section links.
         - apply set_eq. intros c. destruct (decide (c = ech o2)) as [->|Nc]; [clear -A4 A5 K2 Hne; set_solver|clear -A4 A5 K2 Hne Nc; set_solver].
         - by rewrite insert_union_l, map_fmap_union. }
       rewrite Eq'. exists (Ξ1' ∪ gren h Ξ2). split; [|exact P].
-      destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau hnext].
+      destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau].
       + rewrite (hc_iface _ _ _ _ _ _ _ _ _ Hc'). symmetry. exact Ec.
-      + split; [exact (Hlu N Hcm)|]. symmetry. exact (EΞ N Hcm).
+      + rewrite <-(EΞ N Hcm).
+        apply ext_hnext1; [done|exact (Hlu N Hcm)|by apply elem_of_chans_of|exact (proj1 (DΞ N Hcm))|exact N1d].
   Qed.
 
   (** A link of q2 on two ends it does not restrict: q2 offers it. *)
@@ -835,7 +928,8 @@ Section links.
         * rewrite Hcm. cbn [htau]. rewrite EΞ'. symmetry. exact Ec.
         * rewrite Hcm in P |- *. eapply mcost_conv; [|exact P]. rewrite EΞ', (hc_iface _ _ _ _ _ _ _ _ _ Hc'), Ecm, Ecm'.
           exact (extA_eqv Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o1 o2 S1 S1' x L1c L1d Hne S2 L2' Hs12).
-      + exists (gren h Ξ1 ∪ Ξ2'). split; [|exact P]. rewrite Hcm. cbn [htau hnext]. split; [exact (Hlu N Hcm)|]. symmetry. exact (EΞ N Hcm).
+      + exists (gren h Ξ1 ∪ Ξ2'). split; [|exact P]. rewrite Hcm. cbn [htau]. rewrite <-(EΞ N Hcm).
+        apply ext_hnext2; [done|exact (Hlu N Hcm)|rewrite <-KD; by apply elem_of_chans_of|exact (proj1 (DΞ N Hcm))|exact N1d].
     - (* o2 is a cut end: q1 is fused on the channel of o2 *)
       pose proof (cls_C _ _ _ _ _ _ Hcs o2 D2) as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9).
       destruct (proj2 Hcut' _ _ _ L2') as (S2' & L2d & Hs2). rewrite pt_dual_dual in L2d.
@@ -849,8 +943,7 @@ Section links.
         apply hdpairs_of_paired; [by apply kinj_csub|]. intros c Hc0. apply elem_of_singleton in Hc0 as ->.
         assert (ech o1 ∈ K) as K1 by (rewrite <-HKD; by apply elem_of_chans_of).
         assert (ech o2 ∈ K) as K2 by (rewrite <-HKD; by apply elem_of_chans_of).
-        pose proof (hpaired_link N (Ξ1 ∪ Ξ2) i o1 o2 (Hlu N Hcm) No (cap12 N Hcm) (paired_cut N _ Hcm K1) (paired_cut N _ Hcm K2)
-          (ech o2) (λ _ Nn, False_rect _ (Nn eq_refl))) as PL.
+        pose proof (hpaired_link_ok N i (Ξ1 ∪ Ξ2) o1 o2 (Hlu N Hcm) (cap12 N Hcm) (paired_cut N _ Hcm K1) (paired_cut N _ Hcm K2)) as PL.
         fold h in PL. rewrite (EΞ N Hcm) in PL. eapply hpaired_sub; [|exact PL]. apply map_union_subseteq_l. }
       assert (fz cm Ξ1 T q1 h {[ech o2]} q1f (gren h Ξ1)) as Hz1.
       { split_and!; [apply fs1| |exact Hhz|apply hcrel_refl]. split_and!; [exact Hfo1|exact Eq1|apply mrel_emap_hrel]. }
@@ -876,9 +969,10 @@ Section links.
         - apply set_eq. intros c. destruct (decide (c = ech o2)) as [->|Nc]; [clear -A4 A5 K2 Hne; set_solver|clear -A4 A5 K2 Hne Nc; set_solver].
         - by rewrite insert_union_r, map_fmap_union. }
       rewrite Eq'. exists (gren h Ξ1 ∪ Ξ2'). split; [|exact P].
-      destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau hnext].
+      destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau].
       + rewrite (hc_iface _ _ _ _ _ _ _ _ _ Hc'). symmetry. exact Ec.
-      + split; [exact (Hlu N Hcm)|]. symmetry. exact (EΞ N Hcm).
+      + rewrite <-(EΞ N Hcm).
+        apply ext_hnext2; [done|exact (Hlu N Hcm)|rewrite <-KD; by apply elem_of_chans_of|exact (proj1 (DΞ N Hcm))|exact N1d].
   Qed.
 
   (** Two threads of one side close the two ends of a channel that side

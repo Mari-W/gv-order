@@ -19,6 +19,9 @@ Proof.
   - rewrite (HE e Hin) in Hst. by apply (val_no_tstep EUnit _ e' Hst).
 Qed.
 
+Lemma lfit_sym σ σ' : lfit σ σ' → lfit σ' σ.
+Proof. destruct σ, σ'; simpl; tauto. Qed.
+
 Section held.
   Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
   Context (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config).
@@ -109,12 +112,11 @@ Section held.
       destruct (both N o _ _ Hcm Ho E1 E2) as [(A & B & C)|[(A & B & C)|[(A & B & C)|(A & B & C)]]].
       + exact (hk_dual Hk1 o i i' S x S' x' fm fm' C A B).
       + exact (hk_dual Hk2 o i i' S x S' x' fm fm' C A B).
-      + split; [exact (Pt o i i' S x S' x' fm fm' C A B)|]. exact (proj2 (Hct o _ _ C A B)).
+      + split; [exact (Pt o i i' S x S' x' fm fm' C A B)|]. exact (mpair_idle _ _ _ (Hct o _ _ C A B)).
       + split.
         * pose proof (Pt (edual o) i' i S' x' S x fm' fm ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual)) as P.
           rewrite P. by rewrite pt_dual_dual.
-        * pose proof (mpair_sym _ _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual))) as [_ P].
-          exact P.
+        * exact (mpair_idle _ _ _ (mpair_sym _ _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) B ltac:(by rewrite edual_edual)))).
     - rewrite (hc_iface _ _ _ _ _ _ _ _ _ Hm). by apply pfree_union.
     - intros o en E. unfold hview in E. rewrite lookup_fmap in E. apply fmap_Some in E as (he & E & ->).
       destruct (lkΞ _ _ E) as [A|A].
@@ -130,12 +132,48 @@ Section held.
     - intros s o (e & σ & e' & He & Hst & Ho). destruct (lkq _ _ He) as [A|A].
       + destruct (hk_redex Hk1 s o) as [en E]; [by exists e, σ, e'|]. exists en. by apply lkΞ1.
       + destruct (hk_redex Hk2 s o) as [en E]; [by exists e, σ, e'|]. exists en. by apply lkΞ2.
-    - intros s o e σ e' en He Hst Ho E. unfold hview in E. rewrite lookup_fmap in E. apply fmap_Some in E as (he & E & ->).
+    - intros s o e σ e' en He Hst Ho Nl E. unfold hview in E. rewrite lookup_fmap in E. apply fmap_Some in E as (he & E & ->).
       destruct (lkq _ _ He) as [A|A].
       + destruct (hk_redex Hk1 s o) as [en1 E1]; [by exists e, σ, e'|]. rewrite (lkΞ1 _ _ E1) in E. simplify_eq.
-        refine (hk_kind Hk1 s o e σ e' en1 A Hst Ho _). unfold hview. by rewrite lookup_fmap, E1.
+        refine (hk_wait Hk1 s o e σ e' en1 A Hst Ho Nl _). unfold hview. by rewrite lookup_fmap, E1.
       + destruct (hk_redex Hk2 s o) as [en1 E1]; [by exists e, σ, e'|]. rewrite (lkΞ2 _ _ E1) in E. simplify_eq.
-        refine (hk_kind Hk2 s o e σ e' en1 A Hst Ho _). unfold hview. by rewrite lookup_fmap, E1.
+        refine (hk_wait Hk2 s o e σ e' en1 A Hst Ho Nl _). unfold hview. by rewrite lookup_fmap, E1.
+    - intros s s' e e' f f' σ σ' o Ho He Hst Hos Hf Hst' Hos'.
+      destruct (lkq _ _ He) as [A|A], (lkq _ _ Hf) as [B|B].
+      + destruct (hk_redex Hk1 s o) as [en1 E1]; [by exists e, σ, e'|].
+        destruct (hk_redex Hk1 s' (edual o)) as [en2 E2]; [by exists f, σ', f'|].
+        apply (hk_fit Hk1 s s' e e' f f' σ σ' o); try done.
+        apply (hk_both N T q1 Ξ1 o Hk1); by eapply elem_of_dom_2.
+      + destruct (hk_redex Hk1 s o) as [en1 E1]; [by exists e, σ, e'|].
+        destruct (hk_redex Hk2 s' (edual o)) as [en2 E2]; [by exists f, σ', f'|].
+        destruct (both N o _ _ Hcm Ho (lkΞ1 _ _ E1) (lkΞ2 _ _ E2)) as [(_ & B' & _)|[(A' & _ & _)|[(_ & _ & Hk)|(A' & _ & _)]]];
+          [exfalso; apply (Hdis (edual o)); by eapply elem_of_dom_2|exfalso; apply (Hdis o); by eapply elem_of_dom_2
+          | |exfalso; apply (Hdis o); by eapply elem_of_dom_2].
+        apply (skind_fit σ σ' (s, en1).2.1.1 (s', en2).2.1.1); [| |exact (proj2 (Hct o _ _ Hk E1 E2))].
+        * eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [|exact A|exact Hst|exact Hos|set_solver|].
+          -- pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). rewrite (surjective_pairing q1) in HS. exact HS.
+          -- unfold hview. by rewrite lookup_fmap, E1.
+        * eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [|exact B|exact Hst'|exact Hos'|rewrite ech_edual; set_solver|].
+          -- pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). rewrite (surjective_pairing q2) in HS. exact HS.
+          -- unfold hview. by rewrite lookup_fmap, E2.
+      + destruct (hk_redex Hk2 s o) as [en1 E1]; [by exists e, σ, e'|].
+        destruct (hk_redex Hk1 s' (edual o)) as [en2 E2]; [by exists f, σ', f'|].
+        destruct (both N o _ _ Hcm Ho (lkΞ2 _ _ E1) (lkΞ1 _ _ E2)) as [(A' & _ & _)|[(_ & B' & _)|[(A' & _ & _)|(_ & _ & Hk)]]];
+          [exfalso; apply (Hdis o); by eapply elem_of_dom_2|exfalso; apply (Hdis (edual o)); by eapply elem_of_dom_2
+          |exfalso; apply (Hdis o); by eapply elem_of_dom_2|].
+        apply lfit_sym.
+        apply (skind_fit σ' σ (s', en2).2.1.1 (s, en1).2.1.1);
+          [| |exact (proj2 (Hct (edual o) _ _ ltac:(by rewrite ech_edual) E2 ltac:(by rewrite edual_edual; exact E1)))].
+        * eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [|exact B|exact Hst'|exact Hos'|rewrite ech_edual; set_solver|].
+          -- pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). rewrite (surjective_pairing q1) in HS. exact HS.
+          -- unfold hview. by rewrite lookup_fmap, E2.
+        * eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [|exact A|exact Hst|exact Hos|set_solver|].
+          -- pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). rewrite (surjective_pairing q2) in HS. exact HS.
+          -- unfold hview. by rewrite lookup_fmap, E1.
+      + destruct (hk_redex Hk2 s o) as [en1 E1]; [by exists e, σ, e'|].
+        destruct (hk_redex Hk2 s' (edual o)) as [en2 E2]; [by exists f, σ', f'|].
+        apply (hk_fit Hk2 s s' e e' f f' σ σ' o); try done.
+        apply (hk_both N TUnit q2 Ξ2 o Hk2); by eapply elem_of_dom_2.
     - intros o i en E Hid. destruct (lkΞ _ _ E) as [B|B].
       + destruct (hk_busy Hk1 o i en B Hid) as (e & α & e' & He & Hs). exists e, α, e'. split; [by apply lookup_union_Some_l|done].
       + destruct (hk_busy Hk2 o i en B Hid) as (e & α & e' & He & Hs). exists e, α, e'.

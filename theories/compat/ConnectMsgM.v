@@ -377,11 +377,12 @@ Section cross.
         destruct Hn1x as (S0a & xa & aa & ma & S1a & S2a & Ξ1a & Ea & Ua & La & ->).
         destruct Hn2x as (S0b & xb & ab & mb & S1b & S2b & Ξ2b & Eb & Ub & Lb & ->).
         assert (dom Ξ1a ## dom Ξ2) as Hda by (rewrite (hlow_dom _ _ _ _ La); exact Hdis).
-        exists S0a, xa, aa, ma, S1a, S2a, S0b, xb, ab, mb, S1b, S2b, (Ξ1a ∪ Ξ2), (Ξ1a ∪ Ξ2b). split_and!.
+        pose proof (mpair_idle _ _ _ (mpair_choice N S0a xa aa ma S1a S2a S0b xb ab mb S1b S2b b (sel_pt xa b) (bra_pt xb b)
+          (hcut0 N Hcm o _ _ HoK Ea Eb) Ua Ub)) as Hid.
+        exists S0a, xa, aa, ma, S0b, xb, ab, mb, (bsel b S1a S2a), (bsel b S1b S2b), (Ξ1a ∪ Ξ2), (Ξ1a ∪ Ξ2b). split_and!.
         * by apply lookup_union_Some_l.
-        * done.
         * rewrite lookup_union_r_held; [done|]. intros A. apply (Hdis (edual o)); [done|by eapply elem_of_dom_2].
-        * done.
+        * exact Hid.
         * apply hlow_frame; [done|]. intros o' he E' Ht. pose proof (thr2 N Hcm o' he E') as A. rewrite Ht in A. by apply (nd12 i Hi1).
         * apply hlow_frame_l; [done| |done]. intros o' he E' Ht. destruct (hlow_holder _ _ _ _ _ _ La E') as (he0 & E0 & Q).
           pose proof (thr1 N Hcm o' he0 E0) as A. rewrite Q, Ht in A. by apply (nd12 j A).
@@ -461,11 +462,12 @@ Section cross.
         destruct Hn1x as (S0a & xa & aa & ma & S1a & S2a & Ξ1a & Ea & Ua & La & ->).
         destruct Hn2x as (S0b & xb & ab & mb & S1b & S2b & Ξ2b & Eb & Ub & Lb & ->).
         assert (dom Ξ1 ## dom Ξ2b) as Hdb by (rewrite (hlow_dom _ _ _ _ Lb); exact Hdis).
-        exists S0b, xb, ab, mb, S1b, S2b, S0a, xa, aa, ma, S1a, S2a, (Ξ1 ∪ Ξ2b), (Ξ1a ∪ Ξ2b). split_and!.
+        pose proof (mpair_idle _ _ _ (mpair_choice N S0b xb ab mb S1b S2b S0a xa aa ma S1a S2a b (sel_pt xb b) (bra_pt xa b)
+          (mpair_sym _ _ _ (hcut0 N Hcm (edual o) _ _ ltac:(by rewrite ech_edual) Ea ltac:(by rewrite edual_edual))) Ub Ua)) as Hid.
+        exists S0b, xb, ab, mb, S0a, xa, aa, ma, (bsel b S1b S2b), (bsel b S1a S2a), (Ξ1 ∪ Ξ2b), (Ξ1a ∪ Ξ2b). split_and!.
         * rewrite lookup_union_r_held; [done|]. intros A. apply (Hdis o); [done|by eapply elem_of_dom_2].
-        * done.
         * by apply lookup_union_Some_l.
-        * done.
+        * exact Hid.
         * apply hlow_frame_l; [done| |exact Hdis]. intros o' he E' Ht. pose proof (thr1 N Hcm o' he E') as A. rewrite Ht in A. by apply (nd12 i A).
         * apply hlow_frame; [done|]. intros o' he E' Ht. destruct (hlow_holder _ _ _ _ _ _ Lb E') as (he0 & E0 & Q).
           pose proof (thr2 N Hcm o' he0 E0) as A. rewrite Q, Ht in A. by apply (nd12 j Hj1).

@@ -33,7 +33,7 @@ Section lf.
     Lemma core W Θ T e i C : olt ozero n → tfree T → pth NN C Θ → Em κ cm n W Θ T ∅ None e →
       MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W Θ T ∅ None e →
       (∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-         ∃ Ξ', hnext NN (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
+         ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
            mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
       ∀ W1, W ⊑ W1 →
       MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 (tag i Θ) T (C, {[i := e]}).
@@ -120,7 +120,7 @@ Section lf.
           assert (EPos c ∉ dom Θ ∧ ENeg c ∉ dom Θ) as [Np Nn].
           { pose proof (sth_cfresh _ _ _ _ Hs c HcC HcΣ) as [A B]. by rewrite dom_mproj in A, B. }
           exists Wn, (tag i (mnew c S π m1 m2 Θ)). split_and!; [done| |].
-          * simpl. exists S, π, m1, m2. split; [done|]. unfold mnew. by rewrite !tag_insert.
+          * simpl. exists S, (dual S), π, m1, m2. split_and!; [done|symmetry; apply idle_dual_f|]. unfold mnew. by rewrite !tag_insert.
           * eapply acE; [done| |apply hcup_refl|exact HS]. split_and!.
             -- exists Σ, (new_env c S π ΘB). rewrite mproj_mnew. by apply sth_new.
             -- destruct (tsum_le_l _ _ _ Hm12) as [A1 B1]. destruct (tsum_le_r _ _ _ Hm12) as [A2 B2].
@@ -156,11 +156,21 @@ Section lf.
           simpl in Hss, L12, L21.
           exists (tag i (mren (csub o1 o2) (delete o1 (delete o2 Θ)))). split_and!; [apply wext_refl| |].
           * simpl. split.
-            -- exists A1, A2, y, g1.1, g1.2, g2.1, g2.2. rewrite !lookup_tag, K1, K2.
+            -- apply hlinkok_tau_of. exists A1, A2, y, g1.1, g1.2, g2.1, g2.2. rewrite !lookup_tag, K1, K2.
                destruct g1, g2. split_and!; done.
-            -- change (kmapr (csub o1 o2) (delete o1 (delete o2 (tag i Θ))))
-                 with (gren (csub o1 o2) (delete o1 (delete o2 (tag i Θ)))).
-               by rewrite <-!tag_delete, tag_gren.
+            -- (* the renamed end keeps the protocol E holds o1‾ at *)
+               destruct (sth_both _ _ _ _ o1 Hs Hc1) as [_ D1']. rewrite dom_mproj in D1'.
+               apply elem_of_dom in D1' as [en1 E1d].
+               assert (tag i Θ !! edual o1 = Some (i, en1)) as T1d by (by rewrite lookup_tag, E1d).
+               exists en1.1.1. split; [split|].
+               ++ intros he E. rewrite T1d in E. by injection E as <-.
+               ++ intros Hn2 he E. rewrite lookup_tag, K2 in E. injection E as <-. simpl.
+                  pose proof (Hdp o1 _ _ Hc1 K1 E1d) as [_ P]. simpl in P. eapply ssub_trans; [|exact P].
+                  apply ssub_dual in Hss. rewrite dual_involutive in Hss. exact Hss.
+               ++ assert (hsty1 (edual o1) en1.1.1 (tag i Θ) = tag i Θ) as -> by exact (hsty1_id _ _ _ T1d).
+                  change (kmapr (csub o1 o2) (delete o1 (delete o2 (tag i Θ))))
+                    with (gren (csub o1 o2) (delete o1 (delete o2 (tag i Θ)))).
+                  by rewrite <-!tag_delete, tag_gren.
           * eapply acE; [done| |apply hcup_refl|exact HA']. split; [by exists Σ'', ΘB''|].
             destruct (decide (o2 = edual o1)) as [->|N2].
             -- assert (mren (csub o1 (edual o1)) (delete o1 (delete (edual o1) Θ)) = delete o1 (delete (edual o1) Θ)) as ->.
@@ -208,24 +218,38 @@ Section lf.
         + rewrite EΣ. exact (snd_opens (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
         + by rewrite mproj_mtick, ER, snd_ΘM.
         + rewrite (mproj_hifc_cup _ _ _ Hcup), (iface_sth _ i _ _ _ Hs2), ER. done.
-        + simpl. split.
+        + simpl. split_and!.
           * split; [by rewrite dom_mtick|]. intros k en Hk Hkw. apply lookup_tag_Some' in Hk as [Hk _].
             rewrite <-HM in Hkw. apply elem_of_dom in Hkw as [eM HkM].
             pose proof (lookup_weaken _ _ _ _ HkM SM) as Hk'. rewrite Hk in Hk'. injection Hk' as <-.
-            exists (ftick en.2.1). rewrite lookup_mtick, HkM. simpl. split; [by destruct en as [? [? ?]]|].
+            exists en.1.1, (ftick en.2.1). rewrite lookup_mtick, HkM. simpl.
+            split_and!; [by destruct en as [[? ?] [? ?]]|by intros _|by intros _|].
             destruct (decide (idle en.1.1)) as [Hid|Hid].
             -- left. split; [done|]. eapply fle_trans; [apply ftick_le|exact (Hw k en Hk)].
             -- right. assert (fle (Some 1) en.2.1) as H1'.
                { apply (Hsp' k en.2); [by eapply elem_of_dom_2|unfold mctr; by rewrite lookup_fmap, Hk|].
                  intros (S' & HS' & Hi'). apply Hid. unfold mpen in HS'. rewrite lookup_fmap, Hk in HS'. by injection HS' as <-. }
                destruct en as [? [[k'|] ?]]; simpl in *; [unfold flt; simpl; lia|done].
-          * exists S0, x, fm.1, fm.2, m, U, S, (hlmax i ({[o]} ∪ fends w) (tag i Θ)). split_and!.
+          * exists S0, x, fm.1, fm.2, m, U, S, (hlmax i ({[o]} ∪ fends w) (tag i Θ)), (hlmax i ({[o]} ∪ fends w) (tag i Θ)).
+            split_and!.
             -- rewrite lookup_tag, Ho. by destruct fm.
             -- done.
             -- intros k Hk. apply holds_tag. split; [|done]. rewrite <-HM in Hk. apply elem_of_dom in Hk as [? Hk].
                eapply elem_of_dom_2. eapply lookup_weaken; [exact Hk|exact SM].
             -- apply hlmax_hlow. eapply hpay_fspare; [|exact Hfs]. unfold mctr. rewrite dom_fmap_L. set_solver.
+            -- apply hreq_refl.
             -- done.
+          * intros e0 S5 y5 S6 y6 E5 E6.
+            unfold rin in E5. apply map_lookup_filter_Some in E5 as [E5 Hc5]. simpl in Hc5.
+            apply lookup_mproj_Some in E5 as [fm5 E5].
+            assert (mproj Θ !! edual e0 = Some (S6, y6)) as E6'.
+            { apply lookup_union_Some_raw in E6 as [E6|[_ E6]].
+              - unfold rpart in E6. apply map_lookup_filter_Some in E6 as [E6 _]. apply lookup_mproj_Some in E6 as [fm6 E6].
+                apply lookup_mproj_Some. exists fm6. by eapply lookup_weaken.
+              - unfold rin in E6. apply map_lookup_filter_Some in E6 as [E6 _]. apply lookup_mproj_Some in E6 as [fm6 E6].
+                apply lookup_mproj_Some. exists fm6. by eapply lookup_weaken. }
+            apply lookup_mproj_Some in E6' as [fm6 E6'].
+            exact (proj2 (Hdp e0 _ _ Hc5 (lookup_weaken _ _ _ _ E5 SM) E6')).
         + exact HV.
         + eapply acE; [done| |exact Hcup|exact HA]. split_and!; [by eexists _, _| |].
           * unfold Θ''. destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).

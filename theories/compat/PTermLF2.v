@@ -111,6 +111,14 @@ End recv_inv.
 
 (** ** The clauses *)
 
+(** A step of a kind other than a link acts on a live end. *)
+Lemma skind_live σ S : skind σ S → ¬ slink σ → ¬ idle S.
+Proof.
+  intros Hk Hl Hi. unfold idle in Hi. destruct σ; simpl in Hk, Hl;
+    [destruct Hk as (? & ? & ? & Hk)|destruct Hk as (? & ? & ? & Hk)|idtac|destruct Hk as (? & ? & Hk)|destruct Hk as (? & ? & Hk)|by apply Hl];
+    congruence.
+Qed.
+
 Section lf.
   Context (κ : ctable) (N : nat).
   Local Abbreviation NN := (Some N : fuel).
@@ -119,6 +127,20 @@ Section lf.
   Definition PTermLF (m : Ix) : Prop :=
     ∀ W Θ T t i C, tfree T → pth NN C Θ → Em κ cm m W Θ T ∅ None t →
       Pm κ cm m W (tag i Θ) T (C, {[i := t]}).
+
+  (** The kind of a step of E against the protocol of its end. *)
+  Lemma kind_one n W Θ T e σ e' o en : Em κ cm n W Θ T ∅ None e → tstep e (LSess σ) e' → o ∈ sends σ →
+    Θ !! o = Some en → skind σ en.1.1.
+  Proof.
+    intros HE Hst Ho Hen. pose proof (Em_step κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as Hob.
+    destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho |- *; [..|done];
+      apply elem_of_singleton in Ho as ->.
+    - destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & m & U & S & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. by injection Hen as <-.
+    - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+  Qed.
 
   (** P-Held from E. *)
   Lemma hok_one n W Θ T e i C : tfree T → pth NN C Θ → Em κ cm n W Θ T ∅ None e →
@@ -132,21 +154,21 @@ Section lf.
       destruct (st_pairs _ _ _ _ Hs o Hc) as (S0 & x0 & S0' & B1 & B2 & _).
       apply (sth_lookup_B _ _ _ _ _ _ Hs) in B1, B2. rewrite lookup_mproj, H1 in B1. rewrite lookup_mproj, H2 in B2.
       simpl in B1, B2. injection B1 as -> ->. injection B2 as -> ->. split; [done|].
-      exact (proj2 (Hdp o _ _ Hc H1 H2)).
+      exact (mpair_idle _ _ _ (Hdp o _ _ Hc H1 H2)).
     - simpl. rewrite (iface_sth C i Θ Σ ΘB Hs). exact (st_free _ _ _ _ Hs).
     - intros o en Ho. rewrite hview_tag in Ho. by apply Hcap in Ho.
     - intros o en en' Hc H1 H2. rewrite hview_tag in H1, H2. exact (proj1 (Hdp o _ _ Hc H1 H2)).
     - intros s o (e0 & σ & e' & Hs0 & Hst & Ho). simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
       apply holds_tag. split; [|done]. exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
-    - intros s o e0 σ e' en Hs0 Hst Ho Hen. simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
-      rewrite hview_tag in Hen. pose proof (Em_step κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as Hob.
-      destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho |- *; [..|done];
-        apply elem_of_singleton in Ho as ->.
-      + destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & m & U & S & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. by injection Hen as <-.
-      + destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - intros s o e0 σ e' en Hs0 Hst Ho Nl Hen. simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
+      rewrite hview_tag in Hen. exact (skind_live σ _ (kind_one n W Θ T e σ e' o en HE Hst Ho Hen) Nl).
+    - intros s s' e0 e' f f' σ σ' o Hc Hs0 Hst Ho Hs1 Hst' Ho'. simpl in Hs0, Hs1.
+      apply lookup_singleton_Some in Hs0 as [<- <-]. apply lookup_singleton_Some in Hs1 as [_ <-].
+      assert (o ∈ dom Θ) as [en Eo]%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
+      assert (edual o ∈ dom Θ) as [en' Eo']%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ' f' HE Hst' _ Ho').
+      apply (skind_fit σ σ' en.1.1 en'.1.1);
+        [exact (kind_one n W Θ T e σ e' o en HE Hst Ho Eo)|exact (kind_one n W Θ T e σ' f' _ en' HE Hst' Ho' Eo')|].
+      exact (proj2 (Hdp o _ _ Hc Eo Eo')).
     - intros o t en Ho Hid. apply lookup_tag_Some' in Ho as [Ho ->]. simpl. rewrite lookup_singleton_eq.
       destruct (act e) as [a|] eqn:Ha.
       + destruct (act_offer _ _ (alabel a) Ha (offers_alabel a)) as [e' He']. eauto.

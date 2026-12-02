@@ -53,7 +53,17 @@ Section wrapper.
   Local Lemma Φ1_conv W Ξ Ξ' U q : hcrel cm q.1 Ξ Ξ' → Φ1 W Ξ U q → Φ1 W Ξ' U q.
   Proof.
     intros HΞ H -> Ξ2 q2 Σ1 ΣC Σ2 ΣD HP Hc.
-    destruct (cm_cases cm) as [Hcm|[N Hcm]]; [|rewrite Hcm in HΞ; simpl in HΞ; subst Ξ'; exact (H eq_refl _ _ _ _ _ _ HP Hc)].
+    destruct (cm_cases cm) as [Hcm|[N Hcm]].
+    2:{ rewrite Hcm in HΞ. simpl in HΞ.
+        assert (hconn cm Ξ q Ξ2 q2 Σ1 ΣC Σ2 ΣD) as Hc'.
+        { destruct Hc as (E1 & E2 & HM & Hcn & Hk). split_and!; [by rewrite (hifc_hreq _ _ _ HΞ)|done|done|done|].
+          rewrite Hcm in Hk |- *. simpl in Hk |- *. intros o he he' Ho F1 F2.
+          destruct (hreq_lookup _ _ _ _ _ HΞ F1) as (S & F1' & _ & HS).
+          assert (ech o ∉ q.1) as Nq.
+          { apply chans_of_elem in Ho as (u & Hu & Eu). pose proof (cls_C _ _ _ _ _ _ Hcn u Hu). rewrite <-Eu. tauto. }
+          rewrite (HS Nq) in F1'. pose proof (Hk o _ he' Ho F1' F2) as P. by destruct he as [? [[? ?] ?]]. }
+        pose proof (H eq_refl Ξ2 q2 Σ1 ΣC Σ2 ΣD HP Hc') as HP'.
+        eapply Pm_reproto; [|exact HP']. simpl. apply hreq_union_r, (hreq_sub q.1); [clear; set_solver|exact HΞ]. }
     rewrite Hcm in HΞ. simpl in HΞ. pose proof Hc as (E1 & E2 & HM & Hcn & _). rewrite E1 in HΞ.
     destruct (senv_eqv_split Σ1 ΣC (mproj (hifc q.1 Ξ)) (senv_eqv_sym _ _ HΞ) ltac:(by destruct Hcn))
       as (Σ1o & ΣCo & Eo & _ & Q1 & QC).
@@ -70,7 +80,19 @@ Section wrapper.
   Local Lemma Φ2_conv W Ξ Ξ' U q : hcrel cm q.1 Ξ Ξ' → Φ2 W Ξ U q → Φ2 W Ξ' U q.
   Proof.
     intros HΞ H -> Ξ1 q1 Σ1 ΣC Σ2 ΣD B1 Hc.
-    destruct (cm_cases cm) as [Hcm|[N Hcm]]; [|rewrite Hcm in HΞ; simpl in HΞ; subst Ξ'; exact (H eq_refl _ _ _ _ _ _ B1 Hc)].
+    destruct (cm_cases cm) as [Hcm|[N Hcm]].
+    2:{ rewrite Hcm in HΞ. simpl in HΞ.
+        assert (hconn cm Ξ1 q1 Ξ q Σ1 ΣC Σ2 ΣD) as Hc'.
+        { destruct Hc as (E1 & E2 & HM & Hcn & Hk). split_and!; [done|by rewrite (hifc_hreq _ _ _ HΞ)|done|done|].
+          rewrite Hcm in Hk |- *. simpl in Hk |- *. intros o he he' Ho F1 F2.
+          destruct (hreq_lookup _ _ _ _ _ HΞ F2) as (S & F2' & _ & HS).
+          assert (ech (edual o) ∉ q.1) as Nq.
+          { rewrite ech_edual. apply chans_of_elem in Ho as (u & Hu & Eu). pose proof (cls_C _ _ _ _ _ _ Hcn u Hu). rewrite <-Eu. tauto. }
+          rewrite (HS Nq) in F2'. pose proof (Hk o he _ Ho F1 F2') as P. by destruct he' as [? [[? ?] ?]]. }
+        pose proof (H eq_refl Ξ1 q1 Σ1 ΣC Σ2 ΣD B1 Hc') as HP'.
+        eapply Pm_reproto; [|exact HP']. simpl.
+        rewrite !(map_union_comm Ξ1) by (apply map_disjoint_dom; first [exact (hc_disj _ _ _ _ _ _ _ _ _ Hc')|exact (hc_disj _ _ _ _ _ _ _ _ _ Hc)]).
+        apply hreq_union_r, (hreq_sub q.1); [clear; set_solver|exact HΞ]. }
     rewrite Hcm in HΞ. simpl in HΞ. pose proof Hc as (E1 & E2 & HM & Hcn & _). rewrite E2 in HΞ.
     destruct (senv_eqv_split Σ2 ΣD (mproj (hifc q.1 Ξ)) (senv_eqv_sym _ _ HΞ) ltac:(by destruct Hcn))
       as (Σ2o & ΣDo & Eo & _ & Q2 & QD).

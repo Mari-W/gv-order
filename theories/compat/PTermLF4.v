@@ -42,7 +42,7 @@ Section node.
   Lemma node_gen W Θ T e :
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
     (∀ i C, tfree T → pth NN C Θ → ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-       ∃ Ξ', hnext NN (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
+       ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
          mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
     ΦtL W Θ T ∅ None e.
   Proof.
@@ -91,7 +91,7 @@ Section node.
   Lemma spawn_case W Θ T e i C : tfree T → pth NN C Θ →
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
     ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-      ∃ Ξ', hnext NN (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
+      ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
         mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']}).
   Proof.
     intros HT Hp Hb W1 HW1 j v e' Hji Hst. pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp).
