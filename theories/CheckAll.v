@@ -193,7 +193,7 @@ Print Assumptions ifc_choice.
 Print Assumptions ifc_link.
 Print Assumptions mq_send_uniform.
 Print Assumptions send_ifc.
-Print Assumptions opens_sent.
+Print Assumptions opens_chosen.
 Print Assumptions hifc_stop.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
