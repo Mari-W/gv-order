@@ -1,10 +1,10 @@
 % The conditions on messages across the interface and the held ends of
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
 % clauses of P at mode Some N (relation/Relation.v). The shaded part of
-% matches is recv_okN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
+% matches is matchesN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
 % cap on arrivals (mq_recv_uniform). held_N is hok (hk_thread, hk_restr,
 % hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_kind, hk_busy, with
-% hk_tfree in rule P), ready^Xi is hready, kind is skind, live is the
+% hk_tfree in rule P), the thread readiness ready^Xi is hready, kind is skind, live is the
 % negation of idle, Xi' <= Xi -_t 1 is hlow, Theta' <= Theta - 1 is
 % hsend_out and hmove (hsend_out_iff, hmove_iff). The update of an
 % internal step is hnext: hlow at a force, hown at a spawn, hlinkok with
@@ -56,6 +56,6 @@
   \]
   \figrule
   \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends and of the held ends after an internal step.}
-  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay, and the lock-free instance holds them in $\Xi$ already. An end is live when its protocol is not $\Skip$. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. A link and an action $\ell$ on an end update $\Xi$ as their obligation does, and a message from $t$ to $s$ is the update of the send, selection or close of $t$ followed by that of the matching receive, branch or close $\dual{\ell}$ of $s$.}
+  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$ (\cref{def:lf-rel}). At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay, and the lock-free instance holds them in $\Xi$ already. An end is live when its protocol is not $\Skip$. The thread readiness $\ready^{\Xi}_W(\proc)$ asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. A link and an action $\ell$ on an end update $\Xi$ as their obligation does, and a message from $t$ to $s$ is the update of the send, selection or close of $t$ followed by that of the matching receive, branch or close $\dual{\ell}$ of $s$.}
   \label{fig:proc-conds}
 \end{figure}
