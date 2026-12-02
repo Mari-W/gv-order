@@ -220,7 +220,7 @@ Proof.
     apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply Hc; by apply elem_of_dom_2 in Ho'|].
     by apply Hc.
   - destruct Hn as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & H1 & H2 & _ & _ & _ & _ & ->)
-      |[(H1 & H2 & ->)|[(H1 & H2 & t & j & en & E & _)|(H1 & H2 & H3 & ->)]]].
+      |[(H1 & H2 & ->)|[(H1 & H2 & t & j & S2_ & x_ & fm_ & S2'_ & fm'_ & E & _)|(H1 & H2 & H3 & ->)]]].
     2: { intros k (he & Hk)%elem_of_dom. apply map_lookup_filter_Some in Hk as [Hk _].
          apply elem_of_difference. split; [apply Hc; by apply elem_of_dom_2 in Hk|].
          intros Hx. apply elem_of_singleton in Hx. destruct (ech_eq o1 k Hx) as [->| ->].
@@ -427,7 +427,7 @@ Lemma link_cases N C i α o1 o2 Ξ Ξ' :
   hnext N C (EvSolo i (LSess (SLink α)) (PickLink o1 o2)) Ξ Ξ' → (∀ p, p ∈ dom Ξ → ech p ∈ C) →
   hlink1 N C i o1 o2 Ξ Ξ' ∨ (Ξ' ⊆ Ξ ∧ (o1 ∉ dom Ξ ∨ o2 ∉ dom Ξ)).
 Proof.
-  intros Hn Hc. destruct Hn as [H|[(H1 & H2 & ->)|[(H1 & H2 & t & j & en & E & _)|(H1 & H2 & H3 & ->)]]].
+  intros Hn Hc. destruct Hn as [H|[(H1 & H2 & ->)|[(H1 & H2 & t & j & S2_ & x_ & fm_ & S2'_ & fm'_ & E & _)|(H1 & H2 & H3 & ->)]]].
   - by left.
   - right. split; [apply map_filter_subseteq|by left].
   - exfalso. apply H2, Hc. by apply elem_of_dom_2 in E.

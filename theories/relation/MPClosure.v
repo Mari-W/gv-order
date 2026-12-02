@@ -476,12 +476,12 @@ Section relabel_facts.
   Lemma hlink_rl N f C i o1 o2 Ξ Ξ' : hlink N C i o1 o2 Ξ Ξ' → hlink N C (f i) o1 o2 (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & L1 & L2 & H1 & H2 & ->)
-           |[(H1 & H2 & ->)|[(H1 & H2 & t & j & en & E & Hid & ->)|(H1 & H2 & H3 & ->)]]].
+           |[(H1 & H2 & ->)|[(H1 & H2 & t & j & S2 & x & fm & S' & fm' & E & Hid & Hs & F1 & F2 & ->)|(H1 & H2 & H3 & ->)]]].
     - left. exists S1, S2, x, a1, m1, a2, m2, S'. split_and!; [apply hrelabel_Some; eauto|apply hrelabel_Some; eauto
         |done..|]. by rewrite hrelabel_kmapr, hrelabel_delete, hrelabel_delete, hrelabel_hsty1.
     - right; left. rewrite dom_hrelabel. split_and!; [done|done|]. apply hrelabel_filter_key. intros; simpl; tauto.
-    - right; right; left. rewrite dom_hrelabel. split_and!; [done|done|]. exists (f t), (f j), en.
-      split_and!; [apply hrelabel_Some; eauto|done|by rewrite hrelabel_insert].
+    - right; right; left. rewrite dom_hrelabel. split_and!; [done|done|]. exists (f t), (f j), S2, x, fm, S', fm'.
+      split_and!; [apply hrelabel_Some; eauto|done..|by rewrite hrelabel_insert].
     - right; right; right. rewrite !dom_hrelabel. split_and!; [done..|]. apply hrelabel_filter_key. intros; simpl; tauto.
   Qed.
 

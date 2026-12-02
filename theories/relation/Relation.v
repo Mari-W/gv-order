@@ -1208,14 +1208,16 @@ Definition hsty1 (o : cend) (S : sty) (Ξ : held) : held :=
     bound leaves the dual of the other end, and the renamed entry takes
     a protocol above that of o2 when o2 is an interface end. o1 released
     and o2 restricted: the channel of o2 is released too. o1 released and
-    o2 an interface end: o2 is idle and keeps its entry under a chosen
-    holder. o1 held and o2 released: the channel of o1 is released. *)
+    o2 an interface end: o2 is idle and is acquired again at its point,
+    under a chosen holder, protocol above its own, credit and tickets.
+    o1 held and o2 released: the channel of o1 is released. *)
 Definition hlink (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
   (∃ S1 S2 x a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
      lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
      Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))) ∨
   (o1 ∉ dom Ξ ∧ ech o2 ∈ C ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ) ∨
-  (o1 ∉ dom Ξ ∧ ech o2 ∉ C ∧ ∃ t j en, Ξ !! o2 = Some (j, en) ∧ idle en.1.1 ∧ Ξ' = <[o2 := (t, en)]> Ξ) ∨
+  (o1 ∉ dom Ξ ∧ ech o2 ∉ C ∧ ∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧
+     fle fm'.1 fm'.2 ∧ fle fm'.2 N ∧ Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ) ∨
   (o1 ∈ dom Ξ ∧ ech o2 ∈ C ∧ o2 ∉ dom Ξ ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1) Ξ).
 
 (** Ξ' is Ξ with other protocols on restricted ends, each end keeping its
