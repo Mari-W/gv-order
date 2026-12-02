@@ -456,3 +456,34 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   receive of p holds them at their live arrival protocols and the
   receiver acts on them, so q fails hk_redex. An idle test at release
   (option c) is rejected, it would read a protocol of a restricted end.
+- (C13) One ghost step instead of release and acquisition at chosen
+  events. hnext N C ev = hstep (the event's own update) followed by
+  hghost N K: first acquire released channels of K that are unheld after
+  the event (hacq), then release channels of K (hrel). A channel is never
+  released and acquired anew in one step. Counterexample to the free
+  order: t waits on c⁺, s holds c⁻ and loops on another channel, each of
+  its steps lowers the credit of c⁻ and the ghost releases and acquires c
+  at full credit, so P holds on a run where t never fires. With the order,
+  a channel waited on from step k on stays held, is never released, so
+  never acquired, and rank and measure change only by hstep.
+- (C13') The ghost step runs only after internal steps other than links
+  (β, force, spawn, new, and the three synchronisations), K = cghost C ev
+  is ∅ for offers and τ links and the restricted set after the step
+  otherwise. Two counterexamples to the ghost after every event.
+  (G1) A link's own update releases a channel (hlink cases 2, 4) and the
+  ghost acquired it again. The forwarder: t waits on o2‾, u holds o2 and
+  runs rec f o2 = force; let (c, c') = new in spawn (f c'); link(c, o2),
+  with c released at new. At each link the ghost acquires o2's channel at
+  fresh credit, resetting t's measure, and t waits forever. A chain
+  variant renames t's end c‾ to a released d and acquires d fresh.
+  (G2) A fused synchronisation of q stands for two offers of p
+  (close/close, select/branch). p's two ghost steps can release c and
+  then acquire it with another holder, point and tickets, which one
+  acq;rel step of q cannot express, and hcrel is equality. With C13', p's
+  offers take no ghost step and q's synchronisation takes the identity
+  ghost step. A synchronised send of q that stands for p's offered send
+  and p's receive gets the acquisitions of the receive (live released
+  ends of the value that the receiver holds after hforget) from q's own
+  ghost step over its restricted channels. The variant that allows
+  release then acquisition when no thread waits on the channel is
+  rejected, it reads the configuration inside the ghost step.

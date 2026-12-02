@@ -1257,9 +1257,10 @@ Definition cpost (C : gset chan) (ev : event) : gset chan :=
   | _ => C
   end.
 
-(** The ghost step after every event: it acquires released channels of K
-    again, then releases channels of K. A channel held after the event is
-    kept as it is or released, never acquired anew in the same step. *)
+(** The ghost step after an internal step other than a link: it acquires
+    released channels of K again, then releases channels of K. A channel
+    held after the event is kept as it is or released, never acquired anew
+    in the same step. *)
 Definition hghost (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
   ∃ Ξa, hacq N K Ξ Ξa ∧ hrel K Ξa Ξ'.
 
@@ -1307,10 +1308,17 @@ Definition hstep (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
       ∃ o1 o2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧ Ξ' = delete o1 (delete o2 Ξ)
   end.
 
-(** The update of an event: its own update, then the ghost step over the
-    restricted channels after it. *)
+(** The channels the ghost step may touch after an event: none after an
+    offer or a link, the restricted channels after the event otherwise. *)
+Definition cghost (C : gset chan) (ev : event) : gset chan :=
+  match ev with
+  | EvOffer _ _ | EvSolo _ (LSess (SLink _)) _ => ∅
+  | _ => cpost C ev
+  end.
+
+(** The update of an event: its own update, then the ghost step. *)
 Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
-  ∃ Ξ0, hstep N C ev Ξ Ξ0 ∧ hghost N (cpost C ev) Ξ0 Ξ'.
+  ∃ Ξ0, hstep N C ev Ξ Ξ0 ∧ hghost N (cghost C ev) Ξ0 Ξ'.
 
 (** Whether an end is idle is decided by the head of its unfolding. *)
 Global Instance idle_dec S : Decision (idle S).

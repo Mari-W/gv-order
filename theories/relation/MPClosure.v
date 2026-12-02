@@ -526,9 +526,9 @@ Section relabel_facts.
 
   (** The update of an event, relabelled. The actors are in A, the
       holders of Ξ too, and f is injective on A. *)
-  Lemma hnext_rl N C f A ev Ξ Ξ' : finj f A → hth Ξ A →
+  Lemma hstep_rl N C f A ev Ξ Ξ' : finj f A → hth Ξ A →
     (∀ t, t ∈ ev_parts ev → A t) → (∀ i α j, ev = EvSolo i α (PickChild j) → A j) →
-    hnext N C ev Ξ Ξ' → hnext N C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
+    hstep N C ev Ξ Ξ' → hstep N C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros Hinj Hth Hparts Hchild. destruct ev as [i α k|i j σ|i σ]; simpl in *.
     - assert (A i) as Hi by (apply Hparts; set_solver).
@@ -536,17 +536,17 @@ Section relabel_facts.
       + by apply (hlow_rl f A).
       + by apply (hlow_rl f A).
       + by apply (hlow_rl f A).
-      + intros (π & m1 & m2 & Ht & [->| ->]); exists π, m1, m2; split; [done|left; by rewrite !hrelabel_insert|done|by right].
-      + intros (π & m1 & m2 & Ht & [->| ->]); exists π, m1, m2; split; [done|left; by rewrite !hrelabel_insert|done|by right].
-      + intros (π & m1 & m2 & Ht & [->| ->]); exists π, m1, m2; split; [done|left; by rewrite !hrelabel_insert|done|by right].
+      + intros (π & m1 & m2 & Ht & ->); exists π, m1, m2; split; [done|by rewrite !hrelabel_insert].
+      + intros (π & m1 & m2 & Ht & ->); exists π, m1, m2; split; [done|by rewrite !hrelabel_insert].
+      + intros (π & m1 & m2 & Ht & ->); exists π, m1, m2; split; [done|by rewrite !hrelabel_insert].
       + intros (M & HM & ->). exists M. split; [intros e He; by apply holds_rl, HM|]. apply hrelabel_hown.
       + apply hlink_rl.
     - assert (A i) as Hi by (apply Hparts; set_solver). assert (A j) as Hj by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ξd &
-          E1 & E2 & Hw & Ha & Hb & Hc & Hq & Hr).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
+          E1 & E2 & Hw & Ha & Hb & Hc & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha. pose proof (hlow_hth _ _ _ _ _ Hb Htha) as Hthb.
-        exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc), (hrelabel f Ξd).
+        exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc).
         split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
@@ -555,20 +555,19 @@ Section relabel_facts.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
         * by apply (hmove_rl f A).
-        * pose proof (hacq_rl f _ _ _ _ Hq) as Hq'. by rewrite !hrelabel_insert in Hq'.
-        * exact (hrel_rl f _ _ _ Hr).
+        * by rewrite !hrelabel_insert.
       + intros (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha.
         exists (hrelabel f Ξa), (hrelabel f Ξb). split_and!; [by apply holds_rl|by apply holds_rl
           |by apply (hlow_rl f A)|by apply (hlow_rl f A)|by rewrite !hrelabel_delete].
-      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & E1 & E2 & Ha & Hb & Hr).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & E1 & E2 & Ha & Hb & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha.
         exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb). split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
-        * pose proof (hrel_rl f _ _ _ Hr) as Hr'. by rewrite !hrelabel_insert in Hr'.
+        * by rewrite !hrelabel_insert.
     - assert (A i) as Hi by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
       + intros (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & E1 & U1 & Hw & H1 & Hq & ->).
@@ -590,6 +589,23 @@ Section relabel_facts.
           |by apply (hlow_rl f A)|by rewrite hrelabel_insert].
       + intros (o1 & o2 & E & Hne & Hl & ->). exists o1, o2. split_and!; [done|done|by apply hlinkok_rl|].
         by rewrite !hrelabel_delete.
+  Qed.
+
+  Lemma cpost_rl f C ev : cpost C (ev_rl f ev) = cpost C ev.
+  Proof. destruct ev as [i α k|i j σ|i σ]; simpl; [|done|done]. by destruct α as [| | |v|σ]; [..|destruct σ]; destruct k. Qed.
+
+  Lemma cghost_rl f C ev : cghost C (ev_rl f ev) = cghost C ev.
+  Proof. destruct ev as [i α k|i j σ|i σ]; simpl; [|done|done]. by destruct α as [| | |v|σ]; [..|destruct σ]; destruct k. Qed.
+
+  Lemma hghost_rl f N K Ξ Ξ' : hghost N K Ξ Ξ' → hghost N K (hrelabel f Ξ) (hrelabel f Ξ').
+  Proof. intros (Ξa & Hq & Hr). exists (hrelabel f Ξa). split; [by apply hacq_rl|by apply hrel_rl]. Qed.
+
+  Lemma hnext_rl N C f A ev Ξ Ξ' : finj f A → hth Ξ A →
+    (∀ t, t ∈ ev_parts ev → A t) → (∀ i α j, ev = EvSolo i α (PickChild j) → A j) →
+    hnext N C ev Ξ Ξ' → hnext N C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
+  Proof.
+    intros Hinj Hth Hp Hc (Ξ0 & Hs & Hg). exists (hrelabel f Ξ0). split; [by apply (hstep_rl N C f A)|].
+    rewrite cghost_rl. by apply hghost_rl.
   Qed.
 
   Lemma hlmax_rl f A i X Ξ : finj f A → hth Ξ A → A i → hrelabel f (hlmax i X Ξ) = hlmax (f i) X (hrelabel f Ξ).

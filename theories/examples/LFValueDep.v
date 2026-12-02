@@ -555,10 +555,10 @@ Proof.
     eqn:Hb; [|done].
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
-  cbn [hnext].
+  apply hnext_of. cbn [hstep].
   exists (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
-    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))). eexists.
+    (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.
   - exact (Ξl_alookup _ _ _ E1).
   - exact (Ξl_alookup _ _ _ E2).
@@ -566,8 +566,7 @@ Proof.
   - apply hlow_hdl; [|done]. intros o0. rewrite Hv. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite Hv. apply hmove_id.
-  - apply hacq_refl.
-  - rewrite !Ξl_cons. apply hrel_refl.
+  - by rewrite !Ξl_cons.
 Qed.
 
 Lemma hnext_close N C i j o L L' : close_target i j o L = Some L' →
@@ -579,7 +578,7 @@ Proof.
     eqn:Hb; [|done].
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
-  cbn [hnext]. exists (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
+  apply hnext_of. cbn [hstep]. exists (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.
   - eexists. exact (Ξl_alookup _ _ _ E1).
   - eexists. exact (Ξl_alookup _ _ _ E2).
@@ -594,7 +593,7 @@ Proof.
   unfold close_off. destruct (alookup o L) as [[i1 c1]|] eqn:E1; try done.
   destruct ((i1 =? i) && credok i (o :: []) L) eqn:Hb; [|done].
   intros [= <-]. apply andb_true_iff in Hb as [Hi Hc]. apply Nat.eqb_eq in Hi as ->.
-  cbn [hnext]. exists (Ξl (hdl i (o :: []) L)). split_and!.
+  apply hnext_of. cbn [hstep]. exists (Ξl (hdl i (o :: []) L)). split_and!.
   - eexists. exact (Ξl_alookup _ _ _ E1).
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - by rewrite Ξl_delete.
@@ -753,7 +752,7 @@ Section steps.
       apply andb_true_iff in H as [Hr Hm].
       exists (bump i s). apply bool_decide_eq_true in Hr, Hcl. apply Nat.ltb_lt in Hm.
       split_and!; [unfold qof; by rewrite Hcl|done|done|].
-      cbn [hnext]. unfold vd_Ξ. by apply Ξl_eq.
+      apply hnext_of. cbn [hstep]. unfold vd_Ξ. by apply Ξl_eq.
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H. apply andb_true_iff in H as [_ H].
       rewrite forallb_forall in H. specialize (H j (idx_in j Hj)). simpl in H.
       rewrite (proj2 (Nat.eqb_neq i j) Hij) in H.
