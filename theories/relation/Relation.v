@@ -1079,7 +1079,24 @@ Definition skind (σ : slabel) (S0 : sty) : Prop :=
   | SLink _ => True
   end.
 
-(** *** P-Held, the consistency of Ξ *)
+(** Two pending actions on the two ends of a channel fit: a send meets a
+    receive, a close a close, a selection a branch, and a link fits
+    every action. *)
+Definition lfit (σ σ' : slabel) : Prop :=
+  match σ, σ' with
+  | SSend _ _, SRecv _ _ | SRecv _ _, SSend _ _ | SClose _, SClose _
+  | SSel _ _, SBra _ _ | SBra _ _, SSel _ _ => True
+  | SLink _, _ | _, SLink _ => True
+  | _, _ => False
+  end.
+
+(** A link label. *)
+Definition slink (σ : slabel) : Prop := match σ with SLink _ => True | _ => False end.
+
+(** *** P-Held, the consistency of Ξ
+
+    The protocol of a restricted end is read only through [idle], its
+    liveness ([Pm_reproto]). *)
 
 Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
   HOk :
@@ -1088,14 +1105,17 @@ Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
     (∀ o, ech o ∈ q.1 → o ∈ dom Ξ ∧ edual o ∈ dom Ξ) →                  (* hk_restr *)
     (∀ o i i' S x S' x' fm fm', ech o ∈ q.1 →                           (* hk_dual *)
        Ξ !! o = Some (i, ((S, x), fm)) → Ξ !! edual o = Some (i', ((S', x'), fm')) →
-       x' = x‾ ∧ ssub (dual S) S') →
+       x' = x‾ ∧ (idle S ↔ idle S')) →
     pfree (mproj (hifc q.1 Ξ)) →                                        (* hk_ifc *)
     (∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2 ∧ fle en.2.2 N) →  (* hk_cap *)
     (∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →     (* hk_tsum *)
        tsum_ok N en.2.2 en'.2.2) →
     (∀ s o, waits q s o → holds Ξ s o) →                                (* hk_redex *)
-    (∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →   (* hk_kind *)
-       hview Ξ !! o = Some en → skind σ en.1.1) →
+    (∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ → ¬ slink σ →  (* hk_wait *)
+       hview Ξ !! o = Some en → ¬ idle en.1.1) →
+    (∀ s s' e e' f f' σ σ' o, ech o ∈ q.1 →                              (* hk_fit *)
+       q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →
+       q.2 !! s' = Some f → tstep f (LSess σ') f' → edual o ∈ sends σ' → lfit σ σ') →
     (∀ o i en, Ξ !! o = Some (i, en) → ¬ idle en.1.1 →                  (* hk_busy *)
        ∃ e α e', q.2 !! i = Some e ∧ tstep e α e') →
     hok N T q Ξ.
@@ -1110,7 +1130,7 @@ Section hok_fields.
   Proof. by destruct H. Qed.
   Lemma hk_dual : ∀ o i i' S x S' x' fm fm', ech o ∈ q.1 →
     Ξ !! o = Some (i, ((S, x), fm)) → Ξ !! edual o = Some (i', ((S', x'), fm')) →
-    x' = x‾ ∧ ssub (dual S) S'.
+    x' = x‾ ∧ (idle S ↔ idle S').
   Proof. by destruct H. Qed.
   Lemma hk_ifc : pfree (mproj (hifc q.1 Ξ)).
   Proof. by destruct H. Qed.
@@ -1121,8 +1141,12 @@ Section hok_fields.
   Proof. by destruct H. Qed.
   Lemma hk_redex : ∀ s o, waits q s o → holds Ξ s o.
   Proof. by destruct H. Qed.
-  Lemma hk_kind : ∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →
-    hview Ξ !! o = Some en → skind σ en.1.1.
+  Lemma hk_wait : ∀ s o e σ e' en, q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ → ¬ slink σ →
+    hview Ξ !! o = Some en → ¬ idle en.1.1.
+  Proof. by destruct H. Qed.
+  Lemma hk_fit : ∀ s s' e e' f f' σ σ' o, ech o ∈ q.1 →
+    q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →
+    q.2 !! s' = Some f → tstep f (LSess σ') f' → edual o ∈ sends σ' → lfit σ σ'.
   Proof. by destruct H. Qed.
   Lemma hk_busy : ∀ o i en, Ξ !! o = Some (i, en) → ¬ idle en.1.1 →
     ∃ e α e', q.2 !! i = Some e ∧ tstep e α e'.
@@ -1158,47 +1182,75 @@ Definition hmove (i j : nat) (M : gset cend) (Ξ Ξ' : held) : Prop :=
 Definition hown (M : gset cend) (j : nat) (Ξ : held) : held :=
   map_imap (λ (o : cend) (he : hentry), Some (if decide (o ∈ M) then (j, he.2) else he)) Ξ.
 
-(** A link of o1 and o2 by i: both held by i at dual points, the
-    annotated protocols dual, and the credits exceed what the bound
-    leaves the dual of the other end. *)
+(** An offered link of the interface ends o1 and o2 by i: both held by i
+    at dual points, the annotated protocols dual, and the credits exceed
+    what the bound leaves the dual of the other end. *)
 Definition hlinkok (N : fuel) (i : nat) (o1 o2 : cend) (Ξ : held) : Prop :=
   ∃ S1 S2 x a1 m1 a2 m2, Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
     ssub S1 (dual S2) ∧ lgt N a1 m2 ∧ lgt N a2 m1.
 
-(** One relation, by cases on the event. A β step and a link act on
-    nothing, a force lowers every non-idle end of its thread. *)
-Definition hnext (N : fuel) (ev : event) (Ξ Ξ' : held) : Prop :=
+(** A link of a restricted o1 with o2 by i (a τ step): both held by i at
+    dual points, both live or both idle, and the credits exceed what the
+    bound leaves the dual of the other end. *)
+Definition hlinkok_tau (N : fuel) (i : nat) (o1 o2 : cend) (Ξ : held) : Prop :=
+  ∃ S1 S2 x a1 m1 a2 m2, Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
+    (idle S1 ↔ idle S2) ∧ lgt N a1 m2 ∧ lgt N a2 m1.
+
+(** The protocol of the entry of o set to S, everything else kept. *)
+Definition hsty1 (o : cend) (S : sty) (Ξ : held) : held :=
+  alter (λ he : hentry, (he.1, ((S, he.2.1.2), he.2.2))) o Ξ.
+
+(** The protocol S' the dual of o1 takes when a link renames it to o2:
+    the liveness of the dual of o1, and above the protocol of o2 when o2
+    is an interface end. *)
+Definition hrelink (C : gset chan) (o1 o2 : cend) (S' : sty) (Ξ : held) : Prop :=
+  (∀ he, Ξ !! edual o1 = Some he → idle S' ↔ idle he.2.1.1) ∧
+  (ech o2 ∉ C → ∀ he, Ξ !! o2 = Some he → ssub he.2.1.1 S').
+
+(** Ξ' is Ξ with other protocols on restricted ends, each end keeping its
+    holder, point, credit, tickets and liveness. *)
+Definition hreq_at (C : gset chan) (o : cend) (he he' : hentry) : Prop :=
+  he.1 = he'.1 ∧ he.2.1.2 = he'.2.1.2 ∧ he.2.2 = he'.2.2 ∧
+  (ech o ∈ C → (idle he.2.1.1 ↔ idle he'.2.1.1)) ∧ (ech o ∉ C → he.2.1.1 = he'.2.1.1).
+
+Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
+  dom Ξ' = dom Ξ ∧ ∀ o he he', Ξ !! o = Some he → Ξ' !! o = Some he' → hreq_at C o he he'.
+
+(** One relation, by cases on the event, over the restricted channels C.
+    A β step acts on nothing, a force lowers every non-idle end of its
+    thread. A synchronisation and a creation read no protocol and choose
+    the liveness of the ends after them. An offered send chooses the
+    protocols of the restricted ends whose channel it opens. *)
+Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
   | EvSolo i (LNew c) _ =>
-      ∃ S π m1 m2, tsum_ok N m1 m2 ∧
-        Ξ' = <[EPos c := (i, ((S, π), (m1, m1)))]> (<[ENeg c := (i, ((dual S, π‾), (m2, m2)))]> Ξ)
+      ∃ S S' π m1 m2, tsum_ok N m1 m2 ∧ (idle S ↔ idle S') ∧
+        Ξ' = <[EPos c := (i, ((S, π), (m1, m1)))]> (<[ENeg c := (i, ((S', π‾), (m2, m2)))]> Ξ)
   | EvSolo i (LSpawn _) (PickChild j) => ∃ M, (∀ e, e ∈ M → holds Ξ i e) ∧ Ξ' = hown M j Ξ
   | EvSolo i (LSess (SLink _)) (PickLink o1 o2) =>
-      hlinkok N i o1 o2 Ξ ∧ Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 Ξ))
+      hlinkok_tau N i o1 o2 Ξ ∧
+      ∃ S', hrelink C o1 o2 S' Ξ ∧ Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))
   | EvSolo _ _ _ => Ξ' = Ξ
   | EvSync i j (SSend o w) =>
-      ∃ S0 x a m ξ U S S0' x' a' m' ξ' U' S' Ξa Ξb Ξc,
-        Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
-        Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧ unfoldS S0' = SSeq (SRcv ξ' U') S' ∧
-        (∀ e, e ∈ fends w → holds Ξ i e) ∧
+      ∃ S0 x a m S0' x' a' m' S S' Ξa Ξb Ξc,
+        Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
+        (idle S ↔ idle S') ∧ (∀ e, e ∈ fends w → holds Ξ i e) ∧
         hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
         Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (<[edual o := (j, ((S', x'⁺), (m', m')))]> Ξc)
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)
   | EvSync i j (SSel o b) =>
-      ∃ S0 x a m S1 S2 S0' x' a' m' S1' S2' Ξa Ξb,
-        Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SPlus S1 S2 ∧
-        Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧ unfoldS S0' = SWith S1' S2' ∧
-        hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
-        Ξ' = <[o := (i, ((bsel b S1 S2, sel_pt x b), (m, m)))]>
-               (<[edual o := (j, ((bsel b S1' S2', bra_pt x' b), (m', m')))]> Ξb)
+      ∃ S0 x a m S0' x' a' m' S S' Ξa Ξb,
+        Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
+        (idle S ↔ idle S') ∧ hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
+        Ξ' = <[o := (i, ((S, sel_pt x b), (m, m)))]> (<[edual o := (j, ((S', bra_pt x' b), (m', m')))]> Ξb)
   | EvSync _ _ _ => False
   | EvOffer i (SSend o w) =>
-      ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
-        (∀ e, e ∈ fends w → holds Ξ i e) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧
-        Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ1)
+      ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
+        (∀ e, e ∈ fends w → holds Ξ i e) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧ hreq C Ξ1 Ξ2 ∧
+        Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
   | EvOffer _ (SRecv _ _) => False
   | EvOffer i (SClose o) => ∃ Ξ1, holds Ξ i o ∧ hlow i {[o]} Ξ Ξ1 ∧ Ξ' = delete o Ξ1
   | EvOffer i (SSel o b) =>
@@ -1236,12 +1288,16 @@ Definition hrecv (i : nat) (o : cend) (Ψin : menv) (Ξ Ξ' : held) : Prop :=
     hlow i {[o]} Ξ Ξ1 ∧ Ξ1 = hlmax i {[o]} Ξ ∧ Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin).
 
 (** The payload environment of an offered send: exactly the ends of the
-    value, each held end of the sender at its entry, a non-idle one at a
-    lower credit, an idle one within its tickets. *)
-Definition hsend_out (i : nat) (w : expr) (Ξ : held) (Ψout : menv) : Prop :=
+    value, each held end of the sender at its point and tickets, a
+    non-idle one at a lower credit, an idle one within its tickets. An
+    interface end keeps its protocol, a restricted one takes a protocol
+    of its liveness. *)
+Definition hsend_out (C : gset chan) (i : nat) (w : expr) (Ξ : held) (Ψout : menv) : Prop :=
   dom Ψout = fends w ∧
   ∀ e en, Ξ !! e = Some (i, en) → e ∈ fends w →
-    ∃ a', Ψout !! e = Some (en.1, (a', en.2.2)) ∧ (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1).
+    ∃ S a', Ψout !! e = Some ((S, en.1.2), (a', en.2.2)) ∧
+      (ech e ∈ C → (idle S ↔ idle en.1.1)) ∧ (ech e ∉ C → S = en.1.1) ∧
+      (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1).
 
 (** *** P-Ready over Ξ: a thread whose redex is on o, holding a non-idle
     e at x, has pt(o) ≺ x‾. A link redex compares no points. *)
@@ -1254,7 +1310,7 @@ Definition hready (W : world) (q : config) (Ξ : held) : Prop :=
 Definition htau (cm : option fuel) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
   match cm with
   | None => mproj (hifc q'.1 Ξ') = mproj (hifc q.1 Ξ)
-  | Some N => hnext N ev Ξ Ξ'
+  | Some N => hnext N q.1 ev Ξ Ξ'
   end.
 
 Abbreviation mprel := (world → held → ty → config → Prop).
@@ -1296,7 +1352,8 @@ Section mpbodies.
         opens (mproj (hifc q.1 Ξ)) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧
         mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
-        cnt cm (λ N, hsend_out i w Ξ Ψout ∧ hnext N (EvOffer i (SSend o w)) Ξ Ξ') ∧
+        cnt cm (λ N, hsend_out q.1 i w Ξ Ψout ∧ hnext N q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
+          ∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
@@ -1316,26 +1373,26 @@ Section mpbodies.
     Definition mq_close (i : nat) (o : cend) (q' : config) : Prop :=
       ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧
         mproj (hifc q'.1 Ξ') = delete o (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N (EvOffer i (SClose o)) Ξ Ξ') ∧
+        cnt cm (λ N, hnext N q.1 (EvOffer i (SClose o)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
     Definition mq_select (i : nat) (o : cend) (b : bool) (q' : config) : Prop :=
       ∃ S0 x fm S1 S2 Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧
         mproj (hifc q'.1 Ξ') = <[o := (bsel b S1 S2, sel_pt x b)]> (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N (EvOffer i (SSel o b)) Ξ Ξ') ∧
+        cnt cm (λ N, hnext N q.1 (EvOffer i (SSel o b)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
     Definition mq_branch (i : nat) (o : cend) (b : bool) (q' : config) : Prop :=
       ∃ S0 x fm S1 S2 Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧
         mproj (hifc q'.1 Ξ') = <[o := (bsel b S1 S2, bra_pt x b)]> (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N (EvOffer i (SBra o b)) Ξ Ξ') ∧
+        cnt cm (λ N, hnext N q.1 (EvOffer i (SBra o b)) Ξ Ξ') ∧
         mat_cost_P n (c_take κ) Pl X W Ξ' T q'.
 
     Definition mq_link (i : nat) (os : gset cend) (q' : config) : Prop :=
       ∃ o1 o2 S1 S2 x fm1 fm2 Ξ', os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
         hifc q.1 Ξ !! o1 = Some ((S1, x), fm1) ∧ hifc q.1 Ξ !! o2 = Some ((S2, x‾), fm2) ∧ sdual S1 S2 ∧
         mproj (hifc q'.1 Ξ') = delete o1 (delete o2 (mproj (hifc q.1 Ξ))) ∧
-        cnt cm (λ N, hnext N (EvOffer i (SLink os)) Ξ Ξ') ∧
+        cnt cm (λ N, hnext N q.1 (EvOffer i (SLink os)) Ξ Ξ') ∧
         mat_cost_P n (c_link κ) Pl X W Ξ' T q'.
 
     Definition MPsteps : Prop :=
