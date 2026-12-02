@@ -398,7 +398,7 @@ Proof.
     assert (h ≠ i) by set_solver. assert (h ≠ j) by set_solver.
     assert (Ξc !! o = Some (h, en)) as Hoc.
     { apply Hm; [apply Hb; [apply Ha; [done|by left]|by left]|].
-      intros HoM. destruct (HM o HoM ltac:(by apply elem_of_dom_2 in Ho)) as [en' Ho']. rewrite Ho in Ho'. congruence. }
+      intros HoM. destruct (HM o HoM) as [[en' Ho']|[Hn' _]]; [|by apply elem_of_dom_2 in Ho]. rewrite Ho in Ho'. congruence. }
     apply (hrel_keep _ _ _ _ _ Hrl); [|done].
     rewrite !lookup_insert_ne; [exact Hoc| intros <-; rewrite Ho in Ho2; congruence | intros <-; rewrite Ho in Ho1; congruence].
   - left. destruct Hn as (Ξa & Ξb & [en1 Ho1] & [en2 Ho2] & [_ [Ha _]] & [_ [Hb _]] & ->).
@@ -879,7 +879,7 @@ Section run.
       + pose proof (hlow_keep _ _ _ _ _ _ Ha' Ho' ltac:(left; simpl; congruence)) as Hxa.
         destruct (hlow_dec _ _ _ _ _ _ Hb' Hxa ltac:(set_solver) Hbusy) as (a'' & Hxb & Hf).
         assert (edual o ∉ fends w) as Hw.
-        { intros Hw. apply Hij. exact (holds_fun _ _ _ _ (HM _ Hw ltac:(by apply elem_of_dom_2 in Ho')) (ex_intro _ _ Ho')). }
+        { intros Hw. apply Hij. destruct (HM _ Hw) as [Hh'|[Hn' _]]; [exact (holds_fun _ _ _ _ Hh' (ex_intro _ _ Ho'))|by apply elem_of_dom_2 in Ho']. }
         pose proof (hmove_keep _ _ _ _ _ _ _ Hm' Hxb Hw) as Hxc.
         apply (Hdc _ _ Hxc). simpl. rewrite Hm in Hf. by apply flt_some.
     - (* a close *)

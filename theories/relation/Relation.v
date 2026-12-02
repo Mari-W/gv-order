@@ -1254,7 +1254,7 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
   | EvSync i j (SSend o w) =>
       ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
-        (∀ e, e ∈ fends w → e ∈ dom Ξ → holds Ξ i e) ∧
+        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
         hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
         hrel C (<[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)) Ξ'
   | EvSync i j (SClose o) =>
@@ -1268,7 +1268,7 @@ Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
   | EvSync _ _ _ => False
   | EvOffer i (SSend o w) =>
       ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
-        (∀ e, e ∈ fends w → e ∈ dom Ξ → holds Ξ i e) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧ hopen N C w Ξ1 Ξ2 ∧
+        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧ hopen N C w Ξ1 Ξ2 ∧
         Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
   | EvOffer _ (SRecv _ _) => False
   | EvOffer i (SClose o) => ∃ Ξ1, holds Ξ i o ∧ hlow i {[o]} Ξ Ξ1 ∧ Ξ' = delete o Ξ1

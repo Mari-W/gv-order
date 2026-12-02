@@ -526,7 +526,8 @@ Section relabel_facts.
         exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc). split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
-        * intros e He Hd. rewrite dom_hrelabel in Hd. by apply holds_rl, Hw.
+        * intros e He. destruct (Hw e He) as [Hh|[Hd0 Hc0]]; [left; by apply holds_rl|right].
+          rewrite dom_hrelabel. done.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
         * by apply (hmove_rl f A).
@@ -549,7 +550,8 @@ Section relabel_facts.
         exists S0, x, a, m, ξ, U, S, (hrelabel f Ξ1), (hrelabel f Ξ2). split_and!.
         * apply hrelabel_Some. eauto.
         * done.
-        * intros e He Hd. rewrite dom_hrelabel in Hd. by apply holds_rl, Hw.
+        * intros e He. destruct (Hw e He) as [Hh|[Hd0 Hc0]]; [left; by apply holds_rl|right].
+          rewrite dom_hrelabel. done.
         * by apply (hlow_rl f A).
         * by apply hopen_rl.
         * by rewrite hrelabel_insert, hrelabel_filter.

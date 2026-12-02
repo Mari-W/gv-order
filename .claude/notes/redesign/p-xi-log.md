@@ -429,3 +429,11 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   keeps a2's entry at h a2 with tickets m_a, but the fused successor
   holds b''s entry there with tickets m_b' ≠ m_a, and thread 1 later
   sends that end at payload type Skip^{·,m_b'}, so V fails in q.
+- (X16, C12) A sent end that is not held must be released: the payload
+  clause of the synchronised and the offered send is
+  `holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)`, not `e ∈ dom Ξ → holds Ξ i e`.
+  Counterexample to the weaker clause (breaks Pm_gfuse). Cp = {c},
+  thread 0 sends a foreign end f, neither held nor restricted in p, and
+  the fusion maps f to h u, held by thread 2 in q. The send of p passes
+  the weak clause, while in q the payload end h u is held by a thread
+  other than the sender.

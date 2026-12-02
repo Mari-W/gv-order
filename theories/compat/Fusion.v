@@ -283,13 +283,6 @@ Qed.
 Lemma hshD_sub h D (Ξ Ξ' : held) : Ξ' ⊆ Ξ → hshD h D Ξ Ξ'.
 Proof. intros Hs o he' E _. exists he'. split_and!; [by eapply lookup_weaken|done|done]. Qed.
 
-Lemma hshD_hreq h D C (Ξ1 Ξ2 : held) : (∀ o, ech (h o) ∈ D → ech o ∉ C) → hreq C Ξ1 Ξ2 → hshD h D Ξ1 Ξ2.
-Proof.
-  intros HC Hq o he2 E2 HD. destruct (hreq_lookup_r C Ξ1 Ξ2 o he2 Hq E2) as (S & E1 & _ & HS).
-  exists (he2.1, ((S, he2.2.1.2), he2.2.2)). split; [done|]. rewrite (HS (HC o HD)).
-  destruct he2 as [t [[S2 x2] fm2]]. simpl. split; done.
-Qed.
-
 Lemma hdpairs_monoD N h D D' (Ξ : held) : D' ⊆ D → hdpairs N h D Ξ → hdpairs N h D' Ξ.
 Proof. intros HD H o o' he he' Ho. apply H. by apply HD. Qed.
 
@@ -580,16 +573,15 @@ Definition qfuse (h : cend → cend) (D : gset chan) (Σ : senv) (p q : config) 
   fuse_ok h D Σ (erase p) ∧ q.1 = set_map (gch h) p.1 ∪ D ∧ mrel (hrel h Σ p.1) p.2 q.2.
 
 (** The held ends a fused configuration may take: at mode None any with
-    an equivalent interface, at mode [Some N] any with other protocols on
-    restricted ends ([hreq], which P does not see, [Pm_reproto]). *)
+    an equivalent interface, at mode [Some N] exactly the fused ones. *)
 Definition hcrel (cm : option fuel) (C : gset chan) (Ξa Ξb : held) : Prop :=
-  match cm with None => senv_eqv (mproj (hifc C Ξa)) (mproj (hifc C Ξb)) | Some _ => hreq C Ξa Ξb end.
+  match cm with None => senv_eqv (mproj (hifc C Ξa)) (mproj (hifc C Ξb)) | Some _ => Ξa = Ξb end.
 
 Lemma hcrel_refl cm C Ξ : hcrel cm C Ξ Ξ.
-Proof. destruct cm; simpl; [apply hreq_refl|apply senv_eqv_refl]. Qed.
+Proof. destruct cm; simpl; [done|apply senv_eqv_refl]. Qed.
 
 Lemma Pm_hcrel κ cm n W Ξa Ξb T q : hcrel cm q.1 Ξa Ξb → Pm κ cm n W Ξa T q → Pm κ cm n W Ξb T q.
-Proof. destruct cm; simpl; [apply Pm_reproto|apply Pm_none_conv]. Qed.
+Proof. destruct cm; simpl; [by intros <-|apply Pm_none_conv]. Qed.
 
 Lemma qfuse_gfuse h D Σ p q : qfuse h D Σ p q → gfuse h D Σ (erase p) (erase q).
 Proof. intros (A & B & C). split_and!; [done|done|by apply mcrel_of_mrel]. Qed.
@@ -665,7 +657,7 @@ Qed.
 (** The obligations a fusion carries to the fused successors, at a mode. *)
 Definition mfclosed (κ : ctable) (cm : option fuel) (Xs Xt : mprel) : Prop :=
   ∀ W Ξ T p q h D Ξ', Xs W Ξ T p → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (gren h Ξ) Ξ' → Xt W Ξ' T q.
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (hforget D (gren h Ξ)) Ξ' → Xt W Ξ' T q.
 
 Definition mflow (κ : ctable) (cm : option fuel) (n : Ix) : Prop :=
   ∀ j, olt j n → mfclosed κ cm (Pm κ cm j) (Pm κ cm j).
@@ -675,7 +667,7 @@ Section transfer.
 
   Lemma at_cost_transfer Xs Xt c W Ξ T p q h D Ξ' :
     mflow κ cm n → mfclosed κ cm Xs Xt → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (gren h Ξ) Ξ' →
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (hforget D (gren h Ξ)) Ξ' →
     mat_cost_P n c (Pm κ cm) Xs W Ξ T p → mat_cost_P n c (Pm κ cm) Xt W Ξ' T q.
   Proof.
     intros HL HX Hs Hf Hz HΞ [A B]. split.
@@ -884,38 +876,6 @@ Section gren_held.
   Lemma hlinkok_dom N i o1 o2 Ξ : hlinkok N i o1 o2 Ξ → o1 ∈ dom Ξ ∧ o2 ∈ dom Ξ.
   Proof. intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & _). split; by eapply elem_of_dom_2. Qed.
 
-  Lemma hlinkok_tau_gren N h i o1 o2 Ξ : kinj h Ξ → hlinkok_tau N i o1 o2 Ξ → hlinkok_tau N i (h o1) (h o2) (gren h Ξ).
-  Proof.
-    intros Hk (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & H). exists S1, S2, x, a1, m1, a2, m2.
-    split_and!; [by apply gren_lookup|by apply gren_lookup|apply H..].
-  Qed.
-
-  Lemma hlinkok_tau_dom N i o1 o2 Ξ : hlinkok_tau N i o1 o2 Ξ → o1 ∈ dom Ξ ∧ o2 ∈ dom Ξ.
-  Proof. intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & _). split; by eapply elem_of_dom_2. Qed.
-
-  (** Renaming the restricted channels Cp of p into those of q. *)
-  Lemma hreq_gren h Cp Cq Ξ1 Ξ2 : kinj h Ξ1 → (∀ k, ech k ∈ Cp → ech (h k) ∈ Cq) →
-    hreq Cp Ξ1 Ξ2 → hreq Cq (gren h Ξ1) (gren h Ξ2).
-  Proof.
-    intros Hk Hf [Hd H]. assert (kinj h Ξ2) as Hk2 by (apply (kinj_dom h Ξ1); [by rewrite Hd|done]).
-    split; [by rewrite !gren_dom, Hd by done|].
-    intros k he he' E1 E2. destruct (gren_lookup_inv _ _ _ _ E1) as (o & -> & L1).
-    assert (o ∈ dom Ξ2) as [he2 L2]%elem_of_dom by (rewrite Hd; by eapply elem_of_dom_2).
-    rewrite (gren_lookup h Ξ2 o he2 Hk2 L2) in E2. injection E2 as <-.
-    destruct (H o he he2 L1 L2) as (A & B & C & D & E). split_and!; [done|done|done| |].
-    - intros _. destruct (decide (ech o ∈ Cp)) as [Hp|Hp]; [by apply D|by rewrite (E Hp)].
-    - intros Hq. apply E. intros Hp. by apply Hq, Hf.
-  Qed.
-
-  Lemma hrelink_gren h Cp Cq o1 o2 S' Ξ : kinj h Ξ → dcomm h → (∀ k, ech k ∈ Cp → ech (h k) ∈ Cq) →
-    edual o1 ∈ dom Ξ → o2 ∈ dom Ξ → hrelink Cp o1 o2 S' Ξ → hrelink Cq (h o1) (h o2) S' (gren h Ξ).
-  Proof.
-    intros Hk Hd Hf [he1 L1]%elem_of_dom [he2 L2]%elem_of_dom [A B]. split.
-    - intros he E. rewrite <-Hd, (gren_lookup h Ξ _ he1 Hk L1) in E. injection E as <-. by apply A.
-    - intros Hq he E. rewrite (gren_lookup h Ξ _ he2 Hk L2) in E. injection E as <-.
-      apply B; [|done]. intros Hp. by apply Hq, Hf.
-  Qed.
-
   Lemma hsty1_gren h o S Ξ : kinj h Ξ → o ∈ dom Ξ → gren h (hsty1 o S Ξ) = hsty1 (h o) S (gren h Ξ).
   Proof.
     intros Hk Ho. pose proof Ho as [v Hv]%elem_of_dom. unfold hsty1.
@@ -1029,6 +989,161 @@ Proof.
     rewrite !lookup_hfst. by rewrite lookup_delete_ne by (by apply not_eq_sym).
 Qed.
 
+(** ** Forgetting the protocols of channels that become restricted
+
+    [hforget K] (relation/Relation.v) drops the idle ends of the channels
+    K and puts the others at [sres]. It commutes with the updates that
+    keep the protocols. *)
+Section hforget_facts.
+  Implicit Types (Ξ : held) (K : gset chan).
+
+  Lemma hforget_insert K Ξ o he : ech o ∉ K → hforget K (<[o := he]> Ξ) = <[o := he]> (hforget K Ξ).
+  Proof.
+    intros Ho. apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - rewrite !lookup_insert_eq. simpl. by rewrite decide_False.
+    - rewrite !lookup_insert_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_insert_sres K Ξ o t x fm : hforget K (<[o := (t, ((sres, x), fm))]> Ξ) = <[o := (t, ((sres, x), fm))]> (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - rewrite !lookup_insert_eq. simpl. pose proof sres_live. by repeat case_decide.
+    - rewrite !lookup_insert_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_delete K Ξ o : hforget K (delete o Ξ) = delete o (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - by rewrite !lookup_delete_eq.
+    - rewrite !lookup_delete_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_filter_key K Ξ (P : cend * hentry → Prop) `{∀ x, Decision (P x)} :
+    (∀ o he he', P (o, he) ↔ P (o, he')) → hforget K (filter P Ξ) = filter P (hforget K Ξ).
+  Proof.
+    intros HP. apply map_eq. intros k. rewrite lookup_hforget, !map_lookup_filter, lookup_hforget.
+    destruct (Ξ !! k) as [he|]; simpl; [|done].
+    destruct (decide (P (k, he))) as [Hp|Hp].
+    - rewrite option_guard_True by done. simpl. repeat case_decide; simpl; try done;
+        rewrite option_guard_True; first [done|by apply (HP k he)].
+    - rewrite option_guard_False by done. simpl. repeat case_decide; simpl; try done;
+        rewrite option_guard_False; first [done|by rewrite <-(HP k he)].
+  Qed.
+
+  Lemma hforget_hrel K C Ξ Ξ' : Relation.hrel C Ξ Ξ' → Relation.hrel C (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros (R & HR & ->). exists R. split; [done|]. apply hforget_filter_key. intros; simpl; tauto.
+  Qed.
+
+  Lemma hforget_hforget K K' Ξ : hforget K (hforget K' Ξ) = hforget (K ∪ K') Ξ.
+  Proof.
+    apply map_eq. intros k. rewrite !lookup_hforget. destruct (Ξ !! k) as [he|]; simpl; [|done].
+    pose proof sres_live. repeat case_decide; simpl; try done; try set_solver; repeat case_decide; simpl; done.
+  Qed.
+
+  Lemma hforget_hown K A j Ξ : hforget K (hown A j Ξ) = hown A j (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget, !lookup_hown, lookup_hforget.
+    destruct (Ξ !! k) as [he|]; simpl; [|done]. by repeat case_decide.
+  Qed.
+
+  Lemma dom_hforget_hfst K Ξ Ξ' : hfst Ξ = hfst Ξ' → dom (hforget K Ξ) = dom (hforget K Ξ').
+  Proof.
+    intros Hf. apply set_eq. intros o. rewrite !elem_of_dom, !lookup_hforget.
+    pose proof (f_equal (λ m, m !! o) Hf) as E. simpl in E. rewrite !lookup_hfst in E.
+    destruct (Ξ !! o) as [he|], (Ξ' !! o) as [he'|]; simpl in E |- *; try done.
+    injection E as E. rewrite E. by repeat case_decide.
+  Qed.
+
+  Lemma hforget_lookup_keep K Ξ Ξ' o he he0 : hforget K Ξ !! o = Some he → Ξ !! o = Some he0 →
+    Ξ' !! o = Some he0 → hforget K Ξ' !! o = Some he.
+  Proof. intros E E0 E0'. rewrite lookup_hforget in E |- *. by rewrite E0 in E; rewrite E0'. Qed.
+
+  Lemma hlow_hforget K i X Ξ Ξ' : hlow i X Ξ Ξ' → hlow i X (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros HL. pose proof (hfst_hlow _ _ _ _ HL) as Hf. destruct HL as (Hd & Hk & Hdec). split_and!.
+    - symmetry. by apply dom_hforget_hfst.
+    - intros o he E Hc. apply hforget_lookup_Some in E as (he0 & E0 & Hc0).
+      assert (he.1 = he0.1) as Et by (destruct Hc0 as [[_ ->]|(_ & _ & ->)]; done).
+      apply (hforget_lookup_keep K Ξ Ξ' o he he0); [apply hforget_lookup_Some; eauto|done|].
+      apply Hk; [done|]. by rewrite <-Et.
+    - intros o en E Ho _. apply hforget_lookup_Some in E as ([t0 en0] & E0 & [[HK [= <- <-]]|(HK & Hid & [= <- ->])]).
+      + destruct (Hdec o en E0 Ho ltac:(set_solver)) as [D1 D2]. split.
+        * intros Hi. rewrite hforget_lookup_ifc by done. by apply D1.
+        * intros Hi. destruct (D2 Hi) as (a' & E' & Ha). exists a'. rewrite hforget_lookup_ifc by done. done.
+      + split; [simpl; intros Hi; by apply sres_live in Hi|]. intros _.
+        destruct (Hdec o en0 E0 Ho ltac:(set_solver)) as [_ D2]. destruct (D2 Hid) as (a' & E' & Ha).
+        exists a'. split; [|done]. apply hforget_lookup_Some. eexists. split; [exact E'|]. right. by split_and!.
+  Qed.
+
+  Lemma hfst_hmove' i j A Ξ Ξ' : (∀ e, e ∈ A → e ∈ dom Ξ → holds Ξ i e) → hmove i j A Ξ Ξ' → hfst Ξ' = hfst Ξ.
+  Proof.
+    intros HA (Hd & Hk & Hmv). apply map_eq. intros o. unfold hfst. rewrite !lookup_fmap.
+    destruct (Ξ !! o) as [he|] eqn:E.
+    - destruct (decide (o ∈ A)) as [HoA|HoA].
+      + destruct (HA o HoA (elem_of_dom_2 _ _ _ E)) as [en E1]. rewrite E in E1. injection E1 as ->.
+        destruct (Hmv o en HoA E) as (a' & E' & _). by rewrite E'.
+      + by rewrite (Hk o he E HoA).
+    - assert (o ∉ dom Ξ') as Ho by (rewrite Hd; by apply not_elem_of_dom).
+      apply not_elem_of_dom in Ho. by rewrite Ho.
+  Qed.
+
+  Lemma hmove_hforget K i j A Ξ Ξ' : (∀ e, e ∈ A → e ∈ dom Ξ → holds Ξ i e) → hmove i j A Ξ Ξ' →
+    hmove i j A (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros HA HM. pose proof (hfst_hmove' _ _ _ _ _ HA HM) as Hf. destruct HM as (Hd & Hk & Hmv). split_and!.
+    - symmetry. by apply dom_hforget_hfst.
+    - intros o he E Ho. apply hforget_lookup_Some in E as (he0 & E0 & Hc0).
+      apply (hforget_lookup_keep K Ξ Ξ' o he he0); [apply hforget_lookup_Some; eauto|done|]. by apply Hk.
+    - intros o en Ho E. apply hforget_lookup_Some in E as ([t0 en0] & E0 & [[HK [= <- <-]]|(HK & Hid & [= <- ->])]).
+      + destruct (Hmv o en Ho E0) as (a' & E' & Ha). exists a'. rewrite hforget_lookup_ifc by done. done.
+      + destruct (Hmv o en0 Ho E0) as (a' & E' & Ha). exists a'. split.
+        * apply hforget_lookup_Some. eexists. split; [exact E'|]. right. by split_and!.
+        * destruct Ha as [[Hi _]|Ha]; [done|by right].
+  Qed.
+
+  Lemma holds_hforget_l K Ξ i o : holds (hforget K Ξ) i o → holds Ξ i o.
+  Proof.
+    intros [en (he0 & E0 & [[_ <-]|(_ & _ & [= -> _])])%hforget_lookup_Some]; [by exists en|].
+    destruct he0. by eexists.
+  Qed.
+
+  Lemma holds_hforget_r K Ξ i o : holds Ξ i o → o ∈ dom (hforget K Ξ) → holds (hforget K Ξ) i o.
+  Proof.
+    intros [en E] [he' Hh]%elem_of_dom. exists he'.2. rewrite Hh.
+    apply hforget_lookup_Some in Hh as (he0 & E0 & Hc). rewrite E in E0. injection E0 as <-.
+    destruct Hc as [[_ ->]|(_ & _ & ->)]; done.
+  Qed.
+
+  Lemma gren_hforget h K K' Ξ : kinj h Ξ → (∀ o, o ∈ dom Ξ → ech (h o) ∈ K ↔ ech o ∈ K') →
+    hforget K (gren h Ξ) = gren h (hforget K' Ξ).
+  Proof.
+    intros Hk HK. assert (kinj h (hforget K' Ξ)) as Hk' by (apply (kinj_dom h Ξ); [apply dom_hforget|done]).
+    apply map_eq. intros k. apply option_eq. intros he.
+    rewrite hforget_lookup_Some, (gren_lookup_iff h _ k he Hk'). split.
+    - intros (he0 & E0 & Hc). destruct (gren_lookup_inv _ _ _ _ E0) as (o & -> & Eo).
+      pose proof (HK o (elem_of_dom_2 _ _ _ Eo)) as HKo.
+      exists o. split; [done|]. apply hforget_lookup_Some. exists he0. split; [done|].
+      destruct Hc as [[A B]|(A & B & C)]; [left; split; [by rewrite <-HKo|done]|right; split_and!; [by apply HKo|done|done]].
+    - intros (o & -> & Eo). apply hforget_lookup_Some in Eo as (he0 & E0 & Hc).
+      pose proof (HK o (elem_of_dom_2 _ _ _ E0)) as HKo.
+      exists he0. split; [by apply gren_lookup|].
+      destruct Hc as [[A B]|(A & B & C)]; [left; split; [by rewrite HKo|done]|right; split_and!; [by apply HKo|done|done]].
+  Qed.
+
+  Lemma hforget_union_disj K (A B : held) : A ##ₘ B → hforget K (A ∪ B) = hforget K A ∪ hforget K B.
+  Proof.
+    intros Hdj. apply map_eq. intros k. rewrite lookup_hforget, !lookup_union, !lookup_hforget.
+    destruct (A !! k) as [a|] eqn:EA, (B !! k) as [b|] eqn:EB; simpl; try done.
+    - exfalso. by apply (proj1 (map_disjoint_spec A B) Hdj k a b).
+    - by repeat case_decide.
+    - by repeat case_decide.
+  Qed.
+
+  Lemma hforget_mono K K' Ξ : K ⊆ K' → hforget K' (hforget K Ξ) = hforget K' Ξ.
+  Proof. intros HK. rewrite hforget_hforget. f_equal. set_solver. Qed.
+End hforget_facts.
+
 (** The renamed updates of the events. *)
 (** A decrement of the renamed held ends is the renaming of a decrement
     of the held ends. *)
@@ -1073,14 +1188,16 @@ Proof. intros E. rewrite lookup_union, lookup_fmap, E. by destruct (Ψ !! k). Qe
 
 (** The interface after an offered receive (design fix X4: at mode
     [Some N] the interface equation of Q-Recv follows from [hrecv]). *)
-Lemma hrecv_env i o Ψin (Ξ Ξ' : held) C S0 x fm ξ U S :
+Lemma hrecv_env K i o Ψin (Ξ Ξ' : held) C S0 x fm ξ U S :
   Ξ !! o = Some (i, ((S0, x), fm)) → unfoldS S0 = SSeq (SRcv ξ U) S → ech o ∉ C →
-  hrecv i o Ψin Ξ Ξ' → set_map ech (dom Ψin) ## C →
+  hrecv K i o Ψin Ξ Ξ' → K ⊆ C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
+  set_map ech (dom Ψin) ## C →
   matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
   mproj (hifc (C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin)) Ξ') =
     recv_env (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin).
 Proof.
-  intros Lo Uo No (S0' & x' & a & m & ξ' & U' & S' & Ξ1 & L & Uf & HL & _ & ->) Hdj Hok.
+  intros Lo Uo No (S0' & x' & a & m & ξ' & U' & S' & Ξ1 & L & Uf & HL & _ & ->) HK Hdj Hok.
+  rewrite hifc_hforget by done.
   rewrite Lo in L. injection L as E1 E2 E3. subst S0' x' fm.
   rewrite Uo in Uf. injection Uf as E1 E2 E3. subst ξ' U' S'.
   set (Σ' := <[o := (S, x⁺)]> (mproj (hifc C Ξ))). set (Θ2 := mproj Ψin).
