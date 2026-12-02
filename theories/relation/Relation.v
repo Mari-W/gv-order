@@ -205,7 +205,7 @@ Qed.
     Q-Send. Θe holds the ends of restricted channels that leave with the
     message, and Σe the dual ends of those of them whose dual end stays.
     Those dual ends join the interface, at the dual type and point. *)
-Definition send_split (Σ Σe Θe : senv) : Prop :=
+Definition opens (Σ Σe Θe : senv) : Prop :=
   (∀ o, o ∈ dom Θe → (o ∉ dom Σ) ∧ (edual o ∉ dom Σ)) ∧
   (∀ o, o ∈ dom Σe ↔ edual o ∈ dom Θe ∧ (o ∉ dom Θe)) ∧
   (∀ o S y, Θe !! o = Some (S, y) →
@@ -214,14 +214,14 @@ Definition send_split (Σ Σe Θe : senv) : Prop :=
 (** Q-Recv. The ends Θ2 a message brings are new to the receiver, and
     those whose dual end the receiver holds or receives with them are
     dual to it. The receiver then holds both ends of the channels
-    [recv_back], which become restricted, and their ends leave the
+    [closed], which become restricted, and their ends leave the
     interface. *)
-Definition recv_ok (Σ Θ2 : senv) : Prop :=
+Definition matches (Σ Θ2 : senv) : Prop :=
   (∀ o, o ∈ dom Θ2 → o ∉ dom Σ) ∧
   (∀ o S y S' y', Θ2 !! o = Some (S, y) → (Σ ∪ Θ2) !! edual o = Some (S', y') →
      y' = y‾ ∧ sdual S S').
 
-Definition recv_back (Σ Θ2 : senv) : gset chan :=
+Definition closed (Σ Θ2 : senv) : gset chan :=
   set_map ech (filter (λ o, edual o ∈ dom Σ ∨ edual o ∈ dom Θ2) (dom Θ2)).
 
 Definition recv_env (Σ Θ2 : senv) : senv :=
@@ -387,16 +387,16 @@ Section bodies.
         unfoldS S0 = SSeq (SSnd m U) S ∧
         Σv ##ₘ Σr ∧ delete o Σ = Σv ∪ Σr ∧
         (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ p.1) ∧
-        send_split Σ Σe Θe ∧
+        opens Σ Σe Θe ∧
         at_cost_V n (c_give κ) Vl VN W (Σv ∪ Θe) (payload_at m U x) w ∧
         at_cost_P n (c_give κ) Pl X W (<[o := (S, x⁺)]> (Σr ∪ Σe)) T p'.
 
     Definition q_recv (o : cend) (w : expr) (p' : proc) : Prop :=
       ∃ S0 x m U S, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
         ∀ j Θ2, ole (oadd j (c_take κ)) n → set_map ech (dom Θ2) ## p.1 →
-          recv_ok (<[o := (S, x⁺)]> Σ) Θ2 → Vl j W Θ2 (payload_at m U x) w →
+          matches (<[o := (S, x⁺)]> Σ) Θ2 → Vl j W Θ2 (payload_at m U x) w →
           Pl j W (recv_env (<[o := (S, x⁺)]> Σ) Θ2) T
-            (p'.1 ∪ recv_back (<[o := (S, x⁺)]> Σ) Θ2, p'.2).
+            (p'.1 ∪ closed (<[o := (S, x⁺)]> Σ) Θ2, p'.2).
 
     Definition q_close (o : cend) (p' : proc) : Prop :=
       ∃ S0 x, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SEnd ∧
@@ -1293,7 +1293,7 @@ Section mpbodies.
         unfoldS S0 = SSeq (SSnd m U) S ∧
         Ψv ##ₘ Ψr ∧ delete o (hifc q.1 Ξ) = Ψv ∪ Ψr ∧
         (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ q.1) ∧
-        send_split (mproj (hifc q.1 Ξ)) Σe Θe ∧
+        opens (mproj (hifc q.1 Ξ)) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧
         mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
         cnt cm (λ N, hsend_out i w Ξ Ψout ∧ hnext N (EvOffer i (SSend o w)) Ξ Ξ') ∧
@@ -1304,14 +1304,14 @@ Section mpbodies.
       ∃ S0 x fm m U S, hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
         cnt cm (λ _, ∃ Ξ1, hlow i {[o]} Ξ Ξ1) ∧
         ∀ j Ψin Ξ', ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## q.1 →
-          recv_ok (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) →
-          mproj (hifc (q'.1 ∪ recv_back (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) Ξ') =
+          matches (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) →
+          mproj (hifc (q'.1 ∪ closed (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) Ξ') =
             recv_env (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) →
           cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → fle en.2.2 N) ∧
                        mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> (hview Ξ)) Ψin ∧
                        hrecv i o Ψin Ξ Ξ') →
           Vl j W Ψin (payload_at m U x) w →
-          Pl j W Ξ' T (q'.1 ∪ recv_back (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin), q'.2).
+          Pl j W Ξ' T (q'.1 ∪ closed (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin), q'.2).
 
     Definition mq_close (i : nat) (o : cend) (q' : config) : Prop :=
       ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧
@@ -2903,8 +2903,8 @@ Proof. inversion 1; subst. done. Qed.
 
 (** The channels that a receive restricts and those of the interface
     after it are apart. *)
-Lemma recv_env_chans Σ Θ2 C : recv_ok Σ Θ2 → C ## chans_of Σ → C ## set_map ech (dom Θ2) →
-  C ∪ recv_back Σ Θ2 ## chans_of (recv_env Σ Θ2).
+Lemma recv_env_chans Σ Θ2 C : matches Σ Θ2 → C ## chans_of Σ → C ## set_map ech (dom Θ2) →
+  C ∪ closed Σ Θ2 ## chans_of (recv_env Σ Θ2).
 Proof.
   intros [Hnew _] HCΣ HCΘ c Hc Hc'. unfold chans_of in Hc'. apply elem_of_map in Hc' as (o' & -> & Ho').
   unfold recv_env in Ho'. rewrite dom_union_L, elem_of_union in Ho'.
@@ -2916,7 +2916,7 @@ Proof.
   - destruct Ho' as [Ho'|Ho']; apply Hf in Ho' as [Ho' _].
     + apply (HCΣ (ech o')); [done|]. unfold chans_of. by apply elem_of_map_2.
     + apply (HCΘ (ech o')); [done|]. by apply elem_of_map_2.
-  - unfold recv_back in Hc. apply elem_of_map in Hc as (o & Heq & Ho).
+  - unfold closed in Hc. apply elem_of_map in Hc as (o & Heq & Ho).
     apply elem_of_filter in Ho as [Hdo Ho]. symmetry in Heq. apply ech_eq in Heq as [<- | ->].
     + destruct Ho' as [Ho'|Ho']; apply Hf in Ho' as [Ho1 Ho2].
       * by apply (Hnew o' Ho).
@@ -3008,7 +3008,7 @@ Section bridge.
       exists S0, x, m, U, S. split_and!; [apply lookup_mproj_Some; eauto|done|].
       intros j Θ2 Hj Hd Hok Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
       set (Σ1 := <[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) in *.
-      set (C' := q'.1 ∪ recv_back Σ1 Θ2).
+      set (C' := q'.1 ∪ closed Σ1 Θ2).
       assert (q'.1 = q.1) as Hq1 by (rewrite (istep_offer_chans _ _ _ _ Hs); simpl; set_solver).
       assert (C' ## chans_of (recv_env Σ1 Θ2)) as Hcons.
       { unfold C'. rewrite Hq1. apply recv_env_chans; [done| |done].
@@ -3021,7 +3021,7 @@ Section bridge.
       assert (Pm κ None j W1 (hlift (recv_env Σ1 Θ2)) T (C', q'.2)) as HP.
       { apply A3'; [done|done|by rewrite hlift_ok|exact I|exact Hw]. }
       apply IH in HP; [|done]. rewrite hlift_ok in HP by done.
-      assert (erase (C', q'.2) = ((erase q0').1 ∪ recv_back Σ1 Θ2, (erase q0').2)) as He.
+      assert (erase (C', q'.2) = ((erase q0').1 ∪ closed Σ1 Θ2, (erase q0').2)) as He.
       { unfold C'. rewrite <-Hq'. done. }
       by rewrite He in HP.
     - intros q0 i o q0' Hq0 Hs0.

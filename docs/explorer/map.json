@@ -2455,7 +2455,7 @@
      "id": "rd",
      "title": "Readiness",
      "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{t \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "A term that is not stable is ready. A stable term is ready in three cases. It is a value. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end of $\\Theta$ it offers has its point below each point of $F$ and below the dual point of each end of $\\Theta$ it does not offer. A process that is not stable is ready, and a stable one is ready in three cases. It is at a link. It is terminated and $\\Sigma$ is empty. It offers an end of $\\Sigma$, and each end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness of each reducible term and process.",
+     "caption": "A term that is not stable is ready. A stable term is ready in three cases. It is a value. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end of $\\Theta$ it offers has its point below each point of $F$ and below the dual point of each end of $\\Theta$ it does not offer. The interface readiness $\\mathsf{ready}_W(\\Sigma, P)$ of a process holds when the process is not stable, and of a stable one in three cases. It is at a link. It is terminated and $\\Sigma$ is empty. It offers an end of $\\Sigma$, and each end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness of each reducible term and process.",
      "why": "In a strict order some stuck thread waits at a minimal point, and the thread holding the dual end can act with that thread. Adequacy uses this argument to derive deadlock freedom from readiness. This is the semantic form of the [[t-side|side conditions]] of typing.",
      "source": [
       {
@@ -2497,8 +2497,8 @@
     {
      "id": "p-rel",
      "title": "The process relation",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{P^{W}_{0}\\llbracket \\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall t' \\neq t.\\ E(t') = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{W'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Xi}_{W'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Held}{(\\mathsf{held})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.held}{\\mathsf{held}_N(P, \\Xi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Xi \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E),\\ \\Sigma = \\Xi \\setminus C\n\\end{array}",
-     "caption": "A [[syn-procs|process]] at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|process obligations]], in each larger world of [[w-ext]]. Its environment $\\Xi$ has the interface $\\Sigma = \\Xi \\setminus C$ outside the restricted channels, and the deadlock-free instance reads $\\Xi$ only through $\\Sigma$, so there $\\Xi = \\Sigma$. At index $0$ it holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause, and [[sr-reading]] says the clauses in words. Renaming the ends a process holds and restricting the dual pairs that the renaming creates in its interface preserve the relation, for a process at a primitive type without dual pairs in its interface. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance at a bound $N$ the environment is the [[p-held|held ends]] $\\Xi$. They give each end of $P$ the thread holding it, its end type, its credit and its tickets. The process satisfies $\\mathsf{held}_N$, each thread is ready over the points of the ends it holds, and each step updates $\\Xi$ as the [[p-obls|process obligations]] say.}",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{P^{W}_{0}\\llbracket \\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Xi \\vdash T \\rrbracket} \\land \\forall t' \\neq t.\\ E(t') = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{W'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Xi}_{W'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Held}{(\\mathsf{held})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.held}{\\mathsf{held}_N(P, \\Xi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Xi \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E),\\ \\Sigma = \\Xi \\setminus C\n\\end{array}",
+     "caption": "A [[syn-procs|process]] at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|process obligations]], in each larger world of [[w-ext]]. Its environment $\\Xi$ has the interface $\\Sigma = \\Xi \\setminus C$ outside the restricted channels, and the deadlock-free instance reads $\\Xi$ only through $\\Sigma$, so there $\\Xi = \\Sigma$. At index $0$ it holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause, and [[sr-reading]] says the clauses in words. Renaming the ends a process holds and restricting the dual pairs that the renaming creates in its interface preserve the relation, for a process at a primitive type without dual pairs in its interface. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance at a bound $N$ the environment is the [[p-held|held ends]] $\\Xi$. They give each end of $P$ the thread holding it, its end type, its credit and its tickets. The process satisfies $\\mathsf{held}_N$ and the thread readiness $\\mathsf{ready}^{\\Xi}_{W'}(P)$ over the points of the ends each thread holds, and each step updates $\\Xi$ as the [[p-obls|process obligations]] say.}",
      "why": "The relation reads a process only at its interface. The semantic P-Connect is proved by an induction over the steps of both components.",
      "source": [
       {
@@ -2566,9 +2566,9 @@
         "q_select",
         "q_branch",
         "q_link",
-        "send_split",
-        "recv_ok",
-        "recv_back",
+        "opens",
+        "matches",
+        "closed",
         "recv_env"
        ]
       },
@@ -2596,9 +2596,9 @@
        "names": [
         "mq_recv_u",
         "mq_recv_uniform",
-        "recv_okN",
+        "matchesN",
         "recv_ifc",
-        "recv_back_whole",
+        "closed_whole",
         "ifc_close",
         "ifc_choice",
         "ifc_link",
@@ -2608,7 +2608,7 @@
         "mq_send_uniform",
         "mlow",
         "send_ifc",
-        "send_split_sent",
+        "opens_sent",
         "sent_restr",
         "sent_duals",
         "hlow_minus",
@@ -2630,7 +2630,7 @@
        "modes": [
         "lf"
        ],
-       "reason": "`mq_recv` asks that the receiver can lower its credits (`hpay`, X7). It quantifies over the arriving ends with the exact decrement `hlmax` inside (`hrecv`, X10), and states the conditions on the arrivals as `recv_ok`, `mrecv_ok`, `mwf` and a bound on tickets. The map names the receiver's update $\\Xi_0$ once, before the arrivals, with a decrement of its choice, and one condition $\\mathsf{matches}_N$ on the whole of $\\Xi_0$. `mq_recv_uniform` proves the two clauses equal at mode $N$, through `Pm_cup`.",
+       "reason": "`mq_recv` asks that the receiver can lower its credits (`hpay`, X7). It quantifies over the arriving ends with the exact decrement `hlmax` inside (`hrecv`, X10), and states the conditions on the arrivals as `matches`, `mrecv_ok`, `mwf` and a bound on tickets. The map names the receiver's update $\\Xi_0$ once, before the arrivals, with a decrement of its choice, and one condition $\\mathsf{matches}_N$ on the whole of $\\Xi_0$. `mq_recv_uniform` proves the two clauses equal at mode $N$, through `Pm_cup`.",
        "names": [
         "mq_recv",
         "hpay",
@@ -2638,7 +2638,7 @@
         "hlmax",
         "mq_recv_u",
         "mq_recv_uniform",
-        "recv_okN",
+        "matchesN",
         "Pm_cup"
        ]
       },
@@ -2779,7 +2779,7 @@
      "id": "p-held",
      "title": "Held ends",
      "formula": "\\begin{array}{l}\n\\sym{p.xi}{\\Xi(o) = t{:}\\,S_x^{a,m}} \\qquad \\Sigma = \\Xi \\setminus C = \\{o \\mapsto S_x^{a,m} \\mid \\Xi(o) = t{:}\\,S_x^{a,m},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\notin C\\} \\qquad \\sym{p.give}{(t{:}\\,\\Theta)(o) = t{:}\\,\\Theta(o)} \\\\[1.5ex]\n\\sym{p.live}{\\mathsf{live}\\,S \\iff S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}}} \\\\\n\\sym{p.dec}{\\Xi' \\leq \\Xi -_{t} 1 \\iff \\mathrm{dom}\\,\\Xi' = \\mathrm{dom}\\,\\Xi \\land \\forall o.\\ \\Xi(o) = s{:}\\,S_x^{a,m} \\Rightarrow \\Xi'(o) = s{:}\\,S_x^{a',m} \\land {}}\n\\quad \\sym{p.dec}{(s = t \\land \\sym{p.live}{\\mathsf{live}}\\,S \\Rightarrow a' < a) \\land (s \\neq t \\lor \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,S \\Rightarrow a' = a)} \\\\\n\\sym{p.moved}{\\Theta' \\leq \\Theta - 1 \\iff \\mathrm{dom}\\,\\Theta' = \\mathrm{dom}\\,\\Theta \\land \\forall o.\\ \\Theta(o) = S_x^{a,m} \\Rightarrow \\Theta'(o) = S_x^{a',m} \\land a' \\leq m \\land (\\sym{p.live}{\\mathsf{live}}\\,S \\Rightarrow a' < a)} \\\\[1.5ex]\n\\sym{p.held}{\\mathsf{held}_N(P, \\Xi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land (\\forall o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\Rightarrow o, \\overline{o} \\in \\mathrm{dom}\\,\\Xi) \\land {} \\\\\n\\quad \\forall o.\\ \\Xi(o) = t{:}\\,S_x^{a,m} \\Rightarrow t \\in \\mathrm{dom}\\,E \\land a \\leq m \\leq N \\land (\\sym{p.live}{\\mathsf{live}}\\,S \\Rightarrow \\exists \\ell.\\ E(t) \\xrightarrow{\\ell}) \\land {} \\\\\n\\qquad (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\Xi(\\overline{o}) = s{:}\\,{S'}_y^{a',m'} \\Rightarrow y = \\overline{x} \\land \\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq N) \\land {} \\\\\n\\quad \\forall t, \\ell, o.\\ E(t) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}(\\ell)} \\Rightarrow \\exists S, x, a, m.\\ \\Xi(o) = t{:}\\,S_x^{a,m} \\land \\sym{p.kind}{\\mathsf{kind}(\\ell, S)} \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Xi}_W(P)} \\iff \\forall t, \\ell, o, o'.\\ E(t) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}(\\ell)} \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(t) \\land \\Xi(o) = t{:}\\,S_x^{a,m} \\land {} \\\\\n\\quad o' \\neq o \\land \\Xi(o') = t{:}\\,{S'}_y^{a',m'} \\land \\sym{p.live}{\\mathsf{live}}\\,S' \\Rightarrow \\sym{w.rlt}{W \\vdash x \\prec \\overline{y}} \\\\[1.5ex]\n\\sym{p.kind}{\\mathsf{kind}(\\mathsf{send}\\,o\\,w, S) \\iff S \\doteq \\sym{sty.send}{!(\\bar\\iota.\\ U)}.S'} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{recv}\\,o\\,w, S) \\iff S \\doteq \\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S'} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{close}\\,o, S) \\iff S \\doteq \\sym{sty.close}{\\mathsf{Close}}} \\\\\n\\sym{p.kind}{\\mathsf{kind}(\\mathsf{select}_k\\,o, S) \\iff S \\doteq \\sym{sty.plus}{\\oplus(S_1,S_2)}} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{branch}_k\\,o, S) \\iff S \\doteq \\sym{sty.with}{\\&(S_1,S_2)}} \\qquad \\sym{p.kind}{\\mathsf{kind}(\\mathsf{link}\\,o_1\\,o_2, S)}\n\\end{array}",
-     "caption": "In the lock-free instance at a bound $N$ the [[p-rel|process relation]] reads a process $P = (C, E)$ whose threads $E(t)$ have names, together with its held ends $\\Xi$. An entry $\\Xi(o) = t{:}\\,S_x^{a,m}$ gives the thread $t$ holding $o$ and the end type of $o$ with the credit $a$ and the tickets $m$ of [[t-lf-counters]]. The interface $\\Sigma = \\Xi \\setminus C$ is the part of $\\Xi$ outside $C$. An end is live when its protocol is not $\\mathsf{Skip}$, and $t{:}\\,\\Theta$ gives each entry of $\\Theta$ to $t$. In $\\Xi' \\leq \\Xi -_{t} 1$ each live end of $t$ has a lower credit. In $\\Theta' \\leq \\Theta - 1$ each live moved end has, within its tickets. The condition $\\mathsf{held}_N$ asks five things. The thread holding an end is a thread of $P$. Both ends of a restricted channel are held at dual points with dual protocols and tickets within $N$. A credit lies within its tickets and $N$. A thread holding an end with an action left can step. A session step of a thread acts on ends it holds, of the kind their protocols allow. $\\mathsf{ready}^{\\Xi}_W$ asks of a thread with a session step on $o$ and no link step that the point of $o$ lies below the dual points of the other live ends it holds. The [[p-next|update]] changes $\\Xi$ at each event.",
+     "caption": "In the lock-free instance at a bound $N$ the [[p-rel|process relation]] reads a process $P = (C, E)$ whose threads $E(t)$ have names, together with its held ends $\\Xi$. An entry $\\Xi(o) = t{:}\\,S_x^{a,m}$ gives the thread $t$ holding $o$ and the end type of $o$ with the credit $a$ and the tickets $m$ of [[t-lf-counters]]. The interface $\\Sigma = \\Xi \\setminus C$ is the part of $\\Xi$ outside $C$. An end is live when its protocol is not $\\mathsf{Skip}$, and $t{:}\\,\\Theta$ gives each entry of $\\Theta$ to $t$. In $\\Xi' \\leq \\Xi -_{t} 1$ each live end of $t$ has a lower credit. In $\\Theta' \\leq \\Theta - 1$ each live moved end has, within its tickets. The condition $\\mathsf{held}_N$ asks five things. The thread holding an end is a thread of $P$. Both ends of a restricted channel are held at dual points with dual protocols and tickets within $N$. A credit lies within its tickets and $N$. A thread holding an end with an action left can step. A session step of a thread acts on ends it holds, of the kind their protocols allow. The thread readiness $\\mathsf{ready}^{\\Xi}_W$ asks of a thread with a session step on $o$ and no link step that the point of $o$ lies below the dual points of the other live ends it holds. The [[p-next|update]] changes $\\Xi$ at each event.",
      "why": "Lock-free adequacy follows a pending thread $t$ waiting on $o$ through the thread holding $\\overline{o}$, which $\\Xi$ names uniquely. That thread can step by $\\mathsf{held}_N$, and its step acts on $\\overline{o}$ or on an end whose point lies below by $\\mathsf{ready}^{\\Xi}_W$. The update lowers the credit of $\\overline{o}$ at each action elsewhere, at each send of $\\overline{o}$ and at each link of $\\overline{o}$, which bounds how long $t$ waits.",
      "breaks": "Take two threads waiting on the two ends of a channel and a third thread that loops and holds nothing. Without the step condition of $\\mathsf{held}_N$ and the kind of a step, this process satisfies the remaining clauses, and it is not lock free.",
      "modes": [
@@ -14426,11 +14426,11 @@
   },
   "P-Stop": {
    "title": "P-Stop",
-   "meaning": "$\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in V\\llbracket\\Sigma \\vdash T\\rrbracket \\land \\forall t' \\neq t.\\ E(t') = \\ast$.",
-   "why": "An irreducible process in $P$ has no restricted channel left, its main thread returned a value in $V$ and each other thread returned $\\ast$, which is the definition of terminated.",
+   "meaning": "$\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in V\\llbracket\\Xi \\vdash T\\rrbracket \\land \\forall t' \\neq t.\\ E(t') = \\ast$.",
+   "why": "An irreducible process in $P$ has no restricted channel left, its main thread returned a value in $V$ and each other thread returned $\\ast$, which is the definition of terminated. With $C = \\varnothing$ the interface $\\Xi \\setminus C$ is $\\Xi$, so $V$ reads the value at $\\Xi$.",
    "breaks": "Without it, a process stuck with restricted channels would be in $P$, and adequacy would fail.",
    "example": "$(\\varnothing, \\{\\ast, \\ast\\})$ at $T = \\ast$.",
-   "signature": "\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in V\\llbracket\\Sigma \\vdash T\\rrbracket \\land \\ldots",
+   "signature": "\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in V\\llbracket\\Xi \\vdash T\\rrbracket \\land \\ldots",
    "args": [
     {
      "name": "P",
@@ -14460,13 +14460,23 @@
      "names": [
       "Pclauses"
      ]
+    },
+    {
+     "kind": "notation",
+     "reason": "`Pclauses` and `MPclauses` read the value at the interface, `hifc` at mode $N$. The configuration has no restricted channel there, so the interface is $\\Xi$ without the threads (`hifc_stop`).",
+     "names": [
+      "Pclauses",
+      "MPclauses",
+      "hifc",
+      "hifc_stop"
+     ]
     }
    ]
   },
   "P-Ready": {
    "title": "P-Ready",
-   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{W'}(\\Sigma, P)$.",
-   "why": "Readiness of processes excludes circular waiting across the interface.",
+   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{W'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Xi}_{W'}(P)}$.",
+   "why": "The interface readiness excludes circular waiting across the interface.\\inmode{lf}{ The thread readiness asks each thread to act below each other live end it holds.}",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{ready}_{W'}(\\Sigma, P)$.",
    "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{W'}(\\Sigma, P)",
@@ -14680,7 +14690,7 @@
      "file": "relation/Relation.v",
      "names": [
       "mq_send",
-      "send_split"
+      "opens"
      ]
     },
     {
@@ -14717,16 +14727,16 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "send_split"
+      "opens"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The Rocq calls $\\mathsf{opened}$ `send_split`.",
+     "reason": "The Rocq calls $\\mathsf{opened}$ `opens`, because `opened` names the inversion relation of static/Inversion.v.",
      "names": [
-      "send_split"
+      "opens"
      ]
     }
    ]
@@ -14832,7 +14842,7 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "recv_ok",
+      "matches",
       "mrecv_ok",
       "mpair",
       "mwf"
@@ -14841,26 +14851,19 @@
     {
      "file": "compat/HeldForms.v",
      "names": [
-      "recv_okN"
+      "matchesN"
      ]
     }
    ],
    "deviations": [
     {
-     "kind": "renamed",
-     "reason": "The Rocq calls $\\mathsf{matches}$ `recv_ok`.",
-     "names": [
-      "recv_ok"
-     ]
-    },
-    {
      "kind": "merged",
      "modes": [
       "lf"
      ],
-     "reason": "At mode $N$ the lock-free part is `recv_okN` on the held ends after the receive, which `mq_recv_uniform` proves equal to `mrecv_ok` through `mpair`, with `mwf` and the bound on tickets as further conjuncts of `mq_recv`.",
+     "reason": "At mode $N$ the lock-free part is `matchesN` on the held ends after the receive, which `mq_recv_uniform` proves equal to `mrecv_ok` through `mpair`, with `mwf` and the bound on tickets as further conjuncts of `mq_recv`.",
      "names": [
-      "recv_okN",
+      "matchesN",
       "mq_recv_uniform",
       "mrecv_ok",
       "mpair",
@@ -14891,16 +14894,7 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "recv_back"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "renamed",
-     "reason": "The Rocq calls $\\mathsf{closed}$ `recv_back`.",
-     "names": [
-      "recv_back"
+      "closed"
      ]
     }
    ]
@@ -15399,7 +15393,7 @@
   },
   "sr.readyp": {
    "title": "$\\mathsf{ready}_W(\\Sigma, P)$",
-   "meaning": "Readiness of a process with interface $\\Sigma$ in world $W$.",
+   "meaning": "The interface readiness of a process with interface $\\Sigma$ in world $W$, global over the interface.",
    "why": "It excludes circular waiting across the interface.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{ready}_W(\\varnothing, (\\varnothing, \\{\\ast\\}))$.",
@@ -17853,7 +17847,7 @@
   },
   "p.hready": {
    "title": "$\\mathsf{ready}^{\\Xi}_W(P)$",
-   "meaning": "Each thread with a session step on $o$ and no link step has the point of $o$ below the dual point of each other end it holds with an action left.",
+   "meaning": "The thread readiness. Each thread with a session step on $o$ and no link step has the point of $o$ below the dual point of each other end it holds with an action left.",
    "why": "It is the readiness of a term for each thread of the process, read over the held ends, and it makes the chain of waits in lock-free adequacy descend in the world.",
    "source": [
     {

@@ -394,7 +394,7 @@ Proof. intros H. apply senv_eqv_filter; [by intros|done]. Qed.
 Lemma chans_of_conv Σ Σ' : senv_eqv Σ Σ' → chans_of Σ = chans_of Σ'.
 Proof. intros H. unfold chans_of. by rewrite (senv_eqv_dom _ _ H). Qed.
 
-Lemma send_split_conv Σ Σ' Σe Θe : senv_eqv Σ Σ' → send_split Σ Σe Θe → send_split Σ' Σe Θe.
+Lemma opens_conv Σ Σ' Σe Θe : senv_eqv Σ Σ' → opens Σ Σe Θe → opens Σ' Σe Θe.
 Proof.
   intros H (A1 & A2 & A3). pose proof (senv_eqv_dom _ _ H) as Hd. split_and!.
   - intros o Ho. rewrite <-Hd. by apply A1.
@@ -402,7 +402,7 @@ Proof.
   - done.
 Qed.
 
-Lemma recv_ok_conv Σ Σ' Θ2 : senv_eqv Σ Σ' → recv_ok Σ' Θ2 → recv_ok Σ Θ2.
+Lemma matches_conv Σ Σ' Θ2 : senv_eqv Σ Σ' → matches Σ' Θ2 → matches Σ Θ2.
 Proof.
   intros H [A1 A2]. split.
   - intros o Ho. rewrite (senv_eqv_dom _ _ H). by apply A1.
@@ -425,8 +425,8 @@ Proof.
   apply senv_eqv_union; [apply senv_eqv_filter; [by intros|done]|apply senv_eqv_refl].
 Qed.
 
-Lemma recv_back_conv Σ Σ' Θ2 : senv_eqv Σ Σ' → recv_back Σ Θ2 = recv_back Σ' Θ2.
-Proof. intros H. unfold recv_back. by rewrite (senv_eqv_dom _ _ H). Qed.
+Lemma closed_conv Σ Σ' Θ2 : senv_eqv Σ Σ' → closed Σ Θ2 = closed Σ' Θ2.
+Proof. intros H. unfold closed. by rewrite (senv_eqv_dom _ _ H). Qed.
 
 Section prel.
   Context (κ : ctable).
@@ -463,7 +463,7 @@ Section prel.
       assert (senv_eqv (Σv ∪ Σr) (delete o Σ')) as Hdel by (rewrite <-A4; by apply senv_eqv_delete).
       destruct (senv_eqv_split _ _ _ Hdel A3) as (Σv' & Σr' & Hdel' & Hd' & Ev & Er).
       exists S0', x, m, U', S', Σv', Σr', Θe, Σe. split_and!; [done|done|done|done|done
-        |by eapply send_split_conv| |].
+        |by eapply opens_conv| |].
       + destruct A8 as [B1 B2].
         assert (senv_eqv (Σv ∪ Θe) (Σv' ∪ Θe)) as EvΘ by (apply senv_eqv_union; [done|apply senv_eqv_refl]).
         split.
@@ -480,9 +480,9 @@ Section prel.
       intros j Θ2 Hj Hd Hok Hw.
       assert (senv_eqv (<[o := (S, x⁺)]> Σ) (<[o := (S', x⁺)]> Σ')) as HΣ2
         by (apply senv_eqv_insert; [done|by apply seqv_sym]).
-      pose proof (A3 j Θ2 Hj Hd (recv_ok_conv _ _ _ HΣ2 Hok)
+      pose proof (A3 j Θ2 Hj Hd (matches_conv _ _ _ HΣ2 Hok)
         (proj1 (Vrel_teq κ _ _ _ _ _ _ (teq_payload m U U' x HU)) Hw)) as HP.
-      rewrite (recv_back_conv _ _ _ HΣ2) in HP.
+      rewrite (closed_conv _ _ _ HΣ2) in HP.
       eapply (IHm j (c_take_lt κ n j Hj)); [exact HP|]. by apply recv_env_conv.
     - intros q i o q' Hq Hst. destruct (H4 q i o q' Hq Hst) as (S0 & x & A1 & A2 & A3).
       destruct (senv_eqv_lookup _ _ _ _ _ HΣ A1) as (S0' & A1' & Hs0).

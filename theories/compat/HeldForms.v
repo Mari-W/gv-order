@@ -17,7 +17,7 @@
     - Q-Recv asks the receiver's update once, before the arriving ends,
       as every other obligation does: the receiver pays like any actor
       ([mq_recv_uniform]). The conditions on the arriving ends are one
-      condition on the held ends after the receive ([recv_okN]), and the
+      condition on the held ends after the receive ([matchesN]), and the
       interface equation of the clause holds of that update.
     - The payment of an actor on Ξ without the acted ends is the Rocq's
       payment on Ξ with them exempt ([hlow_minus], [hlow_minus_back]).
@@ -31,7 +31,7 @@
       the moved ends to those of the value). The interface equation of
       the clause holds of the update ([send_ifc]), with the ends that
       stay of the restricted channels the send opens ([sent_duals]),
-      dual to the moved ones ([send_split_sent]).
+      dual to the moved ones ([opens_sent]).
 
     An end is live when its protocol is not Skip ([idle]). *)
 
@@ -440,7 +440,7 @@ Qed.
     protocol, the tickets of the two ends within the bound. It reads the
     whole of Ξ0; the arrivals avoid the restricted channels, so only the
     interface of Ξ0 matters. *)
-Definition recv_okN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
+Definition matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
   (∀ k, k ∈ dom Ψin → k ∉ dom Ξ0) ∧
   ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N ∧
     ∀ en', (hview Ξ0 ∪ Ψin) !! edual k = Some en' →
@@ -454,10 +454,10 @@ Definition mq_recv_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (Pl :
   ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ (ech o ∉ q.1) ∧
     unfoldS S0 = SSeq (SRcv ξ U) S ∧ hlow i {[o]} Ξ Ξ1 ∧
     ∀ j Ψin, ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## q.1 →
-      recv_okN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin →
+      matchesN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin →
       Vl j W Ψin (payload_at ξ U x) w →
       Pl j W (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin)) T
-        (q'.1 ∪ recv_back (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) (mproj Ψin), q'.2).
+        (q'.1 ∪ closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) (mproj Ψin), q'.2).
 
 Section recv.
   Implicit Types (Ξ : held).
@@ -517,11 +517,11 @@ Section recv.
       rewrite E1. simpl. split; intros e Ee; eexists; split_and!; [exact Ee|done|done|exact Ee|done|done].
   Qed.
 
-  Lemma recv_back_whole C i o S x m Ξ Ξ1 Θ2 : hlow i {[o]} Ξ Ξ1 → set_map ech (dom Θ2) ## C →
-    recv_back (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) Θ2 =
-    recv_back (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) Θ2.
+  Lemma closed_whole C i o S x m Ξ Ξ1 Θ2 : hlow i {[o]} Ξ Ξ1 → set_map ech (dom Θ2) ## C →
+    closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) Θ2 =
+    closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) Θ2.
   Proof.
-    intros HL Hc. unfold recv_back. f_equal. apply set_eq. intros k. rewrite !elem_of_filter.
+    intros HL Hc. unfold closed. f_equal. apply set_eq. intros k. rewrite !elem_of_filter.
     destruct (decide (k ∈ dom Θ2)) as [Hk|Hk]; [|tauto].
     assert (ech (edual k) ∉ C) as Hk'.
     { rewrite ech_edual. intros Hin. apply (Hc (ech k)); [by apply elem_of_map_2|done]. }
@@ -532,8 +532,8 @@ Section recv.
   (** The interface equation of the clause holds of the receiver's update. *)
   Lemma recv_ifc C i o S x m Ξ Ξ1 Ψin : hlow i {[o]} Ξ Ξ1 → ech o ∉ C →
     set_map ech (dom Ψin) ## C →
-    recv_ok (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
-    mproj (hifc (C ∪ recv_back (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
+    matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
+    mproj (hifc (C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
             (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) =
     recv_env (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin).
   Proof.
@@ -545,19 +545,19 @@ Section recv.
     assert (∀ k, k ∈ dom Σ' → ech k ∉ C) as HcΣ.
     { intros k Hk. subst Σ'. rewrite dom_insert_L, elem_of_union, elem_of_singleton, dom_mproj, dom_hifc in Hk.
       destruct Hk as [->|[Hk _]]; done. }
-    assert (∀ k, ech k ∈ recv_back Σ' Θ2 ↔
+    assert (∀ k, ech k ∈ closed Σ' Θ2 ↔
               (k ∈ dom Θ2 ∧ (edual k ∈ dom Σ' ∨ edual k ∈ dom Θ2)) ∨
               (edual k ∈ dom Θ2 ∧ (k ∈ dom Σ' ∨ k ∈ dom Θ2))) as Hrb.
-    { intros k. unfold recv_back. rewrite elem_of_map. setoid_rewrite elem_of_filter. split.
+    { intros k. unfold closed. rewrite elem_of_map. setoid_rewrite elem_of_filter. split.
       - intros (k2 & Ek & Hd2 & Hm2). apply ech_eq in Ek as [<-| ->].
         + left. tauto.
         + right. rewrite edual_edual in Hd2. tauto.
       - intros [[Hm Hd]|[Hm Hd]].
         + exists k. tauto.
         + exists (edual k). rewrite ech_edual, edual_edual. tauto. }
-    assert (∀ k, mproj (hifc (C ∪ recv_back Σ' Θ2)
+    assert (∀ k, mproj (hifc (C ∪ closed Σ' Θ2)
             (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) !! k =
-            if decide (ech k ∈ C ∪ recv_back Σ' Θ2) then None else (Σ' ∪ Θ2) !! k) as HL'.
+            if decide (ech k ∈ C ∪ closed Σ' Θ2) then None else (Σ' ∪ Θ2) !! k) as HL'.
     { intros k. rewrite lookup_mproj. case_decide as Hk.
       - by rewrite (proj2 (lookup_hifc_None _ _ _)) by (by left).
       - rewrite lookup_hifc by done. subst Σ' Θ2. rewrite (recv_lookup C i o S x m Ξ Ξ1 Ψin k HL) by set_solver.
@@ -609,7 +609,7 @@ Section recv.
       { apply hlmax_hlow. exact (hpay_of_hlow _ _ _ _ Hw). }
       intros j Ψin Hj Hcj [Hfr Hok] HV.
       assert (hlow i {[o]} Ξ (hlmax i {[o]} Ξ)) as HL by (apply hlmax_hlow; exact (hpay_of_hlow _ _ _ _ Hw)).
-      assert (recv_ok (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) as Hrok.
+      assert (matches (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) as Hrok.
       { split.
         - intros k Hk' Hin. rewrite dom_mproj in Hk'. apply (Hfr k Hk').
           rewrite dom_insert_L, dom_mproj, elem_of_union, elem_of_singleton, dom_hifc in Hin.
@@ -622,7 +622,7 @@ Section recv.
           apply fmap_Some in E2 as (en' & E2 & Hen'). apply lookup_mproj_Some in E1 as (fm1 & E1).
           destruct (Hok k _ E1) as (_ & _ & Hd). destruct (Hd en' E2) as (Hy & Hs & _).
           rewrite <-Hen' in *. simpl in *. done. }
-      rewrite (recv_back_whole q.1 i o S x m Ξ _ (mproj Ψin) HL) by (by rewrite dom_mproj).
+      rewrite (closed_whole q.1 i o S x m Ξ _ (mproj Ψin) HL) by (by rewrite dom_mproj).
       eapply (HR j Ψin); [done|done|exact Hrok| | |done].
       + apply (recv_ifc q.1 i o S x m Ξ _ Ψin HL Ho Hcj Hrok).
       + split_and!.
@@ -640,7 +640,7 @@ Section recv.
       intros j Ψin Ξ' Hj Hcj Hrok Heq (Hmwf & Hcp & Hmr & Hrv) HV.
       destruct Hrv as (S0' & x' & a' & m' & ξ' & U' & S' & Ξd & Hl' & Uo' & _ & -> & ->).
       rewrite Hl in Hl'. injection Hl' as <- <- <- <-. rewrite Uo in Uo'. injection Uo' as <- <- <-.
-      assert (recv_okN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin) as HokN.
+      assert (matchesN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin) as HokN.
       { split.
         - intros k Hk' Hin. destruct Hrok as [Hfr _]. apply (Hfr k); [by rewrite dom_mproj|].
           assert (ech k ∉ q.1) as Hck by (intros Hc'; apply (Hcj (ech k)); [by apply elem_of_map_2|done]).
@@ -659,7 +659,7 @@ Section recv.
           destruct (proj2 (recv_lookup2 i o S x m Ξ Ξ1 Ψin (edual k) HL) _ E2) as (e2 & E2'' & A & B).
           eapply mpair_shape; [exact A|exact B|]. exact (Hmr k _ e2 E E2''). }
       pose proof (HU j Ψin Hj Hcj HokN HV) as HP.
-      rewrite (recv_back_whole q.1 i o S x m Ξ Ξ1 (mproj Ψin) HL) in HP by (by rewrite dom_mproj).
+      rewrite (closed_whole q.1 i o S x m Ξ Ξ1 (mproj Ψin) HL) in HP by (by rewrite dom_mproj).
       revert HP. apply Pm_cup. apply hcup_union, hcup_insert. exact (hlmax_max i {[o]} Ξ Ξ1 Hcap' HL).
   Qed.
 End recv.
@@ -726,7 +726,7 @@ Definition mq_send_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (VN :
     dom Ψv ## dom Ξr ∧ delete o Ξ = ((λ en, (i, en)) <$> Ψv) ∪ Ξr ∧
     mlow Ψv Ψv' ∧ hlow i ∅ Ξr Ξr' ∧
     (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ q.1) ∧
-    send_split (mproj (hifc q.1 Ξ)) Σe Θe ∧
+    opens (mproj (hifc q.1 Ξ)) Σe Θe ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
     mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m, m)))]> Ξr') T q'.
 
@@ -787,8 +787,8 @@ Section send.
 
   (** The ends a send keeps of the restricted channels it opens are dual
       to the moved ends, by [hk_restr] and [hk_dual]. *)
-  Lemma send_split_sent N T q Ξ w : hok N T q Ξ → fends w ⊆ dom Ξ →
-    send_split (mproj (hifc q.1 Ξ)) (sent_duals q.1 w Ξ) (sent_restr q.1 w Ξ).
+  Lemma opens_sent N T q Ξ w : hok N T q Ξ → fends w ⊆ dom Ξ →
+    opens (mproj (hifc q.1 Ξ)) (sent_duals q.1 w Ξ) (sent_restr q.1 w Ξ).
   Proof.
     intros Hk Hw. split_and!.
     - intros k Hk'. rewrite dom_sent_restr in Hk'. rewrite !dom_mproj, !dom_hifc, ech_edual. tauto.
@@ -1005,7 +1005,7 @@ Section send.
       split_and!; try done.
       + apply lookup_hifc_Some. split; [done|]. by exists i.
       + intros k. rewrite dom_sent_restr. split; [tauto|]. intros Hk'. split; [done|]. apply Hsub'. set_solver.
-      + apply (send_split_sent N T); [done|]. intros k Hw. apply Hsub'. set_solver.
+      + apply (opens_sent N T); [done|]. intros k Hw. apply Hsub'. set_solver.
       + apply map_eq. intros k. rewrite lookup_union, !lookup_mproj, lookup_sent_restr.
         destruct (decide (k ∈ fends w)) as [Hw|Hw].
         * destruct (Hv k Hw) as (en & Ev & E). destruct (Hml k en Ev) as (a' & E' & _).
@@ -1025,3 +1025,14 @@ Section send.
         intros k Hw. destruct (Hv k Hw) as (en & _ & E). by exists en.
   Qed.
 End send.
+
+(** ** P-Stop at Ξ
+
+    An irreducible configuration in P-Stop has no restricted channel, so
+    its interface is all of Ξ without the threads, and the value of
+    P-Stop is read at Ξ ([hifc_stop]). *)
+Lemma hifc_stop (q : config) (Ξ : held) E : erase q = (∅, E) → hifc q.1 Ξ = hview Ξ.
+Proof.
+  intros He. assert (q.1 = ∅) as Hq by exact (f_equal fst He).
+  rewrite Hq. unfold hifc. apply map_filter_id. intros o en _. simpl. set_solver.
+Qed.
