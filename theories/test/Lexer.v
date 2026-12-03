@@ -175,7 +175,7 @@ Section judgments.
 
   (** soup, the superscript N,W in braces *)
   Definition Soup (N W n Σ T a : A) : Prop := True.
-  Local Notation "a ∈ S^{ N , W } '_' n ⟦ Σ ⊢ T ⟧" := (Soup N W n Σ T a)
+  Local Notation "a ∈ S^{ N , W } '_' n ⟦ Σ ⊢ T ⟧" := (Soup W n Σ T a)
     (at level 70, n at level 0, Σ at level 60,
      format "a  ∈  S^{ N , W }  '_'  n ⟦ Σ  ⊢  T ⟧").
   Check (λ N W n Σ T a, a ∈ S^{N,W} _ n⟦Σ ⊢ T⟧).

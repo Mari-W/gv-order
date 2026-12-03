@@ -101,18 +101,18 @@ Proof. apply oadd_lt. pose proof (c_take_pos κ). lia. Qed.
     cut part (as [conn]), and at mode [Some N] the two entries of every
     cut channel make a pair up to idleness ([hcut], [mpairi]). *)
 
-Definition hcut (N : fuel) (K : gset chan) (Ξ1 Ξ2 : held) : Prop :=
-  ∀ o he he', ech o ∈ K → Ξ1 !! o = Some he → Ξ2 !! edual o = Some he' → mpairi N he.2 he'.2.
+Definition hcut (K : gset chan) (Ξ1 Ξ2 : held) : Prop :=
+  ∀ o he he', ech o ∈ K → Ξ1 !! o = Some he → Ξ2 !! edual o = Some he' → mpairi he.2 he'.2.
 
 Definition qconn (q1 q2 : config) (K : gset chan) : config := (q1.1 ∪ q2.1 ∪ K, q1.2 ∪ q2.2).
 
-Definition hconn (cm : option fuel) (Ξ1 : held) (q1 : config) (Ξ2 : held) (q2 : config)
+Definition hconn (cm : option mode) (Ξ1 : held) (q1 : config) (Ξ2 : held) (q2 : config)
     (Σ1 ΣC Σ2 ΣD : senv) : Prop :=
   mproj (hifc q1.1 Ξ1) = Σ1 ∪ ΣC ∧ mproj (hifc q2.1 Ξ2) = Σ2 ∪ ΣD ∧ q1.2 ##ₘ q2.2 ∧
-  conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 ∧ cnt cm (λ N, hcut N (chans_of ΣC) Ξ1 Ξ2).
+  conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 ∧ cnt cm (λ _, hcut (chans_of ΣC) Ξ1 Ξ2).
 
 Section hconn_facts.
-  Context (cm : option fuel) (Ξ1 Ξ2 : held) (q1 q2 : config) (Σ1 ΣC Σ2 ΣD : senv).
+  Context (cm : option mode) (Ξ1 Ξ2 : held) (q1 q2 : config) (Σ1 ΣC Σ2 ΣD : senv).
   Context (H : hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD).
 
   Lemma hc_E1 : mproj (hifc q1.1 Ξ1) = Σ1 ∪ ΣC.
@@ -123,7 +123,7 @@ Section hconn_facts.
   Proof. by destruct H as (_ & _ & ? & _). Qed.
   Lemma hc_conn : conn Σ1 ΣC q1.1 Σ2 ΣD q2.1.
   Proof. by destruct H as (_ & _ & _ & ? & _). Qed.
-  Lemma hc_cut : cnt cm (λ N, hcut N (chans_of ΣC) Ξ1 Ξ2).
+  Lemma hc_cut : cnt cm (λ _, hcut (chans_of ΣC) Ξ1 Ξ2).
   Proof. by destruct H as (_ & _ & _ & _ & ?). Qed.
 
   Lemma hc_look1 o : (Σ1 ∪ ΣC) !! o = if decide (ech o ∈ q1.1) then None else hfst Ξ1 !! o.
@@ -233,7 +233,7 @@ Section hconn_facts.
   Proof. unfold erase, pconn, qconn. simpl. by rewrite soup_union by exact hc_M. Qed.
 End hconn_facts.
 
-Lemma hcut_sym N K Ξ1 Ξ2 : hcut N K Ξ1 Ξ2 → hcut N K Ξ2 Ξ1.
+Lemma hcut_sym K Ξ1 Ξ2 : hcut K Ξ1 Ξ2 → hcut K Ξ2 Ξ1.
 Proof.
   intros H o he he' Ho E1 E2. apply mpairi_sym. apply (H (edual o) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
 Qed.
@@ -247,12 +247,12 @@ Proof.
 Qed.
 
 (** P-Connect at level j. *)
-Definition MConnL (κ : ctable) (cm : option fuel) (j : Ix) (W : world) (T : ty) : Prop :=
+Definition MConnL (κ : ctable) (cm : option mode) (j : Ix) (W : world) (T : ty) : Prop :=
   ∀ Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD, Pm κ cm j W Ξ1 T q1 → Pm κ cm j W Ξ2 TUnit q2 →
     hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm j W (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2)) T (qconn q1 q2 (chans_of ΣC)).
 
 (** A component fused and its held ends, at a mode. *)
-Definition fz (cm : option fuel) (Ξ : held) (T : ty) (q : config) (h : cend → cend) (D : gset chan)
+Definition fz (cm : option mode) (Ξ : held) (T : ty) (q : config) (h : cend → cend) (D : gset chan)
     (q' : config) (Ξ' : held) : Prop :=
   fside D (mproj (hifc q.1 Ξ)) T (erase q) ∧ qfuse h D (mproj (hifc q.1 Ξ)) q q' ∧ hfz cm h D Ξ ∧
   hcrel cm q'.1 (hforget D (gren h Ξ)) Ξ'.
@@ -260,7 +260,7 @@ Definition fz (cm : option fuel) (Ξ : held) (T : ty) (q : config) (h : cend →
 (** One constructor with named premises, as [sth] (compat/PTerm.v). A
     [Record] does not parse here, because the typing notation
     Θ ; Γ ; Δ ⊢ … makes ';' a term token. *)
-Inductive cctx (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel)
+Inductive cctx (κ : ctable) (cm : option mode) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel)
     (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config) : Prop :=
   | CCtx
       (cc_Hn : olt ozero n)
@@ -339,8 +339,8 @@ Ltac cc_set_solver :=
   | H := cc_Hm _ |- _ => clear H
   end; set_solver.
 
-Lemma cnt_intro (cm : option fuel) (P : fuel → Prop) : (∀ N, cm = Some N → P N) → cnt cm P.
+Lemma cnt_intro (cm : option mode) (P : mode → Prop) : (∀ N, cm = Some N → P N) → cnt cm P.
 Proof. destruct cm; simpl; [|done]. intros H. by apply H. Qed.
 
-Lemma cnt_elim (cm : option fuel) (P : fuel → Prop) N : cm = Some N → cnt cm P → P N.
+Lemma cnt_elim (cm : option mode) (P : mode → Prop) N : cm = Some N → cnt cm P → P N.
 Proof. by intros ->. Qed.

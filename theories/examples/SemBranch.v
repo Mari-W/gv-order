@@ -124,10 +124,10 @@ Proof. unfold tenv_heads. rewrite map_to_list_singleton. simpl. set_solver. Qed.
 
 Lemma cl2_typed W a b xa xb :
   a ≠ b → slt W hc_empty xa (xb‾) →
-  dftyped W ({[a := TE SEnd xa None None]} ∪ {[b := TE SEnd xb None None]}) hc_empty [] (∅, None) (cl2 a b) TUnit.
+  dftyped W ({[a := TE SEnd xa None tinf]} ∪ {[b := TE SEnd xb None tinf]}) hc_empty [] (∅, None) (cl2 a b) TUnit.
 Proof.
   intros Hab Hlt. unfold cl2.
-  eapply d_letu with (Θ1 := {[a := TE SEnd xa None None]}) (Θ2 := {[b := TE SEnd xb None None]}); [|apply lsplit_nil| |].
+  eapply d_letu with (Θ1 := {[a := TE SEnd xa None tinf]}) (Θ2 := {[b := TE SEnd xb None tinf]}); [|apply lsplit_nil| |].
   - split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity].
   - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [done| |].
     + cbn. split_and!; [|done]. intros y Hy.
@@ -136,7 +136,7 @@ Proof.
     + apply d_chan; intros o Ho; inversion Ho.
   - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [done|apply ub_below_empty|].
     apply d_chan; intros o Ho; inversion Ho.
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 (** ** The thread in E
@@ -181,11 +181,11 @@ Lemma Erel_det κ n W Θ T F e e' : det_beta e e' →
 Proof. intros [Hs Hd] H. exact (Erel_beta κ n W Θ T F e e' Hd Hs H). Qed.
 
 (** The ends of the thread, c at x and d at y, and the cut. *)
-Definition Θa : tenv := {[oc := TE SEnd px None None]} ∪ {[od := TE SEnd py None None]}.
+Definition Θa : tenv := {[oc := TE SEnd px None tinf]} ∪ {[od := TE SEnd py None tinf]}.
 Definition ΣC : senv := {[oc := (SEnd, px)]} ∪ {[od := (SEnd, py)]}.
 
 (** The ends of the partner, c̄ at x̄ and d̄ at ȳ. *)
-Definition Θb : tenv := {[edual oc := TE SEnd (px‾) None None]} ∪ {[edual od := TE SEnd (py‾) None None]}.
+Definition Θb : tenv := {[edual oc := TE SEnd (px‾) None tinf]} ∪ {[edual od := TE SEnd (py‾) None tinf]}.
 
 Lemma oc_od : oc ≠ od.
 Proof. unfold oc, od. congruence. Qed.
@@ -385,7 +385,7 @@ Proof.
   - apply lsplit_nil.
   - apply d_unit. intros ? Hin. by apply not_elem_of_nil in Hin.
   - apply cl2_typed; [apply oc_od|]. apply sl_w. exact Wa_lt.
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 Theorem sbv_thread_E n : Erel κ_DF n R (tenv_erase Θa) TUnit ∅ sbv_thread.
@@ -542,7 +542,7 @@ Proof.
     assert (o ∈ dom ΘB) as HoB.
     { rewrite Hd, dom_union_L in Ho. apply elem_of_union in Ho as [Ho|Ho]; [|done].
       rewrite dom_tenv_ofk in Ho. by apply not_elem_of_dom in HΣ. }
-    apply HB in HoB. destruct (HBs _ HoB) as (S & x & m & m' & _ & _ & H1 & H2).
+    apply HB in HoB. destruct (HBs _ HoB) as (S & x & m & m' & _ & _ & _ & _ & H1 & H2).
     destruct o; simpl; apply elem_of_dom; eauto.
 Qed.
 

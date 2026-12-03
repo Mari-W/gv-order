@@ -63,15 +63,15 @@ Proof.
   by destruct (Σ !! o) as [[? ?]|].
 Qed.
 
-Lemma pterm_sth N η Σ (ΘB : tenv) C0 :
+Lemma pterm_sth (N : mode) η Σ (ΘB : tenv) C0 :
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
-  (∀ c, c ∈ C0 → ∃ S x m m', tsum_ok N m m' ∧ scontr S ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m' m')) →
+  (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
   sth (tenv_erase (tenv_ofk η Σ ∪ ΘB)) Σ (tenv_erase ΘB) C0.
 Proof.
   intros HB HΣ Hf Hd. constructor; [|intros o; unfold tenv_erase; rewrite dom_fmap_L; apply HB|done|done|].
   - unfold tenv_erase at 1. rewrite map_fmap_union. f_equal. apply tenv_erase_ofk.
-  - intros o Ho. destruct (Hd (ech o) Ho) as (S & x & m & m' & _ & _ & H1 & H2). unfold tenv_erase.
+  - intros o Ho. destruct (Hd (ech o) Ho) as (S & x & m & m' & _ & _ & _ & _ & H1 & H2). unfold tenv_erase.
     destruct o as [c|c]; cbn [ech] in H1, H2; simpl.
     + exists S, x, (dual S). rewrite !lookup_fmap, H1, H2. split_and!; [done|done|apply seqv_refl].
     + exists (dual S), x‾, S. rewrite !lookup_fmap, H1, H2. simpl. rewrite pt_dual_dual.
@@ -129,8 +129,8 @@ Section proc.
   (** P-Term at the whole world of the thread. *)
   Lemma sem_p_term_sw N η W Σ ΘB C0 t T c :
     tfree T → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
-    (∀ c, c ∈ C0 → ∃ S x m m', tsum_ok N m m' ∧ scontr S ∧
-       ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m' m')) →
+    (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+       ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
     typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c → sworld_wf W →
     sem_ptyped_sw κ W Σ (C0, {[+ t +]}) T.
   Proof.

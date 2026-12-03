@@ -12,7 +12,7 @@ From GV Require Export compat.ConnectExt.
 From GV Require Import compat.Blind.
 
 Section pc.
-  Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
+  Context (κ : ctable) (cm : option mode) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
   Context (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config).
   Context (CC : cctx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2).
   Local Abbreviation K := (chans_of ΣC).
@@ -42,9 +42,9 @@ Section pc.
   Proof. exact (hc_disj _ _ _ _ _ _ _ _ _ Hm). Qed.
   Local Lemma Ec : mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2))) = Σ1 ∪ Σ2.
   Proof. exact (hc_iface_f _ _ _ _ _ _ _ _ _ Hm). Qed.
-  Local Lemma hok1 N : cm = Some N → hok N T q1 Ξ1.
+  Local Lemma hok1 N : cm = Some N → hok T q1 Ξ1.
   Proof. intros Hcm. pose proof H1 as (_ & _ & H & _). by rewrite Hcm in H. Qed.
-  Local Lemma hok2 N : cm = Some N → hok N TUnit q2 Ξ2.
+  Local Lemma hok2 N : cm = Some N → hok TUnit q2 Ξ2.
   Proof. intros Hcm. pose proof H2 as (_ & _ & H & _). by rewrite Hcm in H. Qed.
   Local Lemma fs2 : fside ∅ (mproj (hifc q2.1 Ξ2)) TUnit (erase q2).
   Proof. rewrite E2. exact (conn_fside2 _ _ _ _ _ _ (erase q2) ∅ TUnit tfree_unit eq_refl Hc). Qed.

@@ -65,7 +65,7 @@ Proof.
 Qed.
 
 Section held.
-  Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
+  Context (κ : ctable) (cm : option mode) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
   Context (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config).
   Context (CC : cctx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2).
   Local Abbreviation K := (chans_of ΣC).
@@ -79,15 +79,15 @@ Section held.
   Proof. exact (hc_M _ _ _ _ _ _ _ _ _ Hm). Qed.
   Local Lemma Hdis : dom Ξ1 ## dom Ξ2.
   Proof. exact (hc_disj _ _ _ _ _ _ _ _ _ Hm). Qed.
-  Local Lemma hok1 N : cm = Some N → hok N T q1 Ξ1.
+  Local Lemma hok1 N : cm = Some N → hok T q1 Ξ1.
   Proof. intros Hcm. pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & H & _). by rewrite Hcm in H. Qed.
-  Local Lemma hok2 N : cm = Some N → hok N TUnit q2 Ξ2.
+  Local Lemma hok2 N : cm = Some N → hok TUnit q2 Ξ2.
   Proof. intros Hcm. pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & H & _). by rewrite Hcm in H. Qed.
   Local Lemma HS1 : MPsteps κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X1 W1 Ξ1 T q1.
   Proof. by pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). Qed.
   Local Lemma HS2 : MPsteps κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X2 W1 Ξ2 TUnit q2.
   Proof. by pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & HS). Qed.
-  Local Lemma hcut0 N : cm = Some N → hcut N K Ξ1 Ξ2.
+  Local Lemma hcut0 N : cm = Some N → hcut K Ξ1 Ξ2.
   Proof. intros Hcm. pose proof (hc_cut _ _ _ _ _ _ _ _ _ Hm) as H. by rewrite Hcm in H. Qed.
   Local Lemma nd12 t : t ∈ dom q1.2 → t ∉ dom q2.2.
   Proof. intros A B. pose proof HMd as H. apply map_disjoint_dom in H. by apply (H t). Qed.
@@ -210,17 +210,17 @@ Section held.
     intros Hcm Ho E1 E2. pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
     pose proof (hc_KD _ _ _ _ _ _ _ _ _ Hm) as HKD.
     destruct (lkΞ _ _ E1) as [A|A], (lkΞ _ _ E2) as [B|B].
-    - left. split_and!; [done|done|]. apply (hk_both N T q1 Ξ1 o (hok1 N Hcm)); by eapply elem_of_dom_2.
+    - left. split_and!; [done|done|]. apply (hk_both T q1 Ξ1 o (hok1 N Hcm)); by eapply elem_of_dom_2.
     - right; right; left. split_and!; [done|done|]. pose proof (hc_ch1 _ _ _ _ _ _ _ _ _ Hm o (elem_of_dom_2 _ _ _ A)) as Z.
       pose proof (hc_ch2 _ _ _ _ _ _ _ _ _ Hm (edual o) (elem_of_dom_2 _ _ _ B)) as Z'.
       rewrite ech_edual in Z'. destruct Z as [Z|[Z|Z]], Z' as [Z'|[Z'|Z']]; try done; clear -Z Z' H12 H1C H2C HCC HC1 HC2; set_solver.
     - right; right; right. split_and!; [done|done|]. pose proof (hc_ch2 _ _ _ _ _ _ _ _ _ Hm o (elem_of_dom_2 _ _ _ A)) as Z.
       pose proof (hc_ch1 _ _ _ _ _ _ _ _ _ Hm (edual o) (elem_of_dom_2 _ _ _ B)) as Z'.
       rewrite ech_edual in Z'. destruct Z as [Z|[Z|Z]], Z' as [Z'|[Z'|Z']]; try done; clear -Z Z' H12 H1C H2C HCC HC1 HC2; set_solver.
-    - right; left. split_and!; [done|done|]. apply (hk_both N TUnit q2 Ξ2 o (hok2 N Hcm)); by eapply elem_of_dom_2.
+    - right; left. split_and!; [done|done|]. apply (hk_both TUnit q2 Ξ2 o (hok2 N Hcm)); by eapply elem_of_dom_2.
   Qed.
 
-  Lemma hok_comp N : cm = Some N → hok N T qc (hforget K (Ξ1 ∪ Ξ2)).
+  Lemma hok_comp N : cm = Some N → hok T qc (hforget K (Ξ1 ∪ Ξ2)).
   Proof.
     intros Hcm. pose proof (hok1 N Hcm) as Hk1. pose proof (hok2 N Hcm) as Hk2. pose proof (hcut0 N Hcm) as Hct.
     pose proof Hc as [Hd1 Hd2 [Hcd Hcl] Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2].
@@ -240,12 +240,12 @@ Section held.
       { exfalso. apply (H2C (ech o)); [rewrite <-ech_edual; apply elem_of_chans_of; by eapply elem_of_dom_2|done]. }
       destruct (Hcl _ _ _ L1) as (S'' & L2' & _). rewrite L2 in L2'. by injection L2' as _ ->. }
     (* the two ends of a cut channel pair up to idleness *)
-    assert (∀ o he he', ech o ∈ K → (Ξ1 ∪ Ξ2) !! o = Some he → (Ξ1 ∪ Ξ2) !! edual o = Some he' → mpairi N he.2 he'.2) as Hpc.
+    assert (∀ o he he', ech o ∈ K → (Ξ1 ∪ Ξ2) !! o = Some he → (Ξ1 ∪ Ξ2) !! edual o = Some he' → mpairi he.2 he'.2) as Hpc.
     { intros o he he' Ho E1 E2. destruct (lkΞ _ _ E1) as [A|A], (lkΞ _ _ E2) as [B|B].
-      - exfalso. apply (K1 (ech o) Ho). apply (hk_both N T q1 Ξ1 o Hk1); by eapply elem_of_dom_2.
+      - exfalso. apply (K1 (ech o) Ho). apply (hk_both T q1 Ξ1 o Hk1); by eapply elem_of_dom_2.
       - exact (Hct o _ _ Ho A B).
       - apply mpairi_sym. apply (Hct (edual o) _ _); [by rewrite ech_edual|exact B|by rewrite edual_edual].
-      - exfalso. apply (K2 (ech o) Ho). apply (hk_both N TUnit q2 Ξ2 o Hk2); by eapply elem_of_dom_2. }
+      - exfalso. apply (K2 (ech o) Ho). apply (hk_both TUnit q2 Ξ2 o Hk2); by eapply elem_of_dom_2. }
     assert (∀ o, ech o ∉ K → hforget K (Ξ1 ∪ Ξ2) !! o = (Ξ1 ∪ Ξ2) !! o) as FK by (intros o Ho; by apply hforget_lookup_ifc).
     constructor.
     - exact (hk_tfree Hk1).
@@ -260,8 +260,8 @@ Section held.
         { destruct (lkΞ _ _ E0) as [A|A].
           - pose proof (one1 o Hk (elem_of_dom_2 _ _ _ A)) as B. apply elem_of_dom in B as [he1 B]. exists he1. by apply lkΞ2.
           - pose proof (one2 o Hk (elem_of_dom_2 _ _ _ A)) as B. apply elem_of_dom in B as [he1 B]. exists he1. by apply lkΞ1. }
-        apply (domC _ he1 E1). intros _. pose proof (mpairi_live _ _ _ (Hpc o _ _ Hk E0 E1) L0) as Hp.
-        rewrite <-(mpair_idle _ _ _ Hp). exact L0.
+        apply (domC _ he1 E1). intros _. pose proof (mpairi_live _ _ (Hpc o _ _ Hk E0 E1) L0) as Hp.
+        rewrite <-(mpair_idle _ _ Hp). exact L0.
       + rewrite FK in E by done. apply elem_of_dom. rewrite FK by (by rewrite ech_edual).
         destruct (lkΞ _ _ E) as [A|A].
         * assert (ech o ∈ q1.1) as H1.
@@ -298,8 +298,8 @@ Section held.
       destruct (both N o _ _ Hcm Ho F1 F2) as [(A & B & C)|[(A & B & C)|[(A & B & C)|(A & B & C)]]].
       + apply (hk_tsum Hk1 o); [done|unfold hview; by rewrite lookup_fmap, A|unfold hview; by rewrite lookup_fmap, B].
       + apply (hk_tsum Hk2 o); [done|unfold hview; by rewrite lookup_fmap, A|unfold hview; by rewrite lookup_fmap, B].
-      + exact (proj1 (mpairi_live _ _ _ (Hpc o _ _ C F1 F2) (proj1 (HL C)))).
-      + exact (proj1 (mpairi_live _ _ _ (Hpc o _ _ C F1 F2) (proj1 (HL C)))).
+      + exact (proj1 (mpairi_live _ _ (Hpc o _ _ C F1 F2) (proj1 (HL C)))).
+      + exact (proj1 (mpairi_live _ _ (Hpc o _ _ C F1 F2) (proj1 (HL C)))).
     - intros s o W Hor. destruct Hor as [Hd|Nl].
       + pose proof W as (e & σ & e' & He & Hst & Ho).
         pose proof Hd as Hd'. apply elem_of_dom in Hd' as [he E]. destruct (lkC _ _ E) as (he0 & E0 & _).
@@ -323,7 +323,7 @@ Section held.
       + destruct (hk_redex Hk1 s o ltac:(by exists e, σ, e') (or_intror (notlink_at q1 s e σ e' A Hst Ns))) as [en1 E1].
         destruct (hk_redex Hk1 s' (edual o) ltac:(by exists f, σ', f') (or_intror (notlink_at q1 s' f σ' f' B Hst' Ns'))) as [en2 E2].
         apply (hk_fit Hk1 s s' e e' f f' σ σ' o); try done.
-        apply (hk_both N T q1 Ξ1 o Hk1); by eapply elem_of_dom_2.
+        apply (hk_both T q1 Ξ1 o Hk1); by eapply elem_of_dom_2.
       + destruct (hk_redex Hk1 s o ltac:(by exists e, σ, e') (or_intror (notlink_at q1 s e σ e' A Hst Ns))) as [en1 E1].
         destruct (hk_redex Hk2 s' (edual o) ltac:(by exists f, σ', f') (or_intror (notlink_at q2 s' f σ' f' B Hst' Ns'))) as [en2 E2].
         destruct (both N o _ _ Hcm Ho (lkΞ1 _ _ E1) (lkΞ2 _ _ E2)) as [(_ & B' & _)|[(A' & _ & _)|[(_ & _ & Hk)|(A' & _ & _)]]];
@@ -338,7 +338,7 @@ Section held.
           - pose proof HS2 as HS. rewrite (surjective_pairing q2) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E2. }
         apply (skind_fit σ σ' en1.1.1 en2.1.1 Kd1 Kd2).
-        exact (proj2 (mpairi_live _ _ _ (Hct o _ _ Hk E1 E2) (skind_live σ _ Kd1 Ns))).
+        exact (proj2 (mpairi_live _ _ (Hct o _ _ Hk E1 E2) (skind_live σ _ Kd1 Ns))).
       + destruct (hk_redex Hk2 s o ltac:(by exists e, σ, e') (or_intror (notlink_at q2 s e σ e' A Hst Ns))) as [en1 E1].
         destruct (hk_redex Hk1 s' (edual o) ltac:(by exists f, σ', f') (or_intror (notlink_at q1 s' f σ' f' B Hst' Ns'))) as [en2 E2].
         destruct (both N o _ _ Hcm Ho (lkΞ2 _ _ E1) (lkΞ1 _ _ E2)) as [(A' & _ & _)|[(_ & B' & _)|[(A' & _ & _)|(_ & _ & Hk)]]];
@@ -353,12 +353,12 @@ Section held.
           - pose proof HS2 as HS. rewrite (surjective_pairing q2) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E1. }
         apply lfit_sym. apply (skind_fit σ' σ en2.1.1 en1.1.1 Kd2 Kd1).
-        exact (proj2 (mpairi_live _ _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) E2 ltac:(by rewrite edual_edual; exact E1))
+        exact (proj2 (mpairi_live _ _ (Hct (edual o) _ _ ltac:(by rewrite ech_edual) E2 ltac:(by rewrite edual_edual; exact E1))
           (skind_live σ' _ Kd2 Ns'))).
       + destruct (hk_redex Hk2 s o ltac:(by exists e, σ, e') (or_intror (notlink_at q2 s e σ e' A Hst Ns))) as [en1 E1].
         destruct (hk_redex Hk2 s' (edual o) ltac:(by exists f, σ', f') (or_intror (notlink_at q2 s' f σ' f' B Hst' Ns'))) as [en2 E2].
         apply (hk_fit Hk2 s s' e e' f f' σ σ' o); try done.
-        apply (hk_both N TUnit q2 Ξ2 o Hk2); by eapply elem_of_dom_2.
+        apply (hk_both TUnit q2 Ξ2 o Hk2); by eapply elem_of_dom_2.
     - intros o i en E Hid. destruct (lkC _ _ E) as ([t0 en0] & E0 & Q1 & _ & _ & Q4 & Q5). simpl in Q1. subst t0.
       assert (¬ idle en0.1.1) as Hid0.
       { destruct (decide (ech o ∈ K)) as [Hk|Hk]; [exact (proj1 (Q5 Hk))|]. specialize (Q4 Hk). injection Q4 as Q4. by rewrite <-Q4. }

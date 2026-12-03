@@ -1,15 +1,15 @@
 (** * The soup and the lock-free judgment (stage S8, proposal §2.12)
 
-      a ∈ S^{N,W} _ n⟦Σ ⊢ T⟧      [Soup N W n Σ T a]
-      Σ ⊪^N _ W p : T              [lf_sem N W Σ p T]
+      a ∈ S^{W} _ n⟦Σ ⊢ T⟧        [Soup W n Σ T a]
+      Σ ⊪_W p : T                  [lf_sem W Σ p T]
 
     A soup state a fixes the configuration q (threads with identifiers)
     and the ownership K. K maps every held end to its holder, its point,
-    its counter and its tickets ([hold]). The lock-free judgment chooses
+    its counter and its tickets with their bound ([hold]). The lock-free judgment chooses
     a state at each index α. One state for every index follows by the
     existential property of the step index (soup/SoupRun.v,
-    relation/ExProp.v). The bound N on the tickets of a channel is
-    finite.
+    relation/ExProp.v). N is the lock-free mode of the one relation,
+    [Some (Some tt)], and no condition of the soup reads its value.
 
     At each index n the soup chooses an environment A (an end to its
     protocol S@x, with annotations) and a result type per thread. Every
@@ -19,9 +19,9 @@
     internal channel are both held, at dual points, at dual session types
     up to annotations, and at dual protocols up to ⊑. An end of the
     interface Σ is held at its entry of Σ. Every counter is finite and at
-    most the tickets of its end, and the tickets of the two ends of an
-    internal channel sum to at most N. The soup reads no term but through
-    the one relation. A creation picks the session type of a new channel
+    most the tickets of its end, which are finite, and the tickets of the
+    two ends of an internal channel meet the bounds of both ([tpair]).
+    The soup reads no term but through the one relation. A creation picks the session type of a new channel
     by the one existential of O-New, so the soup has one environment.
 
     Along a run the state follows the events by one index-free update
@@ -44,78 +44,79 @@ From GV Require Export soup.State soup.Idle relation.Adequacy relation.MRedex lo
 (** ** The soup at one index
 
     The clauses are the generic record [soup_gen] of soup/State.v at the
-    one relation at mode [Some N], frame ∞ and future ∅, with the
-    interface annotations η. [soup_inv] fixes η to N/2 at every end,
-    which is all a run of a closed process reads ([soup_gen_ann]). *)
+    one relation at the lock-free mode, frame ∞ and future ∅, with the
+    interface annotations η. [soup_inv] fixes η to the annotations
+    [khalf None], which a run of a closed process never reads
+    ([soup_gen_ann]). *)
 
-Definition soup_invk (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
+Definition soup_invk (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
     (A : senv) (U : nat → ty) : Prop :=
-  soup_gen (Some N) η (λ Ψ U e, Em live (Some (Some N)) n W Ψ U ∅ None e) Σ T a A U.
+  soup_gen η (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
 
-Definition soup_inv (N : nat) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
+Definition soup_inv (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
     (A : senv) (U : nat → ty) : Prop :=
-  soup_gen (Some N) (khalf (Some N)) (λ Ψ U e, Em live (Some (Some N)) n W Ψ U ∅ None e) Σ T a A U.
+  soup_gen (khalf None) (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
 
 (** The soup reads its threads at the world of the state, which extends
     the world W of the judgment. *)
-Definition Soup (N : nat) (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
-  wext W (s_W a) ∧ ∃ A U, soup_inv N n (s_W a) Σ T a A U.
+Definition Soup (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
+  wext W (s_W a) ∧ ∃ A U, soup_inv n (s_W a) Σ T a A U.
 
-Notation "a ∈ S^{ N , W } '_' n ⟦ Σ ⊢ T ⟧" := (Soup N W n Σ T a)
-  (at level 70, N at level 0, W at level 0, n at level 0, Σ at level 60,
-   format "a  ∈  S^{ N , W }  '_'  n ⟦ Σ  ⊢  T ⟧").
+Notation "a ∈ S^{ W } '_' n ⟦ Σ ⊢ T ⟧" := (Soup W n Σ T a)
+  (at level 70, W at level 0, n at level 0, Σ at level 60,
+   format "a  ∈  S^{ W }  '_'  n ⟦ Σ  ⊢  T ⟧").
 
 (** The soup at one index is monotone in the world it reads its threads at. *)
-Lemma soup_inv_mono N n V V' Σ T a A U :
-  wext V V' → soup_inv N n V Σ T a A U → soup_inv N n V' Σ T a A U.
+Lemma soup_inv_mono n V V' Σ T a A U :
+  wext V V' → soup_inv n V Σ T a A U → soup_inv n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ Hs).
 Qed.
 
-Lemma soup_invk_mono N η n V V' Σ T a A U :
-  wext V V' → soup_invk N η n V Σ T a A U → soup_invk N η n V' Σ T a A U.
+Lemma soup_invk_mono η n V V' Σ T a A U :
+  wext V V' → soup_invk η n V Σ T a A U → soup_invk η n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** The states of a component over an interface with annotations η. *)
-Definition SoupK (N : nat) (η : iann) (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
-  wext W (s_W a) ∧ ∃ A U, soup_invk N η n (s_W a) Σ T a A U.
+Definition SoupK (η : iann) (W : world) (n : Ix) (Σ : senv) (T : ty) (a : lfstate) : Prop :=
+  wext W (s_W a) ∧ ∃ A U, soup_invk η n (s_W a) Σ T a A U.
 
 (** ** The lock-free judgment *)
 
 (** A state of the judgment starts at any ranked world that extends W
     ([Soup]). Two components of P-Connect are read at every ranked world
     that models their static worlds (soup/LFCompose.v, [lf_sems]). *)
-Definition lf_sem (N : nat) (W : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
-  ∀ n, ∃ a, erase (s_q a) = p ∧ a ∈ S^{N,W} _ n⟦Σ ⊢ T⟧.
+Definition lf_sem (W : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
+  ∀ n, ∃ a, erase (s_q a) = p ∧ a ∈ S^{W} _ n⟦Σ ⊢ T⟧.
 
-Notation "Σ ⊪^ N '_' W p : T" := (lf_sem N W Σ p T)
-  (at level 74, N at level 0, W at level 0, p at level 60, T at level 60,
-   format "Σ  ⊪^ N  '_' W  p  :  T").
+Notation "Σ ⊪_ W p : T" := (lf_sem W Σ p T)
+  (at level 74, W at level 0, p at level 60, T at level 60,
+   format "Σ  ⊪_ W  p  :  T").
 
 (** The judgment of a component over an interface with annotations η. *)
-Definition lf_semk (N : nat) (η : iann) (W : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
-  ∀ n, ∃ a, erase (s_q a) = p ∧ SoupK N η W n Σ T a.
+Definition lf_semk (η : iann) (W : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
+  ∀ n, ∃ a, erase (s_q a) = p ∧ SoupK η W n Σ T a.
 
 (** A closed component does not read its annotations. *)
-Lemma lf_semk_closed N η W p T : lf_semk N η W ∅ p T → ∅ ⊪^N _ W p : T.
+Lemma lf_semk_closed η W p T : lf_semk η W ∅ p T → ∅ ⊪_W p : T.
 Proof.
   intros H n. destruct (H n) as (a & Ha & HW & A & U & Hs). exists a. split; [done|].
-  split; [done|]. exists A, U. exact (soup_gen_ann _ _ _ _ _ _ _ _ Hs).
+  split; [done|]. exists A, U. exact (soup_gen_ann _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** ** The index-free update *)
 
-(** The tickets of an end. *)
-Definition kcap (K : own) (o : cend) : fuel := default (Some 0) (h_cap <$> K !! o).
+(** The tickets of an end, with their bound. *)
+Definition kcap (K : own) (o : cend) : tix := default (Some 0, Some 0) (h_cap <$> K !! o).
 
 (** The two ends of a new channel c of thread i at x and x‾, with m1 and
     m2 tickets, each at a counter equal to its tickets. *)
-Definition knew (m1 m2 : fuel) (i : nat) (c : chan) (x : point) (K : own) : own :=
-  <[EPos c := Hold i x m1 m1]> (<[ENeg c := Hold i x‾ m2 m2]> K).
+Definition knew (m1 m2 : tix) (i : nat) (c : chan) (x : point) (K : own) : own :=
+  <[EPos c := Hold i x m1.1 m1]> (<[ENeg c := Hold i x‾ m2.1 m2]> K).
 
 (** Change every entry by f. *)
 Definition kmod (f : cend → hold → hold) (K : own) : own := map_imap (λ o h, Some (f o h)) K.
@@ -137,7 +138,7 @@ Definition kspawn (M : gset cend) (j : nat) (K : own) : own :=
 (** An action of thread i on o moves o to y and sets its counter back to
     its tickets. *)
 Definition kact (o : cend) (i : nat) (y : point) (K : own) : own :=
-  <[o := Hold i y (kcap K o) (kcap K o)]> K.
+  <[o := Hold i y (kcap K o).1 (kcap K o)]> K.
 
 Definition kpt (K : own) (o : cend) : point := default (pvar 0) (h_pt <$> K !! o).
 

@@ -22,7 +22,7 @@ Qed.
 (** ** E reads its result type only through V *)
 
 Section ty_mono.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma Em_ty_mono n : ∀ W0 T T' d d',
     (∀ m W Ψ v, W0 ⊑ W → ole m n → Vm κ cm m W Ψ T v → Vm κ cm m W Ψ T' v) → fle d d' →
@@ -89,7 +89,7 @@ Section ty_mono.
 End ty_mono.
 
 Section some.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

@@ -19,7 +19,7 @@ Lemma fle_force_after i c0 c :
 Proof. destruct c0, c; simpl; lia. Qed.
 
 Section mrules.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 
@@ -31,7 +31,7 @@ Section mrules.
     tage (Some 1) Tp Tp' →
     (∀ j W' Ψ' w, W ⊑ W' → V j W' Ψ' Tp' w → V j W' Ψ' (payload_at m U x) w) →
     msem κ N W Θ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
-    msem κ N W Θ Δ F (ESend e) (TSess S x⁺ mS mS) (fadd c0 (Some 1)).
+    msem κ N W Θ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1)).
   Proof.
     intros Hu Hb Hh HF Hag Hsub. apply msem_op; [apply fle_add_l|].
     intros W' j Ψv v i HW Hi Hv.
@@ -42,7 +42,7 @@ Section mrules.
   Lemma msem_recv W Θ Δ F e S0 x m U S a mS c0 :
     unfoldS S0 = SSeq (SRcv m U) S → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     msem κ N W Θ Δ F e (TSess S0 x a mS) c0 →
-    msem κ N W Θ Δ F (ERecv e) (TProd (payload_at m U x) (TSess S x⁺ mS mS)) (fadd c0 (Some 1)).
+    msem κ N W Θ Δ F (ERecv e) (TProd (payload_at m U x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1)).
   Proof.
     intros Hu HF. apply msem_op; [apply fle_add_l|]. intros W' j Ψv v i HW Hi Hv.
     eapply Em_recv; [done| |by apply fle_one_after|exact Hv]. lt_mono.
@@ -60,7 +60,7 @@ Section mrules.
   Lemma msem_select (i : bool) W Θ Δ F e S0 x S1 S2 a mS c0 :
     unfoldS S0 = SPlus S1 S2 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     msem κ N W Θ Δ F e (TSess S0 x a mS) c0 →
-    msem κ N W Θ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS mS) (fadd c0 (Some 1)).
+    msem κ N W Θ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) (fadd c0 (Some 1)).
   Proof.
     intros Hu HF. apply msem_op; [apply fle_add_l|]. intros W' j Ψv v i' HW Hi Hv.
     eapply Em_select; [done| |by apply fle_one_after|exact Hv]. lt_mono.
@@ -70,14 +70,14 @@ Section mrules.
     unfoldS S0 = SWith S1 S2 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     msem κ N W Θ Δ F e (TSess S0 x a mS) c0 →
     msem κ N W Θ Δ F (EBra e)
-      (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS)) (fadd c0 (Some 1)).
+      (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1)).
   Proof.
     intros Hu HF. apply msem_op; [apply fle_add_l|]. intros W' j Ψv v i HW Hi Hv.
     eapply Em_branch; [done| |by apply fle_one_after|exact Hv]. lt_mono.
   Qed.
 
   Lemma msem_link W Θ Δ F e S x a1 m1 a2 m2 c0 :
-    lgt N a1 m2 → lgt N a2 m1 →
+    tlink a1 m2 → tlink a2 m1 →
     msem κ N W Θ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
     msem κ N W Θ Δ F (ELink e) TUnit c0.
   Proof.
@@ -106,8 +106,8 @@ Section mrules.
   Qed.
 
   Lemma msem_new W Δ F C S m1 m2 c :
-    lenv_unl Δ → (∀ W', W ⊑ W' → wranked W' → excluded_middle) → new_sem W C → tsum_ok N m1 m2 →
-    msem κ N W ∅ Δ F ENew (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) c.
+    lenv_unl Δ → (∀ W', W ⊑ W' → wranked W' → excluded_middle) → new_sem W C → tnew N m1 m2 →
+    msem κ N W ∅ Δ F ENew (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) c.
   Proof.
     intros HΔ HEM HC Htk n W' ΨΘ Ψγ γ HW HT Hd HG.
     rewrite (GrelM_unl κ N _ _ _ _ _ HΔ HG), (threal_empty _ HT), map_union_empty. simpl.
@@ -115,8 +115,8 @@ Section mrules.
   Qed.
 
   Lemma msem_new_fld W Δ F y S m1 m2 c :
-    lenv_unl Δ → tsum_ok N m1 m2 →
-    msem κ N W ∅ Δ F ENew (TProd (TSess S y m1 m1) (TSess (dual S) y‾ m2 m2)) c.
+    lenv_unl Δ → tnew N m1 m2 →
+    msem κ N W ∅ Δ F ENew (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) c.
   Proof.
     intros HΔ Htk n W' ΨΘ Ψγ γ HW HT Hd HG.
     rewrite (GrelM_unl κ N _ _ _ _ _ HΔ HG), (threal_empty _ HT), map_union_empty. simpl.

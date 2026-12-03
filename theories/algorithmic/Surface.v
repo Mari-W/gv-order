@@ -4,12 +4,14 @@
     the declarative judgment off an annotation. Three of them are
     inferred here, so the surface syntax [sexpr] drops them.
 
-    - The tickets of [new]. At a finite bound N = n the tickets m1 and m2
-      of a channel satisfy m1 + m2 ≤ n ([tsum_ok]), so they range over a
-      finite set, and the algorithm tries every pair. At N = ∞ a new
-      channel takes ∞ tickets. A derivation at N = ∞ with finite tickets
-      keeps them as an annotation, and the deadlock-free instance never
-      needs one ([styped_iff_df]).
+    - The tickets and bounds of [new]. A new channel takes tickets and
+      bounds t1, t2 with [tpair t1 t2], finite tickets at the mode
+      Some n. No rule bounds them by n, so the algorithm tries the finite
+      set [tk_cands] of the pairs whose numbers are at most n, bounds
+      ∞ included. It contains the tickets of main at the bound N = n
+      ([tk_cands_at]). At the mode None a new channel takes ∞ tickets
+      and bound. Tickets outside the candidates stay an annotation, and
+      the deadlock-free instance never needs one ([styped_iff_df]).
     - The instances of [force] when the box binds no point and no
       session variable. Both lists are then empty.
     - The witness of [pack] when the existential binds no point.
@@ -21,7 +23,8 @@
     algorithmic/Oracles.v. [strip N t] removes the inferable annotations
     of an annotated term, and every derivation of t gives one of
     [strip N t] ([elabs_strip]). So the agreement with [typed] carries
-    over ([styped_iff]), now with no ticket annotation at a finite bound.
+    over ([styped_iff_any]), with no ticket annotation at a finite mode
+    when every [new] takes candidate tickets ([styped_iff]).
 
     At N = ∞ the annotations carry no number at all. [syn_df] moves a
     derivation at any N to N = ∞ with every number of the annotations at
@@ -45,8 +48,8 @@ Inductive sexpr :=
   | IInj (b : bool) (u : sexpr)
   | ICase (u u1 u2 : sexpr)
   | IBox (u : sexpr)
-  | INew (C : bcs) (S : sty) (tk : option (fuel * fuel))
-  | INewF (x : point) (κ : field) (S : sty) (tk : option (fuel * fuel))
+  | INew (C : bcs) (S : sty) (tk : option (tix * tix))
+  | INewF (x : point) (κ : field) (S : sty) (tk : option (tix * tix))
   | IOp (k : prim) (u : sexpr)
   | IForce (ann : option (list point * list sty)) (u : sexpr)
   | IAsc (T : ty) (c : fuel) (u : sexpr)
@@ -74,16 +77,63 @@ Fixpoint serase (u : sexpr) : expr :=
 
 (** ** Elaboration *)
 
-(** The ticket pairs a [new] may take. *)
-Definition tk_cands (N : fuel) (tk : option (fuel * fuel)) : list (fuel * fuel) :=
+(** The bounds up to n, and ∞. *)
+Definition fuel_upto (n : nat) : list fuel := None :: (Some <$> seq 0 (S n)).
+
+Lemma elem_of_fuel_upto n u : u ∈ fuel_upto n ↔ u = None ∨ ∃ k, u = Some k ∧ k ≤ n.
+Proof.
+  unfold fuel_upto. rewrite elem_of_cons, list_elem_of_fmap. setoid_rewrite elem_of_seq.
+  split; [intros [->|(k & -> & Hk)]; [by left|right; exists k; split; [done|lia]]|].
+  intros [->|(k & -> & Hk)]; [by left|right; exists k; split; [done|lia]].
+Qed.
+
+(** The tickets and bounds a [new] may take. At the mode N = Some n the
+    candidates are the pairs t1, t2 with [tpair t1 t2], finite tickets
+    at most n and bounds at most n or ∞. At the mode None the one
+    candidate is ∞ everywhere. *)
+Definition tk_cands (N : fuel) (tk : option (tix * tix)) : list (tix * tix) :=
   match tk with
   | Some p => [p]
   | None =>
       match N with
-      | Some n => seq 0 (S n) ≫= λ i, (λ j, (Some i, Some j)) <$> seq 0 (S n)
-      | None => [(None, None)]
+      | Some n =>
+          filter (λ p : tix * tix, tpair p.1 p.2)
+            (seq 0 (S n) ≫= λ i, seq 0 (S n) ≫= λ j, fuel_upto n ≫= λ u1,
+               (λ u2, ((Some i, u1), (Some j, u2))) <$> fuel_upto n)
+      | None => [(tinf, tinf)]
       end
   end.
+
+Lemma elem_of_tk_cands n t1 t2 :
+  (t1, t2) ∈ tk_cands (Some n) None ↔
+  tpair t1 t2 ∧ (∃ i, t1.1 = Some i ∧ i ≤ n) ∧ (∃ j, t2.1 = Some j ∧ j ≤ n) ∧
+  t1.2 ∈ fuel_upto n ∧ t2.2 ∈ fuel_upto n.
+Proof.
+  cbn [tk_cands]. rewrite list_elem_of_filter. split.
+  - intros [Hp Hin]. split; [done|].
+    repeat (apply list_elem_of_bind in Hin as (? & Hin & ?)).
+    apply list_elem_of_fmap in Hin as (? & [= -> ->] & ?). cbn [fst snd].
+    repeat match goal with H : _ ∈ seq _ _ |- _ => apply elem_of_seq in H end.
+    split_and!; [eexists; split; [done|lia]|eexists; split; [done|lia]|done|done].
+  - destruct t1 as [m1 u1], t2 as [m2 u2]. cbn [fst snd].
+    intros (Hp & (i & -> & Hi) & (j & -> & Hj) & Hu1 & Hu2). split; [done|].
+    apply list_elem_of_bind. exists i. split; [|apply elem_of_seq; lia].
+    apply list_elem_of_bind. exists j. split; [|apply elem_of_seq; lia].
+    apply list_elem_of_bind. exists u1. split; [|done].
+    apply list_elem_of_fmap. by exists u2.
+Qed.
+
+(** The tickets of the bound N = n of main (static/Embed.v) are
+    candidates: tickets i and j with i + j ≤ n, both bounds n. *)
+Lemma tk_cands_at n i j : i + j ≤ n → ((Some i, Some n), (Some j, Some n)) ∈ tk_cands (Some n) None.
+Proof.
+  intros H. apply elem_of_tk_cands. split_and!.
+  - apply tpair_at. unfold tsum_ok. simpl. lia.
+  - eexists; split; [done|lia].
+  - eexists; split; [done|lia].
+  - apply elem_of_fuel_upto. right. by exists n.
+  - apply elem_of_fuel_upto. right. by exists n.
+Qed.
 
 Definition lmap2 {A B C} (f : A → B → C) (l1 : list A) (l2 : list B) : list C :=
   l1 ≫= λ a, f a <$> l2.
@@ -135,21 +185,21 @@ Qed.
 (** ** The surface judgments *)
 
 Definition ssyn (W : sworld) (N : fuel) Θ Γ Δ F (u : sexpr) (T : ty) (c : fuel) : Prop :=
-  ∃ t, t ∈ elabs N u ∧ syn W N Θ Γ Δ F t T c.
+  ∃ t, t ∈ elabs N u ∧ syn W (fmode N) Θ Γ Δ F t T c.
 
 Definition schk (W : sworld) (N : fuel) Θ Γ Δ F (u : sexpr) (T : ty) (c : fuel) : Prop :=
-  ∃ t, t ∈ elabs N u ∧ chk W N Θ Γ Δ F t T c.
+  ∃ t, t ∈ elabs N u ∧ chk W (fmode N) Θ Γ Δ F t T c.
 
 Theorem ssyn_sound W N Θ Γ Δ F u T c :
-  ssyn W N Θ Γ Δ F u T c → typed W N Θ Γ Δ F (serase u) T c.
+  ssyn W N Θ Γ Δ F u T c → typed W (fmode N) Θ Γ Δ F (serase u) T c.
 Proof.
-  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj1 (algo_sound W N)).
+  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj1 (algo_sound W (fmode N))).
 Qed.
 
 Theorem schk_sound W N Θ Γ Δ F u T c :
-  schk W N Θ Γ Δ F u T c → typed W N Θ Γ Δ F (serase u) T c.
+  schk W N Θ Γ Δ F u T c → typed W (fmode N) Θ Γ Δ F (serase u) T c.
 Proof.
-  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj2 (algo_sound W N)).
+  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj2 (algo_sound W (fmode N))).
 Qed.
 
 (** ** Decidability *)
@@ -161,44 +211,44 @@ Section dec.
   Fixpoint find_syn (l : list aexpr) Θ Γ Δ F : option (ty * fuel) :=
     match l with
     | [] => None
-    | t :: l' => match (alg W N t).1 Θ Γ Δ F with Some Tc => Some Tc | None => find_syn l' Θ Γ Δ F end
+    | t :: l' => match (alg W (fmode N) t).1 Θ Γ Δ F with Some Tc => Some Tc | None => find_syn l' Θ Γ Δ F end
     end.
 
   Fixpoint find_chk (l : list aexpr) Θ Γ Δ F T : option fuel :=
     match l with
     | [] => None
-    | t :: l' => match (alg W N t).2 Θ Γ Δ F T with Some c => Some c | None => find_chk l' Θ Γ Δ F T end
+    | t :: l' => match (alg W (fmode N) t).2 Θ Γ Δ F T with Some c => Some c | None => find_chk l' Θ Γ Δ F T end
     end.
 
   Lemma find_syn_spec l Θ Γ Δ F :
-    (∀ Tc, find_syn l Θ Γ Δ F = Some Tc → ∃ t, t ∈ l ∧ syn W N Θ Γ Δ F t Tc.1 Tc.2) ∧
-    (find_syn l Θ Γ Δ F = None → ∀ t T c, t ∈ l → ¬ syn W N Θ Γ Δ F t T c).
+    (∀ Tc, find_syn l Θ Γ Δ F = Some Tc → ∃ t, t ∈ l ∧ syn W (fmode N) Θ Γ Δ F t Tc.1 Tc.2) ∧
+    (find_syn l Θ Γ Δ F = None → ∀ t T c, t ∈ l → ¬ syn W (fmode N) Θ Γ Δ F t T c).
   Proof.
     induction l as [|t l IH]; simpl.
     - split; [done|]. intros _ t T c Ht. by apply elem_of_nil in Ht.
-    - destruct ((alg W N t).1 Θ Γ Δ F) as [[T c]|] eqn:E.
+    - destruct ((alg W (fmode N) t).1 Θ Γ Δ F) as [[T c]|] eqn:E.
       + split; [|done]. intros Tc [= <-]. exists t. split; [apply list_elem_of_here|].
-        by apply (proj1 (alg_sound W N t)).
+        by apply (proj1 (alg_sound W (fmode N) t)).
       + destruct IH as [IH1 IH2]. split.
         * intros Tc HTc. destruct (IH1 Tc HTc) as (t' & Ht' & Hs). exists t'. split; [by right|done].
         * intros Hn t' T c Ht' Hs. apply elem_of_cons in Ht' as [->|Ht'].
-          -- apply (proj1 (alg_complete W N)) in Hs. congruence.
+          -- apply (proj1 (alg_complete W (fmode N))) in Hs. congruence.
           -- by eapply IH2.
   Qed.
 
   Lemma find_chk_spec l Θ Γ Δ F T :
-    (∀ c, find_chk l Θ Γ Δ F T = Some c → ∃ t, t ∈ l ∧ chk W N Θ Γ Δ F t T c) ∧
-    (find_chk l Θ Γ Δ F T = None → ∀ t c, t ∈ l → ¬ chk W N Θ Γ Δ F t T c).
+    (∀ c, find_chk l Θ Γ Δ F T = Some c → ∃ t, t ∈ l ∧ chk W (fmode N) Θ Γ Δ F t T c) ∧
+    (find_chk l Θ Γ Δ F T = None → ∀ t c, t ∈ l → ¬ chk W (fmode N) Θ Γ Δ F t T c).
   Proof.
     induction l as [|t l IH]; simpl.
     - split; [done|]. intros _ t c Ht. by apply elem_of_nil in Ht.
-    - destruct ((alg W N t).2 Θ Γ Δ F T) as [c|] eqn:E.
+    - destruct ((alg W (fmode N) t).2 Θ Γ Δ F T) as [c|] eqn:E.
       + split; [|done]. intros c' [= <-]. exists t. split; [apply list_elem_of_here|].
-        by apply (proj2 (alg_sound W N t)).
+        by apply (proj2 (alg_sound W (fmode N) t)).
       + destruct IH as [IH1 IH2]. split.
         * intros c' Hc. destruct (IH1 c' Hc) as (t' & Ht' & Hs). exists t'. split; [by right|done].
         * intros Hn t' c Ht' Hs. apply elem_of_cons in Ht' as [->|Ht'].
-          -- apply (proj2 (alg_complete W N)) in Hs. congruence.
+          -- apply (proj2 (alg_complete W (fmode N))) in Hs. congruence.
           -- by eapply IH2.
   Qed.
 
@@ -221,22 +271,23 @@ Section dec.
   (** A surface term has finitely many typings, the results of [alg] on
       its elaborations. *)
   Theorem ssyn_all Θ Γ Δ F u T c :
-    ssyn W N Θ Γ Δ F u T c ↔ ∃ t, t ∈ elabs N u ∧ (alg W N t).1 Θ Γ Δ F = Some (T, c).
+    ssyn W N Θ Γ Δ F u T c ↔ ∃ t, t ∈ elabs N u ∧ (alg W (fmode N) t).1 Θ Γ Δ F = Some (T, c).
   Proof.
     split.
-    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_complete W N)).
-    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_sound W N t)).
+    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_complete W (fmode N))).
+    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_sound W (fmode N) t)).
   Qed.
 End dec.
 
 (** ** Removing the inferable annotations *)
 
-Definition strip_tk (N : fuel) (m1 m2 : fuel) : option (fuel * fuel) :=
-  match N, m1, m2 with
-  | Some _, _, _ => None
-  | None, None, None => None
-  | None, _, _ => Some (m1, m2)
-  end.
+(** A [new] keeps its tickets exactly when they are no candidate. *)
+Definition strip_tk (N : fuel) (m1 m2 : tix) : option (tix * tix) :=
+  if decide ((m1, m2) ∈ tk_cands N None) then None else Some (m1, m2).
+Arguments strip_tk : simpl never.
+
+Lemma strip_tk_inf : strip_tk None tinf tinf = None.
+Proof. unfold strip_tk. rewrite decide_True; [done|apply list_elem_of_here]. Qed.
 
 Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   match t with
@@ -264,11 +315,12 @@ Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
 Lemma serase_strip N t : serase (strip N t) = erase t.
 Proof. induction t; simpl; try destruct xs; try destruct ss; simpl; congruence. Qed.
 
-(** Every [new] of t takes tickets within the bound. *)
-Fixpoint tk_ok (N : fuel) (t : aexpr) : Prop :=
+(** Every [new] of t takes tickets within both bounds, finite in the
+    lock-free mode. *)
+Fixpoint tk_ok (N : mode) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
-  | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => tsum_ok N m1 m2
+  | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t =>
       tk_ok N t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_ok N t1 ∧ tk_ok N t2
@@ -280,17 +332,10 @@ Lemma syn_chk_tk_ok W N :
   (∀ Θ Γ Δ F t T c, chk W N Θ Γ Δ F t T c → tk_ok N t).
 Proof. apply syn_chk_mut; intros; simpl; try done; split_and!; done. Qed.
 
-Lemma tk_cands_strip N m1 m2 : tsum_ok N m1 m2 → (m1, m2) ∈ tk_cands N (strip_tk N m1 m2).
-Proof.
-  intros Hs. destruct N as [n|]; cbn [strip_tk tk_cands].
-  - destruct m1 as [i|], m2 as [j|]; unfold tsum_ok, fle, fadd in Hs; try done.
-    apply list_elem_of_bind. exists i. split.
-    + apply list_elem_of_fmap. exists j. split; [done|]. apply elem_of_seq. lia.
-    + apply elem_of_seq. lia.
-  - destruct m1, m2; cbn [strip_tk tk_cands]; apply list_elem_of_here.
-Qed.
+Lemma tk_cands_strip N m1 m2 : (m1, m2) ∈ tk_cands N (strip_tk N m1 m2).
+Proof. unfold strip_tk. case_decide; [done|apply list_elem_of_here]. Qed.
 
-Lemma elabs_strip N t : tk_ok N t → t ∈ elabs N (strip N t).
+Lemma elabs_strip N t : tk_ok (fmode N) t → t ∈ elabs N (strip N t).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
                  |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|xs ss t IH|T c t IH
@@ -307,15 +352,15 @@ Proof.
 Qed.
 
 Theorem ssyn_strip W N Θ Γ Δ F t T c :
-  syn W N Θ Γ Δ F t T c → ssyn W N Θ Γ Δ F (strip N t) T c.
+  syn W (fmode N) Θ Γ Δ F t T c → ssyn W N Θ Γ Δ F (strip N t) T c.
 Proof.
-  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj1 (syn_chk_tk_ok W N)).
+  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj1 (syn_chk_tk_ok W (fmode N))).
 Qed.
 
 Theorem schk_strip W N Θ Γ Δ F t T c :
-  chk W N Θ Γ Δ F t T c → schk W N Θ Γ Δ F (strip N t) T c.
+  chk W (fmode N) Θ Γ Δ F t T c → schk W N Θ Γ Δ F (strip N t) T c.
 Proof.
-  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj2 (syn_chk_tk_ok W N)).
+  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj2 (syn_chk_tk_ok W (fmode N))).
 Qed.
 
 (** No [new] carries tickets. *)
@@ -329,30 +374,59 @@ Fixpoint tk_free (u : sexpr) : Prop :=
   | ICase u u1 u2 => tk_free u ∧ tk_free u1 ∧ tk_free u2
   end.
 
-Lemma strip_tk_free n t : tk_free (strip (Some n) t).
-Proof. induction t; simpl; try done; try destruct xs; try destruct ss; done. Qed.
+(** Every [new] of t takes candidate tickets. *)
+Fixpoint tk_in (N : fuel) (t : aexpr) : Prop :=
+  match t with
+  | AVar _ | AUnit | AChan _ => True
+  | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => (m1, m2) ∈ tk_cands N None
+  | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t =>
+      tk_in N t
+  | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_in N t1 ∧ tk_in N t2
+  | ACase t t1 t2 => tk_in N t ∧ tk_in N t1 ∧ tk_in N t2
+  end.
+
+Lemma strip_tk_free n t : tk_in (Some n) t → tk_free (strip (Some n) t).
+Proof.
+  induction t; simpl; intros Hk; destruct_and?; try destruct xs; try destruct ss; simpl; split_and?; auto;
+    unfold strip_tk; by rewrite decide_True.
+Qed.
+
+Lemma elabs_tk_in N u t : tk_free u → t ∈ elabs N u → tk_in N t.
+Proof.
+  revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
+                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|[[xs ss]|] u IH|T c u IH
+                           |lb m C T [xs|] u IH|i U u IH]; intros t Hf Ht; simpl in Hf, Ht; destruct_and?;
+    repeat match goal with
+    | H : _ ∈ [_] |- _ => apply list_elem_of_singleton in H; subst
+    | H : _ ∈ _ <$> _ |- _ => apply list_elem_of_fmap in H as (? & -> & ?)
+    | H : _ ∈ lmap2 _ _ _ |- _ => apply elem_of_lmap2 in H as (? & ? & -> & ? & ?)
+    end; simpl; split_and?; eauto;
+    match goal with H : ?p ∈ tk_cands _ _ |- _ => destruct p; subst; exact H end.
+Qed.
 
 (** ** Agreement with the declarative judgment *)
 
-(** At a finite bound no [new] needs its tickets. *)
+(** At a finite mode no [new] needs its tickets when they are
+    candidates ([tk_cands]). The tickets of the bound N = n of main are
+    candidates ([tk_cands_at]). *)
 Theorem styped_iff W n Θ Γ Δ F e T c :
   tenv_contr Θ → lenv_contr Δ →
-  typed W (Some n) Θ Γ Δ F e T c ↔
+  (∃ t, erase t = e ∧ tk_in (Some n) t ∧ syn W (Some tt) Θ Γ Δ F t T c) ↔
   ∃ u, serase u = e ∧ tk_free u ∧ ssyn W (Some n) Θ Γ Δ F u T c.
 Proof.
   intros HΘ HΔ. split.
-  - intros H. destruct (algo_complete_at W (Some n) _ _ _ _ _ _ _ H HΘ HΔ) as (t & <- & Ht).
-    exists (strip (Some n) t). split_and!; [apply serase_strip|apply strip_tk_free|by apply ssyn_strip].
-  - intros (u & <- & _ & Hs). by apply ssyn_sound.
+  - intros (t & <- & Hk & Ht).
+    exists (strip (Some n) t). split_and!; [apply serase_strip|by apply strip_tk_free|by apply ssyn_strip].
+  - intros (u & <- & Hf & t & Hu & Ht). exists t. split_and!; [by eapply elabs_erase|by eapply elabs_tk_in|done].
 Qed.
 
 (** At any bound, with tickets kept where N = ∞ meets finite tickets. *)
 Theorem styped_iff_any W N Θ Γ Δ F e T c :
   tenv_contr Θ → lenv_contr Δ →
-  typed W N Θ Γ Δ F e T c ↔ ∃ u, serase u = e ∧ ssyn W N Θ Γ Δ F u T c.
+  typed W (fmode N) Θ Γ Δ F e T c ↔ ∃ u, serase u = e ∧ ssyn W N Θ Γ Δ F u T c.
 Proof.
   intros HΘ HΔ. split.
-  - intros H. destruct (algo_complete_at W N _ _ _ _ _ _ _ H HΘ HΔ) as (t & <- & Ht).
+  - intros H. destruct (algo_complete_at W (fmode N) _ _ _ _ _ _ _ H HΘ HΔ) as (t & <- & Ht).
     exists (strip N t). split; [apply serase_strip|by apply ssyn_strip].
   - intros (u & <- & Hs). by apply ssyn_sound.
 Qed.
@@ -372,8 +446,8 @@ Fixpoint t_df (t : aexpr) : aexpr :=
   | AInj b t => AInj b (t_df t)
   | ACase t t1 t2 => ACase (t_df t) (t_df t1) (t_df t2)
   | ABox t => ABox (t_df t)
-  | ANew C Sp _ _ => ANew C (sty_df Sp) None None
-  | ANewF x κ Sp _ _ => ANewF x κ (sty_df Sp) None None
+  | ANew C Sp _ _ => ANew C (sty_df Sp) tinf tinf
+  | ANewF x κ Sp _ _ => ANewF x κ (sty_df Sp) tinf tinf
   | AOp k t => AOp k (t_df t)
   | AForce xs ss t => AForce xs (sty_df <$> ss) (t_df t)
   | AAsc T _ t => AAsc (ty_df T) None (t_df t)
@@ -498,31 +572,31 @@ Proof.
   - (* send *)
     match goal with Ha : tage _ ?Tp _ |- _ => rewrite <-(tage_df_eq _ _ _ Ha) in * end.
     eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
-    eapply a_send with (T := ty_df T) (S := sty_df S);
+    eapply a_send with (T := ty_df T) (S := sty_df S) (mS := tinf);
       [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df| |done|apply tage_df|].
     + destruct b as [Hb Hh]. split; [by rewrite payload_at_df, hbot_df|by rewrite payload_at_df, heads_df].
     + rewrite payload_at_df. by apply tsub_df.
   - (* recv *)
     rewrite <-payload_at_df. eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
-    eapply a_recv with (T := ty_df T); [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df|done].
+    eapply a_recv with (T := ty_df T) (mS := tinf); [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df|done].
   - eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
     eapply a_close; [eassumption|by rewrite unfoldS_df, e|done].
   - destruct i; eexists; (split; [apply fadd_mono; [done|apply fle_refl]|]).
-    + eapply (a_select W None true) with (S1 := sty_df S1) (S2 := sty_df S2);
+    + eapply (a_select W None true) with (S1 := sty_df S1) (S2 := sty_df S2) (mS := tinf);
         [eassumption|by rewrite unfoldS_df, e|done].
-    + eapply (a_select W None false) with (S1 := sty_df S1) (S2 := sty_df S2);
+    + eapply (a_select W None false) with (S1 := sty_df S1) (S2 := sty_df S2) (mS := tinf);
         [eassumption|by rewrite unfoldS_df, e|done].
   - eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
-    eapply a_branch; [eassumption|by rewrite unfoldS_df, e|done].
+    eapply a_branch with (mS := tinf); [eassumption|by rewrite unfoldS_df, e|done].
   - (* link *)
-    eexists. split; [done|]. eapply a_link; [|done|done].
+    eexists. split; [done|]. eapply a_link; [|apply tlink_inf|apply tlink_inf].
     rewrite <-sty_df_dual. eassumption.
   - eexists. split; [done|]. eapply a_spawn. eassumption.
   - (* new *)
     eexists. split; [apply fle_refl|]. rewrite sty_df_dual.
-    apply a_new; [by apply lenv_unl_df|by eapply acyc_new_ok, new_ok_acyc|done|by rewrite scontr_df].
+    apply a_new; [by apply lenv_unl_df|by eapply acyc_new_ok, new_ok_acyc|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
   - eexists. split; [apply fle_refl|]. rewrite sty_df_dual.
-    apply a_new_fld; [by apply lenv_unl_df|done|by rewrite scontr_df].
+    apply a_new_fld; [by apply lenv_unl_df|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
   - (* asc *)
     eexists. split; [apply fle_inf|]. eapply a_asc; [eassumption|apply fle_inf].
   - (* pack *)
@@ -584,7 +658,7 @@ Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
                  |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|xs ss t IH|T c t IH
                  |lb m C T xs t IH|i U t IH]; simpl; split_and?; try done; try apply sty_df_idem;
-    try apply ty_df_idem.
+    try apply ty_df_idem; try apply strip_tk_inf.
   - destruct xs, ss; cbn [fmap list_fmap]; try done; try (f_equal; [apply sty_df_idem|apply sty_df_list_idem]).
 Qed.
 

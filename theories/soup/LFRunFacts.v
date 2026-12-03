@@ -179,18 +179,18 @@ Qed.
 (** ** The counter clauses of a thread, read off its obligations *)
 
 Section mclauses.
-  Context (N : nat) (n : Ix) (W : world) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
-  Context (Hs : soup_inv N n W ∅ T a A U).
+  Context (n : Ix) (W : world) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
+  Context (Hs : soup_inv n W ∅ T a A U).
 
   Local Lemma m_ctr t : mctr (kenv A (s_K a) t) = ctrs (s_K a) t.
-  Proof. apply mctr_kenv. exact (s_domA _ _ _ _ _ _ _ Hs). Qed.
+  Proof. apply mctr_kenv. exact (s_domA _ _ _ _ _ _ Hs). Qed.
 
   (** An action on o: o is busy and held, every other busy end and the
       frame have a unit to spare. *)
   Lemma m_act t e σ e' o : (s_q a).2 !! t = Some e → tstep e (LSess σ) e' → act_end σ = Some o →
     cact None (mpen (kenv A (s_K a) t)) (ctrs (s_K a) t) o.
   Proof.
-    intros He Hst Ho. pose proof (l_obl _ _ _ _ _ _ _ Hs t e _ e' He Hst) as H. rewrite <-m_ctr.
+    intros He Hst Ho. pose proof (l_obl _ _ _ _ _ _ Hs t e _ e' He Hst) as H. rewrite <-m_ctr.
     destruct σ as [o0 w|o0 w|o0|o0 i|o0 i|os]; simpl in Ho; simplify_eq; cbn [MEobl] in H.
     - destruct H as (S0 & x & fm & m & U0 & S & ΨM & Ψr & _ & _ & _ & _ & Hact & _). exact Hact.
     - destruct H as (S0 & x & fm & m & U0 & S & _ & _ & Hact & _). exact Hact.
@@ -203,15 +203,15 @@ Section mclauses.
   Lemma m_force t e e' : (s_q a).2 !! t = Some e → tstep e LForce e' →
     fspare (mpen (kenv A (s_K a) t)) (ctrs (s_K a) t) (dom (ctrs (s_K a) t)).
   Proof.
-    intros He Hst. pose proof (l_obl _ _ _ _ _ _ _ Hs t e _ e' He Hst) as H. cbn [MEobl] in H.
+    intros He Hst. pose proof (l_obl _ _ _ _ _ _ Hs t e _ e' He Hst) as H. cbn [MEobl] in H.
     destruct H as [[Hsp _] _]. rewrite <-m_ctr. by rewrite dom_mctr.
   Qed.
 
   (** A link reads the tickets of its ends. *)
   Lemma m_link t e os e' : (s_q a).2 !! t = Some e → tstep e (LSess (SLink os)) e' →
-    lok (Some N) (ctrs (s_K a) t) os.
+    lok (ctrs (s_K a) t) os.
   Proof.
-    intros He Hst. pose proof (l_obl _ _ _ _ _ _ _ Hs t e _ e' He Hst) as H. cbn [MEobl] in H.
+    intros He Hst. pose proof (l_obl _ _ _ _ _ _ Hs t e _ e' He Hst) as H. cbn [MEobl] in H.
     destruct H as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & _ & _ & _ & _ & _ & [_ Hlok] & _).
     by rewrite <-m_ctr.
   Qed.

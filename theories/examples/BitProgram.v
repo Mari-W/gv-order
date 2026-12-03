@@ -81,9 +81,9 @@ Proof.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letp; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
-  { apply (d_new_fld _ _ _ _ ρ0 0 SEnd None None None None); [apply spare_unl; spare_tac|contr_tac]. }
+  { apply (d_new_fld _ _ _ _ ρ0 0 SEnd None None tinf tinf); [apply spare_unl; spare_tac|contr_tac]. }
   eapply d_letp; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
-  { apply (d_new_fld _ _ _ _ ρ0 1 SEnd None None None None); [apply spare_unl; spare_tac|contr_tac]. }
+  { apply (d_new_fld _ _ _ _ ρ0 1 SEnd None None tinf tinf); [apply spare_unl; spare_tac|contr_tac]. }
   (* the sender *)
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn bit_sender) EUnit| |].
   { apply d_spawn_lam.
@@ -135,7 +135,7 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
     eapply d_close with (S0 := SEnd) (x := ρ0·0); [done|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem bit_deadlock_free : deadlock_free (∅, {[+ bit_main +]}).

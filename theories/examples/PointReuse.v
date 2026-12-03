@@ -55,17 +55,17 @@ Qed.
 (** u; close (select i a′) under the argument u of the spawned λ. *)
 Lemma pr_sel_typed Γ (Δ : lenv) i :
   (∀ z o, Δ !! z = Some o → spare o) →
-  dftyped sw_empty ∅ Γ (Some TUnit :: Some (TSess (dual pS) (px·0)‾ None None) :: Δ) (∅, None)
+  dftyped sw_empty ∅ Γ (Some TUnit :: Some (TSess (dual pS) (px·0)‾ None tinf) :: Δ) (∅, None)
     (LetU (Var 0) (EClose (ESel i (Var 1)))) TUnit.
 Proof.
   intros H.
-  eapply (d_letu _ _ ∅ ∅ _ _ (Some TUnit :: None :: Δ) (None :: Some (TSess (dual pS) (px·0)‾ None None) :: Δ));
+  eapply (d_letu _ _ ∅ ∅ _ _ (Some TUnit :: None :: Δ) (None :: Some (TSess (dual pS) (px·0)‾ None tinf) :: Δ));
     [apply tsplit_empty|apply lsplit_l, lsplit_r, lsplit_spare, H| |].
   { eapply d_var'; [reflexivity|]. intros [|[|z]] o Hz Ho; [done|by injection Ho as <-|exact (H z o Ho)]. }
   eapply (d_close _ _ _ _ _ _ (if i then SEnd else SEnd) (sel_pt (px·0)‾ i)); [by destruct i|apply ub_below_empty|].
   eapply (d_select _ i _ _ _ _ _ (dual pS) (px·0)‾ SEnd SEnd); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. intros [|[|z]] o Hz Ho; [by injection Ho as <-|done|exact (H z o Ho)].
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 (** One round. The creation sits at the field x·0, whatever the round. *)
@@ -75,20 +75,20 @@ Lemma pr_round_typed (Δ : lenv) i k :
   dftyped sw_empty ∅ hc_empty Δ (∅, None) (pr_round i k) TUnit.
 Proof.
   intros H Hk. unfold pr_round.
-  eapply (d_letp _ _ ∅ ∅ _ _ Δ Δ _ _ _ (TSess pS (px·0) None None) (TSess (dual pS) (px·0)‾ None None));
+  eapply (d_letp _ _ ∅ ∅ _ _ Δ Δ _ _ _ (TSess pS (px·0) None tinf) (TSess (dual pS) (px·0)‾ None tinf));
     [apply tsplit_empty| | |].
   { by apply lsplit_spare. }
   { apply d_new_fld; [by apply spare_unl|contr_tac]. }
-  eapply (d_letu _ _ ∅ ∅ _ _ (Some (TSess (dual pS) (px·0)‾ None None) :: None :: Δ)
-            (None :: Some (TSess pS (px·0) None None) :: Δ)); [apply tsplit_empty| | |].
+  eapply (d_letu _ _ ∅ ∅ _ _ (Some (TSess (dual pS) (px·0)‾ None tinf) :: None :: Δ)
+            (None :: Some (TSess pS (px·0) None tinf) :: Δ)); [apply tsplit_empty| | |].
   { apply lsplit_l, lsplit_r. by apply lsplit_spare. }
   { apply d_spawn_lam. apply pr_sel_typed. intros [|z] o Hz; [by injection Hz as <-|]. exact (H z o Hz). }
-  eapply (d_letu _ _ ∅ ∅ _ _ (None :: Some (TSess pS (px·0) None None) :: Δ) (None :: None :: Δ));
+  eapply (d_letu _ _ ∅ ∅ _ _ (None :: Some (TSess pS (px·0) None tinf) :: Δ) (None :: None :: Δ));
     [apply tsplit_empty| | |exact Hk].
   { apply lsplit_none, lsplit_l. by apply lsplit_spare. }
   assert (∀ z o, (None :: None :: Δ) !! z = Some o → spare o) as H2.
   { intros [|[|z]] o Hz; [by injection Hz as <-|by injection Hz as <-|exact (H z o Hz)]. }
-  eapply (d_case _ _ ∅ ∅ _ _ (None :: Some (TSess pS (px·0) None None) :: Δ) (None :: None :: Δ));
+  eapply (d_case _ _ ∅ ∅ _ _ (None :: Some (TSess pS (px·0) None tinf) :: Δ) (None :: None :: Δ));
     [apply tsplit_empty| | | |].
   { apply lsplit_none, lsplit_l. by apply lsplit_spare. }
   - eapply (d_branch _ _ _ _ _ _ pS (px·0) SEnd SEnd); [reflexivity| |].
@@ -100,7 +100,7 @@ Proof.
   - eapply d_close with (S0 := SEnd); [done| |].
     + rewrite !(pr_sf _ _ H2). apply ub_below_empty.
     + eapply d_var'; [reflexivity|]. intros [|z] o Hz Ho; [done|exact (H2 z o Ho)].
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 Theorem pr_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) pr_thread TUnit.
@@ -119,7 +119,7 @@ Proof.
   - apply pfree_empty.
   - intros o e He. by rewrite lookup_empty in He.
   - set_solver.
-  - assert (tenv_of (fhalf None) ∅ ∪ ∅ = tenv_df ∅) as ->.
+  - assert (tenv_of (fhalf None) None ∅ ∪ ∅ = tenv_df ∅) as ->.
     { unfold tenv_of, tenv_df. by rewrite !fmap_empty, map_union_empty. }
     apply pr_dftyped.
   - apply sw_empty_wok.

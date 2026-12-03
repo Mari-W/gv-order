@@ -12,7 +12,7 @@
 
 From GV Require Export examples.LFTools examples.ClientServer.
 
-Definition csl_T (S1 S2 : sty) : ty := TProd (TSess S1 (pvar 0) (Some 1) (Some 3)) (TSess S2 (pvar 1) (Some 2) (Some 3)).
+Definition csl_T (S1 S2 : sty) : ty := TProd (TSess S1 (pvar 0) (Some 1) (Some 3, Some 6)) (TSess S2 (pvar 1) (Some 2) (Some 3, Some 6)).
 Definition csl_box (S1 S2 : sty) : ty := lbox 3 cs_C (Some (pvar 2)) (csl_T S1 S2) TUnit.
 
 Section body.
@@ -42,7 +42,7 @@ Section body.
 
   Lemma csl_self Δ F S1 S2 :
     Δ !! 6 = Some (Some (csl_box S1 S2)) → (∀ y o, y ≠ 6 → Δ !! y = Some o → spare o) →
-    typed W (Some 6) ∅ Γl Δ F (EForce (Var 6)) (TLolli (UPt (pvar 2)) LNone None (TProd (TSess S1 (sh 1 (pvar 0)) (Some 1) (Some 3)) (TSess S2 (sh 1 (pvar 1)) (Some 2) (Some 3))) TUnit None) (fadd (Some 0) (Some 1)).
+    typed W (Some tt) ∅ Γl Δ F (EForce (Var 6)) (TLolli (UPt (pvar 2)) LNone None (TProd (TSess S1 (sh 1 (pvar 0)) (Some 1) (Some 3, Some 6)) (TSess S2 (sh 1 (pvar 1)) (Some 2) (Some 3, Some 6))) TUnit None) (fadd (Some 0) (Some 1)).
   Proof.
     intros H6 Hs. eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T S1 S2) TUnit
       (sh 1 (pvar 0) :: sh 1 (pvar 1) :: pvar 2 :: [])); [done|apply csl_hold|done|done|done|].
@@ -50,7 +50,7 @@ Section body.
   Qed.
 
   Lemma csl_cli : ∃ c,
-    typed W (Some 6) ∅ Γl (Some (csl_T Sa Sb) :: Some (csl_box Sa Sb) :: nones n) (∅, Some (RAbove (pvar 2))) (LetP (Var 0) cli_e) TUnit c.
+    typed W (Some tt) ∅ Γl (Some (csl_T Sa Sb) :: Some (csl_box Sa Sb) :: nones n) (∅, Some (RAbove (pvar 2))) (LetP (Var 0) cli_e) TUnit c.
   Proof.
     eexists _.
     { eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -87,7 +87,7 @@ Section body.
   Qed.
 
   Lemma csl_srv : ∃ c,
-    typed W (Some 6) ∅ Γl (Some (csl_T Sb Sa) :: Some (csl_box Sb Sa) :: nones n) (∅, Some (RAbove (pvar 2))) (LetP (Var 0) srv_e) TUnit c.
+    typed W (Some tt) ∅ Γl (Some (csl_T Sb Sa) :: Some (csl_box Sb Sa) :: nones n) (∅, Some (RAbove (pvar 2))) (LetP (Var 0) srv_e) TUnit c.
   Proof.
     eexists _.
     { eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -124,13 +124,13 @@ Section body.
   Qed.
 End body.
 
-Lemma csl_cli_typed Γ n F : typed W_cs (Some 6) ∅ Γ (nones n) F cli (csl_box Sa Sb) (Some 0).
+Lemma csl_cli_typed Γ n F : typed W_cs (Some tt) ∅ Γ (nones n) F cli (csl_box Sa Sb) (Some 0).
 Proof.
   destruct (csl_cli W_cs Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
 Qed.
 
-Lemma csl_srv_typed Γ n F : typed W_cs (Some 6) ∅ Γ (nones n) F srv (csl_box Sb Sa) (Some 0).
+Lemma csl_srv_typed Γ n F : typed W_cs (Some tt) ∅ Γ (nones n) F srv (csl_box Sb Sa) (Some 0).
 Proof.
   destruct (csl_srv W_cs Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -144,12 +144,12 @@ Proof.
     first [left; fact_eq | right; left; fact_eq | right; right; left; fact_eq | right; right; right; fact_eq].
 Qed.
 
-Lemma csl_typedN : ∃ c, typed W_cs (Some 6) ∅ hc_empty [] (∅, None) cs_main TUnit c.
+Lemma csl_typedN : ∃ c, typed W_cs (Some tt) ∅ hc_empty [] (∅, None) cs_main TUnit c.
 Proof.
   eexists _.
   { unfold cs_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new' _ _ _ _ _ _ Sa); [spare_tac|apply cs_wf_new|contr_tac]. }
+  { eapply (e_new' _ (Some 6) _ _ _ _ Sa); [spare_tac|apply cs_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -158,7 +158,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-  { eapply (e_new_at' _ _ _ _ _ _ _ 0 Sa (pvar 0) _ _ Sb); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+  { eapply (e_new_at' _ (Some 6) _ _ _ _ _ 0 Sa (pvar 0) _ _ Sb); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -170,7 +170,7 @@ Proof.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_app_; [lsplit_tac (EForce srv) EUnit|apply ubu_below_empty| | | |shelve].
-    { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sb Sa) TUnit (pt_polar false (pvar 0) :: pt_polar false ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sb (pvar 0)‾ (Some 1) (Some 3)) (TSess Sa ((pvar 0)·0)‾ (Some 2) (Some 3))));
+    { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sb Sa) TUnit (pt_polar false (pvar 0) :: pt_polar false ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sb (pvar 0)‾ (Some 1) (Some 3, Some 6)) (TSess Sa ((pvar 0)·0)‾ (Some 2) (Some 3, Some 6))));
         [done|apply csl_hold_main|done|done|done|].
       apply (csl_srv_typed _ 8). }
     lage_tac.
@@ -182,7 +182,7 @@ Proof.
     age_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce cli) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sa Sb) TUnit (pt_polar true (pvar 0) :: pt_polar true ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sa (pvar 0) (Some 1) (Some 3)) (TSess Sb ((pvar 0)·0) (Some 2) (Some 3))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sa Sb) TUnit (pt_polar true (pvar 0) :: pt_polar true ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sa (pvar 0) (Some 1) (Some 3, Some 6)) (TSess Sb ((pvar 0)·0) (Some 2) (Some 3, Some 6))));
       [done|apply csl_hold_main|done|done|done|].
     apply (csl_cli_typed _ 7). }
   lage_tac.
@@ -195,7 +195,7 @@ Proof.
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.
 
-Theorem cs_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_cs (∅, {[+ cs_main +]}) : TUnit.
+Theorem cs_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_cs (∅, {[+ cs_main +]}) : TUnit.
 Proof.
   destruct csl_typedN as (c & Ht). exists 6.
   eapply lf_main_typed; [apply W_cs_wf|constructor|exact Ht].

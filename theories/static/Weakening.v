@@ -524,8 +524,8 @@ Proof.
   - eapply e_branch; eauto.
   - eapply e_link; eauto.
   - eapply e_spawn; eauto.
-  - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done].
-  - apply e_new_fld; [exact (lren_unl _ _ _ H Hr)|done|done].
+  - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done|done|done].
+  - apply e_new_fld; [exact (lren_unl _ _ _ H Hr)|done|done|done|done].
   - eapply e_sub; eauto.
   - eapply e_pack; eauto.
   - (* E-Open *)

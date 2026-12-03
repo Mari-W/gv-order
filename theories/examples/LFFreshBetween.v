@@ -11,7 +11,7 @@
 
 From GV Require Export examples.LFTools examples.FreshBetween.
 
-Definition fbl_T : ty := TProd (TSess SEnd (pvar 0) (Some 2) (Some 3)) (TSess SEnd (pvar 1) (Some 2) (Some 3)).
+Definition fbl_T : ty := TProd (TSess SEnd (pvar 0) (Some 2) (Some 3, Some 4)) (TSess SEnd (pvar 1) (Some 2) (Some 3, Some 4)).
 Definition fbl_ty : ty := lbox 2 fb_C (Some (pvar 1)) fbl_T TUnit.
 
 Section body.
@@ -24,7 +24,7 @@ Section body.
   Ltac fbf := apply fbl_hyp; [unfold fbx_P; fb_disj|simpl; lia].
 
   Lemma fbl_body : ∃ c,
-    typed W (Some 4) ∅ Γb (Some fbl_T :: Some fbl_ty :: nones n) (∅, Some (RAbove (pvar 1))) (LetP (Var 0) (LetP (Pair (Var 1) ENew) (LetP (Var 0)
+    typed W (Some tt) ∅ Γb (Some fbl_T :: Some fbl_ty :: nones n) (∅, Some (RAbove (pvar 1))) (LetP (Var 0) (LetP (Pair (Var 1) ENew) (LetP (Var 0)
         (LetU (ESpawn (Lam (LetU (Var 0) (EClose (Var 1)))))
         (LetU (EClose (Var 3)) (LetU (EClose (Var 1)) (EClose (Var 4)))))))) TUnit c.
   Proof.
@@ -33,7 +33,7 @@ Section body.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-    { eapply (e_new_at' _ _ _ _ _ _ _ 0 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+    { eapply (e_new_at' _ (Some 4) _ _ _ _ _ 0 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -62,7 +62,7 @@ Section body.
   Qed.
 End body.
 
-Lemma fbl_box_typed W Γ n F : typed W (Some 4) ∅ Γ (nones n) F fb_box fbl_ty (Some 0).
+Lemma fbl_box_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F fb_box fbl_ty (Some 0).
 Proof.
   destruct (fbl_body W Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -76,12 +76,12 @@ Proof.
   destruct Hf as [->|[->|[->|[->| ->]]]]; simpl in E; injection E as <- <-; simpl; lia.
 Qed.
 
-Lemma fbl_typedN : ∃ c, typed W_fb (Some 4) ∅ hc_empty [] (∅, None) fb_main TUnit c.
+Lemma fbl_typedN : ∃ c, typed W_fb (Some tt) ∅ hc_empty [] (∅, None) fb_main TUnit c.
 Proof.
   eexists _.
   { unfold fb_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 3) (Some 1)); [spare_tac|apply fb_wf_new|unfold tsum_ok; simpl; lia|contr_tac]. }
+  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 3, Some 4) (Some 1, Some 4)); [spare_tac|apply fb_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -90,7 +90,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-  { eapply (e_new_at' _ _ _ _ _ _ _ 1 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+  { eapply (e_new_at' _ (Some 4) _ _ _ _ _ 1 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -112,7 +112,7 @@ Proof.
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fb_C (Some (pvar 1)) fbl_T TUnit fb_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 2) (Some 3)) (TSess SEnd ((pvar 0)·1) (Some 2) (Some 3))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fb_C (Some (pvar 1)) fbl_T TUnit fb_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 2) (Some 3, Some 4)) (TSess SEnd ((pvar 0)·1) (Some 2) (Some 3, Some 4))));
       [done|apply fbl_hold|done|done|done|].
     apply (fbl_box_typed _ _ 7). }
   lage_tac.
@@ -124,7 +124,7 @@ Proof.
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.
 
-Theorem fb_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_fb (∅, {[+ fb_main +]}) : TUnit.
+Theorem fb_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fb (∅, {[+ fb_main +]}) : TUnit.
 Proof.
   destruct fbl_typedN as (c & Ht). exists 4.
   eapply lf_main_typed; [apply W_fb_wf|constructor|exact Ht].

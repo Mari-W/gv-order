@@ -37,6 +37,7 @@ static/PointSubstTyped.v
 static/Skeleton.v
 static/Sinst.v
 static/LetVar.v
+static/Embed.v
 test/TypeNotations.v
 examples/Tools.v
 examples/ClientServer.v
@@ -122,6 +123,7 @@ examples/LFFactoryEx.v
 examples/LFGrowRing.v
 examples/LFController.v
 examples/LFLink.v
+examples/NMonoPos.v
 examples/SinstStuck.v
 examples/SharedRoots.v
 examples/Ring.v

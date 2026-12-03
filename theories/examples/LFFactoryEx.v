@@ -11,10 +11,10 @@
 
 From GV Require Export examples.LFTools examples.FactoryEx.
 
-Definition Tresl : ty := TEx LBot 1 (bcs_of (fx_L)) (TSess Sr (pvar 0)‾ (Some 2) (Some 2)).
+Definition Tresl : ty := TEx LBot 1 (bcs_of (fx_L)) (TSess Sr (pvar 0)‾ (Some 2) (Some 2, Some 4)).
 Definition mk0l_ty : ty := lbox 0 C0 None TUnit Tresl.
-Definition mk1l_res : ty := TProd (TSess Sr (pvar 0) (Some 1) (Some 2)) (TSess Sr ((pvar 0)·0)‾ (Some 2) (Some 2)).
-Definition mk1l_ty : ty := lbox 1 mk1_C None (TSess Sr (pvar 0) (Some 1) (Some 2)) mk1l_res.
+Definition mk1l_res : ty := TProd (TSess Sr (pvar 0) (Some 1) (Some 2, Some 4)) (TSess Sr ((pvar 0)·0)‾ (Some 2) (Some 2, Some 4)).
+Definition mk1l_ty : ty := lbox 1 mk1_C None (TSess Sr (pvar 0) (Some 1) (Some 2, Some 4)) mk1l_res.
 
 (** The worker: send at x, close at x⁺, with no future. *)
 Ltac lworker_tac pp j :=
@@ -30,7 +30,7 @@ Ltac lworker_tac pp j :=
 (** ** mk₀ *)
 
 Lemma mk0l_body Γ n : ∃ c,
-  typed W_fx (Some 4) ∅ (hc_open 0 C0 Γ) (Some TUnit :: Some mk0l_ty :: nones n) (∅, Some RAll) mk0_e Tresl c
+  typed W_fx (Some tt) ∅ (hc_open 0 C0 Γ) (Some TUnit :: Some mk0l_ty :: nones n) (∅, Some RAll) mk0_e Tresl c
  .
 Proof.
   eexists _.
@@ -39,7 +39,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_let_; [lsplit_tac ENew EUnit| | | ].
-  { eapply (e_new' _ _ _ _ _ _ Sd); [spare_tac|apply fx_wf_new|contr_tac]. }
+  { eapply (e_new' _ (Some 4) _ _ _ _ Sd); [spare_tac|apply fx_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
@@ -62,7 +62,7 @@ Proof.
   Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
 Qed.
 
-Lemma mk0l_typed Γ n F : typed W_fx (Some 4) ∅ Γ (nones n) F mk0 mk0l_ty (Some 0).
+Lemma mk0l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk0 mk0l_ty (Some 0).
 Proof.
   destruct (mk0l_body Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -71,12 +71,12 @@ Qed.
 (** ** mk₁ *)
 
 Lemma mk1l_body Γ n : ∃ c,
-  typed W_fx (Some 4) ∅ (hc_open 1 mk1_C Γ) (Some (TSess Sr (pvar 0) (Some 1) (Some 2)) :: Some mk1l_ty :: nones n) (∅, Some RAll) mk1_e mk1l_res c.
+  typed W_fx (Some tt) ∅ (hc_open 1 mk1_C Γ) (Some (TSess Sr (pvar 0) (Some 1) (Some 2, Some 4)) :: Some mk1l_ty :: nones n) (∅, Some RAll) mk1_e mk1l_res c.
 Proof.
   eexists _.
   { unfold mk1_e.
   eapply e_letp_; [lsplit_tac (Pair (Var 0) ENew) EUnit| | | ].
-  { eapply (e_new_at' _ _ _ _ _ _ _ 0 Sr (pvar 0) _ _ Sd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+  { eapply (e_new_at' _ (Some 4) _ _ _ _ _ 0 Sr (pvar 0) _ _ Sd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -92,7 +92,7 @@ Proof.
   Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
 Qed.
 
-Lemma mk1l_typed Γ n F : typed W_fx (Some 4) ∅ Γ (nones n) F mk1 mk1l_ty (Some 0).
+Lemma mk1l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk1 mk1l_ty (Some 0).
 Proof.
   destruct (mk1l_body Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -100,7 +100,7 @@ Qed.
 
 (** ** main *)
 
-Lemma fxl_typedN : ∃ c, typed W_fx (Some 4) ∅ hc_empty [] (∅, None) fx_main TUnit c.
+Lemma fxl_typedN : ∃ c, typed W_fx (Some tt) ∅ hc_empty [] (∅, None) fx_main TUnit c.
 Proof.
   eexists _.
   { unfold fx_main.
@@ -119,8 +119,8 @@ Proof.
   fold (Γnew fx_L).
   eapply e_letp_; [lsplit_tac (App (EForce mk1) (Var 0)) EUnit| | | ].
   { eapply e_app_; [lsplit_tac (EForce mk1) (Var 0)|apply ubu_below_empty| | | |shelve].
-    { eapply (lbox_force_eq _ _ _ _ _ _ 1 mk1_C None (TSess Sr (pvar 0) (Some 1) (Some 2)) mk1l_res ((pvar 0)‾ :: []) _ UNone (TSess Sr (pvar 0)‾ (Some 1) (Some 2))
-        (TProd (TSess Sr (pvar 0)‾ (Some 1) (Some 2)) (TSess Sr ((pvar 0)·0)‾ (Some 2) (Some 2))));
+    { eapply (lbox_force_eq _ _ _ _ _ _ 1 mk1_C None (TSess Sr (pvar 0) (Some 1) (Some 2, Some 4)) mk1l_res ((pvar 0)‾ :: []) _ UNone (TSess Sr (pvar 0)‾ (Some 1) (Some 2, Some 4))
+        (TProd (TSess Sr (pvar 0)‾ (Some 1) (Some 2, Some 4)) (TSess Sr ((pvar 0)·0)‾ (Some 2) (Some 2, Some 4))));
         [done| |done|done|done|].
       + apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
         * apply fx_law; [by left|simpl; lia].
@@ -161,7 +161,7 @@ Proof.
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.
 
-Theorem fx_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_fx (∅, {[+ fx_main +]}) : TUnit.
+Theorem fx_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fx (∅, {[+ fx_main +]}) : TUnit.
 Proof.
   destruct fxl_typedN as (c & Ht). exists 4.
   eapply lf_main_typed; [apply W_fx_wf|constructor|exact Ht].

@@ -29,7 +29,7 @@ Definition fm_C : bcs := BCs [] fmx_P.
 Definition Sd1 : sty := SSeq (SSnd 0 TUnit) SEnd.
 Definition Sdd : sty := SSeq (SSnd 0 TUnit) Sd1.
 
-Definition fm_T : ty := TProd (TSess SEnd (pvar 0) None None) (TSess SEnd (pvar 1) None None).
+Definition fm_T : ty := TProd (TSess SEnd (pvar 0) None tinf) (TSess SEnd (pvar 1) None tinf).
 Definition fm_ty : ty := box1 2 fm_C (pvar 1) fm_T.
 
 Definition fm_thunk : expr :=
@@ -114,7 +114,7 @@ Section body.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pvar 1); [done| |eapply d_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left].
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End body.
 
@@ -153,12 +153,12 @@ Definition fm_main : expr :=
 Lemma fm_force n F e :
   dftyped W_fm ∅ (Γnew fm_L) (nones n) F e fm_ty →
   dftyped W_fm ∅ (Γnew fm_L) (nones n) F (EForce e)
-    (TLolli (UPt ((pvar 0)·1)) LNone None (TProd (TSess SEnd (pvar 0) None None) (TSess SEnd ((pvar 0)·1) None None)) TUnit None).
+    (TLolli (UPt ((pvar 0)·1)) LNone None (TProd (TSess SEnd (pvar 0) None tinf) (TSess SEnd ((pvar 0)·1) None tinf)) TUnit None).
 Proof.
   intros H.
   assert (sinst_ty (slist []) (ty_inst fm_xs
             (TLolli (UPt (pvar 1)) LNone None fm_T TUnit None)) =
-    TLolli (UPt ((pvar 0)·1)) LNone None (TProd (TSess SEnd (pvar 0) None None) (TSess SEnd ((pvar 0)·1) None None)) TUnit None) as <-.
+    TLolli (UPt ((pvar 0)·1)) LNone None (TProd (TSess SEnd (pvar 0) None tinf) (TSess SEnd ((pvar 0)·1) None tinf)) TUnit None) as <-.
   { rewrite sinst_nil. reflexivity. }
   eapply d_force with (ub := None) (c := None) (C := fm_C);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|exact H].
@@ -199,7 +199,7 @@ Proof.
   - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
     + eapply d_var'; [reflexivity|]. spare_tac.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fm_typed : typed W_fm None ∅ hc_empty [] (∅, None) fm_main TUnit None.

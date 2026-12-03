@@ -13,7 +13,7 @@
 From GV Require Export compat.Rename relation.MRename.
 
 Section ren_ind.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition merel_ren (X : merel) : Prop :=
     ∀ W Ψ T F d e h, kinj h Ψ → X W Ψ T F d e → X W (mren h Ψ) T F d (emap h e).
@@ -166,10 +166,10 @@ Section ren_ind.
       rewrite (tstep_emap_back h h' e _ x _ e0 Hst He0 I Hl (Hee h' Hext)).
       destruct (H6 _ _ _ He0) as (S0' & x0' & fm' & m'' & U' & S' & A1' & A2'' & _ & A3').
       rewrite A1 in A1'. injection A1' as <- <- <-. rewrite A2 in A2''. injection A2'' as <- <- <-.
-      assert (Em κ cm j W1 (<[o := ((S, x0⁺), (fm.2, fm.2))]> (mtick Ψ) ∪ Ψ0) T0 F (ftick d) e0) as HE0
+      assert (Em κ cm j W1 (<[o := ((S, x0⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψ0) T0 F (ftick d) e0) as HE0
         by (apply A3'; [exact Hj|done|done]).
       rewrite <-insert_union_l in HE0.
-      assert (kinj h' (<[o := ((S, x0⁺), (fm.2, fm.2))]> (mtick Ψ ∪ Ψ0))) as Hk2.
+      assert (kinj h' (<[o := ((S, x0⁺), (fm.2.1, fm.2))]> (mtick Ψ ∪ Ψ0))) as Hk2.
       { eapply kinj_mono; [|exact Hk']. rewrite dom_insert_L, !dom_union_L, dom_mtick. set_solver. }
       pose proof (Em_rename κ cm j W1 _ T0 F _ e0 h' Hk2 HE0) as HR.
       assert (kinj h' (mtick Ψ ∪ Ψ0)) as Hk3.

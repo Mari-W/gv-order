@@ -22,7 +22,9 @@ From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair.
+From GV Require Import examples.NMonoPos.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
+From GV Require Import static.Embed.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -45,6 +47,9 @@ Print Assumptions d_conv.
 Print Assumptions dftyped_typed.
 Print Assumptions typed_dftyped.
 Print Assumptions conservative.
+(** static/Embed.v *)
+Print Assumptions ntyped_typed.
+Print Assumptions nptyped_ptyped.
 (** static/Constants.v *)
 Print Assumptions k_send_df.
 Print Assumptions k_recv_df.
@@ -165,6 +170,11 @@ Print Assumptions lk_new.
 Print Assumptions lk_typed.
 Print Assumptions lk_closed_typed.
 Print Assumptions lk_closed_lock_free.
+(** examples/NMonoPos.v: the composite of NMono accepted with bounds per end *)
+Print Assumptions examples.NMonoPos.nm_link_typed.
+Print Assumptions examples.NMonoPos.nm_close_typed.
+Print Assumptions examples.NMonoPos.nm_compose_typed.
+Print Assumptions examples.NMonoPos.nm_compose_sem.
 (** soup/SoupRun.v *)
 Print Assumptions lfsoup_step.
 (** soup/SoupTau.v *)

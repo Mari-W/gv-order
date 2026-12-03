@@ -62,11 +62,11 @@ Proof. intros H. specialize (H 2). vm_compute in H. destruct H as (_ & _ & H). d
 
 (** E-Chan and E-Sub type c at s1, the instance at [ss_t] of that
     derivation has no typing. *)
-Theorem typed_sinst_false W N Γ F o x a :
+Theorem typed_sinst_false W N Γ F o x a u :
   sinsts N [ss_t] ∧
-  typed W N {[o := TE ss_s0 x a a]} Γ [] F (Chan o) (TSess ss_s1 x a a) (Some 0) ∧
-  ¬ typed W N {[o := TE (sinst (slist [ss_t]) ss_s0) x a a]} Γ [] F (Chan o)
-      (sinst_ty (slist [ss_t]) (TSess ss_s1 x a a)) (Some 0).
+  typed W N {[o := TE ss_s0 x a (a, u)]} Γ [] F (Chan o) (TSess ss_s1 x a (a, u)) (Some 0) ∧
+  ¬ typed W N {[o := TE (sinst (slist [ss_t]) ss_s0) x a (a, u)]} Γ [] F (Chan o)
+      (sinst_ty (slist [ss_t]) (TSess ss_s1 x a (a, u))) (Some 0).
 Proof.
   split_and!.
   - apply ss_t_sinsts.

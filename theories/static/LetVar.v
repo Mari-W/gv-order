@@ -166,7 +166,7 @@ Qed.
     whatever E-Open does to T1 and T2. *)
 
 Section cont.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Lemma inv_cont Θ Γ T2 T1 Δc F T c :
     typed W N Θ Γ (Some T2 :: Some T1 :: Δc) F (LetU (Var 0) (Var 1)) T c →

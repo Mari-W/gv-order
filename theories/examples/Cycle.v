@@ -74,7 +74,7 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. apply cy_law1.
     + eapply d_close with (S0 := SEnd) (x := (pvar 0)·0); [done|apply ub_below_empty|].
       eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem cy_typed : typed W_cy None ∅ hc_empty [] (∅, None) cy_main TUnit None.

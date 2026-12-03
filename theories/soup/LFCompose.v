@@ -1,15 +1,15 @@
 (** * The lock-free judgment and its composition rules (P_Ξ)
 
-    [lf_semx N η R Σ p T]: a lifting q of p and held ends Ξ whose
-    interface is Σ at the tickets of η are in P at mode [Some N] at every
-    level, at the ranked world R. [lf_sems N η W] reads it at every ranked
+    [lf_semx η R Σ p T]: a lifting q of p and held ends Ξ whose
+    interface is Σ at the tickets of η are in P at mode [Some (Some tt)] at every
+    level, at the ranked world R. [lf_sems η W] reads it at every ranked
     world that models the static world W. Its rules:
 
-      lf_p_term    : the premises of P-Term at Some N, pfree Σ, a thread in E
-                     ⟹ lf_sems N η W Σ (C0, {t}) T
-      lf_p_connect : lf_sems N η W1 (Σ1 ∪ ΣC) p1 T, lf_sems N η W2 (Σ2 ∪ Σ̄C) p2 ∗,
+      lf_p_term    : the premises of P-Term, pfree Σ, a thread in E
+                     ⟹ lf_sems η W Σ (C0, {t}) T
+      lf_p_connect : lf_sems η W1 (Σ1 ∪ ΣC) p1 T, lf_sems η W2 (Σ2 ∪ Σ̄C) p2 ∗,
                      the channel and ticket premises of P-Connect
-                     ⟹ lf_sems N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (p1 ∥ p2) T
+                     ⟹ lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (p1 ∥ p2) T
 
     P-Term is [pm_term_lf] (compat/PTermLF5.v), P-Connect is [sem_pm_connect]
     (compat/ConnectP.v) on the union of the held ends, both components read
@@ -29,26 +29,26 @@ From GV Require Import compat.Conv static.FundamentalProc.
 
 (** ** Liftings at an interface *)
 
-Lemma soup_lift1 N η W Σ T a q n :
-  SoupK N η W n Σ T a → erase q = erase (s_q a) →
-  ∃ a', s_q a' = q ∧ s_W a' = s_W a ∧ SoupK N η W n Σ T a'.
+Lemma soup_lift1 η W Σ T a q n :
+  SoupK η W n Σ T a → erase q = erase (s_q a) →
+  ∃ a', s_q a' = q ∧ s_W a' = s_W a ∧ SoupK η W n Σ T a'.
 Proof.
   destruct a as [[C1 M1] K Wa], q as [C2 M2]. intros Hs Hq. unfold erase in Hq. simpl in Hq.
   injection Hq as -> HM. destruct (relabel_map M1 M2 (eq_sym HM)) as (f & g & H1 & H2).
   exists (LFState (C1, M2) (krelabel f K) Wa). split; [done|]. split; [done|].
   destruct Hs as (HW & A & U & Hsi). split; [done|]. exists A, (U ∘ g).
-  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
+  exact (soup_relabel _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
 Qed.
 
-Lemma soup_lift N η W Σ T a q :
-  (∀ n, SoupK N η W n Σ T a) → erase q = erase (s_q a) →
-  ∃ a', s_q a' = q ∧ ∀ n, SoupK N η W n Σ T a'.
+Lemma soup_lift η W Σ T a q :
+  (∀ n, SoupK η W n Σ T a) → erase q = erase (s_q a) →
+  ∃ a', s_q a' = q ∧ ∀ n, SoupK η W n Σ T a'.
 Proof.
   destruct a as [[C1 M1] K Wa], q as [C2 M2]. intros Hs Hq. unfold erase in Hq. simpl in Hq.
   injection Hq as -> HM. destruct (relabel_map M1 M2 (eq_sym HM)) as (f & g & H1 & H2).
   exists (LFState (C1, M2) (krelabel f K) Wa). split; [done|]. intros n.
   destruct (Hs n) as (HW & A & U & Hsi). split; [done|]. exists A, (U ∘ g).
-  exact (soup_relabel _ _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
+  exact (soup_relabel _ _ _ _ _ _ M1 M2 _ _ _ _ _ f g H1 H2 Hsi).
 Qed.
 
 (** Thread identifiers shifted by k. *)
@@ -82,14 +82,14 @@ Qed.
 
 (** ** P-Connect and P-Join *)
 
-Theorem lf_soup_connect N η W Σ1 Σ2 ΣC C1 C2 E1 E2 T :
-  lf_semk N η W (Σ1 ∪ ΣC) (C1, E1) T →
-  (∀ W', wext W W' → lf_semk N η W' (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit) →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+Theorem lf_soup_connect η W Σ1 Σ2 ΣC C1 C2 E1 E2 T :
+  lf_semk η W (Σ1 ∪ ΣC) (C1, E1) T →
+  (∀ W', wext W W' → lf_semk η W' (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit) →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → edual o ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  lf_semk N η W (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+  lf_semk η W (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 Proof.
   intros Hl1 Hl2 Hts Hf H12 H1C H2C HC HC1 HC2 n.
   destruct (Hl1 n) as ([[C1' M1] K1 V1] & He1 & Hs1).
@@ -98,7 +98,7 @@ Proof.
   set (k := S (max_list (elements (dom M1)))).
   destruct (Hl2 V1 HV1 n) as ([[C2' M2'] K2' V2] & He2 & Hs2).
   unfold erase in He2. simpl in He2. injection He2 as -> <-.
-  destruct (soup_lift1 N η V1 _ TUnit _ (C2, tshift k M2') n Hs2) as ([[C2'' M2] K2 V2'] & Hq & HWq & Hs2');
+  destruct (soup_lift1 η V1 _ TUnit _ (C2, tshift k M2') n Hs2) as ([[C2'' M2] K2 V2'] & Hq & HWq & Hs2');
     [unfold erase; simpl; by rewrite soup_tshift|].
   simpl in Hq, HWq. injection Hq as -> ->. subst V2'.
   destruct Hs2' as (HV2 & A2 & U2 & H2). simpl in HV2, H2.
@@ -108,7 +108,7 @@ Proof.
   exists (LFState (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ tshift k M2') (K1 ∪ K2) V2). split.
   - unfold erase. simpl. by rewrite soup_union_c, soup_tshift.
   - split; [simpl; by eapply wext_trans|]. eexists _, _.
-    eapply soup_connect; [exact (soup_invk_mono _ _ _ _ _ _ _ _ _ _ HV2 H1)|exact H2|exact Hts|done..].
+    eapply soup_connect; [exact (soup_invk_mono _ _ _ _ _ _ _ _ _ HV2 H1)|exact H2|exact Hts|done..].
 Qed.
 
 
@@ -126,13 +126,13 @@ Qed.
 
 (** ** P-Term *)
 
-Theorem lf_soup_term N η W Σ ΘB C0 t T :
+Theorem lf_soup_term η W Σ ΘB C0 t T :
   tfree T → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
-  (∀ n, Em live (Some (Some N)) n W (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
-  lf_semk N η W Σ (C0, {[+ t +]}) T.
+  (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
+  (∀ n, Em live (Some (Some tt)) n W (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
+  lf_semk η W Σ (C0, {[+ t +]}) T.
 Proof.
   intros Hp HB HΣ Htk Hd He n. exists (LFState (C0, {[0 := t]}) (kterm (tenv_ofk η Σ ∪ ΘB)) W).
   split.
@@ -143,27 +143,27 @@ Qed.
 
 (** ** The judgment: P_Ξ at a ranked world
 
-    [lf_semx N η R Σ p T]: a lifting q of p and held ends Ξ whose
+    [lf_semx η R Σ p T]: a lifting q of p and held ends Ξ whose
     interface is Σ at the tickets of η, in P at mode [Some N] at every
-    level. [lf_sems N η W] reads it at every ranked world that models the
+    level. [lf_sems η W] reads it at every ranked world that models the
     static world W. The soup (soup/Soup.v) is no longer the judgment; it
     stays the engine of the closed results of soup/LFAdequacy.v. *)
-Definition lf_semx (N : nat) (η : iann) (R : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
-  ∃ q Ξ, erase q = p ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some N)) n R Ξ T q.
+Definition lf_semx (η : iann) (R : world) (Σ : senv) (p : proc) (T : ty) : Prop :=
+  ∃ q Ξ, erase q = p ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some tt)) n R Ξ T q.
 
-Definition lf_sems (N : nat) (η : iann) (W : sworld) (Σ : senv) (p : proc) (T : ty) : Prop :=
-  ∀ R, wmodels R W → wranked R → lf_semx N η R Σ p T.
+Definition lf_sems (η : iann) (W : sworld) (Σ : senv) (p : proc) (T : ty) : Prop :=
+  ∀ R, wmodels R W → wranked R → lf_semx η R Σ p T.
 
 Lemma lookup_tkmenv_ofk η Σ o :
-  tkmenv (tenv_ofk η Σ) !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> Σ !! o.
+  tkmenv (tenv_ofk η Σ) !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> Σ !! o.
 Proof. unfold tkmenv. rewrite lookup_fmap, lookup_tenv_ofk. by destruct (Σ !! o) as [[S x]|]. Qed.
 
 Lemma mproj_tkmenv_ofk η Σ : mproj (tkmenv (tenv_ofk η Σ)) = Σ.
 Proof. apply map_eq. intros o. rewrite lookup_mproj, lookup_tkmenv_ofk. by destruct (Σ !! o). Qed.
 
-Lemma Pm_hok N n R Ξ T q : olt ozero n → Pm live (Some (Some N)) n R Ξ T q → Relation.hok (Some N) T q Ξ.
+Lemma Pm_hok n R Ξ T q : olt ozero n → Pm live (Some (Some tt)) n R Ξ T q → Relation.hok T q Ξ.
 Proof.
-  intros Hn HP. destruct (Pm_clauses live (Some (Some N)) n R Ξ T q Hn HP R (wext_refl R)) as (_ & _ & H & _).
+  intros Hn HP. destruct (Pm_clauses live (Some (Some tt)) n R Ξ T q Hn HP R (wext_refl R)) as (_ & _ & H & _).
   exact H.
 Qed.
 
@@ -177,7 +177,7 @@ Proof.
 Qed.
 
 Section connect.
-  Context (N : nat) (η : iann) (Σ1 Σ2 ΣC : senv) (q1 q2 : config) (Ξ1 Ξ2 : held).
+  Context (η : iann) (Σ1 Σ2 ΣC : senv) (q1 q2 : config) (Ξ1 Ξ2 : held).
   Context (E1 : hifc q1.1 Ξ1 = tkmenv (tenv_ofk η (Σ1 ∪ ΣC))).
   Context (E2 : hifc q2.1 Ξ2 = tkmenv (tenv_ofk η (Σ2 ∪ senv_dual ΣC))).
   Context (Hd : dom Ξ1 ## dom Ξ2).
@@ -185,10 +185,10 @@ Section connect.
   Context (HC : q1.1 ## q2.1) (HC1 : q1.1 ## chans_of Σ2 ∪ chans_of ΣC) (HC2 : q2.1 ## chans_of Σ1 ∪ chans_of ΣC).
   Context (HD1 : q1.1 ## chans_of Σ1) (HD2 : q2.1 ## chans_of Σ2).
 
-  Local Lemma ifc1 o : ech o ∉ q1.1 → Relation.hview Ξ1 !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> (Σ1 ∪ ΣC) !! o.
+  Local Lemma ifc1 o : ech o ∉ q1.1 → Relation.hview Ξ1 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ1 ∪ ΣC) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q1.1) by done. rewrite E1. apply lookup_tkmenv_ofk. Qed.
   Local Lemma ifc2 o : ech o ∉ q2.1 →
-    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> (Σ2 ∪ senv_dual ΣC) !! o.
+    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ2 ∪ senv_dual ΣC) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q2.1) by done. rewrite E2. apply lookup_tkmenv_ofk. Qed.
 
   Local Lemma dchC o : o ∈ dom (senv_dual ΣC) → ech o ∈ chans_of ΣC.
@@ -223,8 +223,8 @@ Section connect.
       + simpl in I1, I2 |- *. destruct (Σ1 !! o); [done|]. by destruct (Σ2 !! o).
   Qed.
 
-  Lemma comp_hcut : (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
-    hcut (Some N) (chans_of ΣC) Ξ1 Ξ2.
+  Lemma comp_hcut : (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
+    hcut (chans_of ΣC) Ξ1 Ξ2.
   Proof.
     intros Hts o he he' Ho L1 L2.
     assert (ech o ∉ q1.1) as N1 by (clear -Ho HC1; set_solver).
@@ -248,13 +248,13 @@ End connect.
 (** The rule P-Connect on P_Ξ: both components read at the one ranked
     world R, the threads of the second shifted past those of the first,
     the held ends united ([sem_pm_connect], compat/ConnectP.v). *)
-Theorem lf_p_connect N η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
-  lf_sems N η W1 (Σ1 ∪ ΣC) (C1, E1) T → lf_sems N η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+Theorem lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
+  lf_sems η W1 (Σ1 ∪ ΣC) (C1, E1) T → lf_sems η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  lf_sems N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+  lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 Proof.
   intros H1 H2 Hts Hf H12 H1C H2C HC HC1 HC2 R HR Hr.
   destruct (H1 R ltac:(by eapply wmodels_ext; [apply swext_join_l|]) Hr) as ([C1' M1] & Ξ1 & Eq1 & EI1 & HP1).
@@ -264,11 +264,11 @@ Proof.
   assert (M1 ##ₘ tshift k M2) as HM.
   { apply tshift_disj. intros t Ht. subst k. apply Nat.lt_succ_r, max_list_elem_of_le. by apply elem_of_elements. }
   set (Ξ2' := hrelabel (λ t, t + k) Ξ2).
-  assert (∀ n, Pm live (Some (Some N)) n R Ξ2' TUnit (C2, tshift k M2)) as HP2'.
-  { intros n. exact (Pm_relabel live (Some (Some N)) n R Ξ2 TUnit C2 M2 (tshift k M2) _ _ (rlb_tshift k M2) (HP2 n)). }
+  assert (∀ n, Pm live (Some (Some tt)) n R Ξ2' TUnit (C2, tshift k M2)) as HP2'.
+  { intros n. exact (Pm_relabel live (Some (Some tt)) n R Ξ2 TUnit C2 M2 (tshift k M2) _ _ (rlb_tshift k M2) (HP2 n)). }
   assert (hifc C2 Ξ2' = tkmenv (tenv_ofk η (Σ2 ∪ senv_dual ΣC))) as EI2' by (unfold Ξ2'; by rewrite hifc_hrelabel).
-  pose proof (Pm_hok N (osucc ozero) R Ξ1 T (C1, M1) (olt_succ ozero) (HP1 _)) as Hk1.
-  pose proof (Pm_hok N (osucc ozero) R Ξ2' TUnit (C2, tshift k M2) (olt_succ ozero) (HP2' _)) as Hk2.
+  pose proof (Pm_hok (osucc ozero) R Ξ1 T (C1, M1) (olt_succ ozero) (HP1 _)) as Hk1.
+  pose proof (Pm_hok (osucc ozero) R Ξ2' TUnit (C2, tshift k M2) (olt_succ ozero) (HP2' _)) as Hk2.
   assert (mproj (hifc C1 Ξ1) = Σ1 ∪ ΣC) as P1 by (by rewrite EI1, mproj_tkmenv_ofk).
   assert (mproj (hifc C2 Ξ2') = Σ2 ∪ senv_dual ΣC) as P2 by (by rewrite EI2', mproj_tkmenv_ofk).
   assert (dchC : ∀ o, o ∈ dom (senv_dual ΣC) → edual o ∈ dom ΣC).
@@ -291,16 +291,16 @@ Proof.
   { pose proof (hifc_chans C1 Ξ1) as Z. rewrite P1, chans_of_union in Z. clear -Z. set_solver. }
   assert (C2 ## chans_of Σ2) as HD2.
   { pose proof (hifc_chans C2 Ξ2') as Z. rewrite P2, chans_of_union in Z. clear -Z. set_solver. }
-  assert (hconn (Some (Some N)) Ξ1 (C1, M1) Ξ2' (C2, tshift k M2) Σ1 ΣC Σ2 (senv_dual ΣC)) as Hm.
+  assert (hconn (Some (Some tt)) Ξ1 (C1, M1) Ξ2' (C2, tshift k M2) Σ1 ΣC Σ2 (senv_dual ΣC)) as Hm.
   { split_and!; [done|done|done| |].
     - apply conn_of; [rewrite <-P1; exact (hk_ifc Hk1)|rewrite <-P2; exact (hk_ifc Hk2)
         |rewrite <-P1; apply hifc_chans|rewrite <-P2; apply hifc_chans|done..].
     - apply cnt_intro. intros N' E. injection E as <-.
-      eapply (comp_hcut N η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption. }
+      eapply (comp_hcut η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption. }
   exists (qconn (C1, M1) (C2, tshift k M2) (chans_of ΣC)), (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2')). split_and!.
   - unfold erase, qconn. simpl. by rewrite soup_union_c, soup_tshift by done.
   - unfold qconn. simpl. rewrite hifc_hforget; [|clear; set_solver]. eapply (comp_ifc η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption.
-  - intros n. exact (sem_pm_connect live (Some (Some N)) n R Ξ1 Ξ2' _ _ Σ1 ΣC Σ2 (senv_dual ΣC) T (hk_tfree Hk1) (HP1 n) (HP2' n) Hm).
+  - intros n. exact (sem_pm_connect live (Some (Some tt)) n R Ξ1 Ξ2' _ _ Σ1 ΣC Σ2 (senv_dual ΣC) T (hk_tfree Hk1) (HP1 n) (HP2' n) Hm).
 Qed.
 
 (** ** P-Term *)
@@ -308,35 +308,35 @@ Qed.
 (** The rule P-Term, given the thread in the one relation at mode
     [Some N] at its tickets, at every ranked world R that models the
     static world W and every level ([pm_term_lf], compat/PTermLF5.v). *)
-Theorem lf_p_term_gen W N η Σ ΘB C0 t T :
+Theorem lf_p_term_gen W η Σ ΘB C0 t T :
   tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
+  (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
   (∀ R, wmodels R W → wranked R → ∀ n,
-     Em live (Some (Some N)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
-  lf_sems N η W Σ (C0, {[+ t +]}) T.
+     Em live (Some (Some tt)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
+  lf_sems η W Σ (C0, {[+ t +]}) T.
 Proof.
   intros Hp Hf HB HΣ Htk Hd Hth R HR Hr.
-  exact (pm_term_lf N η R Σ ΘB C0 t T Hp Hf HB HΣ Htk Hd (Hth R HR Hr)).
+  exact (pm_term_lf η R Σ ΘB C0 t T Hp Hf HB HΣ Htk Hd (Hth R HR Hr)).
 Qed.
 
 (** The rule P-Term at Some N from the typing derivation: the thread is
     in the one relation at every level of every model of W, every end at
     its tickets ([lf_thread], relation/MFund.v). *)
-Theorem lf_p_term (EM : excluded_middle) W N η Σ ΘB C0 t T c :
+Theorem lf_p_term (EM : excluded_middle) W η Σ ΘB C0 t T c :
   sworld_wf W → tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
-  tenv_ofk η Σ ∪ ΘB ; hc_empty ; [] ⊢^(∅, None) _{W,(Some N)} t : T ▷ c →
-  lf_sems N η W Σ (C0, {[+ t +]}) T.
+  (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
+  tenv_ofk η Σ ∪ ΘB ; hc_empty ; [] ⊢^(∅, None) _{W,(Some tt)} t : T ▷ c →
+  lf_sems η W Σ (C0, {[+ t +]}) T.
 Proof.
   intros HW Hp Hf HB HΣ Htk Hd Hty.
-  apply (lf_p_term_gen W N η Σ ΘB C0 t T); try done.
-  intros R HR _ n. exact (lf_thread EM W R N _ t T c HW Hty HR n).
+  apply (lf_p_term_gen W η Σ ΘB C0 t T); try done.
+  intros R HR _ n. exact (lf_thread EM W R _ t T c HW Hty HR n).
 Qed.
 
 (** ** Adequacy at a static world
@@ -345,21 +345,21 @@ Qed.
     rank function of its order gives the ranked world to start from, and
     P_Ξ at the empty interface gives lock freedom ([plf_adequacy],
     lockfree/PAdequacy.v). *)
-Theorem lf_sems_adequacy (EM : excluded_middle) (FC : functional_choice) N η W p T :
-  sworld_wf W → swf W → lf_sems N η W ∅ p T → lock_free p.
+Theorem lf_sems_adequacy (EM : excluded_middle) (FC : functional_choice) η W p T :
+  sworld_wf W → swf W → lf_sems η W ∅ p T → lock_free p.
 Proof.
   intros Hwf HW Hs. destruct (wmodels_exists W Hwf HW) as (R & Hr & HR).
   destruct (Hs R HR Hr) as (q & Ξ & <- & EI & HP).
-  apply (plf_adequacy EM FC N T R Ξ q Hr); [|exact HP].
+  apply (plf_adequacy EM FC T R Ξ q Hr); [|exact HP].
   rewrite EI. apply map_eq. intros o. rewrite lookup_tkmenv_ofk. by rewrite !lookup_empty.
 Qed.
 
 (** Two closed components over a cut, each at its own static world, are
     lock free when the two worlds are well-founded together at their
     shared constants. *)
-Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) N η W1 W2 ΣC C1 C2 E1 E2 T :
-  lf_sems N η W1 ΣC (C1, E1) T → lf_sems N η W2 (senv_dual ΣC) (C2, E2) TUnit →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) η W1 W2 ΣC C1 C2 E1 E2 T :
+  lf_sems η W1 ΣC (C1, E1) T → lf_sems η W2 (senv_dual ΣC) (C2, E2) TUnit →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   C1 ## C2 → C1 ## chans_of ΣC → C2 ## chans_of ΣC →
   sworld_wf W1 → sworld_wf W2 → swf W1 → swf W2 →
@@ -368,12 +368,12 @@ Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) N η
 Proof.
   intros H1 H2 Hts Hf HC HC1 HC2 Hw1 Hw2 HS1 HS2 HS.
   destruct (join_models W1 W2 Hw1 Hw2 HS1 HS2 HS) as (R & Hr & HR).
-  pose proof (lf_p_connect N η W1 W2 ∅ ∅ ΣC C1 C2 E1 E2 T) as Hc.
+  pose proof (lf_p_connect η W1 W2 ∅ ∅ ΣC C1 C2 E1 E2 T) as Hc.
   assert (chans_of (∅ : senv) = ∅) as E0 by (unfold chans_of; by rewrite dom_empty_L, set_map_empty).
   rewrite E0, !(left_id_L ∅ (∪)) in Hc.
   destruct (Hc H1 H2 Hts ltac:(done) ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) HC ltac:(set_solver) ltac:(set_solver) R HR Hr)
     as (q & Ξ & <- & EI & HP).
-  apply (plf_adequacy EM FC N T R Ξ q Hr); [|exact HP].
+  apply (plf_adequacy EM FC T R Ξ q Hr); [|exact HP].
   rewrite EI. apply map_eq. intros o. rewrite lookup_tkmenv_ofk. by rewrite !lookup_empty.
 Qed.
 
@@ -381,16 +381,16 @@ Qed.
 
     A closed thread of primitive type, typed at a finite N, is
     lock free, under excluded middle and functional choice. *)
-Theorem lf_soundness_source (EM : excluded_middle) (FC : functional_choice) W N t T c :
+Theorem lf_soundness_source (EM : excluded_middle) (FC : functional_choice) W t T c :
   sworld_wf W → swf W → tfree T →
-  ∅ ; hc_empty ; [] ⊢^(∅, None) _{W,(Some N)} t : T ▷ c →
+  ∅ ; hc_empty ; [] ⊢^(∅, None) _{W,(Some tt)} t : T ▷ c →
   lock_free (∅, {[+ t +]}).
 Proof.
   intros Hwf HW Hp Hty.
-  assert (tenv_ofk (khalf (Some N)) ∅ ∪ ∅ = (∅ : tenv)) as E.
+  assert (tenv_ofk (khalf None) ∅ ∪ ∅ = (∅ : tenv)) as E.
   { rewrite map_union_empty. apply map_eq. intros o. by rewrite lookup_tenv_ofk, !lookup_empty. }
   rewrite <-E in Hty.
   assert (∀ o, o ∈ dom (∅ : tenv) ↔ ech o ∈ (∅ : gset chan)) as HB by (intros o; rewrite dom_empty_L; set_solver).
-  apply (lf_sems_adequacy EM FC N (khalf (Some N)) W _ T Hwf HW).
-  exact (lf_p_term EM W N (khalf (Some N)) ∅ ∅ ∅ t T c Hwf Hp pfree_empty HB ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) Hty).
+  apply (lf_sems_adequacy EM FC (khalf None) W _ T Hwf HW).
+  exact (lf_p_term EM W (khalf None) ∅ ∅ ∅ t T c Hwf Hp pfree_empty HB ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) Hty).
 Qed.

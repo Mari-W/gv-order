@@ -45,6 +45,13 @@ Proof. unfold lgt. destruct N; [apply fle_dec|apply _]. Defined.
 Global Instance tsum_ok_dec N m1 m2 : Decision (tsum_ok N m1 m2).
 Proof. unfold tsum_ok. apply fle_dec. Defined.
 
+Global Instance tfin_dec {M : Type} (μ : option M) t : Decision (tfin μ t).
+Proof.
+  unfold tfin. destruct μ as [k|].
+  - destruct t as [[m|] u]; simpl; [left; intros _; by eexists|right; intros H; by destruct (H ltac:(done))].
+  - left. by intros [].
+Defined.
+
 Global Instance idle_dec S : Decision (idle S).
 Proof.
   unfold idle. destruct (unfoldS S); try (right; discriminate). by left.

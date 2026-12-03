@@ -51,7 +51,7 @@ Qed.
 
 (** ** The components of an n-ary composition *)
 
-Inductive pcomps (N : fuel) (η : iann) : list sworld → senv → proc → ty → Prop :=
+Inductive pcomps (N : mode) (η : iann) : list sworld → senv → proc → ty → Prop :=
   | pc_one W Σ p T :
       ptyped N η W Σ p T → pcomps N η [W] Σ p T
   | pc_snoc Ws W Σ1 Σ2 ΣC C1 C2 E1 E2 T :
@@ -59,7 +59,7 @@ Inductive pcomps (N : fuel) (η : iann) : list sworld → senv → proc → ty �
       ptyped N η W (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-      (∀ o, o ∈ dom ΣC → tsum_ok N (η o).2 (η (edual o)).2) →
+      (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
       pcomps N η (Ws ++ [W]) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
 (** The fold. The world of the composite has the constants and the

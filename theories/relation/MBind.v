@@ -100,7 +100,7 @@ Lemma fle_ftick' f f' : fle f f' → fle (ftick f) (ftick f').
 Proof. unfold ftick. destruct f, f'; simpl; lia. Qed.
 
 Section bind.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 
@@ -336,8 +336,8 @@ Section bind.
       exists S0, x, fm, m, U', S. split_and!; [by apply lookup_union_Some_l|done|by apply Hact|].
       intros j Ψin Hj Hdin Hw.
       apply map_disjoint_union_l in Hdin as [Hd1 Hd2].
-      assert (<[o:=((S, x⁺), (fm.2, fm.2))]> (mtick (Ψ1 ∪ Ψ2)) ∪ Ψin =
-              (<[o:=((S, x⁺), (fm.2, fm.2))]> (mtick Ψ1) ∪ Ψin) ∪ mtick Ψ2) as ->.
+      assert (<[o:=((S, x⁺), (fm.2.1, fm.2))]> (mtick (Ψ1 ∪ Ψ2)) ∪ Ψin =
+              (<[o:=((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ1) ∪ Ψin) ∪ mtick Ψ2) as ->.
       { rewrite mtick_union, insert_union_l, <-!map_union_assoc. f_equal. apply map_union_comm.
         apply map_disjoint_dom. rewrite dom_mtick. apply map_disjoint_dom. by symmetry. }
       eapply (IHn j (c_take_lt κ n j Hj)); [done| |exact Ht1|exact Ht2| |].

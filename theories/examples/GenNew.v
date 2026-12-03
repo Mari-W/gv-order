@@ -207,7 +207,7 @@ Proof.
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. old_fact (FLt ρ0 (ρ0·0)‾). }
   eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [done|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem tu_deadlock_free : deadlock_free (∅, {[+ tu_main +]}).
@@ -346,7 +346,7 @@ Proof.
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. new_fact (FLt (pvar 0) (pvar 1)‾). }
   eapply d_close with (S0 := SEnd) (x := pvar 1); [done|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem te_deadlock_free : deadlock_free (∅, {[+ te_main +]}).

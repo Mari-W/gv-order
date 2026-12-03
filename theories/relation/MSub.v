@@ -42,7 +42,7 @@ Proof. apply map_eq. intros o. unfold mproj, mfsub. rewrite !lookup_fmap. by des
 Lemma mpen_mfsub c Ψ : mpen (mfsub c Ψ) = mpen Ψ.
 Proof. apply map_eq. intros o. unfold mpen, mfsub. rewrite !lookup_fmap. by destruct (Ψ !! o) as [[]|]. Qed.
 
-Lemma lookup_mctr_mfsub c Ψ o : mctr (mfsub c Ψ) !! o = (λ p : fuel * fuel, (fsub p.1 c, p.2)) <$> mctr Ψ !! o.
+Lemma lookup_mctr_mfsub c Ψ o : mctr (mfsub c Ψ) !! o = (λ p : fuel * tix, (fsub p.1 c, p.2)) <$> mctr Ψ !! o.
 Proof. unfold mctr, mfsub. rewrite !lookup_fmap. by destruct (Ψ !! o) as [[]|]. Qed.
 
 Lemma mdisj_mfsub c Ψ1 Ψ2 : mfsub c Ψ1 ##ₘ mfsub c Ψ2 ↔ Ψ1 ##ₘ Ψ2.
@@ -52,7 +52,7 @@ Proof. by rewrite !map_disjoint_dom, !dom_mfsub. Qed.
 (** ** E reads its result type only through V *)
 
 Section ty_mono.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
 
   (** A type without ends holds no end. *)
@@ -132,7 +132,7 @@ End ty_mono.
 (** ** Types at mode Some N *)
 
 Section some.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

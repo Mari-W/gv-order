@@ -34,14 +34,14 @@ Lemma off_inv (q : config) i σ q' : istep q (EvOffer i σ) q' →
 Proof. intros H. inversion H; subst. simpl. eauto 10. Qed.
 
 (** An offer on ends outside K keeps the entries of K. *)
-Lemma off_shD N C i σ (Ξ Ξ' : held) (K : gset chan) : hnext N C (EvOffer i σ) Ξ Ξ' →
+Lemma off_shD C i σ (Ξ Ξ' : held) (K : gset chan) : hnext C (EvOffer i σ) Ξ Ξ' →
   (∀ o, o ∈ sends σ → ech o ∉ K) → (∀ o, ech o ∈ K → ech o ∉ C) → hshD id K Ξ Ξ'.
 Proof.
   intros (Ξ0 & Hnx & Hg) HK HKC. simpl in Hg. apply hghost_empty in Hg as ->.
   destruct σ as [o w|o w|o|o b|o b|os]; simpl in Hnx, HK.
   - destruct Hnx as (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & _ & _ & _ & Hl & Hq & ->).
     apply hshD_insert; [simpl; apply HK; clear; set_solver|]. apply hshD_filter.
-    eapply hshD_trans; [by eapply hshD_hlow|]. apply (hshD_hopen _ _ N C w); [|exact Hq].
+    eapply hshD_trans; [by eapply hshD_hlow|]. apply (hshD_hopen _ _ C w); [|exact Hq].
     intros k Hk. unfold id in Hk. by apply HKC.
   - done.
   - destruct Hnx as (Ξ1 & _ & Hl & ->). apply hshD_delete. by eapply hshD_hlow.
@@ -54,8 +54,8 @@ Qed.
 
 (** An offer of a side commutes with forgetting the cut channels K: a
     close, a choice and a link act on ends off K. *)
-Lemma hstep_forget_off N C K i σ (X X' : held) : K ## C → (∀ o, o ∈ sends σ → ech o ∉ K) →
-  (∀ o w, σ ≠ SSend o w) → hstep N C (EvOffer i σ) X X' → hstep N (C ∪ K) (EvOffer i σ) (hforget K X) (hforget K X').
+Lemma hstep_forget_off C K i σ (X X' : held) : K ## C → (∀ o, o ∈ sends σ → ech o ∉ K) →
+  (∀ o w, σ ≠ SSend o w) → hstep C (EvOffer i σ) X X' → hstep (C ∪ K) (EvOffer i σ) (hforget K X) (hforget K X').
 Proof.
   intros HK Hoff Hno Hs.
   assert (∀ o he, ech o ∉ K → X !! o = Some he → hforget K X !! o = Some he) as Hl.
@@ -79,11 +79,11 @@ Qed.
 (** An offered send of a side over the forgotten cut channels K. A sent
     cut end leaves K: the staying dual end on the other side takes its own
     protocol again, or enters again idle when the cut pair was idle. *)
-Lemma hstep_forget_send N C K i o w (X X' : held) : K ## C → ech o ∉ K →
+Lemma hstep_forget_send C K i o w (X X' : held) : K ## C → ech o ∉ K →
   (∀ e he, X !! e = Some he → ech e ∈ K → ech e ∈ fchans w → e ∉ fends w →
-     fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N) →
-  hstep N C (EvOffer i (SSend o w)) X X' →
-  hstep N (C ∪ K) (EvOffer i (SSend o w)) (hforget K X) (hforget (K ∖ fchans w) X').
+     fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) →
+  hstep C (EvOffer i (SSend o w)) X X' →
+  hstep (C ∪ K) (EvOffer i (SSend o w)) (hforget K X) (hforget (K ∖ fchans w) X').
 Proof.
   intros HK Ho Hst Hs. simpl in Hs |- *.
   destruct Hs as (S0 & x & a & m & ξ & U & S & X1 & X2 & E & Uf & Hw & Hl & [Ho1 Ho2] & ->).
@@ -149,22 +149,22 @@ Qed.
 
 (** The same two lemmas from a configuration without restricted channels:
     the update of an offer on the forgotten held ends. *)
-Lemma hnext_off_forget N C i σ (X X' : held) : (∀ o, o ∈ sends σ → ech o ∉ C) → (∀ o w, σ ≠ SSend o w) →
-  hstep N ∅ (EvOffer i σ) X X' → hnext N C (EvOffer i σ) (hforget C X) (hforget C X').
+Lemma hnext_off_forget C i σ (X X' : held) : (∀ o, o ∈ sends σ → ech o ∉ C) → (∀ o w, σ ≠ SSend o w) →
+  hstep ∅ (EvOffer i σ) X X' → hnext C (EvOffer i σ) (hforget C X) (hforget C X').
 Proof.
   intros Hoff Hno Hs. exists (hforget C X'). split; [|simpl; apply hghost_refl].
-  pose proof (hstep_forget_off N ∅ C i σ X X' ltac:(set_solver) Hoff Hno Hs) as H.
+  pose proof (hstep_forget_off ∅ C i σ X X' ltac:(set_solver) Hoff Hno Hs) as H.
   by rewrite (left_id_L ∅ (∪)) in H.
 Qed.
 
-Lemma hnext_send_forget N C i o w (X X' : held) : ech o ∉ C →
+Lemma hnext_send_forget C i o w (X X' : held) : ech o ∉ C →
   (∀ e he, X !! e = Some he → ech e ∈ C → ech e ∈ fchans w → e ∉ fends w →
-     fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N) →
-  hstep N ∅ (EvOffer i (SSend o w)) X X' →
-  hnext N C (EvOffer i (SSend o w)) (hforget C X) (hforget (C ∖ fchans w) X').
+     fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) →
+  hstep ∅ (EvOffer i (SSend o w)) X X' →
+  hnext C (EvOffer i (SSend o w)) (hforget C X) (hforget (C ∖ fchans w) X').
 Proof.
   intros Ho Hc Hs. exists (hforget (C ∖ fchans w) X'). split; [|simpl; apply hghost_refl].
-  pose proof (hstep_forget_send N ∅ C i o w X X' ltac:(set_solver) Ho Hc Hs) as H.
+  pose proof (hstep_forget_send ∅ C i o w X X' ltac:(set_solver) Ho Hc Hs) as H.
   by rewrite (left_id_L ∅ (∪)) in H.
 Qed.
 
@@ -252,12 +252,12 @@ Qed.
 
 Section offers.
   #[local] Set Default Proof Using "All".
-  Context (κ : ctable) (cm : option fuel) (n : Ix) (W1 : world) (T TA TB : ty) (X : mprel).
+  Context (κ : ctable) (cm : option mode) (n : Ix) (W1 : world) (T TA TB : ty) (X : mprel).
   Context (ΞA ΞB : held) (ΣA ΣCA ΣB ΣDB : senv) (qA qB : config).
   Context (Hn : olt ozero n) (HTA : tfree TA).
   Context (HA : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W1 ΞA TA qA).
   Context (Hm : hconn cm ΞA qA ΞB qB ΣA ΣCA ΣB ΣDB).
-  Context (hokB : ∀ N, cm = Some N → hok N TB qB ΞB).
+  Context (hokB : ∀ N, cm = Some N → hok TB qB ΞB).
   Context (Comp : ∀ c ΞA' qA' ΣA' ΣCA' ΣB' ΣDB', mat_cost_P n c (Pm κ cm) X W1 ΞA' TA qA' →
      hconn cm ΞA' qA' ΞB qB ΣA' ΣCA' ΣB' ΣDB' →
      mat_cost_P n c (Pm κ cm) (Pm κ cm n) W1 (hforget (chans_of ΣCA') (ΞA' ∪ ΞB)) T (qconn qA' qB (chans_of ΣCA'))).
@@ -281,9 +281,9 @@ Section offers.
   Proof. exact (hc_iface _ _ _ _ _ _ _ _ _ Hm). Qed.
   Local Lemma Ecf : mproj (hifc qc.1 (hforget K (ΞA ∪ ΞB))) = ΣA ∪ ΣB.
   Proof. exact (hc_iface_f _ _ _ _ _ _ _ _ _ Hm). Qed.
-  Local Lemma hcutA N : cm = Some N → hcut N K ΞA ΞB.
+  Local Lemma hcutA N : cm = Some N → hcut K ΞA ΞB.
   Proof. intros Hcm. pose proof (hc_cut _ _ _ _ _ _ _ _ _ Hm) as H. by rewrite Hcm in H. Qed.
-  Local Lemma hokA N : cm = Some N → hok N TA qA ΞA.
+  Local Lemma hokA N : cm = Some N → hok TA qA ΞA.
   Proof. intros Hcm. pose proof HA as (_ & _ & H & _). by rewrite Hcm in H. Qed.
 
   (** The other side's entries have other holders. *)
@@ -369,12 +369,12 @@ Section offers.
 
   (** An offer of side A is an offer of the composite: frame side B, then
       forget the cut channels; a sent cut channel leaves the cut. *)
-  Local Lemma offB N i σ ΞA' : cm = Some N → i ∈ dom qA.2 → subjs σ ## qc.1 → hnext N qA.1 (EvOffer i σ) ΞA ΞA' →
-    hnext N qc.1 (EvOffer i σ) (hforget K (ΞA ∪ ΞB)) (hforget (K ∖ sentc σ) (ΞA' ∪ ΞB)).
+  Local Lemma offB N i σ ΞA' : cm = Some N → i ∈ dom qA.2 → subjs σ ## qc.1 → hnext qA.1 (EvOffer i σ) ΞA ΞA' →
+    hnext qc.1 (EvOffer i σ) (hforget K (ΞA ∪ ΞB)) (hforget (K ∖ sentc σ) (ΞA' ∪ ΞB)).
   Proof.
     intros Hcm Hi Hs (Ξ0 & Hst & Hg). simpl in Hg. apply hghost_empty in Hg as <-.
-    assert (hstep N (qA.1 ∪ qB.1) (EvOffer i σ) (ΞA ∪ ΞB) (ΞA' ∪ ΞB)) as Hf.
-    { apply (hstep_frame N qA.1); [clear; set_solver|done|exact Hdis|exact (othB N i Hcm Hi)| |intros; discriminate].
+    assert (hstep (qA.1 ∪ qB.1) (EvOffer i σ) (ΞA ∪ ΞB) (ΞA' ∪ ΞB)) as Hf.
+    { apply (hstep_frame qA.1); [clear; set_solver|done|exact Hdis|exact (othB N i Hcm Hi)| |intros; discriminate].
       intros o Ho A. apply (B_notA o Ho). simpl in A. clear -A. set_solver. }
     exists (hforget (K ∖ sentc σ) (ΞA' ∪ ΞB)). split; [|simpl; apply hghost_refl].
     assert (∀ o, o ∈ sends σ → ech o ∉ K) as Hoff.
@@ -396,14 +396,14 @@ Section offers.
   Qed.
 
   Local Lemma offB0 N i σ ΞA' : cm = Some N → i ∈ dom qA.2 → subjs σ ## qc.1 → sentc σ = ∅ →
-    hnext N qA.1 (EvOffer i σ) ΞA ΞA' → hnext N qc.1 (EvOffer i σ) (hforget K (ΞA ∪ ΞB)) (hforget K (ΞA' ∪ ΞB)).
+    hnext qA.1 (EvOffer i σ) ΞA ΞA' → hnext qc.1 (EvOffer i σ) (hforget K (ΞA ∪ ΞB)) (hforget K (ΞA' ∪ ΞB)).
   Proof. intros Hcm Hi Hs E0 Hnx. pose proof (offB N i σ ΞA' Hcm Hi Hs Hnx) as H. by rewrite E0, difference_empty_L in H. Qed.
 
-  Local Lemma hcut_off N i σ ΞA' : cm = Some N → hnext N qA.1 (EvOffer i σ) ΞA ΞA' → subjs σ ## qc.1 →
-    hcut N K ΞA' ΞB.
+  Local Lemma hcut_off N i σ ΞA' : cm = Some N → hnext qA.1 (EvOffer i σ) ΞA ΞA' → subjs σ ## qc.1 →
+    hcut K ΞA' ΞB.
   Proof.
-    intros Hcm Hnx Hs. apply (hcut_shD N K ΞA ΞA' ΞB); [|exact (hcutA N Hcm)].
-    apply (off_shD N qA.1 i σ); [done| |exact K_notA]. intros o Ho Hk. apply (Hs (ech o)); [|simpl; clear -Hk; set_solver].
+    intros Hcm Hnx Hs. apply (hcut_shD K ΞA ΞA' ΞB); [|exact (hcutA N Hcm)].
+    apply (off_shD qA.1 i σ); [done| |exact K_notA]. intros o Ho Hk. apply (Hs (ech o)); [|simpl; clear -Hk; set_solver].
     destruct σ; simpl in Ho |- *; try (apply elem_of_singleton in Ho; subst; clear; set_solver).
     by apply elem_of_map_2.
   Qed.
@@ -450,7 +450,7 @@ Section offers.
   (** Q-Select and Q-Branch of the composite. *)
   Local Lemma choice_hconn i e' o ΞA' v : hifc qA.1 ΞA !! o ≠ None → ech o ∉ qc.1 → qA.2 !! i ≠ None →
     mproj (hifc qA.1 ΞA') = <[o := v]> (mproj (hifc qA.1 ΞA)) →
-    cnt cm (λ N, hcut N K ΞA' ΞB) →
+    cnt cm (λ _, hcut K ΞA' ΞB) →
     hconn cm ΞA' (qA.1, <[i := e']> qA.2) ΞB qB (<[o := v]> ΣA) ΣCA ΣB ΣDB.
   Proof.
     intros Lo Ho Hi Hif Hk. destruct (hifc qA.1 ΞA !! o) as [[sx fm]|] eqn:L; [|done].
@@ -588,7 +588,7 @@ Section offers.
       - unfold qA'. simpl. apply map_disjoint_dom. rewrite dom_insert_L. pose proof HMd as HMm. apply map_disjoint_dom in HMm.
         apply elem_of_dom_2 in Hi. clear -HMm Hi. set_solver.
       - rewrite EqA. exact Hcn.
-      - apply cnt_intro. intros N Hcm. apply (hcut_mono N K); [exact HKs|].
+      - apply cnt_intro. intros N Hcm. apply (hcut_mono K); [exact HKs|].
         destruct (cnt_elim _ _ _ Hcm Hcnt) as (_ & Hnx & _). exact (hcut_off N i _ ΞA' Hcm Hnx Hsub). }
     assert (chans_of (fout Σ' E1) = K ∖ fchans w) as EK'.
     { pose proof Hcn as [_ _ _ _ _ _ _ _ _ _ HC1' HC2']. pose proof K_disj as HKd.
@@ -679,7 +679,7 @@ Section offers.
               unfold fchans. by apply (elem_of_map_2 ech (fends w) e0). }
           assert (en' = heb.2) as ->.
           { rewrite lookup_union, Ev in E0'. destruct (Ψout !! edual e0); simpl in E0'; by injection E0' as <-. }
-          destruct (mpairi_live _ _ _ (hcutA N Hcm e0 _ _ Hq Ea Eb) Hl) as [Ht _]. exact Ht.
+          destruct (mpairi_live _ _ (hcutA N Hcm e0 _ _ Hq Ea Eb) Hl) as [Ht _]. exact Ht.
       + intros e0 en Hq D0 E0. pose proof (DF e0 (elem_of_dom_2 _ _ _ E0)) as F0.
         simpl in Hq. apply elem_of_union in Hq as [Hq|Hq]; [apply elem_of_union in Hq as [Hq|Hq]|].
         * apply (Hcp e0 en Hq); [|done]. intros DA. apply D0. apply elem_of_dom. rewrite LA by done. by apply elem_of_dom.
@@ -742,9 +742,9 @@ Section offers.
         apply Hk1. simpl. apply elem_of_union_r. rewrite <-(hc_KD _ _ _ _ _ _ _ _ _ Hm). by apply elem_of_chans_of. }
     (* side A's held ends after the receive *)
     assert (∃ ΞA', mproj (hifc (qA.1 ∪ RB1) ΞA') = E1 ∧
-       cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → fle en.2.2 N) ∧
-                    mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> (hview ΞA)) Ψin ∧ hrecv RB1 i o Ψin ΞA ΞA') ∧
-       (∀ N, cm = Some N → Ξ' = hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB) ∧ hcut N (chans_of (fout Σ' E1)) ΞA' ΞB)) as (ΞA' & HifA & HcntA & HΞ').
+       cnt cm (λ _, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → is_Some en.2.2.1) ∧
+                    mrecv_ok (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (hview ΞA)) Ψin ∧ hrecv RB1 i o Ψin ΞA ΞA') ∧
+       (∀ N, cm = Some N → Ξ' = hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB) ∧ hcut (chans_of (fout Σ' E1)) ΞA' ΞB)) as (ΞA' & HifA & HcntA & HΞ').
     { destruct (cm_cases cm) as [Hcm|[N Hcm]].
       - exists (hlift E1). split; [|split; [by rewrite Hcm|intros N' E; rewrite Hcm in E; discriminate]].
         apply mproj_hifc_hlift. unfold E1, RB1. apply recv_env_chans; [exact Hok1| |].
@@ -763,7 +763,7 @@ Section offers.
         assert (hpay i {[o]} ΞA) as HpA.
         { destruct (cnt_elim _ _ _ Hcm Hpay) as [Ξa Hl]. exact (hpay_of_hlow _ _ _ _ Hl). }
         set (arr := (λ en : mentry, (i, en)) <$> Ψin).
-        set (YA := <[o := (i, ((S', x⁺), (m', m')))]> (hlmax i {[o]} ΞA) ∪ arr).
+        set (YA := <[o := (i, ((S', x⁺), (m'.1, m')))]> (hlmax i {[o]} ΞA) ∪ arr).
         set (ΞA' := hforget RB1 YA).
         assert (hrecv RB1 i o Ψin ΞA ΞA') as HrA by (exists S0, x, a, m', ξ', U', S', (hlmax i {[o]} ΞA); split_and!; [done|done|by apply hlmax_hlow|done|done]).
         assert (∀ k, k ∈ dom arr → ech k ∉ qc.1) as Farr.
@@ -814,7 +814,7 @@ Section offers.
               remember qA.1 as A0 eqn:EA0. remember qB.1 as B0 eqn:EB0.
               clear EX1 EX2 EX3 EX4 EA0 EB0. set_solver. }
             assert (∀ k, k ∈ dom arr → ech k ∉ K) as AK by (intros k Hk Z; apply (Farr k Hk); simpl; clear -Z; set_solver).
-            assert (dom (<[o := (i, ((S', x⁺), (m', m')))]> (hlmax i {[o]} ΞA ∪ ΞB)) ## dom arr) as D1.
+            assert (dom (<[o := (i, ((S', x⁺), (m'.1, m')))]> (hlmax i {[o]} ΞA ∪ ΞB)) ## dom arr) as D1.
             { unfold arr. rewrite dom_insert_L, dom_union_L, dom_fmap_L, Dm. intros k Hk Hk'. destruct (Fr k Hk') as [NA NB].
               apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply NA; by eapply elem_of_dom_2|].
               apply elem_of_union in Hk as [Hk|Hk]; done. }
@@ -869,7 +869,7 @@ Section offers.
                   { rewrite <-(hlow_dom _ _ _ _ (hlmax_hlow _ _ _ HpA)). by eapply elem_of_dom_2. }
                   assert (ech o' ∈ K) as Ko2 by (apply cut_of; [done|by eapply elem_of_dom_2]).
                   destruct (hshD_hlmax id K i {[o]} ΞA o' he F1 Ko2) as (he0 & E0 & Q1 & Q2).
-                  apply (mpairi_shape N he0.2 he'.2); [done|done|done|done|].
+                  apply (mpairi_shape he0.2 he'.2); [done|done|done|done|].
                   exact (hcutA N Hcm o' he0 he' Ko2 E0 F2). }
     rewrite <-EA' in Hok1.
     assert (RB1 = ifc_closed (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2) as HRB by (unfold RB1; by rewrite <-EA').

@@ -4,7 +4,7 @@
 % instances and fresh binders are left to conv:implicit.
 \begin{figure}[tbp]
   \small
-  \judghead{Values, data and threads}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \judghead{Values, data and threads}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Unit]
       {\unl\,\lenv}
@@ -18,7 +18,7 @@
     \and
     \infer*[lab=E-Chan]
       {\unl\,\lenv \\ \lf{a \leq m}}
-      {\tyj{\cGamma}{\lenv, \eo{} : \sty_x\lf{^{a,m}}}{F}{\eo{}}{\sty_x\lf{^{a,m}}}\eff{0}}
+      {\tyj{\cGamma}{\lenv, \eo{} : \sty_x\lf{^{a,m,\bnd}}}{F}{\eo{}}{\sty_x\lf{^{a,m,\bnd}}}\eff{0}}
     \label{rule:E-Chan}
     \and
     \infer*[lab=E-Abs]
@@ -55,24 +55,24 @@
       {\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Spawn}
   \end{rules}
-  \judghead{Session actions}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \judghead{Session actions}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Recv]
       {\unfold(\sty) = \sRecvT{\bar\iota}{\ty}.\sty' \\ x \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Recv}
     \and
     \infer*[lab=E-Select]
       {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tselect_i\,\tm}{(\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tselect_i\,\tm}{(\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Select}
     \and
     \infer*[lab=E-Branch]
       {\unfold(\sty) = \&(\sty_1, \sty_2) \\ x \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tbranch\,\tm}{(\sty_1)_{\fld{x}{\kappa_1}}\lf{^{m,m}} \tyoplus (\sty_2)_{\fld{x}{\kappa_2}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tbranch\,\tm}{(\sty_1)_{\fld{x}{\kappa_1}}\lf{^{m,m,\bnd}} \tyoplus (\sty_2)_{\fld{x}{\kappa_2}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Branch}
   \end{rules}
   \figrule

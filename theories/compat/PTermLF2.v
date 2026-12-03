@@ -19,18 +19,17 @@ Proof.
   injection Heq as -> ->. eauto.
 Qed.
 
-Lemma mcap_insert N (Θ : menv) o en : mcap N Θ → is_Some en.2.1 → fle en.2.1 en.2.2 → fle en.2.2 N →
-  mcap N (<[o := en]> Θ).
+Lemma mcap_insert (Θ : menv) o en : mcap Θ → is_Some en.2.1 → fle en.2.1 en.2.2.1 → is_Some en.2.2.1 →
+  mcap (<[o := en]> Θ).
 Proof. intros H A B D k e Hk. apply lookup_insert_Some in Hk as [[<- <-]|[_ Hk]]; [done|by apply (H k)]. Qed.
 
-Lemma mcap_union N (A B : menv) : mcap N A → mcap N B → mcap N (A ∪ B).
+Lemma mcap_union (A B : menv) : mcap A → mcap B → mcap (A ∪ B).
 Proof. intros HA HB o en Ho. apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]]; [by apply (HA o)|by apply (HB o)]. Qed.
 
-Lemma mcap_entry N (Θ : menv) o en : mcap (Some N) Θ → Θ !! o = Some en →
-  is_Some en.2.2 ∧ fle en.2.2 en.2.2 ∧ fle en.2.2 (Some N).
+Lemma mcap_entry (Θ : menv) o en : mcap Θ → Θ !! o = Some en →
+  is_Some en.2.2.1 ∧ fle en.2.2.1 en.2.2.1 ∧ is_Some en.2.2.1.
 Proof.
-  intros H Ho. destruct (H o en Ho) as (_ & _ & B). split_and!; [|apply fle_refl|done].
-  destruct (en.2.2); [by eexists|done].
+  intros H Ho. destruct (H o en Ho) as (_ & _ & B). split_and!; [by apply B|apply fle_refl|done].
 Qed.
 
 (** The environment of E after a send against the held ends of P. *)
@@ -64,10 +63,10 @@ Qed.
 (** ** The invariant along a receive *)
 
 Section recv_inv.
-  Context (N : fuel) (Θ Ψin : menv) (C : gset chan) (o : cend) (v : mentry).
-  Context (Hdp : mdp N C Θ) (Hc : ech o ∉ C) (Ho : o ∈ dom Θ) (Hd : Θ ##ₘ Ψin).
+  Context (Θ Ψin : menv) (C : gset chan) (o : cend) (v : mentry).
+  Context (Hdp : mdp C Θ) (Hc : ech o ∉ C) (Ho : o ∈ dom Θ) (Hd : Θ ##ₘ Ψin).
   Context (HinC : ∀ k, k ∈ dom Ψin → ech k ∉ C).
-  Context (Hok : mrecv_ok N (<[o := v]> Θ) Ψin).
+  Context (Hok : mrecv_ok (<[o := v]> Θ) Ψin).
 
   Local Lemma rcv_entry k en : (<[o := v]> (mtick Θ) ∪ Ψin) !! k = Some en →
     ∃ en1, (<[o := v]> Θ ∪ Ψin) !! k = Some en1 ∧ en1.1 = en.1 ∧ en1.2.2 = en.2.2.
@@ -81,11 +80,11 @@ Section recv_inv.
   Qed.
 
   Local Lemma mpair_eqv en en' en1 en1' : en1.1 = en.1 → en1.2.2 = en.2.2 → en1'.1 = en'.1 → en1'.2.2 = en'.2.2 →
-    mpairi N en1 en1' → mpairi N en en'.
+    mpairi en1 en1' → mpairi en en'.
   Proof. intros A B D E. apply mpairi_shape; congruence. Qed.
 
   Lemma rcv_mdp C2 : (∀ c, c ∈ C2 → c ∈ C ∨ ∃ k, k ∈ dom Ψin ∧ ech k = c) →
-    mdp N C2 (<[o := v]> (mtick Θ) ∪ Ψin).
+    mdp C2 (<[o := v]> (mtick Θ) ∪ Ψin).
   Proof.
     intros HC2 k en en' Hk E1 E2.
     destruct (rcv_entry _ _ E1) as (en1 & F1 & A1 & B1). destruct (rcv_entry _ _ E2) as (en2 & F2 & A2 & B2).
@@ -140,8 +139,8 @@ Proof.
   - injection Eh as Ei Ee. subst t. rewrite Ee. exact (H o en0 E Ho Hi).
 Qed.
 
-Lemma mrecv_ftag N C i (Θ Ψin : menv) o v : (∀ k, k ∈ dom Ψin → ech k ∉ C) →
-  mrecv_ok N (<[o := v]> (hview (hforget C (tag i Θ)))) Ψin → mrecv_ok N (<[o := v]> Θ) Ψin.
+Lemma mrecv_ftag C i (Θ Ψin : menv) o v : (∀ k, k ∈ dom Ψin → ech k ∉ C) →
+  mrecv_ok (<[o := v]> (hview (hforget C (tag i Θ)))) Ψin → mrecv_ok (<[o := v]> Θ) Ψin.
 Proof.
   intros HC H k en en' E1 E2. apply (H k en en' E1). rewrite lookup_union in E2 |- *.
   destruct (decide (edual k = o)) as [Eo|Ne].
@@ -162,12 +161,12 @@ Proof.
 Qed.
 
 Section lf.
-  Context (κ : ctable) (N : nat).
-  Local Abbreviation NN := (Some N : fuel).
-  Local Abbreviation cm := (Some NN : option fuel).
+  Context (κ : ctable).
+  Local Abbreviation NN := (Some tt : mode).
+  Local Abbreviation cm := (Some NN : option mode).
 
   Definition PTermLF (m : Ix) : Prop :=
-    ∀ W Θ T t i C, tfree T → pth NN C Θ → Em κ cm m W Θ T ∅ None t →
+    ∀ W Θ T t i C, tfree T → pth C Θ → Em κ cm m W Θ T ∅ None t →
       Pm κ cm m W (hforget C (tag i Θ)) T (C, {[i := t]}).
 
   (** The kind of a step of E against the protocol of its end. *)
@@ -185,8 +184,8 @@ Section lf.
   Qed.
 
   (** P-Held from E. *)
-  Lemma hok_one n W Θ T e i C : tfree T → pth NN C Θ → Em κ cm n W Θ T ∅ None e →
-    hok NN T (C, {[i := e]}) (hforget C (tag i Θ)).
+  Lemma hok_one n W Θ T e i C : tfree T → pth C Θ → Em κ cm n W Θ T ∅ None e →
+    hok T (C, {[i := e]}) (hforget C (tag i Θ)).
   Proof.
     intros HT ((Σ & ΘB & Hs) & Hcap & Hdp) HE.
     assert (∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → ¬ idle en.1.1 → ¬ idle en'.1.1) as Hlv.
@@ -214,7 +213,7 @@ Section lf.
     - simpl. rewrite hifc_hforget by done. rewrite (iface_sth C i Θ Σ ΘB Hs). exact (st_free _ _ _ _ Hs).
     - intros o en Ho. destruct (Hv o en Ho) as (en0 & E0 & F & _). rewrite F. by apply Hcap in E0.
     - intros o en en' Hc H1 H2. destruct (Hv o en H1) as (en0 & E0 & F & L). destruct (Hv _ en' H2) as (en0' & E0' & F' & _).
-      rewrite F, F'. exact (proj1 (mpairi_live _ _ _ (Hdp o _ _ Hc E0 E0') (L Hc))).
+      rewrite F, F'. exact (proj1 (mpairi_live _ _ (Hdp o _ _ Hc E0 E0') (L Hc))).
     - intros s o (e0 & σ & e' & Hs0 & Hst & Ho) Hor. simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
       assert (o ∈ dom Θ) as [en0 E0]%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
       assert (ech o ∈ C → ¬ idle en0.1.1) as Hl.
@@ -232,7 +231,7 @@ Section lf.
       pose proof (kind_one n W Θ T e σ e' o en HE Hst Ho Eo) as K1. pose proof (kind_one n W Θ T e σ' f' _ en' HE Hst' Ho' Eo') as K2.
       destruct (decide (idle en.1.1)) as [Id|Id].
       + destruct σ as [o' w|o' w|o'|o' b|o' b|os]; try (exfalso; exact (skind_live _ _ K1 (λ x, x) Id)). by destruct σ'.
-      + apply (skind_fit σ σ' en.1.1 en'.1.1 K1 K2). exact (proj2 (mpairi_live _ _ _ (Hdp o _ _ Hc Eo Eo') Id)).
+      + apply (skind_fit σ σ' en.1.1 en'.1.1 K1 K2). exact (proj2 (mpairi_live _ _ (Hdp o _ _ Hc Eo Eo') Id)).
     - intros o t en Ho Hid. destruct (ftag_Some _ _ _ _ _ _ Ho) as (-> & en0 & Eo & _). simpl. rewrite lookup_singleton_eq.
       destruct (act e) as [a|] eqn:Ha.
       + destruct (act_offer _ _ (alabel a) Ha (offers_alabel a)) as [e' He']. eauto.
@@ -268,12 +267,12 @@ Section lf.
   Section core.
     Context (n : Ix) (IH : ∀ j, olt j n → PTermLF j).
     Context (X : merel) (HXr : merel_ren X).
-    Context (HX : ∀ W Θ T e i C, tfree T → pth NN C Θ → X W Θ T ∅ None e →
+    Context (HX : ∀ W Θ T e i C, tfree T → pth C Θ → X W Θ T ∅ None e →
                    Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]})).
 
     (** A continuation of E gives the continuation of P at every held
         ends above the environment of E. *)
-    Lemma ac_EP W Θ' T e i C' c Ξ' : tfree T → pth NN C' Θ' → hcup (hforget C' (tag i Θ')) Ξ' →
+    Lemma ac_EP W Θ' T e i C' c Ξ' : tfree T → pth C' Θ' → hcup (hforget C' (tag i Θ')) Ξ' →
       mat_cost_E n c (Em κ cm) X W Θ' T ∅ None e →
       mat_cost_P n c (Pm κ cm) (Pm κ cm n) W Ξ' T (C', {[i := e]}).
     Proof.
@@ -283,7 +282,7 @@ Section lf.
         exact (IH j (oadd_lt _ _ _ Hc0 Hj) W Θ' T e i C' HT Hp (A2 Hc0 j Hj)).
     Qed.
 
-    Lemma pth_tick C Θ : pth NN C Θ → pth NN C (mtick Θ).
+    Lemma pth_tick C Θ : pth C Θ → pth C (mtick Θ).
     Proof.
       intros ((Σ & ΘB & Hs) & Hcap & Hdp). split_and!; [|by apply mcap_mtick|by apply mdp_mtick].
       exists Σ, ΘB. by rewrite mproj_mtick.

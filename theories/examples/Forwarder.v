@@ -52,7 +52,7 @@ Lemma tenv_heads_nil : tenv_heads ∅ = ∅.
 Proof. apply set_eq. intros y. rewrite elem_of_tenv_heads. setoid_rewrite lookup_empty. set_solver. Qed.
 
 Lemma fw_typed N o x a m :
-  fle a m →
+  fle a m.1 →
   typed W_fw N {[o := TE S_fw x a m]} hc_empty [] (∅, None) (fw o) TUnit fw_cost.
 Proof.
   intros Ham. unfold fw, fw_cost.
@@ -81,7 +81,7 @@ Proof.
         rewrite lookup_nil in Hy. done.
 Qed.
 
-Theorem fw_ptyped N (η : iann) o x : fle (η o).1 (η o).2 → fle (η o).2 N →
+Theorem fw_ptyped N (η : iann) o x : fle (η o).1 (η o).2.1 → tfin N (η o).2 →
   ptyped N η W_fw {[o := (S_fw, x)]} (∅, {[+ fw o +]}) TUnit.
 Proof.
   intros Ham HmN.

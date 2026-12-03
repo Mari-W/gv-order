@@ -631,3 +631,86 @@ candidates, in the order of the brief.
   (1 old warning). Paper 0 errors, 29 pages, PDF copied to the main
   checkout. Prose for the author: the caption of fig:proc-next still
   describes the releasing link in the old three cases.
+
+## Co-tickets (branch co-tickets off main 9cd6d958, 2026-12-03)
+
+- (T-cap) Index-dependent ghost choices, checked before going on. The
+  question: a channel created during the run gets its tickets, bound and
+  credit from an existential inside P_n, so they may depend on n.
+  Candidate `let (c, c̄) = new in spawn (spin holding c); recv c̄`, with
+  credit n+1 for c at horizon n. Verdict: no gap, and no existential cap
+  ∃N is needed.
+  (1) plf_adequacy reads N in one place only, the relink arithmetic of
+  lf_local_progress (lockfree/PAdequacy.v, the two lgt_tsum_lt calls in
+  the link case). It does not use N for finitely many ghost choices. The
+  swap from ∀n ∃Ξ' to ∃Ξ' ∀n in PX_step is exist_prop
+  (relation/ExProp.v), proved for an arbitrary witness type with EM and
+  FC. It works because the indices Ix are ordinals with limits olim over
+  any family (relation/Ord.v), so a choice of one failing level per
+  witness has an upper bound. No König argument, no finite branching.
+  Fusion has no pigeonhole on credit vectors either (the D1 remark was
+  about a variant that dropped restricted tickets).
+  (2) The candidate fails. PX quantifies over every ordinal level,
+  ω among them. In mq_tau and in mo_new the choice (∃ W' Ξ', and
+  ∃ S π W' m1 m2) comes before the ∀ j of mat_cost, so at level ω one
+  choice must serve every finite residual level. The spinner's forces
+  need fspare (counter at least 1) and tick c, so credit k fails below
+  level k+1 after k forces, and credit ∞ is excluded by the finiteness
+  in hk_cap (tcap keeps it: m < ∞, a ≤ m). What soundness needs is
+  finite per-end tickets plus transfinite indices, both kept by the
+  co-ticket design.
+- (T1) Representation. Tickets and bound are one pair t = (m, u) : tix
+  (types/Costs.v), so TSess, TE and the entries keep their arity. Three
+  predicates: tcap a t (a ≤ m < ∞), tpair t t' (m + m' ≤ u, m + m' ≤ u'),
+  tlink a1 t2 (u2 + 1 ≤ a1 + m2). At u2 = ∞, tlink holds only when
+  a1 + m2 = ∞ (not True as lgt None was).
+- (T2) Creation reads the mode. E's creation (mo_new) asks
+  cnt cm (λ N, tnew N m1 m2) with tnew μ t1 t2 := tpair t1 t2 ∧ tfin μ t1
+  ∧ tfin μ t2 and tfin μ t := μ ≠ None → t.1 finite. Reason: typed_msem
+  maps typing at mode None (deadlock-free, tickets ∞) to the relation at
+  mode Some None, so an unconditional finiteness premise would break the
+  deadlock-free fundamental theorem. E-New and P-Term carry the same tfin.
+- (T3) P asks finite tickets unconditionally (hk_cap: is_Some a ∧
+  a ≤ m ∧ m < ∞; arrivals and released sent ends likewise). An attempt
+  with tfin N in hk_cap failed in the link fusion (Fusion, the τ link of a
+  restricted b1 with b2) at mode Some None. Counterexample to the relink
+  invariant without finite tickets: t1 = (∞, ∞), its dual t1' = (100, ∞),
+  t2 = (1, 3), its dual t2' = (1, 3), credit c1 = 2 on o1. tlink 2 t2
+  (2 + 1 ≥ 3 + 1) and tlink c2 t1 hold, both pairs hold, and after the
+  link the dual ends have 100 + 1 > 3 = u(ō2). P is read only in the
+  lock-free mode, and the one place that builds P from E (PTermLF3, the
+  creation) runs at Some (Some N), where tfin gives finiteness.
+- (T4) The soup engine follows P: holds carry h_cap : tix, kcap_ok reads
+  tcap, ktsum_ok tpair, links tlink. The interface cap sp_sigcap becomes
+  tbelow h_cap (η o).2 (fewer tickets, larger bound), the order form of
+  the old fle h_cap (η o).2.
+- (T5) Embedding (static/Embed.v). ntyped N is the typing at a finite N
+  of main 9cd6d958, over the new syntax with junk bounds; ⌜·⌝_N sets every
+  bound to N. ntyped_typed needs contractive contexts (tenv_contr,
+  lenv_contr): only E-Box uses them, through typed_sinst at a generic
+  instance of fresh variables, and examples/SinstStuck.v shows that
+  typed_sinst needs them. nptyped_ptyped needs nothing (P-Term supplies
+  contractive contexts) and concludes over ⌜Σ⌝ and ⌜T⌝, whose payload
+  types carry bounds.
+- (T6) Surface (algorithmic). Without N no finite enumeration of tickets
+  is complete for typed at a finite mode, so styped_iff is restated over
+  the derivations whose creations take candidate tickets (tk_in); the
+  candidates contain every old pair at N = n with bound n (tk_cands_at).
+  styped_iff_any (every mode, no restriction) is unchanged.
+- (T7) The mode (stage 8). The typing mode is mode := option unit
+  (types/Costs.v), None deadlock-free, Some tt lock-free; the relation
+  mode is option mode. hok, hnext, hstep, hacq, hghost, hlink, hlinkok,
+  hopen, mpair, mpairi, mrecv_ok and the soup's kcap_ok, ktsum_ok,
+  soup_gen lose their parameter. fmode N := (λ _, tt) <$> N is the mode
+  of a bound, for the lemmas that keep a number as the bound of every end
+  (p_term_half, p_connect_half, khalf-based examples, Surface's
+  enumeration bound). The soup's closed judgments (soup_inv, lf_sem) read
+  khalf None at the empty interface, where soup_gen_ann shows the
+  annotations are not read. lf_soundness: ptyped (Some tt) η W ∅ p T →
+  lock_free p, with EM and FC.
+- (T8) NMono's composite is accepted (examples/NMonoPos.v):
+  link⟨c⁺, d⁻⟩ at η(c⁺) = η(d⁻) = (1, (1, 1)) in parallel with close e⁺ at
+  (2, (2, u)) types by P-Term twice and P-Connect over the empty cut
+  (nm_compose_typed) and is in lf_sems (nm_compose_sem, EM). The link
+  reads only the bounds of its own ends (1 + 1 ≥ 1 + 1), close and the cap
+  read no bound, and the empty cut asks no tpair.

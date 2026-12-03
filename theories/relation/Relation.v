@@ -803,7 +803,7 @@ End ptop.
 
     One step-indexed fixpoint [MRelA κ] carries the value, term and
     process relations and an optional counter component. The mode
-    [cm : option fuel] is an argument of V and E: [None] is the relation
+    [cm : option mode] is an argument of V and E: [None] is the relation
     of deadlock freedom and of liveness, [Some N] the relation of lock
     freedom with ticket bound N. There is one environment Ψ. Each held
     end o has one entry o : S_x^{f,m}, its protocol S with its
@@ -825,12 +825,12 @@ End ptop.
     world and the tickets of its two ends by one existential. A thread
     is a term of result type ∗, which returns holding no end. *)
 
-Definition cnt (cm : option fuel) (P : fuel → Prop) : Prop :=
+Definition cnt (cm : option mode) (P : mode → Prop) : Prop :=
   match cm with None => True | Some N => P N end.
 
 (** ** One environment *)
 
-Abbreviation mentry := ((sty * point) * (fuel * fuel))%type.
+Abbreviation mentry := ((sty * point) * (fuel * tix))%type.
 Abbreviation menv := (gmap cend mentry).
 
 (** The protocols and points, the protocols, and the counters with
@@ -840,14 +840,14 @@ Definition mpen (Ψ : menv) : penv := (λ en : mentry, en.1.1) <$> Ψ.
 Definition mctr (Ψ : menv) : cenv := snd <$> Ψ.
 
 (** An environment of the counter-free reading, at counter and tickets ∞. *)
-Definition mlift (Θ : senv) : menv := (λ sx, (sx, (None, None))) <$> Θ.
+Definition mlift (Θ : senv) : menv := (λ sx, (sx, (None, tinf))) <$> Θ.
 
 (** Every counter ticks. *)
 Definition mtick (Ψ : menv) : menv := (λ en : mentry, (en.1, ctick en.2)) <$> Ψ.
 
 (** The two ends of a new channel c at x and x‾, at their tickets. *)
-Definition mnew (c : chan) (S : sty) (x : point) (m1 m2 : fuel) (Ψ : menv) : menv :=
-  <[EPos c := ((S, x), (m1, m1))]> (<[ENeg c := ((dual S, x‾), (m2, m2))]> Ψ).
+Definition mnew (c : chan) (S : sty) (x : point) (m1 m2 : tix) (Ψ : menv) : menv :=
+  <[EPos c := ((S, x), (m1.1, m1))]> (<[ENeg c := ((dual S, x‾), (m2.1, m2))]> Ψ).
 
 Abbreviation mvrel := (world → menv → ty → expr → Prop).
 Abbreviation merel := (world → menv → ty → gset point → fuel → expr → Prop).
@@ -862,7 +862,7 @@ Definition mat_cost_E (n : Ix) (c : nat) (El : Ix → merel) (X : merel)
   (c = 0 → X W Ψ T F d e) ∧ (c ≠ 0 → ∀ j, ole (oadd j c) n → El j W Ψ T F d e).
 
 Section mbodies.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   (** The arrow T1 ⊸^ub_lb U of frame c and credit a. A call reads the
       captured ends at their protocols and points, with counters at least
@@ -897,7 +897,7 @@ Section mbodies.
 
     Definition mo_new (c : chan) (e' : expr) : Prop :=
       cfresh c (mproj Ψ) →
-      ∃ S π W' m1 m2, W ⊑ W' ∧ cnt cm (λ N, tsum_ok N m1 m2) ∧
+      ∃ S π W' m1 m2, W ⊑ W' ∧ cnt cm (λ N, tnew N m1 m2) ∧
         mat_cost_E n (c_new κ) El X W' (mnew c S π m1 m2 Ψ) T F d e'.
 
     Definition mo_spawn (v e' : expr) : Prop :=
@@ -912,7 +912,7 @@ Section mbodies.
         ΨM ##ₘ Ψr ∧ delete o Ψ = ΨM ∪ Ψr ∧
         mact o ∧ cnt cm (λ _, fspare (mpen Ψ) (mctr Ψ) (dom ΨM)) ∧
         mat_cost_V n (c_give κ) Vl VN W (mtick ΨM) (payload_at m U x) w ∧
-        mat_cost_E n (c_give κ) El X W (<[o := ((S, x⁺), (fm.2, fm.2))]> (mtick Ψr)) T F
+        mat_cost_E n (c_give κ) El X W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψr)) T F
           (ftick d) e'.
 
     Definition mo_recv (o : cend) (w e' : expr) : Prop :=
@@ -920,7 +920,7 @@ Section mbodies.
         mact o ∧
         ∀ j Ψin, ole (oadd j (c_take κ)) n → Ψ ##ₘ Ψin →
           Vl j W Ψin (payload_at m U x) w →
-          El j W (<[o := ((S, x⁺), (fm.2, fm.2))]> (mtick Ψ) ∪ Ψin) T F (ftick d) e'.
+          El j W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψin) T F (ftick d) e'.
 
     Definition mo_close (o : cend) (e' : expr) : Prop :=
       ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ mact o ∧
@@ -928,18 +928,18 @@ Section mbodies.
 
     Definition mo_select (o : cend) (i : bool) (e' : expr) : Prop :=
       ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧ mact o ∧
-        mat_cost_E n (c_give κ) El X W (<[o := ((bsel i S1 S2, sel_pt x i), (fm.2, fm.2))]> (mtick Ψ))
+        mat_cost_E n (c_give κ) El X W (<[o := ((bsel i S1 S2, sel_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
           T F (ftick d) e'.
 
     Definition mo_branch (o : cend) (i : bool) (e' : expr) : Prop :=
       ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧ mact o ∧
-        mat_cost_E n (c_take κ) El X W (<[o := ((bsel i S1 S2, bra_pt x i), (fm.2, fm.2))]> (mtick Ψ))
+        mat_cost_E n (c_take κ) El X W (<[o := ((bsel i S1 S2, bra_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
           T F (ftick d) e'.
 
     Definition mo_link (os : gset cend) (e' : expr) : Prop :=
       ∃ o1 o2 S1 S2 x fm1 fm2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
         Ψ !! o1 = Some ((S1, x), fm1) ∧ Ψ !! o2 = Some ((S2, x‾), fm2) ∧ sdual S1 S2 ∧
-        cnt cm (λ N, plink (mpen Ψ) os ∧ lok N (mctr Ψ) os) ∧
+        cnt cm (λ _, plink (mpen Ψ) os ∧ lok (mctr Ψ) os) ∧
         mat_cost_E n (c_link κ) El X W (delete o1 (delete o2 Ψ)) T F d e'.
 
     Definition MEobl (α : tlabel) (e' : expr) : Prop :=
@@ -1116,7 +1116,7 @@ Definition hrel (C : gset chan) (Ξ Ξ' : held) : Prop :=
     ([hk_restr]), and an action other than a link needs its end held
     ([hk_redex]). *)
 
-Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
+Inductive hok (T : ty) (q : config) (Ξ : held) : Prop :=
   HOk :
     tfree T →                                                           (* hk_tfree *)
     (∀ o i en, Ξ !! o = Some (i, en) → is_Some (q.2 !! i)) →            (* hk_thread *)
@@ -1125,19 +1125,19 @@ Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
     (∀ o i i' S x S' x' fm fm', ech o ∈ q.1 →                           (* hk_dual *)
        Ξ !! o = Some (i, ((S, x), fm)) → Ξ !! edual o = Some (i', ((S', x'), fm')) → x' = x‾) →
     pfree (mproj (hifc q.1 Ξ)) →                                        (* hk_ifc *)
-    (∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2 ∧ fle en.2.2 N) →  (* hk_cap *)
+    (∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) →  (* hk_cap *)
     (∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →     (* hk_tsum *)
-       tsum_ok N en.2.2 en'.2.2) →
+       tpair en.2.2 en'.2.2) →
     (∀ s o, waits q s o → o ∈ dom Ξ ∨ ¬ link_at q s → holds Ξ s o) →    (* hk_redex *)
     (∀ s s' e e' f f' σ σ' o, ech o ∈ q.1 →                              (* hk_fit *)
        q.2 !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ →
        q.2 !! s' = Some f → tstep f (LSess σ') f' → edual o ∈ sends σ' → lfit σ σ') →
     (∀ o i en, Ξ !! o = Some (i, en) → ¬ idle en.1.1 →                  (* hk_busy *)
        ∃ e α e', q.2 !! i = Some e ∧ tstep e α e') →
-    hok N T q Ξ.
+    hok T q Ξ.
 
 Section hok_fields.
-  Context {N : fuel} {T : ty} {q : config} {Ξ : held} (H : hok N T q Ξ).
+  Context {T : ty} {q : config} {Ξ : held} (H : hok T q Ξ).
   Lemma hk_tfree : tfree T.
   Proof. by destruct H. Qed.
   Lemma hk_thread : ∀ o i en, Ξ !! o = Some (i, en) → is_Some (q.2 !! i).
@@ -1151,10 +1151,10 @@ Section hok_fields.
   Proof. by destruct H. Qed.
   Lemma hk_ifc : pfree (mproj (hifc q.1 Ξ)).
   Proof. by destruct H. Qed.
-  Lemma hk_cap : ∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2 ∧ fle en.2.2 N.
+  Lemma hk_cap : ∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1.
   Proof. by destruct H. Qed.
   Lemma hk_tsum : ∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →
-    tsum_ok N en.2.2 en'.2.2.
+    tpair en.2.2 en'.2.2.
   Proof. by destruct H. Qed.
   Lemma hk_redex : ∀ s o, waits q s o → o ∈ dom Ξ ∨ ¬ link_at q s → holds Ξ s o.
   Proof. by destruct H. Qed.
@@ -1189,7 +1189,7 @@ Definition hmove (i j : nat) (M : gset cend) (Ξ Ξ' : held) : Prop :=
   dom Ξ' = dom Ξ ∧
   (∀ o he, Ξ !! o = Some he → o ∉ M → Ξ' !! o = Some he) ∧
   (∀ o en, o ∈ M → Ξ !! o = Some (i, en) →
-     ∃ a', Ξ' !! o = Some (j, (en.1, (a', en.2.2))) ∧ (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1)).
+     ∃ a', Ξ' !! o = Some (j, (en.1, (a', en.2.2))) ∧ (idle en.1.1 ∧ fle a' en.2.2.1 ∨ flt a' en.2.1)).
 
 (** A spawn hands ends M of the spawner to the child j. Which ends, the
     relation chooses (Q-Tau is existential in Ξ'). *)
@@ -1199,9 +1199,9 @@ Definition hown (M : gset cend) (j : nat) (Ξ : held) : held :=
 (** An offered link of the interface ends o1 and o2 by i: both held by i
     at dual points, the annotated protocols dual, and the credits exceed
     what the bound leaves the dual of the other end. *)
-Definition hlinkok (N : fuel) (i : nat) (o1 o2 : cend) (Ξ : held) : Prop :=
+Definition hlinkok (i : nat) (o1 o2 : cend) (Ξ : held) : Prop :=
   ∃ S1 S2 x a1 m1 a2 m2, Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
-    ssub S1 (dual S2) ∧ lgt N a1 m2 ∧ lgt N a2 m1.
+    ssub S1 (dual S2) ∧ tlink a1 m2 ∧ tlink a2 m1.
 
 (** The protocol of the entry of o set to S, everything else kept. *)
 Definition hsty1 (o : cend) (S : sty) (Ξ : held) : held :=
@@ -1215,9 +1215,9 @@ Definition hsty1 (o : cend) (S : sty) (Ξ : held) : held :=
     interface o2 is idle and is acquired again at its point, under a
     chosen holder, protocol above its own, credit and tickets. P-Held at
     the result bounds the credit and the tickets ([hk_cap]). *)
-Definition hlink (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
+Definition hlink (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
   (∃ S1 S2 x a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
-     lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
+     tlink a1 m2 ∧ tlink a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
      Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))) ∨
   ((o1 ∉ dom Ξ ∨ o2 ∉ dom Ξ) ∧
      (ech o2 ∈ C → Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1 ∧ ech oe.1 ≠ ech o2) Ξ) ∧
@@ -1237,7 +1237,7 @@ Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
     is acquired again with that end idle, at a chosen holder, point,
     credit and tickets. P-Held at the result bounds the credit and the
     tickets ([hk_cap]). *)
-Definition hopen (N : fuel) (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
+Definition hopen (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → ∃ S, Ξ' !! o = Some (he.1, ((S, he.2.1.2), he.2.2)) ∧
      ((ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w) ∨ S = he.2.1.1)) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
@@ -1248,7 +1248,7 @@ Definition hopen (N : fuel) (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
     the result fixes the rest: restricted entries ([hk_shape]) at dual
     points ([hk_dual]), credits within tickets within N ([hk_cap]), the
     tickets of the two ends within N ([hk_tsum]). *)
-Definition hacq (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
+Definition hacq (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None → ech o ∈ K ∧ Ξ !! edual o = None ∧ edual o ∈ dom Ξ').
 
@@ -1266,29 +1266,29 @@ Definition cpost (C : gset chan) (ev : event) : gset chan :=
     released channels of K again, then releases channels of K. A channel
     held after the event is kept as it is or released, never acquired anew
     in the same step. *)
-Definition hghost (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
-  ∃ Ξa, hacq N K Ξ Ξa ∧ hrel K Ξa Ξ'.
+Definition hghost (K : gset chan) (Ξ Ξ' : held) : Prop :=
+  ∃ Ξa, hacq K Ξ Ξa ∧ hrel K Ξa Ξ'.
 
 (** The update of the event itself, by cases, over the restricted channels
     C. A β step acts on nothing, a force lowers every live end of its
     thread, a creation adds both ends at chosen tickets (P-Held bounds
     their sum after the ghost step, [hk_tsum], unless it releases the
     channel), a send carries released ends unchecked. *)
-Definition hstep (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
+Definition hstep (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
   | EvSolo i (LNew c) _ =>
       ∃ π m1 m2,
-        Ξ' = <[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ)
+        Ξ' = <[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> Ξ)
   | EvSolo i (LSpawn _) (PickChild j) => ∃ M, (∀ e, e ∈ M → holds Ξ i e) ∧ Ξ' = hown M j Ξ
-  | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink N C i o1 o2 Ξ Ξ'
+  | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink C i o1 o2 Ξ Ξ'
   | EvSolo _ _ _ => Ξ' = Ξ
   | EvSync i j (SSend o w) =>
       ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
         hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
-        Ξ' = <[o := (i, ((sres, x⁺), (m, m)))]> (<[edual o := (j, ((sres, x'⁺), (m', m')))]> Ξc)
+        Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]> Ξc)
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)
@@ -1296,23 +1296,23 @@ Definition hstep (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop 
       ∃ S0 x a m S0' x' a' m' Ξa Ξb,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
-        Ξ' = <[o := (i, ((sres, sel_pt x b), (m, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m', m')))]> Ξb)
+        Ξ' = <[o := (i, ((sres, sel_pt x b), (m.1, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m'.1, m')))]> Ξb)
   | EvSync _ _ _ => False
   | EvOffer i (SSend o w) =>
       ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
         (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧
-        hopen N C w Ξ1 Ξ2 ∧
-        Ξ' = <[o := (i, ((S, x⁺), (m, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
+        hopen C w Ξ1 Ξ2 ∧
+        Ξ' = <[o := (i, ((S, x⁺), (m.1, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
   | EvOffer _ (SRecv _ _) => False
   | EvOffer i (SClose o) => ∃ Ξ1, holds Ξ i o ∧ hlow i {[o]} Ξ Ξ1 ∧ Ξ' = delete o Ξ1
   | EvOffer i (SSel o b) =>
       ∃ S0 x a m S1 S2 Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SPlus S1 S2 ∧
-        hlow i {[o]} Ξ Ξ1 ∧ Ξ' = <[o := (i, ((bsel b S1 S2, sel_pt x b), (m, m)))]> Ξ1
+        hlow i {[o]} Ξ Ξ1 ∧ Ξ' = <[o := (i, ((bsel b S1 S2, sel_pt x b), (m.1, m)))]> Ξ1
   | EvOffer i (SBra o b) =>
       ∃ S0 x a m S1 S2 Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SWith S1 S2 ∧
-        hlow i {[o]} Ξ Ξ1 ∧ Ξ' = <[o := (i, ((bsel b S1 S2, bra_pt x b), (m, m)))]> Ξ1
+        hlow i {[o]} Ξ Ξ1 ∧ Ξ' = <[o := (i, ((bsel b S1 S2, bra_pt x b), (m.1, m)))]> Ξ1
   | EvOffer i (SLink os) =>
-      ∃ o1 o2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧ Ξ' = delete o1 (delete o2 Ξ)
+      ∃ o1 o2, os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok i o1 o2 Ξ ∧ Ξ' = delete o1 (delete o2 Ξ)
   end.
 
 (** The channels the ghost step may touch after an event: none after an
@@ -1324,8 +1324,8 @@ Definition cghost (C : gset chan) (ev : event) : gset chan :=
   end.
 
 (** The update of an event: its own update, then the ghost step. *)
-Definition hnext (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
-  ∃ Ξ0, hstep N C ev Ξ Ξ0 ∧ hghost N (cghost C ev) Ξ0 Ξ'.
+Definition hnext (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
+  ∃ Ξ0, hstep C ev Ξ Ξ0 ∧ hghost (cghost C ev) Ξ0 Ξ'.
 
 (** Whether an end is idle is decided by the head of its unfolding. *)
 Global Instance idle_dec S : Decision (idle S).
@@ -1359,7 +1359,7 @@ Definition hpay (i : nat) (X : gset cend) (Ξ : held) : Prop :=
 Definition hrecv (K : gset chan) (i : nat) (o : cend) (Ψin : menv) (Ξ Ξ' : held) : Prop :=
   ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SRcv ξ U) S ∧
     hlow i {[o]} Ξ Ξ1 ∧ Ξ1 = hlmax i {[o]} Ξ ∧
-    Ξ' = hforget K (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin)).
+    Ξ' = hforget K (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin)).
 
 (** The payload environment of an offered send: exactly the ends of the
     value, each held end of the sender at its point and tickets, a
@@ -1371,7 +1371,7 @@ Definition hsend_out (C : gset chan) (i : nat) (w : expr) (Ξ : held) (Ψout : m
   ∀ e en, Ξ !! e = Some (i, en) → e ∈ fends w →
     ∃ S a', Ψout !! e = Some ((S, en.1.2), (a', en.2.2)) ∧
       (ech e ∉ C → S = en.1.1) ∧
-      (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1).
+      (idle en.1.1 ∧ fle a' en.2.2.1 ∨ flt a' en.2.1).
 
 (** *** P-Ready over Ξ: a thread whose redex is on o, holding a non-idle
     e at x, has pt(o) ≺ x‾. A link redex compares no points. *)
@@ -1381,10 +1381,10 @@ Definition hready (W : world) (q : config) (Ξ : held) : Prop :=
       W ⊢ hpt Ξ o ≺ (en.1.2)‾.
 
 (** A τ step: the same interface at mode None, the update at mode [Some N]. *)
-Definition htau (cm : option fuel) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
+Definition htau (cm : option mode) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
   match cm with
   | None => mproj (hifc q'.1 Ξ') = mproj (hifc q.1 Ξ)
-  | Some N => hnext N q.1 ev Ξ Ξ'
+  | Some _ => hnext q.1 ev Ξ Ξ'
   end.
 
 Abbreviation mprel := (world → held → ty → config → Prop).
@@ -1396,21 +1396,21 @@ Definition mat_cost_P (n : Ix) (c : nat) (Pl : Ix → mprel) (X : mprel)
 (** The entries of the two ends of a channel: their tickets within N, and
     their protocols dual up to ⊑ with annotations (as the soup pairs the
     two ends of an internal channel). *)
-Definition mpair (N : fuel) (en en' : mentry) : Prop := tsum_ok N en.2.2 en'.2.2 ∧ ssub (dual en.1.1) en'.1.1.
+Definition mpair (en en' : mentry) : Prop := tpair en.2.2 en'.2.2 ∧ ssub (dual en.1.1) en'.1.1.
 
 (** Q-Recv at mode [Some N]: an arriving end whose dual end the receiver
     holds makes a pair with it. *)
-Definition mpairi (N : fuel) (en en' : mentry) : Prop := mpair N en en' ∨ (idle en.1.1 ∧ idle en'.1.1).
+Definition mpairi (en en' : mentry) : Prop := mpair en en' ∨ (idle en.1.1 ∧ idle en'.1.1).
 
-Definition mrecv_ok (N : fuel) (Ψ Ψin : menv) : Prop :=
-  ∀ o en en', Ψin !! o = Some en → (Ψ ∪ Ψin) !! edual o = Some en' → mpairi N en en'.
+Definition mrecv_ok (Ψ Ψin : menv) : Prop :=
+  ∀ o en en', Ψin !! o = Some en → (Ψ ∪ Ψin) !! edual o = Some en' → mpairi en en'.
 
 (** Every counter is at most its tickets. Q-Recv receives only
     environments of this kind. *)
-Definition mwf (Ψ : menv) : Prop := ∀ o en, Ψ !! o = Some en → fle en.2.1 en.2.2.
+Definition mwf (Ψ : menv) : Prop := ∀ o en, Ψ !! o = Some en → fle en.2.1 en.2.2.1.
 
 Section mpbodies.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Section mqobligations.
     Context (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) (X : mprel)
@@ -1428,13 +1428,13 @@ Section mpbodies.
         ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧
         mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
-        cnt cm (λ N, hsend_out q.1 i w Ξ Ψout ∧ hnext N q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
+        cnt cm (λ _, hsend_out q.1 i w Ξ Ψout ∧ hnext q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
-            tsum_ok N en.2.2 en'.2.2) ∧
-          (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N) ∧
+            tpair en.2.2 en'.2.2) ∧
+          (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
           ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
-            mpairi N en en') ∧
+            mpairi en en') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
@@ -1445,8 +1445,8 @@ Section mpbodies.
           ifc_recv (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) K →
           mproj (hifc (q'.1 ∪ K) Ξ') =
             recv_env (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) →
-          cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → fle en.2.2 N) ∧
-                       mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> (hview Ξ)) Ψin ∧
+          cnt cm (λ _, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → is_Some en.2.2.1) ∧
+                       mrecv_ok (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (hview Ξ)) Ψin ∧
                        hrecv K i o Ψin Ξ Ξ') →
           Vl j W Ψin (payload_at m U x) w →
           Pl j W Ξ' T (q'.1 ∪ K, q'.2).
@@ -1454,26 +1454,26 @@ Section mpbodies.
     Definition mq_close (i : nat) (o : cend) (q' : config) : Prop :=
       ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧
         mproj (hifc q'.1 Ξ') = delete o (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N q.1 (EvOffer i (SClose o)) Ξ Ξ') ∧
+        cnt cm (λ _, hnext q.1 (EvOffer i (SClose o)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
     Definition mq_select (i : nat) (o : cend) (b : bool) (q' : config) : Prop :=
       ∃ S0 x fm S1 S2 Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧
         mproj (hifc q'.1 Ξ') = <[o := (bsel b S1 S2, sel_pt x b)]> (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N q.1 (EvOffer i (SSel o b)) Ξ Ξ') ∧
+        cnt cm (λ _, hnext q.1 (EvOffer i (SSel o b)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
 
     Definition mq_branch (i : nat) (o : cend) (b : bool) (q' : config) : Prop :=
       ∃ S0 x fm S1 S2 Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧
         mproj (hifc q'.1 Ξ') = <[o := (bsel b S1 S2, bra_pt x b)]> (mproj (hifc q.1 Ξ)) ∧
-        cnt cm (λ N, hnext N q.1 (EvOffer i (SBra o b)) Ξ Ξ') ∧
+        cnt cm (λ _, hnext q.1 (EvOffer i (SBra o b)) Ξ Ξ') ∧
         mat_cost_P n (c_take κ) Pl X W Ξ' T q'.
 
     Definition mq_link (i : nat) (os : gset cend) (q' : config) : Prop :=
       ∃ o1 o2 S1 S2 x fm1 fm2 Ξ', os = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧
         hifc q.1 Ξ !! o1 = Some ((S1, x), fm1) ∧ hifc q.1 Ξ !! o2 = Some ((S2, x‾), fm2) ∧ sdual S1 S2 ∧
         mproj (hifc q'.1 Ξ') = delete o1 (delete o2 (mproj (hifc q.1 Ξ))) ∧
-        cnt cm (λ N, hnext N q.1 (EvOffer i (SLink os)) Ξ Ξ') ∧
+        cnt cm (λ _, hnext q.1 (EvOffer i (SLink os)) Ξ Ξ') ∧
         mat_cost_P n (c_link κ) Pl X W Ξ' T q'.
 
     Definition MPsteps : Prop :=
@@ -1492,7 +1492,7 @@ Section mpbodies.
                              ∀ e, e ∈ E → e = EUnit) ∧
     (¬ pirred (erase q) → ready _ W1(mproj (hifc q.1 Ξ), erase q) ∧              (* P-Ready *)
                           cnt cm (λ _, hready W1 q Ξ)) ∧
-    cnt cm (λ N, hok N T q Ξ) ∧                                                (* P-Held *)
+    cnt cm (λ _, hok T q Ξ) ∧                                                (* P-Held *)
     MPsteps n Vl Pl VN X W1 Ξ T q.                                             (* P-Step *)
 
   Definition MPbody (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) (X : mprel)
@@ -1510,16 +1510,16 @@ End mpbodies.
 (** ** The fixpoint *)
 
 Inductive marg :=
-  | MAV (cm : option fuel) (W : world) (Ψ : menv) (T : ty) (v : expr)
-  | MAE (cm : option fuel) (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr)
-  | MAP (cm : option fuel) (W : world) (Ξ : held) (T : ty) (q : config)
+  | MAV (cm : option mode) (W : world) (Ψ : menv) (T : ty) (v : expr)
+  | MAE (cm : option mode) (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr)
+  | MAP (cm : option mode) (W : world) (Ξ : held) (T : ty) (q : config)
   | MAR (W : world) (Σ : senv) (T : ty) (p : proc).
 
-Definition rV (R : Ix → marg → Prop) (cm : option fuel) (j : Ix) : mvrel :=
+Definition rV (R : Ix → marg → Prop) (cm : option mode) (j : Ix) : mvrel :=
   λ W Ψ T v, R j (MAV cm W Ψ T v).
-Definition rE (R : Ix → marg → Prop) (cm : option fuel) (j : Ix) : merel :=
+Definition rE (R : Ix → marg → Prop) (cm : option mode) (j : Ix) : merel :=
   λ W Ψ T F d e, R j (MAE cm W Ψ T F d e).
-Definition rP (R : Ix → marg → Prop) (cm : option fuel) (j : Ix) : mprel :=
+Definition rP (R : Ix → marg → Prop) (cm : option mode) (j : Ix) : mprel :=
   λ W Ξ T q, R j (MAP cm W Ξ T q).
 Definition rR (R : Ix → marg → Prop) (j : Ix) : prel :=
   λ W Σ T p, R j (MAR W Σ T p).
@@ -1545,8 +1545,8 @@ Section mfix.
   Definition MRelA : Ix → marg → Prop := osfix mk_marg.
 End mfix.
 
-Definition Vm (κ : ctable) (cm : option fuel) (n : Ix) : mvrel := rV (MRelA κ) cm n.
-Definition Em (κ : ctable) (cm : option fuel) (n : Ix) : merel := rE (MRelA κ) cm n.
+Definition Vm (κ : ctable) (cm : option mode) (n : Ix) : mvrel := rV (MRelA κ) cm n.
+Definition Em (κ : ctable) (cm : option mode) (n : Ix) : merel := rE (MRelA κ) cm n.
 
 (** The relation of deadlock freedom and of liveness is the mode None,
     at counters and tickets ∞ and frame ∞. On processes it is read over
@@ -1555,7 +1555,7 @@ Definition Em (κ : ctable) (cm : option fuel) (n : Ix) : merel := rE (MRelA κ)
     protocols and points of the interface ([Pm_none_rel]). *)
 Definition Vrel (κ : ctable) (n : Ix) : vrel := λ W Θ T v, Vm κ None n W (mlift Θ) T v.
 Definition Erel (κ : ctable) (n : Ix) : erel := λ W Θ T F e, Em κ None n W (mlift Θ) T F None e.
-Definition Pm (κ : ctable) (cm : option fuel) (n : Ix) : mprel := rP (MRelA κ) cm n.
+Definition Pm (κ : ctable) (cm : option mode) (n : Ix) : mprel := rP (MRelA κ) cm n.
 Definition Prel (κ : ctable) (n : Ix) : prel := rR (MRelA κ) n.
 
 (** ** Facts about the one environment *)
@@ -1609,7 +1609,7 @@ Section menv_facts.
   Lemma mproj_singleton o en : mproj {[o := en]} = {[o := en.1]}.
   Proof. unfold mproj. by rewrite map_fmap_singleton. Qed.
 
-  Lemma mlift_singleton o sx : mlift {[o := sx]} = {[o := (sx, (None, None))]}.
+  Lemma mlift_singleton o sx : mlift {[o := sx]} = {[o := (sx, (None, tinf))]}.
   Proof. unfold mlift. by rewrite map_fmap_singleton. Qed.
 
   Lemma mproj_mtick Ψ : mproj (mtick Ψ) = mproj Ψ.
@@ -1783,7 +1783,7 @@ Notation "p ∈ P^ W '_' n ⟦ Σ ⊢ T ⟧" := (Prel κ_DF n W Σ T p)
 (** ** Maps of one unfolding in the fixpoint of the one relation *)
 
 Section mmaps.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition MVarr_mapB n Vl El VNa (B1 B2 : Ix → world → menv → gset point → expr → Prop)
       (f : ∀ j W Ψ F e, B1 j W Ψ F e → B2 j W Ψ F e) T1 U ub lb c a W Ψ v :
@@ -1868,7 +1868,7 @@ End mmaps.
 (** ** Monotonicity of one unfolding in its readers *)
 
 Section mmono.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma mat_cost_E_mono n c El1 El2 X1 X2 W Ψ1 Ψ2 T F d1 d2 e :
     (∀ j, olt j n → El1 j W Ψ1 T F d1 e → El2 j W Ψ2 T F d2 e) →
@@ -2061,7 +2061,7 @@ End mmono.
 (** ** Maps and monotonicity of one unfolding of P at a mode *)
 
 Section mpmaps.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition mat_cost_P_map n c Pl (X1 X2 : mprel) W Ξ T q
       (f : X1 W Ξ T q → X2 W Ξ T q) :
@@ -2128,7 +2128,7 @@ Section mpmaps.
 End mpmaps.
 
 Section mpmono.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma mat_cost_P_mono n c Pl1 Pl2 X1 X2 W Ξ1 Ξ2 T q1 q2 :
     (∀ j, olt j n → Pl1 j W Ξ1 T q1 → Pl2 j W Ξ2 T q2) →
@@ -2228,7 +2228,7 @@ End mfix_ext.
 (** ** Characteristic equations of the one relation, at every mode *)
 
 Section mequations.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma Vm_fuel n k W Ψ T v :
     tsize T < k → Vm κ cm n W Ψ T v ↔ MVbody κ cm n (Vm κ cm) (Em κ cm) k W Ψ T v.
@@ -2581,7 +2581,7 @@ Section none.
         + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & A2 & _ & A3).
           exists S0, x, m, U, S. split_and!; [apply lookup_mproj_Some; eauto|done|].
           intros j Θin Hj Hd Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
-          unfold pE. eapply (einv_l _ _ HEl j Hjn _ (<[o := ((S, x⁺), (fm.2, fm.2))]> (mtick Ψ) ∪ mlift Θin) _ _ _ (ftick d)).
+          unfold pE. eapply (einv_l _ _ HEl j Hjn _ (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ mlift Θin) _ _ _ (ftick d)).
           { by rewrite mproj_union, mproj_insert, mproj_mtick, !mproj_mlift. }
           apply A3; [done|by apply mdisj_lift|exact Hw].
         + intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & A2 & _ & A3).
@@ -2602,7 +2602,7 @@ Section none.
         + intros e' Hs. apply (proj2 (Hac _ _ _ _ _ d _)). by apply H1.
         + intros e' Hs. split; [done|]. eapply Hac'_r; [|exact (H3 e' Hs)]. by rewrite mproj_mtick.
         + intros c e' Hs Hc. destruct (H2 c e' Hs Hc) as (S & π & W' & HW & A).
-          exists S, π, W', None, None. split_and!; [done|done|].
+          exists S, π, W', tinf, tinf. split_and!; [done|done|].
           eapply Hac'_r; [|exact A]. by rewrite mproj_mnew.
         + intros v e' Hs. destruct (H4 v e' Hs) as (ΘM & Θr & A1 & A2 & A4 & A5).
           destruct (msplit Ψ ΘM Θr A1 A2) as (ΨM & Ψr & -> & Hd & <- & <-).
@@ -2778,7 +2778,7 @@ Section equations.
     unfold Vrel. rewrite Vm_sess_iff. split.
     - intros (o & s' & fm & -> & HΘ & Hs & _). exists o, s'. split_and!; [done| |done].
       by rewrite <-(mproj_mlift Θ), HΘ, mproj_singleton.
-    - intros (o & s' & -> & -> & Hs). exists o, s', (None, None). split_and!; [done| |done|done].
+    - intros (o & s' & -> & -> & Hs). exists o, s', (None, tinf). split_and!; [done| |done|done].
       apply mlift_singleton.
   Qed.
 

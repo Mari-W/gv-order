@@ -238,7 +238,7 @@ Definition vn_ok (VN : vrel) : Prop :=
   (∀ W Σ v, VN W Σ TUnit v → v = EUnit).
 
 (** V at a mode, read at the protocols and points. *)
-Definition VNm (κ : ctable) (cm : option fuel) (n : Ix) : vrel :=
+Definition VNm (κ : ctable) (cm : option mode) (n : Ix) : vrel :=
   λ W Σ T v, ∃ Ψ, mproj Ψ = Σ ∧ Vm κ cm n W Ψ T v.
 
 Lemma VNm_ok κ cm n : vn_ok (VNm κ cm n).

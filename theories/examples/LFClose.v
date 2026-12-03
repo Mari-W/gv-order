@@ -16,8 +16,8 @@ Definition W_cl : sworld := sw_empty.
 
 Definition cl (o : cend) : expr := EClose (Chan o).
 
-Lemma cl_typed (N : fuel) o x a m :
-  fle a m →
+Lemma cl_typed (N : mode) o x a m :
+  fle a m.1 →
   typed W_cl N {[o := TE SEnd x a m]} hc_empty [] (∅, None) (cl o) TUnit
     (fadd (Some 0) (Some 1)).
 Proof.
@@ -27,7 +27,7 @@ Proof.
 Qed.
 
 Lemma cl_term (N : fuel) o x :
-  ptyped N (khalf N) W_cl {[o := (SEnd, x)]} (∅, {[+ cl o +]}) TUnit.
+  ptyped (fmode N) (khalf N) W_cl {[o := (SEnd, x)]} (∅, {[+ cl o +]}) TUnit.
 Proof.
   apply (p_term_half N W_cl _ ∅ ∅ _ TUnit (fadd (Some 0) (Some 1))).
   - constructor.
@@ -42,7 +42,7 @@ Qed.
 
 (** The composite at any bound, at the join of the two thread worlds. *)
 Lemma cl_ptyped (N : fuel) c (x : point) :
-  ptyped N (khalf N) (W_cl ⊔ W_cl) ∅ ({[c]}, {[+ cl (c⁺)%cend +]} ⊎ {[+ cl (c⁻)%cend +]}) TUnit.
+  ptyped (fmode N) (khalf N) (W_cl ⊔ W_cl) ∅ ({[c]}, {[+ cl (c⁺)%cend +]} ⊎ {[+ cl (c⁻)%cend +]}) TUnit.
 Proof.
   set (ΣC := {[(c⁺)%cend := (SEnd, x)]} : senv).
   assert (senv_dual ΣC = {[(c⁻)%cend := (SEnd, x‾)]}) as Ed.
@@ -66,7 +66,7 @@ Proof.
 Qed.
 
 Theorem cl_lftyped N c :
-  ∃ W, ∅ ⊩^N,(khalf (Some N)) _ W ({[c]}, {[+ cl (c⁺)%cend +]} ⊎ {[+ cl (c⁻)%cend +]}) : TUnit.
+  ∃ W, ∅ ⊩^(khalf (Some N)) _ W ({[c]}, {[+ cl (c⁺)%cend +]} ⊎ {[+ cl (c⁻)%cend +]}) : TUnit.
 Proof. eexists. apply (cl_ptyped (Some N) c (MkPt (NConst 0) true 0)). Qed.
 
 (** The same process in the deadlock-free judgment, and deadlock free
@@ -84,5 +84,5 @@ Theorem cl_lock_free c : excluded_middle → functional_choice →
   lock_free ({[c]}, {[+ cl (c⁺)%cend +]} ⊎ {[+ cl (c⁻)%cend +]}).
 Proof.
   intros EM FC. destruct (cl_lftyped 0 c) as [W H].
-  exact (lf_soundness 0 _ _ _ TUnit EM FC H).
+  exact (lf_soundness _ _ _ TUnit EM FC H).
 Qed.

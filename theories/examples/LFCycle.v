@@ -8,12 +8,12 @@
 
 From GV Require Export examples.LFTools examples.Cycle.
 
-Lemma cy_typedN : ∃ c, typed W_cy (Some 4) ∅ hc_empty [] (∅, None) cy_main TUnit c.
+Lemma cy_typedN : ∃ c, typed W_cy (Some tt) ∅ hc_empty [] (∅, None) cy_main TUnit c.
 Proof.
   eexists _.
   { unfold cy_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new' _ _ _ _ _ _ SEnd); [spare_tac|apply cy_wf_new|contr_tac]. }
+  { eapply (e_new' _ (Some 4) _ _ _ _ SEnd); [spare_tac|apply cy_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -22,7 +22,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-  { eapply (e_new_at' _ _ _ _ _ _ _ 0 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+  { eapply (e_new_at' _ (Some 4) _ _ _ _ _ 0 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -49,7 +49,7 @@ Proof.
   Unshelve. all: first [exact None | simpl; lia].
 Qed.
 
-Theorem cy_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_cy (∅, {[+ cy_main +]}) : TUnit.
+Theorem cy_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_cy (∅, {[+ cy_main +]}) : TUnit.
 Proof.
   destruct cy_typedN as (c & Ht). exists 4.
   eapply lf_main_typed; [apply W_cy_wf|constructor|exact Ht].

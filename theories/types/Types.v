@@ -21,7 +21,10 @@
     2026-11-20, per-end capture). Products, sums, existentials, box results and
     payloads carry no credit, their ends carry their own. An end also
     carries its tickets m, an upper bound on its counter, and every action
-    on the end sets the counter back to m (decision of 2026-11-21). The
+    on the end sets the counter back to m (decision of 2026-11-21), and
+    its bound u, an upper bound on its tickets and those of its dual end
+    together, stored with the tickets as one pair (m, u) (co-tickets,
+    2026-12-03). The
     arrow carries a cost c, and the box the cost of one force. The
     deadlock-freedom
     relations ignore every annotation. [ty_df] sets them to the values
@@ -35,7 +38,7 @@ Inductive ty :=
   | TProd (T U : ty)
   | TSum (T U : ty)
   | TBox (n k : nat) (C : bcs) (ub : option point) (c : fuel) (U : ty)
-  | TSess (S : sty) (x : point) (a : fuel) (m : fuel)
+  | TSess (S : sty) (x : point) (a : fuel) (m : tix)
   | TEx (lb : lbound) (n : nat) (C : bcs) (T : ty)
 with sty :=
   | SRcv (m : nat) (T : ty)   (* ?(∃ι₀…ιₘ₋₁. T) *)
@@ -533,11 +536,11 @@ Proof. apply eqT_trans, sequiv_trans. Qed.
 
 (** ** Interface annotations
 
-    A credit and tickets for each end of an interface, and the
-    annotations that give every end N/2. *)
-Definition iann : Type := cend → fuel * fuel.
+    A credit, tickets and a bound for each end of an interface, and the
+    annotations that give every end N/2 within the bound N. *)
+Definition iann : Type := cend → fuel * tix.
 
-Definition khalf (N : fuel) : iann := λ _, (fhalf N, fhalf N).
+Definition khalf (N : fuel) : iann := λ _, (fhalf N, (fhalf N, N)).
 
 (** ** Session subtyping, coinductive through heads
 
@@ -664,7 +667,7 @@ Fixpoint ty_df (T : ty) : ty :=
   | TProd T1 U => TProd (ty_df T1) (ty_df U)
   | TSum T1 U => TSum (ty_df T1) (ty_df U)
   | TBox n k C ub _ U => TBox n k C ub None (ty_df U)
-  | TSess s x _ _ => TSess (sty_df s) x None None
+  | TSess s x _ _ => TSess (sty_df s) x None tinf
   | TEx lb n C T1 => TEx lb n C (ty_df T1)
   end
 with sty_df (s : sty) : sty :=

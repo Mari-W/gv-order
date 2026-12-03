@@ -9,7 +9,7 @@
 From GV Require Export relation.MClosure.
 
 Section mpclosure.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma Pm_mono n W W' Ψ T p : W ⊑ W' → Pm κ cm n W Ψ T p → Pm κ cm n W' Ψ T p.
   Proof.
@@ -93,17 +93,17 @@ End mpclosure.
 
 
 (** The two ends of a channel, in either order. *)
-Lemma mpair_sym N en en' : mpair N en en' → mpair N en' en.
+Lemma mpair_sym en en' : mpair en en' → mpair en' en.
 Proof.
-  intros [H1 H2]. split; [by apply tsum_ok_comm|].
+  intros [H1 H2]. split; [by apply tpair_comm|].
   apply ssub_dual in H2. by rewrite dual_involutive in H2.
 Qed.
 
-(** A pair stays a pair when one end falls to lower tickets and moves up
-    in ⊑. *)
-Lemma mpair_mono N en en1 en' : fle en1.2.2 en.2.2 → ssub en.1.1 en1.1.1 → mpair N en en' → mpair N en1 en'.
+(** A pair stays a pair when one end keeps its tickets and bound and
+    moves up in ⊑. *)
+Lemma mpair_mono en en1 en' : en1.2.2 = en.2.2 → ssub en.1.1 en1.1.1 → mpair en en' → mpair en1 en'.
 Proof.
-  intros Ht Hs [H1 H2]. split; [by eapply tsum_ok_mono; [exact Ht|apply fle_refl|]|].
+  intros Ht Hs [H1 H2]. split; [by rewrite Ht|].
   eapply ssub_trans; [apply ssub_dual; exact Hs|exact H2].
 Qed.
 
@@ -325,7 +325,7 @@ Section relabel_facts.
   Lemma hth_arrive A i (Ψin : menv) : A i → hth ((λ en, (i, en)) <$> Ψin) A.
   Proof. intros Hi o t en E. rewrite lookup_fmap in E. apply fmap_Some in E as (en0 & _ & [= -> _]). done. Qed.
 
-  Lemma hlinkok_rl N f i o1 o2 Ξ : hlinkok N i o1 o2 Ξ → hlinkok N (f i) o1 o2 (hrelabel f Ξ).
+  Lemma hlinkok_rl f i o1 o2 Ξ : hlinkok i o1 o2 Ξ → hlinkok (f i) o1 o2 (hrelabel f Ξ).
   Proof.
     intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & H). exists S1, S2, x, a1, m1, a2, m2.
     split_and!; [apply hrelabel_Some; eauto|apply hrelabel_Some; eauto|apply H..].
@@ -473,7 +473,7 @@ Section relabel_facts.
   Qed.
 
   (** A τ link [hlink] and the opening of an offered send [hopen]. *)
-  Lemma hlink_rl N f C i o1 o2 Ξ Ξ' : hlink N C i o1 o2 Ξ Ξ' → hlink N C (f i) o1 o2 (hrelabel f Ξ) (hrelabel f Ξ').
+  Lemma hlink_rl f C i o1 o2 Ξ Ξ' : hlink C i o1 o2 Ξ Ξ' → hlink C (f i) o1 o2 (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & L1 & L2 & H1 & H2 & ->)|(H0 & H1 & H2)].
     - left. exists S1, S2, x, a1, m1, a2, m2, S'. split_and!; [apply hrelabel_Some; eauto|apply hrelabel_Some; eauto
@@ -489,9 +489,9 @@ Section relabel_facts.
       restricted; o1 released and o2 an interface end; o1 held and o2
       released. Under the shape of [hk_restr] they are [hlink]
       ([hlink_iff4]). *)
-  Definition hlink4 (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
+  Definition hlink4 (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
     (∃ S1 S2 x a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
-       lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
+       tlink a1 m2 ∧ tlink a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
        Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))) ∨
     (o1 ∉ dom Ξ ∧ ech o2 ∈ C ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ) ∨
     (o1 ∉ dom Ξ ∧ ech o2 ∉ C ∧ ∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧
@@ -514,8 +514,8 @@ Section relabel_facts.
     intros Ek. destruct o2, k; simpl in Ek; subst; apply elem_of_dom_2 in E; simpl in *; tauto.
   Qed.
 
-  Lemma hlink_iff4 N C i o1 o2 Ξ Ξ' : ech o1 ∈ C → (∀ o, ech o ∈ C → o ∈ dom Ξ → edual o ∈ dom Ξ) →
-    hlink N C i o1 o2 Ξ Ξ' ↔ hlink4 N C i o1 o2 Ξ Ξ'.
+  Lemma hlink_iff4 C i o1 o2 Ξ Ξ' : ech o1 ∈ C → (∀ o, ech o ∈ C → o ∈ dom Ξ → edual o ∈ dom Ξ) →
+    hlink C i o1 o2 Ξ Ξ' ↔ hlink4 C i o1 o2 Ξ Ξ'.
   Proof.
     intros Hc1 Hr.
     assert (∀ o, ech o ∈ C → o ∉ dom Ξ → edual o ∉ dom Ξ) as Hr'.
@@ -538,36 +538,36 @@ Section relabel_facts.
 
   (** The three releasing or acquiring cases of [hlink4], each a case of
       [hlink]. *)
-  Lemma hlink_rel1 N C i o1 o2 Ξ Ξ' : o1 ∉ dom Ξ → ech o2 ∈ C → edual o1 ∉ dom Ξ →
-    Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ → hlink N C i o1 o2 Ξ Ξ'.
+  Lemma hlink_rel1 C i o1 o2 Ξ Ξ' : o1 ∉ dom Ξ → ech o2 ∈ C → edual o1 ∉ dom Ξ →
+    Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ → hlink C i o1 o2 Ξ Ξ'.
   Proof.
     intros N1 Hc N1' ->. right. split_and!; [by left|intros _; by rewrite filter_two_chans_l|by intros Hn].
   Qed.
 
-  Lemma hlink_rel2 N C i o1 o2 Ξ Ξ' : o1 ∈ dom Ξ → ech o2 ∈ C → o2 ∉ dom Ξ → edual o2 ∉ dom Ξ →
-    Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1) Ξ → hlink N C i o1 o2 Ξ Ξ'.
+  Lemma hlink_rel2 C i o1 o2 Ξ Ξ' : o1 ∈ dom Ξ → ech o2 ∈ C → o2 ∉ dom Ξ → edual o2 ∉ dom Ξ →
+    Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1) Ξ → hlink C i o1 o2 Ξ Ξ'.
   Proof.
     intros _ Hc N2 N2' ->. right. split_and!; [by right|intros _; by rewrite filter_two_chans_r|by intros Hn].
   Qed.
 
-  Lemma hlink_acq N C i o1 o2 Ξ Ξ' : o1 ∉ dom Ξ → ech o2 ∉ C →
+  Lemma hlink_acq C i o1 o2 Ξ Ξ' : o1 ∉ dom Ξ → ech o2 ∉ C →
     (∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧
-       Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ) → hlink N C i o1 o2 Ξ Ξ'.
+       Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ) → hlink C i o1 o2 Ξ Ξ'.
   Proof. intros N1 Hc H. right. split_and!; [by left|by intros Hn|intros _; exact H]. Qed.
 
-  Lemma hacq_keep N K Ξ Ξ' o he : hacq N K Ξ Ξ' → Ξ !! o = Some he → Ξ' !! o = Some he.
+  Lemma hacq_keep K Ξ Ξ' o he : hacq K Ξ Ξ' → Ξ !! o = Some he → Ξ' !! o = Some he.
   Proof. intros [H _]. apply H. Qed.
 
-  Lemma hacq_dom N K Ξ Ξ' k : hacq N K Ξ Ξ' → k ∈ dom Ξ' → k ∈ dom Ξ ∨ ech k ∈ K.
+  Lemma hacq_dom K Ξ Ξ' k : hacq K Ξ Ξ' → k ∈ dom Ξ' → k ∈ dom Ξ ∨ ech k ∈ K.
   Proof.
     intros [_ H] (he & Hk)%elem_of_dom. destruct (Ξ !! k) as [he0|] eqn:E; [left; by apply elem_of_dom_2 in E|].
     right. by destruct (H k he Hk E).
   Qed.
 
-  Lemma hacq_refl N K Ξ : hacq N K Ξ Ξ.
+  Lemma hacq_refl K Ξ : hacq K Ξ Ξ.
   Proof. split; [done|]. intros o he E E'. by rewrite E in E'. Qed.
 
-  Lemma hacq_rl f N K Ξ Ξ' : hacq N K Ξ Ξ' → hacq N K (hrelabel f Ξ) (hrelabel f Ξ').
+  Lemma hacq_rl f K Ξ Ξ' : hacq K Ξ Ξ' → hacq K (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [H1 H2]. split.
     - intros o [t en] (t0 & E & ->)%hrelabel_Some. apply hrelabel_Some. exists t0. split; [|done].
@@ -576,7 +576,7 @@ Section relabel_facts.
       destruct (H2 o _ E Hn) as (A1 & A2 & A3). split_and!; [done|by apply hrelabel_None|by rewrite dom_hrelabel].
   Qed.
 
-  Lemma hopen_rl N f C w Ξ Ξ' : hopen N C w Ξ Ξ' → hopen N C w (hrelabel f Ξ) (hrelabel f Ξ').
+  Lemma hopen_rl f C w Ξ Ξ' : hopen C w Ξ Ξ' → hopen C w (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [H1 H2]. split.
     - intros o [t en] (t0 & E & ->)%hrelabel_Some. destruct (H1 o _ E) as (S & E' & HS). exists S. split; [|done].
@@ -594,9 +594,9 @@ Section relabel_facts.
 
   (** The update of an event, relabelled. The actors are in A, the
       holders of Ξ too, and f is injective on A. *)
-  Lemma hstep_rl N C f A ev Ξ Ξ' : finj f A → hth Ξ A →
+  Lemma hstep_rl C f A ev Ξ Ξ' : finj f A → hth Ξ A →
     (∀ t, t ∈ ev_parts ev → A t) → (∀ i α j, ev = EvSolo i α (PickChild j) → A j) →
-    hstep N C ev Ξ Ξ' → hstep N C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
+    hstep C ev Ξ Ξ' → hstep C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros Hinj Hth Hparts Hchild. destruct ev as [i α k|i j σ|i σ]; simpl in *.
     - assert (A i) as Hi by (apply Hparts; set_solver).
@@ -665,14 +665,14 @@ Section relabel_facts.
   Lemma cghost_rl f C ev : cghost C (ev_rl f ev) = cghost C ev.
   Proof. destruct ev as [i α k|i j σ|i σ]; simpl; [|done|done]. by destruct α as [| | |v|σ]; [..|destruct σ]; destruct k. Qed.
 
-  Lemma hghost_rl f N K Ξ Ξ' : hghost N K Ξ Ξ' → hghost N K (hrelabel f Ξ) (hrelabel f Ξ').
+  Lemma hghost_rl f K Ξ Ξ' : hghost K Ξ Ξ' → hghost K (hrelabel f Ξ) (hrelabel f Ξ').
   Proof. intros (Ξa & Hq & Hr). exists (hrelabel f Ξa). split; [by apply hacq_rl|by apply hrel_rl]. Qed.
 
-  Lemma hnext_rl N C f A ev Ξ Ξ' : finj f A → hth Ξ A →
+  Lemma hnext_rl C f A ev Ξ Ξ' : finj f A → hth Ξ A →
     (∀ t, t ∈ ev_parts ev → A t) → (∀ i α j, ev = EvSolo i α (PickChild j) → A j) →
-    hnext N C ev Ξ Ξ' → hnext N C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
+    hnext C ev Ξ Ξ' → hnext C (ev_rl f ev) (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
-    intros Hinj Hth Hp Hc (Ξ0 & Hs & Hg). exists (hrelabel f Ξ0). split; [by apply (hstep_rl N C f A)|].
+    intros Hinj Hth Hp Hc (Ξ0 & Hs & Hg). exists (hrelabel f Ξ0). split; [by apply (hstep_rl C f A)|].
     rewrite cghost_rl. by apply hghost_rl.
   Qed.
 
@@ -879,7 +879,7 @@ Section relabel_clauses.
     rewrite E' in E. injection E as <-. by exists e, os, e'.
   Qed.
 
-  Lemma hok_rl N T Ξ : hok N T (C, M1) Ξ → hok N T (C, M2) (hrelabel f Ξ).
+  Lemma hok_rl T Ξ : hok T (C, M1) Ξ → hok T (C, M2) (hrelabel f Ξ).
   Proof.
     intros Hh. pose proof (hk_thread Hh) as Hth.
     constructor.
@@ -970,7 +970,7 @@ Section relabel.
       apply ev_tau_rl in Hτ. rewrite hifc_hrelabel in Hd.
       destruct (H1 ev1 q1' Hst1 Hτ Hd) as (W' & Ξ1' & HW' & Ht & A').
       exists W', (hrelabel f' Ξ1'). split_and!; [done| |].
-      + simpl in Ht |- *. rewrite Ef. by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t))).
+      + simpl in Ht |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t))).
       + rewrite ev_cost_rl. by eapply Hac.
     - intros i2 o w q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.
@@ -982,7 +982,7 @@ Section relabel.
       rewrite !hifc_hrelabel. split_and!; [done..| | |by eapply Hac].
       + simpl in A9 |- *. destruct A9 as (B1 & B2 & B3 & B4 & B5 & B6). rewrite Ef. split_and!.
         * by apply (hsend_out_rl f' (λ t, is_Some (q1'.2 !! t))).
-        * by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSend o w))).
+        * by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSend o w))).
         * done.
         * rewrite hview_hrelabel, dom_hrelabel. exact B4.
         * rewrite dom_hrelabel. exact B5.
@@ -1022,25 +1022,25 @@ Section relabel.
       destruct (ev_rl_offer f' ev1 i2 _ (eq_sym Hev)) as (i1 & -> & <-).
       destruct (H4 i1 o q1' Hst1) as (S0 & x & fm & Ξ1' & A1 & A2 & A3 & A4 & A5).
       exists S0, x, fm, (hrelabel f' Ξ1'). rewrite !hifc_hrelabel. split_and!; [done..| |by eapply Hac].
-      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SClose o))).
+      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SClose o))).
     - intros i2 o b q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.
       destruct (ev_rl_offer f' ev1 i2 _ (eq_sym Hev)) as (i1 & -> & <-).
       destruct (H5 i1 o b q1' Hst1) as (S0 & x & fm & S1 & S2 & Ξ1' & A1 & A2 & A3 & A4 & A5).
       exists S0, x, fm, S1, S2, (hrelabel f' Ξ1'). rewrite !hifc_hrelabel. split_and!; [done..| |by eapply Hac].
-      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSel o b))).
+      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSel o b))).
     - intros i2 o b q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.
       destruct (ev_rl_offer f' ev1 i2 _ (eq_sym Hev)) as (i1 & -> & <-).
       destruct (H6 i1 o b q1' Hst1) as (S0 & x & fm & S1 & S2 & Ξ1' & A1 & A2 & A3 & A4 & A5).
       exists S0, x, fm, S1, S2, (hrelabel f' Ξ1'). rewrite !hifc_hrelabel. split_and!; [done..| |by eapply Hac].
-      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SBra o b))).
+      simpl in A4 |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SBra o b))).
     - intros i2 os q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.
       destruct (ev_rl_offer f' ev1 i2 _ (eq_sym Hev)) as (i1 & -> & <-).
       destruct (H7 i1 os q1' Hst1) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ1' & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8).
       exists o1, o2, S1, S2, x, fm1, fm2, (hrelabel f' Ξ1'). rewrite !hifc_hrelabel. split_and!; [done..| |by eapply Hac].
-      simpl in A7 |- *. rewrite Ef. by apply (hnext_rl N q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SLink os))).
+      simpl in A7 |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SLink os))).
   Qed.
 End relabel.
 

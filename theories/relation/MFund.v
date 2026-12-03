@@ -51,8 +51,8 @@ Section mfund.
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
       |Θ Γ Δ F e ub lb c' a c0 H IH
-      |Γ Δ F C S m1 m2 HΔ HC Htk HSc
-      |Γ Δ F x κf S m1 m2 HΔ Htk HSc
+      |Γ Δ F C S m1 m2 HΔ HC Htk0 Hf1 Hf2 HSc
+      |Γ Δ F x κf S m1 m2 HΔ Htk0 Hf1 Hf2 HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hlbx Hexw H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
@@ -167,10 +167,10 @@ Section mfund.
       eapply msem_spawn, IH'.
     - (* E-New *)
       rewrite pt_inst_dual, pt_inst_pup1_0.
-      apply msem_new; [by apply lenv_unl_pinst| |by apply (new_sem_of N W W1 Γ σ C)|exact Htk].
+      apply msem_new; [by apply lenv_unl_pinst| |by apply (new_sem_of N W W1 Γ σ C)|exact (conj Htk0 (conj Hf1 Hf2))].
       intros W' HW' Hr'. exact (wfit_em N W' (wfit_mono _ _ _ HW' HK) Hr').
     - (* E-New at a field *)
-      rewrite pt_inst_dual. apply msem_new_fld; [by apply lenv_unl_pinst|exact Htk].
+      rewrite pt_inst_dual. apply msem_new_fld; [by apply lenv_unl_pinst|exact (conj Htk0 (conj Hf1 Hf2))].
     - (* E-Sub *)
       eapply msem_conv; [|exact Hc|by apply IH].
       intros m W2 Ψ v HW2 Hv.
@@ -200,7 +200,7 @@ End mfund.
 (** ** A closed thread at its tickets *)
 
 (** The environment of a typing environment, every end at its tickets. *)
-Definition tkm (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), (te_tk te, te_tk te))) <$> Θ.
+Definition tkm (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))) <$> Θ.
 
 Lemma threal_tkm Θ : cr_tk Θ → threal Θ (tkm Θ).
 Proof.
@@ -210,18 +210,18 @@ Proof.
     injection Ho as <-. simpl. split; [exact (Hcr o te Hte)|done].
 Qed.
 
-Theorem lf_thread (EM : excluded_middle) W R N Θ t T c :
-  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some N} t : T ▷ c → wmodels R W →
-  ∀ n, Em live (Some (Some N)) n R (tkm Θ) T ∅ None t.
+Theorem lf_thread (EM : excluded_middle) W R Θ t T c :
+  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some tt} t : T ▷ c → wmodels R W →
+  ∀ n, Em live (Some (Some tt)) n R (tkm Θ) T ∅ None t.
 Proof.
   intros HW Ht HR n.
-  assert (wfit (Some N) R) as HK.
+  assert (wfit (Some tt) R) as HK.
   { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
-  pose proof (typed_msem live W (Some N) _ hc_empty _ _ t _ _ HW Ht R pvar ∅ HR HK
+  pose proof (typed_msem live W (Some tt) _ hc_empty _ _ t _ _ HW Ht R pvar ∅ HR HK
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   pose proof (H n R (tkm Θ) ∅ Var (wext_refl R) (threal_tkm Θ (typed_cr_tk _ _ _ _ _ _ _ _ _ Ht))
                 (map_disjoint_empty_r _) eq_refl) as He.
   rewrite map_union_empty, subst_ids, den_none in He.
-  eapply (Em_ty_mono live (Some (Some N)) n R T T c None); [by intros|apply fle_inf|exact He].
+  eapply (Em_ty_mono live (Some (Some tt)) n R T T c None); [by intros|apply fle_inf|exact He].
 Qed.

@@ -3,38 +3,40 @@
 % interface annotations eta of the Rocq sit in Sigma (PLAN.md, revision 4).
 \begin{figure}[tb]
   \small
-  \judghead{Typing processes}{\senv \vdash_{W}^{\lf{N}} \proc : \ty}
+  \judghead{Typing processes}{\senv \vdash_{W} \proc : \ty}
   \begin{rules}
     \infer*[lab=P-Term]
-      {\tfree\,\ty \\ \pfree\,\senv \\ \wok_{\lf{N}}\,W \\ \pairs^{\lf{N}}(\cTheta_B, C_0) \\\\
-       \lf{\capped_N(\senv)} \\
+      {\tfree\,\ty \\ \pfree\,\senv \\ \wok\,W \\ \pairs(\cTheta_B, C_0) \\\\
+       \lf{\capped(\senv)} \\
        \tyj{\varnothing}{\senv, \cTheta_B}{\varnothing}{\tm}{\ty}\eff{\varepsilon}}
-      {\senv \vdash_{W}^{\lf{N}} (C_0, \{\tm\}) : \ty}
+      {\senv \vdash_{W} (C_0, \{\tm\}) : \ty}
     \label{rule:P-Term}
     \and
     \infer*[lab=P-Connect]
-      {\senv_1 \cup \senv_C \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
-       \senv_2 \cup \dual{\senv_C} \vdash_{W_2}^{\lf{N}} \proc_2 : \tyunit \\\\
-       \lf{\fits_N(\senv_C)} \\
-       \wok_{\lf{N}}(W_1 \wjoin W_2)}
-      {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2}^{\lf{N}} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
+      {\senv_1 \cup \senv_C \vdash_{W_1} \proc_1 : \ty \\
+       \senv_2 \cup \dual{\senv_C} \vdash_{W_2} \proc_2 : \tyunit \\\\
+       \lf{\fits(\senv_C)} \\
+       \wok(W_1 \wjoin W_2)}
+      {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
     \label{rule:P-Connect}
     \and
     \infer*[lab=P-Connect$^{n}$]
-      {\senv_1 \vdash_{W_1}^{\lf{N}} \proc_1 : \ty \\
-       \senv_i \cup \dual{\senv_{C,i}} \vdash_{W_i}^{\lf{N}} \proc_i : \tyunit\ \ (2 \leq i \leq n) \\\\
-       \lf{\forall i.\ \fits_N(\senv_{C,i})} \\
-       \wok_{\lf{N}}(W_1 \wjoin \cdots \wjoin W_n)}
-      {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n}^{\lf{N}} \textstyle\parallel_i \proc_i : \ty}
+      {\senv_1 \vdash_{W_1} \proc_1 : \ty \\
+       \senv_i \cup \dual{\senv_{C,i}} \vdash_{W_i} \proc_i : \tyunit\ \ (2 \leq i \leq n) \\\\
+       \lf{\forall i.\ \fits(\senv_{C,i})} \\
+       \wok(W_1 \wjoin \cdots \wjoin W_n)}
+      {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n} \textstyle\parallel_i \proc_i : \ty}
     \label{rule:P-Connect-n}
   \end{rules}
-  \judghead{Tickets of an interface and of a cut}{\lf{\capped_N(\senv) \quad \fits_N(\senv_C)}}
+  \judghead{Tickets of an interface and of a cut}{\lf{\capped(\senv) \quad \fits(\senv_C)}}
   \[
-    \lf{\capped_N(\senv) \iff \forall \eo{} \in \mathrm{dom}\,\senv.\ \tk(\eo{}) \leq N} \qquad
-    \lf{\fits_N(\senv_C) \iff \forall \eo{} \in \mathrm{dom}\,\senv_C.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq N}
+    \begin{array}{@{}c@{}}
+    \lf{\capped(\senv) \iff \forall \eo{} \in \mathrm{dom}\,\senv.\ \tk(\eo{}) < \infty} \\[2pt]
+    \lf{\fits(\senv_C) \iff \forall \eo{} \in \mathrm{dom}\,\senv_C.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}}))}
+    \end{array}
   \]
   \figrule
   \Description{Inference rules P-Term, P-Connect and P-Connect with n components, and the ticket conditions.}
-  \caption{Process typing, under \cref{conv:lf,conv:implicit}, with the conditions of \cref{def:proc-judgment}. In P-Connect$^n$ component $i$ is cut over $\senv_{C,i}$ against the composite of the components $1$ to $i-1$, each step with the side conditions of P-Connect, and $\senv$ is the remaining interface. \lfw{$\capped_N(\senv)$} \lfw{bounds} \lfw{the} \lfw{tickets} \lfw{of} \lfw{each} \lfw{interface} \lfw{end} \lfw{by} \lfw{$N$,} \lfw{and} \lfw{$\fits_N(\senv_C)$} \lfw{bounds} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{each} \lfw{cut} \lfw{channel,} \lfw{with} \lfw{$\tk(\dual{\eo{}})$} \lfw{read} \lfw{in} \lfw{$\dual{\senv_C}$.}}
+  \caption{Process typing, under \cref{conv:lf,conv:implicit}, with the conditions of \cref{def:proc-judgment}. In P-Connect$^n$ component $i$ is cut over $\senv_{C,i}$ against the composite of the components $1$ to $i-1$, each step with the side conditions of P-Connect, and $\senv$ is the remaining interface. \lfw{$\capped(\senv)$} \lfw{bounds} \lfw{the} \lfw{tickets} \lfw{of} \lfw{each} \lfw{interface} \lfw{end} \lfw{by} \lfw{$N$,} \lfw{and} \lfw{$\fits(\senv_C)$} \lfw{bounds} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{each} \lfw{cut} \lfw{channel,} \lfw{with} \lfw{$\tk(\dual{\eo{}})$} \lfw{read} \lfw{in} \lfw{$\dual{\senv_C}$.}}
   \label{fig:process-typing}
 \end{figure}

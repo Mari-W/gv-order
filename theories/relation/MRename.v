@@ -34,7 +34,7 @@ Proof. apply dom_fmap_L. Qed.
 Lemma mctr_lookup (Ψ : menv) o : mctr Ψ !! o = snd <$> Ψ !! o.
 Proof. unfold mctr. by rewrite lookup_fmap. Qed.
 
-Lemma cnt_map cm (P Q : fuel → Prop) : (∀ N, P N → Q N) → cnt cm P → cnt cm Q.
+Lemma cnt_map cm (P Q : mode → Prop) : (∀ N, P N → Q N) → cnt cm P → cnt cm Q.
 Proof. destruct cm; simpl; auto. Qed.
 
 Section gren.
@@ -293,7 +293,7 @@ Section ren_counters.
     - done.
   Qed.
 
-  Lemma ren_lok h Ψ N os : kinj h Ψ → os ⊆ dom Ψ → lok N (mctr Ψ) os → lok N (mctr (mren h Ψ)) (set_map h os).
+  Lemma ren_lok h Ψ os : kinj h Ψ → os ⊆ dom Ψ → lok (mctr Ψ) os → lok (mctr (mren h Ψ)) (set_map h os).
   Proof.
     intros Hk Hos Hl q1 q2 p1 p2 Hq Hne G1 G2.
     destruct (ren_ctr_lookup _ _ _ _ Hk G1) as (r1 & -> & R1).
@@ -389,7 +389,7 @@ Proof.
   assert (kinj h' Ψ) as Hk'.
   { intros o1 o2 v1 v2 H1 H2 Heq. rewrite !Hext in Heq by (by eapply elem_of_dom_2).
     exact (Hk o1 o2 v1 v2 H1 H2 Heq). }
-  assert (kinj h' (<[ENeg c'' := ((dual S, x‾), (m2, m2))]> Ψ)) as Hk2.
+  assert (kinj h' (<[ENeg c'' := ((dual S, x‾), (m2.1, m2))]> Ψ)) as Hk2.
   { rewrite insert_union_singleton_l. apply kinj_union; [|done|].
     - intros o1 o2 v1 v2 H1 H2 _. apply lookup_singleton_Some in H1 as [<- _].
       by apply lookup_singleton_Some in H2 as [<- _].
@@ -432,7 +432,7 @@ Qed.
 (** ** V and E under a renaming *)
 
 Section mrel.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition VRm n T : Prop :=
     ∀ W Ψ v h, kinj h Ψ → Vm κ cm n W Ψ T v → Vm κ cm n W (mren h Ψ) T (emap h v).
@@ -707,10 +707,10 @@ Section mrel.
       rewrite (tstep_emap_back h h' e _ x _ e0 Hst He0 I Hl (Hee h' Hext)).
       destruct (H6 _ _ _ He0) as (S0' & x0' & fm' & m'' & U' & S' & A1' & A2'' & _ & A3').
       rewrite A1 in A1'. injection A1' as <- <- <-. rewrite A2 in A2''. injection A2'' as <- <- <-.
-      assert (Em κ cm j W1 (<[o := ((S, x0⁺), (fm.2, fm.2))]> (mtick Ψ) ∪ Ψ0) T0 F (ftick d) e0) as HE0
+      assert (Em κ cm j W1 (<[o := ((S, x0⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψ0) T0 F (ftick d) e0) as HE0
         by (apply A3'; [exact Hj|done|done]).
       rewrite <-insert_union_l in HE0.
-      assert (kinj h' (<[o := ((S, x0⁺), (fm.2, fm.2))]> (mtick Ψ ∪ Ψ0))) as Hk2.
+      assert (kinj h' (<[o := ((S, x0⁺), (fm.2.1, fm.2))]> (mtick Ψ ∪ Ψ0))) as Hk2.
       { eapply kinj_mono; [|exact Hk']. rewrite dom_insert_L, !dom_union_L, dom_mtick. set_solver. }
       pose proof (proj2 (IHl j (c_take_lt κ n j Hj) T0) W1 _ F _ e0 h' Hk2 HE0) as HR.
       assert (kinj h' (mtick Ψ ∪ Ψ0)) as Hk3.

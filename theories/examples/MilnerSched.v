@@ -127,7 +127,7 @@ Ltac ms_sendclose y pp :=
 
 Ltac ms_fld κ :=
   eapply d_letp; [apply tsplit_empty|lsplit_tac ENew EUnit| |];
-  [apply (d_new_fld _ _ _ _ (pvar 0) κ Sm None None None None); [apply spare_unl; spare_tac|contr_tac]|].
+  [apply (d_new_fld _ _ _ _ (pvar 0) κ Sm None None tinf tinf); [apply spare_unl; spare_tac|contr_tac]|].
 
 Theorem ms_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) ms_main TUnit.
 Proof.
@@ -179,7 +179,7 @@ Proof.
   eapply d_letu; [apply tsplit_empty|lsplit_tac (recvclose (Var 2)) EUnit| |].
   { ms_recvclose 2 ((msk 4)‾). }
   ms_sendclose 1 (msk 5).
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem ms_deadlock_free : deadlock_free (∅, {[+ ms_main +]}).

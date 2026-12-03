@@ -9,7 +9,7 @@
 From GV Require Export relation.Closure.
 
 Section mclosure.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
   Proof.
