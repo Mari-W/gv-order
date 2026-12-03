@@ -195,6 +195,10 @@ Print Assumptions mq_send_uniform.
 Print Assumptions send_ifc.
 Print Assumptions opens_chosen.
 Print Assumptions hifc_stop.
+Print Assumptions hlink_iff4.
+Print Assumptions hghost_full.
+Print Assumptions hnew_tsum.
+Print Assumptions hopen_cap.
 (** soup/LFCompose.v *)
 Print Assumptions lf_soup_connect.
 Print Assumptions lf_soup_term.

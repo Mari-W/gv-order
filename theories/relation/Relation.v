@@ -1206,19 +1206,19 @@ Definition hsty1 (o : cend) (S : sty) (Ξ : held) : held :=
 (** A τ link by i of the restricted o1 with o2, the dual of o1 renamed to
     o2. Both held: both by i at dual points, the credits exceed what the
     bound leaves the dual of the other end, and the renamed entry takes
-    a protocol above that of o2 when o2 is an interface end. o1 released
-    and o2 restricted: the channel of o2 is released too. o1 released and
-    o2 an interface end: o2 is idle and is acquired again at its point,
-    under a chosen holder, protocol above its own, credit and tickets.
-    o1 held and o2 released: the channel of o1 is released. *)
+    a protocol above that of o2 when o2 is an interface end. Otherwise
+    the restricted channels among those of o1 and o2 are released, and an
+    interface o2 is idle and is acquired again at its point, under a
+    chosen holder, protocol above its own, credit and tickets. P-Held at
+    the result bounds the credit and the tickets ([hk_cap]). *)
 Definition hlink (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
   (∃ S1 S2 x a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
      lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
      Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))) ∨
-  (o1 ∉ dom Ξ ∧ ech o2 ∈ C ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ) ∨
-  (o1 ∉ dom Ξ ∧ ech o2 ∉ C ∧ ∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧
-     fle fm'.1 fm'.2 ∧ fle fm'.2 N ∧ Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ) ∨
-  (o1 ∈ dom Ξ ∧ ech o2 ∈ C ∧ o2 ∉ dom Ξ ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1) Ξ).
+  ((o1 ∉ dom Ξ ∨ o2 ∉ dom Ξ) ∧
+     (ech o2 ∈ C → Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o1 ∧ ech oe.1 ≠ ech o2) Ξ) ∧
+     (ech o2 ∉ C → ∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧
+        Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ)).
 
 (** Ξ' is Ξ with other protocols on restricted ends, each end keeping its
     holder, point, credit and tickets. *)
@@ -1230,22 +1230,23 @@ Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
 
 (** The restricted channels that an offered send of w opens: a held end
     that stays takes a protocol, and a released channel whose end stays
-    is acquired again with that end idle, at a chosen holder and point
-    and a credit within tickets within N. *)
+    is acquired again with that end idle, at a chosen holder, point,
+    credit and tickets. P-Held at the result bounds the credit and the
+    tickets ([hk_cap]). *)
 Definition hopen (N : fuel) (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → ∃ S, Ξ' !! o = Some (he.1, ((S, he.2.1.2), he.2.2)) ∧
      ((ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w) ∨ S = he.2.1.1)) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w ∧ idle he'.2.1.1 ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N).
+     ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w ∧ idle he'.2.1.1).
 
-(** The ghost acquires released channels of K again: both ends at once,
-    restricted entries at chosen holders and dual points, credits within
-    tickets within N, the tickets of the two ends within N. *)
+(** The ghost acquires released channels of K again: Ξ' adds both ends
+    of channels of K with neither end in Ξ, at chosen entries. P-Held at
+    the result fixes the rest: restricted entries ([hk_shape]) at dual
+    points ([hk_dual]), credits within tickets within N ([hk_cap]), the
+    tickets of the two ends within N ([hk_tsum]). *)
 Definition hacq (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
-  (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N ∧
-     ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tsum_ok N he'.2.2.2 he''.2.2.2).
+  (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None → ech o ∈ K ∧ Ξ !! edual o = None ∧ edual o ∈ dom Ξ').
 
 (** The restricted channels after an event, as in the P-Act rules. *)
 Definition cpost (C : gset chan) (ev : event) : gset chan :=
@@ -1266,12 +1267,14 @@ Definition hghost (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
 
 (** The update of the event itself, by cases, over the restricted channels
     C. A β step acts on nothing, a force lowers every live end of its
-    thread, a send carries released ends unchecked. *)
+    thread, a creation adds both ends at chosen tickets (P-Held bounds
+    their sum after the ghost step, [hk_tsum], unless it releases the
+    channel), a send carries released ends unchecked. *)
 Definition hstep (N : fuel) (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
   | EvSolo i (LNew c) _ =>
-      ∃ π m1 m2, tsum_ok N m1 m2 ∧
+      ∃ π m1 m2,
         Ξ' = <[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ)
   | EvSolo i (LSpawn _) (PickChild j) => ∃ M, (∀ e, e ∈ M → holds Ξ i e) ∧ Ξ' = hown M j Ξ
   | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink N C i o1 o2 Ξ Ξ'

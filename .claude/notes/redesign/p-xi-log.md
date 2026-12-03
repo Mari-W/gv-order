@@ -513,3 +513,121 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   encoding (sres, hk_shape) instead of a sum type. Open: map block p-obls
   does not yet show X19 in matches_N and the send environment (the paper
   figure does).
+
+## Dropping more from P_Ξ (branch drop-more off main d632ff82, 2026-12-03)
+
+The goal: remove from P_Ξ what can still go, keeping every theorem. Five
+candidates, in the order of the brief.
+
+- (D1) Tickets on restricted ends: kept. The attempt. A restricted entry
+  t:x^{a} (Rocq: the tickets field the constant tres := ∞ under
+  hk_shape), hk_cap a ≤ N, hk_tsum gone, the creation, the acquisition
+  and the reset after a synchronisation choose credits ≤ N, the τ link
+  of the held o1, o2 reads the credits of the dual ends
+  (a(o1‾) < a2, a(o2‾) < a1 for a restricted o2, a1 + m2 > N for an
+  interface o2) and gives the renamed entry the tickets of o2, and hopen
+  and hsend_out choose tickets within N for a restricted end that becomes
+  visible. Adequacy goes through, its measure argument reads exactly
+  these credits. Counterexample to the composites. P must be closed under
+  raising credits within tickets (Pm_cup): a fused synchronisation of q
+  fixes one decrement (hlmax) for its second actor, while p fixes one per
+  level below a limit level (Fusion's self-close and self-choice, the
+  base of Pm_gfuse), and P-Term raises E's decrement the same way
+  (PTermLF2, PTermLF3). Without restricted tickets the link bound is
+  anti-monotone in the credit of o1‾. Take thread u holding o1‾ at credit
+  1 and thread t holding o1, o2 at credits a1, a2 = 2 with link(o1, o2)
+  as its redex. The τ link exists (1 < 2). Raise the credit of o1‾ to 2,
+  within its tickets ∞: case 1 of hlink needs 2 < 2, the second case
+  needs a released end, so Q-Tau fails and Pm_cup is false. Merging p's
+  per-level choices for the restricted ends of the second actor then
+  needs a choice among the finitely many credit vectors ≤ N that recurs
+  at unboundedly many levels, which is EM in Pm_gfuse. The tickets of a
+  restricted end are the monotone cap that the link bound reads in place
+  of the credit. Two variants fail on their own. (a) Reset to the fixed
+  bound N: a link of an end of a fresh or just synchronised channel needs
+  a(o1‾) = N < a2 ≤ N, so the typed forwarder step
+  `let (c, c') = new in spawn (f c'); link(c, o2)` loses P-Term.
+  (b) The sentinel N as tickets with the old bound a2 + m1 > N: the
+  bound holds for every a2 ≥ 1, the link may hand the waiter on o2‾ a
+  partner at credit N, and `rec f o2 = force; let (c, c') = new in
+  spawn (f c'); link(c, o2)` with a partner waiting on o2‾ is in P while
+  the partner never fires. The attempt is in no commit.
+
+- (D2) The Skip test of hforget: kept. Three replacements, each with a
+  counterexample. (a) Forget only, idle ends stay as restricted ends
+  (sres, so live): B of the A/B program (C12) receives (c, c‾) at Skip
+  with credit 0. B holds them as live restricted ends at credit 0, and its
+  next action close ā needs a strict decrease of both, so Q-Close fails
+  and P-Term rejects the typed A/B. At credit ≥ 1, B ends as a value
+  holding live ends and hk_busy fails. (b) Release all of K at the
+  receive: q2 = thread t over the interface end e‾ with redex recv e‾,
+  q1 = thread i receiving e over a from the environment. In q1 the
+  channel of e is not closed, so e stays held and live, and both sides
+  are in P. In the composite of q1 and q2 the receive closes ech e, the
+  release leaves e‾ unheld while t waits on it, and hk_redex fails, so
+  sem_pm_connect fails. (c) A release chosen at the receive, as the
+  ghost step chooses: Q-Recv quantifies over the update (∀ Ξ' with
+  hrecv), so P must survive every choice, including the release of (b).
+  The choice needs Q-Recv in the form ∀ Θ2 ∃ Ξ', at mode None too
+  (Pm_none_rel and the deadlock-free results read the clause), and the
+  composites have no event to carry a ghost step: forget only fails
+  hk_busy (a value thread holding fused Skip ends b, b'), release all
+  fails hk_redex (a thread waiting on a fused live end), and an
+  existential release weakens the conclusion of Pm_gfuse. The test reads
+  interface protocols at the boundary only.
+
+- (D3) hlink: four cases folded into two. Case 1, both held, is
+  unchanged. Case 2: o1 or o2 released, the restricted channels among
+  those of o1 and o2 are released (both filtered when o2 is restricted),
+  and an interface o2 is idle and acquired again. The release is the
+  link's own update, so C13' stands (no ghost step after a link).
+  hlink_iff4 (relation/MPClosure.v) proves the new hlink equal to the
+  four cases (hlink4) under hk_restr and ech o1 ∈ C. The sites that
+  destruct a link of a state in P use it; the frame and forget lemmas
+  (ConnectSteps) work on the new form, and hnext_forget_link gains the
+  premise o1 ∉ dom Ξ → o1‾ ∉ dom Ξ (internal). hlink_rel1, hlink_rel2,
+  hlink_acq build the second case from the old ones. hopen and the
+  acquisitions are not folded: hacq adds both ends of a restricted
+  channel, hopen acquires one end of a channel that becomes an interface
+  channel, at the protocol Σe gives it, and hlink acquires an interface
+  o2 at a protocol above its own. A common predicate would only rename
+  the three.
+
+- (D4) Step two proper (a sum type or a separate map for restricted
+  entries): not done, estimate above the threshold. The P_Ξ files
+  (Relation's P part, MPClosure, Fusion, Connect*, PTermLF*, HeldForms,
+  PAdequacy, LFFlagPair, LFValueDep, LFCompose) have 28.5k lines, 1755
+  of them read entry fields, idle, sres, hk_shape or hforget. Every entry
+  pattern splits in two cases, and hdec, hlow, hmove, hlmax, hpay,
+  hready, hk_busy and hforget change type. Estimate 5k to 7k changed
+  lines.
+
+- (D5) Bounds that P-Held at the result implies, removed from hnext.
+  The creation states no m1 + m2 ≤ N (hk_tsum at the result, unless the
+  ghost step releases the channel: hnew_tsum). hacq keeps Ξ ⊆ Ξa and,
+  for a new entry, its channel in K with neither end held before and both
+  ends added; the restricted shape, the dual points, the credit within
+  tickets within N and the tickets within N of the two ends go
+  (hk_shape, hk_dual, hk_cap, hk_tsum, hk_restr at the result:
+  hghost_full proves the old acquisition from P-Held at the result,
+  with the acquired channels that the step releases left out). The end
+  acquired again at an offered send (hopen) and at a link (hlink case 2)
+  states no credit or ticket bound (hk_cap at the result, an interface
+  entry: hopen_cap). No ghost step follows an offer or a link, so the
+  result is the successor of the clause. The lemmas are in
+  compat/HeldForms.v. Kept after a check: X7 and X10 (their
+  counterexamples stand), mwf and the ticket cap on arrivals and on
+  released sent ends (V does not give them, X19), the ⊑-duality of Θe
+  and Σe (opens gives sdual, which forgets annotations), is_Some in
+  hk_cap (N = ∞). The hlow conjunct of hrecv follows from the X7
+  conjunct of the same clause (hpay_of_hlow, hlmax_hlow) and stays: it
+  is the Rocq form only, the paper form mq_recv_u has one decrement.
+  hacq and hghost keep N as an unused parameter, recorded on the map
+  block p-next.
+- Builds (2026-12-03). Forced full build (make -B, -j10) green, 172
+  files, CheckAll 336 of 336 Print Assumptions closed (365 closed lines in
+  the build), no Admitted, Axiom or Parameter. Public statements
+  unchanged. Theories +353/-159 lines over 12 files. Map check 0 errors
+  (1 old warning). Paper 0 errors, 29 pages, PDF copied to the main
+  checkout. Prose for the author: the caption of fig:proc-next still
+  describes the releasing link in the old three cases.

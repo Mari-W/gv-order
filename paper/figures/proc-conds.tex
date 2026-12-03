@@ -29,7 +29,7 @@
     \qquad \lf{(\forall \eo{} \in \fends(\valB) \setminus \mathrm{dom}\,\Xi_v.\ \eo{} \notin \mathrm{dom}\,\Xi_r \land \ech(\eo{}) \in C) \land \Xi_v' \setminus C \leq (\Xi_v \setminus C) - 1 \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists a', m'.\ \Xi_v'(\eo{}) = \sty_y^{a',m'} \land (\eo{} \in \mathrm{dom}\,\Xi_v \Rightarrow \exists a.\ \Xi_v(\eo{}) = y^{a,m'} \land a' < a)) \land {}} \\
     \qquad \lf{\Xi_1 \leq \Xi_r \hdec{t} \land (\forall \eo{} \notin \mathrm{dom}\,\senv_e.\ \Xi_r'(\eo{}) = \Xi_1(\eo{})) \land \forall \eo{}.\ \senv_e(\eo{}) = \sty_y \Rightarrow \exists s, a, m.\ \Xi_r'(\eo{}) = s{:}\,\sty_y^{a,m} \land {}} \\
-    \qquad \qquad \lf{(\eo{} \in \mathrm{dom}\,\Xi_1 \Rightarrow \Xi_1(\eo{}) = s{:}\,y^{a,m}) \land (\eo{} \notin \mathrm{dom}\,\Xi_1 \Rightarrow \neg\live\,\sty_y \land a \leq m \leq N) \land {}} \\
+    \qquad \qquad \lf{(\eo{} \in \mathrm{dom}\,\Xi_1 \Rightarrow \Xi_1(\eo{}) = s{:}\,y^{a,m}) \land (\eo{} \notin \mathrm{dom}\,\Xi_1 \Rightarrow \neg\live\,\sty_y) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \land (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow \dual{\sty} \ssub \sty') \land {}} \\
     \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \land (\Xi_v' \cup \Xi_r')(\dual{\eo{}}) = \eta_z^{a',m'} \Rightarrow m + m' \leq N) \land {}} \\
     \qquad \lf{\forall \eo{} \in \mathrm{dom}\,\cTheta_e \setminus \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \Rightarrow a \leq m \leq N \land {}} \\
@@ -73,17 +73,24 @@
 % force, hown at a spawn, the restricted entries at sres at a creation,
 % hlink at a link of an end of a restricted channel, and the EvSync cases
 % at a message (hlow, hmove). The offers take no ghost step (C13').
+% hlink has two cases (log D3): both held, or the restricted channels of
+% o1 and o2 are released and an interface o2 is acquired again idle; it
+% equals the four cases of hlink4 under hk_restr (hlink_iff4,
+% relation/MPClosure.v). No update states a bound that P-Held at its
+% result implies (log D5): acq, the creation and the ends acquired again
+% at a send or a link carry no credit or ticket bound (hghost_full,
+% hnew_tsum, hopen_cap in compat/HeldForms.v). The Rocq hacq and hghost
+% keep an unused parameter N.
 \begin{figure}[tbp]
   \small
-  \judghead{Held ends after an internal step}{\lf{\Xi \hnext{\tau} \Xi' \quad \Xi \hself{\tau} \Xi_0 \quad \hghost^{K}_N(\Xi_0, \Xi')}}
+  \judghead{Held ends after an internal step}{\lf{\Xi \hnext{\tau} \Xi' \quad \Xi \hself{\tau} \Xi_0 \quad \hghost^{K}(\Xi_0, \Xi')}}
   \[
   \begin{array}{@{}l@{}}
-    \lf{\Xi \hnext{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \hself{\tau} \Xi_0 \land \hghost^{K}_N(\Xi_0, \Xi') \text{ with } K = \varnothing \text{ at a link and } K = C' \text{ otherwise}} \\
-    \lf{\hghost^{K}_N(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \hacq^{K}_N(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
-    \lf{\hacq^{K}_N(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall \eo{} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \notin \mathrm{dom}\,\Xi_0 \land {}} \\
-    \qquad \lf{\exists t, s, x, a, m, a', m'.\ \Xi_a(\eo{}) = t{:}\,x^{a,m} \land \Xi_a(\dual{\eo{}}) = s{:}\,\dual{x}^{a',m'} \land a \leq m \leq N \land m + m' \leq N} \\[2pt]
+    \lf{\Xi \hnext{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \hself{\tau} \Xi_0 \land \hghost^{K}(\Xi_0, \Xi') \text{ with } K = \varnothing \text{ at a link and } K = C' \text{ otherwise}} \\
+    \lf{\hghost^{K}(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \hacq^{K}(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
+    \lf{\hacq^{K}(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall \eo{} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0} \\[2pt]
     \lf{\Xi \hself{t:\beta} \Xi \qquad \Xi \hself{t:\tforce} \Xi_0 \iff \Xi_0 \leq \Xi \hdec{t} \qquad \Xi \uplus t{:}\,\cTheta \hself{t:\tspawn\,s} \Xi \uplus s{:}\,\cTheta} \\
-    \lf{m_1 + m_2 \leq N \Rightarrow \Xi \hself{t:\tnew\,\ch} \Xi \uplus t{:}\,\{\ch^{+} : \pi^{m_1,m_1},\ \ch^{-} : \dual{\pi}^{m_2,m_2}\}} \\
+    \lf{\Xi \hself{t:\tnew\,\ch} \Xi \uplus t{:}\,\{\ch^{+} : \pi^{m_1,m_1},\ \ch^{-} : \dual{\pi}^{m_2,m_2}\}} \\
     \lf{\Xi = \Xi_r \uplus t{:}\,\cTheta \uplus \{\eo{} \mapsto t{:}\,x^{a,m},\ \dual{\eo{}} \mapsto s{:}\,y^{a',m'}\} \land \mathrm{dom}\,\cTheta = \fends(\valB) \cap \mathrm{dom}\,\Xi \land {}} \\
     \qquad \lf{(\forall \eo{}' \in \fends(\valB) \setminus \mathrm{dom}\,\Xi.\ \ech(\eo{}') \in C) \land \Xi_1 \leq \Xi_r \hdec{t} \land \Xi_2 \leq \Xi_1 \hdec{s} \land \cTheta' \leq \cTheta - 1} \\
     \qquad \lf{{} \Rightarrow \Xi \hself{t \to s:\tsend\,\eo{}\,\valB} \Xi_2 \uplus s{:}\,\cTheta' \uplus \{\eo{} \mapsto t{:}\,{\pplus{x}}^{m,m},\ \dual{\eo{}} \mapsto s{:}\,{\pplus{y}}^{m',m'}\}} \\
@@ -91,9 +98,8 @@
     \qquad \lf{\Xi \hself{t \to s:\tselect_i\,\eo{}} \Xi_2 \uplus \{\eo{} \mapsto t{:}\,{\dual{\fld{x}{\kappa_i}}}^{m,m},\ \dual{\eo{}} \mapsto s{:}\,{\fld{y}{\kappa_i}}^{m',m'}\}} \\
     \lf{\Xi(\eo{}_1) = t{:}\,x^{a_1,m_1} \land \Xi(\eo{}_2) = t{:}\,\eta_{\dual{x}}^{a_2,m_2} \land \Xi(\dual{\eo{}_1}) = s{:}\,\dual{x}^{a,m} \land a_1 + m_2 > N \land a_2 + m_1 > N \land \eta_{\dual{x}} \ssub \eta'_{\dual{x}}} \\
     \qquad \lf{{} \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} (\Xi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2\}) \uplus \{\eo{}_2 \mapsto s{:}\,\eta'^{a,m}_{\dual{x}}\}} \\
-    \lf{\eo{}_1 \notin \mathrm{dom}\,\Xi \land \ech(\eo{}_2) \in C \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi \setminus \{\eo{}_2, \dual{\eo{}_2}\}} \\
-    \lf{\eo{}_1 \in \mathrm{dom}\,\Xi \land \ech(\eo{}_2) \in C \land \eo{}_2 \notin \mathrm{dom}\,\Xi \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi \setminus \{\eo{}_1, \dual{\eo{}_1}\}} \\
-    \lf{\eo{}_1 \notin \mathrm{dom}\,\Xi \land \Xi(\eo{}_2) = s{:}\,\sty_y^{a,m} \land \neg\live\,\sty_y \land \sty \ssub \sty' \land a' \leq m' \leq N \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi[\eo{}_2 \mapsto s'{:}\,\sty'^{a',m'}_y]}
+    \lf{\{\eo{}_1, \eo{}_2\} \not\subseteq \mathrm{dom}\,\Xi \land \ech(\eo{}_2) \in C \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2, \dual{\eo{}_2}\}} \\
+    \lf{\eo{}_1 \notin \mathrm{dom}\,\Xi \land \Xi(\eo{}_2) = s{:}\,\sty_y^{a,m} \land \neg\live\,\sty_y \land \sty \ssub \sty' \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi[\eo{}_2 \mapsto s'{:}\,\sty'^{a',m'}_y]}
   \end{array}
   \]
   \figrule

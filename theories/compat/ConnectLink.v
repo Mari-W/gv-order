@@ -129,7 +129,9 @@ Proof.
     { intros o Ho Hd. pose proof (hk_restr Hk o Ho Hd) as B. apply elem_of_dom in B as [[t [[S0 y0] f0]] B].
       rewrite <-(hk_shape Hk (edual o) t S0 y0 f0 ltac:(by rewrite ech_edual) B). exact (hsty1_id _ _ _ B). }
     exists W', (gren h Ξ0). split_and!; [done| |exact RC]. rewrite Hcm. simpl. exists (gren h Ξ0). split; [|apply hghost_refl].
-    simpl. destruct Hs0 as [(S1 & S2 & y & a1 & m1 & a2 & m2 & S' & F2 & F1 & G1 & G2 & _ & HS' & EΞ0)|
+    simpl. apply (hlink_iff4 N q.1 i o1 o2 Ξ (gren h Ξ0) Ho1 (hk_restr Hk)).
+    apply (hlink_iff4 N q.1 i o2 o1 Ξ Ξ0 Ho2 (hk_restr Hk)) in Hs0.
+    destruct Hs0 as [(S1 & S2 & y & a1 & m1 & a2 & m2 & S' & F2 & F1 & G1 & G2 & _ & HS' & EΞ0)|
       [(Nd2 & _ & EΞ0)|[(_ & Nc & _)|(Dd2 & _ & Nd1 & EΞ0)]]].
     + left. rewrite (HS' Ho1) in EΞ0. exists S2, S1, (y‾), a2, m2, a1, m1, sres. rewrite pt_dual_dual.
       split_and!; [done|done|done|done|intros Z; by destruct Z|done|].
@@ -566,15 +568,13 @@ Section ext_hnext.
     destruct (decide (idle S1)) as [I1|I1].
     - assert (idle hb1.2.1.1) as Ib by exact (mpairi_idle_l _ _ _ Hp1 I1).
       assert (idle S2) as I2 by (rewrite <-(idle_dual_f S2), <-(idle_ssub _ _ Hs); exact I1).
-      right; right; left. split_and!.
+      apply hlink_acq.
       + apply not_elem_of_dom. exact (Yf1_idle _ L1 I1).
       + exact Hn2.
       + exists hb1.1, i, S2, (x‾), (a2, m2), hb1.2.1.1, hb1.2.2. split_and!.
         * rewrite hforget_lookup_ifc by done. exact (Ya _ _ L2).
         * exact I2.
         * by apply ssub_idle.
-        * exact C1.
-        * exact C2.
         * apply map_eq. intros k. destruct (decide (k = o2)) as [->|Nk2].
           -- rewrite Z2, lookup_insert_eq. rewrite <-Hpt. by destruct hb1 as [? [[? ?] ?]].
           -- rewrite lookup_insert_ne by congruence. destruct (decide (k = o1)) as [->|Nk1].
@@ -642,9 +642,10 @@ Section ext_hnext.
     - assert (idle hb1.2.1.1) as Ib by exact (mpairi_idle_l _ _ _ Hp1 I1).
       assert (idle S2) as I2 by (rewrite <-(idle_dual_f S2), <-(idle_ssub _ _ Hs); exact I1).
       assert (idle hb2.2.1.1) as Ib2 by exact (mpairi_idle_l _ _ _ Hq2 I2).
-      right; left. split_and!.
+      apply hlink_rel1.
       + apply not_elem_of_dom. exact (Yf1_idle _ L1 I1).
       + by apply HKC.
+      + apply not_elem_of_dom. exact (Yf1'_idle Ib).
       + apply map_eq. intros k. rewrite map_lookup_filter.
         destruct (decide (k = o2)) as [->|Nk2]; [rewrite Z2, Y2, decide_True, decide_True by done; done|].
         destruct (decide (k = edual o2)) as [->|Nk2']; [rewrite Z2', Y2', !decide_True by done; done|].
