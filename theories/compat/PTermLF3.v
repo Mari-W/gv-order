@@ -88,7 +88,7 @@ Section tlink.
             split; [intros A; apply elem_of_difference in A as [A _]; done|].
             intros A. apply elem_of_difference. split; [done|]. by apply not_elem_of_singleton. }
       rewrite !hforget_delete. destruct (decide (idle A1)) as [I1|I1].
-      + right; left. assert (idle A2) as I2 by (by apply HI).
+      + assert (idle A2) as I2 by (by apply HI).
         assert (o1 ∉ dom Ξ) as G1 by exact (gone o1 _ Hc1 K1 I1).
         assert (o2 ∉ dom Ξ) as G2 by exact (gone o2 _ Hc2 K2 I2).
         assert (edual o1 ∉ dom Ξ) as G3 by (apply (gone _ en1); [by rewrite ech_edual|done|by apply HI1]).
@@ -96,7 +96,7 @@ Section tlink.
         { destruct (Θ !! edual o2) as [en2|] eqn:E2.
           - apply (gone _ en2); [by rewrite ech_edual|done|]. exact (mpairi_idle_l _ _ _ (Hdp o2 _ _ Hc2 K2 E2) I2).
           - intros D. apply (dom_hforget C (tag i Θ)) in D. rewrite dom_tag in D. by apply not_elem_of_dom in E2. }
-        split_and!; [done|done|].
+        apply hlink_rel1; [done|done|done|].
         rewrite (delete_id Ξ o2) by (by apply not_elem_of_dom). rewrite (delete_id Ξ o1) by (by apply not_elem_of_dom).
         rewrite gren_id.
         2:{ intros k Hk. destruct (csub_cases o1 o2 k) as [[-> _]|[[-> _]|(_ & _ & ->)]]; [done|done|done]. }
@@ -121,10 +121,9 @@ Section tlink.
       { intros k Nk1 Nk3. apply hforget_lookup_ext. by apply Hiff. }
       change (mren (csub o1 o2) (delete o1 (delete o2 Θ))) with (gren (csub o1 o2) (delete o1 (delete o2 Θ))).
       destruct (decide (idle A1)) as [I1|I1].
-      + right; right; left. assert (idle A2) as I2 by (by apply HI).
-        split_and!; [exact (gone o1 _ Hc1 K1 I1)|done|].
-        destruct (Hcap _ _ E1) as (_ & F1 & F2).
-        exists i, i, A2, (y‾), (a2, m2), en1.1.1, en1.2. split_and!; [|done|exact Hsub2|done|done|].
+      + assert (idle A2) as I2 by (by apply HI).
+        apply hlink_acq; [exact (gone o1 _ Hc1 K1 I1)|done|].
+        exists i, i, A2, (y‾), (a2, m2), en1.1.1, en1.2. split_and!; [|done|exact Hsub2|].
         { by rewrite hforget_lookup_ifc, lookup_tag, K2. }
         apply map_eq. intros k. rewrite lookup_hforget, lookup_tag, (ren_link_lk Θ o1 o2 k Hne N2 Hkm).
         destruct (decide (k = o2)) as [->|Nk2].
@@ -308,7 +307,7 @@ Section lf.
           assert (EPos c ∉ dom Θ ∧ ENeg c ∉ dom Θ) as [Np Nn].
           { pose proof (sth_cfresh _ _ _ _ Hs c HcC HcΣ) as [A B]. by rewrite dom_mproj in A, B. }
           exists Wn, (hforget (C ∪ {[c]}) (tag i (mnew c S π m1 m2 Θ))). split_and!; [done| |].
-          * simpl. eexists. split; [exists π, m1, m2; split; [exact Hm12|reflexivity]|]. exact (ftag_new NN C i c S π m1 m2 Θ Np Nn).
+          * simpl. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new NN C i c S π m1 m2 Θ Np Nn).
           * eapply acE; [done| |apply hcup_refl|exact HS]. split_and!.
             -- exists Σ, (new_env c S π ΘB). rewrite mproj_mnew. by apply sth_new.
             -- destruct (tsum_le_l _ _ _ Hm12) as [A1 B1]. destruct (tsum_le_r _ _ _ Hm12) as [A2 B2].

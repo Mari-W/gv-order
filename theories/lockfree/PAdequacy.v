@@ -230,7 +230,7 @@ Proof.
     |C0 M0 i e σ e' Hi Hs' HC]; subst; cbn [hstep] in Hn; unfold closedX in *; cbn [fst] in *.
   - by subst.
   - destruct Hn as [Hd _]. rewrite Hd. done.
-  - destruct Hn as (π & m1 & m2 & _ & ->).
+  - destruct Hn as (π & m1 & m2 & ->).
     intros k. rewrite !dom_insert_L. intros Hk. apply elem_of_union in Hk as [Hk|Hk]; [|apply elem_of_union in Hk as [Hk|Hk]].
     + apply elem_of_singleton in Hk as ->. set_solver.
     + apply elem_of_singleton in Hk as ->. set_solver.
@@ -254,7 +254,8 @@ Proof.
     apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply Hc; by apply elem_of_dom_2 in Ho|].
     apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply Hc; by apply elem_of_dom_2 in Ho'|].
     by apply Hc.
-  - destruct Hn as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & H1 & H2 & _ & _ & _ & _ & ->)
+  - apply hlink_iff4 in Hn; [|done|done].
+    destruct Hn as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & H1 & H2 & _ & _ & _ & _ & ->)
       |[(H1 & H2 & ->)|[(H1 & H2 & t & j & S2_ & x_ & fm_ & S2'_ & fm'_ & E & _)|(H1 & H2 & H3 & ->)]]].
     2: { intros k (he & Hk)%elem_of_dom. apply map_lookup_filter_Some in Hk as [Hk _].
          apply elem_of_difference. split; [apply Hc; by apply elem_of_dom_2 in Hk|].
@@ -423,7 +424,7 @@ Proof.
     |C0 M0 i e σ e' Hi Hs' HC]; subst; cbn [hstep] in Hn; simpl in Hh.
   - by subst.
   - destruct Hn as (_ & Hk & _). apply (Hk o (h, en) Ho). left. simpl. set_solver.
-  - destruct Hn as (? & ? & ? & _ & ->).
+  - destruct Hn as (? & ? & ? & ->).
     assert (ech o ∈ C0) as Ho1 by (apply Hc; by apply elem_of_dom_2 in Ho).
     rewrite !lookup_insert_ne; [done|intros <-; simpl in Ho1; done|intros <-; simpl in Ho1; done].
   - destruct Hn as (M & HM & ->). rewrite lookup_hown', Ho. simpl. rewrite decide_False; [done|].
@@ -460,11 +461,11 @@ Lemma link_cases N C i α o1 o2 Ξ Ξ' :
   hstep N C (EvSolo i (LSess (SLink α)) (PickLink o1 o2)) Ξ Ξ' → (∀ p, p ∈ dom Ξ → ech p ∈ C) →
   hlink1 N C i o1 o2 Ξ Ξ' ∨ (Ξ' ⊆ Ξ ∧ (o1 ∉ dom Ξ ∨ o2 ∉ dom Ξ)).
 Proof.
-  intros Hn Hc. destruct Hn as [H|[(H1 & H2 & ->)|[(H1 & H2 & t & j & S2_ & x_ & fm_ & S2'_ & fm'_ & E & _)|(H1 & H2 & H3 & ->)]]].
-  - by left.
-  - right. split; [apply map_filter_subseteq|by left].
-  - exfalso. apply H2, Hc. by apply elem_of_dom_2 in E.
-  - right. split; [apply map_filter_subseteq|by right].
+  intros Hn Hc. destruct Hn as [H|(Hn & H1 & H2)]; [by left|right].
+  destruct (decide (ech o2 ∈ C)) as [Hc2|Hc2].
+  - rewrite (H1 Hc2). split; [apply map_filter_subseteq|done].
+  - exfalso. destruct (H2 Hc2) as (t & j & S2_ & x_ & fm_ & S2'_ & fm'_ & E & _).
+    apply Hc2, Hc. by apply elem_of_dom_2 in E.
 Qed.
 
 (** After a releasing link, an end that stays held is not renamed. *)
@@ -852,7 +853,7 @@ Section run.
       + right. apply Hkeep; [intros ?????; discriminate|simpl; set_solver|apply Hnl; intros ?????; discriminate|].
         intros Hx; rewrite Hl in Hx; simpl in Hx; set_solver.
     - (* new *) right. apply (Hstay en'); [apply Hnl; intros ?????; discriminate| |done|].
-      + apply Hgk; [intros ?????; discriminate|]. cbn [hstep] in Hn. destruct Hn as (? & ? & ? & _ & ->).
+      + apply Hgk; [intros ?????; discriminate|]. cbn [hstep] in Hn. destruct Hn as (? & ? & ? & ->).
         pose proof (istep_new_fresh _ _ _ _ (proj1 Hst')) as Hcf.
         assert (ech (edual o) ∈ (r k).1) as Hx by (apply Hc; by apply elem_of_dom_2 in Ho').
         rewrite !lookup_insert_ne; [done|intros Hy; rewrite <-Hy in Hx; done|intros Hy; rewrite <-Hy in Hx; done].

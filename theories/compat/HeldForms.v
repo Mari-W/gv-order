@@ -31,7 +31,11 @@
       [mq_recv_u], [mq_recv_uniform]).
     - Q-Send splits all of Ξ ∖ o into the held moved ends and the rest,
       with the released ends of the value unheld ([mq_send_u],
-      [mq_send_uniform]). *)
+      [mq_send_uniform]).
+    - The bounds that an update leaves to P-Held at its result: the ghost
+      acquisition in the form with every bound ([hacq_full],
+      [hghost_full]), the tickets of a creation ([hnew_tsum]), and the
+      bounds of an end acquired again at a send or a link ([hopen_cap]). *)
 
 From GV Require Export compat.Fusion.
 From GV Require Import relation.MPClosure.
@@ -1143,4 +1147,77 @@ Lemma hifc_stop (q : config) (Ξ : held) E : erase q = (∅, E) → hifc q.1 Ξ 
 Proof.
   intros He. assert (q.1 = ∅) as Hq by exact (f_equal fst He).
   rewrite Hq. unfold hifc. apply map_filter_id. intros o en _. simpl. set_solver.
+Qed.
+
+
+(** ** Bounds left to P-Held at the result (log D5)
+
+    The update of an event states no bound that P-Held at its result
+    implies. The ghost acquisition with every bound, as it was stated
+    before D5, follows from P-Held at the result of the ghost step: the
+    acquired channels that stay are restricted entries at dual points,
+    credits within tickets within N, tickets within N together, and the
+    others can be left out of the acquisition. *)
+Definition hacq_full (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
+  (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
+  (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
+     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N ∧
+     ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tsum_ok N he'.2.2.2 he''.2.2.2).
+
+Lemma hghost_full N T (q : config) K (Ξ Ξ' : held) : K ⊆ q.1 → hok N T q Ξ' → hghost N K Ξ Ξ' →
+  ∃ Ξa, hacq_full N K Ξ Ξa ∧ Relation.hrel K Ξa Ξ'.
+Proof.
+  intros HK Hk (Ξa & [H1 H2] & (R & HR & EΞ')).
+  assert (Ξ' ⊆ Ξa) as Hsub by (rewrite EΞ'; apply map_filter_subseteq).
+  assert (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None → ech o ∈ K ∧ Ξ !! edual o = None) as H2'.
+  { intros o he' E Hn. destruct (H2 o he' (lookup_weaken _ _ _ _ E Hsub) Hn) as (A & B & _). by split. }
+  exists (Ξ' ∪ Ξ). split; [split|].
+  - intros o he E. destruct (Ξ' !! o) as [he'|] eqn:F; [|by rewrite lookup_union_r].
+    apply lookup_union_Some_l. rewrite F. f_equal.
+    pose proof (lookup_weaken _ _ _ _ F Hsub) as G. rewrite (H1 o he E) in G. by injection G as ->.
+  - intros o he' E Hn. apply lookup_union_Some_raw in E as [E|[_ E]]; [|by rewrite E in Hn].
+    destruct (H2' o he' E Hn) as [Ho Hn'].
+    assert (ech o ∈ q.1) as Hq by (by apply HK).
+    destruct he' as [t [[S x] [a m]]].
+    destruct (hk_shape Hk o t S x (a, m) Hq E) as ->.
+    destruct (hk_cap Hk o ((sres, x), (a, m))) as (_ & Ca & Cm); [by rewrite lookup_hview, E|].
+    destruct (proj1 (elem_of_dom Ξ' (edual o)) (hk_restr Hk o Hq (elem_of_dom_2 _ _ _ E))) as [[t' [[S' x'] [a' m']]] E'].
+    split_and!; [done|done|done|done|done|].
+    exists (t', ((S', x'), (a', m'))). split_and!.
+    + by apply lookup_union_Some_l.
+    + exact (hk_dual Hk o t t' sres x S' x' (a, m) (a', m') Hq E E').
+    + apply (hk_tsum Hk o ((sres, x), (a, m)) ((S', x'), (a', m'))); [done|by rewrite lookup_hview, E|by rewrite lookup_hview, E'].
+  - exists R. split; [done|]. apply map_eq. intros o. apply option_eq. intros he.
+    rewrite map_lookup_filter_Some, lookup_union_Some_raw. split.
+    + intros E. split; [by left|]. rewrite EΞ' in E. apply map_lookup_filter_Some in E as [_ Hr]. exact Hr.
+    + intros [[E|[En E]] Hr]; [done|]. rewrite EΞ'. apply map_lookup_filter_Some. split; [by apply H1|exact Hr].
+Qed.
+
+(** The tickets of a creation are within N after the ghost step, unless
+    it releases the channel. *)
+Lemma hnew_tsum N T (q : config) i c π m1 m2 (Ξ Ξa Ξ' : held) : c ∈ q.1 → hok N T q Ξ' →
+  Ξa = <[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ) →
+  hghost N (q.1) Ξa Ξ' → EPos c ∈ dom Ξ' → tsum_ok N m1 m2.
+Proof.
+  intros Hc Hk -> Hg Hd.
+  assert (ENeg c ∈ dom Ξ') as Hd' by (apply (hk_restr Hk (EPos c)); [done|done]).
+  assert (Ξ' !! EPos c = Some (i, ((sres, π), (m1, m1)))) as E1.
+  { apply elem_of_dom in Hd as [he E]. destruct Hg as (Ξb & [G1 _] & (R & _ & EΞ')).
+    rewrite EΞ' in E |- *. apply map_lookup_filter_Some in E as [E Hr].
+    apply map_lookup_filter_Some. split; [|done]. apply G1. by rewrite lookup_insert_eq. }
+  assert (Ξ' !! ENeg c = Some (i, ((sres, π‾), (m2, m2)))) as E2.
+  { apply elem_of_dom in Hd' as [he E]. destruct Hg as (Ξb & [G1 _] & (R & _ & EΞ')).
+    rewrite EΞ' in E |- *. apply map_lookup_filter_Some in E as [E Hr].
+    apply map_lookup_filter_Some. split; [|done]. apply G1. rewrite lookup_insert_ne; [by rewrite lookup_insert_eq|discriminate]. }
+  apply (hk_tsum Hk (EPos c) ((sres, π), (m1, m1)) ((sres, π‾), (m2, m2))); [done|by rewrite lookup_hview, E1|].
+  rewrite lookup_hview. change (edual (EPos c)) with (ENeg c). by rewrite E2.
+Qed.
+
+(** An end acquired again at an offered send or a link sits at an
+    interface entry of the result, so P-Held bounds its credit and
+    tickets. *)
+Lemma hopen_cap N T (q : config) (Ξ' : held) o he : ech o ∉ q.1 → hok N T q Ξ' → Ξ' !! o = Some he →
+  fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N.
+Proof.
+  intros Ho Hk E. destruct (hk_cap Hk o he.2) as (_ & A & B); [by rewrite lookup_hview, E|]. by split.
 Qed.

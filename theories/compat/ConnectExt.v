@@ -129,7 +129,7 @@ Proof.
         assert (hforget K X2 !! k = X2 !! k ∧ hforget K' X2 !! k = X2 !! k) as [F1 F2]
           by (split; apply hforget_lookup_ifc; unfold K'; set_solver).
         assert (X2 !! k = Some he') as E2 by (case_decide; congruence).
-        destruct (Ho2 k he' E2 N1) as (A & B & Cc & Dd & Ee & Ff). split_and!; [set_solver|done..].
+        destruct (Ho2 k he' E2 N1) as (A & B & Cc & Dd). split_and!; [set_solver|done..].
       * assert (ech k ∉ C) as Hc by set_solver. pose proof (X12 k he0 E0 Hc) as E2.
         case_decide as Hf.
         { exfalso. rewrite lookup_hforget, E2 in E1. simpl in E1. by rewrite !decide_True in E1. }
