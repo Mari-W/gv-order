@@ -8,7 +8,7 @@
     renames, or joins, cut ends of the other (compat/ConnectLink.v).
 
     The composite of q1 = (C1, M1) and q2 = (C2, M2) over the cut K is
-    (C1 ∪ C2 ∪ K, M1 ∪ M2) with the held ends Ξ1 ∪ Ξ2 ([qconn],
+    (C1 ∪ C2 ∪ K, M1 ∪ M2) with the held ends hforget K (Ξ1 ∪ Ξ2) ([qconn],
     [hconn], compat/ConnectCtx.v). The theorem holds at every mode;
     [sem_p_connect] is its reading at mode None. *)
 
@@ -21,7 +21,7 @@ Section wrapper.
   (** The predicate of the induction on q1. *)
   Local Definition Φ1 : mprel := λ W Ξa U qa,
     U = T → ∀ Ξ2 q2 Σ1 ΣC Σ2 ΣD, Pm κ cm n W Ξ2 TUnit q2 →
-      hconn cm Ξa qa Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm n W (Ξa ∪ Ξ2) T (qconn qa q2 (chans_of ΣC)).
+      hconn cm Ξa qa Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm n W (hforget (chans_of ΣC) (Ξa ∪ Ξ2)) T (qconn qa q2 (chans_of ΣC)).
 
   Local Abbreviation X1 := (λ W Ξ U q, Pm κ cm n W Ξ U q ∧ Φfuse cm Φ1 W Ξ U q).
 
@@ -30,7 +30,7 @@ Section wrapper.
   (** The predicate of the induction on q2. *)
   Local Definition Φ2 : mprel := λ W Ξb U qb,
     U = TUnit → ∀ Ξ1 q1 Σ1 ΣC Σ2 ΣD, PB1 W Ξ1 q1 →
-      hconn cm Ξ1 q1 Ξb qb Σ1 ΣC Σ2 ΣD → Pm κ cm n W (Ξ1 ∪ Ξb) T (qconn q1 qb (chans_of ΣC)).
+      hconn cm Ξ1 q1 Ξb qb Σ1 ΣC Σ2 ΣD → Pm κ cm n W (hforget (chans_of ΣC) (Ξ1 ∪ Ξb)) T (qconn q1 qb (chans_of ΣC)).
 
   Local Abbreviation X2 := (λ W Ξ U q, Pm κ cm n W Ξ U q ∧ Φfuse cm Φ2 W Ξ U q).
 
@@ -54,16 +54,7 @@ Section wrapper.
   Proof.
     intros HΞ H -> Ξ2 q2 Σ1 ΣC Σ2 ΣD HP Hc.
     destruct (cm_cases cm) as [Hcm|[N Hcm]].
-    2:{ rewrite Hcm in HΞ. simpl in HΞ.
-        assert (hconn cm Ξ q Ξ2 q2 Σ1 ΣC Σ2 ΣD) as Hc'.
-        { destruct Hc as (E1 & E2 & HM & Hcn & Hk). split_and!; [by rewrite (hifc_hreq _ _ _ HΞ)|done|done|done|].
-          rewrite Hcm in Hk |- *. simpl in Hk |- *. intros o he he' Ho F1 F2.
-          destruct (hreq_lookup _ _ _ _ _ HΞ F1) as (S & F1' & _ & HS).
-          assert (ech o ∉ q.1) as Nq.
-          { apply chans_of_elem in Ho as (u & Hu & Eu). pose proof (cls_C _ _ _ _ _ _ Hcn u Hu). rewrite <-Eu. tauto. }
-          rewrite (HS Nq) in F1'. pose proof (Hk o _ he' Ho F1' F2) as P. by destruct he as [? [[? ?] ?]]. }
-        pose proof (H eq_refl Ξ2 q2 Σ1 ΣC Σ2 ΣD HP Hc') as HP'.
-        eapply Pm_reproto; [|exact HP']. simpl. apply hreq_union_r, (hreq_sub q.1); [clear; set_solver|exact HΞ]. }
+    2:{ rewrite Hcm in HΞ. simpl in HΞ. subst Ξ'. exact (H eq_refl Ξ2 q2 Σ1 ΣC Σ2 ΣD HP Hc). }
     rewrite Hcm in HΞ. simpl in HΞ. pose proof Hc as (E1 & E2 & HM & Hcn & _). rewrite E1 in HΞ.
     destruct (senv_eqv_split Σ1 ΣC (mproj (hifc q.1 Ξ)) (senv_eqv_sym _ _ HΞ) ltac:(by destruct Hcn))
       as (Σ1o & ΣCo & Eo & _ & Q1 & QC).
@@ -72,7 +63,7 @@ Section wrapper.
       eapply conn_conv; [exact (senv_eqv_sym _ _ Q1)|exact (senv_eqv_sym _ _ QC)|exact Hcn]. }
     pose proof (H eq_refl Ξ2 q2 Σ1o ΣCo Σ2 ΣD HP Hc') as HP'.
     assert (chans_of ΣCo = chans_of ΣC) as EK by (symmetry; by apply chans_of_conv).
-    pose proof (hc_iface _ _ _ _ _ _ _ _ _ Hc') as I1. pose proof (hc_iface _ _ _ _ _ _ _ _ _ Hc) as I2.
+    pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc') as I1. pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc) as I2.
     rewrite EK in HP', I1. rewrite Hcm in HP' |- *. eapply Pm_none_conv; [|exact HP'].
     rewrite I1, I2. apply senv_eqv_union; [exact (senv_eqv_sym _ _ Q1)|apply senv_eqv_refl].
   Qed.
@@ -81,18 +72,7 @@ Section wrapper.
   Proof.
     intros HΞ H -> Ξ1 q1 Σ1 ΣC Σ2 ΣD B1 Hc.
     destruct (cm_cases cm) as [Hcm|[N Hcm]].
-    2:{ rewrite Hcm in HΞ. simpl in HΞ.
-        assert (hconn cm Ξ1 q1 Ξ q Σ1 ΣC Σ2 ΣD) as Hc'.
-        { destruct Hc as (E1 & E2 & HM & Hcn & Hk). split_and!; [done|by rewrite (hifc_hreq _ _ _ HΞ)|done|done|].
-          rewrite Hcm in Hk |- *. simpl in Hk |- *. intros o he he' Ho F1 F2.
-          destruct (hreq_lookup _ _ _ _ _ HΞ F2) as (S & F2' & _ & HS).
-          assert (ech (edual o) ∉ q.1) as Nq.
-          { rewrite ech_edual. apply chans_of_elem in Ho as (u & Hu & Eu). pose proof (cls_C _ _ _ _ _ _ Hcn u Hu). rewrite <-Eu. tauto. }
-          rewrite (HS Nq) in F2'. pose proof (Hk o he _ Ho F1 F2') as P. by destruct he' as [? [[? ?] ?]]. }
-        pose proof (H eq_refl Ξ1 q1 Σ1 ΣC Σ2 ΣD B1 Hc') as HP'.
-        eapply Pm_reproto; [|exact HP']. simpl.
-        rewrite !(map_union_comm Ξ1) by (apply map_disjoint_dom; first [exact (hc_disj _ _ _ _ _ _ _ _ _ Hc')|exact (hc_disj _ _ _ _ _ _ _ _ _ Hc)]).
-        apply hreq_union_r, (hreq_sub q.1); [clear; set_solver|exact HΞ]. }
+    2:{ rewrite Hcm in HΞ. simpl in HΞ. subst Ξ'. exact (H eq_refl Ξ1 q1 Σ1 ΣC Σ2 ΣD B1 Hc). }
     rewrite Hcm in HΞ. simpl in HΞ. pose proof Hc as (E1 & E2 & HM & Hcn & _). rewrite E2 in HΞ.
     destruct (senv_eqv_split Σ2 ΣD (mproj (hifc q.1 Ξ)) (senv_eqv_sym _ _ HΞ) ltac:(by destruct Hcn))
       as (Σ2o & ΣDo & Eo & _ & Q2 & QD).
@@ -100,7 +80,7 @@ Section wrapper.
     { split_and!; [done|done|done| |by rewrite Hcm].
       apply conn_sym. eapply conn_conv; [exact (senv_eqv_sym _ _ Q2)|exact (senv_eqv_sym _ _ QD)|by apply conn_sym]. }
     pose proof (H eq_refl Ξ1 q1 Σ1 ΣC Σ2o ΣDo B1 Hc') as HP'.
-    pose proof (hc_iface _ _ _ _ _ _ _ _ _ Hc') as I1. pose proof (hc_iface _ _ _ _ _ _ _ _ _ Hc) as I2.
+    pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc') as I1. pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc) as I2.
     rewrite Hcm in HP' |- *. eapply Pm_none_conv; [|exact HP'].
     rewrite I1, I2. apply senv_eqv_union; [apply senv_eqv_refl|exact (senv_eqv_sym _ _ Q2)].
   Qed.
@@ -109,7 +89,7 @@ Section wrapper.
   Local Lemma step W Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD :
     PB1 W Ξ1 q1 →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X2 W Ξ2 TUnit q2 →
-    hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm n W (Ξ1 ∪ Ξ2) T (qconn q1 q2 (chans_of ΣC)).
+    hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm n W (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2)) T (qconn q1 q2 (chans_of ΣC)).
   Proof.
     intros B1 B2 Hm. apply Pm_iff. intros _ W1 HW1.
     pose proof (hc_conn _ _ _ _ _ _ _ _ _ Hm) as Hc.
@@ -124,15 +104,15 @@ Section wrapper.
     assert (∀ W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X1 W' Ξa T qa →
       fz cm Ξa T qa h ∅ q1' Ξ1' → Pm κ cm n W' Ξ2' TUnit q2' →
       hconn cm Ξ1' q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-      Pm κ cm n W' (Ξ1' ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC'))) as G1.
+      Pm κ cm n W' (hforget (chans_of ΣC') (Ξ1' ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC'))) as G1.
     { intros W' Ξa qa h q1' Ξ1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' _ [_ HΦ] (Hs & Hf & Hz & Hcr) HP Hc'.
       exact (HΦ h ∅ q1' Ξ1' Hs Hf Hz Hcr eq_refl Ξ2' q2' Σ1' ΣC' Σ2' ΣD' HP Hc'). }
     assert (∀ W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD', W1 ⊑ W' → X2 W' Ξb TUnit qb →
-      fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (gren h1 Ξ1) →
-      hconn cm (gren h1 Ξ1) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
-      Pm κ cm n W' (gren h1 Ξ1 ∪ Ξ2') T (qconn q1' q2' (chans_of ΣC'))) as G2.
+      fz cm Ξb TUnit qb h ∅ q2' Ξ2' → fz cm Ξ1 T q1 h1 D1 q1' (hforget D1 (gren h1 Ξ1)) →
+      hconn cm (hforget D1 (gren h1 Ξ1)) q1' Ξ2' q2' Σ1' ΣC' Σ2' ΣD' →
+      Pm κ cm n W' (hforget (chans_of ΣC') (hforget D1 (gren h1 Ξ1) ∪ Ξ2')) T (qconn q1' q2' (chans_of ΣC'))) as G2.
     { intros W' Ξb qb h q2' Ξ2' h1 D1 q1' Σ1' ΣC' Σ2' ΣD' HW' [_ HΦ] (Hs & Hf & Hz & Hcr) (Hs1 & Hf1 & Hz1 & _) Hc'.
-      apply (HΦ h ∅ q2' Ξ2' Hs Hf Hz Hcr eq_refl (gren h1 Ξ1) q1' Σ1' ΣC' Σ2' ΣD'); [|exact Hc'].
+      apply (HΦ h ∅ q2' Ξ2' Hs Hf Hz Hcr eq_refl (hforget D1 (gren h1 Ξ1)) q1' Σ1' ΣC' Σ2' ΣD'); [|exact Hc'].
       apply (MPbody_gfuse κ cm n _ W' Ξ1 T q1 q1' h1 D1 Hn (Φfuse_closed κ cm n Φ1) X1P Hs1 Hf1 Hz1).
       eapply MPbody_later; [|exact B1]. by eapply wext_trans. }
     exact (pc_clauses _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -176,7 +156,7 @@ Theorem sem_pm_connect κ cm n W Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD T :
   tfree T →
   Pm κ cm n W Ξ1 T q1 → Pm κ cm n W Ξ2 TUnit q2 →
   hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD →
-  Pm κ cm n W (Ξ1 ∪ Ξ2) T (qconn q1 q2 (chans_of ΣC)).
+  Pm κ cm n W (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2)) T (qconn q1 q2 (chans_of ΣC)).
 Proof. intros HT HP1 HP2 Hm. exact (mconn_all κ cm T HT n W Ξ1 Ξ2 q1 q2 Σ1 ΣC Σ2 ΣD HP1 HP2 Hm). Qed.
 
 (** A soup has a thread map avoiding any finite set of thread names. *)
@@ -212,7 +192,7 @@ Proof.
   { split_and!; [by apply mproj_hifc_hlift|by apply mproj_hifc_hlift| |exact Hc|done].
     apply map_disjoint_dom. set_solver. }
   pose proof (mconn_all κ None T HT j W _ _ q1 q2 Σ1 ΣC Σ2 ΣD HP1 HP2 Hm) as H.
-  apply Pm_none_rel in H. rewrite (hc_iface _ _ _ _ _ _ _ _ _ Hm), (hc_erase _ _ _ _ _ _ _ _ _ Hm), E1, E2 in H.
+  apply Pm_none_rel in H. rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hm), (hc_erase _ _ _ _ _ _ _ _ _ Hm), E1, E2 in H.
   exact H.
 Qed.
 

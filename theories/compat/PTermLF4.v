@@ -9,6 +9,18 @@
 
 From GV Require Export compat.PTermLF3.
 
+(** Forgetting the restricted channels of two components with disjoint ends. *)
+Lemma hforget_union_split K1 K2 (A B : held) : dom A ## dom B → (∀ k, k ∈ dom A → ech k ∉ K2) →
+  (∀ k, k ∈ dom B → ech k ∉ K1) → hforget K1 A ∪ hforget K2 B = hforget (K1 ∪ K2) (A ∪ B).
+Proof.
+  intros Hd HA HB. apply map_eq. intros k. rewrite lookup_union, !lookup_hforget, lookup_union.
+  destruct (A !! k) as [a|] eqn:EA, (B !! k) as [b|] eqn:EB; simpl.
+  - exfalso. apply (Hd k); by eapply elem_of_dom_2.
+  - pose proof (HA k (elem_of_dom_2 _ _ _ EA)) as N2. repeat case_decide; simpl; first [done|exfalso; set_solver].
+  - pose proof (HB k (elem_of_dom_2 _ _ _ EB)) as N1. repeat case_decide; simpl; first [done|exfalso; set_solver].
+  - done.
+Qed.
+
 Section node.
   Context (κ : ctable) (N : nat).
   Local Abbreviation NN := (Some N : fuel).
@@ -16,7 +28,7 @@ Section node.
   Context (n : Ix).
 
   Definition ΦtL : merel := λ W Θ T F d e, F = ∅ → d = None → tfree T → ∀ i C, pth NN C Θ →
-    Pm κ cm n W (tag i Θ) T (C, {[i := e]}).
+    Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]}).
   Definition XtL : merel := λ W Θ T F d e, Em κ cm n W Θ T F d e ∧ Φren ΦtL W Θ T F d e.
 
   Lemma XtL_ren : merel_ren XtL.
@@ -27,7 +39,7 @@ Section node.
   Qed.
 
   Lemma XtL_P W Θ T e i C : tfree T → pth NN C Θ → XtL W Θ T ∅ None e →
-    Pm κ cm n W (tag i Θ) T (C, {[i := e]}).
+    Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]}).
   Proof.
     intros HT Hp [_ H]. pose proof (H id (kinj_id Θ)) as H'. rewrite mren_id_map, emap_id in H'.
     exact (H' eq_refl eq_refl HT i C Hp).
@@ -42,7 +54,7 @@ Section node.
   Lemma node_gen W Θ T e :
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
     (∀ i C, tfree T → pth NN C Θ → ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-       ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
+       ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
          mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
     ΦtL W Θ T ∅ None e.
   Proof.
@@ -63,7 +75,7 @@ Section node.
   Lemma child W ΘM v CM j :
     MVarr κ cm n (Vm κ cm) (Em κ cm) (λ _ _ Ψ' w, Ψ' = ∅ ∧ w = EUnit)
       (λ _ W' Ψ' F' e0, XtL W' Ψ' TUnit F' None e0) TUnit TUnit UTop LBot None (Some 0) W ΘM v →
-    pth NN CM ΘM → ∀ m, ole m n → Pm κ cm m W (tag j ΘM) TUnit (CM, {[j := App v EUnit]}).
+    pth NN CM ΘM → ∀ m, ole m n → Pm κ cm m W (hforget CM (tag j ΘM)) TUnit (CM, {[j := App v EUnit]}).
   Proof.
     intros (e1 & -> & _ & _ & _ & Hv0) Hm m Hle.
     assert (cnt cm (λ _, ccall (Some 0) (mctr ΘM) (mctr ΘM))) as Hcc.
@@ -91,7 +103,7 @@ Section node.
   Lemma spawn_case W Θ T e i C : tfree T → pth NN C Θ →
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
     ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-      ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (tag i Θ) Ξ' ∧
+      ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
         mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']}).
   Proof.
     intros HT Hp Hb W1 HW1 j v e' Hji Hst. pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp).
@@ -107,33 +119,59 @@ Section node.
     { split_and!; [by eexists _, _|exact (mcap_le _ _ _ Sr Hcap)|exact (mdp_sub _ _ _ _ _ SCr Sr Hdp)]. }
     assert (pth NN (s_ch C (mproj ΘM)) ΘM) as Hp2.
     { split_and!; [by eexists _, _|exact (mcap_le _ _ _ SM Hcap)|exact (mdp_sub _ _ _ _ _ SCM SM Hdp)]. }
-    pose proof (ac_EP κ N n IH XtL XtL_P W1 Θr T e' i (s_ch C (mproj Θr)) _ (tag i Θr) HT Hp1 (hcup_refl _) HA)
-      as [P1 P2].
+    pose proof (ac_EP κ N n IH XtL XtL_P W1 Θr T e' i (s_ch C (mproj Θr)) _ (hforget (s_ch C (mproj Θr)) (tag i Θr))
+      HT Hp1 (hcup_refl _) HA) as [P1 P2].
+    pose proof Hc as [_ _ [_ _] _ _ _ _ _ _ HCC HC1 HC2].
+    assert (chans_of (s_cut C (mproj ΘM)) = chans_of (s_cut C (mproj Θr))) as HKD by (destruct Hc; by apply cut_dual_chans).
+    assert (∀ k, k ∈ dom Θr → ech k ∉ s_ch C (mproj ΘM)) as AK.
+    { intros k Hk Hk'. rewrite <-dom_mproj, (st_env _ _ _ _ Hr), dom_union_L in Hk. apply elem_of_union in Hk as [Hk|Hk].
+      - apply (HC2 (ech k)); [done|]. rewrite dom_union_L in Hk. apply elem_of_union in Hk as [Hk|Hk];
+          [apply elem_of_union_l, elem_of_union_l|apply elem_of_union_r]; by apply elem_of_chans_of.
+      - apply (HCC (ech k)); [by apply (st_dom _ _ _ _ Hr)|done]. }
+    assert (∀ k, k ∈ dom ΘM → ech k ∉ s_ch C (mproj Θr)) as BK.
+    { intros k Hk Hk'. rewrite <-dom_mproj, (st_env _ _ _ _ HM), dom_union_L in Hk. apply elem_of_union in Hk as [Hk|Hk].
+      - apply (HC1 (ech k)); [done|]. rewrite dom_union_L in Hk. apply elem_of_union in Hk as [Hk|Hk].
+        + apply elem_of_union_l, elem_of_union_r. by apply elem_of_chans_of.
+        + apply elem_of_union_r. rewrite <-HKD. by apply elem_of_chans_of.
+      - apply (HCC (ech k)); [done|by apply (st_dom _ _ _ _ HM)]. }
     assert ({[i := e']} ##ₘ ({[j := App v EUnit]} : gmap nat expr)) as Hdm.
     { apply map_disjoint_singleton_l_2. by apply lookup_singleton_ne. }
-    assert (hconn cm (tag i Θr) (s_ch C (mproj Θr), {[i := e']}) (tag j ΘM) (s_ch C (mproj ΘM), {[j := App v EUnit]})
+    assert (hconn cm (hforget (s_ch C (mproj Θr)) (tag i Θr)) (s_ch C (mproj Θr), {[i := e']})
+              (hforget (s_ch C (mproj ΘM)) (tag j ΘM)) (s_ch C (mproj ΘM), {[j := App v EUnit]})
               (s_if C (mproj Θr)) (s_cut C (mproj Θr)) (s_if C (mproj ΘM)) (s_cut C (mproj ΘM))) as Hcn.
     { split_and!; cbn [fst snd].
-      - exact (iface_sth _ i _ _ _ Hr).
-      - exact (iface_sth _ j _ _ _ HM).
+      - rewrite hifc_hforget by done. exact (iface_sth _ i _ _ _ Hr).
+      - rewrite hifc_hforget by done. exact (iface_sth _ j _ _ _ HM).
       - exact Hdm.
       - exact Hc.
-      - intros o he he' Ho H1 H2. apply lookup_tag_Some in H1 as (en & H1 & ->).
+      - intros o he he' Ho H1 H2.
+        rewrite hforget_lookup_ifc in H1 by (intros Z; apply (HC1 (ech o)); [done|by apply elem_of_union_r]).
+        rewrite hforget_lookup_ifc in H2 by (rewrite ech_edual; intros Z; apply (HC2 (ech o)); [done|by apply elem_of_union_r]).
+        apply lookup_tag_Some in H1 as (en & H1 & ->).
         apply lookup_tag_Some in H2 as (en' & H2 & ->). simpl.
         apply (Hdp o); [|by eapply lookup_weaken|by eapply lookup_weaken].
         apply chans_of_elem in Ho as (u & Hu & Eu). unfold s_cut in Hu.
         apply elem_of_dom_filter in Hu as (? & _ & [Hu _]). simpl in Hu. by rewrite <-Eu. }
-    assert (∀ m, ole m n → Pm κ cm m W1 (tag i Θr) T (s_ch C (mproj Θr), {[i := e']}) →
-              Pm κ cm m W1 (tag i Θr ∪ tag j ΘM) T (C, <[j := App v EUnit]> {[i := e']})) as Hcomp.
+    assert (∀ m, ole m n → Pm κ cm m W1 (hforget (s_ch C (mproj Θr)) (tag i Θr)) T (s_ch C (mproj Θr), {[i := e']}) →
+              Pm κ cm m W1 (hforget C (tag i Θr ∪ tag j ΘM)) T (C, <[j := App v EUnit]> {[i := e']})) as Hcomp.
     { intros m Hm H1. pose proof (child W1 ΘM v _ j Hth Hp2 m Hm) as H2.
       pose proof (sem_pm_connect κ cm m W1 _ _ _ _ _ _ _ _ T HT H1 H2 Hcn) as H.
-      unfold qconn in H. cbn [fst snd] in H. rewrite <-HC in H.
+      unfold qconn in H. cbn [fst snd] in H.
+      rewrite (hforget_union_split _ _ (tag i Θr) (tag j ΘM)), hforget_hforget in H.
+      2:{ rewrite !dom_tag. by apply map_disjoint_dom. }
+      2:{ intros k Hk. rewrite dom_tag in Hk. by apply AK. }
+      2:{ intros k Hk. rewrite dom_tag in Hk. by apply BK. }
+      replace (chans_of (s_cut C (mproj Θr)) ∪ (s_ch C (mproj Θr) ∪ s_ch C (mproj ΘM))) with C in H
+        by (clear -HC; set_solver).
+      rewrite <-HC in H.
       replace (<[j := App v EUnit]> {[i := e']}) with ({[i := e']} ∪ {[j := App v EUnit]} : gmap nat expr); [exact H|].
       rewrite insert_union_singleton_l. by apply map_union_comm. }
-    exists (tag i Θr ∪ tag j ΘM). split.
-    - simpl. exists (dom ΘM). split.
-      + intros k Hk. apply holds_tag. split; [|done]. rewrite HΘ, dom_union_L. set_solver.
-      + rewrite HΘ. by rewrite hown_split.
+    exists (hforget C (tag i Θr ∪ tag j ΘM)). split.
+    - simpl. exists (hforget C (tag i Θr ∪ tag j ΘM)). split; [|apply hghost_refl].
+      exists (dom ΘM ∩ dom (hforget C (tag i Θ))). split.
+      + intros k (_ & Hk)%elem_of_intersection. apply elem_of_dom in Hk as [[t en] Hk].
+        destruct (ftag_Some _ _ _ _ _ _ Hk) as (-> & _). by exists en.
+      + rewrite hown_inter, <-hforget_hown, HΘ, hown_split by done. done.
     - split.
       + intros Hc0. apply Hcomp; [apply ole_refl|]. by apply P1.
       + intros Hc0 j' Hj'. apply Hcomp; [exact (olt_ole _ _ (oadd_lt _ _ _ Hc0 Hj'))|]. by apply P2.
@@ -168,5 +206,5 @@ Proof. induction m as [m IH] using oind. by apply pterm_lf_level. Qed.
     over the held ends [tag i Θ]. *)
 Theorem sem_pm_term_lf κ N n W Θ T t i C :
   tfree T → pth (Some N) C Θ → Em κ (Some (Some N)) n W Θ T ∅ None t →
-  Pm κ (Some (Some N)) n W (tag i Θ) T (C, {[i := t]}).
+  Pm κ (Some (Some N)) n W (hforget C (tag i Θ)) T (C, {[i := t]}).
 Proof. intros HT Hp Ht. exact (pterm_lf_all κ N n W Θ T t i C HT Hp Ht). Qed.

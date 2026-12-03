@@ -40,8 +40,8 @@ Section pc.
   Proof. exact (hc_KD _ _ _ _ _ _ _ _ _ Hm). Qed.
   Local Lemma Hdis : dom Ξ1 ## dom Ξ2.
   Proof. exact (hc_disj _ _ _ _ _ _ _ _ _ Hm). Qed.
-  Local Lemma Ec : mproj (hifc qc.1 (Ξ1 ∪ Ξ2)) = Σ1 ∪ Σ2.
-  Proof. exact (hc_iface _ _ _ _ _ _ _ _ _ Hm). Qed.
+  Local Lemma Ec : mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2))) = Σ1 ∪ Σ2.
+  Proof. exact (hc_iface_f _ _ _ _ _ _ _ _ _ Hm). Qed.
   Local Lemma hok1 N : cm = Some N → hok N T q1 Ξ1.
   Proof. intros Hcm. pose proof H1 as (_ & _ & H & _). by rewrite Hcm in H. Qed.
   Local Lemma hok2 N : cm = Some N → hok N TUnit q2 Ξ2.
@@ -59,7 +59,7 @@ Section pc.
   (** Composition with q1 acting. *)
   Local Lemma Comp1 c ΞA' qA' ΣA' ΣCA' ΣB' ΣDB' : mat_cost_P n c (Pm κ cm) X1 W1 ΞA' T qA' →
     hconn cm ΞA' qA' Ξ2 q2 ΣA' ΣCA' ΣB' ΣDB' →
-    mat_cost_P n c (Pm κ cm) (Pm κ cm n) W1 (ΞA' ∪ Ξ2) T (qconn qA' q2 (chans_of ΣCA')).
+    mat_cost_P n c (Pm κ cm) (Pm κ cm n) W1 (hforget (chans_of ΣCA') (ΞA' ∪ Ξ2)) T (qconn qA' q2 (chans_of ΣCA')).
   Proof.
     intros A Hc'.
     assert (fz cm ΞA' T qA' id ∅ qA' ΞA') as Hz1.
@@ -70,7 +70,7 @@ Section pc.
   Qed.
 
   Local Lemma CompL1 j ΞA' qA' ΣA' ΣCA' ΣB' ΣDB' : olt j n → Pm κ cm j W1 ΞA' T qA' →
-    hconn cm ΞA' qA' Ξ2 q2 ΣA' ΣCA' ΣB' ΣDB' → Pm κ cm j W1 (ΞA' ∪ Ξ2) T (qconn qA' q2 (chans_of ΣCA')).
+    hconn cm ΞA' qA' Ξ2 q2 ΣA' ΣCA' ΣB' ΣDB' → Pm κ cm j W1 (hforget (chans_of ΣCA') (ΞA' ∪ Ξ2)) T (qconn qA' q2 (chans_of ΣCA')).
   Proof.
     intros Hj P Hc'. apply (cc_LW _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC j W1 Hj ΞA' Ξ2 qA' q2 ΣA' ΣCA' ΣB' ΣDB'); [done| |done].
     eapply Pm_down; [exact (olt_ole _ _ Hj)|exact P2n].
@@ -78,34 +78,34 @@ Section pc.
 
   (** Composition with q2 acting: the composite read the other way round. *)
   Local Lemma swap_back ΞA' qA' ΣA' ΣCA' ΣB' ΣDB' : hconn cm Ξ1 q1 ΞA' qA' ΣB' ΣDB' ΣA' ΣCA' →
-    Ξ1 ∪ ΞA' = ΞA' ∪ Ξ1 ∧ qconn q1 qA' (chans_of ΣDB') = qconn qA' q1 (chans_of ΣCA').
+    Ξ1 ∪ ΞA' = ΞA' ∪ Ξ1 ∧ qconn q1 qA' (chans_of ΣDB') = qconn qA' q1 (chans_of ΣCA') ∧ chans_of ΣDB' = chans_of ΣCA'.
   Proof.
-    intros Hc'. split.
+    intros Hc'. split_and!; [| |symmetry; exact (hc_KD _ _ _ _ _ _ _ _ _ Hc')].
     - apply map_union_comm. apply map_disjoint_dom. exact (hc_disj _ _ _ _ _ _ _ _ _ Hc').
     - rewrite (hc_KD _ _ _ _ _ _ _ _ _ Hc'). apply qconn_comm. exact (hc_M _ _ _ _ _ _ _ _ _ Hc').
   Qed.
 
   Local Lemma Comp2 c ΞA' qA' ΣA' ΣCA' ΣB' ΣDB' : mat_cost_P n c (Pm κ cm) X2 W1 ΞA' TUnit qA' →
     hconn cm ΞA' qA' Ξ1 q1 ΣA' ΣCA' ΣB' ΣDB' →
-    mat_cost_P n c (Pm κ cm) (Pm κ cm n) W1 (ΞA' ∪ Ξ1) T (qconn qA' q1 (chans_of ΣCA')).
+    mat_cost_P n c (Pm κ cm) (Pm κ cm n) W1 (hforget (chans_of ΣCA') (ΞA' ∪ Ξ1)) T (qconn qA' q1 (chans_of ΣCA')).
   Proof.
     intros A Hc'. pose proof (hconn_sym _ _ _ _ _ _ _ _ _ Hc') as Hs.
-    assert (gren id Ξ1 = Ξ1) as Eid by (apply gren_id; by intros).
+    assert (hforget ∅ (gren id Ξ1) = Ξ1) as Eid by (rewrite hforget_empty; apply gren_id; by intros).
     assert (fz cm ΞA' TUnit qA' id ∅ qA' ΞA') as Hz2.
     { apply fz_id. rewrite (hc_E1 _ _ _ _ _ _ _ _ _ Hc').
       exact (conn_fside1 _ _ _ _ _ _ (erase qA') ∅ TUnit tfree_unit eq_refl (hc_conn _ _ _ _ _ _ _ _ _ Hc')). }
-    assert (fz cm Ξ1 T q1 id ∅ q1 (gren id Ξ1)) as Hz1 by (rewrite Eid; exact (fz_id _ _ _ _ fs1)).
+    assert (fz cm Ξ1 T q1 id ∅ q1 (hforget ∅ (gren id Ξ1))) as Hz1 by (rewrite Eid; exact (fz_id _ _ _ _ fs1)).
     rewrite <-Eid in Hs.
     pose proof (comp2 κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 CC W1 c ΞA' qA' id qA' ΞA' id ∅ q1 ΣB' ΣDB' ΣA' ΣCA'
       (wext_refl _) A Hz2 Hz1 Hs) as R.
-    rewrite Eid in R, Hs. destruct (swap_back _ _ _ _ _ _ Hs) as [E E']. rewrite E, E' in R. exact R.
+    rewrite Eid in R, Hs. destruct (swap_back _ _ _ _ _ _ Hs) as (E & E' & EK). rewrite E, E', EK in R. exact R.
   Qed.
 
   Local Lemma CompL2 j ΞA' qA' ΣA' ΣCA' ΣB' ΣDB' : olt j n → Pm κ cm j W1 ΞA' TUnit qA' →
-    hconn cm ΞA' qA' Ξ1 q1 ΣA' ΣCA' ΣB' ΣDB' → Pm κ cm j W1 (ΞA' ∪ Ξ1) T (qconn qA' q1 (chans_of ΣCA')).
+    hconn cm ΞA' qA' Ξ1 q1 ΣA' ΣCA' ΣB' ΣDB' → Pm κ cm j W1 (hforget (chans_of ΣCA') (ΞA' ∪ Ξ1)) T (qconn qA' q1 (chans_of ΣCA')).
   Proof.
     intros Hj P Hc'. pose proof (hconn_sym _ _ _ _ _ _ _ _ _ Hc') as Hs.
-    destruct (swap_back _ _ _ _ _ _ Hs) as [E E']. rewrite <-E, <-E'.
+    destruct (swap_back _ _ _ _ _ _ Hs) as (E & E' & EK). rewrite <-E, <-E', <-EK.
     apply (cc_LW _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC j W1 Hj Ξ1 ΞA' q1 qA' ΣB' ΣDB' ΣA' ΣCA'); [|done|done].
     eapply Pm_down; [exact (olt_ole _ _ Hj)|exact P1n].
   Qed.
@@ -113,9 +113,9 @@ Section pc.
   Local Lemma Hm2 : hconn cm Ξ2 q2 Ξ1 q1 Σ2 ΣD Σ1 ΣC.
   Proof. exact (hconn_sym _ _ _ _ _ _ _ _ _ Hm). Qed.
 
-  Local Lemma swap_c : Ξ1 ∪ Ξ2 = Ξ2 ∪ Ξ1 ∧ qc = qconn q2 q1 (chans_of ΣD).
+  Local Lemma swap_c : hforget K (Ξ1 ∪ Ξ2) = hforget (chans_of ΣD) (Ξ2 ∪ Ξ1) ∧ qc = qconn q2 q1 (chans_of ΣD).
   Proof.
-    split; [apply map_union_comm, map_disjoint_dom, Hdis|]. rewrite KD. apply qconn_comm, HMd.
+    rewrite KD. split; [f_equal; apply map_union_comm, map_disjoint_dom, Hdis|]. apply qconn_comm, HMd.
   Qed.
 
   (** The side of an offering thread. *)
@@ -127,7 +127,7 @@ Section pc.
 
 
   (** The clauses of P for the composite. *)
-  Lemma pc_clauses : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 (Ξ1 ∪ Ξ2) T qc.
+  Lemma pc_clauses : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 (hforget K (Ξ1 ∪ Ξ2)) T qc.
   Proof.
     pose proof (MPclauses_shape _ _ _ _ _ _ _ _ _ _ H1) as S1. pose proof (MPclauses_shape _ _ _ _ _ _ _ _ _ _ H2) as S2.
     rewrite E1 in S1. rewrite E2 in S2.
@@ -138,7 +138,7 @@ Section pc.
         Hc S1 S2 HT tfree_unit eq_refl Hi) as (v & E & Ep & (Ψv & EΨ & Hv) & HE).
       exists v, E. split_and!; [done| |done].
       pose proof (Vm_tfree_nil _ _ _ _ _ _ _ HT Hv) as ->. rewrite mproj_empty in EΨ.
-      assert (hifc qc.1 (Ξ1 ∪ Ξ2) = ∅) as -> by (apply mproj_empty_iff; by rewrite Ec, <-EΨ). done.
+      assert (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)) = ∅) as -> by (apply mproj_empty_iff; by rewrite Ec, <-EΨ). done.
     - intros Hi. split.
       + rewrite Ec, (hc_erase _ _ _ _ _ _ _ _ _ Hm).
         exact (pc_ready (VNm κ cm n) (VNm κ cm n) (VNm_ok κ cm n) (VNm_ok κ cm n) W1 T TUnit Σ1 ΣC Σ2 ΣD (erase q1) (erase q2)

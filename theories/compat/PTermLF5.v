@@ -38,9 +38,9 @@ Section term.
   Local Lemma tkmenv_union A B : tkmenv (A ∪ B) = tkmenv A ∪ tkmenv B.
   Proof. apply map_fmap_union. Qed.
 
-  Lemma lf_ifc i : hifc C0 (tag i (tkmenv (tenv_ofk η Σ ∪ ΘB))) = tkmenv (tenv_ofk η Σ).
+  Lemma lf_ifc i : hifc C0 (hforget C0 (tag i (tkmenv (tenv_ofk η Σ ∪ ΘB)))) = tkmenv (tenv_ofk η Σ).
   Proof.
-    rewrite hifc_tag. apply map_eq. intros o. unfold mfiltC, tkmenv. rewrite map_lookup_filter, !lookup_fmap.
+    rewrite hifc_hforget, hifc_tag by done. apply map_eq. intros o. unfold mfiltC, tkmenv. rewrite map_lookup_filter, !lookup_fmap.
     destruct (decide (ech o ∈ C0)) as [Hc|Hc].
     - rewrite (tenv_ofk_None o Hc). destruct ((tenv_ofk η Σ ∪ ΘB) !! o); simpl; [|done].
       case_guard; simpl; [|done]. done.
@@ -76,7 +76,7 @@ Section term.
     - intros o en en' Hc E1 E2. destruct (restrictedB o Hc) as (S & x & m & m' & Hm & H1 & H2).
       unfold tkmenv in E1, E2. rewrite lookup_fmap, lookup_union, (tenv_ofk_None o Hc), H1 in E1.
       rewrite lookup_fmap, lookup_union, (tenv_ofk_None (edual o) ltac:(by rewrite ech_edual)), H2 in E2.
-      simpl in E1, E2. injection E1 as <-. injection E2 as <-. split; [done|]. simpl. apply ssub_refl.
+      simpl in E1, E2. injection E1 as <-. injection E2 as <-. left. split; [done|]. simpl. apply ssub_refl.
   Qed.
 End term.
 
@@ -92,7 +92,7 @@ Theorem pm_term_lf N η R Σ ΘB C0 t T :
   ∃ q Ξ, erase q = (C0, {[+ t +]}) ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some N)) n R Ξ T q.
 Proof.
   intros HT Hf HB HΣ Htk Hd He.
-  exists (C0, {[0 := t]}), (tag 0 (tkmenv (tenv_ofk η Σ ∪ ΘB))). split_and!.
+  exists (C0, {[0 := t]}), (hforget C0 (tag 0 (tkmenv (tenv_ofk η Σ ∪ ΘB)))). split_and!.
   - apply erase_one.
   - by eapply lf_ifc.
   - intros n. apply (sem_pm_term_lf live N n R _ T t 0 C0 HT); [by eapply lf_pth|exact (He n)].
