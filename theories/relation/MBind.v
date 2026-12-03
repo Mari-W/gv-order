@@ -100,7 +100,7 @@ Lemma fle_ftick' f f' : fle f f' → fle (ftick f) (ftick f').
 Proof. unfold ftick. destruct f, f'; simpl; lia. Qed.
 
 Section bind.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

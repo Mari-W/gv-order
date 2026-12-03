@@ -69,7 +69,7 @@ Qed.
     has tickets and bound below those of the interface annotations η
     ([sp_sigcap], [tbelow]), so a cut of two interfaces whose annotations
     make a pair makes one. The parameter N is not read. *)
-Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → ty → expr → Prop)
+Record soup_gen (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → ty → expr → Prop)
     (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty) : Prop := SoupGen {
   sp_tfree : tfree T;
   sp_rel t e : (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e;
@@ -96,7 +96,7 @@ Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel *
     at its result type, and the state consistent with A
     ([soup_consistent]). [soup_gen_iff] shows the record is exactly the
     two parts beside [tfree T]. *)
-Definition soup_consistent (N : fuel) (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Prop :=
+Definition soup_consistent (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Prop :=
   snd <$> A = h_pt <$> s_K a ∧
   (∀ o h, s_K a !! o = Some h → is_Some ((s_q a).2 !! h.(h_th))) ∧
   (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ) ∧
@@ -112,22 +112,22 @@ Definition soup_consistent (N : fuel) (η : iann) (Σ : senv) (a : lfstate) (A :
      tpair h.(h_cap) h'.(h_cap)) ∧
   (∀ o h, o ∈ dom Σ → s_K a !! o = Some h → tbelow h.(h_cap) (η o).2).
 
-Lemma soup_gen_iff N η Erl Σ T a A U :
-  soup_gen N η Erl Σ T a A U ↔
+Lemma soup_gen_iff η Erl Σ T a A U :
+  soup_gen η Erl Σ T a A U ↔
     tfree T ∧
     (∀ t e, (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e ∧ (U t = T ∨ U t = TUnit)) ∧
-    soup_consistent N η Σ a A.
+    soup_consistent η Σ a A.
 Proof.
   split.
   - intros []. split_and!; try done; intros; split; eauto.
   - intros (Ht & Hr & H1 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H11 & H12 & H13).
-    exact (SoupGen _ _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H))
+    exact (SoupGen _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H))
              H1 H3 H4 H5 H6 H7 H8 H9 H11 H12 H13).
 Qed.
 
 (** Over the empty interface the annotations are not read. *)
-Lemma soup_gen_ann N η η' Erl T a A U :
-  soup_gen N η Erl ∅ T a A U → soup_gen N η' Erl ∅ T a A U.
+Lemma soup_gen_ann η η' Erl T a A U :
+  soup_gen η Erl ∅ T a A U → soup_gen η' Erl ∅ T a A U.
 Proof.
   intros []. constructor; try done. all: intros o h Ho; by rewrite dom_empty_L in Ho.
 Qed.

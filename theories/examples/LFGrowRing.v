@@ -42,8 +42,8 @@ Section body.
   (** A recursive call at a pair reachable in one step. *)
   Lemma rgl_call Δ F e X1 Y1 c0 :
     rreach (pvar 0) (pvar 1) X1 Y1 →
-    typed W (Some 8) ∅ Γb Δ F e rgl_ty c0 →
-    typed W (Some 8) ∅ Γb Δ F (EForce e) (TLolli (UPt (sh 1 X1)) LNone None (TProd (TSess Schl X1 (Some 0) (Some 4, Some 8)) (TSess (dual Schl) Y1 (Some 1) (Some 4, Some 8))) TUnit None) (fadd c0 (Some 1)).
+    typed W (Some tt) ∅ Γb Δ F e rgl_ty c0 →
+    typed W (Some tt) ∅ Γb Δ F (EForce e) (TLolli (UPt (sh 1 X1)) LNone None (TProd (TSess Schl X1 (Some 0) (Some 4, Some 8)) (TSess (dual Schl) Y1 (Some 1) (Some 4, Some 8))) TUnit None) (fadd c0 (Some 1)).
   Proof.
     intros HR H.
     eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit (X1 :: Y1 :: []));
@@ -68,7 +68,7 @@ Section body.
       | first [by left | right; apply sl_po] ].
 
   Lemma rgl_body : ∃ c,
-    typed W (Some 8) ∅ Γb (Some rgl_T :: Some rgl_ty :: nones n) (∅, Some (RAbove (sh 1 (pvar 0)))) rg_e TUnit c.
+    typed W (Some tt) ∅ Γb (Some rgl_T :: Some rgl_ty :: nones n) (∅, Some (RAbove (sh 1 (pvar 0)))) rg_e TUnit c.
   Proof.
     eexists _.
     { unfold rg_e.
@@ -77,7 +77,7 @@ Section body.
     lage_tac.
     (* a at Y·0 *)
     eapply e_letp_; [lsplit_tac (Pair (Var 0) ENew) EUnit| | | ].
-    { eapply (e_new_at' _ _ _ _ _ _ _ 0 (dual Schl) (pvar 1) _ _ Schl); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+    { eapply (e_new_at' _ (Some 8) _ _ _ _ _ 0 (dual Schl) (pvar 1) _ _ Schl); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -103,7 +103,7 @@ Section body.
     lage_tac.
     (* b at X·1, before the receive *)
     eapply e_letp_; [lsplit_tac (Pair (Var 5) ENew) EUnit| | | ].
-    { eapply (e_new_at' _ _ _ _ _ _ _ 1 Schl (pvar 0) _ _ Schl); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+    { eapply (e_new_at' _ (Some 8) _ _ _ _ _ 1 Schl (pvar 0) _ _ Schl); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -150,7 +150,7 @@ Section body.
   Qed.
 End body.
 
-Lemma ringl_typed W Γ n F : typed W (Some 8) ∅ Γ (nones n) F ring rgl_ty (Some 0).
+Lemma ringl_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F ring rgl_ty (Some 0).
 Proof.
   destruct (rgl_body W Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -168,12 +168,12 @@ Proof.
   - eapply pt_vb_inst; [exact Hv|]. intros [|[|a]] Ha; unfold rg_xs, plist in *; simpl in *; lia.
 Qed.
 
-Lemma rgl_typedN : ∃ c, typed W_rg (Some 8) ∅ hc_empty [] (∅, None) rg_main TUnit c.
+Lemma rgl_typedN : ∃ c, typed W_rg (Some tt) ∅ hc_empty [] (∅, None) rg_main TUnit c.
 Proof.
   eexists _.
   { unfold rg_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new' _ _ _ _ _ _ Schl); [spare_tac|apply rg_wf_new|contr_tac]. }
+  { eapply (e_new' _ (Some 8) _ _ _ _ Schl); [spare_tac|apply rg_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -195,7 +195,7 @@ Proof.
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.
 
-Theorem rg_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_rg (∅, {[+ rg_main +]}) : TUnit.
+Theorem rg_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_rg (∅, {[+ rg_main +]}) : TUnit.
 Proof.
   destruct rgl_typedN as (c & Ht). exists 8.
   eapply lf_main_typed; [apply W_rg_wf|constructor|exact Ht].

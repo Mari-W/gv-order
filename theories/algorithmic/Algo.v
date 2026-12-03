@@ -35,7 +35,7 @@ Definition fut1 (F : sfuture) (Θ2 : tenv) (Δ2 : lenv) : sfuture :=
   sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2).
 
 Section algo.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Inductive syn : tenv → hctx → lenv → sfuture → aexpr → ty → fuel → Prop :=
     | a_unit Γ Δ F :

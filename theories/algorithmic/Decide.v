@@ -162,7 +162,7 @@ Abbreviation ChkF := (tenv → hctx → lenv → sfuture → ty → option fuel)
 
 Section alg.
   Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Definition chk_of (s : SynF) : ChkF := λ Θ Γ Δ F T,
     match s Θ Γ Δ F with

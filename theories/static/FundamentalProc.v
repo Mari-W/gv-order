@@ -63,7 +63,7 @@ Proof.
   by destruct (Σ !! o) as [[? ?]|].
 Qed.
 
-Lemma pterm_sth (N : fuel) η Σ (ΘB : tenv) C0 :
+Lemma pterm_sth (N : mode) η Σ (ΘB : tenv) C0 :
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
   (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →

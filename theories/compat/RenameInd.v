@@ -13,7 +13,7 @@
 From GV Require Export compat.Rename relation.MRename.
 
 Section ren_ind.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition merel_ren (X : merel) : Prop :=
     ∀ W Ψ T F d e h, kinj h Ψ → X W Ψ T F d e → X W (mren h Ψ) T F d (emap h e).

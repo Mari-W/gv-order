@@ -94,16 +94,16 @@ Qed.
 (** ** The facts of one soup *)
 
 Section facts.
-  Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
-  Context (Hs : soup_invk N η n W Σ T a A U).
+  Context (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
+  Context (Hs : soup_invk η n W Σ T a A U).
 
   Lemma soup_dom_A : dom A = dom (s_K a).
   Proof.
-    pose proof (f_equal dom (sp_pts _ _ _ _ _ _ _ _ Hs)) as H. by rewrite !dom_fmap_L in H.
+    pose proof (f_equal dom (sp_pts _ _ _ _ _ _ _ Hs)) as H. by rewrite !dom_fmap_L in H.
   Qed.
 
   Lemma soup_owner o h : s_K a !! o = Some h → h.(h_th) ∈ dom (s_q a).2.
-  Proof. intros Ho. apply elem_of_dom. exact (sp_owner _ _ _ _ _ _ _ _ Hs o h Ho). Qed.
+  Proof. intros Ho. apply elem_of_dom. exact (sp_owner _ _ _ _ _ _ _ Hs o h Ho). Qed.
 End facts.
 
 (** ** Unions of ownership *)
@@ -133,23 +133,23 @@ Definition tsel {Y : Type} (X : gset nat) (f g : nat → Y) : nat → Y :=
 (** ** Parallel composition *)
 
 Section par.
-  Context (N : nat) (η : iann) (n : Ix) (W : world) (Σa Σb : senv) (T : ty) (C1 C2 : gset chan)
+  Context (η : iann) (n : Ix) (W : world) (Σa Σb : senv) (T : ty) (C1 C2 : gset chan)
     (M1 M2 : gmap nat expr) (K1 K2 : own) (Ws1 Ws2 Ws : world)
     (A1 A2 : senv) (U1 U2 : nat → ty).
-  Context (Hs1 : soup_invk N η n W Σa T (LFState (C1, M1) K1 Ws1) A1 U1).
-  Context (Hs2 : soup_invk N η n W Σb TUnit (LFState (C2, M2) K2 Ws2) A2 U2).
+  Context (Hs1 : soup_invk η n W Σa T (LFState (C1, M1) K1 Ws1) A1 U1).
+  Context (Hs2 : soup_invk η n W Σb TUnit (LFState (C2, M2) K2 Ws2) A2 U2).
   Context (HM : M1 ##ₘ M2) (HΣ : dom Σa ## dom Σb) (HC : C1 ## C2)
     (HC1 : C1 ## chans_of Σb) (HC2 : C2 ## chans_of Σa).
 
   Local Lemma cl1 o : o ∈ dom K1 → ech o ∈ C1 ∨ o ∈ dom Σa.
-  Proof. exact (sp_closed _ _ _ _ _ _ _ _ Hs1 o). Qed.
+  Proof. exact (sp_closed _ _ _ _ _ _ _ Hs1 o). Qed.
   Local Lemma cl2 o : o ∈ dom K2 → ech o ∈ C2 ∨ o ∈ dom Σb.
-  Proof. exact (sp_closed _ _ _ _ _ _ _ _ Hs2 o). Qed.
+  Proof. exact (sp_closed _ _ _ _ _ _ _ Hs2 o). Qed.
 
   Local Lemma dA1 : dom A1 = dom K1.
-  Proof. exact (soup_dom_A _ _ _ _ _ _ _ _ _ Hs1). Qed.
+  Proof. exact (soup_dom_A _ _ _ _ _ _ _ _ Hs1). Qed.
   Local Lemma dA2 : dom A2 = dom K2.
-  Proof. exact (soup_dom_A _ _ _ _ _ _ _ _ _ Hs2). Qed.
+  Proof. exact (soup_dom_A _ _ _ _ _ _ _ _ Hs2). Qed.
 
   Local Lemma Kdisj : K1 ##ₘ K2.
   Proof.
@@ -165,9 +165,9 @@ Section par.
   Proof. apply map_disjoint_dom. rewrite dA1, dA2. apply map_disjoint_dom, Kdisj. Qed.
 
   Local Lemma th1 o h : K1 !! o = Some h → h.(h_th) ∈ dom M1.
-  Proof. exact (soup_owner _ _ _ _ _ _ _ _ _ Hs1 o h). Qed.
+  Proof. exact (soup_owner _ _ _ _ _ _ _ _ Hs1 o h). Qed.
   Local Lemma th2 o h : K2 !! o = Some h → h.(h_th) ∈ dom M2.
-  Proof. exact (soup_owner _ _ _ _ _ _ _ _ _ Hs2 o h). Qed.
+  Proof. exact (soup_owner _ _ _ _ _ _ _ _ Hs2 o h). Qed.
 
   Local Lemma kres1 {Y : Type} (m1 m2 : gmap cend Y) t :
     dom m1 = dom K1 → t ∈ dom M1 → kres (K1 ∪ K2) t (m1 ∪ m2) = kres K1 t m1.
@@ -215,86 +215,86 @@ Section par.
   Proof. intros H1 H2 H. apply elem_of_dom_2 in H. by rewrite dom_union_L, <-H1, <-H2, <-dom_union_L. Qed.
 
   Theorem soup_par :
-    soup_invk N η n W (Σa ∪ Σb) T
+    soup_invk η n W (Σa ∪ Σb) T
       (LFState (C1 ∪ C2, M1 ∪ M2) (K1 ∪ K2) Ws)
       (A1 ∪ A2) (tsel (dom M1) U1 U2).
   Proof.
     unfold soup_invk. constructor; simpl.
-    - exact (sp_tfree _ _ _ _ _ _ _ _ Hs1).
+    - exact (sp_tfree _ _ _ _ _ _ _ Hs1).
     - intros t e He. unfold tsel. apply (lookup_union_Some _ _ _ _ HM) in He as [He|He].
       + assert (t ∈ dom M1) as Ht by (by eapply elem_of_dom_2). rewrite decide_True by done.
         unfold kenv. rewrite kres1, ctrs1 by (done || exact dA1).
-        exact (sp_rel _ _ _ _ _ _ _ _ Hs1 t e He).
+        exact (sp_rel _ _ _ _ _ _ _ Hs1 t e He).
       + assert (t ∈ dom M2) as Ht by (by eapply elem_of_dom_2).
         assert (t ∉ dom M1) as Ht1 by (apply (map_disjoint_dom M1 M2) in HM; set_solver).
         rewrite decide_False by done. unfold kenv. rewrite kres2, ctrs2 by (done || exact Adisj || exact dA2).
-        exact (sp_rel _ _ _ _ _ _ _ _ Hs2 t e He).
+        exact (sp_rel _ _ _ _ _ _ _ Hs2 t e He).
     - intros t e He. unfold tsel. apply (lookup_union_Some _ _ _ _ HM) in He as [He|He].
-      + rewrite decide_True by (by eapply elem_of_dom_2). exact (sp_ty _ _ _ _ _ _ _ _ Hs1 t e He).
+      + rewrite decide_True by (by eapply elem_of_dom_2). exact (sp_ty _ _ _ _ _ _ _ Hs1 t e He).
       + assert (t ∉ dom M1) as Ht1.
         { apply (map_disjoint_dom M1 M2) in HM. apply elem_of_dom_2 in He. set_solver. }
-        rewrite decide_False by done. right. by destruct (sp_ty _ _ _ _ _ _ _ _ Hs2 t e He).
-    - rewrite !map_fmap_union. f_equal; [exact (sp_pts _ _ _ _ _ _ _ _ Hs1)|exact (sp_pts _ _ _ _ _ _ _ _ Hs2)].
+        rewrite decide_False by done. right. by destruct (sp_ty _ _ _ _ _ _ _ Hs2 t e He).
+    - rewrite !map_fmap_union. f_equal; [exact (sp_pts _ _ _ _ _ _ _ Hs1)|exact (sp_pts _ _ _ _ _ _ _ Hs2)].
     - intros o h Ho. rewrite lookup_union_is_Some. apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]].
-      + left. exact (sp_owner _ _ _ _ _ _ _ _ Hs1 o h Ho).
-      + right. exact (sp_owner _ _ _ _ _ _ _ _ Hs2 o h Ho).
+      + left. exact (sp_owner _ _ _ _ _ _ _ Hs1 o h Ho).
+      + right. exact (sp_owner _ _ _ _ _ _ _ Hs2 o h Ho).
     - intros o. rewrite dom_union_L, elem_of_union. intros [Ho|Ho].
       + destruct (cl1 o Ho); [left; set_solver|right; set_solver].
       + destruct (cl2 o Ho); [left; set_solver|right; set_solver].
     - intros o Ho Hc. apply elem_of_union in Hc as [Hc|Hc].
-      + pose proof (side1 o Ho Hc) as H1. pose proof (sp_pair _ _ _ _ _ _ _ _ Hs1 o H1 Hc) as H.
+      + pose proof (side1 o Ho Hc) as H1. pose proof (sp_pair _ _ _ _ _ _ _ Hs1 o H1 Hc) as H.
         rewrite dom_union_L. set_solver.
-      + destruct (side2 o Ho Hc) as [H2 _]. pose proof (sp_pair _ _ _ _ _ _ _ _ Hs2 o H2 Hc) as H.
+      + destruct (side2 o Ho Hc) as [H2 _]. pose proof (sp_pair _ _ _ _ _ _ _ Hs2 o H2 Hc) as H.
         rewrite dom_union_L. set_solver.
     - intros o S x S' x' H1 H2 Hc.
       pose proof (dom_K_of _ _ _ _ dA1 dA2 H1) as Ho. pose proof (dom_K_of _ _ _ _ dA1 dA2 H2) as Ho'.
       apply elem_of_union in Hc as [Hc|Hc].
       + assert (ech (edual o) ∈ C1) as Hc' by by rewrite ech_edual.
-        apply (sp_sdual _ _ _ _ _ _ _ _ Hs1 o S x S' x'); [| |done].
+        apply (sp_sdual _ _ _ _ _ _ _ Hs1 o S x S' x'); [| |done].
         * apply (union_lookup_in_l _ _ _ _ H1). rewrite dA1. by apply side1.
         * apply (union_lookup_in_l _ _ _ _ H2). rewrite dA1. by apply side1.
       + assert (ech (edual o) ∈ C2) as Hc' by by rewrite ech_edual.
-        apply (sp_sdual _ _ _ _ _ _ _ _ Hs2 o S x S' x'); [| |done].
+        apply (sp_sdual _ _ _ _ _ _ _ Hs2 o S x S' x'); [| |done].
         * apply (union_lookup_out_l _ _ _ _ H1). rewrite dA1. by apply side2.
         * apply (union_lookup_out_l _ _ _ _ H2). rewrite dA1. by apply side2.
     - intros o P x P' x' H1 H2 Hc.
       pose proof (dom_K_of _ _ _ _ dA1 dA2 H1) as Ho. pose proof (dom_K_of _ _ _ _ dA1 dA2 H2) as Ho'.
       apply elem_of_union in Hc as [Hc|Hc].
       + assert (ech (edual o) ∈ C1) as Hc' by by rewrite ech_edual.
-        apply (sp_pdual _ _ _ _ _ _ _ _ Hs1 o P x P' x'); [| |done].
+        apply (sp_pdual _ _ _ _ _ _ _ Hs1 o P x P' x'); [| |done].
         * apply (union_lookup_in_l _ _ _ _ H1). rewrite dA1. by apply side1.
         * apply (union_lookup_in_l _ _ _ _ H2). rewrite dA1. by apply side1.
       + assert (ech (edual o) ∈ C2) as Hc' by by rewrite ech_edual.
-        apply (sp_pdual _ _ _ _ _ _ _ _ Hs2 o P x P' x'); [| |done].
+        apply (sp_pdual _ _ _ _ _ _ _ Hs2 o P x P' x'); [| |done].
         * apply (union_lookup_out_l _ _ _ _ H1). rewrite dA1. by apply side2.
         * apply (union_lookup_out_l _ _ _ _ H2). rewrite dA1. by apply side2.
     - intros o y Hy. apply lookup_union_Some_raw in Hy as [Hy|[_ Hy]].
-      + apply lookup_union_Some_l. exact (sp_sig _ _ _ _ _ _ _ _ Hs1 o y Hy).
-      + apply lookup_union_Some_r; [exact Adisj|]. exact (sp_sig _ _ _ _ _ _ _ _ Hs2 o y Hy).
+      + apply lookup_union_Some_l. exact (sp_sig _ _ _ _ _ _ _ Hs1 o y Hy).
+      + apply lookup_union_Some_r; [exact Adisj|]. exact (sp_sig _ _ _ _ _ _ _ Hs2 o y Hy).
     - intros o h Ho. apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]].
-      + exact (sp_fin _ _ _ _ _ _ _ _ Hs1 o h Ho).
-      + exact (sp_fin _ _ _ _ _ _ _ _ Hs2 o h Ho).
+      + exact (sp_fin _ _ _ _ _ _ _ Hs1 o h Ho).
+      + exact (sp_fin _ _ _ _ _ _ _ Hs2 o h Ho).
     - intros o h Ho. apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]].
-      + exact (sp_cap _ _ _ _ _ _ _ _ Hs1 o h Ho).
-      + exact (sp_cap _ _ _ _ _ _ _ _ Hs2 o h Ho).
+      + exact (sp_cap _ _ _ _ _ _ _ Hs1 o h Ho).
+      + exact (sp_cap _ _ _ _ _ _ _ Hs2 o h Ho).
     - intros o h h' H1 H2 Hc.
       assert (o ∈ dom (K1 ∪ K2)) as Ho by (apply elem_of_dom_2 in H1; done).
       apply elem_of_union in Hc as [Hc|Hc].
       + assert (ech (edual o) ∈ C1) as Hc' by by rewrite ech_edual.
         assert (edual o ∈ dom (K1 ∪ K2)) as Ho' by (apply elem_of_dom_2 in H2; done).
-        apply (sp_tsum _ _ _ _ _ _ _ _ Hs1 o h h'); [| |done].
+        apply (sp_tsum _ _ _ _ _ _ _ Hs1 o h h'); [| |done].
         * apply (union_lookup_in_l _ _ _ _ H1). by apply side1.
         * apply (union_lookup_in_l _ _ _ _ H2). by apply side1.
       + assert (ech (edual o) ∈ C2) as Hc' by by rewrite ech_edual.
         assert (edual o ∈ dom (K1 ∪ K2)) as Ho' by (apply elem_of_dom_2 in H2; done).
-        apply (sp_tsum _ _ _ _ _ _ _ _ Hs2 o h h'); [| |done].
+        apply (sp_tsum _ _ _ _ _ _ _ Hs2 o h h'); [| |done].
         * apply (union_lookup_out_l _ _ _ _ H1). by apply side2.
         * apply (union_lookup_out_l _ _ _ _ H2). by apply side2.
     - intros o h HΣo Ho. rewrite dom_union_L in HΣo. apply lookup_union_Some_raw in Ho as [Ho|[Hn Ho]].
-      + apply elem_of_union in HΣo as [HΣo|HΣo]; [exact (sp_sigcap _ _ _ _ _ _ _ _ Hs1 o h HΣo Ho)|].
+      + apply elem_of_union in HΣo as [HΣo|HΣo]; [exact (sp_sigcap _ _ _ _ _ _ _ Hs1 o h HΣo Ho)|].
         exfalso. destruct (cl1 o (elem_of_dom_2 _ _ _ Ho)) as [Hc1|Hd1];
           [apply (HC1 (ech o)); [done|by apply chans_of_elem]|set_solver].
-      + apply elem_of_union in HΣo as [HΣo|HΣo]; [|exact (sp_sigcap _ _ _ _ _ _ _ _ Hs2 o h HΣo Ho)].
+      + apply elem_of_union in HΣo as [HΣo|HΣo]; [|exact (sp_sigcap _ _ _ _ _ _ _ Hs2 o h HΣo Ho)].
         exfalso. destruct (cl2 o (elem_of_dom_2 _ _ _ Ho)) as [Hc2|Hd2];
           [apply (HC2 (ech o)); [done|by apply chans_of_elem]|set_solver].
   Qed.
@@ -303,9 +303,9 @@ End par.
 (** ** Restriction *)
 
 Section nu.
-  Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ ΣR : senv) (T : ty) (C : gset chan) (M : gmap nat expr)
+  Context (η : iann) (n : Ix) (W : world) (Σ ΣR : senv) (T : ty) (C : gset chan) (M : gmap nat expr)
     (K : own) (Ws : world) (A : senv) (U : nat → ty).
-  Context (Hs : soup_invk N η n W (Σ ∪ ΣR) T (LFState (C, M) K Ws) A U).
+  Context (Hs : soup_invk η n W (Σ ∪ ΣR) T (LFState (C, M) K Ws) A U).
   Context (HtsR : ∀ o, o ∈ dom ΣR → tpair (η o).2 (η (edual o)).2).
   Context (HCR : C ## chans_of ΣR) (HΣR : chans_of Σ ## chans_of ΣR)
     (Hpair : ∀ o S (x : point), ΣR !! o = Some (S, x) → ΣR !! edual o = Some (dual S, (pt_dual x))).
@@ -319,7 +319,7 @@ Section nu.
   (** A held end of a restricted channel of Σ_R is an end of Σ_R. *)
   Local Lemma side o : o ∈ dom K → ech o ∈ chans_of ΣR → o ∈ dom ΣR.
   Proof.
-    intros Ho Hc. destruct (sp_closed _ _ _ _ _ _ _ _ Hs o Ho) as [H|H]; simpl in H.
+    intros Ho Hc. destruct (sp_closed _ _ _ _ _ _ _ Hs o Ho) as [H|H]; simpl in H.
     - exfalso. by apply (HCR (ech o)).
     - rewrite dom_union_L, elem_of_union in H. destruct H as [H|H]; [|done].
       exfalso. apply (HΣR (ech o)); [by apply chans_of_elem|done].
@@ -330,45 +330,45 @@ Section nu.
   Proof.
     intros Ho Hc. apply side, elem_of_dom in Ho as [[S x] HR]; [|done].
     pose proof (Hpair o S x HR) as HR'. exists S, x. split_and!.
-    - exact (sp_sig _ _ _ _ _ _ _ _ Hs o _ (lookup_R o _ HR)).
-    - exact (sp_sig _ _ _ _ _ _ _ _ Hs _ _ (lookup_R _ _ HR')).
+    - exact (sp_sig _ _ _ _ _ _ _ Hs o _ (lookup_R o _ HR)).
+    - exact (sp_sig _ _ _ _ _ _ _ Hs _ _ (lookup_R _ _ HR')).
   Qed.
 
-  Theorem soup_nu : soup_invk N η n W Σ T (LFState (C ∪ chans_of ΣR, M) K Ws) A U.
+  Theorem soup_nu : soup_invk η n W Σ T (LFState (C ∪ chans_of ΣR, M) K Ws) A U.
   Proof.
-    pose proof (soup_dom_A _ _ _ _ _ _ _ _ _ Hs) as HdA.
+    pose proof (soup_dom_A _ _ _ _ _ _ _ _ Hs) as HdA.
     simpl in HdA. unfold soup_invk. constructor; simpl.
-    - exact (sp_tfree _ _ _ _ _ _ _ _ Hs).
-    - exact (sp_rel _ _ _ _ _ _ _ _ Hs).
-    - exact (sp_ty _ _ _ _ _ _ _ _ Hs).
-    - exact (sp_pts _ _ _ _ _ _ _ _ Hs).
-    - exact (sp_owner _ _ _ _ _ _ _ _ Hs).
-    - intros o Ho. destruct (sp_closed _ _ _ _ _ _ _ _ Hs o Ho) as [H|H]; simpl in H; [left; set_solver|].
+    - exact (sp_tfree _ _ _ _ _ _ _ Hs).
+    - exact (sp_rel _ _ _ _ _ _ _ Hs).
+    - exact (sp_ty _ _ _ _ _ _ _ Hs).
+    - exact (sp_pts _ _ _ _ _ _ _ Hs).
+    - exact (sp_owner _ _ _ _ _ _ _ Hs).
+    - intros o Ho. destruct (sp_closed _ _ _ _ _ _ _ Hs o Ho) as [H|H]; simpl in H; [left; set_solver|].
       rewrite dom_union_L, elem_of_union in H. destruct H as [H|H]; [by right|].
       left. apply elem_of_union_r. by apply chans_of_elem.
-    - intros o Ho Hc. apply elem_of_union in Hc as [Hc|Hc]; [exact (sp_pair _ _ _ _ _ _ _ _ Hs o Ho Hc)|].
+    - intros o Ho Hc. apply elem_of_union in Hc as [Hc|Hc]; [exact (sp_pair _ _ _ _ _ _ _ Hs o Ho Hc)|].
       destruct (entries o Ho Hc) as (S & x & _ & H). rewrite <-HdA. by eapply elem_of_dom_2.
     - intros o S x S' x' H1 H2 Hc. apply elem_of_union in Hc as [Hc|Hc].
-      + exact (sp_sdual _ _ _ _ _ _ _ _ Hs o S x S' x' H1 H2 Hc).
+      + exact (sp_sdual _ _ _ _ _ _ _ Hs o S x S' x' H1 H2 Hc).
       + assert (o ∈ dom K) as Ho by (rewrite <-HdA; by eapply elem_of_dom_2).
         destruct (entries o Ho Hc) as (S0 & x0 & E1 & E2). rewrite E1 in H1. rewrite E2 in H2.
         injection H1 as <- <-. injection H2 as <- <-. split; [done|]. apply sequiv_refl.
     - intros o P x P' x' H1 H2 Hc. apply elem_of_union in Hc as [Hc|Hc].
-      + exact (sp_pdual _ _ _ _ _ _ _ _ Hs o P x P' x' H1 H2 Hc).
+      + exact (sp_pdual _ _ _ _ _ _ _ Hs o P x P' x' H1 H2 Hc).
       + assert (o ∈ dom K) as Ho by (rewrite <-HdA; by eapply elem_of_dom_2).
         destruct (entries o Ho Hc) as (S0 & x0 & E1 & E2). rewrite E1 in H1. rewrite E2 in H2.
         injection H1 as <- <-. injection H2 as <- <-. apply ssub_refl.
-    - intros o y Hy. apply (sp_sig _ _ _ _ _ _ _ _ Hs). by apply lookup_union_Some_l.
-    - exact (sp_fin _ _ _ _ _ _ _ _ Hs).
-    - exact (sp_cap _ _ _ _ _ _ _ _ Hs).
-    - intros o h h' H1 H2 Hc. apply elem_of_union in Hc as [Hc|Hc]; [exact (sp_tsum _ _ _ _ _ _ _ _ Hs o h h' H1 H2 Hc)|].
+    - intros o y Hy. apply (sp_sig _ _ _ _ _ _ _ Hs). by apply lookup_union_Some_l.
+    - exact (sp_fin _ _ _ _ _ _ _ Hs).
+    - exact (sp_cap _ _ _ _ _ _ _ Hs).
+    - intros o h h' H1 H2 Hc. apply elem_of_union in Hc as [Hc|Hc]; [exact (sp_tsum _ _ _ _ _ _ _ Hs o h h' H1 H2 Hc)|].
       assert (o ∈ dom K) as Ho by (by eapply elem_of_dom_2).
       assert (edual o ∈ dom K) as Ho' by (by eapply elem_of_dom_2).
       eapply tpair_below; [| |apply (HtsR o), side; done].
-      + apply (sp_sigcap _ _ _ _ _ _ _ _ Hs o h); [|done]. rewrite dom_union_L. apply elem_of_union_r. by apply side.
-      + apply (sp_sigcap _ _ _ _ _ _ _ _ Hs (edual o) h'); [|done]. rewrite dom_union_L. apply elem_of_union_r.
+      + apply (sp_sigcap _ _ _ _ _ _ _ Hs o h); [|done]. rewrite dom_union_L. apply elem_of_union_r. by apply side.
+      + apply (sp_sigcap _ _ _ _ _ _ _ Hs (edual o) h'); [|done]. rewrite dom_union_L. apply elem_of_union_r.
         apply side; [done|by rewrite ech_edual].
-    - intros o h HΣo Ho. apply (sp_sigcap _ _ _ _ _ _ _ _ Hs o h); [|done]. rewrite dom_union_L. set_solver.
+    - intros o h HΣo Ho. apply (sp_sigcap _ _ _ _ _ _ _ Hs o h); [|done]. rewrite dom_union_L. set_solver.
   Qed.
 End nu.
 
@@ -376,15 +376,15 @@ End nu.
 
 (** The two components of P-Connect over the cut Σ_C, with the side
     conditions of [p_connect] (static/Typing.v), both at one ranked world. *)
-Theorem soup_connect N η n W Σ1 Σ2 ΣC T C1 C2 M1 M2 K1 K2 Ws1 Ws2 Ws A1 A2 U1 U2 :
-  soup_invk N η n W (Σ1 ∪ ΣC) T (LFState (C1, M1) K1 Ws1) A1 U1 →
-  soup_invk N η n W (Σ2 ∪ senv_dual ΣC) TUnit (LFState (C2, M2) K2 Ws2) A2 U2 →
+Theorem soup_connect η n W Σ1 Σ2 ΣC T C1 C2 M1 M2 K1 K2 Ws1 Ws2 Ws A1 A2 U1 U2 :
+  soup_invk η n W (Σ1 ∪ ΣC) T (LFState (C1, M1) K1 Ws1) A1 U1 →
+  soup_invk η n W (Σ2 ∪ senv_dual ΣC) TUnit (LFState (C2, M2) K2 Ws2) A2 U2 →
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → edual o ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  soup_invk N η n W (Σ1 ∪ Σ2) T
+  soup_invk η n W (Σ1 ∪ Σ2) T
     (LFState (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2) (K1 ∪ K2) Ws)
     (A1 ∪ A2) (tsel (dom M1) U1 U2).
 Proof.
@@ -396,12 +396,12 @@ Proof.
   assert (ΣC ##ₘ Σ2) as HC2m by (apply map_disjoint_dom, chans_dom_disj; set_solver).
   assert ((Σ1 ∪ ΣC) ∪ (Σ2 ∪ ΣD) = (Σ1 ∪ Σ2) ∪ (ΣC ∪ ΣD)) as Heq.
   { rewrite <-!(assoc_L (∪)). f_equal. rewrite !(assoc_L (∪)). f_equal. by apply map_union_comm. }
-  pose proof (soup_par N η n W (Σ1 ∪ ΣC) (Σ2 ∪ ΣD) T C1 C2 M1 M2 K1 K2 Ws1 Ws2 Ws A1 A2 U1 U2
+  pose proof (soup_par η n W (Σ1 ∪ ΣC) (Σ2 ∪ ΣD) T C1 C2 M1 M2 K1 K2 Ws1 Ws2 Ws A1 A2 U1 U2
     Hs1 Hs2 HM) as Hp.
   rewrite Heq in Hp.
   assert (chans_of (ΣC ∪ ΣD) = chans_of ΣC) as Hcu.
   { rewrite chans_of_union, HD. set_solver. }
-  rewrite <-Hcu. apply (soup_nu _ η _ _ _ (ΣC ∪ ΣD)).
+  rewrite <-Hcu. apply (soup_nu η _ _ _ (ΣC ∪ ΣD)).
   2: { intros o Ho. rewrite dom_union_L in Ho. apply elem_of_union in Ho as [Ho|Ho]; [by apply Hts|].
        subst ΣD. apply dom_senv_dual in Ho. apply tpair_comm. rewrite <-(edual_edual o) at 2. by apply Hts. }
   - apply Hp; [|done| |].
@@ -426,13 +426,13 @@ Definition kterm (Θ : tenv) : own := (λ te, Hold 0 (te_pt te) (te_tk te).1 (te
 Definition tkmenv (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))) <$> Θ.
 
 Section term.
-  Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (ΘB : tenv) (C0 : gset chan) (t : expr) (T : ty).
+  Context (η : iann) (n : Ix) (W : world) (Σ : senv) (ΘB : tenv) (C0 : gset chan) (t : expr) (T : ty).
   Local Abbreviation Θ := (tenv_ofk η Σ ∪ ΘB).
-  Context (Htk : ∀ o, o ∈ dom Σ → tfin (Some N) (η o).2).
+  Context (Htk : ∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2).
   Context (Hp : tfree T) (HB : ∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) (HΣ : chans_of Σ ## C0)
-    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
        ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m'))
-    (He : Em live (Some (Some N)) n W (tkmenv Θ) T ∅ None t).
+    (He : Em live (Some (Some tt)) n W (tkmenv Θ) T ∅ None t).
 
   Local Lemma kres_term {Y : Type} (m : gmap cend Y) : dom m = dom Θ → kres (kterm Θ) 0 m = m.
   Proof.
@@ -460,7 +460,7 @@ Section term.
   Qed.
 
   Local Lemma restricted o : ech o ∈ C0 →
-    ∃ S (x : point) m m', tnew (Some N) m m' ∧
+    ∃ S (x : point) m m', tnew (Some tt) m m' ∧
       Θ !! o = Some (TE S x m.1 m) ∧ Θ !! edual o = Some (TE (dual S) (pt_dual x) m'.1 m').
   Proof.
     intros Hc. rewrite (lookup_B o Hc), (lookup_B (edual o)) by by rewrite ech_edual.
@@ -486,7 +486,7 @@ Section term.
   Qed.
 
   Theorem soup_term :
-    soup_invk N η n W Σ T (LFState (C0, {[0 := t]}) (kterm Θ) W)
+    soup_invk η n W Σ T (LFState (C0, {[0 := t]}) (kterm Θ) W)
       (tenv_erase Θ) (λ _, T).
   Proof.
     assert (dom (tenv_erase Θ) = dom Θ) as HdA by (unfold tenv_erase; apply dom_fmap_L).

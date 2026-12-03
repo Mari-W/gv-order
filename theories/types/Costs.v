@@ -9,6 +9,10 @@ From stdpp Require Export base numbers.
 (** ℕ ∪ {∞}. *)
 Abbreviation fuel := (option nat).
 
+(** The mode of the typing judgment: [None] for deadlock freedom,
+    [Some tt] for lock freedom. *)
+Abbreviation mode := (option unit).
+
 Definition fle (a b : fuel) : Prop :=
   match a, b with
   | _, None => True
@@ -100,6 +104,9 @@ Proof. unfold tsum_ok. destruct N as [k|], m as [m|]; simpl; try lia; done. Qed.
 (** Half of the bound, the tickets of an interface end and of the
     positive end of a channel at a fresh base. *)
 Definition fhalf (N : fuel) : fuel := (λ k, Nat.div2 k) <$> N.
+
+(** The mode of a bound: lock freedom at a finite bound. *)
+Definition fmode (N : fuel) : mode := (λ _, tt) <$> N.
 
 Lemma fhalf_le N : fle (fhalf N) N.
 Proof. destruct N as [k|]; simpl; [|done]. rewrite Nat.div2_div. apply Nat.Div0.div_le_upper_bound. lia. Qed.

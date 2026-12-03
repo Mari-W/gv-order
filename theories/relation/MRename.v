@@ -34,7 +34,7 @@ Proof. apply dom_fmap_L. Qed.
 Lemma mctr_lookup (Ψ : menv) o : mctr Ψ !! o = snd <$> Ψ !! o.
 Proof. unfold mctr. by rewrite lookup_fmap. Qed.
 
-Lemma cnt_map cm (P Q : fuel → Prop) : (∀ N, P N → Q N) → cnt cm P → cnt cm Q.
+Lemma cnt_map cm (P Q : mode → Prop) : (∀ N, P N → Q N) → cnt cm P → cnt cm Q.
 Proof. destruct cm; simpl; auto. Qed.
 
 Section gren.
@@ -432,7 +432,7 @@ Qed.
 (** ** V and E under a renaming *)
 
 Section mrel.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Definition VRm n T : Prop :=
     ∀ W Ψ v h, kinj h Ψ → Vm κ cm n W Ψ T v → Vm κ cm n W (mren h Ψ) T (emap h v).

@@ -430,8 +430,8 @@ Qed.
 
 (** ** Instances *)
 
-Definition sinst_ok (N : fuel) (σ : nat → sty) : Prop :=
-  (∀ a, scontr (σ a)) ∧ (∀ a, sscoped (σ a)) ∧ (N = None → ∀ a, sty_df (σ a) = σ a).
+Definition sinst_ok (μ : mode) (σ : nat → sty) : Prop :=
+  (∀ a, scontr (σ a)) ∧ (∀ a, sscoped (σ a)) ∧ (μ = None → ∀ a, sty_df (σ a) = σ a).
 
 Lemma sinst_ok_slist N ss : sinsts N ss → sinst_ok N (slist ss).
 Proof.

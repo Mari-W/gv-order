@@ -52,7 +52,7 @@ Proof. by rewrite !map_disjoint_dom, !dom_mfsub. Qed.
 (** ** E reads its result type only through V *)
 
 Section ty_mono.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
 
   (** A type without ends holds no end. *)
@@ -132,7 +132,7 @@ End ty_mono.
 (** ** Types at mode Some N *)
 
 Section some.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

@@ -22,12 +22,12 @@ Proof.
 Qed.
 
 Section node.
-  Context (κ : ctable) (N : nat).
-  Local Abbreviation NN := (Some N : fuel).
-  Local Abbreviation cm := (Some NN : option fuel).
+  Context (κ : ctable).
+  Local Abbreviation NN := (Some tt : mode).
+  Local Abbreviation cm := (Some NN : option mode).
   Context (n : Ix).
 
-  Definition ΦtL : merel := λ W Θ T F d e, F = ∅ → d = None → tfree T → ∀ i C, pth NN C Θ →
+  Definition ΦtL : merel := λ W Θ T F d e, F = ∅ → d = None → tfree T → ∀ i C, pth C Θ →
     Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]}).
   Definition XtL : merel := λ W Θ T F d e, Em κ cm n W Θ T F d e ∧ Φren ΦtL W Θ T F d e.
 
@@ -38,7 +38,7 @@ Section node.
     apply (kinj_compose g h Θ (mren h Θ)); [by apply gren_renk|done|done].
   Qed.
 
-  Lemma XtL_P W Θ T e i C : tfree T → pth NN C Θ → XtL W Θ T ∅ None e →
+  Lemma XtL_P W Θ T e i C : tfree T → pth C Θ → XtL W Θ T ∅ None e →
     Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]}).
   Proof.
     intros HT Hp [_ H]. pose proof (H id (kinj_id Θ)) as H'. rewrite mren_id_map, emap_id in H'.
@@ -48,19 +48,19 @@ Section node.
   Lemma XtL_E W Θ T F d e : MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T F d e → Em κ cm n W Θ T F d e.
   Proof. intros Hb. apply Em_iff. revert Hb. apply MEbody_mapX. by intros ? ? ? ? ? ? [? _]. Qed.
 
-  Context (IH : ∀ j, olt j n → PTermLF κ N j).
+  Context (IH : ∀ j, olt j n → PTermLF κ j).
 
   (** A single thread is in P, given its spawns. *)
   Lemma node_gen W Θ T e :
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
-    (∀ i C, tfree T → pth NN C Θ → ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-       ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
+    (∀ i C, tfree T → pth C Θ → ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
+       ∃ Ξ', hnext C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
          mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
     ΦtL W Θ T ∅ None e.
   Proof.
     intros Hb Hsp _ _ HT i C Hp. apply Pm_iff. intros Hn0 W1 HW1.
     pose proof (XtL_E _ _ _ _ _ _ Hb) as HE.
-    exact (core κ N n IH XtL XtL_ren XtL_P W Θ T e i C Hn0 HT Hp HE Hb (Hsp i C HT Hp) W1 HW1).
+    exact (core κ n IH XtL XtL_ren XtL_P W Θ T e i C Hn0 HT Hp HE Hb (Hsp i C HT Hp) W1 HW1).
   Qed.
 
   (** A thread whose redex is a β-redex spawns nothing. *)
@@ -75,7 +75,7 @@ Section node.
   Lemma child W ΘM v CM j :
     MVarr κ cm n (Vm κ cm) (Em κ cm) (λ _ _ Ψ' w, Ψ' = ∅ ∧ w = EUnit)
       (λ _ W' Ψ' F' e0, XtL W' Ψ' TUnit F' None e0) TUnit TUnit UTop LBot None (Some 0) W ΘM v →
-    pth NN CM ΘM → ∀ m, ole m n → Pm κ cm m W (hforget CM (tag j ΘM)) TUnit (CM, {[j := App v EUnit]}).
+    pth CM ΘM → ∀ m, ole m n → Pm κ cm m W (hforget CM (tag j ΘM)) TUnit (CM, {[j := App v EUnit]}).
   Proof.
     intros (e1 & -> & _ & _ & _ & Hv0) Hm m Hle.
     assert (cnt cm (λ _, ccall (Some 0) (mctr ΘM) (mctr ΘM))) as Hcc.
@@ -100,10 +100,10 @@ Section node.
 
   (** A spawn: the parent and the child compose over the cut of the
       channels with one end on each side (P-Connect). *)
-  Lemma spawn_case W Θ T e i C : tfree T → pth NN C Θ →
+  Lemma spawn_case W Θ T e i C : tfree T → pth C Θ →
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) XtL W Θ T ∅ None e →
     ∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-      ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
+      ∃ Ξ', hnext C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
         mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']}).
   Proof.
     intros HT Hp Hb W1 HW1 j v e' Hji Hst. pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp).
@@ -115,11 +115,11 @@ Section node.
     assert (ΘM ⊆ Θ ∧ Θr ⊆ Θ) as [SM Sr] by (rewrite HΘ; split; [apply map_union_subseteq_l|by apply map_union_subseteq_r]).
     assert (s_ch C (mproj Θr) ⊆ C ∧ s_ch C (mproj ΘM) ⊆ C) as [SCr SCM].
     { unfold s_ch. split; intros c Hc'; by apply elem_of_filter in Hc' as [_ ?]. }
-    assert (pth NN (s_ch C (mproj Θr)) Θr) as Hp1.
-    { split_and!; [by eexists _, _|exact (mcap_le _ _ _ Sr Hcap)|exact (mdp_sub _ _ _ _ _ SCr Sr Hdp)]. }
-    assert (pth NN (s_ch C (mproj ΘM)) ΘM) as Hp2.
-    { split_and!; [by eexists _, _|exact (mcap_le _ _ _ SM Hcap)|exact (mdp_sub _ _ _ _ _ SCM SM Hdp)]. }
-    pose proof (ac_EP κ N n IH XtL XtL_P W1 Θr T e' i (s_ch C (mproj Θr)) _ (hforget (s_ch C (mproj Θr)) (tag i Θr))
+    assert (pth (s_ch C (mproj Θr)) Θr) as Hp1.
+    { split_and!; [by eexists _, _|exact (mcap_le _ _ Sr Hcap)|exact (mdp_sub _ _ _ _ SCr Sr Hdp)]. }
+    assert (pth (s_ch C (mproj ΘM)) ΘM) as Hp2.
+    { split_and!; [by eexists _, _|exact (mcap_le _ _ SM Hcap)|exact (mdp_sub _ _ _ _ SCM SM Hdp)]. }
+    pose proof (ac_EP κ n IH XtL XtL_P W1 Θr T e' i (s_ch C (mproj Θr)) _ (hforget (s_ch C (mproj Θr)) (tag i Θr))
       HT Hp1 (hcup_refl _) HA) as [P1 P2].
     pose proof Hc as [_ _ [_ _] _ _ _ _ _ _ HCC HC1 HC2].
     assert (chans_of (s_cut C (mproj ΘM)) = chans_of (s_cut C (mproj Θr))) as HKD by (destruct Hc; by apply cut_dual_chans).
@@ -185,26 +185,26 @@ End node.
 
 (** ** P-Term at mode [Some N] *)
 
-Lemma pterm_lf_level κ N n : (∀ j, olt j n → PTermLF κ N j) → PTermLF κ N n.
+Lemma pterm_lf_level κ n : (∀ j, olt j n → PTermLF κ j) → PTermLF κ n.
 Proof.
   intros IH W Θ T t i C HT Hp Ht.
-  assert (∀ W Θ T F d e, MEbody κ (Some (Some N)) n (Vm κ (Some (Some N))) (Em κ (Some (Some N)))
-            (Vm κ (Some (Some N)) n)
-            (λ W Θ T F d e, Em κ (Some (Some N)) n W Θ T F d e ∧ Φren (ΦtL κ N n) W Θ T F d e) W Θ T F d e →
-            ΦtL κ N n W Θ T F d e) as Hnode.
-  { intros W' Θ' T' F d e Hb HF Hd. subst F d. exact (node κ N n IH W' Θ' T' e Hb eq_refl eq_refl). }
-  pose proof (Em_ind_ren κ (Some (Some N)) n (ΦtL κ N n) Hnode W Θ T ∅ None t Ht id (kinj_id Θ)) as H.
+  assert (∀ W Θ T F d e, MEbody κ (Some (Some tt)) n (Vm κ (Some (Some tt))) (Em κ (Some (Some tt)))
+            (Vm κ (Some (Some tt)) n)
+            (λ W Θ T F d e, Em κ (Some (Some tt)) n W Θ T F d e ∧ Φren (ΦtL κ n) W Θ T F d e) W Θ T F d e →
+            ΦtL κ n W Θ T F d e) as Hnode.
+  { intros W' Θ' T' F d e Hb HF Hd. subst F d. exact (node κ n IH W' Θ' T' e Hb eq_refl eq_refl). }
+  pose proof (Em_ind_ren κ (Some (Some tt)) n (ΦtL κ n) Hnode W Θ T ∅ None t Ht id (kinj_id Θ)) as H.
   rewrite mren_id_map, emap_id in H. exact (H eq_refl eq_refl HT i C Hp).
 Qed.
 
-Theorem pterm_lf_all κ N m : PTermLF κ N m.
+Theorem pterm_lf_all κ m : PTermLF κ m.
 Proof. induction m as [m IH] using oind. by apply pterm_lf_level. Qed.
 
 (** P-Term at mode [Some N]: a single thread i in E at the empty future
     and frame ∞ over Θ, every credit finite and within its tickets, every
     ticket within N, the two ends of a restricted channel a pair, is in P
     over the held ends [tag i Θ]. *)
-Theorem sem_pm_term_lf κ N n W Θ T t i C :
-  tfree T → pth (Some N) C Θ → Em κ (Some (Some N)) n W Θ T ∅ None t →
-  Pm κ (Some (Some N)) n W (hforget C (tag i Θ)) T (C, {[i := t]}).
-Proof. intros HT Hp Ht. exact (pterm_lf_all κ N n W Θ T t i C HT Hp Ht). Qed.
+Theorem sem_pm_term_lf κ n W Θ T t i C :
+  tfree T → pth C Θ → Em κ (Some (Some tt)) n W Θ T ∅ None t →
+  Pm κ (Some (Some tt)) n W (hforget C (tag i Θ)) T (C, {[i := t]}).
+Proof. intros HT Hp Ht. exact (pterm_lf_all κ n W Θ T t i C HT Hp Ht). Qed.

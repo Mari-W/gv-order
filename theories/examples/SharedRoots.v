@@ -174,7 +174,7 @@ Lemma cl2_hterm W o1 o2 x y :
   ptyped None (khalf None) W (senv2 o1 o2 x y) (∅, {[+ cl2 o1 o2 +]}) TUnit.
 Proof.
   intros HW Hne Hd Hf. destruct (cl2_prem W o1 o2 x y Hne Hd Hf) as (H1 & H2 & H3 & H4 & H4c & H5 & H6).
-  apply (swf_ok_wok None) in HW. by eapply p_term_half.
+  apply (swf_ok_wok None) in HW. by eapply (p_term_half None).
 Qed.
 
 (** One component over its own cut ΣC, its two threads at worlds W and

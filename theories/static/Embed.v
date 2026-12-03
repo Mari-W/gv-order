@@ -14,10 +14,10 @@
     numbers ([tpair_at], [tlink_at]), and every rule maps to its rule.
 
     - [ntyped_typed]: a derivation of [ntyped N] over contractive
-      contexts translates to a derivation of [typed] at the mode
-      [Some N].
+      contexts translates to a derivation of [typed] at the lock-free
+      mode [Some tt].
     - [nptyped_ptyped]: a derivation of [nptyped N] translates to a
-      derivation of [ptyped] at the mode [Some N].
+      derivation of [ptyped] at the lock-free mode [Some tt].
 
     E-Box is the one rule that is not a direct translation. The target
     asks the body at every instance, whose payloads carry any bound, and
@@ -257,7 +257,7 @@ Section bd.
   Lemma tfv_bd T : tfv (ty_bd T) = tfv T.
   Proof. apply fv_bd_mut. Qed.
 
-  Lemma sinsts_bd N ss : sinsts (Some N) ss → sinsts (Some N) (sty_bd <$> ss).
+  Lemma sinsts_bd ss : sinsts (Some tt) ss → sinsts (Some tt) (sty_bd <$> ss).
   Proof.
     intros [[Hc Hs] _]. split; [split|]; [| |intros [=]].
     - apply Forall_fmap, Forall_forall. intros s Hin. change (contractive (sty_bd s)).
@@ -528,13 +528,13 @@ Inductive ntyped (N : nat) (W : sworld) :
       ntyped N W Θ Γ Δ F (Case e e1 e2) T (fadd c0 (fmax c1 c2))
   | n_box Γ Δ F e m k C ub c U :
       lenv_unl Δ → tcontr U →
-      (∀ ss, length ss = k → sinsts (Some N) ss →
+      (∀ ss, length ss = k → sinsts (Some tt) ss →
          ntyped N W ∅ (hc_open m C Γ)
            (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
            (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) c) →
       ntyped N W ∅ Γ Δ F (EBox e) (TBox m k C ub c U) (Some 0)
   | n_force Θ Γ Δ F e m k C ub c U xs ss c0 :
-      length xs = m → hold_at W Γ C xs → length ss = k → sinsts (Some N) ss →
+      length xs = m → hold_at W Γ C xs → length ss = k → sinsts (Some tt) ss →
       ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
       ntyped N W Θ Γ Δ F e (TBox m k C ub c U) c0 →
       ntyped N W Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
@@ -573,7 +573,7 @@ Inductive ntyped (N : nat) (W : sworld) :
       ntyped N W Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
       ntyped N W Θ Γ Δ F (ESpawn e) TUnit c0
   | n_new Γ Δ F C S m1 m2 :
-      lenv_unl Δ → new_ok (Some N) W Γ C → tsum_ok (Some N) m1.1 m2.1 → scontr S →
+      lenv_unl Δ → new_ok (Some tt) W Γ C → tsum_ok (Some N) m1.1 m2.1 → scontr S →
       ntyped N W ∅ Γ Δ F ENew
         (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
         (Some 0)
@@ -608,7 +608,7 @@ Inductive nptyped (N : nat) (η : iann) : sworld → senv → proc → ty → Pr
          ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
       (∀ o, o ∈ dom Σ → fle (η o).2.1 (Some N)) →
       ntyped N W (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-      sworld_wf W ∧ wok (Some N) W →
+      sworld_wf W ∧ wok (Some tt) W →
       nptyped N η W Σ (C0, {[+ t +]}) T
   | np_connect W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
       nptyped N η W1 (Σ1 ∪ ΣC) (C1, E1) T →
@@ -616,14 +616,14 @@ Inductive nptyped (N : nat) (η : iann) : sworld → senv → proc → ty → Pr
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
       (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2.1 (η (edual o)).2.1) →
-      wok (Some N) (W1 ⊔ W2) →
+      wok (Some tt) (W1 ⊔ W2) →
       nptyped N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
 (** ** The embedding *)
 
 Theorem ntyped_typed N W Θ Γ Δ F e T c :
   ntyped N W Θ Γ Δ F e T c → tenv_contr Θ → lenv_contr Δ →
-  typed W (Some N) (tenv_bd (Some N) Θ) Γ (lenv_bd (Some N) Δ) F e (ty_bd (Some N) T) c.
+  typed W (Some tt) (tenv_bd (Some N) Θ) Γ (lenv_bd (Some N) Δ) F e (ty_bd (Some N) T) c.
 Proof.
   induction 1 as
     [Γ Δ F HΔ
@@ -786,7 +786,7 @@ Qed.
 
 Theorem nptyped_ptyped N η W Σ p T :
   nptyped N η W Σ p T →
-  ptyped (Some N) (iann_bd (Some N) η) W (senv_bd (Some N) Σ) p (ty_bd (Some N) T).
+  ptyped (Some tt) (iann_bd (Some N) η) W (senv_bd (Some N) Σ) p (ty_bd (Some N) T).
 Proof.
   induction 1 as [W Σ ΘB C0 t T c HT HB HC Hp HΣc Hd Htk Ht HW
                  |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T _ IH1 _ IH2 H12 H1C H2C HC12 HC1 HC2 Hs HW].
@@ -796,7 +796,7 @@ Proof.
       - assert (ech o ∈ C0) as Ho by (apply HB; by eapply elem_of_dom_2).
         destruct (Hd (ech o) Ho) as (S & x & m & m' & _ & HS & H1 & H2).
         destruct o as [ch|ch]; simpl in *; rewrite ?H1, ?H2 in He; simplify_eq/=; [done|by rewrite scontr_dual]. }
-    apply (p_term (Some N) (iann_bd (Some N) η) W (senv_bd (Some N) Σ) (tenv_bd (Some N) ΘB) C0 t (ty_bd (Some N) T) c).
+    apply (p_term (Some tt) (iann_bd (Some N) η) W (senv_bd (Some N) Σ) (tenv_bd (Some N) ΘB) C0 t (ty_bd (Some N) T) c).
     + by apply tfree_bd.
     + intros o. unfold tenv_bd. rewrite dom_fmap_L. apply HB.
     + by rewrite chans_of_bd.

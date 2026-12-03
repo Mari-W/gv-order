@@ -56,7 +56,7 @@ Qed.
 (** ** Soundness *)
 
 Section sound.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Theorem algo_sound :
     (∀ Θ Γ Δ F t T c, syn W N Θ Γ Δ F t T c → typed W N Θ Γ Δ F (erase t) T c) ∧

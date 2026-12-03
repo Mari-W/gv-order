@@ -98,9 +98,9 @@ Qed.
 Section msg.
   Implicit Types (Ξ : held).
 
-  Theorem hnext_close_msg N C i j o Ξ Ξ' : i ≠ j →
-    hstep N C (EvSync i j (SClose o)) Ξ Ξ' ↔
-    ∃ Ξ1, hstep N C (EvOffer i (SClose o)) Ξ Ξ1 ∧ hstep N C (EvOffer j (SClose (edual o))) Ξ1 Ξ'.
+  Theorem hnext_close_msg C i j o Ξ Ξ' : i ≠ j →
+    hstep C (EvSync i j (SClose o)) Ξ Ξ' ↔
+    ∃ Ξ1, hstep C (EvOffer i (SClose o)) Ξ Ξ1 ∧ hstep C (EvOffer j (SClose (edual o))) Ξ1 Ξ'.
   Proof.
     intros Nij. simpl. split.
     - intros (Ξa & Ξb & [eno Ho] & [ed Hd] & La & Lb & ->).
@@ -137,8 +137,8 @@ Section msg.
 
   (** A choice: the selection of i followed by the branch of j, the two
       ends of the restricted channel at restricted entries. *)
-  Theorem hnext_choice N C i j o b Ξ Ξ' : i ≠ j →
-    hstep N C (EvSync i j (SSel o b)) Ξ Ξ' ↔
+  Theorem hnext_choice C i j o b Ξ Ξ' : i ≠ j →
+    hstep C (EvSync i j (SSel o b)) Ξ Ξ' ↔
     ∃ Ξ1, hact_by i o sres (λ x, sel_pt x b) Ξ Ξ1 ∧ hact_by j (edual o) sres (λ x, bra_pt x b) Ξ1 Ξ'.
   Proof.
     intros Nij. simpl. split.
@@ -183,8 +183,8 @@ Section msg.
       held go to j at Θ within their tickets, a live one at a lower
       credit, released sent ends are carried unchecked, and o, o‾ take
       restricted entries back at their tickets. *)
-  Theorem hnext_msg N C i j o w Ξ Ξ' : i ≠ j →
-    hstep N C (EvSync i j (SSend o w)) Ξ Ξ' ↔
+  Theorem hnext_msg C i j o w Ξ Ξ' : i ≠ j →
+    hstep C (EvSync i j (SSend o w)) Ξ Ξ' ↔
     ∃ S0 x a m S0' x' a' m' Ξa Ξb Θ,
       Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
       (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
@@ -378,27 +378,27 @@ Qed.
     the bound and the protocols dual up to ⊑, or both ends idle). It
     reads the whole of Ξ0; the arrivals avoid the restricted channels, so
     only the interface of Ξ0 matters. *)
-Definition ifc_matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
+Definition ifc_matchesN (Ξ0 : held) (Ψin : menv) : Prop :=
   (∀ k, k ∈ dom Ψin → k ∉ dom Ξ0) ∧
   ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1 ∧
     ∀ en', (hview Ξ0 ∪ Ψin) !! edual k = Some en' →
-      en'.1.2 = en.1.2‾ ∧ sdual en.1.1 en'.1.1 ∧ mpairi N en en'.
+      en'.1.2 = en.1.2‾ ∧ sdual en.1.1 en'.1.1 ∧ mpairi en en'.
 
-(** [ifc_recvN N Ξ0 Ψin K] is the condition of Q-Recv at mode [Some N]. K
+(** [ifc_recvN Ξ0 Ψin K] is the condition of Q-Recv at mode [Some N]. K
     is the set of channels the arrivals close, and they match Ξ0. *)
-Definition ifc_recvN (N : fuel) (Ξ0 : held) (Ψin : menv) (K : gset chan) : Prop :=
-  K = ifc_closed (mproj (hview Ξ0)) (mproj Ψin) ∧ ifc_matchesN N Ξ0 Ψin.
+Definition ifc_recvN (Ξ0 : held) (Ψin : menv) (K : gset chan) : Prop :=
+  K = ifc_closed (mproj (hview Ξ0)) (mproj Ψin) ∧ ifc_matchesN Ξ0 Ψin.
 
 (** Q-Recv at mode [Some N] in the form of the other obligations: the
     receiver's update Ξ0 first (one decrement Ξ1 of its other live ends,
     chosen once), then every arrival Ψin the conditions admit, and the
     channels K that the receive closes forget their protocols. *)
-Definition mq_recv_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel)
+Definition mq_recv_u (κ : ctable) (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel)
     (W : world) (Ξ : held) (T : ty) (q : config) (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
   ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ (ech o ∉ q.1) ∧
     unfoldS S0 = SSeq (SRcv ξ U) S ∧ hlow i {[o]} Ξ Ξ1 ∧
     ∀ j Ψin K, ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## q.1 →
-      ifc_recvN N (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1) Ψin K →
+      ifc_recvN (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1) Ψin K →
       Vl j W Ψin (payload_at ξ U x) w →
       Pl j W (hforget K (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) T
         (q'.1 ∪ K, q'.2).
@@ -540,10 +540,10 @@ Section recv.
       + rewrite map_lookup_filter_None_2 by (by left). by case_decide.
   Qed.
 
-  Theorem mq_recv_uniform κ N n Vl W Ξ T q i o w q' :
-    hok N T q Ξ → istep q (EvOffer i (SRecv o w)) q' →
-    mq_recv κ (Some N) n Vl (Pm κ (Some N)) W Ξ T q i o w q' ↔
-    mq_recv_u κ N n Vl (Pm κ (Some N)) W Ξ T q i o w q'.
+  Theorem mq_recv_uniform κ n Vl W Ξ T q i o w q' :
+    hok T q Ξ → istep q (EvOffer i (SRecv o w)) q' →
+    mq_recv κ (Some (Some tt)) n Vl (Pm κ (Some (Some tt))) W Ξ T q i o w q' ↔
+    mq_recv_u κ n Vl (Pm κ (Some (Some tt))) W Ξ T q i o w q'.
   Proof.
     intros Hk Hst. destruct (istep_offer_inv _ _ _ _ Hst) as (e & e' & Hq & Ht & Hsub & Hq').
     simpl in Hsub, Hq'. assert (ech o ∉ q.1) as Ho by set_solver.
@@ -585,7 +585,7 @@ Section recv.
         * intros k en E. by destruct (Hok k en E) as (_ & B & _).
         * intros k en en' E1 E2. destruct (Hok k en E1) as (_ & _ & Hd).
           destruct (proj1 (recv_lookup2 i o S x m Ξ _ Ψin (edual k) HL) en' E2) as (e0 & E0 & A & B).
-          destruct (Hd e0 E0) as (_ & _ & Hp). exact (mpairi_shape N en e0 en en' eq_refl A eq_refl B Hp).
+          destruct (Hd e0 E0) as (_ & _ & Hp). exact (mpairi_shape en e0 en en' eq_refl A eq_refl B Hp).
         * exists S0, x, a, m, ξ, U, S, (hlmax i {[o]} Ξ). split_and!; [done|done|exact HL|done|done].
     - intros (S0 & x & a & m & ξ & U & S & Ξ1 & Hl & _ & Uo & HL & HU).
       exists S0, x, (a, m), ξ, U, S. split_and!.
@@ -595,7 +595,7 @@ Section recv.
       intros j Ψin Ξ' K Hj Hcj [-> Hrok] Heq (Hmwf & Hcp & Hmr & Hrv) HV.
       destruct Hrv as (S0' & x' & a' & m' & ξ' & U' & S' & Ξd & Hl' & Uo' & _ & -> & ->).
       rewrite Hl in Hl'. injection Hl' as <- <- <- <-. rewrite Uo in Uo'. injection Uo' as <- <- <-.
-      assert (ifc_matchesN N (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1) Ψin) as HokN.
+      assert (ifc_matchesN (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1) Ψin) as HokN.
       { split.
         - intros k Hk' Hin. destruct Hrok as [Hfr _]. apply (Hfr k); [by rewrite dom_mproj|].
           assert (ech k ∉ q.1) as Hck by (intros Hc'; apply (Hcj (ech k)); [by apply elem_of_map_2|done]).
@@ -612,7 +612,7 @@ Section recv.
           destruct en as [[S1 y] fm1], en' as [[S1' y'] fm1']. simpl in *.
           destruct (Hd k S1 y S1' y' E1' E2') as [Hy Hs]. split_and!; [done|done|].
           destruct (proj2 (recv_lookup2 i o S x m Ξ Ξ1 Ψin (edual k) HL) _ E2) as (e2 & E2'' & A & B).
-          exact (mpairi_shape N _ _ _ _ eq_refl A eq_refl B (Hmr k _ e2 E E2'')). }
+          exact (mpairi_shape _ _ _ _ eq_refl A eq_refl B (Hmr k _ e2 E E2'')). }
       pose proof (HU j Ψin (ifc_closed (mproj (hview (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξ1))) (mproj Ψin))
                     Hj Hcj (conj eq_refl HokN) HV) as HP.
       rewrite (ifc_closed_whole q.1 i o S x m Ξ Ξ1 (mproj Ψin) HL) in HP by (by rewrite dom_mproj).
@@ -692,19 +692,19 @@ Definition sent_duals (C : gset chan) (w : expr) (Ξ : held) : senv :=
     channel and its dual have tickets within N. A released sent end has
     its credit within its tickets within N, and two released ends of one
     channel sent together make a pair up to idleness ([mpairi]). *)
-Definition mq_send_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (VN : mvrel) (Pl : Ix → mprel)
+Definition mq_send_u (κ : ctable) (n : Ix) (Vl : Ix → mvrel) (VN : mvrel) (Pl : Ix → mprel)
     (X : mprel) (W : world) (Ξ : held) (T : ty) (q : config) (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
   ∃ S0 x a m ξ U S Ψv Ξr Ψv' Ξr1 Ξr' Θe Σe, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ (ech o ∉ q.1) ∧
     unfoldS S0 = SSeq (SSnd ξ U) S ∧
     dom Ψv ## dom Ξr ∧ delete o Ξ = ((λ en, (i, en)) <$> Ψv) ∪ Ξr ∧
     (∀ e, e ∈ fends w → e ∉ dom Ψv → e ∉ dom Ξr ∧ ech e ∈ q.1) ∧
-    dom Ψv' = fends w ∧ mlow q.1 Ψv Ψv' ∧ hlow i ∅ Ξr Ξr1 ∧ hopen N q.1 w Ξr1 Ξr' ∧
+    dom Ψv' = fends w ∧ mlow q.1 Ψv Ψv' ∧ hlow i ∅ Ξr Ξr1 ∧ hopen q.1 w Ξr1 Ξr' ∧
     Θe = mrestr q.1 Ψv' ∧ Σe = sent_duals q.1 w Ξr' ∧ ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
     (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
     (∀ e en en', ech e ∈ q.1 → e ∈ dom Ψv → Ψv' !! e = Some en → (hview Ξr' ∪ Ψv') !! edual e = Some en' →
        tpair en.2.2 en'.2.2) ∧
     (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
-    (∀ e en en', ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → Ψv' !! edual e = Some en' → mpairi N en en') ∧
+    (∀ e en en', ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → Ψv' !! edual e = Some en' → mpairi en en') ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
     mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T q'.
 
@@ -767,7 +767,7 @@ Section send.
       channels and the ends Σe of those channels that stay, at the points
       of Ξ and dual up to ⊑, open those channels, by [hk_restr] and
       [hk_dual]. *)
-  Lemma ifc_send_chosen N T q Ξ w Θe Σe : hok N T q Ξ → fends w ⊆ dom Ξ →
+  Lemma ifc_send_chosen T q Ξ w Θe Σe : hok T q Ξ → fends w ⊆ dom Ξ →
     (∀ k, k ∈ dom Θe ↔ k ∈ fends w ∧ ech k ∈ q.1) →
     (∀ k, k ∈ dom Σe ↔ ech k ∈ q.1 ∧ k ∉ fends w ∧ edual k ∈ fends w) →
     (∀ k S y, (Σe ∪ Θe) !! k = Some (S, y) → ∃ he, Ξ !! k = Some he ∧ he.2.1.2 = y) →
@@ -792,8 +792,8 @@ Section send.
       send the interface is the rest Ψr of the interface, the ends that
       stay of the restricted channels the send opens, and o at its next
       protocol and point. *)
-  Lemma send_ifc N C i o S x m w Ξ Ξ1 Ξ2 Ψv Ψr : ech o ∉ C →
-    hlow i ({[o]} ∪ fends w) Ξ Ξ1 → hopen N C w Ξ1 Ξ2 →
+  Lemma send_ifc C i o S x m w Ξ Ξ1 Ξ2 Ψv Ψr : ech o ∉ C →
+    hlow i ({[o]} ∪ fends w) Ξ Ξ1 → hopen C w Ξ1 Ξ2 →
     Ψv ##ₘ Ψr → delete o (hifc C Ξ) = Ψv ∪ Ψr → (∀ k, k ∈ dom Ψv ↔ k ∈ fends w ∧ ech k ∉ C) →
     mproj (hifc (C ∖ fchans w)
       (<[o := (i, ((S, x⁺), (m.1, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2))) =
@@ -801,7 +801,7 @@ Section send.
   Proof.
     intros Ho HL Hq Hdj Hsp HdΨ.
     assert (∀ k, ech k ∉ C → hfst Ξ2 !! k = hfst Ξ !! k) as HF2.
-    { intros k Hk. rewrite <-(hfst_hlow _ _ _ _ HL), !lookup_hfst. by rewrite (hopen_out _ _ _ _ _ k Hq Hk). }
+    { intros k Hk. rewrite <-(hfst_hlow _ _ _ _ HL), !lookup_hfst. by rewrite (hopen_out _ _ _ _ k Hq Hk). }
     apply map_eq. intros k.
     rewrite lookup_mproj_hifc.
     destruct (decide (k = o)) as [->|Nk].
@@ -881,8 +881,8 @@ Section send.
   Qed.
 
   (** [hopen] commutes with removing keys. *)
-  Lemma hopen_filter N C w (M : gset cend) (A B : held) : hopen N C w A B →
-    hopen N C w (filter (λ oe : cend * hentry, oe.1 ∉ M) A) (filter (λ oe : cend * hentry, oe.1 ∉ M) B).
+  Lemma hopen_filter C w (M : gset cend) (A B : held) : hopen C w A B →
+    hopen C w (filter (λ oe : cend * hentry, oe.1 ∉ M) A) (filter (λ oe : cend * hentry, oe.1 ∉ M) B).
   Proof.
     intros [H1 H2]. split.
     - intros k he E. apply map_lookup_filter_Some in E as [E Hk]. destruct (H1 k he E) as (S1 & E' & HS).
@@ -892,10 +892,10 @@ Section send.
       rewrite (map_lookup_filter_Some_2 _ _ _ _ Ea) in E0 by done. discriminate.
   Qed.
 
-  Theorem mq_send_uniform κ N n W Ξ T q i o w q' X : olt ozero n →
-    hok N T q Ξ → istep q (EvOffer i (SSend o w)) q' →
-    mq_send κ (Some N) n (Vm κ (Some N)) (Pm κ (Some N)) (Vm κ (Some N) n) X W Ξ T q i o w q' ↔
-    mq_send_u κ N n (Vm κ (Some N)) (Vm κ (Some N) n) (Pm κ (Some N)) X W Ξ T q i o w q'.
+  Theorem mq_send_uniform κ n W Ξ T q i o w q' X : olt ozero n →
+    hok T q Ξ → istep q (EvOffer i (SSend o w)) q' →
+    mq_send κ (Some (Some tt)) n (Vm κ (Some (Some tt))) (Pm κ (Some (Some tt))) (Vm κ (Some (Some tt)) n) X W Ξ T q i o w q' ↔
+    mq_send_u κ n (Vm κ (Some (Some tt))) (Vm κ (Some (Some tt)) n) (Pm κ (Some (Some tt))) X W Ξ T q i o w q'.
   Proof.
     intros _ Hk Hst. destruct (istep_offer_inv _ _ _ _ Hst) as (e & e' & Hq & Ht & Hsub & Hq').
     simpl in Hsub, Hq'. assert (ech o ∉ q.1) as Ho by set_solver.
@@ -1038,7 +1038,7 @@ Section send.
       assert (∀ k, k ∉ X0 → Ξ2 !! k = Ξr' !! k) as L2b.
       { intros k Hk'. unfold Ξ2. rewrite lookup_union, map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto).
         by destruct (Ξr' !! k). }
-      assert (hopen N q.1 w Ξ1 Ξ2) as Hq12.
+      assert (hopen q.1 w Ξ1 Ξ2) as Hq12.
       { destruct Hqr as [Hq1 Hq2]. split.
         - intros k he E. destruct (decide (k ∈ X0)) as [Hk'|Hk'].
           + exists he.2.1.1. rewrite L2a, E by done. split; [|by right]. by destruct he as [? [[? ?] ?]].
@@ -1115,7 +1115,7 @@ Section send.
              destruct (Ψv' !! k) as [en'|] eqn:E'; [|done]. exfalso.
              assert (k ∈ fends w) as Hw by (rewrite <-Dml; by eapply elem_of_dom_2).
              apply not_elem_of_dom in Ev. destruct (Hrl k Hw Ev) as [_ Hc']. by apply Hc.
-      + rewrite Hq', (send_ifc N q.1 i o S x m w Ξ Ξ1 Ξ2 ΨvR ΨrR Ho HL Hq12 HdjR HspR DΨvR). rewrite EΣ.
+      + rewrite Hq', (send_ifc q.1 i o S x m w Ξ Ξ1 Ξ2 ΨvR ΨrR Ho HL Hq12 HdjR HspR DΨvR). rewrite EΣ.
         do 2 f_equal. apply (sent_duals_ext _ _ _ _ o Ho). intros k Nk Hkw. apply L2b. unfold X0. set_solver.
       + apply hsend_out_iff; [done|]. split; [done|].
         intros k en E Hw. destruct (Hv k Hw _ E) as (en' & Eq & Ev). injection Eq as <-.
@@ -1164,14 +1164,14 @@ Qed.
     acquired channels that stay are restricted entries at dual points,
     credits within tickets within N, tickets within N together, and the
     others can be left out of the acquisition. *)
-Definition hacq_full (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
+Definition hacq_full (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
      ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2.1 ∧ is_Some he'.2.2.2.1 ∧
      ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tpair he'.2.2.2 he''.2.2.2).
 
-Lemma hghost_full N T (q : config) K (Ξ Ξ' : held) : K ⊆ q.1 → hok N T q Ξ' → hghost N K Ξ Ξ' →
-  ∃ Ξa, hacq_full N K Ξ Ξa ∧ Relation.hrel K Ξa Ξ'.
+Lemma hghost_full T (q : config) K (Ξ Ξ' : held) : K ⊆ q.1 → hok T q Ξ' → hghost K Ξ Ξ' →
+  ∃ Ξa, hacq_full K Ξ Ξa ∧ Relation.hrel K Ξa Ξ'.
 Proof.
   intros HK Hk (Ξa & [H1 H2] & (R & HR & EΞ')).
   assert (Ξ' ⊆ Ξa) as Hsub by (rewrite EΞ'; apply map_filter_subseteq).
@@ -1201,9 +1201,9 @@ Qed.
 
 (** The tickets of a creation are within N after the ghost step, unless
     it releases the channel. *)
-Lemma hnew_tsum N T (q : config) i c π m1 m2 (Ξ Ξa Ξ' : held) : c ∈ q.1 → hok N T q Ξ' →
+Lemma hnew_tsum T (q : config) i c π m1 m2 (Ξ Ξa Ξ' : held) : c ∈ q.1 → hok T q Ξ' →
   Ξa = <[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> Ξ) →
-  hghost N (q.1) Ξa Ξ' → EPos c ∈ dom Ξ' → tpair m1 m2.
+  hghost (q.1) Ξa Ξ' → EPos c ∈ dom Ξ' → tpair m1 m2.
 Proof.
   intros Hc Hk -> Hg Hd.
   assert (ENeg c ∈ dom Ξ') as Hd' by (apply (hk_restr Hk (EPos c)); [done|done]).
@@ -1222,7 +1222,7 @@ Qed.
 (** An end acquired again at an offered send or a link sits at an
     interface entry of the result, so P-Held bounds its credit and
     tickets. *)
-Lemma hopen_cap N T (q : config) (Ξ' : held) o he : ech o ∉ q.1 → hok N T q Ξ' → Ξ' !! o = Some he →
+Lemma hopen_cap T (q : config) (Ξ' : held) o he : ech o ∉ q.1 → hok T q Ξ' → Ξ' !! o = Some he →
   fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1.
 Proof.
   intros Ho Hk E. destruct (hk_cap Hk o he.2) as (_ & A & B); [by rewrite lookup_hview, E|]. by split.

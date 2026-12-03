@@ -51,7 +51,7 @@ Qed.
 
 (** ** The components of an n-ary composition *)
 
-Inductive pcomps (N : fuel) (η : iann) : list sworld → senv → proc → ty → Prop :=
+Inductive pcomps (N : mode) (η : iann) : list sworld → senv → proc → ty → Prop :=
   | pc_one W Σ p T :
       ptyped N η W Σ p T → pcomps N η [W] Σ p T
   | pc_snoc Ws W Σ1 Σ2 ΣC C1 C2 E1 E2 T :

@@ -10,14 +10,14 @@ From GV Require Export compat.PTermLF4.
 From GV Require Import soup.SoupCompose.
 
 Section term.
-  Context (N : nat) (η : iann) (Σ : senv) (ΘB : tenv) (C0 : gset chan).
+  Context (η : iann) (Σ : senv) (ΘB : tenv) (C0 : gset chan).
   Context (Hf : pfree Σ) (HB : ∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) (HΣ : chans_of Σ ## C0)
-    (Htk : ∀ o, o ∈ dom Σ → tfin (Some N) (η o).2)
-    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+    (Htk : ∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2)
+    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
        ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')).
 
   Local Lemma restrictedB o : ech o ∈ C0 →
-    ∃ S (x : point) m m', tnew (Some N) m m' ∧
+    ∃ S (x : point) m m', tnew (Some tt) m m' ∧
       ΘB !! o = Some (TE S x m.1 m) ∧ ΘB !! edual o = Some (TE (dual S) (pt_dual x) m'.1 m').
   Proof.
     intros Hc. destruct (Hd (ech o) Hc) as (S & x & m & m' & Hm & H1 & H2). destruct o as [c|c]; simpl in *.
@@ -48,7 +48,7 @@ Section term.
       destruct (tenv_ofk η Σ !! o); simpl; [|done]. case_guard; simpl; done.
   Qed.
 
-  Lemma lf_pth : pth (Some N) C0 (tkmenv (tenv_ofk η Σ ∪ ΘB)).
+  Lemma lf_pth : pth C0 (tkmenv (tenv_ofk η Σ ∪ ΘB)).
   Proof.
     split_and!.
     - exists (mproj (tkmenv (tenv_ofk η Σ))), (mproj (tkmenv ΘB)). constructor.
@@ -83,17 +83,17 @@ End term.
 (** P-Term at mode [Some N] (design §1.11): the premises of the soup's
     P-Term and [pfree Σ] give a configuration and held ends whose
     interface is Σ with the tickets of η, in P_Ξ at every level. *)
-Theorem pm_term_lf N η R Σ ΘB C0 t T :
+Theorem pm_term_lf η R Σ ΘB C0 t T :
   tfree T → pfree Σ → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → tfin (Some N) (η o).2) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+  (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
-  (∀ n, Em live (Some (Some N)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
-  ∃ q Ξ, erase q = (C0, {[+ t +]}) ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some N)) n R Ξ T q.
+  (∀ n, Em live (Some (Some tt)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
+  ∃ q Ξ, erase q = (C0, {[+ t +]}) ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some tt)) n R Ξ T q.
 Proof.
   intros HT Hf HB HΣ Htk Hd He.
   exists (C0, {[0 := t]}), (hforget C0 (tag 0 (tkmenv (tenv_ofk η Σ ∪ ΘB)))). split_and!.
   - apply erase_one.
   - by eapply lf_ifc.
-  - intros n. apply (sem_pm_term_lf live N n R _ T t 0 C0 HT); [by eapply lf_pth|exact (He n)].
+  - intros n. apply (sem_pm_term_lf live n R _ T t 0 C0 HT); [by eapply lf_pth|exact (He n)].
 Qed.

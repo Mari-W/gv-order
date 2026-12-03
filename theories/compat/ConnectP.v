@@ -15,7 +15,7 @@
 From GV Require Export compat.ConnectExtMsg.
 
 Section wrapper.
-  Context (κ : ctable) (cm : option fuel) (n : Ix) (T : ty) (HT : tfree T).
+  Context (κ : ctable) (cm : option mode) (n : Ix) (T : ty) (HT : tfree T).
   Context (Hn : olt ozero n) (IH : ∀ j W, olt j n → MConnL κ cm j W T).
 
   (** The predicate of the induction on q1. *)

@@ -122,22 +122,22 @@ Proof. by destruct a. Qed.
 
 Section local.
   #[local] Set Default Proof Using "All".
-  Context (N : nat) (n : Ix) (W : world) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
-  Context (Hs : soup_inv N n W ∅ T a A U).
+  Context (n : Ix) (W : world) (T : ty) (a : lfstate) (A : senv) (U : nat → ty).
+  Context (Hs : soup_inv n W ∅ T a A U).
 
   Local Abbreviation q := (s_q a).
   Local Abbreviation K := (s_K a).
 
-  Lemma l_E t e : q.2 !! t = Some e → Em live (Some (Some N)) n W (kenv A K t) (U t) ∅ None e.
+  Lemma l_E t e : q.2 !! t = Some e → Em live (Some (Some tt)) n W (kenv A K t) (U t) ∅ None e.
   Proof. apply (s_rel Hs). Qed.
 
   Lemma l_obl t e α e' : q.2 !! t = Some e → tstep e α e' →
-    MEobl live (Some (Some N)) n (Vm live (Some (Some N))) (Em live (Some (Some N)))
-      (Vm live (Some (Some N)) n) (Em live (Some (Some N)) n) W (kenv A K t) (U t) ∅ None α e'.
+    MEobl live (Some (Some tt)) n (Vm live (Some (Some tt))) (Em live (Some (Some tt)))
+      (Vm live (Some (Some tt)) n) (Em live (Some (Some tt)) n) W (kenv A K t) (U t) ∅ None α e'.
   Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (l_E t e He) (wext_refl W) Hst). Qed.
 
   Lemma l_proj t : mproj (kenv A K t) = kres K t A.
-  Proof. apply mproj_kenv. exact (s_domA _ _ _ _ _ _ _ Hs). Qed.
+  Proof. apply mproj_kenv. exact (s_domA _ _ _ _ _ _ Hs). Qed.
 
   (** A session redex acts on an end its thread holds, at a session type
       of the redex's kind. *)
@@ -177,7 +177,7 @@ Section local.
     destruct (HE W (wext_refl W)) as (Hstop & _ & _).
     pose proof (Hstop (proj2 (irred_act e) Ha)) as HV. rewrite <-l_proj.
     destruct (s_ty Hs t e He) as [Ht|Ht]; rewrite Ht in HV.
-    - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ _ Hs) HV), mproj_empty.
+    - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ Hs) HV), mproj_empty.
     - apply Vm_unit_iff in HV as [-> _]. by rewrite mproj_empty.
   Qed.
 
@@ -213,15 +213,15 @@ Section local.
     intros He Ha Ho. destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & _).
     destruct (s_owner_of _ _ _ Hx) as (h & Kh & Eh).
     assert (edual o ∈ dom K) as Hd.
-    { apply (s_pair _ _ _ _ _ _ _ Hs). by apply elem_of_dom_2 in Kh. }
-    apply elem_of_dom in Hd as [h' Kh']. destruct (s_owner _ _ _ _ _ _ _ Hs _ _ Kh') as [es Hes].
+    { apply (s_pair _ _ _ _ _ _ Hs). by apply elem_of_dom_2 in Kh. }
+    apply elem_of_dom in Hd as [h' Kh']. destruct (s_owner _ _ _ _ _ _ Hs _ _ Kh') as [es Hes].
     exists h'.(h_th), es, h'. split_and!; [done|done|done|]. intros Hst.
-    assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
+    assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
     apply elem_of_dom in HdA as [[S' x'] HA'].
     assert (kres K t A !! edual o = Some (S', x')) as Hx'.
     { apply lookup_kres. split; [done|]. exists h'. split; [done|congruence]. }
     pose proof (lookup_kres K t A o (S0, x)) as Hk. apply Hk in Hx as [HA _].
-    destruct (s_sdual _ _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
+    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
     pose proof (s_ready t e a1 o S0 x (edual o) S' (pt_dual x) He Ha Ho (proj2 (lookup_kres K t A o (S0, x))
       (conj HA (ex_intro _ h (conj Kh Eh)))) Hx' (edual_ne o)) as Hlt.
     rewrite pt_dual_dual in Hlt. exact (w_lt_irrefl W x Hlt).
@@ -232,7 +232,7 @@ Section local.
   Proof.
     intros Kh Eh Hes. destruct (act es) as [a2|] eqn:Ha; [by eexists|]. exfalso.
     pose proof (s_value_empty s es Hes Ha) as Hemp.
-    assert (o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).
+    assert (o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).
     apply elem_of_dom in HdA as [v HA].
     assert (kres K s A !! o = Some v) as Hx by (apply lookup_kres; split; [done|eauto]).
     by rewrite Hemp, lookup_empty in Hx.
@@ -246,7 +246,7 @@ Section local.
     destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & Hk1).
     destruct (s_held_end s es a2 (edual o) Hes Ha2 Ho2) as (S0' & x' & Hx' & Hk2).
     apply lookup_kres in Hx as [HA _]. apply lookup_kres in Hx' as [HA' _].
-    destruct (s_sdual _ _ _ _ _ _ _ Hs o S0 x S0' x' HA HA') as [_ Hd].
+    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S0' x' HA HA') as [_ Hd].
     exact (sdual_compat a1 a2 S0 S0' o Hd Hk1 Hk2 Ho Ho2).
   Qed.
 
@@ -260,14 +260,14 @@ Section local.
     intros He Ha Ho (h' & Kh' & Eh') Hes Ha2 Ho2 Hne.
     destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & _).
     destruct (s_held_end s es a2 o2 Hes Ha2 Ho2) as (S2 & x2 & Hx2 & _).
-    assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
+    assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
     apply elem_of_dom in HdA as [[S' x'] HA'].
     assert (kres K s A !! edual o = Some (S', x')) as Hx' by (apply lookup_kres; split; [done|eauto]).
     pose proof (s_ready s es a2 o2 S2 x2 (edual o) S' x' Hes Ha2 Ho2 Hx2 Hx' (not_eq_sym Hne)) as Hlt.
     apply lookup_kres in Hx as [HA _]. apply lookup_kres in Hx2 as [HA2 _].
-    destruct (s_sdual _ _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
+    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
     rewrite pt_dual_dual in Hlt.
-    rewrite (s_kpt _ _ _ _ _ _ _ Hs o2 S2 x2 HA2), (s_kpt _ _ _ _ _ _ _ Hs o S0 x HA). done.
+    rewrite (s_kpt _ _ _ _ _ _ Hs o2 S2 x2 HA2), (s_kpt _ _ _ _ _ _ Hs o S0 x HA). done.
   Qed.
 
   (** A link redex has a restricted end. *)
@@ -277,7 +277,7 @@ Section local.
     pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
     destruct H as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & _ & Hp1 & _). apply lookup_kenv in Hp1 as [Hp1 _].
     destruct (s_owner_of _ _ _ Hp1) as (h & Kh & _).
-    assert (ech p1 ∈ q.1) as Hc by (apply (s_closed _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).
+    assert (ech p1 ∈ q.1) as Hc by (apply (s_closed _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).
     assert (p1 ∈ ({[o1]} ∪ {[o2]} : gset cend)) as Hin by (rewrite Hos; set_solver).
     apply elem_of_union in Hin as [Hin|Hin]; apply elem_of_singleton in Hin as ->; auto.
   Qed.

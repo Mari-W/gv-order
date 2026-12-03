@@ -12,8 +12,8 @@
     channel, at a fresh base or at a field, starts its ends at any
     tickets and bounds t1, t2 with m1 + m2 ≤ u1 and m1 + m2 ≤ u2
     ([tpair]), finite tickets in the lock-free mode ([tfin]). The
-    parameter N is the mode, [None] for deadlock freedom and [Some _] for
-    lock freedom, and no rule reads its value. Deadlock-freedom typing is
+    parameter μ is the mode, [None] for deadlock freedom and [Some tt] for
+    lock freedom. Deadlock-freedom typing is
     the mode None ([conservative] in static/Conservativity.v).
 
     No program mentions a point. Plain [new] creates at a fresh base ρ
@@ -54,132 +54,132 @@
 
 From GV Require Export static.Consts.
 
-Inductive typed (W : sworld) (N : fuel) :
+Inductive typed (W : sworld) (μ : mode) :
     tenv → hctx → lenv → sfuture → expr → ty → fuel → Prop :=
   | e_unit Γ Δ F :
       lenv_unl Δ →
-      typed W N ∅ Γ Δ F EUnit TUnit (Some 0)
+      typed W μ ∅ Γ Δ F EUnit TUnit (Some 0)
   | e_var Γ Δ F x T :
       lenv_only Δ x T →
-      typed W N ∅ Γ Δ F (Var x) T (Some 0)
+      typed W μ ∅ Γ Δ F (Var x) T (Some 0)
   | e_chan Γ Δ F o S x a m :
       lenv_unl Δ → fle a m.1 →
-      typed W N {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
+      typed W μ {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
   | e_abs Θ Θh Γ Δ Δh F e T U ub lb c a :
       lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
       thage a Θ Θh → lage a Δ Δh → tcontr T →
-      typed W N Θh Γ (Some T :: Δh) (abs_fut ub) e U c →
-      typed W N Θ Γ Δ F (Lam e) (TLolli ub lb c T U a) (Some 0)
+      typed W μ Θh Γ (Some T :: Δh) (abs_fut ub) e U c →
+      typed W μ Θ Γ Δ F (Lam e) (TLolli ub lb c T U a) (Some 0)
   | e_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
+      typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
         (TLolli ub lb c T U a1) c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      typed W N Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
+      typed W μ Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
       fle c2 a1 →
-      typed W N Θ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c))
+      typed W μ Θ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c))
   | e_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
+      typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      typed W N Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) e2 T2 c2 →
+      typed W μ Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) e2 T2 c2 →
       tage c2 T1 T1' →
-      typed W N Θ Γ Δ F (Pair e1 e2) (TProd T1' T2) (fadd c1 c2)
+      typed W μ Θ Γ Δ F (Pair e1 e2) (TProd T1' T2) (fadd c1 c2)
   | e_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 TUnit c1 →
+      typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 TUnit c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      typed W N Θ2' Γ Δ2' F e2 T c2 →
-      typed W N Θ Γ Δ F (LetU e1 e2) T (fadd c1 c2)
+      typed W μ Θ2' Γ Δ2' F e2 T c2 →
+      typed W μ Θ Γ Δ F (LetU e1 e2) T (fadd c1 c2)
   | e_letp Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
+      typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
         (TProd T1 T2) c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      typed W N Θ2' Γ (Some T2 :: Some T1 :: Δ2') F e2 T c2 →
-      typed W N Θ Γ Δ F (LetP e1 e2) T (fadd c1 c2)
+      typed W μ Θ2' Γ (Some T2 :: Some T1 :: Δ2') F e2 T c2 →
+      typed W μ Θ Γ Δ F (LetP e1 e2) T (fadd c1 c2)
   | e_inj (i : bool) Θ Γ Δ F e T U c :
       tcontr (TSum T U) →
-      typed W N Θ Γ Δ F e (if i then U else T) c →
-      typed W N Θ Γ Δ F (Inj i e) (TSum T U) c
+      typed W μ Θ Γ Δ F e (if i then U else T) c →
+      typed W μ Θ Γ Δ F (Inj i e) (TSum T U) c
   | e_case Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e
+      typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e
         (TSum T1 T2) c0 →
       thage c0 Θ2 Θ2' → lage c0 Δ2 Δ2' →
-      typed W N Θ2' Γ (Some T1 :: Δ2') F e1 T c1 →
-      typed W N Θ2' Γ (Some T2 :: Δ2') F e2 T c2 →
-      typed W N Θ Γ Δ F (Case e e1 e2) T (fadd c0 (fmax c1 c2))
+      typed W μ Θ2' Γ (Some T1 :: Δ2') F e1 T c1 →
+      typed W μ Θ2' Γ (Some T2 :: Δ2') F e2 T c2 →
+      typed W μ Θ Γ Δ F (Case e e1 e2) T (fadd c0 (fmax c1 c2))
   | e_box Γ Δ F e m k C ub c U :
       lenv_unl Δ → tcontr U →
-      (∀ ss, length ss = k → sinsts N ss →
-         typed W N ∅ (hc_open m C Γ)
+      (∀ ss, length ss = k → sinsts μ ss →
+         typed W μ ∅ (hc_open m C Γ)
            (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
            (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) c) →
-      typed W N ∅ Γ Δ F (EBox e) (TBox m k C ub c U) (Some 0)
+      typed W μ ∅ Γ Δ F (EBox e) (TBox m k C ub c U) (Some 0)
   | e_force Θ Γ Δ F e m k C ub c U xs ss c0 :
-      length xs = m → hold_at W Γ C xs → length ss = k → sinsts N ss →
+      length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
       ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
-      typed W N Θ Γ Δ F e (TBox m k C ub c U) c0 →
-      typed W N Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
+      typed W μ Θ Γ Δ F e (TBox m k C ub c U) c0 →
+      typed W μ Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
   | e_send Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 :
       unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
       ub_below_s W Γ (Some x) F →
-      typed W N Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
+      typed W μ Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
       tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
-      typed W N Θ Γ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
+      typed W μ Θ Γ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
   | e_recv Θ Γ Δ F e S0 x m T S a mS c0 :
       unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
       ub_below_s W Γ (Some x) F →
-      typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (ERecv e) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
+      typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      typed W μ Θ Γ Δ F (ERecv e) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
   | e_close Θ Γ Δ F e S0 x a mS c0 :
       unfoldS S0 = SEnd →
       ub_below_s W Γ (Some x) F →
-      typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (EClose e) TUnit (fadd c0 (Some 1))
+      typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      typed W μ Θ Γ Δ F (EClose e) TUnit (fadd c0 (Some 1))
   | e_select (i : bool) Θ Γ Δ F e S0 x S1 S2 a mS c0 :
       unfoldS S0 = SPlus S1 S2 →
       ub_below_s W Γ (Some x) F →
-      typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) (fadd c0 (Some 1))
+      typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      typed W μ Θ Γ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) (fadd c0 (Some 1))
   | e_branch Θ Γ Δ F e S0 x S1 S2 a mS c0 :
       unfoldS S0 = SWith S1 S2 →
       ub_below_s W Γ (Some x) F →
-      typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (EBra e)
+      typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      typed W μ Θ Γ Δ F (EBra e)
         (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
   | e_link Θ Γ Δ F e S x a1 m1 a2 m2 c0 :
-      typed W N Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
+      typed W μ Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
       tlink a1 m2 → tlink a2 m1 →
-      typed W N Θ Γ Δ F (ELink e) TUnit c0
+      typed W μ Θ Γ Δ F (ELink e) TUnit c0
   | e_spawn Θ Γ Δ F e ub lb c' a c0 :
-      typed W N Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
-      typed W N Θ Γ Δ F (ESpawn e) TUnit c0
+      typed W μ Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
+      typed W μ Θ Γ Δ F (ESpawn e) TUnit c0
   | e_new Γ Δ F C S m1 m2 :
-      lenv_unl Δ → new_ok N W Γ C → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
-      typed W N ∅ Γ Δ F ENew
+      lenv_unl Δ → new_ok μ W Γ C → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
+      typed W μ ∅ Γ Δ F ENew
         (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
         (Some 0)
   | e_new_fld Γ Δ F x κ S m1 m2 :
-      lenv_unl Δ → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
-      typed W N ∅ Γ Δ F ENew
+      lenv_unl Δ → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
+      typed W μ ∅ Γ Δ F ENew
         (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0)
   | e_sub Θ Γ Δ F e T T' c c' :
-      typed W N Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
-      typed W N Θ Γ Δ F e T' c'
+      typed W μ Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
+      typed W μ Θ Γ Δ F e T' c'
   | e_pack Θ Γ Δ F e lb m C T xs c :
       length xs = m → hold_at W Γ C xs →
       lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
       ex_wf W Γ lb m C T →
-      typed W N Θ Γ Δ F e (ty_inst xs T) c →
-      typed W N Θ Γ Δ F e (TEx lb m C T) c
+      typed W μ Θ Γ Δ F e (ty_inst xs T) c →
+      typed W μ Θ Γ Δ F e (TEx lb m C T) c
   | e_open Θ Γ Δ F e i lb m C T U c :
       Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
-      typed W N (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+      typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
-      typed W N Θ Γ Δ F e U c.
+      typed W μ Θ Γ Δ F e U c.
 
 (** ** The deadlock-freedom projection
 
@@ -304,40 +304,41 @@ Qed.
     covers them. A derivation renames its constants by any bijection
     ([ptyped_ren], static/Hiding.v), so two components can always be
     renamed apart before they connect ([ptyped_apart]). *)
-Inductive ptyped (N : fuel) (η : iann) : sworld → senv → proc → ty → Prop :=
+Inductive ptyped (μ : mode) (η : iann) : sworld → senv → proc → ty → Prop :=
   | p_term W Σ ΘB C0 t T c :
       tfree T →
       (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
       (∀ o e, Σ !! o = Some e → scontr e.1) →
-      (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+      (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin μ m ∧ tfin μ m' ∧ scontr S ∧
          ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
-      (∀ o, o ∈ dom Σ → tfin N (η o).2) →
-      typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-      sworld_wf W ∧ wok N W →
-      ptyped N η W Σ (C0, {[+ t +]}) T
+      (∀ o, o ∈ dom Σ → tfin μ (η o).2) →
+      typed W μ (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
+      sworld_wf W ∧ wok μ W →
+      ptyped μ η W Σ (C0, {[+ t +]}) T
   | p_connect W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
-      ptyped N η W1 (Σ1 ∪ ΣC) (C1, E1) T →
-      ptyped N η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
+      ptyped μ η W1 (Σ1 ∪ ΣC) (C1, E1) T →
+      ptyped μ η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
       (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
-      wok N (W1 ⊔ W2) →
-      ptyped N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+      wok μ (W1 ⊔ W2) →
+      ptyped μ η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
 (** P-Term and P-Connect with every interface end at credit and tickets
-    N/2, the rules before interface annotations. *)
+    N/2 and bound N, the rules before interface annotations, at the mode
+    [fmode N] of the bound. *)
 Lemma p_term_half N W Σ ΘB C0 t T c :
   tfree T →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
   (∀ o e, Σ !! o = Some e → scontr e.1) →
-  (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+  (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin (fmode N) m ∧ tfin (fmode N) m' ∧ scontr S ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
-  typed W N (tenv_of (fhalf N) N Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-  sworld_wf W ∧ wok N W →
-  ptyped N (khalf N) W Σ (C0, {[+ t +]}) T.
+  typed W (fmode N) (tenv_of (fhalf N) N Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
+  sworld_wf W ∧ wok (fmode N) W →
+  ptyped (fmode N) (khalf N) W Σ (C0, {[+ t +]}) T.
 Proof.
-  intros. apply (p_term N (khalf N) W Σ ΘB C0 t T c); try done.
-  - intros o _ HN. destruct N; [by eexists|done].
+  intros. apply (p_term (fmode N) (khalf N) W Σ ΘB C0 t T c); try done.
+  - intros o _ HN. destruct N; [by eexists|exfalso; by apply HN].
   - by rewrite tenv_ofk_half.
 Qed.
 
@@ -345,12 +346,12 @@ Lemma tpair_half N : tpair (fhalf N, N) (fhalf N, N).
 Proof. destruct N as [k|]; [|done]. apply tpair_at, tsum_fhalf. Qed.
 
 Lemma p_connect_half N W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
-  ptyped N (khalf N) W1 (Σ1 ∪ ΣC) (C1, E1) T →
-  ptyped N (khalf N) W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
+  ptyped (fmode N) (khalf N) W1 (Σ1 ∪ ΣC) (C1, E1) T →
+  ptyped (fmode N) (khalf N) W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  wok N (W1 ⊔ W2) →
-  ptyped N (khalf N) (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+  wok (fmode N) (W1 ⊔ W2) →
+  ptyped (fmode N) (khalf N) (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 Proof. intros. apply p_connect; try done. intros. apply tpair_half. Qed.
 
 Notation "Σ ⊢_ W p : T" := (ptyped None (khalf None) W Σ p T)

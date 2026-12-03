@@ -51,7 +51,7 @@ Lemma np_disj x :
 Proof. apply map_disjoint_singleton_l, lookup_singleton_ne. discriminate. Qed.
 
 (** The thread at any mode. E-Link asks 1 + 1 ≥ 1 + 1 at each end. *)
-Lemma np_link_thread (M : fuel) W x :
+Lemma np_link_thread (M : mode) W x :
   typed W M (np_Θ x) hc_empty [] (∅, None) lk_link TUnit (fadd (Some 0) (Some 0)).
 Proof.
   eapply e_link.
@@ -88,10 +88,10 @@ Proof.
   intros Ho. apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho; tauto.
 Qed.
 
-Theorem nm_link_typed N u x :
-  ptyped (Some N) (np_eta u) sw_empty (Σl x) (∅, {[+ lk_link +]}) TUnit.
+Theorem nm_link_typed u x :
+  ptyped (Some tt) (np_eta u) sw_empty (Σl x) (∅, {[+ lk_link +]}) TUnit.
 Proof.
-  apply (p_term (Some N) (np_eta u) sw_empty (Σl x) ∅ ∅ _ TUnit (fadd (Some 0) (Some 0))).
+  apply (p_term (Some tt) (np_eta u) sw_empty (Σl x) ∅ ∅ _ TUnit (fadd (Some 0) (Some 0))).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -109,10 +109,10 @@ Qed.
 
 (** ** The close *)
 
-Theorem nm_close_typed N u y :
-  ptyped (Some N) (np_eta u) W_cl {[le_ := (SEnd, y)]} (∅, {[+ cl le_ +]}) TUnit.
+Theorem nm_close_typed u y :
+  ptyped (Some tt) (np_eta u) W_cl {[le_ := (SEnd, y)]} (∅, {[+ cl le_ +]}) TUnit.
 Proof.
-  apply (p_term (Some N) (np_eta u) W_cl _ ∅ ∅ _ TUnit (fadd (Some 0) (Some 1))).
+  apply (p_term (Some tt) (np_eta u) W_cl _ ∅ ∅ _ TUnit (fadd (Some 0) (Some 1))).
   - constructor.
   - intros o'. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -142,10 +142,10 @@ Proof. unfold senv_dual. by rewrite fmap_empty, kmap_empty. Qed.
 
 (** link⟨c⁺, d⁻⟩ ∥ close e⁺ over the interface Σab at η', at every mode
     N and every bound u of e⁺. *)
-Theorem nm_compose_typed N u x y :
-  ptyped (Some N) (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[+ lk_link +]} ⊎ {[+ cl le_ +]}) TUnit.
+Theorem nm_compose_typed u x y :
+  ptyped (Some tt) (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[+ lk_link +]} ⊎ {[+ cl le_ +]}) TUnit.
 Proof.
-  pose proof (p_connect (Some N) (np_eta u) sw_empty W_cl (Σl x) {[le_ := (SEnd, y)]} ∅
+  pose proof (p_connect (Some tt) (np_eta u) sw_empty W_cl (Σl x) {[le_ := (SEnd, y)]} ∅
     ∅ ∅ {[+ lk_link +]} {[+ cl le_ +]} TUnit) as H.
   rewrite np_senv_dual_empty, chans_of_none, !(right_id_L ∅ (∪)) in H.
   unfold Σab. apply H; clear H.
@@ -162,6 +162,6 @@ Proof.
 Qed.
 
 (** The composite is in lf_sems at the interface η'. *)
-Theorem nm_compose_sem (EM : excluded_middle) N u x y :
-  lf_sems N (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[+ lk_link +]} ⊎ {[+ cl le_ +]}) TUnit.
+Theorem nm_compose_sem (EM : excluded_middle) u x y :
+  lf_sems (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[+ lk_link +]} ⊎ {[+ cl le_ +]}) TUnit.
 Proof. apply (lf_fundamental EM), nm_compose_typed. Qed.

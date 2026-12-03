@@ -64,7 +64,7 @@ Proof. intros x y (g0 & (f & Hf & _) & _). done. Qed.
 (** [pn_fix] types in the lock-free judgment, at each bound: a box of
     ∗ ⊸ ∗ whose call has cost ∞. It holds no end, so no credit pays for
     the forces. *)
-Theorem pn_fix_typed W N Γ F : typed W (Some N) ∅ Γ [] F pn_fix (lbox 0 Cnil None TUnit TUnit) (Some 0).
+Theorem pn_fix_typed W Γ F : typed W (Some tt) ∅ Γ [] F pn_fix (lbox 0 Cnil None TUnit TUnit) (Some 0).
 Proof.
   unfold pn_fix. change [] with (nones 0).
   eapply lbox_typed; [done|done|reflexivity|].
@@ -79,7 +79,7 @@ Qed.
 
 (** [div_box] types in the lock-free judgment, at each bound: a box of
     cost ∞ whose body forces it. *)
-Theorem div_box_typed W N Γ F : typed W (Some N) ∅ Γ [] F div_box (TBox 0 0 Cnil None None TUnit) (Some 0).
+Theorem div_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F div_box (TBox 0 0 Cnil None None TUnit) (Some 0).
 Proof.
   unfold div_box. eapply e_box; [intros o Ho; inversion Ho|done|].
   intros ss Hk _. destruct ss; [|done]. cbn.
@@ -92,7 +92,7 @@ Qed.
     cost ∞ whose body applies the forced self in the hole of a let. *)
 Definition Tid : ty := TLolli UNone LBot (Some 0) TUnit TUnit (Some 0).
 
-Theorem cx_box_typed W N Γ F : typed W (Some N) ∅ Γ [] F cx_box (TBox 0 0 Cnil None None Tid) (Some 0).
+Theorem cx_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F cx_box (TBox 0 0 Cnil None None Tid) (Some 0).
 Proof.
   unfold cx_box. eapply e_box; [intros o Ho; inversion Ho|done|].
   intros ss Hk _. destruct ss; [|done]. cbn.

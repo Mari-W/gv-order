@@ -210,18 +210,18 @@ Proof.
     injection Ho as <-. simpl. split; [exact (Hcr o te Hte)|done].
 Qed.
 
-Theorem lf_thread (EM : excluded_middle) W R N Θ t T c :
-  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some N} t : T ▷ c → wmodels R W →
-  ∀ n, Em live (Some (Some N)) n R (tkm Θ) T ∅ None t.
+Theorem lf_thread (EM : excluded_middle) W R Θ t T c :
+  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some tt} t : T ▷ c → wmodels R W →
+  ∀ n, Em live (Some (Some tt)) n R (tkm Θ) T ∅ None t.
 Proof.
   intros HW Ht HR n.
-  assert (wfit (Some N) R) as HK.
+  assert (wfit (Some tt) R) as HK.
   { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
-  pose proof (typed_msem live W (Some N) _ hc_empty _ _ t _ _ HW Ht R pvar ∅ HR HK
+  pose proof (typed_msem live W (Some tt) _ hc_empty _ _ t _ _ HW Ht R pvar ∅ HR HK
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   pose proof (H n R (tkm Θ) ∅ Var (wext_refl R) (threal_tkm Θ (typed_cr_tk _ _ _ _ _ _ _ _ _ Ht))
                 (map_disjoint_empty_r _) eq_refl) as He.
   rewrite map_union_empty, subst_ids, den_none in He.
-  eapply (Em_ty_mono live (Some (Some N)) n R T T c None); [by intros|apply fle_inf|exact He].
+  eapply (Em_ty_mono live (Some (Some tt)) n R T T c None); [by intros|apply fle_inf|exact He].
 Qed.

@@ -113,7 +113,7 @@ Proof.
   unfold tlink, tpair in *. destruct a1, p, u1, u2; simpl in *; lia.
 Qed.
 
-Theorem rx_relink_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F rl_main T c.
+Theorem rx_relink_rejected W Θ Γ Δ F T c : ¬ typed W (Some tt) Θ Γ Δ F rl_main T c.
 Proof.
   intros H. apply typed_skel in H. unfold rl_main, let_new, ELet in H. simpl in H.
   apply sk_letp_inv in H as (? & ? & ? & ? & ? & ? & ? & ? & _ & _ & _ & H & _).
@@ -129,14 +129,14 @@ Proof.
   exact (rl_refresh_untyped _ _ _ _ H).
 Qed.
 
-Corollary rx_relink_box_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F rl_refresh T c.
+Corollary rx_relink_box_rejected W Θ Γ Δ F T c : ¬ typed W (Some tt) Θ Γ Δ F rl_refresh T c.
 Proof. intros H. apply typed_skel in H. exact (rl_refresh_untyped _ _ _ _ H). Qed.
 
 (** A process of the one thread main is untypable too. *)
-Corollary rx_relink_proc_rejected n η W T : ¬ ptyped (Some n) η W ∅ (∅, {[+ rl_main +]}) T.
+Corollary rx_relink_proc_rejected η W T : ¬ ptyped (Some tt) η W ∅ (∅, {[+ rl_main +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & H & _).
-  exact (rx_relink_rejected _ _ _ _ _ _ _ _ H).
+  exact (rx_relink_rejected _ _ _ _ _ _ _ H).
 Qed.
 
 (** ** rx-postpone
@@ -272,13 +272,13 @@ Proof.
   destruct t, p, β, cr1, cr0; simpl in *; lia.
 Qed.
 
-Theorem rx_postpone_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F pp_main T c.
+Theorem rx_postpone_rejected W Θ Γ Δ F T c : ¬ typed W (Some tt) Θ Γ Δ F pp_main T c.
 Proof. intros H. apply typed_skel in H. exact (rx_postpone_skel _ _ _ _ H). Qed.
 
-Corollary rx_postpone_proc_rejected n η W T : ¬ ptyped (Some n) η W ∅ (∅, {[+ pp_main +]}) T.
+Corollary rx_postpone_proc_rejected η W T : ¬ ptyped (Some tt) η W ∅ (∅, {[+ pp_main +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & H & _).
-  exact (rx_postpone_rejected _ _ _ _ _ _ _ _ H).
+  exact (rx_postpone_rejected _ _ _ _ _ _ _ H).
 Qed.
 
 (** ** rx-delegate
@@ -533,13 +533,13 @@ Proof.
   destruct β, pe, t1, tp, px, tb, qy; simpl in *; lia.
 Qed.
 
-Theorem rx_delegate_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F dl_main T c.
+Theorem rx_delegate_rejected W Θ Γ Δ F T c : ¬ typed W (Some tt) Θ Γ Δ F dl_main T c.
 Proof. intros H. apply typed_skel in H. exact (rx_delegate_skel _ _ _ _ H). Qed.
 
-Corollary rx_delegate_proc_rejected n η W T : ¬ ptyped (Some n) η W ∅ (∅, {[+ dl_main +]}) T.
+Corollary rx_delegate_proc_rejected η W T : ¬ ptyped (Some tt) η W ∅ (∅, {[+ dl_main +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & H & _).
-  exact (rx_delegate_rejected _ _ _ _ _ _ _ _ H).
+  exact (rx_delegate_rejected _ _ _ _ _ _ _ H).
 Qed.
 
 (** ** guard-pos, a loop that holds an end
@@ -637,11 +637,11 @@ Proof.
   repeat match goal with x : fuel |- _ => destruct x end; simpl in *; lia.
 Qed.
 
-Theorem guard_pos_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F gp_main T c.
+Theorem guard_pos_rejected W Θ Γ Δ F T c : ¬ typed W (Some tt) Θ Γ Δ F gp_main T c.
 Proof. intros H. apply typed_skel in H. exact (gp_main_skel _ _ _ _ H). Qed.
 
-Corollary guard_pos_proc_rejected n η W T : ¬ ptyped (Some n) η W ∅ (∅, {[+ gp_main +]}) T.
+Corollary guard_pos_proc_rejected η W T : ¬ ptyped (Some tt) η W ∅ (∅, {[+ gp_main +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & H & _).
-  exact (guard_pos_rejected _ _ _ _ _ _ _ _ H).
+  exact (guard_pos_rejected _ _ _ _ _ _ _ H).
 Qed.

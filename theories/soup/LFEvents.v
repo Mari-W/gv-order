@@ -38,18 +38,18 @@ Proof. intros H. apply lookup_kres in H as [_ H]. done. Qed.
 Lemma owns_of_k (A : senv) (K : own) t o v : kenv A K t !! o = Some v → owns K o t.
 Proof. destruct v as [sx f]. intros H. apply lookup_kenv in H as [H _]. exact (owns_of _ _ _ _ _ H). Qed.
 
-Lemma s_ev_ends N n W T C Mq K Ws A U ev q' :
-  olt ozero n → soup_inv N n W ∅ T (LFState (C, Mq) K Ws) A U →
+Lemma s_ev_ends n W T C Mq K Ws A U ev q' :
+  olt ozero n → soup_inv n W ∅ T (LFState (C, Mq) K Ws) A U →
   istep (C, Mq) ev q' → ev_tau ev → ev_ends K ev.
 Proof.
   intros Hn Hs Hst Hτ.
-  pose proof (l_obl _ _ _ _ _ _ _ Hs) as Hobl. cbn [s_q s_K] in Hobl.
+  pose proof (l_obl _ _ _ _ _ _ Hs) as Hobl. cbn [s_q s_K] in Hobl.
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hc
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
-  - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ _ Hs _ Hd).
+  - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ Hs _ Hd).
   - pose proof (Hobl i e _ e' Hi Hs') as H. cbn [MEobl] in H.
     destruct H as (ΨM & Ψr & Hd & HΨ & Hth & _).
     assert (HM : dom ΨM = fends v) by (destruct Hth as (e1 & -> & Hfe & _); exact Hfe).
@@ -73,7 +73,7 @@ Proof.
   - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
     destruct H1 as (S0 & x & fm & S1 & S2 & Ho & _). destruct H2 as (S0' & x' & fm' & S1' & S2' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
-  - destruct (link_obl _ _ ozero Hn _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.
+  - destruct (link_obl _ ozero Hn _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.
 Qed.
 
 (** ** Entries after an event *)

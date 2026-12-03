@@ -85,7 +85,7 @@ Section menv_cle.
 End menv_cle.
 
 Section cle.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

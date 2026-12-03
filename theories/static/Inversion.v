@@ -31,7 +31,7 @@ Inductive opened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → 
 (** ** Term forms *)
 
 Section inversion.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Lemma inv_close Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EClose e) T c →
@@ -320,7 +320,7 @@ Proof.
 Qed.
 
 Section inversion_var.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Lemma inv_var_ctx Θ Γ Δ F i T c :
     typed W N Θ Γ Δ F (Var i) T c →
@@ -396,7 +396,7 @@ Local Ltac inv_open_step :=
     exists Θ', Γ', Δ', F'; split; [by eapply op_step|exact Hr] end.
 
 Section inversion_rules.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Lemma inv_abs Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (Lam e) T c →

@@ -25,7 +25,7 @@ From GV Require Export examples.CopycatTwo examples.LFTools.
     k tickets. Every step keeps a1, a2 ≥ 1 and k ≥ 2. *)
 
 Lemma fb_typed W Γ N p : ∀ n x y (a1 a2 k : nat), ffp W Γ p x y → 1 ≤ a1 → 1 ≤ a2 → 2 ≤ k →
-  ∃ c, typed W N ∅ Γ (Some (TSess (pS (pdual p)) y (Some a2) (Some k, N)) ::
+  ∃ c, typed W (fmode N) ∅ Γ (Some (TSess (pS (pdual p)) y (Some a2) (Some k, N)) ::
                       Some (TSess (pS p) x (Some a1) (Some k, N)) :: nones n)
     (∅, None) (fb p) TUnit c.
 Proof.
@@ -100,7 +100,7 @@ Lemma div2_ge K : 4 ≤ K → 2 ≤ Nat.div2 K.
 Proof. intros HK. pose proof (Nat.div2_odd K) as E. destruct (Nat.odd K); simpl in E; lia. Qed.
 
 Theorem fwdq_term_fin K p : 4 ≤ K →
-  ptyped (Some K) (khalf (Some K)) (W_q p) (Σq p) (∅, {[+ fwdq_t p +]}) TUnit.
+  ptyped (Some tt) (khalf (Some K)) (W_q p) (Σq p) (∅, {[+ fwdq_t p +]}) TUnit.
 Proof.
   intros HK. pose proof (div2_ge K HK) as Hh. set (h := Nat.div2 K) in Hh.
   destruct (fb_typed (W_q p) hc_empty (Some K) p 0 px pyn (h - 0) (h - 0) h (W_q_facts p) ltac:(lia) ltac:(lia) Hh)
@@ -132,26 +132,26 @@ Qed.
 (** ** Two-sided expansion at a finite bound *)
 
 Theorem fwdp_expand2_fin K p W1 W2 Σ1 Σ2 C1 C2 E1 E2 T : 4 ≤ K →
-  ptyped (Some K) (khalf (Some K)) W1 (Σ1 ∪ Σxp p) (C1, E1) T →
-  ptyped (Some K) (khalf (Some K)) W2 (Σ2 ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
+  ptyped (Some tt) (khalf (Some K)) W1 (Σ1 ∪ Σxp p) (C1, E1) T →
+  ptyped (Some tt) (khalf (Some K)) W2 (Σ2 ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
   Σ1 ##ₘ Σxp p → Σ2 ##ₘ senv_dual (Σxp p) →
   chans_of Σ1 ## chans_of Σ2 → "a" ∉ chans_of Σ1 → "a" ∉ chans_of Σ2 →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ {["a"]} → C2 ## chans_of Σ1 ∪ {["a"]} →
-  wok (Some K) (W1 ⊔ W2) →
+  wok (Some tt) (W1 ⊔ W2) →
   "b" ∉ chans_of Σ1 → "b" ∉ chans_of Σ2 → "b" ∉ C1 → "b" ∉ C2 →
   1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
-  ∃ W, ptyped (Some K) (khalf (Some K)) W (Σ1 ∪ senv_ren (cswap 0 1) Σ2)
+  ∃ W, ptyped (Some tt) (khalf (Some K)) W (Σ1 ∪ senv_ren (cswap 0 1) Σ2)
     (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
      E1 ⊎ ({[+ fwdq_t p +]} ⊎ emapE (cmap (sswap "a" "b")) E2)) T.
-Proof. intros HK. apply fwdp_expand2_N, fwdq_term_fin, HK. Qed.
+Proof. intros HK. apply (fwdp_expand2_N (Some K)), fwdq_term_fin, HK. Qed.
 
 (** A closed P ∥ Q typed at a bound K ≥ 4 stays lock free with the
     forwarder in the cut. *)
 Corollary fwdp_expand2_lf (EM : excluded_middle) (FC : functional_choice) K p W1 W2 C1 C2 E1 E2 T : 4 ≤ K →
-  ptyped (Some K) (khalf (Some K)) W1 (∅ ∪ Σxp p) (C1, E1) T →
-  ptyped (Some K) (khalf (Some K)) W2 (∅ ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
+  ptyped (Some tt) (khalf (Some K)) W1 (∅ ∪ Σxp p) (C1, E1) T →
+  ptyped (Some tt) (khalf (Some K)) W2 (∅ ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
   C1 ## C2 → "a" ∉ C1 → "a" ∉ C2 →
-  wok (Some K) (W1 ⊔ W2) →
+  wok (Some tt) (W1 ⊔ W2) →
   "b" ∉ C1 → "b" ∉ C2 → 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
   lock_free (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
              E1 ⊎ ({[+ fwdq_t p +]} ⊎ emapE (cmap (sswap "a" "b")) E2)).
@@ -160,8 +160,8 @@ Proof.
   pose proof (fwdp_expand2_fin K p W1 W2 ∅ ∅ C1 C2 E1 E2 T HK HP HQ) as H.
   assert (chans_of (∅ : senv) = ∅) as E0 by apply chans_empty.
   rewrite E0 in H. unfold senv_ren in H. rewrite fmap_empty, map_union_empty in H.
-  cut (∃ W, ptyped (Some K) (khalf (Some K)) W ∅ (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
+  cut (∃ W, ptyped (Some tt) (khalf (Some K)) W ∅ (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
     E1 ⊎ ({[+ fwdq_t p +]} ⊎ emapE (cmap (sswap "a" "b")) E2)) T).
-  { intros [W H']. exact (lf_soundness K (khalf (Some K)) W _ T EM FC H'). }
+  { intros [W H']. exact (lf_soundness (khalf (Some K)) W _ T EM FC H'). }
   apply H; try done; try apply map_disjoint_empty_l; set_solver.
 Qed.

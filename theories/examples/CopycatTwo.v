@@ -297,16 +297,16 @@ Qed.
     at N = ∞ and well-foundedness at a finite N. *)
 
 Theorem fwdp_expand2_N N p W1 W2 Σ1 Σ2 C1 C2 E1 E2 T :
-  ptyped N (khalf N) (W_q p) (Σq p) (∅, {[+ fwdq_t p +]}) TUnit →
-  ptyped N (khalf N) W1 (Σ1 ∪ Σxp p) (C1, E1) T →
-  ptyped N (khalf N) W2 (Σ2 ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
+  ptyped (fmode N) (khalf N) (W_q p) (Σq p) (∅, {[+ fwdq_t p +]}) TUnit →
+  ptyped (fmode N) (khalf N) W1 (Σ1 ∪ Σxp p) (C1, E1) T →
+  ptyped (fmode N) (khalf N) W2 (Σ2 ∪ senv_dual (Σxp p)) (C2, E2) TUnit →
   Σ1 ##ₘ Σxp p → Σ2 ##ₘ senv_dual (Σxp p) →
   chans_of Σ1 ## chans_of Σ2 → "a" ∉ chans_of Σ1 → "a" ∉ chans_of Σ2 →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ {["a"]} → C2 ## chans_of Σ1 ∪ {["a"]} →
-  wok N (W1 ⊔ W2) →
+  wok (fmode N) (W1 ⊔ W2) →
   "b" ∉ chans_of Σ1 → "b" ∉ chans_of Σ2 → "b" ∉ C1 → "b" ∉ C2 →
   1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
-  ∃ W, ptyped N (khalf N) W (Σ1 ∪ senv_ren (cswap 0 1) Σ2)
+  ∃ W, ptyped (fmode N) (khalf N) W (Σ1 ∪ senv_ren (cswap 0 1) Σ2)
     (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
      E1 ⊎ ({[+ fwdq_t p +]} ⊎ emapE (cmap (sswap "a" "b")) E2)) T.
 Proof.
@@ -314,11 +314,11 @@ Proof.
   set (h := sswap "a" "b"). set (Σ2' := senv_ren (cswap 0 1) Σ2).
   set (Wq := W_q p) in Hfwd.
   destruct (ptyped_wf _ _ _ _ _ _ HP) as [Hw1 Hk1]. destruct (ptyped_wf _ _ _ _ _ _ HQ) as [Hw2 Hk2].
-  assert (wok N (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2))) as HJ by (by apply J_wok).
+  assert (wok (fmode N) (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2))) as HJ by (by apply J_wok).
   assert (chans_of Σ2' = chans_of Σ2) as EΣ2 by apply chans_of_ren.
   (* The partner Q', renamed. *)
   pose proof (ptyped_ren sw01 _ _ _ _ _ _ HQ) as HQr. set (W2' := sw_ren sw01 W2) in HQr.
-  assert (ptyped N (khalf N) W2' (Σ2' ∪ {[EPos "b" := (pS p, py)]}) (C2, emapE (cmap h) E2) TUnit) as HQ'.
+  assert (ptyped (fmode N) (khalf N) W2' (Σ2' ∪ {[EPos "b" := (pS p, py)]}) (C2, emapE (cmap h) E2) TUnit) as HQ'.
   { pose proof HQr as H. simpl in H.
     change (cb_f sw01) with (cswap 0 1) in H.
     rewrite senv_ren_union, Σxp_dual in H. unfold senv_ren at 2 in H. rewrite map_fmap_singleton in H.
@@ -334,9 +334,9 @@ Proof.
   assert (∀ x y, Wq ⊔ W2' ⊢ₛ x ≺ y → W_q p ⊔ sw_ren sw01 W2 ⊢ₛ x ≺ y) as Hs by (intros x y H; exact H).
   (* fwd ∥ Q', cut on b. *)
   set (Wfq := Wq ⊔ W2').
-  assert (ptyped N (khalf N) Wfq ({[o1 := (pS p, px)]} ∪ Σ2')
+  assert (ptyped (fmode N) (khalf N) Wfq ({[o1 := (pS p, px)]} ∪ Σ2')
             (∅ ∪ C2 ∪ chans_of (ΣCb p), {[+ fwdq_t p +]} ⊎ emapE (cmap h) E2) TUnit) as HFQ.
-  { apply p_connect_half.
+  { apply (p_connect_half N).
     - exact Hfwd.
     - by rewrite ΣCb_dual.
     - rewrite chans_single, EΣ2. set_solver.
@@ -349,7 +349,7 @@ Proof.
   rewrite chans_ΣCb in HFQ.
   (* P ∥ (fwd ∥ Q'), cut on a. *)
   rewrite <-(chans_Σxp p). eexists.
-  apply p_connect_half.
+  apply (p_connect_half N).
   - exact HP.
   - rewrite Σxp_dual. rewrite map_union_comm; [exact HFQ|].
     apply disj_single_chans. simpl. by rewrite EΣ2.
@@ -374,7 +374,7 @@ Theorem fwdp_expand2 p W1 W2 Σ1 Σ2 C1 C2 E1 E2 T :
   ∃ W, ptyped None (khalf None) W (Σ1 ∪ senv_ren (cswap 0 1) Σ2)
     (C1 ∪ (∅ ∪ C2 ∪ {["b"]}) ∪ {["a"]},
      E1 ⊎ ({[+ fwdq_t p +]} ⊎ emapE (cmap (sswap "a" "b")) E2)) T.
-Proof. apply fwdp_expand2_N, fwdq_term. Qed.
+Proof. apply (fwdp_expand2_N None), fwdq_term. Qed.
 
 (** A closed P ∥ Q stays deadlock free with the forwarder in the cut. *)
 Corollary fwdp_expand2_df p W1 W2 C1 C2 E1 E2 T :

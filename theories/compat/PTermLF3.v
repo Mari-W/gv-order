@@ -37,9 +37,9 @@ Proof.
 Qed.
 
 Section tlink.
-  Context (N : fuel) (C : gset chan) (i : nat) (Θ : menv) (os : gset cend) (o1 o2 : cend).
+  Context (N : mode) (C : gset chan) (i : nat) (Θ : menv) (os : gset cend) (o1 o2 : cend).
   Context (A1 A2 : sty) (y : point) (a1 : fuel) (m1 : tix) (a2 : fuel) (m2 : tix) (en1 : mentry).
-  Context (Hcap : mcap N Θ) (Hdp : mdp N C Θ) (Hne : o1 ≠ o2) (Hc1 : ech o1 ∈ C).
+  Context (Hcap : mcap Θ) (Hdp : mdp C Θ) (Hne : o1 ≠ o2) (Hc1 : ech o1 ∈ C).
   Context (K1 : Θ !! o1 = Some ((A1, y), (a1, m1))) (K2 : Θ !! o2 = Some ((A2, y‾), (a2, m2))).
   Context (E1 : Θ !! edual o1 = Some en1) (P1 : en1.1.2 = y‾) (Hss : ssub A1 (dual A2)).
   Context (L12 : tlink a1 m2) (L21 : tlink a2 m1) (Hkm : kinj (csub o1 o2) (delete o1 (delete o2 Θ))).
@@ -69,7 +69,7 @@ Section tlink.
     intros Hc E Hi. apply hforget_lookup_Some. exists (i, en). split; [by rewrite lookup_tag, E|]. right. by split_and!.
   Qed.
 
-  Lemma tau_link_ftag : hnext N C (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) Ξ
+  Lemma tau_link_ftag : hnext C (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) Ξ
     (hforget (C ∖ {[ech o1]}) (tag i (mren (csub o1 o2) (delete o1 (delete o2 Θ))))).
   Proof.
     eexists; split; [|simpl; apply hghost_refl]. simpl.
@@ -94,7 +94,7 @@ Section tlink.
         assert (edual o1 ∉ dom Ξ) as G3 by (apply (gone _ en1); [by rewrite ech_edual|done|by apply HI1]).
         assert (edual o2 ∉ dom Ξ) as G4.
         { destruct (Θ !! edual o2) as [en2|] eqn:E2.
-          - apply (gone _ en2); [by rewrite ech_edual|done|]. exact (mpairi_idle_l _ _ _ (Hdp o2 _ _ Hc2 K2 E2) I2).
+          - apply (gone _ en2); [by rewrite ech_edual|done|]. exact (mpairi_idle_l _ _ (Hdp o2 _ _ Hc2 K2 E2) I2).
           - intros D. apply (dom_hforget C (tag i Θ)) in D. rewrite dom_tag in D. by apply not_elem_of_dom in E2. }
         apply hlink_rel1; [done|done|done|].
         rewrite (delete_id Ξ o2) by (by apply not_elem_of_dom). rewrite (delete_id Ξ o1) by (by apply not_elem_of_dom).
@@ -162,8 +162,8 @@ End tlink.
 
 (** A creation: both ends held at the restricted protocol when live, both
     released when idle. *)
-Lemma ftag_new N C i c S π m1 m2 (Θ : menv) : EPos c ∉ dom Θ → ENeg c ∉ dom Θ →
-  hghost N (C ∪ {[c]})
+Lemma ftag_new C i c S π m1 m2 (Θ : menv) : EPos c ∉ dom Θ → ENeg c ∉ dom Θ →
+  hghost (C ∪ {[c]})
     (<[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> (hforget C (tag i Θ))))
     (hforget (C ∪ {[c]}) (tag i (mnew c S π m1 m2 Θ))).
 Proof.
@@ -192,39 +192,39 @@ Proof.
 Qed.
 
 Section lf.
-  Context (κ : ctable) (N : nat).
-  Local Abbreviation NN := (Some N : fuel).
-  Local Abbreviation cm := (Some NN : option fuel).
+  Context (κ : ctable).
+  Local Abbreviation NN := (Some tt : mode).
+  Local Abbreviation cm := (Some NN : option mode).
 
   Lemma pth_upd C (Θ : menv) o v en0 Σ' ΘB' :
-    sth (mproj (<[o := v]> (mtick Θ))) Σ' ΘB' C → mcap NN Θ → mdp NN C Θ → ech o ∉ C →
-    Θ !! o = Some en0 → v.2 = (en0.2.2.1, en0.2.2) → pth NN C (<[o := v]> (mtick Θ)).
+    sth (mproj (<[o := v]> (mtick Θ))) Σ' ΘB' C → mcap Θ → mdp C Θ → ech o ∉ C →
+    Θ !! o = Some en0 → v.2 = (en0.2.2.1, en0.2.2) → pth C (<[o := v]> (mtick Θ)).
   Proof.
     intros Hs Hcap Hdp Hc Ho Hv. split_and!; [by exists Σ', ΘB'| |].
-    - destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).
+    - destruct (mcap_entry _ _ _ Hcap Ho) as (A & B & D).
       apply mcap_insert; [by apply mcap_mtick|by rewrite Hv|by rewrite Hv|by rewrite Hv].
     - intros k en en' Hk E1 E2. assert (k ≠ o) by (intros ->; done).
       assert (edual k ≠ o) by (intros E; apply Hc; by rewrite <-E, ech_edual).
       rewrite lookup_insert_ne in E1 by done. rewrite lookup_insert_ne in E2 by done.
-      by apply (mdp_mtick NN C Θ Hdp k).
+      by apply (mdp_mtick C Θ Hdp k).
   Qed.
 
   Section core.
-    Context (n : Ix) (IH : ∀ j, olt j n → PTermLF κ N j).
+    Context (n : Ix) (IH : ∀ j, olt j n → PTermLF κ j).
     Context (X : merel) (HXr : merel_ren X).
-    Context (HX : ∀ W Θ T e i C, tfree T → pth NN C Θ → X W Θ T ∅ None e →
+    Context (HX : ∀ W Θ T e i C, tfree T → pth C Θ → X W Θ T ∅ None e →
                    Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]})).
 
-    Lemma core W Θ T e i C : olt ozero n → tfree T → pth NN C Θ → Em κ cm n W Θ T ∅ None e →
+    Lemma core W Θ T e i C : olt ozero n → tfree T → pth C Θ → Em κ cm n W Θ T ∅ None e →
       MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W Θ T ∅ None e →
       (∀ W1, W ⊑ W1 → ∀ j v e', j ≠ i → tstep e (LSpawn v) e' →
-         ∃ Ξ', hnext NN C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
+         ∃ Ξ', hnext C (EvSolo i (LSpawn v) (PickChild j)) (hforget C (tag i Θ)) Ξ' ∧
            mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
       ∀ W1, W ⊑ W1 →
       MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 (hforget C (tag i Θ)) T (C, {[i := e]}).
     Proof.
       intros Hn0 HT Hp HE Hb Hsp W1 HW1.
-      pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp). pose proof (mcap_mwf _ _ Hcap) as Hw.
+      pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp). pose proof (mcap_mwf _ Hcap) as Hw.
       pose proof (Em_mono κ cm _ _ _ _ _ _ _ _ HW1 HE) as HE1.
       destruct (Hb W1 HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
       assert (mproj (hifc C (tag i Θ)) = Σ) as EΣ by exact (iface_sth C i Θ Σ ΘB Hs).
@@ -233,7 +233,7 @@ Section lf.
       { intros o en Ho Hn. rewrite hifc_hforget, hifc_tag by done. by apply mfiltC_lookup. }
       assert (∀ o sx fm, Θ !! o = Some (sx, fm) → mproj Θ !! o = Some sx) as Lp.
       { intros o sx fm H. by rewrite lookup_mproj, H. }
-      pose proof (ac_EP κ N n IH X HX) as acE.
+      pose proof (ac_EP κ n IH X HX) as acE.
       (** An offer of a stable thread without a link offer. *)
       assert (∀ a, act e = Some a → stable_t e → ¬ link_t e →
                 ∃ o, o ∈ dom Σ ∧ offered_p Σ (C, {[+ e +]}) o ∧ offered_t (mproj Θ) e o ∧
@@ -286,9 +286,9 @@ Section lf.
             exists o, S0, x0. split_and!; [done|done|].
             apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')).
             intros Hot'. apply Hno'. by rewrite <-(offered_one _ _ _ _ Hot Hot' Hl).
-        + simpl. exact (hready_one κ N n W1 W1 Θ T e i C HE1 Hready).
+        + simpl. exact (hready_one κ n W1 W1 Θ T e i C HE1 Hready).
       - (* P-Held *)
-        simpl. exact (hok_one κ N n W Θ T e i C HT Hp HE).
+        simpl. exact (hok_one κ n W Θ T e i C HT Hp HE).
       - (* Q-Tau *)
         intros ev q' Hst Hτ Hdisj. cbn [fst] in Hdisj. rewrite EΣf in Hdisj.
         destruct (istep_one _ _ _ _ _ Hst) as [(α & e' & -> & Hα & Hs' & ->)|[(c & e' & -> & Hs' & HcC & ->)|
@@ -307,7 +307,7 @@ Section lf.
           assert (EPos c ∉ dom Θ ∧ ENeg c ∉ dom Θ) as [Np Nn].
           { pose proof (sth_cfresh _ _ _ _ Hs c HcC HcΣ) as [A B]. by rewrite dom_mproj in A, B. }
           exists Wn, (hforget (C ∪ {[c]}) (tag i (mnew c S π m1 m2 Θ))). split_and!; [done| |].
-          * simpl. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new NN C i c S π m1 m2 Θ Np Nn).
+          * simpl. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new C i c S π m1 m2 Θ Np Nn).
           * eapply acE; [done| |apply hcup_refl|exact HS]. split_and!.
             -- exists Σ, (new_env c S π ΘB). rewrite mproj_mnew. by apply sth_new.
             -- destruct Hm12 as (Hp12 & F1 & F2). specialize (F1 ltac:(done)). specialize (F2 ltac:(done)).
@@ -350,14 +350,14 @@ Section lf.
           exists (hforget (C ∖ {[ech o1]}) (tag i (mren (csub o1 o2) (delete o1 (delete o2 Θ))))).
           split_and!; [apply wext_refl| |].
           * simpl. destruct g1 as [a1 m1], g2 as [a2 m2].
-            exact (tau_link_ftag NN C i Θ _ o1 o2 A1 A2 y a1 m1 a2 m2 _ Hdp Hne' Hc1 K1 K2 E1d P1 Hss L12 L21 Hkm).
+            exact (tau_link_ftag C i Θ _ o1 o2 A1 A2 y a1 m1 a2 m2 _ Hdp Hne' Hc1 K1 K2 E1d P1 Hss L12 L21 Hkm).
           * eapply acE; [done| |apply hcup_refl|exact HA']. split; [by exists Σ'', ΘB''|].
             destruct (decide (o2 = edual o1)) as [->|N2].
             -- assert (mren (csub o1 (edual o1)) (delete o1 (delete (edual o1) Θ)) = delete o1 (delete (edual o1) Θ)) as ->.
                { apply gren_id. intros o _. unfold csub. case_decide; [done|]. case_decide; [subst; by rewrite edual_edual|done]. }
                assert (delete o1 (delete (edual o1) Θ) ⊆ Θ) as Hsb by (etrans; apply delete_subseteq).
-               split; [exact (mcap_le _ _ _ Hsb Hcap)|exact (mdp_sub _ C _ _ _ (ltac:(set_solver) : C ∖ {[ech o1]} ⊆ C) Hsb Hdp)].
-            -- exact (link_pth NN Θ C o1 o2 _ _ Hcap Hdp Hne' N2 Hc1 Hkm K1 K2 Hss L12 L21).
+               split; [exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub C _ _ _ (ltac:(set_solver) : C ∖ {[ech o1]} ⊆ C) Hsb Hdp)].
+            -- exact (link_pth Θ C o1 o2 _ _ Hcap Hdp Hne' N2 Hc1 Hkm K1 K2 Hss L12 L21).
         + exfalso. unfold ev_tau in Hτ. simpl in Hτ. discriminate.
       - (* Q-Send *)
         intros i' o w q' Hst. destruct (istep_one_offer _ _ _ _ _ _ Hst) as (-> & e' & Hs' & Hsub & ->).
@@ -415,7 +415,7 @@ Section lf.
                { apply (Hsp' k eM.2); [by eapply elem_of_dom_2|unfold mctr; by rewrite lookup_fmap, Hk0|].
                  intros (S' & HS' & Hi'). apply Hid0. unfold mpen in HS'. rewrite lookup_fmap, Hk0 in HS'. by injection HS' as <-. }
                destruct eM as [? [[k'|] ?]]; simpl in *; [unfold flt; simpl; lia|done].
-          * apply (hnext_send_forget NN C i o w (tag i Θ) Ξ' Hc).
+          * apply (hnext_send_forget C i o w (tag i Θ) Ξ' Hc).
             { intros e0 he E0 _ _ _. apply lookup_tag_Some in E0 as (en & E0 & ->). destruct (Hcap e0 en E0) as (_ & A & B). done. }
             exists S0, x, fm.1, fm.2, m, U, S, (hlmax i ({[o]} ∪ fends w) (tag i Θ)), (hlmax i ({[o]} ∪ fends w) (tag i Θ)).
             split_and!.
@@ -458,13 +458,13 @@ Section lf.
                 simpl in F. case_guard; [|done]. simpl in F. injection F as <-. rewrite <-Fh. by case_decide.
               - rewrite lookup_mtick in E0'. destruct (ΘM !! edual e0) as [eM2|] eqn:EM2; [|done]. simpl in E0'. injection E0' as <-.
                 exists eM2. split; [by eapply lookup_weaken|done]. }
-            rewrite Tb. exact (proj1 (mpairi_live _ _ _ (Hdp e0 _ _ Hq EM' Eb) Hl)).
-          * intros e0 en _ _ E0. destruct (mcap_mtick _ _ (mcap_le _ _ _ SM Hcap) e0 en E0) as (_ & A & B). done.
-          * intros e0 en en' Hq _ E0 E0'. exact (mdp_mtick _ _ _ (mdp_sub _ C _ _ _ (reflexivity _) SM Hdp) e0 en en' Hq E0 E0').
+            rewrite Tb. exact (proj1 (mpairi_live _ _ (Hdp e0 _ _ Hq EM' Eb) Hl)).
+          * intros e0 en _ _ E0. destruct (mcap_mtick _ (mcap_le _ _ SM Hcap) e0 en E0) as (_ & A & B). done.
+          * intros e0 en en' Hq _ E0 E0'. exact (mdp_mtick _ _ (mdp_sub C _ _ _ (reflexivity _) SM Hdp) e0 en en' Hq E0 E0').
         + exact HV.
         + eapply acE; [done| |apply hcup_hforget, Hcup|exact HA]. split_and!; [by eexists _, _| |].
-          * unfold Θ''. destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).
-            apply mcap_insert; [apply mcap_mtick; exact (mcap_le _ _ _ Sr Hcap)|done|done|done].
+          * unfold Θ''. destruct (mcap_entry _ _ _ Hcap Ho) as (A & B & D).
+            apply mcap_insert; [apply mcap_mtick; exact (mcap_le _ _ Sr Hcap)|done|done|done].
           * unfold Θ''. intros k en en' Hk E1 E2. apply elem_of_difference in Hk as [Hk Nk].
             assert (k ≠ o) as Nko by (intros ->; done).
             assert (edual k ≠ o) as Nko' by (intros E; apply Hc; by rewrite <-E, ech_edual).
@@ -510,11 +510,11 @@ Section lf.
           apply hcup_hforget. unfold Θu. rewrite tag_union, tag_insert. apply hcup_union, hcup_insert, hcup_tick, Hw.
         + split_and!; [by eexists _, _| |].
           * apply mcap_union.
-            -- unfold Θu. destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).
+            -- unfold Θu. destruct (mcap_entry _ _ _ Hcap Ho) as (A & B & D).
                apply mcap_insert; [by apply mcap_mtick|done|done|done].
             -- intros k en Hk. pose proof (Hwin k en Hk) as A. pose proof (Htin k en Hk) as B.
                split_and!; [|done|done]. destruct en as [? [[?|] [[?|] ?]]]; simpl in *; try done; try by eexists; by destruct B.
-          * unfold Θu. apply (rcv_mdp NN Θ Ψin C o v Hdp Hc HoΘ Hd HinC (mrecv_ftag _ _ _ _ _ _ _ HinC Hmr)).
+          * unfold Θu. apply (rcv_mdp Θ Ψin C o v Hdp Hc HoΘ Hd HinC (mrecv_ftag _ _ _ _ _ _ HinC Hmr)).
             intros c Hc'. apply elem_of_union in Hc' as [?|Hc']; [by left|right].
             unfold ifc_closed in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
             rewrite dom_mproj in Hk. eauto.
@@ -538,8 +538,8 @@ Section lf.
           * apply holds_tag. split; [by eapply elem_of_dom_2|done].
           * eapply hpay_fspare; [|exact Hfs]. unfold mctr. rewrite dom_fmap_L. clear; set_solver.
         + eapply acE; [done| |apply hcup_hforget, Hcup|exact HA]. split_and!; [by eexists _, _| |].
-          * apply mcap_mtick. exact (mcap_le _ _ _ (delete_subseteq _ _) Hcap).
-          * apply mdp_mtick. exact (mdp_sub _ _ _ _ _ (reflexivity _) (delete_subseteq _ _) Hdp).
+          * apply mcap_mtick. exact (mcap_le _ _ (delete_subseteq _ _) Hcap).
+          * apply mdp_mtick. exact (mdp_sub _ _ _ _ (reflexivity _) (delete_subseteq _ _) Hdp).
       - (* Q-Select *)
         intros i' o b q' Hst. destruct (istep_one_offer _ _ _ _ _ _ Hst) as (-> & e' & Hs' & Hsub & ->).
         destruct (H8 _ _ _ Hs') as (S0 & x & fm & S1 & S2 & Ho & Hu & Hact & HA).
@@ -600,7 +600,7 @@ Section lf.
           rewrite !lookup_tag, L1, L2. destruct fm1, fm2. split_and!; done.
         + rewrite <-!tag_delete. eapply acE; [done| |apply hcup_refl|exact HA].
           assert (delete o1 (delete o2 Θ) ⊆ Θ) as Hsb by (etrans; apply delete_subseteq).
-          split_and!; [by eexists _, _|exact (mcap_le _ _ _ Hsb Hcap)|exact (mdp_sub _ _ _ _ _ (reflexivity _) Hsb Hdp)].
+          split_and!; [by eexists _, _|exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub _ _ _ _ (reflexivity _) Hsb Hdp)].
     Qed.
   End core.
 End lf.

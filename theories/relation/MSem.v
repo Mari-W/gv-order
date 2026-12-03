@@ -146,7 +146,7 @@ Section mcle.
 End mcle.
 
 Section counters.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 
@@ -266,7 +266,7 @@ End threal.
 
 (** ** Groundings *)
 
-Fixpoint GrelM (κ : ctable) (N : fuel) (n : Ix) (W : world) (Ψ : menv) (Δ : lenv) (γ : nat → expr)
+Fixpoint GrelM (κ : ctable) (N : mode) (n : Ix) (W : world) (Ψ : menv) (Δ : lenv) (γ : nat → expr)
     : Prop :=
   match Δ with
   | [] => Ψ = ∅
@@ -291,7 +291,7 @@ Lemma kabove_empty c : cabove c (mpen ∅) (mctr ∅).
 Proof. intros o f. unfold mctr. by rewrite fmap_empty, lookup_empty. Qed.
 
 Section ground.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
   Local Abbreviation G := (GrelM κ N).
@@ -480,7 +480,7 @@ Proof. intros Ha Hi Ht. eapply threal_mcle; [by eapply threal_age|by apply mcle_
 (** ** The future of a term, covered *)
 
 Section mcover.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
 
   Lemma Em_cover n : ∀ W Ψ T F F' d e,
     fcover W F' F → Em κ cm n W Ψ T F d e → Em κ cm n W Ψ T F' d e.
@@ -553,13 +553,13 @@ Qed.
 
 (** ** The judgment *)
 
-Definition msem (κ : ctable) (N : fuel) (W : world) (Θ : tenv) (Δ : lenv) (F : gset point)
+Definition msem (κ : ctable) (N : mode) (W : world) (Θ : tenv) (Δ : lenv) (F : gset point)
     (t : expr) (T : ty) (c : fuel) : Prop :=
   ∀ n W' ΨΘ Ψγ γ, W ⊑ W' → threal Θ ΨΘ → ΨΘ ##ₘ Ψγ → GrelM κ N n W' Ψγ Δ γ →
     Em κ (Some N) n W' (ΨΘ ∪ Ψγ) T F c (subst γ t).
 
 Section rules.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

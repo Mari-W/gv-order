@@ -17,8 +17,8 @@ Notation functional_choice := lockfree.FairRun.functional_choice.
 (** ** Closed programs *)
 
 Lemma lf_main_typed N W t T c :
-  sworld_wf W ∧ swf W → tfree T → typed W (Some N) ∅ hc_empty [] (∅, None) t T c →
-  ∅ ⊩^N,(khalf (Some N)) _ W (∅, {[+ t +]}) : T.
+  sworld_wf W ∧ swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
+  ∅ ⊩^(khalf (Some N)) _ W (∅, {[+ t +]}) : T.
 Proof.
   intros HS Hp Ht.
   apply (p_term_half (Some N) W ∅ ∅ ∅ t T c); [done| | | | | | |done].
@@ -30,10 +30,10 @@ Proof.
   - set_solver.
 Qed.
 
-Lemma lf_main (EM : excluded_middle) (FC : functional_choice) N W t T c :
-  sworld_wf W ∧ swf W → tfree T → typed W (Some N) ∅ hc_empty [] (∅, None) t T c →
+Lemma lf_main (EM : excluded_middle) (FC : functional_choice) W t T c :
+  sworld_wf W ∧ swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
   lock_free (∅, {[+ t +]}).
-Proof. intros HS Hp Ht. eapply (lf_soundness N _ _ _ T EM FC), lf_main_typed; eauto. Qed.
+Proof. intros HS Hp Ht. eapply (lf_soundness _ _ _ T EM FC), (lf_main_typed 0); eauto. Qed.
 
 (** ** Rules of the merged judgment with weakening built in *)
 
@@ -53,21 +53,21 @@ Proof. intros H. by apply e_unit, spare_unl. Qed.
 Lemma tpair_ncap N m : fle m N → tpair (m, N) (ncap N m, N).
 Proof. intros H. destruct N as [k|]; [by apply tpair_at, tsum_ncap|split; apply fle_inf]. Qed.
 
-Lemma tfin_le N m : fle m N → tfin N (m, N).
+Lemma tfin_le N m : fle m N → tfin (fmode N) (m, N).
 Proof.
   intros H. destruct N as [k|]; [|apply tfin_none]. apply tfin_fin. simpl.
   destruct m; [by eexists|simpl in H; contradiction].
 Qed.
 
-Lemma tfin_ncap N m : tfin N (ncap N m, N).
+Lemma tfin_ncap N m : tfin (fmode N) (ncap N m, N).
 Proof. destruct N as [k|]; [|apply tfin_none]. apply tfin_fin. destruct m; simpl; by eexists. Qed.
 
 Lemma e_new' W N Γ Δ F (L : fact → Prop) S :
   (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → scontr S →
-  typed W N ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
+  typed W (fmode N) ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
     (TProd (TSess S (pvar 0) (fhalf N) (fhalf N, N)) (TSess (dual S) (pvar 0)‾ (ncap N (fhalf N)) (ncap N (fhalf N), N)))) (Some 0).
 Proof.
-  intros H HL HS. apply (e_new W N Γ Δ F _ S (fhalf N, N) (ncap N (fhalf N), N));
+  intros H HL HS. apply (e_new W (fmode N) Γ Δ F _ S (fhalf N, N) (ncap N (fhalf N), N));
     [by apply spare_unl|by apply gen_new_ok, wf_new_gen|apply tpair_ncap, fhalf_le
     |apply tfin_le, fhalf_le|apply tfin_ncap|done].
 Qed.
@@ -77,13 +77,13 @@ Qed.
 Lemma e_new_at' W N (Θ : tenv) Γ Δ F (y : nat) κ S0 x a m S :
   Θ = ∅ → fle m.1 N → Δ !! y = Some (Some (TSess S0 x a m)) → (∀ z o, z ≠ y → Δ !! z = Some o → spare o) →
   scontr S →
-  typed W N Θ Γ Δ F (Pair (Var y) ENew)
+  typed W (fmode N) Θ Γ Δ F (Pair (Var y) ENew)
     (TProd (TSess S0 x a m) (TProd (TSess S (x·κ) m.1 (m.1, N)) (TSess (dual S) (x·κ)‾ (ncap N m.1) (ncap N m.1, N)))) (Some 0).
 Proof.
   intros -> Hm Hy Hs HS. rewrite <-(fadd_0_r (Some 0)).
   eapply (e_pair _ _ ∅ ∅ ∅ ∅); [apply tsplit_empty|apply (lsplit_only y), Hs| |intros o; by rewrite lookup_empty|apply lage_0| |apply tage_0].
   - eapply e_var'; [exact Hy|exact Hs].
-  - apply (e_new_fld W N Γ _ _ x κ S (m.1, N) (ncap N m.1, N)); [by apply lenv_unl_only|by apply tpair_ncap|by apply tfin_le|apply tfin_ncap|done].
+  - apply (e_new_fld W (fmode N) Γ _ _ x κ S (m.1, N) (ncap N m.1, N)); [by apply lenv_unl_only|by apply tpair_ncap|by apply tfin_le|apply tfin_ncap|done].
 Qed.
 
 (** E-New at any tickets and bounds m1, m2 with m1 + m2 within both

@@ -1,7 +1,7 @@
 (** * No τ-divergence from the soup (stage S8, proposal §2.12, Q12)
 
       soup_no_free_divergence :
-        (∀ n, a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧) → no_free_divergence (erase (s_q a))
+        (∀ n, a ∈ S^{W} _ n⟦∅ ⊢ T⟧) → no_free_divergence (erase (s_q a))
 
     The free steps of κ_L cost nothing, so the live relation reads them
     inside the least fixpoint of one level. A thread in E at a
@@ -177,11 +177,11 @@ Qed.
 
 (** ** No divergence by free steps *)
 
-Theorem soup_no_free_divergence N W T a :
-  (∀ n, a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧) → no_free_divergence (erase (s_q a)).
+Theorem soup_no_free_divergence W T a :
+  (∀ n, a ∈ S^{W} _ n⟦∅ ⊢ T⟧) → no_free_divergence (erase (s_q a)).
 Proof.
   intros Hs p Hp. destruct (pred_star_lift _ _ Hp) as (q' & Hq' & <-).
-  destruct (lfsoup_isteps N W T (s_q a) q' (λ n, ex_intro _ a (conj eq_refl (Hs n))) Hq' ozero)
+  destruct (lfsoup_isteps W T (s_q a) q' (λ n, ex_intro _ a (conj eq_refl (Hs n))) Hq' ozero)
     as (a' & <- & Hsa').
   apply (padmin_acc (cmset (soup (s_q a').2))); [|done].
   apply mstep_acc. intros x Hx. unfold cmset in Hx. apply elem_of_gmultiset_map in Hx as (e & -> & He).

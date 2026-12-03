@@ -500,7 +500,7 @@ Proof. destruct fwd_config_typed as [W H]. exact (soundness W fwd_config TUnit H
     bound and no type type the ring ([ring_rejected]). *)
 
 Section inv_recv.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   Lemma inv_recv Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (ERecv e) T c →

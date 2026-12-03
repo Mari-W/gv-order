@@ -19,7 +19,7 @@ Lemma fle_force_after i c0 c :
 Proof. destruct c0, c; simpl; lia. Qed.
 
 Section mrules.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

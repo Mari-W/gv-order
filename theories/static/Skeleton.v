@@ -227,7 +227,7 @@ Qed.
 
 (** ** The skeleton judgment *)
 
-Inductive sktyped (N : fuel) : lenv → expr → ty → fuel → Prop :=
+Inductive sktyped (N : mode) : lenv → expr → ty → fuel → Prop :=
   | sk_unit Δ : lenv_unl Δ → sktyped N Δ EUnit TUnit (Some 0)
   | sk_var Δ x T : lenv_only Δ x T → sktyped N Δ (Var x) T (Some 0)
   | sk_chan Δ o S a m : lenv_unl Δ → sktyped N Δ (Chan o) (TSess S pd a m) (Some 0)
@@ -434,7 +434,7 @@ Qed.
 (** ** Inversion of the skeleton judgment *)
 
 Section sk_inversion.
-  Context (N : fuel).
+  Context (N : mode).
 
   Lemma sk_var_inv Δ i T c : sktyped N Δ (Var i) T c →
     ∃ T0, Δ !! i = Some (Some T0) ∧ skle T0 T.

@@ -185,21 +185,21 @@ Qed.
 (** ** The surface judgments *)
 
 Definition ssyn (W : sworld) (N : fuel) Θ Γ Δ F (u : sexpr) (T : ty) (c : fuel) : Prop :=
-  ∃ t, t ∈ elabs N u ∧ syn W N Θ Γ Δ F t T c.
+  ∃ t, t ∈ elabs N u ∧ syn W (fmode N) Θ Γ Δ F t T c.
 
 Definition schk (W : sworld) (N : fuel) Θ Γ Δ F (u : sexpr) (T : ty) (c : fuel) : Prop :=
-  ∃ t, t ∈ elabs N u ∧ chk W N Θ Γ Δ F t T c.
+  ∃ t, t ∈ elabs N u ∧ chk W (fmode N) Θ Γ Δ F t T c.
 
 Theorem ssyn_sound W N Θ Γ Δ F u T c :
-  ssyn W N Θ Γ Δ F u T c → typed W N Θ Γ Δ F (serase u) T c.
+  ssyn W N Θ Γ Δ F u T c → typed W (fmode N) Θ Γ Δ F (serase u) T c.
 Proof.
-  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj1 (algo_sound W N)).
+  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj1 (algo_sound W (fmode N))).
 Qed.
 
 Theorem schk_sound W N Θ Γ Δ F u T c :
-  schk W N Θ Γ Δ F u T c → typed W N Θ Γ Δ F (serase u) T c.
+  schk W N Θ Γ Δ F u T c → typed W (fmode N) Θ Γ Δ F (serase u) T c.
 Proof.
-  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj2 (algo_sound W N)).
+  intros (t & Ht & Hs). rewrite <-(elabs_erase N u t Ht). by apply (proj2 (algo_sound W (fmode N))).
 Qed.
 
 (** ** Decidability *)
@@ -211,44 +211,44 @@ Section dec.
   Fixpoint find_syn (l : list aexpr) Θ Γ Δ F : option (ty * fuel) :=
     match l with
     | [] => None
-    | t :: l' => match (alg W N t).1 Θ Γ Δ F with Some Tc => Some Tc | None => find_syn l' Θ Γ Δ F end
+    | t :: l' => match (alg W (fmode N) t).1 Θ Γ Δ F with Some Tc => Some Tc | None => find_syn l' Θ Γ Δ F end
     end.
 
   Fixpoint find_chk (l : list aexpr) Θ Γ Δ F T : option fuel :=
     match l with
     | [] => None
-    | t :: l' => match (alg W N t).2 Θ Γ Δ F T with Some c => Some c | None => find_chk l' Θ Γ Δ F T end
+    | t :: l' => match (alg W (fmode N) t).2 Θ Γ Δ F T with Some c => Some c | None => find_chk l' Θ Γ Δ F T end
     end.
 
   Lemma find_syn_spec l Θ Γ Δ F :
-    (∀ Tc, find_syn l Θ Γ Δ F = Some Tc → ∃ t, t ∈ l ∧ syn W N Θ Γ Δ F t Tc.1 Tc.2) ∧
-    (find_syn l Θ Γ Δ F = None → ∀ t T c, t ∈ l → ¬ syn W N Θ Γ Δ F t T c).
+    (∀ Tc, find_syn l Θ Γ Δ F = Some Tc → ∃ t, t ∈ l ∧ syn W (fmode N) Θ Γ Δ F t Tc.1 Tc.2) ∧
+    (find_syn l Θ Γ Δ F = None → ∀ t T c, t ∈ l → ¬ syn W (fmode N) Θ Γ Δ F t T c).
   Proof.
     induction l as [|t l IH]; simpl.
     - split; [done|]. intros _ t T c Ht. by apply elem_of_nil in Ht.
-    - destruct ((alg W N t).1 Θ Γ Δ F) as [[T c]|] eqn:E.
+    - destruct ((alg W (fmode N) t).1 Θ Γ Δ F) as [[T c]|] eqn:E.
       + split; [|done]. intros Tc [= <-]. exists t. split; [apply list_elem_of_here|].
-        by apply (proj1 (alg_sound W N t)).
+        by apply (proj1 (alg_sound W (fmode N) t)).
       + destruct IH as [IH1 IH2]. split.
         * intros Tc HTc. destruct (IH1 Tc HTc) as (t' & Ht' & Hs). exists t'. split; [by right|done].
         * intros Hn t' T c Ht' Hs. apply elem_of_cons in Ht' as [->|Ht'].
-          -- apply (proj1 (alg_complete W N)) in Hs. congruence.
+          -- apply (proj1 (alg_complete W (fmode N))) in Hs. congruence.
           -- by eapply IH2.
   Qed.
 
   Lemma find_chk_spec l Θ Γ Δ F T :
-    (∀ c, find_chk l Θ Γ Δ F T = Some c → ∃ t, t ∈ l ∧ chk W N Θ Γ Δ F t T c) ∧
-    (find_chk l Θ Γ Δ F T = None → ∀ t c, t ∈ l → ¬ chk W N Θ Γ Δ F t T c).
+    (∀ c, find_chk l Θ Γ Δ F T = Some c → ∃ t, t ∈ l ∧ chk W (fmode N) Θ Γ Δ F t T c) ∧
+    (find_chk l Θ Γ Δ F T = None → ∀ t c, t ∈ l → ¬ chk W (fmode N) Θ Γ Δ F t T c).
   Proof.
     induction l as [|t l IH]; simpl.
     - split; [done|]. intros _ t c Ht. by apply elem_of_nil in Ht.
-    - destruct ((alg W N t).2 Θ Γ Δ F T) as [c|] eqn:E.
+    - destruct ((alg W (fmode N) t).2 Θ Γ Δ F T) as [c|] eqn:E.
       + split; [|done]. intros c' [= <-]. exists t. split; [apply list_elem_of_here|].
-        by apply (proj2 (alg_sound W N t)).
+        by apply (proj2 (alg_sound W (fmode N) t)).
       + destruct IH as [IH1 IH2]. split.
         * intros c' Hc. destruct (IH1 c' Hc) as (t' & Ht' & Hs). exists t'. split; [by right|done].
         * intros Hn t' c Ht' Hs. apply elem_of_cons in Ht' as [->|Ht'].
-          -- apply (proj2 (alg_complete W N)) in Hs. congruence.
+          -- apply (proj2 (alg_complete W (fmode N))) in Hs. congruence.
           -- by eapply IH2.
   Qed.
 
@@ -271,11 +271,11 @@ Section dec.
   (** A surface term has finitely many typings, the results of [alg] on
       its elaborations. *)
   Theorem ssyn_all Θ Γ Δ F u T c :
-    ssyn W N Θ Γ Δ F u T c ↔ ∃ t, t ∈ elabs N u ∧ (alg W N t).1 Θ Γ Δ F = Some (T, c).
+    ssyn W N Θ Γ Δ F u T c ↔ ∃ t, t ∈ elabs N u ∧ (alg W (fmode N) t).1 Θ Γ Δ F = Some (T, c).
   Proof.
     split.
-    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_complete W N)).
-    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_sound W N t)).
+    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_complete W (fmode N))).
+    - intros (t & Ht & Hs). exists t. split; [done|]. by apply (proj1 (alg_sound W (fmode N) t)).
   Qed.
 End dec.
 
@@ -317,7 +317,7 @@ Proof. induction t; simpl; try destruct xs; try destruct ss; simpl; congruence. 
 
 (** Every [new] of t takes tickets within both bounds, finite in the
     lock-free mode. *)
-Fixpoint tk_ok (N : fuel) (t : aexpr) : Prop :=
+Fixpoint tk_ok (N : mode) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
   | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
@@ -335,7 +335,7 @@ Proof. apply syn_chk_mut; intros; simpl; try done; split_and!; done. Qed.
 Lemma tk_cands_strip N m1 m2 : (m1, m2) ∈ tk_cands N (strip_tk N m1 m2).
 Proof. unfold strip_tk. case_decide; [done|apply list_elem_of_here]. Qed.
 
-Lemma elabs_strip N t : tk_ok N t → t ∈ elabs N (strip N t).
+Lemma elabs_strip N t : tk_ok (fmode N) t → t ∈ elabs N (strip N t).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
                  |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|xs ss t IH|T c t IH
@@ -352,15 +352,15 @@ Proof.
 Qed.
 
 Theorem ssyn_strip W N Θ Γ Δ F t T c :
-  syn W N Θ Γ Δ F t T c → ssyn W N Θ Γ Δ F (strip N t) T c.
+  syn W (fmode N) Θ Γ Δ F t T c → ssyn W N Θ Γ Δ F (strip N t) T c.
 Proof.
-  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj1 (syn_chk_tk_ok W N)).
+  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj1 (syn_chk_tk_ok W (fmode N))).
 Qed.
 
 Theorem schk_strip W N Θ Γ Δ F t T c :
-  chk W N Θ Γ Δ F t T c → schk W N Θ Γ Δ F (strip N t) T c.
+  chk W (fmode N) Θ Γ Δ F t T c → schk W N Θ Γ Δ F (strip N t) T c.
 Proof.
-  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj2 (syn_chk_tk_ok W N)).
+  intros H. exists t. split; [|done]. apply elabs_strip. by eapply (proj2 (syn_chk_tk_ok W (fmode N))).
 Qed.
 
 (** No [new] carries tickets. *)
@@ -411,7 +411,7 @@ Qed.
     candidates ([tk_cands_at]). *)
 Theorem styped_iff W n Θ Γ Δ F e T c :
   tenv_contr Θ → lenv_contr Δ →
-  (∃ t, erase t = e ∧ tk_in (Some n) t ∧ syn W (Some n) Θ Γ Δ F t T c) ↔
+  (∃ t, erase t = e ∧ tk_in (Some n) t ∧ syn W (Some tt) Θ Γ Δ F t T c) ↔
   ∃ u, serase u = e ∧ tk_free u ∧ ssyn W (Some n) Θ Γ Δ F u T c.
 Proof.
   intros HΘ HΔ. split.
@@ -423,10 +423,10 @@ Qed.
 (** At any bound, with tickets kept where N = ∞ meets finite tickets. *)
 Theorem styped_iff_any W N Θ Γ Δ F e T c :
   tenv_contr Θ → lenv_contr Δ →
-  typed W N Θ Γ Δ F e T c ↔ ∃ u, serase u = e ∧ ssyn W N Θ Γ Δ F u T c.
+  typed W (fmode N) Θ Γ Δ F e T c ↔ ∃ u, serase u = e ∧ ssyn W N Θ Γ Δ F u T c.
 Proof.
   intros HΘ HΔ. split.
-  - intros H. destruct (algo_complete_at W N _ _ _ _ _ _ _ H HΘ HΔ) as (t & <- & Ht).
+  - intros H. destruct (algo_complete_at W (fmode N) _ _ _ _ _ _ _ H HΘ HΔ) as (t & <- & Ht).
     exists (strip N t). split; [apply serase_strip|by apply ssyn_strip].
   - intros (u & <- & Hs). by apply ssyn_sound.
 Qed.

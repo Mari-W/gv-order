@@ -7,7 +7,7 @@
 From GV Require Export relation.MSub relation.MBind compat.Redex.
 
 Section mredex.
-  Context (κ : ctable) (cm : option fuel).
+  Context (κ : ctable) (cm : option mode).
   Local Abbreviation V := (Vm κ cm).
   Local Abbreviation E := (Em κ cm).
 
@@ -178,7 +178,7 @@ Qed.
 (** ** Session operators, creations and force at mode Some N *)
 
 Section mredex_some.
-  Context (κ : ctable) (N : fuel).
+  Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
 

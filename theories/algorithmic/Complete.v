@@ -17,7 +17,7 @@
 From GV Require Export algorithmic.Sound.
 
 Section complete.
-  Context (W : sworld) (N : fuel).
+  Context (W : sworld) (N : mode).
 
   (** Synthesis followed by subtyping is checking, for every form that
       synthesizes. *)

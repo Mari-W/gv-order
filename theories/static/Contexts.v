@@ -452,17 +452,17 @@ Qed.
 
 (** ** The mode of a judgment
 
-    One judgment for every bound N. At N = ∞ ([None], the deadlock-free
+    One judgment for both modes μ. At μ = [None] (the deadlock-free
     and live judgment) E-New asks (acyc-new) and the process rules ask
-    the world acyclic. At a finite N (the lock-free judgment) E-New asks
+    the world acyclic. At μ = [Some tt] (the lock-free judgment) E-New asks
     in addition C well-founded on the tree of ρ with a partner relation,
     which is (gen-new) ([gen_new_iff]), and the process rules ask the
     world well-founded. *)
-Definition new_ok (N : fuel) (W : sworld) (Γ : hctx) (C : bcs) : Prop :=
-  acyc_new W Γ C ∧ (N ≠ None → well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr).
+Definition new_ok (μ : mode) (W : sworld) (Γ : hctx) (C : bcs) : Prop :=
+  acyc_new W Γ C ∧ (μ ≠ None → well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr).
 
-Definition wok (N : fuel) (W : sworld) : Prop :=
-  match N with None => sacyc W | Some _ => swf W end.
+Definition wok (μ : mode) (W : sworld) : Prop :=
+  match μ with None => sacyc W | Some _ => swf W end.
 
 Lemma new_ok_acyc N W Γ C : new_ok N W Γ C → acyc_new W Γ C.
 Proof. by intros [H _]. Qed.
@@ -608,8 +608,8 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
     At N = ∞ a box body and a force see only session types with the
     annotations of N = ∞, because a derivation at N = ∞ never meets
     another one. *)
-Definition sinsts (N : fuel) (ss : list sty) : Prop :=
-  (Forall contractive ss ∧ Forall sscoped ss) ∧ (N = None → Forall (λ s, sty_df s = s) ss).
+Definition sinsts (μ : mode) (ss : list sty) : Prop :=
+  (Forall contractive ss ∧ Forall sscoped ss) ∧ (μ = None → Forall (λ s, sty_df s = s) ss).
 
 (** ** The annotations of N = ∞ on contexts *)
 

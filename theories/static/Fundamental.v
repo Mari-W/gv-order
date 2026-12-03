@@ -398,7 +398,7 @@ Qed.
 (** The worlds a derivation at N is read at. At N = ∞ the world is
     strict. At a finite N it may also be ranked, where a creation takes
     excluded middle ([Erel_new]). *)
-Definition wfit (N : fuel) (W : world) : Prop :=
+Definition wfit (N : mode) (W : world) : Prop :=
   wstrict W ∨ (wranked W ∧ is_Some N ∧ excluded_middle).
 
 Lemma wfit_mono N W W' : W ⊑ W' → wfit N W → wfit N W'.
@@ -653,7 +653,7 @@ Section fund.
       intros W2 xs ss F' HW2 Hxs Hss Hsc HC Hub'.
       assert (∀ a, pt_inst (pclose xs m σ) (pshift m a) = σ a) as Hτ by (by apply pclose_shift).
       assert (sinsts N (sty_df <$> ss)) as Hss'
-        by (apply sinsts_inf, (sinsts_df (Some 0)); split; [done|discriminate]).
+        by (apply sinsts_inf, (sinsts_df (Some tt)); split; [done|discriminate]).
       assert (hsat W2 (pclose xs m σ) (hc_open m C Γ)) as Hs'.
       { apply hsat_open; [exact Hxs|exact (hsat_mono _ _ _ _ HW2 Hs)|exact HC]. }
       assert (rest_ok W2 (sf_pinst (pclose xs m σ) (∅, Some (rest_of ub))) F') as Hr'.
@@ -839,14 +839,14 @@ Qed.
 (** A derivation of the lock-free judgment at a finite N, read directly
     at any world. At a ranked world its creations take (gen-new) and
     excluded middle. The lock-free threads use this theorem. *)
-Theorem live_fundamental_ranked (EM : excluded_middle) W R N Θ Δ F t T c :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _{W,Some N} t : T ▷ c → wmodels R W →
+Theorem live_fundamental_ranked (EM : excluded_middle) W R Θ Δ F t T c :
+  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _{W,Some tt} t : T ▷ c → wmodels R W →
   tenv_df Θ ; lenv_df Δ ⊫^F _ R t : ty_df T.
 Proof.
   intros HW Ht HR ρ Hr.
-  assert (wfit (Some N) R) as HK.
+  assert (wfit (Some tt) R) as HK.
   { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
-  pose proof (typed_sem_live W (Some N) _ hc_empty _ F t _ _ HW Ht R pvar ρ HR HK
+  pose proof (typed_sem_live W (Some tt) _ hc_empty _ F t _ _ HW Ht R pvar ρ HR HK
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   apply sem_later_empty, sem_later_df, sem_later_empty, H.

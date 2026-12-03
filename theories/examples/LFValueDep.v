@@ -1,6 +1,6 @@
 (** * A protocol that depends on a value, accepted by P_Ξ
 
-      vd_P         : ∀ n, Pm live (Some (Some 2)) n vd_R vd_Ξ0 TUnit vd_q0
+      vd_P         : ∀ n, Pm live (Some (Some tt)) n vd_R vd_Ξ0 TUnit vd_q0
       vd_prefix    : vd_q0 is reached from the program A by new, β and
                      spawn ([vd_prefix])
 
@@ -546,8 +546,8 @@ Definition recv_off (i : nat) (o : cend) (L : list (cend * centry)) : option (li
 Lemma fends_bv b : fends (bv b) = ∅.
 Proof. by destruct b. Qed.
 
-Lemma hnext_send N C i j o v L L' : fends v = ∅ → send_target i j o L = Some L' →
-  hnext N C (EvSync i j (SSend o v)) (Ξl L) (Ξl L').
+Lemma hnext_send C i j o v L L' : fends v = ∅ → send_target i j o L = Some L' →
+  hnext C (EvSync i j (SSend o v)) (Ξl L) (Ξl L').
 Proof.
   intros Hv. unfold send_target. destruct (alookup o L) as [[i1 [[k x] [a m]]]|] eqn:E1; try done.
   destruct (alookup (edual o) L) as [[j1 [[k' x'] [a' m']]]|] eqn:E2; try done.
@@ -569,8 +569,8 @@ Proof.
   - by rewrite !Ξl_cons.
 Qed.
 
-Lemma hnext_close N C i j o L L' : close_target i j o L = Some L' →
-  hnext N C (EvSync i j (SClose o)) (Ξl L) (Ξl L').
+Lemma hnext_close C i j o L L' : close_target i j o L = Some L' →
+  hnext C (EvSync i j (SClose o)) (Ξl L) (Ξl L').
 Proof.
   unfold close_target. destruct (alookup o L) as [[i1 c1]|] eqn:E1; try done.
   destruct (alookup (edual o) L) as [[j1 c2]|] eqn:E2; try done.
@@ -587,8 +587,8 @@ Proof.
   - by rewrite !Ξl_delete.
 Qed.
 
-Lemma hnext_close_off N C i o L L' : close_off i o L = Some L' →
-  hnext N C (EvOffer i (SClose o)) (Ξl L) (Ξl L').
+Lemma hnext_close_off C i o L L' : close_off i o L = Some L' →
+  hnext C (EvOffer i (SClose o)) (Ξl L) (Ξl L').
 Proof.
   unfold close_off. destruct (alookup o L) as [[i1 c1]|] eqn:E1; try done.
   destruct ((i1 =? i) && credok i (o :: []) L) eqn:Hb; [|done].
@@ -738,11 +738,10 @@ Proof.
 Qed.
 
 Section steps.
-  Context (N : nat).
 
   (** The τ steps of a state. *)
   Lemma step_next s ev q' : trans_ok s = true → istep (qof s) ev q' → ev_tau ev →
-    ∃ s', q' = qof s' ∧ s' ∈ vd_reach ∧ meas s' < meas s ∧ hnext (Some N) (qof s).1 ev (vd_Ξ s) (vd_Ξ s').
+    ∃ s', q' = qof s' ∧ s' ∈ vd_reach ∧ meas s' < meas s ∧ hnext (qof s).1 ev (vd_Ξ s) (vd_Ξ s').
   Proof.
     intros Ht Hst Hτ.
     destruct (q_step s ev q' Hst) as [(i & Hi & -> & Hl & ->)|[(i & j & o & v & f' & Hi & Hj & Hij & -> & Hl & Hf & ->)
@@ -768,7 +767,7 @@ Section steps.
       exists (bump j (bump i s)). split_and!; [|done|done|].
       + unfold qof. rewrite Hcl. f_equal. rewrite <-(tm_bump_ne (bump j s) i j) by done.
         rewrite (bump_comm i j) by done. by rewrite Mof_bump.
-      + unfold vd_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_send _ _ _ _ _ _ _ _ (lab_send_fends _ _ _ _ Hl) ET).
+      + unfold vd_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_send _ _ _ _ _ _ _ (lab_send_fends _ _ _ _ Hl) ET).
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H.
       rewrite bool_decide_true in H by (by apply elem_of_list_to_set in Ho).
       rewrite forallb_forall in H. specialize (H j (idx_in j Hj)). simpl in H.
@@ -777,7 +776,7 @@ Section steps.
       apply andb_true_iff in H as [Hr Hm]. apply bool_decide_eq_true in Hr. apply Nat.ltb_lt in Hm.
       destruct (close_target i j o (vd_xl s)) as [L'|] eqn:ET; [|done].
       exists (bump j (bump i s)). split_and!; [unfold qof; by rewrite (cldiff_eq _ _ _ Hcl)|done|done|].
-      unfold vd_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_close _ _ _ _ _ _ _ ET).
+      unfold vd_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_close _ _ _ _ _ _ ET).
     - done.
   Qed.
 End steps.
@@ -825,7 +824,7 @@ Proof.
   - rewrite mproj_empty. intros o. rewrite dom_empty_L. set_solver.
 Qed.
 
-Definition hok_b (N : nat) (s : stt) : bool :=
+Definition hok_b (s : stt) : bool :=
   let L := vd_xl s in
   forallb (λ p, (p.2.1 <=? 1) && bool_decide (is_Some (lab s p.2.1))) L &&
   forallb (λ c, bool_decide (EPos c ∈ L.*1) && bool_decide (ENeg c ∈ L.*1)) (cl s) &&
@@ -873,7 +872,7 @@ Proof.
   rewrite Hσ, H2 in Ho. apply elem_of_singleton in Ho as ->. done.
 Qed.
 
-Lemma hok_sound N s : hok_b N s = true → hok (Some N) TUnit (qof s) (vd_Ξ s).
+Lemma hok_sound s : hok_b s = true → hok TUnit (qof s) (vd_Ξ s).
 Proof.
   intros Hall. unfold hok_b in Hall.
   apply andb_true_iff in Hall as [H Hfit]. apply andb_true_iff in H as [H Hred]. apply andb_true_iff in H as [H Hts].
@@ -929,7 +928,7 @@ Proof.
     exists (tm s c.1), α0, (tm (bump c.1 s) c.1). split; [by apply Mof_tm|]. by apply T_can.
 Qed.
 
-Lemma hok_ifcb N s : hok_b N s = true → ifcb s = true.
+Lemma hok_ifcb s : hok_b s = true → ifcb s = true.
 Proof. unfold hok_b. intros H. by repeat (apply andb_true_iff in H as [H ?]). Qed.
 
 (** ** The ranked world, with u ≺ π‾ and u⁺ ≺ π‾ *)
@@ -1068,10 +1067,8 @@ Qed.
 
 (** ** The check of every reachable state *)
 
-Definition vd_N : nat := 2.
-
 Definition vd_ok (s : stt) : bool :=
-  hok_b vd_N s && hready_b s && trans_ok s && (is_end s || prog_b s).
+  hok_b s && hready_b s && trans_ok s && (is_end s || prog_b s).
 
 Lemma vd_all_ok : forallb vd_ok vd_reach = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -1083,7 +1080,7 @@ Lemma reach_ifcb s : s ∈ vd_reach → ifcb s = true.
 Proof.
   intros Hs. pose proof (vd_ok_at s Hs) as H. unfold vd_ok in H.
   apply andb_true_iff in H as [H _]. apply andb_true_iff in H as [H _]. apply andb_true_iff in H as [H _].
-  exact (hok_ifcb _ _ H).
+  exact (hok_ifcb _ H).
 Qed.
 
 Lemma ifcb_d s : ifcb s = true → ech od ∉ (qof s).1.
@@ -1098,13 +1095,13 @@ Proof. unfold ifc_closed. rewrite mproj_empty, dom_empty_L. set_solver. Qed.
 (** ** P at every level *)
 
 Lemma vd_P_all : ∀ s, s ∈ vd_reach → ∀ n W, wext vd_R W →
-  Pm live (Some (Some vd_N)) n W (vd_Ξ s) TUnit (qof s).
+  Pm live (Some (Some tt)) n W (vd_Ξ s) TUnit (qof s).
 Proof.
   intros s. induction s as [s IH] using (well_founded_ind (Wf_nat.well_founded_ltof _ meas)).
   intros Hs n W HW. pose proof (vd_ok_at s Hs) as Hok. unfold vd_ok in Hok.
   apply andb_true_iff in Hok as [Hok Hpr]. apply andb_true_iff in Hok as [Hok Htr].
   apply andb_true_iff in Hok as [Hhok Hrd].
-  pose proof (hok_ifcb _ _ Hhok) as Hifc.
+  pose proof (hok_ifcb _ Hhok) as Hifc.
   apply Pm_iff. intros _ W1 HW1. assert (wext vd_R W1) as HR1 by (by eapply wext_trans).
   split_and!.
   - (* P-Stop *) intros Hirr. destruct (is_end s) eqn:He.
@@ -1130,9 +1127,9 @@ Proof.
         -- unfold mproj in Ho. rewrite map_fmap_singleton in Ho. by apply lookup_singleton_Some in Ho as [-> _].
         -- by rewrite mproj_empty, lookup_empty in Ho.
     + simpl. by apply hready_sound.
-  - (* P-Held *) exact (hok_sound vd_N s Hhok).
+  - (* P-Held *) exact (hok_sound s Hhok).
   - split_and!.
-    + (* Q-Tau *) intros ev q' Hst Hτ _. destruct (step_next vd_N s ev q' Htr Hst Hτ) as (s' & -> & Hs' & Hm & Hn).
+    + (* Q-Tau *) intros ev q' Hst Hτ _. destruct (step_next s ev q' Htr Hst Hτ) as (s' & -> & Hs' & Hm & Hn).
       exists W1, (vd_Ξ s'). split_and!; [apply wext_refl|exact Hn|].
       split; [intros _; exact (IH s' Hm Hs' n W1 HR1)|intros _ j _; exact (IH s' Hm Hs' j W1 HR1)].
     + (* Q-Send: no offered send *) intros i o w q' Hst. exfalso.
@@ -1162,7 +1159,7 @@ Proof.
       2: { unfold okr1 in Hr1. rewrite ER in Hr1. by rewrite andb_false_r in Hr1. }
       destruct (recv_off_spec _ _ _ _ ER) as (x & a & m & Hen & Hlow & Hdet).
       assert (Hgo : ∀ b', okr1 (1, pB, b) b' = true → ∀ j W', wext vd_R W' →
-        Pm live (Some (Some vd_N)) j W' (Ξl L') TUnit (qof (2, pB, b'))).
+        Pm live (Some (Some tt)) j W' (Ξl L') TUnit (qof (2, pB, b'))).
       { intros b' Hb j' W' HW'. unfold okr1 in Hb. rewrite ER in Hb.
         apply andb_true_iff in Hb as [Hb Heq]. apply andb_true_iff in Hb as [Hb Hcl]. apply andb_true_iff in Hb as [Hr Hm].
         apply bool_decide_eq_true in Hr. apply Nat.ltb_lt in Hm. rewrite <-(Ξl_eq _ _ Heq). exact (IH _ Hm Hr j' W' HW'). }
@@ -1209,7 +1206,7 @@ Proof.
       * cbn [fst]. rewrite Ecl, (ifc_eq _ (reach_ifcb _ Hr)). unfold ifc_of. rewrite Hn.
         rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec. unfold mproj.
         by rewrite fmap_empty, map_fmap_singleton, delete_singleton.
-      * unfold cnt, vd_Ξ. rewrite (Ξl_eq _ _ Hc). exact (hnext_close_off (Some vd_N) _ _ _ _ _ EC).
+      * unfold cnt, vd_Ξ. rewrite (Ξl_eq _ _ Hc). exact (hnext_close_off _ _ _ _ _ EC).
       * assert ((list_to_set (cl s) ∖ sentc (SClose od), <[i := tm (bump i s) i]> (Mof s)) = qof (bump i s)) as ->.
         { unfold qof. rewrite Mof_bump by done. f_equal. exact Ecl. }
         split; [intros _; exact (IH _ Hm Hr n W1 HR1)|intros _ j _; exact (IH _ Hm Hr j W1 HR1)].
@@ -1238,7 +1235,7 @@ Qed.
 Definition vd_q0 : config := qof (0, 0, false).
 Definition vd_Ξ0 : held := vd_Ξ (0, 0, false).
 
-Theorem vd_P : ∀ n, Pm live (Some (Some 2)) n vd_R vd_Ξ0 TUnit vd_q0.
+Theorem vd_P : ∀ n, Pm live (Some (Some tt)) n vd_R vd_Ξ0 TUnit vd_q0.
 Proof. intros n. apply (vd_P_all (0, 0, false)); [by left|apply wext_refl]. Qed.
 
 (** ** The program reaches [vd_q0]

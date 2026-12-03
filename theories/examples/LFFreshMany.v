@@ -34,7 +34,7 @@ Section body.
       | normF; reflexivity  | right; fmf ].
 
   Lemma fml_body : ∃ c,
-    typed W (Some 8) ∅ Γb (Some fml_T :: Some fml_ty :: nones n) (∅, Some (RAbove (pvar 1))) fm_e TUnit c.
+    typed W (Some tt) ∅ Γb (Some fml_T :: Some fml_ty :: nones n) (∅, Some (RAbove (pvar 1))) fm_e TUnit c.
   Proof.
     eexists _.
     { unfold fm_e.
@@ -42,7 +42,7 @@ Section body.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-    { eapply (e_new_at' _ _ _ _ _ _ _ 0 SEnd (pvar 0) _ _ Sdd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+    { eapply (e_new_at' _ (Some 8) _ _ _ _ _ 0 SEnd (pvar 0) _ _ Sdd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -98,7 +98,7 @@ Section body.
   Qed.
 End body.
 
-Lemma fml_box_typed W Γ n F : typed W (Some 8) ∅ Γ (nones n) F fm_box fml_ty (Some 0).
+Lemma fml_box_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F fm_box fml_ty (Some 0).
 Proof.
   destruct (fml_body W Γ n) as (c & Hb).
   eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
@@ -112,7 +112,7 @@ Proof.
   destruct Hf as [->|[->|[->|(k & [->| ->])]]]; simpl in E; injection E as <- <-; simpl; lia.
 Qed.
 
-Lemma fml_typedN : ∃ c, typed W_fm (Some 8) ∅ hc_empty [] (∅, None) fm_main TUnit c.
+Lemma fml_typedN : ∃ c, typed W_fm (Some tt) ∅ hc_empty [] (∅, None) fm_main TUnit c.
 Proof.
   eexists _.
   { unfold fm_main, let_new.
@@ -126,7 +126,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Pair (Var 1) ENew) EUnit| | | ].
-  { eapply (e_new_at' _ _ _ _ _ _ _ 1 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
+  { eapply (e_new_at' _ (Some 8) _ _ _ _ _ 1 SEnd (pvar 0) _ _ SEnd); [done|shelve|reflexivity| |contr_tac]. spare_tac. }
   lage_tac.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -160,7 +160,7 @@ Proof.
   Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
 Qed.
 
-Theorem fm_lftyped : ∃ N, ∅ ⊩^N,(khalf (Some N)) _ W_fm (∅, {[+ fm_main +]}) : TUnit.
+Theorem fm_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fm (∅, {[+ fm_main +]}) : TUnit.
 Proof.
   destruct fml_typedN as (c & Ht). exists 8.
   eapply lf_main_typed; [apply W_fm_wf|constructor|exact Ht].

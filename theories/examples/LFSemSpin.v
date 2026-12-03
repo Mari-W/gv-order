@@ -84,7 +84,7 @@ Qed.
 
 (** The live continuation is typed statically, at d⁺ alone. *)
 Lemma live_typed :
-  typed W_cl (Some 2) (tenv_ofk sp_η ΣS ∪ ∅) hc_empty [] (∅, None) (LetU EUnit (cl dp)) TUnit
+  typed W_cl (Some tt) (tenv_ofk sp_η ΣS ∪ ∅) hc_empty [] (∅, None) (LetU EUnit (cl dp)) TUnit
     (fadd (Some 0) (fadd (Some 0) (Some 1))).
 Proof.
   rewrite Θ_thread.
@@ -104,7 +104,7 @@ Section sem.
 (** The thread: three deterministic β steps, then the live continuation. *)
 Lemma sp_thread_E R n :
   wmodels R W_cl →
-  Em live (Some (Some 2)) n R (tkmenv (tenv_ofk sp_η ΣS ∪ ∅)) TUnit ∅ None sp_thread.
+  Em live (Some (Some tt)) n R (tkmenv (tenv_ofk sp_η ΣS ∪ ∅)) TUnit ∅ None sp_thread.
 Proof.
   intros HR. unfold sp_thread, sb_flag, sb_not.
   apply (Em_det _ _ _ _ _ _ _ _ _
@@ -114,12 +114,12 @@ Proof.
   { apply det_beta_letu, det_beta_case, (det_beta_inr EUnit). done. }
   intros j2 _. apply (Em_det _ _ _ _ _ _ _ _ _ (LetU EUnit (cl dp))).
   { apply det_beta_letu, (det_beta_inl EUnit). done. }
-  intros j3 _. exact (lf_thread EM W_cl R 2 _ _ TUnit _ (proj1 sw_empty_ok) live_typed HR j3).
+  intros j3 _. exact (lf_thread EM W_cl R _ _ TUnit _ (proj1 sw_empty_ok) live_typed HR j3).
 Qed.
 
-Lemma sp_thread_sems : lf_sems 2 sp_η W_cl ΣS (∅, {[+ sp_thread +]}) TUnit.
+Lemma sp_thread_sems : lf_sems sp_η W_cl ΣS (∅, {[+ sp_thread +]}) TUnit.
 Proof.
-  apply (lf_p_term_gen W_cl 2 sp_η ΣS ∅ ∅ sp_thread TUnit).
+  apply (lf_p_term_gen W_cl sp_η ΣS ∅ ∅ sp_thread TUnit).
   - constructor.
   - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
@@ -132,16 +132,16 @@ Qed.
 Lemma ΣS_dual : senv_dual ΣS = {[dm := (SEnd, pt_dual sp_x)]}.
 Proof. unfold senv_dual, ΣS. by rewrite map_fmap_singleton, kmap_singleton. Qed.
 
-Lemma sp_partner_sems : lf_sems 2 sp_η W_cl (senv_dual ΣS) (∅, {[+ sp_partner +]}) TUnit.
-Proof. rewrite ΣS_dual. apply (lf_fundamental EM). apply cl_term. Qed.
+Lemma sp_partner_sems : lf_sems sp_η W_cl (senv_dual ΣS) (∅, {[+ sp_partner +]}) TUnit.
+Proof. rewrite ΣS_dual. apply (lf_fundamental EM). apply (cl_term (Some 2)). Qed.
 
 Lemma chans_ΣS : chans_of ΣS = {[dc]}.
 Proof. unfold chans_of, ΣS. by rewrite dom_singleton_L, set_map_singleton_L. Qed.
 
-Lemma sp_sems : lf_sems 2 sp_η (swjoin W_cl W_cl) ∅ sp_config TUnit.
+Lemma sp_sems : lf_sems sp_η (swjoin W_cl W_cl) ∅ sp_config TUnit.
 Proof.
   assert (chans_of (∅ : senv) = ∅) as E0 by (unfold chans_of; by rewrite dom_empty_L, set_map_empty).
-  pose proof (lf_p_connect 2 sp_η W_cl W_cl ∅ ∅ ΣS ∅ ∅ {[+ sp_thread +]} {[+ sp_partner +]} TUnit) as H.
+  pose proof (lf_p_connect sp_η W_cl W_cl ∅ ∅ ΣS ∅ ∅ {[+ sp_thread +]} {[+ sp_partner +]} TUnit) as H.
   rewrite E0, chans_ΣS, !(left_id_L ∅ (∪)) in H. apply H; clear H.
   - exact sp_thread_sems.
   - exact sp_partner_sems.
@@ -158,7 +158,7 @@ End sem.
 
 Theorem sp_lock_free : excluded_middle → functional_choice → lock_free sp_config.
 Proof.
-  intros EM FC. apply (lf_sems_adequacy EM FC 2 sp_η (swjoin W_cl W_cl) sp_config TUnit).
+  intros EM FC. apply (lf_sems_adequacy EM FC sp_η (swjoin W_cl W_cl) sp_config TUnit).
   - apply swjoin_wf; apply sw_empty_ok.
   - apply swf_bare. intros g [Hg|Hg]; destruct Hg.
   - exact (sp_sems EM).
@@ -220,8 +220,8 @@ Proof. done. Qed.
 (** The thread holds d⁺ across a case of cost ∞, and closes d⁺ after, so
     d⁺ is not idle. Its credit would have to be ∞, and its tickets with
     it. *)
-Theorem sp_thread_rejected n W Θ Γ Δ F T c e0 :
-  typed W (Some n) Θ Γ Δ F sp_thread T c → facts_const W →
+Theorem sp_thread_rejected W Θ Γ Δ F T c e0 :
+  typed W (Some tt) Θ Γ Δ F sp_thread T c → facts_const W →
   Θ !! dp = Some e0 → (te_tk e0).1 ≠ None → False.
 Proof.
   intros H Hfc He0 Htk.
@@ -247,14 +247,14 @@ Qed.
 
 (** Every end of a typed thread has finite tickets in the lock-free mode,
     an interface end and an end of a restricted channel alike ([tfin]). *)
-Lemma sp_thread_side_rejected n η W Σ C T : ¬ ptyped (Some n) η W Σ (C, {[+ sp_thread +]}) T.
+Lemma sp_thread_side_rejected η W Σ C T : ¬ ptyped (Some tt) η W Σ (C, {[+ sp_thread +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & HB & _ & _ & _ & HBs & Htk & Ht & [Hw _]).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ Ht) as [Hd _].
   assert (dp ∈ dom (tenv_ofk η Σ ∪ ΘB)) as Hin.
   { rewrite <-Hd. unfold sp_thread, cl, sb_flag, sb_not, sp_spin. simpl. set_solver. }
   apply elem_of_dom in Hin as [e0 He0].
-  apply (sp_thread_rejected n W _ _ _ _ _ _ e0 Ht (facts_const_wf _ Hw) He0).
+  apply (sp_thread_rejected W _ _ _ _ _ _ e0 Ht (facts_const_wf _ Hw) He0).
   apply lookup_union_Some_raw in He0 as [He0|[_ He0]].
   - rewrite lookup_tenv_ofk in He0. destruct (Σ !! dp) eqn:HΣ; [|done]. injection He0 as <-. simpl.
     pose proof (Htk dp ltac:(by apply elem_of_dom)) as Hle.
@@ -269,7 +269,7 @@ Lemma sp_thread_partner_ne : sp_thread ≠ sp_partner.
 Proof. discriminate. Qed.
 
 (** No bound, annotation or world types the closed process. *)
-Theorem sp_rejected n η W : ¬ ptyped (Some n) η W ∅ sp_config TUnit.
+Theorem sp_rejected η W : ¬ ptyped (Some tt) η W ∅ sp_config TUnit.
 Proof.
   intros H.
   apply ptyped_two in H as (W1 & W2 & Σ1 & Σ2 & ΣC & C1 & C2 & u1 & u2 & _ & _ & _ & Hu & H1 & H2 & _ & _).
@@ -277,8 +277,8 @@ Proof.
   { assert (sp_thread ∈ ({[+ u1 +]} ⊎ {[+ u2 +]} : gmultiset expr)) as Ht by (rewrite Hu; multiset_solver).
     apply gmultiset_elem_of_disj_union in Ht. rewrite !gmultiset_elem_of_singleton in Ht.
     destruct Ht as [Ht|Ht]; auto. }
-  - exact (sp_thread_side_rejected _ _ _ _ _ _ H1).
-  - exact (sp_thread_side_rejected _ _ _ _ _ _ H2).
+  - exact (sp_thread_side_rejected _ _ _ _ _ H1).
+  - exact (sp_thread_side_rejected _ _ _ _ _ H2).
 Qed.
 
 (** ** At N = ∞ the static system accepts the process
@@ -410,7 +410,7 @@ Proof.
     + set_solver.
     + exact thread_df_typed.
     + apply sw_empty_wok.
-  - rewrite ΣS_dual. apply cl_term.
+  - rewrite ΣS_dual. apply (cl_term None).
   - set_solver.
   - set_solver.
   - set_solver.
