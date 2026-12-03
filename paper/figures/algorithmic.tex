@@ -3,9 +3,9 @@
 % the judgment (alg-annot, alg-judgment) are in the appendix.
 \begin{figure}[tbp]
   \small
-  \judghead{Leaves and creation}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \Rightarrow \ty \eff{\varepsilon}}
+  \judghead{Leaves and creation}{\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}}
   \mapfit{\mapblock{alg-leaves}}
-  \judghead{Application, pairs and let}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \mathrel{d} \ty \eff{\varepsilon}}
+  \judghead{Application, pairs and let}{\cGamma ; \lenv \vdash^{F}_{W} t \mathrel{d} \ty \eff{\varepsilon}}
   \mapfit{\mapblock{alg-elim}}
   \figrule
   \Description{Algorithmic rules for leaves, creation, application, pairs and let.}
@@ -15,7 +15,7 @@
 
 \begin{figure}[tbp]
   \small
-  \judghead{Checked forms, constants, force and annotations}{\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} t \mathrel{d} \ty \eff{\varepsilon}}
+  \judghead{Checked forms, constants, force and annotations}{\cGamma ; \lenv \vdash^{F}_{W} t \mathrel{d} \ty \eff{\varepsilon}}
   \mapfit{\mapblock{alg-intro}}
   \medskip
   \mapfit{\mapblock{alg-struct}}

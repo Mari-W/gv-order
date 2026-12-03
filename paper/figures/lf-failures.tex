@@ -19,7 +19,7 @@
     \ruleref{E-Send} asks $\ty' - 1 \leq \payload{\ty}{x}$ of the payload \\[2pt]
     links $\dual{o}$ forever, so $o$ meets a new dual end each time &
     the new dual end has a lower counter than the old one, so $o$ meets at most $N$ links &
-    \ruleref{E-Link} asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$ \\
+    \ruleref{E-Link} asks $a_1 + m_2 > \bnd_2$ and $a_2 + m_1 > \bnd_1$ \\
     \bottomrule
   \end{tabular}
   \Description{A table with three rows, one per way in which a thread waits forever on an end o, with the run-time counter that excludes it and the typing premise.}

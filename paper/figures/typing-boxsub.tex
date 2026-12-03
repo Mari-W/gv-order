@@ -2,7 +2,7 @@
 % r-boxes (E-Force), r-ex and t-subs.
 \begin{figure}[tbp]
   \small
-  \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Force]
       {\cGamma \vdash C[\bar x] \\ u[\bar x] \prec F \\\\
@@ -22,7 +22,7 @@
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
     \label{rule:E-Open}
   \end{rules}
-  \judghead{Subsumption and structure}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \judghead{Subsumption and structure}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Sub]
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
@@ -43,7 +43,7 @@
   \begin{rules}
     \infer*[lab=Sub-Sess]
       {\sty \approx \sty' \\ \lf{\sty \ssub \sty'} \\ \lf{a' \leq a}}
-      {\sty_x\lf{^{a,m}} \leq \sty'_x\lf{^{a',m}}}
+      {\sty_x\lf{^{a,m,\bnd}} \leq \sty'_x\lf{^{a',m,\bnd}}}
     \label{rule:Sub-Sess}
     \and
     \infer*[lab=Sub-Prod]

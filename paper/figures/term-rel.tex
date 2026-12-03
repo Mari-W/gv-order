@@ -2,7 +2,7 @@
 % of term steps. From map blocks e-rel, e-obl. The process relation P and
 % its obligations are in figures/proc-obl.tex. One relation
 % (relation/Relation.v, MEbody, mo_*, mat_cost_E, mat_cost_V), the shaded
-% parts are the clauses of mode Some N, Theta - 1 is mtick after fspare.
+% parts are the clauses of the lock-free mode, Theta - 1 is mtick after fspare.
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
@@ -25,7 +25,7 @@
   \]
   \judghead{A spare step}{\lf{\spare(\cTheta, \varepsilon)}}
   \[
-    \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
+    \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
   \]
   \judghead{Step costs}{\kappa(\ell)}
   \[
@@ -52,7 +52,7 @@
     \infer*[lab=O-Force]{\lf{\spare(\cTheta, \varepsilon)} \\ \tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
@@ -61,40 +61,40 @@
     \label{rule:O-Spawn}
     \and
     \infer*[lab=O-New]
-      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ m_1, m_2.\ m_1 + m_2 \leq N}. \\\\
-       \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi}\lf{^{m_1,m_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}\lf{^{m_2,m_2}}]\eff{\varepsilon}}
+      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ m_1, \bnd_1, m_2, \bnd_2.\ m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \land m_1, m_2 < \infty}. \\\\
+       \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi}\lf{^{m_1,m_1,\bnd_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}\lf{^{m_2,m_2,\bnd_2}}]\eff{\varepsilon}}
       {\Obl^{W}_{\tnew\,\ch}(\tm')}
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
-      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
-       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m}}\eff{\varepsilon - 1}}
+      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
+       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
-      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
        \forall \ixs < \ix,\ \cTheta_{in}.\ \
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
-       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
+       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Recv}
     \and
     \infer*[lab=O-Select]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m}}\eff{\varepsilon - 1}}
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tselect_i\,\eo{}}(\tm')}
     \label{rule:O-Select}
     \and
     \infer*[lab=O-Branch]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m}}\eff{\varepsilon - 1}}
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tbranch_i\,\eo{}}(\tm')}
     \label{rule:O-Branch}
     \and
     \infer*[lab=O-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lf{^{a_1,m_1}} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lf{^{a_2,m_2}} \\ \sty' \approx \dual{\sty} \\\\
-       \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > N} \\ \lf{a_2 + m_1 > N} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{\varepsilon}}
+      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lf{^{a_1,m_1,\bnd_1}} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\\\
+       \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{\varepsilon}}
       {\Obl^{W}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
     \label{rule:O-Link}
   \end{rules}

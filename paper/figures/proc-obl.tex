@@ -40,7 +40,7 @@
       {\ix > 0 \\\\
        \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\Xi}{\ty} \\\\
        \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc)\lf{{} \land \ready^{\Xi}_{W'}(\proc)} \\\\
-       \lf{\tfree\,\ty \land \hheld_N(\proc, \Xi)} \\\\
+       \lf{\tfree\,\ty \land \hheld(\proc, \Xi)} \\\\
        \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \mathsf{Pobl}^{W'}_{ev}(\proc')}
       {\proc \in \Prel{W}{\ix}{\Xi}{\ty}}
     \label{rule:P}
@@ -54,12 +54,12 @@
     \label{rule:Q-Tau}
     \and
     \infer*[lab=Q-Select]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\dual{\fld{x}{\kappa_i}}}^{\lf{m,m}}]}
+      {\Xi(\eo{}) \doteq \lf{t{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\dual{\fld{x}{\kappa_i}}}^{\lf{m,m,\bnd}}]}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\tselect_i\,\eo{}}(\proc')}
     \label{rule:Q-Select}
     \and
     \infer*[lab=Q-Branch]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\fld{x}{\kappa_i}}^{\lf{m,m}}]}
+      {\Xi(\eo{}) \doteq \lf{t{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\fld{x}{\kappa_i}}^{\lf{m,m,\bnd}}]}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\tbranch_i\,\eo{}}(\proc')}
     \label{rule:Q-Branch}
     \and
@@ -69,27 +69,27 @@
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \Xi(\eo{}_1) = \lf{t{:}}\,\sty_x^{\lf{a_1,m_1}} \\ \Xi(\eo{}_2) = \lf{t{:}}\,\sty'^{\lf{a_2,m_2}}_{\dual{x}} \\\\
-       \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > N} \\ \lf{a_2 + m_1 > N} \\
+      {\eo{}_1 \neq \eo{}_2 \\ \Xi(\eo{}_1) = \lf{t{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \Xi(\eo{}_2) = \lf{t{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
+       \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \proc'\ \mathsf{at}\ (\Xi \setminus \{\eo{}_1, \eo{}_2\})\lf{[\dual{\eo{}_1} := \eo{}_2]}}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m}} \\
+      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
        \Xi \setminus \eo{} = \lf{t{:}}\,\Xi_v \uplus \Xi_r \\
        \Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \\\\
        \valB \in \Vrel{W}{\ix}{\Xi_v'}{\payload{\tyB}{x}} \\
-       \proc'\ \mathsf{at}\ \Xi_r'[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}]}
+       \proc'\ \mathsf{at}\ \Xi_r'[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}]}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sRecvT{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m}} \\
+      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sRecvT{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
        \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\
-       \Xi_0 = \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}] \\\\
+       \Xi_0 = \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       \recvp_{\lf{N}}(\senv', \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \recvp(\senv', \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
        \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\Xi_0 \cup \lf{t{:}}\,\cTheta_2\lf{)}}{\ty}}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}

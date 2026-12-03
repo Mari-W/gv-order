@@ -19,12 +19,11 @@ with the components
 \begin{tabular}{@{}l@{\quad}l@{}}
   $W$ & world whose order the relation reads \\
   $\ix$ & ordinal index (\cref{app:sr-ord}) \\
-  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m}}$, \lf{with its credit $a$ and its tickets $m$} \\
+  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m,\bnd}}$, \lf{with its credit $a$ and its tickets $m$} \\
   $\senv$ & interface of the process \\
   $\ty$ & type of the value \\
   $F$ & future of the term, a finite set of points \\
-  \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$} \\
-  \lf{$N$} & \lf{bound on the tickets of the two ends of a channel, the bound of the typing judgment}
+  \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$}
 \end{tabular}
 \end{center}
 The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V and E are one relation whose shaded part is absent in the deadlock-free instance, which reads only the session types and points of $\cTheta$. P reads V of the deadlock-free instance.
@@ -195,7 +194,7 @@ Let $a \neq b$ be ends with $\lenv(a) = \sty_x$ and $\lenv(b) = \sty'_y$. If $\c
 \begin{proposition}[The flag is untypable \rocq{sbv_rejected}]
 \label{prop:flag-rejected}
 For all $N$ and $W$,
-\[ \neg\ \varnothing \vdash^{\lf{N}}_{W} (\{c, d\}, \{\mathit{thread}, \mathit{other}\}) : \tyunit. \]
+\[ \neg\ \varnothing \vdash_{W} (\{c, d\}, \{\mathit{thread}, \mathit{other}\}) : \tyunit. \]
 \end{proposition}
 % PAR: the cycle xbar < y < xbar in the joined world, no world and no bound | example: ex-flag | figure/rule: prop:flag-rejected, fig:composition-example | map: p-typing, t-lemmas
 
@@ -226,14 +225,14 @@ $(\{c, d\}, \{\mathit{thread}, \mathit{other}\})$ is deadlock free.
 % PAR: lock freedom as defined in def:lf, every pending thread eventually takes part | example: - | figure/rule: def:lf | map: sem-props
 % PAR: order alone gives only deadlock freedom, a thread waits forever in three ways, each excluded by one rule on counters (fig:lf-failures) | example: rx-postpone, rx-delegate, rx-relink | figure/rule: fig:lf-failures | map: sem-props, t-lf-counters
 % PAR: LF typing = DF typing + annotations, the shaded parts of every figure, two kinds of counting | example: - | figure/rule: conv:lf, def:lf-ann | map: ty-grammar, t-judgment, ty-ann
-\begin{definition}[Counters and costs \rocq{tsum_ok} \rocq{tage}]
+\begin{definition}[Counters and costs \rocq{tpair} \rocq{tage}]
 \label{def:lf-ann}
 Lock-free typing counts in two ways.
 \begin{itemize}
   \item Counters. At run time each held end $o$ has a counter $f(o)$, the number of actions its thread may still take on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to the reset value of $o$. Every action or force of the thread lowers the counters of its other held ends by one, and a send lowers the counter of each end it sends by one.
   \item Cost. The cost of a term bounds the number of session actions and forces it takes before it returns.
 \end{itemize}
-The types record both. The credit $a$ and the tickets $m$ of an end $o : \sty_x^{a,m}$ (\cref{fig:types}) bound its counter, $a \leq f(o) \leq m$, the credit $a$ of a closure bounds the counter of each end it captures with $\sty \not\doteq \Skip$, and the cost $\varepsilon$ of $\tm : \ty\ !\ \varepsilon$ (\cref{def:judgment}) bounds the cost of $\tm$.
+The types record both. The credit $a$ and the tickets $m$ of an end $o : \sty_x^{a,m,\bnd}$ (\cref{fig:types}) bound its counter, $a \leq f(o) \leq m$, the credit $a$ of a closure bounds the counter of each end it captures with $\sty \not\doteq \Skip$, and the cost $\varepsilon$ of $\tm : \ty\ !\ \varepsilon$ (\cref{def:judgment}) bounds the cost of $\tm$.
 \end{definition}
 
 % PAR: endless postponement, a thread holds an end across a loop that never acts on it, every action lowers the counter of the held end, a cost lowers its credit | example: rx-postpone | figure/rule: ex:postpone, fig:lf-failures, app:t-agecap | map: t-agecap
@@ -317,10 +316,10 @@ The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
 \begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hstep} \rocq{hghost} \rocq{hlink_iff4} \rocq{hghost_full} \rocq{hforget} \rocq{mq_recv_uniform} \rocq{mq_send_uniform}]
 \label{def:lf-rel}
-The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m}$ for $\ech(\eo{}) \notin C$ and $\Xi(\eo{}) = t{:}\,x^{a,m}$ for $\ech(\eo{}) \in C$.
+The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd}$ for $\ech(\eo{}) \notin C$ and $\Xi(\eo{}) = t{:}\,x^{a,m,\bnd}$ for $\ech(\eo{}) \in C$.
 \begin{itemize}
-  \item $t$ is the thread holding $\eo{}$, and $\sty_x^{a,m}$ is the end type of $\eo{}$ with its credit $a$ and its tickets $m$. An end of a restricted channel has its point $x$ and no protocol.
-  \item $\senv = \Xi \setminus C = \{\eo{} : \sty_x^{a,m} \mid \Xi(\eo{}) = t{:}\,\sty_x^{a,m},\ \ech(\eo{}) \notin C\}$ is the interface. The deadlock-free instance reads $\Xi$ only through $\senv$, and there $\Xi = \senv$.
+  \item $t$ is the thread holding $\eo{}$, and $\sty_x^{a,m,\bnd}$ is the end type of $\eo{}$ with its credit $a$ and its tickets $m$. An end of a restricted channel has its point $x$ and no protocol.
+  \item $\senv = \Xi \setminus C = \{\eo{} : \sty_x^{a,m,\bnd} \mid \Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \notin C\}$ is the interface. The deadlock-free instance reads $\Xi$ only through $\senv$, and there $\Xi = \senv$.
   \item $\Xi$ holds both ends of a restricted channel or neither, and a channel with neither end in $\Xi$ is released. In \ruleref{Q-Send} $\Xi_v$ holds the held sent ends, and $\cTheta_e$ and $\senv_e$ give protocols to the sent ends of restricted channels and to their duals that stay.
   \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
   \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
@@ -332,7 +331,7 @@ The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\
 \begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{lf_semx} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf^{N}_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \forall \ix.\ \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
+  \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \forall \ix.\ \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
 \]
 The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the interface of $\Xi$ is $\senv^{\top}$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
 \end{definition}
@@ -345,8 +344,8 @@ The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the
 \label{thm:lf-compose}
 Let $N \in \mathbb{N}$.
 \begin{enumerate}
-  \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf^{N}_{W} (C_0, \{\tm\}) : \ty$.
-  \item If $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf^{N}_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf^{N}_{W_2} \proc_2 : \tyunit$ and $\fits_N(\senv_C)$, then $\senv_1 \cup \senv_2 \semlf^{N}_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
+  \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf_{W} (C_0, \{\tm\}) : \ty$.
+  \item If $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf_{W_2} \proc_2 : \tyunit$ and $\fits(\senv_C)$, then $\senv_1 \cup \senv_2 \semlf_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
 \end{enumerate}
 \end{theorem}
 
@@ -355,9 +354,9 @@ Let $N \in \mathbb{N}$.
 \label{thm:lf-fundamental}
 Let $N \in \mathbb{N}$ and assume excluded middle.
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W,N} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that holds the bases of $W$ and orders each fact of $W$, and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
-  \item If $\senv \vdash^{N}_{W} \proc : \ty$, then $\senv \semlf^{N}_{W} \proc : \ty$.
-  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf^{N}_{W} \proc : \ty$, then $\proc$ is lock free. For a thread waiting on an end $\eo{}$ the measure is the credit of $\dual{\eo{}}$ in $\Xi$ and the rank is the point of $\eo{}$.
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that holds the bases of $W$ and orders each fact of $W$, and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
+  \item If $\senv \vdash_{W} \proc : \ty$, then $\senv \semlf_{W} \proc : \ty$.
+  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\proc$ is lock free. For a thread waiting on an end $\eo{}$ the measure is the credit of $\dual{\eo{}}$ in $\Xi$ and the rank is the point of $\eo{}$.
 \end{enumerate}
 \end{theorem}
 % PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq
@@ -365,7 +364,7 @@ Let $N \in \mathbb{N}$ and assume excluded middle.
 % PAR: the main theorem, mirror of thm:df, corollary of thm:lf-fundamental (2) and (3) | example: ex-cycle | figure/rule: thm:lf, thm:df | map: th-sound
 \begin{theorem}[Lock freedom \rocq{lf_soundness}]
 \label{thm:lf}
-Every closed process that is well typed at a finite bound is lock free. Assume excluded middle and functional choice. If $N \in \mathbb{N}$ and $\varnothing \vdash^{N}_{W} \proc : \ty$, then $\proc$ is lock free (\cref{def:lf}).
+Every closed process that is well typed at a finite bound is lock free. Assume excluded middle and functional choice. If $N \in \mathbb{N}$ and $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is lock free (\cref{def:lf}).
 \end{theorem}
 % PAR: footnote slot, excluded middle and functional choice enter only here and in thm:lf-fundamental, deadlock freedom needs neither | example: - | figure/rule: thm:lf, thm:df | map: sr-ord, th-sound
 % PAR: the cycle is lock free at N = 4 | example: ex-cycle | figure/rule: ex:cycle, thm:lf | map: th-sound
