@@ -7,7 +7,7 @@
   \judghead{Types and session types}{\ty \quad \sty}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m}}
+    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
            \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\, \tyB) \mid \tyexists^{l}\bar\iota.\ C.\ \ty \\[2pt]
     \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\iota}{\ty} \mid \sSend{\bar\iota}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
            \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{} \mid \dual{\tvar{}} \\[2pt]
@@ -24,13 +24,13 @@
     & \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing
   \end{array}
   \]
-  \judghead{Lock-free annotations}{\lf{\sty_x^{a,m} \quad (\ty \arr{u}{l}[c]\, \tyB)^{a} \quad N}}
+  \judghead{Lock-free annotations}{\lf{\sty_x^{a,m,\bnd} \quad (\ty \arr{u}{l}[c]\, \tyB)^{a}}}
   \begin{center}
   \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
-    $\lf{\eo{} : \sty_x^{a,m}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$,} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
+    $\lf{\eo{} : \sty_x^{a,m,\bnd}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$,} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
     $\lf{(\ty \arr{u}{l}[c]\, \tyB)^{a}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{each} \lfw{captured} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$,} \lfw{and} \lfw{latent} \lfw{cost} \lfw{$c$} \lfw{of} \lfw{the} \lfw{body} \\
-    $\lf{N}$ & \lfw{bound} \lfw{on} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{a} \lfw{channel,} \lfw{$\tk(\eo{}) + \tk(\dual{\eo{}}) \leq N$} \\
-    $\lf{a, c, m, N \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - c = \infty$}
+    $\lf{\bnd}$ & \lfw{bound} \lfw{on} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{a} \lfw{channel,} \lfw{$\tk(\eo{}) + \tk(\dual{\eo{}}) \leq \bd(\eo{})$} \\
+    $\lf{a, c, m, \bnd \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - c = \infty$}
   \end{tabular}
   \end{center}
   \figrule

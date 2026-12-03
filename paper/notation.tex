@@ -109,6 +109,12 @@
 \DeclareRobustCommand{\chans}{\mathsf{chans}}
 \DeclareRobustCommand{\ends}{\mathsf{ends}}
 \DeclareRobustCommand{\tk}{\mathsf{tk}}
+% The bound of an end type S_x^{a,m,u}: an upper bound on the sum of the
+% tickets of the end and those of its dual end (types/Costs.v, tix, the
+% second component). \bnd is the letter, \bd(o) the bound of an end o in an
+% environment, as \tk(o) its tickets.
+\DeclareRobustCommand{\bnd}{u}
+\DeclareRobustCommand{\bd}{\mathsf{bd}}
 \DeclareRobustCommand{\contr}{\mathsf{contr}}
 \DeclareRobustCommand{\capped}{\mathsf{capped}}
 \DeclareRobustCommand{\fits}{\mathsf{fits}}
@@ -143,8 +149,8 @@
 \DeclareRobustCommand{\pj}[4]{#1 \vdash_{#2} #3 : #4}
 
 % ------------------------------------------------------------------ relations
-\DeclareRobustCommand{\Vrel}[4]{V^{#1\lf{,N}}_{#2}\llbracket #3 \vdash #4 \rrbracket}
-\DeclareRobustCommand{\Erel}[5]{E^{#1\lf{,N}}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
+\DeclareRobustCommand{\Vrel}[4]{V^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
+\DeclareRobustCommand{\Erel}[5]{E^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
 \DeclareRobustCommand{\Prel}[4]{P^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
 % The counter component of E and V at kappa_L (def:counters): a shaded
 % bracket after the main one (\Ecomp), or the bracket alone (\Ecnt, \Vcnt).

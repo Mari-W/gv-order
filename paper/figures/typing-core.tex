@@ -5,7 +5,7 @@
 % lage, thage; the map records the renaming to Lower-*), shaded.
 \begin{figure}[tbp]
   \small
-  \judghead{Typing terms}{\cGamma ; \lenv \vdash^{F}_{\lf{N}} \tm : \ty \eff{\varepsilon}}
+  \judghead{Typing terms}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-App]
       {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{(\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
@@ -22,18 +22,18 @@
   \begin{rules}
     \infer*[lab=E-Send]
       {\unfold(\sty) = \sSend{\bar\iota}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
-      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m}}}\eff{\varepsilon + 1}}
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Send}
     \and
     \infer*[lab=E-Close]
-      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m}}}\eff{\varepsilon}}
+      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}
     \label{rule:E-Close}
     \and
     \infer*[lab=E-Link]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a_1,m_1}} \tyotimes \dual{\sty}_{\dual{x}}\lf{^{a_2,m_2}}}\eff{\varepsilon} \\\\
-       \lf{a_1 + m_2 > N} \\ \lf{a_2 + m_1 > N}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{x}}\lf{^{a_2,m_2,\bnd_2}}}\eff{\varepsilon} \\\\
+       \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
       {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Link}
   \end{rules}
@@ -41,9 +41,9 @@
   \begin{rules}
     \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - c = \ty}}
     \and
-    \infer*[lab=Lower-Credit]{c \leq a}{\lf{\sty_x^{a,m} - c = \sty_x^{a - c,m}}}
+    \infer*[lab=Lower-Credit]{c \leq a}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{a - c,m,\bnd}}}
     \and
-    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m} - c = \sty_x^{\max(a - c, 0),m}}}
+    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{\max(a - c, 0),m,\bnd}}}
     \and
     \infer*[lab=Lower-Arr]{c \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - c = (\ty \tymultimap \tyB)^{a - c}}}
   \end{rules}
@@ -54,6 +54,6 @@
   \]
   \figrule
   \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the credits of a type by a cost.}
-  \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-boxsub}. \lfw{$\ty - c$} \lfw{lowers} \lfw{the} \lfw{credit} \lfw{of} \lfw{each} \lfw{end} \lfw{and} \lfw{closure} \lfw{in} \lfw{$\ty$} \lfw{by} \lfw{$c$} \lfw{and} \lfw{is} \lfw{defined} \lfw{only} \lfw{when} \lfw{each} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$} \lfw{and} \lfw{each} \lfw{closure} \lfw{has} \lfw{credit} \lfw{at} \lfw{least} \lfw{$c$.} \lfw{An} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left,} \lfw{and} \lfw{its} \lfw{credit} \lfw{is} \lfw{truncated} \lfw{at} \lfw{$0$.} \lfw{$\lenv - c$} \lfw{lowers} \lfw{each} \lfw{entry} \lfw{of} \lfw{$\lenv$} \lfw{and} \lfw{asks} \lfw{$a \leq m$} \lfw{of} \lfw{each} \lfw{end} \lfw{$\eo{} : \sty_x^{a,m}$.} \lfw{A} \lfw{rule} \lfw{that} \lfw{writes} \lfw{$\ty - \varepsilon$} \lfw{or} \lfw{$\lenv - \varepsilon$} \lfw{asks} \lfw{that} \lfw{it} \lfw{is} \lfw{defined.}}
+  \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-boxsub}. \lfw{$\ty - c$} \lfw{lowers} \lfw{the} \lfw{credit} \lfw{of} \lfw{each} \lfw{end} \lfw{and} \lfw{closure} \lfw{in} \lfw{$\ty$} \lfw{by} \lfw{$c$} \lfw{and} \lfw{is} \lfw{defined} \lfw{only} \lfw{when} \lfw{each} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$} \lfw{and} \lfw{each} \lfw{closure} \lfw{has} \lfw{credit} \lfw{at} \lfw{least} \lfw{$c$.} \lfw{An} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left,} \lfw{and} \lfw{its} \lfw{credit} \lfw{is} \lfw{truncated} \lfw{at} \lfw{$0$.} \lfw{$\lenv - c$} \lfw{lowers} \lfw{each} \lfw{entry} \lfw{of} \lfw{$\lenv$} \lfw{and} \lfw{asks} \lfw{$a \leq m$} \lfw{of} \lfw{each} \lfw{end} \lfw{$\eo{} : \sty_x^{a,m,\bnd}$.} \lfw{A} \lfw{rule} \lfw{that} \lfw{writes} \lfw{$\ty - \varepsilon$} \lfw{or} \lfw{$\lenv - \varepsilon$} \lfw{asks} \lfw{that} \lfw{it} \lfw{is} \lfw{defined.}}
   \label{fig:typing-core}
 \end{figure}
