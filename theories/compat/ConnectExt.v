@@ -743,7 +743,7 @@ Section offers.
     (* side A's held ends after the receive *)
     assert (∃ ΞA', mproj (hifc (qA.1 ∪ RB1) ΞA') = E1 ∧
        cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → fle en.2.2 N) ∧
-                    mrecv_ok N (<[o := ((S, x⁺), (fm.2, fm.2))]> (hview ΞA)) Ψin ∧ hrecv RB1 i o Ψin ΞA ΞA') ∧
+                    mrecv_ok N (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (hview ΞA)) Ψin ∧ hrecv RB1 i o Ψin ΞA ΞA') ∧
        (∀ N, cm = Some N → Ξ' = hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB) ∧ hcut N (chans_of (fout Σ' E1)) ΞA' ΞB)) as (ΞA' & HifA & HcntA & HΞ').
     { destruct (cm_cases cm) as [Hcm|[N Hcm]].
       - exists (hlift E1). split; [|split; [by rewrite Hcm|intros N' E; rewrite Hcm in E; discriminate]].
@@ -763,7 +763,7 @@ Section offers.
         assert (hpay i {[o]} ΞA) as HpA.
         { destruct (cnt_elim _ _ _ Hcm Hpay) as [Ξa Hl]. exact (hpay_of_hlow _ _ _ _ Hl). }
         set (arr := (λ en : mentry, (i, en)) <$> Ψin).
-        set (YA := <[o := (i, ((S', x⁺), (m', m')))]> (hlmax i {[o]} ΞA) ∪ arr).
+        set (YA := <[o := (i, ((S', x⁺), (m'.1, m')))]> (hlmax i {[o]} ΞA) ∪ arr).
         set (ΞA' := hforget RB1 YA).
         assert (hrecv RB1 i o Ψin ΞA ΞA') as HrA by (exists S0, x, a, m', ξ', U', S', (hlmax i {[o]} ΞA); split_and!; [done|done|by apply hlmax_hlow|done|done]).
         assert (∀ k, k ∈ dom arr → ech k ∉ qc.1) as Farr.
@@ -814,7 +814,7 @@ Section offers.
               remember qA.1 as A0 eqn:EA0. remember qB.1 as B0 eqn:EB0.
               clear EX1 EX2 EX3 EX4 EA0 EB0. set_solver. }
             assert (∀ k, k ∈ dom arr → ech k ∉ K) as AK by (intros k Hk Z; apply (Farr k Hk); simpl; clear -Z; set_solver).
-            assert (dom (<[o := (i, ((S', x⁺), (m', m')))]> (hlmax i {[o]} ΞA ∪ ΞB)) ## dom arr) as D1.
+            assert (dom (<[o := (i, ((S', x⁺), (m'.1, m')))]> (hlmax i {[o]} ΞA ∪ ΞB)) ## dom arr) as D1.
             { unfold arr. rewrite dom_insert_L, dom_union_L, dom_fmap_L, Dm. intros k Hk Hk'. destruct (Fr k Hk') as [NA NB].
               apply elem_of_union in Hk as [Hk|Hk]; [apply elem_of_singleton in Hk as ->; apply NA; by eapply elem_of_dom_2|].
               apply elem_of_union in Hk as [Hk|Hk]; done. }

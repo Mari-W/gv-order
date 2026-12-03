@@ -336,13 +336,13 @@ Section alg.
     | ANew C Ss m1 m2 =>
         let s : SynF := λ Θ Γ Δ F,
           if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ new_ok N W Γ C ∧ tsum_ok N m1 m2 ∧ scontr Ss) then
-            Some (TEx LBot 1 C (TProd (TSess Ss (pvar 0) m1 m1) (TSess (dual Ss) (pvar 0)‾ m2 m2)), Some 0)
+            Some (TEx LBot 1 C (TProd (TSess Ss (pvar 0) m1.1 m1) (TSess (dual Ss) (pvar 0)‾ m2.1 m2)), Some 0)
           else None in
         (s, chk_of s)
     | ANewF x κ Ss m1 m2 =>
         let s : SynF := λ Θ Γ Δ F,
           if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tsum_ok N m1 m2 ∧ scontr Ss) then
-            Some (TProd (TSess Ss (x·κ) m1 m1) (TSess (dual Ss) (x·κ)‾ m2 m2), Some 0)
+            Some (TProd (TSess Ss (x·κ) m1.1 m1) (TSess (dual Ss) (x·κ)‾ m2.1 m2), Some 0)
           else None in
         (s, chk_of s)
     | AOp k t =>
@@ -357,7 +357,7 @@ Section alg.
                       | Some Tp' =>
                           if decide (pscoped m T ∧ below_ty W Γ x (payload_at m T x) ∧
                                      ub_below_s W Γ (Some x) F ∧ tsub W Γ Tp' (payload_at m T x))
-                          then Some (TSess Ss x⁺ mS mS, fadd c0 (Some 1)) else None
+                          then Some (TSess Ss x⁺ mS.1 mS, fadd c0 (Some 1)) else None
                       | None => None
                       end
                   | _ => None
@@ -370,7 +370,7 @@ Section alg.
                   match unfoldS S0 with
                   | SSeq (SRcv m T) Ss =>
                       if decide (pscoped m T ∧ ub_below_s W Γ (Some x) F)
-                      then Some (TProd (payload_at m T x) (TSess Ss x⁺ mS mS), fadd c0 (Some 1)) else None
+                      then Some (TProd (payload_at m T x) (TSess Ss x⁺ mS.1 mS), fadd c0 (Some 1)) else None
                   | _ => None
                   end
               | _ => None
@@ -390,7 +390,7 @@ Section alg.
                   match unfoldS S0 with
                   | SPlus S1 S2 =>
                       if decide (ub_below_s W Γ (Some x) F)
-                      then Some (TSess (if i then S2 else S1) (sel_pt x i) mS mS, fadd c0 (Some 1)) else None
+                      then Some (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS, fadd c0 (Some 1)) else None
                   | _ => None
                   end
               | _ => None
@@ -401,7 +401,7 @@ Section alg.
                   match unfoldS S0 with
                   | SWith S1 S2 =>
                       if decide (ub_below_s W Γ (Some x) F)
-                      then Some (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS),
+                      then Some (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS),
                                  fadd c0 (Some 1)) else None
                   | _ => None
                   end

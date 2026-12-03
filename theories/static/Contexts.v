@@ -21,7 +21,7 @@ From GV Require Export types.SessSub.
 
 (** ** Environments *)
 
-Record tentry := TE { te_sty : sty; te_pt : point; te_cr : fuel; te_tk : fuel }.
+Record tentry := TE { te_sty : sty; te_pt : point; te_cr : fuel; te_tk : tix }.
 
 Abbreviation tenv := (gmap cend tentry).
 
@@ -31,7 +31,7 @@ Definition cr_le (Θ : tenv) (N : fuel) : Prop := ∀ o te, Θ !! o = Some te �
 (** Every credit of Θ is at most the tickets of its end. Typing implies
     it ([typed_cr_tk], static/Typing.v): E-Chan asks a ≤ m of the end it
     reads, and aging ([thage]) asks it of each end it ages. *)
-Definition cr_tk (Θ : tenv) : Prop := ∀ o te, Θ !! o = Some te → fle (te_cr te) (te_tk te).
+Definition cr_tk (Θ : tenv) : Prop := ∀ o te, Θ !! o = Some te → fle (te_cr te) (te_tk te).1.
 Abbreviation lenv := (list (option ty)).
 
 (** Θ = Θ1 ⊎ Θ2. Ends are never shared. *)
@@ -88,10 +88,11 @@ Fixpoint lenv_bot (Δ : lenv) : bool :=
   | Some T :: Δ' => hbot T || lenv_bot Δ'
   end.
 
-(** The process interface Σ and its entries at credit and tickets a. *)
+(** The process interface Σ and its entries at credit and tickets a
+    within the bound u. *)
 Abbreviation senv := (gmap cend (sty * point)).
 
-Definition tenv_of (a : fuel) (Σ : senv) : tenv := (λ e, TE e.1 e.2 a a) <$> Σ.
+Definition tenv_of (a u : fuel) (Σ : senv) : tenv := (λ e, TE e.1 e.2 a (a, u)) <$> Σ.
 
 (** The context of ends that the interface annotations η give Σ. *)
 Definition tenv_ofk (η : iann) (Σ : senv) : tenv :=
@@ -106,7 +107,7 @@ Proof.
   destruct (Σ !! o); simpl; split; intros [? ?]; try done; by eexists.
 Qed.
 
-Lemma tenv_ofk_half N Σ : tenv_ofk (khalf N) Σ = tenv_of (fhalf N) Σ.
+Lemma tenv_ofk_half N Σ : tenv_ofk (khalf N) Σ = tenv_of (fhalf N) N Σ.
 Proof. apply map_eq. intros o. rewrite lookup_tenv_ofk. unfold tenv_of. by rewrite lookup_fmap. Qed.
 
 (** ** Futures and hypotheses *)
@@ -550,7 +551,7 @@ Definition thage (c : fuel) (Θ Θ' : tenv) : Prop :=
        | None, None => True
        | Some e, Some e' => te_sty e' = te_sty e ∧ te_pt e' = te_pt e ∧ te_tk e' = te_tk e ∧
                             (fle c (te_cr e) ∨ idle (te_sty e)) ∧ te_cr e' = fsub (te_cr e) c ∧
-                            fle (te_cr e) (te_tk e)
+                            fle (te_cr e) (te_tk e).1
        | _, _ => False
        end.
 
@@ -612,6 +613,6 @@ Definition sinsts (N : fuel) (ss : list sty) : Prop :=
 
 (** ** The annotations of N = ∞ on contexts *)
 
-Definition tentry_df (e : tentry) : tentry := TE (sty_df (te_sty e)) (te_pt e) None None.
+Definition tentry_df (e : tentry) : tentry := TE (sty_df (te_sty e)) (te_pt e) None tinf.
 Definition tenv_df (Θ : tenv) : tenv := tentry_df <$> Θ.
 Definition lenv_df (Δ : lenv) : lenv := fmap (M:=option) ty_df <$> Δ.

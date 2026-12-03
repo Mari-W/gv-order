@@ -267,28 +267,28 @@ Inductive sktyped (N : fuel) : lenv → expr → ty → fuel → Prop :=
       unfoldS S0 = SSeq (SSnd m T) S →
       sktyped N Δ e (TProd Tp (TSess S0 pd aS mS)) c0 →
       tage (Some 1) Tp Tp' → skle Tp' (skel T) →
-      sktyped N Δ (ESend e) (TSess S pd mS mS) (fadd c0 (Some 1))
+      sktyped N Δ (ESend e) (TSess S pd mS.1 mS) (fadd c0 (Some 1))
   | sk_recv Δ e S0 m T S a mS c0 :
       unfoldS S0 = SSeq (SRcv m T) S →
       sktyped N Δ e (TSess S0 pd a mS) c0 →
-      sktyped N Δ (ERecv e) (TProd (skel T) (TSess S pd mS mS)) (fadd c0 (Some 1))
+      sktyped N Δ (ERecv e) (TProd (skel T) (TSess S pd mS.1 mS)) (fadd c0 (Some 1))
   | sk_close Δ e S0 a mS c0 :
       unfoldS S0 = SEnd → sktyped N Δ e (TSess S0 pd a mS) c0 →
       sktyped N Δ (EClose e) TUnit (fadd c0 (Some 1))
   | sk_select (i : bool) Δ e S0 S1 S2 a mS c0 :
       unfoldS S0 = SPlus S1 S2 → sktyped N Δ e (TSess S0 pd a mS) c0 →
-      sktyped N Δ (ESel i e) (TSess (if i then S2 else S1) pd mS mS) (fadd c0 (Some 1))
+      sktyped N Δ (ESel i e) (TSess (if i then S2 else S1) pd mS.1 mS) (fadd c0 (Some 1))
   | sk_branch Δ e S0 S1 S2 a mS c0 :
       unfoldS S0 = SWith S1 S2 → sktyped N Δ e (TSess S0 pd a mS) c0 →
-      sktyped N Δ (EBra e) (TSum (TSess S1 pd mS mS) (TSess S2 pd mS mS)) (fadd c0 (Some 1))
+      sktyped N Δ (EBra e) (TSum (TSess S1 pd mS.1 mS) (TSess S2 pd mS.1 mS)) (fadd c0 (Some 1))
   | sk_link Δ e S a1 m1 a2 m2 c0 :
       sktyped N Δ e (TProd (TSess S pd a1 m1) (TSess (dual S) pd a2 m2)) c0 →
-      lgt N a1 m2 → lgt N a2 m1 → sktyped N Δ (ELink e) TUnit c0
+      tlink a1 m2 → tlink a2 m1 → sktyped N Δ (ELink e) TUnit c0
   | sk_spawn Δ e c' a c0 :
       sktyped N Δ e (TLolli UNone LNone c' TUnit TUnit a) c0 → sktyped N Δ (ESpawn e) TUnit c0
   | sk_new Δ S m1 m2 :
-      lenv_unl Δ → tsum_ok N m1 m2 →
-      sktyped N Δ ENew (TProd (TSess S pd m1 m1) (TSess (dual S) pd m2 m2)) (Some 0)
+      lenv_unl Δ → tpair m1 m2 → tfin N m1 → tfin N m2 →
+      sktyped N Δ ENew (TProd (TSess S pd m1.1 m1) (TSess (dual S) pd m2.1 m2)) (Some 0)
   | sk_sub Δ e T T' c c' :
       sktyped N Δ e T c → skle T T' → fle c c' → sktyped N Δ e T' c'.
 
@@ -520,7 +520,7 @@ Section sk_inversion.
   Lemma sk_send_inv Δ e T c : sktyped N Δ (ESend e) T c →
     ∃ S0 m T0 S aS mS Tp Tp' c0, unfoldS S0 = SSeq (SSnd m T0) S ∧
       sktyped N Δ e (TProd Tp (TSess S0 pd aS mS)) c0 ∧ tage (Some 1) Tp Tp' ∧ skle Tp' (skel T0) ∧
-      skle (TSess S pd mS mS) T ∧ fle (fadd c0 (Some 1)) c.
+      skle (TSess S pd mS.1 mS) T ∧ fle (fadd c0 (Some 1)) c.
   Proof.
     remember (ESend e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. do 9 eexists. split_and!; try done; [apply skle_refl|apply fle_refl].
@@ -531,7 +531,7 @@ Section sk_inversion.
   Lemma sk_recv_inv Δ e T c : sktyped N Δ (ERecv e) T c →
     ∃ S0 m T0 S a mS c0, unfoldS S0 = SSeq (SRcv m T0) S ∧
       sktyped N Δ e (TSess S0 pd a mS) c0 ∧
-      skle (TProd (skel T0) (TSess S pd mS mS)) T ∧ fle (fadd c0 (Some 1)) c.
+      skle (TProd (skel T0) (TSess S pd mS.1 mS)) T ∧ fle (fadd c0 (Some 1)) c.
   Proof.
     remember (ERecv e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. do 7 eexists. split_and!; try done; [apply skle_refl|apply fle_refl].
@@ -550,7 +550,7 @@ Section sk_inversion.
 
   Lemma sk_link_inv Δ e T c : sktyped N Δ (ELink e) T c →
     ∃ S a1 m1 a2 m2 c0, sktyped N Δ e (TProd (TSess S pd a1 m1) (TSess (dual S) pd a2 m2)) c0 ∧
-      lgt N a1 m2 ∧ lgt N a2 m1.
+      tlink a1 m2 ∧ tlink a2 m1.
   Proof.
     remember (ELink e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. do 6 eexists. split_and!; done.
@@ -566,11 +566,11 @@ Section sk_inversion.
   Qed.
 
   Lemma sk_new_inv Δ T c : sktyped N Δ ENew T c →
-    ∃ S m1 m2, lenv_unl Δ ∧ tsum_ok N m1 m2 ∧
-      skle (TProd (TSess S pd m1 m1) (TSess (dual S) pd m2 m2)) T.
+    ∃ S m1 m2, lenv_unl Δ ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧
+      skle (TProd (TSess S pd m1.1 m1) (TSess (dual S) pd m2.1 m2)) T.
   Proof.
     remember ENew as e0 eqn:He. induction 1; try discriminate.
-    - do 3 eexists. split_and!; [done|done|apply skle_refl].
+    - do 3 eexists. split_and!; try done. apply skle_refl.
     - destruct (IHsktyped He) as (S & m1 & m2 & Hr). do 3 eexists. destruct_and! Hr.
       split_and!; try done. by eapply skle_trans.
   Qed.

@@ -606,7 +606,7 @@ Proof. apply fmap_empty. Qed.
 Lemma tenv_ren_union f Θ1 Θ2 : tenv_ren f (Θ1 ∪ Θ2) = tenv_ren f Θ1 ∪ tenv_ren f Θ2.
 Proof. apply map_fmap_union. Qed.
 
-Lemma tenv_of_ren f a Σ : tenv_ren f (tenv_of a Σ) = tenv_of a (senv_ren f Σ).
+Lemma tenv_of_ren f a u Σ : tenv_ren f (tenv_of a u Σ) = tenv_of a u (senv_ren f Σ).
 Proof. unfold tenv_ren, tenv_of, senv_ren. rewrite <-!map_fmap_compose. by apply map_fmap_ext. Qed.
 
 Lemma tenv_ofk_ren f η Σ : tenv_ren f (tenv_ofk η Σ) = tenv_ofk η (senv_ren f Σ).

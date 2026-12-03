@@ -635,10 +635,10 @@ Proof.
     eapply e_spawn. exact (IH σ Hok HΘ HΔc).
   - (* E-New *)
     rewrite tenv_sinst_empty. cbn [sinst_ty]. rewrite <-dual_sinst.
-    apply e_new; [by apply lenv_unl_sinst|done|done|by apply scontr_sinst].
+    apply e_new; [by apply lenv_unl_sinst|done|done|done|done|by apply scontr_sinst].
   - (* E-New-Field *)
     rewrite tenv_sinst_empty. cbn [sinst_ty]. rewrite <-dual_sinst.
-    apply e_new_fld; [by apply lenv_unl_sinst|done|by apply scontr_sinst].
+    apply e_new_fld; [by apply lenv_unl_sinst|done|done|done|by apply scontr_sinst].
   - (* E-Sub *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HT.
     eapply e_sub; [exact (IH σ Hok HΘ HΔc)|apply tsub_sinst; auto|done|intros _; apply tcontr_sinst; auto].

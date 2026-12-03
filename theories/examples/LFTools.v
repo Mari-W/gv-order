@@ -72,7 +72,7 @@ Qed.
 Lemma e_new_tk W N Γ Δ F (L : fact → Prop) S m1 m2 :
   (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → tsum_ok N m1 m2 → scontr S →
   typed W N ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
-    (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) (Some 0).
+    (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0).
 Proof. intros H HL Hm HS. apply e_new; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|done|done]. Qed.
 
 Lemma thage_empty c : thage c ∅ ∅.

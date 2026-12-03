@@ -15,7 +15,7 @@ From GV Require Export lang.Semantics static.Contexts relation.Ord.
 (** ** Maps of ends *)
 
 Abbreviation penv := (gmap cend sty).
-Abbreviation cenv := (gmap cend (fuel * fuel)).
+Abbreviation cenv := (gmap cend (fuel * tix)).
 
 (** The map without the ends of X, and the map on the ends of X. *)
 Definition mrem {Y : Type} (X : gset cend) (m : gmap cend Y) : gmap cend Y :=
@@ -97,9 +97,9 @@ Qed.
 (** One unit less, truncated at 0. ∞ stays ∞. *)
 Definition ftick (f : fuel) : fuel := fsub f (Some 1).
 
-(** An entry of φ is the counter of an end and its tickets. A tick lowers
-    the counter and keeps the tickets. *)
-Definition ctick (p : fuel * fuel) : fuel * fuel := (ftick p.1, p.2).
+(** An entry of φ is the counter of an end and its tickets with their
+    bound. A tick lowers the counter and keeps the tickets. *)
+Definition ctick (p : fuel * tix) : fuel * tix := (ftick p.1, p.2).
 
 (** An idle end ([idle], types/Types.v): its session type is Skip. *)
 
@@ -114,11 +114,11 @@ Definition fspare (Π : penv) (φ : cenv) (X : gset cend) : Prop :=
 (** An action on o: o goes back to its tickets, the other counters tick. *)
 Definition refill (o : cend) (φ : cenv) : cenv :=
   match φ !! o with
-  | Some (_, m) => <[o := (m, m)]> (ctick <$> delete o φ)
+  | Some (_, m) => <[o := (m.1, m)]> (ctick <$> delete o φ)
   | None => ctick <$> φ
   end.
 
-Lemma refill_lookup o φ f m : φ !! o = Some (f, m) → refill o φ = <[o := (m, m)]> (ctick <$> delete o φ).
+Lemma refill_lookup o φ f m : φ !! o = Some (f, m) → refill o φ = <[o := (m.1, m)]> (ctick <$> delete o φ).
 Proof. intros H. unfold refill. by rewrite H. Qed.
 
 (** The counters the ends M take with them: one unit less. *)
@@ -127,8 +127,8 @@ Definition fhand (M : gset cend) (φ : cenv) : cenv := ctick <$> mres M φ.
 (** The ends c⁺ and c⁻ of a new channel, at S and its dual, each at its
     tickets. *)
 Definition pnew (c : chan) (S : sty) (Π : penv) : penv := <[EPos c := S]> (<[ENeg c := dual S]> Π).
-Definition cnew (m1 m2 : fuel) (c : chan) (φ : cenv) : cenv :=
-  <[EPos c := (m1, m1)]> (<[ENeg c := (m2, m2)]> φ).
+Definition cnew (m1 m2 : tix) (c : chan) (φ : cenv) : cenv :=
+  <[EPos c := (m1.1, m1)]> (<[ENeg c := (m2.1, m2)]> φ).
 
 (** A new channel is fresh against the thread's own maps. *)
 Definition ffresh (c : chan) (Π : penv) (φ : cenv) : Prop :=
@@ -141,10 +141,10 @@ Definition plink (Π : penv) (os : gset cend) : Prop :=
     ssub S1 (dual S2).
 
 (** The tickets of a link: the counter of each linked end exceeds what the
-    bound leaves the dual end of the other, a1 + m2 > N and a2 + m1 > N. *)
-Definition lok (N : fuel) (φ : cenv) (os : gset cend) : Prop :=
+    bound of the other leaves its dual end, a1 + m2 > u2 and a2 + m1 > u1. *)
+Definition lok (φ : cenv) (os : gset cend) : Prop :=
   ∀ o1 o2 p1 p2, os = {[o1]} ∪ {[o2]} → o1 ≠ o2 → φ !! o1 = Some p1 → φ !! o2 = Some p2 →
-    lgt N p1.1 p2.2 ∧ lgt N p2.1 p1.2.
+    tlink p1.1 p2.2 ∧ tlink p2.1 p1.2.
 
 (** ** The counter conditions of the relation *)
 

@@ -512,7 +512,7 @@ Definition send_target (i j : nat) (o : cend) (L : list (cend * centry)) : optio
   match alookup o L, alookup (edual o) L with
   | Some (i1, ((_, x), (a, m))), Some (j1, ((_, x'), (a', m'))) =>
       if (i1 =? i) && (j1 =? j) && credok i (o :: []) L && credok j (edual o :: []) (hdl i (o :: []) L)
-      then Some ((o, (i, ((KEnd, pt_shift 1 x), (m, m)))) :: (edual o, (j, ((KEnd, pt_shift 1 x'), (m', m')))) ::
+      then Some ((o, (i, ((KEnd, pt_shift 1 x), (m.1, m)))) :: (edual o, (j, ((KEnd, pt_shift 1 x'), (m'.1, m')))) ::
                  hdl j (edual o :: []) (hdl i (o :: []) L))
       else None
   | _, _ => None
@@ -538,7 +538,7 @@ Definition close_off (i : nat) (o : cend) (L : list (cend * centry)) : option (l
 Definition recv_off (i : nat) (o : cend) (L : list (cend * centry)) : option (list (cend * centry)) :=
   match alookup o L with
   | Some (i1, ((KRcv, x), (a, m))) =>
-      if (i1 =? i) && credok i (o :: []) L then Some ((o, (i, ((KEnd, pt_shift 1 x), (m, m)))) :: hdl i (o :: []) L)
+      if (i1 =? i) && credok i (o :: []) L then Some ((o, (i, ((KEnd, pt_shift 1 x), (m.1, m)))) :: hdl i (o :: []) L)
       else None
   | _ => None
   end.

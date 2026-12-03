@@ -138,3 +138,93 @@ Proof.
   unfold tsum_ok, fhalf. destruct m1 as [a|], m2 as [b|]; simpl; try done.
   rewrite Nat.div2_div. intros Ha Hb. pose proof (Nat.Div0.mul_div_le N 2). lia.
 Qed.
+
+(** ** Tickets and bound of an end (co-tickets)
+
+    An end carries its tickets m and its bound u as one pair t = (m, u).
+    The bound of an end bounds the tickets of the end and of its dual end
+    together, m(o) + m(ō) ≤ u(o), at each of the two ends. Three
+    predicates read the pair, and no global bound appears.
+
+      tcap a t     a ≤ m < ∞, the credit within finite tickets
+      tpair t t'   m + m' ≤ u and m + m' ≤ u', the two ends of a channel
+      tlink a1 t2  a1 + m2 ≥ u2 + 1, a link of an end at credit a1 with an
+                   end at tickets and bound t2
+
+    At u2 = ∞, [tlink a1 t2] holds only when a1 + m2 = ∞. *)
+Abbreviation tix := (fuel * fuel)%type.
+
+Definition tcap (a : fuel) (t : tix) : Prop := fle a t.1 ∧ is_Some t.1.
+Definition tpair (t t' : tix) : Prop := fle (fadd t.1 t'.1) t.2 ∧ fle (fadd t.1 t'.1) t'.2.
+Definition tlink (a1 : fuel) (t2 : tix) : Prop := fle (fadd t2.2 (Some 1)) (fadd a1 t2.1).
+
+(** The tickets and bound of deadlock-free typing, ∞ and ∞. *)
+Definition tinf : tix := (None, None).
+
+(** Finite tickets in the lock-free mode, a mode being [None] for
+    deadlock freedom and [Some _] for lock freedom. *)
+Definition tfin {M : Type} (μ : option M) (t : tix) : Prop := μ ≠ None → is_Some t.1.
+
+Global Instance tcap_dec a t : Decision (tcap a t).
+Proof.
+  unfold tcap. destruct t as [[m|] u]; simpl.
+  - destruct (decide (fle a (Some m))); [left; split; [done|by eexists]|right; by intros []].
+  - right. intros [_ H]. by destruct H.
+Defined.
+Global Instance tpair_dec t t' : Decision (tpair t t').
+Proof. unfold tpair. apply _. Defined.
+Global Instance tlink_dec a t : Decision (tlink a t).
+Proof. unfold tlink. apply _. Defined.
+
+Lemma tpair_comm t t' : tpair t t' → tpair t' t.
+Proof. unfold tpair. destruct t as [[m|] [u|]], t' as [[m'|] [u'|]]; simpl; lia. Qed.
+
+Lemma tpair_inf : tpair tinf tinf.
+Proof. done. Qed.
+
+Lemma tlink_inf a : tlink a tinf.
+Proof. by destruct a. Qed.
+
+Lemma tlink_mono a a' t : fle a a' → tlink a t → tlink a' t.
+Proof. unfold tlink. destruct t as [[m|] [u|]], a as [a|], a' as [a'|]; simpl; lia. Qed.
+
+Lemma tcap_mono a a' t : fle a' a → tcap a t → tcap a' t.
+Proof. intros H [H1 H2]. split; [by eapply fle_trans|done]. Qed.
+
+Lemma tcap_fin a t : tcap a t → is_Some a.
+Proof. destruct a, t as [[m|] u]; intros [H1 H2]; simpl in *; try done; by destruct H2. Qed.
+
+(** The arithmetic of a link (co-tickets §1.2). Let o1, o2 be the linked
+    ends at counters c1, c2 within tickets t1, t2, and t1', t2' the
+    tickets of their dual ends. The tickets of the dual end of o2 lie
+    below c1, and the two dual ends meet both their bounds. *)
+Lemma tlink_tpair_lt k1 t2 t : is_Some t2.1 → tlink (Some k1) t2 → tpair t2 t → ∃ kr, t.1 = Some kr ∧ kr < k1.
+Proof.
+  intros [m2 E] L P. destruct t2 as [m2' u2]. simpl in E. subst m2'.
+  unfold tlink, tpair in *. destruct u2 as [u2|], t as [[r|] [u|]]; simpl in *; try lia.
+  - eexists; split; [done|lia].
+  - eexists; split; [done|lia].
+Qed.
+
+Lemma tlink_tpair c1 c2 t1 t2 t1' t2' :
+  tlink c1 t2 → tlink c2 t1 → tcap c1 t1 → tcap c2 t2 → tpair t1 t1' → tpair t2 t2' →
+  tpair t1' t2'.
+Proof.
+  unfold tlink, tcap, tpair.
+  destruct c1 as [c1|], c2 as [c2|], t1 as [[m1|] [u1|]], t2 as [[m2|] [u2|]],
+    t1' as [[r1|] [v1|]], t2' as [[r2|] [v2|]]; simpl;
+    intros ? ? [? [? HA]] [? [? HB]]; try discriminate; try lia.
+Qed.
+
+(** The embedding of a bound N: tickets m become (m, N). *)
+Lemma tpair_at N m1 m2 : tpair (m1, Some N) (m2, Some N) ↔ tsum_ok (Some N) m1 m2.
+Proof. unfold tpair, tsum_ok. simpl. tauto. Qed.
+
+Lemma tlink_at N a m : tlink a (m, Some N) ↔ lgt (Some N) a m.
+Proof. unfold tlink, lgt. destruct a as [a|], m as [m|]; simpl; lia. Qed.
+
+Lemma tfin_none {M : Type} t : tfin (@None M) t.
+Proof. by intros []. Qed.
+
+Lemma tfin_fin {M : Type} (μ : option M) t : is_Some t.1 → tfin μ t.
+Proof. by intros ? _. Qed.

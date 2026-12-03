@@ -168,7 +168,7 @@ Lemma k_send W N Γ Δ F x S0 m T S aS mS Tp Tp' a :
   (∀ y, y ∈ heads (payload_at m T x) → slt W Γ x y) →
   tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) → tcontr Tp → scontr S0 →
   typed W N ∅ Γ Δ F (Lam (ESend (Var 0)))
-    (TLolli (UPt x) LNone (Some 1) (TProd Tp (TSess S0 x aS mS)) (TSess S x⁺ mS mS) a) (Some 0).
+    (TLolli (UPt x) LNone (Some 1) (TProd Tp (TSess S0 x aS mS)) (TSess S x⁺ mS.1 mS) a) (Some 0).
 Proof.
   intros HΔ Hu Hsc Hb Hh Ha Hs HT HA. apply eta; [done|cbn [tcontr]; apply Is_true_andb; split; [|exact HA]; exact HT|].
   change (Some 1) with (fadd (Some 0) (Some 1)). eapply e_send; [done|done|split; [by rewrite hbot_payload_at|]|apply (ub_fvar _ _ (Some x))|var HΔ|exact Ha|exact Hs].
@@ -178,7 +178,7 @@ Qed.
 Lemma k_recv W N Γ Δ F x S0 m T S aS mS a :
   lenv_unl Δ → unfoldS S0 = SSeq (SRcv m T) S → pscoped m T → scontr S0 →
   typed W N ∅ Γ Δ F (Lam (ERecv (Var 0)))
-    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TProd (payload_at m T x) (TSess S x⁺ mS mS)) a)
+    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) a)
     (Some 0).
 Proof.
   intros HΔ Hu Hsc HA. apply eta; [done|exact HA|].
@@ -197,7 +197,7 @@ Qed.
 Lemma k_select W N (i : bool) Γ Δ F x S0 S1 S2 aS mS a :
   lenv_unl Δ → unfoldS S0 = SPlus S1 S2 → scontr S0 →
   typed W N ∅ Γ Δ F (Lam (ESel i (Var 0)))
-    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TSess (if i then S2 else S1) (sel_pt x i) mS mS) a)
+    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) a)
     (Some 0).
 Proof.
   intros HΔ Hu HA. apply eta; [done|exact HA|].
@@ -207,7 +207,7 @@ Qed.
 Lemma k_branch W N Γ Δ F x S0 S1 S2 aS mS a :
   lenv_unl Δ → unfoldS S0 = SWith S1 S2 → scontr S0 →
   typed W N ∅ Γ Δ F (Lam (EBra (Var 0)))
-    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS)) a)
+    (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) a)
     (Some 0).
 Proof.
   intros HΔ Hu HA. apply eta; [done|exact HA|].
@@ -215,7 +215,7 @@ Proof.
 Qed.
 
 Lemma k_link W N Γ Δ F S x a1 m1 a2 m2 a :
-  lenv_unl Δ → lgt N a1 m2 → lgt N a2 m1 → scontr S →
+  lenv_unl Δ → tlink a1 m2 → tlink a2 m1 → scontr S →
   typed W N ∅ Γ Δ F (Lam (ELink (Var 0)))
     (TLolli UNone LNone (Some 0) (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) TUnit a)
     (Some 0).

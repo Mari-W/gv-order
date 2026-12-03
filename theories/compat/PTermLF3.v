@@ -164,7 +164,7 @@ End tlink.
     released when idle. *)
 Lemma ftag_new N C i c S π m1 m2 (Θ : menv) : EPos c ∉ dom Θ → ENeg c ∉ dom Θ →
   hghost N (C ∪ {[c]})
-    (<[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> (hforget C (tag i Θ))))
+    (<[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> (hforget C (tag i Θ))))
     (hforget (C ∪ {[c]}) (tag i (mnew c S π m1 m2 Θ))).
 Proof.
   intros Np Nn.
@@ -173,7 +173,7 @@ Proof.
   assert (hforget (C ∪ {[c]}) (tag i Θ) = hforget C (tag i Θ)) as EH.
   { apply hforget_add_sres. intros o he Ho Eo. exfalso. apply (Hk o); [by eapply elem_of_dom_2|done]. }
   unfold mnew. rewrite !tag_insert. destruct (decide (idle S)) as [HiS|HiS].
-  - exists (<[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> (hforget C (tag i Θ)))).
+  - exists (<[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> (hforget C (tag i Θ)))).
     split; [apply hacq_refl|]. exists {[c]}. split; [clear; set_solver|].
     rewrite (hforget_insert_idle _ _ (EPos c)); [|simpl; clear; set_solver|simpl; exact HiS].
     rewrite (hforget_insert_idle _ _ (ENeg c)); [|simpl; clear; set_solver|simpl; by apply idle_dual_f].
@@ -198,7 +198,7 @@ Section lf.
 
   Lemma pth_upd C (Θ : menv) o v en0 Σ' ΘB' :
     sth (mproj (<[o := v]> (mtick Θ))) Σ' ΘB' C → mcap NN Θ → mdp NN C Θ → ech o ∉ C →
-    Θ !! o = Some en0 → v.2 = (en0.2.2, en0.2.2) → pth NN C (<[o := v]> (mtick Θ)).
+    Θ !! o = Some en0 → v.2 = (en0.2.2.1, en0.2.2) → pth NN C (<[o := v]> (mtick Θ)).
   Proof.
     intros Hs Hcap Hdp Hc Ho Hv. split_and!; [by exists Σ', ΘB'| |].
     - destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).
@@ -376,7 +376,7 @@ Section lf.
         assert (C ∖ sentc (SSend o w) = C ∖ set_map ech (dom (mproj ΘM))) as EC.
         { simpl. unfold fchans. by rewrite dom_mproj, HM. }
         change (ftick None) with (None : fuel) in HA.
-        set (v := ((S, x⁺), (fm.2, fm.2)) : mentry).
+        set (v := ((S, x⁺), (fm.2.1, fm.2)) : mentry).
         set (Θ'' := <[o := v]> (mtick Θr)).
         set (Ξ' := <[o := (i, v)]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) (hlmax i ({[o]} ∪ fends w) (tag i Θ)))).
         assert (hcup (tag i Θ'') Ξ') as Hcup.
@@ -486,7 +486,7 @@ Section lf.
         destruct HR' as (S0' & x' & a' & m' & ξ' & U' & S' & Ξ1 & Ho' & Hu' & _ & -> & ->).
         rewrite hforget_lookup_ifc, lookup_tag, Ho in Ho' by done. simpl in Ho'. injection Ho' as <- <- <- <-.
         rewrite Hu in Hu'. injection Hu' as <- <- <-.
-        set (v := ((S, x⁺), (m0, m0)) : mentry).
+        set (v := ((S, x⁺), (m0.1, m0)) : mentry).
         set (Θu := <[o := v]> (mtick Θ)).
         assert (o ∈ dom Θ) as HoΘ by (by eapply elem_of_dom_2).
         assert (sth (mproj Θu) (<[o := (S, x⁺)]> Σ) ΘB C) as Hs1.
@@ -546,7 +546,7 @@ Section lf.
         assert (ech o ∉ C) as Hc by (apply (HsubC o (SSel o b)); [done|simpl; set_solver]).
         unfold mact, cnt, cact in Hact. destruct Hact as (_ & _ & Hfs & _).
         change (ftick None) with (None : fuel) in HA.
-        set (v := ((bsel b S1 S2, sel_pt x b), (fm.2, fm.2)) : mentry).
+        set (v := ((bsel b S1 S2, sel_pt x b), (fm.2.1, fm.2)) : mentry).
         assert (hcup (tag i (<[o := v]> (mtick Θ))) (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))) as Hcup.
         { rewrite tag_insert. apply hcup_insert, hcup_tick, Hw. }
         assert (sth (mproj (<[o := v]> (mtick Θ))) (<[o := v.1]> Σ) ΘB C) as Hs2.
@@ -567,7 +567,7 @@ Section lf.
         assert (ech o ∉ C) as Hc by (apply (HsubC o (SBra o b)); [done|simpl; set_solver]).
         unfold mact, cnt, cact in Hact. destruct Hact as (_ & _ & Hfs & _).
         change (ftick None) with (None : fuel) in HA.
-        set (v := ((bsel b S1 S2, bra_pt x b), (fm.2, fm.2)) : mentry).
+        set (v := ((bsel b S1 S2, bra_pt x b), (fm.2.1, fm.2)) : mentry).
         assert (hcup (tag i (<[o := v]> (mtick Θ))) (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))) as Hcup.
         { rewrite tag_insert. apply hcup_insert, hcup_tick, Hw. }
         assert (sth (mproj (<[o := v]> (mtick Θ))) (<[o := v.1]> Σ) ΘB C) as Hs2.

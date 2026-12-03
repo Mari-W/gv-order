@@ -84,12 +84,12 @@ Section algo.
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
         ub_below_s W Γ (Some x) F →
         tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
-        syn Θ Γ Δ F (AOp PSend t) (TSess S x⁺ mS mS) (fadd c0 (Some 1))
+        syn Θ Γ Δ F (AOp PSend t) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
     | a_recv Θ Γ Δ F t S0 x m T S a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
         unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
         ub_below_s W Γ (Some x) F →
-        syn Θ Γ Δ F (AOp PRecv t) (TProd (payload_at m T x) (TSess S x⁺ mS mS)) (fadd c0 (Some 1))
+        syn Θ Γ Δ F (AOp PRecv t) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
     | a_close Θ Γ Δ F t S0 x a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
         unfoldS S0 = SEnd →
@@ -99,13 +99,13 @@ Section algo.
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
         unfoldS S0 = SPlus S1 S2 →
         ub_below_s W Γ (Some x) F →
-        syn Θ Γ Δ F (AOp (PSel i) t) (TSess (if i then S2 else S1) (sel_pt x i) mS mS) (fadd c0 (Some 1))
+        syn Θ Γ Δ F (AOp (PSel i) t) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) (fadd c0 (Some 1))
     | a_branch Θ Γ Δ F t S0 x S1 S2 a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
         unfoldS S0 = SWith S1 S2 →
         ub_below_s W Γ (Some x) F →
         syn Θ Γ Δ F (AOp PBra t)
-          (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS)) (fadd c0 (Some 1))
+          (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
     | a_link Θ Γ Δ F t S x a1 m1 a2 m2 c0 :
         syn Θ Γ Δ F t (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
         lgt N a1 m2 → lgt N a2 m1 →
@@ -116,11 +116,11 @@ Section algo.
     | a_new Γ Δ F C S m1 m2 :
         lenv_unl Δ → new_ok N W Γ C → tsum_ok N m1 m2 → scontr S →
         syn ∅ Γ Δ F (ANew C S m1 m2)
-          (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) (Some 0)
+          (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0)
     | a_new_fld Γ Δ F x κ S m1 m2 :
         lenv_unl Δ → tsum_ok N m1 m2 → scontr S →
         syn ∅ Γ Δ F (ANewF x κ S m1 m2)
-          (TProd (TSess S (x·κ) m1 m1) (TSess (dual S) (x·κ)‾ m2 m2)) (Some 0)
+          (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0)
     | a_asc Θ Γ Δ F t T c c' :
         chk Θ Γ Δ F t T c → fle c c' →
         syn Θ Γ Δ F (AAsc T c' t) T c'

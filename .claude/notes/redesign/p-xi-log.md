@@ -631,3 +631,31 @@ candidates, in the order of the brief.
   (1 old warning). Paper 0 errors, 29 pages, PDF copied to the main
   checkout. Prose for the author: the caption of fig:proc-next still
   describes the releasing link in the old three cases.
+
+## Co-tickets (branch co-tickets off main 9cd6d958, 2026-12-03)
+
+- (T-cap) Index-dependent ghost choices, checked before going on. The
+  question: a channel created during the run gets its tickets, bound and
+  credit from an existential inside P_n, so they may depend on n.
+  Candidate `let (c, c̄) = new in spawn (spin holding c); recv c̄`, with
+  credit n+1 for c at horizon n. Verdict: no gap, and no existential cap
+  ∃N is needed.
+  (1) plf_adequacy reads N in one place only, the relink arithmetic of
+  lf_local_progress (lockfree/PAdequacy.v, the two lgt_tsum_lt calls in
+  the link case). It does not use N for finitely many ghost choices. The
+  swap from ∀n ∃Ξ' to ∃Ξ' ∀n in PX_step is exist_prop
+  (relation/ExProp.v), proved for an arbitrary witness type with EM and
+  FC. It works because the indices Ix are ordinals with limits olim over
+  any family (relation/Ord.v), so a choice of one failing level per
+  witness has an upper bound. No König argument, no finite branching.
+  Fusion has no pigeonhole on credit vectors either (the D1 remark was
+  about a variant that dropped restricted tickets).
+  (2) The candidate fails. PX quantifies over every ordinal level,
+  ω among them. In mq_tau and in mo_new the choice (∃ W' Ξ', and
+  ∃ S π W' m1 m2) comes before the ∀ j of mat_cost, so at level ω one
+  choice must serve every finite residual level. The spinner's forces
+  need fspare (counter at least 1) and tick c, so credit k fails below
+  level k+1 after k forces, and credit ∞ is excluded by the finiteness
+  in hk_cap (tcap keeps it: m < ∞, a ≤ m). What soundness needs is
+  finite per-end tickets plus transfinite indices, both kept by the
+  co-ticket design.

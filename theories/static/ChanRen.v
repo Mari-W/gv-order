@@ -146,7 +146,7 @@ Section cren.
     exact (H o' Ho Hd).
   Qed.
 
-  Lemma tenv_of_cren a (Σ : senv) : tenv_of a (kmap g Σ) = kmap g (tenv_of a Σ).
+  Lemma tenv_of_cren a u (Σ : senv) : tenv_of a u (kmap g Σ) = kmap g (tenv_of a u Σ).
   Proof. unfold tenv_of. by rewrite kfmap. Qed.
 
   Lemma tenv_ofk_cren (η η' : iann) (Σ : senv) : (∀ o, η' (g o) = η o) →

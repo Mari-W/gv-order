@@ -448,8 +448,8 @@ Section spo_forms.
   Lemma spo_new Θ Γ Δ F T c : typed W N Θ Γ Δ F ENew T c →
     spo W (λ Θ Γ Δ F T,
       (∃ C S m1 m2, new_ok N W Γ C ∧
-         T = TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) ∨
-      (∃ x κ S m1 m2, T = TProd (TSess S (x·κ) m1 m1) (TSess (dual S) (x·κ)‾ m2 m2))) Θ Γ Δ F T.
+         T = TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) ∨
+      (∃ x κ S m1 m2, T = TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2))) Θ Γ Δ F T.
   Proof.
     remember ENew as e0 eqn:He. induction 1; try discriminate; try spo_tac IHtyped; apply spo_base.
     - left. do 4 eexists. split; [eassumption|reflexivity].

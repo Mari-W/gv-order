@@ -194,7 +194,7 @@ Section mredex_some.
     fle (Some 1) d → tage (Some 1) Tp Tp' →
     (∀ j W' Ψ' w, W ⊑ W' → V j W' Ψ' Tp' w → V j W' Ψ' (payload_at m U x) w) →
     V n W Ψ (TProd Tp (TSess S0 x aS mS)) v →
-    E n W Ψ (TSess S x⁺ mS mS) F d (ESend v).
+    E n W Ψ (TSess S x⁺ mS.1 mS) F d (ESend v).
   Proof.
     intros Hu Hb Hh HF Hd Ha Hts HV.
     apply Vm_prod_iff in HV as (w & vo & Ψw & Ψo & -> & Hdj & -> & Hw & Ho).
@@ -247,7 +247,7 @@ Section mredex_some.
   Lemma Em_recv n W Ψ m U S0 S x a mS F d v :
     unfoldS S0 = SSeq (SRcv m U) S → (∀ y, y ∈ F → W ⊢ x ≺ y) → fle (Some 1) d →
     V n W Ψ (TSess S0 x a mS) v →
-    E n W Ψ (TProd (payload_at m U x) (TSess S x⁺ mS mS)) F d (ERecv v).
+    E n W Ψ (TProd (payload_at m U x) (TSess S x⁺ mS.1 mS)) F d (ERecv v).
   Proof.
     intros Hu HF Hd HV.
     apply Vm_sess_iff in HV as (o & s' & fm & -> & -> & Hs' & Hc). simpl in Hc.
@@ -309,7 +309,7 @@ Section mredex_some.
   Lemma Em_select (i : bool) n W Ψ S0 x S1 S2 a mS F d v :
     unfoldS S0 = SPlus S1 S2 → (∀ y, y ∈ F → W ⊢ x ≺ y) → fle (Some 1) d →
     V n W Ψ (TSess S0 x a mS) v →
-    E n W Ψ (TSess (if i then S2 else S1) (sel_pt x i) mS mS) F d (ESel i v).
+    E n W Ψ (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) F d (ESel i v).
   Proof.
     intros Hu HF Hd HV.
     apply Vm_sess_iff in HV as (o & s' & fm & -> & -> & Hs' & Hc). simpl in Hc.
@@ -340,7 +340,7 @@ Section mredex_some.
   Lemma Em_branch n W Ψ S0 x S1 S2 a mS F d v :
     unfoldS S0 = SWith S1 S2 → (∀ y, y ∈ F → W ⊢ x ≺ y) → fle (Some 1) d →
     V n W Ψ (TSess S0 x a mS) v →
-    E n W Ψ (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS)) F d (EBra v).
+    E n W Ψ (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) F d (EBra v).
   Proof.
     intros Hu HF Hd HV.
     apply Vm_sess_iff in HV as (o & s' & fm & -> & -> & Hs' & Hc). simpl in Hc.
@@ -484,7 +484,7 @@ Section mredex_some.
   (** ** Creation *)
 
   Lemma Vm_newpair n W c S y m1 m2 :
-    V n W (mnew c S y m1 m2 ∅) (TProd (TSess S y m1 m1) (TSess (dual S) y‾ m2 m2))
+    V n W (mnew c S y m1 m2 ∅) (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2))
       (Pair (Chan c⁺) (Chan c⁻)).
   Proof.
     unfold mnew. rewrite insert_empty, insert_union_singleton_l.
@@ -497,7 +497,7 @@ Section mredex_some.
       ends start at their tickets. *)
   Lemma Em_new_fld n W y S m1 m2 F d :
     tsum_ok N m1 m2 →
-    E n W ∅ (TProd (TSess S y m1 m1) (TSess (dual S) y‾ m2 m2)) F d ENew.
+    E n W ∅ (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) F d ENew.
   Proof.
     intros Hm.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
@@ -511,18 +511,18 @@ Section mredex_some.
   Qed.
 
   Lemma ty_inst_newpair y S m1 m2 :
-    ty_inst [y] (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2)) =
-    TProd (TSess S y m1 m1) (TSess (dual S) y‾ m2 m2).
+    ty_inst [y] (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)) =
+    TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2).
   Proof. unfold ty_inst. simpl. by rewrite pt_inst_dual, !pt_inst_pvar_at. Qed.
 
   (** A creation at a fresh base, from the creation of the relation at
       mode None, which picks the point and grows the world. The session
       type is the one of the type, and the ends start at their tickets. *)
   Lemma Em_new_of n W C S m1 m2 F d :
-    (∀ n' F', Erel κ n' W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2)))
+    (∀ n' F', Erel κ n' W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
                 F' ENew) →
     tsum_ok N m1 m2 →
-    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) F d ENew.
+    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof.
     intros Hold Hm.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
@@ -538,7 +538,7 @@ Section mredex_some.
         by (by apply tstep_head, t_act_new).
       destruct (Hnew c _ Hstc Hc) as (S' & π & W' & HW' & Hac).
       assert (Vrel κ n W' (new_env c S' π ∅)
-                (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2)))
+                (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
                 (Pair (Chan c⁺) (Chan c⁻))) as HV.
       { destruct (decide (c_new κ = 0)) as [H0|H0].
         - pose proof (proj1 Hac H0) as HE. rewrite H0, oadd_0 in HE.
@@ -554,16 +554,16 @@ Section mredex_some.
 
   Lemma Em_new (EM : excluded_middle) n W C S m1 m2 F d :
     wranked W → gen_new_sem W C → tsum_ok N m1 m2 →
-    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) F d ENew.
+    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HR HG Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new. Qed.
 
   Lemma Em_new_acyc n W C S m1 m2 F d :
     wstrict W → acyc_new_sem W C → tsum_ok N m1 m2 →
-    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) F d ENew.
+    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HS HA Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new_acyc. Qed.
 
   Lemma Em_new_any n W C S m1 m2 F d :
     (wranked W → excluded_middle) → new_sem W C → tsum_ok N m1 m2 →
-    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2))) F d ENew.
+    E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HEM HN Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new_any. Qed.
 End mredex_some.

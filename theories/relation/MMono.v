@@ -165,7 +165,7 @@ Section cle.
       exists S0, x, fm', m, U, S. split_and!; [done|done|simpl; by eapply cact_mcle|].
       intros j Ψin Hj Hdin Hw. rewrite Hf2.
       assert (Ψ ##ₘ Ψin) as Hdin' by (by rewrite (mdisj_mcle _ _ _ Hc)).
-      apply (IHn j (c_take_lt κ n j Hj) W1 (<[o:=((S, x⁺), (fm.2, fm.2))]> (mtick Ψ) ∪ Ψin)
+      apply (IHn j (c_take_lt κ n j Hj) W1 (<[o:=((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψin)
                _ _ F (ftick d)); [| |by apply A3].
       + apply mcle_union; [apply mcle_disj_insert; [by eapply elem_of_dom_2|done]| |apply mcle_refl].
         apply mcle_insert. by apply mcle_mtick.

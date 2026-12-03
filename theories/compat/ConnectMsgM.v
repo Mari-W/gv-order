@@ -207,11 +207,11 @@ Lemma hnext_sel_forget N C K i j o b (Y Ya Yb : held) S0 x a m S0' x' a' m' Sa S
   Y !! o = Some (i, ((S0, x), (a, m))) → Y !! edual o = Some (j, ((S0', x'), (a', m'))) → ¬ idle S0 → ¬ idle S0' →
   (idle Sa ↔ idle Sb) → hlow i {[o]} Y Ya → hlow j {[edual o]} Ya Yb →
   hnext N C (EvSync i j (SSel o b)) (hforget K Y)
-    (hforget K (<[o := (i, ((Sa, sel_pt x b), (m, m)))]> (<[edual o := (j, ((Sb, bra_pt x' b), (m', m')))]> Yb))).
+    (hforget K (<[o := (i, ((Sa, sel_pt x b), (m.1, m)))]> (<[edual o := (j, ((Sb, bra_pt x' b), (m'.1, m')))]> Yb))).
 Proof.
   intros HK HKC E1 E2 N1 N2 Hid La Lb.
   assert (ech (edual o) ∈ K) as HK' by (by rewrite ech_edual).
-  set (Ξ0 := <[o := (i, ((sres, sel_pt x b), (m, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m', m')))]> (hforget K Yb))).
+  set (Ξ0 := <[o := (i, ((sres, sel_pt x b), (m.1, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m'.1, m')))]> (hforget K Yb))).
   exists Ξ0. split.
   - exists sres, x, a, m, sres, x', a', m', (hforget K Ya), (hforget K Yb). split_and!.
     + apply hforget_lookup_Some. eexists. split; [exact E1|]. right. by split_and!.
@@ -221,7 +221,7 @@ Proof.
     + done.
   - simpl. destruct (decide (idle Sa)) as [Ia|Ia].
     + assert (idle Sb) as Ib by tauto.
-      rewrite (hforget_insert_idle K _ o (i, ((Sa, sel_pt x b), (m, m))) HK Ia), (hforget_insert_idle K _ (edual o) (j, ((Sb, bra_pt x' b), (m', m'))) HK' Ib).
+      rewrite (hforget_insert_idle K _ o (i, ((Sa, sel_pt x b), (m.1, m))) HK Ia), (hforget_insert_idle K _ (edual o) (j, ((Sb, bra_pt x' b), (m'.1, m'))) HK' Ib).
       replace (delete o (delete (edual o) (hforget K Yb))) with (filter (λ oe : cend * hentry, ech oe.1 ≠ ech o) Ξ0).
       * apply hghost_release; [set_solver|apply hghost_refl].
       * rewrite filter_ech_delete. unfold Ξ0. apply del2_ins2.

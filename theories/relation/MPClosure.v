@@ -95,7 +95,7 @@ End mpclosure.
 (** The two ends of a channel, in either order. *)
 Lemma mpair_sym N en en' : mpair N en en' → mpair N en' en.
 Proof.
-  intros [H1 H2]. split; [by apply tsum_ok_comm|].
+  intros [H1 H2]. split; [by apply tpair_comm|].
   apply ssub_dual in H2. by rewrite dual_involutive in H2.
 Qed.
 

@@ -508,10 +508,10 @@ Proof.
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. by eapply e_spawn.
   - (* E-New *)
     rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_pup1_0.
-    apply e_new; [by apply lenv_unl_pinst|eapply new_ok_hinst; [done|exact Hh|exact HC]|done|done].
+    apply e_new; [by apply lenv_unl_pinst|eapply new_ok_hinst; [done|exact Hh|exact HC]|done|done|done|done].
   - (* E-New-Field *)
     rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_field.
-    apply e_new_fld; [by apply lenv_unl_pinst|done|done].
+    apply e_new_fld; [by apply lenv_unl_pinst|done|done|done|done].
   - (* E-Sub *)
     eapply e_sub; [exact (IH σ Γ' Hh)|eapply tsub_hinst; [done|exact Hsub|exact Hh]|done|by rewrite !tcontr_pinst].
   - (* E-Pack *)

@@ -5,13 +5,16 @@
     One judgment for session types and costs. The readiness and future
     premises are those of the old static typing (theories/static/Typing.v),
     the cost premises those of the old cost judgment
-    (theories/static/CostTyping.v). N bounds the tickets of the two ends
-    of every channel, tk(o) + tk(ō) ≤ N. An end of type (S@x)^a_m has m
-    tickets and credit a ≤ m, an action returns its end at credit m, and
-    E-Link asks a1 + m2 > N and a2 + m1 > N ([lgt]). A new channel, at a
-    fresh base or at a field, starts its ends at any tickets m1 and m2
-    with m1 + m2 ≤ N ([tsum_ok]). Deadlock-freedom typing is
-    the instance N = ∞ ([conservative] in static/Conservativity.v).
+    (theories/static/CostTyping.v). An end of type (S@x)^a_{m,u} has m
+    tickets, credit a ≤ m and the bound u on its tickets and those of its
+    dual end together (co-tickets). An action returns its end at credit
+    m, and E-Link asks a1 + m2 > u2 and a2 + m1 > u1 ([tlink]). A new
+    channel, at a fresh base or at a field, starts its ends at any
+    tickets and bounds t1, t2 with m1 + m2 ≤ u1 and m1 + m2 ≤ u2
+    ([tpair]), finite tickets in the lock-free mode ([tfin]). The
+    parameter N is the mode, [None] for deadlock freedom and [Some _] for
+    lock freedom, and no rule reads its value. Deadlock-freedom typing is
+    the mode None ([conservative] in static/Conservativity.v).
 
     No program mentions a point. Plain [new] creates at a fresh base ρ
     with a constraint C under (wf-new) and returns the pair under ∃ρ. C
@@ -60,7 +63,7 @@ Inductive typed (W : sworld) (N : fuel) :
       lenv_only Δ x T →
       typed W N ∅ Γ Δ F (Var x) T (Some 0)
   | e_chan Γ Δ F o S x a m :
-      lenv_unl Δ → fle a m →
+      lenv_unl Δ → fle a m.1 →
       typed W N {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
   | e_abs Θ Θh Γ Δ Δh F e T U ub lb c a :
       lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
@@ -124,12 +127,12 @@ Inductive typed (W : sworld) (N : fuel) :
       ub_below_s W Γ (Some x) F →
       typed W N Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
       tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
-      typed W N Θ Γ Δ F (ESend e) (TSess S x⁺ mS mS) (fadd c0 (Some 1))
+      typed W N Θ Γ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
   | e_recv Θ Γ Δ F e S0 x m T S a mS c0 :
       unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
       ub_below_s W Γ (Some x) F →
       typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (ERecv e) (TProd (payload_at m T x) (TSess S x⁺ mS mS)) (fadd c0 (Some 1))
+      typed W N Θ Γ Δ F (ERecv e) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
   | e_close Θ Γ Δ F e S0 x a mS c0 :
       unfoldS S0 = SEnd →
       ub_below_s W Γ (Some x) F →
@@ -139,29 +142,29 @@ Inductive typed (W : sworld) (N : fuel) :
       unfoldS S0 = SPlus S1 S2 →
       ub_below_s W Γ (Some x) F →
       typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
-      typed W N Θ Γ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS mS) (fadd c0 (Some 1))
+      typed W N Θ Γ Δ F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) mS.1 mS) (fadd c0 (Some 1))
   | e_branch Θ Γ Δ F e S0 x S1 S2 a mS c0 :
       unfoldS S0 = SWith S1 S2 →
       ub_below_s W Γ (Some x) F →
       typed W N Θ Γ Δ F e (TSess S0 x a mS) c0 →
       typed W N Θ Γ Δ F (EBra e)
-        (TSum (TSess S1 (bra_pt x false) mS mS) (TSess S2 (bra_pt x true) mS mS)) (fadd c0 (Some 1))
+        (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
   | e_link Θ Γ Δ F e S x a1 m1 a2 m2 c0 :
       typed W N Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
-      lgt N a1 m2 → lgt N a2 m1 →
+      tlink a1 m2 → tlink a2 m1 →
       typed W N Θ Γ Δ F (ELink e) TUnit c0
   | e_spawn Θ Γ Δ F e ub lb c' a c0 :
       typed W N Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
       typed W N Θ Γ Δ F (ESpawn e) TUnit c0
   | e_new Γ Δ F C S m1 m2 :
-      lenv_unl Δ → new_ok N W Γ C → tsum_ok N m1 m2 → scontr S →
+      lenv_unl Δ → new_ok N W Γ C → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
       typed W N ∅ Γ Δ F ENew
-        (TEx LBot 1 C (TProd (TSess S (pvar 0) m1 m1) (TSess (dual S) (pvar 0)‾ m2 m2)))
+        (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
         (Some 0)
   | e_new_fld Γ Δ F x κ S m1 m2 :
-      lenv_unl Δ → tsum_ok N m1 m2 → scontr S →
+      lenv_unl Δ → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
       typed W N ∅ Γ Δ F ENew
-        (TProd (TSess S (x·κ) m1 m1) (TSess (dual S) (x·κ)‾ m2 m2)) (Some 0)
+        (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0)
   | e_sub Θ Γ Δ F e T T' c c' :
       typed W N Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
       typed W N Θ Γ Δ F e T' c'
@@ -193,10 +196,10 @@ Definition dftyped (W : sworld) (Θ : tenv) (Γ : hctx) (Δ : lenv) (F : sfuture
     P-Term types one thread over the interface Σ and the ends Θ_B of the
     restricted channels C0, both ends of each, dual at dual points, each
     end at credit equal to its tickets, the tickets of the two ends of a
-    channel summing to at most N. An interface end o sits at the credit
-    and the tickets η o of the interface annotations η, its tickets at
-    most N, and P-Connect asks the tickets of the two ends of each cut
-    channel to sum to at most N, as E-New does. P-Term asks its world
+    channel within both bounds ([tpair]). An interface end o sits at the
+    credit, the tickets and the bound η o of the interface annotations η,
+    its tickets finite in the lock-free mode, and P-Connect asks [tpair]
+    of the two ends of each cut channel, as E-New does. P-Term asks its world
     well formed and well-founded.
     P-Connect composes two components typed at their own worlds over the
     cut Σ_C.
@@ -306,9 +309,9 @@ Inductive ptyped (N : fuel) (η : iann) : sworld → senv → proc → ty → Pr
       tfree T →
       (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
       (∀ o e, Σ !! o = Some e → scontr e.1) →
-      (∀ c, c ∈ C0 → ∃ S x m m', tsum_ok N m m' ∧ scontr S ∧
-         ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m' m')) →
-      (∀ o, o ∈ dom Σ → fle (η o).2 N) →
+      (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+         ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
+      (∀ o, o ∈ dom Σ → tfin N (η o).2) →
       typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
       sworld_wf W ∧ wok N W →
       ptyped N η W Σ (C0, {[+ t +]}) T
@@ -317,7 +320,7 @@ Inductive ptyped (N : fuel) (η : iann) : sworld → senv → proc → ty → Pr
       ptyped N η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-      (∀ o, o ∈ dom ΣC → tsum_ok N (η o).2 (η (edual o)).2) →
+      (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
       wok N (W1 ⊔ W2) →
       ptyped N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
@@ -327,14 +330,19 @@ Lemma p_term_half N W Σ ΘB C0 t T c :
   tfree T →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
   (∀ o e, Σ !! o = Some e → scontr e.1) →
-  (∀ c, c ∈ C0 → ∃ S x m m', tsum_ok N m m' ∧ scontr S ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m' m')) →
-  typed W N (tenv_of (fhalf N) Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
+  (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
+  typed W N (tenv_of (fhalf N) N Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
   sworld_wf W ∧ wok N W →
   ptyped N (khalf N) W Σ (C0, {[+ t +]}) T.
 Proof.
-  intros. apply (p_term N (khalf N) W Σ ΘB C0 t T c); try done; [intros; apply fhalf_le|]. by rewrite tenv_ofk_half.
+  intros. apply (p_term N (khalf N) W Σ ΘB C0 t T c); try done.
+  - intros o _ HN. destruct N; [by eexists|done].
+  - by rewrite tenv_ofk_half.
 Qed.
+
+Lemma tpair_half N : tpair (fhalf N, N) (fhalf N, N).
+Proof. destruct N as [k|]; [|done]. apply tpair_at, tsum_fhalf. Qed.
 
 Lemma p_connect_half N W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   ptyped N (khalf N) W1 (Σ1 ∪ ΣC) (C1, E1) T →
@@ -343,7 +351,7 @@ Lemma p_connect_half N W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
   wok N (W1 ⊔ W2) →
   ptyped N (khalf N) (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
-Proof. intros. apply p_connect; try done. intros. apply tsum_fhalf. Qed.
+Proof. intros. apply p_connect; try done. intros. apply tpair_half. Qed.
 
 Notation "Σ ⊢_ W p : T" := (ptyped None (khalf None) W Σ p T)
   (at level 74, W at level 0, p at level 60, T at level 60,
@@ -423,7 +431,7 @@ Lemma p_connect_iann N η1 η2 W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   ptyped N η2 W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  (∀ o, o ∈ dom ΣC → tsum_ok N (η1 o).2 (η2 (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → tpair (η1 o).2 (η2 (edual o)).2) →
   wok N (W1 ⊔ W2) →
   ptyped N (iann_pick (λ o, o ∈ dom (Σ1 ∪ ΣC) ∨ ech o ∈ C1) η1 η2)
     (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.

@@ -236,8 +236,8 @@ Lemma ptyped_one N η W Σ C0 t T :
   ptyped N η W Σ (C0, {[+ t +]}) T →
   ∃ ΘB c, tfree T ∧ (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) ∧ chans_of Σ ## C0 ∧ pfree Σ ∧
     (∀ o e, Σ !! o = Some e → scontr e.1) ∧
-    (∀ ch, ch ∈ C0 → ∃ S x m m', tsum_ok N m m' ∧ scontr S ∧
-       ΘB !! (ch⁺)%cend = Some (TE S x m m) ∧ ΘB !! (ch⁻)%cend = Some (TE (dual S) x‾ m' m')) ∧
+    (∀ ch, ch ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+       ΘB !! (ch⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (ch⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) ∧
     (∀ o, o ∈ dom Σ → fle (η o).2 N) ∧
     typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c ∧
     (sworld_wf W ∧ wok N W).
@@ -263,7 +263,7 @@ Lemma ptyped_two N η W Σ C t1 t2 T :
     (({[+ u1 +]} ⊎ {[+ u2 +]}) : gmultiset expr) = ({[+ t1 +]} ⊎ {[+ t2 +]}) ∧
     ptyped N η W1 (Σ1 ∪ ΣC) (C1, {[+ u1 +]}) T ∧
     ptyped N η W2 (Σ2 ∪ senv_dual ΣC) (C2, {[+ u2 +]}) TUnit ∧
-    (∀ o, o ∈ dom ΣC → tsum_ok N (η o).2 (η (edual o)).2) ∧
+    (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) ∧
     wok N (W1 ⊔ W2).
 Proof.
   intros H. remember (C, ({[+ t1 +]} ⊎ {[+ t2 +]})) as p eqn:Hp. destruct H as [W' Σ' ΘB C0' t' T' c|
@@ -447,7 +447,7 @@ Section inversion_rules.
     ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
       ∃ S x a1 m1 a2 m2 c0,
         typed W N Θ' Γ' Δ' F' e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 ∧
-        lgt N a1 m2 ∧ lgt N a2 m1.
+        tlink a1 m2 ∧ tlink a2 m1.
   Proof.
     remember (ELink e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. eexists _, _, _, _. split; [constructor|]. do 7 eexists. split_and!; done.
@@ -492,8 +492,8 @@ Section inversion_rules.
     typed W N Θ Γ Δ F ENew T c →
     ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
       Θ' = ∅ ∧ lenv_unl Δ' ∧
-      ((∃ C S m1 m2, new_ok N W Γ' C ∧ tsum_ok N m1 m2 ∧ scontr S) ∨
-       (∃ S m1 m2, tsum_ok N m1 m2 ∧ scontr S)).
+      ((∃ C S m1 m2, new_ok N W Γ' C ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr S) ∨
+       (∃ S m1 m2, tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr S)).
   Proof.
     remember ENew as e0 eqn:He. induction 1; try discriminate.
     - eexists _, _, _, _. split; [constructor|]. split_and!; [done|done|]. left. by do 4 eexists.
