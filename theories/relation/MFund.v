@@ -51,8 +51,8 @@ Section mfund.
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
       |Θ Γ Δ F e ub lb c' a c0 H IH
-      |Γ Δ F C S m1 m2 HΔ HC Htk HSc
-      |Γ Δ F x κf S m1 m2 HΔ Htk HSc
+      |Γ Δ F C S m1 m2 HΔ HC Htk0 Hf1 Hf2 HSc
+      |Γ Δ F x κf S m1 m2 HΔ Htk0 Hf1 Hf2 HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hlbx Hexw H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
@@ -167,10 +167,10 @@ Section mfund.
       eapply msem_spawn, IH'.
     - (* E-New *)
       rewrite pt_inst_dual, pt_inst_pup1_0.
-      apply msem_new; [by apply lenv_unl_pinst| |by apply (new_sem_of N W W1 Γ σ C)|exact Htk].
+      apply msem_new; [by apply lenv_unl_pinst| |by apply (new_sem_of N W W1 Γ σ C)|exact (conj Htk0 (conj Hf1 Hf2))].
       intros W' HW' Hr'. exact (wfit_em N W' (wfit_mono _ _ _ HW' HK) Hr').
     - (* E-New at a field *)
-      rewrite pt_inst_dual. apply msem_new_fld; [by apply lenv_unl_pinst|exact Htk].
+      rewrite pt_inst_dual. apply msem_new_fld; [by apply lenv_unl_pinst|exact (conj Htk0 (conj Hf1 Hf2))].
     - (* E-Sub *)
       eapply msem_conv; [|exact Hc|by apply IH].
       intros m W2 Ψ v HW2 Hv.
@@ -200,7 +200,7 @@ End mfund.
 (** ** A closed thread at its tickets *)
 
 (** The environment of a typing environment, every end at its tickets. *)
-Definition tkm (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), (te_tk te, te_tk te))) <$> Θ.
+Definition tkm (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))) <$> Θ.
 
 Lemma threal_tkm Θ : cr_tk Θ → threal Θ (tkm Θ).
 Proof.

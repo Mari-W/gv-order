@@ -370,7 +370,7 @@ Section mredex_some.
   Qed.
 
   Lemma Em_link n W Ψ S x a1 m1 a2 m2 F d v :
-    lgt N a1 m2 → lgt N a2 m1 →
+    tlink a1 m2 → tlink a2 m1 →
     V n W Ψ (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) v → E n W Ψ TUnit F d (ELink v).
   Proof.
     intros Hl1 Hl2 HV.
@@ -419,8 +419,8 @@ Section mredex_some.
               + rewrite lookup_singleton_eq in Ho. simpl in Ho. injection Ho as <-. by right.
               + rewrite (lookup_singleton_ne o2 o) in Ho by done. simpl in Ho. done. }
           destruct (Hl _ _ G1) as [[-> ->]|[-> ->]], (Hl _ _ G2) as [[-> ->]|[-> ->]]; simpl; try done.
-          -- rewrite Hm2, Hm1. split; [exact (lgt_mono _ _ _ _ _ Hf1 (fle_refl _) Hl1)|exact (lgt_mono _ _ _ _ _ Hf2 (fle_refl _) Hl2)].
-          -- rewrite Hm2, Hm1. split; [exact (lgt_mono _ _ _ _ _ Hf2 (fle_refl _) Hl2)|exact (lgt_mono _ _ _ _ _ Hf1 (fle_refl _) Hl1)].
+          -- rewrite Hm2, Hm1. split; [exact (tlink_mono _ _ _ Hf1 Hl1)|exact (tlink_mono _ _ _ Hf2 Hl2)].
+          -- rewrite Hm2, Hm1. split; [exact (tlink_mono _ _ _ Hf2 Hl2)|exact (tlink_mono _ _ _ Hf1 Hl1)].
       + match goal with |- context [delete o1 (delete o2 ?m)] =>
           assert (delete o1 (delete o2 m) = ∅) as -> end.
         { apply map_eq. intros k. rewrite lookup_empty.
@@ -496,7 +496,7 @@ Section mredex_some.
   (** A creation at a field: the point is fixed, the world stays, the
       ends start at their tickets. *)
   Lemma Em_new_fld n W y S m1 m2 F d :
-    tsum_ok N m1 m2 →
+    tnew N m1 m2 →
     E n W ∅ (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) F d ENew.
   Proof.
     intros Hm.
@@ -521,7 +521,7 @@ Section mredex_some.
   Lemma Em_new_of n W C S m1 m2 F d :
     (∀ n' F', Erel κ n' W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
                 F' ENew) →
-    tsum_ok N m1 m2 →
+    tnew N m1 m2 →
     E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof.
     intros Hold Hm.
@@ -553,17 +553,17 @@ Section mredex_some.
   Qed.
 
   Lemma Em_new (EM : excluded_middle) n W C S m1 m2 F d :
-    wranked W → gen_new_sem W C → tsum_ok N m1 m2 →
+    wranked W → gen_new_sem W C → tnew N m1 m2 →
     E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HR HG Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new. Qed.
 
   Lemma Em_new_acyc n W C S m1 m2 F d :
-    wstrict W → acyc_new_sem W C → tsum_ok N m1 m2 →
+    wstrict W → acyc_new_sem W C → tnew N m1 m2 →
     E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HS HA Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new_acyc. Qed.
 
   Lemma Em_new_any n W C S m1 m2 F d :
-    (wranked W → excluded_middle) → new_sem W C → tsum_ok N m1 m2 →
+    (wranked W → excluded_middle) → new_sem W C → tnew N m1 m2 →
     E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HEM HN Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new_any. Qed.
 End mredex_some.

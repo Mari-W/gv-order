@@ -77,7 +77,7 @@ Section mrules.
   Qed.
 
   Lemma msem_link W Θ Δ F e S x a1 m1 a2 m2 c0 :
-    lgt N a1 m2 → lgt N a2 m1 →
+    tlink a1 m2 → tlink a2 m1 →
     msem κ N W Θ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
     msem κ N W Θ Δ F (ELink e) TUnit c0.
   Proof.
@@ -106,7 +106,7 @@ Section mrules.
   Qed.
 
   Lemma msem_new W Δ F C S m1 m2 c :
-    lenv_unl Δ → (∀ W', W ⊑ W' → wranked W' → excluded_middle) → new_sem W C → tsum_ok N m1 m2 →
+    lenv_unl Δ → (∀ W', W ⊑ W' → wranked W' → excluded_middle) → new_sem W C → tnew N m1 m2 →
     msem κ N W ∅ Δ F ENew (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) c.
   Proof.
     intros HΔ HEM HC Htk n W' ΨΘ Ψγ γ HW HT Hd HG.
@@ -115,7 +115,7 @@ Section mrules.
   Qed.
 
   Lemma msem_new_fld W Δ F y S m1 m2 c :
-    lenv_unl Δ → tsum_ok N m1 m2 →
+    lenv_unl Δ → tnew N m1 m2 →
     msem κ N W ∅ Δ F ENew (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) c.
   Proof.
     intros HΔ Htk n W' ΨΘ Ψγ γ HW HT Hd HG.

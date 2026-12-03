@@ -233,7 +233,7 @@ Qed.
 Lemma link_cnt N (Θ : menv) o1 o2 p1 p2 e1 e2 :
   ({[o1]} ∪ {[o2]} : gset cend) = {[p1]} ∪ {[p2]} → p1 ≠ p2 → o1 ≠ o2 →
   Θ !! o1 = Some e1 → Θ !! o2 = Some e2 →
-  plink (mpen Θ) ({[p1]} ∪ {[p2]}) ∧ lok N (mctr Θ) ({[p1]} ∪ {[p2]}) →
+  plink (mpen Θ) ({[p1]} ∪ {[p2]}) ∧ lok (mctr Θ) ({[p1]} ∪ {[p2]}) →
   ssub e1.1.1 (dual e2.1.1) ∧ lgt N e1.2.1 e2.2.2 ∧ lgt N e2.2.1 e1.2.2.
 Proof.
   intros Hos Hne Hne' L1 L2 [(q1 & q2 & T1 & T2 & Eq & Nq & P1 & P2 & Hss) Hl].
@@ -308,7 +308,7 @@ Proof.
       * by apply (D0 k).
 Qed.
 
-Lemma lok_restr N (Θ Ψ : menv) os : Ψ ⊆ Θ → lok N (mctr Θ) os → lok N (mctr Ψ) os.
+Lemma lok_restr N (Θ Ψ : menv) os : Ψ ⊆ Θ → lok (mctr Θ) os → lok (mctr Ψ) os.
 Proof.
   intros Hs Hl o1 o2 p1 p2 Hos Hne H1 H2. apply (Hl o1 o2 p1 p2 Hos Hne).
   - unfold mctr in *. rewrite lookup_fmap in H1 |- *. destruct (Ψ !! o1) eqn:E; [|done].

@@ -64,17 +64,14 @@ Section menv_cle.
     - by eapply fle_trans.
   Qed.
 
-  Lemma lgt_mono N a a' m : fle a a' → lgt N a m → lgt N a' m.
-  Proof. destruct N; simpl; [|done]. destruct a, a', m; simpl; lia. Qed.
-
-  Lemma lok_mcle N Ψ Ψ' os : mcle Ψ Ψ' → lok N (mctr Ψ) os → lok N (mctr Ψ') os.
+  Lemma lok_mcle Ψ Ψ' os : mcle Ψ Ψ' → lok (mctr Ψ) os → lok (mctr Ψ') os.
   Proof.
     intros Hc H o1 o2 p1 p2 Hos Hne G1 G2.
     rewrite lookup_mctr in G1, G2. apply fmap_Some in G1 as (e1 & G1 & ->), G2 as (e2 & G2 & ->).
     destruct (mcle_lookup_r _ _ _ _ Hc G1) as (f1 & F1 & _ & L1 & T1).
     destruct (mcle_lookup_r _ _ _ _ Hc G2) as (f2 & F2 & _ & L2 & T2).
     destruct (H o1 o2 f1.2 f2.2 Hos Hne) as [A B]; [by rewrite lookup_mctr, F1|by rewrite lookup_mctr, F2|].
-    rewrite T1, T2. split; by eapply lgt_mono.
+    rewrite T1, T2. split; by eapply tlink_mono.
   Qed.
 
   Lemma plink_mcle Ψ Ψ' os : mcle Ψ Ψ' → plink (mpen Ψ) os → plink (mpen Ψ') os.

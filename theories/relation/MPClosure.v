@@ -99,11 +99,11 @@ Proof.
   apply ssub_dual in H2. by rewrite dual_involutive in H2.
 Qed.
 
-(** A pair stays a pair when one end falls to lower tickets and moves up
-    in ⊑. *)
-Lemma mpair_mono N en en1 en' : fle en1.2.2 en.2.2 → ssub en.1.1 en1.1.1 → mpair N en en' → mpair N en1 en'.
+(** A pair stays a pair when one end keeps its tickets and bound and
+    moves up in ⊑. *)
+Lemma mpair_mono N en en1 en' : en1.2.2 = en.2.2 → ssub en.1.1 en1.1.1 → mpair N en en' → mpair N en1 en'.
 Proof.
-  intros Ht Hs [H1 H2]. split; [by eapply tsum_ok_mono; [exact Ht|apply fle_refl|]|].
+  intros Ht Hs [H1 H2]. split; [by rewrite Ht|].
   eapply ssub_trans; [apply ssub_dual; exact Hs|exact H2].
 Qed.
 
@@ -491,7 +491,7 @@ Section relabel_facts.
       ([hlink_iff4]). *)
   Definition hlink4 (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
     (∃ S1 S2 x a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, x‾), (a2, m2))) ∧
-       lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
+       tlink a1 m2 ∧ tlink a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
        Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ)))) ∨
     (o1 ∉ dom Ξ ∧ ech o2 ∈ C ∧ Ξ' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech o2) Ξ) ∨
     (o1 ∉ dom Ξ ∧ ech o2 ∉ C ∧ ∃ t j S2 x fm S' fm', Ξ !! o2 = Some (j, ((S2, x), fm)) ∧ idle S2 ∧ ssub S2 S' ∧

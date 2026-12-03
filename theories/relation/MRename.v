@@ -293,7 +293,7 @@ Section ren_counters.
     - done.
   Qed.
 
-  Lemma ren_lok h Ψ N os : kinj h Ψ → os ⊆ dom Ψ → lok N (mctr Ψ) os → lok N (mctr (mren h Ψ)) (set_map h os).
+  Lemma ren_lok h Ψ os : kinj h Ψ → os ⊆ dom Ψ → lok (mctr Ψ) os → lok (mctr (mren h Ψ)) (set_map h os).
   Proof.
     intros Hk Hos Hl q1 q2 p1 p2 Hq Hne G1 G2.
     destruct (ren_ctr_lookup _ _ _ _ Hk G1) as (r1 & -> & R1).

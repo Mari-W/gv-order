@@ -452,7 +452,7 @@ Qed.
 (** The τ link of two held ends, the first case of [hlink]. *)
 Definition hlink1 (N : fuel) (C : gset chan) (i : nat) (o1 o2 : cend) (Ξ Ξ' : held) : Prop :=
   ∃ (S1 S2 : sty) (x : point) a1 m1 a2 m2 S', Ξ !! o1 = Some (i, ((S1, x), (a1, m1))) ∧ Ξ !! o2 = Some (i, ((S2, pt_dual x), (a2, m2))) ∧
-     lgt N a1 m2 ∧ lgt N a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
+     tlink a1 m2 ∧ tlink a2 m1 ∧ (ech o2 ∉ C → ssub S2 S') ∧ (ech o2 ∈ C → S' = sres) ∧
      Ξ' = kmapr (csub o1 o2) (delete o1 (delete o2 (hsty1 (edual o1) S' Ξ))).
 
 (** In a closed configuration the update of a τ link links two held

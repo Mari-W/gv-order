@@ -897,7 +897,7 @@ Section mbodies.
 
     Definition mo_new (c : chan) (e' : expr) : Prop :=
       cfresh c (mproj Ψ) →
-      ∃ S π W' m1 m2, W ⊑ W' ∧ cnt cm (λ _, tpair m1 m2 ∧ is_Some m1.1 ∧ is_Some m2.1) ∧
+      ∃ S π W' m1 m2, W ⊑ W' ∧ cnt cm (λ N, tnew N m1 m2) ∧
         mat_cost_E n (c_new κ) El X W' (mnew c S π m1 m2 Ψ) T F d e'.
 
     Definition mo_spawn (v e' : expr) : Prop :=

@@ -223,6 +223,10 @@ Proof. unfold tpair, tsum_ok. simpl. tauto. Qed.
 Lemma tlink_at N a m : tlink a (m, Some N) ↔ lgt (Some N) a m.
 Proof. unfold tlink, lgt. destruct a as [a|], m as [m|]; simpl; lia. Qed.
 
+(** The tickets of the two ends of a new channel: within both bounds,
+    finite in the lock-free mode. *)
+Definition tnew {M : Type} (μ : option M) (t1 t2 : tix) : Prop := tpair t1 t2 ∧ tfin μ t1 ∧ tfin μ t2.
+
 Lemma tfin_none {M : Type} t : tfin (@None M) t.
 Proof. by intros []. Qed.
 

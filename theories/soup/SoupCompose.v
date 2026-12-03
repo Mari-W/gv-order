@@ -422,7 +422,7 @@ Definition kterm (Θ : tenv) : own := (λ te, Hold 0 (te_pt te) (te_tk te) (te_t
 
 (** The environment of a thread holding every end of Θ, each at its
     tickets. *)
-Definition tkmenv (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), (te_tk te, te_tk te))) <$> Θ.
+Definition tkmenv (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))) <$> Θ.
 
 Section term.
   Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (ΘB : tenv) (C0 : gset chan) (t : expr) (T : ty).
@@ -440,7 +440,7 @@ Section term.
     apply elem_of_dom in Ho as [te Hte]. eexists. unfold kterm. rewrite lookup_fmap, Hte. by split.
   Qed.
 
-  Local Lemma ctrs_term : ctrs (kterm Θ) 0 = (λ te, (te_tk te, te_tk te)) <$> Θ.
+  Local Lemma ctrs_term : ctrs (kterm Θ) 0 = (λ te, ((te_tk te).1, te_tk te)) <$> Θ.
   Proof.
     apply map_eq_some. intros o f. rewrite lookup_ctrs, !lookup_fmap. unfold kterm. rewrite lookup_fmap.
     destruct (Θ !! o) as [te|]; simpl; split.

@@ -413,13 +413,13 @@ Proof.
   - rewrite La in L2. rewrite Lb in L1. injection L1 as <-. injection L2 as <-. split; [by apply Hsym|done].
 Qed.
 
-Lemma lok_pair N (Ψ : menv) a b ea eb : lok N (mctr Ψ) ({[a]} ∪ {[b]}) → a ≠ b → Ψ !! a = Some ea → Ψ !! b = Some eb →
+Lemma lok_pair N (Ψ : menv) a b ea eb : lok (mctr Ψ) ({[a]} ∪ {[b]}) → a ≠ b → Ψ !! a = Some ea → Ψ !! b = Some eb →
   lgt N ea.2.1 eb.2.2 ∧ lgt N eb.2.1 ea.2.2.
 Proof.
   intros Hl Nab La Lb. apply (Hl a b ea.2 eb.2); [done|done|unfold mctr; by rewrite lookup_fmap, La|unfold mctr; by rewrite lookup_fmap, Lb].
 Qed.
 
-Lemma lok_sub N (A B : menv) os : B ⊆ A → lok N (mctr A) os → lok N (mctr B) os.
+Lemma lok_sub N (A B : menv) os : B ⊆ A → lok (mctr A) os → lok (mctr B) os.
 Proof.
   intros HBA Hl o1 o2 p1 p2 Eos No L1 L2. apply (Hl o1 o2 p1 p2 Eos No).
   - unfold mctr in *. rewrite lookup_fmap in L1 |- *. destruct (B !! o1) eqn:E; [|done].
@@ -437,8 +437,8 @@ Proof.
     unfold mpen in *. rewrite lookup_fmap in L2 |- *. by rewrite (lookup_weaken _ _ _ _ Ee HBA) in L2; rewrite Ee.
 Qed.
 
-Lemma mpair_le N en en' ep : en'.1 = en.1 → fle en'.2.2 en.2.2 → mpair N en ep → mpair N en' ep.
-Proof. intros E1 E2 [H1 H2]. split; [by eapply tsum_ok_mono; [exact E2|apply fle_refl|]|by rewrite E1]. Qed.
+Lemma mpair_le N en en' ep : en'.1 = en.1 → en'.2.2 = en.2.2 → mpair N en ep → mpair N en' ep.
+Proof. intros E1 E2 [H1 H2]. split; [by rewrite E2|by rewrite E1]. Qed.
 
 
 Lemma mwf_sub (A B : menv) : A ⊆ B → mwf B → mwf A.
