@@ -11,12 +11,13 @@
                      P-Connect and P-Join
 
     A soup reads its world only through the one relation, and both sides sit at
-    one ranked world. Both sides share the bound N. No clause compares
+    one ranked world. Both sides share the mode N. No clause compares
     the points of two threads. The ownership and the
     result types are the unions of the two sides, split by the thread
     ids of the first. A channel of the cut joins two interface ends whose
-    tickets are at most their interface annotations η, which P-Connect
-    asks to sum to at most N, so its tickets meet the bound.
+    tickets and bounds lie below their interface annotations η
+    ([tbelow]), which P-Connect asks to make a pair ([tpair]), so the two
+    ends make a pair ([tpair_below]).
 
     The cut is exact: Σ̄_C holds the dual ends at the dual session type,
     as P-Connect types them. The soup pairs the protocols of the two ends
@@ -305,7 +306,7 @@ Section nu.
   Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ ΣR : senv) (T : ty) (C : gset chan) (M : gmap nat expr)
     (K : own) (Ws : world) (A : senv) (U : nat → ty).
   Context (Hs : soup_invk N η n W (Σ ∪ ΣR) T (LFState (C, M) K Ws) A U).
-  Context (HtsR : ∀ o, o ∈ dom ΣR → tsum_ok (Some N) (η o).2 (η (edual o)).2).
+  Context (HtsR : ∀ o, o ∈ dom ΣR → tpair (η o).2 (η (edual o)).2).
   Context (HCR : C ## chans_of ΣR) (HΣR : chans_of Σ ## chans_of ΣR)
     (Hpair : ∀ o S (x : point), ΣR !! o = Some (S, x) → ΣR !! edual o = Some (dual S, (pt_dual x))).
 
@@ -363,7 +364,7 @@ Section nu.
     - intros o h h' H1 H2 Hc. apply elem_of_union in Hc as [Hc|Hc]; [exact (sp_tsum _ _ _ _ _ _ _ _ Hs o h h' H1 H2 Hc)|].
       assert (o ∈ dom K) as Ho by (by eapply elem_of_dom_2).
       assert (edual o ∈ dom K) as Ho' by (by eapply elem_of_dom_2).
-      eapply tsum_ok_mono; [| |apply (HtsR o), side; done].
+      eapply tpair_below; [| |apply (HtsR o), side; done].
       + apply (sp_sigcap _ _ _ _ _ _ _ _ Hs o h); [|done]. rewrite dom_union_L. apply elem_of_union_r. by apply side.
       + apply (sp_sigcap _ _ _ _ _ _ _ _ Hs (edual o) h'); [|done]. rewrite dom_union_L. apply elem_of_union_r.
         apply side; [done|by rewrite ech_edual].
@@ -378,7 +379,7 @@ End nu.
 Theorem soup_connect N η n W Σ1 Σ2 ΣC T C1 C2 M1 M2 K1 K2 Ws1 Ws2 Ws A1 A2 U1 U2 :
   soup_invk N η n W (Σ1 ∪ ΣC) T (LFState (C1, M1) K1 Ws1) A1 U1 →
   soup_invk N η n W (Σ2 ∪ senv_dual ΣC) TUnit (LFState (C2, M2) K2 Ws2) A2 U2 →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → edual o ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
@@ -402,7 +403,7 @@ Proof.
   { rewrite chans_of_union, HD. set_solver. }
   rewrite <-Hcu. apply (soup_nu _ η _ _ _ (ΣC ∪ ΣD)).
   2: { intros o Ho. rewrite dom_union_L in Ho. apply elem_of_union in Ho as [Ho|Ho]; [by apply Hts|].
-       subst ΣD. apply dom_senv_dual in Ho. apply tsum_ok_comm. rewrite <-(edual_edual o) at 2. by apply Hts. }
+       subst ΣD. apply dom_senv_dual in Ho. apply tpair_comm. rewrite <-(edual_edual o) at 2. by apply Hts. }
   - apply Hp; [|done| |].
     + rewrite !dom_union_L. pose proof (chans_dom_disj Σ1 Σ2 H12). pose proof (chans_dom_disj Σ1 ΣC H1C).
       pose proof (chans_dom_disj Σ1 ΣD ltac:(by rewrite HD)). pose proof (chans_dom_disj Σ2 ΣC H2C).
@@ -418,7 +419,7 @@ Qed.
 
 (** The ownership of a single thread 0 holding every end of Θ, at its
     point, with counter equal to its tickets. *)
-Definition kterm (Θ : tenv) : own := (λ te, Hold 0 (te_pt te) (te_tk te) (te_tk te)) <$> Θ.
+Definition kterm (Θ : tenv) : own := (λ te, Hold 0 (te_pt te) (te_tk te).1 (te_tk te)) <$> Θ.
 
 (** The environment of a thread holding every end of Θ, each at its
     tickets. *)
@@ -427,10 +428,10 @@ Definition tkmenv (Θ : tenv) : menv := (λ te, ((te_sty te, te_pt te), ((te_tk 
 Section term.
   Context (N : nat) (η : iann) (n : Ix) (W : world) (Σ : senv) (ΘB : tenv) (C0 : gset chan) (t : expr) (T : ty).
   Local Abbreviation Θ := (tenv_ofk η Σ ∪ ΘB).
-  Context (Htk : ∀ o, o ∈ dom Σ → fle (η o).2 (Some N)).
+  Context (Htk : ∀ o, o ∈ dom Σ → tfin (Some N) (η o).2).
   Context (Hp : tfree T) (HB : ∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) (HΣ : chans_of Σ ## C0)
-    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-       ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m'))
+    (Hd : ∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+       ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m'))
     (He : Em live (Some (Some N)) n W (tkmenv Θ) T ∅ None t).
 
   Local Lemma kres_term {Y : Type} (m : gmap cend Y) : dom m = dom Θ → kres (kterm Θ) 0 m = m.
@@ -459,30 +460,29 @@ Section term.
   Qed.
 
   Local Lemma restricted o : ech o ∈ C0 →
-    ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-      Θ !! o = Some (TE S x m m) ∧ Θ !! edual o = Some (TE (dual S) (pt_dual x) m' m').
+    ∃ S (x : point) m m', tnew (Some N) m m' ∧
+      Θ !! o = Some (TE S x m.1 m) ∧ Θ !! edual o = Some (TE (dual S) (pt_dual x) m'.1 m').
   Proof.
     intros Hc. rewrite (lookup_B o Hc), (lookup_B (edual o)) by by rewrite ech_edual.
     destruct (Hd (ech o) Hc) as (S & x & m & m' & Hm & H1 & H2). destruct o as [c|c]; simpl in *.
     - by exists S, x, m, m'.
     - exists (dual S), (pt_dual x), m', m. rewrite dual_involutive, pt_dual_dual.
-      split_and!; [by apply tsum_ok_comm|done|done].
+      destruct Hm as (Hm & Hf & Hf'). split_and!; [split; [by apply tpair_comm|by split]|done|done].
   Qed.
 
-  (** Every end of Θ has tickets at most N, finite, and an end o of Σ
-      has the tickets of η o. *)
-  Local Lemma tk_bound o te : Θ !! o = Some te → fle (te_tk te) (Some N) ∧ is_Some (te_tk te).
+  (** Every end of Θ has finite tickets, and an end o of Σ has the
+      tickets and bound of η o. *)
+  Local Lemma tk_bound o te : Θ !! o = Some te → is_Some (te_tk te).1.
   Proof.
     intros Ho. destruct (Σ !! o) as [[S x]|] eqn:E.
     - rewrite (lookup_union_Some_l _ _ o (TE S x (η o).1 (η o).2)) in Ho;
         [|by rewrite lookup_tenv_ofk, E].
-      injection Ho as <-. cbn [te_tk]. pose proof (Htk o ltac:(by eapply elem_of_dom_2)) as Hk.
-      split; [done|]. destruct (η o).2; [by eexists|done].
+      injection Ho as <-. cbn [te_tk]. exact (Htk o ltac:(by eapply elem_of_dom_2) ltac:(discriminate)).
     - apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]]; [by rewrite lookup_tenv_ofk, E in Ho|].
       assert (ech o ∈ C0) as Hc by (apply HB; by eapply elem_of_dom_2).
       rewrite <-(lookup_B o Hc) in Ho.
-      destruct (restricted o Hc) as (S & x & m & m' & Hm & H1 & _). rewrite H1 in Ho. injection Ho as <-.
-      simpl. exact (tsum_le_l _ _ _ Hm).
+      destruct (restricted o Hc) as (S & x & m & m' & (_ & Hf & _) & H1 & _). rewrite H1 in Ho. injection Ho as <-.
+      simpl. exact (Hf ltac:(discriminate)).
   Qed.
 
   Theorem soup_term :
@@ -515,16 +515,16 @@ Section term.
     - intros o [S x] Hy. unfold tenv_erase. rewrite lookup_fmap.
       rewrite (lookup_union_Some_l _ _ o (TE S x (η o).1 (η o).2)); [done|]. by rewrite lookup_tenv_ofk, Hy.
     - intros o h Ho. unfold kterm in Ho. apply lookup_fmap_Some in Ho as (te & <- & Hte). simpl.
-      exact (proj2 (tk_bound o te Hte)).
+      exact (tk_bound o te Hte).
     - intros o h Ho. unfold kterm in Ho. apply lookup_fmap_Some in Ho as (te & <- & Hte). simpl.
-      split; [apply fle_refl|exact (proj1 (tk_bound o te Hte))].
-    - intros o h h' H1 H2 Hc. destruct (restricted o Hc) as (S0 & x0 & m & m' & Hm & E1 & E2).
+      split; [apply fle_refl|exact (tk_bound o te Hte)].
+    - intros o h h' H1 H2 Hc. destruct (restricted o Hc) as (S0 & x0 & m & m' & [Hm _] & E1 & E2).
       unfold kterm in H1, H2. rewrite lookup_fmap, E1 in H1. rewrite lookup_fmap, E2 in H2.
       simpl in H1, H2. injection H1 as <-. injection H2 as <-. done.
     - intros o h HΣo Ho. apply elem_of_dom in HΣo as [[S x] Hy].
       unfold kterm in Ho. rewrite lookup_fmap in Ho.
       rewrite (lookup_union_Some_l _ _ o (TE S x (η o).1 (η o).2)) in Ho;
         [|by rewrite lookup_tenv_ofk, Hy].
-      simpl in Ho. injection Ho as <-. apply fle_refl.
+      simpl in Ho. injection Ho as <-. apply tbelow_refl.
   Qed.
 End term.

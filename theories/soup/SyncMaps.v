@@ -33,8 +33,8 @@ Qed.
 
 Lemma lookup_ksync K i j o y y' Mv o0 :
   ksync i j o y y' Mv K !! o0 =
-    if decide (o0 = o) then Some (Hold i y (kcap K o) (kcap K o))
-    else if decide (o0 = edual o) then Some (Hold j y' (kcap K (edual o)) (kcap K (edual o)))
+    if decide (o0 = o) then Some (Hold i y (kcap K o).1 (kcap K o))
+    else if decide (o0 = edual o) then Some (Hold j y' (kcap K (edual o)).1 (kcap K (edual o)))
     else (λ h, if decide (o0 ∈ Mv) then Hold j h.(h_pt) (ftick h.(h_ctr)) h.(h_cap)
                else if decide (h.(h_th) = i ∨ h.(h_th) = j) then htick h else h) <$> K !! o0.
 Proof.

@@ -209,7 +209,7 @@ Section mclauses.
 
   (** A link reads the tickets of its ends. *)
   Lemma m_link t e os e' : (s_q a).2 !! t = Some e → tstep e (LSess (SLink os)) e' →
-    lok (Some N) (ctrs (s_K a) t) os.
+    lok (ctrs (s_K a) t) os.
   Proof.
     intros He Hst. pose proof (l_obl _ _ _ _ _ _ _ Hs t e _ e' He Hst) as H. cbn [MEobl] in H.
     destruct H as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & _ & _ & _ & _ & _ & [_ Hlok] & _).

@@ -25,7 +25,7 @@
       counter, and the holder then becomes a child of the old holder
       ([lf_stay]). A link of the dual end gives t a new dual end, whose
       counter lies below the old one by the tickets of the link
-      (F-Link, [sp_cap], [sp_tsum], [lgt_tsum_lt]). Every other step keeps
+      (F-Link, [sp_cap], [sp_tsum], [tlink_tpair_lt]). Every other step keeps
       it.
     - No τ-divergence comes from the soup ([soup_no_tau_divergence]), and
       restricted links from the live relation of each thread. *)
@@ -518,11 +518,11 @@ Section run.
       assert (o ≠ o2) as Ho2 by (eapply owns_ne; [exact Kht|exact Eht|exact H2|done]).
       cbn [own_next] in HK. change (delete o1 (delete o2 (s_K (ak k)))) with (kdel2 o1 o2 (s_K (ak k))) in HK.
       destruct H1 as (h1 & Kh1 & Eh1). destruct H2 as (h2 & Kh2 & Eh2).
-      assert (Hcap : ∀ x h, s_K (ak k) !! x = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) (Some N))
+      assert (Hcap : ∀ x h, s_K (ak k) !! x = Some h → tcap h.(h_ctr) h.(h_cap))
         by exact (s_cap _ _ _ _ _ _ _ Hs).
       assert (Hts : ∀ x h h0, s_K (ak k) !! x = Some h → s_K (ak k) !! edual x = Some h0 →
-                tsum_ok (Some N) h.(h_cap) h0.(h_cap)) by exact (s_tsum _ _ _ _ _ _ _ Hs).
-      assert (Hlok : lok (Some N) (ctrs (s_K (ak k)) u) ({[o1]} ∪ {[o2]})).
+                tpair h.(h_cap) h0.(h_cap)) by exact (s_tsum _ _ _ _ _ _ _ Hs).
+      assert (Hlok : lok (ctrs (s_K (ak k)) u) ({[o1]} ∪ {[o2]})).
       { rewrite <-Hq in Heu. exact (m_link _ _ _ _ _ _ _ Hs u eu _ e' Heu Hsu). }
       assert (G1 : ctrs (s_K (ak k)) u !! o1 = Some (hctr h1)) by (apply lookup_ctrs; by exists h1).
       assert (G2 : ctrs (s_K (ak k)) u !! o2 = Some (hctr h2)) by (apply lookup_ctrs; by exists h2).
@@ -541,7 +541,8 @@ Section run.
         destruct (s_K (ak k) !! edual o2) as [r2|] eqn:Kr2.
         2: { exfalso. assert (edual o2 ∈ dom (s_K (ak k))) as Hd by (apply (s_pair _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh2).
              apply elem_of_dom in Hd as [? Hx]. congruence. }
-        destruct (lgt_tsum_lt N m _ _ (eq_ind _ (λ x, lgt (Some N) x _) L1 _ Hm) (Hts o2 h2 r2 Kh2 Kr2)) as (kr & Ekr & Hkr).
+        destruct (tlink_tpair_lt m _ _ (proj2 (Hcap _ h2 Kh2)) (eq_ind _ (λ x, tlink x _) L1 _ Hm)
+                    (Hts o2 h2 r2 Kh2 Kr2)) as (kr & Ekr & Hkr).
         unfold fu. rewrite Hr', Hr, HK. unfold kval.
         rewrite <-Hc2, link_lookup by done. rewrite Kr2, Kh', Hm.
         destruct (Hcap _ r2 Kr2) as [Hc3 _]. rewrite Ekr in Hc3. simpl.
@@ -558,7 +559,8 @@ Section run.
         destruct (s_K (ak k) !! edual o1) as [r1|] eqn:Kr1.
         2: { exfalso. assert (edual o1 ∈ dom (s_K (ak k))) as Hd by (apply (s_pair _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh1).
              apply elem_of_dom in Hd as [? Hx]. congruence. }
-        destruct (lgt_tsum_lt N m _ _ (eq_ind _ (λ x, lgt (Some N) x _) L2 _ Hm) (Hts o1 h1 r1 Kh1 Kr1)) as (kr & Ekr & Hkr).
+        destruct (tlink_tpair_lt m _ _ (proj2 (Hcap _ h1 Kh1)) (eq_ind _ (λ x, tlink x _) L2 _ Hm)
+                    (Hts o1 h1 r1 Kh1 Kr1)) as (kr & Ekr & Hkr).
         assert (Hlk : kmapr (csub o1 (edual o)) (kdel2 o1 (edual o) (s_K (ak k))) !! edual o = s_K (ak k) !! edual o1).
         { rewrite <-(link_lookup _ o1 (edual o) (edual o1)) by done. by rewrite Hc1. }
         unfold fu. rewrite Hr', Hr, HK. unfold kval.

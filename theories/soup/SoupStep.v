@@ -100,14 +100,14 @@ Section soup.
     rewrite <-s_domA. by apply elem_of_dom_2 in H1.
   Qed.
 
-  Lemma s_cap o h : s_K a !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) (Some N).
+  Lemma s_cap o h : s_K a !! o = Some h → tcap h.(h_ctr) h.(h_cap).
   Proof. apply (sp_cap _ _ _ _ _ _ _ _ Hs). Qed.
-  Lemma s_tsum o h h' : s_K a !! o = Some h → s_K a !! edual o = Some h' → tsum_ok (Some N) h.(h_cap) h'.(h_cap).
+  Lemma s_tsum o h h' : s_K a !! o = Some h → s_K a !! edual o = Some h' → tpair h.(h_cap) h'.(h_cap).
   Proof.
     intros H1 H2. apply (sp_tsum _ _ _ _ _ _ _ _ Hs o h h' H1 H2). apply s_closed. by apply elem_of_dom_2 in H1.
   Qed.
   Lemma s_kcfin : kcfin (s_K a).
-  Proof. intros o h Ho. destruct (s_cap o h Ho) as [_ H]. destruct (h_cap h); [by eexists|done]. Qed.
+  Proof. intros o h Ho. by destruct (s_cap o h Ho) as [_ H]. Qed.
 
   Lemma s_kpt o S x : A !! o = Some (S, x) → kpt (s_K a) o = x.
   Proof.
@@ -131,11 +131,13 @@ Lemma lookup_kspawn M j K o :
 Proof. apply lookup_kmod. Qed.
 
 
-(** The two invariants on tickets, for a whole map. *)
+(** The two invariants on tickets, for a whole map: every counter within
+    finite tickets, and the two ends of a channel within both bounds.
+    N is not read (the mode, kept until it becomes a unit). *)
 Definition kcap_ok (N : fuel) (K : own) : Prop :=
-  ∀ o h, K !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) N.
+  ∀ o h, K !! o = Some h → tcap h.(h_ctr) h.(h_cap).
 Definition ktsum_ok (N : fuel) (K : own) : Prop :=
-  ∀ o h h', K !! o = Some h → K !! edual o = Some h' → tsum_ok N h.(h_cap) h'.(h_cap).
+  ∀ o h h', K !! o = Some h → K !! edual o = Some h' → tpair h.(h_cap) h'.(h_cap).
 
 (** A change of entries that keeps the tickets and lowers no counter
     above them keeps both invariants. *)
@@ -570,23 +572,23 @@ Section step.
 
   (** A new channel at x, given the obligation of the actor. *)
   Lemma step_create Wx i e' c x S m1 m2 : W ⊑ Wx →
-    Mq !! i = Some (default EUnit (Mq !! i)) → c ∉ C → tsum_ok (Some N) m1 m2 →
+    Mq !! i = Some (default EUnit (Mq !! i)) → c ∉ C → tnew (Some N) m1 m2 →
     Em live (Some (Some N)) lv Wx (mnew c S x m1 m2 (kenv A K i)) (U i) ∅ None e' →
     soup_inv N lv Wx ∅ T (LFState (C ∪ {[c]}, <[i := e']> Mq) (knew m1 m2 i c x K) Wx)
       (new_env c S x A) U.
   Proof.
     intros HWx Hi Hc Hm HE. destruct (s_notin_K c Hc) as [Hp Hn].
-    assert (∃ a b, m1 = Some a ∧ m2 = Some b ∧ a + b ≤ N) as (a1 & a2 & -> & -> & Hab).
-    { destruct m1 as [a|], m2 as [b|]; simpl in Hm; try done. by exists a, b. }
+    destruct Hm as (Hpm & Hf1 & Hf2).
+    pose proof (Hf1 ltac:(discriminate)) as Hs1. pose proof (Hf2 ltac:(discriminate)) as Hs2.
     assert (∀ {Y} (m : gmap cend Y) t, t ≠ i → delete (EPos c) (delete (ENeg c) (kres K t m)) = kres K t m)
       as Hdel.
     { intros Y m t _. rewrite (kres_notin _ _ _ (ENeg c)) by done. by rewrite kres_notin. }
-    assert (HdK : dom (new_env c S x A) = dom (knew (Some a1) (Some a2) i c x K)).
+    assert (HdK : dom (new_env c S x A) = dom (knew m1 m2 i c x K)).
     { unfold new_env, knew. rewrite !dom_insert_L, s_dA. done. }
     apply soup_build.
     - intros t e0 He0. apply lookup_insert_Some in He0 as [[<- <-]|[Hne He0]].
       + split; [|exact (s_ty Hs i _ Hi)].
-        rewrite (kenv_of _ _ i (mnew c S x (Some a1) (Some a2) (kenv A K i))); [exact HE|exact HdK| |].
+        rewrite (kenv_of _ _ i (mnew c S x m1 m2 (kenv A K i))); [exact HE|exact HdK| |].
         * rewrite mproj_mnew, s_proj. unfold knew, new_env. rewrite !kres_insert. simpl.
           by rewrite !decide_True.
         * rewrite mctr_mnew, s_ctr. unfold knew, cnew. rewrite !ctrs_insert. simpl.
@@ -628,18 +630,17 @@ Section step.
           simplify_eq. apply ssub_refl.
         * rewrite lookup_insert_eq in H4. rewrite lookup_insert_ne, lookup_insert_eq in H3 by discriminate.
           simplify_eq. rewrite dual_involutive. apply ssub_refl.
-    - unfold knew. apply kfin_insert; [by eexists|].
-      apply kfin_insert; [by eexists|]. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
-    - intros o h Ho. unfold knew in Ho. apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [simpl; split; [simpl; lia|simpl; lia]|].
-      apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [simpl; split; [simpl; lia|]|exact (s_kcap_ok o h Ho)].
-      simpl; lia.
+    - unfold knew. apply kfin_insert; [exact Hs1|].
+      apply kfin_insert; [exact Hs2|]. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
+    - intros o h Ho. unfold knew in Ho. apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [split; [apply fle_refl|exact Hs1]|].
+      apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [split; [apply fle_refl|exact Hs2]|exact (s_kcap_ok o h Ho)].
     - intros o h h' H1 H2. unfold knew in H1, H2.
       apply lookup_insert_Some in H1 as [[<- <-]|[Hn1 H1]].
       { simpl in H2. rewrite lookup_insert_ne, lookup_insert_eq in H2 by discriminate. injection H2 as <-.
-        simpl. unfold tsum_ok. simpl. lia. }
+        exact Hpm. }
       apply lookup_insert_Some in H1 as [[<- <-]|[Hn1' H1]].
       { simpl in H2. rewrite lookup_insert_eq in H2. injection H2 as <-. simpl.
-        unfold tsum_ok. simpl. lia. }
+        by apply tpair_comm. }
       assert (edual o ∈ dom K) as Hd2 by (apply (s_pair _ _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in H1).
       rewrite !lookup_insert_ne in H2 by (intros Hx; rewrite <-Hx in Hd2; done).
       exact (s_ktsum_ok o h h' H1 H2).
@@ -654,7 +655,7 @@ Section step.
   (** P-Act-New. The creation picks the point, the world and the tickets. *)
   Lemma step_new i e c e' :
     Mq !! i = Some e → tstep e (LNew c) e' → c ∉ C →
-    ∃ tn A', tsum_ok (Some N) (tc_m1 tn) (tc_m2 tn) ∧ W ⊑ tc_W tn ∧ soup_inv N lv (tc_W tn) ∅ T
+    ∃ tn A', tnew (Some N) (tc_m1 tn) (tc_m2 tn) ∧ W ⊑ tc_W tn ∧ soup_inv N lv (tc_W tn) ∅ T
       (lf_next tn (LFState (C, Mq) K Ws) (EvSolo i (LNew c) PickNone) (C ∪ {[c]}, <[i := e']> Mq)) A' U.
   Proof.
     intros He Hst Hc. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE.

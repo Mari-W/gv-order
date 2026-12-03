@@ -5,11 +5,11 @@
 
     A soup state a fixes the configuration q (threads with identifiers)
     and the ownership K. K maps every held end to its holder, its point,
-    its counter and its tickets ([hold]). The lock-free judgment chooses
+    its counter and its tickets with their bound ([hold]). The lock-free judgment chooses
     a state at each index α. One state for every index follows by the
     existential property of the step index (soup/SoupRun.v,
-    relation/ExProp.v). The bound N on the tickets of a channel is
-    finite.
+    relation/ExProp.v). N is the lock-free mode of the one relation,
+    [Some (Some N)], and no condition of the soup reads its value.
 
     At each index n the soup chooses an environment A (an end to its
     protocol S@x, with annotations) and a result type per thread. Every
@@ -19,9 +19,9 @@
     internal channel are both held, at dual points, at dual session types
     up to annotations, and at dual protocols up to ⊑. An end of the
     interface Σ is held at its entry of Σ. Every counter is finite and at
-    most the tickets of its end, and the tickets of the two ends of an
-    internal channel sum to at most N. The soup reads no term but through
-    the one relation. A creation picks the session type of a new channel
+    most the tickets of its end, which are finite, and the tickets of the
+    two ends of an internal channel meet the bounds of both ([tpair]).
+    The soup reads no term but through the one relation. A creation picks the session type of a new channel
     by the one existential of O-New, so the soup has one environment.
 
     Along a run the state follows the events by one index-free update
@@ -109,13 +109,13 @@ Qed.
 
 (** ** The index-free update *)
 
-(** The tickets of an end. *)
-Definition kcap (K : own) (o : cend) : fuel := default (Some 0) (h_cap <$> K !! o).
+(** The tickets of an end, with their bound. *)
+Definition kcap (K : own) (o : cend) : tix := default (Some 0, Some 0) (h_cap <$> K !! o).
 
 (** The two ends of a new channel c of thread i at x and x‾, with m1 and
     m2 tickets, each at a counter equal to its tickets. *)
-Definition knew (m1 m2 : fuel) (i : nat) (c : chan) (x : point) (K : own) : own :=
-  <[EPos c := Hold i x m1 m1]> (<[ENeg c := Hold i x‾ m2 m2]> K).
+Definition knew (m1 m2 : tix) (i : nat) (c : chan) (x : point) (K : own) : own :=
+  <[EPos c := Hold i x m1.1 m1]> (<[ENeg c := Hold i x‾ m2.1 m2]> K).
 
 (** Change every entry by f. *)
 Definition kmod (f : cend → hold → hold) (K : own) : own := map_imap (λ o h, Some (f o h)) K.
@@ -137,7 +137,7 @@ Definition kspawn (M : gset cend) (j : nat) (K : own) : own :=
 (** An action of thread i on o moves o to y and sets its counter back to
     its tickets. *)
 Definition kact (o : cend) (i : nat) (y : point) (K : own) : own :=
-  <[o := Hold i y (kcap K o) (kcap K o)]> K.
+  <[o := Hold i y (kcap K o).1 (kcap K o)]> K.
 
 Definition kpt (K : own) (o : cend) : point := default (pvar 0) (h_pt <$> K !! o).
 

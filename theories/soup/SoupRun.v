@@ -17,14 +17,14 @@ From stdpp Require Import relations.
 From GV Require Export relation.ExProp soup.SoupLink.
 
 (** The choice of a step that creates nothing, in the world W. *)
-Definition tc0 (W : world) : tchoice := TChoice (Some 0) (Some 0) (pvar 0) W.
+Definition tc0 (W : world) : tchoice := TChoice (Some 0, Some 0) (Some 0, Some 0) (pvar 0) W.
 
-Lemma tc0_ok N W : tsum_ok (Some N) (tc_m1 (tc0 W)) (tc_m2 (tc0 W)).
-Proof. unfold tsum_ok. simpl. lia. Qed.
+Lemma tc0_ok (N : nat) W : tnew (Some N) (tc_m1 (tc0 W)) (tc_m2 (tc0 W)).
+Proof. unfold tnew, tfin, tpair. simpl. split_and!; try done; try lia; intros _; by eexists. Qed.
 
 Theorem lfsoup_step N W T a n ev q' :
   a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧ → itstep (s_q a) ev q' →
-  ∀ lv, olt lv n → ∃ tc, tsum_ok (Some N) (tc_m1 tc) (tc_m2 tc) ∧
+  ∀ lv, olt lv n → ∃ tc, tnew (Some N) (tc_m1 tc) (tc_m2 tc) ∧
     wext (s_W a) (s_W (lf_next tc a ev q')) ∧ lf_next tc a ev q' ∈ S^{N,W} _ lv⟦∅ ⊢ T⟧.
 Proof.
   destruct a as [[C Mq] K Wa]. intros (HWa & A & U & Hs) [Hst Hτ] lv Hlv. cbn [s_q s_W] in *.
@@ -64,12 +64,12 @@ Section classical.
       tickets for every index. *)
   Corollary lfsoup_step_all N W T a ev q' :
     (∀ n, a ∈ S^{N,W} _ n⟦∅ ⊢ T⟧) → itstep (s_q a) ev q' →
-    ∃ tc, tsum_ok (Some N) (tc_m1 tc) (tc_m2 tc) ∧ wext (s_W a) (s_W (lf_next tc a ev q')) ∧
+    ∃ tc, tnew (Some N) (tc_m1 tc) (tc_m2 tc) ∧ wext (s_W a) (s_W (lf_next tc a ev q')) ∧
       ∀ n, lf_next tc a ev q' ∈ S^{N,W} _ n⟦∅ ⊢ T⟧.
   Proof.
     intros H Hst.
     destruct (exist_prop EM FC tchoice
-      (λ tc n, tsum_ok (Some N) (tc_m1 tc) (tc_m2 tc) ∧ wext (s_W a) (s_W (lf_next tc a ev q')) ∧
+      (λ tc n, tnew (Some N) (tc_m1 tc) (tc_m2 tc) ∧ wext (s_W a) (s_W (lf_next tc a ev q')) ∧
          lf_next tc a ev q' ∈ S^{N,W} _ n⟦∅ ⊢ T⟧)) as (tc & Htc).
     - intros tc n1 n2 Hn (H1 & H2 & H3). split_and!; [done|done|]. by eapply Soup_down.
     - intros n. apply (lfsoup_step N W T a (osucc n) ev q'); [apply H|done|apply olt_succ].

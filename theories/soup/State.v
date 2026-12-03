@@ -8,7 +8,7 @@ From GV Require Export relation.Counters lang.Process types.Erasure.
 
 (** ** Ownership *)
 
-Record hold := Hold { h_th : nat; h_pt : point; h_ctr : fuel; h_cap : fuel }.
+Record hold := Hold { h_th : nat; h_pt : point; h_ctr : fuel; h_cap : tix }.
 
 Global Instance hold_eq_dec : EqDecision hold.
 Proof. solve_decision. Defined.
@@ -22,23 +22,36 @@ Record lfstate := LFState { s_q : config; s_K : own; s_W : world }.
 (** The choice of a creation: the tickets of its two ends, the point of
     its positive end and the grown world (O-New, F-New). Every other
     event ignores it. *)
-Record tchoice := TChoice { tc_m1 : fuel; tc_m2 : fuel; tc_pt : point; tc_W : world }.
+Record tchoice := TChoice { tc_m1 : tix; tc_m2 : tix; tc_pt : point; tc_W : world }.
 
 (** The entries of thread t, its counters with their tickets, and the
     part of a map on its ends. *)
 Definition kth (K : own) (t : nat) : own := filter (λ kv : cend * hold, kv.2.(h_th) = t) K.
-Definition hctr (h : hold) : fuel * fuel := (h.(h_ctr), h.(h_cap)).
+Definition hctr (h : hold) : fuel * tix := (h.(h_ctr), h.(h_cap)).
 Definition ctrs (K : own) (t : nat) : cenv := hctr <$> kth K t.
 Definition kres {Y : Type} (K : own) (t : nat) (m : gmap cend Y) : gmap cend Y :=
   filter (λ kv : cend * Y, kv.1 ∈ dom (kth K t)) m.
 
 (** The environment of thread t in the one relation: each end the thread
     holds, at its protocol and point in A and its counter and tickets in K. *)
-Definition kenv (A : senv) (K : own) (t : nat) : gmap cend ((sty * point) * (fuel * fuel)) :=
+Definition kenv (A : senv) (K : own) (t : nat) : gmap cend ((sty * point) * (fuel * tix)) :=
   map_zip (kres K t A) (ctrs K t).
 
 (** Every counter is finite. *)
 Definition kfin (K : own) : Prop := ∀ o h, K !! o = Some h → is_Some h.(h_ctr).
+
+(** Tickets and bound t below t': fewer tickets, a larger bound. Two
+    ends below a pair of tickets and bounds make a pair ([tpair_below]). *)
+Definition tbelow (t t' : tix) : Prop := fle t.1 t'.1 ∧ fle t'.2 t.2.
+
+Lemma tbelow_refl t : tbelow t t.
+Proof. split; apply fle_refl. Qed.
+
+Lemma tpair_below t s t' s' : tbelow t t' → tbelow s s' → tpair t' s' → tpair t s.
+Proof.
+  unfold tbelow, tpair.
+  destruct t as [[m|] [u|]], s as [[k|] [v|]], t' as [[m'|] [u'|]], s' as [[k'|] [v'|]]; simpl; lia.
+Qed.
 
 (** ** The clauses of the soup at one index
 
@@ -50,13 +63,13 @@ Definition kfin (K : own) : Prop := ∀ o h, K !! o = Some h → is_Some h.(h_ct
     [sdual S S'] of relation/Relation.v, and the protocols of the two ends
     of an internal channel are dual up to ⊑ ([sp_pdual]). An end of the
     interface Σ is held at its entry of Σ in A ([sp_sig]). Every counter
-    is at most the tickets of its end, which are at most N ([sp_cap]),
-    and the tickets of the two ends of an internal channel sum to at most
-    N ([sp_tsum], decision of 2026-11-21). An end o of the interface has
-    at most the tickets (η o).2 of the interface annotations η
-    ([sp_sigcap]), so a cut of two interfaces whose annotations meet the
-    bound meets it. *)
-Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel * fuel)) → ty → expr → Prop)
+    is at most the tickets of its end, which are finite ([sp_cap]), and
+    the tickets of the two ends of an internal channel meet the bounds of
+    both ends ([sp_tsum], [tpair], co-tickets). An end o of the interface
+    has tickets and bound below those of the interface annotations η
+    ([sp_sigcap], [tbelow]), so a cut of two interfaces whose annotations
+    make a pair makes one. The parameter N is not read. *)
+Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → ty → expr → Prop)
     (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty) : Prop := SoupGen {
   sp_tfree : tfree T;
   sp_rel t e : (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e;
@@ -71,10 +84,10 @@ Record soup_gen (N : fuel) (η : iann) (Erl : gmap cend ((sty * point) * (fuel *
     ssub (dual P) P';
   sp_sig o y : Σ !! o = Some y → A !! o = Some y;
   sp_fin o h : s_K a !! o = Some h → is_Some h.(h_ctr);
-  sp_cap o h : s_K a !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) N;
+  sp_cap o h : s_K a !! o = Some h → tcap h.(h_ctr) h.(h_cap);
   sp_tsum o h h' : s_K a !! o = Some h → s_K a !! edual o = Some h' → ech o ∈ (s_q a).1 →
-    tsum_ok N h.(h_cap) h'.(h_cap);
-  sp_sigcap o h : o ∈ dom Σ → s_K a !! o = Some h → fle h.(h_cap) (η o).2
+    tpair h.(h_cap) h'.(h_cap);
+  sp_sigcap o h : o ∈ dom Σ → s_K a !! o = Some h → tbelow h.(h_cap) (η o).2
 }.
 
 (** ** The soup as relation and consistency
@@ -94,10 +107,10 @@ Definition soup_consistent (N : fuel) (η : iann) (Σ : senv) (a : lfstate) (A :
      ssub (dual P) P') ∧
   (∀ o y, Σ !! o = Some y → A !! o = Some y) ∧
   (∀ o h, s_K a !! o = Some h → is_Some h.(h_ctr)) ∧
-  (∀ o h, s_K a !! o = Some h → fle h.(h_ctr) h.(h_cap) ∧ fle h.(h_cap) N) ∧
+  (∀ o h, s_K a !! o = Some h → tcap h.(h_ctr) h.(h_cap)) ∧
   (∀ o h h', s_K a !! o = Some h → s_K a !! edual o = Some h' → ech o ∈ (s_q a).1 →
-     tsum_ok N h.(h_cap) h'.(h_cap)) ∧
-  (∀ o h, o ∈ dom Σ → s_K a !! o = Some h → fle h.(h_cap) (η o).2).
+     tpair h.(h_cap) h'.(h_cap)) ∧
+  (∀ o h, o ∈ dom Σ → s_K a !! o = Some h → tbelow h.(h_cap) (η o).2).
 
 Lemma soup_gen_iff N η Erl Σ T a A U :
   soup_gen N η Erl Σ T a A U ↔

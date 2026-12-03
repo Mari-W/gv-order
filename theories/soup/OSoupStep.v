@@ -3,7 +3,7 @@
     The step lemmas of soup/SoupStep.v at an interface Σ with annotations
     η. The clauses of the soup that speak about both ends of a channel
     hold for the restricted channels, the ends of Σ are held at their
-    entries, and their tickets are at most η. A step of one thread keeps
+    entries, and their tickets and bounds are below η ([tbelow]). A step of one thread keeps
     Σ. The new channel of a creation is fresh for C and for the channels
     of Σ, which an open run asks of every τ step it follows (the premise
     of [ptotal]). *)
@@ -14,10 +14,10 @@ From GV Require Export soup.SoupStep.
 (** ** Invariants of the tickets over the restricted channels *)
 
 Definition ktsumC (N : fuel) (C : gset chan) (K : own) : Prop :=
-  ∀ o h h', K !! o = Some h → K !! edual o = Some h' → ech o ∈ C → tsum_ok N h.(h_cap) h'.(h_cap).
+  ∀ o h h', K !! o = Some h → K !! edual o = Some h' → ech o ∈ C → tpair h.(h_cap) h'.(h_cap).
 
 Definition ksigcap (η : iann) (Σ : senv) (K : own) : Prop :=
-  ∀ o h, o ∈ dom Σ → K !! o = Some h → fle h.(h_cap) (η o).2.
+  ∀ o h, o ∈ dom Σ → K !! o = Some h → tbelow h.(h_cap) (η o).2.
 
 Lemma ktsumC_kmod N C f K : (∀ o h, (f o h).(h_cap) = h.(h_cap)) → ktsumC N C K → ktsumC N C (kmod f K).
 Proof.
@@ -127,7 +127,7 @@ Section osoup.
   Lemma os_sigcap : ksigcap η Σ (s_K a).
   Proof. intros o h HΣ Ho. apply (sp_sigcap _ _ _ _ _ _ _ _ Hs o h HΣ Ho). Qed.
   Lemma os_kcfin : kcfin (s_K a).
-  Proof. intros o h Ho. destruct (os_cap o h Ho) as [_ H]. destruct (h_cap h); [by eexists|done]. Qed.
+  Proof. intros o h Ho. by destruct (os_cap o h Ho) as [_ H]. Qed.
   Lemma os_kpt o S x : A !! o = Some (S, x) → kpt (s_K a) o = x.
   Proof.
     intros H. pose proof (os_pts o) as Hp. rewrite H in Hp. unfold kpt.
@@ -283,24 +283,24 @@ Section ostep.
 
   (** A new channel at x, given the obligation of the actor. *)
   Lemma ostep_create Wx i e' c x S m1 m2 : W ⊑ Wx →
-    Mq !! i = Some (default EUnit (Mq !! i)) → c ∉ C → c ∉ chans_of Σ → tsum_ok (Some N) m1 m2 →
+    Mq !! i = Some (default EUnit (Mq !! i)) → c ∉ C → c ∉ chans_of Σ → tnew (Some N) m1 m2 →
     Em live (Some (Some N)) lv Wx (mnew c S x m1 m2 (kenv A K i)) (U i) ∅ None e' →
     soup_invk N η lv Wx Σ T (LFState (C ∪ {[c]}, <[i := e']> Mq) (knew m1 m2 i c x K) Wx)
       (new_env c S x A) U.
   Proof.
     intros HWx Hi Hc HcΣ Hm HE. destruct (o_notin_K c Hc HcΣ) as [Hp Hn].
-    assert (∃ a b, m1 = Some a ∧ m2 = Some b ∧ a + b ≤ N) as (a1 & a2 & -> & -> & Hab).
-    { destruct m1 as [a|], m2 as [b|]; simpl in Hm; try done. by exists a, b. }
+    destruct Hm as (Hpm & Hf1 & Hf2).
+    pose proof (Hf1 ltac:(discriminate)) as Hs1. pose proof (Hf2 ltac:(discriminate)) as Hs2.
     assert (∀ {Y} (m : gmap cend Y) t, t ≠ i → delete (EPos c) (delete (ENeg c) (kres K t m)) = kres K t m)
       as Hdel.
     { intros Y m t _. rewrite (kres_notin _ _ _ (ENeg c)) by done. by rewrite kres_notin. }
-    assert (HdK : dom (new_env c S x A) = dom (knew (Some a1) (Some a2) i c x K)).
+    assert (HdK : dom (new_env c S x A) = dom (knew m1 m2 i c x K)).
     { unfold new_env, knew. rewrite !dom_insert_L, o_dA. done. }
     assert (Hold : ∀ o, o ∈ dom K → o ≠ EPos c ∧ o ≠ ENeg c) by (intros o Ho; split; intros ->; done).
     apply osoup_build.
     - intros t e0 He0. apply lookup_insert_Some in He0 as [[<- <-]|[Hne He0]].
       + split; [|exact (o_ty i _ Hi)].
-        rewrite (kenv_of _ _ i (mnew c S x (Some a1) (Some a2) (kenv A K i))); [exact HE|exact HdK| |].
+        rewrite (kenv_of _ _ i (mnew c S x m1 m2 (kenv A K i))); [exact HE|exact HdK| |].
         * rewrite mproj_mnew, o_proj. unfold knew, new_env. rewrite !kres_insert. simpl.
           by rewrite !decide_True.
         * rewrite mctr_mnew, o_ctr. unfold knew, cnew. rewrite !ctrs_insert. simpl.
@@ -356,18 +356,17 @@ Section ostep.
     - intros o y Hy. unfold new_env. pose proof (sp_sig _ _ _ _ _ _ _ _ Hs o y Hy) as HA.
       assert (o ∈ dom K) as Ho by (rewrite <-o_dA; by eapply elem_of_dom_2).
       destruct (Hold o Ho). rewrite !lookup_insert_ne by done. done.
-    - unfold knew. apply kfin_insert; [by eexists|].
-      apply kfin_insert; [by eexists|]. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
-    - intros o h Ho. unfold knew in Ho. apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [simpl; split; [simpl; lia|simpl; lia]|].
-      apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [simpl; split; [simpl; lia|]|exact (os_cap _ _ _ _ _ _ _ _ _ Hs o h Ho)].
-      simpl; lia.
+    - unfold knew. apply kfin_insert; [exact Hs1|].
+      apply kfin_insert; [exact Hs2|]. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
+    - intros o h Ho. unfold knew in Ho. apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [split; [apply fle_refl|exact Hs1]|].
+      apply lookup_insert_Some in Ho as [[<- <-]|[_ Ho]]; [split; [apply fle_refl|exact Hs2]|exact (os_cap _ _ _ _ _ _ _ _ _ Hs o h Ho)].
     - intros o h h' H1 H2 Hc'. unfold knew in H1, H2.
       apply lookup_insert_Some in H1 as [[<- <-]|[Hn1 H1]].
       { simpl in H2. rewrite lookup_insert_ne, lookup_insert_eq in H2 by discriminate. injection H2 as <-.
-        simpl. unfold tsum_ok. simpl. lia. }
+        exact Hpm. }
       apply lookup_insert_Some in H1 as [[<- <-]|[Hn1' H1]].
       { simpl in H2. rewrite lookup_insert_eq in H2. injection H2 as <-. simpl.
-        unfold tsum_ok. simpl. lia. }
+        by apply tpair_comm. }
       assert (o ∈ dom K) as Ho by (by eapply elem_of_dom_2).
       assert (ech o ∈ C) as HcC.
       { apply elem_of_union in Hc' as [|Hc']; [done|]. apply elem_of_singleton in Hc'.
@@ -391,7 +390,7 @@ Section ostep.
   (** P-Act-New. The creation picks the point, the world and the tickets. *)
   Lemma ostep_new i e c e' :
     Mq !! i = Some e → tstep e (LNew c) e' → c ∉ C → c ∉ chans_of Σ →
-    ∃ tn A', tsum_ok (Some N) (tc_m1 tn) (tc_m2 tn) ∧ W ⊑ tc_W tn ∧ soup_invk N η lv (tc_W tn) Σ T
+    ∃ tn A', tnew (Some N) (tc_m1 tn) (tc_m2 tn) ∧ W ⊑ tc_W tn ∧ soup_invk N η lv (tc_W tn) Σ T
       (lf_next tn (LFState (C, Mq) K Ws) (EvSolo i (LNew c) PickNone) (C ∪ {[c]}, <[i := e']> Mq)) A' U.
   Proof.
     intros He Hst Hc HcΣ. pose proof (o_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE.

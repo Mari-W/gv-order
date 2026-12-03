@@ -6,8 +6,8 @@
     linker's obligation removes both ends and gives the tickets of the
     link ([lok]). Every other thread keeps its term, renamed
     ([Em_rename]), and the dual ends of o1 and
-    o2 form one channel ([link_pair]), whose tickets meet the bound
-    ([link_tsum]). No counter changes. *)
+    o2 form one channel ([link_pair]), whose tickets meet both bounds
+    ([tlink_tpair]). No counter changes. *)
 
 From stdpp Require Import relations.
 From GV Require Export soup.SoupSync soup.LinkMaps.
@@ -74,7 +74,7 @@ Section link.
     (∃ h, K !! o1 = Some h ∧ h.(h_th) = i) ∧ (∃ h, K !! o2 = Some h ∧ h.(h_th) = i) ∧
     (∃ Sa Sb xa, A !! o1 = Some (Sa, xa) ∧ A !! o2 = Some (Sb, pt_dual xa) ∧ sdual Sa Sb ∧ ssub Sa (dual Sb)) ∧
     Em live (Some (Some N)) lv W (kdel2 o1 o2 (kenv A K i)) (U i) ∅ None e' ∧
-    lok (Some N) (ctrs K i) ({[o1]} ∪ {[o2]}).
+    lok (ctrs K i) ({[o1]} ∪ {[o2]}).
   Proof.
     intros He Hst. pose proof (s_obl _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HE.
     cbn [MEobl] in HE. unfold mo_link in HE.
@@ -200,15 +200,16 @@ Section link.
       + rewrite kmapr_id_ext in H3, H4 by apply csub_self.
         apply lookup_kdel2 in H3 as (_ & _ & H3). apply lookup_kdel2 in H4 as (_ & _ & H4).
         exact (s_ktsum_ok _ _ _ _ _ _ _ _ _ _ Hs o' h h' H3 H4).
-      + refine (link_pair (λ v v' : hold, tsum_ok (Some N) v.(h_cap) v'.(h_cap)) K o1 o2 H12 Hns
+      + refine (link_pair (λ v v' : hold, tpair v.(h_cap) v'.(h_cap)) K o1 o2 H12 Hns
           _ _ _ o' h h' H3 H4).
-        * intros v v' Hv. by apply tsum_ok_comm.
+        * intros v v' Hv. by apply tpair_comm.
         * intros a v v' H5 H6. exact (s_ktsum_ok _ _ _ _ _ _ _ _ _ _ Hs a v v' H5 H6).
         * intros r1 r2 H5 H6.
           assert (ctrs K i !! o1 = Some (hctr h1)) as G1 by (apply lookup_ctrs; by exists h1).
           assert (ctrs K i !! o2 = Some (hctr h2)) as G2 by (apply lookup_ctrs; by exists h2).
-          destruct (Hlok o1 o2 _ _ eq_refl H12 G1 G2) as [L1 _]. simpl in L1.
-          exact (link_tsum N _ _ _ _ _ L1 (proj1 (s_kcap_ok _ _ _ _ _ _ _ _ _ _ Hs o1 h1 Kh1))
+          destruct (Hlok o1 o2 _ _ eq_refl H12 G1 G2) as [L1 L2]. simpl in L1, L2.
+          exact (tlink_tpair _ _ _ _ _ _ L1 L2 (s_kcap_ok _ _ _ _ _ _ _ _ _ _ Hs o1 h1 Kh1)
+                   (s_kcap_ok _ _ _ _ _ _ _ _ _ _ Hs o2 h2 Kh2)
                    (s_ktsum_ok _ _ _ _ _ _ _ _ _ _ Hs o1 h1 r1 Kh1 H5)
                    (s_ktsum_ok _ _ _ _ _ _ _ _ _ _ Hs o2 h2 r2 Kh2 H6)).
   Qed.

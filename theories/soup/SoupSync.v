@@ -28,7 +28,7 @@ Qed.
 Lemma insert_tick_delete o v (φ : cenv) : <[o := v]> (ctick <$> delete o φ) = <[o := v]> (ctick <$> φ).
 Proof. by rewrite fmap_delete, insert_delete_eq. Qed.
 
-Lemma refill_some o (φ : cenv) f m : φ !! o = Some (f, m) → refill o φ = <[o := (m, m)]> (ctick <$> φ).
+Lemma refill_some o (φ : cenv) f m : φ !! o = Some (f, m) → refill o φ = <[o := (m.1, m)]> (ctick <$> φ).
 Proof. intros H. rewrite (refill_lookup _ _ _ _ H). apply insert_tick_delete. Qed.
 
 Lemma ftick_none : ftick None = None.
@@ -133,14 +133,14 @@ Section sync.
     apply (soup_build _ _ _ _ _ _ _ _ _ _ _ Hs).
     - intros t e1 He1. apply lookup_insert_Some in He1 as [[<- <-]|[Htj He1]].
       + split; [|exact (s_ty Hs j f Hf)].
-        rewrite (kenv_of _ _ j (<[edual o := ((S', pt_shift 1 (pt_dual x)), (mj, mj))]> (mtick (kenv A K j)) ∪ mtick ΨM));
+        rewrite (kenv_of _ _ j (<[edual o := ((S', pt_shift 1 (pt_dual x)), (mj.1, mj))]> (mtick (kenv A K j)) ∪ mtick ΨM));
           [exact HEr|exact HdA'| |].
         * rewrite Kj, mproj_union, mproj_insert, !mproj_mtick, Pj, HM1. done.
         * rewrite Cjj, mctr_union, mctr_insert, !mctr_mtick, Cj, HM2. unfold fhand.
           rewrite (refill_some _ _ _ _ Hoc'), mres_delete_notin by done. done.
       + apply lookup_insert_Some in He1 as [[<- <-]|[Hti He1]].
         * split; [|exact (s_ty Hs i e He)].
-          rewrite (kenv_of _ _ i (<[o := ((S, pt_shift 1 x), (mi, mi))]> (mtick Ψr))); [|exact HdA'| |].
+          rewrite (kenv_of _ _ i (<[o := ((S, pt_shift 1 x), (mi.1, mi))]> (mtick Ψr))); [|exact HdA'| |].
           -- eapply mat_cost_E_live; [|exact HE'|exact Hlv]. cbn; lia.
           -- by rewrite Ki, mproj_insert, mproj_mtick, Hr1.
           -- assert (mrem (fends w) (ctrs K i) !! o = Some (fi, mi)) as Hoc2 by (by apply lookup_mrem_Some).
@@ -319,13 +319,13 @@ Section sync.
     apply (soup_build _ _ _ _ _ _ _ _ _ _ _ Hs).
     - intros t e1 He1. apply lookup_insert_Some in He1 as [[<- <-]|[Htj He1]].
       + split; [|exact (s_ty Hs j f Hf)].
-        rewrite (kenv_of _ _ j (<[edual o := ((bsel b S1' S2', y'), (mj, mj))]> (mtick (kenv A K j)))); [|exact HdA'| |].
+        rewrite (kenv_of _ _ j (<[edual o := ((bsel b S1' S2', y'), (mj.1, mj))]> (mtick (kenv A K j)))); [|exact HdA'| |].
         * eapply mat_cost_E_live; [|exact HE2|exact Hlv]. cbn; lia.
         * rewrite Kj', mres_empty, map_union_empty, mproj_insert, mproj_mtick, Pj. done.
         * rewrite Cjj, mctr_insert, mctr_mtick, Cj. by rewrite (refill_some _ _ _ _ Hoc').
       + apply lookup_insert_Some in He1 as [[<- <-]|[Hti He1]].
         * split; [|exact (s_ty Hs i e He)].
-          rewrite (kenv_of _ _ i (<[o := ((bsel b S1 S2, y), (mi, mi))]> (mtick (kenv A K i)))); [|exact HdA'| |].
+          rewrite (kenv_of _ _ i (<[o := ((bsel b S1 S2, y), (mi.1, mi))]> (mtick (kenv A K i)))); [|exact HdA'| |].
           -- eapply mat_cost_E_live; [|exact HE1|exact Hlv]. cbn; lia.
           -- rewrite Ki', mrem_empty, mproj_insert, mproj_mtick, Pj. done.
           -- rewrite Ci, mctr_insert, mctr_mtick, Cj. by rewrite (refill_some _ _ _ _ Hoc).

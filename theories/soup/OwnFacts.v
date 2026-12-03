@@ -174,12 +174,12 @@ Lemma kcap_lookup K o h : K !! o = Some h → kcap K o = h.(h_cap).
 Proof. intros H. unfold kcap. by rewrite H. Qed.
 
 (** Every end has finite tickets. *)
-Definition kcfin (K : own) : Prop := ∀ o h, K !! o = Some h → is_Some h.(h_cap).
+Definition kcfin (K : own) : Prop := ∀ o h, K !! o = Some h → is_Some h.(h_cap).1.
 
-Lemma kcap_fin K o : kcfin K → is_Some (kcap K o).
+Lemma kcap_fin K o : kcfin K → is_Some (kcap K o).1.
 Proof. intros HK. unfold kcap. destruct (K !! o) as [h|] eqn:E; simpl; [exact (HK o h E)|by eexists]. Qed.
 
-Lemma kcfin_insert K o h : is_Some h.(h_cap) → kcfin K → kcfin (<[o := h]> K).
+Lemma kcfin_insert K o h : is_Some h.(h_cap).1 → kcfin K → kcfin (<[o := h]> K).
 Proof. intros Hh HK o' h' Ho'. apply lookup_insert_Some in Ho' as [[<- <-]|[_ Ho']]; [done|by apply (HK o')]. Qed.
 
 Lemma kcfin_kmod f K : (∀ o h, (f o h).(h_cap) = h.(h_cap)) → kcfin K → kcfin (kmod f K).

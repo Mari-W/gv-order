@@ -52,9 +52,10 @@ Section olink.
     (Mq : gmap nat expr) (K : own) (Ws : world) (A : senv) (U : nat → ty).
   Context (Hs : soup_invk N η n W Σ T (LFState (C, Mq) K Ws) A U).
   Context (HpΣ : pfree Σ) (HΣC : chans_of Σ ## C).
-  (** The annotations do not bound the tickets beyond N, so a mixed link
-      may bring any end to the interface. *)
-  Context (Hηtop : ∀ o, fle (Some N) (η o).2).
+  (** The annotations bound no tickets, so a mixed link may bring any end
+      to the interface. With tickets and bounds this is the top of
+      [tbelow], tickets ∞ and bound 0. *)
+  Context (Hηtop : ∀ o t, tbelow t (η o).2).
 
   Local Lemma owner_of'' t o v : kres K t A !! o = Some v → ∃ h, K !! o = Some h ∧ h.(h_th) = t.
   Proof. intros H. apply lookup_kres in H as [_ H]. done. Qed.
@@ -72,7 +73,7 @@ Section olink.
     (∃ h, K !! o1 = Some h ∧ h.(h_th) = i) ∧ (∃ h, K !! o2 = Some h ∧ h.(h_th) = i) ∧
     (∃ Sa Sb xa, A !! o1 = Some (Sa, xa) ∧ A !! o2 = Some (Sb, pt_dual xa) ∧ sdual Sa Sb ∧ ssub Sa (dual Sb)) ∧
     Em live (Some (Some N)) lv W (kdel2 o1 o2 (kenv A K i)) (U i) ∅ None e' ∧
-    lok (Some N) (ctrs K i) ({[o1]} ∪ {[o2]}).
+    lok (ctrs K i) ({[o1]} ∪ {[o2]}).
   Proof.
     intros He Hst. pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HE.
     cbn [MEobl] in HE. unfold mo_link in HE.
@@ -270,9 +271,9 @@ Section olink.
         apply lookup_kdel2 in H3 as (_ & _ & H3). apply lookup_kdel2 in H4 as (_ & _ & H4).
         apply elem_of_difference in Hc' as [Hc' _].
         exact (os_tsum _ _ _ _ _ _ _ _ _ Hs o' h h' H3 H4 Hc').
-      + refine (link_pair_C (λ v v' : hold, tsum_ok (Some N) v.(h_cap) v'.(h_cap)) K C o1 o2 H12 Hns
+      + refine (link_pair_C (λ v v' : hold, tpair v.(h_cap) v'.(h_cap)) K C o1 o2 H12 Hns
           _ _ _ o' h h' Hc' H3 H4).
-        * intros v v' Hv. by apply tsum_ok_comm.
+        * intros v v' Hv. by apply tpair_comm.
         * intros a v v' Hca H5 H6. exact (os_tsum _ _ _ _ _ _ _ _ _ Hs a v v' H5 H6 Hca).
         * intros r1 r2 H5 H6.
           assert (ech o2 ∈ C) as Hc2.
@@ -281,15 +282,16 @@ Section olink.
               as [Hx|Hx]; [|done]. rewrite ech_edual in Hx. exfalso. by apply (notΣ' o2). }
           assert (ctrs K i !! o1 = Some (hctr h1)) as G1 by (apply lookup_ctrs; by exists h1).
           assert (ctrs K i !! o2 = Some (hctr h2)) as G2 by (apply lookup_ctrs; by exists h2).
-          destruct (Hlok o1 o2 _ _ eq_refl H12 G1 G2) as [L1 _]. simpl in L1.
-          exact (link_tsum N _ _ _ _ _ L1 (proj1 (os_cap _ _ _ _ _ _ _ _ _ Hs o1 h1 Kh1))
+          destruct (Hlok o1 o2 _ _ eq_refl H12 G1 G2) as [L1 L2]. simpl in L1, L2.
+          exact (tlink_tpair _ _ _ _ _ _ L1 L2 (os_cap _ _ _ _ _ _ _ _ _ Hs o1 h1 Kh1)
+                   (os_cap _ _ _ _ _ _ _ _ _ Hs o2 h2 Kh2)
                    (os_tsum _ _ _ _ _ _ _ _ _ Hs o1 h1 r1 Kh1 H5 Hc1)
                    (os_tsum _ _ _ _ _ _ _ _ _ Hs o2 h2 r2 Kh2 H6 Hc2)).
     - intros o' h Hd' Ho'. apply kmapr_lookup_inv in Ho' as (a & -> & Ha). apply lookup_kdel2 in Ha as (Ha1 & Ha2 & Ha).
       unfold lsig in Hd'. rewrite HA1' in Hd'.
       destruct (decide (a = edual o1)) as [->|Ha3].
       + rewrite csub_e1 in Hd'. case_decide as Hs2; [|done].
-        eapply fle_trans; [exact (proj2 (os_cap _ _ _ _ _ _ _ _ _ Hs (edual o1) h Ha))|apply Hηtop].
+        apply Hηtop.
       + rewrite (csub_eq_off o1 o2 a Ha3 Ha1) in Hd'.
         assert (a ∈ dom Σ) as HaΣ by (case_decide; [rewrite dom_insert_L in Hd'; set_solver|done]).
         rewrite (csub_eq_off o1 o2 a Ha3 Ha1). exact (os_sigcap _ _ _ _ _ _ _ _ _ Hs a h HaΣ Ha).
