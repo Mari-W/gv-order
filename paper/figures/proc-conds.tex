@@ -2,7 +2,7 @@
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
 % clauses of P at mode Some N (relation/Relation.v). The shaded part of
 % matches is matchesN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
-% cap on arrivals (mq_recv_uniform). held_N is hok (hk_thread, hk_restr,
+% cap on arrivals (mq_recv_uniform); its pair up to idleness is mpairi (X19). held_N is hok (hk_thread, hk_restr,
 % hk_shape, hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_fit, hk_busy,
 % with hk_tfree in rule P), the thread readiness ready^Xi is hready, fit
 % is lfit, live is the negation of idle, Xi' <= Xi -_t 1 is hlow,
@@ -10,7 +10,9 @@
 % A restricted entry t:x^{a,m} is the Rocq entry with the constant sres in
 % the protocol field (hk_shape), never idle, so live. The lock-free
 % sendenv is the offered send of hstep with hopen and the conjuncts of
-% mq_send on Theta_e and Sigma_e. The update of an internal step is
+% mq_send on Theta_e and Sigma_e (compat/HeldForms.v, mq_send_u): the
+% tickets of held sent restricted ends, and for released sent ends the
+% bounds and the pair up to idleness mpairi (X19). The update of an internal step is
 % hnext = hstep followed by hghost (hacq, then hrel) over cghost C ev,
 % the empty set at a link and cpost C ev = C' otherwise: hlow at a force,
 % hown at a spawn, hlink at a link, the EvSync cases of hstep at a
@@ -29,11 +31,13 @@
     \qquad \lf{\Xi_1 \leq \Xi_r \hdec{t} \land (\forall \eo{} \notin \mathrm{dom}\,\senv_e.\ \Xi_r'(\eo{}) = \Xi_1(\eo{})) \land \forall \eo{}.\ \senv_e(\eo{}) = \sty_y \Rightarrow \exists s, a, m.\ \Xi_r'(\eo{}) = s{:}\,\sty_y^{a,m} \land {}} \\
     \qquad \qquad \lf{(\eo{} \in \mathrm{dom}\,\Xi_1 \Rightarrow \Xi_1(\eo{}) = s{:}\,y^{a,m}) \land (\eo{} \notin \mathrm{dom}\,\Xi_1 \Rightarrow \neg\live\,\sty_y \land a \leq m \leq N) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \land (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow \dual{\sty} \ssub \sty') \land {}} \\
-    \qquad \lf{\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \land (\Xi_v' \cup \Xi_r')(\dual{\eo{}}) = \eta_z^{a',m'} \Rightarrow m + m' \leq N} \\[2pt]
+    \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \land (\Xi_v' \cup \Xi_r')(\dual{\eo{}}) = \eta_z^{a',m'} \Rightarrow m + m' \leq N) \land {}} \\
+    \qquad \lf{\forall \eo{} \in \mathrm{dom}\,\cTheta_e \setminus \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \Rightarrow a \leq m \leq N \land {}} \\
+    \qquad \qquad \lf{(\Xi_v'(\dual{\eo{}}) = \sty'^{a',m'}_{y'} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq N) \lor (\neg\live\,\sty_y \land \neg\live\,\sty'_{y'}))} \\[2pt]
     \opened(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
     \qquad {} \land (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty}) \\[2pt]
     \matches_{\lf{N}}(\senv, \cTheta_2) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m}} \Rightarrow \lf{a \leq m \leq N \land {}} \\
-    \qquad ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m'}}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land \dual{\sty} \ssub \sty' \land m + m' \leq N}) \\[2pt]
+    \qquad ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m'}}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq N) \lor (\neg\live\,\sty_y \land \neg\live\,\sty'_{y'}))}) \\[2pt]
     \closedc(\senv, \cTheta_2) = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\}
   \end{array}
   \]
