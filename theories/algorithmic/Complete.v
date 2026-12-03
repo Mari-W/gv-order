@@ -186,8 +186,8 @@ Section complete.
       exists (AOp PLink t). split; [simpl; congruence|]. by eapply a_link.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AOp PSpawn t). split; [simpl; congruence|]. by eapply a_spawn.
-    - exists (ANew C S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done|done|done].
-    - exists (ANewF x κf S m1 m2). split; [done|]. apply a_new_fld; [by eapply lenv_wk_unl|done|done].
+    - exists (ANew C S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].
+    - exists (ANewF x κf S m1 m2). split; [done|]. apply a_new_fld; [by eapply lenv_wk_unl|done..].
     - (* E-Sub *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc T' c' t). split; [done|]. apply a_asc with (c := c); [|done]. by eapply syn_chk_sub.

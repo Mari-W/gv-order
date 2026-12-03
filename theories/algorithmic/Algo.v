@@ -45,7 +45,7 @@ Section algo.
         lenv_only Δ x T →
         syn ∅ Γ Δ F (AVar x) T (Some 0)
     | a_chan Γ Δ F o S x a m :
-        lenv_unl Δ → fle a m →
+        lenv_unl Δ → fle a m.1 →
         syn {[o := TE S x a m]} Γ Δ F (AChan o) (TSess S x a m) (Some 0)
     | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
@@ -108,17 +108,17 @@ Section algo.
           (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
     | a_link Θ Γ Δ F t S x a1 m1 a2 m2 c0 :
         syn Θ Γ Δ F t (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
-        lgt N a1 m2 → lgt N a2 m1 →
+        tlink a1 m2 → tlink a2 m1 →
         syn Θ Γ Δ F (AOp PLink t) TUnit c0
     | a_spawn Θ Γ Δ F t ub lb c' a c0 :
         syn Θ Γ Δ F t (TLolli ub lb c' TUnit TUnit a) c0 →
         syn Θ Γ Δ F (AOp PSpawn t) TUnit c0
     | a_new Γ Δ F C S m1 m2 :
-        lenv_unl Δ → new_ok N W Γ C → tsum_ok N m1 m2 → scontr S →
+        lenv_unl Δ → new_ok N W Γ C → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
         syn ∅ Γ Δ F (ANew C S m1 m2)
           (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0)
     | a_new_fld Γ Δ F x κ S m1 m2 :
-        lenv_unl Δ → tsum_ok N m1 m2 → scontr S →
+        lenv_unl Δ → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
         syn ∅ Γ Δ F (ANewF x κ S m1 m2)
           (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0)
     | a_asc Θ Γ Δ F t T c c' :
