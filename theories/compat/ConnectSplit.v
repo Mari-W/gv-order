@@ -115,7 +115,7 @@ Qed.
 (** ** Lookups in the environment after a receive *)
 
 Lemma recv_env_lookup (Σ Θ2 : senv) o v :
-  matches Σ Θ2 →
+  ifc_matches Σ Θ2 →
   recv_env Σ Θ2 !! o = Some v ↔
     (Σ !! o = Some v ∧ edual o ∉ dom Θ2) ∨
     (Θ2 !! o = Some v ∧ edual o ∉ dom Σ ∧ edual o ∉ dom Θ2).
@@ -130,9 +130,9 @@ Proof.
 Qed.
 
 Lemma closed_elem (Σ Θ2 : senv) c :
-  c ∈ closed Σ Θ2 ↔ ∃ o, o ∈ dom Θ2 ∧ ech o = c ∧ (edual o ∈ dom Σ ∨ edual o ∈ dom Θ2).
+  c ∈ ifc_closed Σ Θ2 ↔ ∃ o, o ∈ dom Θ2 ∧ ech o = c ∧ (edual o ∈ dom Σ ∨ edual o ∈ dom Θ2).
 Proof.
-  unfold closed. rewrite elem_of_map. split.
+  unfold ifc_closed. rewrite elem_of_map. split.
   - intros (o & -> & Ho). apply elem_of_filter in Ho as [A B]. eauto.
   - intros (o & A & <- & B). exists o. split; [done|]. by apply elem_of_filter.
 Qed.
@@ -238,7 +238,7 @@ Proof. intros Hc. apply (cls_C Σ2 ΣD Σ1 ΣC C2 C1). by apply conn_sym. Qed.
 
 (** A pair of dual ends in the environment after a receive is a pair
     before it. *)
-Lemma pfree_recv_env (Σ Θ2 : senv) : matches Σ Θ2 → pfree Σ → pfree (recv_env Σ Θ2).
+Lemma pfree_recv_env (Σ Θ2 : senv) : ifc_matches Σ Θ2 → pfree Σ → pfree (recv_env Σ Θ2).
 Proof.
   intros Hok Hf o Ho Ho'. apply elem_of_dom in Ho as [v Hv], Ho' as [v' Hv'].
   apply (recv_env_lookup _ _ _ _ Hok) in Hv, Hv'. rewrite edual_edual in Hv'.

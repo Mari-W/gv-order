@@ -48,7 +48,7 @@ Section mpclosure.
       eapply mat_cost_V_down; [exact Hmn|exact A10].
     - intros i o w q' Hst. destruct (H3 i o w q' Hst) as (S0 & x & fm & m' & U & S & A1 & A2 & AX & A3).
       exists S0, x, fm, m', U, S. split_and!; [done|done|done|].
-      intros j Ψin Ξ' Hj Hd Hok Heq Hwf Hw. apply A3; [exact (ole_trans _ _ _ Hj Hmn)|done..].
+      intros j Ψin Ξ' K Hj Hd Hok Heq Hwf Hw. apply (A3 _ Ψin Ξ' K); [exact (ole_trans _ _ _ Hj Hmn)|done..].
     - intros i o q' Hst. destruct (H4 i o q' Hst) as (S0 & x & fm & Ξ' & A1 & A2 & A3 & A4 & A5).
       exists S0, x, fm, Ξ'. split_and!; [done..|by apply Hac].
     - intros i o b q' Hst. destruct (H5 i o b q' Hst) as (S0 & x & fm & S1 & S2 & Ξ' & A1 & A2 & A3 & A4 & A5).
@@ -996,7 +996,7 @@ Section relabel.
       exists S0, x, fm, m, U, S. rewrite !hifc_hrelabel. split_and!; [done|done| |].
       { simpl in AX |- *. destruct AX as [Ξ1 HΞ1]. rewrite Ef. exists (hrelabel f' Ξ1).
         by apply (hlow_rl f' (λ t, is_Some (q1'.2 !! t))). }
-      intros j Ψin Ξ2' Hj Hd Hok Heq Hcnt Hw. simpl in Hcnt.
+      intros j Ψin Ξ2' K Hj Hd [-> Hok] Heq Hcnt Hw. simpl in Hcnt.
       destruct Hcnt as (Hwf & Hcap & Hmr & Hrv). rewrite hview_hrelabel in Hmr.
       set (B := λ t, is_Some (M2' !! t)).
       assert (hth (hrelabel f' Ξ) B) as HthB.
@@ -1015,7 +1015,7 @@ Section relabel.
       rewrite Hgi1, EΞ in Hrv1.
       rewrite <-Einv. destruct q1' as [C1' M1']. simpl in *.
       eapply (IH j (c_take_lt κ n j Hj)); [exact Hr'|].
-      apply A3; [done|done|done| |done|done].
+      apply (A3 _ Ψin); [done|done|(split; done)| |done|done].
       by rewrite hifc_hrelabel.
     - intros i2 o q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.

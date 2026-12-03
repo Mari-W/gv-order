@@ -2552,7 +2552,7 @@
     {
      "id": "p-obls",
      "title": "Obligations of process steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi'}\\quad }\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\kappa}(\\tau)},\\, W'}\\ \\Xi\\inmode{lf}{'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m}}}\\quad \\Xi \\setminus o = \\inmode{lf}{\\sym{p.give}{t{:}\\,}}\\Xi_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Xi_r\\quad \\sym{Q-Send.env}{\\Xi_v, \\Xi_r \\Rrightarrow_{\\inmode{lf}{t,}w} \\Xi_v', \\Xi_r'} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Xi_v' \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi_r'[o \\mapsto \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\Xi_0 = \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m}}] \\\\ \\forall \\gamma, \\Theta_2.\\ \\gamma + \\sym{ct.takek}{\\kappa(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{matches}\\inmode{lf}{_N}\\,\\Sigma'\\,\\Theta_2},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup \\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma'\\,\\Theta_2}, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{K}}(}\\Xi_0 \\cup \\inmode{lf}{\\sym{p.give}{t{:}\\,}}\\Theta_2\\inmode{lf}{)} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'} \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}(S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}(S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Xi(o_1) = \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1}},\\ \\Xi(o_2) = \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > N\\quad a_2 + m_1 > N}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Xi \\setminus \\{o_1, o_2\\})\\inmode{lf}{[\\overline{o_1} := o_2]}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma = \\Xi \\setminus C,\\ \\Sigma' = \\Xi_0 \\setminus C\\inmode{lf}{,\\ K = \\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma'\\,\\Theta_2}}\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{matches}\\inmode{lf}{_N}\\,\\Sigma\\,\\Theta_2} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land \\forall o.\\ \\Theta_2(o) = S_y\\inmode{lf}{^{a,m}} \\Rightarrow \\inmode{lf}{a \\leq m \\leq N \\land {}} \\\\\n\\quad ((\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}\\inmode{lf}{^{a',m'}} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'\\inmode{lf}{ \\land ((\\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq N) \\lor (\\neg\\,\\sym{p.live}{\\mathsf{live}}\\,S_y \\land \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,{S'}_{y'}))}) \\\\\n\\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma\\,\\Theta_2 = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}]}\n\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi'}\\quad }\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\kappa}(\\tau)},\\, W'}\\ \\Xi\\inmode{lf}{'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m}}}\\quad \\Xi \\setminus o = \\inmode{lf}{\\sym{p.give}{t{:}\\,}}\\Xi_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Xi_r\\quad \\sym{Q-Send.env}{\\Xi_v, \\Xi_r \\Rrightarrow_{\\inmode{lf}{t,}w} \\Xi_v', \\Xi_r'} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Xi_v' \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi_r'[o \\mapsto \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\Xi_0 = \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m}}] \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma + \\sym{ct.takek}{\\kappa(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\inmode{lf}{_N}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{K}}(}\\Xi_0 \\cup \\inmode{lf}{\\sym{p.give}{t{:}\\,}}\\Theta_2\\inmode{lf}{)} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'} \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}(S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Xi(o) \\doteq \\inmode{lf}{t{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq (\\Xi \\setminus o) -_{t} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Xi\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{t{:}\\,}(S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Xi(o_1) = \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1}},\\ \\Xi(o_2) = \\inmode{lf}{t{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > N\\quad a_2 + m_1 > N}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Xi \\setminus \\{o_1, o_2\\})\\inmode{lf}{[\\overline{o_1} := o_2]}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\inmode{lf}{t:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma = \\Xi \\setminus C,\\ \\Sigma' = \\Xi_0 \\setminus C\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\inmode{lf}{_N}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land \\forall o.\\ \\Theta_2(o) = S_y\\inmode{lf}{^{a,m}} \\Rightarrow \\inmode{lf}{a \\leq m \\leq N \\land {}} \\\\\n\\quad ((\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}\\inmode{lf}{^{a',m'}} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'\\inmode{lf}{ \\land ((\\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq N) \\lor (\\neg\\,\\sym{p.live}{\\mathsf{live}}\\,S_y \\land \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,{S'}_{y'}))})\n\\end{array}\\end{array}",
      "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $W'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of internal channels, and a receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-rel|term obligations]] with the interface $\\Sigma$ in place of $\\Theta$. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance at a bound $N$ the clauses read the [[p-held|held ends]] $\\Xi$ in place of $\\Sigma$, and $\\Sigma = \\Xi \\setminus C$ is their interface. An action on an interface end lowers the credit of each other live end of its thread $t$ by at least one, $\\Xi' \\leq \\Xi -_{t} 1$, and puts the acted end back at its tickets. A send moves its held payload ends at a lower credit and gives protocols to the sent ends of restricted channels and to their duals that stay. It acquires a released channel whose end stays again, with that end idle. A receive lowers the credits of $t$ in the same way, once and before the arriving ends $\\Theta_2$, which keep their tickets within $N$ and dual protocols with their dual ends. The channels $K$ that the receive closes become restricted, and $\\mathsf{forget}_K$ drops their protocols. Two linked ends meet the bound of E-Link, and the internal steps update $\\Xi$ by the [[p-next|update]] of Q-Tau.}",
      "why": "Each case says how the interface changes at a step and where the successor must be safe.",
      "source": [
@@ -2566,9 +2566,10 @@
         "q_select",
         "q_branch",
         "q_link",
-        "opens",
-        "matches",
-        "closed",
+        "ifc_send",
+        "ifc_recv",
+        "ifc_matches",
+        "ifc_closed",
         "recv_env"
        ]
       },
@@ -2598,9 +2599,10 @@
        "names": [
         "mq_recv_u",
         "mq_recv_uniform",
-        "matchesN",
+        "ifc_recvN",
+        "ifc_matchesN",
         "recv_ifc",
-        "closed_whole",
+        "ifc_closed_whole",
         "ifc_close",
         "ifc_choice",
         "ifc_link",
@@ -2610,7 +2612,7 @@
         "mq_send_uniform",
         "mlow",
         "send_ifc",
-        "opens_chosen",
+        "ifc_send_chosen",
         "sent_restr",
         "sent_duals",
         "hlow_minus",
@@ -2623,7 +2625,8 @@
      ],
      "introduces": [
       "r",
-      "t"
+      "t",
+      "K"
      ],
      "deviations": [
       {
@@ -2632,7 +2635,7 @@
        "modes": [
         "lf"
        ],
-       "reason": "`mq_recv` asks that the receiver can lower its credits (`hpay`, X7). It quantifies over the arriving ends with the exact decrement `hlmax` inside (`hrecv`, X10), and states the conditions on the arrivals as `matches`, `mrecv_ok`, `mwf` and a bound on tickets. The map names the receiver's update $\\Xi_0$ once, before the arrivals, with a decrement of its choice, and one condition $\\mathsf{matches}_N$ on the whole of $\\Xi_0$. `mq_recv_uniform` proves the two clauses equal at mode $N$, through `Pm_cup`.",
+       "reason": "`mq_recv` asks that the receiver can lower its credits (`hpay`, X7). It quantifies over the arriving ends with the exact decrement `hlmax` inside (`hrecv`, X10), and states the conditions on the arrivals as `ifc_recv`, `mrecv_ok`, `mwf` and a bound on tickets. The map names the receiver's update $\\Xi_0$ once, before the arrivals, with a decrement of its choice, and one condition $\\mathsf{recv}_N$ on the whole of $\\Xi_0$. `mq_recv_uniform` proves the two clauses equal at mode $N$, through `Pm_cup`.",
        "names": [
         "mq_recv",
         "hpay",
@@ -2640,7 +2643,8 @@
         "hlmax",
         "mq_recv_u",
         "mq_recv_uniform",
-        "matchesN",
+        "ifc_recvN",
+        "ifc_matchesN",
         "Pm_cup"
        ]
       },
@@ -2660,7 +2664,7 @@
       }
      ],
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.DF}{\\kappa_{DF}}(ev)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma'\\,\\Theta_2},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup \\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma'\\,\\Theta_2}, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{matches}\\,\\Sigma\\,\\Theta_2} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.back}{\\mathsf{closed}\\,\\Sigma\\,\\Theta_2 = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}]} \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.DF}{\\kappa_{DF}}(ev)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
      }
     },
     {
@@ -14750,7 +14754,7 @@
   },
   "Q-Send.env": {
    "title": "$\\Rrightarrow$",
-   "meaning": "The environments of the payload and of the continuation at a send. Write $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ for $\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\mathsf{fends}(w) \\mid \\mathsf{chan}(o') \\in C\\}$ and $\\mathsf{opened}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e$. The deadlock-free instance has $\\Xi_v, \\Xi_r \\Rrightarrow_w \\Xi_v \\cup \\Theta_e, \\Xi_r \\cup \\Sigma_e$ for each $\\Theta_e, \\Sigma_e$ with $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$. The lock-free instance has $\\Xi_v, \\Xi_r \\Rrightarrow_{t,w} \\Xi_v', \\Xi_r'$ when some $\\Theta_e, \\Sigma_e$ have $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ and the following holds. Each end of $w$ outside $\\Xi_v$ is a released end of a restricted channel. The payload $\\Xi_v'$ has exactly the ends of $w$, with $\\Xi_v' \\setminus C \\leq (\\Xi_v \\setminus C) - 1$ on interface ends. On the sent ends of restricted channels it has the protocols of $\\Theta_e$, a held one at its point and tickets and a lower credit. The continuation lowers the credits of $t$, $\\Xi_1 \\leq \\Xi_r -_t 1$, and gives the held duals that stay the protocols of $\\Sigma_e$. A dual that stays of a released channel comes back idle at some thread, point, credit and tickets, which P-Held bounds. Each sent end of a restricted channel has $\\overline{S} \\lesssim S'$ for the protocols $S$ of its entry and $S'$ of its dual, and a held one has the tickets of the two ends within $N$. A released sent end has its credit within its tickets within $N$. Two released ends of one channel sent together make a pair up to idleness, with $\\overline{S} \\lesssim S'$ and their tickets within $N$, or both idle.",
+   "meaning": "The environments of the payload and of the continuation at a send. Write $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ for $\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\mathsf{fends}(w) \\mid \\mathsf{chan}(o') \\in C\\}$ and $\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e$. The deadlock-free instance has $\\Xi_v, \\Xi_r \\Rrightarrow_w \\Xi_v \\cup \\Theta_e, \\Xi_r \\cup \\Sigma_e$ for each $\\Theta_e, \\Sigma_e$ with $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$. The lock-free instance has $\\Xi_v, \\Xi_r \\Rrightarrow_{t,w} \\Xi_v', \\Xi_r'$ when some $\\Theta_e, \\Sigma_e$ have $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ and the following holds. Each end of $w$ outside $\\Xi_v$ is a released end of a restricted channel. The payload $\\Xi_v'$ has exactly the ends of $w$, with $\\Xi_v' \\setminus C \\leq (\\Xi_v \\setminus C) - 1$ on interface ends. On the sent ends of restricted channels it has the protocols of $\\Theta_e$, a held one at its point and tickets and a lower credit. The continuation lowers the credits of $t$, $\\Xi_1 \\leq \\Xi_r -_t 1$, and gives the held duals that stay the protocols of $\\Sigma_e$. A dual that stays of a released channel comes back idle at some thread, point, credit and tickets, which P-Held bounds. Each sent end of a restricted channel has $\\overline{S} \\lesssim S'$ for the protocols $S$ of its entry and $S'$ of its dual, and a held one has the tickets of the two ends within $N$. A released sent end has its credit within its tickets within $N$. Two released ends of one channel sent together make a pair up to idleness, with $\\overline{S} \\lesssim S'$ and their tickets within $N$, or both idle.",
    "why": "In the deadlock-free instance the environment is the interface, so the sent ends of restricted channels and their duals that stay come from the value. In the lock-free instance $\\Xi$ holds the held ones already without protocols, and the send gives them protocols because their channels join the interface.",
    "breaks": "Without $\\Theta_e$ the deadlock-free payload would miss the types of sent restricted ends, and without $\\Sigma_e$ the continuation would miss their duals.",
    "example": "$\\Theta_e = \\{d^{+}\\}$ and $\\Sigma_e = \\{d^{-}\\}$.",
@@ -14759,7 +14763,7 @@
      "file": "relation/Relation.v",
      "names": [
       "mq_send",
-      "opens",
+      "ifc_send",
       "hopen",
       "hsend_out"
      ]
@@ -14769,18 +14773,18 @@
      "names": [
       "mq_send_u",
       "mq_send_uniform",
-      "opens_chosen"
+      "ifc_send_chosen"
      ]
     }
    ]
   },
   "Q-Send.split": {
-   "title": "$\\mathsf{opened}$",
+   "title": "$\\mathsf{send}$",
    "meaning": "The extruded ends are no interface ends, and $\\Sigma_e$ holds the dual ends of extruded ends that stay, at dual types and points.",
    "why": "The dual end of an extruded end becomes an interface end, and the interface must record its type and point.",
    "breaks": "Without it, the process would keep an end its interface does not mention, and P-Stop could not hold.",
    "example": "$\\Sigma_e = \\{d^{-}\\}$.",
-   "signature": "\\mathsf{opened} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{send} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathsf{Prop}",
    "args": [
     {
      "name": "\\Sigma",
@@ -14799,16 +14803,16 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "opens"
+      "ifc_send"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The Rocq calls $\\mathsf{opened}$ `opens`, because `opened` names the inversion relation of static/Inversion.v.",
+     "reason": "The Rocq calls $\\mathsf{send}$ `ifc_send`, with the prefix of the interface predicates, because `send` is the name of a constant of the language.",
      "names": [
-      "opens"
+      "ifc_send"
      ]
     }
    ]
@@ -14894,12 +14898,12 @@
    ]
   },
   "Q-Recv.ok": {
-   "title": "$\\mathsf{matches}\\inmode{lf}{_N}$",
-   "meaning": "Incoming ends are new to $\\Sigma$, and each incoming end whose dual end is held or received is at the dual point with the dual type.\\inmode{lf}{ In the lock-free instance at a bound $N$ each incoming end also has its credit within its tickets and its tickets within $N$. The tickets of the two ends of a pair sum to at most $N$, and their protocols are dual up to annotations.}",
-   "why": "Composition delivers one component's payload only under this condition, and it is what makes a newly restricted pair dual.",
+   "title": "$\\mathsf{recv}\\inmode{lf}{_N}$",
+   "meaning": "$K$ is the set of channels of the incoming ends whose dual end is held or received along. Incoming ends are new to $\\Sigma$, and each incoming end whose dual end is held or received is at the dual point with the dual type.\\inmode{lf}{ In the lock-free instance at a bound $N$ each incoming end also has its credit within its tickets and its tickets within $N$. The tickets of the two ends of a pair sum to at most $N$, and their protocols are dual up to annotations.}",
+   "why": "Composition delivers one component's payload only under this condition, and it is what makes a newly restricted pair dual. Both ends of a channel in $K$ are now in the process, so it is restricted, as the interface holds no two dual ends.",
    "breaks": "Without the duality conjunct, receiving the dual end of a held end at a mismatched type would restrict an ill-typed channel.",
-   "example": "$\\mathsf{matches}\\,\\Sigma\\,\\Theta_2$.",
-   "signature": "\\mathsf{matches} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathsf{Prop}",
+   "example": "$\\mathsf{recv}\\,\\Sigma\\,\\{d^{-}\\}\\,\\{d\\}$ for $d^{+} \\in \\mathrm{dom}\\,\\Sigma$ at dual points and types.",
+   "signature": "\\mathsf{recv} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathcal{P}_{\\mathrm{fin}}(\\sym{type.Chan}{\\mathsf{Chan}}) \\to \\mathsf{Prop}",
    "args": [
     {
      "name": "\\Sigma",
@@ -14908,13 +14912,19 @@
     {
      "name": "\\Theta_2",
      "meaning": "the incoming ends"
+    },
+    {
+     "name": "K",
+     "meaning": "the channels that the receive closes"
     }
    ],
    "source": [
     {
      "file": "relation/Relation.v",
      "names": [
-      "matches",
+      "ifc_recv",
+      "ifc_matches",
+      "ifc_closed",
       "mrecv_ok",
       "mpair",
       "mwf"
@@ -14923,7 +14933,8 @@
     {
      "file": "compat/HeldForms.v",
      "names": [
-      "matchesN"
+      "ifc_recvN",
+      "ifc_matchesN"
      ]
     }
    ],
@@ -14933,40 +14944,15 @@
      "modes": [
       "lf"
      ],
-     "reason": "At mode $N$ the lock-free part is `matchesN` on the held ends after the receive, which `mq_recv_uniform` proves equal to `mrecv_ok` through `mpair`, with `mwf` and the bound on tickets as further conjuncts of `mq_recv`.",
+     "reason": "At mode $N$ the lock-free part is `ifc_recvN`, with `ifc_matchesN` on the held ends after the receive. `mq_recv_uniform` proves it equal to `mrecv_ok` through `mpair`, with `mwf` and the bound on tickets as further conjuncts of `mq_recv`.",
      "names": [
-      "matchesN",
+      "ifc_recvN",
+      "ifc_matchesN",
       "mq_recv_uniform",
       "mrecv_ok",
       "mpair",
       "mwf",
       "mq_recv"
-     ]
-    }
-   ]
-  },
-  "Q-Recv.back": {
-   "title": "$\\mathsf{closed}$",
-   "meaning": "The channels of incoming ends whose dual end is held or received along.",
-   "why": "Both ends of such a channel are now in the process, so it is restricted, as the interface holds no two dual ends.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$\\mathsf{closed}\\,\\Sigma\\,\\{d^{-}\\} = \\{d\\}$ for $d^{+} \\in \\mathrm{dom}\\,\\Sigma$.",
-   "signature": "\\mathsf{closed} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathcal{P}_{\\mathrm{fin}}(\\sym{type.Chan}{\\mathsf{Chan}})",
-   "args": [
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "\\Theta_2",
-     "meaning": "the incoming ends"
-    }
-   ],
-   "source": [
-    {
-     "file": "relation/Relation.v",
-     "names": [
-      "closed"
      ]
     }
    ]

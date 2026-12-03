@@ -395,7 +395,7 @@ Section lf.
         + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
           * intros (v' & Hv & Hc'). split; [|done]. rewrite <-dom_mproj. by eapply elem_of_dom_2.
           * intros [Hv Hc']. rewrite <-dom_mproj in Hv. apply elem_of_dom in Hv as [v' Hv]. eauto.
-        + rewrite EΣf. exact (snd_opens (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
+        + rewrite EΣf. exact (snd_ifc_send (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
         + by rewrite mproj_mtick, ER, snd_ΘM.
         + rewrite hifc_hforget by (cbn [sentc]; reflexivity). rewrite (mproj_hifc_cup _ _ _ Hcup), (iface_sth _ i _ _ _ Hs2), ER. done.
         + simpl. split_and!.
@@ -480,7 +480,7 @@ Section lf.
         assert (hpay i {[o]} (tag i Θ)) as Hpay.
         { eapply hpay_fspare; [|exact Hfs]. unfold mctr. rewrite dom_fmap_L. set_solver. }
         exists S0, x, (a0, m0), m, U, S. split_and!; [by apply LΨ|done|simpl; eexists; by apply hlmax_hlow, hpay_hforget|].
-        intros j Ψin Ξ' Hj HC2 Hok _ Hcin Hw'. cbn [fst snd sentc]. rewrite difference_empty_L.
+        intros j Ψin Ξ' K Hj HC2 [-> Hok] _ Hcin Hw'. cbn [fst snd sentc]. rewrite difference_empty_L.
         cbn [fst snd] in Hok, Hcin. rewrite EΣf in Hok, Hcin |- *.
         simpl in Hcin. destruct Hcin as (Hwin & Htin & Hmr & HR').
         destruct HR' as (S0' & x' & a' & m' & ξ' & U' & S' & Ξ1 & Ho' & Hu' & _ & -> & ->).
@@ -516,7 +516,7 @@ Section lf.
                split_and!; [|done|done]. destruct en as [? [[?|] [?|]]]; simpl in *; try done; by eexists.
           * unfold Θu. apply (rcv_mdp NN Θ Ψin C o v Hdp Hc HoΘ Hd HinC (mrecv_ftag _ _ _ _ _ _ _ HinC Hmr)).
             intros c Hc'. apply elem_of_union in Hc' as [?|Hc']; [by left|right].
-            unfold closed in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
+            unfold ifc_closed in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
             rewrite dom_mproj in Hk. eauto.
       - (* Q-Close *)
         intros i' o q' Hst. destruct (istep_one_offer _ _ _ _ _ _ Hst) as (-> & e' & Hs' & Hsub & ->).

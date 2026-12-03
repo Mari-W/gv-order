@@ -24,10 +24,10 @@
     - The interface equations of Q-Close, Q-Select, Q-Branch and Q-Link
       hold of the update ([ifc_close], [ifc_choice], [ifc_link]).
     - The two chosen environments of Q-Send open the channels
-      ([opens_chosen]), and the interface equation of the clause holds of
+      ([ifc_send_chosen]), and the interface equation of the clause holds of
       the update through [hopen] ([send_ifc]).
     - Q-Recv names the receiver's update once, before the arrivals, and
-      the arrivals pair with the held ends up to idleness ([matchesN],
+      the arrivals pair with the held ends up to idleness ([ifc_matchesN],
       [mq_recv_u], [mq_recv_uniform]).
     - Q-Send splits all of Ξ ∖ o into the held moved ends and the rest,
       with the released ends of the value unheld ([mq_send_u],
@@ -378,11 +378,16 @@ Qed.
     the bound and the protocols dual up to ⊑, or both ends idle). It
     reads the whole of Ξ0; the arrivals avoid the restricted channels, so
     only the interface of Ξ0 matters. *)
-Definition matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
+Definition ifc_matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
   (∀ k, k ∈ dom Ψin → k ∉ dom Ξ0) ∧
   ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N ∧
     ∀ en', (hview Ξ0 ∪ Ψin) !! edual k = Some en' →
       en'.1.2 = en.1.2‾ ∧ sdual en.1.1 en'.1.1 ∧ mpairi N en en'.
+
+(** [ifc_recvN N Ξ0 Ψin K] is the condition of Q-Recv at mode [Some N]. K
+    is the set of channels the arrivals close, and they match Ξ0. *)
+Definition ifc_recvN (N : fuel) (Ξ0 : held) (Ψin : menv) (K : gset chan) : Prop :=
+  K = ifc_closed (mproj (hview Ξ0)) (mproj Ψin) ∧ ifc_matchesN N Ξ0 Ψin.
 
 (** Q-Recv at mode [Some N] in the form of the other obligations: the
     receiver's update Ξ0 first (one decrement Ξ1 of its other live ends,
@@ -392,12 +397,11 @@ Definition mq_recv_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (Pl :
     (W : world) (Ξ : held) (T : ty) (q : config) (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
   ∃ S0 x a m ξ U S Ξ1, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ (ech o ∉ q.1) ∧
     unfoldS S0 = SSeq (SRcv ξ U) S ∧ hlow i {[o]} Ξ Ξ1 ∧
-    ∀ j Ψin, ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## q.1 →
-      matchesN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin →
+    ∀ j Ψin K, ole (oadd j (c_take κ)) n → set_map ech (dom Ψin) ## q.1 →
+      ifc_recvN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin K →
       Vl j W Ψin (payload_at ξ U x) w →
-      Pl j W (hforget (closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) (mproj Ψin))
-                (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) T
-        (q'.1 ∪ closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) (mproj Ψin), q'.2).
+      Pl j W (hforget K (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) T
+        (q'.1 ∪ K, q'.2).
 
 Section recv.
   Implicit Types (Ξ : held).
@@ -466,11 +470,11 @@ Section recv.
       rewrite E1. simpl. split; intros e Ee; eexists; split_and!; [exact Ee|done|done|exact Ee|done|done].
   Qed.
 
-  Lemma closed_whole C i o S x m Ξ Ξ1 Θ2 : hlow i {[o]} Ξ Ξ1 → set_map ech (dom Θ2) ## C →
-    closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) Θ2 =
-    closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) Θ2.
+  Lemma ifc_closed_whole C i o S x m Ξ Ξ1 Θ2 : hlow i {[o]} Ξ Ξ1 → set_map ech (dom Θ2) ## C →
+    ifc_closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) Θ2 =
+    ifc_closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) Θ2.
   Proof.
-    intros HL Hc. unfold closed. f_equal. apply set_eq. intros k. rewrite !elem_of_filter.
+    intros HL Hc. unfold ifc_closed. f_equal. apply set_eq. intros k. rewrite !elem_of_filter.
     destruct (decide (k ∈ dom Θ2)) as [Hk|Hk]; [|tauto].
     assert (ech (edual k) ∉ C) as Hk'.
     { rewrite ech_edual. intros Hin. apply (Hc (ech k)); [by apply elem_of_map_2|done]. }
@@ -481,8 +485,8 @@ Section recv.
   (** The interface equation of the clause holds of the receiver's update. *)
   Lemma recv_ifc C i o S x m Ξ Ξ1 Ψin : hlow i {[o]} Ξ Ξ1 → ech o ∉ C →
     set_map ech (dom Ψin) ## C →
-    matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
-    mproj (hifc (C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
+    ifc_matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
+    mproj (hifc (C ∪ ifc_closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin))
             (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) =
     recv_env (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin).
   Proof.
@@ -494,19 +498,19 @@ Section recv.
     assert (∀ k, k ∈ dom Σ' → ech k ∉ C) as HcΣ.
     { intros k Hk. subst Σ'. rewrite dom_insert_L, elem_of_union, elem_of_singleton, dom_mproj, dom_hifc in Hk.
       destruct Hk as [->|[Hk _]]; done. }
-    assert (∀ k, ech k ∈ closed Σ' Θ2 ↔
+    assert (∀ k, ech k ∈ ifc_closed Σ' Θ2 ↔
               (k ∈ dom Θ2 ∧ (edual k ∈ dom Σ' ∨ edual k ∈ dom Θ2)) ∨
               (edual k ∈ dom Θ2 ∧ (k ∈ dom Σ' ∨ k ∈ dom Θ2))) as Hrb.
-    { intros k. unfold closed. rewrite elem_of_map. setoid_rewrite elem_of_filter. split.
+    { intros k. unfold ifc_closed. rewrite elem_of_map. setoid_rewrite elem_of_filter. split.
       - intros (k2 & Ek & Hd2 & Hm2). apply ech_eq in Ek as [<-| ->].
         + left. tauto.
         + right. rewrite edual_edual in Hd2. tauto.
       - intros [[Hm Hd]|[Hm Hd]].
         + exists k. tauto.
         + exists (edual k). rewrite ech_edual, edual_edual. tauto. }
-    assert (∀ k, mproj (hifc (C ∪ closed Σ' Θ2)
+    assert (∀ k, mproj (hifc (C ∪ ifc_closed Σ' Θ2)
             (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψin))) !! k =
-            if decide (ech k ∈ C ∪ closed Σ' Θ2) then None else (Σ' ∪ Θ2) !! k) as HL'.
+            if decide (ech k ∈ C ∪ ifc_closed Σ' Θ2) then None else (Σ' ∪ Θ2) !! k) as HL'.
     { intros k. rewrite lookup_mproj. case_decide as Hk.
       - by rewrite (proj2 (lookup_hifc_None _ _ _)) by (by left).
       - rewrite lookup_hifc by done. subst Σ' Θ2. rewrite (recv_lookup C i o S x m Ξ Ξ1 Ψin k HL) by set_solver.
@@ -557,9 +561,9 @@ Section recv.
       destruct fm as [a m].
       exists S0, x, a, m, ξ, U, S, (hlmax i {[o]} Ξ). split_and!; [done|done|done| |].
       { apply hlmax_hlow. exact (hpay_of_hlow _ _ _ _ Hw). }
-      intros j Ψin Hj Hcj [Hfr Hok] HV.
+      intros j Ψin K Hj Hcj [-> [Hfr Hok]] HV.
       assert (hlow i {[o]} Ξ (hlmax i {[o]} Ξ)) as HL by (apply hlmax_hlow; exact (hpay_of_hlow _ _ _ _ Hw)).
-      assert (matches (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) as Hrok.
+      assert (ifc_matches (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)) as Hrok.
       { split.
         - intros k Hk' Hin. rewrite dom_mproj in Hk'. apply (Hfr k Hk').
           rewrite dom_insert_L, dom_mproj, elem_of_union, elem_of_singleton, dom_hifc in Hin.
@@ -572,8 +576,9 @@ Section recv.
           apply fmap_Some in E2 as (en' & E2 & Hen'). apply lookup_mproj_Some in E1 as (fm1 & E1).
           destruct (Hok k _ E1) as (_ & _ & Hd). destruct (Hd en' E2) as (Hy & Hs & _).
           rewrite <-Hen' in *. simpl in *. done. }
-      rewrite (closed_whole q.1 i o S x m Ξ _ (mproj Ψin) HL) by (by rewrite dom_mproj).
-      eapply (HR j Ψin); [done|done|exact Hrok| | |done].
+      rewrite (ifc_closed_whole q.1 i o S x m Ξ _ (mproj Ψin) HL) by (by rewrite dom_mproj).
+      eapply (HR j Ψin _ (ifc_closed (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin)));
+        [done|done|split; [reflexivity|exact Hrok]| | |done].
       + rewrite hifc_hforget by set_solver. apply (recv_ifc q.1 i o S x m Ξ _ Ψin HL Ho Hcj Hrok).
       + split_and!.
         * intros k en E. by destruct (Hok k en E) as (A & _).
@@ -587,10 +592,10 @@ Section recv.
       { apply lookup_hifc_Some. split; [done|]. by exists i. }
       { done. }
       { by exists Ξ1. }
-      intros j Ψin Ξ' Hj Hcj Hrok Heq (Hmwf & Hcp & Hmr & Hrv) HV.
+      intros j Ψin Ξ' K Hj Hcj [-> Hrok] Heq (Hmwf & Hcp & Hmr & Hrv) HV.
       destruct Hrv as (S0' & x' & a' & m' & ξ' & U' & S' & Ξd & Hl' & Uo' & _ & -> & ->).
       rewrite Hl in Hl'. injection Hl' as <- <- <- <-. rewrite Uo in Uo'. injection Uo' as <- <- <-.
-      assert (matchesN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin) as HokN.
+      assert (ifc_matchesN N (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1) Ψin) as HokN.
       { split.
         - intros k Hk' Hin. destruct Hrok as [Hfr _]. apply (Hfr k); [by rewrite dom_mproj|].
           assert (ech k ∉ q.1) as Hck by (intros Hc'; apply (Hcj (ech k)); [by apply elem_of_map_2|done]).
@@ -608,8 +613,9 @@ Section recv.
           destruct (Hd k S1 y S1' y' E1' E2') as [Hy Hs]. split_and!; [done|done|].
           destruct (proj2 (recv_lookup2 i o S x m Ξ Ξ1 Ψin (edual k) HL) _ E2) as (e2 & E2'' & A & B).
           exact (mpairi_shape N _ _ _ _ eq_refl A eq_refl B (Hmr k _ e2 E E2'')). }
-      pose proof (HU j Ψin Hj Hcj HokN HV) as HP.
-      rewrite (closed_whole q.1 i o S x m Ξ Ξ1 (mproj Ψin) HL) in HP by (by rewrite dom_mproj).
+      pose proof (HU j Ψin (ifc_closed (mproj (hview (<[o := (i, ((S, x⁺), (m, m)))]> Ξ1))) (mproj Ψin))
+                    Hj Hcj (conj eq_refl HokN) HV) as HP.
+      rewrite (ifc_closed_whole q.1 i o S x m Ξ Ξ1 (mproj Ψin) HL) in HP by (by rewrite dom_mproj).
       revert HP. apply Pm_cup. apply hcup_hforget, hcup_union, hcup_insert. exact (hlmax_max i {[o]} Ξ Ξ1 Hcap' HL).
   Qed.
 End recv.
@@ -693,7 +699,7 @@ Definition mq_send_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (VN :
     dom Ψv ## dom Ξr ∧ delete o Ξ = ((λ en, (i, en)) <$> Ψv) ∪ Ξr ∧
     (∀ e, e ∈ fends w → e ∉ dom Ψv → e ∉ dom Ξr ∧ ech e ∈ q.1) ∧
     dom Ψv' = fends w ∧ mlow q.1 Ψv Ψv' ∧ hlow i ∅ Ξr Ξr1 ∧ hopen N q.1 w Ξr1 Ξr' ∧
-    Θe = mrestr q.1 Ψv' ∧ Σe = sent_duals q.1 w Ξr' ∧ opens (mproj (hifc q.1 Ξ)) Σe Θe ∧
+    Θe = mrestr q.1 Ψv' ∧ Σe = sent_duals q.1 w Ξr' ∧ ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
     (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
     (∀ e en en', ech e ∈ q.1 → e ∈ dom Ψv → Ψv' !! e = Some en → (hview Ξr' ∪ Ψv') !! edual e = Some en' →
        tsum_ok N en.2.2 en'.2.2) ∧
@@ -761,12 +767,12 @@ Section send.
       channels and the ends Σe of those channels that stay, at the points
       of Ξ and dual up to ⊑, open those channels, by [hk_restr] and
       [hk_dual]. *)
-  Lemma opens_chosen N T q Ξ w Θe Σe : hok N T q Ξ → fends w ⊆ dom Ξ →
+  Lemma ifc_send_chosen N T q Ξ w Θe Σe : hok N T q Ξ → fends w ⊆ dom Ξ →
     (∀ k, k ∈ dom Θe ↔ k ∈ fends w ∧ ech k ∈ q.1) →
     (∀ k, k ∈ dom Σe ↔ ech k ∈ q.1 ∧ k ∉ fends w ∧ edual k ∈ fends w) →
     (∀ k S y, (Σe ∪ Θe) !! k = Some (S, y) → ∃ he, Ξ !! k = Some he ∧ he.2.1.2 = y) →
     (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') →
-    opens (mproj (hifc q.1 Ξ)) Σe Θe.
+    ifc_send (mproj (hifc q.1 Ξ)) Σe Θe.
   Proof.
     intros Hk Hw DΘ DΣ Hpt Hdu. split_and!.
     - intros k Hk'. apply DΘ in Hk'. rewrite !dom_mproj, !dom_hifc, ech_edual. tauto.

@@ -714,7 +714,7 @@ Section offers.
     exists S0, x, fm, m, U, S. split_and!; [by apply hifc_lk|done| |].
     { apply cnt_intro. intros N Hcm. destruct (cnt_elim _ _ _ Hcm Hpay) as [Ξa Hl].
       exists (hforget K (Ξa ∪ ΞB)). apply hlow_hforget, hlow_frame; [done|]. intros o' he E Eh. apply (othB N i Hcm HiA o' he E). rewrite Eh. clear. set_solver. }
-    intros j Ψin Ξ' Hj Hdj Hok Hif' Hcnt HV.
+    intros j Ψin Ξ' Kr Hj Hdj [-> Hok] Hif' Hcnt HV.
     set (vS := (S, x⁺)) in *.
     rewrite Ecf in Hok, Hif', Hcnt |- *. rewrite insert_union_l in Hok, Hif', Hcnt |- *.
     pose proof (conn_retype1 _ _ _ _ _ _ o vS Hc Do) as Hc1.
@@ -726,7 +726,7 @@ Section offers.
     pose proof (rcv_chans _ ΣCA ΣB ΣDB qA.1 qB.1 Hc1 Θ2 HΘ Hok) as Hch.
     set (E1 := recv_env (<[o := vS]> ΣA ∪ ΣCA) Θ2) in *.
     set (Σ' := recv_env (<[o := vS]> ΣA ∪ ΣB) Θ2) in *.
-    set (RB1 := closed (<[o := vS]> ΣA ∪ ΣCA) Θ2).
+    set (RB1 := ifc_closed (<[o := vS]> ΣA ∪ ΣCA) Θ2).
     assert (<[o := vS]> (mproj (hifc qA.1 ΞA)) = <[o := vS]> ΣA ∪ ΣCA) as EA' by (by rewrite EA, insert_union_l).
     assert (set_map ech (dom Ψin) ## qA.1) as HdjA by (clear -Hdj; simpl in Hdj; set_solver).
     (* Ψin is fresh for the composite *)
@@ -770,7 +770,7 @@ Section offers.
         { intros k Hk Hc0. unfold arr in Hk. rewrite dom_fmap_L in Hk. apply (Hdj (ech k)); [by apply elem_of_map_2|done]. }
         assert (RB1 ## qA.1 ∪ qB.1 ∪ K) as HRB.
         { pose proof (closed_sub (<[o := vS]> ΣA ∪ ΣCA) Θ2) as Hb. unfold RB1. clear -Hb HΘ. set_solver. }
-        assert (closed (<[o := vS]> ΣA ∪ ΣB) Θ2 ## qA.1 ∪ qB.1 ∪ K) as HKc.
+        assert (ifc_closed (<[o := vS]> ΣA ∪ ΣB) Θ2 ## qA.1 ∪ qB.1 ∪ K) as HKc.
         { pose proof (closed_sub (<[o := vS]> ΣA ∪ ΣB) Θ2) as Hb. clear -Hb HΘ. set_solver. }
         pose proof Hcn as [_ _ _ _ _ _ _ _ _ _ HC1' HC2'].
         assert (chans_of (fout Σ' E1) ## qA.1 ∪ RB1) as HK1 by (clear -HC1'; set_solver).
@@ -778,7 +778,7 @@ Section offers.
         clear HC1' HC2'.
         exists ΞA'. split_and!.
         + unfold E1, RB1. rewrite <-EA'. eapply (hrecv_env RB1 i o Ψin ΞA ΞA' qA.1 S0 x (a, m') m U S);
-            [exact LA|exact Uo| |exact HrA| |exact HdjA|change (matches (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2); rewrite EA'; exact Hok1].
+            [exact LA|exact Uo| |exact HrA| |exact HdjA|change (ifc_matches (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2); rewrite EA'; exact Hok1].
           * intros C. apply Ho. simpl. clear -C. set_solver.
           * intros c Hc0. apply elem_of_union_r. unfold RB1 in Hc0. rewrite <-EA' in Hc0. exact Hc0.
         + rewrite Hcm. split_and!; [done|done| |done].
@@ -806,10 +806,10 @@ Section offers.
               rewrite decide_False; [done|]. intros [Ht _]. apply (othB N i Hcm HiA k hb EB0). rewrite Ht. clear. set_solver. }
             assert (o ∉ dom ΞB) as NoB by (intros Z; apply (Hdis o); [by eapply elem_of_dom_2|done]).
             assert (dom (hlmax i {[o]} ΞA) = dom ΞA) as Dm by exact (hlow_dom _ _ _ _ (hlmax_hlow _ _ _ HpA)).
-            assert (closed (<[o := vS]> ΣA ∪ ΣB) Θ2 ∪ K = chans_of (fout Σ' E1) ∪ RB1) as EKK.
+            assert (ifc_closed (<[o := vS]> ΣA ∪ ΣB) Θ2 ∪ K = chans_of (fout Σ' E1) ∪ RB1) as EKK.
             { pose proof K_disj as HKd. unfold RB1 in *. clear -Hch HRB HKc HK1 HK2 HKd. simpl in Hch.
-              remember (closed (<[o := vS]> ΣA ∪ ΣB) Θ2) as X1 eqn:EX1.
-              remember (closed (<[o := vS]> ΣA ∪ ΣCA) Θ2) as X2 eqn:EX2.
+              remember (ifc_closed (<[o := vS]> ΣA ∪ ΣB) Θ2) as X1 eqn:EX1.
+              remember (ifc_closed (<[o := vS]> ΣA ∪ ΣCA) Θ2) as X2 eqn:EX2.
               remember (chans_of (fout Σ' E1)) as X3 eqn:EX3. remember K as X4 eqn:EX4.
               remember qA.1 as A0 eqn:EA0. remember qB.1 as B0 eqn:EB0.
               clear EX1 EX2 EX3 EX4 EA0 EB0. set_solver. }
@@ -871,7 +871,9 @@ Section offers.
                   destruct (hshD_hlmax id K i {[o]} ΞA o' he F1 Ko2) as (he0 & E0 & Q1 & Q2).
                   apply (mpairi_shape N he0.2 he'.2); [done|done|done|done|].
                   exact (hcutA N Hcm o' he0 he' Ko2 E0 F2). }
-    rewrite <-EA' in Hok1. pose proof (AR j Ψin ΞA' Hj HdjA Hok1) as AR'.
+    rewrite <-EA' in Hok1.
+    assert (RB1 = ifc_closed (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2) as HRB by (unfold RB1; by rewrite <-EA').
+    pose proof (AR j Ψin ΞA' RB1 Hj HdjA (conj HRB Hok1)) as AR'.
     rewrite EA' in AR'. specialize (AR' HifA HcntA HV).
     assert (hconn cm ΞA' (qA.1 ∪ RB1, <[i := e']> qA.2) ΞB qB (fin Σ' E1) (fout Σ' E1) (fin Σ' (ΣB ∪ ΣDB)) (fout Σ' (ΣB ∪ ΣDB))) as Hc'.
     { split_and!.
@@ -883,7 +885,7 @@ Section offers.
       - apply cnt_intro. intros N Hcm. exact (proj2 (HΞ' N Hcm)). }
     pose proof (CompL j ΞA' (qA.1 ∪ RB1, <[i := e']> qA.2) _ _ _ _ (c_take_lt κ n j Hj) AR' Hc') as HL.
     assert (qconn (qA.1 ∪ RB1, <[i := e']> qA.2) qB (chans_of (fout Σ' E1)) =
-      (qc.1 ∪ closed (<[o := vS]> ΣA ∪ ΣB) Θ2, <[i := e']> qc.2)) as Eq'.
+      (qc.1 ∪ ifc_closed (<[o := vS]> ΣA ∪ ΣB) Θ2, <[i := e']> qc.2)) as Eq'.
     { unfold qconn. simpl. f_equal; [symmetry; exact Hch|by rewrite insert_union_l]. }
     pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc') as I1. rewrite Hifc in I1.
     pose proof (eq_rect _ (λ q, Pm κ cm j W1 (hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB)) T q) HL _ Eq') as HL'.

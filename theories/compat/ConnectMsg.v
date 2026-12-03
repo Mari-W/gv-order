@@ -9,10 +9,10 @@
 
 From GV Require Export compat.ConnectSplit.
 
-Lemma closed_sub (Σ Θ2 : senv) : closed Σ Θ2 ⊆ set_map ech (dom Θ2).
+Lemma closed_sub (Σ Θ2 : senv) : ifc_closed Σ Θ2 ⊆ set_map ech (dom Θ2).
 Proof. intros c (o & Ho & <- & _)%closed_elem. by apply elem_of_map_2. Qed.
 
-Lemma recv_env_dom (Σ Θ2 : senv) o : matches Σ Θ2 →
+Lemma recv_env_dom (Σ Θ2 : senv) o : ifc_matches Σ Θ2 →
   o ∈ dom (recv_env Σ Θ2) ↔ (o ∈ dom Σ ∧ edual o ∉ dom Θ2) ∨ (o ∈ dom Θ2 ∧ edual o ∉ dom Σ ∧ edual o ∉ dom Θ2).
 Proof.
   intros Hok. split.
@@ -25,8 +25,8 @@ Qed.
 
 (** A channel that a receive restricts is no channel of the environment
     after it. *)
-Lemma closed_env_disj (Σ Θ2 : senv) : matches Σ Θ2 →
-  closed Σ Θ2 ## chans_of (recv_env Σ Θ2).
+Lemma ifc_closed_env_disj (Σ Θ2 : senv) : ifc_matches Σ Θ2 →
+  ifc_closed Σ Θ2 ## chans_of (recv_env Σ Θ2).
 Proof.
   intros Hok c (o & Ho & <- & Hb)%closed_elem (o' & Ho' & E)%elem_of_chans_of_iff.
   apply (recv_env_dom _ _ _ Hok) in Ho'. apply ech_eq in E as [->| ->].
@@ -42,7 +42,7 @@ Section msg_env.
   Context (Σ1 ΣC Σ2 ΣD : senv) (C1 C2 : gset chan) (Hc : conn Σ1 ΣC C1 Σ2 ΣD C2).
   Context (o : cend) (S0 : sty) (x : point) (Lo : ΣC !! o = Some (S0, x)).
   Context (Σv Σr Θe Σe : senv) (Dvr : Σv ##ₘ Σr) (Edel : delete o (Σ1 ∪ ΣC) = Σv ∪ Σr).
-  Context (HΘe : ∀ o', o' ∈ dom Θe → ech o' ∈ C1) (Hss : opens (Σ1 ∪ ΣC) Σe Θe).
+  Context (HΘe : ∀ o', o' ∈ dom Θe → ech o' ∈ C1) (Hss : ifc_send (Σ1 ∪ ΣC) Σe Θe).
   Context (S S' : sty) (y : point) (HSS : sdual S S').
 
   Local Abbreviation E1 := (<[o := (S, y)]> (Σr ∪ Σe)).
@@ -113,7 +113,7 @@ Section msg_env.
     intros [->|[?|?]]; try done. by destruct (cls_C _ _ _ _ _ _ Hc o HoC) as (_ & _ & _ & _ & _ & _ & ? & _).
   Qed.
 
-  Lemma msg_matches : matches E2' Θ2.
+  Lemma msg_ifc_matches : ifc_matches E2' Θ2.
   Proof.
     split.
     - intros o' Ho'. destruct (DΘ o' Ho') as [[[H|H] _]|[H _]].
@@ -164,7 +164,7 @@ Section msg_env.
 
   Local Lemma DE2 o' : o' ∈ dom E2 ↔ (o' ∈ dom E2' ∧ edual o' ∉ dom Θ2) ∨
     (o' ∈ dom Θ2 ∧ edual o' ∉ dom E2' ∧ edual o' ∉ dom Θ2).
-  Proof. apply recv_env_dom, msg_matches. Qed.
+  Proof. apply recv_env_dom, msg_ifc_matches. Qed.
 
   Local Lemma Dvr' o' : o' ∈ dom Σv → o' ∉ dom Σr.
   Proof. intros H1 H2. apply map_disjoint_dom in Dvr. by apply (Dvr o'). Qed.
@@ -226,7 +226,7 @@ Section msg_env.
   Qed.
 
   Lemma msg_pfree2 : pfree E2.
-  Proof. apply pfree_recv_env; [apply msg_matches|apply msg_pfree2']. Qed.
+  Proof. apply pfree_recv_env; [apply msg_ifc_matches|apply msg_pfree2']. Qed.
 
   Lemma msg_out1 o' : o' ∈ dom E1 → o' ∉ dom Σ → edual o' ∈ dom E2 ∧ edual o' ∉ dom Σ.
   Proof.
@@ -266,7 +266,7 @@ Section msg_env.
   Proof.
     intros H1 HΣ. rewrite dom_union_L, not_elem_of_union in HΣ. destruct HΣ as [N1 N2].
     assert (o' ∈ dom E1) as D1 by (by eapply elem_of_dom_2). destruct (E1_out o' D1) as [A B].
-    pose proof msg_matches as Hok.
+    pose proof msg_ifc_matches as Hok.
     apply lookup_insert_Some in H1 as [[<- E]|[Hne H1]].
     - injection E as <- <-. exists S'. split; [|done]. apply (recv_env_lookup _ _ _ _ Hok). left.
       rewrite lookup_insert_eq, edual_edual. done.
@@ -289,7 +289,7 @@ Section msg_env.
 
   Lemma msg_cover o' v : Σ !! o' = Some v → E1 !! o' = Some v ∨ E2 !! o' = Some v.
   Proof.
-    intros H. pose proof msg_matches as Hok. pose proof (cls_C _ _ _ _ _ _ Hc o HoC) as Co.
+    intros H. pose proof msg_ifc_matches as Hok. pose proof (cls_C _ _ _ _ _ _ Hc o HoC) as Co.
     apply lookup_union_Some_raw in H as [H|[N H]].
     - assert (o' ∈ dom Σ1) as D by (by eapply elem_of_dom_2). pose proof (cls_1 _ _ _ _ _ _ Hc o' D) as C1'.
       assert (o' ≠ o) as Hne by (intros ->; tauto).
@@ -306,7 +306,7 @@ Section msg_env.
   Qed.
 
   Local Abbreviation C1' := (C1 ∖ set_map ech (dom Σv ∪ dom Θe)).
-  Local Abbreviation C2' := (C2 ∪ closed E2' Θ2).
+  Local Abbreviation C2' := (C2 ∪ ifc_closed E2' Θ2).
 
   Local Lemma chans_E1 c : c ∈ chans_of E1 → c ∈ chans_of ΣC ∪ chans_of Σ1 ∨ c ∈ (set_map ech (dom Θe) : gset chan).
   Proof.
@@ -361,7 +361,7 @@ Section msg_env.
 
   Lemma msg_C2 : C2' ## chans_of E1 ∪ chans_of E2.
   Proof.
-    pose proof msg_matches as Hok. intros c Hc2 Hcc. apply elem_of_union in Hc2 as [Hc2|Hb].
+    pose proof msg_ifc_matches as Hok. intros c Hc2 Hcc. apply elem_of_union in Hc2 as [Hc2|Hb].
     - pose proof (C2_disj c Hc2) as N. pose proof Θe_C1 as HΘ. apply elem_of_union in Hcc as [H|H].
       + destruct (chans_E1 c H); clear -N H0 HΘ; set_solver.
       + destruct (chans_E2 c H) as [H'|H']; [clear -N H'; set_solver|].
@@ -371,7 +371,7 @@ Section msg_env.
         apply elem_of_chans_of_iff in H as (o'' & H & E). apply ech_eq in E as [->| ->].
         * destruct (E1_out o'' H) as [A _]. done.
         * rewrite edual_edual in Hp. destruct (E1_out o'' H) as [A B]. destruct Hp; done.
-      + by apply (closed_env_disj E2' Θ2 Hok c).
+      + by apply (ifc_closed_env_disj E2' Θ2 Hok c).
   Qed.
 
   Lemma msg_chans : C1 ∪ C2 ∪ chans_of ΣC = C1' ∪ C2' ∪ chans_of (fout Σ E1).

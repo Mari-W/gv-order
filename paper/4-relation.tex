@@ -100,7 +100,7 @@ Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}
 % PAR: process relation, stop with a terminated process, ready, step per event | example: ex-milner | figure/rule: P | map: p-rel
 % PAR: process readiness, some offered point below each other dual point | example: ex-milner | figure/rule: def:readiness | map: rd
 % PAR: process obligations, internal steps keep Sigma, send and receive across the interface, a sent end of a restricted channel hands its dual to the interface, an arriving end may meet its dual inside | example: - | figure/rule: fig:proc-obl | map: p-obls
-\begin{definition}[Messages across the interface \rocq{opens} \rocq{matches} \rocq{closed}]
+\begin{definition}[Messages across the interface \rocq{ifc_send} \rocq{ifc_recv}]
 \label{def:proc-conds}
 Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
 \begin{itemize}
