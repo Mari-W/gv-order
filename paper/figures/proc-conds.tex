@@ -1,6 +1,6 @@
 % The conditions on messages across the interface and the held ends of
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
-% clauses of P at mode Some N (relation/Relation.v). The shaded part of
+% clauses of P at mode Some (Some tt) (relation/Relation.v). The shaded part of
 % matches is matchesN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
 % cap on arrivals (mq_recv_uniform); its pair up to idleness is mpairi (X19). held_N is hok (hk_thread, hk_restr,
 % hk_shape, hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_fit, hk_busy,
@@ -19,7 +19,7 @@
 % message. forget is hforget. The renaming of Q-Link is the identity at
 % an offered link, whose dual ends no thread holds (X5).
 \begin{figure}[tbp]
-  \small
+  \small\setlength{\abovedisplayskip}{0pt}\setlength{\belowdisplayskip}{1pt}%
   \judghead{Messages across the interface}{\Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp(\senv, \cTheta_2, K)}
   \[
   \begin{array}{@{}l@{}}
@@ -64,7 +64,7 @@
   \]
   \figrule
   \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends.}
-  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance at a bound $N$ an entry $t{:}\,\sty_x^{a,m,\bnd}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$, and an entry $t{:}\,x^{a,m,\bnd}$ of an end of a restricted channel has no protocol (\cref{def:lf-rel}). $\eta_x$ is either form. At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$, and a released channel whose end stays comes back with that end idle. An end of a restricted channel is live, and an interface end is live when its protocol is not $\Skip$. The thread readiness $\ready^{\Xi}_W(\proc)$ asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. $\hforget_K$ drops the protocols of the ends of the channels $K$ and removes their idle ends.}
+  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance an entry $t{:}\,\sty_x^{a,m,\bnd}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$, and an entry $t{:}\,x^{a,m,\bnd}$ of an end of a restricted channel has no protocol (\cref{def:lf-rel}). $\eta_x$ is either form. At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$, and a released channel whose end stays comes back with that end idle. An end of a restricted channel is live, and an interface end is live when its protocol is not $\Skip$. The thread readiness $\ready^{\Xi}_W(\proc)$ asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. $\hforget_K$ drops the protocols of the ends of the channels $K$ and removes their idle ends.}
   \label{fig:proc-conds}
 \end{figure}
 % The held ends after an internal step, cut from fig:proc-conds for space.
@@ -79,8 +79,7 @@
 % relation/MPClosure.v). No update states a bound that P-Held at its
 % result implies (log D5): acq, the creation and the ends acquired again
 % at a send or a link carry no credit or ticket bound (hghost_full,
-% hnew_tsum, hopen_cap in compat/HeldForms.v). The Rocq hacq and hghost
-% keep an unused parameter N.
+% hnew_tsum, hopen_cap in compat/HeldForms.v).
 \begin{figure}[tbp]
   \small
   \judghead{Held ends after an internal step}{\lf{\Xi \hnext{\tau} \Xi' \quad \Xi \hself{\tau} \Xi_0 \quad \hghost^{K}(\Xi_0, \Xi')}}
@@ -98,12 +97,13 @@
     \qquad \lf{\Xi \hself{t \to s:\tselect_i\,\eo{}} \Xi_2 \uplus \{\eo{} \mapsto t{:}\,{\dual{\fld{x}{\kappa_i}}}^{m,m,\bnd},\ \dual{\eo{}} \mapsto s{:}\,{\fld{y}{\kappa_i}}^{m',m',\bnd'}\}} \\
     \lf{\Xi(\eo{}_1) = t{:}\,x^{a_1,m_1,\bnd_1} \land \Xi(\eo{}_2) = t{:}\,\eta_{\dual{x}}^{a_2,m_2,\bnd_2} \land \Xi(\dual{\eo{}_1}) = s{:}\,\dual{x}^{a,m,\bnd} \land a_1 + m_2 > \bnd_2 \land a_2 + m_1 > \bnd_1 \land \eta_{\dual{x}} \ssub \eta'_{\dual{x}}} \\
     \qquad \lf{{} \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} (\Xi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2\}) \uplus \{\eo{}_2 \mapsto s{:}\,\eta'^{a,m,\bnd}_{\dual{x}}\}} \\
-    \lf{\{\eo{}_1, \eo{}_2\} \not\subseteq \mathrm{dom}\,\Xi \land \ech(\eo{}_2) \in C \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2, \dual{\eo{}_2}\}} \\
-    \lf{\eo{}_1 \notin \mathrm{dom}\,\Xi \land \Xi(\eo{}_2) = s{:}\,\sty_y^{a,m,\bnd} \land \neg\live\,\sty_y \land \sty \ssub \sty' \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi[\eo{}_2 \mapsto s'{:}\,\sty'^{a',m',\bnd'}_y]}
+    \lf{\{\eo{}_1, \eo{}_2\} \not\subseteq \mathrm{dom}\,\Xi \land (\ech(\eo{}_2) \in C \Rightarrow \Xi' = \Xi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2, \dual{\eo{}_2}\}) \land {}} \\
+    \qquad \lf{(\ech(\eo{}_2) \notin C \Rightarrow \Xi(\eo{}_2) = s{:}\,\sty_y^{a,m,\bnd} \land \neg\live\,\sty_y \land \sty \ssub \sty' \land \Xi' = \Xi[\eo{}_2 \mapsto s'{:}\,\sty'^{a',m',\bnd'}_y])} \\
+    \qquad \lf{{} \Rightarrow \Xi \hself{t:\tlink\,\eo{}_1\,\eo{}_2} \Xi'}
   \end{array}
   \]
   \figrule
   \Description{Definitions of the held ends after an internal step in the lock-free instance.}
-  \caption{The held ends after an internal step $\tau$ from $\proc = (C, E)$ to $\proc' = (C', E')$, for \ruleref{Q-Tau} in the lock-free instance at a bound $N$. The update is the update $\Xi \hself{\tau} \Xi_0$ of the step followed by a ghost step over the restricted channels $C'$ of $\proc'$, and a link takes no ghost step. The ghost step acquires released channels again and then releases channels, both ends of a channel together. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link releases the restricted channels of $\eo{}_1$ and $\eo{}_2$ and acquires an idle interface $\eo{}_2$ again.}
+  \caption{The held ends after an internal step $\tau$ from $\proc = (C, E)$ to $\proc' = (C', E')$, for \ruleref{Q-Tau} in the lock-free instance. The update is the update $\Xi \hself{\tau} \Xi_0$ of the step followed by a ghost step over the restricted channels $C'$ of $\proc'$, and a link takes no ghost step. The ghost step acquires released channels again and then releases channels, both ends of a channel together. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link releases the restricted channels of $\eo{}_1$ and $\eo{}_2$ and acquires an idle interface $\eo{}_2$ again.}
   \label{fig:proc-next}
 \end{figure}
