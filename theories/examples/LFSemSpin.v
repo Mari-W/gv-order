@@ -34,6 +34,7 @@ From GV Require Export examples.SemBranch examples.LFClose examples.Rejects.
 From GV Require Import static.Inversion static.Exact relation.MRedex relation.MFund.
 From GV Require Import soup.SoupCompose soup.LFCompose soup.LFTyped lockfree.FairRun.
 From GV Require Import examples.Tools2 static.LetVar.
+From GV Require compat.PTermLF.
 
 (** ** The program *)
 
@@ -117,7 +118,7 @@ Proof.
   intros j3 _. exact (lf_thread EM W_cl R _ _ TUnit _ (proj1 sw_empty_ok) live_typed HR j3).
 Qed.
 
-Lemma sp_thread_sems : lf_sems sp_η W_cl ΣS (∅, {[+ sp_thread +]}) TUnit.
+Lemma sp_thread_sems : lf_sems sp_η W_cl ΣS (∅, {[0 := sp_thread]}) TUnit.
 Proof.
   apply (lf_p_term_gen W_cl sp_η ΣS ∅ ∅ sp_thread TUnit).
   - constructor.
@@ -132,19 +133,26 @@ Qed.
 Lemma ΣS_dual : senv_dual ΣS = {[dm := (SEnd, pt_dual sp_x)]}.
 Proof. unfold senv_dual, ΣS. by rewrite map_fmap_singleton, kmap_singleton. Qed.
 
-Lemma sp_partner_sems : lf_sems sp_η W_cl (senv_dual ΣS) (∅, {[+ sp_partner +]}) TUnit.
-Proof. rewrite ΣS_dual. apply (lf_fundamental EM). apply (cl_term (Some 2)). Qed.
+Lemma sp_partner_sems : lf_sems sp_η W_cl (senv_dual ΣS) (∅, {[1 := sp_partner]}) TUnit.
+Proof. rewrite ΣS_dual. apply (lf_fundamental EM). rewrite PTermLF.erase_one. apply (cl_term (Some 2)). Qed.
 
 Lemma chans_ΣS : chans_of ΣS = {[dc]}.
 Proof. unfold chans_of, ΣS. by rewrite dom_singleton_L, set_map_singleton_L. Qed.
 
-Lemma sp_sems : lf_sems sp_η (swjoin W_cl W_cl) ∅ sp_config TUnit.
+(** The program with its two threads named 0 and 1. *)
+Definition sp_q : config := ({[dc]}, {[0 := sp_thread]} ∪ {[1 := sp_partner]}).
+
+Lemma sp_q_erase : erase sp_q = sp_config.
+Proof. by apply erase_two. Qed.
+
+Lemma sp_sems : lf_sems sp_η (swjoin W_cl W_cl) ∅ sp_q TUnit.
 Proof.
   assert (chans_of (∅ : senv) = ∅) as E0 by (unfold chans_of; by rewrite dom_empty_L, set_map_empty).
-  pose proof (lf_p_connect sp_η W_cl W_cl ∅ ∅ ΣS ∅ ∅ {[+ sp_thread +]} {[+ sp_partner +]} TUnit) as H.
+  pose proof (lf_p_connect sp_η W_cl W_cl ∅ ∅ ΣS ∅ ∅ {[0 := sp_thread]} {[1 := sp_partner]} TUnit) as H.
   rewrite E0, chans_ΣS, !(left_id_L ∅ (∪)) in H. apply H; clear H.
   - exact sp_thread_sems.
   - exact sp_partner_sems.
+  - apply map_disjoint_singleton_l. by rewrite lookup_singleton_ne.
   - intros o _. apply tpair_half.
   - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - set_solver.
@@ -158,7 +166,7 @@ End sem.
 
 Theorem sp_lock_free : excluded_middle → functional_choice → lock_free sp_config.
 Proof.
-  intros EM FC. apply (lf_sems_adequacy EM FC sp_η (swjoin W_cl W_cl) sp_config TUnit).
+  intros EM FC. rewrite <-sp_q_erase. apply (lf_sems_adequacy EM FC sp_η (swjoin W_cl W_cl) sp_q TUnit).
   - apply swjoin_wf; apply sw_empty_ok.
   - apply swf_bare. intros g [Hg|Hg]; destruct Hg.
   - exact (sp_sems EM).

@@ -882,7 +882,7 @@ o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m,u} \la
 {\lenv} \vDash[\kappa]^{F}_W {\color{cTm}e} : {\color{cTy}T} \iff \forall Y.\ W \vdash u \prec Y \Rightarrow {\lenv} \vDash[\kappa]^{\mathsf{den}_{Y}(F)}_W {\color{cTm}e} : {\color{cTy}T} \\
 {\senv} \vDash[\kappa]_W P : {\color{cTy}T} \iff \forall W' \mathrel{\sqsupseteq} W.\ \mathsf{cons}\,W' \lfadd{\land {\mathsf{strict}}\,W'} \Rightarrow {\forall \beta.\ P \in {P[\kappa]^{W'}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket}}
 \end{array}\\[3ex]\lfadd{\begin{array}{l}
-{\senv} \Vvdash_W P : {\color{cTy}T} \iff {\forall W' \mathrel{\sqsupseteq} W.\ \mathsf{ranked}\,W'} \Rightarrow {\exists {\Xi}.\ \Xi \setminus C = {\senv}^{\top} \land \forall \beta.\ P \in {P^{W'}_\beta\llbracket\Xi \vdash {\color{cTy}T}\rrbracket}}
+{\senv} \Vvdash_W P : {\color{cTy}T} \iff {\forall W' \mathrel{\sqsupseteq} W.\ \mathsf{ranked}\,W'} \Rightarrow {\forall \beta.\ \exists {\Xi}.\ \Xi \setminus C = {\senv}^{\top} \land P \in {P^{W'}_\beta\llbracket\Xi \vdash {\color{cTy}T}\rrbracket}}
 \end{array}}\end{array}}%
 \expandafter\gdef\csname map@blockdf@sj-all\endcsname{\begin{array}{c}\begin{array}{l}
 {\lenv} \mathrel{\vDash}^{X}_W {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, W' \mathrel{\sqsupseteq} W, {\cTheta}', \gamma.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
@@ -896,7 +896,7 @@ o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m,u} \la
 {\lenv} \vDash[\kappa]^{F}_W {\color{cTm}e} : {\color{cTy}T} \iff \forall Y.\ W \vdash u \prec Y \Rightarrow {\lenv} \vDash[\kappa]^{\mathsf{den}_{Y}(F)}_W {\color{cTm}e} : {\color{cTy}T} \\
 {\senv} \vDash[\kappa]_W P : {\color{cTy}T} \iff \forall W' \mathrel{\sqsupseteq} W.\ \mathsf{cons}\,W' \lfadd{\land {\mathsf{strict}}\,W'} \Rightarrow {\forall \beta.\ P \in {P[\kappa]^{W'}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket}}
 \end{array}\\[3ex]\lfadd{\begin{array}{l}
-{\senv} \Vvdash_W P : {\color{cTy}T} \iff {\forall W' \mathrel{\sqsupseteq} W.\ \mathsf{ranked}\,W'} \Rightarrow {\exists {\Xi}.\ \Xi \setminus C = {\senv}^{\top} \land \forall \beta.\ P \in {P^{W'}_\beta\llbracket\Xi \vdash {\color{cTy}T}\rrbracket}}
+{\senv} \Vvdash_W P : {\color{cTy}T} \iff {\forall W' \mathrel{\sqsupseteq} W.\ \mathsf{ranked}\,W'} \Rightarrow {\forall \beta.\ \exists {\Xi}.\ \Xi \setminus C = {\senv}^{\top} \land P \in {P^{W'}_\beta\llbracket\Xi \vdash {\color{cTy}T}\rrbracket}}
 \end{array}}\end{array}}%
 \expandafter\gdef\csname map@block@th-sound\endcsname{\begin{array}{l}\begin{array}{l}\varnothing {\vdash^{\lfadd{\infty}}_W} P : {\color{cTy}T} \\ \quad\Longrightarrow\ \mathsf{deadlock\_free}\,P\end{array} \\[1.5ex] \lfadd{\begin{array}{l}\varnothing {\vdash_W} P : {\color{cTy}T} \\ \quad\Longrightarrow\ \mathsf{lock\_free}\,P\end{array}}\end{array}}%
 \expandafter\gdef\csname map@blockdf@th-sound\endcsname{\begin{array}{l}\begin{array}{l}\varnothing {\vdash_W} P : {\color{cTy}T} \\ \quad\Longrightarrow\ \mathsf{deadlock\_free}\,P\end{array}\end{array}}%

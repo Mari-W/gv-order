@@ -216,6 +216,7 @@ Print Assumptions lf_p_connect.
 Print Assumptions lf_p_term_gen.
 Print Assumptions join_models.
 Print Assumptions lf_sems_adequacy.
+Print Assumptions lf_semx_uniform.
 Print Assumptions lf_connect_adequacy.
 Print Assumptions lf_p_term.
 Print Assumptions lf_soundness_source.
@@ -223,6 +224,7 @@ Print Assumptions lf_soundness_source.
 Print Assumptions lf_soundness_run.
 Print Assumptions lf_soundness_padovani.
 Print Assumptions lf_fundamental.
+Print Assumptions lf_fundamental_names.
 Print Assumptions lf_soundness.
 (** lockfree/FairRun.v *)
 Print Assumptions fair_run_exists.

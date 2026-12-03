@@ -714,3 +714,37 @@ candidates, in the order of the brief.
   (nm_compose_typed) and is in lf_sems (nm_compose_sem, EM). The link
   reads only the bounds of its own ends (1 + 1 ≥ 1 + 1), close and the cap
   read no bound, and the empty cut asks no tpair.
+
+## Thread names in the lock-free judgment (branch thread-names off main bf741a08, 2026-12-03)
+
+- (N1) Where the names live. Option (b). lf_semx and lf_sems take a
+  config q, so `∃ q` and `erase q = p` leave the judgment. The typing,
+  the deadlock-free relation, deadlock_free and lock_free stay on proc.
+  lf_fundamental reads the typing at the erasure of q
+  (Σ ⊩^η _ W erase q : T → lf_sems η W Σ q T) and so holds at every
+  naming of a typed process. lf_soundness keeps its statement
+  (∅ ⊩^η _ W p : T → lock_free p) through erase_surj. lock_free p already
+  quantifies over every run from every naming (erase (r 0) = p), which is
+  lock freedom of every config that erases to p, so moving it to config
+  would change nothing and would rewrite 15 example statements. The
+  deadlock-free relation reads no names at all, so the deadlock-free side
+  has no lifting to remove and keeps its form, consistent with the
+  lock-free soundness statement. Option (a), process typing on config,
+  touches 56 files that use ptyped, deadlock_free, Prel or the proc
+  steps (397 lines mention them) against 7 Rocq files and 287
+  changed lines (185 added, 102 removed) for (b), so (a) is far over 3
+  times the size. The
+  bridge: soup_one_inv and soup_split (soup/LFCompose.v) split a named
+  configuration along P-Term and P-Connect. lf_p_connect now asks
+  M1 ##ₘ M2 and composes to M1 ∪ M2 with no shift of thread names, and
+  pm_term_lf and lf_p_term take the name i of the thread.
+- (N2) ∀ n ∃ Ξ. lf_semx η R Σ q T is ∀ n, ∃ Ξ, hifc q.1 Ξ = Σ^⊤ ∧
+  Pm n R Ξ T q. The ghost state is a witness at a level, like the other
+  existentials of P. P-Term gives one Ξ for every level anyway
+  (lf_semx_intro). P-Connect takes the held ends of both components at
+  level n + 1, reads hok there (Pm_hok needs a level above zero) and
+  goes down to n (Pm_down). Adequacy swaps to ∃ Ξ ∀ n by exist_prop
+  (lf_semx_uniform), with P downward closed by Pm_down. The two forms are
+  equivalent under EM and FC. New uses of EM and FC: lf_semx_uniform,
+  called from lf_sems_adequacy and lf_connect_adequacy, which already
+  took EM and FC. No theorem gains a hypothesis.

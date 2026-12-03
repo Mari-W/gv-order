@@ -163,5 +163,5 @@ Qed.
 
 (** The composite is in lf_sems at the interface η'. *)
 Theorem nm_compose_sem (EM : excluded_middle) u x y :
-  lf_sems (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[+ lk_link +]} ⊎ {[+ cl le_ +]}) TUnit.
-Proof. apply (lf_fundamental EM), nm_compose_typed. Qed.
+  lf_sems (np_eta u) (sw_empty ⊔ W_cl) (Σab x y) (∅, {[0 := lk_link]} ∪ {[1 := cl le_]}) TUnit.
+Proof. apply (lf_fundamental EM). rewrite erase_two by done. apply nm_compose_typed. Qed.
