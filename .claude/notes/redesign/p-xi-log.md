@@ -501,3 +501,15 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   invariant pairs idle fused ends only up to idleness (X17), so p's own
   receive of two idle fused ends with tickets above N would be vacuous
   while q must continue.
+- Builds (2026-12-03). Forced full build (make -B, -j10) green, 172
+  files, CheckAll 332 of 332 Print Assumptions closed (361 closed lines in
+  the build), no Admitted, Axiom or Parameter. Map check 0 errors (1 old
+  warning). Paper 0 errors, 0 undefined references, 29 pages (fig:proc-conds
+  split, new fig:proc-next). Public statement changes, all the forget
+  layer: Pm_gfuse at hforget D (gren h Ξ), sem_pm_connect at
+  hforget (chans_of ΣC) (Ξ1 ∪ Ξ2), sem_pm_term_lf and P-Term's internals at
+  hforget C (tag i Θ), hcut and the fusion pairs up to idleness (mpairi),
+  hcrel at mode Some N equality again. Step two of §6.2 is the sentinel
+  encoding (sres, hk_shape) instead of a sum type. Open: map block p-obls
+  does not yet show X19 in matches_N and the send environment (the paper
+  figure does).
