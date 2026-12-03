@@ -37,7 +37,7 @@ Proof.
 Qed.
 
 Section tlink.
-  Context (N : mode) (C : gset chan) (i : nat) (Θ : menv) (os : gset cend) (o1 o2 : cend).
+  Context (C : gset chan) (i : nat) (Θ : menv) (os : gset cend) (o1 o2 : cend).
   Context (A1 A2 : sty) (y : point) (a1 : fuel) (m1 : tix) (a2 : fuel) (m2 : tix) (en1 : mentry).
   Context (Hcap : mcap Θ) (Hdp : mdp C Θ) (Hne : o1 ≠ o2) (Hc1 : ech o1 ∈ C).
   Context (K1 : Θ !! o1 = Some ((A1, y), (a1, m1))) (K2 : Θ !! o2 = Some ((A2, y‾), (a2, m2))).

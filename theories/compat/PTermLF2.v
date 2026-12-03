@@ -63,7 +63,7 @@ Qed.
 (** ** The invariant along a receive *)
 
 Section recv_inv.
-  Context (N : mode) (Θ Ψin : menv) (C : gset chan) (o : cend) (v : mentry).
+  Context (Θ Ψin : menv) (C : gset chan) (o : cend) (v : mentry).
   Context (Hdp : mdp C Θ) (Hc : ech o ∉ C) (Ho : o ∈ dom Θ) (Hd : Θ ##ₘ Ψin).
   Context (HinC : ∀ k, k ∈ dom Ψin → ech k ∉ C).
   Context (Hok : mrecv_ok (<[o := v]> Θ) Ψin).

@@ -481,7 +481,7 @@ Proof. intros Hd B1 B2 Ne. apply map_disjoint_sym, ext_disj; [|done|done|done]. 
     o2 is acquired again (case 3) when o2 is an interface end, and the
     channel of o2 is released (case 2) when o2 is a cut end. *)
 Section ext_hnext.
-  Context (N : mode) (C K K' D : gset chan) (i : nat) (os : gset cend) (o1 o2 : cend) (Ξa Ξb : held) (hb1 : hentry).
+  Context (C K K' D : gset chan) (i : nat) (os : gset cend) (o1 o2 : cend) (Ξa Ξb : held) (hb1 : hentry).
   Context (Hl : hlinkok i o1 o2 Ξa) (Hd : dom Ξa ## dom Ξb) (HK1 : ech o1 ∈ K) (HKC : K ⊆ C).
   Context (E1 : Ξb !! edual o1 = Some hb1) (N1 : edual o1 ∉ dom Ξa).
   Context (Hp : ∀ he, Ξa !! o1 = Some he → mpairi he.2 hb1.2 ∧ hb1.2.1.2 = (he.2.1.2)‾).
