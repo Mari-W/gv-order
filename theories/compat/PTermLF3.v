@@ -350,7 +350,7 @@ Section lf.
           exists (hforget (C ∖ {[ech o1]}) (tag i (mren (csub o1 o2) (delete o1 (delete o2 Θ))))).
           split_and!; [apply wext_refl| |].
           * simpl. destruct g1 as [a1 m1], g2 as [a2 m2].
-            exact (tau_link_ftag NN C i Θ _ o1 o2 A1 A2 y a1 m1 a2 m2 _ Hcap Hdp Hne' Hc1 K1 K2 E1d P1 Hss L12 L21 Hkm).
+            exact (tau_link_ftag NN C i Θ _ o1 o2 A1 A2 y a1 m1 a2 m2 _ Hdp Hne' Hc1 K1 K2 E1d P1 Hss L12 L21 Hkm).
           * eapply acE; [done| |apply hcup_refl|exact HA']. split; [by exists Σ'', ΘB''|].
             destruct (decide (o2 = edual o1)) as [->|N2].
             -- assert (mren (csub o1 (edual o1)) (delete o1 (delete (edual o1) Θ)) = delete o1 (delete (edual o1) Θ)) as ->.

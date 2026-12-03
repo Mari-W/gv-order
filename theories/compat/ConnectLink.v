@@ -129,8 +129,8 @@ Proof.
     { intros o Ho Hd. pose proof (hk_restr Hk o Ho Hd) as B. apply elem_of_dom in B as [[t [[S0 y0] f0]] B].
       rewrite <-(hk_shape Hk (edual o) t S0 y0 f0 ltac:(by rewrite ech_edual) B). exact (hsty1_id _ _ _ B). }
     exists W', (gren h Ξ0). split_and!; [done| |exact RC]. rewrite Hcm. simpl. exists (gren h Ξ0). split; [|apply hghost_refl].
-    simpl. apply (hlink_iff4 N q.1 i o2 o1 Ξ (gren h Ξ0) Ho2 (hk_restr Hk)).
-    apply (hlink_iff4 N q.1 i o1 o2 Ξ Ξ0 Ho1 (hk_restr Hk)) in Hs0.
+    simpl. apply (hlink_iff4 N q.1 i o1 o2 Ξ (gren h Ξ0) Ho1 (hk_restr Hk)).
+    apply (hlink_iff4 N q.1 i o2 o1 Ξ Ξ0 Ho2 (hk_restr Hk)) in Hs0.
     destruct Hs0 as [(S1 & S2 & y & a1 & m1 & a2 & m2 & S' & F2 & F1 & G1 & G2 & _ & HS' & EΞ0)|
       [(Nd2 & _ & EΞ0)|[(_ & Nc & _)|(Dd2 & _ & Nd1 & EΞ0)]]].
     + left. rewrite (HS' Ho1) in EΞ0. exists S2, S1, (y‾), a2, m2, a1, m1, sres. rewrite pt_dual_dual.

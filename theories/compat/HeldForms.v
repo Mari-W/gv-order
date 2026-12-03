@@ -1179,7 +1179,7 @@ Proof.
     destruct (H2' o he' E Hn) as [Ho Hn'].
     assert (ech o ∈ q.1) as Hq by (by apply HK).
     destruct he' as [t [[S x] [a m]]].
-    destruct (hk_shape Hk o t S x (a, m) Hq E) as ->.
+    pose proof (hk_shape Hk o t S x (a, m) Hq E) as HS. subst S.
     destruct (hk_cap Hk o ((sres, x), (a, m))) as (_ & Ca & Cm); [by rewrite lookup_hview, E|].
     destruct (proj1 (elem_of_dom Ξ' (edual o)) (hk_restr Hk o Hq (elem_of_dom_2 _ _ _ E))) as [[t' [[S' x'] [a' m']]] E'].
     split_and!; [done|done|done|done|done|].

@@ -338,7 +338,7 @@ Proof.
                ++ destruct (BkA k ha Ea) as (h0 & E0 & Q1 & _). assert (ha.2.1.1 = sres) as Hs by (rewrite <-Q1; exact (Hsh k h0 E0 B)).
                   rewrite Hs. rewrite decide_False by apply sres_live. done.
                ++ rewrite <-ES. rewrite decide_False by done. done.
-            -- exfalso. destruct (Hop2 k _ Eu Ea) as (_ & _ & _ & Hib & _). by apply Hi.
+            -- exfalso. destruct (Hop2 k _ Eu Ea) as (_ & _ & _ & Hib). by apply Hi.
           * rewrite lookup_union_r.
             -- simpl. rewrite Eu. simpl. rewrite decide_True by done. by rewrite decide_False.
             -- destruct (Ysa !! k) as [ha|] eqn:Ea; [|done]. destruct (Hop1 k ha Ea) as (Sk & Ek & _). by rewrite Ek in Eb.
@@ -429,7 +429,7 @@ Proof.
            ++ exfalso. pose proof (G6 k Hk Hc Hk') as [hb Eb]%elem_of_dom. apply Hi.
               rewrite (G4b k en hb Hc Ek Hk' Eb).
               assert (Ysa !! edual k = None) as Ea by (apply not_elem_of_dom; by rewrite Dsa).
-              by destruct (Hop2 _ hb Eb Ea) as (_ & _ & _ & Hib & _).
+              by destruct (Hop2 _ hb Eb Ea) as (_ & _ & _ & Hib).
     + intros k he E Hn. destruct (decide (k = o)) as [->|N1].
       { split; [done|]. rewrite LT by (by rewrite ech_edual). rewrite LUk, decide_False, decide_True by done. simpl.
         rewrite LT, LUk, decide_True in Hn by done. simpl in Hn. rewrite decide_True; [done|]. rewrite <-Hid.
@@ -574,7 +574,7 @@ Proof.
       destruct (hlow_back _ _ _ _ _ _ La Ea) as (he0 & E0 & Q1 & Q2 & Q3).
       exists he0. simpl. split_and!; [done|done|by rewrite Q2|done|].
       intros Nk. destruct HSk as [(A & B & _)| ->]; [exfalso; apply Nk; by split|by rewrite Q2].
-    - right. destruct (R2 k he E Ea) as (A1 & A2 & A3 & A4 & _).
+    - right. destruct (R2 k he E Ea) as (A1 & A2 & A3 & A4).
       split_and!; [|done|done|done|done]. apply not_elem_of_dom. rewrite <-(hlow_dom _ _ _ _ La). by apply not_elem_of_dom. }
   assert (∀ k, k ∈ dom Ξ1' → k ∉ fends w) as Nf1'.
   { intros k Hk A. rewrite EΞ1' in Hk. apply elem_of_dom in Hk as [he Hk].

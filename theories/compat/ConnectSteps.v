@@ -152,16 +152,16 @@ Section frame.
     destruct (H Hc) as (t & j & S2 & x & fm & _ & _ & E2 & _). by eapply elem_of_dom_2.
   Qed.
 
-  Lemma filter_frame (P : cend * hentry → Prop) `{∀ x, Decision (P x)} Ξ Ξ2 :
+  Lemma filter_frame_P (P : cend * hentry → Prop) `{∀ x, Decision (P x)} Ξ Ξ2 : dom Ξ ## dom Ξ2 →
     (∀ o he, Ξ2 !! o = Some he → P (o, he)) →
     filter P (Ξ ∪ Ξ2) = filter P Ξ ∪ Ξ2.
   Proof.
-    intros H2. apply map_eq. intros o. rewrite lookup_union, !map_lookup_filter, lookup_union.
-    destruct (Ξ !! o) as [he|] eqn:E, (Ξ2 !! o) as [he2|] eqn:E2; simpl; try done.
-    - destruct (decide (P (o, he))); rewrite ?option_guard_True, ?option_guard_False by done; [done|].
-      simpl. rewrite option_guard_True; [done|by apply H2].
-    - rewrite option_guard_True; [done|by apply H2].
-    - destruct (decide (P (o, he))); rewrite ?option_guard_True, ?option_guard_False by done; done.
+    intros Hd H2. apply map_eq. intros o. apply option_eq. intros he.
+    rewrite map_lookup_filter_Some, !lookup_union_Some_raw, map_lookup_filter_Some, map_lookup_filter_None.
+    split.
+    - intros [[E|[En E]] Hp]; [left; by split|]. right. split; [by left|done].
+    - intros [[E Hp]|[_ E]]; [split; [by left|done]|]. split; [|by apply H2].
+      right. split; [|done]. apply not_elem_of_dom. intros A. apply (Hd o A). by eapply elem_of_dom_2.
   Qed.
 
   Lemma hlink_frame N C1 C i o1 o2 Ξ Ξ' Ξ2 : C1 ⊆ C → hlink N C1 i o1 o2 Ξ Ξ' → dom Ξ ## dom Ξ2 →
@@ -184,7 +184,7 @@ Section frame.
         destruct (decide (ech o2 ∈ C1)) as [Hc|Hc].
         * right. apply not_elem_of_union. split; [done|]. intros A. by apply (H2 o2 A).
         * exfalso. destruct (Hl2 Hc) as (t & j & S2 & x & fm & S' & fm' & E & _). apply Hn. by eapply elem_of_dom_2.
-      + intros Hc. apply Ho2 in Hc. rewrite (Hl1 Hc). symmetry. apply filter_frame.
+      + intros Hc. apply Ho2 in Hc. rewrite (Hl1 Hc). symmetry. apply filter_frame_P; [done|].
         intros o he E. simpl. pose proof (H2 o (elem_of_dom_2 _ _ _ E)) as A. split; intros B; apply A; by rewrite B.
       + intros Hc. assert (ech o2 ∉ C1) as Hc' by (by rewrite <-Ho2).
         destruct (Hl2 Hc') as (t & j & S2 & x & fm & S' & fm' & E2 & Hid & Hs & ->).
@@ -383,7 +383,7 @@ Proof.
     assert (∀ k, ech k = ech o1 → o1 ∉ dom Ξ → k ∉ dom Ξ) as Hgone.
     { intros k Ek No1 Hk0. symmetry in Ek. apply ech_eq in Ek as [<- | ->]; [done|].
       apply No1. rewrite <-(edual_edual o1). apply (hk_restr Hk); [by rewrite ech_edual|done]. }
-    apply (hlink_iff4 N C i o1 o2 Ξ Ξ' Hc1 (hk_restr Hk)) in Hnx.
+    apply (hlink_iff4 N C i o1 o2 Ξ _ Hc1 (hk_restr Hk)) in Hnx.
     destruct Hnx as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _ & _ & Hs & _ & ->)
            |[(No1 & Hc2 & ->)|[(No1 & Hc2 & t & j & S2 & x & fm & S' & fm' & E2 & Hid & Hs & ->)|(Yo1 & Hc2 & No2 & ->)]]].
     + assert (o1 ≠ o2) as Ne by (intros <-; rewrite E1 in E2; injection E2; intros; apply (pt_dual_ne x); congruence).
@@ -448,7 +448,7 @@ Proof.
     eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ La)|exact (hshD_hlow _ _ _ _ _ _ Lb)].
   - assert (ech o2 ∉ K) as N2 by (exact (Hlk i _ o1 o2 eq_refl)).
     assert (ech o1 ∈ C) as Hc1 by (match goal with H : ech o1 ∈ C |- _ => exact H end).
-    apply (hlink_iff4 N C i o1 o2 Ξ Ξ' Hc1 (hk_restr Hk)) in Hnx.
+    apply (hlink_iff4 N C i o1 o2 Ξ _ Hc1 (hk_restr Hk)) in Hnx.
     destruct Hnx as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _ & _ & _ & _ & ->)
            |[(No1 & Hc2 & ->)|[(No1 & Hc2 & t & j & S2 & x & fm & S' & fm' & E2 & Hid & Hs & ->)|(Yo1 & Hc2 & No2 & ->)]]].
     + assert (o1 ≠ o2) as Ne by (intros <-; rewrite E1 in E2; injection E2; intros; apply (pt_dual_ne x); congruence).
@@ -850,7 +850,7 @@ Section core.
                ++ apply (mpairi_idle_l N he.2 he'.2); [|done]. apply mpairi_sym.
                   apply (Hct0 (edual o2) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
                ++ exfalso. pose proof (one2 o2 Ho2 (elem_of_dom_2 _ _ _ F1)) as Z. apply not_elem_of_dom in F2n. done.
-            -- intros No1 Hd1. apply No1. apply elem_of_dom in Hd1 as [he E].
+            -- intros No1 Hdd1. apply No1. apply elem_of_dom in Hdd1 as [he E].
                pose proof (Hl1 i os o1 o2 eq_refl) as Ho1.
                apply lookup_union_Some_raw in E as [E|[_ E]].
                ++ rewrite dom_union_L. apply elem_of_union_l. rewrite <-(edual_edual o1).
@@ -970,12 +970,16 @@ Section core.
                 apply (Hct0 (edual o2) he' he); [by rewrite ech_edual|done|by rewrite edual_edual].
              ++ exact (mpairi_idle_l _ _ _ (Hct0 o2 he he' Ho2 F1 F2) Hi).
              ++ exfalso. pose proof (one1 o2 Ho2 (elem_of_dom_2 _ _ _ F1)) as Z. apply not_elem_of_dom in F2n. done.
-          -- intros No1 Hd1. apply No1. apply elem_of_dom in Hd1 as [he E].
+          -- intros No1 Hdd1. apply No1. apply elem_of_dom in Hdd1 as [he E].
              pose proof (Hl2 i os o1 o2 eq_refl) as Ho1.
              apply lookup_union_Some_raw in E as [E|[En E]].
-             ++ exfalso. destruct (ch1 _ (elem_of_dom_2 _ _ _ E)) as [Y|[Y|Y]]; rewrite ech_edual in Y; set_solver.
-             ++ rewrite dom_union_L. apply elem_of_union_r. rewrite <-(edual_edual o1).
+             ++ rewrite dom_union_L. apply elem_of_union_l. rewrite <-(edual_edual o1).
                 apply (hk_restr (hok2 N Hcm)); [by rewrite ech_edual|by eapply elem_of_dom_2].
+             ++ exfalso. pose proof Hc as [_ _ _ _ _ _ Z12 Z1C Z2C ZCC ZC1 ZC2].
+                destruct (ch1 _ (elem_of_dom_2 _ _ _ E)) as [Y|[Y|Y]]; rewrite ech_edual in Y.
+                ** exact (ZCC _ Y Ho1).
+                ** exact (ZC2 _ Ho1 (elem_of_union_l _ _ _ (elem_of_union_l _ _ _ Y))).
+                ** exact (ZC2 _ Ho1 (elem_of_union_r _ _ _ Y)).
         * apply (hnext_forget N (q1.1 ∪ q2.1) K); [set_solver| |exact (ev_not_offer ev Hτ)|exact HgK|exact Hfr'].
           apply (ev_offK_of N TUnit q2 q2' Ξ2 ev Ξ2' K Hk Hst2 Hct); [rewrite <-HKD; set_solver|exact Hnl]. }
     exists W', (hforget K (Ξ1 ∪ Ξ2')). split_and!; [done|exact Hτ'|]. split.
