@@ -13,9 +13,8 @@
 
     Every fact the judgment reads comes from Γ ⊢ₛ x ≺ y ([slt]), the least
     transitive relation over the order of W, the facts of the
-    hypotheses and u ≺ φ. Aging ([tage]) and subtyping ([tsub]) are the
-    cost relations of static/CostTyping.v, restated over types, and the
-    capture of E-Abs is aging. Credits sit on ends and closures only, so
+    hypotheses and u ≺ φ. Aging ([tage]) and subtyping ([tsub]) are
+    defined below over types, and the capture of E-Abs is aging. Credits sit on ends and closures only, so
     both recurse through products, sums and existentials. *)
 
 From GV Require Export types.SessSub.

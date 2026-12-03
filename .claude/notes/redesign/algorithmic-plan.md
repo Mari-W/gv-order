@@ -1,5 +1,103 @@
 # Algorithmic typing, a plan
 
+## 2026-12-03. Which annotations the algorithm infers, and why the rest stay
+
+Branch algorithmic at main d632ff82 (the merge was a fast-forward, main already
+held the branch). New file theories/algorithmic/Surface.v, 608 lines, no admit,
+no axiom. The judgments `syn`, `chk`, the function `alg` and the theorems of
+2026-11-26 below are unchanged. Surface.v adds a less annotated syntax on top.
+
+### Removed
+
+| annotation | how it is inferred | Rocq |
+|---|---|---|
+| tickets m1, m2 of `new[C, S, m1, m2]` and `new[x·κ, S, m1, m2]` | at a finite bound N = n the premise m1 + m2 ≤ n leaves (n+1)² candidate pairs, and `elabs` tries all of them. At N = ∞ a channel takes ∞ tickets. The fixed N/2 split is gone from the declarative rules since main (`tsum_ok`, finding 6.12) | `tk_cands`, `elabs`, `elabs_strip`, `styped_iff` |
+| every number at N = ∞ | a derivation at any bound moves to N = ∞ with every credit, cost and ticket of the annotations at ∞. The deadlock-free instance needs no number in any annotation | `t_df`, `syn_df`, `df_annot`, `styped_iff_df` |
+| `force[[], []] t` | a box that binds no point and no session variable has only the empty instance | `IForce None`, `strip` |
+| `pack[[]] t : ∃^l. C. T` | an existential that binds no point has only the empty witness | `IPack … None`, `strip` |
+
+Statements.
+
+    ssyn W N Θ Γ Δ F u T c := ∃ t, t ∈ elabs N u ∧ syn W N Θ Γ Δ F t T c
+
+    ssyn_sound   : ssyn … u T c → typed W N Θ Γ Δ F (serase u) T c
+    ssyn_dec     : {Tc | ssyn … u Tc.1 Tc.2} + {∀ T c, ¬ ssyn … u T c}   (oracles)
+    schk_dec     : the same for checking
+    ssyn_all     : ssyn … u T c ↔ ∃ t ∈ elabs N u, (alg t).1 … = Some (T, c)
+    elabs_strip  : tk_ok N t → t ∈ elabs N (strip N t)
+    styped_iff   : tenv_contr Θ → lenv_contr Δ →
+                   typed W (Some n) Θ Γ Δ F e T c ↔
+                   ∃ u, serase u = e ∧ tk_free u ∧ ssyn W (Some n) Θ Γ Δ F u T c
+    styped_iff_any : the same at any N, with tickets kept only where N = ∞
+                   meets finite tickets
+    syn_df       : syn W N Θ Γ Δ F t T c →
+                   ∃ c', fle c c' ∧ syn W None (tenv_df Θ) Γ (lenv_df Δ) F (t_df t) (ty_df T) c'
+                   (and the same for chk)
+    styped_iff_df : tenv_contr Θ → lenv_contr Δ →
+                   dftyped W Θ Γ Δ F e T ↔
+                   ∃ u, serase u = e ∧ df_annot u ∧ ssyn W None (tenv_df Θ) Γ (lenv_df Δ) F u (ty_df T) None
+
+Old statements kept as they were: `algo_sound`, `algo_complete`,
+`algo_complete_at`, `algo_iff`, `algo_iff_df`, `alg_sound`, `alg_complete`,
+`syn_dec`, `chk_dec`, `syn_det`, `chk_det`, `typed_annot_dec`. Surface synthesis
+is no longer deterministic. A surface term has finitely many typings, one per
+elaboration that `alg` accepts (`ssyn_all`), so `syn_det` has no surface
+counterpart. Completeness keeps the contractive fragment and loses no
+generality, because `strip` keeps a ticket annotation exactly where N = ∞ meets
+finite tickets (`styped_iff_any`).
+
+The search is the simplest correct decision of the ticket constraints
+(m1 + m2 ≤ N per channel, tickets equal along an end, E-Link's a1 + m2 > N and
+a2 + m1 > N). It is exponential in the number of `new` sites. Reading the
+tickets off the checked type in checking mode (sub_sess keeps them) is an
+optimization that changes no theorem and is not done.
+
+### Kept, with the reason
+
+Every kept annotation falls in one of two classes. Either the subterm has two
+incomparable typings and the choice depends on the context, so a local
+algorithm cannot pick and inference needs constraint generation over point
+or number unknowns. Or the inference is known in principle but needs a lemma
+that does not exist in Rocq. None of the kept annotations is shown not
+inferable. The table says which class each is in.
+
+| annotation | two incomparable typings | what inference needs |
+|---|---|---|
+| λ argument type T in synthesis position, inside `(λ t : T ⊸ U ! c)` | standard for bidirectional systems, a λ is checked and its argument type is an input. Kept on purpose | nothing |
+| upper point u of a λ in synthesis | W with z ≺ w, w ≺ v1, w ≺ v2, v1 and v2 unrelated, y1 : End@z, y2 : End@w. `λ_. (close y1; close y2)` types at `∗ ⊸^{v1} ∗` and at `∗ ⊸^{v2} ∗` and at no common subtype (sub_arr keeps u). `(f ∗; close y3)` with y3 : End@p, v1 ≺ p and not v2 ≺ p, needs v1, the mirror term needs v2 (6.9) | an unknown point u with the constraints w ≺ u from the body and u ≺ F from E-App, solved by entailment search over the finite facts. Not in Rocq |
+| lower point l, credit a and cost c of a λ in synthesis | l: no greatest common lower bound of the heads (6.9). a: a closure that captures y at credit 1 types at a = 0 and at a = 1. At a = 1 the body sees y at credit 0, so a body that runs a call of cost 1 before it closes y fails, and at a = 0 an application whose argument costs 1 fails (E-App asks c2 ≤ a). Each of the two programs needs its own a | a: phase 2 of 3.1, linear constraints over ℕ ∪ {∞}. c: the least cost would be principal if the judgment were monotone in costs, which fails at Chk-Box (step 1 below). Not in Rocq |
+| sum type of `inj_i t` in synthesis | the other summand is unconstrained, `inj_1 ∗` types at ∗ ⊕ T for every T | standard, an expected type or an ascription |
+| result of `case` in synthesis | the join of the branch types (3.6). Not implemented | a join over types of the same shape |
+| box type B of `box t` in synthesis | B is the type of the self variable f, needed before the body is checked, as for a recursive definition | standard |
+| E-Sub ascription `(t : T)` away from the switch | 6.2. A let binding `e1 : ∃ρ. {z ≺ ρ, ρ ≺ w}. T` with Γ ⊬ z ≺ w cannot open (cons_open fails). Both `∃ρ. {z ≺ ρ}. T` and `∃ρ. {ρ ≺ w}. T` open, neither entails the other, and the body decides which one it needs | collecting the entailment goals of the body (3.4) and choosing the subset of C at the binder. Not in Rocq |
+| constraint C of `new[C, S]` | Γ with z, w and no fact between them. C1 = {z ≺ ρ} and C2 = {ρ ≺ w} both pass `acyc_new` (tree acyclic, cons_open), C1 ∪ C2 fails (the bridge z ≺ w). `let ⟨a, b⟩ = new in (close a; …)` while holding an end at w needs C2, the term that closes the end at z while holding a needs C1 | the collected C of 3.4. Each goal u ≺ y that the scope cannot discharge joins C, and acyc_new is checked once the scope closes. The argument that the collected C is least is in 3.4. It needs a symbolic version of `syn` over a constraint unknown. Not in Rocq |
+| protocol S of `new[C, S]` in synthesis | `let x = new in let ⟨a, b⟩ = x in ⟨a, b⟩` types at every contractive S, and different S give incomparable types (≈ classes) | session type reconstruction, unification modulo ≈ for context-free session types. The oracle decides ≈ and does not unify (6.8). In checking mode S can be read off the expected type, which needs `ssub` dual lemmas. Not done |
+| field position x·κ of `new[x·κ, S]` | `new` at z·0 and at w·0 have incomparable types (points are kept by tsub) | a search over the field names that occur in the facts plus a fresh base (6.3), decidable and exponential. Not in Rocq |
+| point instance x̄ of `force[x̄, s̄] t` with m > 0 | `force f` with f : □(∀ι. ∅. ∗ ⊸^ι ∗) at z and at w, the same situation as the upper point of a λ above | matching against the expected type in checking position, an unknown point with constraints otherwise. Not in Rocq |
+| session instance s̄ of `force[x̄, s̄] t` with k > 0 | `α := End` and `α := !∗.End` for a box polymorphic in α | 6.8, a division problem modulo ≈ for α in a sequence. The oracle does not answer it |
+| witness x̄ and type of `pack[x̄] t : ∃^l ῑ. C. T` with m > 0 | packing or not packing are both typings, `⟨a, b⟩` at `S@ρ ⊗ S̄@ρ̄` and at `∃ρ. ∅. S@ρ ⊗ S̄@ρ̄` | E-Pack folded into subtyping at the switch with the witness found by matching (table of section 1). A variable that occurs only in C or the lower bound needs a witness search, whose choice does not change the result type. The completeness proof needs `tsub_trans` and generation lemmas that keep the type (6.13). Not in Rocq |
+| placement and result type U of `open i : U in t` | lower bound ⊥ or below the body: opening at the binder dominates (6.3), so the placement is canonical there. Other lower bounds: x : ∃^{z} ι. {y2 ≺ ι}. End@ι held across `a1; a2; close x`, where a1 acts at y1 with y1 ≺ z, and a2 acts at y2 with y2 ⊀ z. Unopened, x adds z to the future, so a1 types and a2 does not. Opened, x adds ι, so a2 types through the fact y2 ≺ ι and a1 does not. Opening around `a2; close x` types, around `close x` alone fails at a2, around `a1; a2; close x` fails at a1. So the smallest enclosing node is not canonical, and the placement is a search over the nodes between binder and elimination. U is the expected type in checking position | the placement search is finite. Completeness for the binder case needs a permutation lemma that moves E-Open to the binder over every rule (`open_commute` of section 5), with point renaming of `syn`. U in checking position needs checking closed under supertypes, which needs `tsub_trans` and narrowing. Not in Rocq |
+
+### What the next step needs, in order
+
+1. Cost monotonicity of `syn` and `chk` (smaller costs and larger credits in
+   the context give a typing with a smaller cost). It would remove the cost of
+   every ascription, by an order on types that moves only numbers, with no
+   `tsub_trans`. It fails as stated at Chk-Box. A smaller cost of the function
+   in `t1 t2` gives an arrow whose argument may be a box type at a larger cost,
+   and checking `box t2` there gives the self variable f that larger cost. A
+   body that sends f as a payload whose protocol fixes the box cost then fails,
+   while the declarative judgment types the box at its own cost and raises it
+   by Sub-Box. A fix is a box node that keeps its own type for f, which is the
+   ascription the completeness proof already puts around every box.
+2. `tsub_trans`, with strengthening of `tsub` under a stronger hypothesis
+   context for Sub-Ex. Then checking closed under supertypes, which removes U
+   of `open` in checking position and folds E-Pack into the switch.
+3. `open_commute` and point renaming for `syn`. Removes `open` for entries at
+   ⊥ or with a lower bound below their body.
+4. A symbolic `syn` over point and number unknowns with a constraint check.
+   Removes C of `new`, the λ points, credits and costs, and the force points.
+
 ## 2026-11-26. The algorithmic system in Rocq, final state
 
 Branch algorithmic, theories/algorithmic. No change to `typed`, the relation or

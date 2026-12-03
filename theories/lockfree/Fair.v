@@ -171,10 +171,10 @@ Definition lock_free (p : proc) : Prop :=
 
 (** ** Dependencies
 
-    A pending thread t waits for s when s is another thread that mentions
-    the dual end of an end of t's redex. [local_progress] says that the
-    chain of waits from every pending thread reaches an enabled
-    thread. *)
+    A pending thread t waits for s when s is another thread that owns
+    the dual end of an end of t's redex. The relation [wt] and the chain
+    of waits from every pending thread to an enabled thread
+    ([lf_local_progress]) are in lockfree/PAdequacy.v. *)
 
 (** ** Runs from a process reach reachable states *)
 

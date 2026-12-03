@@ -172,4 +172,5 @@ algorithmic/Sound.v
 algorithmic/Complete.v
 algorithmic/Oracles.v
 algorithmic/Decide.v
+algorithmic/Surface.v
 CheckAll.v

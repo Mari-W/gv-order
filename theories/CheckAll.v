@@ -22,7 +22,7 @@ From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair.
-From GV Require Import algorithmic.Decide.
+From GV Require Import algorithmic.Decide algorithmic.Surface.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -438,6 +438,16 @@ Print Assumptions chk_det.
 Print Assumptions syn_dec.
 Print Assumptions chk_dec.
 Print Assumptions typed_annot_dec.
+(** algorithmic/Surface.v *)
+Print Assumptions ssyn_sound.
+Print Assumptions ssyn_dec.
+Print Assumptions schk_dec.
+Print Assumptions ssyn_all.
+Print Assumptions elabs_strip.
+Print Assumptions styped_iff.
+Print Assumptions styped_iff_any.
+Print Assumptions syn_df.
+Print Assumptions styped_iff_df.
 (** examples/LFFlagPair.v *)
 Print Assumptions fp_closed_P.
 Print Assumptions fp_closed_lock_free.
