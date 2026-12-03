@@ -107,7 +107,7 @@ Qed.
     payload leave its side, the receiver takes them at Ψ. *)
 Lemma hmove_arrive i j (A : gset cend) (Ξa Ξb : held) (Ψ : menv) : dom Ψ = A → A ⊆ dom Ξa → dom Ξa ## dom Ξb →
   (∀ e en, Ξa !! e = Some (i, en) → e ∈ A →
-     ∃ a', Ψ !! e = Some (en.1, (a', en.2.2)) ∧ (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1)) →
+     ∃ a', Ψ !! e = Some (en.1, (a', en.2.2)) ∧ (idle en.1.1 ∧ fle a' en.2.2.1 ∨ flt a' en.2.1)) →
   hmove i j A (Ξa ∪ Ξb) (filter (λ oe : cend * hentry, oe.1 ∉ A) Ξa ∪ (Ξb ∪ ((λ en : mentry, (j, en)) <$> Ψ))).
 Proof.
   intros DΨ HA Hd Hmv.
@@ -193,7 +193,7 @@ Proof. unfold hmv. rewrite map_lookup_imap. by destruct (Y !! k). Qed.
 
 Lemma hmove_hmv i j A Ψ (Y : held) :
   (∀ e en, Y !! e = Some (i, en) → e ∈ A → ∃ a', (λ en : mentry, en.2.1) <$> Ψ !! e = Some a' ∧
-     (idle en.1.1 ∧ fle a' en.2.2 ∨ flt a' en.2.1)) →
+     (idle en.1.1 ∧ fle a' en.2.2.1 ∨ flt a' en.2.1)) →
   hmove i j A Y (hmv j A Ψ Y).
 Proof.
   intros H. split_and!.
@@ -225,7 +225,7 @@ Lemma hnext_msg_cut N C Cs i j o w (Ys Yr Ysa Ysb Yra : held) S0 x a m S0' x' a'
   (∀ k he, Yr !! k = Some he → he.1 ≠ i) → (∀ k he, Ys !! k = Some he → he.1 ≠ j) →
   hsend_out Cs i w Ys Ψout → (∀ k, k ∈ dom Yr → ech k ∉ Cs) →
   (∀ k he, Ys !! k = Some he → ech k ∈ Cs → he.2.1.1 = sres) → dom Ψout = fends w →
-  (∀ e en, ech e ∈ Cs → e ∉ dom Ys → Ψout !! e = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N) →
+  (∀ e en, ech e ∈ Cs → e ∉ dom Ys → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) →
   (∀ e en en', ech e ∈ Cs → e ∉ dom Ys → Ψout !! e = Some en → Ψout !! edual e = Some en' → mpairi N en en') →
   (∀ e en en', ech e ∈ Cs → Ψout !! e = Some en → Ψout !! edual e = Some en' → en'.1.2 = (en.1.2)‾) →
   (∀ e en en', ech e ∈ Cs → Ψout !! e = Some en → Ψout !! edual e = Some en' → (idle en.1.1 ↔ idle en'.1.1)) →
@@ -509,14 +509,14 @@ Lemma msg_cut_sn N T1 T2 (q1 q2 : config) (Ξ1 Ξ2 Ξ1' Ξ2a Ξ2' : held) (K K' 
   hsend_out q1.1 i w Ξ1 Ψout → hnext N q1.1 (EvOffer i (SSend o w)) Ξ1 Ξ1' →
   (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') →
   (∀ e en en', ech e ∈ q1.1 → e ∈ dom Ξ1 → Ψout !! e = Some en → (hview Ξ1' ∪ Ψout) !! edual e = Some en' →
-     tsum_ok N en.2.2 en'.2.2) →
-  (∀ e en, ech e ∈ q1.1 → e ∉ dom Ξ1 → Ψout !! e = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N) →
+     tpair en.2.2 en'.2.2) →
+  (∀ e en, ech e ∈ q1.1 → e ∉ dom Ξ1 → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) →
   (∀ e en en', ech e ∈ q1.1 → e ∉ dom Ξ1 → Ψout !! e = Some en → Ψout !! edual e = Some en' → mpairi N en en') →
   hlow j {[edual o]} Ξ2 Ξ2a → Ξ2a = hlmax j {[edual o]} Ξ2 →
   (∀ k, k ∈ dom E2 → k ∈ dom Ξ2) → K2 = ifc_closed E2 (mproj Ψout) → set_map ech (dom Ψout) ## q2.1 →
   C = K ∪ (q1.1 ∪ q2.1) → C = (K' ∪ K2) ∪ ((q1.1 ∖ fchans w) ∪ q2.1) →
   Ξ2' = hforget K2 (<[edual o := (j, ((Sc', (x‾)⁺), (m''.1, m'')))]> Ξ2a ∪ ((λ en : mentry, (j, en)) <$> Ψout)) →
-  (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) ∧
+  (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → tfin N en.2.2) ∧
    mrecv_ok N (<[edual o := ((Sc', (x‾)⁺), (m''.1, m''))]> (hview Ξ2)) Ψout ∧ hrecv K2 j (edual o) Ψout Ξ2 Ξ2') ∧
   hcut N K' Ξ1' Ξ2' ∧ (∀ k, k ∈ dom Ξ1' → k ∉ dom Ξ2') ∧
   hnext N C (EvSync i j (SSend o w)) (hforget K (Ξ1 ∪ Ξ2)) (hforget K' (Ξ1' ∪ Ξ2')).
@@ -543,7 +543,7 @@ Proof.
   (* the payload ends *)
   assert (∀ e en', Ψout !! e = Some en' →
     (∃ en, Ξ1 !! e = Some (i, en) ∧ en'.1.2 = en.1.2 ∧ en'.2.2 = en.2.2 ∧ (ech e ∉ q1.1 → en'.1.1 = en.1.1) ∧
-       (idle en.1.1 ∧ fle en'.2.1 en.2.2 ∨ flt en'.2.1 en.2.1)) ∨ (e ∉ dom Ξ1 ∧ ech e ∈ q1.1)) as LΨ.
+       (idle en.1.1 ∧ fle en'.2.1 en.2.2.1 ∨ flt en'.2.1 en.2.1)) ∨ (e ∉ dom Ξ1 ∧ ech e ∈ q1.1)) as LΨ.
   { intros e0 en' E0. assert (e0 ∈ fends w) as He0 by (rewrite Hfw; by eapply elem_of_dom_2).
     destruct (Hwa e0 He0) as [[en Ew]|R]; [left|by right].
     destruct (Hso2 e0 en Ew He0) as (S5 & a0 & Eo & H5 & H6). rewrite Eo in E0.
@@ -598,7 +598,7 @@ Proof.
     - destruct (hk_cap Hk1 e en0) as (_ & C1 & _); [unfold hview; by rewrite lookup_fmap, E0|].
       rewrite Q2. destruct Q4 as [[_ ?]|Q4]; [done|]. eapply fle_trans; [apply flt_fle, Q4|done].
     - by destruct (Hbnd e en Ce Ne E). }
-  assert (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) as Hbd.
+  assert (∀ o' en, Ψout !! o' = Some en → tfin N en.2.2) as Hbd.
   { intros e en E. destruct (LΨ e en E) as [(en0 & E0 & Q1 & Q2 & _)|(Ne & Ce)].
     - rewrite Q2. destruct (hk_cap Hk1 e en0) as (_ & _ & C2); [unfold hview; by rewrite lookup_fmap, E0|]. done.
     - by destruct (Hbnd e en Ce Ne E). }
@@ -896,7 +896,7 @@ Section cmsg.
     set (q2' := (q2.1 ∪ ifc_closed E2' (Σv ∪ Θe), <[j := f']> q2.2)).
     (* the facts at mode [Some N] *)
     assert (∀ N, cm = Some N →
-      (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) ∧
+      (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → tfin N en.2.2) ∧
        mrecv_ok N (<[edual o := ((Sc', (x‾)⁺), (m''.1, m''))]> (hview Ξ2)) Ψout ∧ hrecv K2 j (edual o) Ψout Ξ2 Ξ2') ∧
       hcut N (chans_of (fout Σ E1')) Ξ1' Ξ2' ∧
       hnext N qc.1 (EvSync i j (SSend o w)) (hforget K (Ξ1 ∪ Ξ2)) (hforget (chans_of (fout Σ E1')) (Ξ1' ∪ Ξ2'))) as SN.
@@ -1095,7 +1095,7 @@ Section cmsg.
     set (q2' := (q2.1 ∖ set_map ech (dom Σv ∪ dom Θe), <[i := e']> q2.2)).
     set (q1' := (q1.1 ∪ ifc_closed E2' (Σv ∪ Θe), <[j := f']> q1.2)).
     assert (∀ N, cm = Some N →
-      (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → fle en.2.2 N) ∧
+      (mwf Ψout ∧ (∀ o' en, Ψout !! o' = Some en → tfin N en.2.2) ∧
        mrecv_ok N (<[edual o := ((Sc', (x‾)⁺), (m''.1, m''))]> (hview Ξ1)) Ψout ∧ hrecv K2 j (edual o) Ψout Ξ1 Ξ1') ∧
       hcut N (chans_of (fout Σ E1')) Ξ2' Ξ1' ∧ (∀ k, k ∈ dom Ξ2' → k ∉ dom Ξ1') ∧
       hnext N qc.1 (EvSync i j (SSend o w)) (hforget K (Ξ2 ∪ Ξ1)) (hforget (chans_of (fout Σ E1')) (Ξ2' ∪ Ξ1'))) as SN.

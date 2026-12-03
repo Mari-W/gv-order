@@ -25,7 +25,7 @@
     - The rank of t is the point of o in Ξ_k, stable while t does not act.
     - The measure of t is the credit of o‾ in Ξ_k, lowered by [hdec] when
       the holder acts on another end, by [hmove] when it sends o‾, and by
-      the tickets of a link of o‾ ([hlinkok], [hk_tsum], [lgt_tsum_lt]).
+      the tickets of a link of o‾ ([hlinkok], [hk_tsum], [tlink_tpair_lt]).
       A spawn hands o‾ to a child at its credit ([pstay], the [tRs] case).
     - Restricted links and no free divergence come from P along every
       closed run of q ([PX_steps], [PX_acc]); a link of two interface
@@ -987,7 +987,7 @@ Section run.
       assert (o ≠ o1) as Ho1 by exact (holds_ne _ _ _ _ _ Hto H1 Htu).
       assert (o ≠ o2) as Ho2 by exact (holds_ne _ _ _ _ _ Hto H2 Htu).
       assert (Htsum : ∀ p en en', holds (xk k) u p → xk k !! p = Some en → xk k !! edual p = Some en' →
-                tsum_ok (Some N) en.2.2.2 en'.2.2.2).
+                tpair en.2.2.2 en'.2.2.2).
       { intros p en0 en1 Hu Hq Hq'. apply (hk_tsum Hh p); [exact (held_closed _ _ _ _ Hh Hc u p Hu)| |].
         - unfold hview. by rewrite lookup_fmap, Hq.
         - unfold hview. by rewrite lookup_fmap, Hq'. }
@@ -1004,7 +1004,8 @@ Section run.
         assert (Hc2 : csub (edual o) o2 (edual o2) = edual o2).
         { apply csub_eq_off; [|done]. rewrite edual_edual. intros Hx. apply H12. by rewrite <-Hx, edual_edual. }
         destruct H2 as [en2 Hen2]. rewrite Hl2 in Hen2. injection Hen2 as <-.
-        destruct (lgt_tsum_lt N m _ _ L1 (Htsum o2 _ _ (ex_intro _ _ Hl2) Hl2 Hr2)) as (kr & Ekr & Hkr).
+        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o2 _ (lookup_hentry _ _ _ _ Hl2))) ltac:(done))
+          L1 (Htsum o2 _ _ (ex_intro _ _ Hl2) Hl2 Hr2)) as (kr & Ekr & Hkr).
         apply (Hdrop o2 s2 r2 Hr').
         { apply (hghost_keep _ _ _ _ _ _ Hg); [|right; rewrite edual_edual, <-Hc1; exact Hdt].
           rewrite <-Hc2 at 1. apply (link_keep _ _ _ _ _ _ _ _ Hn0 Hr2 Hd1 Hd2). intros Hx%edual_inj; apply H12; by rewrite Hx. }
@@ -1021,7 +1022,8 @@ Section run.
         assert (edual o1 ≠ o1) as Hd1 by apply edual_ne.
         assert (edual o1 ≠ edual o) as Hd2 by (intros Hx; apply Ho1; symmetry; by apply edual_inj).
         assert (Hc1 : csub o1 (edual o) (edual o1) = edual o) by (unfold csub; by rewrite decide_True).
-        destruct (lgt_tsum_lt N m _ _ L2 (Htsum o1 _ _ H1 Hl1 Hr1)) as (kr & Ekr & Hkr).
+        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o1 _ (lookup_hentry _ _ _ _ Hl1))) ltac:(done))
+          L2 (Htsum o1 _ _ H1 Hl1 Hr1)) as (kr & Ekr & Hkr).
         destruct (link_keep' _ _ _ _ _ _ _ _ Hn0 Hr1 Hd1 Hd2) as [S1' HS1'].
         apply (Hdrop o s1 ((S1', r1.1.2), r1.2) Hr').
         { rewrite Hc1 in HS1'. apply (hghost_keep _ _ _ _ _ _ Hg HS1'). right. rewrite edual_edual. by rewrite Hc0 in Hdt. }

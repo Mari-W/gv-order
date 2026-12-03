@@ -466,12 +466,9 @@ Qed.
 
 (** The tickets of the two ends left by a link: the arithmetic of
     [mpair_link] without protocols. *)
-Lemma tsum_link N a1 m1 m1' a2 m2 m2' : tsum_ok N m1 m1' → tsum_ok N m2 m2' →
-  lgt N a1 m2 → lgt N a2 m1 → fle a1 m1 → fle a2 m2 → tsum_ok N m1' m2'.
-Proof.
-  intros T1 T2 L1 L2 W1 W2. unfold tsum_ok, lgt in *. destruct N as [k|]; [|apply fle_inf].
-  destruct a1, m1, m1', a2, m2, m2'; simpl in *; try done; lia.
-Qed.
+Lemma tsum_link a1 m1 m1' a2 m2 m2' : tpair m1 m1' → tpair m2 m2' →
+  tlink a1 m2 → tlink a2 m1 → tcap a1 m1 → tcap a2 m2 → tpair m1' m2'.
+Proof. intros T1 T2 L1 L2 W1 W2. exact (tlink_tpair a1 a2 m1 m2 m1' m2' L1 L2 W1 W2 T1 T2). Qed.
 
 Lemma mpairi_idle_l N en en' : mpairi N en en' → idle en.1.1 → idle en'.1.1.
 Proof. intros [Hp|[_ I]] Hi; [by apply (mpair_idle _ _ _ Hp)|done]. Qed.
@@ -482,8 +479,8 @@ Proof. intros [Hp|[_ I]] Hi; [by apply (mpair_idle _ _ _ Hp)|done]. Qed.
     idle and acquired again, idle, as o2‾. *)
 Lemma hcut_link N K C1 i o1 o2 (Ξ1 Ξ1' Ξ2 : held) :
   hlink N C1 i o1 o2 Ξ1 Ξ1' → ech o1 ∈ C1 → ech o2 ∈ K → K ## C1 →
-  (∀ he he', Ξ1 !! o1 = Some he → Ξ1 !! edual o1 = Some he' → tsum_ok N he.2.2.2 he'.2.2.2) →
-  (∀ o he, Ξ1 !! o = Some he → fle he.2.2.1 he.2.2.2) →
+  (∀ he he', Ξ1 !! o1 = Some he → Ξ1 !! edual o1 = Some he' → tpair he.2.2.2 he'.2.2.2) →
+  (∀ o he, Ξ1 !! o = Some he → tcap he.2.2.1 he.2.2.2) →
   hcut N K Ξ1 Ξ2 → hcut N K Ξ1' Ξ2.
 Proof.
   intros Hl Hc1 Hc2 HK Ht1 Hcap Hc o he he' Ho F1 F2.
@@ -506,7 +503,7 @@ Proof.
       destruct (decide (idle S2)) as [Hi|Hi].
       * right. split; [simpl; by apply (idle_ssub _ _ Hs)|exact (mpairi_idle_l _ _ _ P Hi)].
       * left. destruct (mpairi_live _ _ _ P Hi) as [T2 P2]. simpl in T2, P2. split; simpl.
-        -- apply (tsum_link N a1 m1 m1' a2 m2 he'.2.2.2); [exact (Ht1 _ _ E1 eq_refl)|done|done|done| |].
+        -- apply (tsum_link a1 m1 m1' a2 m2 he'.2.2.2); [exact (Ht1 _ _ E1 eq_refl)|done|done|done| |].
            ++ exact (Hcap o1 _ E1).
            ++ exact (Hcap o2 _ E2).
         -- eapply ssub_trans; [apply ssub_dual, Hs|exact P2].
@@ -757,11 +754,11 @@ Section core.
     - exfalso. apply (H2C (ech o)); [by apply elem_of_chans_of|done].
     - apply (hc_sub1 _ _ _ _ _ _ _ _ _ Hm). rewrite dom_union_L. apply elem_of_union_r. by apply Hcd.
   Qed.
-  Local Lemma cap12 N : cm = Some N → ∀ o he, (Ξ1 ∪ Ξ2) !! o = Some he → fle he.2.2.1 he.2.2.2.
+  Local Lemma cap12 N : cm = Some N → ∀ o he, (Ξ1 ∪ Ξ2) !! o = Some he → tcap he.2.2.1 he.2.2.2.
   Proof.
     intros Hcm o he E. apply lookup_union_Some_raw in E as [E|[_ E]].
-    - apply (hk_cap (hok1 N Hcm) o he.2). unfold hview. by rewrite lookup_fmap, E.
-    - apply (hk_cap (hok2 N Hcm) o he.2). unfold hview. by rewrite lookup_fmap, E.
+    - destruct (hk_cap (hok1 N Hcm) o he.2) as (_ & ? & ?); [unfold hview; by rewrite lookup_fmap, E|by split].
+    - destruct (hk_cap (hok2 N Hcm) o he.2) as (_ & ? & ?); [unfold hview; by rewrite lookup_fmap, E|by split].
   Qed.
 
   (** A τ step that q1 takes alone. *)

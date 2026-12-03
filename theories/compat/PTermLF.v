@@ -82,7 +82,7 @@ Proof. intros Hs. rewrite hifc_tag, mproj_mfiltC. symmetry. exact (sth_if _ _ _ 
 (** ** The invariant of the environment of a single thread *)
 
 Definition mcap (N : fuel) (Θ : menv) : Prop :=
-  ∀ o en, Θ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2 ∧ fle en.2.2 N.
+  ∀ o en, Θ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ tfin N en.2.2.
 
 Definition mdp (N : fuel) (C : gset chan) (Θ : menv) : Prop :=
   ∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → mpairi N en en'.
@@ -234,7 +234,7 @@ Lemma link_cnt N (Θ : menv) o1 o2 p1 p2 e1 e2 :
   ({[o1]} ∪ {[o2]} : gset cend) = {[p1]} ∪ {[p2]} → p1 ≠ p2 → o1 ≠ o2 →
   Θ !! o1 = Some e1 → Θ !! o2 = Some e2 →
   plink (mpen Θ) ({[p1]} ∪ {[p2]}) ∧ lok (mctr Θ) ({[p1]} ∪ {[p2]}) →
-  ssub e1.1.1 (dual e2.1.1) ∧ lgt N e1.2.1 e2.2.2 ∧ lgt N e2.2.1 e1.2.2.
+  ssub e1.1.1 (dual e2.1.1) ∧ tlink e1.2.1 e2.2.2 ∧ tlink e2.2.1 e1.2.2.
 Proof.
   intros Hos Hne Hne' L1 L2 [(q1 & q2 & T1 & T2 & Eq & Nq & P1 & P2 & Hss) Hl].
   assert (mpen Θ !! o1 = Some e1.1.1) as M1 by (unfold mpen; by rewrite lookup_fmap, L1).
@@ -251,7 +251,7 @@ Qed.
     with an end of another restricted channel. *)
 Lemma mpair_link N e1 e1' e2 e2' :
   mpairi N e1 e1' → mpairi N e2 e2' → ssub e1.1.1 (dual e2.1.1) →
-  lgt N e1.2.1 e2.2.2 → lgt N e2.2.1 e1.2.2 → fle e1.2.1 e1.2.2 → fle e2.2.1 e2.2.2 →
+  tlink e1.2.1 e2.2.2 → tlink e2.2.1 e1.2.2 → tcap e1.2.1 e1.2.2 → tcap e2.2.1 e2.2.2 →
   mpairi N e1' e2'.
 Proof.
   intros Q1 Q2 Hl L1 L2 W1 W2. destruct (decide (idle e1.1.1)) as [I1|I1].
@@ -259,9 +259,7 @@ Proof.
     right. split; [exact (mpairi_idle_l _ _ _ Q1 I1)|exact (mpairi_idle_l _ _ _ Q2 I2)]. }
   assert (¬ idle e2.1.1) as I2 by (intros I2; apply I1, (idle_ssub _ _ Hl), idle_dual_f, I2).
   destruct (mpairi_live _ _ _ Q1 I1) as [T1 P1]. destruct (mpairi_live _ _ _ Q2 I2) as [T2 P2]. left. split.
-  - unfold tsum_ok, lgt in *. destruct N as [k|]; [|apply fle_inf].
-    destruct e1 as [? [f1 m1]], e1' as [? [f1' m1']], e2 as [? [f2 m2]], e2' as [? [f2' m2']]; simpl in *.
-    destruct f1, m1, m1', f2, m2, m2'; simpl in *; try done; lia.
+  - exact (tlink_tpair _ _ _ _ _ _ L1 L2 W1 W2 T1 T2).
   - apply pdual_sym in P1. eapply ssub_trans; [exact P1|]. eapply ssub_trans; [exact Hl|exact P2].
 Qed.
 
@@ -289,7 +287,7 @@ Lemma link_pth N (Θ : menv) C o1 o2 e1 e2 :
   mcap N Θ → mdp N C Θ → o1 ≠ o2 → o2 ≠ edual o1 → ech o1 ∈ C →
   kinj (csub o1 o2) (delete o1 (delete o2 Θ)) →
   Θ !! o1 = Some e1 → Θ !! o2 = Some e2 →
-  ssub e1.1.1 (dual e2.1.1) → lgt N e1.2.1 e2.2.2 → lgt N e2.2.1 e1.2.2 →
+  ssub e1.1.1 (dual e2.1.1) → tlink e1.2.1 e2.2.2 → tlink e2.2.1 e1.2.2 →
   mcap N (mren (csub o1 o2) (delete o1 (delete o2 Θ))) ∧
   mdp N (C ∖ {[ech o1]}) (mren (csub o1 o2) (delete o1 (delete o2 Θ))).
 Proof.
@@ -298,7 +296,7 @@ Proof.
       by apply (Hcap _ _ Hk).
   - assert (∀ ea eb, Θ !! edual o1 = Some ea → Θ !! edual o2 = Some eb → ech o2 ∈ C → mpairi N ea eb) as Hnew.
     { intros ea eb Ea Eb Hc2. eapply mpair_link; [exact (D0 o1 e1 ea Hc1 L1 Ea)|exact (D0 o2 e2 eb Hc2 L2 Eb)
-        |done|done|done|exact (W0 o1 e1 L1)|exact (W0 o2 e2 L2)]. }
+        |done|done|done|exact (proj2 (Hcap o1 e1 L1))|exact (proj2 (Hcap o2 e2 L2))]. }
     intros k en en' Hk1 E1 E2. apply elem_of_difference in Hk1 as [Hk1 Nk1].
     apply ren_link_lookup in E1; [|done|done|done]. apply ren_link_lookup in E2; [|done|done|done].
     destruct E1 as [[-> E1]|(Nk1' & Nk2 & Nk3 & E1)].

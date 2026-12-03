@@ -19,7 +19,7 @@ Proof.
   injection Heq as -> ->. eauto.
 Qed.
 
-Lemma mcap_insert N (Θ : menv) o en : mcap N Θ → is_Some en.2.1 → fle en.2.1 en.2.2 → fle en.2.2 N →
+Lemma mcap_insert N (Θ : menv) o en : mcap N Θ → is_Some en.2.1 → fle en.2.1 en.2.2.1 → tfin N en.2.2 →
   mcap N (<[o := en]> Θ).
 Proof. intros H A B D k e Hk. apply lookup_insert_Some in Hk as [[<- <-]|[_ Hk]]; [done|by apply (H k)]. Qed.
 
@@ -27,10 +27,9 @@ Lemma mcap_union N (A B : menv) : mcap N A → mcap N B → mcap N (A ∪ B).
 Proof. intros HA HB o en Ho. apply lookup_union_Some_raw in Ho as [Ho|[_ Ho]]; [by apply (HA o)|by apply (HB o)]. Qed.
 
 Lemma mcap_entry N (Θ : menv) o en : mcap (Some N) Θ → Θ !! o = Some en →
-  is_Some en.2.2 ∧ fle en.2.2 en.2.2 ∧ fle en.2.2 (Some N).
+  is_Some en.2.2.1 ∧ fle en.2.2.1 en.2.2.1 ∧ tfin (Some N) en.2.2.
 Proof.
-  intros H Ho. destruct (H o en Ho) as (_ & _ & B). split_and!; [|apply fle_refl|done].
-  destruct (en.2.2); [by eexists|done].
+  intros H Ho. destruct (H o en Ho) as (_ & _ & B). split_and!; [by apply B|apply fle_refl|done].
 Qed.
 
 (** The environment of E after a send against the held ends of P. *)

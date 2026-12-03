@@ -191,7 +191,7 @@ Section msg.
       hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
       dom Θ = fends w ∩ dom Ξ ∧
       (∀ e en, Ξ !! e = Some (i, en) → e ∈ fends w →
-         ∃ a1, Θ !! e = Some (en.1, (a1, en.2.2)) ∧ (idle en.1.1 ∧ fle a1 en.2.2 ∨ flt a1 en.2.1)) ∧
+         ∃ a1, Θ !! e = Some (en.1, (a1, en.2.2)) ∧ (idle en.1.1 ∧ fle a1 en.2.2.1 ∨ flt a1 en.2.1)) ∧
       Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]>
              (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξb ∪ ((λ en, (j, en)) <$> Θ))).
   Proof.
@@ -274,11 +274,11 @@ Section moved.
   Qed.
 
   Theorem hsend_out_iff C i w (Ξ : held) Ψ :
-    (∀ e en, Ξ !! e = Some (i, en) → fle en.2.1 en.2.2) →
+    (∀ e en, Ξ !! e = Some (i, en) → fle en.2.1 en.2.2.1) →
     hsend_out C i w Ξ Ψ ↔
     dom Ψ = fends w ∧ ∀ e en, Ξ !! e = Some (i, en) → e ∈ fends w →
       ∃ S a', Ψ !! e = Some ((S, en.1.2), (a', en.2.2)) ∧
-        (ech e ∉ C → S = en.1.1) ∧ fle a' en.2.2 ∧ (¬ idle en.1.1 → flt a' en.2.1).
+        (ech e ∉ C → S = en.1.1) ∧ fle a' en.2.2.1 ∧ (¬ idle en.1.1 → flt a' en.2.1).
   Proof.
     intros Hcap. unfold hsend_out. split; intros [D H]; split; [done| |done|].
     - intros e en E He. destruct (H e en E He) as (S & a' & E' & H2 & Ha). exists S, a'.
@@ -288,11 +288,11 @@ Section moved.
   Qed.
 
   Theorem hmove_iff i j M (Ξ Ξ' : held) :
-    (∀ e en, Ξ !! e = Some (i, en) → fle en.2.1 en.2.2) →
+    (∀ e en, Ξ !! e = Some (i, en) → fle en.2.1 en.2.2.1) →
     hmove i j M Ξ Ξ' ↔
     dom Ξ' = dom Ξ ∧ (∀ o he, Ξ !! o = Some he → o ∉ M → Ξ' !! o = Some he) ∧
     ∀ o en, o ∈ M → Ξ !! o = Some (i, en) →
-      ∃ a', Ξ' !! o = Some (j, (en.1, (a', en.2.2))) ∧ fle a' en.2.2 ∧ (¬ idle en.1.1 → flt a' en.2.1).
+      ∃ a', Ξ' !! o = Some (j, (en.1, (a', en.2.2))) ∧ fle a' en.2.2.1 ∧ (¬ idle en.1.1 → flt a' en.2.1).
   Proof.
     intros Hcap. unfold hmove. split; intros (D & K & H); split_and!; try done.
     - intros o en Ho E. destruct (H o en Ho E) as (a' & E' & Ha). exists a'. split; [done|].
@@ -380,7 +380,7 @@ Qed.
     only the interface of Ξ0 matters. *)
 Definition ifc_matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
   (∀ k, k ∈ dom Ψin → k ∉ dom Ξ0) ∧
-  ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N ∧
+  ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2 ∧
     ∀ en', (hview Ξ0 ∪ Ψin) !! edual k = Some en' →
       en'.1.2 = en.1.2‾ ∧ sdual en.1.1 en'.1.1 ∧ mpairi N en en'.
 
@@ -551,9 +551,9 @@ Section recv.
     assert (holds Ξ i o) as [eno Hio].
     { assert (waits q i o) as Hw by (exists e, (SRecv o w), e'; split_and!; [done|done|simpl; set_solver]).
       exact (hk_redex Hk i o Hw (or_intror (hf_notlink q i e (SRecv o w) e' Hq Ht (λ H, H)))). }
-    assert (∀ k en, hview Ξ !! k = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2) as Hcap.
+    assert (∀ k en, hview Ξ !! k = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1) as Hcap.
     { intros k en E. destruct (hk_cap Hk k en E) as (A & B & _). done. }
-    assert (∀ k he, Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2) as Hcap'.
+    assert (∀ k he, Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2.1) as Hcap'.
     { intros k he E. apply (Hcap k he.2). by rewrite lookup_hview, E. }
     unfold mq_recv, mq_recv_u. rewrite Eq'. simpl. split.
     - intros (S0 & x & fm & ξ & U & S & Hl & Uo & [Ξw Hw] & HR).
@@ -668,7 +668,7 @@ End ifc.
 Definition mlow (C : gset chan) (Ψ Ψ' : menv) : Prop :=
   ∀ e en, Ψ !! e = Some en →
     ∃ S a', Ψ' !! e = Some ((S, en.1.2), (a', en.2.2)) ∧
-      (ech e ∉ C → S = en.1.1) ∧ fle a' en.2.2 ∧ (¬ idle en.1.1 → flt a' en.2.1).
+      (ech e ∉ C → S = en.1.1) ∧ fle a' en.2.2.1 ∧ (¬ idle en.1.1 → flt a' en.2.1).
 
 (** The entries of Ψ on the channels C, as an environment. *)
 Definition mrestr (C : gset chan) (Ψ : menv) : senv := mproj (filter (λ oe : cend * mentry, ech oe.1 ∈ C) Ψ).
@@ -702,8 +702,8 @@ Definition mq_send_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (VN :
     Θe = mrestr q.1 Ψv' ∧ Σe = sent_duals q.1 w Ξr' ∧ ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
     (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
     (∀ e en en', ech e ∈ q.1 → e ∈ dom Ψv → Ψv' !! e = Some en → (hview Ξr' ∪ Ψv') !! edual e = Some en' →
-       tsum_ok N en.2.2 en'.2.2) ∧
-    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 N) ∧
+       tpair en.2.2 en'.2.2) ∧
+    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) ∧
     (∀ e en en', ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → Ψv' !! edual e = Some en' → mpairi N en en') ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
     mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T q'.
@@ -899,7 +899,7 @@ Section send.
   Proof.
     intros _ Hk Hst. destruct (istep_offer_inv _ _ _ _ Hst) as (e & e' & Hq & Ht & Hsub & Hq').
     simpl in Hsub, Hq'. assert (ech o ∉ q.1) as Ho by set_solver.
-    assert (∀ k en, Ξ !! k = Some (i, en) → fle en.2.1 en.2.2) as Hcap.
+    assert (∀ k en, Ξ !! k = Some (i, en) → fle en.2.1 en.2.2.1) as Hcap.
     { intros k en E. destruct (hk_cap Hk k en) as (_ & B & _); [by rewrite lookup_hview, E|done]. }
     unfold mq_send, mq_send_u. simpl. split.
     - intros (S0 & x & fm & ξ & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ' & Hl & Uo & Hdj & Hsp & HΘ & Hss &
@@ -1167,8 +1167,8 @@ Qed.
 Definition hacq_full (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧ fle he'.2.2.2 N ∧
-     ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tsum_ok N he'.2.2.2 he''.2.2.2).
+     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2.1 ∧ tfin N he'.2.2.2 ∧
+     ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tpair he'.2.2.2 he''.2.2.2).
 
 Lemma hghost_full N T (q : config) K (Ξ Ξ' : held) : K ⊆ q.1 → hok N T q Ξ' → hghost N K Ξ Ξ' →
   ∃ Ξa, hacq_full N K Ξ Ξa ∧ Relation.hrel K Ξa Ξ'.
@@ -1203,7 +1203,7 @@ Qed.
     it releases the channel. *)
 Lemma hnew_tsum N T (q : config) i c π m1 m2 (Ξ Ξa Ξ' : held) : c ∈ q.1 → hok N T q Ξ' →
   Ξa = <[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> Ξ) →
-  hghost N (q.1) Ξa Ξ' → EPos c ∈ dom Ξ' → tsum_ok N m1 m2.
+  hghost N (q.1) Ξa Ξ' → EPos c ∈ dom Ξ' → tpair m1 m2.
 Proof.
   intros Hc Hk -> Hg Hd.
   assert (ENeg c ∈ dom Ξ') as Hd' by (apply (hk_restr Hk (EPos c)); [done|done]).
@@ -1223,7 +1223,7 @@ Qed.
     interface entry of the result, so P-Held bounds its credit and
     tickets. *)
 Lemma hopen_cap N T (q : config) (Ξ' : held) o he : ech o ∉ q.1 → hok N T q Ξ' → Ξ' !! o = Some he →
-  fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N.
+  fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2.
 Proof.
   intros Ho Hk E. destruct (hk_cap Hk o he.2) as (_ & A & B); [by rewrite lookup_hview, E|]. by split.
 Qed.

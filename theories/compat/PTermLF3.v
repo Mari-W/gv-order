@@ -42,7 +42,7 @@ Section tlink.
   Context (Hcap : mcap N Θ) (Hdp : mdp N C Θ) (Hne : o1 ≠ o2) (Hc1 : ech o1 ∈ C).
   Context (K1 : Θ !! o1 = Some ((A1, y), (a1, m1))) (K2 : Θ !! o2 = Some ((A2, y‾), (a2, m2))).
   Context (E1 : Θ !! edual o1 = Some en1) (P1 : en1.1.2 = y‾) (Hss : ssub A1 (dual A2)).
-  Context (L12 : lgt N a1 m2) (L21 : lgt N a2 m1) (Hkm : kinj (csub o1 o2) (delete o1 (delete o2 Θ))).
+  Context (L12 : tlink a1 m2) (L21 : tlink a2 m1) (Hkm : kinj (csub o1 o2) (delete o1 (delete o2 Θ))).
   Local Abbreviation Ξ := (hforget C (tag i Θ)).
 
   Local Lemma HI : idle A1 ↔ idle A2.
@@ -318,7 +318,7 @@ Section lf.
                   ** rewrite lookup_insert_eq in E1. rewrite lookup_insert_ne, lookup_insert_eq in E2 by done.
                      injection E1 as <-. injection E2 as <-. left. split; [done|]. simpl. apply ssub_refl.
                   ** rewrite lookup_insert_ne, lookup_insert_eq in E1 by done. rewrite lookup_insert_eq in E2.
-                     injection E1 as <-. injection E2 as <-. left. split; [by apply tsum_ok_comm|]. simpl.
+                     injection E1 as <-. injection E2 as <-. left. split; [by apply tpair_comm|]. simpl.
                      rewrite dual_involutive. apply ssub_refl.
                ++ assert (ech o ∈ C) as HoC by (apply elem_of_union in Ho as [?|?%elem_of_singleton]; done).
                   rewrite !lookup_insert_ne in E1 by (intros <-; done).

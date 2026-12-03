@@ -372,16 +372,16 @@ End ext_env.
 
 Lemma mpair_link_c N e1 e1' e2 e2' :
   mpair N e1 e1' → mpair N e2 e2' → ssub e1.1.1 (dual e2.1.1) →
-  lgt N e1.2.1 e2.2.2 → lgt N e2.2.1 e1.2.2 → fle e1.2.1 e1.2.2 → fle e2.2.1 e2.2.2 →
+  tlink e1.2.1 e2.2.2 → tlink e2.2.1 e1.2.2 → tcap e1.2.1 e1.2.2 → tcap e2.2.1 e2.2.2 →
   mpair N e1' e2'.
 Proof.
   intros [T1 P1] [T2 P2] Hl L1 L2 W1 W2. split.
-  - exact (tsum_link N e1.2.1 e1.2.2 e1'.2.2 e2.2.1 e2.2.2 e2'.2.2 T1 T2 L1 L2 W1 W2).
+  - exact (tsum_link e1.2.1 e1.2.2 e1'.2.2 e2.2.1 e2.2.2 e2'.2.2 T1 T2 L1 L2 W1 W2).
   - apply ssub_dual in P1. rewrite dual_involutive in P1. eapply ssub_trans; [exact P1|].
     eapply ssub_trans; [exact Hl|exact P2].
 Qed.
 
-Lemma hpaired_link_ok N i (X : held) o1 o2 : hlinkok N i o1 o2 X → (∀ o he, X !! o = Some he → fle he.2.2.1 he.2.2.2) →
+Lemma hpaired_link_ok N i (X : held) o1 o2 : hlinkok N i o1 o2 X → (∀ o he, X !! o = Some he → tcap he.2.2.1 he.2.2.2) →
   hpaired N (ech o1) X → hpaired N (ech o2) X → hpaired N (ech o2) (kmapr (csub o1 o2) (delete o1 (delete o2 X))).
 Proof.
   intros Hl Hcap P1 P2. pose proof (hlinkok_ne _ _ _ _ _ Hl) as Ne.
@@ -547,7 +547,7 @@ Section ext_hnext.
 
   (** o2 an interface end of the composite. *)
   Lemma ext_hnextA : ech o2 ∉ C → D = ∅ →
-    fle hb1.2.2.1 hb1.2.2.2 → fle hb1.2.2.2 N →
+    fle hb1.2.2.1 hb1.2.2.2.1 → tfin N hb1.2.2.2 →
     hnext N C (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) (hforget K Y) Z.
   Proof.
     intros Hn2 ED C1 C2. pose proof Ne as Ne0. destruct B12 as [B1 B2].
@@ -734,11 +734,11 @@ Section links.
     - exfalso. apply (H2C (ech o)); [by apply elem_of_chans_of|done].
     - apply (hc_sub1 _ _ _ _ _ _ _ _ _ Hm). rewrite dom_union_L. apply elem_of_union_r. by apply Hcd.
   Qed.
-  Local Lemma cap12 N : cm = Some N → ∀ o he, (Ξ1 ∪ Ξ2) !! o = Some he → fle he.2.2.1 he.2.2.2.
+  Local Lemma cap12 N : cm = Some N → ∀ o he, (Ξ1 ∪ Ξ2) !! o = Some he → tcap he.2.2.1 he.2.2.2.
   Proof.
     intros Hcm o he E. apply lookup_union_Some_raw in E as [E|[_ E]].
-    - apply (hk_cap (hok1 N Hcm) o he.2). unfold hview. by rewrite lookup_fmap, E.
-    - apply (hk_cap (hok2 N Hcm) o he.2). unfold hview. by rewrite lookup_fmap, E.
+    - destruct (hk_cap (hok1 N Hcm) o he.2) as (_ & ? & ?); [unfold hview; by rewrite lookup_fmap, E|by split].
+    - destruct (hk_cap (hok2 N Hcm) o he.2) as (_ & ? & ?); [unfold hview; by rewrite lookup_fmap, E|by split].
   Qed.
   Local Lemma hokc N : cm = Some N → hok N T qc (hforget K (Ξ1 ∪ Ξ2)).
   Proof. exact (hok_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC N). Qed.

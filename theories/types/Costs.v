@@ -227,6 +227,9 @@ Proof. unfold tlink, lgt. destruct a as [a|], m as [m|]; simpl; lia. Qed.
     finite in the lock-free mode. *)
 Definition tnew {M : Type} (μ : option M) (t1 t2 : tix) : Prop := tpair t1 t2 ∧ tfin μ t1 ∧ tfin μ t2.
 
+Lemma tnew_comm {M : Type} (μ : option M) t t' : tnew μ t t' → tnew μ t' t.
+Proof. intros (? & ? & ?). split_and!; [by apply tpair_comm|done|done]. Qed.
+
 Lemma tfin_none {M : Type} t : tfin (@None M) t.
 Proof. by intros []. Qed.
 
