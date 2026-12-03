@@ -214,7 +214,7 @@ Proof.
     + by apply pfree_ren.
     + intros o e. unfold senv_ren. rewrite lookup_fmap. destruct (Σ !! o) as [e0|] eqn:E; [|done].
       intros [= <-]. simpl. rewrite scontr_ren. exact (HΣc o e0 E).
-    + intros c' Hc'. destruct (Hd c' Hc') as (S & x & m & m' & Hm & HS & H1 & H2).
+    + intros c' Hc'. destruct (Hd c' Hc') as (S & x & m & m' & Hm & Hf1 & Hf2 & HS & H1 & H2).
       exists (sty_ren (cb_f π) S), (pt_ren (cb_f π) x), m, m'. unfold tenv_ren. rewrite !lookup_fmap, H1, H2.
       simpl. rewrite scontr_ren. by rewrite <-dual_ren.
     + by rewrite dom_senv_ren.

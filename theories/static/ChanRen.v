@@ -188,8 +188,8 @@ Section cren.
       + by apply pfree_cren.
       + intros o e He. apply lk_Some in He as (o' & -> & He). exact (HΣc o' e He).
       + intros c' Hc'. apply elem_of_map in Hc' as (c0 & -> & Hc0).
-        destruct (Hd c0 Hc0) as (S & x & m & m' & Hm & HS & H1 & H2).
-        exists S, x, m, m'. split_and!; [done|done| |].
+        destruct (Hd c0 Hc0) as (S & x & m & m' & Hm & Hf1 & Hf2 & HS & H1 & H2).
+        exists S, x, m, m'. split_and!; [done|done|done|done| |].
         * change (EPos (h c0)) with (g (EPos c0)). by rewrite lk.
         * change (ENeg (h c0)) with (g (ENeg c0)). by rewrite lk.
       + intros o Ho. rewrite kdom in Ho. apply elem_of_map in Ho as (o' & -> & Ho). rewrite Hη. by apply Htk.

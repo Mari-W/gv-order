@@ -319,8 +319,8 @@ Proof.
   - by eapply sk_branch.
   - simpl in IHtyped. eapply sk_link; [exact IHtyped|done|done].
   - simpl in IHtyped. eapply sk_spawn. exact IHtyped.
-  - apply sk_new; [by apply lenv_unl_skel|done].
-  - apply sk_new; [by apply lenv_unl_skel|done].
+  - apply sk_new; [by apply lenv_unl_skel|done..].
+  - apply sk_new; [by apply lenv_unl_skel|done..].
   - eapply sk_sub; [exact IHtyped|by eapply tsub_skle|done].
   - rewrite skel_ty_inst in IHtyped. exact IHtyped.
   - rewrite (lskel_insert_ex _ _ _ _ _ _ H), skel_pinst in IHtyped. exact IHtyped.

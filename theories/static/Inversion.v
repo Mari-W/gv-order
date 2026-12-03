@@ -238,7 +238,7 @@ Lemma ptyped_one N η W Σ C0 t T :
     (∀ o e, Σ !! o = Some e → scontr e.1) ∧
     (∀ ch, ch ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
        ΘB !! (ch⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (ch⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) ∧
-    (∀ o, o ∈ dom Σ → fle (η o).2 N) ∧
+    (∀ o, o ∈ dom Σ → tfin N (η o).2) ∧
     typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c ∧
     (sworld_wf W ∧ wok N W).
 Proof.

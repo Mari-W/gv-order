@@ -343,7 +343,7 @@ Lemma d_send W Θ Γ Δ F e S0 x m T S aS mS mS' :
   dftyped W Θ Γ Δ F (ESend e) (TSess S x⁺ aS mS').
 Proof.
   intros Hu Hsc Hb Hh Hub H. dfr.
-  eapply e_send with (T := ty_df T) (m := m) (S := sty_df S);
+  eapply e_send with (T := ty_df T) (m := m) (S := sty_df S) (mS := tinf);
     [by rewrite unfoldS_df, Hu|by apply pscoped_df
     |split; [by rewrite payload_at_df, hbot_df, hbot_payload_at|by rewrite payload_at_df, heads_df]|done| | |].
   - exact H.
@@ -359,7 +359,7 @@ Lemma d_recv W Θ Γ Δ F e S0 x m T S a a' mS mS' :
 Proof.
   intros Hu Hsc Hub H. dfr.
   rewrite <-payload_at_df.
-  eapply e_recv; [by rewrite unfoldS_df, Hu|by apply pscoped_df|done|exact H].
+  eapply e_recv with (mS := tinf); [by rewrite unfoldS_df, Hu|by apply pscoped_df|done|exact H].
 Qed.
 
 Lemma d_close W Θ Γ Δ F e S0 x a mS :
@@ -375,7 +375,7 @@ Lemma d_select W (i : bool) Θ Γ Δ F e S0 x S1 S2 a a' mS mS' :
 Proof.
   intros Hu Hub H. dfr.
   assert (sty_df (if i then S2 else S1) = if i then sty_df S2 else sty_df S1) as -> by (by destruct i).
-  eapply e_select; [by rewrite unfoldS_df, Hu|done|exact H].
+  eapply e_select with (mS := tinf); [by rewrite unfoldS_df, Hu|done|exact H].
 Qed.
 
 Lemma d_branch W Θ Γ Δ F e S0 x S1 S2 a a1 a2 mS m1 m2 :
@@ -383,7 +383,7 @@ Lemma d_branch W Θ Γ Δ F e S0 x S1 S2 a a1 a2 mS m1 m2 :
   ub_below_s W Γ (Some x) F →
   dftyped W Θ Γ Δ F e (TSess S0 x a mS) →
   dftyped W Θ Γ Δ F (EBra e) (TSum (TSess S1 (bra_pt x false) a1 m1) (TSess S2 (bra_pt x true) a2 m2)).
-Proof. intros Hu Hub H. dfr. eapply e_branch; [by rewrite unfoldS_df, Hu|done|exact H]. Qed.
+Proof. intros Hu Hub H. dfr. eapply e_branch with (mS := tinf); [by rewrite unfoldS_df, Hu|done|exact H]. Qed.
 
 Lemma d_link W Θ Γ Δ F e S x a1 a2 m1 m2 :
   dftyped W Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) →
@@ -417,7 +417,7 @@ Lemma d_new_acyc W Γ Δ F C S a1 a2 m1 m2 :
   lenv_unl Δ → acyc_new W Γ C → scontr S →
   dftyped W ∅ Γ Δ F ENew
     (TEx LBot 1 C (TProd (TSess S (pvar 0) a1 m1) (TSess (dual S) (pvar 0)‾ a2 m2))).
-Proof. intros HΔ HC HS. dfr. rewrite sty_df_dual. eapply e_new; [by apply lenv_unl_df|done|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
+Proof. intros HΔ HC HS. dfr. rewrite sty_df_dual. eapply e_new with (m1 := tinf) (m2 := tinf); [by apply lenv_unl_df|done|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
 
 (** (gen-new) suffices, through Lemma C ([gen_new_acyc]). *)
 Lemma d_new W Γ Δ F C S a1 a2 m1 m2 :
@@ -429,7 +429,7 @@ Proof. intros HΔ HC HS. apply d_new_acyc; [done|by apply gen_new_acyc|done]. Qe
 Lemma d_new_fld W Γ Δ F x κ S a1 a2 m1 m2 :
   lenv_unl Δ → scontr S →
   dftyped W ∅ Γ Δ F ENew (TProd (TSess S (x·κ) a1 m1) (TSess (dual S) (x·κ)‾ a2 m2)).
-Proof. intros HΔ HS. dfr. rewrite sty_df_dual. eapply e_new_fld; [by apply lenv_unl_df|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
+Proof. intros HΔ HS. dfr. rewrite sty_df_dual. eapply e_new_fld with (m1 := tinf) (m2 := tinf); [by apply lenv_unl_df|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
 
 Lemma d_conv W Θ Γ Δ F e T T' :
   tsub W Γ (ty_df T) (ty_df T') → (tcontr T → tcontr T') →
@@ -564,7 +564,7 @@ Proof.
     + rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
     eapply d_open; [by rewrite lenv_df_lookup, H|by rewrite unlimited_df|done|exact IHtyped].
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** Conservativity in one statement: a DF derivation exists iff a
