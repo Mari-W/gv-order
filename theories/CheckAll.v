@@ -23,6 +23,7 @@ From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
+From GV Require Import static.Embed.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -45,6 +46,9 @@ Print Assumptions d_conv.
 Print Assumptions dftyped_typed.
 Print Assumptions typed_dftyped.
 Print Assumptions conservative.
+(** static/Embed.v *)
+Print Assumptions ntyped_typed.
+Print Assumptions nptyped_ptyped.
 (** static/Constants.v *)
 Print Assumptions k_send_df.
 Print Assumptions k_recv_df.
