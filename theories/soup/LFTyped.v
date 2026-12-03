@@ -1,7 +1,7 @@
 (** * The lock-free judgment Σ ⊩^η _ W p : T and its soundness (stage S9,
       proposal §2.12, A.3)
 
-      lf_fundamental   : Σ ⊩^η _ W p : T → lf_sems η W Σ p T
+      lf_fundamental   : Σ ⊩^η _ W erase q : T → lf_sems η W Σ q T
       lf_soundness     : ∅ ⊩^η _ W p : T → lock_free p
       lf_soundness_run : with excluded middle and dependent choice, also
                        a maximal weakly fair run starts from p
@@ -27,25 +27,37 @@ Notation "Σ ⊩^ η '_' W p : T" := (ptyped (Some tt) η W Σ p T)
 
 (** ** The fundamental theorem and lock freedom
 
-    A process typed at W has the soup at every ranked world that models
-    W ([lf_fundamental]). One induction on the derivation. P-Term holds
-    by [lf_p_term], P-Connect by [lf_p_connect] at the join. *)
-Theorem lf_fundamental (EM : excluded_middle) η W Σ p T : Σ ⊩^η _ W p : T → lf_sems η W Σ p T.
+    Every naming q of the threads of a process typed at W is in the
+    relation at every ranked world that models W ([lf_fundamental]). One
+    induction on the derivation. P-Term holds by [lf_p_term] at the name
+    of the thread, P-Connect by [lf_p_connect] at the join, the names of
+    q split along the two components ([soup_split]). *)
+Lemma lf_fundamental_names (EM : excluded_middle) η W Σ p T :
+  Σ ⊩^η _ W p : T → ∀ q, erase q = p → lf_sems η W Σ q T.
 Proof.
   induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd Htk Ht [Hw _]
-                 |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 Hts _].
-  - eapply (lf_p_term EM W'); [exact Hw|done|exact Hpf|done|done|exact Htk| |exact Ht].
+                 |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 Hts _];
+    intros [C M] Hq; unfold erase in Hq; simpl in Hq; injection Hq as -> HM.
+  - destruct (soup_one_inv M t HM) as [i ->].
+    eapply (lf_p_term EM W'); [exact Hw|done|exact Hpf|done|done|exact Htk| |exact Ht].
     intros ch Hch. destruct (Hd ch Hch) as (S & x & m & m' & Hp1 & Hf1 & Hf2 & _ & H1 & H2).
     exists S, x, m, m'. exact (conj (conj Hp1 (conj Hf1 Hf2)) (conj H1 H2)).
-  - pose proof (ptyped_pfree _ _ _ _ _ _ Hty1) as F1.
-    exact (lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' IH1 IH2 Hts (pfree_union_r _ _ F1) H12 H1C H2C HC HC1 HC2).
+  - destruct (soup_split M E1 E2 HM) as (M1 & M2 & -> & Hd & HM1 & HM2).
+    pose proof (ptyped_pfree _ _ _ _ _ _ Hty1) as F1.
+    exact (lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T'
+             (IH1 (C1, M1) ltac:(by unfold erase; simpl; rewrite HM1)) (IH2 (C2, M2) ltac:(by unfold erase; simpl; rewrite HM2))
+             Hd Hts (pfree_union_r _ _ F1) H12 H1C H2C HC HC1 HC2).
 Qed.
+
+Theorem lf_fundamental (EM : excluded_middle) η W Σ q T : Σ ⊩^η _ W erase q : T → lf_sems η W Σ q T.
+Proof. intros Hty. exact (lf_fundamental_names EM η W Σ _ T Hty q eq_refl). Qed.
 
 Theorem lf_soundness η W p T :
   excluded_middle → functional_choice → ptyped (Some tt) η W ∅ p T → lock_free p.
 Proof.
   intros EM FC Hty. destruct (ptyped_wf _ _ _ _ _ _ Hty) as [Hwf HW].
-  exact (lf_sems_adequacy EM FC η W p T Hwf HW (lf_fundamental EM η W ∅ p T Hty)).
+  destruct (erase_surj p) as [q <-].
+  exact (lf_sems_adequacy EM FC η W q T Hwf HW (lf_fundamental EM η W ∅ q T Hty)).
 Qed.
 
 (** ** Soundness with a run, and Padovani-style lock freedom

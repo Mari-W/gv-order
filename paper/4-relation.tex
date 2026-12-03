@@ -331,7 +331,7 @@ The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\
 \begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{lf_semx} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \forall \ix.\ \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
+  \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
 \]
 The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the interface of $\Xi$ is $\senv^{\top}$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
 \end{definition}

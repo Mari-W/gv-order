@@ -2,8 +2,9 @@
 
     A thread t in E at every level over Σ ∪ Θ_B, Σ the interface with the
     tickets of η and Θ_B both ends of each restricted channel of C0 at its
-    tickets, is in P_Ξ at the configuration (C0, {0 ↦ t}) and the held
-    ends of thread 0, whose interface is Σ's ([pm_term_lf]). The premises
+    tickets, is in P_Ξ at the configuration (C0, {i ↦ t}) for every
+    thread name i, with the held ends of thread i, whose interface is
+    Σ's ([pm_term_lf]). The premises
     are those of [lf_soup_term] (soup/LFCompose.v) and [pfree Σ]. *)
 
 From GV Require Export compat.PTermLF4.
@@ -81,19 +82,18 @@ Section term.
 End term.
 
 (** P-Term at mode [Some N] (design §1.11): the premises of the soup's
-    P-Term and [pfree Σ] give a configuration and held ends whose
-    interface is Σ with the tickets of η, in P_Ξ at every level. *)
+    P-Term and [pfree Σ] give, for the thread at any name i, held ends
+    whose interface is Σ with the tickets of η, in P_Ξ at every level. *)
 Theorem pm_term_lf η R Σ ΘB C0 t T :
   tfree T → pfree Σ → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
   (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
   (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
   (∀ n, Em live (Some (Some tt)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
-  ∃ q Ξ, erase q = (C0, {[+ t +]}) ∧ hifc q.1 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some tt)) n R Ξ T q.
+  ∀ i, ∃ Ξ, hifc C0 Ξ = tkmenv (tenv_ofk η Σ) ∧ ∀ n, Pm live (Some (Some tt)) n R Ξ T (C0, {[i := t]}).
 Proof.
-  intros HT Hf HB HΣ Htk Hd He.
-  exists (C0, {[0 := t]}), (hforget C0 (tag 0 (tkmenv (tenv_ofk η Σ ∪ ΘB)))). split_and!.
-  - apply erase_one.
+  intros HT Hf HB HΣ Htk Hd He i.
+  exists (hforget C0 (tag i (tkmenv (tenv_ofk η Σ ∪ ΘB)))). split.
   - by eapply lf_ifc.
-  - intros n. apply (sem_pm_term_lf live n R _ T t 0 C0 HT); [by eapply lf_pth|exact (He n)].
+  - intros n. apply (sem_pm_term_lf live n R _ T t i C0 HT); [by eapply lf_pth|exact (He n)].
 Qed.

@@ -112,7 +112,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation also reads the names of the threads, and the lock-free judgment chooses them (\\`lf_semx\\`, \\`erase\\`). In both instances and the steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
+   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation and the lock-free judgment read $P$ with the names of its threads (\\`lf_semx\\`). The lock-free fundamental theorem holds at each naming of the threads of a typed process (\\`lf_fundamental\\`). In both instances and the steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
    "appliesTo": {
     "keys": [
      "prop.df",
@@ -2996,11 +2996,11 @@
     {
      "id": "sj-all",
      "title": "Semantic judgments",
-     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\kappa]}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G[\\kappa]^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E[\\kappa]^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\kappa]^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash[\\kappa]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\kappa]_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P[\\kappa]^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'} \\Rightarrow \\sym{sp.exists-before-forall}{\\exists \\sym{p.xi}{\\Xi}.\\ \\Xi \\setminus C = \\Sigma^{\\top} \\land \\forall \\beta.\\ P \\in \\sym{th.Prel}{P^{W'}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\kappa]}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G[\\kappa]^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E[\\kappa]^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\kappa]^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash[\\kappa]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\kappa]_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P[\\kappa]^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\sym{p.xi}{\\Xi}.\\ \\Xi \\setminus C = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{P^{W'}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
      "variants": {
       "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in G^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{E^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash u \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{P^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
      },
-     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. Each finite set $Y$ of points above $u$ in $W$ stands for the part ${\\vartriangle}u$ of the future $F$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It chooses names for the threads of $P$ and [[p-held|held ends]] $\\Xi$ once, and reads $P$ in the lock-free [[p-rel|process relation]] at each index. The interface of $\\Xi$ is $\\Sigma^{\\top}$, which puts the credit of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
+     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. Each finite set $Y$ of points above $u$ in $W$ stands for the part ${\\vartriangle}u$ of the future $F$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index, with [[p-held|held ends]] $\\Xi$ chosen at that index. The interface of $\\Xi$ is $\\Sigma^{\\top}$, which puts the credit of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
      "why": "The fundamental theorems conclude the semantic judgments, and adequacy takes a semantic judgment as its premise. The judgment at a world is what makes a component reusable. It holds at each consistent extension of the world, so a component composed with another is read at an extension of the join.",
      "source": [
       {
@@ -15255,7 +15255,7 @@
   },
   "sp.lfsem": {
    "title": "$\\Sigma \\Vvdash_W P : T$",
-   "meaning": "$\\forall W' \\sqsupseteq W.\\ \\mathsf{ranked}\\,W' \\Rightarrow \\exists \\Xi.\\ \\Xi \\setminus C = \\Sigma^{\\top} \\land \\forall \\beta.\\ P \\in P^{W'}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket$, at each ranked extension $W'$ of the world $W$ and each ordinal index $\\beta$, where $\\Sigma^{\\top}$ puts the credit of each end of $\\Sigma$ at its tickets.",
+   "meaning": "$\\forall W' \\sqsupseteq W.\\ \\mathsf{ranked}\\,W' \\Rightarrow \\forall \\beta.\\ \\exists \\Xi.\\ \\Xi \\setminus C = \\Sigma^{\\top} \\land P \\in P^{W'}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket$, at each ranked extension $W'$ of the world $W$ and each ordinal index $\\beta$, where $\\Sigma^{\\top}$ puts the credit of each end of $\\Sigma$ at its tickets.",
    "why": "The process relation of the lock-free instance with its held ends suffices, and its clauses give lock freedom at a closed process.",
    "breaks": "Nothing. It is a definition.",
    "example": "The lock-free fundamental theorem concludes this judgment.",
@@ -15290,22 +15290,21 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "\\`lf_sems\\` reads \\`lf_semx\\` at each ranked Rocq world that models $W$. \\`lf_semx\\` chooses a configuration with thread names whose erasure is $P$. Its held ends have the interface \\`tkmenv (tenv_ofk η Σ)\\` at the tickets and bounds of \\`η\\`, which the map writes $\\Sigma^{\\top}$.",
+     "reason": "\\`lf_sems\\` reads \\`lf_semx\\` at each ranked Rocq world that models $W$. The held ends of \\`lf_semx\\` have the interface \\`tkmenv (tenv_ofk η Σ)\\` at the tickets and bounds of \\`η\\`, which the map writes $\\Sigma^{\\top}$.",
      "names": [
       "lf_sems",
       "lf_semx",
-      "erase",
       "hifc"
      ]
     }
    ]
   },
-  "sp.exists-before-forall": {
-   "title": "$\\exists \\Xi$ before $\\forall \\beta$",
-   "meaning": "The names of the threads and the held ends $\\Xi$ are chosen once, before the ordinal index $\\beta$. The creation of a channel chooses its position, facts and tickets inside O-New and in the update of the held ends.",
-   "why": "P-Term and P-Connect build one $\\Xi$ for the indices. Along a run, lock-free adequacy picks the held ends of the successor at each index with the existential property, proved from excluded middle and choice.",
+  "sp.forall-before-exists": {
+   "title": "$\\forall \\beta$ before $\\exists \\Xi$",
+   "meaning": "The held ends $\\Xi$ are chosen at each ordinal index $\\beta$, for the threads of $P$ at their names. The creation of a channel chooses its position, facts and tickets inside O-New and in the update of the held ends.",
+   "why": "P-Term builds one $\\Xi$ for the indices. P-Connect takes the held ends of each component at the index above, where they give the facts it needs. Lock-free adequacy fixes one $\\Xi$ for the indices with the existential property, proved from excluded middle and choice, and picks the held ends of each successor along a run the same way.",
    "breaks": "At the finite indices alone the existential property fails for an infinite space of choices, the example $\\exists n.\\ \\triangleright^{n}\\bot$ of transfinite step indexing.",
-   "signature": "\\exists \\Xi.\\ \\forall \\beta.\\ \\ldots",
+   "signature": "\\forall \\beta.\\ \\exists \\Xi.\\ \\ldots",
    "args": [
     {
      "name": "\\beta",
@@ -15320,7 +15319,8 @@
     {
      "file": "soup/LFCompose.v",
      "names": [
-      "lf_semx"
+      "lf_semx",
+      "lf_semx_uniform"
      ]
     },
     {
@@ -17428,7 +17428,7 @@
   "proc.same": {
    "title": "$P \\sim P'$",
    "meaning": "$P \\sim P'$ holds when $P$ and $P'$ have the same restricted channels and a bijection $\\pi$ of thread names maps the threads of $P$ to those of $P'$.",
-   "why": "Process typing, the process relation and deadlock freedom read only the terms of the threads.\\inmode{lf}{ The lock-free judgment chooses the names of the threads at each index.}",
+   "why": "Process typing, the process relation and deadlock freedom read only the terms of the threads.\\inmode{lf}{ The lock-free judgment reads the names of the threads, and the lock-free fundamental theorem holds at each naming of the threads of a typed process.}",
    "breaks": "Nothing. It is a definition.",
    "example": "$(\\{c\\}, \\{0 \\mapsto e,\\ 1 \\mapsto f\\}) \\sim (\\{c\\}, \\{1 \\mapsto e,\\ 0 \\mapsto f\\})$.",
    "signature": "P \\sim P' \\iff C = C' \\land \\exists \\pi.\\ \\forall t.\\ E(t) = E'(\\pi(t))",
