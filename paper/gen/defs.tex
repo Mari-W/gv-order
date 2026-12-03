@@ -721,7 +721,7 @@ P = (C, E),\ P' = (C', E'),\ {\senv} = \Xi \setminus C,\ {\senv}' = \Xi_0 \setmi
 \quad (\forall o.\ o \in \mathrm{dom}\,{\senv}_e \iff \overline{o} \in \mathrm{dom}\,{\cTheta}_e \land o \notin \mathrm{dom}\,{\cTheta}_e) \land {} \\
 \quad (\forall o.\ {\cTheta}_e(o) = {\color{cTy}S}_y \Rightarrow \exists {\color{cTy}S}'.\ ({\senv}_e \cup {\cTheta}_e)(\overline{o}) = {{\color{cTy}S}'}_{\overline{y}} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}') \\
 \mathsf{matches}_{\lfadd{N}}\,{\senv}\,{\cTheta}_2 \iff (\forall o \in \mathrm{dom}\,{\cTheta}_2.\ o \notin \mathrm{dom}\,{\senv}) \land \forall o.\ {\cTheta}_2(o) = {\color{cTy}S}_y^{\lfadd{a,m}} \Rightarrow \lfadd{a \leq m \leq N \land {}} \\
-\quad (({\senv} \cup {\cTheta}_2)(\overline{o}) = {{\color{cTy}S}'}_{y'}^{\lfadd{a',m'}} \Rightarrow y' = \overline{y} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land \overline{{\color{cTy}S}} \mathrel{\lesssim} {\color{cTy}S}' \land m + m' \leq N}) \\
+\quad (({\senv} \cup {\cTheta}_2)(\overline{o}) = {{\color{cTy}S}'}_{y'}^{\lfadd{a',m'}} \Rightarrow y' = \overline{y} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land ((\overline{{\color{cTy}S}} \mathrel{\lesssim} {\color{cTy}S}' \land m + m' \leq N) \lor (\neg\,\mathsf{live}\,{\color{cTy}S}_y \land \neg\,\mathsf{live}\,{{\color{cTy}S}'}_{y'}))}) \\
 \mathsf{closed}\,{\senv}\,{\cTheta}_2 = \mathsf{chan}[\{o \in \mathrm{dom}\,{\cTheta}_2 \mid \overline{o} \in \mathrm{dom}\,{\senv} \cup \mathrm{dom}\,{\cTheta}_2\}]
 \end{array}\end{array}}%
 \expandafter\gdef\csname map@blockdf@p-obls\endcsname{\begin{array}{c}\begin{array}{c}
@@ -753,7 +753,7 @@ P = (C, E),\ P' = (C', E'),\ {\senv} = \Xi \setminus C,\ {\senv}' = \Xi_0 \setmi
 \quad (\forall o.\ o \in \mathrm{dom}\,{\senv}_e \iff \overline{o} \in \mathrm{dom}\,{\cTheta}_e \land o \notin \mathrm{dom}\,{\cTheta}_e) \land {} \\
 \quad (\forall o.\ {\cTheta}_e(o) = {\color{cTy}S}_y \Rightarrow \exists {\color{cTy}S}'.\ ({\senv}_e \cup {\cTheta}_e)(\overline{o}) = {{\color{cTy}S}'}_{\overline{y}} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}') \\
 \mathsf{matches}_{\lfadd{N}}\,{\senv}\,{\cTheta}_2 \iff (\forall o \in \mathrm{dom}\,{\cTheta}_2.\ o \notin \mathrm{dom}\,{\senv}) \land \forall o.\ {\cTheta}_2(o) = {\color{cTy}S}_y^{\lfadd{a,m}} \Rightarrow \lfadd{a \leq m \leq N \land {}} \\
-\quad (({\senv} \cup {\cTheta}_2)(\overline{o}) = {{\color{cTy}S}'}_{y'}^{\lfadd{a',m'}} \Rightarrow y' = \overline{y} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land \overline{{\color{cTy}S}} \mathrel{\lesssim} {\color{cTy}S}' \land m + m' \leq N}) \\
+\quad (({\senv} \cup {\cTheta}_2)(\overline{o}) = {{\color{cTy}S}'}_{y'}^{\lfadd{a',m'}} \Rightarrow y' = \overline{y} \land {\mathsf{sdual}}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land ((\overline{{\color{cTy}S}} \mathrel{\lesssim} {\color{cTy}S}' \land m + m' \leq N) \lor (\neg\,\mathsf{live}\,{\color{cTy}S}_y \land \neg\,\mathsf{live}\,{{\color{cTy}S}'}_{y'}))}) \\
 \mathsf{closed}\,{\senv}\,{\cTheta}_2 = \mathsf{chan}[\{o \in \mathrm{dom}\,{\cTheta}_2 \mid \overline{o} \in \mathrm{dom}\,{\senv} \cup \mathrm{dom}\,{\cTheta}_2\}]
 \end{array}\end{array}}%
 \expandafter\gdef\csname map@rule@Q-Tau\endcsname{\dfrac{\begin{array}{c}\lfadd{\Xi \longrightarrow_{\tau} \Xi'\quad }\exists W' \mathrel{\sqsupseteq} W.\ P'\ \mathsf{at}_{\kappa(\tau),\, W'}\ \Xi\lfadd{'}\end{array}}{\mathsf{Pobl}_{\tau}(P')}\;\textsf{Q-Tau}}%
@@ -829,55 +829,52 @@ a receive & each value in $V$ & each value in $V$ of the same instance \\
 \mathsf{chan}(o) \in K \land \Xi(o) = t{:}\,{\color{cTy}S}_x^{a,m} \Rightarrow (\mathsf{live}\,{\color{cTy}S}_x \Rightarrow {\mathsf{forget}_K(\Xi)(o) = t{:}\,x^{a,m}}) \land (\neg\,\mathsf{live}\,{\color{cTy}S}_x \Rightarrow o \notin \mathrm{dom}\,\mathsf{forget}_K(\Xi))
 \end{array}}%
 \expandafter\gdef\csname map@block@p-next\endcsname{\begin{array}{l}
-\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}_N(\Xi_0, \Xi')} \\
+\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}(\Xi_0, \Xi')} \\
 (\tau = t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = \varnothing) \land (\tau \neq t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = C') \\
-\mathsf{ghost}^{K}_N(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
-\mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \notin \mathrm{dom}\,\Xi_0 \land {} \\
-\quad {\exists t, s, x, a, m, a', m'.\ \Xi_a(o) = t{:}\,x^{a,m} \land \Xi_a(\overline{o}) = s{:}\,\overline{x}^{a',m'} \land a \leq m \leq N \land m + m' \leq N} \\[1.5ex]
+\mathsf{ghost}^{K}(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
+\mathsf{acq}^{K}(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0 \\[1.5ex]
 \Xi \rightharpoonup_{t:\beta} \Xi \qquad {\Xi \rightharpoonup_{t:\kw{force}} \Xi_0 \iff {\Xi_0 \leq \Xi -_{t} 1}} \qquad {\Xi \uplus {t{:}\,{\cTheta}} \rightharpoonup_{t:\kw{spawn}\,s} \Xi \uplus {s{:}\,{\cTheta}}} \\
-m_1 + m_2 \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
+\Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
 \Xi = \Xi_r \uplus t{:}\,{\cTheta} \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}w}) \cap \mathrm{dom}\,\Xi \land (\forall o' \in \mathsf{fends}({\color{cTm}w}) \setminus \mathrm{dom}\,\Xi.\ \mathsf{chan}(o') \in C) \land {} \\
 \quad {\Xi_1 \leq \Xi_r -_{t} 1 \land {\Xi_2 \leq \Xi_1 -_{s} 1} \land {{\cTheta}' \leq {\cTheta} - 1} \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{send}\,o\,{\color{cTm}w}} \Xi_2 \uplus s{:}\,{\cTheta}' \uplus \{o \mapsto t{:}\,{x^{+}}^{m,m},\ \overline{o} \mapsto s{:}\,{y^{+}}^{m',m'}\}} \\
 \Xi = \Xi_r \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \Xi_1 \leq \Xi_r -_{t} 1 \land \Xi_2 \leq \Xi_1 -_{s} 1 \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{close}\,o} \Xi_2 \land {} \\
 \quad {\Xi \rightharpoonup_{t \to s:\kw{select}_i\,o} \Xi_2 \uplus \{o \mapsto t{:}\,{\overline{x\cdot\kappa_i}}^{m,m},\ \overline{o} \mapsto s{:}\,{y\cdot\kappa_i}^{m',m'}\}} \\[1.5ex]
 \Xi(o_1) = t{:}\,x^{a_1,m_1} \land \Xi(o_2) = t{:}\,\eta_{\overline{x}}^{a_2,m_2} \land \Xi(\overline{o_1}) = s{:}\,\overline{x}^{a,m} \land a_1 + m_2 > N \land a_2 + m_1 > N \land \eta_{\overline{x}} \mathrel{\lesssim} \eta'_{\overline{x}} \\
 \quad {{} \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} (\Xi \setminus \{o_1, \overline{o_1}, o_2\}) \uplus \{o_2 \mapsto s{:}\,{\eta'}^{a,m}_{\overline{x}}\}} \qquad x \lesssim x \qquad {\color{cTy}S}_x \lesssim {\color{cTy}S}'_x \iff {\color{cTy}S} \lesssim {\color{cTy}S}' \\
-o_1 \notin \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_2, \overline{o_2}\} \qquad {o_1 \in \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \land o_2 \notin \mathrm{dom}\,\Xi \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}\}} \\
-o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \land a' \leq m' \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
+\{o_1, o_2\} \not\subseteq \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}, o_2, \overline{o_2}\} \\
+o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@p-next\endcsname{\begin{array}{l}
-\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}_N(\Xi_0, \Xi')} \\
+\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}(\Xi_0, \Xi')} \\
 (\tau = t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = \varnothing) \land (\tau \neq t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = C') \\
-\mathsf{ghost}^{K}_N(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
-\mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \notin \mathrm{dom}\,\Xi_0 \land {} \\
-\quad {\exists t, s, x, a, m, a', m'.\ \Xi_a(o) = t{:}\,x^{a,m} \land \Xi_a(\overline{o}) = s{:}\,\overline{x}^{a',m'} \land a \leq m \leq N \land m + m' \leq N} \\[1.5ex]
+\mathsf{ghost}^{K}(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
+\mathsf{acq}^{K}(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0 \\[1.5ex]
 \Xi \rightharpoonup_{t:\beta} \Xi \qquad {\Xi \rightharpoonup_{t:\kw{force}} \Xi_0 \iff {\Xi_0 \leq \Xi -_{t} 1}} \qquad {\Xi \uplus {t{:}\,{\cTheta}} \rightharpoonup_{t:\kw{spawn}\,s} \Xi \uplus {s{:}\,{\cTheta}}} \\
-m_1 + m_2 \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
+\Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
 \Xi = \Xi_r \uplus t{:}\,{\cTheta} \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}w}) \cap \mathrm{dom}\,\Xi \land (\forall o' \in \mathsf{fends}({\color{cTm}w}) \setminus \mathrm{dom}\,\Xi.\ \mathsf{chan}(o') \in C) \land {} \\
 \quad {\Xi_1 \leq \Xi_r -_{t} 1 \land {\Xi_2 \leq \Xi_1 -_{s} 1} \land {{\cTheta}' \leq {\cTheta} - 1} \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{send}\,o\,{\color{cTm}w}} \Xi_2 \uplus s{:}\,{\cTheta}' \uplus \{o \mapsto t{:}\,{x^{+}}^{m,m},\ \overline{o} \mapsto s{:}\,{y^{+}}^{m',m'}\}} \\
 \Xi = \Xi_r \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \Xi_1 \leq \Xi_r -_{t} 1 \land \Xi_2 \leq \Xi_1 -_{s} 1 \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{close}\,o} \Xi_2 \land {} \\
 \quad {\Xi \rightharpoonup_{t \to s:\kw{select}_i\,o} \Xi_2 \uplus \{o \mapsto t{:}\,{\overline{x\cdot\kappa_i}}^{m,m},\ \overline{o} \mapsto s{:}\,{y\cdot\kappa_i}^{m',m'}\}} \\[1.5ex]
 \Xi(o_1) = t{:}\,x^{a_1,m_1} \land \Xi(o_2) = t{:}\,\eta_{\overline{x}}^{a_2,m_2} \land \Xi(\overline{o_1}) = s{:}\,\overline{x}^{a,m} \land a_1 + m_2 > N \land a_2 + m_1 > N \land \eta_{\overline{x}} \mathrel{\lesssim} \eta'_{\overline{x}} \\
 \quad {{} \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} (\Xi \setminus \{o_1, \overline{o_1}, o_2\}) \uplus \{o_2 \mapsto s{:}\,{\eta'}^{a,m}_{\overline{x}}\}} \qquad x \lesssim x \qquad {\color{cTy}S}_x \lesssim {\color{cTy}S}'_x \iff {\color{cTy}S} \lesssim {\color{cTy}S}' \\
-o_1 \notin \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_2, \overline{o_2}\} \qquad {o_1 \in \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \land o_2 \notin \mathrm{dom}\,\Xi \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}\}} \\
-o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \land a' \leq m' \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
+\{o_1, o_2\} \not\subseteq \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}, o_2, \overline{o_2}\} \\
+o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@p-next\endcsname{\begin{array}{l}
-\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}_N(\Xi_0, \Xi')} \\
+\Xi \longrightarrow_{\tau} \Xi' \iff \exists \Xi_0.\ \Xi \mathrel{\rightharpoonup_{\tau}} \Xi_0 \land {\mathsf{ghost}^{K}(\Xi_0, \Xi')} \\
 (\tau = t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = \varnothing) \land (\tau \neq t{:}\,\kw{link}\,o_1\,o_2 \Rightarrow K = C') \\
-\mathsf{ghost}^{K}_N(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
-\mathsf{acq}^{K}_N(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \notin \mathrm{dom}\,\Xi_0 \land {} \\
-\quad {\exists t, s, x, a, m, a', m'.\ \Xi_a(o) = t{:}\,x^{a,m} \land \Xi_a(\overline{o}) = s{:}\,\overline{x}^{a',m'} \land a \leq m \leq N \land m + m' \leq N} \\[1.5ex]
+\mathsf{ghost}^{K}(\Xi_0, \Xi') \iff \exists \Xi_a, R.\ \mathsf{acq}^{K}(\Xi_0, \Xi_a) \land R \subseteq K \land \Xi' = \Xi_a \setminus \{o \mid \mathsf{chan}(o) \in R\} \\
+\mathsf{acq}^{K}(\Xi_0, \Xi_a) \iff \Xi_0 \subseteq \Xi_a \land \forall o \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0.\ \mathsf{chan}(o) \in K \land \overline{o} \in \mathrm{dom}\,\Xi_a \setminus \mathrm{dom}\,\Xi_0 \\[1.5ex]
 \Xi \rightharpoonup_{t:\beta} \Xi \qquad {\Xi \rightharpoonup_{t:\kw{force}} \Xi_0 \iff {\Xi_0 \leq \Xi -_{t} 1}} \qquad {\Xi \uplus {t{:}\,{\cTheta}} \rightharpoonup_{t:\kw{spawn}\,s} \Xi \uplus {s{:}\,{\cTheta}}} \\
-m_1 + m_2 \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
+\Xi \rightharpoonup_{t:\kw{new}\,c} \Xi \uplus t{:}\,\{c^{+} : \pi^{m_1,m_1},\ c^{-} : \overline{\pi}^{m_2,m_2}\} \\[1.5ex]
 \Xi = \Xi_r \uplus t{:}\,{\cTheta} \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}w}) \cap \mathrm{dom}\,\Xi \land (\forall o' \in \mathsf{fends}({\color{cTm}w}) \setminus \mathrm{dom}\,\Xi.\ \mathsf{chan}(o') \in C) \land {} \\
 \quad {\Xi_1 \leq \Xi_r -_{t} 1 \land {\Xi_2 \leq \Xi_1 -_{s} 1} \land {{\cTheta}' \leq {\cTheta} - 1} \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{send}\,o\,{\color{cTm}w}} \Xi_2 \uplus s{:}\,{\cTheta}' \uplus \{o \mapsto t{:}\,{x^{+}}^{m,m},\ \overline{o} \mapsto s{:}\,{y^{+}}^{m',m'}\}} \\
 \Xi = \Xi_r \uplus \{o \mapsto t{:}\,x^{a,m},\ \overline{o} \mapsto s{:}\,y^{a',m'}\} \land \Xi_1 \leq \Xi_r -_{t} 1 \land \Xi_2 \leq \Xi_1 -_{s} 1 \Rightarrow \Xi \rightharpoonup_{t \to s:\kw{close}\,o} \Xi_2 \land {} \\
 \quad {\Xi \rightharpoonup_{t \to s:\kw{select}_i\,o} \Xi_2 \uplus \{o \mapsto t{:}\,{\overline{x\cdot\kappa_i}}^{m,m},\ \overline{o} \mapsto s{:}\,{y\cdot\kappa_i}^{m',m'}\}} \\[1.5ex]
 \Xi(o_1) = t{:}\,x^{a_1,m_1} \land \Xi(o_2) = t{:}\,\eta_{\overline{x}}^{a_2,m_2} \land \Xi(\overline{o_1}) = s{:}\,\overline{x}^{a,m} \land a_1 + m_2 > N \land a_2 + m_1 > N \land \eta_{\overline{x}} \mathrel{\lesssim} \eta'_{\overline{x}} \\
 \quad {{} \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} (\Xi \setminus \{o_1, \overline{o_1}, o_2\}) \uplus \{o_2 \mapsto s{:}\,{\eta'}^{a,m}_{\overline{x}}\}} \qquad x \lesssim x \qquad {\color{cTy}S}_x \lesssim {\color{cTy}S}'_x \iff {\color{cTy}S} \lesssim {\color{cTy}S}' \\
-o_1 \notin \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_2, \overline{o_2}\} \qquad {o_1 \in \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \land o_2 \notin \mathrm{dom}\,\Xi \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}\}} \\
-o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \land a' \leq m' \leq N \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
+\{o_1, o_2\} \not\subseteq \mathrm{dom}\,\Xi \land \mathsf{chan}(o_2) \in C \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi \setminus \{o_1, \overline{o_1}, o_2, \overline{o_2}\} \\
+o_1 \notin \mathrm{dom}\,\Xi \land \Xi(o_2) = s{:}\,{\color{cTy}S}_y^{a,m} \land \neg\,\mathsf{live}\,{\color{cTy}S}_y \land {\color{cTy}S} \lesssim {\color{cTy}S}' \Rightarrow \Xi \rightharpoonup_{t:\kw{link}\,o_1\,o_2} \Xi[o_2 \mapsto s'{:}\,{{\color{cTy}S}'}^{a',m'}_y]
 \end{array}}%
 \expandafter\gdef\csname map@block@sj-all\endcsname{\begin{array}{c}\begin{array}{l}
 {\lenv} \mathrel{\vDash[\kappa]}^{X}_W {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, W' \mathrel{\sqsupseteq} W, {\cTheta}', \gamma.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
