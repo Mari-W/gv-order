@@ -38,7 +38,7 @@ Qed.
 
 Section tlink.
   Context (N : fuel) (C : gset chan) (i : nat) (Θ : menv) (os : gset cend) (o1 o2 : cend).
-  Context (A1 A2 : sty) (y : point) (a1 m1 a2 m2 : fuel) (en1 : mentry).
+  Context (A1 A2 : sty) (y : point) (a1 : fuel) (m1 : tix) (a2 : fuel) (m2 : tix) (en1 : mentry).
   Context (Hcap : mcap N Θ) (Hdp : mdp N C Θ) (Hne : o1 ≠ o2) (Hc1 : ech o1 ∈ C).
   Context (K1 : Θ !! o1 = Some ((A1, y), (a1, m1))) (K2 : Θ !! o2 = Some ((A2, y‾), (a2, m2))).
   Context (E1 : Θ !! edual o1 = Some en1) (P1 : en1.1.2 = y‾) (Hss : ssub A1 (dual A2)).
@@ -339,7 +339,7 @@ Section lf.
                     (emap (csub o1 o2) e')) as HA'.
           { destruct HA as [B1 B2]. split; intros Hc; [apply HXr; [done|by apply B1]|].
             intros j Hj. apply Em_rename; [done|by apply B2]. }
-          destruct (link_cnt NN Θ o1 o2 o1 o2 _ _ eq_refl Hne' Hne' K1 K2 Hcnt) as (Hss & L12 & L21).
+          destruct (link_cnt Θ o1 o2 o1 o2 _ _ eq_refl Hne' Hne' K1 K2 Hcnt) as (Hss & L12 & L21).
           simpl in Hss, L12, L21.
           destruct (sth_both _ _ _ _ o1 Hs Hc1) as [_ D1']. rewrite dom_mproj in D1'.
           apply elem_of_dom in D1' as [[[S1' x1'] f1'] E1d].
@@ -513,7 +513,7 @@ Section lf.
             -- unfold Θu. destruct (mcap_entry _ _ _ _ Hcap Ho) as (A & B & D).
                apply mcap_insert; [by apply mcap_mtick|done|done|done].
             -- intros k en Hk. pose proof (Hwin k en Hk) as A. pose proof (Htin k en Hk) as B.
-               split_and!; [|done|done]. destruct en as [? [[?|] [?|]]]; simpl in *; try done; by eexists.
+               split_and!; [|done|done]. destruct en as [? [[?|] [[?|] ?]]]; simpl in *; try done; try by eexists; by destruct B.
           * unfold Θu. apply (rcv_mdp NN Θ Ψin C o v Hdp Hc HoΘ Hd HinC (mrecv_ftag _ _ _ _ _ _ _ HinC Hmr)).
             intros c Hc'. apply elem_of_union in Hc' as [?|Hc']; [by left|right].
             unfold ifc_closed in Hc'. apply elem_of_map in Hc' as (k & -> & Hk). apply elem_of_filter in Hk as [_ Hk].
@@ -595,7 +595,7 @@ Section lf.
         + rewrite !hifc_hforget by done. rewrite <-!tag_delete, (iface_sth _ i _ _ _ Hs2), EΣ. done.
         + simpl. apply hnext_off_forget; [intros o' Ho'; simpl in Ho'; apply elem_of_union in Ho' as [->%elem_of_singleton| ->%elem_of_singleton]; done|intros; discriminate|].
           exists o1, o2. split_and!; [done|done| |done].
-          destruct (link_cnt NN Θ o1 o2 o1 o2 _ _ eq_refl Hne Hne L1 L2 Hcnt) as (Hss & L12 & L21).
+          destruct (link_cnt Θ o1 o2 o1 o2 _ _ eq_refl Hne Hne L1 L2 Hcnt) as (Hss & L12 & L21).
           simpl in Hss, L12, L21. exists S1, S2, x, fm1.1, fm1.2, fm2.1, fm2.2.
           rewrite !lookup_tag, L1, L2. destruct fm1, fm2. split_and!; done.
         + rewrite <-!tag_delete. eapply acE; [done| |apply hcup_refl|exact HA].

@@ -34,7 +34,8 @@ Proof.
   induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd Htk Ht [Hw _]
                  |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 Hts _].
   - eapply (lf_p_term EM W'); [exact Hw|done|exact Hpf|done|done|exact Htk| |exact Ht].
-    intros ch Hch. destruct (Hd ch Hch) as (S & x & m & m' & ? & _ & ?). eauto 10.
+    intros ch Hch. destruct (Hd ch Hch) as (S & x & m & m' & Hp1 & Hf1 & Hf2 & _ & H1 & H2).
+    exists S, x, m, m'. exact (conj (conj Hp1 (conj Hf1 Hf2)) (conj H1 H2)).
   - pose proof (ptyped_pfree _ _ _ _ _ _ Hty1) as F1.
     exact (lf_p_connect N η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' IH1 IH2 Hts (pfree_union_r _ _ F1) H12 H1C H2C HC HC1 HC2).
 Qed.

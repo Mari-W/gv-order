@@ -230,7 +230,7 @@ Proof.
 Qed.
 
 (** The counters of a link of two held ends at mode [Some N]. *)
-Lemma link_cnt N (Θ : menv) o1 o2 p1 p2 e1 e2 :
+Lemma link_cnt (Θ : menv) o1 o2 p1 p2 e1 e2 :
   ({[o1]} ∪ {[o2]} : gset cend) = {[p1]} ∪ {[p2]} → p1 ≠ p2 → o1 ≠ o2 →
   Θ !! o1 = Some e1 → Θ !! o2 = Some e2 →
   plink (mpen Θ) ({[p1]} ∪ {[p2]}) ∧ lok (mctr Θ) ({[p1]} ∪ {[p2]}) →
@@ -306,7 +306,7 @@ Proof.
       * by apply (D0 k).
 Qed.
 
-Lemma lok_restr N (Θ Ψ : menv) os : Ψ ⊆ Θ → lok (mctr Θ) os → lok (mctr Ψ) os.
+Lemma lok_restr (Θ Ψ : menv) os : Ψ ⊆ Θ → lok (mctr Θ) os → lok (mctr Ψ) os.
 Proof.
   intros Hs Hl o1 o2 p1 p2 Hos Hne H1 H2. apply (Hl o1 o2 p1 p2 Hos Hne).
   - unfold mctr in *. rewrite lookup_fmap in H1 |- *. destruct (Ψ !! o1) eqn:E; [|done].

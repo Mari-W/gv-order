@@ -85,7 +85,7 @@ Qed.
 Theorem lf_soup_connect N η W Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   lf_semk N η W (Σ1 ∪ ΣC) (C1, E1) T →
   (∀ W', wext W W' → lf_semk N η W' (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit) →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → edual o ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
@@ -128,9 +128,9 @@ Qed.
 
 Theorem lf_soup_term N η W Σ ΘB C0 t T :
   tfree T → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
+  (∀ o, o ∈ dom Σ → tfin (Some N) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
   (∀ n, Em live (Some (Some N)) n W (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
   lf_semk N η W Σ (C0, {[+ t +]}) T.
 Proof.
@@ -155,7 +155,7 @@ Definition lf_sems (N : nat) (η : iann) (W : sworld) (Σ : senv) (p : proc) (T 
   ∀ R, wmodels R W → wranked R → lf_semx N η R Σ p T.
 
 Lemma lookup_tkmenv_ofk η Σ o :
-  tkmenv (tenv_ofk η Σ) !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> Σ !! o.
+  tkmenv (tenv_ofk η Σ) !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> Σ !! o.
 Proof. unfold tkmenv. rewrite lookup_fmap, lookup_tenv_ofk. by destruct (Σ !! o) as [[S x]|]. Qed.
 
 Lemma mproj_tkmenv_ofk η Σ : mproj (tkmenv (tenv_ofk η Σ)) = Σ.
@@ -185,10 +185,10 @@ Section connect.
   Context (HC : q1.1 ## q2.1) (HC1 : q1.1 ## chans_of Σ2 ∪ chans_of ΣC) (HC2 : q2.1 ## chans_of Σ1 ∪ chans_of ΣC).
   Context (HD1 : q1.1 ## chans_of Σ1) (HD2 : q2.1 ## chans_of Σ2).
 
-  Local Lemma ifc1 o : ech o ∉ q1.1 → Relation.hview Ξ1 !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> (Σ1 ∪ ΣC) !! o.
+  Local Lemma ifc1 o : ech o ∉ q1.1 → Relation.hview Ξ1 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ1 ∪ ΣC) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q1.1) by done. rewrite E1. apply lookup_tkmenv_ofk. Qed.
   Local Lemma ifc2 o : ech o ∉ q2.1 →
-    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2, (η o).2))) <$> (Σ2 ∪ senv_dual ΣC) !! o.
+    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ2 ∪ senv_dual ΣC) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q2.1) by done. rewrite E2. apply lookup_tkmenv_ofk. Qed.
 
   Local Lemma dchC o : o ∈ dom (senv_dual ΣC) → ech o ∈ chans_of ΣC.
@@ -223,7 +223,7 @@ Section connect.
       + simpl in I1, I2 |- *. destruct (Σ1 !! o); [done|]. by destruct (Σ2 !! o).
   Qed.
 
-  Lemma comp_hcut : (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+  Lemma comp_hcut : (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
     hcut (Some N) (chans_of ΣC) Ξ1 Ξ2.
   Proof.
     intros Hts o he he' Ho L1 L2.
@@ -250,7 +250,7 @@ End connect.
     the held ends united ([sem_pm_connect], compat/ConnectP.v). *)
 Theorem lf_p_connect N η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   lf_sems N η W1 (Σ1 ∪ ΣC) (C1, E1) T → lf_sems N η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
@@ -311,9 +311,9 @@ Qed.
 Theorem lf_p_term_gen W N η Σ ΘB C0 t T :
   tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
+  (∀ o, o ∈ dom Σ → tfin (Some N) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
   (∀ R, wmodels R W → wranked R → ∀ n,
      Em live (Some (Some N)) n R (tkmenv (tenv_ofk η Σ ∪ ΘB)) T ∅ None t) →
   lf_sems N η W Σ (C0, {[+ t +]}) T.
@@ -328,9 +328,9 @@ Qed.
 Theorem lf_p_term (EM : excluded_middle) W N η Σ ΘB C0 t T c :
   sworld_wf W → tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
-  (∀ o, o ∈ dom Σ → fle (η o).2 (Some N)) →
-  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tsum_ok (Some N) m m' ∧
-     ΘB !! (c⁺)%cend = Some (TE S x m m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m' m')) →
+  (∀ o, o ∈ dom Σ → tfin (Some N) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some N) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
   tenv_ofk η Σ ∪ ΘB ; hc_empty ; [] ⊢^(∅, None) _{W,(Some N)} t : T ▷ c →
   lf_sems N η W Σ (C0, {[+ t +]}) T.
 Proof.
@@ -359,7 +359,7 @@ Qed.
     shared constants. *)
 Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) N η W1 W2 ΣC C1 C2 E1 E2 T :
   lf_sems N η W1 ΣC (C1, E1) T → lf_sems N η W2 (senv_dual ΣC) (C2, E2) TUnit →
-  (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2 (η (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   C1 ## C2 → C1 ## chans_of ΣC → C2 ## chans_of ΣC →
   sworld_wf W1 → sworld_wf W2 → swf W1 → swf W2 →
