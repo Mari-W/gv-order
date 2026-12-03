@@ -359,3 +359,157 @@ a new leaf file, compat/HeldForms.v (CheckAll prints its 12 theorems).
   map keeps one renamed deviation for it with that reason. The renamed
   deviations of matches and closed are gone. mrecv_ok kept (it is the
   mode-N part, not the paper predicate).
+
+## Restricted entries without a protocol, step one (branch internal-noproto off main 4dfaebc1, 2026-12-02)
+
+- (X12) Design p-xi-internal-protocols.md §6.1, implemented through compat/.
+  hok has hk_dual on points and liveness, hk_wait, hk_fit (lfit), no
+  hk_kind. hnext takes C, the syncs and the creation choose protocols of
+  equal liveness, the τ link takes S' by hrelink (liveness of o1‾, and
+  S2 ⊑ S' for an interface o2), the offered send re-protocols restricted
+  ends by hreq, hsend_out chooses the protocols of restricted sent ends,
+  Q-Send has the ⊑-duality of Θe and Σe. Pm_reproto (relation/MPClosure.v)
+  proves that P reads a restricted protocol only through idle. ifc_kind
+  (compat/Fusion.v) derives the kind of an interface end from the
+  Q-clauses, skind_fit gives the fit at a cut. LFValueDep.v proves the
+  §3 program accepted (vd_P) at the configuration after new and spawn
+  (vd_prefix reaches it from the program). P at the program itself needs
+  a channel renaming lemma for Pm, not mechanized. The rejection under
+  the old design is the §3 argument, not mechanized.
+- (X13) The message synchronisation also re-protocols restricted ends
+  (hreq C Ξc Ξd). Reason. A message across a cut or across a fusion is
+  the sender's offered send, which re-protocols p1's restricted ends and
+  chooses the protocols of its restricted payload ends, followed by the
+  receive. The composite's sync must reach that held map exactly,
+  because the cost-0 part of mat_cost_P reads the fixpoint and not P.
+  Invisible in the paper form.
+- (X14) hcrel (compat/Fusion.v) at mode Some N is hreq C, not equality,
+  with Pm_hcrel by Pm_reproto. Counterexample to equality. Cp = {c},
+  thread 0 holds c⁺ and an interface end a, thread 1 holds c⁻, h maps a
+  to d⁺ and a' to d⁻, D = {d}. q takes link(c⁺, d⁺) as PickLink d⁺ c⁺,
+  p only as PickLink c⁺ a. p re-protocols c⁻ (renamed to a), q can only
+  re-protocol d⁻, so the results differ in the protocol of a restricted
+  end of q' of equal liveness.
+- (C12, first proposal, rejected by the counterexample below) Plain release instead of the liveness bit. A
+  restricted end carries no bit, the ghost removes ends from Ξ, every
+  held restricted end is decremented and busy, a redex needs both ends
+  held, a released end cannot be sent or come back. Counterexample, a
+  closed lock-free program typed at N = 1.
+    A = let (c, c‾) = new in let (a, ā) = new in spawn (λ_. B ā);
+        send a (); send a (); send a (c, c‾); close a
+    B ā = recv ā; recv ā; let _ = recv ā in close ā
+  with c, c‾ at Skip. E exempts the idle c, c‾ from the decrement
+  (fspare). Under release, keeping c, c‾ in Ξ needs a strict decrease of
+  their credit at each of A's three actions, impossible within tickets
+  1, and releasing them makes the third send fail, since a send needs
+  its payload ends held. So P-Term fails on a typed program. The same
+  holds for a link of a Skip end. A repair needs the send (and a link)
+  to re-acquire a released end with a fresh point, credit and tickets,
+  the deletion variant of the design §2.1, with its clauses at the
+  extrusion and at links of unheld ends.
+- (C12, adopted 2026-12-02) Release with re-acquisition at the boundary,
+  design p-xi-internal-protocols.md §8. A restricted entry is t:x^{a,m}
+  (Rocq, the constant sres in the protocol field, hk_shape). Both ends of
+  a restricted channel are held or released (hk_restr), a non-link redex
+  needs its end held (hk_redex), hk_wait and the liveness bit are gone,
+  every held restricted end is decremented and busy. Release by hrel at
+  creation and after a synchronisation, a send carries released ends
+  unchecked, a receive forgets the closed channels (hforget, idle ends
+  leave), the offered send acquires a released channel whose end stays
+  again, idle (hopen), and Q-Send asks the tickets of each sent
+  restricted end and its dual within N. The A/B program, LFController,
+  FlagPair, LFValueDep and the adequacy argument are checked in §8.4.
+  Pm_reproto and the liveness choices of step one are gone.
+- (X15) The τ link of a released o1 with an idle interface o2 acquires o2
+  again (point kept, a chosen holder, a protocol above, credit within
+  tickets within N), not with its own entry. Counterexample to keeping
+  the entry. In p, b and b' interface ends fused to d⁺ and d⁻ (D = {d}),
+  both idle, so released in q. a2 another idle interface end at the
+  point of b'. Thread 0 runs link(b, a2). q's step PickLink d⁺ (h a2)
+  keeps a2's entry at h a2 with tickets m_a, but the fused successor
+  holds b''s entry there with tickets m_b' ≠ m_a, and thread 1 later
+  sends that end at payload type Skip^{·,m_b'}, so V fails in q.
+- (X16, C12) A sent end that is not held must be released: the payload
+  clause of the synchronised and the offered send is
+  `holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)`, not `e ∈ dom Ξ → holds Ξ i e`.
+  Counterexample to the weaker clause (breaks Pm_gfuse). Cp = {c},
+  thread 0 sends a foreign end f, neither held nor restricted in p, and
+  the fusion maps f to h u, held by thread 2 in q. The send of p passes
+  the weak clause, while in q the payload end h u is held by a thread
+  other than the sender.
+- (X17, C12) The tickets-sum conjunct of Q-Send sums only held sent ends
+  (`e ∈ dom Ξ`). Counterexample to summing released ones (breaks
+  Pm_gfuse). b2 and b2' interface ends of p fused into d⁺ and d⁻, idle,
+  so released in q. link(c⁺, b2) of p re-acquires b2 in q at chosen
+  tickets T (hlink case 3), and a later send of b2' at tickets m' with
+  T + m' > N passes in p (b2 is no restricted end there) and fails the
+  conjunct in q. With the fix, the Fusion invariant hdpairs/hfz asks the
+  pair condition mpair only of live fused pairs and mpairi (both ends
+  idle) of idle ones.
+- (X18, C12) The synchronised send may acquire released channels of its
+  value again (hacq, both ends at once, restricted entries at chosen
+  holders and dual points, credits within tickets within N, the tickets
+  of the two ends within N), before the release hrel. Channels not taken
+  stay released. Counterexample without it (breaks Pm_gfuse). c⁺, c⁻
+  released and live in p, sent together over the fused b. In q the
+  message is a synchronisation, which left them released, while the
+  receive of p holds them at their live arrival protocols and the
+  receiver acts on them, so q fails hk_redex. An idle test at release
+  (option c) is rejected, it would read a protocol of a restricted end.
+- (C13) One ghost step instead of release and acquisition at chosen
+  events. hnext N C ev = hstep (the event's own update) followed by
+  hghost N K: first acquire released channels of K that are unheld after
+  the event (hacq), then release channels of K (hrel). A channel is never
+  released and acquired anew in one step. Counterexample to the free
+  order: t waits on c⁺, s holds c⁻ and loops on another channel, each of
+  its steps lowers the credit of c⁻ and the ghost releases and acquires c
+  at full credit, so P holds on a run where t never fires. With the order,
+  a channel waited on from step k on stays held, is never released, so
+  never acquired, and rank and measure change only by hstep.
+- (C13') The ghost step runs only after internal steps other than links
+  (β, force, spawn, new, and the three synchronisations), K = cghost C ev
+  is ∅ for offers and τ links and the restricted set after the step
+  otherwise. Two counterexamples to the ghost after every event.
+  (G1) A link's own update releases a channel (hlink cases 2, 4) and the
+  ghost acquired it again. The forwarder: t waits on o2‾, u holds o2 and
+  runs rec f o2 = force; let (c, c') = new in spawn (f c'); link(c, o2),
+  with c released at new. At each link the ghost acquires o2's channel at
+  fresh credit, resetting t's measure, and t waits forever. A chain
+  variant renames t's end c‾ to a released d and acquires d fresh.
+  (G2) A fused synchronisation of q stands for two offers of p
+  (close/close, select/branch). p's two ghost steps can release c and
+  then acquire it with another holder, point and tickets, which one
+  acq;rel step of q cannot express, and hcrel is equality. With C13', p's
+  offers take no ghost step and q's synchronisation takes the identity
+  ghost step. A synchronised send of q that stands for p's offered send
+  and p's receive gets the acquisitions of the receive (live released
+  ends of the value that the receiver holds after hforget) from q's own
+  ghost step over its restricted channels. The variant that allows
+  release then acquisition when no thread waits on the channel is
+  rejected, it reads the configuration inside the ghost step.
+- (X19, C12) Q-Send bounds the released sent restricted ends like Q-Recv
+  bounds arrivals: credit within tickets within N, and two released ends
+  of one channel sent together make a pair up to idleness (mpairi, mpair
+  or both idle; it reads the protocols Θe gives them at the boundary).
+  mrecv_ok pairs arrivals up to idleness too (mpairi). Counterexample
+  without it (breaks Pm_gfuse). Cp = {c}, c released, thread i sends
+  (c⁺, c⁻) over b at payload type !(S_x^{a,m1} ⊗ S‾_x‾^{a',m2}).End with
+  m1 + m2 > N and S live, j receives on b' (b, b' fused to d) and runs
+  recv on c⁺, nothing sends on c⁻. p is in P, because Q-Send carries
+  released ends unchecked and j's Q-Recv is vacuous (no arrivals meet
+  mrecv_ok), while q is not lock free. mpairi in mrecv_ok: the fusion
+  invariant pairs idle fused ends only up to idleness (X17), so p's own
+  receive of two idle fused ends with tickets above N would be vacuous
+  while q must continue.
+- Builds (2026-12-03). Forced full build (make -B, -j10) green, 172
+  files, CheckAll 332 of 332 Print Assumptions closed (361 closed lines in
+  the build), no Admitted, Axiom or Parameter. Map check 0 errors (1 old
+  warning). Paper 0 errors, 0 undefined references, 29 pages (fig:proc-conds
+  split, new fig:proc-next). Public statement changes, all the forget
+  layer: Pm_gfuse at hforget D (gren h Ξ), sem_pm_connect at
+  hforget (chans_of ΣC) (Ξ1 ∪ Ξ2), sem_pm_term_lf and P-Term's internals at
+  hforget C (tag i Θ), hcut and the fusion pairs up to idleness (mpairi),
+  hcrel at mode Some N equality again. Step two of §6.2 is the sentinel
+  encoding (sres, hk_shape) instead of a sum type. Open: map block p-obls
+  does not yet show X19 in matches_N and the send environment (the paper
+  figure does).

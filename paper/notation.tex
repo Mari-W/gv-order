@@ -116,13 +116,19 @@
 \DeclareRobustCommand{\matches}{\mathsf{matches}}
 \DeclareRobustCommand{\closedc}{\mathsf{closed}}
 % The held ends Xi of the lock-free process relation (def:lf-rel,
-% fig:proc-conds): P-Held, the readiness of the threads, the kind of a
-% label, a live end, the update after an internal step and the payment
-% of a thread on its live ends.
+% fig:proc-conds): P-Held, the readiness of the threads, the fit of two
+% labels on the two ends of a restricted channel, a live end, the update
+% after an internal step (hnext), its own part (hstep) and the ghost step
+% (hghost, hacq, hrel), the forgetting of protocols (hforget) and the
+% payment of a thread on its live ends.
 \DeclareRobustCommand{\hheld}{\mathsf{held}}
-\DeclareRobustCommand{\kind}{\mathsf{kind}}
+\DeclareRobustCommand{\fit}{\mathrel{\bowtie}}
 \DeclareRobustCommand{\live}{\mathsf{live}}
 \DeclareRobustCommand{\hnext}[1]{\mathrel{\longrightarrow_{#1}}}
+\DeclareRobustCommand{\hself}[1]{\mathrel{\rightharpoonup_{#1}}}
+\DeclareRobustCommand{\hghost}{\mathsf{ghost}}
+\DeclareRobustCommand{\hacq}{\mathsf{acq}}
+\DeclareRobustCommand{\hforget}{\mathsf{forget}}
 \DeclareRobustCommand{\hdec}[1]{\mathbin{-_{#1}} 1}
 % The environments of the payload and of the continuation at a send.
 \DeclareRobustCommand{\sendenv}[1]{\mathrel{\Rrightarrow_{#1}}}

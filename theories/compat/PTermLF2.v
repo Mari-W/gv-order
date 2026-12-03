@@ -81,8 +81,8 @@ Section recv_inv.
   Qed.
 
   Local Lemma mpair_eqv en en' en1 en1' : en1.1 = en.1 → en1.2.2 = en.2.2 → en1'.1 = en'.1 → en1'.2.2 = en'.2.2 →
-    mpair N en1 en1' → mpair N en en'.
-  Proof. unfold mpair. intros A B D E. by rewrite <-A, <-B, <-D, <-E. Qed.
+    mpairi N en1 en1' → mpairi N en en'.
+  Proof. intros A B D E. apply mpairi_shape; congruence. Qed.
 
   Lemma rcv_mdp C2 : (∀ c, c ∈ C2 → c ∈ C ∨ ∃ k, k ∈ dom Ψin ∧ ech k = c) →
     mdp N C2 (<[o := v]> (mtick Θ) ∪ Ψin).
@@ -105,11 +105,61 @@ Section recv_inv.
       assert ((<[o := v]> Θ ∪ Ψin) !! k' = Some ei) as Fi by (by rewrite lookup_union, Nk', Hi).
       destruct (ech_inj_dual k k' (eq_sym Ek)) as [-> | ->].
       + rewrite Fi in F1. injection F1 as <-. exact (Hok k' ei en2 Hi F2).
-      + rewrite edual_edual, Fi in F2. injection F2 as <-. apply mpair_sym. exact (Hok k' ei en1 Hi F1).
+      + rewrite edual_edual, Fi in F2. injection F2 as <-. apply mpairi_sym. exact (Hok k' ei en1 Hi F1).
   Qed.
 End recv_inv.
 
+(** ** The held ends of a single thread over its restricted channels
+
+    P reads thread i over Θ through [hforget C (tag i Θ)]: an idle
+    restricted end is released, a live one is held without its protocol. *)
+
+Lemma ftag_Some C i (Θ : menv) o t en : hforget C (tag i Θ) !! o = Some (t, en) →
+  t = i ∧ ∃ en0, Θ !! o = Some en0 ∧ en.1.2 = en0.1.2 ∧ en.2 = en0.2 ∧
+    ((ech o ∉ C ∧ en = en0) ∨ (ech o ∈ C ∧ ¬ idle en0.1.1 ∧ en.1.1 = sres)).
+Proof.
+  intros H. apply hforget_lookup_Some in H as (he & E & [[Hc Eh]|(Hc & Hi & Eh)]);
+    apply lookup_tag_Some in E as (en0 & E & ->); simpl in *; injection Eh as -> ->.
+  - split; [done|]. exists en0. split_and!; [done|done|done|left; by split].
+  - split; [done|]. exists en0. split_and!; [done|done|done|right; by split_and!].
+Qed.
+
+Lemma ftag_live C i (Θ : menv) o en0 : Θ !! o = Some en0 → (ech o ∈ C → ¬ idle en0.1.1) →
+  ∃ en, hforget C (tag i Θ) !! o = Some (i, en) ∧ en.1.2 = en0.1.2 ∧ en.2 = en0.2 ∧ (ech o ∉ C → en = en0).
+Proof.
+  intros E Hl. destruct (decide (ech o ∈ C)) as [Hc|Hc].
+  - exists ((sres, en0.1.2), en0.2). split_and!; [|done|done|done].
+    apply hforget_lookup_Some. exists (i, en0). split; [by rewrite lookup_tag, E|]. right. split_and!; [done|by apply Hl|done].
+  - exists en0. split_and!; [|done..]. by rewrite hforget_lookup_ifc, lookup_tag, E.
+Qed.
+
+Lemma hpay_hforget K i X (Ξ : held) : hpay i X Ξ → hpay i X (hforget K Ξ).
+Proof.
+  intros H o en E Ho Hid. apply hforget_lookup_Some in E as ([t en0] & E & [[_ Eh]|(_ & Hi & Eh)]); simpl in *.
+  - rewrite <-Eh in E. exact (H o en E Ho Hid).
+  - injection Eh as Ei Ee. subst t. rewrite Ee. exact (H o en0 E Ho Hi).
+Qed.
+
+Lemma mrecv_ftag N C i (Θ Ψin : menv) o v : (∀ k, k ∈ dom Ψin → ech k ∉ C) →
+  mrecv_ok N (<[o := v]> (hview (hforget C (tag i Θ)))) Ψin → mrecv_ok N (<[o := v]> Θ) Ψin.
+Proof.
+  intros HC H k en en' E1 E2. apply (H k en en' E1). rewrite lookup_union in E2 |- *.
+  destruct (decide (edual k = o)) as [Eo|Ne].
+  { rewrite <-Eo in E2 |- *. rewrite lookup_insert_eq in E2. rewrite lookup_insert_eq. exact E2. }
+  rewrite lookup_insert_ne in E2 by done. rewrite lookup_insert_ne by done.
+  rewrite lookup_hview, hforget_lookup_ifc, lookup_tag by (rewrite ech_edual; apply HC; by eapply elem_of_dom_2).
+  by destruct (Θ !! edual k).
+Qed.
+
 (** ** The clauses *)
+
+(** A step of a kind other than a link acts on a live end. *)
+Lemma skind_live σ S : skind σ S → ¬ slink σ → ¬ idle S.
+Proof.
+  intros Hk Hl Hi. unfold idle in Hi. destruct σ; simpl in Hk, Hl;
+    [destruct Hk as (? & ? & ? & Hk)|destruct Hk as (? & ? & ? & Hk)|idtac|destruct Hk as (? & ? & Hk)|destruct Hk as (? & ? & Hk)|by apply Hl];
+    congruence.
+Qed.
 
 Section lf.
   Context (κ : ctable) (N : nat).
@@ -118,49 +168,85 @@ Section lf.
 
   Definition PTermLF (m : Ix) : Prop :=
     ∀ W Θ T t i C, tfree T → pth NN C Θ → Em κ cm m W Θ T ∅ None t →
-      Pm κ cm m W (tag i Θ) T (C, {[i := t]}).
+      Pm κ cm m W (hforget C (tag i Θ)) T (C, {[i := t]}).
+
+  (** The kind of a step of E against the protocol of its end. *)
+  Lemma kind_one n W Θ T e σ e' o en : Em κ cm n W Θ T ∅ None e → tstep e (LSess σ) e' → o ∈ sends σ →
+    Θ !! o = Some en → skind σ en.1.1.
+  Proof.
+    intros HE Hst Ho Hen. pose proof (Em_step κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as Hob.
+    destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho |- *; [..|done];
+      apply elem_of_singleton in Ho as ->.
+    - destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & m & U & S & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. by injection Hen as <-.
+    - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+    - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
+  Qed.
 
   (** P-Held from E. *)
   Lemma hok_one n W Θ T e i C : tfree T → pth NN C Θ → Em κ cm n W Θ T ∅ None e →
-    hok NN T (C, {[i := e]}) (tag i Θ).
+    hok NN T (C, {[i := e]}) (hforget C (tag i Θ)).
   Proof.
-    intros HT ((Σ & ΘB & Hs) & Hcap & Hdp) HE. constructor.
+    intros HT ((Σ & ΘB & Hs) & Hcap & Hdp) HE.
+    assert (∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → ¬ idle en.1.1 → ¬ idle en'.1.1) as Hlv.
+    { intros o en en' Hc E1 E2 Hl Hl'. destruct (Hdp o en en' Hc E1 E2) as [[_ P]|[I _]]; [|done].
+      apply Hl, idle_dual_f, (idle_ssub _ _ P), Hl'. }
+    assert (∀ o en, hview (hforget C (tag i Θ)) !! o = Some en → ∃ en0, Θ !! o = Some en0 ∧ en.2 = en0.2 ∧
+              (ech o ∈ C → ¬ idle en0.1.1)) as Hv.
+    { intros o en Ho. rewrite lookup_hview in Ho. destruct (hforget C (tag i Θ) !! o) as [[t en1]|] eqn:E; [|done].
+      simpl in Ho. injection Ho as <-. destruct (ftag_Some _ _ _ _ _ _ E) as (_ & en0 & E0 & _ & F & H).
+      exists en0. split_and!; [done|done|]. intros Hc. destruct H as [[A _]|(_ & B & _)]; done. }
+    constructor.
     - done.
-    - intros o t en Ho. apply lookup_tag_Some' in Ho as [_ ->]. simpl. rewrite lookup_singleton_eq. by eexists.
-    - intros o Hc. rewrite !dom_tag. destruct (sth_both _ _ _ _ o Hs Hc) as [A B]. rewrite !dom_mproj in A, B. done.
-    - intros o t t' S x S' x' fm fm' Hc H1 H2. apply lookup_tag_Some' in H1 as [H1 _]. apply lookup_tag_Some' in H2 as [H2 _].
+    - intros o t en Ho. destruct (ftag_Some _ _ _ _ _ _ Ho) as (-> & _). simpl. rewrite lookup_singleton_eq. by eexists.
+    - intros o Hc Ho. apply elem_of_dom in Ho as [[t en] Ho]. destruct (ftag_Some _ _ _ _ _ _ Ho) as (-> & en0 & E0 & _ & _ & H).
+      destruct H as [[A _]|(_ & Hl & _)]; [done|].
+      destruct (sth_both _ _ _ _ o Hs Hc) as [_ B]. rewrite dom_mproj in B. apply elem_of_dom in B as [en1 E1].
+      destruct (ftag_live C i Θ (edual o) en1 E1 (λ _, Hlv o en0 en1 Hc E0 E1 Hl)) as (en2 & H2 & _). by eapply elem_of_dom_2.
+    - intros o t S x fm Hc H. exact (hforget_shape _ _ _ _ _ _ _ Hc H).
+    - intros o t t' S x S' x' fm fm' Hc H1 H2.
+      destruct (ftag_Some _ _ _ _ _ _ H1) as (_ & [[S1 x1] f1] & E1 & P1 & _). destruct (ftag_Some _ _ _ _ _ _ H2) as (_ & [[S2 x2] f2] & E2 & P2 & _).
+      simpl in P1, P2. subst x x'.
       destruct (st_pairs _ _ _ _ Hs o Hc) as (S0 & x0 & S0' & B1 & B2 & _).
-      apply (sth_lookup_B _ _ _ _ _ _ Hs) in B1, B2. rewrite lookup_mproj, H1 in B1. rewrite lookup_mproj, H2 in B2.
-      simpl in B1, B2. injection B1 as -> ->. injection B2 as -> ->. split; [done|].
-      exact (proj2 (Hdp o _ _ Hc H1 H2)).
-    - simpl. rewrite (iface_sth C i Θ Σ ΘB Hs). exact (st_free _ _ _ _ Hs).
-    - intros o en Ho. rewrite hview_tag in Ho. by apply Hcap in Ho.
-    - intros o en en' Hc H1 H2. rewrite hview_tag in H1, H2. exact (proj1 (Hdp o _ _ Hc H1 H2)).
-    - intros s o (e0 & σ & e' & Hs0 & Hst & Ho). simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
-      apply holds_tag. split; [|done]. exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
-    - intros s o e0 σ e' en Hs0 Hst Ho Hen. simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
-      rewrite hview_tag in Hen. pose proof (Em_step κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as Hob.
-      destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho |- *; [..|done];
-        apply elem_of_singleton in Ho as ->.
-      + destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & m & U & S & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. by injection Hen as <-.
-      + destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-      + destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-    - intros o t en Ho Hid. apply lookup_tag_Some' in Ho as [Ho ->]. simpl. rewrite lookup_singleton_eq.
+      apply (sth_lookup_B _ _ _ _ _ _ Hs) in B1, B2. rewrite lookup_mproj, E1 in B1. rewrite lookup_mproj, E2 in B2.
+      simpl in B1, B2. injection B1 as -> ->. injection B2 as -> ->. done.
+    - simpl. rewrite hifc_hforget by done. rewrite (iface_sth C i Θ Σ ΘB Hs). exact (st_free _ _ _ _ Hs).
+    - intros o en Ho. destruct (Hv o en Ho) as (en0 & E0 & F & _). rewrite F. by apply Hcap in E0.
+    - intros o en en' Hc H1 H2. destruct (Hv o en H1) as (en0 & E0 & F & L). destruct (Hv _ en' H2) as (en0' & E0' & F' & _).
+      rewrite F, F'. exact (proj1 (mpairi_live _ _ _ (Hdp o _ _ Hc E0 E0') (L Hc))).
+    - intros s o (e0 & σ & e' & Hs0 & Hst & Ho) Hor. simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
+      assert (o ∈ dom Θ) as [en0 E0]%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
+      assert (ech o ∈ C → ¬ idle en0.1.1) as Hl.
+      { intros Hc Hid. destruct Hor as [Hd|Hnl].
+        - apply elem_of_dom in Hd as [[t en] Hd]. destruct (ftag_Some _ _ _ _ _ _ Hd) as (_ & en1 & E1 & _ & _ & [[A _]|(_ & B & _)]); [done|].
+          rewrite E0 in E1. injection E1 as <-. done.
+        - pose proof (kind_one n W Θ T e σ e' o en0 HE Hst Ho E0) as Hk.
+          destruct σ as [o' w|o' w|o'|o' b|o' b|os]; try (exact (skind_live _ _ Hk (λ x, x) Hid)).
+          apply Hnl. exists e, os, e'. split; [simpl; by rewrite lookup_singleton_eq|done]. }
+      destruct (ftag_live C i Θ o en0 E0 Hl) as (en & H & _). by exists en.
+    - intros s s' e0 e' f f' σ σ' o Hc Hs0 Hst Ho Hs1 Hst' Ho'. simpl in Hs0, Hs1.
+      apply lookup_singleton_Some in Hs0 as [<- <-]. apply lookup_singleton_Some in Hs1 as [_ <-].
+      assert (o ∈ dom Θ) as [en Eo]%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ e' HE Hst o Ho).
+      assert (edual o ∈ dom Θ) as [en' Eo']%elem_of_dom by exact (Em_sends_any κ cm n W Θ T ∅ None e σ' f' HE Hst' _ Ho').
+      pose proof (kind_one n W Θ T e σ e' o en HE Hst Ho Eo) as K1. pose proof (kind_one n W Θ T e σ' f' _ en' HE Hst' Ho' Eo') as K2.
+      destruct (decide (idle en.1.1)) as [Id|Id].
+      + destruct σ as [o' w|o' w|o'|o' b|o' b|os]; try (exfalso; exact (skind_live _ _ K1 (λ x, x) Id)). by destruct σ'.
+      + apply (skind_fit σ σ' en.1.1 en'.1.1 K1 K2). exact (proj2 (mpairi_live _ _ _ (Hdp o _ _ Hc Eo Eo') Id)).
+    - intros o t en Ho Hid. destruct (ftag_Some _ _ _ _ _ _ Ho) as (-> & en0 & Eo & _). simpl. rewrite lookup_singleton_eq.
       destruct (act e) as [a|] eqn:Ha.
       + destruct (act_offer _ _ (alabel a) Ha (offers_alabel a)) as [e' He']. eauto.
-      + exfalso. apply irred_act in Ha. pose proof (Em_stop κ cm n W Θ T ∅ None e HE Ha) as Hv.
-        pose proof (Vm_tfree_nil κ cm _ _ _ _ _ HT Hv) as H0. by rewrite H0 in Ho.
+      + exfalso. apply irred_act in Ha. pose proof (Em_stop κ cm n W Θ T ∅ None e HE Ha) as Hvn.
+        pose proof (Vm_tfree_nil κ cm _ _ _ _ _ HT Hvn) as H0. by rewrite H0 in Eo.
   Qed.
 
   (** P-Ready over the held ends from E's readiness. *)
   Lemma hready_one n W W1 Θ T e i C : Em κ cm n W Θ T ∅ None e →
-    (¬ irred e → ready _ W1(mproj Θ ∣ ∅, e)) → hready W1 (C, {[i := e]}) (tag i Θ).
+    (¬ irred e → ready _ W1(mproj Θ ∣ ∅, e)) → hready W1 (C, {[i := e]}) (hforget C (tag i Θ)).
   Proof.
     intros HE Hrd s o (e0 & σ & e' & Hs0 & Hst & Ho) Hnl e1 en He1 Hne Hid.
     simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
-    apply lookup_tag_Some' in He1 as [He1 _].
+    destruct (ftag_Some _ _ _ _ _ _ He1) as (_ & en1 & He1' & P1 & _).
     assert (¬ link_t e) as Hl.
     { intros (os & e'' & Hl). apply Hnl. exists e, os, e''. split; [simpl; by rewrite lookup_singleton_eq|done]. }
     assert (¬ irred e) as Hni by (intros Hi; exact (Hi _ _ Hst)).
@@ -169,8 +255,13 @@ Section lf.
     assert (offered_t (mproj Θ) e o) as Hot.
     { split; [rewrite dom_mproj; by eapply elem_of_dom_2|eauto]. }
     destruct (Hbr o S x Hot ltac:(by rewrite lookup_mproj, Lo)) as [B _].
-    unfold hpt. rewrite lookup_tag, Lo. simpl.
-    apply (B e1 en.1.1 en.1.2); [rewrite lookup_mproj, He1; by destruct en as [[? ?] ?]|].
+    assert (¬ idle S) as HlS.
+    { pose proof (kind_one n W Θ T e σ e' o _ HE Hst Ho Lo) as Hk.
+      destruct σ as [o' w|o' w|o'|o' b|o' b|os]; try (exact (skind_live _ _ Hk (λ x, x))).
+      exfalso. apply Hnl. exists e, os, e'. split; [simpl; by rewrite lookup_singleton_eq|done]. }
+    destruct (ftag_live C i Θ o _ Lo (λ _, HlS)) as (en2 & Lf & Pt & _).
+    unfold hpt. rewrite Lf. simpl. rewrite Pt, P1. simpl.
+    apply (B e1 en1.1.1 en1.1.2); [rewrite lookup_mproj, He1'; by destruct en1 as [[? ?] ?]|].
     intros Hot'. apply Hne. symmetry. exact (offered_one _ _ _ _ Hot Hot' Hl).
   Qed.
 
@@ -178,11 +269,11 @@ Section lf.
     Context (n : Ix) (IH : ∀ j, olt j n → PTermLF j).
     Context (X : merel) (HXr : merel_ren X).
     Context (HX : ∀ W Θ T e i C, tfree T → pth NN C Θ → X W Θ T ∅ None e →
-                   Pm κ cm n W (tag i Θ) T (C, {[i := e]})).
+                   Pm κ cm n W (hforget C (tag i Θ)) T (C, {[i := e]})).
 
     (** A continuation of E gives the continuation of P at every held
         ends above the environment of E. *)
-    Lemma ac_EP W Θ' T e i C' c Ξ' : tfree T → pth NN C' Θ' → hcup (tag i Θ') Ξ' →
+    Lemma ac_EP W Θ' T e i C' c Ξ' : tfree T → pth NN C' Θ' → hcup (hforget C' (tag i Θ')) Ξ' →
       mat_cost_E n c (Em κ cm) X W Θ' T ∅ None e →
       mat_cost_P n c (Pm κ cm) (Pm κ cm n) W Ξ' T (C', {[i := e]}).
     Proof.

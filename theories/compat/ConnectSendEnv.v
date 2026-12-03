@@ -179,6 +179,39 @@ Section send_env.
         rewrite !lookup_union in L |- *. rewrite ?N1, ?N2. revert L; rewrite ?lookup_union; rewrite ?N1, ?N2; destruct (Σe1 !! edual o'), (Θe1 !! edual o'); done.
   Qed.
 
+  (** The ⊑-duality of the composite's chosen environments: on a moved
+      restricted end of side 1 it is side 1's, on a moved cut end it is
+      the pair of the cut. *)
+  Lemma snd_sub :
+    (∀ e S y S' y', Θe1 !! e = Some (S, y) → (Σe1 ∪ Θe1) !! edual e = Some (S', y') → ssub (dual S) S') →
+    (∀ e S y S' y', ΣC !! e = Some (S, y) → ΣD !! edual e = Some (S', y') → ssub (dual S) S') →
+    ∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S'.
+  Proof.
+    intros H1 H2 o' S y S' y' H L. apply lookup_union_Some_raw in H as [H|[N H]].
+    - apply fout_lookup in H as [H HΣ]. destruct (Lv _ _ H) as [L1 _].
+      assert (o' ∈ dom ΣC) as D by (apply Kv; [by eapply elem_of_dom_2|done]).
+      apply lookup_union_Some_raw in L1 as [L1|[_ L1]]; [exfalso; contra_with (cls_C _ _ _ _ _ _ Hc o' D)|].
+      assert (Σe1 !! edual o' = None) as N1.
+      { apply not_elem_of_dom. intros D'. destruct (De _ D') as (Hc1 & _). rewrite ech_edual in Hc1.
+        contra_with (cls_C _ _ _ _ _ _ Hc o' D). }
+      apply lookup_union_Some_raw in L as [L|[N2 L]].
+      + apply lookup_union_Some_raw in L as [L|[_ L]]; [by rewrite N1 in L|].
+        apply LDm in L as [L _]. exact (H2 o' S y S' y' L1 L).
+      + exfalso. apply lookup_union_None in N2 as [_ N2]. apply not_elem_of_dom in N2. apply N2.
+        apply DDm. rewrite edual_edual. split; [|by eapply elem_of_dom_2].
+        destruct Hc as [_ _ [Hcd _] _ _ _ _ _ _ _ _ _]. apply Hcd. rewrite edual_edual. by eapply elem_of_dom_2.
+    - assert (ech (edual o') ∈ C1) as Hc1 by (rewrite ech_edual; apply HΘe; by eapply elem_of_dom_2).
+      pose proof (cls_c1 _ _ _ _ _ _ Hc _ Hc1) as P.
+      assert (ΣDm !! edual o' = None) as N1 by (apply not_elem_of_dom; rewrite DDm; tauto).
+      assert (fout Σ Σv1 !! edual o' = None) as N2.
+      { apply not_elem_of_dom. rewrite fout_dom. intros [D _]. destruct (Dv _ D) as [[?|?] _]; tauto. }
+      apply (H1 o' S y S' y' H).
+      apply lookup_union_Some_raw in L as [L|[N3 L]].
+      + apply lookup_union_Some_raw in L as [L|[_ L]]; [by apply lookup_union_Some_l|by rewrite N1 in L].
+      + apply lookup_union_None in N3 as [N3 _]. apply lookup_union_Some_raw in L as [L|[_ L]]; [by rewrite N2 in L|].
+        apply lookup_union_Some_raw. by right.
+  Qed.
+
   (** ** The cut after the send *)
 
   Local Lemma DE1 o' : o' ∈ dom E1 ↔ o' = o ∨ o' ∈ dom Σr1 ∨ o' ∈ dom Σe1.

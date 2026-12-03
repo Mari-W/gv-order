@@ -44,10 +44,68 @@
     ([hlmax]), and every level's choice of p is raised to it ([Pm_cup]).
     Q-Recv of q at mode [Some N] instantiates p's Q-Recv at the
     pullback of q's held ends ([hlow_gren_back]); the interface equation
-    there follows from [hrecv] ([hrecv_env]). *)
+    there follows from [hrecv] ([hrecv_env]).
+
+    P-Held reads no protocol of a restricted end. The kind of the pending
+    action on an interface end comes from the clauses ([ifc_kind]), and
+    the fit of two actions on a fused pair from the pair's ⊑-duality
+    ([skind_fit]). At mode [Some N] the held ends of q are taken up to
+    other protocols of the same liveness on restricted ends ([hcrel],
+    [hreq], [Pm_reproto]): when q reads a link of p with the two ends in
+    the other order, the end that takes the new protocol is a different
+    one ([hreq_link_hsty1]). *)
 
 From GV Require Export compat.Occ compat.Connect relation.MRename.
 From GV Require relation.MRedex.
+
+(** ** The kind of an interface end
+
+    P-Held reads no protocol, so the kind of the pending action on an
+    interface end is read off the clauses: the offer exists, and its
+    clause names the head of the protocol ([ifc_kind]). Two actions whose
+    protocols are dual up to ⊑ fit ([skind_fit]). *)
+
+Lemma ifc_kind κ cm n Vl Pl VN X W Ξ T C M s e σ e' o en :
+  MPsteps κ cm n Vl Pl VN X W Ξ T (C, M) → M !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ → ech o ∉ C →
+  hview Ξ !! o = Some en → skind σ en.1.1.
+Proof.
+  intros (_ & H2 & H3 & H4 & H5 & H6 & _) He Hst Ho HoC Hen.
+  assert (∀ S0 x fm, hifc C Ξ !! o = Some ((S0, x), fm) → en.1.1 = S0) as Hv.
+  { intros S0 x fm L. apply lookup_hifc_Some in L as [_ [t L]]. rewrite lookup_hview, L in Hen. by injection Hen as <-. }
+  destruct σ as [o1 w|o1 w|o1|o1 b|o1 b|os]; [| | | | |done]; simpl in Ho |- *; apply elem_of_singleton in Ho as ->;
+    pose proof (p_act_session C M s e _ e' He Hst ltac:(simpl; set_solver)) as St.
+  - destruct (H2 _ _ _ _ St) as (S0 & x & fm & m & U & S & _ & _ & _ & _ & _ & _ & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
+  - destruct (H3 _ _ _ _ St) as (S0 & x & fm & m & U & S & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
+  - destruct (H4 _ _ _ St) as (S0 & x & fm & Ξ' & L & U0 & _). by rewrite (Hv _ _ _ L).
+  - destruct (H5 _ _ _ _ St) as (S0 & x & fm & S1 & S2 & Ξ' & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
+  - destruct (H6 _ _ _ _ St) as (S0 & x & fm & S1 & S2 & Ξ' & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
+Qed.
+
+Lemma skind_fit σ σ' S S' : skind σ S → skind σ' S' → ssub (dual S) S' → lfit σ σ'.
+Proof.
+  intros H1 H2 Hd. apply ssub_hd in Hd. unfold sub_step in Hd.
+  destruct σ, σ'; simpl; try done; simpl in H1, H2; exfalso.
+  all: repeat match goal with H : ∃ _, _ |- _ => destruct H end.
+  all: match goal with Ha : unfoldS ?Y = ?u, Hd : context [Types.hd (dual ?Y)] |- _ =>
+         assert (unfoldS (dual Y) = dual u) as Hu by (by rewrite <-dual_unfoldS, Ha);
+         rewrite (hd_of _ _ Hu) in Hd; clear Ha end.
+  all: match goal with Hb : unfoldS ?X = _, Hd : context [Types.hd ?X] |- _ => rewrite (hd_of _ _ Hb) in Hd end.
+  all: simpl in Hd; done.
+Qed.
+
+(** Two session labels of the same kind. *)
+Definition lsame (σ σ' : slabel) : Prop :=
+  match σ, σ' with
+  | SSend _ _, SSend _ _ | SRecv _ _, SRecv _ _ | SClose _, SClose _ | SSel _ _, SSel _ _
+  | SBra _ _, SBra _ _ | SLink _, SLink _ => True
+  | _, _ => False
+  end.
+
+Lemma lsame_link σ σ' : lsame σ σ' → slink σ ↔ slink σ'.
+Proof. destruct σ, σ'; simpl; tauto. Qed.
+
+Lemma lsame_fit σ1 σ2 σ1' σ2' : lsame σ1 σ1' → lsame σ2 σ2' → lfit σ1 σ2 → lfit σ1' σ2'.
+Proof. destruct σ1, σ1'; simpl; try tauto; destruct σ2, σ2'; simpl; tauto. Qed.
 
 (** ** Fusions of processes *)
 
@@ -145,16 +203,34 @@ Proof. unfold msdrop. apply map_filter_id. intros o en _. simpl. set_solver. Qed
 Lemma msdrop_sub D Ψ : msdrop D Ψ ⊆ Ψ.
 Proof. apply map_filter_subseteq. Qed.
 
+(** Two entries make a pair, or both are idle. *)
+(** [mpairi] is in relation/Relation.v. *)
+
+Lemma mpairi_sym N en en' : mpairi N en en' → mpairi N en' en.
+Proof. intros [H|[A B]]; [left; by apply mpair_sym|by right]. Qed.
+
+Lemma mpairi_live N en en' : mpairi N en en' → ¬ idle en.1.1 → mpair N en en'.
+Proof. intros [H|[A _]] Hn; [done|done]. Qed.
+
+Lemma mpairi_shape N en en' f f' : en.1 = f.1 → en'.1 = f'.1 → en.2.2 = f.2.2 → en'.2.2 = f'.2.2 →
+  mpairi N en en' → mpairi N f f'.
+Proof.
+  intros A B C D [[T S]|[I J]]; [left; split; [by rewrite <-C, <-D|by rewrite <-A, <-B]|right].
+  split; [by rewrite <-A|by rewrite <-B].
+Qed.
+
 Definition mdpairs (N : fuel) (D : gset chan) (Ψ : menv) : Prop :=
-  ∀ o en en', ech o ∈ D → Ψ !! o = Some en → Ψ !! edual o = Some en' → mpair N en en'.
+  ∀ o en en', ech o ∈ D → Ψ !! o = Some en → Ψ !! edual o = Some en' → mpairi N en en'.
 
 (** At mode [Some N] the two entries of every fused pair make a pair
-    ([mpair]: tickets within N, protocols dual up to ⊑). [hdpairs] reads
-    this on Ξ through h; under [kinj h Ξ] it is [mdpairs N D] of the
-    renamed entries ([hdpairs_mdpairs]). *)
+    ([mpair]: tickets within N, protocols dual up to ⊑) or are both idle
+    ([mpairi]); an idle fused pair is released in q, and a link may give
+    an idle end of it other tickets. [hdpairs] reads this on Ξ through h;
+    under [kinj h Ξ] it is [mdpairs N D] of the renamed entries
+    ([hdpairs_mdpairs]). *)
 Definition hdpairs (N : fuel) (h : cend → cend) (D : gset chan) (Ξ : held) : Prop :=
   ∀ o o' he he', ech (h o) ∈ D → h o' = edual (h o) →
-    Ξ !! o = Some he → Ξ !! o' = Some he' → mpair N he.2 he'.2.
+    Ξ !! o = Some he → Ξ !! o' = Some he' → mpairi N he.2 he'.2.
 
 Definition hfz (cm : option fuel) (h : cend → cend) (D : gset chan) (Ξ : held) : Prop :=
   cnt cm (λ N, hdpairs N h D Ξ).
@@ -202,9 +278,7 @@ Proof.
   intros Hs H o o' he1' he2' HD Eo F1 F2.
   destruct (Hs o he1' F1 HD) as (he1 & L1 & S1 & T1).
   destruct (Hs o' he2' F2) as (he2 & L2 & S2 & T2); [by rewrite Eo, ech_edual|].
-  destruct (H o o' he1 he2 HD Eo L1 L2) as [A B]. split.
-  - by rewrite <-T1, <-T2.
-  - by rewrite <-S1, <-S2.
+  exact (mpairi_shape N _ _ _ _ S1 S2 T1 T2 (H o o' he1 he2 HD Eo L1 L2)).
 Qed.
 
 Lemma hdpairs_ext N h h' D (Ξ : held) : (∀ o, o ∈ dom Ξ → h' o = h o) → hdpairs N h D Ξ → hdpairs N h' D Ξ.
@@ -261,12 +335,12 @@ Proof.
   split; [done|]. by case_decide.
 Qed.
 
-Lemma hshD_hmove h D i j A (Ξ Ξ' : held) : (∀ e, e ∈ A → holds Ξ i e) → hmove i j A Ξ Ξ' → hshD h D Ξ Ξ'.
+Lemma hshD_hmove h D i j A (Ξ Ξ' : held) : (∀ e, e ∈ A → e ∈ dom Ξ → holds Ξ i e) → hmove i j A Ξ Ξ' → hshD h D Ξ Ξ'.
 Proof.
   intros HA (Hd & Hk & Hmv) o he' E _.
   assert (o ∈ dom Ξ) as [he L]%elem_of_dom by (rewrite <-Hd; by eapply elem_of_dom_2).
   exists he. split; [done|]. destruct (decide (o ∈ A)) as [Ho|Ho].
-  - destruct (HA o Ho) as [en L']. rewrite L in L'. injection L' as ->.
+  - destruct (HA o Ho (elem_of_dom_2 _ _ _ L)) as [en L']. rewrite L in L'. injection L' as ->.
     destruct (Hmv o en Ho L) as (a' & E' & _). rewrite E' in E. by injection E as <-.
   - rewrite (Hk o he L Ho) in E. by injection E as <-.
 Qed.
@@ -413,7 +487,7 @@ Qed.
 (** ** Counter facts of fusion *)
 
 Lemma mdpairs_insert N D (A : menv) k en en' : mdpairs N D A → A !! k = Some en →
-  (∀ ep, mpair N en ep → mpair N en' ep) → mdpairs N D (<[k := en']> A).
+  (∀ ep, mpairi N en ep → mpairi N en' ep) → mdpairs N D (<[k := en']> A).
 Proof.
   intros HA Hk Hb o e1 e2 Ho E1 E2.
   assert (o ≠ edual o) as Ne by (destruct o; discriminate).
@@ -421,7 +495,7 @@ Proof.
   - rewrite lookup_insert_eq in E1. injection E1 as <-. rewrite lookup_insert_ne in E2 by done.
     apply Hb. exact (HA k en e2 Ho Hk E2).
   - rewrite lookup_insert_ne in E1 by done. destruct (decide (k = edual o)) as [->|N2].
-    + rewrite lookup_insert_eq in E2. injection E2 as <-. apply mpair_sym, Hb, mpair_sym. exact (HA o e1 en Ho E1 Hk).
+    + rewrite lookup_insert_eq in E2. injection E2 as <-. apply mpairi_sym, Hb, mpairi_sym. exact (HA o e1 en Ho E1 Hk).
     + rewrite lookup_insert_ne in E2 by done. exact (HA o e1 e2 Ho E1 E2).
 Qed.
 
@@ -514,6 +588,8 @@ Qed.
 Definition qfuse (h : cend → cend) (D : gset chan) (Σ : senv) (p q : config) : Prop :=
   fuse_ok h D Σ (erase p) ∧ q.1 = set_map (gch h) p.1 ∪ D ∧ mrel (hrel h Σ p.1) p.2 q.2.
 
+(** The held ends a fused configuration may take: at mode None any with
+    an equivalent interface, at mode [Some N] exactly the fused ones. *)
 Definition hcrel (cm : option fuel) (C : gset chan) (Ξa Ξb : held) : Prop :=
   match cm with None => senv_eqv (mproj (hifc C Ξa)) (mproj (hifc C Ξb)) | Some _ => Ξa = Ξb end.
 
@@ -521,7 +597,7 @@ Lemma hcrel_refl cm C Ξ : hcrel cm C Ξ Ξ.
 Proof. destruct cm; simpl; [done|apply senv_eqv_refl]. Qed.
 
 Lemma Pm_hcrel κ cm n W Ξa Ξb T q : hcrel cm q.1 Ξa Ξb → Pm κ cm n W Ξa T q → Pm κ cm n W Ξb T q.
-Proof. destruct cm; simpl; [by intros ->|apply Pm_none_conv]. Qed.
+Proof. destruct cm; simpl; [by intros <-|apply Pm_none_conv]. Qed.
 
 Lemma qfuse_gfuse h D Σ p q : qfuse h D Σ p q → gfuse h D Σ (erase p) (erase q).
 Proof. intros (A & B & C). split_and!; [done|done|by apply mcrel_of_mrel]. Qed.
@@ -597,7 +673,7 @@ Qed.
 (** The obligations a fusion carries to the fused successors, at a mode. *)
 Definition mfclosed (κ : ctable) (cm : option fuel) (Xs Xt : mprel) : Prop :=
   ∀ W Ξ T p q h D Ξ', Xs W Ξ T p → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (gren h Ξ) Ξ' → Xt W Ξ' T q.
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (hforget D (gren h Ξ)) Ξ' → Xt W Ξ' T q.
 
 Definition mflow (κ : ctable) (cm : option fuel) (n : Ix) : Prop :=
   ∀ j, olt j n → mfclosed κ cm (Pm κ cm j) (Pm κ cm j).
@@ -607,7 +683,7 @@ Section transfer.
 
   Lemma at_cost_transfer Xs Xt c W Ξ T p q h D Ξ' :
     mflow κ cm n → mfclosed κ cm Xs Xt → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (gren h Ξ) Ξ' →
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (hforget D (gren h Ξ)) Ξ' →
     mat_cost_P n c (Pm κ cm) Xs W Ξ T p → mat_cost_P n c (Pm κ cm) Xt W Ξ' T q.
   Proof.
     intros HL HX Hs Hf Hz HΞ [A B]. split.
@@ -816,6 +892,21 @@ Section gren_held.
   Lemma hlinkok_dom N i o1 o2 Ξ : hlinkok N i o1 o2 Ξ → o1 ∈ dom Ξ ∧ o2 ∈ dom Ξ.
   Proof. intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & _). split; by eapply elem_of_dom_2. Qed.
 
+  Lemma hsty1_gren h o S Ξ : kinj h Ξ → o ∈ dom Ξ → gren h (hsty1 o S Ξ) = hsty1 (h o) S (gren h Ξ).
+  Proof.
+    intros Hk Ho. pose proof Ho as [v Hv]%elem_of_dom. unfold hsty1.
+    set (f := λ he : hentry, (he.1, ((S, he.2.1.2), he.2.2))).
+    assert (kinj h (alter f o Ξ)) as Hk' by (apply (kinj_dom h Ξ); [by rewrite dom_alter_L|done]).
+    apply map_eq. intros k. destruct (decide (k = h o)) as [->|Nk].
+    - rewrite lookup_alter_eq, (gren_lookup h Ξ o v Hk Hv). simpl.
+      apply (gren_lookup h _ o); [done|]. by rewrite lookup_alter_eq, Hv.
+    - rewrite lookup_alter_ne by (by apply not_eq_sym). apply option_eq. intros he.
+      rewrite (gren_lookup_iff h _ k he Hk'), (gren_lookup_iff h _ k he Hk).
+      split; intros (u & -> & Hu); exists u; (split; [done|]).
+      + rewrite lookup_alter_ne in Hu; [done|]. intros ->. congruence.
+      + rewrite lookup_alter_ne; [done|]. intros ->. congruence.
+  Qed.
+
   Lemma gren_arrive h (i : nat) (Ψin : menv) : kinj h Ψin →
     gren h ((λ en : mentry, (i, en)) <$> Ψin) = (λ en : mentry, (i, en)) <$> mren h Ψin.
   Proof. intros Hk. by apply gren_fmap. Qed.
@@ -914,6 +1005,167 @@ Proof.
     rewrite !lookup_hfst. by rewrite lookup_delete_ne by (by apply not_eq_sym).
 Qed.
 
+(** ** Forgetting the protocols of channels that become restricted
+
+    [hforget K] (relation/Relation.v) drops the idle ends of the channels
+    K and puts the others at [sres]. It commutes with the updates that
+    keep the protocols. *)
+Section hforget_facts.
+  Implicit Types (Ξ : held) (K : gset chan).
+
+  Lemma hforget_insert K Ξ o he : ech o ∉ K → hforget K (<[o := he]> Ξ) = <[o := he]> (hforget K Ξ).
+  Proof.
+    intros Ho. apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - rewrite !lookup_insert_eq. simpl. by rewrite decide_False.
+    - rewrite !lookup_insert_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_insert_sres K Ξ o t x fm : hforget K (<[o := (t, ((sres, x), fm))]> Ξ) = <[o := (t, ((sres, x), fm))]> (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - rewrite !lookup_insert_eq. simpl. pose proof sres_live. by repeat case_decide.
+    - rewrite !lookup_insert_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_delete K Ξ o : hforget K (delete o Ξ) = delete o (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+    - by rewrite !lookup_delete_eq.
+    - rewrite !lookup_delete_ne by done. by rewrite lookup_hforget.
+  Qed.
+
+  Lemma hforget_filter_key K Ξ (P : cend * hentry → Prop) `{∀ x, Decision (P x)} :
+    (∀ o he he', P (o, he) ↔ P (o, he')) → hforget K (filter P Ξ) = filter P (hforget K Ξ).
+  Proof.
+    intros HP. apply map_eq. intros k. rewrite lookup_hforget, !map_lookup_filter, lookup_hforget.
+    destruct (Ξ !! k) as [he|]; simpl; [|done].
+    destruct (decide (P (k, he))) as [Hp|Hp].
+    - rewrite option_guard_True by done. simpl. repeat case_decide; simpl; try done;
+        rewrite option_guard_True; first [done|by apply (HP k he)].
+    - rewrite option_guard_False by done. simpl. repeat case_decide; simpl; try done;
+        rewrite option_guard_False; first [done|by rewrite <-(HP k he)].
+  Qed.
+
+  Lemma hforget_hrel K C Ξ Ξ' : Relation.hrel C Ξ Ξ' → Relation.hrel C (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros (R & HR & ->). exists R. split; [done|]. apply hforget_filter_key. intros; simpl; tauto.
+  Qed.
+
+  Lemma hforget_hforget K K' Ξ : hforget K (hforget K' Ξ) = hforget (K ∪ K') Ξ.
+  Proof.
+    apply map_eq. intros k. rewrite !lookup_hforget. destruct (Ξ !! k) as [he|]; simpl; [|done].
+    pose proof sres_live. repeat case_decide; simpl; try done; try set_solver; repeat case_decide; simpl; done.
+  Qed.
+
+  Lemma hforget_hown K A j Ξ : hforget K (hown A j Ξ) = hown A j (hforget K Ξ).
+  Proof.
+    apply map_eq. intros k. rewrite lookup_hforget, !lookup_hown, lookup_hforget.
+    destruct (Ξ !! k) as [he|]; simpl; [|done]. by repeat case_decide.
+  Qed.
+
+  Lemma dom_hforget_hfst K Ξ Ξ' : hfst Ξ = hfst Ξ' → dom (hforget K Ξ) = dom (hforget K Ξ').
+  Proof.
+    intros Hf. apply set_eq. intros o. rewrite !elem_of_dom, !lookup_hforget.
+    pose proof (f_equal (λ m, m !! o) Hf) as E. simpl in E. rewrite !lookup_hfst in E.
+    destruct (Ξ !! o) as [he|], (Ξ' !! o) as [he'|]; simpl in E |- *; try done.
+    injection E as E. rewrite E. by repeat case_decide.
+  Qed.
+
+  Lemma hforget_lookup_keep K Ξ Ξ' o he he0 : hforget K Ξ !! o = Some he → Ξ !! o = Some he0 →
+    Ξ' !! o = Some he0 → hforget K Ξ' !! o = Some he.
+  Proof. intros E E0 E0'. rewrite lookup_hforget in E |- *. by rewrite E0 in E; rewrite E0'. Qed.
+
+  Lemma hlow_hforget K i X Ξ Ξ' : hlow i X Ξ Ξ' → hlow i X (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros HL. pose proof (hfst_hlow _ _ _ _ HL) as Hf. destruct HL as (Hd & Hk & Hdec). split_and!.
+    - symmetry. by apply dom_hforget_hfst.
+    - intros o he E Hc. apply hforget_lookup_Some in E as (he0 & E0 & Hc0).
+      assert (he.1 = he0.1) as Et by (destruct Hc0 as [[_ ->]|(_ & _ & ->)]; done).
+      apply (hforget_lookup_keep K Ξ Ξ' o he he0); [apply hforget_lookup_Some; eauto|done|].
+      apply Hk; [done|]. by rewrite <-Et.
+    - intros o en E Ho _. apply hforget_lookup_Some in E as ([t0 en0] & E0 & [[HK [= <- <-]]|(HK & Hid & [= <- ->])]).
+      + destruct (Hdec o en E0 Ho ltac:(set_solver)) as [D1 D2]. split.
+        * intros Hi. rewrite hforget_lookup_ifc by done. by apply D1.
+        * intros Hi. destruct (D2 Hi) as (a' & E' & Ha). exists a'. rewrite hforget_lookup_ifc by done. done.
+      + split; [simpl; intros Hi; by apply sres_live in Hi|]. intros _.
+        destruct (Hdec o en0 E0 Ho ltac:(set_solver)) as [_ D2]. destruct (D2 Hid) as (a' & E' & Ha).
+        exists a'. split; [|done]. apply hforget_lookup_Some. eexists. split; [exact E'|]. right. by split_and!.
+  Qed.
+
+  Lemma hfst_hmove' i j A Ξ Ξ' : (∀ e, e ∈ A → e ∈ dom Ξ → holds Ξ i e) → hmove i j A Ξ Ξ' → hfst Ξ' = hfst Ξ.
+  Proof.
+    intros HA (Hd & Hk & Hmv). apply map_eq. intros o. unfold hfst. rewrite !lookup_fmap.
+    destruct (Ξ !! o) as [he|] eqn:E.
+    - destruct (decide (o ∈ A)) as [HoA|HoA].
+      + destruct (HA o HoA (elem_of_dom_2 _ _ _ E)) as [en E1]. rewrite E in E1. injection E1 as ->.
+        destruct (Hmv o en HoA E) as (a' & E' & _). by rewrite E'.
+      + by rewrite (Hk o he E HoA).
+    - assert (o ∉ dom Ξ') as Ho by (rewrite Hd; by apply not_elem_of_dom).
+      apply not_elem_of_dom in Ho. by rewrite Ho.
+  Qed.
+
+  Lemma hmove_hforget K i j A Ξ Ξ' : (∀ e, e ∈ A → e ∈ dom Ξ → holds Ξ i e) → hmove i j A Ξ Ξ' →
+    hmove i j A (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros HA HM. pose proof (hfst_hmove' _ _ _ _ _ HA HM) as Hf. destruct HM as (Hd & Hk & Hmv). split_and!.
+    - symmetry. by apply dom_hforget_hfst.
+    - intros o he E Ho. apply hforget_lookup_Some in E as (he0 & E0 & Hc0).
+      apply (hforget_lookup_keep K Ξ Ξ' o he he0); [apply hforget_lookup_Some; eauto|done|]. by apply Hk.
+    - intros o en Ho E. apply hforget_lookup_Some in E as ([t0 en0] & E0 & [[HK [= <- <-]]|(HK & Hid & [= <- ->])]).
+      + destruct (Hmv o en Ho E0) as (a' & E' & Ha). exists a'. rewrite hforget_lookup_ifc by done. done.
+      + destruct (Hmv o en0 Ho E0) as (a' & E' & Ha). exists a'. split.
+        * apply hforget_lookup_Some. eexists. split; [exact E'|]. right. by split_and!.
+        * destruct Ha as [[Hi _]|Ha]; [done|by right].
+  Qed.
+
+  Lemma holds_hforget_l K Ξ i o : holds (hforget K Ξ) i o → holds Ξ i o.
+  Proof.
+    intros [en (he0 & E0 & [[_ <-]|(_ & _ & [= -> _])])%hforget_lookup_Some]; [by exists en|].
+    destruct he0. by eexists.
+  Qed.
+
+  Lemma holds_hforget_r K Ξ i o : holds Ξ i o → o ∈ dom (hforget K Ξ) → holds (hforget K Ξ) i o.
+  Proof.
+    intros [en E] [he' Hh]%elem_of_dom. exists he'.2. rewrite Hh.
+    apply hforget_lookup_Some in Hh as (he0 & E0 & Hc). rewrite E in E0. injection E0 as <-.
+    destruct Hc as [[_ ->]|(_ & _ & ->)]; done.
+  Qed.
+
+  Lemma gren_hforget h K K' Ξ : kinj h Ξ → (∀ o, o ∈ dom Ξ → ech (h o) ∈ K ↔ ech o ∈ K') →
+    hforget K (gren h Ξ) = gren h (hforget K' Ξ).
+  Proof.
+    intros Hk HK. assert (kinj h (hforget K' Ξ)) as Hk' by (apply (kinj_dom h Ξ); [apply dom_hforget|done]).
+    apply map_eq. intros k. apply option_eq. intros he.
+    rewrite hforget_lookup_Some, (gren_lookup_iff h _ k he Hk'). split.
+    - intros (he0 & E0 & Hc). destruct (gren_lookup_inv _ _ _ _ E0) as (o & -> & Eo).
+      pose proof (HK o (elem_of_dom_2 _ _ _ Eo)) as HKo.
+      exists o. split; [done|]. apply hforget_lookup_Some. exists he0. split; [done|].
+      destruct Hc as [[A B]|(A & B & C)]; [left; split; [by rewrite <-HKo|done]|right; split_and!; [by apply HKo|done|done]].
+    - intros (o & -> & Eo). apply hforget_lookup_Some in Eo as (he0 & E0 & Hc).
+      pose proof (HK o (elem_of_dom_2 _ _ _ E0)) as HKo.
+      exists he0. split; [by apply gren_lookup|].
+      destruct Hc as [[A B]|(A & B & C)]; [left; split; [by rewrite HKo|done]|right; split_and!; [by apply HKo|done|done]].
+  Qed.
+
+  Lemma hforget_union_disj K (A B : held) : A ##ₘ B → hforget K (A ∪ B) = hforget K A ∪ hforget K B.
+  Proof.
+    intros Hdj. apply map_eq. intros k. rewrite lookup_hforget, !lookup_union, !lookup_hforget.
+    destruct (A !! k) as [a|] eqn:EA, (B !! k) as [b|] eqn:EB; simpl; try done.
+    - exfalso. by apply (proj1 (map_disjoint_spec A B) Hdj k a b).
+    - by repeat case_decide.
+    - by repeat case_decide.
+  Qed.
+
+  Lemma hforget_mono K K' Ξ : K ⊆ K' → hforget K' (hforget K Ξ) = hforget K' Ξ.
+  Proof. intros HK. rewrite hforget_hforget. f_equal. set_solver. Qed.
+
+  Lemma hforget_lookup_ext K K' Ξ k : (ech k ∈ K ↔ ech k ∈ K') → hforget K Ξ !! k = hforget K' Ξ !! k.
+  Proof.
+    intros HK. rewrite !lookup_hforget. destruct (Ξ !! k); simpl; [|done].
+    destruct (decide (ech k ∈ K)) as [A|A], (decide (ech k ∈ K')) as [B|B]; try done; naive_solver.
+  Qed.
+End hforget_facts.
+
 (** The renamed updates of the events. *)
 (** A decrement of the renamed held ends is the renaming of a decrement
     of the held ends. *)
@@ -958,14 +1210,16 @@ Proof. intros E. rewrite lookup_union, lookup_fmap, E. by destruct (Ψ !! k). Qe
 
 (** The interface after an offered receive (design fix X4: at mode
     [Some N] the interface equation of Q-Recv follows from [hrecv]). *)
-Lemma hrecv_env i o Ψin (Ξ Ξ' : held) C S0 x fm ξ U S :
+Lemma hrecv_env K i o Ψin (Ξ Ξ' : held) C S0 x fm ξ U S :
   Ξ !! o = Some (i, ((S0, x), fm)) → unfoldS S0 = SSeq (SRcv ξ U) S → ech o ∉ C →
-  hrecv i o Ψin Ξ Ξ' → set_map ech (dom Ψin) ## C →
+  hrecv K i o Ψin Ξ Ξ' → K ⊆ C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
+  set_map ech (dom Ψin) ## C →
   matches (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin) →
   mproj (hifc (C ∪ closed (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin)) Ξ') =
     recv_env (<[o := (S, x⁺)]> (mproj (hifc C Ξ))) (mproj Ψin).
 Proof.
-  intros Lo Uo No (S0' & x' & a & m & ξ' & U' & S' & Ξ1 & L & Uf & HL & _ & ->) Hdj Hok.
+  intros Lo Uo No (S0' & x' & a & m & ξ' & U' & S' & Ξ1 & L & Uf & HL & _ & ->) HK Hdj Hok.
+  rewrite hifc_hforget by done.
   rewrite Lo in L. injection L as E1 E2 E3. subst S0' x' fm.
   rewrite Uo in Uf. injection Uf as E1 E2 E3. subst ξ' U' S'.
   set (Σ' := <[o := (S, x⁺)]> (mproj (hifc C Ξ))). set (Θ2 := mproj Ψin).
@@ -1029,12 +1283,299 @@ Qed.
 Section hnext_gren.
   Implicit Types (Ξ : held) (h : cend → cend).
 
-  Lemma hnext_gren_send N h i j b w Ξ Ξ' : kinj h Ξ → dcomm h →
-    hnext N (EvSync i j (SSend b w)) Ξ Ξ' → hnext N (EvSync i j (SSend (h b) (emap h w))) (gren h Ξ) (gren h Ξ').
+  (** h separates the held ends from the ends of X, and the channels of
+      the held ends from Cp. *)
+  Definition kinjX h Ξ (X : gset cend) : Prop := ∀ o x, o ∈ dom Ξ → x ∈ X → h o = h x → o = x.
+  Definition kinjC h Ξ (Cp : gset chan) : Prop := ∀ o c, o ∈ dom Ξ → c ∈ Cp → ech (h o) = gch h c → ech o = c.
+
+  Lemma kinjX_sub h Ξ X : kinj h Ξ → X ⊆ dom Ξ → kinjX h Ξ X.
   Proof.
-    intros Hk Hd (S0 & x & a & m & ξ & U & S & S0' & x' & a' & m' & ξ' & U' & S' & Ξa & Ξb & Ξc &
-      E1 & U1 & E2 & U2 & Hw & Ha & Hb & Hc & ->).
-    assert (fends w ⊆ dom Ξ) as Hwd by (intros e He; by eapply holds_dom, Hw).
+    intros Hk HX o x Ho Hx E. apply elem_of_dom in Ho as [v1 V1].
+    assert (x ∈ dom Ξ) as [v2 V2]%elem_of_dom by set_solver. exact (Hk o x v1 v2 V1 V2 E).
+  Qed.
+
+  Lemma kinjX_union h Ξ X Y : kinjX h Ξ X → kinjX h Ξ Y → kinjX h Ξ (X ∪ Y).
+  Proof. intros A B o x Ho Hx. apply elem_of_union in Hx as [Hx|Hx]; [by apply A|by apply B]. Qed.
+
+  Lemma kinjX_dom h Ξ Ξ' X : dom Ξ' ⊆ dom Ξ → kinjX h Ξ X → kinjX h Ξ' X.
+  Proof. intros Hd H o x Ho. apply H. by apply Hd. Qed.
+
+  Lemma kinjC_dom h Ξ Ξ' C : dom Ξ' ⊆ dom Ξ → kinjC h Ξ C → kinjC h Ξ' C.
+  Proof. intros Hd H o c Ho. apply H. by apply Hd. Qed.
+
+  Lemma kinjX_set_map h Ξ X o : kinjX h Ξ X → o ∈ dom Ξ → h o ∈ (set_map h X : gset cend) ↔ o ∈ X.
+  Proof.
+    intros Hk Ho. rewrite elem_of_map. split; [intros (x & Ex & Hx)|intros Hx; by exists o].
+    by rewrite (Hk o x Ho Hx Ex).
+  Qed.
+
+  Lemma kinj_of_inj {Y} h (P : cend → Prop) (X : gmap cend Y) : (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) →
+    (∀ o, o ∈ dom X → P o) → kinj h X.
+  Proof. intros Hi HP o1 o2 v1 v2 E1 E2. apply Hi; apply HP; by eapply elem_of_dom_2. Qed.
+
+  Lemma kinjX_of_inj h (P : cend → Prop) (X : held) A : (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) →
+    (∀ o, o ∈ dom X → P o) → (∀ o, o ∈ A → P o) → kinjX h X A.
+  Proof. intros Hi HP HA o x Ho Hx. apply Hi; [by apply HP|by apply HA]. Qed.
+
+  Lemma hlow_grenX h i X Ξ Ξ' : kinj h Ξ → kinjX h Ξ X → hlow i X Ξ Ξ' → hlow i (set_map h X) (gren h Ξ) (gren h Ξ').
+  Proof.
+    intros Hk HX (Hd & Hkp & Hdec).
+    assert (kinj h Ξ') as Hk' by (apply (kinj_dom h Ξ); [by rewrite Hd|done]).
+    split_and!.
+    - rewrite !gren_dom by done. by rewrite Hd.
+    - intros k he Hl Hc. destruct (gren_lookup_inv _ _ _ _ Hl) as (o & -> & Ho).
+      apply gren_lookup; [done|]. apply (Hkp o he Ho). destruct Hc as [Hc|Hc]; [by left|right].
+      apply (kinjX_set_map h Ξ X o HX); [by eapply elem_of_dom_2|done].
+    - intros k en Hl HkX HkM. destruct (gren_lookup_inv _ _ _ _ Hl) as (o & -> & Ho).
+      assert (o ∉ X) as HoX by (intros HoX; apply HkX; by apply elem_of_map_2).
+      destruct (Hdec o en Ho HoX ltac:(set_solver)) as [H1 H2]. split.
+      + intros Hid. apply gren_lookup; [done|]. by apply H1.
+      + intros Hid. destruct (H2 Hid) as (a' & E' & Ha). exists a'. split; [|done]. by apply gren_lookup.
+  Qed.
+
+  Lemma hmove_grenX h i j A Ξ Ξ' : kinj h Ξ → kinjX h Ξ A → hmove i j A Ξ Ξ' →
+    hmove i j (set_map h A) (gren h Ξ) (gren h Ξ').
+  Proof.
+    intros Hk HA (Hd & Hkp & Hmv).
+    assert (kinj h Ξ') as Hk' by (apply (kinj_dom h Ξ); [by rewrite Hd|done]).
+    split_and!.
+    - rewrite !gren_dom by done. by rewrite Hd.
+    - intros k he Hl Hc. destruct (gren_lookup_inv _ _ _ _ Hl) as (o & -> & Ho).
+      apply gren_lookup; [done|]. apply (Hkp o he Ho). intros HoA. apply Hc. by apply elem_of_map_2.
+    - intros k en Hc Hl. destruct (gren_lookup_inv _ _ _ _ Hl) as (o & -> & Ho).
+      assert (o ∈ A) as HoA by (apply (kinjX_set_map h Ξ A o HA); [by eapply elem_of_dom_2|done]).
+      destruct (Hmv o en HoA Ho) as (a' & E' & Ha). exists a'. split; [|done]. by apply gren_lookup.
+  Qed.
+
+  Lemma gren_filter_key h Ξ (P P' : cend * hentry → Prop) `{∀ x, Decision (P x)} `{∀ x, Decision (P' x)} :
+    kinj h Ξ → (∀ o he, o ∈ dom Ξ → P (o, he) ↔ P' (h o, he)) →
+    gren h (filter P Ξ) = filter P' (gren h Ξ).
+  Proof.
+    intros Hk HP. assert (kinj h (filter P Ξ)) as Hk' by (apply (kinj_dom h Ξ); [apply dom_filter_subseteq|done]).
+    apply map_eq. intros k. apply option_eq. intros he.
+    rewrite (gren_lookup_iff h _ k he Hk'), map_lookup_filter_Some, (gren_lookup_iff h _ k he Hk). split.
+    - intros (o & -> & Ho). apply map_lookup_filter_Some in Ho as [Ho Hp]. split; [eauto|].
+      exact (proj1 (HP o he (elem_of_dom_2 _ _ _ Ho)) Hp).
+    - intros [(o & -> & Ho) Hp]. exists o. split; [done|]. apply map_lookup_filter_Some. split; [done|].
+      exact (proj2 (HP o he (elem_of_dom_2 _ _ _ Ho)) Hp).
+  Qed.
+
+  Lemma gren_filter_notinX h Ξ (A : gset cend) : kinj h Ξ → kinjX h Ξ A →
+    gren h (filter (λ oe : cend * hentry, oe.1 ∉ A) Ξ) = filter (λ oe : cend * hentry, oe.1 ∉ (set_map h A : gset cend)) (gren h Ξ).
+  Proof.
+    intros Hk HA. apply gren_filter_key; [done|]. intros o he Ho. simpl. by rewrite (kinjX_set_map h Ξ A o HA Ho).
+  Qed.
+
+  Lemma hrel_gren h C C' Y Y' : kinj h Y → dcomm h → kinjC h Y C → (∀ c, c ∈ C → gch h c ∈ C') →
+    Relation.hrel C Y Y' → Relation.hrel C' (gren h Y) (gren h Y').
+  Proof.
+    intros Hk Hd Hc HC (R & HR & ->). exists (set_map (gch h) R). split.
+    - intros c (c0 & -> & Hc0)%elem_of_map. apply HC. by apply HR.
+    - apply gren_filter_key; [done|]. intros o he Ho. simpl. rewrite (ech_gch h o Hd). split.
+      + intros A B. apply elem_of_map in B as (c & Ec & Hc0). apply A.
+        rewrite (Hc o c Ho (HR c Hc0)); [done|by rewrite (ech_gch h o Hd)].
+      + intros A B. apply A. by apply elem_of_map_2.
+  Qed.
+
+  Lemma hrel_mono C C' Y Y' : C ⊆ C' → Relation.hrel C Y Y' → Relation.hrel C' Y Y'.
+  Proof. intros HC (R & HR & ->). exists R. split; [set_solver|done]. Qed.
+
+  Lemma hopen_gren N h Cp C' w Ξ1 Ξ2 : kinj h Ξ2 → dom Ξ1 ⊆ dom Ξ2 → dcomm h → kinjX h Ξ2 (fends w) →
+    (∀ c, c ∈ Cp → gch h c ∈ C') → hopen N Cp w Ξ1 Ξ2 → hopen N C' (emap h w) (gren h Ξ1) (gren h Ξ2).
+  Proof.
+    intros Hk Hd1 Hd HX HC [H1 H2].
+    assert (kinj h Ξ1) as Hk1 by (apply (kinj_dom h Ξ2); [done|done]).
+    assert (∀ o, o ∈ dom Ξ2 → ech o ∈ Cp → ech o ∈ fchans w → o ∉ fends w →
+      ech (h o) ∈ C' ∧ ech (h o) ∈ fchans (emap h w) ∧ h o ∉ fends (emap h w)) as Hm.
+    { intros o Ho A B Cc. split_and!.
+      - rewrite (ech_gch h o Hd). by apply HC.
+      - apply elem_of_fchans in B as (e & He & Ee). apply elem_of_fchans. exists (h e).
+        rewrite fends_emap. split; [by apply elem_of_map_2|]. by rewrite (ech_gch h e Hd), (ech_gch h o Hd), Ee.
+      - rewrite fends_emap. by rewrite (kinjX_set_map h Ξ2 (fends w) o HX Ho). }
+    split.
+    - intros k he E. destruct (gren_lookup_inv _ _ _ _ E) as (o & -> & Eo).
+      destruct (H1 o he Eo) as (S & E2 & HS). exists S. split; [by apply gren_lookup|].
+      destruct HS as [(A & B & Cc)|HS]; [left|by right]. apply Hm; [|done..]. apply Hd1. by eapply elem_of_dom_2.
+    - intros k he' E Hn. destruct (gren_lookup_inv _ _ _ _ E) as (o & -> & Eo).
+      assert (Ξ1 !! o = None) as Hn1.
+      { destruct (Ξ1 !! o) as [he1|] eqn:F; [|done]. by rewrite (gren_lookup h Ξ1 o he1 Hk1 F) in Hn. }
+      destruct (H2 o he' Eo Hn1) as (A & B & Cc & Dd & Ee & Ff).
+      destruct (Hm o (elem_of_dom_2 _ _ _ Eo) A B Cc) as (A' & B' & C'').
+      split_and!; done.
+  Qed.
+
+  Lemma hopen_hforget N C K w X1 X2 : C ## K → hopen N C w X1 X2 → hopen N C w (hforget K X1) (hforget K X2).
+  Proof.
+    intros HCK [H1 H2]. split.
+    - intros o he E. apply hforget_lookup_Some in E as (he0 & E0 & Hc).
+      destruct (H1 o he0 E0) as (S & E2 & HS).
+      destruct Hc as [[HK ->]|(HK & Hid & ->)].
+      + exists S. split; [by rewrite hforget_lookup_ifc|done].
+      + assert (S = he0.2.1.1) as ->.
+        { destruct HS as [(A & _)|HS]; [exfalso; by apply (HCK (ech o))|done]. }
+        exists sres. split; [|by right]. apply hforget_lookup_Some. eexists. split; [exact E2|].
+        right. simpl. split_and!; done.
+    - intros o he' E Hn. apply hforget_lookup_Some in E as (he0 & E0 & Hc).
+      apply hforget_lookup_None in Hn as [Hn|(he1 & E1 & HK & Hid)].
+      + destruct (H2 o he0 E0 Hn) as (A & B & Cc & Dd & Ee & Ff).
+        destruct Hc as [[HK ->]|(HK & _ & _)]; [by split_and!|exfalso; by apply (HCK (ech o))].
+      + destruct (H1 o he1 E1) as (S & E2 & HS). rewrite E0 in E2. injection E2 as ->.
+        destruct HS as [(A & _)|HS]; [exfalso; by apply (HCK (ech o))|].
+        destruct Hc as [[HK' _]|(_ & Hid' & _)]; [done|]. exfalso. apply Hid'. simpl. by rewrite HS.
+  Qed.
+
+  Lemma hopen_mono N C C' w X1 X2 : C ⊆ C' → hopen N C w X1 X2 → hopen N C' w X1 X2.
+  Proof.
+    intros HC [H1 H2]. split.
+    - intros o he E. destruct (H1 o he E) as (S & E2 & HS). exists S. split; [done|].
+      destruct HS as [(A & B & Cc)|HS]; [left; split_and!; [set_solver|done|done]|by right].
+    - intros o he' E Hn. destruct (H2 o he' E Hn) as (A & B). split; [set_solver|done].
+  Qed.
+
+  Lemma hown_inter (A : gset cend) j Ξ : hown (A ∩ dom Ξ) j Ξ = hown A j Ξ.
+  Proof.
+    apply map_eq. intros k. rewrite !lookup_hown. destruct (Ξ !! k) eqn:E; simpl; [|done]. f_equal.
+    apply elem_of_dom_2 in E. repeat case_decide; set_solver.
+  Qed.
+
+  (** The payload ends of a renamed send, on the fused held ends. *)
+  Lemma payload_q h (Cp Cq D : gset chan) i w (Z : held) : kinj h Z → dcomm h → kinjX h Z (fends w) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ⊆ Cq →
+    (∀ e, e ∈ fends w → holds Z i e ∨ (e ∉ dom Z ∧ ech e ∈ Cp)) →
+    ∀ e, e ∈ fends (emap h w) → holds (hforget D (gren h Z)) i e ∨ (e ∉ dom (hforget D (gren h Z)) ∧ ech e ∈ Cq).
+  Proof.
+    intros Hk Hd HX HC HD Hw e He. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0).
+    destruct (Hw e0 He0) as [Hh|[Hn Hc]].
+    - pose proof (holds_gren h Z i e0 Hk Hh) as Hg.
+      destruct (decide (h e0 ∈ dom (hforget D (gren h Z)))) as [Hin|Hin]; [left; by apply holds_hforget_r|right].
+      split; [done|]. destruct Hg as [en Eg]. apply not_elem_of_dom, hforget_lookup_None in Hin as [Hn|(he & E & HK & _)].
+      + by rewrite Eg in Hn.
+      + by apply HD.
+    - right. split.
+      + intros Hin. apply (dom_hforget D (gren h Z)) in Hin. rewrite gren_dom in Hin by done.
+        apply elem_of_map in Hin as (u & Eu & Hu). apply Hn. by rewrite <-(HX u e0 Hu He0 (eq_sym Eu)).
+      + rewrite (ech_gch h e0 Hd). by apply HC.
+  Qed.
+
+  Lemma holds_payload_dom (Z : held) i e (Cp : gset chan) : (holds Z i e ∨ (e ∉ dom Z ∧ ech e ∈ Cp)) → e ∈ dom Z → holds Z i e.
+  Proof. intros [?|[? _]] He; [done|done]. Qed.
+
+  Lemma hacq_gren N h K K' (Y Yd : held) : kinj h Yd → dcomm h → (∀ c, c ∈ K → gch h c ∈ K') →
+    hacq N K Y Yd → hacq N K' (gren h Y) (gren h Yd).
+  Proof.
+    intros Hk Hd HK [H1 H2].
+    assert (dom Y ⊆ dom Yd) as DY.
+    { intros o [he E]%elem_of_dom. apply elem_of_dom. exists he. by apply H1. }
+    assert (kinj h Y) as KY by (by apply (kinj_dom h Yd)).
+    split.
+    - intros k he E. destruct (gren_lookup_inv _ _ _ _ E) as (o & -> & Eo). apply gren_lookup; [done|]. by apply H1.
+    - intros k he' E Hn. destruct (gren_lookup_inv _ _ _ _ E) as (o & -> & Eo).
+      assert (Y !! o = None) as Hn0.
+      { destruct (Y !! o) as [he|] eqn:F; [|done]. by rewrite (gren_lookup h Y o he KY F) in Hn. }
+      destruct (H2 o he' Eo Hn0) as (A & B & Cc & Dd & Ee & he'' & F & G & Hh).
+      split_and!; [rewrite (ech_gch h o Hd); by apply HK| |done|done|done|].
+      + rewrite <-Hd. destruct (gren h Y !! h (edual o)) as [hy|] eqn:Gy; [|done].
+        destruct (gren_lookup_inv _ _ _ _ Gy) as (u & Eu & Hu).
+        assert (u = edual o) as -> by (apply (Hk u (edual o) hy he''); [by apply H1|done|done]).
+        by rewrite B in Hu.
+      + exists he''. rewrite <-Hd. split_and!; [by apply gren_lookup|done|done].
+  Qed.
+
+  Lemma hacq_hforget N K D (Y Yd : held) : K ## D → hacq N K Y Yd → hacq N K (hforget D Y) (hforget D Yd).
+  Proof.
+    intros HKD [H1 H2]. split.
+    - intros o he E. apply hforget_lookup_Some in E as (he0 & E0 & Hc).
+      apply (hforget_lookup_keep D Y Yd o he he0); [apply hforget_lookup_Some; eauto|done|by apply H1].
+    - intros o he' E Hn. apply hforget_lookup_Some in E as (he0 & E0 & Hc).
+      apply hforget_lookup_None in Hn as [Hn|(he1 & E1 & HK & Hi)].
+      + destruct (H2 o he0 E0 Hn) as (A & B & Cc & Dd & Ee & he'' & F & G & Hh).
+        assert (ech o ∉ D) as ND by (intros HD; by apply (HKD (ech o))).
+        destruct Hc as [[_ ->]|(HD & _ & _)]; [|done].
+        split_and!; [done|by rewrite hforget_lookup_ifc by (by rewrite ech_edual)|done|done|done|].
+        exists he''. split_and!; [by rewrite hforget_lookup_ifc by (by rewrite ech_edual)|done|done].
+      + exfalso. rewrite (H1 o he1 E1) in E0. injection E0 as <-.
+        destruct Hc as [[ND _]|(_ & Hn' & _)]; [done|by apply Hn'].
+  Qed.
+
+  Lemma hacq_mono N K K' (Y Yd : held) : K ⊆ K' → hacq N K Y Yd → hacq N K' Y Yd.
+  Proof.
+    intros HK [H1 H2]. split; [done|]. intros o he' E Hn. destruct (H2 o he' E Hn) as (A & B). split; [set_solver|done].
+  Qed.
+
+  Lemma hifc_hacq N C K (Y Yd : held) : K ⊆ C → hacq N K Y Yd → hifc C Yd = hifc C Y.
+  Proof.
+    intros HK [H1 H2]. apply map_eq. intros o. destruct (decide (ech o ∈ C)) as [Hc|Hc].
+    - rewrite !(proj2 (lookup_hifc_None C _ o)); [done|by left|by left].
+    - rewrite !lookup_hifc by done. destruct (Y !! o) as [he|] eqn:E; [by rewrite (H1 o he E)|].
+      destruct (Yd !! o) as [he'|] eqn:E'; [|done]. exfalso. destruct (H2 o he' E' E) as [A _]. set_solver.
+  Qed.
+
+  Lemma hshD_hacq h D N K (Y Yd : held) : (∀ o, ech o ∈ K → ech (h o) ∉ D) → hacq N K Y Yd → hshD h D Y Yd.
+  Proof.
+    intros HK [H1 H2] o he' E HD. destruct (Y !! o) as [he|] eqn:F.
+    - exists he. rewrite (H1 o he F) in E. injection E as <-. done.
+    - exfalso. destruct (H2 o he' E F) as [A _]. by apply (HK o).
+  Qed.
+
+  Lemma hghost_empty N (Y Y' : held) : hghost N ∅ Y Y' → Y' = Y.
+  Proof.
+    intros (Ya & [H1 H2] & (R & HR & ->)).
+    assert (Ya = Y) as ->.
+    { apply map_eq. intros o. destruct (Y !! o) as [he|] eqn:E; [by apply H1|].
+      destruct (Ya !! o) as [he'|] eqn:E'; [|done]. destruct (H2 o he' E' E) as [A _]. set_solver. }
+    apply map_filter_id. intros o he _. simpl. set_solver.
+  Qed.
+
+  Lemma hghost_refl N K (Y : held) : hghost N K Y Y.
+  Proof. exists Y. split; [apply hacq_refl|apply hrel_refl]. Qed.
+
+  Lemma hghost_mono N K K' (Y Y' : held) : K ⊆ K' → hghost N K Y Y' → hghost N K' Y Y'.
+  Proof. intros HK (Ya & Ha & Hr). exists Ya. split; [by apply (hacq_mono N K)|by apply (hrel_mono K)]. Qed.
+
+  (** The ghost step of p, renamed and forgotten on D: the ghost step of q. *)
+  Lemma hghost_fuse N K Kq D h (Y Y' : held) (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Y ∨ ech o ∈ K → P o) → dcomm h →
+    (∀ o c, P o → c ∈ K → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ K → gch h c ∈ Kq) → D ## set_map (gch h) K →
+    hghost N K Y Y' → hghost N Kq (hforget D (gren h Y)) (hforget D (gren h Y')).
+  Proof.
+    intros Hi HP Hd Hch HK HDK (Ya & Ha & Hr).
+    assert (∀ o, o ∈ dom Ya → P o) as HPa.
+    { intros o [he E]%elem_of_dom. apply HP. destruct (Y !! o) as [he0|] eqn:F; [left; by eapply elem_of_dom_2|].
+      right. by destruct (proj2 Ha o he E F) as [A _]. }
+    assert (kinj h Ya) as Ka by (by apply (kinj_of_inj h P)).
+    exists (hforget D (gren h Ya)). split.
+    - apply (hacq_mono N (set_map (gch h) K)); [intros c (c0 & -> & Hc0)%elem_of_map; by apply HK|].
+      apply hacq_hforget; [clear -HDK; set_solver|]. apply (hacq_gren N h K); [done|done|intros c Hc; by apply elem_of_map_2|done].
+    - apply hforget_hrel. apply (hrel_gren h K); [done|done| |done|done].
+      intros o c Ho Hc E. apply (Hch o c); [by apply HPa|done|done].
+  Qed.
+
+  Lemma hshD_hghost h D N K (Ξ Y Y' : held) : (∀ o, ech o ∈ K → ech (h o) ∉ D) → hshD h D Ξ Y →
+    hghost N K Y Y' → hshD h D Ξ Y'.
+  Proof.
+    intros HK H (Ya & Ha & (R & HR & ->)). eapply hshD_trans; [exact H|].
+    eapply hshD_trans; [exact (hshD_hacq h D N K Y Ya HK Ha)|apply hshD_sub, map_filter_subseteq].
+  Qed.
+
+  Lemma hghost_dom N K (Y Y' : held) o : hghost N K Y Y' → o ∈ dom Y' → o ∈ dom Y ∨ ech o ∈ K.
+  Proof.
+    intros (Ya & [H1 H2] & (R & HR & ->)) Ho. apply dom_filter_subseteq in Ho. apply elem_of_dom in Ho as [he E].
+    destruct (Y !! o) as [he0|] eqn:F; [left; by eapply elem_of_dom_2|]. right. by destruct (H2 o he E F) as [A _].
+  Qed.
+
+  (** The renamed events of p on the fused held ends. *)
+  Lemma hnext_fsend N Cp Cq D h i j b w Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) →
+    (∀ e, e ∈ fends w → P e) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ⊆ Cq → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvSync i j (SSend b w)) Ξ Ξ' →
+    hnext N Cq (EvSync i j (SSend (h b) (emap h w))) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP HPw Hd Hch HC HDq HDC HbD (Ξ0 & (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw & Ha & Hb & Hc & ->) & Hg).
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    assert (kinjX h Ξ (fends w)) as HX by (apply (kinjX_of_inj h P); [done|intros o Ho; apply HP; by left|done]).
     assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
     assert (edual b ∈ dom Ξ) as Hbd' by (by eapply elem_of_dom_2).
     pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db.
@@ -1042,34 +1583,484 @@ Section hnext_gren.
     assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
     assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
     assert (kinj h Ξc) as Kc by (apply (kinj_dom h Ξ); [by rewrite Dc|done]).
-    exists S0, x, a, m, ξ, U, S, S0', x', a', m', ξ', U', S', (gren h Ξa), (gren h Ξb), (gren h Ξc). split_and!.
-    - by apply gren_lookup.
-    - done.
-    - rewrite <-Hd. by apply gren_lookup.
-    - done.
-    - intros e He. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0). by apply holds_gren, Hw.
-    - rewrite fends_emap. replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
-      apply hlow_gren; [done|set_solver|done].
-    - replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
-      apply hlow_gren; [done|rewrite Da; set_solver|done].
-    - rewrite fends_emap. apply hmove_gren; [done|by rewrite Db|done].
-    - rewrite !gren_insert; [by rewrite Hd| |].
+    set (Y := <[b := (i, ((sres, x⁺), (m, m)))]> (<[edual b := (j, ((sres, x'⁺), (m', m')))]> Ξc)).
+    assert (dom Y = dom Ξ) as DY by (unfold Y; rewrite !dom_insert_L, Dc; set_solver).
+    assert (gren h Y = <[h b := (i, ((sres, x⁺), (m, m)))]> (<[edual (h b) := (j, ((sres, x'⁺), (m', m')))]> (gren h Ξc))) as EY.
+    { unfold Y. rewrite !gren_insert; [by rewrite Hd| |].
       + apply (kinj_dom h Ξ); [rewrite dom_insert_L, Dc; set_solver|done].
-      + apply (kinj_dom h Ξ); [rewrite !dom_insert_L, Dc; set_solver|done].
+      + apply (kinj_dom h Ξ); [rewrite !dom_insert_L, Dc; set_solver|done]. }
+    assert (∀ e, e ∈ fends w → e ∈ dom Ξ → holds Ξb i e) as Hwb.
+    { intros e He Hed. apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha).
+      by apply (holds_payload_dom _ _ e Cp (Hw e He)). }
+    exists (hforget D (gren h Y)). split; last first.
+    { apply (hghost_fuse N Cp Cq D h Y Ξ' P); [done| |done|done|done|done|exact Hg].
+      intros o [Ho|Ho]; apply HP; [left; by rewrite <-DY|by right]. }
+    exists S0, x, a, m, S0', x', a', m', (hforget D (gren h Ξa)), (hforget D (gren h Ξb)), (hforget D (gren h Ξc)). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite <-Hd. by apply gren_lookup.
+    - apply (payload_q h Cp Cq D i w Ξ); done.
+    - apply hlow_hforget. rewrite fends_emap.
+      replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
+      apply hlow_grenX; [done| |done]. apply kinjX_union; [apply kinjX_sub; [done|set_solver]|done].
+    - apply hlow_hforget.
+      replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
+      apply hlow_grenX; [done| |done]. apply kinjX_sub; [done|rewrite Da; set_solver].
+    - apply hmove_hforget.
+      { intros e He Hed. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0).
+        rewrite gren_dom in Hed by done. apply elem_of_map in Hed as (u & Eu & Hu). rewrite Db in Hu.
+        rewrite (HX u e0 Hu He0 (eq_sym Eu)) in Hu. apply holds_gren; [done|]. by apply Hwb. }
+      rewrite fends_emap. apply hmove_grenX; [done| |done]. apply (kinjX_dom h Ξ); [by rewrite Db|done].
+    - by rewrite <-hforget_insert_sres, <-hforget_insert_sres, <-EY.
   Qed.
 
-  (** A send of p on b and a receive of p on the fused partner b' of b,
-      read as one synchronization of q. *)
-  Lemma hsync_gren2 N h i j b b' w Ξ Ξa Ξb Ξc S0 x a m ξ U S S0' x' a' m' ξ' U' S' :
-    kinj h Ξ → h b' = edual (h b) →
-    Ξ !! b = Some (i, ((S0, x), (a, m))) → unfoldS S0 = SSeq (SSnd ξ U) S →
-    Ξ !! b' = Some (j, ((S0', x'), (a', m'))) → unfoldS S0' = SSeq (SRcv ξ' U') S' →
-    (∀ e, e ∈ fends w → holds Ξ i e) → hlow i ({[b]} ∪ fends w) Ξ Ξa → hlow j {[b']} Ξa Ξb → hmove i j (fends w) Ξb Ξc →
-    hnext N (EvSync i j (SSend (h b) (emap h w))) (gren h Ξ)
-      (gren h (<[b := (i, ((S, x⁺), (m, m)))]> (<[b' := (j, ((S', x'⁺), (m', m')))]> Ξc))).
+  Lemma hnext_fclose N Cp Cq D h i j b Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvSync i j (SClose b)) Ξ Ξ' →
+    hnext N Cq (EvSync i j (SClose (h b))) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
   Proof.
-    intros Hk Ebb E1 U1 E2 U2 Hw Ha Hb Hc.
-    assert (fends w ⊆ dom Ξ) as Hwd by (intros e He; by eapply holds_dom, Hw).
+    intros Hi HP Hd Hch HC HDC HbD (Ξ0 & (Ξa & Ξb & H1 & H2 & Ha & Hb & ->) & Hg).
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db. rewrite Da in Db.
+    assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
+    assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
+    pose proof (holds_dom _ _ _ H1) as B1. pose proof (holds_dom _ _ _ H2) as B2.
+    exists (hforget D (gren h (delete b (delete (edual b) Ξb)))). split; last first.
+    { cbn [cghost cpost] in Hg |- *. apply (hghost_fuse N (Cp ∖ {[ech b]}) _ D h _ Ξ' P); [done| |done| | | |exact Hg].
+      - intros o [Ho|Ho]; apply HP; [left|right; set_solver]. rewrite !dom_delete_L, Db in Ho. set_solver.
+      - intros o c Ho Hc E. apply (Hch o c); [done|set_solver|done].
+      - intros c Hc. apply elem_of_difference in Hc as [Hc Nc]. apply elem_of_difference. split; [by apply HC|].
+        rewrite elem_of_singleton. intros E. apply Nc. apply elem_of_singleton. symmetry.
+        apply (Hch b c); [apply HP; by left|done|by rewrite E].
+      - intros c HcD Hc. apply elem_of_map in Hc as (c0 & -> & Hc0). apply (HDC _ HcD). apply elem_of_map_2. set_solver. }
+    exists (hforget D (gren h Ξa)), (hforget D (gren h Ξb)). split_and!.
+    - destruct H1 as [en E]. exists en. rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - destruct H2 as [en E]. exists en. rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite <-Hd. by apply gren_lookup.
+    - apply hlow_hforget. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|set_solver]|done].
+    - apply hlow_hforget.
+      replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
+      apply hlow_grenX; [done|apply kinjX_sub; [done|rewrite Da; set_solver]|done].
+    - assert (kinj h (delete (edual b) Ξb)) as K3 by (apply (kinj_dom h Ξ); [rewrite dom_delete_L, Db; set_solver|done]).
+      assert (b ∈ dom (delete (edual b) Ξb)) as B3.
+      { rewrite dom_delete_L, Db. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
+        intros E. by apply (edual_ne b). }
+      rewrite (gren_delete h _ b K3 B3), (gren_delete h Ξb (edual b) Kb) by (by rewrite Db).
+      by rewrite !hforget_delete, Hd.
+  Qed.
+
+  Lemma hnext_fsel N Cp Cq D h i j b k Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvSync i j (SSel b k)) Ξ Ξ' →
+    hnext N Cq (EvSync i j (SSel (h b) k)) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC HbD (Ξ0 & (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & E1 & E2 & Ha & Hb & ->) & Hg).
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
+    assert (edual b ∈ dom Ξ) as Hbd' by (by eapply elem_of_dom_2).
+    pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db. rewrite Da in Db.
+    assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
+    assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
+    set (Y := <[b := (i, ((sres, sel_pt x k), (m, m)))]> (<[edual b := (j, ((sres, bra_pt x' k), (m', m')))]> Ξb)).
+    assert (dom Y = dom Ξ) as DY by (unfold Y; rewrite !dom_insert_L, Db; set_solver).
+    assert (gren h Y = <[h b := (i, ((sres, sel_pt x k), (m, m)))]> (<[edual (h b) := (j, ((sres, bra_pt x' k), (m', m')))]> (gren h Ξb))) as EY.
+    { unfold Y. rewrite !gren_insert; [by rewrite Hd| |].
+      + apply (kinj_dom h Ξ); [rewrite dom_insert_L, Db; set_solver|done].
+      + apply (kinj_dom h Ξ); [rewrite !dom_insert_L, Db; set_solver|done]. }
+    exists (hforget D (gren h Y)). split; last first.
+    { apply (hghost_fuse N Cp Cq D h Y Ξ' P); [done| |done|done|done|done|exact Hg].
+      intros o [Ho|Ho]; apply HP; [left; by rewrite <-DY|by right]. }
+    exists S0, x, a, m, S0', x', a', m', (hforget D (gren h Ξa)), (hforget D (gren h Ξb)). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite <-Hd. by apply gren_lookup.
+    - apply hlow_hforget. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|set_solver]|done].
+    - apply hlow_hforget.
+      replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
+      apply hlow_grenX; [done|apply kinjX_sub; [done|rewrite Da; set_solver]|done].
+    - by rewrite <-hforget_insert_sres, <-hforget_insert_sres, <-EY.
+  Qed.
+
+  Lemma hnext_fforce N Cp Cq D h i Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp →
+    hnext N Cp (EvSolo i LForce PickNone) Ξ Ξ' →
+    hnext N Cq (EvSolo i LForce PickNone) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC (Ξ0 & H & Hg). simpl in H.
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    exists (hforget D (gren h Ξ0)). split.
+    - simpl. apply hlow_hforget.
+      replace (∅ : gset cend) with (set_map h (∅ : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|set_solver]|done].
+    - apply (hghost_fuse N Cp Cq D h Ξ0 Ξ' P); [done| |done|done|done|done|exact Hg].
+      intros o [Ho|Ho]; apply HP; [left; by rewrite <-(hlow_dom _ _ _ _ H)|by right].
+  Qed.
+
+  Lemma hnext_fspawn N Cp Cq D h i v v' j Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp →
+    hnext N Cp (EvSolo i (LSpawn v) (PickChild j)) Ξ Ξ' →
+    hnext N Cq (EvSolo i (LSpawn v') (PickChild j)) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC (Ξ0 & (A & HA & ->) & Hg).
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    exists (hforget D (gren h (hown A j Ξ))). split.
+    - exists (set_map h A ∩ dom (hforget D (gren h Ξ))). split.
+      + intros e [He Hed]%elem_of_intersection. apply elem_of_map in He as (e0 & -> & He0).
+        apply holds_hforget_r; [|done]. by apply holds_gren, HA.
+      + rewrite hown_inter, <-hforget_hown. f_equal. apply hown_gren; [done|]. intros e He. by eapply holds_dom, HA.
+    - apply (hghost_fuse N Cp Cq D h _ Ξ' P); [done| |done|done|done|done|exact Hg].
+      intros o [Ho|Ho]; apply HP; [left; by rewrite <-(dom_hown A j Ξ)|by right].
+  Qed.
+
+  (** Offers. *)
+  Lemma hghost_fuse_off N (Cp Cq D : gset chan) h (Y Y' : held) (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Y ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp →
+    hghost N ∅ Y Y' → hghost N ∅ (hforget D (gren h Y)) (hforget D (gren h Y')).
+  Proof. intros Hi HP Hd Hch HC HDC Hg. rewrite (hghost_empty _ _ _ Hg). apply hghost_refl. Qed.
+
+  (** The channels restricted after an offered send of p, renamed, are
+      restricted after the renamed send. *)
+  Lemma sentc_map h (Cp Cq : gset chan) w (P : cend → Prop) : (∀ e, e ∈ fends w → P e) →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) → (∀ c, c ∈ Cp → gch h c ∈ Cq) →
+    ∀ c, c ∈ Cp ∖ fchans w → gch h c ∈ Cq ∖ fchans (emap h w).
+  Proof.
+    intros HPw Hch HC c [Hc Nc]%elem_of_difference. apply elem_of_difference. split; [by apply HC|].
+    intros Hin. apply Nc. unfold fchans in Hin |- *. rewrite fends_emap in Hin.
+    apply elem_of_map in Hin as (u & Eu & Hu). apply elem_of_map in Hu as (e & -> & He).
+    apply elem_of_map. exists e. split; [|done]. symmetry. apply (Hch e c); [by apply HPw|done|by rewrite Eu].
+  Qed.
+
+  Lemma hnext_fosend N Cp Cq D h i b w Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) →
+    (∀ e, e ∈ fends w → P e) → dcomm h → (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    D ## set_map (gch h) Cp → set_map (gch h) Cp ⊆ Cq → D ⊆ Cq →
+    ech (h b) ∉ D →
+    hnext N Cp (EvOffer i (SSend b w)) Ξ Ξ' →
+    hnext N Cq (EvOffer i (SSend (h b) (emap h w))) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP HPw Hd Hch HDC HCq HDq HbD (Ξ0 & (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & E1 & U1 & Hw & H1 & Hr & E0) & Hg).
+    pose proof (hlow_dom _ _ _ _ H1) as D1.
+    assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
+    assert (dom Ξ1 ⊆ dom Ξ2) as D12.
+    { intros o [he E]%elem_of_dom. destruct (proj1 Hr o he E) as (S' & E' & _). by eapply elem_of_dom_2. }
+    assert (∀ o, o ∈ dom Ξ2 → o ∈ dom Ξ ∨ ech o ∈ Cp) as HP2.
+    { intros o [he' E']%elem_of_dom. destruct (Ξ1 !! o) as [he1|] eqn:F; [left; rewrite <-D1; by eapply elem_of_dom_2|].
+      right. by destruct (proj2 Hr o he' E' F) as (A & _). }
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    assert (kinj h Ξ2) as K2 by (apply (kinj_of_inj h P); [done|intros o Ho; by apply HP, HP2]).
+    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ2); [done|done]).
+    assert (kinjX h Ξ2 (fends w)) as X2 by (apply (kinjX_of_inj h P); [done|intros o Ho; by apply HP, HP2|done]).
+    assert (kinjX h Ξ (fends w)) as X0 by (apply (kinjX_of_inj h P); [done|intros o Ho; apply HP; by left|done]).
+    assert (∀ c, c ∈ Cp → gch h c ∈ Cq) as HC by (intros c Hc; apply HCq; by apply elem_of_map_2).
+    exists (hforget D (gren h Ξ0)). split; last first.
+    { rewrite (hghost_empty _ _ _ Hg). apply hghost_refl. }
+    subst Ξ0.
+    exists S0, x, a, m, ξ, U, S, (hforget D (gren h Ξ1)), (hforget D (gren h Ξ2)). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - done.
+    - apply (payload_q h Cp Cq D i w Ξ); done.
+    - apply hlow_hforget. rewrite fends_emap.
+      replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
+      apply hlow_grenX; [done| |done]. apply kinjX_union; [apply kinjX_sub; [done|set_solver]|done].
+    - apply (hopen_mono _ (set_map (gch h) Cp)); [done|]. apply hopen_hforget; [set_solver|].
+      apply (hopen_gren N h Cp); [done|done|done|done| |exact Hr]. intros c Hc. by apply elem_of_map_2.
+    - rewrite gren_insert.
+      + rewrite hforget_insert by done. f_equal. rewrite gren_filter_notinX by done. rewrite fends_emap.
+        apply hforget_filter_key. intros; simpl; tauto.
+      + apply (kinj_of_inj h P); [done|]. intros o Ho. rewrite dom_insert_L in Ho. apply elem_of_union in Ho as [Ho|Ho].
+        * apply elem_of_singleton in Ho as ->. apply HP. by left.
+        * apply HP, HP2. by apply dom_filter_subseteq in Ho.
+  Qed.
+
+  Lemma hnext_foclose N Cp Cq D h i b Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvOffer i (SClose b)) Ξ Ξ' →
+    hnext N Cq (EvOffer i (SClose (h b))) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC HbD (Ξ0 & Hs0 & Hg).
+    exists (hforget D (gren h Ξ0)). split; last first.
+    { apply (hghost_fuse_off N Cp Cq D h Ξ0 Ξ' P); [done| |done|done|done|done|exact Hg].
+      destruct Hs0 as (Ξ1 & H1 & Hl & ->).
+      intros o [Ho|Ho]; apply HP; [left|by right]. rewrite dom_delete_L, (hlow_dom _ _ _ _ Hl) in Ho. set_solver. }
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    clear Hg. revert Hs0. intros (Ξ1 & H1 & Hl & ->).
+    pose proof (hlow_dom _ _ _ _ Hl) as D1.
+    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
+    exists (hforget D (gren h Ξ1)). split_and!.
+    - destruct H1 as [en E]. exists en. rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - apply hlow_hforget. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|apply holds_dom in H1; set_solver]|done].
+    - rewrite gren_delete; [by rewrite hforget_delete|done|]. rewrite D1. by eapply holds_dom.
+  Qed.
+
+  Lemma hnext_fosel N Cp Cq D h i b k Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvOffer i (SSel b k)) Ξ Ξ' →
+    hnext N Cq (EvOffer i (SSel (h b) k)) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC HbD (Ξ0 & Hs0 & Hg).
+    exists (hforget D (gren h Ξ0)). split; last first.
+    { apply (hghost_fuse_off N Cp Cq D h Ξ0 Ξ' P); [done| |done|done|done|done|exact Hg].
+      destruct Hs0 as (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->).
+      intros o [Ho|Ho]; apply HP; [left|by right]. rewrite dom_insert_L, (hlow_dom _ _ _ _ Hl) in Ho. apply elem_of_dom_2 in E1. set_solver. }
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    clear Hg. revert Hs0. intros (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->).
+    pose proof (hlow_dom _ _ _ _ Hl) as D1.
+    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
+    exists S0, x, a, m, S1, S2, (hforget D (gren h Ξ1)). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - done.
+    - apply hlow_hforget. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|apply elem_of_dom_2 in E1; set_solver]|done].
+    - rewrite gren_insert; [by rewrite hforget_insert|].
+      apply (kinj_dom h Ξ); [rewrite dom_insert_L, D1; apply elem_of_dom_2 in E1; set_solver|done].
+  Qed.
+
+  Lemma hnext_fobra N Cp Cq D h i b k Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) → dcomm h →
+    (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ## set_map (gch h) Cp → ech (h b) ∉ D →
+    hnext N Cp (EvOffer i (SBra b k)) Ξ Ξ' →
+    hnext N Cq (EvOffer i (SBra (h b) k)) (hforget D (gren h Ξ)) (hforget D (gren h Ξ')).
+  Proof.
+    intros Hi HP Hd Hch HC HDC HbD (Ξ0 & Hs0 & Hg).
+    exists (hforget D (gren h Ξ0)). split; last first.
+    { apply (hghost_fuse_off N Cp Cq D h Ξ0 Ξ' P); [done| |done|done|done|done|exact Hg].
+      destruct Hs0 as (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->).
+      intros o [Ho|Ho]; apply HP; [left|by right]. rewrite dom_insert_L, (hlow_dom _ _ _ _ Hl) in Ho. apply elem_of_dom_2 in E1. set_solver. }
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    clear Hg. revert Hs0. intros (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->).
+    pose proof (hlow_dom _ _ _ _ Hl) as D1.
+    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
+    exists S0, x, a, m, S1, S2, (hforget D (gren h Ξ1)). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - done.
+    - apply hlow_hforget. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
+      apply hlow_grenX; [done|apply kinjX_sub; [done|apply elem_of_dom_2 in E1; set_solver]|done].
+    - rewrite gren_insert; [by rewrite hforget_insert|].
+      apply (kinj_dom h Ξ); [rewrite dom_insert_L, D1; apply elem_of_dom_2 in E1; set_solver|done].
+  Qed.
+
+  Lemma hnext_gren_olink N C h i b1 b2 Ξ Ξ' : kinj h Ξ →
+    hnext N C (EvOffer i (SLink ({[b1]} ∪ {[b2]}))) Ξ Ξ' →
+    ∃ o1 o2, ({[b1]} ∪ {[b2]} : gset cend) = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧
+      hlinkok N i (h o1) (h o2) (gren h Ξ) ∧ gren h (delete o1 (delete o2 Ξ)) = delete (h o1) (delete (h o2) (gren h Ξ)) ∧
+      hghost N ∅ (delete o1 (delete o2 Ξ)) Ξ'.
+  Proof.
+    intros Hk (Ξ0 & (o1 & o2 & E & Hne & Hl & ->) & Hg). exists o1, o2. split_and!; [done|done|done|by apply hlinkok_gren| |exact Hg].
+    destruct (hlinkok_dom _ _ _ _ _ Hl) as [D1 D2].
+    rewrite gren_delete, gren_delete; [done|done|done| |].
+    - apply (kinj_dom h Ξ); [rewrite dom_delete_L; set_solver|done].
+    - rewrite dom_delete_L. set_solver.
+  Qed.
+
+  Lemma hopen_out N C w (X1 X2 : held) o : hopen N C w X1 X2 → ech o ∉ C → X2 !! o = X1 !! o.
+  Proof.
+    intros [H1 H2] Ho. destruct (X1 !! o) as [he|] eqn:E1.
+    - destruct (H1 o he E1) as (S & E2 & [(A & _)| ->]); [done|]. rewrite E2. by destruct he as [? [[? ?] ?]].
+    - destruct (X2 !! o) as [he'|] eqn:E2; [|done]. by destruct (H2 o he' E2 E1) as (A & _).
+  Qed.
+
+  Lemma hlow_idle_back i X (Ξ Ξ1 : held) u he1 : hlow i X Ξ Ξ1 → Ξ1 !! u = Some he1 → idle he1.2.1.1 → Ξ !! u = Some he1.
+  Proof.
+    intros (Hd & Hk & Hdec) E1 Hi.
+    assert (u ∈ dom Ξ) as [hx Ex]%elem_of_dom by (rewrite <-Hd; by eapply elem_of_dom_2).
+    destruct (decide (hx.1 ≠ i ∨ u ∈ X)) as [Hc|Hc]; [rewrite (Hk u hx Ex Hc) in E1; by injection E1 as ->|].
+    destruct hx as [t en]. simpl in Hc.
+    assert (t = i ∧ u ∉ X) as [-> HX] by (split; [destruct (decide (t = i)); [done|tauto]|tauto]).
+    destruct (Hdec u en Ex HX (not_elem_of_empty u)) as [A B]. destruct (decide (idle en.1.1)) as [Hi'|Hi'].
+    - rewrite (A Hi') in E1. by injection E1 as <-.
+    - destruct (B Hi') as (a' & E' & _). rewrite E' in E1. injection E1 as <-. simpl in Hi. by exfalso.
+  Qed.
+
+  (** An offered send of p that opens fused channels: those of D ∖ D'. *)
+  Lemma hnext_fosend_open N Cp Cq D D' h i b w Ξ Ξ' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) →
+    (∀ e, e ∈ fends w → P e) → dcomm h → (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
+    D ## set_map (gch h) Cp → set_map (gch h) Cp ⊆ Cq → D ⊆ Cq →
+    ech (h b) ∉ D → D' ⊆ D → (∀ c, c ∈ D → c ∉ D' → c ∈ fchans (emap h w)) →
+    (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N) →
+    hnext N Cp (EvOffer i (SSend b w)) Ξ Ξ' →
+    hnext N Cq (EvOffer i (SSend (h b) (emap h w))) (hforget D (gren h Ξ)) (hforget D' (gren h Ξ')).
+  Proof.
+    intros Hi HP HPw Hd Hch HDC HCq HDq HbD HD'D HDS Hcap (Ξ0 & (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & E1 & U1 & Hw & H1 & Hr & E0) & Hg).
+    pose proof (hlow_dom _ _ _ _ H1) as D1.
+    assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
+    assert (dom Ξ1 ⊆ dom Ξ2) as D12.
+    { intros o [he E]%elem_of_dom. destruct (proj1 Hr o he E) as (S' & E' & _). by eapply elem_of_dom_2. }
+    assert (∀ o, o ∈ dom Ξ2 → o ∈ dom Ξ ∨ ech o ∈ Cp) as HP2.
+    { intros o [he' E']%elem_of_dom. destruct (Ξ1 !! o) as [he1|] eqn:F; [left; rewrite <-D1; by eapply elem_of_dom_2|].
+      right. by destruct (proj2 Hr o he' E' F) as (A & _). }
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    assert (kinj h Ξ2) as K2 by (apply (kinj_of_inj h P); [done|intros o Ho; by apply HP, HP2]).
+    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ2); [done|done]).
+    assert (kinjX h Ξ2 (fends w)) as X2 by (apply (kinjX_of_inj h P); [done|intros o Ho; by apply HP, HP2|done]).
+    assert (kinjX h Ξ (fends w)) as X0 by (apply (kinjX_of_inj h P); [done|intros o Ho; apply HP; by left|done]).
+    assert (∀ c, c ∈ Cp → gch h c ∈ Cq) as HC by (intros c Hc; apply HCq; by apply elem_of_map_2).
+    exists (hforget D' (gren h Ξ0)). split; last first.
+    { rewrite (hghost_empty _ _ _ Hg). apply hghost_refl. }
+    subst Ξ0.
+    pose proof (hopen_gren N h Cp (set_map (gch h) Cp) w Ξ1 Ξ2 K2 D12 Hd X2 ltac:(intros c Hc; by apply elem_of_map_2) Hr) as HO.
+    assert (∀ o, ech o ∈ D → gren h Ξ2 !! o = gren h Ξ1 !! o) as Hout.
+    { intros o Ho. apply (hopen_out N (set_map (gch h) Cp) (emap h w)); [done|]. intros Hin. by apply (HDC (ech o)). }
+    set (G := gren h Ξ2).
+    set (Y := filter (λ oe : cend * hentry, ech oe.1 ∈ D ∧ ech oe.1 ∉ D' ∧ oe.1 ∉ fends (emap h w)) G).
+    exists S0, x, a, m, ξ, U, S, (hforget D (gren h Ξ1)), (Y ∪ hforget D G). split_and!.
+    - rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+    - done.
+    - intros e He. destruct (payload_q h Cp Cq D i w Ξ Hk Hd X0 HC HDq Hw e He) as [?|?]; [by left|by right].
+    - apply hlow_hforget. rewrite fends_emap.
+      replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
+      apply hlow_grenX; [done| |done]. apply kinjX_union; [apply kinjX_sub; [done|set_solver]|done].
+    - split.
+      + intros o he E. apply hforget_lookup_Some in E as (he0 & E0 & Hc).
+        destruct (proj1 HO o he0 E0) as (S' & E2' & HS').
+        destruct Hc as [[HK ->]|(HK & Hid & ->)].
+        * exists S'. split.
+          -- apply lookup_union_Some_raw. right. split.
+             ++ apply map_lookup_filter_None. right. intros he' _ [A _]. done.
+             ++ by rewrite hforget_lookup_ifc.
+          -- destruct HS' as [(A & B & Cc)|HS']; [left; split_and!; [by apply HCq|done|done]|by right].
+        * assert (G !! o = Some he0) as EG by (unfold G; by rewrite Hout).
+          destruct (decide (ech o ∉ D' ∧ o ∉ fends (emap h w))) as [[ND' Nf]|Hn].
+          -- exists he0.2.1.1. split.
+             ++ apply lookup_union_Some_raw. left. apply map_lookup_filter_Some. split; [by destruct he0 as [? [[? ?] ?]]|done].
+             ++ left. split_and!; [by apply HDq|by apply HDS|done].
+          -- exists sres. split; [|by right]. apply lookup_union_Some_raw. right. split.
+             ++ apply map_lookup_filter_None. right. intros he' _ (A & B & Cc). by apply Hn.
+             ++ apply hforget_lookup_Some. eexists. split; [exact EG|]. right. by split_and!.
+      + intros o he' E Hn. apply lookup_union_Some_raw in E as [EY|[EYn EF]].
+        * apply map_lookup_filter_Some in EY as [EG (HK & ND' & Nf)]. simpl in HK, ND', Nf.
+          apply hforget_lookup_None in Hn as [Hn|(he1 & E1' & _ & Hi1)].
+          -- unfold G in EG. rewrite Hout in EG by done. by rewrite Hn in EG.
+          -- unfold G in EG. rewrite Hout, E1' in EG by done. injection EG as <-.
+             destruct (gren_lookup_inv _ _ _ _ E1') as (u & -> & Eu).
+             pose proof (hlow_idle_back _ _ _ _ _ _ H1 Eu Hi1) as Eu0. destruct (Hcap u he1 Eu0) as [C1 C2].
+             split_and!; [by apply HDq|by apply HDS|done|done|done|done].
+        * apply hforget_lookup_Some in EF as (he0 & E0 & [[HK ->]|(HK & Hid & ->)]).
+          -- rewrite hforget_lookup_ifc in Hn by done.
+             destruct (proj2 HO o he0 E0 Hn) as (A & B & Cc & Dd & Ee & Ff). split_and!; [by apply HCq|done..].
+          -- exfalso. unfold G in E0. rewrite Hout in E0 by done.
+             apply hforget_lookup_None in Hn as [Hn|(he1 & E1' & _ & Hi1)]; [by rewrite Hn in E0|].
+             rewrite E1' in E0. injection E0 as ->. by apply Hid.
+    - rewrite gren_insert.
+      + rewrite hforget_insert by set_solver. f_equal. rewrite gren_filter_notinX by done. rewrite fends_emap. fold G.
+        rewrite hforget_filter_key; [|intros; simpl; tauto].
+        apply map_eq. intros k. rewrite !map_lookup_filter.
+        destruct (decide (k ∈ (set_map h (fends w) : gset cend))) as [Hk1|Hk1].
+        * destruct (hforget D' G !! k), ((Y ∪ hforget D G) !! k); simpl; rewrite ?option_guard_False; try done; simpl; try (intros HH; by apply HH).
+        * destruct (decide (ech k ∈ D ∧ ech k ∉ D')) as [[A B]|A].
+          -- assert ((Y ∪ hforget D G) !! k = G !! k) as ->.
+             { unfold Y. destruct (G !! k) as [g|] eqn:Gk.
+               - apply lookup_union_Some_raw. left. apply map_lookup_filter_Some. split; [done|]. simpl. rewrite fends_emap. done.
+               - apply lookup_union_None. split; [apply map_lookup_filter_None; by left|].
+                 apply hforget_lookup_None. by left. }
+            by rewrite hforget_lookup_ifc.
+          -- assert (Y !! k = None) as YN.
+             { apply map_lookup_filter_None. right. intros g _ (A1 & A2 & _). by apply A. }
+             rewrite lookup_union_r by done. f_equal. apply hforget_lookup_ext. split; [intros HK; by apply HD'D|].
+             intros HK. destruct (decide (ech k ∈ D')); [done|]. exfalso. by apply A.
+      + apply (kinj_of_inj h P); [done|]. intros o Ho. rewrite dom_insert_L in Ho. apply elem_of_union in Ho as [Ho|Ho].
+        * apply elem_of_singleton in Ho as ->. apply HP. by left.
+        * apply HP, HP2. by apply dom_filter_subseteq in Ho.
+  Qed.
+
+  Lemma hshD_hopen h D N C w (Ξ1 Ξ2 : held) : (∀ o, ech (h o) ∈ D → ech o ∉ C) → hopen N C w Ξ1 Ξ2 → hshD h D Ξ1 Ξ2.
+  Proof.
+    intros HC Ho o he2 E2 HD. rewrite (hopen_out N C w Ξ1 Ξ2 o Ho (HC o HD)) in E2. by exists he2.
+  Qed.
+
+  Lemma hrecv_dom K i o Ψin Ξ Ξ' : hrecv K i o Ψin Ξ Ξ' → o ∈ dom Ξ.
+  Proof. intros (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & _). by eapply elem_of_dom_2. Qed.
+
+  Lemma hghost_lookup_out N K (Y Y' : held) z he : hghost N K Y Y' → Y' !! z = Some he → ech z ∉ K → Y !! z = Some he.
+  Proof.
+    intros (Ya & [H1 H2] & (R & HR & ->)) E Nz. apply map_lookup_filter_Some in E as [E _].
+    destruct (Y !! z) as [he0|] eqn:F; [by rewrite (H1 z he0 F) in E|]. by destruct (H2 z he E F) as [A _].
+  Qed.
+
+  (** The ghost step on restricted channels keeps the interface. *)
+  Lemma hifc_hghost N C K (Y Y' : held) : K ⊆ C → hghost N K Y Y' → hifc C Y' = hifc C Y.
+  Proof.
+    intros HK (Ya & Ha & (R & HR & ->)). rewrite <-(hifc_hacq N C K Y Ya HK Ha).
+    apply map_eq. intros o. destruct (decide (ech o ∈ C)) as [Hc|Hc].
+    - rewrite !(proj2 (lookup_hifc_None C _ o)); [done|by left|by left].
+    - rewrite !lookup_hifc by done. rewrite map_lookup_filter. destruct (Ya !! o); simpl; [|done].
+      rewrite option_guard_True; [done|]. simpl. intros HR'. apply Hc, HK, HR, HR'.
+  Qed.
+
+  (** A pointwise criterion for a ghost step: every entry of Y' is the
+      entry of Y or a new restricted entry acquired with its dual end, and
+      every entry of Y that Y' drops lies on K with its dual end dropped. *)
+  Lemma hghost_crit N K (Y Y' : held) :
+    (∀ o he', Y' !! o = Some he' → Y !! o = Some he' ∨
+       (Y !! o = None ∧ Y !! edual o = None ∧ ech o ∈ K ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2 ∧
+        fle he'.2.2.2 N ∧ ∃ he'', Y' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧
+          tsum_ok N he'.2.2.2 he''.2.2.2)) →
+    (∀ o he, Y !! o = Some he → Y' !! o = None → ech o ∈ K ∧ Y' !! edual o = None) →
+    hghost N K Y Y'.
+  Proof.
+    intros H1 H2. exists (Y ∪ Y'). split.
+    - split; [intros o he E; by apply lookup_union_Some_l|].
+      intros o he' E Hn. apply lookup_union_Some_raw in E as [E|[_ E]]; [by rewrite E in Hn|].
+      destruct (H1 o he' E) as [E'|(_ & B & Cc & Dd & Ee & Ff & he'' & G & Hp & Ht)]; [by rewrite E' in Hn|].
+      split_and!; [done|done|done|done|done|]. exists he''. split_and!; [|done|done].
+      apply lookup_union_Some_raw. by right.
+    - exists (set_map ech (dom Y ∖ dom Y')). split.
+      + intros c (o & -> & Ho)%elem_of_map. apply elem_of_difference in Ho as [[he E]%elem_of_dom Ho2].
+        apply not_elem_of_dom in Ho2. by destruct (H2 o he E Ho2).
+      + apply map_eq. intros o. rewrite map_lookup_filter. destruct (Y' !! o) as [he'|] eqn:E'.
+        * assert ((Y ∪ Y') !! o = Some he') as ->.
+          { destruct (H1 o he' E') as [E|(E & _)]; [by apply lookup_union_Some_l|].
+            apply lookup_union_Some_raw. by right. }
+          simpl. rewrite option_guard_True; [done|]. simpl. intros (o0 & Eo & Ho0)%elem_of_map.
+          apply elem_of_difference in Ho0 as [[he0 F]%elem_of_dom Ho2]. apply not_elem_of_dom in Ho2.
+          apply ech_eq in Eo as [<- | ->]; [by rewrite E' in Ho2|].
+          destruct (H2 _ he0 F Ho2) as [_ Hn]. by rewrite edual_edual, E' in Hn.
+        * destruct (Y !! o) as [he|] eqn:E.
+          -- rewrite (lookup_union_Some_l _ _ _ _ E). simpl. rewrite option_guard_False; [done|].
+             simpl. intros Hn. apply Hn. apply elem_of_map. exists o. split; [done|].
+             apply elem_of_difference. split; [by eapply elem_of_dom_2|by apply not_elem_of_dom].
+          -- assert ((Y ∪ Y') !! o = None) as -> by (by apply lookup_union_None). done.
+  Qed.
+
+  (** A ghost step followed by the release of one more channel of K. *)
+  Lemma hghost_release N K (Y Y' : held) c : c ∈ K → hghost N K Y Y' →
+    hghost N K Y (filter (λ oe : cend * hentry, ech oe.1 ≠ c) Y').
+  Proof.
+    intros Hc (Ya & Ha & (R & HR & ->)). exists Ya. split; [done|]. exists (R ∪ {[c]}). split; [set_solver|].
+    rewrite map_filter_filter. apply map_filter_ext. intros o he _. simpl. set_solver.
+  Qed.
+
+  (** The synchronised send of q on the renamed held ends, from the
+      decrements and the move of p. *)
+  Lemma hstep_fsync_send N (Cp Cq D : gset chan) h i j b b' w Ξ Ξa Ξb Ξc S0 x a m S0' x' a' m' (P : cend → Prop) :
+    (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → P o) →
+    (∀ e, e ∈ fends w → P e) → dcomm h →
+    (∀ c, c ∈ Cp → gch h c ∈ Cq) → D ⊆ Cq → h b' = edual (h b) →
+    Ξ !! b = Some (i, ((S0, x), (a, m))) → Ξ !! b' = Some (j, ((S0', x'), (a', m'))) →
+    (ech (h b) ∈ D → ¬ idle S0 ∧ ¬ idle S0') →
+    (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ Cp)) →
+    hlow i ({[b]} ∪ fends w) Ξ Ξa → hlow j {[b']} Ξa Ξb → hmove i j (fends w) Ξb Ξc →
+    hstep N Cq (EvSync i j (SSend (h b) (emap h w))) (hforget D (gren h Ξ))
+      (hforget D (gren h (<[b := (i, ((sres, x⁺), (m, m)))]> (<[b' := (j, ((sres, x'⁺), (m', m')))]> Ξc)))).
+  Proof.
+    intros Hi HP HPw Hd HC HDq Ebb E1 E2 Hlv Hw Ha Hb Hc.
+    assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); [done|intros o Ho; apply HP; by left]).
+    assert (kinjX h Ξ (fends w)) as HX by (apply (kinjX_of_inj h P); [done|intros o Ho; apply HP; by left|done]).
     assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
     assert (b' ∈ dom Ξ) as Hbd' by (by eapply elem_of_dom_2).
     pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db.
@@ -1077,154 +2068,65 @@ Section hnext_gren.
     assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
     assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
     assert (kinj h Ξc) as Kc by (apply (kinj_dom h Ξ); [by rewrite Dc|done]).
-    exists S0, x, a, m, ξ, U, S, S0', x', a', m', ξ', U', S', (gren h Ξa), (gren h Ξb), (gren h Ξc). split_and!.
-    - by apply gren_lookup.
+    assert (∀ e, e ∈ fends w → e ∈ dom Ξ → holds Ξb i e) as Hwb.
+    { intros e He Hed. apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha).
+      by apply (holds_payload_dom _ _ e Cp (Hw e He)). }
+    assert (∀ t y S1 a1 m1 o, Ξ !! o = Some (t, ((S1, y), (a1, m1))) → (ech (h o) ∈ D → ¬ idle S1) →
+      ∃ S1', hforget D (gren h Ξ) !! h o = Some (t, ((S1', y), (a1, m1)))) as Lq.
+    { intros t y S1 a1 m1 o Eo Hl. rewrite lookup_hforget, (gren_lookup h Ξ o _ Hk Eo). simpl.
+      destruct (decide (ech (h o) ∈ D)) as [HD|HD]; [rewrite decide_False by (by apply Hl); by eexists|by eexists]. }
+    destruct (Lq i x S0 a m b E1) as (S0q & Q1); [intros HD; by apply Hlv|].
+    destruct (Lq j x' S0' a' m' b' E2) as (S0q' & Q2); [intros HD; rewrite Ebb, ech_edual in HD; by apply Hlv|].
+    rewrite Ebb in Q2.
+    exists S0q, x, a, m, S0q', x', a', m', (hforget D (gren h Ξa)), (hforget D (gren h Ξb)), (hforget D (gren h Ξc)). split_and!.
     - done.
-    - rewrite <-Ebb. by apply gren_lookup.
     - done.
-    - intros e He. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0). by apply holds_gren, Hw.
-    - rewrite fends_emap. replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
-      apply hlow_gren; [done|set_solver|done].
-    - replace ({[edual (h b)]} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Ebb; done).
-      apply hlow_gren; [done|rewrite Da; set_solver|done].
-    - rewrite fends_emap. apply hmove_gren; [done|by rewrite Db|done].
-    - rewrite !gren_insert; [by rewrite Ebb| |].
+    - apply (payload_q h Cp Cq D i w Ξ); done.
+    - apply hlow_hforget. rewrite fends_emap.
+      replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
+      apply hlow_grenX; [done| |done]. apply kinjX_union; [apply kinjX_sub; [done|set_solver]|done].
+    - apply hlow_hforget.
+      replace ({[edual (h b)]} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Ebb; done).
+      apply hlow_grenX; [done| |done]. apply kinjX_sub; [done|rewrite Da; set_solver].
+    - apply hmove_hforget.
+      { intros e He Hed. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0).
+        rewrite gren_dom in Hed by done. apply elem_of_map in Hed as (u & Eu & Hu). rewrite Db in Hu.
+        rewrite (HX u e0 Hu He0 (eq_sym Eu)) in Hu. apply holds_gren; [done|]. by apply Hwb. }
+      rewrite fends_emap. apply hmove_grenX; [done| |done]. apply (kinjX_dom h Ξ); [by rewrite Db|done].
+    - rewrite !gren_insert, <-Ebb, !hforget_insert_sres; [done| |].
       + apply (kinj_dom h Ξ); [rewrite dom_insert_L, Dc; set_solver|done].
       + apply (kinj_dom h Ξ); [rewrite !dom_insert_L, Dc; set_solver|done].
   Qed.
-
-  Lemma hnext_gren_close N h i j b Ξ Ξ' : kinj h Ξ → dcomm h →
-    hnext N (EvSync i j (SClose b)) Ξ Ξ' → hnext N (EvSync i j (SClose (h b))) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk Hd (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
-    pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db. rewrite Da in Db.
-    assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
-    assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
-    exists (gren h Ξa), (gren h Ξb). split_and!.
-    - by apply holds_gren.
-    - rewrite <-Hd. by apply holds_gren.
-    - replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
-      apply hlow_gren; [done|apply holds_dom in H1; set_solver|done].
-    - replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
-      apply hlow_gren; [done|apply holds_dom in H2; rewrite Da; set_solver|done].
-    - apply holds_dom in H1. apply holds_dom in H2.
-      assert (kinj h (delete (edual b) Ξb)) as K3 by (apply (kinj_dom h Ξ); [rewrite dom_delete_L, Db; set_solver|done]).
-      assert (b ∈ dom (delete (edual b) Ξb)) as B3.
-      { rewrite dom_delete_L, Db. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
-        intros E. by apply (edual_ne b). }
-      rewrite (gren_delete h _ b K3 B3), (gren_delete h Ξb (edual b) Kb) by (by rewrite Db). by rewrite Hd.
-  Qed.
-
-  Lemma hnext_gren_sel N h i j b k Ξ Ξ' : kinj h Ξ → dcomm h →
-    hnext N (EvSync i j (SSel b k)) Ξ Ξ' → hnext N (EvSync i j (SSel (h b) k)) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk Hd (S0 & x & a & m & S1 & S2 & S0' & x' & a' & m' & S1' & S2' & Ξa & Ξb & E1 & U1 & E2 & U2 & Ha & Hb & ->).
-    assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
-    assert (edual b ∈ dom Ξ) as Hbd' by (by eapply elem_of_dom_2).
-    pose proof (hlow_dom _ _ _ _ Ha) as Da. pose proof (hlow_dom _ _ _ _ Hb) as Db. rewrite Da in Db.
-    assert (kinj h Ξa) as Ka by (apply (kinj_dom h Ξ); [by rewrite Da|done]).
-    assert (kinj h Ξb) as Kb by (apply (kinj_dom h Ξ); [by rewrite Db|done]).
-    exists S0, x, a, m, S1, S2, S0', x', a', m', S1', S2', (gren h Ξa), (gren h Ξb). split_and!.
-    - by apply gren_lookup.
-    - done.
-    - rewrite <-Hd. by apply gren_lookup.
-    - done.
-    - replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
-      apply hlow_gren; [done|set_solver|done].
-    - replace ({[edual (h b)]} : gset cend) with (set_map h ({[edual b]} : gset cend) : gset cend) by (rewrite set_map_singleton_L, Hd; done).
-      apply hlow_gren; [done|rewrite Da; set_solver|done].
-    - rewrite !gren_insert; [by rewrite Hd| |].
-      + apply (kinj_dom h Ξ); [rewrite dom_insert_L, Db; set_solver|done].
-      + apply (kinj_dom h Ξ); [rewrite !dom_insert_L, Db; set_solver|done].
-  Qed.
-
-  Lemma hnext_gren_force N h i Ξ Ξ' : kinj h Ξ →
-    hnext N (EvSolo i LForce PickNone) Ξ Ξ' → hnext N (EvSolo i LForce PickNone) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk H. simpl in *. replace (∅ : gset cend) with (set_map h (∅ : gset cend) : gset cend) by set_solver.
-    apply hlow_gren; [done|set_solver|done].
-  Qed.
-
-  Lemma hnext_gren_spawn N h i v v' j Ξ Ξ' : kinj h Ξ →
-    hnext N (EvSolo i (LSpawn v) (PickChild j)) Ξ Ξ' → hnext N (EvSolo i (LSpawn v') (PickChild j)) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk (A & HA & ->). exists (set_map h A). split.
-    - intros e He. apply elem_of_map in He as (e0 & -> & He0). by apply holds_gren, HA.
-    - apply hown_gren; [done|]. intros e He. by eapply holds_dom, HA.
-  Qed.
-
-  (** Offers. *)
-  Lemma hnext_gren_osend N h i b w Ξ Ξ' : kinj h Ξ →
-    hnext N (EvOffer i (SSend b w)) Ξ Ξ' → hnext N (EvOffer i (SSend (h b) (emap h w))) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & U1 & Hw & H1 & ->).
-    assert (fends w ⊆ dom Ξ) as Hwd by (intros e He; by eapply holds_dom, Hw).
-    assert (b ∈ dom Ξ) as Hbd by (by eapply elem_of_dom_2).
-    pose proof (hlow_dom _ _ _ _ H1) as D1.
-    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
-    exists S0, x, a, m, ξ, U, S, (gren h Ξ1). split_and!.
-    - by apply gren_lookup.
-    - done.
-    - intros e He. rewrite fends_emap in He. apply elem_of_map in He as (e0 & -> & He0). by apply holds_gren, Hw.
-    - rewrite fends_emap. replace ({[h b]} ∪ set_map h (fends w) : gset cend) with (set_map h ({[b]} ∪ fends w) : gset cend) by set_solver.
-      apply hlow_gren; [done|set_solver|done].
-    - rewrite gren_insert, gren_filter_notin, fends_emap; [done|done|by rewrite D1|].
-      apply (kinj_dom h Ξ); [|done]. rewrite dom_insert_L, <-D1. apply union_least; [set_solver|apply dom_filter_subseteq].
-  Qed.
-
-  Lemma hnext_gren_oclose N h i b Ξ Ξ' : kinj h Ξ →
-    hnext N (EvOffer i (SClose b)) Ξ Ξ' → hnext N (EvOffer i (SClose (h b))) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk (Ξ1 & H1 & Hl & ->). pose proof (hlow_dom _ _ _ _ Hl) as D1.
-    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
-    exists (gren h Ξ1). split_and!.
-    - by apply holds_gren.
-    - replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
-      apply hlow_gren; [done|apply holds_dom in H1; set_solver|done].
-    - apply gren_delete; [done|]. rewrite D1. by eapply holds_dom.
-  Qed.
-
-  Lemma hnext_gren_osel N h i b k Ξ Ξ' : kinj h Ξ →
-    hnext N (EvOffer i (SSel b k)) Ξ Ξ' → hnext N (EvOffer i (SSel (h b) k)) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->). pose proof (hlow_dom _ _ _ _ Hl) as D1.
-    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
-    exists S0, x, a, m, S1, S2, (gren h Ξ1). split_and!.
-    - by apply gren_lookup.
-    - done.
-    - replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
-      apply hlow_gren; [done|apply elem_of_dom_2 in E1; set_solver|done].
-    - apply gren_insert. apply (kinj_dom h Ξ); [rewrite dom_insert_L, D1; apply elem_of_dom_2 in E1; set_solver|done].
-  Qed.
-
-  Lemma hnext_gren_obra N h i b k Ξ Ξ' : kinj h Ξ →
-    hnext N (EvOffer i (SBra b k)) Ξ Ξ' → hnext N (EvOffer i (SBra (h b) k)) (gren h Ξ) (gren h Ξ').
-  Proof.
-    intros Hk (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & Hl & ->). pose proof (hlow_dom _ _ _ _ Hl) as D1.
-    assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite D1|done]).
-    exists S0, x, a, m, S1, S2, (gren h Ξ1). split_and!.
-    - by apply gren_lookup.
-    - done.
-    - replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by set_solver.
-      apply hlow_gren; [done|apply elem_of_dom_2 in E1; set_solver|done].
-    - apply gren_insert. apply (kinj_dom h Ξ); [rewrite dom_insert_L, D1; apply elem_of_dom_2 in E1; set_solver|done].
-  Qed.
-
-  Lemma hnext_gren_olink N h i b1 b2 Ξ Ξ' : kinj h Ξ →
-    hnext N (EvOffer i (SLink ({[b1]} ∪ {[b2]}))) Ξ Ξ' →
-    ∃ o1 o2, ({[b1]} ∪ {[b2]} : gset cend) = {[o1]} ∪ {[o2]} ∧ o1 ≠ o2 ∧ hlinkok N i o1 o2 Ξ ∧
-      hlinkok N i (h o1) (h o2) (gren h Ξ) ∧ gren h Ξ' = delete (h o1) (delete (h o2) (gren h Ξ)).
-  Proof.
-    intros Hk (o1 & o2 & E & Hne & Hl & ->). exists o1, o2. split_and!; [done|done|done|by apply hlinkok_gren|].
-    destruct (hlinkok_dom _ _ _ _ _ Hl) as [D1 D2].
-    rewrite gren_delete, gren_delete; [done|done|done| |].
-    - apply (kinj_dom h Ξ); [rewrite dom_delete_L; set_solver|done].
-    - rewrite dom_delete_L. set_solver.
-  Qed.
-
-  Lemma hrecv_dom i o Ψin Ξ Ξ' : hrecv i o Ψin Ξ Ξ' → o ∈ dom Ξ.
-  Proof. intros (S0 & x & a & m & ξ & U & S & Ξ1 & E1 & _). by eapply elem_of_dom_2. Qed.
 End hnext_gren.
+
+(** The ghost step of a fusable configuration, renamed and forgotten. *)
+Lemma ghost_fuse_ok N h D Σ (pc : proc) Kq (Y Y' : held) : fuse_ok h D Σ pc →
+  (∀ o, o ∈ dom Y → pheld Σ pc o) → (∀ c, c ∈ pc.1 → gch h c ∈ Kq) →
+  hghost N pc.1 Y Y' → hghost N Kq (hforget D (gren h Y)) (hforget D (gren h Y')).
+Proof.
+  intros Hok HY HK. pose proof Hok as (Hd & Hi & _ & HDc & _).
+  apply (hghost_fuse N pc.1 Kq D h Y Y' (pheld Σ pc)); [apply Hi| |done| |done|done].
+  - intros o [Ho|Ho]; [by apply HY|by right].
+  - intros o c Ho Hc E. apply (fuse_chan h D Σ pc o c Hok); [by left|done|done].
+Qed.
+
+Lemma held_pheld_eqv C (Ξ0 : held) Σ (pc : proc) o : pc.1 = C → senv_eqv (mproj (hifc C Ξ0)) Σ → o ∈ dom Ξ0 →
+  pheld Σ pc o.
+Proof.
+  intros HC Heq Ho. unfold pheld. rewrite HC. destruct (decide (ech o ∈ C)) as [Hc|Hc]; [by right|left].
+  rewrite <-(senv_eqv_dom _ _ Heq), dom_mproj. by apply dom_hifc.
+Qed.
+
+Lemma notD_ok h D Σ (pc : proc) o : fuse_ok h D Σ pc → ech o ∈ pc.1 → ech (h o) ∉ D.
+Proof.
+  intros (Hd & _ & _ & HDc & _) Ho HD. apply (HDc _ HD). rewrite (ech_gch h o Hd). by apply elem_of_map_2.
+Qed.
+
+Lemma cghost_sub C ev : cghost C ev ⊆ cpost C ev.
+Proof. unfold cghost. repeat case_match; set_solver. Qed.
+
+Lemma istep_cpost_f q ev q' : istep q ev q' → cpost q.1 ev = q'.1.
+Proof. intros Hst. inversion Hst as [C M i α e e' _ _ Hb| | | | | | |]; subst; simpl; try done. by destruct Hb as [-> | ->]. Qed.
 
 (** A link renames the dual of its restricted end. *)
 Lemma lookup_kmapr_csub {Y} b1 b2 (X : gmap cend Y) k : b1 ∉ dom X → b2 ∉ dom X → b1 ≠ b2 →
@@ -1278,17 +2180,24 @@ Qed.
 (** The interface after an internal link of p: the removed end's dual
     gives its entry to the other end, at the same point and an
     equivalent protocol. *)
-Lemma link_ifc_eqv N T (C : gset chan) M0 (Ξ : held) i b1 b2 : hok N T (C, M0) Ξ → ech b1 ∈ C →
-  hlinkok N i b1 b2 Ξ → b1 ≠ b2 →
-  senv_eqv (mproj (hifc (C ∖ {[ech b1]}) (kmapr (csub b1 b2) (delete b1 (delete b2 Ξ))))) (mproj (hifc C Ξ)).
+Lemma link_ifc_eqv N T (C : gset chan) M0 (Ξ : held) i b1 b2 S1 S2 x a1 m1 a2 m2 S' : hok N T (C, M0) Ξ → ech b1 ∈ C →
+  Ξ !! b1 = Some (i, ((S1, x), (a1, m1))) → Ξ !! b2 = Some (i, ((S2, x‾), (a2, m2))) →
+  (ech b2 ∉ C → ssub S2 S') → b1 ≠ b2 →
+  senv_eqv (mproj (hifc (C ∖ {[ech b1]}) (kmapr (csub b1 b2) (delete b1 (delete b2 (hsty1 (edual b1) S' Ξ))))))
+    (mproj (hifc C Ξ)).
 Proof.
-  intros Hok Hb1 (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & Hss & _) Nb.
-  assert (b1 ∉ dom (delete b1 (delete b2 Ξ))) as D1 by (rewrite !dom_delete_L; set_solver).
-  assert (b2 ∉ dom (delete b1 (delete b2 Ξ))) as D2 by (rewrite !dom_delete_L; set_solver).
+  intros Hok Hb1 E1 E2 Hrl Nb.
+  set (Ξs := hsty1 (edual b1) S' Ξ).
+  assert (∀ o, o ≠ edual b1 → Ξs !! o = Ξ !! o) as Hs1.
+  { intros o No. unfold Ξs, hsty1. by rewrite lookup_alter_ne by (by apply not_eq_sym). }
+  assert (Ξs !! edual b1 = (λ he : hentry, (he.1, ((S', he.2.1.2), he.2.2))) <$> Ξ !! edual b1) as Hs2.
+  { unfold Ξs, hsty1. apply lookup_alter_eq. }
+  assert (b1 ∉ dom (delete b1 (delete b2 Ξs))) as D1 by (rewrite !dom_delete_L; set_solver).
+  assert (b2 ∉ dom (delete b1 (delete b2 Ξs))) as D2 by (rewrite !dom_delete_L; set_solver).
   intros o. rewrite !lookup_mproj_hifc, !lookup_hfst, lookup_kmapr_csub by done.
   destruct (decide (o = b2)) as [->|Nob2].
   - destruct (decide (b2 = edual b1)) as [Eb|Eb].
-    + assert (delete b1 (delete b2 Ξ) !! edual b1 = None) as ->.
+    + assert (delete b1 (delete b2 Ξs) !! edual b1 = None) as ->.
       { rewrite <-Eb. rewrite lookup_delete_ne by done. apply lookup_delete_eq. }
       rewrite (decide_True (P := ech b2 ∈ C)) by (rewrite Eb, ech_edual; done). simpl. case_decide; constructor.
     + rewrite lookup_delete_ne by (intros E; by apply (edual_ne b1)).
@@ -1296,12 +2205,11 @@ Proof.
       destruct (decide (ech b2 ∈ C)) as [Hc|Hc].
       * rewrite decide_True; [constructor|]. apply elem_of_difference. split; [done|].
         rewrite elem_of_singleton. intros E. apply ech_eq in E as [E|E]; [done|]. apply Eb. by rewrite E, edual_edual.
-      * rewrite decide_False by set_solver. rewrite E2. simpl.
-        pose proof (proj2 (hk_restr Hok b1 Hb1)) as Hd1. apply elem_of_dom in Hd1 as [[i' [[S1' x'] fm']] E1'].
-        destruct (hk_dual Hok b1 i i' S1 x S1' x' (a1, m1) fm' Hb1 E1 E1') as [-> Hd'].
+      * rewrite decide_False by set_solver. rewrite E2, Hs2. simpl.
+        pose proof (hk_restr Hok b1 Hb1 (elem_of_dom_2 _ _ _ E1)) as Hd1. apply elem_of_dom in Hd1 as [[i' [[S1' x'] fm']] E1'].
+        pose proof (hk_dual Hok b1 i i' S1 x S1' x' (a1, m1) fm' Hb1 E1 E1') as ->.
         rewrite E1'. simpl. constructor. split; [done|]. simpl.
-        apply (seqv_trans _ (dual S1)); [apply seqv_sym; by apply ssub_df|].
-        apply ssub_df in Hss. apply seqv_dual' in Hss. by rewrite dual_involutive in Hss.
+        apply seqv_sym. exact (ssub_df _ _ (Hrl Hc)).
   - destruct (decide (o = edual b1)) as [->|Nob1].
     + rewrite ech_edual. rewrite (decide_True (P := ech b1 ∈ C)) by done.
       rewrite (decide_False (P := ech b1 ∈ C ∖ {[ech b1]})) by set_solver.
@@ -1310,7 +2218,7 @@ Proof.
       * rewrite (decide_True (P := ech b1 ∈ C)) by done.
         rewrite (decide_False (P := ech b1 ∈ C ∖ {[ech b1]})) by set_solver.
         rewrite lookup_delete_eq. constructor.
-      * rewrite lookup_delete_ne by done. rewrite lookup_delete_ne by done.
+      * rewrite lookup_delete_ne by done. rewrite lookup_delete_ne by done. rewrite (Hs1 o Nob1).
         assert (ech o ≠ ech b1) as Ne.
         { intros E. apply ech_eq in E as [E|E]; [apply Nob; by rewrite E|apply Nob1; by rewrite E, edual_edual]. }
         rewrite (decide_ext (ech o ∈ C ∖ {[ech b1]}) (ech o ∈ C)) by set_solver.
@@ -1356,23 +2264,29 @@ Proof.
   change (kmapr (csub y1 y2) (gren h X)) with (gren (csub y1 y2) (gren h X)).
   rewrite !gren_gren by done. apply gren_ext. intros o Ho. simpl. destruct (HX o Ho) as (P & A & B). by apply Hpt.
 Qed.
-(** Both entries of the channel c, where present, make a pair. *)
-Definition hpaired (N : fuel) (c : chan) (Ξ : held) : Prop :=
-  ∀ o he he', ech o = c → Ξ !! o = Some he → Ξ !! edual o = Some he' → mpair N he.2 he'.2.
+(** Both entries of the channel c, where present, are related by P. *)
+Definition hpairedP (P : mentry → mentry → Prop) (c : chan) (Ξ : held) : Prop :=
+  ∀ o he he', ech o = c → Ξ !! o = Some he → Ξ !! edual o = Some he' → P he.2 he'.2.
 
-Lemma hpaired_sub N c (Ξ Ξ' : held) : Ξ' ⊆ Ξ → hpaired N c Ξ → hpaired N c Ξ'.
+(** Both entries of the channel c, where present, make a pair. *)
+Definition hpaired (N : fuel) (c : chan) (Ξ : held) : Prop := hpairedP (mpair N) c Ξ.
+
+Lemma hpairedP_sub P c (Ξ Ξ' : held) : Ξ' ⊆ Ξ → hpairedP P c Ξ → hpairedP P c Ξ'.
 Proof. intros Hs H o he he' Ho E1 E2. apply (H o); [done|by eapply lookup_weaken..]. Qed.
 
+Lemma hpaired_sub N c (Ξ Ξ' : held) : Ξ' ⊆ Ξ → hpaired N c Ξ → hpaired N c Ξ'.
+Proof. apply hpairedP_sub. Qed.
+
 (** A link of y1 and y2 pairs the dual of y1, now named y2, with the
-    dual of y2: the credits of the linked ends exceed what the bound
-    leaves the other end's dual. *)
-Lemma hpaired_link N (Ξ : held) i y1 y2 :
-  hlinkok N i y1 y2 Ξ → y1 ≠ y2 → (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2) →
-  hpaired N (ech y1) Ξ → hpaired N (ech y2) Ξ →
-  ∀ c, (c ≠ ech y1 → c ≠ ech y2 → hpaired N c Ξ) →
-    hpaired N c (kmapr (csub y1 y2) (delete y1 (delete y2 Ξ))).
+    dual of y2, when the two make a pair ([hpaired_link_pair]); the
+    other channels keep their pairs. *)
+Lemma hpairedP_link (P : mentry → mentry → Prop) (Psym : ∀ a b, P a b → P b a) (Ξ : held) y1 y2 : y1 ≠ y2 →
+  ∀ c, (c ≠ ech y1 → c ≠ ech y2 → hpairedP P c Ξ) →
+    (c = ech y2 → ech y1 ≠ ech y2 → ∀ he1 he2, Ξ !! edual y1 = Some he1 → Ξ !! edual y2 = Some he2 →
+       P he1.2 he2.2) →
+    hpairedP P c (kmapr (csub y1 y2) (delete y1 (delete y2 Ξ))).
 Proof.
-  intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & Hss & L1 & L2) Ny Hcap P1 P2 c Pc.
+  intros Ny c Pc Hch'.
   set (X := delete y1 (delete y2 Ξ)).
   assert (y1 ∉ dom X ∧ y2 ∉ dom X) as [N1 N2] by (unfold X; rewrite !dom_delete_L; set_solver).
   assert (∀ k, X !! k = if decide (k = y1 ∨ k = y2) then None else Ξ !! k) as LX.
@@ -1389,8 +2303,9 @@ Proof.
     apply ech_eq in Ec as [Ec|Ec]; [done|]. subst y2.
     assert (kmapr (csub y1 (edual y1)) X = X) as EX.
     { apply map_eq. intros k. rewrite (LK k). destruct (decide (k = edual y1)) as [->|A]; [by rewrite (LX0 (edual y1)) by tauto|done]. }
-    rewrite EX. apply (hpaired_sub N c Ξ); [unfold X; etrans; apply delete_subseteq|].
-    destruct (decide (c = ech y1)) as [->|Nc]; [done|]. apply Pc; [done|by rewrite ech_edual]. }
+    rewrite EX. destruct (decide (c = ech y1)) as [->|Nc].
+    - intros o he he' Ho F1 _. rewrite LX0 in F1; [done|]. symmetry in Ho. by apply ech_eq.
+    - apply (hpairedP_sub P c Ξ); [unfold X; etrans; apply delete_subseteq|]. apply Pc; [done|by rewrite ech_edual]. }
   assert (edual y1 ≠ y1 ∧ edual y1 ≠ y2) as [Nd1 Nd2].
   { split; [apply edual_ne|]. intros E. apply Ec. by rewrite <-E, ech_edual. }
   assert (edual y2 ≠ y1 ∧ edual y2 ≠ y2 ∧ edual y2 ≠ edual y1) as (Nd3 & Nd4 & Nd5).
@@ -1412,25 +2327,183 @@ Proof.
       destruct (decide (ech o = ech y2)) as [Eo2|Eo2].
       - symmetry in Eo2. apply ech_eq in Eo2 as [->| ->]; [by rewrite Q3 in F1|]. rewrite edual_edual, Q3 in F2. done.
       - rewrite Q5 in F1 by done. rewrite Q5 in F2 by (rewrite ech_edual; done). subst c; apply (Pc Eo Eo2 o); done. }
-  assert (∀ he2, Ξ !! edual y2 = Some he2 → mpair N he1.2 he2.2) as Hch.
-  { intros he2 F2'. destruct (P1 y1 _ he1 eq_refl E1 F1') as [T1 U1]. destruct (P2 y2 _ he2 eq_refl E2 F2') as [T2 U2].
-    simpl in T1, U1, T2, U2. pose proof (Hcap y2 _ E2) as C2. simpl in C2. split.
-    - exact (tsum_lgt_chain N m1 he1.2.2.2 a2 m2 he2.2.2.2 T1 L2 C2 T2).
-    - eapply ssub_trans; [apply ssub_dual in U1; rewrite dual_involutive in U1; exact U1|].
-      eapply ssub_trans; [exact Hss|exact U2]. }
   intros o he he' Ho F1 F2. destruct (decide (ech o = ech y1)) as [Eo|Eo]; [by rewrite Q12 in F1|].
   destruct (decide (ech o = ech y2)) as [Eo2|Eo2].
-  - symmetry in Eo2. apply ech_eq in Eo2 as [->| ->].
+  - assert (∀ he2, Ξ !! edual y2 = Some he2 → P he1.2 he2.2) as Hch.
+    { intros he2 F2'. apply (Hch' (eq_trans (eq_sym Ho) Eo2) Ec he1 he2 eq_refl F2'). }
+    symmetry in Eo2. apply ech_eq in Eo2 as [->| ->].
     + rewrite Q3 in F1. rewrite Q4 in F2. injection F1 as <-. by apply Hch.
-    + rewrite Q4 in F1. rewrite edual_edual, Q3 in F2. injection F2 as <-. apply mpair_sym. by apply Hch.
+    + rewrite Q4 in F1. rewrite edual_edual, Q3 in F2. injection F2 as <-. apply Psym. by apply Hch.
   - rewrite Q5 in F1 by done. rewrite Q5 in F2 by (rewrite ech_edual; done). subst c; apply (Pc Eo Eo2 o); done.
 Qed.
 
+Lemma hpaired_link N (Ξ : held) y1 y2 : y1 ≠ y2 →
+  ∀ c, (c ≠ ech y1 → c ≠ ech y2 → hpaired N c Ξ) →
+    (c = ech y2 → ech y1 ≠ ech y2 → ∀ he1 he2, Ξ !! edual y1 = Some he1 → Ξ !! edual y2 = Some he2 →
+       mpair N he1.2 he2.2) →
+    hpaired N c (kmapr (csub y1 y2) (delete y1 (delete y2 Ξ))).
+Proof. apply hpairedP_link. apply mpair_sym. Qed.
+
 (** The pairs of a fusion read on the fused held ends. *)
-Lemma hdpairs_of_paired N h D (Ξ : held) : kinj h Ξ → (∀ c, c ∈ D → hpaired N c (gren h Ξ)) → hdpairs N h D Ξ.
+Lemma hdpairs_of_pairedi N h D (Ξ : held) : kinj h Ξ → (∀ c, c ∈ D → hpairedP (mpairi N) c (gren h Ξ)) → hdpairs N h D Ξ.
 Proof.
   intros Hk H o o' he he' HD Eo F1 F2. apply (H (ech (h o)) HD (h o)); [done|by apply gren_lookup|].
   rewrite <-Eo. by apply gren_lookup.
+Qed.
+
+Lemma hdpairs_of_paired N h D (Ξ : held) : kinj h Ξ → (∀ c, c ∈ D → hpaired N c (gren h Ξ)) → hdpairs N h D Ξ.
+Proof.
+  intros Hk H. apply hdpairs_of_pairedi; [done|]. intros c Hc o he he' Ho F1 F2. left. by apply (H c Hc o).
+Qed.
+
+Lemma hpaired_hsty1 (P : mentry → mentry → Prop) c o S (X : held) : ech o ≠ c → hpairedP P c X → hpairedP P c (hsty1 o S X).
+Proof.
+  intros Ho H o' he he' Ho' F1 F2. unfold hsty1 in F1, F2.
+  rewrite lookup_alter_ne in F1 by (intros ->; done).
+  rewrite lookup_alter_ne in F2 by (intros E; apply Ho; by rewrite E, ech_edual).
+  exact (H o' he he' Ho' F1 F2).
+Qed.
+
+(** The pairs after a link of y1 and y2, read through the new map. *)
+Lemma hdpairs_link N y1 y2 h' D' (Ξp' X : held) : y1 ≠ y2 → kinj h' Ξp' →
+  gren h' Ξp' = kmapr (csub y1 y2) (delete y1 (delete y2 X)) →
+  (∀ c, c ∈ D' → c ≠ ech y1 → c ≠ ech y2 → hpairedP (mpairi N) c X) →
+  (ech y2 ∈ D' → ech y1 ≠ ech y2 → ∀ he1 he2, X !! edual y1 = Some he1 → X !! edual y2 = Some he2 →
+     mpairi N he1.2 he2.2) →
+  hdpairs N h' D' Ξp'.
+Proof.
+  intros Ny Hk' EG HP Hch. apply hdpairs_of_pairedi; [done|]. intros c Hc. rewrite EG.
+  apply hpairedP_link; [apply mpairi_sym|done|by apply HP|]. intros ->. by apply Hch.
+Qed.
+
+(** The protocol of a held end set to its own protocol. *)
+Lemma hsty1_id o (Ξ : held) he : Ξ !! o = Some he → hsty1 o he.2.1.1 Ξ = Ξ.
+Proof.
+  intros E. unfold hsty1. apply map_eq. intros k. destruct (decide (k = o)) as [->|Nk].
+  - rewrite lookup_alter_eq, E. simpl. by destruct he as [t [[S x] fm]].
+  - by rewrite lookup_alter_ne by (by apply not_eq_sym).
+Qed.
+
+Lemma hsty1_none o S (Ξ : held) : Ξ !! o = None → hsty1 o S Ξ = Ξ.
+Proof.
+  intros E. unfold hsty1. apply map_eq. intros k. destruct (decide (k = o)) as [->|Nk].
+  - by rewrite lookup_alter_eq, E.
+  - by rewrite lookup_alter_ne by (by apply not_eq_sym).
+Qed.
+
+(** The τ link on the fused held ends: the maps it produces. *)
+Lemma kmapr_csub_id {Y} y1 y2 (X : gmap cend Y) : (∀ k, k ∈ dom X → ech k ≠ ech y1) → kmapr (csub y1 y2) X = X.
+Proof.
+  intros H. change (kmapr (csub y1 y2) X) with (gren (csub y1 y2) X). apply gren_id. intros o Ho. by apply csub_ne, H.
+Qed.
+
+Lemma filter_ech_delete (X : held) o :
+  filter (λ oe : cend * hentry, ech oe.1 ≠ ech o) X = delete o (delete (edual o) X).
+Proof.
+  apply map_eq. intros k. rewrite map_lookup_filter. destruct (decide (k = o)) as [->|N1].
+  - rewrite lookup_delete_eq. destruct (X !! o); simpl; [|done]. rewrite option_guard_False; [done|simpl; tauto].
+  - rewrite lookup_delete_ne by done. destruct (decide (k = edual o)) as [->|N2].
+    + rewrite lookup_delete_eq. destruct (X !! edual o); simpl; [|done]. rewrite option_guard_False; [done|].
+      simpl. rewrite ech_edual. tauto.
+    + rewrite lookup_delete_ne by done. destruct (X !! k); simpl; [|done]. rewrite option_guard_True; [done|].
+      simpl. intros E. apply ech_eq in E as [E|E]; [done|]. apply N2. by rewrite E, edual_edual.
+Qed.
+
+Lemma filter_ech_none (X : held) c : (∀ k, k ∈ dom X → ech k ≠ c) → filter (λ oe : cend * hentry, ech oe.1 ≠ c) X = X.
+Proof. intros H. apply map_filter_id. intros k he E. simpl. apply H. by eapply elem_of_dom_2. Qed.
+
+Lemma hforget_insert_idle K (X : held) o he : ech o ∈ K → idle he.2.1.1 → hforget K (<[o := he]> X) = delete o (hforget K X).
+Proof.
+  intros Ho Hi. apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+  - rewrite lookup_insert_eq, lookup_delete_eq. simpl. by rewrite !decide_True.
+  - rewrite lookup_insert_ne, lookup_delete_ne by done. by rewrite lookup_hforget.
+Qed.
+
+Lemma hforget_hsty1_out K (X : held) o S : ech o ∉ K → hforget K (hsty1 o S X) = hsty1 o S (hforget K X).
+Proof.
+  intros Ho. apply map_eq. intros k. unfold hsty1. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+  - rewrite !lookup_alter_eq, lookup_hforget. destruct (X !! o); simpl; [|done]. by rewrite !decide_False.
+  - rewrite !lookup_alter_ne by done. by rewrite lookup_hforget.
+Qed.
+
+Lemma hforget_hsty1_live K (X : held) o S : ech o ∈ K → ¬ idle S → (∀ he, X !! o = Some he → ¬ idle he.2.1.1) →
+  hforget K (hsty1 o S X) = hsty1 o sres (hforget K X).
+Proof.
+  intros Ho HS HX. apply map_eq. intros k. unfold hsty1. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+  - rewrite !lookup_alter_eq, lookup_hforget. destruct (X !! o) as [he|] eqn:E; simpl; [|done].
+    pose proof (HX he eq_refl). repeat case_decide; simpl; try done; exfalso; naive_solver.
+  - rewrite !lookup_alter_ne by done. by rewrite lookup_hforget.
+Qed.
+
+Lemma hforget_hsty1_idle K (X : held) o S : ech o ∈ K → idle S → hforget K (hsty1 o S X) = delete o (hforget K X).
+Proof.
+  intros Ho HS. apply map_eq. intros k. unfold hsty1. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+  - rewrite lookup_alter_eq, lookup_delete_eq. destruct (X !! o); simpl; [|done]. by rewrite !decide_True.
+  - rewrite lookup_alter_ne, lookup_delete_ne by done. by rewrite lookup_hforget.
+Qed.
+
+Lemma hforget_add_sres K c (X : held) : (∀ o he, X !! o = Some he → ech o = c → he.2.1.1 = sres) →
+  hforget (K ∪ {[c]}) X = hforget K X.
+Proof.
+  intros H. apply map_eq. intros k. rewrite !lookup_hforget. destruct (X !! k) as [he|] eqn:E; simpl; [|done].
+  pose proof sres_live. destruct (decide (ech k = c)) as [Ek|Ek].
+  - destruct he as [t [[S x] fm]]. pose proof (H k _ E Ek) as ES. simpl in ES. subst S. simpl.
+    repeat case_decide; try done; set_solver.
+  - repeat case_decide; try done; set_solver.
+Qed.
+
+Lemma hforget_insert_live K (X : held) o t S x fm : ech o ∈ K → ¬ idle S →
+  hforget K (<[o := (t, ((S, x), fm))]> X) = <[o := (t, ((sres, x), fm))]> (hforget K X).
+Proof.
+  intros Ho HS. apply map_eq. intros k. rewrite lookup_hforget. destruct (decide (k = o)) as [->|Nk].
+  - rewrite !lookup_insert_eq. simpl. by rewrite decide_True, decide_False.
+  - rewrite !lookup_insert_ne by done. by rewrite lookup_hforget.
+Qed.
+
+Lemma hsty1_sres o (X : held) he : X !! o = Some he → he.2.1.1 = sres → hsty1 o sres X = X.
+Proof. intros E Hs. rewrite <-Hs. by apply hsty1_id. Qed.
+
+Lemma idle_unfold_ne S S0 : unfoldS S = S0 → S0 ≠ SSkip → ¬ idle S.
+Proof. unfold idle. intros -> N E. by apply N. Qed.
+
+Lemma ssub_idle S S' : idle S → idle S' → ssub S S'.
+Proof. intros H1 H2 [|n]; [done|]. simpl. unfold sub_step. apply idle_hd in H1, H2. by rewrite H1, H2. Qed.
+
+Lemma delete_hsty1 o S (X : held) : delete o (hsty1 o S X) = delete o X.
+Proof.
+  apply map_eq. intros k. destruct (decide (k = o)) as [->|Nk]; [by rewrite !lookup_delete_eq|].
+  rewrite !lookup_delete_ne by done. unfold hsty1. by rewrite lookup_alter_ne by done.
+Qed.
+
+Lemma hforget_minus_del K o (X : held) :
+  delete o (delete (edual o) (hforget (K ∖ {[ech o]}) X)) = delete o (delete (edual o) (hforget K X)).
+Proof.
+  apply map_eq. intros k. destruct (decide (k = o)) as [->|N1]; [by rewrite !lookup_delete_eq|].
+  rewrite !(lookup_delete_ne _ o k) by done. destruct (decide (k = edual o)) as [->|N2]; [by rewrite !lookup_delete_eq|].
+  rewrite !lookup_delete_ne by done. apply hforget_lookup_ext.
+  assert (ech k ≠ ech o) as Ne.
+  { intros E. symmetry in E. apply ech_eq in E as [E|E]; [by apply N1|by apply N2]. }
+  set_solver.
+Qed.
+
+Lemma hforget_minus_sty K o (X : held) he : X !! edual o = Some he → ¬ idle he.2.1.1 → ech o ∈ K →
+  delete o (hforget (K ∖ {[ech o]}) X) = delete o (hsty1 (edual o) he.2.1.1 (hforget K X)).
+Proof.
+  intros E Hi HK. apply map_eq. intros k. destruct (decide (k = o)) as [->|N1]; [by rewrite !lookup_delete_eq|].
+  rewrite !lookup_delete_ne by done. unfold hsty1. destruct (decide (k = edual o)) as [->|N2].
+  - rewrite lookup_alter_eq. rewrite !lookup_hforget, E. simpl. rewrite ech_edual.
+    rewrite decide_False by set_solver. rewrite decide_True by done. rewrite decide_False by done. simpl.
+    by destruct he as [? [[? ?] ?]].
+  - rewrite lookup_alter_ne by done. apply hforget_lookup_ext.
+    assert (ech k ≠ ech o) as Ne.
+    { intros E'. symmetry in E'. apply ech_eq in E'. destruct E' as [E'|E']; [by apply N1|by apply N2]. }
+    set_solver.
+Qed.
+
+Lemma idle_dual_f S : idle (dual S) ↔ idle S.
+Proof.
+  unfold idle. rewrite <-dual_unfoldS. split; [|intros ->; done].
+  intros H. rewrite <-(dual_involutive (unfoldS S)), H. done.
 Qed.
 
 Lemma pt_dual_ne x : x‾ ≠ x.
@@ -1441,16 +2514,29 @@ Proof.
   intros (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & _) <-.
   assert (x = x‾) as E by congruence. by apply (pt_dual_ne x).
 Qed.
-Lemma hsend_out_gren h i w (Ξ : held) Ψout : kinj h Ξ → fends w ⊆ dom Ξ →
-  hsend_out i w Ξ Ψout → hsend_out i (emap h w) (gren h Ξ) (mren h Ψout).
+Lemma hsend_out_gren h (Cp Cq D : gset chan) i w (Ξ : held) Ψout (P : cend → Prop) :
+  (∀ o1 o2, P o1 → P o2 → h o1 = h o2 → o1 = o2) → (∀ o, o ∈ dom Ξ → P o) → (∀ e, e ∈ fends w → P e) →
+  (∀ k, ech k ∈ Cp → ech (h k) ∈ Cq) → D ⊆ Cq →
+  hsend_out Cp i w Ξ Ψout → hsend_out Cq i (emap h w) (hforget D (gren h Ξ)) (mren h Ψout).
 Proof.
-  intros Hk Hw [Hd H]. assert (kinj h Ψout) as Ko by (apply (kinj_dom h Ξ); [by rewrite Hd|done]).
+  intros Hi HP HPw Hf HD [Hd H].
+  assert (kinj h Ψout) as Ko by (apply (kinj_of_inj h P); [done|intros o Ho; apply HPw; by rewrite <-Hd]).
+  assert (kinj h Ξ) as Hk by (apply (kinj_of_inj h P); done).
   split.
   - by rewrite gren_dom, Hd, fends_emap.
-  - intros e en He Hfe. destruct (gren_lookup_inv _ _ _ _ He) as (o & -> & Ho).
-    rewrite fends_emap in Hfe. apply (kinj_set_map h Ξ (fends w) o Hk Hw (elem_of_dom_2 _ _ _ Ho)) in Hfe.
-    destruct (H o en Ho Hfe) as (a' & E' & Ha). exists a'. split; [by apply gren_lookup|done].
+  - intros e en He Hfe. apply hforget_lookup_Some in He as (he0 & He & Hc).
+    destruct (gren_lookup_inv _ _ _ _ He) as (o & -> & Ho).
+    rewrite fends_emap in Hfe. apply elem_of_map in Hfe as (o' & Eo & Ho').
+    assert (o' = o) as -> by (apply Hi; [by apply HPw|apply HP; by eapply elem_of_dom_2|done]).
+    destruct Hc as [[HK <-]|(HK & Hid & Ee)].
+    + destruct (H o en Ho Ho') as (S & a' & E' & H1 & Ha). exists S, a'. split_and!; [by apply gren_lookup| |done].
+      intros Hq. apply H1. intros Hp. by apply Hq, Hf.
+    + destruct he0 as [t0 en0]. simpl in Ee, Hid. injection Ee as <- ->.
+      destruct (H o en0 Ho Ho') as (S & a' & E' & H1 & Ha). exists S, a'. split_and!; [by apply gren_lookup| |].
+      * intros Hq. exfalso. apply Hq, HD, HK.
+      * destruct Ha as [[Hi' _]|Ha]; [done|by right].
 Qed.
+
 Lemma cnt_of cm (P : fuel → Prop) : (∀ N, cm = Some N → P N) → cnt cm P.
 Proof. destruct cm; simpl; auto. Qed.
 Lemma cm_cases (cm : option fuel) : cm = None ∨ ∃ N, cm = Some N.
@@ -1577,6 +2663,47 @@ Section cup_facts.
     - intros o t S x a m E. destruct (LK o) as [[E1 E2]|[E1 _]]; [|by rewrite E1 in E].
       rewrite E1 in E. destruct (proj2 Hc _ t S x a m E) as (a' & E' & A). exists a'. by rewrite E2.
   Qed.
+
+  Lemma hcup_hsty1 Ξ Ξ' o S : hcup Ξ Ξ' → hcup (hsty1 o S Ξ) (hsty1 o S Ξ').
+  Proof.
+    intros [Hd H]. split; [unfold hsty1; by rewrite !dom_alter_L, Hd|]. intros k t S1 x a m E.
+    unfold hsty1 in E |- *. destruct (decide (k = o)) as [->|Nk].
+    - rewrite lookup_alter_eq in E. apply fmap_Some in E as ([t0 [[S0 x0] [a0 m0]]] & L & Eq). simpl in Eq.
+      injection Eq as Et ES Ex Ea Em. subst t S1 x a m. destruct (H o t0 S0 x0 a0 m0 L) as (a' & L' & A).
+      exists a'. rewrite lookup_alter_eq, L'. split; [done|exact A].
+    - rewrite lookup_alter_ne in E by done. destruct (H k t S1 x a m E) as (a' & L' & A).
+      exists a'. by rewrite lookup_alter_ne by done.
+  Qed.
+
+  Lemma hcup_filter_key Ξ Ξ' (P : cend * hentry → Prop) `{∀ x, Decision (P x)} :
+    (∀ o he he', P (o, he) ↔ P (o, he')) → hcup Ξ Ξ' → hcup (filter P Ξ) (filter P Ξ').
+  Proof.
+    intros HP Hc. split.
+    - apply set_eq. intros o. rewrite !elem_of_dom. split.
+      + intros [he' E]. apply map_lookup_filter_Some in E as [E HA]. destruct (hcup_r _ _ _ _ Hc E) as (a & E' & _).
+        eexists. apply map_lookup_filter_Some. split; [exact E'|]. by rewrite (HP o _ he').
+      + intros [he E]. apply map_lookup_filter_Some in E as [E HA]. destruct (hcup_l _ _ _ _ Hc E) as (a' & E' & _).
+        eexists. apply map_lookup_filter_Some. split; [exact E'|]. by rewrite (HP o _ he).
+    - intros o t S x a m E. apply map_lookup_filter_Some in E as [E HA].
+      destruct (proj2 Hc o t S x a m E) as (a' & E' & B). exists a'. split; [|done].
+      apply map_lookup_filter_Some. split; [done|]. by rewrite (HP o _ (t, (S, x, (a, m)))).
+  Qed.
+
+  Lemma hrel_cup C Ξ1 Ξ2 Ξ1' : Relation.hrel C Ξ1 Ξ2 → hcup Ξ1 Ξ1' → ∃ Ξ2', Relation.hrel C Ξ1' Ξ2' ∧ hcup Ξ2 Ξ2'.
+  Proof.
+    intros (R & HR & ->) Hc. eexists. split; [exists R; split; [done|reflexivity]|].
+    apply hcup_filter_key; [intros; simpl; tauto|done].
+  Qed.
+
+  Lemma hcup_hforget K Ξ Ξ' : hcup Ξ Ξ' → hcup (hforget K Ξ) (hforget K Ξ').
+  Proof.
+    intros Hc. split; [apply dom_hforget_hfst; by rewrite (hfst_cup _ _ Hc)|].
+    intros o t S x a m E. apply hforget_lookup_Some in E as ([t0 [[S0 x0] [a0 m0]]] & E0 & Hcs).
+    destruct (hcup_l _ _ _ _ Hc E0) as (a' & E' & A1 & A2 & A3). simpl in *.
+    destruct Hcs as [[HK Ee]|(HK & Hid & Ee)]; injection Ee as -> -> -> -> ->.
+    - exists a'. rewrite (hforget_lookup_ifc K Ξ' o HK), E'. by split_and!.
+    - exists a'. split; [|by split_and!]. apply hforget_lookup_Some. eexists. split; [exact E'|]. right. simpl. by split_and!.
+  Qed.
 End cup_facts.
 
 Section cup_updates.
@@ -1622,7 +2749,7 @@ Section cup_updates.
         rewrite E1 in E1'. injection E1' as <- <-. exists a''. split_and!; done.
   Qed.
 
-  Lemma hmove_cup i j M Ξ Ξ1 Ξ' : (∀ e, e ∈ M → holds Ξ i e) → hmove i j M Ξ Ξ1 → hcup Ξ Ξ' →
+  Lemma hmove_cup i j M Ξ Ξ1 Ξ' : (∀ e, e ∈ M → e ∈ dom Ξ → holds Ξ i e) → hmove i j M Ξ Ξ1 → hcup Ξ Ξ' →
     ∃ Ξ1', hmove i j M Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
   Proof.
     intros HM (Hd & Hk & Hmv) Hc.
@@ -1653,52 +2780,118 @@ Section cup_updates.
     - eapply lgt_mono; [exact A2|apply fle_refl|done].
   Qed.
 
-  Lemma hnext_cup N ev Ξ Ξ1 Ξ' : hcup Ξ Ξ' → hnext N ev Ξ Ξ1 → ∃ Ξ1', hnext N ev Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
+  Lemma hopen_cup N C w Ξ1 Ξ2 Ξ1' : hopen N C w Ξ1 Ξ2 → hcup Ξ1 Ξ1' → ∃ Ξ2', hopen N C w Ξ1' Ξ2' ∧ hcup Ξ2 Ξ2'.
   Proof.
-    intros Hc. destruct ev as [i α k|i j σ|i σ]; simpl.
+    intros [H1 H2] Hc.
+    set (Ξ2' := map_imap (λ o (he2 : hentry), Some (match Ξ1' !! o with
+                  Some he1' => (he2.1, (he2.2.1, (he1'.2.2.1, he2.2.2.2))) | None => he2 end)) Ξ2).
+    assert (∀ o, Ξ2' !! o = (λ he2 : hentry, match Ξ1' !! o with
+                  Some he1' => (he2.1, (he2.2.1, (he1'.2.2.1, he2.2.2.2))) | None => he2 end) <$> Ξ2 !! o) as L2.
+    { intros o. unfold Ξ2'. rewrite map_lookup_imap. by destruct (Ξ2 !! o). }
+    exists Ξ2'. split; [split|].
+    - intros o he1' E1'. destruct (hcup_r _ _ _ _ Hc E1') as (a & E1 & _).
+      destruct (H1 o _ E1) as (S & E2 & HS). exists S. rewrite L2, E2, E1'. simpl. split; [|done].
+      destruct he1' as [t [[S0 x0] [a0 m0]]]. done.
+    - intros o he' E' Hn. assert (Ξ1 !! o = None) as Hn1.
+      { destruct (Ξ1 !! o) as [he1|] eqn:F1; [|done]. destruct (hcup_l _ _ _ _ Hc F1) as (a' & F' & _). by rewrite F' in Hn. }
+      rewrite L2, Hn in E'. apply fmap_Some in E' as (he2 & E2 & ->). exact (H2 o he2 E2 Hn1).
+    - split; [unfold Ξ2'; by rewrite dom_imap_some|]. intros o t S x a m E2. rewrite L2, E2. simpl.
+      destruct (Ξ1' !! o) as [he1'|] eqn:F1'.
+      + destruct he1' as [t1 [[S1' x1] [a1' m1]]]. destruct (hcup_r _ _ _ _ Hc F1') as (a1 & E1 & B1 & B2 & B3). simpl in *.
+        destruct (H1 o _ E1) as (S1 & E2' & _). rewrite E2 in E2'. simpl in E2'. injection E2' as -> _ -> -> ->.
+        exists a1'. split_and!; done.
+      + exists a. split_and!; [done|apply fle_refl|done|done].
+  Qed.
+
+  Lemma hlink_cup N C i o1 o2 Ξ Ξ1 Ξ' : hcup Ξ Ξ' → hlink N C i o1 o2 Ξ Ξ1 → ∃ Ξ1', hlink N C i o1 o2 Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
+  Proof.
+    intros Hc. pose proof Hc as [Hd _].
+    intros [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & L1 & L2 & H1 & H2 & ->)
+           |[(N1 & H1 & ->)|[(N1 & H1 & t & j & S2 & x & fm & S' & fm' & E2 & Hid & Hs & F1 & F2 & ->)|(N1 & H1 & N2 & ->)]]].
+    - destruct (hcup_l _ _ _ _ Hc E1) as (a1' & E1' & A1 & _). destruct (hcup_l _ _ _ _ Hc E2) as (a2' & E2' & A2 & _).
+      assert (o1 ≠ o2) as Ne by (intros <-; rewrite E1 in E2; injection E2 as _ E; by apply (pt_dual_ne x)).
+      eexists. split.
+      + left. exists S1, S2, x, a1', m1, a2', m2, S'. split_and!; [done|done| | |done|done|reflexivity].
+        * eapply lgt_mono; [exact A1|apply fle_refl|done].
+        * eapply lgt_mono; [exact A2|apply fle_refl|done].
+      + apply hcup_kmapr_csub; [by apply hcup_delete, hcup_delete, hcup_hsty1|rewrite !dom_delete_L; set_solver..|done].
+    - eexists. split; [right; left; split_and!; [by rewrite Hd|done|reflexivity]|].
+      apply hcup_filter_key; [intros; simpl; tauto|done].
+    - destruct (hcup_l _ _ _ _ Hc E2) as (a' & E2' & _). eexists. split.
+      + right; right; left. split_and!; [by rewrite Hd|done|]. exists t, j, S2, x, (a', fm.2), S', fm'.
+        split_and!; [done|done|done|done|done|reflexivity].
+      + by apply hcup_insert.
+    - eexists. split; [right; right; right; split_and!; [by rewrite Hd|done|by rewrite Hd|reflexivity]|].
+      apply hcup_filter_key; [intros; simpl; tauto|done].
+  Qed.
+
+  Lemma hacq_cup N K Ξ Ξa Ξ' : hcup Ξ Ξ' → hacq N K Ξ Ξa → ∃ Ξa', hacq N K Ξ' Ξa' ∧ hcup Ξa Ξa'.
+  Proof.
+    intros Hc [H1 H2]. pose proof Hc as [Hdm _].
+    assert (∀ o, Ξ' !! o = None ↔ Ξ !! o = None) as HN.
+    { intros o. rewrite <-!not_elem_of_dom, Hdm. done. }
+    exists (Ξ' ∪ Ξa). split; [split|split].
+    - intros o he E. by apply lookup_union_Some_l.
+    - intros o he' E Hn. rewrite lookup_union_r in E by done. apply HN in Hn.
+      destruct (H2 o he' E Hn) as (A & B & Cc & Dd & Ee & he'' & F & G & Hh).
+      split_and!; [done|by apply HN|done|done|done|]. exists he''. split_and!; [|done|done].
+      rewrite lookup_union_r; [done|by apply HN].
+    - apply set_eq. intros o. rewrite dom_union_L, elem_of_union, Hdm. split; [|tauto]. intros [Ho|Ho]; [|done].
+      apply elem_of_dom in Ho as [he E]. apply elem_of_dom. exists he. by apply H1.
+    - intros o t S x a m E. destruct (Ξ !! o) as [he0|] eqn:F.
+      + rewrite (H1 o he0 F) in E. injection E as ->. destruct (hcup_l _ _ _ _ Hc F) as (a' & E' & A1 & A2 & A3).
+        exists a'. split_and!; [by apply lookup_union_Some_l|done|done|done].
+      + exists a. split_and!; [|apply fle_refl|done|done]. rewrite lookup_union_r; [done|by apply HN].
+  Qed.
+
+  Lemma hghost_cup N K Ξ Ξ1 Ξ' : hcup Ξ Ξ' → hghost N K Ξ Ξ1 → ∃ Ξ1', hghost N K Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
+  Proof.
+    intros Hc (Ξa & Ha & Hr). destruct (hacq_cup _ _ _ _ _ Hc Ha) as (Ξa' & Ha' & Hca).
+    destruct (hrel_cup _ _ _ _ Hr Hca) as (Ξ1' & Hr' & Hc1). exists Ξ1'. split; [by exists Ξa'|done].
+  Qed.
+
+  Lemma hstep_cup N C ev Ξ Ξ1 Ξ' : hcup Ξ Ξ' → hstep N C ev Ξ Ξ1 → ∃ Ξ1', hstep N C ev Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
+  Proof.
+    intros Hc. pose proof Hc as [Hdm _]. destruct ev as [i α k|i j σ|i σ]; simpl.
     - destruct α as [| |c|v|σ]; [| | | |destruct σ]; destruct k as [|j|o1 o2]; simpl;
-        try (intros HH; by apply (hlow_cup _ _ _ _ _ HH Hc)); try (intros ->; exists Ξ'; split; [reflexivity|exact Hc]).
-      + intros (S & π & m1 & m2 & Ht & ->). eexists. split; [exists S, π, m1, m2; split; [done|reflexivity]|].
-        by apply hcup_insert, hcup_insert.
-      + intros (S & π & m1 & m2 & Ht & ->). eexists. split; [exists S, π, m1, m2; split; [done|reflexivity]|].
-        by apply hcup_insert, hcup_insert.
-      + intros (S & π & m1 & m2 & Ht & ->). eexists. split; [exists S, π, m1, m2; split; [done|reflexivity]|].
-        by apply hcup_insert, hcup_insert.
+        try (intros HH; by apply (hlow_cup _ _ _ _ _ HH Hc)); try (intros ->; exists Ξ'; split; [reflexivity|exact Hc]);
+        try (intros (π & m1 & m2 & Ht & ->);
+          eexists; split; [exists π, m1, m2; split; [done|reflexivity]|by apply hcup_insert, hcup_insert]).
       + intros (M & HM & ->). exists (hown M j Ξ'). split; [|by apply hcup_hown].
         exists M. split; [intros e He; by apply (holds_cup Ξ), HM|done].
-      + intros [Hl ->]. pose proof (hlinkok_ne _ _ _ _ _ Hl) as Ne.
-        eexists. split; [split; [by apply (hlinkok_cup N i o1 o2 Ξ)|reflexivity]|].
-        apply hcup_kmapr_csub; [by apply hcup_delete, hcup_delete|rewrite !dom_delete_L; set_solver..|done].
+      + intros Hl. by apply (hlink_cup N C i o1 o2 Ξ Ξ1 Ξ').
     - destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & ξ & U & S & S0' & x' & a' & m' & ξ' & U' & S' & Ξa & Ξb & Ξc &
-          E1 & U1 & E2 & U2 & Hw & Ha & Hb & Hm & ->).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw & Ha & Hb & Hm & ->).
         destruct (hlow_cup _ _ _ _ _ Ha Hc) as (Ξa' & Ha' & Hca).
         destruct (hlow_cup _ _ _ _ _ Hb Hca) as (Ξb' & Hb' & Hcb).
-        assert (∀ e, e ∈ fends w → holds Ξb i e) as Hwb.
-        { intros e He. apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha), Hw, He. }
+        assert (∀ e, e ∈ fends w → e ∈ dom Ξb → holds Ξb i e) as Hwb.
+        { intros e He Hed. rewrite (hlow_dom _ _ _ _ Hb), (hlow_dom _ _ _ _ Ha) in Hed.
+          destruct (Hw e He) as [Hh|[Hn _]]; [|done].
+          apply (hlow_holds _ _ _ _ _ _ Hb), (hlow_holds _ _ _ _ _ _ Ha), Hh. }
         destruct (hmove_cup _ _ _ _ _ _ Hwb Hm Hcb) as (Ξc' & Hm' & Hcc).
         destruct (hcup_l _ _ _ _ Hc E1) as (a1 & E1' & _). destruct (hcup_l _ _ _ _ Hc E2) as (a2 & E2' & _).
-        eexists. split; [|by apply hcup_insert, hcup_insert].
-        exists S0, x, a1, m, ξ, U, S, S0', x', a2, m', ξ', U', S', Ξa', Ξb', Ξc'. split_and!; try done.
-        intros e He. by apply (holds_cup Ξ), Hw.
+        eexists. split; [|exact (hcup_insert _ _ _ _ (hcup_insert _ _ _ _ Hcc))].
+        exists S0, x, a1, m, S0', x', a2, m', Ξa', Ξb', Ξc'. split_and!; try done.
+        intros e He. destruct (Hw e He) as [Hh|[Hn Hc0]]; [left; by apply (holds_cup Ξ)|right; by rewrite Hdm].
       + intros (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
         destruct (hlow_cup _ _ _ _ _ Ha Hc) as (Ξa' & Ha' & Hca).
         destruct (hlow_cup _ _ _ _ _ Hb Hca) as (Ξb' & Hb' & Hcb).
         eexists. split; [|by apply hcup_delete, hcup_delete].
         exists Ξa', Ξb'. split_and!; [by apply (holds_cup Ξ)|by apply (holds_cup Ξ)|done|done|done].
-      + intros (S0 & x & a & m & S1 & S2 & S0' & x' & a' & m' & S1' & S2' & Ξa & Ξb & E1 & U1 & E2 & U2 & Ha & Hb & ->).
+      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & E1 & E2 & Ha & Hb & ->).
         destruct (hlow_cup _ _ _ _ _ Ha Hc) as (Ξa' & Ha' & Hca).
         destruct (hlow_cup _ _ _ _ _ Hb Hca) as (Ξb' & Hb' & Hcb).
         destruct (hcup_l _ _ _ _ Hc E1) as (a1 & E1' & _). destruct (hcup_l _ _ _ _ Hc E2) as (a2 & E2' & _).
-        eexists. split; [|by apply hcup_insert, hcup_insert].
-        exists S0, x, a1, m, S1, S2, S0', x', a2, m', S1', S2', Ξa', Ξb'. split_and!; done.
+        eexists. split; [|exact (hcup_insert _ _ _ _ (hcup_insert _ _ _ _ Hcb))].
+        exists S0, x, a1, m, S0', x', a2, m', Ξa', Ξb'. split_and!; done.
     - destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & ξ & U & S & Ξo & E1 & U1 & Hw & H1 & ->).
+      + intros (S0 & x & a & m & ξ & U & S & Ξo & Ξr & E1 & U1 & Hw & H1 & Hr & ->).
         destruct (hlow_cup _ _ _ _ _ H1 Hc) as (Ξo' & H1' & Hc1).
+        destruct (hopen_cup _ _ _ _ _ _ Hr Hc1) as (Ξr' & Hr' & Hcr).
         destruct (hcup_l _ _ _ _ Hc E1) as (a1 & E1' & _).
         eexists. split; [|by apply hcup_insert, hcup_filter].
-        exists S0, x, a1, m, ξ, U, S, Ξo'. split_and!; [done|done| |done|done].
-        intros e He. by apply (holds_cup Ξ), Hw.
+        exists S0, x, a1, m, ξ, U, S, Ξo', Ξr'. split_and!; [done|done| |done|done|done].
+        intros e He. destruct (Hw e He) as [Hh|[Hn Hc0]]; [left; by apply (holds_cup Ξ)|right; by rewrite Hdm].
       + intros (Ξo & H1 & H2 & ->). destruct (hlow_cup _ _ _ _ _ H2 Hc) as (Ξo' & H2' & Hc1).
         eexists. split; [|by apply hcup_delete]. exists Ξo'. split_and!; [by apply (holds_cup Ξ)|done|done].
       + intros (S0 & x & a & m & S1 & S2 & Ξo & E1 & U1 & H1 & ->).
@@ -1711,11 +2904,18 @@ Section cup_updates.
         exists o1, o2. split_and!; [done|done|by apply (hlinkok_cup N i o1 o2 Ξ)|done].
   Qed.
 
-  Lemma hsend_out_cup i w Ξ Ξ' Ψout : hcup Ξ Ξ' → hsend_out i w Ξ Ψout → hsend_out i w Ξ' Ψout.
+  Lemma hnext_cup N C ev Ξ Ξ1 Ξ' : hcup Ξ Ξ' → hnext N C ev Ξ Ξ1 → ∃ Ξ1', hnext N C ev Ξ' Ξ1' ∧ hcup Ξ1 Ξ1'.
+  Proof.
+    intros Hc (Ξ0 & Hs & Hg). destruct (hstep_cup _ _ _ _ _ _ Hc Hs) as (Ξ0' & Hs' & Hc0).
+    destruct (hghost_cup _ _ _ _ _ Hc0 Hg) as (Ξ1' & Hg' & Hc1). exists Ξ1'. split; [by exists Ξ0'|done].
+  Qed.
+
+
+  Lemma hsend_out_cup C i w Ξ Ξ' Ψout : hcup Ξ Ξ' → hsend_out C i w Ξ Ψout → hsend_out C i w Ξ' Ψout.
   Proof.
     intros Hc [Hd H]. split; [done|]. intros e en' E' He.
     destruct (hcup_r _ _ _ _ Hc E') as (a & E & Ha & _). simpl in E.
-    destruct (H e _ E He) as (a1 & E1 & H1). simpl in E1, H1. exists a1. split; [done|].
+    destruct (H e _ E He) as (S1 & a1 & E1 & H0 & H1). simpl in E1, H0, H1. exists S1, a1. split_and!; [done|done|].
     destruct H1 as [?|H1]; [by left|right; by eapply flt_le].
   Qed.
 
@@ -1739,7 +2939,8 @@ Section cup_updates.
     intros Hc Hk. pose proof Hc as [Hd _]. split.
     - exact (hk_tfree Hk).
     - intros o t en' E'. destruct (hcup_r _ _ _ _ Hc E') as (a & E & _). exact (hk_thread Hk o t _ E).
-    - intros o Ho. rewrite Hd. exact (hk_restr Hk o Ho).
+    - intros o Ho Ho'. rewrite Hd in Ho' |- *. exact (hk_restr Hk o Ho Ho').
+    - intros o t S x fm Ho E. destruct (hcup_r _ _ _ _ Hc E) as (a & E' & _). exact (hk_shape Hk o t S x _ Ho E').
     - intros o t t' S x S' x' fm fm' Ho E1 E2.
       destruct (hcup_r _ _ _ _ Hc E1) as (a1 & E1' & _). destruct (hcup_r _ _ _ _ Hc E2) as (a2 & E2' & _).
       exact (hk_dual Hk o t t' S x S' x' _ _ Ho E1' E2').
@@ -1749,9 +2950,8 @@ Section cup_updates.
     - intros o en1 en2 Ho E1 E2.
       destruct (hview_cup _ _ _ _ Hc E1) as (a1 & E1' & _). destruct (hview_cup _ _ _ _ Hc E2) as (a2 & E2' & _).
       exact (hk_tsum Hk o _ _ Ho E1' E2').
-    - intros s o Hw. apply (holds_cup Ξ); [done|]. exact (hk_redex Hk s o Hw).
-    - intros s o e σ e' en' Es Hst Ho E'. destruct (hview_cup _ _ _ _ Hc E') as (a & E & _).
-      exact (hk_kind Hk s o e σ e' _ Es Hst Ho E).
+    - intros s o Hw Hl. apply (holds_cup Ξ); [done|]. apply (hk_redex Hk s o Hw). by rewrite <-Hd.
+    - exact (hk_fit Hk).
     - intros o t en' E' Hid. destruct (hcup_r _ _ _ _ Hc E') as (a & E & _). exact (hk_busy Hk o t _ E Hid).
   Qed.
 
@@ -1778,7 +2978,7 @@ Section cup_updates.
       - exists e2. split_and!; [|done|done]. apply lookup_union_Some_raw. right. split; [|done].
         apply lookup_insert_None in A0 as [A0 Ne]. apply lookup_insert_None. split; [|done].
         by apply (hview_None_cup Ξ Ξ'). }
-    eapply mpair_shape; [exact S1|exact S2|]. exact (H k e1 e0 E1 E0).
+    exact (mpairi_shape N e1 e0 e1 e2 eq_refl S1 eq_refl S2 (H k e1 e0 E1 E0)).
   Qed.
 End cup_updates.
 
@@ -1877,6 +3077,13 @@ Section hlmax_facts.
   Proof.
     intros o he' E _. rewrite lookup_hlmax in E. destruct (Ξ !! o) as [he|] eqn:L; [|done]. simpl in E.
     exists he. split; [done|]. case_decide; injection E as <-; done.
+  Qed.
+
+  Lemma hlmax_hforget K i X Ξ : hforget K (hlmax i X Ξ) = hlmax i X (hforget K Ξ).
+  Proof.
+    apply map_eq. intros o. rewrite lookup_hforget, !lookup_hlmax, lookup_hforget.
+    destruct (Ξ !! o) as [[t [[S x] [a m]]]|]; simpl; [|done]. pose proof sres_live.
+    repeat (case_decide; simpl); try done; naive_solver.
   Qed.
 
   Lemma hfst_hlmax i X Ξ : hfst (hlmax i X Ξ) = hfst Ξ.
@@ -1985,21 +3192,21 @@ Section cup_recv.
         apply lookup_insert_None in A0 as [A0 Ne]. apply lookup_insert_None. split; [|done].
         unfold hview in A0 |- *. rewrite lookup_fmap in A0 |- *. destruct (Ξ !! edual k) as [he|] eqn:F; [done|].
         by rewrite (hcup_None _ _ _ Hc F). }
-    eapply mpair_shape; [exact S1|exact S2|]. exact (H k e1 e0 E1 E0).
+    exact (mpairi_shape N e1 e0 e1 e2 eq_refl S1 eq_refl S2 (H k e1 e0 E1 E0)).
   Qed.
 
   (** An offered receive at the raised credits comes from one at the
       original credits, if the receiver can pay at those. *)
-  Lemma hrecv_cup_back i o Ψin Ξ Ξ' Ξ1' : hcup Ξ Ξ' →
+  Lemma hrecv_cup_back K i o Ψin Ξ Ξ' Ξ1' : hcup Ξ Ξ' →
     (∀ k he, Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2) →
-    (∃ Ξw, hlow i {[o]} Ξ Ξw) → hrecv i o Ψin Ξ' Ξ1' → ∃ Ξ1, hrecv i o Ψin Ξ Ξ1 ∧ hcup Ξ1 Ξ1'.
+    (∃ Ξw, hlow i {[o]} Ξ Ξw) → hrecv K i o Ψin Ξ' Ξ1' → ∃ Ξ1, hrecv K i o Ψin Ξ Ξ1 ∧ hcup Ξ1 Ξ1'.
   Proof.
     intros Hc Hcap [Ξw Hw] (S0 & x & a & m & ξ & U & S & Ξd' & E1 & U1 & HLd & EΞd & ->).
     destruct (hcup_r _ _ _ _ Hc E1) as (a0 & E0 & _). simpl in E0.
     pose proof (hpay_of_hlow _ _ _ _ Hw) as Hp.
-    exists (<[o := (i, ((S, x⁺), (m, m)))]> (hlmax i {[o]} Ξ) ∪ ((λ en, (i, en)) <$> Ψin)). split.
+    exists (hforget K (<[o := (i, ((S, x⁺), (m, m)))]> (hlmax i {[o]} Ξ) ∪ ((λ en, (i, en)) <$> Ψin))). split.
     - exists S0, x, a0, m, ξ, U, S, (hlmax i {[o]} Ξ). split_and!; [done|done|by apply hlmax_hlow|done|done].
-    - apply hcup_union, hcup_insert. subst Ξd'. by apply hcup_hlmax.
+    - apply hcup_hforget, hcup_union, hcup_insert. subst Ξd'. by apply hcup_hlmax.
   Qed.
 End cup_recv.
 
@@ -2030,13 +3237,13 @@ Section cup.
     - intros Hirr. destruct (Hrd Hirr) as [R1 R2]. split; [by rewrite EΣ|]. simpl in R2 |- *. by apply (hready_cup _ _ Ξ).
     - simpl. by apply (hok_cup _ _ _ Ξ).
     - intros ev q' Hst Hτ Hd. rewrite EΣ in Hd. destruct (H1 ev q' Hst Hτ Hd) as (W' & Ξ1 & HW' & Ht & A).
-      cbn [cnt] in Ht. destruct (hnext_cup N ev Ξ Ξ1 Ξ' Hc Ht) as (Ξ1' & Ht' & Hc1).
+      cbn [cnt] in Ht. destruct (hnext_cup N q.1 ev Ξ Ξ1 Ξ' Hc Ht) as (Ξ1' & Ht' & Hc1).
       exists W', Ξ1'. split_and!; [done|exact Ht'|by eapply Hac].
     - intros i o w q' Hst.
       destruct (H2 i o w q' Hst)
         as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ1 & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11).
-      cbn [cnt] in A9. destruct A9 as [B1 B2].
-      destruct (hnext_cup N _ Ξ Ξ1 Ξ' Hc B2) as (Ξ1' & B2' & Hc1).
+      cbn [cnt] in A9. destruct A9 as (B1 & B2 & B3 & B4 & B5 & B6).
+      destruct (hnext_cup N _ _ Ξ Ξ1 Ξ' Hc B2) as (Ξ1' & B2' & Hc1).
       destruct (hifc_cup_l _ _ _ _ _ Hc A1) as (a' & A1').
       assert (mproj (delete o (hifc q.1 Ξ')) = mproj Ψv ∪ mproj Ψr) as Esp.
       { by rewrite mproj_delete, EΣ, <-mproj_delete, A4, mproj_union. }
@@ -2051,37 +3258,43 @@ Section cup.
       + by rewrite EΣ.
       + by rewrite Ev.
       + by rewrite (mproj_hifc_cup _ _ _ Hc1), Er.
-      + split; [by apply (hsend_out_cup _ _ Ξ)|exact B2'].
+      + split_and!; [by apply (hsend_out_cup _ _ _ Ξ)|exact B2'|exact B3| |intros e en He Hn Ho; apply (B5 e en He); [destruct Hc as [Hdm _]; by rewrite <-Hdm|done]
+          |intros e en en' He Hn Ho Ho'; apply (B6 e en en' He); [destruct Hc as [Hdm _]; by rewrite <-Hdm|done|done]].
+        intros e en en' He Hed Ho E. assert (e ∈ dom Ξ) as Hed0 by (destruct Hc as [Hdm _]; by rewrite <-Hdm).
+        apply lookup_union_Some_raw in E as [E|[E0 E]].
+        * destruct (hview_cup _ _ _ _ Hc1 E) as (a1 & E' & _). apply (B4 e en (en'.1, (a1, en'.2.2))); [done|done|done|].
+          apply lookup_union_Some_raw. by left.
+        * apply (B4 e en en'); [done|done|done|]. apply lookup_union_Some_raw. right. split; [by apply (hview_None_cup Ξ1 Ξ1')|done].
       + done.
       + by eapply Hac.
     - intros i o w q' Hst. destruct (H3 i o w q' Hst) as (S0 & x & fm & m & U & S & A1 & A2 & AX & A3).
       destruct (hifc_cup_l _ _ _ _ _ Hc A1) as (a' & A1').
       exists S0, x, (a', fm.2), m, U, S. split_and!; [exact A1'|done| |].
       { simpl in AX |- *. destruct AX as [Ξw HΞw]. destruct (hlow_cup _ _ _ _ _ HΞw Hc) as (Ξw' & ? & _). by exists Ξw'. }
-      intros j Ψin Ξ1' Hj Hd Hok Heq Hcnt Hw. rewrite EΣ in Hok, Heq |- *. cbn [cnt] in Hcnt.
+      intros j Ψin Ξ1' Hj Hd Hok Heq Hcnt Hw. rewrite EΣ in Hok, Heq, Hcnt |- *. cbn [cnt] in Hcnt.
       destruct Hcnt as (Hwf & Hcp & Hmr & Hrv).
-      destruct (hrecv_cup_back i o Ψin Ξ Ξ' Ξ1' Hc) as (Ξ1 & Hrv1 & Hc1); [| |exact Hrv|].
+      assert (∀ k he, Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2) as Hcap0.
       { intros k he E. destruct (hk_cap Hh k he.2) as (C1 & C2 & _); [unfold hview; by rewrite lookup_fmap, E|done]. }
-      { exact AX. }
+      destruct (hrecv_cup_back _ i o Ψin Ξ Ξ' Ξ1' Hc Hcap0 AX Hrv) as (Ξ1 & Hrv1 & Hc1).
       apply (IH j (c_take_lt κ n j Hj) W1 Ξ1 Ξ1' T _ Hc1).
       apply A3; [done|done|done| | |done].
       + by rewrite (mproj_hifc_cup _ _ _ Hc1) in Heq.
       + simpl. split_and!; [done|done| |done]. by apply (mrecv_ok_cup_back N Ξ Ξ').
     - intros i o q' Hst. destruct (H4 i o q' Hst) as (S0 & x & fm & Ξ1 & A1 & A2 & A3 & A4 & A5).
-      cbn [cnt] in A4. destruct (hnext_cup N _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
+      cbn [cnt] in A4. destruct (hnext_cup N _ _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
       destruct (hifc_cup_l _ _ _ _ _ Hc A1) as (a' & A1').
       exists S0, x, (a', fm.2), Ξ1'. split_and!; [exact A1'|done|by rewrite (mproj_hifc_cup _ _ _ Hc1), EΣ|exact A4'|by eapply Hac].
     - intros i o b q' Hst. destruct (H5 i o b q' Hst) as (S0 & x & fm & S1 & S2 & Ξ1 & A1 & A2 & A3 & A4 & A5).
-      cbn [cnt] in A4. destruct (hnext_cup N _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
+      cbn [cnt] in A4. destruct (hnext_cup N _ _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
       destruct (hifc_cup_l _ _ _ _ _ Hc A1) as (a' & A1').
       exists S0, x, (a', fm.2), S1, S2, Ξ1'. split_and!; [exact A1'|done|by rewrite (mproj_hifc_cup _ _ _ Hc1), EΣ|exact A4'|by eapply Hac].
     - intros i o b q' Hst. destruct (H6 i o b q' Hst) as (S0 & x & fm & S1 & S2 & Ξ1 & A1 & A2 & A3 & A4 & A5).
-      cbn [cnt] in A4. destruct (hnext_cup N _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
+      cbn [cnt] in A4. destruct (hnext_cup N _ _ Ξ Ξ1 Ξ' Hc A4) as (Ξ1' & A4' & Hc1).
       destruct (hifc_cup_l _ _ _ _ _ Hc A1) as (a' & A1').
       exists S0, x, (a', fm.2), S1, S2, Ξ1'. split_and!; [exact A1'|done|by rewrite (mproj_hifc_cup _ _ _ Hc1), EΣ|exact A4'|by eapply Hac].
     - intros i os q' Hst.
       destruct (H7 i os q' Hst) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ1 & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8).
-      cbn [cnt] in A7. destruct (hnext_cup N _ Ξ Ξ1 Ξ' Hc A7) as (Ξ1' & A7' & Hc1).
+      cbn [cnt] in A7. destruct (hnext_cup N _ _ Ξ Ξ1 Ξ' Hc A7) as (Ξ1' & A7' & Hc1).
       destruct (hifc_cup_l _ _ _ _ _ Hc A3) as (a1 & A3'). destruct (hifc_cup_l _ _ _ _ _ Hc A4) as (a2 & A4').
       exists o1, o2, S1, S2, x, (a1, fm1.2), (a2, fm2.2), Ξ1'.
       split_and!; [done|done|exact A3'|exact A4'|done|by rewrite (mproj_hifc_cup _ _ _ Hc1), EΣ|exact A7'|by eapply Hac].
@@ -2106,6 +3319,38 @@ Proof.
   rewrite <-dual_unfoldS, UU in UA. simpl in UA. by injection UA as _ _ <-.
 Qed.
 
+Lemma mpair_idle N en en' : mpair N en en' → (idle en.1.1 ↔ idle en'.1.1).
+Proof. intros [_ Hs]. rewrite <-(idle_ssub _ _ Hs). symmetry. apply idle_dual_f. Qed.
+
+(** A hypothesis hidden from the set solvers. *)
+Definition hidden (P : Prop) : Prop := P.
+Lemma hide_in (P : Prop) : P → hidden P.
+Proof. done. Qed.
+Global Typeclasses Opaque hidden.
+
+(** The entry of an end after the largest decrement, forgotten on K: the
+    entry of an end of the same holder, point and counters whose protocol
+    is the same or, on K, the restricted one. *)
+Lemma hforget_hlmax_same K j X (A B : held) k t S S' y fm he' :
+  A !! k = Some (t, ((S, y), fm)) → B !! k = Some (t, ((S', y), fm)) →
+  (S' = S ∧ (ech k ∈ K → S = sres) ∨ ech k ∈ K ∧ S = sres) →
+  hforget K (hlmax j X B) !! k = Some he' → hlmax j X A !! k = Some he'.
+Proof.
+  intros EA EB HS. rewrite lookup_hforget, !lookup_hlmax, EA, EB. simpl. pose proof sres_live as Hsl.
+  destruct fm as [a m]. destruct (decide (ech k ∈ K)) as [HK|HK].
+  - assert (S = sres) as -> by (destruct HS as [[_ HS]|[_ HS]]; [by apply HS|done]).
+    simpl. repeat case_decide; intros E; simplify_eq; try done; tauto.
+  - destruct HS as [[-> _]|[? _]]; [|done]. simpl. repeat case_decide; intros E; simplify_eq; try done; tauto.
+Qed.
+
+Lemma hforget_hlmax_none K j X (B : held) k t S y fm :
+  B !! k = Some (t, ((S, y), fm)) → hforget K (hlmax j X B) !! k = None ↔ ech k ∈ K ∧ idle S.
+Proof.
+  intros EB. rewrite lookup_hforget, lookup_hlmax, EB. simpl. destruct fm as [a m]. simpl.
+  repeat case_decide; simpl in *; split; intros; try done; tauto.
+Qed.
+
+
 Section mclauses.
   Context (κ : ctable) (cm : option fuel) (n : Ix) (Hn : olt ozero n).
   Context (Xs Xt : mprel) (HL : mflow κ cm n) (HX : mfclosed κ cm Xs Xt).
@@ -2122,6 +3367,7 @@ Section mclauses.
   Local Abbreviation Σq := (sdrop D (kren h (mproj (hifc Cp Ξ)))).
   Local Abbreviation Ψq := (msdrop D (mren h (hifc Cp Ξ))).
   Local Abbreviation R := (hrel h (mproj (hifc Cp Ξ)) Cp).
+  Local Abbreviation Ξq := (hforget D (gren h Ξ)).
 
   (** The ends p holds or whose dual end p holds. *)
   Local Definition hd (o : cend) : Prop := o ∈ dom Σ ∨ edual o ∈ dom Σ ∨ ech o ∈ Cp.
@@ -2161,13 +3407,15 @@ Section mclauses.
   Proof. apply kinj_mproj_iff, Hk. Qed.
   Local Lemma HkΞ : kinj h Ξ.
   Proof. apply (fuse_kinj_held h D (Cp, M) Ξ Hok). Qed.
-  Local Lemma EΨq0 : hifc Cq (gren h Ξ) = Ψq.
-  Proof. apply (hifc_fused h D (Cp, M) Ξ Cq Hok Eq1). Qed.
+  Local Lemma HDq : D ⊆ Cq.
+  Proof. rewrite Eq1. apply union_subseteq_r. Qed.
+  Local Lemma EΨq0 : hifc Cq Ξq = Ψq.
+  Proof. rewrite hifc_hforget by apply HDq. apply (hifc_fused h D (Cp, M) Ξ Cq Hok Eq1). Qed.
   Local Lemma EΨq : mproj Ψq = Σq.
   Proof. apply mproj_fused, Hk. Qed.
-  Local Lemma EΣq : mproj (hifc Cq (gren h Ξ)) = Σq.
+  Local Lemma EΣq : mproj (hifc Cq Ξq) = Σq.
   Proof. by rewrite EΨq0, EΨq. Qed.
-  Local Lemma EΣq0 : mproj (hifc Cq (gren h Ξ)) = Σq.
+  Local Lemma EΣq0 : mproj (hifc Cq Ξq) = Σq.
   Proof. exact EΣq. Qed.
   Local Lemma HCs : Pshape (VNm κ cm n) W1 Σ T p.
   Proof. exact (MPclauses_shape κ cm n _ _ _ W1 Ξ T (Cp, M) HC). Qed.
@@ -2195,6 +3443,10 @@ Section mclauses.
 
   Local Lemma gch_ech o : ech (h o) = gch h (ech o).
   Proof. apply ech_gch, Hd. Qed.
+
+  (** The restricted channels of p, renamed, are restricted in q. *)
+  Local Lemma Hfwd k : ech k ∈ Cp → ech (h k) ∈ Cq.
+  Proof. intros Hk1. rewrite Eq1, gch_ech. apply elem_of_union_l. by apply elem_of_map_2. Qed.
 
   Local Lemma notD a : ech a ∈ Cp → ech (h a) ∉ D.
   Proof.
@@ -2227,54 +3479,96 @@ Section mclauses.
   Local Lemma held_hd o : o ∈ dom Ξ → hd o.
   Proof. intros Ho. destruct (held_pheld (Cp, M) Ξ o Ho) as [A|A]; unfold hd; tauto. Qed.
 
+  Local Lemma kinjX_payload i w : (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ Cp)) → kinjX h Ξ (fends w).
+  Proof.
+    intros Hw o x Ho Hx E. apply hinj; [by apply (held_pheld (Cp, M) Ξ)| |done].
+    destruct (Hw x Hx) as [Hh|[_ Hc]]; [apply (held_pheld (Cp, M) Ξ); by eapply holds_dom|by right].
+  Qed.
+
+  Local Lemma kinjC_held : kinjC h Ξ Cp.
+  Proof. intros o c Ho Hc E. apply (fuse_chan h D Σ p o c Hok); [left; by apply (held_pheld (Cp, M) Ξ)|done|done]. Qed.
+
   Local Lemma hR_held o o' : R o o' → o ∈ dom Ξ → o' = h o.
   Proof. intros H Ho. by apply hR, held_hd. Qed.
+
+  Local Lemma HPh o : o ∈ dom Ξ ∨ ech o ∈ Cp → pheld Σ p o.
+  Proof. intros [Ho|Ho]; [by apply (held_pheld (Cp, M) Ξ)|by right]. Qed.
+  Local Lemma Hchp o c : pheld Σ p o → c ∈ Cp → ech (h o) = gch h c → ech o = c.
+  Proof. intros Ho Hc E. apply (fuse_chan h D Σ p o c Hok); [by left|done|done]. Qed.
+  Local Lemma HCpq c : c ∈ Cp → gch h c ∈ Cq.
+  Proof. intros Hc. rewrite Eq1. apply elem_of_union_l. by apply elem_of_map_2. Qed.
+
+  (** The ghost step of p over Cp, read on q. *)
+  Local Lemma ghost_same N (Y Y' : held) : dom Y ⊆ dom Ξ → hghost N Cp Y Y' →
+    hghost N Cq (hforget D (gren h Y)) (hforget D (gren h Y')).
+  Proof.
+    intros HY. apply (ghost_fuse_ok N h D Σ p); [exact Hok| |exact HCpq].
+    intros o Ho. apply HPh. left. by apply HY.
+  Qed.
 
   (** The two entries of every channel of q are paired: those of a
       renamed restricted channel of p by P-Held of p, those of a channel
       of D by [hfz]; no other channel has both ends held. *)
-  Local Lemma hpaired_q N : cm = Some N → ∀ c, hpaired N c (gren h Ξ).
+  Local Lemma hpaired_q N : cm = Some N → ∀ c, c ∈ D → hpairedP (mpairi N) c (gren h Ξ).
   Proof.
-    intros HN c o he he' Ho F1 F2. pose proof (HokN N HN) as Hk0.
+    intros HN c HcD o he he' Ho F1 F2.
     destruct (gren_lookup_inv _ _ _ _ F1) as (u & -> & Hu). rewrite <-Hd in F2.
     destruct (gren_lookup_inv _ _ _ _ F2) as (u' & Eu' & Hu').
-    destruct (decide (c ∈ D)) as [HcD|HcD].
-    { apply (HzN N HN u u' he he'); [by rewrite Ho|by rewrite <-Eu', Hd|done|done]. }
+    apply (HzN N HN u u' he he'); [by rewrite Ho|by rewrite <-Eu', Hd|done|done].
+  Qed.
+
+  (** The two ends of a channel of q held: a renamed restricted channel of
+      p, with the restricted pair of p, or a channel of D. *)
+  Local Lemma hpair_restr u u' : u ∈ dom Ξ → u' ∈ dom Ξ → h u' = edual (h u) → ech (h u) ∉ D →
+    u' = edual u ∧ ech u ∈ Cp.
+  Proof.
+    intros Hu Hu' Eu' HcD.
     assert (u' = edual u) as ->.
-    { destruct (hd_inj u' (edual u) (held_hd u' (elem_of_dom_2 _ _ _ Hu'))
-        (proj1 (hd_dual u) (held_hd u (elem_of_dom_2 _ _ _ Hu))) (eq_sym Eu')) as [?|HD']; [done|].
-      exfalso. apply HcD. by rewrite <-Ho, <-ech_edual, <-Hd, Eu'. }
-    assert (ech u ∈ Cp) as Hc0.
-    { destruct (decide (ech u ∈ Cp)) as [|Nb]; [done|]. exfalso.
-      apply (Hpf u); rewrite dom_mproj; apply dom_hifc; (split; [rewrite ?ech_edual; done|by eapply elem_of_dom_2]). }
-    destruct he as [t [[S x] fm]], he' as [t' [[S' x'] fm']]. split.
-    + apply (hk_tsum Hk0 u); [done|unfold hview; by rewrite lookup_fmap, Hu|unfold hview; by rewrite lookup_fmap, Hu'].
-    + simpl. by apply (hk_dual Hk0 u t t' S x S' x' fm fm').
+    { destruct (hd_inj u' (edual u) (held_hd u' Hu') (proj1 (hd_dual u) (held_hd u Hu))) as [?|HD']; [by rewrite Hd|done|].
+      exfalso. apply HcD. rewrite <-ech_edual, <-Eu'. done. }
+    split; [done|]. destruct (decide (ech u ∈ Cp)) as [|Nb]; [done|]. exfalso.
+    apply (Hpf u); rewrite dom_mproj; apply dom_hifc; (split; [rewrite ?ech_edual; done|done]).
+  Qed.
+
+  Local Lemma hD_held o : ech o ∈ D → ∃ he, gren h Ξ !! o = Some he.
+  Proof.
+    intros HD. destruct (Hdp o HD) as (S & x & S' & K1 & _ & _).
+    destruct (kren_lookup_inv _ _ _ _ K1) as (u & -> & Lu).
+    apply lookup_mproj_Some in Lu as [fm Lu]. apply lookup_hifc_Some in Lu as [_ [t Lu]].
+    eexists. by apply gren_lookup; [apply HkΞ|].
+  Qed.
+
+  Local Lemma htsum_q N : cm = Some N → ∀ o he he', Ξq !! o = Some he → Ξq !! edual o = Some he' →
+    tsum_ok N he.2.2.2 he'.2.2.2.
+  Proof.
+    intros HN o he he' F1 F2. pose proof (HokN N HN) as Hk0.
+    apply hforget_lookup_Some in F1 as (he0 & F1 & [[HcD ->]|(HcD & Hid & ->)]).
+    2:{ apply hforget_lookup_Some in F2 as (he0' & F2 & [[HcD' _]|(_ & _ & ->)]); [by rewrite ech_edual in HcD'|].
+        simpl. destruct (hpaired_q N HN (ech o) HcD o he0 he0' eq_refl F1 F2) as [[Tt _]|[I _]]; [done|done]. }
+    apply hforget_lookup_Some in F2 as (he0' & F2 & [[_ ->]|(HcD' & _ & _)]); [|by rewrite ech_edual in HcD'].
+    rename he0 into he. rename he0' into he'.
+    destruct (gren_lookup_inv _ _ _ _ F1) as (u & -> & Hu). rewrite <-Hd in F2.
+    destruct (gren_lookup_inv _ _ _ _ F2) as (u' & Eu' & Hu').
+    destruct (hpair_restr u u' (elem_of_dom_2 _ _ _ Hu) (elem_of_dom_2 _ _ _ Hu') ltac:(by rewrite <-Eu', Hd) HcD)
+      as [-> Hc0].
+    apply (hk_tsum Hk0 u he.2 he'.2); [done|unfold hview; by rewrite lookup_fmap, Hu|unfold hview; by rewrite lookup_fmap, Hu'].
   Qed.
 
   (** Credits within tickets on q. *)
-  Local Lemma hcap_q N : cm = Some N → ∀ o he, gren h Ξ !! o = Some he → fle he.2.2.1 he.2.2.2.
+  Local Lemma hcap_q N : cm = Some N → ∀ o he, Ξq !! o = Some he → fle he.2.2.1 he.2.2.2.
   Proof.
-    intros HN o he E. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu).
+    intros HN o he E. apply hforget_lookup_Some in E as (he0 & E & Hc).
+    assert (he.2.2 = he0.2.2) as -> by (destruct Hc as [[_ ->]|(_ & _ & ->)]; done). clear Hc he. rename he0 into he.
+    destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu).
     destruct (hk_cap (HokN N HN) u he.2) as (_ & A & _); [unfold hview; by rewrite lookup_fmap, Hu|done].
   Qed.
 
-  (** After a link of q, every fused pair of the successor is paired. *)
-  Local Lemma hdpairs_link_q N i y1 y2 h' D' (Ξp' : held) : cm = Some N →
-    hlinkok N i y1 y2 (gren h Ξ) → kinj h' Ξp' →
-    gren h' Ξp' = kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξ))) → hdpairs N h' D' Ξp'.
-  Proof.
-    intros HN Hlk Hk' EG. apply hdpairs_of_paired; [done|]. intros c _. rewrite EG.
-    apply (hpaired_link N (gren h Ξ) i y1 y2 Hlk (hlinkok_ne _ _ _ _ _ Hlk) (hcap_q N HN)
-      (hpaired_q N HN _) (hpaired_q N HN _)).
-    intros _ _. apply (hpaired_q N HN).
-  Qed.
 
   (** ** τ steps of q matched by τ steps of p *)
 
   (** The τ clause of q, at a mode. *)
   Local Definition TAUq (ev : event) (q' : config) : Prop :=
-    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev (Cq, M') q' (gren h Ξ) Ξ' ∧
+    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev (Cq, M') q' Ξq Ξ' ∧
       mat_cost_P n (ev_cost κ ev) (Pm κ cm) Xt W' Ξ' T q'.
 
   (** A τ step of p yields the τ step of q, through the new map h' and
@@ -2285,14 +3579,22 @@ Section mclauses.
     q'.1 ## chans_of Σq →
     fside D' Σ T (erase pc') → qfuse h' D' Σ pc' q' →
     (cm = None → senv_eqv (sdrop D' (kren h' Σ)) Σq) →
-    (∀ N Ξp', cm = Some N → hnext N ev0 Ξ Ξp' →
-       senv_eqv (mproj (hifc pc'.1 Ξp')) Σ ∧ hnext N ev (gren h Ξ) (gren h' Ξp') ∧ hdpairs N h' D' Ξp') →
+    (∀ N Ξ0 Ξp', cm = Some N → hstep N Cp ev0 Ξ Ξ0 → hghost N (cghost Cp ev0) Ξ0 Ξp' →
+       senv_eqv (mproj (hifc pc'.1 Ξ0)) Σ ∧
+       hnext N Cq ev Ξq (hforget D' (gren h' Ξp')) ∧ hdpairs N h' D' Ξ0 ∧ (∀ o, ech o ∈ pc'.1 → ech (h' o) ∉ D')) →
     TAUq ev q'.
   Proof.
     intros Hst Hτ Hc HC' Hq' Hs' Hf' HN HS. pose proof HC as (_ & _ & _ & H1 & _).
     destruct (H1 ev0 pc' Hst Hτ HC') as (W' & Ξp' & HW' & Hct & A). unfold TAUq. rewrite <-Hc.
     destruct cm as [N|]; simpl in Hct.
-    - destruct (HS N Ξp' eq_refl Hct) as (Heq & Hnx & Hz''). exists W', (gren h' Ξp'). split_and!; [done|exact Hnx|].
+    - destruct Hct as (Ξ0 & Hs0 & Hg0).
+      assert (cpost Cp ev0 = pc'.1) as Ecp by exact (istep_cpost_f _ _ _ Hst).
+      destruct (HS N Ξ0 Ξp' eq_refl Hs0 Hg0) as (Heq & Hnx & Hz0 & HnD).
+      assert (hghost N pc'.1 Ξ0 Ξp') as Hg1 by (rewrite <-Ecp; by apply (hghost_mono N (cghost Cp ev0)); [apply cghost_sub|]).
+      rewrite <-(hifc_hghost N pc'.1 pc'.1 Ξ0 Ξp') in Heq by done.
+      assert (hdpairs N h' D' Ξp') as Hz''.
+      { apply (hdpairs_shD N h' D' Ξ0); [|done]. apply (hshD_hghost h' D' N pc'.1 Ξ0 Ξ0 Ξp'); [done|apply hshD_refl|done]. }
+      exists W', (hforget D' (gren h' Ξp')). split_and!; [done|exact Hnx|].
       eapply (at_cost_transfer κ (Some N) n Xs Xt); [done|done| | |exact Hz''|apply hcrel_refl|exact A].
       + eapply fside_conv; [apply senv_eqv_sym, Heq|exact Hs'].
       + eapply qfuse_conv; [exact Heq|exact Hf'].
@@ -2300,6 +3602,7 @@ Section mclauses.
       + simpl. rewrite mproj_hifc_hlift, EΣq; [done|exact Hq'].
       + eapply (at_cost_transfer κ None n Xs Xt); [done|done|by rewrite Hct|by rewrite Hct|done| |exact A].
         simpl. rewrite mproj_hifc_hlift by exact Hq'.
+        rewrite hifc_hforget by (destruct Hf' as (_ & -> & _); set_solver).
         rewrite (mproj_hifc_fused h' D' pc' Ξp' q'.1); [|by rewrite Hct; destruct Hf'|by destruct Hf' as (_ & ? & _)].
         rewrite Hct. by apply HN.
   Qed.
@@ -2330,11 +3633,14 @@ Section mclauses.
     destruct (same_fuse (Cp, <[i := f]> M) (Cq, <[i := f']> M')) as [Hf' Hs2]; [done|done|by apply mrel_insert; [apply Hr|]|].
     apply (tau_by _ (Cp, <[i := f]> M) _ (EvSolo i α PickNone) h D); [by eapply p_act_beta|done|done|apply HC1|apply HCq
       |exact Hs2|exact Hf'|intros _; apply senv_eqv_refl|].
-    intros N Ξp' HN Hnx. destruct Hb as [-> | ->].
-    - simpl in Hnx |- *. subst Ξp'. split_and!; [apply senv_eqv_refl|done|exact (HzN N HN)].
-    - split_and!; [simpl in Hnx; rewrite (mproj_hifc_hfst_eq _ _ _ (hfst_hlow _ _ _ _ Hnx)); apply senv_eqv_refl| |].
-      + by apply hnext_gren_force; [apply HkΞ|].
-      + simpl in Hnx. apply (hdpairs_shD N h D Ξ); [exact (hshD_hlow _ _ _ _ _ _ Hnx)|exact (HzN N HN)].
+    intros N Ξ0 Ξp' HN Ht0 Hg0. destruct Hb as [-> | ->].
+    - simpl in Ht0. subst Ξ0. split_and!; [apply senv_eqv_refl| |exact (HzN N HN)|intros o Hoc; by apply notD].
+      exists Ξq. split; [done|]. by apply (ghost_same N Ξ Ξp').
+    - split_and!; [simpl in Ht0; rewrite (mproj_hifc_hfst_eq _ _ _ (hfst_hlow _ _ _ _ Ht0)); apply senv_eqv_refl| | |].
+      + apply (hnext_fforce N Cp Cq D h i Ξ Ξp' (pheld Σ p)); [exact hinj|exact HPh|apply Hd|exact Hchp|exact HCpq|apply HDc|].
+        by exists Ξ0.
+      + simpl in Ht0. apply (hdpairs_shD N h D Ξ); [exact (hshD_hlow _ _ _ _ _ _ Ht0)|exact (HzN N HN)].
+      + intros o Hoc. by apply notD.
   Qed.
 
   Local Lemma tau_spawn i j v' e' f' : M' !! i = Some e' → tstep e' (LSpawn v') f' → M' !! j = None →
@@ -2350,10 +3656,12 @@ Section mclauses.
     apply (tau_by _ (Cp, <[j := App v EUnit]> (<[i := f]> M)) _ (EvSolo i (LSpawn v) (PickChild j)) h D); [|done|done|apply HC1|apply HCq
       |exact Hs2|exact Hf'|intros _; apply senv_eqv_refl|].
     - eapply p_act_spawn; [done|done|]. by apply (mrel_none R M M' j Hr).
-    - intros N Ξp' HN Hnx. split_and!.
-      + destruct Hnx as (A & _ & ->). simpl. rewrite (mproj_hifc_hfst_eq _ _ _ (hfst_hown _ _ _)). apply senv_eqv_refl.
-      + by eapply hnext_gren_spawn; [apply HkΞ|].
-      + destruct Hnx as (A & _ & ->). apply (hdpairs_shD N h D Ξ); [apply hshD_hown|exact (HzN N HN)].
+    - intros N Ξ0 Ξp' HN Ht0 Hg0. split_and!.
+      + destruct Ht0 as (A & _ & ->). simpl. rewrite (mproj_hifc_hfst_eq _ _ _ (hfst_hown _ _ _)). apply senv_eqv_refl.
+      + apply (hnext_fspawn N Cp Cq D h i v v' j Ξ Ξp' (pheld Σ p)); [exact hinj|exact HPh|apply Hd|exact Hchp|exact HCpq|apply HDc|].
+        by exists Ξ0.
+      + destruct Ht0 as (A & _ & ->). apply (hdpairs_shD N h D Ξ); [apply hshD_hown|exact (HzN N HN)].
+      + intros o Hoc. by apply notD.
   Qed.
 
   (** A creation: p creates a channel c fresh for p and Σ, and the new map
@@ -2471,33 +3779,48 @@ Section mclauses.
         apply (mrel_mono_in R R'); [|apply Hr]. intros e0 o o' (k & Hk0) Ho. apply HRR'.
         exists e0. split; [apply elem_of_soup; eauto|done].
     - intros _. rewrite Ek. apply senv_eqv_refl.
-    - intros N Ξp' HN (S & π & m1 & m2 & Ht & ->). split_and!.
-      + apply senv_eqv_of_eq. apply mproj_hifc_eq. intros o. simpl. rewrite !lookup_hfst.
+    - intros N Ξ0 Ξp' HN (π & m1 & m2 & Ht & ->) Hg0.
+      assert (gren h' Ξ = gren h Ξ) as E3.
+      { apply gren_ext. intros o Ho. unfold h'. rewrite hnew_ne; [done|]. by apply HΞc. }
+      assert (hdpairs N h' D Ξ) as HzΞ.
+      { apply (hdpairs_ext N h); [|exact (HzN N HN)]. intros o Ho. unfold h'. rewrite hnew_ne; [done|]. by apply HΞc. }
+      assert (mproj (hifc (Cp ∪ {[c]}) Ξ) = Σ) as EΣc.
+      { apply mproj_hifc_eq. intros o. simpl. rewrite !lookup_hfst.
         destruct (decide (ech o ∈ Cp ∪ {[c]})) as [Ho|Ho]; destruct (decide (ech o ∈ Cp)) as [Ho'|Ho']; try done.
-        * assert (ech o = c) as Eo by set_solver. destruct (Ξ !! o) eqn:E; [|done].
+        - assert (ech o = c) as Eo by set_solver. destruct (Ξ !! o) eqn:E; [|done].
           exfalso. apply (HΞc o); [by eapply elem_of_dom_2|done].
-        * set_solver.
-        * assert (EPos c ≠ o) as N1 by (intros <-; simpl in Ho; set_solver).
-          assert (ENeg c ≠ o) as N2 by (intros <-; simpl in Ho; set_solver).
-          rewrite (lookup_insert_ne _ (EPos c) o) by done. by rewrite (lookup_insert_ne _ (ENeg c) o) by done.
-      + exists S, π, m1, m2. split; [done|].
+        - set_solver. }
+      split_and!.
+      + apply senv_eqv_of_eq. simpl. rewrite <-EΣc. apply mproj_hifc_eq. intros o. simpl. rewrite !lookup_hfst.
+        case_decide as Ho; [done|].
+        assert (EPos c ≠ o) as N1 by (intros <-; simpl in Ho; set_solver).
+        assert (ENeg c ≠ o) as N2 by (intros <-; simpl in Ho; set_solver).
+        rewrite (lookup_insert_ne _ (EPos c) o) by done. by rewrite (lookup_insert_ne _ (ENeg c) o) by done.
+      + exists (hforget D (gren h' (<[EPos c := (i, ((sres, π), (m1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2, m2)))]> Ξ)))).
+        split; last first.
+        { apply (ghost_fuse_ok N h' D Σ (Cp ∪ {[c]}, soup (<[i := e]> M))); [exact Hok'| | |exact Hg0].
+          - intros o Ho. rewrite !dom_insert_L in Ho. apply elem_of_union in Ho as [Ho|Ho].
+            { apply elem_of_singleton in Ho as ->. apply Hph. by right. }
+            apply elem_of_union in Ho as [Ho|Ho].
+            { apply elem_of_singleton in Ho as ->. apply Hph. by right. }
+            apply Hph. left. by apply (held_pheld (Cp, M) Ξ).
+          - intros c0 Hc0. change (gch h' c0 ∈ Cq ∪ {[c']}). rewrite <-EC. apply elem_of_union_l. by apply elem_of_map_2. }
+        exists π, m1, m2. split; [done|].
         assert (h' (EPos c) = EPos c') as E1 by (unfold h', hnew; by rewrite decide_True).
         assert (h' (ENeg c) = ENeg c') as E2 by (unfold h', hnew; by rewrite decide_True).
-        assert (gren h' Ξ = gren h Ξ) as E3.
-        { apply gren_ext. intros o Ho. unfold h'. rewrite hnew_ne; [done|]. by apply HΞc. }
         assert (∀ o, o ∈ dom Ξ → h' o ≠ EPos c' ∧ h' o ≠ ENeg c') as Hnc.
         { intros o Ho. unfold h'. rewrite hnew_ne by (by apply HΞc).
           pose proof (Himg o (held_pheld (Cp, M) Ξ o Ho)) as Hne. split; intros E; apply Hne; by rewrite E. }
         assert (kinj h' Ξ) as K0.
         { intros o1 o2 v1 v2 H1 H2 E. apply HkΞ with v1 v2; [done|done|].
           unfold h' in E. rewrite !hnew_ne in E; [done| |]; apply HΞc; by eapply elem_of_dom_2. }
-        assert (kinj h' (<[ENeg c := (i, (dual S, π‾, (m2, m2)))]> Ξ)) as K1.
+        assert (kinj h' (<[ENeg c := (i, (sres, π‾, (m2, m2)))]> Ξ)) as K1.
         { intros o1 o2 v1 v2 H1 H2 E. apply lookup_insert_Some in H1 as [[<- _]|[N1 H1]];
             apply lookup_insert_Some in H2 as [[<- _]|[N2 H2]]; try done.
           - exfalso. rewrite E2 in E. apply (proj2 (Hnc o2 (elem_of_dom_2 _ _ _ H2))). done.
           - exfalso. rewrite E2 in E. apply (proj2 (Hnc o1 (elem_of_dom_2 _ _ _ H1))). done.
           - by apply (K0 o1 o2 v1 v2). }
-        assert (kinj h' (<[EPos c := (i, (S, π, (m1, m1)))]> (<[ENeg c := (i, (dual S, π‾, (m2, m2)))]> Ξ))) as K2.
+        assert (kinj h' (<[EPos c := (i, (sres, π, (m1, m1)))]> (<[ENeg c := (i, (sres, π‾, (m2, m2)))]> Ξ))) as K2.
         { intros o1 o2 v1 v2 H1 H2 E. apply lookup_insert_Some in H1 as [[<- _]|[N1 H1]];
             apply lookup_insert_Some in H2 as [[<- _]|[N2 H2]]; try done.
           - exfalso. rewrite E1 in E. apply lookup_insert_Some in H2 as [[<- _]|[_ H2]]; [by rewrite E2 in E|].
@@ -2505,13 +3828,14 @@ Section mclauses.
           - exfalso. rewrite E1 in E. apply lookup_insert_Some in H1 as [[<- _]|[_ H1]]; [by rewrite E2 in E|].
             apply (proj1 (Hnc o1 (elem_of_dom_2 _ _ _ H1))). done.
           - by apply (K1 o1 o2 v1 v2). }
-        rewrite gren_insert by done. rewrite gren_insert by done. by rewrite E1, E2, E3.
-      + apply (hdpairs_shD N h' D Ξ).
-        * assert (c' ∉ D) as Nc' by (intros Hc0; apply Hc'q; rewrite Eq1; set_solver).
-          apply hshD_insert; [unfold h', hnew; rewrite decide_True by done; by rewrite ech_cmap|].
-          apply hshD_insert; [unfold h', hnew; rewrite decide_True by done; by rewrite ech_cmap|].
-          apply hshD_refl.
-        * apply (hdpairs_ext N h); [|exact (HzN N HN)]. intros o Ho. unfold h'. rewrite hnew_ne; [done|]. by apply HΞc.
+        rewrite gren_insert by done. rewrite gren_insert by done. rewrite E1, E2, E3.
+        by rewrite !hforget_insert_sres.
+      + apply (hdpairs_shD N h' D Ξ); [|exact HzΞ].
+        assert (c' ∉ D) as Nc' by (intros Hc0; apply Hc'q; rewrite Eq1; set_solver).
+        apply hshD_insert; [unfold h', hnew; rewrite decide_True by done; by rewrite ech_cmap|].
+        apply hshD_insert; [unfold h', hnew; rewrite decide_True by done; by rewrite ech_cmap|].
+        apply hshD_refl.
+      + intros o Hoc. by apply (notD_ok h' D Σ (Cp ∪ {[c]}, soup (<[i := e]> M))).
   Qed.
   Local Lemma csub_cases' o1 o2 o : (o = edual o1 ∧ csub o1 o2 o = o2) ∨ (o = o1 ∧ csub o1 o2 o = edual o2) ∨
     (o ≠ edual o1 ∧ o ≠ o1 ∧ csub o1 o2 o = o).
@@ -2535,6 +3859,15 @@ Section mclauses.
     rewrite Ra, Rb in E; subst; rewrite ?ech_edual; try tauto.
     - exfalso. by apply (edual_ne y2).
     - exfalso. apply (edual_ne y2). by symmetry.
+  Qed.
+
+  Local Lemma kinj_csub2 {Y} y1 y2 (X : gmap cend Y) : ech y1 ≠ ech y2 → y2 ∉ dom X → edual y2 ∉ dom X →
+    kinj (csub y1 y2) X.
+  Proof.
+    intros Nc N1 N2 a b va vb Ha Hb E. apply elem_of_dom_2 in Ha, Hb.
+    destruct (csub_cases' y1 y2 a) as [(-> & Ra)|[(-> & Ra)|(Na1 & Na2 & Ra)]];
+    destruct (csub_cases' y1 y2 b) as [(-> & Rb)|[(-> & Rb)|(Nb1 & Nb2 & Rb)]];
+    rewrite Ra in E; try rewrite Rb in E; subst; try done; exfalso; try (by apply (edual_ne y2)).
   Qed.
 
   Local Lemma tau_link_p i e f f' y1 y2 a1 a2 b1 b2 :
@@ -2760,39 +4093,559 @@ Section mclauses.
       + apply (mrel_emap2 R R'); [|apply mrel_insert; [apply Hr|done]].
         intros e0 o o' _ _ Hoo'. by apply Hrel.
     - intros _. rewrite EΣ. apply senv_eqv_refl.
-    - intros N Ξp' HN [Hlk ->].
-      destruct (hlinkok_dom _ _ _ _ _ Hlk) as [Hb1d Hb2d].
-      pose proof (hlinkok_ne _ _ _ _ _ Hlk) as Nb12.
-      assert (senv_eqv (mproj (hifc C' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξ))))) Σ) as Heqv.
-      { apply (link_ifc_eqv N T Cp M Ξ i b1 b2); [by apply HokN|done|done|done]. }
-      assert (∀ x, R x (h x)) as Rh by (intros x _; done).
-      assert (y1 = h a1) as Ey1.
-      { apply R1, held_hd. destruct Hab as [[-> ->]|[-> ->]]; done. }
-      assert (y2 = h a2) as Ey2.
-      { apply R2, held_hd. destruct Hab as [[-> ->]|[-> ->]]; done. }
-      assert (hlinkok N i y1 y2 (gren h Ξ)) as Hlk'.
-      { rewrite Ey1, Ey2. destruct Hab as [[-> ->]|[-> ->]].
-        -- by apply hlinkok_gren; [apply HkΞ|].
-        -- apply hlinkok_sym. by apply hlinkok_gren; [apply HkΞ|]. }
-      assert (kinj h' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξ)))) as Hkp.
-      { apply (fuse_kinj_held h' D' (C', emap (csub b1 b2) <$> <[i := f]> M)).
-        apply (fuse_ok_conv _ _ _ Σ); [exact Heqv|]. eapply fuse_ok_proc; [|exact Hok']. done. }
-      assert (gren h' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξ))) =
-              kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξ)))) as EG.
-      { apply (link_gren h h' b1 b2 y1 y2 Ξ HkΞ Hb1d Hb2d Nb12).
-          -- rewrite Ey1, Ey2. destruct Hab as [[-> ->]|[-> ->]]; [done|apply (comm_L (∪))].
-          -- intros o Ho N1 N2. symmetry. apply (Hrel o (h o) (Rh o)).
-             destruct (csub_cases' b1 b2 o) as [(Eo & ->)|[(Eo & _)|(Na & Nb & ->)]].
-             ++ destruct (held_pheld (Cp, M) Ξ b2 Hb2d) as [A|A]; [by left|right; right].
-                unfold C'. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
-                intros E. apply ech_eq in E as [E|E]; [done|]. apply N2. by rewrite Eo, E, edual_edual.
+    - intros N Ξ0 Ξp' HN Hl Hg0.
+      enough (senv_eqv (mproj (hifc C' Ξ0)) Σ ∧
+        hstep N Cq (EvSolo i (LSess (SLink ({[y1]} ∪ {[y2]}))) (PickLink y1 y2)) Ξq (hforget D' (gren h' Ξ0)) ∧
+        hdpairs N h' D' Ξ0) as (Hga & Hgb & Hgc).
+      { split_and!; [done| |done|intros o Hoc; by apply (notD_ok h' D' Σ (C', ∅))].
+        exists (hforget D' (gren h' Ξ0)). split; [done|]. rewrite (hghost_empty _ _ _ Hg0). apply hghost_refl. }
+      clear Hg0 Ξp'. rename Ξ0 into Ξp'.
+      pose proof (HokN N HN) as Hk0. pose proof HkΞ as KΞ. pose proof (HzN N HN) as Hz0.
+      assert (∀ u, u ∈ dom Ξ → u ∈ dom Σ ∨ ech u ∈ Cp) as Hdu.
+      { intros u Hu. destruct (held_pheld (Cp, M) Ξ u Hu) as [A|A]; [by left|by right]. }
+      assert (∀ u, u ∈ dom Ξ ∨ ech u ∈ Cp → hd u) as Hhdu.
+      { intros u [Hu|Hu]; [by apply held_hd|by right; right]. }
+      assert (∀ u, u ∈ dom Ξ → ech u ≠ ech b1 → ech (h u) ≠ ech (h b1)) as Hnu.
+      { intros u Hu Nu E. apply (Hoff u); [|done]. destruct (Hdu u Hu) as [A|A]; [by left|right]. unfold C'. clear -A Nu. set_solver. }
+      assert (∀ u c, u ∈ dom Ξ ∨ ech u ∈ Cp → c ∈ Cp → ech (h u) = ech (h (EPos c)) → ech u = c) as Hch.
+      { intros u c Hu Hc E. by apply (hd_chan u c (Hhdu u Hu) Hc). }
+      assert (∀ u v, u ∈ dom Ξ ∨ ech u ∈ Cp → v ∈ dom Ξ ∨ ech v ∈ Cp → ech v ∈ Cp →
+        ech (h u) = ech (h v) → ech u = ech v) as Hch2.
+      { intros u v Hu Hv Hvc E. apply (Hch u (ech v) Hu Hvc). rewrite E, (gch_ech v). done. }
+      assert (∀ u, u ∈ dom Ξ ∨ ech u ∈ Cp → h u = h b1 → u = b1) as Hib1.
+      { intros u Hu E. destruct (hd_inj u b1 (Hhdu u Hu) Hhb1 E) as [?|HD]; [done|]. exfalso. rewrite E in HD. by apply (notD b1). }
+      assert (b1 ∈ dom Ξ ↔ edual b1 ∈ dom Ξ) as Hb1e.
+      { split; [apply (hk_restr Hk0 b1 Hb1)|]. intros A. rewrite <-(edual_edual b1). apply (hk_restr Hk0 (edual b1)); [by rewrite ech_edual|done]. }
+      assert (∀ u, u ∈ dom Ξ → ech u = ech b1 → ∀ he, Ξ !! u = Some he → he.2.1.1 = sres) as Hsr1.
+      { intros u Hu Eu [t [[S x] fm]] E. simpl. apply (hk_shape Hk0 u t S x fm); [by rewrite Eu|done]. }
+      assert (∀ u, u ∈ dom Ξ → ech (h u) = ech (h b1) → ech u = ech b1) as Hcb1.
+      { intros u Hu E. by apply (Hch2 u b1 (or_introl Hu) (or_intror Hb1) Hb1). }
+      (* entries of the fused held ends on the channel of b1 *)
+      assert (∀ k he, gren h Ξ !! k = Some he → ech k = ech (h b1) → he.2.1.1 = sres) as Hsrq.
+      { intros k he E Ek. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Eu).
+        apply (Hsr1 u (elem_of_dom_2 _ _ _ Eu)); [apply Hcb1; [by eapply elem_of_dom_2|done]|done]. }
+      assert (∀ u, u ∉ dom Ξ → u ∈ dom Ξ ∨ ech u ∈ Cp → h u ∉ dom (gren h Ξ)) as Hnq.
+      { intros u Nu Hu Hin. rewrite gren_dom in Hin by done. apply elem_of_map in Hin as (v & Ev & Hv).
+        destruct (hd_inj u v (Hhdu u Hu) (held_hd v Hv) Ev) as [<-|HD]; [done|].
+        destruct Hu as [Hu|Hu]; [done|]. by apply (notD u Hu). }
+      assert (∀ k, k ∉ dom (gren h Ξ) → k ∉ dom Ξq) as Hnq'.
+      { intros k Nk Hk1. apply Nk. by apply (dom_hforget D (gren h Ξ)). }
+      assert (ech (h b1) ∈ Cq) as Hb1q by (by apply Hfwd).
+      assert (ech (h b1) ∉ D) as Nb1D by (by apply notD).
+      destruct Hl as [(S1 & S2 & x & ca1 & cm1 & ca2 & cm2 & S' & G1 & G2 & GL1 & GL2 & HS'1 & HS'2 & ->)
+                     |[(Nb1 & Hb2C & ->)|[(Nb1 & Hb2C & t & j & S2 & x & fm & S' & fm' & G2 & Hid2 & Hss & Hf1 & Hf2 & ->)
+                     |(Hb1d & Hb2C & Nb2 & ->)]]].
+      + (* both held *)
+        assert (b1 ∈ dom Ξ) as Hb1d by (by eapply elem_of_dom_2).
+        assert (b2 ∈ dom Ξ) as Hb2d by (by eapply elem_of_dom_2).
+        assert (b1 ≠ b2) as Nb12 by (intros <-; rewrite G1 in G2; injection G2 as _ E; by apply (pt_dual_ne x)).
+        assert (edual b1 ∈ dom Ξ) as Hb1d' by (by apply Hb1e).
+        set (Ξs := hsty1 (edual b1) S' Ξ).
+        assert (dom Ξs = dom Ξ) as DΞs by (unfold Ξs, hsty1; apply dom_alter_L).
+        assert (kinj h Ξs) as HkΞs by (apply (kinj_dom h Ξ); [by rewrite DΞs|apply HkΞ]).
+        assert (senv_eqv (mproj (hifc C' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξs))))) Σ) as Heqv.
+        { apply (link_ifc_eqv N T Cp M Ξ i b1 b2 S1 S2 x ca1 cm1 ca2 cm2 S'); done. }
+        assert (∀ x, R x (h x)) as Rh by (intros x' _; done).
+        assert (y1 = h a1) as Ey1.
+        { apply R1, held_hd. destruct Hab as [[-> ->]|[-> ->]]; done. }
+        assert (y2 = h a2) as Ey2.
+        { apply R2, held_hd. destruct Hab as [[-> ->]|[-> ->]]; done. }
+        assert (kinj h' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξs)))) as Hkp.
+        { apply (fuse_kinj_held h' D' (C', emap (csub b1 b2) <$> <[i := f]> M)).
+          apply (fuse_ok_conv _ _ _ Σ); [exact Heqv|]. eapply fuse_ok_proc; [|exact Hok']. done. }
+        assert (gren h' (kmapr (csub b1 b2) (delete b1 (delete b2 Ξs))) =
+                kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξs)))) as EG.
+        { apply (link_gren h h' b1 b2 y1 y2 Ξs HkΞs); [by rewrite DΞs|by rewrite DΞs|done| |].
+            -- rewrite Ey1, Ey2. destruct Hab as [[-> ->]|[-> ->]]; [done|apply (comm_L (∪))].
+            -- intros o Ho N1 N2. rewrite DΞs in Ho. symmetry. apply (Hrel o (h o) (Rh o)).
+               destruct (csub_cases' b1 b2 o) as [(Eo & ->)|[(Eo & _)|(Na & Nb & ->)]].
+               ++ destruct (held_pheld (Cp, M) Ξ b2 Hb2d) as [A|A]; [by left|right; right].
+                  unfold C'. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
+                  intros E. apply ech_eq in E as [E|E]; [done|]. apply N2. by rewrite Eo, E, edual_edual.
+               ++ done.
+               ++ destruct (held_pheld (Cp, M) Ξ o Ho) as [A|A]; [by left|right; right].
+                  unfold C'. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
+                  intros E. apply ech_eq in E as [E|E]; [apply Nb; by rewrite E|apply Na; by rewrite E, edual_edual]. }
+        assert (gren h Ξs = hsty1 (edual (h b1)) S' (gren h Ξ)) as EGs.
+        { unfold Ξs. rewrite hsty1_gren, Hd; [done|apply HkΞ|done]. }
+        apply elem_of_dom in Hb1d' as [heb Heb].
+        assert (gren h Ξ !! edual (h b1) = Some heb) as Feb by (rewrite <-Hd; by apply gren_lookup; [apply HkΞ|]).
+        assert (heb.2.1.1 = sres) as Hebs by (apply (Hsr1 (edual b1)); [by eapply elem_of_dom_2|by rewrite ech_edual|done]).
+        assert (S1 = sres) as ES1 by (apply (hk_shape Hk0 b1 i S1 x (ca1, cm1)); done).
+        assert (gren h Ξ !! h b1 = Some (i, ((S1, x), (ca1, cm1)))) as Fb1 by (by apply gren_lookup).
+        assert (gren h Ξ !! h b2 = Some (i, ((S2, x‾), (ca2, cm2)))) as Fb2 by (by apply gren_lookup).
+        assert (tsum_ok N cm1 heb.2.2.2) as Tp.
+        { apply (hk_tsum Hk0 b1 ((S1, x), (ca1, cm1)) heb.2); [done|by rewrite lookup_hview, G1|by rewrite lookup_hview, Heb]. }
+        assert (fle ca1 cm1 ∧ fle ca2 cm2) as [C1 C2].
+        { split; [destruct (hk_cap Hk0 b1 ((S1, x), (ca1, cm1))) as (_ & ? & _); [by rewrite lookup_hview, G1|done]|].
+          destruct (hk_cap Hk0 b2 ((S2, x‾), (ca2, cm2))) as (_ & ? & _); [by rewrite lookup_hview, G2|done]. }
+        assert (ech (h b2) ∈ D → ech b2 ∉ Cp) as HDb2 by (intros HD Hp; by apply (notD b2 Hp)).
+        assert (ech (h b2) ∉ Cq → ech b2 ∉ Cp) as HCb2 by (intros HD Hp; by apply HD, Hfwd).
+        assert (ech (h b2) ∈ Cq → ech (h b2) ∉ D → ech b2 ∈ Cp) as HCb2'.
+        { intros Hq ND. rewrite Eq1 in Hq. apply elem_of_union in Hq as [Hq|Hq]; [|done].
+          apply elem_of_map in Hq as (c & Ec & Hc). by rewrite (Hch b2 c (or_introl Hb2d) Hc Ec). }
+        (* the pair of the fused partner of b2, when b2 is fused *)
+        assert (ech (h b2) ∈ D → ∃ heq, gren h Ξ !! edual (h b2) = Some heq ∧ mpairi N (S2, x‾, (ca2, cm2)) heq.2) as Hpr2.
+        { intros HD. destruct (hD_held (edual (h b2))) as [heq Feq]; [by rewrite ech_edual|].
+          exists heq. split; [done|]. exact (hpaired_q N HN (ech (h b2)) HD (h b2) _ heq eq_refl Fb2 Feq). }
+        split_and!; [exact Heqv| |].
+        * (* q's link *)
+          destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)].
+          -- (* y1 the image of b1 *)
+             assert (y2 = h b2) as Ey' by (by rewrite Ey2, <-Eb2).
+             assert (D' = D) as ED' by (unfold D'; rewrite decide_False; [done|by rewrite Ey]).
+             rewrite ED', EG, EGs, <-Ey. rewrite <-Ey in Fb1, Feb. rewrite <-Ey' in Fb2.
+             set (D'' := if decide (ech y2 ∈ D) then D ∪ {[ech y1]} else D).
+             assert (ech y1 ∉ D) as Ny1D by (by rewrite Ey).
+             set (Z := delete y1 (delete y2 (hsty1 (edual y1) S' (gren h Ξ)))).
+             assert (hforget D (kmapr (csub y1 y2) Z) = kmapr (csub y1 y2) (hforget D'' Z)) as EZ.
+             { change (kmapr (csub y1 y2) Z) with (gren (csub y1 y2) Z).
+               change (kmapr (csub y1 y2) (hforget D'' Z)) with (gren (csub y1 y2) (hforget D'' Z)).
+               apply gren_hforget; [apply kinj_csub; unfold Z; rewrite !dom_delete_L; clear -y1; set_solver|].
+               intros o Ho. unfold Z in Ho. rewrite !dom_delete_L in Ho.
+               destruct (csub_cases' y1 y2 o) as [(-> & ->)|[(-> & _)|(Na & Nb & ->)]]; [|clear -Ho; set_solver|].
+               - rewrite ech_edual. unfold D''. case_decide as Hd2; clear -Hd2 Ny1D; set_solver.
+               - assert (ech o ≠ ech y1) as Ne.
+                 { intros E. apply ech_eq in E as [E|E]; [done|]. apply Na. by rewrite E, edual_edual. }
+                 unfold D''. case_decide; clear -Ne; set_solver. }
+             rewrite EZ. unfold Z. rewrite !hforget_delete.
+             destruct (decide (ech y2 ∈ D)) as [Hy2D|Ny2D].
+             ++ assert (D'' = D ∪ {[ech y1]}) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED''. destruct (Hpr2 ltac:(by rewrite <-Ey')) as (heq & Feq & Pq).
+                rewrite <-Ey' in Feq.
+                assert (ssub S2 S') as Hs2 by (apply HS'1, HDb2; by rewrite <-Ey').
+                assert (hforget (D ∪ {[ech y1]}) (gren h Ξ) = Ξq) as EF.
+                { apply hforget_add_sres. intros o he E Eo. apply (Hsrq o he E). by rewrite Eo, Ey. }
+                destruct (decide (idle S2)) as [Hi2|Hi2].
+                ** (* b2 idle: q releases the channel of y1 *)
+                   rewrite hforget_hsty1_idle by (first [rewrite ech_edual; apply elem_of_union_r, elem_of_singleton; done|by apply (idle_ssub _ _ Hs2)]).
+                   rewrite EF. right; right; right. split_and!.
+                   --- apply (elem_of_dom_2 _ _ (i, ((sres, x), (ca1, cm1)))). rewrite hforget_lookup_ifc by done.
+                       by rewrite <-ES1.
+                   --- by apply HDq.
+                   --- intros Hin. apply elem_of_dom in Hin as [he' E']. apply hforget_lookup_Some in E' as (he0 & E0 & [[HK _]|(_ & Hnn & _)]); [done|].
+                       rewrite Fb2 in E0. injection E0 as <-. by apply Hnn.
+                   --- rewrite filter_ech_delete, kmapr_csub_id.
+                       { apply map_eq. intros k. destruct (decide (k = y1)) as [->|N1]; [by rewrite !lookup_delete_eq|].
+                         repeat rewrite (lookup_delete_ne _ y1 k) by done.
+                         destruct (decide (k = y2)) as [->|N2].
+                         - rewrite lookup_delete_eq. symmetry.
+                           rewrite (lookup_delete_ne Ξq (edual y1) y2); [|intros E; apply Ny1D; rewrite <-ech_edual, E; done].
+                           apply hforget_lookup_None. right. eexists. split; [exact Fb2|]. split; [done|done].
+                         - by rewrite (lookup_delete_ne _ y2 k) by done. }
+                       intros k Hk1. rewrite !dom_delete_L in Hk1. intros E. apply ech_eq in E as [E|E]; rewrite E, !elem_of_difference, !elem_of_singleton, ?edual_edual in Hk1; destruct Hk1 as [[[_ HA1] HB1] HC1]; first [by apply HA1|by apply HC1].
+                ** (* b2 live: q links two held ends *)
+                   assert (¬ idle S') as HiS' by (by rewrite <-(idle_ssub _ _ Hs2)).
+                   rewrite hforget_hsty1_live; [|rewrite ech_edual; apply elem_of_union_r, elem_of_singleton; done|done|].
+                   2:{ intros he E. rewrite Feb in E. injection E as <-. rewrite Hebs. apply sres_live. }
+                   rewrite EF. left. exists sres, sres, x, ca1, cm1, ca2, cm2, sres. split_and!.
+                   --- rewrite hforget_lookup_ifc by done. by rewrite <-ES1.
+                   --- apply hforget_lookup_Some. eexists. split; [exact Fb2|]. right. simpl. by split_and!.
+                   --- done.
+                   --- done.
+                   --- intros Hq. exfalso. apply Hq, HDq, Hy2D.
+                   --- done.
+                   --- done.
+             ++ assert (D'' = D) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED'', hforget_hsty1_out by (by rewrite ech_edual). left.
+                exists S1, S2, x, ca1, cm1, ca2, cm2, S'. split_and!.
+                --- by rewrite hforget_lookup_ifc.
+                --- by rewrite hforget_lookup_ifc.
+                --- done.
+                --- done.
+                --- intros Hq. apply HS'1, HCb2. by rewrite <-Ey'.
+                --- intros Hq. apply HS'2, HCb2'; by rewrite <-Ey'.
+                --- done.
+          -- (* y1 the image of b2 *)
+             assert (y1 = h b2) as Ey' by (by rewrite Ey1, <-Eb2).
+             rewrite EG, EGs, <-Ey. rewrite <-Ey in Fb1, Feb, Hb1q, Nb1D, Hsrq. rewrite <-Ey' in Fb2, HDb2, HCb2, HCb2', Hpr2.
+             assert (ech y2 ∉ D) as Ny2D by exact Nb1D.
+             assert (hsty1 (edual y2) sres (gren h Ξ) = gren h Ξ) as Esr2 by (by apply (hsty1_sres _ _ heb)).
+             destruct (decide (ech y1 ∈ D)) as [Hy1D|Ny1D].
+             ++ assert (D' = (D ∖ {[ech y1]}) ∪ {[ech y2]}) as ED' by (unfold D'; first [reflexivity|by case_decide]).
+                rewrite ED'.
+                set (Z := delete y1 (delete y2 (hsty1 (edual y2) S' (gren h Ξ)))).
+                assert (hforget ((D ∖ {[ech y1]}) ∪ {[ech y2]}) (kmapr (csub y1 y2) Z) =
+                        kmapr (csub y1 y2) (hforget (D ∪ {[ech y2]}) Z)) as EZ.
+                { change (kmapr (csub y1 y2) Z) with (gren (csub y1 y2) Z).
+                  change (kmapr (csub y1 y2) (hforget (D ∪ {[ech y2]}) Z)) with (gren (csub y1 y2) (hforget (D ∪ {[ech y2]}) Z)).
+                  apply gren_hforget; [apply kinj_csub; unfold Z; rewrite !dom_delete_L; clear -y1; set_solver|].
+                  intros o Ho. unfold Z in Ho. rewrite !dom_delete_L in Ho.
+                  destruct (csub_cases' y1 y2 o) as [(-> & ->)|[(-> & _)|(Na & Nb & ->)]]; [|clear -Ho; set_solver|].
+                  - rewrite ech_edual. clear -Hy1D. set_solver.
+                  - assert (ech o ≠ ech y1) as Ne.
+                    { intros E. apply ech_eq in E as [E|E]; [done|]. apply Na. by rewrite E, edual_edual. }
+                    clear -Ne. set_solver. }
+                rewrite EZ. unfold Z. rewrite !hforget_delete.
+                assert (hforget (D ∪ {[ech y2]}) (gren h Ξ) = Ξq) as EF.
+                { apply hforget_add_sres. intros o he E Eo. by apply (Hsrq o he E). }
+                assert (ssub S2 S') as Hs2 by (apply HS'1, HDb2; done).
+                destruct (Hpr2 Hy1D) as (heq & Feq & Pq).
+                destruct (decide (idle S2)) as [Hi2|Hi2].
+                ** (* b2 idle: q releases the channel of y2 *)
+                   rewrite hforget_hsty1_idle by (first [rewrite ech_edual; apply elem_of_union_r, elem_of_singleton; done|by apply (idle_ssub _ _ Hs2)]).
+                   rewrite EF. right; left. split_and!.
+                   --- intros Hin. apply elem_of_dom in Hin as [he' E']. apply hforget_lookup_Some in E' as (he0 & E0 & [[HK _]|(_ & Hnn & _)]); [done|].
+                       rewrite Fb2 in E0. injection E0 as <-. by apply Hnn.
+                   --- done.
+                   --- assert (idle heq.2.1.1) as Hiq.
+                       { destruct Pq as [[_ Hsq]|[_ I]]; [|done]. simpl in Hsq. rewrite <-(idle_ssub _ _ Hsq). by apply idle_dual_f. }
+                       rewrite filter_ech_delete, kmapr_csub_id.
+                       { rewrite (delete_id _ y1); [done|]. rewrite lookup_delete_ne; [|intros E; apply Ny2D; by rewrite E].
+                         rewrite lookup_delete_ne; [|intros E; apply Ny2D; by rewrite <-ech_edual, E].
+                         apply hforget_lookup_None. right. eexists. split; [exact Fb2|]. done. }
+                       intros k Hk1. rewrite !dom_delete_L in Hk1. intros E. symmetry in E. apply ech_eq in E as [->| ->].
+                       +++ rewrite !elem_of_difference, !elem_of_singleton in Hk1; destruct Hk1 as [[_ HB1] HC1]; by apply HC1.
+                       +++ apply elem_of_difference in Hk1 as [Hk1 _]. apply elem_of_difference in Hk1 as [Hk1 _].
+                           apply elem_of_difference in Hk1 as [Hk1 _]. apply elem_of_dom in Hk1 as [he' E'].
+                           apply hforget_lookup_Some in E' as (he0 & E0 & [[HK _]|(_ & Hnn & _)]); [by rewrite ech_edual in HK|].
+                           rewrite Feq in E0. injection E0 as <-. by apply Hnn.
+                ** (* b2 live *)
+                   assert (¬ idle S') as HiS' by (by rewrite <-(idle_ssub _ _ Hs2)).
+                   rewrite hforget_hsty1_live; [|rewrite ech_edual; apply elem_of_union_r, elem_of_singleton; done|done|].
+                   2:{ intros he E. rewrite Feb in E. injection E as <-. rewrite Hebs. apply sres_live. }
+                   rewrite EF.
+                   assert (¬ idle heq.2.1.1) as Hiq.
+                   { destruct Pq as [[_ Hsq]|[I _]]; [|done]. simpl in Hsq. rewrite <-(idle_ssub _ _ Hsq). by rewrite idle_dual_f. }
+                   assert (Ξq !! edual y2 = Some (heb.1, ((sres, heb.2.1.2), heb.2.2))) as Feb'.
+                   { rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite Feb. destruct heb as [? [[? ?] ?]]. simpl in Hebs. by subst. }
+                   rewrite (hsty1_sres _ _ _ Feb') by done.
+                   left. exists sres, sres, (x‾), ca2, cm2, ca1, cm1, sres. rewrite pt_dual_dual. split_and!.
+                   --- apply hforget_lookup_Some. eexists. split; [exact Fb2|]. right. simpl. by split_and!.
+                   --- rewrite hforget_lookup_ifc by done. by rewrite <-ES1.
+                   --- done.
+                   --- done.
+                   --- intros Hq. exfalso. by apply Hq.
+                   --- done.
+                   --- f_equal. f_equal. f_equal. symmetry. apply (hsty1_sres _ _ (heq.1, ((sres, heq.2.1.2), heq.2.2))); [|done].
+                       apply hforget_lookup_Some. eexists. split; [exact Feq|]. right. split_and!; [by rewrite ech_edual|done|done].
+             ++ (* b2 restricted *)
+                assert (D' = D) as ED' by (unfold D'; first [reflexivity|by case_decide]).
+                assert (ech b2 ∈ Cp) as Hb2C.
+                { by apply HCb2'. }
+                assert (S' = sres) as -> by by apply HS'2.
+                assert (S2 = sres) as -> by (apply (hk_shape Hk0 b2 i S2 (x‾) (ca2, cm2)); done).
+                rewrite ED', Esr2. left. exists sres, sres, (x‾), ca2, cm2, ca1, cm1, sres. rewrite pt_dual_dual. split_and!.
+                --- by rewrite hforget_lookup_ifc.
+                --- rewrite hforget_lookup_ifc by done. by rewrite <-ES1.
+                --- done.
+                --- done.
+                --- intros Hq. exfalso. by apply Hq.
+                --- done.
+                --- change (kmapr (csub y1 y2) ?X) with (gren (csub y1 y2) X).
+                    rewrite (gren_hforget (csub y1 y2) D D).
+                    2:{ apply kinj_csub; rewrite !dom_delete_L; clear -y1; set_solver. }
+                    2:{ intros o Ho. destruct (csub_cases' y1 y2 o) as [(-> & ->)|[(-> & ->)|(_ & _ & ->)]]; [| |done];
+                        rewrite ?ech_edual; split; intros A; exfalso; [by apply Ny2D|by apply Ny1D|by apply Ny2D|by apply Ny1D]. }
+                    rewrite !hforget_delete. f_equal. f_equal. f_equal. symmetry.
+                    destruct (proj1 (elem_of_dom _ (edual b2)) (hk_restr Hk0 b2 Hb2C Hb2d)) as [heb2 Heb2].
+                    apply (hsty1_sres _ _ heb2).
+                    { rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite Ey', <-Hd. by apply gren_lookup. }
+                    destruct heb2 as [t2 [[S2' x2] fm2]]. simpl. apply (hk_shape Hk0 (edual b2) t2 S2' x2 fm2); [by rewrite ech_edual|done].
+        * (* the pairs *)
+          assert (y1 ≠ y2) as Nyy.
+          { intros E. apply Nb12. destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)].
+            - assert (y2 = h b2) as Ey' by (by rewrite Ey2, <-Eb2). symmetry. apply Hib1; [by left|]. by rewrite <-Ey, <-Ey', E.
+            - assert (y1 = h b2) as Ey' by (by rewrite Ey1, <-Eb2). symmetry. apply Hib1; [by left|]. by rewrite <-Ey, <-Ey', E. }
+          apply (hdpairs_link N y1 y2 h' D' _ (gren h Ξs)); [exact Nyy|exact Hkp|exact EG| |].
+          -- intros c Hc N1 N2. assert (c ∈ D) as HcD by (unfold D' in Hc; case_decide; set_solver).
+             rewrite EGs. apply hpaired_hsty1; [|by apply (hpaired_q N HN)].
+             rewrite ech_edual. intros E. apply (notD b1 Hb1). by rewrite E.
+          -- intros Hy2D' Nc he1 he2 F1 F2. rewrite EGs in F1, F2. destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)].
+             ++ assert (ech y2 ∈ D) as Hy2D.
+                { unfold D' in Hy2D'. case_decide as Hy1D; [|done]. exfalso. apply (notD b1 Hb1). by rewrite <-Ey. }
+                unfold hsty1 in F1, F2. rewrite Ey, lookup_alter_eq, Feb in F1. injection F1 as <-.
+                rewrite lookup_alter_ne in F2 by (rewrite <-Ey; intros E; apply edual_inj in E; apply Nc; by rewrite E).
+                rewrite Ey2, <-Eb2 in F2, Hy2D.
+                assert (ssub S2 S') as HsS by (by apply HS'1, HDb2).
+                destruct (hpaired_q N HN (ech (h b2)) Hy2D (h b2) _ he2 eq_refl Fb2 F2) as [[Tq Uq]|[I1 I2]]; simpl in *.
+                ** left. split; simpl.
+                   --- exact (tsum_lgt_chain N cm1 heb.2.2.2 ca2 cm2 he2.2.2.2 Tp GL2 C2 Tq).
+                   --- eapply ssub_trans; [apply ssub_dual, HsS|exact Uq].
+                ** right. split; simpl; [by rewrite <-(idle_ssub _ _ HsS)|done].
+             ++ assert (ech y1 ∈ D) as Hy1D.
+                { unfold D' in Hy2D'. case_decide as Hy1D; [done|]. exfalso. apply (notD b1 Hb1). by rewrite <-Ey. }
+                unfold hsty1 in F1, F2. rewrite <-Ey, lookup_alter_eq, Ey, Feb in F2. injection F2 as <-.
+                rewrite lookup_alter_ne in F1 by (rewrite <-Ey; intros E; apply edual_inj in E; apply Nc; by rewrite E).
+                rewrite Ey1, <-Eb2 in F1, Hy1D.
+                assert (ssub S2 S') as HsS by (by apply HS'1, HDb2).
+                destruct (hpaired_q N HN (ech (h b2)) Hy1D (h b2) _ he1 eq_refl Fb2 F1) as [[Tq Uq]|[I1 I2]]; simpl in *.
+                ** left. split; simpl.
+                   --- exact (tsum_lgt_chain N cm2 he1.2.2.2 ca1 cm1 heb.2.2.2 Tq GL1 C1 Tp).
+                   --- eapply ssub_trans; [|apply HsS]. apply ssub_dual in Uq. by rewrite dual_involutive in Uq.
+                ** right. split; simpl; [done|by rewrite <-(idle_ssub _ _ HsS)].
+      + (* b1 released, b2 restricted: the channel of b2 is released *)
+        assert (edual b1 ∉ dom Ξ) as Nb1' by (intros A; by apply Nb1, Hb1e).
+        assert (hd b2) as Hhb2 by (by right; right).
+        assert (edual b2 ∈ dom Ξ → b2 ∈ dom Ξ) as Hb2e.
+        { intros A. rewrite <-(edual_edual b2). apply (hk_restr Hk0 (edual b2)); [by rewrite ech_edual|done]. }
+        assert ((y1 = h b1 ∧ y2 = h b2) ∨ (y1 = h b2 ∧ y2 = h b1)) as Hyy.
+        { destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)]; [left|right]; split; try done.
+          - rewrite Eb2. apply R2. by rewrite <-Eb2.
+          - rewrite Eb2. apply R1. by rewrite <-Eb2. }
+        assert (∀ o, o ∈ dom Ξ → ech o ≠ ech b1) as Nob1.
+        { intros o Ho E. symmetry in E. apply ech_eq in E as [->| ->]; done. }
+        assert (∀ c, c ∈ Cp → ∀ o, o ∈ dom Ξ → ech o ≠ c ↔ ech (h o) ≠ ech (h (EPos c))) as Hcc.
+        { intros c Hc o Ho. split; intros A B; apply A; [by apply (Hch o c (or_introl Ho) Hc)|]. by rewrite (gch_ech o), B. }
+        set (Ξp' := filter (λ oe : cend * hentry, ech oe.1 ≠ ech b2) Ξ).
+        assert (∀ o, o ∈ dom Ξp' → o ∈ dom Ξ ∧ ech o ≠ ech b2) as HdP.
+        { intros o [he E]%elem_of_dom. apply map_lookup_filter_Some in E as [E A]. split; [by eapply elem_of_dom_2|done]. }
+        assert (gren h' Ξp' = gren h Ξp') as Eh'.
+        { apply gren_ext. intros o Ho. destruct (HdP o Ho) as [Ho1 Ho2]. unfold h'. simpl. apply csub_ne.
+          destruct Hyy as [[-> _]|[-> _]].
+          - apply Hnu; [done|by apply Nob1].
+          - intros E. apply Ho2. by apply (Hch2 o b2 (or_introl Ho1) (or_intror Hb2C) Hb2C). }
+        assert (gren h Ξp' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b2)) (gren h Ξ)) as Eg.
+        { apply gren_filter_key; [done|]. intros o he Ho. simpl. rewrite (gch_ech b2). by apply Hcc. }
+        assert (D' = D) as ED'.
+        { unfold D'. rewrite decide_False; [done|]. destruct Hyy as [[-> _]|[-> _]]; [done|by apply notD]. }
+        assert (∀ c, c ∈ Cp → (∀ o, ech o = c → o ∉ dom Ξ) → ∀ k, k ∈ dom Ξq → ech k ≠ gch h c) as Hnoq.
+        { intros c Hc Hno k Hk1 E. apply (dom_hforget D (gren h Ξ)) in Hk1. rewrite gren_dom in Hk1 by done.
+          apply elem_of_map in Hk1 as (u & -> & Hu). apply (Hno u); [|done]. by apply (Hch u c (or_introl Hu) Hc). }
+        split_and!.
+        * apply senv_eqv_of_eq. simpl. unfold Ξp'. apply mproj_hifc_eq. intros o. rewrite !lookup_hfst, map_lookup_filter. unfold C'.
+          destruct (decide (ech o = ech b1)) as [Eo|Eo].
+          -- rewrite (decide_False (P := ech o ∈ Cp ∖ {[ech b1]})) by set_solver. rewrite (decide_True (P := ech o ∈ Cp)) by (by rewrite Eo).
+             destruct (Ξ !! o) eqn:E; [|done]. exfalso. apply (Nob1 o); [by eapply elem_of_dom_2|done].
+          -- rewrite (decide_ext (ech o ∈ Cp ∖ {[ech b1]}) (ech o ∈ Cp)) by set_solver. case_decide as Hc; [done|].
+             destruct (Ξ !! o); simpl; [|done]. rewrite option_guard_True; [done|]. simpl. intros E. apply Hc. by rewrite E.
+        * rewrite ED', Eh', Eg. assert (hforget D (filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b2)) (gren h Ξ)) =
+            filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b2)) Ξq) as ->.
+          { apply hforget_filter_key. intros; simpl; tauto. }
+          destruct Hyy as [[-> ->]|[-> ->]].
+          -- right; left. split_and!; [apply Hnq', Hnq; [done|by right]|by apply Hfwd|done].
+          -- destruct (decide (b2 ∈ dom Ξ)) as [Hb2d|Nb2d].
+             ++ right; right; right. split_and!.
+                ** apply elem_of_dom in Hb2d as [he2 E2]. apply (elem_of_dom_2 _ _ he2).
+                   rewrite hforget_lookup_ifc by (by apply notD). by apply gren_lookup.
+                ** by apply Hfwd.
+                ** apply Hnq', Hnq; [done|by right].
+                ** done.
+             ++ assert (∀ k, k ∈ dom Ξq → ech k ≠ ech (h b2)) as NA.
+                { intros k Hk1. rewrite (gch_ech b2). apply (Hnoq (ech b2) Hb2C); [|done].
+                  intros o Eo. symmetry in Eo. apply ech_eq in Eo as [->| ->]; [done|]. intros A. by apply Nb2d, Hb2e. }
+                assert (∀ k, k ∈ dom Ξq → ech k ≠ ech (h b1)) as NB.
+                { intros k Hk1. rewrite (gch_ech b1). apply (Hnoq (ech b1) Hb1); [|done].
+                  intros o Eo. symmetry in Eo. apply ech_eq in Eo as [->| ->]; done. }
+                right; left. split_and!; [apply Hnq', Hnq; [done|by right]|by apply Hfwd|].
+                by rewrite (filter_ech_none _ _ NA), (filter_ech_none _ _ NB).
+        * rewrite ED'. apply (hdpairs_ext N h); [|apply (hdpairs_shD N h D Ξ); [apply hshD_sub, map_filter_subseteq|done]].
+          intros o Ho. destruct (HdP o Ho) as [Ho1 Ho2]. unfold h'. simpl. apply csub_ne. destruct Hyy as [[-> _]|[-> _]].
+          -- apply Hnu; [done|by apply Nob1].
+          -- intros E. apply Ho2. by apply (Hch2 o b2 (or_introl Ho1) (or_intror Hb2C) Hb2C).
+      + (* b1 released, b2 an idle interface end acquired again *)
+        assert (edual b1 ∉ dom Ξ) as Nb1' by (intros A; by apply Nb1, Hb1e).
+        assert (b2 ∈ dom Ξ) as Hb2d by (by eapply elem_of_dom_2).
+        assert (hd b2) as Hhb2 by (by apply held_hd).
+        assert ((y1 = h b1 ∧ y2 = h b2) ∨ (y1 = h b2 ∧ y2 = h b1)) as Hyy.
+        { destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)]; [left|right]; split; try done.
+          - rewrite Eb2. apply R2. by rewrite <-Eb2.
+          - rewrite Eb2. apply R1. by rewrite <-Eb2. }
+        assert (∀ o, o ∈ dom Ξ → ech o ≠ ech b1) as Nob1.
+        { intros o Ho E. symmetry in E. apply ech_eq in E as [->| ->]; done. }
+        assert (ech (h b2) ∉ (set_map (gch h) Cp : gset chan)) as Nb2g.
+        { intros (c & Ec & Hc)%elem_of_map. apply Hb2C. by rewrite (Hch b2 c (or_introl Hb2d) Hc Ec). }
+        set (he2n := (t, ((S', x), fm'))).
+        assert (idle S') as HiS' by (by rewrite <-(idle_ssub _ _ Hss)).
+        assert (kinj h (<[b2 := he2n]> Ξ)) as K2 by (apply (kinj_dom h Ξ); [rewrite dom_insert_L; set_solver|done]).
+        assert (gren h (<[b2 := he2n]> Ξ) = <[h b2 := he2n]> (gren h Ξ)) as Eg by (by apply gren_insert).
+        assert (∀ k, k ∈ dom Ξq → ech k ≠ ech (h b1)) as Nq1.
+        { intros k Hk1 E. apply (dom_hforget D (gren h Ξ)) in Hk1. rewrite gren_dom in Hk1 by done.
+          apply elem_of_map in Hk1 as (u & -> & Hu). apply (Nob1 u Hu). by apply Hcb1. }
+        (* the fused partner of b2, when b2 is fused *)
+        assert (ech (h b2) ∈ D → edual (h b2) ∉ dom Ξq ∧ h b2 ∉ dom Ξq ∧ ∃ u', u' ∈ dom Ξ ∧ h u' = edual (h b2) ∧
+          ∀ he, Ξ !! u' = Some he → idle he.2.1.1) as Hpart.
+        { intros HD. destruct (hD_held (edual (h b2))) as [heq Feq]; [by rewrite ech_edual|].
+          destruct (gren_lookup_inv _ _ _ _ Feq) as (u' & Eu' & Hu').
+          assert (Ξq !! h b2 = None) as N2.
+          { apply hforget_lookup_None. right. eexists. split; [by apply gren_lookup|]. done. }
+          pose proof (hpaired_q N HN (ech (h b2)) HD (h b2) _ heq eq_refl ltac:(by apply gren_lookup) Feq) as Pq.
+          assert (idle heq.2.1.1) as Hiq.
+          { destruct Pq as [[_ Hsq]|[_ I]]; [|done]. simpl in Hsq. rewrite <-(idle_ssub _ _ Hsq). by apply idle_dual_f. }
+          split_and!.
+          - apply not_elem_of_dom, hforget_lookup_None. right. eexists. split; [exact Feq|]. split; [by rewrite ech_edual|done].
+          - by apply not_elem_of_dom.
+          - exists u'. split_and!; [by eapply elem_of_dom_2|done|]. intros he E. rewrite Hu' in E. by injection E as <-. }
+        split_and!.
+        * (* the interface *)
+          intros o. simpl. rewrite !lookup_mproj_hifc, !lookup_hfst. unfold C'.
+          destruct (decide (o = b2)) as [->|Nob2].
+          -- rewrite lookup_insert_eq, G2. rewrite !decide_False by set_solver. simpl. constructor. split; [done|].
+             simpl. apply seqv_sym. exact (ssub_df _ _ Hss).
+          -- rewrite lookup_insert_ne by done. destruct (decide (ech o = ech b1)) as [Eo|Eo].
+             ++ rewrite (decide_False (P := ech o ∈ Cp ∖ {[ech b1]})) by set_solver. rewrite (decide_True (P := ech o ∈ Cp)) by (by rewrite Eo).
+                destruct (Ξ !! o) eqn:E; [|constructor]. exfalso. apply (Nob1 o); [by eapply elem_of_dom_2|done].
+             ++ rewrite (decide_ext (ech o ∈ Cp ∖ {[ech b1]}) (ech o ∈ Cp)) by set_solver.
+                case_decide; [constructor|]. destruct (Ξ !! o); simpl; constructor. split; [done|apply seqv_refl].
+        * destruct Hyy as [[Ey1 Ey2]|[Ey1 Ey2]].
+          -- (* y1 the image of b1 *)
+             assert (D' = D) as ED' by (unfold D'; rewrite decide_False; [done|by rewrite Ey1]).
+             assert (gren h' (<[b2 := he2n]> Ξ) = gren h (<[b2 := he2n]> Ξ)) as Eh'.
+             { apply gren_ext. intros o Ho. rewrite dom_insert_L in Ho. unfold h'. simpl. apply csub_ne. rewrite Ey1.
+               apply elem_of_union in Ho as [->%elem_of_singleton|Ho]; [|apply Hnu; [done|by apply Nob1]].
+               apply Hnu; [done|by apply Nob1]. }
+             rewrite ED', Eh', Eg, Ey1, Ey2.
+             destruct (decide (ech (h b2) ∈ D)) as [HD|ND].
+             ++ destruct (Hpart HD) as (Nq2' & Nq2 & _).
+                rewrite hforget_insert_idle by done. right; left. split_and!.
+                ** apply Hnq', Hnq; [done|by right].
+                ** by apply HDq.
+                ** rewrite filter_ech_delete. rewrite (delete_id _ (edual (h b2))); [done|by apply not_elem_of_dom].
+             ++ rewrite hforget_insert by done. right; right; left. split_and!.
+                ** apply Hnq', Hnq; [done|by right].
+                ** rewrite Eq1. intros [Hg|Hg]%elem_of_union; [by apply Nb2g|done].
+                ** exists t, j, S2, x, fm, S', fm'. split_and!; [|done..].
+                   rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+          -- (* y1 the image of b2, on a channel of D *)
+             assert (ech (h b2) ∈ D) as HD.
+             { rewrite <-Ey1. rewrite Eq1 in Hy1. apply elem_of_union in Hy1 as [Hg|Hg]; [|done]. by rewrite Ey1 in Hg. }
+             destruct (Hpart HD) as (Nq2' & Nq2 & u' & Hu'd & Eu' & Hiu').
+             assert (D' = (D ∖ {[ech y1]}) ∪ {[ech y2]}) as ED' by (unfold D'; rewrite decide_True; [done|by rewrite Ey1]).
+             assert (∀ k, k ∈ dom Ξq → ech k ≠ ech y1) as NqY1.
+             { intros k Hk1 E. symmetry in E. rewrite Ey1 in E. apply ech_eq in E as [->| ->]; done. }
+             assert (∀ k, k ∈ dom Ξq → ech k ≠ ech y2) as NqY2 by (rewrite Ey2; exact Nq1).
+             assert (ech y1 ≠ ech y2) as Ny12.
+             { rewrite Ey1, Ey2. intros E. apply Hb2C. rewrite (Hcb1 b2 Hb2d E). done. }
+             assert (∀ k, k ∈ dom (gren h Ξ) → ech k ≠ ech y2) as NgY2.
+             { intros k Hk1 E. rewrite gren_dom in Hk1 by done. apply elem_of_map in Hk1 as (u & -> & Hu).
+               apply (Nob1 u Hu). apply Hcb1; [done|by rewrite E, Ey2]. }
+             assert (gren h' (<[b2 := he2n]> Ξ) = kmapr (csub y1 y2) (<[y1 := he2n]> (gren h Ξ))) as Eh'.
+             { change (kmapr (csub y1 y2) ?X) with (gren (csub y1 y2) X). rewrite <-Ey1 in Eg. rewrite <-Eg.
+               rewrite gren_gren; [done|done|]. rewrite Eg.
+               apply kinj_csub2; [done| |]; rewrite dom_insert_L; apply not_elem_of_union; split.
+               - rewrite not_elem_of_singleton. intros E. apply Ny12. by rewrite <-E.
+               - intros Hin. by apply (NgY2 y2).
+               - rewrite not_elem_of_singleton. intros E. apply Ny12. by rewrite <-E, ech_edual.
+               - intros Hin. apply (NgY2 (edual y2)); [done|by rewrite ech_edual]. }
+             rewrite ED', Eh'.
+             change (kmapr (csub y1 y2) ?X) with (gren (csub y1 y2) X).
+             rewrite (gren_hforget (csub y1 y2) _ (D ∪ {[ech y2]})).
+             2:{ apply kinj_csub2; [done| |]; rewrite dom_insert_L; apply not_elem_of_union; split.
+                 - rewrite not_elem_of_singleton. intros E. apply Ny12. by rewrite <-E.
+                 - intros Hin. by apply (NgY2 y2).
+                 - rewrite not_elem_of_singleton. intros E. apply Ny12. by rewrite <-E, ech_edual.
+                 - intros Hin. apply (NgY2 (edual y2)); [done|by rewrite ech_edual]. }
+             2:{ intros o Ho. destruct (csub_cases' y1 y2 o) as [(-> & ->)|[(-> & ->)|(Na & Nb & ->)]].
+                 - rewrite ech_edual. rewrite Ey1 at 2. clear -HD. set_solver.
+                 - rewrite ech_edual. rewrite Ey1. clear -HD. set_solver.
+                 - assert (ech o ≠ ech y1) as Ne.
+                   { intros E. symmetry in E. apply ech_eq in E as [->| ->]; done. }
+                   assert (ech o ≠ ech y2) as Ne2.
+                   { rewrite dom_insert_L in Ho. apply elem_of_union in Ho as [->%elem_of_singleton|Ho]; [done|by apply NgY2]. }
+                   clear -Ne Ne2. set_solver. }
+             rewrite hforget_insert_idle by (first [clear -HD Ey1; rewrite Ey1; set_solver|done]).
+             rewrite hforget_add_sres.
+             2:{ intros o he E Eo. exfalso. apply (NgY2 o); [by eapply elem_of_dom_2|done]. }
+             rewrite (delete_id _ y1); [|apply not_elem_of_dom; by rewrite Ey1].
+             change (gren (csub y1 y2) Ξq) with (kmapr (csub y1 y2) Ξq). rewrite kmapr_csub_id by exact NqY1.
+             right; left. split_and!.
+             ++ rewrite Ey1. exact Nq2.
+             ++ rewrite Ey2. by apply Hfwd.
+             ++ by rewrite filter_ech_none.
+        * (* the pairs *)
+          assert (∀ u, u ∈ dom Ξ → ech (h u) = ech (h b2) → u = b2 ∨ h u = edual (h b2)) as Hb2u.
+          { intros u Hu E. symmetry in E. apply ech_eq in E as [E|E]; [left|by right].
+            apply hinj; [apply (held_pheld (Cp, M) Ξ); done|apply (held_pheld (Cp, M) Ξ); done|done]. }
+          destruct Hyy as [[Ey1 Ey2]|[Ey1 Ey2]].
+          -- assert (D' = D) as ED' by (unfold D'; rewrite decide_False; [done|by rewrite Ey1]).
+             rewrite ED'. apply (hdpairs_ext N h).
+             { intros o Ho. rewrite dom_insert_L in Ho. unfold h'. simpl. apply csub_ne. rewrite Ey1.
+               apply elem_of_union in Ho as [->%elem_of_singleton|Ho]; apply Hnu; first [done|by apply Nob1]. }
+             destruct (decide (ech (h b2) ∈ D)) as [HD|ND].
+             ++ destruct (Hpart HD) as (_ & _ & u' & Hu'd & Eu' & Hiu').
+                intros o o' he he' HDo Eo F1 F2.
+                apply lookup_insert_Some in F1 as [[<- <-]|[No F1]]; apply lookup_insert_Some in F2 as [[<- <-]|[No' F2]].
+                ** exfalso. by apply (edual_ne (h b2)).
+                ** right. split; [done|]. assert (o' = u') as ->.
+                   { apply hinj; [apply (held_pheld (Cp, M) Ξ); by eapply elem_of_dom_2|apply (held_pheld (Cp, M) Ξ); done|by rewrite Eo, Eu']. }
+                   by apply Hiu'.
+                ** right. split; [|done]. assert (o = u') as ->.
+                   { apply hinj; [apply (held_pheld (Cp, M) Ξ); by eapply elem_of_dom_2|apply (held_pheld (Cp, M) Ξ); done|].
+                     by rewrite Eu', Eo, edual_edual. }
+                   by apply Hiu'.
+                ** exact (Hz0 o o' he he' HDo Eo F1 F2).
+             ++ apply (hdpairs_shD N h D Ξ); [|done]. apply hshD_insert; [done|apply hshD_refl].
+          -- assert (ech (h b2) ∈ D) as HD.
+             { rewrite <-Ey1. rewrite Eq1 in Hy1. apply elem_of_union in Hy1 as [Hg|Hg]; [|done]. by rewrite Ey1 in Hg. }
+             destruct (Hpart HD) as (_ & _ & u' & Hu'd & Eu' & Hiu').
+             assert (D' = (D ∖ {[ech y1]}) ∪ {[ech y2]}) as ED' by (unfold D'; rewrite decide_True; [done|by rewrite Ey1]).
+             assert (u' ≠ b2) as Nub.
+             { intros ->. by apply (edual_ne (h b2)). }
+             assert (∀ u he, (<[b2 := he2n]> Ξ) !! u = Some he → u = b2 ∨ u = u' → idle he.2.1.1) as Hidu.
+             { intros u he E [->| ->].
+               - rewrite lookup_insert_eq in E. by injection E as <-.
+               - rewrite lookup_insert_ne in E by done. by apply Hiu'. }
+             assert (∀ u, u ∈ dom (<[b2 := he2n]> Ξ) → u ∈ dom Ξ) as Hdi.
+             { intros u Hu. rewrite dom_insert_L in Hu. apply elem_of_union in Hu as [->%elem_of_singleton|Hu]; done. }
+             assert (∀ u, u ∈ dom Ξ → ech (h u) ≠ ech y2) as NoY2.
+             { intros u Hu E. apply (Nob1 u Hu). apply Hcb1; [done|by rewrite E, Ey2]. }
+             assert (∀ u, u ∈ dom Ξ → ech (h u) = ech y1 → u = b2 ∨ u = u') as Hon.
+             { intros u Hu E. rewrite Ey1 in E. destruct (Hb2u u Hu E) as [?|E']; [by left|right].
+               apply hinj; [apply (held_pheld (Cp, M) Ξ); done|apply (held_pheld (Cp, M) Ξ); done|by rewrite E', Eu']. }
+             rewrite ED'. intros o o' he he' HDo Eo F1 F2.
+             pose proof (Hdi o (elem_of_dom_2 _ _ _ F1)) as Hod. pose proof (Hdi o' (elem_of_dom_2 _ _ _ F2)) as Hod'.
+             destruct (decide (ech (h o) = ech y1)) as [Eo1|Eo1].
+             ++ assert (ech (h o') = ech y1) as Eo1'.
+                { destruct (decide (ech (h o') = ech y1)) as [?|N']; [done|]. exfalso.
+                  unfold h' in Eo. simpl in Eo. rewrite (csub_ne y1 y2 (h o')) in Eo by done.
+                  apply (NoY2 o' Hod'). rewrite Eo, ech_edual. by apply csub_ech. }
+                right. split; [apply (Hidu o he F1)|apply (Hidu o' he' F2)]; by apply Hon.
+             ++ assert (ech (h o') ≠ ech y1) as Eo1'.
+                { intros E'. unfold h' in Eo. simpl in Eo. rewrite (csub_ne y1 y2 (h o)) in Eo by done.
+                  apply (NoY2 o Hod). rewrite <-(ech_edual (h o)), <-Eo. by apply csub_ech. }
+                unfold h' in HDo, Eo. simpl in HDo, Eo. rewrite !csub_ne in Eo by done. rewrite csub_ne in HDo by done.
+                assert (o ≠ b2) as Nob by (intros ->; by rewrite Ey1 in Eo1).
+                assert (o' ≠ b2) as Nob' by (intros ->; by rewrite Ey1 in Eo1').
+                rewrite lookup_insert_ne in F1 by done. rewrite lookup_insert_ne in F2 by done.
+                apply (Hz0 o o' he he'); [|done|done|done].
+                apply elem_of_union in HDo as [HDo|HDo]; [set_solver|]. exfalso. apply elem_of_singleton in HDo.
+                by apply (NoY2 o Hod).
+      + (* b1 held, b2 restricted released: the channel of b1 is released *)
+        assert (edual b2 ∉ dom Ξ) as Nb2'.
+        { intros A. apply Nb2. rewrite <-(edual_edual b2). apply (hk_restr Hk0 (edual b2)); [by rewrite ech_edual|done]. }
+        assert (hd b2) as Hhb2 by (by right; right).
+        assert ((y1 = h b1 ∧ y2 = h b2) ∨ (y1 = h b2 ∧ y2 = h b1)) as Hyy.
+        { destruct Hy as [(Eb1 & Eb2 & Ey)|(Eb1 & Eb2 & Ey)]; [left|right]; split; try done.
+          - rewrite Eb2. apply R2. by rewrite <-Eb2.
+          - rewrite Eb2. apply R1. by rewrite <-Eb2. }
+        assert (∀ c, c ∈ Cp → ∀ o, o ∈ dom Ξ → ech o ≠ c ↔ ech (h o) ≠ ech (h (EPos c))) as Hcc.
+        { intros c Hc o Ho. split; intros A B; apply A; [by apply (Hch o c (or_introl Ho) Hc)|]. by rewrite (gch_ech o), B. }
+        set (Ξp' := filter (λ oe : cend * hentry, ech oe.1 ≠ ech b1) Ξ).
+        assert (∀ o, o ∈ dom Ξp' → o ∈ dom Ξ ∧ ech o ≠ ech b1) as HdP.
+        { intros o [he E]%elem_of_dom. apply map_lookup_filter_Some in E as [E A]. split; [by eapply elem_of_dom_2|done]. }
+        assert (∀ o, o ∈ dom Ξp' → h' o = h o) as Eho.
+        { intros o Ho. destruct (HdP o Ho) as [Ho1 Ho2]. unfold h'. simpl. apply csub_ne.
+          destruct Hyy as [[-> _]|[-> _]].
+          - by apply Hnu.
+          - intros E. apply (Hch2 o b2 (or_introl Ho1) (or_intror Hb2C) Hb2C) in E.
+            symmetry in E. apply ech_eq in E as [->| ->]; done. }
+        assert (gren h' Ξp' = gren h Ξp') as Eh' by (by apply gren_ext).
+        assert (gren h Ξp' = filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b1)) (gren h Ξ)) as Eg.
+        { apply gren_filter_key; [done|]. intros o he Ho. simpl. rewrite (gch_ech b1). by apply Hcc. }
+        assert (D' = D) as ED'.
+        { unfold D'. rewrite decide_False; [done|]. destruct Hyy as [[-> _]|[-> _]]; [done|by apply notD]. }
+        split_and!.
+        * apply senv_eqv_of_eq. simpl. unfold Ξp'. apply mproj_hifc_eq. intros o. rewrite !lookup_hfst, map_lookup_filter. unfold C'.
+          destruct (decide (ech o = ech b1)) as [Eo|Eo].
+          -- rewrite (decide_False (P := ech o ∈ Cp ∖ {[ech b1]})) by set_solver. rewrite (decide_True (P := ech o ∈ Cp)) by (by rewrite Eo).
+             destruct (Ξ !! o); simpl; [|done]. rewrite option_guard_False; [done|simpl; tauto].
+          -- rewrite (decide_ext (ech o ∈ Cp ∖ {[ech b1]}) (ech o ∈ Cp)) by set_solver. case_decide as Hc; [done|].
+             destruct (Ξ !! o); simpl; [|done]. by rewrite option_guard_True.
+        * rewrite ED', Eh', Eg. assert (hforget D (filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b1)) (gren h Ξ)) =
+            filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b1)) Ξq) as ->.
+          { apply hforget_filter_key. intros; simpl; tauto. }
+          destruct Hyy as [[-> ->]|[-> ->]].
+          -- right; right; right. split_and!.
+             ++ apply elem_of_dom in Hb1d as [he1 E1]. apply (elem_of_dom_2 _ _ he1).
+                rewrite hforget_lookup_ifc by done. by apply gren_lookup.
+             ++ by apply Hfwd.
+             ++ apply Hnq', Hnq; [done|by right].
              ++ done.
-             ++ destruct (held_pheld (Cp, M) Ξ o Ho) as [A|A]; [by left|right; right].
-                unfold C'. apply elem_of_difference. split; [done|]. rewrite elem_of_singleton.
-                intros E. apply ech_eq in E as [E|E]; [apply Nb; by rewrite E|apply Na; by rewrite E, edual_edual]. }
-      split_and!; [exact Heqv|split; [exact Hlk'|exact EG]|].
-      exact (hdpairs_link_q N i y1 y2 h' D' _ HN Hlk' Hkp EG).
+          -- right; left. split_and!; [apply Hnq', Hnq; [done|by right]|done|done].
+        * rewrite ED'. apply (hdpairs_ext N h); [exact Eho|].
+          apply (hdpairs_shD N h D Ξ); [apply hshD_sub, map_filter_subseteq|done].
   Qed.
+
   Local Lemma senv_eqv_entries (Θ Θ' : senv) :
     (∀ o v, Θ !! o = Some v → ∃ v', Θ' !! o = Some v' ∧ seqe v v') → (∀ o, o ∈ dom Θ' → o ∈ dom Θ) →
     senv_eqv Θ Θ'.
@@ -2813,12 +4666,13 @@ Section mclauses.
   Qed.
   (** An offered link of p of two interface ends a1, a2 on the held ends,
       read on q. *)
-  Local Lemma off_link_hnx N i a1 a2 Ξ' : hnext N (EvOffer i (SLink ({[a1]} ∪ {[a2]}))) Ξ Ξ' →
-    Ξ' = delete a1 (delete a2 Ξ) ∧ hlinkok N i (h a1) (h a2) (gren h Ξ) ∧ a1 ≠ a2.
+  Local Lemma off_link_hnx N C i a1 a2 Ξ' : hnext N C (EvOffer i (SLink ({[a1]} ∪ {[a2]}))) Ξ Ξ' →
+    hghost N ∅ (delete a1 (delete a2 Ξ)) Ξ' ∧ hlinkok N i (h a1) (h a2) (gren h Ξ) ∧ a1 ≠ a2.
   Proof.
-    intros (o1 & o2 & Eos & No & Hlk & ->). destruct (upair_cases' a1 a2 o1 o2 Eos) as [[-> ->]|[-> ->]].
+    intros (Ξ0 & (o1 & o2 & Eos & No & Hlk & ->) & Hg). cbn [cghost cpost sentc] in Hg.
+    destruct (upair_cases' a1 a2 o1 o2 Eos) as [[-> ->]|[-> ->]].
     - split_and!; [done|by apply hlinkok_gren; [apply HkΞ|]|done].
-    - split_and!; [apply delete_delete|apply hlinkok_sym; by apply hlinkok_gren; [apply HkΞ|]|done].
+    - split_and!; [by rewrite delete_delete|apply hlinkok_sym; by apply hlinkok_gren; [apply HkΞ|]|done].
   Qed.
 
   (** The held ends after an offered link of p, renamed: q's link. *)
@@ -2840,16 +4694,18 @@ Section mclauses.
   Qed.
 
   (** The τ clause of q at a link of q matched by an offered link of p. *)
-  Local Lemma tau_link_fin i f f' y1 y2 h' D' Ξ' Σ' :
+  Local Lemma tau_link_fin i f f' y1 y2 h' D' Ξ' Σ' : ech y1 ∈ D → D' = D ∖ {[ech y1]} →
+    ech y2 ∉ (set_map (gch h) Cp : gset chan) →
+    (∀ he he', gren h Ξ !! y1 = Some he → gren h Ξ !! edual y1 = Some he' → he'.2.1.2 = he.2.1.2‾) →
     mat_cost_P n (c_link κ) (Pm κ cm) Xs W1 Ξ' T (Cp, <[i := f]> M) →
     mproj (hifc Cp Ξ') = Σ' → fside D' Σ' T (Cp, soup (<[i := f]> M)) →
     qfuse h' D' Σ' (Cp, <[i := f]> M) (Cq ∖ {[ech y1]}, emap (csub y1 y2) <$> <[i := f']> M') →
     (cm = None → senv_eqv (sdrop D' (kren h' Σ')) Σq) →
-    (∀ N, cm = Some N → hlinkok N i y1 y2 (gren h Ξ) ∧
-       gren h' Ξ' = kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξ)))) →
+    (∀ N, cm = Some N → ∃ Ξ0, hlinkok N i y1 y2 (gren h Ξ) ∧
+       gren h' Ξ0 = kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξ))) ∧ hghost N ∅ Ξ0 Ξ') →
     TAUq (EvSolo i (LSess (SLink ({[y1]} ∪ {[y2]}))) (PickLink y1 y2)) (Cq ∖ {[ech y1]}, emap (csub y1 y2) <$> <[i := f']> M').
   Proof.
-    intros A EΞ' Hs' Hf' HNo HS. unfold TAUq. destruct (cm_cases cm) as [Hcm|[N HN]].
+    intros Hy1D ED' Ny2g Hpt A EΞ' Hs' Hf' HNo HS. unfold TAUq. destruct (cm_cases cm) as [Hcm|[N HN]].
     - exists W1, (hlift Σq). split_and!; [apply wext_refl| |].
       + rewrite Hcm. simpl. rewrite mproj_hifc_hlift, EΣq0; [done|]. pose proof HCq as X. set_solver.
       + cbn [ev_cost tcost scost].
@@ -2857,18 +4713,161 @@ Section mclauses.
         * simpl. rewrite EΞ'. exact Hs'.
         * simpl. rewrite EΞ'. exact Hf'.
         * rewrite Hcm. simpl. rewrite mproj_hifc_hlift by (pose proof HCq as X; set_solver).
+          rewrite hifc_hforget by (destruct Hf' as (_ & E & _); simpl in E; rewrite E; apply union_subseteq_r).
           rewrite (mproj_hifc_fused h' D' (Cp, <[i := f]> M) Ξ'); [|simpl; rewrite EΞ'; by destruct Hf'|simpl; by destruct Hf' as (_ & ? & _)].
           simpl. rewrite EΞ'. by apply HNo.
-    - destruct (HS N HN) as [Hlk EG].
-      assert (kinj h' Ξ') as Hkp.
-      { apply (fuse_kinj_held h' D' (Cp, <[i := f]> M)). simpl. rewrite EΞ'. by destruct Hf'. }
-      exists W1, (gren h' Ξ'). split_and!; [apply wext_refl|rewrite HN; split; [exact Hlk|exact EG]|].
-      cbn [ev_cost tcost scost].
-      eapply (at_cost_transfer κ cm n Xs Xt _ _ Ξ' _ _ _ h' D'); [done|done| | | |apply hcrel_refl|exact A].
-      + simpl. rewrite EΞ'. exact Hs'.
-      + simpl. rewrite EΞ'. exact Hf'.
-      + apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-.
-        exact (hdpairs_link_q N i y1 y2 h' D' Ξ' HN Hlk Hkp EG).
+    - destruct (HS N HN) as (Ξ0 & Hlk & EG & Hgh).
+      assert (hifc Cp Ξ' = hifc Cp Ξ0) as Ei by (apply (hifc_hghost N Cp ∅ Ξ0 Ξ'); [apply empty_subseteq|exact Hgh]).
+      assert (mproj (hifc Cp Ξ0) = Σ') as EΞ0 by (by rewrite <-Ei).
+      assert (kinj h' Ξ0) as Hkp.
+      { apply (fuse_kinj_held h' D' (Cp, <[i := f]> M)). simpl. rewrite EΞ0. by destruct Hf'. }
+      pose proof Hlk as (S1 & S2 & x & a1 & m1 & a2 & m2 & E1 & E2 & Hss & L1 & L2).
+      pose proof HkΞ as KΞ. pose proof (HokN N HN) as Hk0.
+      destruct (hD_held (edual y1)) as [he1 F1]; [by rewrite ech_edual|].
+      pose proof (hpaired_q N HN (ech y1) Hy1D y1 _ he1 eq_refl E1 F1) as P1. simpl in P1.
+      pose proof (Hpt _ _ E1 F1) as Hpt1. simpl in Hpt1.
+      assert (y1 ≠ y2) as Nyy by exact (hlinkok_ne _ _ _ _ _ Hlk).
+      assert (ech y2 ∈ Cq ↔ ech y2 ∈ D) as Cy2.
+      { rewrite Eq1. split; [intros [Hg|Hg]%elem_of_union; [done|done]|intros; by apply elem_of_union_r]. }
+      assert (idle S1 ↔ idle S2) as I12. { rewrite (idle_ssub _ _ Hss). apply idle_dual_f. }
+      assert (idle S1 ↔ idle he1.2.1.1) as I1e.
+      { destruct P1 as [[_ Hs1]|[I1 I2]]; [|tauto]. simpl in Hs1. rewrite <-(idle_ssub _ _ Hs1). by rewrite idle_dual_f. }
+      assert (∀ k he, gren h Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N) as Hcap.
+      { intros k he E. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu). apply (hk_cap Hk0 u he.2). by rewrite lookup_hview, Hu. }
+      assert (∀ k he, gren h Ξ !! k = Some he → ech k ∈ D → idle he.2.1.1 → Ξq !! k = None) as HqN.
+      { intros k he E HK Hi. apply hforget_lookup_None. right. by exists he. }
+      assert (∀ k t S x' fm, gren h Ξ !! k = Some (t, ((S, x'), fm)) → ech k ∈ D → ¬ idle S →
+        Ξq !! k = Some (t, ((sres, x'), fm))) as HqS.
+      { intros k t S x' fm E HK Hi. apply hforget_lookup_Some. eexists. split; [exact E|]. right. by split_and!. }
+      exists W1, (hforget D' (gren h' Ξ')). split_and!; [apply wext_refl| |].
+      + rewrite HN. simpl. exists (hforget D' (gren h' Ξ0)). split; last first.
+        { rewrite (hghost_empty _ _ _ Hgh). apply hghost_refl. }
+        rewrite EG, ED'.
+        destruct (decide (y2 = edual y1)) as [Eyy|Nyy'].
+        * (* the two ends of one fused channel *)
+          assert (kmapr (csub y1 y2) (delete y1 (delete y2 (gren h Ξ))) = delete y1 (delete y2 (gren h Ξ))) as EK.
+          { apply kmapr_csub_id. intros k Hk1 E. rewrite !dom_delete_L in Hk1. symmetry in E.
+            apply ech_eq in E as [->| ->]; rewrite ?Eyy, !elem_of_difference, !elem_of_singleton in Hk1;
+              destruct Hk1 as [[_ HA1] HB1]; first [by apply HA1|by apply HB1]. }
+          rewrite EK, !hforget_delete, Eyy, hforget_minus_del, <-Eyy.
+          destruct (decide (idle S1)) as [Hi|Hi].
+          -- right; left. split_and!.
+             ++ apply not_elem_of_dom. by apply (HqN y1 _ E1).
+             ++ rewrite Eyy, ech_edual. by apply HDq.
+             ++ rewrite filter_ech_delete, Eyy, edual_edual. apply delete_delete.
+          -- left. exists sres, sres, x, a1, m1, a2, m2, sres. split_and!.
+             ++ by apply (HqS y1 i S1 x (a1, m1)).
+             ++ apply (HqS y2 i S2 (x‾) (a2, m2)); [done|by rewrite Eyy, ech_edual|by rewrite <-I12].
+             ++ done.
+             ++ done.
+             ++ intros Hq. exfalso. apply Hq, HDq. by rewrite Eyy, ech_edual.
+             ++ done.
+             ++ rewrite <-Eyy, delete_hsty1. symmetry. apply kmapr_csub_id. intros k Hk1 E. rewrite !dom_delete_L in Hk1. symmetry in E.
+                apply ech_eq in E as [->| ->]; rewrite ?Eyy, !elem_of_difference, !elem_of_singleton in Hk1;
+                  destruct Hk1 as [[_ HA1] HB1]; first [by apply HA1|by apply HB1].
+        * (* the channel of y2 takes the place of that of y1 *)
+          assert (ech y1 ≠ ech y2) as Nc.
+          { intros E. symmetry in E. apply ech_eq in E as [E|E]; [by apply Nyy|apply Nyy'; by rewrite E, edual_edual]. }
+          set (D'' := if decide (ech y2 ∈ D) then D else D ∖ {[ech y1]}).
+          set (Z := delete y1 (delete y2 (gren h Ξ))).
+          assert (hforget (D ∖ {[ech y1]}) (kmapr (csub y1 y2) Z) = kmapr (csub y1 y2) (hforget D'' Z)) as EZ.
+          { change (kmapr (csub y1 y2) Z) with (gren (csub y1 y2) Z).
+            change (kmapr (csub y1 y2) (hforget D'' Z)) with (gren (csub y1 y2) (hforget D'' Z)).
+            apply gren_hforget; [apply kinj_csub; unfold Z; rewrite !dom_delete_L; clear -y1; set_solver|].
+            intros o Ho. unfold Z in Ho. rewrite !dom_delete_L in Ho.
+            destruct (csub_cases' y1 y2 o) as [(-> & ->)|[(-> & _)|(Na & Nb & ->)]]; [|clear -Ho; set_solver|].
+            - rewrite ech_edual. unfold D''. case_decide as Hd2; clear -Hd2 Hy1D Nc; set_solver.
+            - assert (ech o ≠ ech y1) as Ne.
+              { intros E. symmetry in E. apply ech_eq in E as [E|E]; [by apply Nb|by apply Na]. }
+              unfold D''. case_decide; clear -Ne; set_solver. }
+          rewrite EZ. unfold Z. rewrite !hforget_delete.
+          destruct (decide (idle S1)) as [Hi|Hi].
+          -- assert (idle S2) as Hi2 by (by apply I12).
+             assert (idle he1.2.1.1) as Hie by (by apply I1e).
+             assert (Ξq !! y1 = None) as Nq1 by (by apply (HqN y1 _ E1)).
+             assert (Ξq !! edual y1 = None) as Nq1' by (apply (HqN _ he1 F1); [by rewrite ech_edual|done]).
+             assert (∀ k, k ∈ dom Ξq → ech k ≠ ech y1) as NqY1.
+             { intros k Hk1 E. symmetry in E. apply ech_eq in E as [->| ->]; apply not_elem_of_dom in Hk1; done. }
+             destruct (decide (ech y2 ∈ D)) as [Hy2D|Ny2D].
+             ++ assert (D'' = D) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED''.
+                destruct (hD_held (edual y2)) as [he2 F2]; [by rewrite ech_edual|].
+                pose proof (hpaired_q N HN (ech y2) Hy2D y2 _ he2 eq_refl E2 F2) as P2. simpl in P2.
+                assert (idle he2.2.1.1) as Hie2.
+                { destruct P2 as [[_ Hs2]|[_ I2]]; [|done]. simpl in Hs2. rewrite <-(idle_ssub _ _ Hs2). by rewrite idle_dual_f. }
+                assert (Ξq !! y2 = None) as Nq2 by (by apply (HqN y2 _ E2)).
+                assert (Ξq !! edual y2 = None) as Nq2' by (apply (HqN _ he2 F2); [by rewrite ech_edual|done]).
+                rewrite (delete_id _ y2), (delete_id _ y1) by done. rewrite kmapr_csub_id by exact NqY1.
+                right; left. split_and!; [by apply not_elem_of_dom|by apply HDq|].
+                symmetry. apply filter_ech_none. intros k Hk1 E. symmetry in E. apply ech_eq in E as [->| ->]; apply not_elem_of_dom in Hk1; done.
+             ++ assert (D'' = D ∖ {[ech y1]}) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED''. right; right; left. split_and!.
+                ** by apply not_elem_of_dom.
+                ** by rewrite Cy2.
+                ** destruct (Hcap _ _ F1) as (_ & Cf1 & Cf2).
+                   exists he1.1, i, S2, (x‾), (a2, m2), he1.2.1.1, he1.2.2. split_and!.
+                   --- by rewrite hforget_lookup_ifc.
+                   --- done.
+                   --- by apply ssub_idle.
+                   --- done.
+                   --- done.
+                   --- apply map_eq. intros k. rewrite lookup_kmapr_csub; [|rewrite !dom_delete_L; clear -y1; set_solver..|done].
+                       case_decide as Nk2; [subst k|].
+                       +++ rewrite lookup_insert_eq. rewrite !lookup_delete_ne by (intros E; first [by apply (edual_ne y1)|by apply Nyy']).
+                           rewrite hforget_lookup_ifc by (rewrite ech_edual; clear; set_solver). rewrite F1.
+                           destruct he1 as [t1 [[S1' x1] fm1]]. simpl in *. by rewrite Hpt1.
+                       +++ rewrite lookup_insert_ne by done. case_decide as Nk1; [by subst k|].
+                           destruct (decide (k = y1)) as [->|Nk]; [by rewrite lookup_delete_eq|].
+                           rewrite !lookup_delete_ne by done. apply hforget_lookup_ext.
+                           assert (ech k ≠ ech y1) as Ne.
+                           { intros E. symmetry in E. apply ech_eq in E as [E|E]; [by apply Nk|by apply Nk1]. }
+                           clear -Ne. set_solver.
+          -- assert (¬ idle S2) as Hi2 by (by rewrite <-I12).
+             assert (¬ idle he1.2.1.1) as Hie by (by rewrite <-I1e).
+             assert (mpair N ((S1, x), (a1, m1)) he1.2) as [T1 U1] by (by apply mpairi_live).
+             simpl in T1, U1.
+             destruct (decide (ech y2 ∈ D)) as [Hy2D|Ny2D].
+             ++ assert (D'' = D) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED''. left. exists sres, sres, x, a1, m1, a2, m2, sres. split_and!.
+                ** by apply (HqS y1 i S1 x (a1, m1)).
+                ** by apply (HqS y2 i S2 (x‾) (a2, m2)).
+                ** done.
+                ** done.
+                ** intros Hq. exfalso. by apply Hq, HDq.
+                ** done.
+                ** do 3 f_equal. symmetry. apply (hsty1_sres _ _ (he1.1, ((sres, he1.2.1.2), he1.2.2))); [|done].
+                   destruct he1 as [t1 [[S1' x1] fm1]]. by apply (HqS _ t1 S1' x1 fm1); [|rewrite ech_edual|].
+             ++ assert (D'' = D ∖ {[ech y1]}) as ED'' by (unfold D''; first [reflexivity|by case_decide]).
+                rewrite ED''. left. exists sres, S2, x, a1, m1, a2, m2, he1.2.1.1. split_and!.
+                ** by apply (HqS y1 i S1 x (a1, m1)).
+                ** by rewrite hforget_lookup_ifc.
+                ** done.
+                ** done.
+                ** intros _. apply ssub_dual in Hss. rewrite dual_involutive in Hss. by eapply ssub_trans.
+                ** intros Hq. exfalso. by apply Ny2D, Cy2.
+                ** f_equal. rewrite !(delete_delete _ y1 y2). f_equal.
+                   by apply hforget_minus_sty.
+      + cbn [ev_cost tcost scost].
+        eapply (at_cost_transfer κ cm n Xs Xt _ _ Ξ' _ _ _ h' D'); [done|done| | | |apply hcrel_refl|exact A].
+        * simpl. rewrite EΞ'. exact Hs'.
+        * simpl. rewrite EΞ'. exact Hf'.
+        * apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-.
+          apply (hdpairs_shD N h' D' Ξ0).
+          { rewrite (hghost_empty _ _ _ Hgh). apply hshD_refl. }
+          apply (hdpairs_link N y1 y2 h' D' Ξ0 (gren h Ξ)); [exact Nyy|exact Hkp|exact EG| |].
+          -- intros c Hc _ _. apply (hpaired_q N HN). rewrite ED' in Hc. by apply elem_of_difference in Hc as [? _].
+          -- intros Hy2D Nc he1' he2 F1' F2'. rewrite F1 in F1'. injection F1' as <-.
+             assert (ech y2 ∈ D) as Hy2D0 by (rewrite ED' in Hy2D; by apply elem_of_difference in Hy2D as [? _]).
+             pose proof (hpaired_q N HN (ech y2) Hy2D0 y2 _ he2 eq_refl E2 F2') as P2. simpl in P2.
+             destruct (decide (idle S1)) as [Hi|Hi].
+             ++ right. split; [by apply I1e|]. destruct P2 as [[_ Hs2]|[_ I2]]; [|done]. simpl in Hs2.
+                rewrite <-(idle_ssub _ _ Hs2), idle_dual_f. by apply I12.
+             ++ left. destruct P1 as [[T1 U1]|[I1 _]]; [|done]. destruct P2 as [[T2 U2]|[I2 _]]; [|exfalso; apply Hi, I12, I2].
+                simpl in T1, U1, T2, U2.
+                destruct (Hcap _ _ E2) as (_ & C2 & _). simpl in C2. split.
+                ** exact (tsum_lgt_chain N m1 he1.2.2.2 a2 m2 he2.2.2.2 T1 L2 C2 T2).
+                ** eapply ssub_trans; [apply ssub_dual in U1; rewrite dual_involutive in U1; exact U1|].
+                   eapply ssub_trans; [exact Hss|exact U2].
   Qed.
 
   Local Lemma tau_link_off i e f f' y1 y2 a1 a2 :
@@ -2961,9 +4960,19 @@ Section mclauses.
     { rewrite dom_mproj in Ha1, Ha2. apply dom_hifc in Ha1 as [_ ?], Ha2 as [_ ?]. done. }
     assert (edual a1 ∉ dom Ξ) as Nda1.
     { intros Hd1. apply (Hpf a1 Ha1). rewrite dom_mproj. apply dom_hifc. split; [by rewrite ech_edual|done]. }
-    assert (∀ N, cm = Some N → Ξ' = delete a1 (delete a2 Ξ) ∧ hlinkok N i y1 y2 (gren h Ξ)) as HSN.
-    { intros N HN. rewrite HN in Hcn. destruct (off_link_hnx N i a1 a2 Ξ' Hcn) as (? & ? & _). by rewrite Ey1, Ey2. }
+    assert (∀ N, cm = Some N → hghost N ∅ (delete a1 (delete a2 Ξ)) Ξ' ∧ hlinkok N i y1 y2 (gren h Ξ)) as HSN.
+    { intros N HN. rewrite HN in Hcn. destruct (off_link_hnx N Cp i a1 a2 Ξ' Hcn) as (? & ? & _). by rewrite Ey1, Ey2. }
     assert (({[y1]} ∪ {[y2]} : gset cend) = {[h a1]} ∪ {[h a2]}) as Eyh by (by rewrite Ey1, Ey2).
+    assert (ech y2 ∉ (set_map (gch h) Cp : gset chan)) as Ny2g.
+    { intros (c & Ec & Hc)%elem_of_map. apply Na2. rewrite Ey2 in Ec.
+      by rewrite (hd_chan a2 c (or_introl Ha2) Hc Ec). }
+    assert (∀ he he', gren h Ξ !! y1 = Some he → gren h Ξ !! edual y1 = Some he' → he'.2.1.2 = he.2.1.2‾) as Hpt.
+    { intros he he' G1 G2. rewrite Ey1 in G1. rewrite Eob in G2.
+      apply (gren_lookup_held h Ξ) in G1; [|apply HkΞ|done]. apply (gren_lookup_held h Ξ) in G2; [|apply HkΞ|].
+      2:{ rewrite dom_mproj in Hob. by apply dom_hifc in Hob as [_ ?]. }
+      apply lookup_mproj_Some in La1 as [gm1 La1]. apply lookup_hifc_Some in La1 as [_ [g1 La1]].
+      apply lookup_mproj_Some in Lob as [gm2 Lob]. apply lookup_hifc_Some in Lob as [_ [g2 Lob]].
+      rewrite G1 in La1. rewrite G2 in Lob. injection La1 as ->. injection Lob as ->. done. }
     destruct (decide (y2 = edual y1)) as [Eyy|Nyy].
     - (* the link of the two ends of the pair *)
       assert (a2 = ob) as Eab by (apply hinj; [by left|by left|by rewrite <-Ey2, Eyy, Eob]).
@@ -3003,8 +5012,9 @@ Section mclauses.
           * apply (mrel_mono_in R); [|by apply mrel_insert; [apply Hr|]]. intros e0 o o' _ _ Hoo' Ho. apply Hoo'.
             destruct Ho as [Ho|[Ho|Ho]]; [left; by apply HdΣ'|right; left; by apply HdΣ'|by right; right].
           * intros j0 e0 _. simpl. rewrite <-(emap_id e0) at 2. apply emap_ext. intros o. apply Cid. }
-      apply (tau_link_fin i f f' y1 y2 h D' Ξ' Σ' A EΞ' Hs' Hf'); [intros _; rewrite EΣq; apply senv_eqv_refl|].
-      intros N HN. destruct (HSN N HN) as [-> Hlk]. split; [done|].
+      apply (tau_link_fin i f f' y1 y2 h D' Ξ' Σ' Hy1D eq_refl Ny2g Hpt A EΞ' Hs' Hf');
+        [intros _; rewrite EΣq; apply senv_eqv_refl|].
+      intros N HN. destruct (HSN N HN) as [Hg Hlk]. exists (delete a1 (delete a2 Ξ)). split_and!; [done| |exact Hg].
       apply off_link_gren; [done|done|done|done|done|]. intros o _ _ _. by rewrite Cid.
     - (* the channel of y2 takes the place of that of y1 opposite ob *)
       assert (ech y2 ≠ ech y1) as Nc.
@@ -3134,8 +5144,9 @@ Section mclauses.
         + rewrite <-(fmap_emap_id (<[i := f]> M)).
           apply (mrel_emap2 R); [|by apply mrel_insert; [apply Hr|]]. intros e0 o o' _ _ Hoo' Ho. simpl.
           rewrite (Hoo'); [done|]. destruct Ho as [Ho|[Ho|Ho]]; [left; by apply HdΣ'|right; left; by apply HdΣ'|by right; right]. }
-      apply (tau_link_fin i f f' y1 y2 h' D' Ξ' Σ' A EΞ' Hs' Hf'); [intros _; exact HΣq|].
-      intros N HN. destruct (HSN N HN) as [-> Hlk]. split; [done|].
+      apply (tau_link_fin i f f' y1 y2 h' D' Ξ' Σ' Hy1D eq_refl Ny2g Hpt A EΞ' Hs' Hf');
+        [intros _; exact HΣq|].
+      intros N HN. destruct (HSN N HN) as [Hg Hlk]. exists (delete a1 (delete a2 Ξ)). split_and!; [done| |exact Hg].
       apply off_link_gren; [done|done|done|done|done|]. intros o _ _ _. done.
   Qed.
   Local Lemma upair_cases (y1 y2 z1 z2 : cend) : ({[y1]} ∪ {[y2]} : gset cend) = {[z1]} ∪ {[z2]} →
@@ -3272,13 +5283,13 @@ Section mclauses.
     mproj (hifc C1 Ξ') = Σ1 → dom Σ1 ⊆ dom Σ → C1 ⊆ Cp →
     (∀ o, o ∈ dom Σ → ech (h o) ∈ D → Σ1 !! o = Σ !! o) → mrel R M0 M0' →
     mat_cost_P n c (Pm κ cm) Xs W1 Ξ' T (C1, M0) → (∀ N, cm = Some N → hshD h D Ξ Ξ') →
-    mproj (hifc (set_map (gch h) C1 ∪ D) (gren h Ξ')) = sdrop D (kren h Σ1) ∧
-    mat_cost_P n c (Pm κ cm) Xt W1 (gren h Ξ') T (set_map (gch h) C1 ∪ D, M0').
+    mproj (hifc (set_map (gch h) C1 ∪ D) (hforget D (gren h Ξ'))) = sdrop D (kren h Σ1) ∧
+    mat_cost_P n c (Pm κ cm) Xt W1 (hforget D (gren h Ξ')) T (set_map (gch h) C1 ∪ D, M0').
   Proof.
     intros EΞ' H1 H2 H3 Hr0 A Hsh.
     destruct (qfuse_env Σ1 C1 (set_map (gch h) C1 ∪ D) M0 M0') as [Hf' Hs']; [done|done|done|done|done|].
     split.
-    - rewrite (mproj_hifc_fused h D (C1, M0) Ξ' (set_map (gch h) C1 ∪ D)); [simpl; by rewrite EΞ'|simpl; rewrite EΞ'; by destruct Hf'|done].
+    - rewrite hifc_hforget by apply union_subseteq_r. rewrite (mproj_hifc_fused h D (C1, M0) Ξ' (set_map (gch h) C1 ∪ D)); [simpl; by rewrite EΞ'|simpl; rewrite EΞ'; by destruct Hf'|done].
     - eapply (at_cost_transfer κ cm n Xs Xt _ _ Ξ' _ _ _ h D); [done|done| | | |apply hcrel_refl|exact A].
       + simpl. by rewrite EΞ'.
       + simpl. by rewrite EΞ'.
@@ -3287,7 +5298,7 @@ Section mclauses.
 
   Local Lemma off_close i y e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SClose y)) e1' → ech y ∉ Cq →
-    mq_close κ cm n (Pm κ cm) Xt W1 (gren h Ξ) T (Cq, M') i y (Cq ∖ ∅, <[i := e1']> M').
+    mq_close κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -3303,20 +5314,20 @@ Section mclauses.
     { rewrite dom_delete_L. set_solver. }
     { intros o Ho HD. rewrite lookup_delete_ne; [done|]. by intros ->. }
     { by apply mrel_insert; [apply Hr|]. }
-    { intros N HN. rewrite HN in Hcn. destruct Hcn as (Ξ1 & _ & HL1 & ->).
-      apply hshD_delete, (hshD_hlow _ _ _ _ _ _ HL1). }
+    { intros N HN. rewrite HN in Hcn. destruct Hcn as (Ξ0 & (Ξ1 & _ & HL1 & ->) & Hg9).
+      refine (hshD_hghost h D N ∅ Ξ _ Ξ' _ _ Hg9); [intros o9 Ho9; exfalso; revert Ho9; apply not_elem_of_empty|]. apply hshD_delete, (hshD_hlow _ _ _ _ _ _ HL1). }
     rewrite <-Eq1 in Eq', A'. rewrite difference_empty_L.
-    exists S0, x, fm, (gren h Ξ'). split_and!.
+    exists S0, x, fm, (hforget D (gren h Ξ')). split_and!.
     - simpl. rewrite EΨq0. by apply lookupΨq.
     - done.
     - simpl. rewrite Eq', EΣq0. by apply kren_sdrop_delete.
-    - revert Hcn. apply cnt_map. intros N. apply hnext_gren_oclose, HkΞ.
+    - revert Hcn. apply cnt_map. intros N Hnx. exact (hnext_foclose N Cp _ D h i b Ξ Ξ' (pheld Σ p) hinj HPh Hd Hchp HCpq HDc ND Hnx).
     - exact A'.
   Qed.
 
   Local Lemma off_sel i y k e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SSel y k)) e1' → ech y ∉ Cq →
-    mq_select κ cm n (Pm κ cm) Xt W1 (gren h Ξ) T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
+    mq_select κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -3334,20 +5345,20 @@ Section mclauses.
     { rewrite dom_insert_L. set_solver. }
     { intros o Ho HD. rewrite lookup_insert_ne; [done|]. by intros ->. }
     { by apply mrel_insert; [apply Hr|]. }
-    { intros N HN. rewrite HN in Hcn. destruct Hcn as (? & ? & ? & ? & ? & ? & Ξ1 & _ & _ & HL1 & ->).
-      apply hshD_insert; [done|]. apply (hshD_hlow _ _ _ _ _ _ HL1). }
+    { intros N HN. rewrite HN in Hcn. destruct Hcn as (Ξ0 & (? & ? & ? & ? & ? & ? & Ξ1 & _ & _ & HL1 & ->) & Hg9).
+      refine (hshD_hghost h D N ∅ Ξ _ Ξ' _ _ Hg9); [intros o9 Ho9; exfalso; revert Ho9; apply not_elem_of_empty|]. apply hshD_insert; [done|]. apply (hshD_hlow _ _ _ _ _ _ HL1). }
     rewrite <-Eq1 in Eq', A'. rewrite difference_empty_L.
-    exists S0, x, fm, S1, S2, (gren h Ξ'). split_and!.
+    exists S0, x, fm, S1, S2, (hforget D (gren h Ξ')). split_and!.
     - simpl. rewrite EΨq0. by apply lookupΨq.
     - done.
     - simpl. rewrite Eq', EΣq0. by apply kren_sdrop_insert.
-    - revert Hcn. apply cnt_map. intros N. apply hnext_gren_osel, HkΞ.
+    - revert Hcn. apply cnt_map. intros N Hnx. exact (hnext_fosel N Cp _ D h i b k Ξ Ξ' (pheld Σ p) hinj HPh Hd Hchp HCpq HDc ND Hnx).
     - exact A'.
   Qed.
 
   Local Lemma off_bra i y k e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SBra y k)) e1' → ech y ∉ Cq →
-    mq_branch κ cm n (Pm κ cm) Xt W1 (gren h Ξ) T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
+    mq_branch κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -3365,20 +5376,20 @@ Section mclauses.
     { rewrite dom_insert_L. set_solver. }
     { intros o Ho HD. rewrite lookup_insert_ne; [done|]. by intros ->. }
     { by apply mrel_insert; [apply Hr|]. }
-    { intros N HN. rewrite HN in Hcn. destruct Hcn as (? & ? & ? & ? & ? & ? & Ξ1 & _ & _ & HL1 & ->).
-      apply hshD_insert; [done|]. apply (hshD_hlow _ _ _ _ _ _ HL1). }
+    { intros N HN. rewrite HN in Hcn. destruct Hcn as (Ξ0 & (? & ? & ? & ? & ? & ? & Ξ1 & _ & _ & HL1 & ->) & Hg9).
+      refine (hshD_hghost h D N ∅ Ξ _ Ξ' _ _ Hg9); [intros o9 Ho9; exfalso; revert Ho9; apply not_elem_of_empty|]. apply hshD_insert; [done|]. apply (hshD_hlow _ _ _ _ _ _ HL1). }
     rewrite <-Eq1 in Eq', A'. rewrite difference_empty_L.
-    exists S0, x, fm, S1, S2, (gren h Ξ'). split_and!.
+    exists S0, x, fm, S1, S2, (hforget D (gren h Ξ')). split_and!.
     - simpl. rewrite EΨq0. by apply lookupΨq.
     - done.
     - simpl. rewrite Eq', EΣq0. by apply kren_sdrop_insert.
-    - revert Hcn. apply cnt_map. intros N. apply hnext_gren_obra, HkΞ.
+    - revert Hcn. apply cnt_map. intros N Hnx. exact (hnext_fobra N Cp _ D h i b k Ξ Ξ' (pheld Σ p) hinj HPh Hd Hchp HCpq HDc ND Hnx).
     - exact A'.
   Qed.
 
   Local Lemma off_link i y1 y2 e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SLink ({[y1]} ∪ {[y2]}))) e1' → subjs (SLink ({[y1]} ∪ {[y2]})) ## Cq →
-    mq_link κ cm n (Pm κ cm) Xt W1 (gren h Ξ) T (Cq, M') i ({[y1]} ∪ {[y2]}) (Cq ∖ ∅, <[i := e1']> M').
+    mq_link κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i ({[y1]} ∪ {[y2]}) (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Hsj. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -3415,10 +5426,10 @@ Section mclauses.
     { rewrite !dom_delete_L. set_solver. }
     { intros o Ho HD. rewrite !lookup_delete_ne; [done| |]; intros ->; [apply D2|apply D1]; done. }
     { by apply mrel_insert; [apply Hr|]. }
-    { intros N HN. rewrite HN in Hcn. destruct Hcn as (? & ? & _ & _ & _ & ->).
-      apply hshD_delete, hshD_delete, hshD_refl. }
+    { intros N HN. rewrite HN in Hcn. destruct Hcn as (Ξ0 & (? & ? & _ & _ & _ & ->) & Hg9).
+      refine (hshD_hghost h D N ∅ Ξ _ Ξ' _ _ Hg9); [intros o9 Ho9; exfalso; revert Ho9; apply not_elem_of_empty|]. apply hshD_delete, hshD_delete, hshD_refl. }
     rewrite <-Eq1 in Eq', A'. rewrite difference_empty_L.
-    exists (h o1), (h o2), S1, S2, x, fm1, fm2, (gren h Ξ'). split_and!.
+    exists (h o1), (h o2), S1, S2, x, fm1, fm2, (hforget D (gren h Ξ')). split_and!.
     - done.
     - intros E. apply No. apply hinj; [by left|by left|done].
     - simpl. rewrite EΨq0. by apply lookupΨq.
@@ -3427,7 +5438,18 @@ Section mclauses.
     - simpl. rewrite Eq', EΣq0. rewrite kren_sdrop_delete_gen; [|apply (kinj_sub h Σ); [rewrite dom_delete_L; set_solver|apply Hk]|rewrite dom_delete_L; set_solver].
       by rewrite kren_sdrop_delete.
     - revert Hcn. apply cnt_map. intros N Hnx. rewrite Eos in Hnx.
-      destruct (hnext_gren_olink N h i o1 o2 Ξ Ξ' HkΞ Hnx) as (p1 & p2 & Ep & Np & _ & Hl' & Eg).
+      destruct (hnext_gren_olink N _ h i o1 o2 Ξ Ξ' HkΞ Hnx) as (p1 & p2 & Ep & Np & Hl0 & Hl' & Eg & Hg9).
+      destruct (hlinkok_dom _ _ _ _ _ Hl0) as [Dp1 Dp2].
+      assert (ech (h p1) ∉ D ∧ ech (h p2) ∉ D) as [Dq1 Dq2].
+      { destruct (upair_cases o1 o2 p1 p2 Ep) as [[-> ->]|[-> ->]]; done. }
+      assert (hforget D (gren h (delete p1 (delete p2 Ξ))) = delete (h p1) (delete (h p2) Ξq)) as Eg'.
+      { by rewrite Eg, !hforget_delete. }
+      exists (hforget D (gren h (delete p1 (delete p2 Ξ)))). split; last first.
+      { apply (hghost_fuse_off N Cp Cq D h _ Ξ' (pheld Σ p)); [exact hinj| |apply Hd|exact Hchp|exact HCpq|apply HDc|exact Hg9].
+        intros o [Ho|Ho]; apply HPh; [left; rewrite !dom_delete_L in Ho; clear -Ho; set_solver|by right]. }
+      assert (hlinkok N i (h p1) (h p2) Ξq) as Hlq.
+      { destruct Hl' as (T1 & T2 & z & c1 & d1 & c2 & d2 & G1 & G2 & GG).
+        exists T1, T2, z, c1, d1, c2, d2. by rewrite !hforget_lookup_ifc. }
       exists (h p1), (h p2). split_and!; [|intros E; apply Np; apply hinj; [|left|done]..|done|done].
       + rewrite Eys. destruct (upair_cases o1 o2 p1 p2 Ep) as [[-> ->]|[-> ->]]; [done|apply (comm_L (∪))].
       + left. destruct (upair_cases o1 o2 p1 p2 Ep) as [[-> ->]|[-> ->]]; done.
@@ -3449,7 +5471,7 @@ Section mclauses.
 
   Local Lemma off_send i y w' e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SSend y w')) e1' → ech y ∉ Cq →
-    mq_send κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 (gren h Ξ) T (Cq, M') i y w' (Cq ∖ fchans w', <[i := e1']> M').
+    mq_send κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 Ξq T (Cq, M') i y w' (Cq ∖ fchans w', <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -3462,7 +5484,7 @@ Section mclauses.
     pose proof HC as (_ & _ & _ & _ & H2 & _).
     destruct (H2 _ _ _ _ Hst)
       as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ' & LbΨ & U0 & DvrΨ & EdelΨ & HΘe & Hss & EΨout & EΞ' & Hcnt & AV & AP).
-    change ((Cp, M).1) with Cp in *. simpl in EΞ'.
+    change ((Cp, M).1) with Cp in *. simpl in EΞ'. revert Hcnt.
     set (Σv := mproj Ψv) in *. set (Σr := mproj Ψr) in *.
     assert (Σ !! b = Some (S0, x)) as Lb by (apply lookup_mproj_Some; eauto).
     assert (Σv ##ₘ Σr) as Dvr by (by apply mdisj).
@@ -3660,7 +5682,7 @@ Section mclauses.
             apply LRP. split; [eauto|]. apply LDS. exists t, (S1, z1). split_and!; [done|by rewrite Eu, ech_edual|by rewrite Eu, ech_edual]. }
     (* O6: the payload *)
     assert (kren h (Σv ∪ Θe) = sdrop D KV ∪ (KΘ ∪ VD)) as O6.
-    { assert (kinj h (Σv ∪ Θe)) as K by (apply Hksub; intros o Ho; rewrite !dom_union_L in *; set_solver).
+    { assert (kinj h (Σv ∪ Θe)) as K by (apply Hksub; intros o Ho; rewrite !dom_union_L in Ho |- *; clear -Ho; set_solver).
       rewrite kren_union by done. fold KV KΘ.
       rewrite <-(map_filter_union_complement (λ oe : cend * (sty * point), ech oe.1 ∈ D) KV) at 1. fold VD.
       change (filter (λ oe : cend * (sty * point), ¬ ech oe.1 ∈ D) KV) with (sdrop D KV).
@@ -3676,7 +5698,7 @@ Section mclauses.
     assert (Σr ##ₘ Σe) as Dre.
     { apply map_disjoint_dom. intros o A B. apply (HΣC o); [by apply Fr|by apply HΣep]. }
     assert (∀ o, o ∈ dom Σ1 ↔ o = b ∨ o ∈ dom Σr ∨ o ∈ dom Σe) as DΣ1.
-    { intros o. unfold Σ1. rewrite dom_insert_L, dom_union_L. set_solver. }
+    { intros o. unfold Σ1. rewrite dom_insert_L, dom_union_L, !elem_of_union, elem_of_singleton. done. }
     assert (∀ o, o ∈ dom Σ1 → pheld Σ p o) as HΣ1.
     { intros o Ho. apply DΣ1 in Ho as [->|[Ho|Ho]]; [by left|left; by apply Fr|right; by apply HΣep]. }
     assert (kinj h Σ1) as K1 by (by apply Hkh).
@@ -3788,13 +5810,14 @@ Section mclauses.
         + apply (HΣC b Hb). rewrite <-Ho', ech_edual. by apply HΣep.
         + by apply (HΣC (edual o)); [apply Fr|rewrite ech_edual; apply HΣep].
         + apply Ss2 in Ho as [_ Ho]. apply Ss2 in Ho' as [Ho' _]. by rewrite edual_edual in Ho'. }
-    assert (kinj h (Σv ∪ Θe)) as KvΘ by (apply Hksub; intros o Ho; rewrite !dom_union_L in *; set_solver).
+    assert (kinj h (Σv ∪ Θe)) as KvΘ by (apply Hksub; intros o Ho; rewrite !dom_union_L in Ho |- *; clear -Ho; set_solver).
     pose proof EΨq as HEq.
     assert (dom Ψout = dom Σv ∪ dom Θe) as DΨout by (by rewrite <-dom_mproj, EΨout, dom_union_L).
     assert (kinj h Ψout) as KΨout by (apply (kinj_dom h (Σv ∪ Θe)); [by rewrite DΨout, dom_union_L|done]).
     assert (mproj (delete (h b) Ψq) = sdrop D KV ∪ sdrop D KR) as EdelΨq by (by rewrite mproj_delete, HEq).
     destruct (msplit (delete (h b) Ψq) _ _ O2 EdelΨq) as (Ψvq & Ψrq & EΨvr & Dvrq & Evq & Erq).
-    exists S0, x, fm, m, U, S, Ψvq, Ψrq, (KΘ ∪ VD), (KE ∪ RP), (mren h Ψout), (gren h Ξ'). split_and!.
+    intros Hcnt. apply hide_in in Hcnt.
+    exists S0, x, fm, m, U, S, Ψvq, Ψrq, (KΘ ∪ VD), (KE ∪ RP), (mren h Ψout), (hforget D' (gren h Ξ')). split_and!.
     - simpl. rewrite EΨq0. by apply lookupΨq.
     - done.
     - exact Dvrq.
@@ -3802,24 +5825,195 @@ Section mclauses.
     - exact O4.
     - simpl. rewrite EΣq0. exact O5.
     - rewrite mproj_mren, EΨout; [|done]. by rewrite O6, Evq.
-    - simpl. rewrite (mproj_hifc_fused h D' (Cp ∖ fchans w, <[i := e1]> M) Ξ' (Cq ∖ fchans (emap h w)));
+    - simpl. rewrite hifc_hforget by (rewrite <-EC1; apply union_subseteq_r).
+      rewrite (mproj_hifc_fused h D' (Cp ∖ fchans w, <[i := e1]> M) Ξ' (Cq ∖ fchans (emap h w)));
         [|simpl; rewrite EΞ'; by destruct Gf|simpl; by destruct Gf as (_ & ? & _)].
       simpl. rewrite EΞ'. fold Σ1. by rewrite EΣ1, Erq.
-    - revert Hcnt. apply cnt_map. intros N [Ho Hnx].
-      assert (fends w ⊆ dom Ξ) as Hwd.
-      { destruct Hnx as (S0' & x' & a & m' & ξ & U' & S' & Ξ1 & _ & _ & Hw & _). intros e0 He0. by eapply holds_dom, Hw. }
-      split; [by apply hsend_out_gren; [apply HkΞ| |]|by apply hnext_gren_osend; [apply HkΞ|]].
+    - apply cnt_of. intros N HN. unfold hidden in Hcnt. rewrite HN in Hcnt. cbn [cnt] in Hcnt.
+      destruct Hcnt as (Ho & Hnx & Hdu & Hts & Hun & Hupr).
+      assert (∀ e, e ∈ fends w → pheld Σ p e) as HPw.
+      { intros e0 He0. rewrite <-Hfw in He0. apply elem_of_union in He0 as [He0|He0]; [left; by apply DvΣ|right; by apply HΘp]. }
+      assert (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → pheld Σ p o) as HPd.
+      { intros o [Ho'|Ho']; [by apply (held_pheld (Cp, M) Ξ)|by right]. }
+      assert (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2 ∧ fle he.2.2.2 N) as Hcap0.
+      { intros o he E. destruct (hk_cap (HokN N HN) o he.2) as (_ & ? & ?); [by rewrite lookup_hview, E|done]. }
+      destruct Hnx as (Ξ0 & (S0' & x' & a' & m' & ξ' & U' & S' & Ξ1 & Ξ2 & E1' & U1' & Hw & HL1 & Hr2 & EΞ'2) & Hg9).
+      cbn [cghost cpost sentc] in Hg9.
+      assert (hnext N Cp (EvOffer i (SSend b w)) Ξ Ξ') as Hnx.
+      { exists Ξ0. split; [by exists S0', x', a', m', ξ', U', S', Ξ1, Ξ2|exact Hg9]. }
+      assert (∀ z, z ∈ dom Ξ' → pheld Σ p z) as HΞ'P.
+      { intros z Hzz. destruct (hghost_dom _ _ _ _ z Hg9 Hzz) as [Hzz'|Hzz']; [clear Hzz; rename Hzz' into Hzz|].
+        2:{ exfalso. revert Hzz'. apply not_elem_of_empty. }
+        rewrite EΞ'2, dom_insert_L in Hzz. apply elem_of_union in Hzz as [->%elem_of_singleton|Hzz]; [by left|].
+        apply dom_filter_subseteq in Hzz. apply elem_of_dom in Hzz as [he' E'].
+        destruct (Ξ1 !! z) as [he1|] eqn:F1.
+        - apply HPd. left. rewrite <-(hlow_dom _ _ _ _ HL1). by eapply elem_of_dom_2.
+        - apply HPd. right. by destruct (proj2 Hr2 z he' E' F1) as (? & _). }
+      assert (∀ z he, Ξ' !! z = Some he → ech z ∉ Cp → ∃ he0, Ξ !! z = Some he0 ∧ he0.2.2.2 = he.2.2.2) as Tk1.
+      { intros z he E Nz. apply (hghost_lookup_out _ _ _ _ _ _ Hg9) in E; [|apply not_elem_of_empty].
+        rewrite EΞ'2 in E. apply lookup_insert_Some in E as [[<- <-]|[_ E]].
+        - rewrite E1'. eexists. split; [reflexivity|]. done.
+        - apply map_lookup_filter_Some in E as [E _]. rewrite (hopen_out N Cp w Ξ1 Ξ2 z Hr2 Nz) in E.
+          destruct (hshD_hlow id {[ech z]} _ _ _ _ HL1 z he E) as (he0 & ? & _ & ?); [by apply elem_of_singleton|].
+          by exists he0. }
+      split_and!.
+      { apply (hsend_out_gren h Cp Cq D i w Ξ Ψout (pheld Σ p)); [exact Zi|intros o Ho'; apply HPd; by left|exact HPw|apply Hfwd|apply HDq|exact Ho]. }
+      { apply (hnext_fosend_open N Cp Cq D D' h i b w Ξ Ξ' (pheld Σ p)); [exact Zi|exact HPd|exact HPw|apply Hd|exact Hchp|apply HDc| | |exact ND| | |exact Hcap0|exact Hnx].
+        * rewrite Eq1. apply union_subseteq_l.
+        * apply HDq.
+        * intros c Hcc. unfold D' in Hcc. by apply elem_of_difference in Hcc as [? _].
+        * intros c Hcc Hnn. apply Lfw'. assert (c ∈ DS) as HDSc.
+          { destruct (decide (c ∈ DS)) as [?|Nc]; [done|]. exfalso. apply Hnn. unfold D'. by apply elem_of_difference. }
+          apply LDS in HDSc as (u & v & Hu & Eu & _). exists u. split; [left; by eapply elem_of_dom_2|done]. }
+      2:{ (* the tickets of a sent held end of q and of its dual *)
+        intros e0 en en' He0 Hed Eo Ep. destruct (gren_lookup_inv _ _ _ _ Eo) as (u & -> & Hu).
+        assert (u ∈ fends w) as Huf by (rewrite <-(proj1 Ho); by eapply elem_of_dom_2).
+        assert (u ∈ dom Ξ) as Hud.
+        { apply (dom_hforget D) in Hed. rewrite gren_dom in Hed by apply HkΞ. apply elem_of_map in Hed as (u' & Eu & Hu').
+          by rewrite (Zi u u' (HPw u Huf) (HPd u' (or_introl Hu')) Eu). }
+        destruct (decide (ech u ∈ Cp)) as [HuC|HuC].
+        * assert (∀ z, edual (h u) = h z → z ∈ dom Ξ' ∨ z ∈ dom Ψout → z = edual u) as Hz0.
+          { intros z Ez Hzz. apply Zi; [destruct Hzz as [Hzz|Hzz]; [by apply HΞ'P|apply HPw; by rewrite <-(proj1 Ho)]| |by rewrite Hd, Ez].
+            right. by rewrite ech_edual. }
+          assert (∃ en'', (hview Ξ' ∪ Ψout) !! edual u = Some en'' ∧ en''.2.2 = en'.2.2) as (en'' & Ep' & Et).
+          { apply lookup_union_Some_raw in Ep as [Ep|[Ep0 Ep]].
+            - rewrite lookup_hview in Ep. destruct (hforget D' (gren h Ξ') !! edual (h u)) as [he|] eqn:Eh; [|done].
+              injection Ep as <-. apply hforget_lookup_Some in Eh as (he0 & Eh & Hcc).
+              destruct (gren_lookup_inv _ _ _ _ Eh) as (z & Ez & Hzz). rewrite (Hz0 z Ez (or_introl (elem_of_dom_2 _ _ _ Hzz))) in Hzz.
+              exists he0.2. split; [apply lookup_union_Some_raw; left; by rewrite lookup_hview, Hzz|].
+              destruct Hcc as [[_ ->]|(_ & _ & ->)]; done.
+            - destruct (gren_lookup_inv _ _ _ _ Ep) as (z & Ez & Hzz). rewrite (Hz0 z Ez (or_intror (elem_of_dom_2 _ _ _ Hzz))) in Hzz.
+              exists en'. split; [|done]. apply lookup_union_Some_raw. right. split; [|done].
+              rewrite lookup_hview. destruct (Ξ' !! edual u) as [he|] eqn:Eh; [|done]. exfalso.
+              apply (hghost_lookup_out _ _ _ _ _ _ Hg9) in Eh.
+              2:{ apply not_elem_of_empty. }
+              rewrite EΞ'2 in Eh. apply lookup_insert_Some in Eh as [[Eb _]|[_ Eh]].
+              + apply Nb. by rewrite Eb, ech_edual.
+              + apply map_lookup_filter_Some in Eh as [_ Hnn']. simpl in Hnn'. apply Hnn'. rewrite <-(proj1 Ho). by eapply elem_of_dom_2. }
+          rewrite <-Et. exact (Hts u en en'' HuC Hud Hu Ep').
+        * assert (ech (h u) ∈ D) as HuD.
+          { rewrite Eq1 in He0. simpl in He0. apply elem_of_union in He0 as [He0|He0]; [|done]. exfalso.
+            apply elem_of_map in He0 as (c & Ec & Hcc). apply HuC. by rewrite (hd_chan u c (held_hd u Hud) Hcc Ec). }
+          assert (u ∈ dom Σ) as HuΣ by (by destruct (held_pheld (Cp, M) Ξ u Hud)).
+          pose proof Hed as Hed'. apply elem_of_dom in Hud as [[tu enu] Eu].
+          assert (holds Ξ i u) as [enu' Eu'].
+          { destruct (Hw u Huf) as [?|[Nd _]]; [done|]. exfalso. apply Nd. by eapply elem_of_dom_2. }
+          rewrite Eu in Eu'. injection Eu' as -> <-.
+          destruct (proj2 Ho u enu Eu Huf) as (Su & au & Eou & _). rewrite Hu in Eou. injection Eou as ->. simpl.
+          destruct (Hpart u HuΣ HuD) as (v & T1 & z & T2 & Ev & Lu0 & Lvv & _ & Nvb).
+          assert (v ∈ dom Σ) as HvΣ by (by eapply elem_of_dom_2).
+          assert (ech v ∉ Cp) as HvC by (by apply HΣC).
+          apply lookup_mproj_Some in Lvv as [fv Lvv]. apply lookup_hifc_Some in Lvv as [_ [tv Lvv]].
+          assert (v ∈ dom Ξ) as Hvd by (by eapply elem_of_dom_2).
+          assert (¬ idle enu.1.1) as Hlu.
+          { apply elem_of_dom in Hed' as [he Eh]. apply hforget_lookup_Some in Eh as (he0 & Eh & [[ND0 _]|(_ & Hnn' & _)]); [done|].
+            rewrite (gren_lookup h Ξ u _ HkΞ Eu) in Eh. by injection Eh as <-. }
+          pose proof (HzN N HN u v _ _ HuD Ev Eu Lvv) as Pr. simpl in Pr.
+          destruct Pr as [[Tq _]|[Iq _]]; [|done]. simpl in Tq.
+          assert (en'.2.2 = fv.2) as ->; [|exact Tq].
+          rewrite <-Ev in Ep. apply lookup_union_Some_raw in Ep as [Ep|[Ep0 Ep]].
+          -- rewrite lookup_hview in Ep. destruct (hforget D' (gren h Ξ') !! h v) as [he|] eqn:Eh; [|done]. injection Ep as <-.
+             apply hforget_lookup_Some in Eh as (he0 & Eh & Hcc).
+             destruct (gren_lookup_inv _ _ _ _ Eh) as (z' & Ez & Hzz).
+             assert (z' = v) as -> by (apply Zi; [apply HΞ'P; by eapply elem_of_dom_2|left; exact HvΣ|done]).
+             destruct (Tk1 v he0 Hzz HvC) as (he1 & E1v & Et1). rewrite Lvv in E1v. injection E1v as <-.
+             destruct Hcc as [[_ ->]|(_ & _ & ->)]; simpl in *; done.
+          -- destruct (gren_lookup_inv _ _ _ _ Ep) as (z' & Ez & Hzz).
+             assert (z' = v) as -> by (apply Zi; [apply HPw; rewrite <-(proj1 Ho); by eapply elem_of_dom_2|left; exact HvΣ|done]).
+             assert (v ∈ fends w) as Hvf by (rewrite <-(proj1 Ho); by eapply elem_of_dom_2).
+             assert (holds Ξ i v) as [env Ev'] by (destruct (Hw v Hvf) as [?|[Nd _]]; [done|exfalso; by apply Nd]).
+             rewrite Lvv in Ev'. injection Ev' as -> <-.
+             destruct (proj2 Ho v _ Lvv Hvf) as (Sv & av & Eov & _). rewrite Hzz in Eov. by injection Eov as ->. }
+      2:{ (* credits and tickets of a sent end q does not hold *)
+        intros e0 en He0 Hn0 Eo. destruct (gren_lookup_inv _ _ _ _ Eo) as (u & -> & Hu).
+        assert (u ∈ fends w) as Huf by (rewrite <-(proj1 Ho); by eapply elem_of_dom_2).
+        destruct (Hw u Huf) as [[enu Eu]|[Nd Hc0]].
+        - destruct (proj2 Ho u enu Eu Huf) as (Su & au & Eou & _ & Hau). rewrite Hu in Eou. injection Eou as ->. simpl.
+          destruct (hk_cap (HokN N HN) u enu) as (_ & Cc1 & Cc2); [by rewrite lookup_hview, Eu|].
+          split; [|done]. destruct Hau as [[_ ?]|Hau]; [done|]. eapply fle_trans; [apply flt_fle, Hau|done].
+        - by apply (Hun u en Hc0 Nd Hu). }
+      2:{ (* the two ends of a channel, both sent and not held by q *)
+        intros e0 en en' He0 Hn0 Eo Eo'. destruct (gren_lookup_inv _ _ _ _ Eo) as (u & -> & Hu).
+        destruct (gren_lookup_inv _ _ _ _ Eo') as (v & Ev & Hv).
+        assert (u ∈ fends w) as Huf by (rewrite <-(proj1 Ho); by eapply elem_of_dom_2).
+        assert (v ∈ fends w) as Hvf by (rewrite <-(proj1 Ho); by eapply elem_of_dom_2).
+        destruct (Hw u Huf) as [[enu Eu]|[Nd Hc0]].
+        - assert (ech (h u) ∈ D ∧ idle enu.1.1) as [HuD Hiu].
+          { apply not_elem_of_dom, hforget_lookup_None in Hn0 as [Hn0|(he & E & HK & Hi0)].
+            - by rewrite (gren_lookup h Ξ u _ HkΞ Eu) in Hn0.
+            - rewrite (gren_lookup h Ξ u _ HkΞ Eu) in E. by injection E as <-. }
+          assert (ech u ∉ Cp) as NuC by (intros A; by apply (notD u A)).
+          destruct (proj2 Ho u enu Eu Huf) as (Su & au & Eou & HSu & _). rewrite Hu in Eou. injection Eou as ->.
+          destruct (Hw v Hvf) as [[env Ev']|[Ndv Hcv]].
+          2:{ exfalso. apply (notD v Hcv). by rewrite <-Ev, ech_edual. }
+          assert (ech v ∉ Cp) as NvC by (intros A; apply (notD v A); by rewrite <-Ev, ech_edual).
+          destruct (proj2 Ho v env Ev' Hvf) as (Sv & av & Eov & HSv & _). rewrite Hv in Eov. injection Eov as ->.
+          right. simpl. rewrite (HSu NuC), (HSv NvC). split; [done|].
+          destruct (HzN N HN u v _ _ HuD (eq_sym Ev) Eu Ev') as [[_ Hs2]|[_ I2]]; [|done]. simpl in Hs2.
+          rewrite <-(idle_ssub _ _ Hs2). by rewrite idle_dual_f.
+        - assert (v = edual u) as ->.
+          { apply Zi; [by apply HPw|right; by rewrite ech_edual|]. by rewrite Hd, Ev. }
+          assert (edual u ∉ dom Ξ) as Ndu.
+          { intros A. apply Nd. rewrite <-(edual_edual u). apply (hk_restr (HokN N HN) (edual u)); [by rewrite ech_edual|done]. }
+          by apply (Hupr u en en' Hc0 Nd Hu Hv). }
+      (* the ⊑-duality of the extruded ends and their staying duals *)
+      assert (∀ u k v, ech u ∈ Cp → KE !! k = Some v → k = h (edual u) → Σe !! edual u = Some v) as GE.
+      { intros u k v Hup E ->. apply LKE in E as (u' & Eu' & Hu').
+        assert (u' = edual u) as -> by (apply Zi; [right; apply HΣep; by eapply elem_of_dom_2|right; by rewrite ech_edual|done]).
+        done. }
+      assert (∀ u k v, ech u ∈ Cp → KΘ !! k = Some v → k = h (edual u) → Θe !! edual u = Some v) as GΘ.
+      { intros u k v Hup E ->. apply LKΘ in E as (u' & Eu' & Hu').
+        assert (u' = edual u) as -> by (apply Zi; [right; apply HΘp; by eapply elem_of_dom_2|right; by rewrite ech_edual|done]).
+        done. }
+      intros e0 S1 y1 S2 y2 E1 E2. apply lookup_union_Some_raw in E1 as [E1|[E1n E1]].
+      + apply LKΘ in E1 as (u & -> & Hu).
+        assert (ech u ∈ Cp) as Hup by (apply HΘp; by eapply elem_of_dom_2).
+        assert (ech (edual (h u)) ∉ D) as NDu by (rewrite ech_edual; by apply notD).
+        rewrite <-Hd in E2, NDu. apply (Hdu u S1 y1 S2 y2 Hu).
+        apply lookup_union_Some_raw in E2 as [E2|[E2n E2]].
+        * apply lookup_union_Some_raw in E2 as [E2|[_ E2]].
+          -- apply lookup_union_Some_l. by apply (GE u _ _ Hup E2).
+          -- exfalso. apply NDu, CR. by eapply elem_of_dom_2.
+        * apply lookup_union_Some_raw in E2 as [E2|[_ E2]].
+          -- apply lookup_union_Some_raw. right. split; [|by apply (GΘ u _ _ Hup E2)].
+             destruct (Σe !! edual u) as [v|] eqn:Ev; [|done]. exfalso.
+             apply lookup_union_None in E2n as [E2n _]. assert (KE !! h (edual u) = Some v) as A by (apply LKE; eauto). by rewrite E2n in A.
+          -- exfalso. apply NDu, CV. by eapply elem_of_dom_2.
+      + apply LVD in E1 as ((u & -> & Hu) & HD).
+        destruct (Lv u _ Hu) as [Lu Nub].
+        destruct (Hpart u (elem_of_dom_2 _ _ _ Lu) HD) as (v & T1 & z & T2 & Ev & Lu' & Lv' & _ & Nvb).
+        rewrite Lu in Lu'. injection Lu' as <- <-. rewrite <-Ev in E2.
+        assert (Σ !! v = Some (S2, y2)) as LvS.
+        { assert (ech (h v) ∈ D) as HDv by (by rewrite Ev, ech_edual).
+          assert (∀ k (X : senv), ech k ∈ (set_map (gch h) Cp : gset chan) → ech k ∈ D → False) as Ncd.
+          { intros k X A B. by apply (CDC (ech k)). }
+          apply lookup_union_Some_raw in E2 as [E2|[_ E2]].
+          - apply lookup_union_Some_raw in E2 as [E2|[_ E2]].
+            + exfalso. apply (Ncd (h v) ∅); [apply CE; by eapply elem_of_dom_2|done].
+            + apply LRP in E2 as ((t & Et & Ht) & _). apply Lr in Ht as [Ht _].
+              replace v with t; [done|]. apply Zi; [left; by eapply elem_of_dom_2|left; by eapply elem_of_dom_2|done].
+          - apply lookup_union_Some_raw in E2 as [E2|[_ E2]].
+            + exfalso. apply (Ncd (h v) ∅); [apply CΘ; by eapply elem_of_dom_2|done].
+            + apply LVD in E2 as ((t & Et & Ht) & _). apply Lv in Ht as [Ht _].
+              replace v with t; [done|]. apply Zi; [left; by eapply elem_of_dom_2|left; by eapply elem_of_dom_2|done]. }
+        apply lookup_mproj_Some in Lu as [fu Lu]. apply lookup_hifc_Some in Lu as [_ [tu Lu]].
+        apply lookup_mproj_Some in LvS as [fv LvS]. apply lookup_hifc_Some in LvS as [_ [tv LvS]].
+        destruct (HzN N HN u v _ _ HD Ev Lu LvS) as [[_ Hs0]|[I1 I2]]; [exact Hs0|]. simpl in I1, I2.
+        apply ssub_idle; [by apply idle_dual_f|done].
     - destruct AV as [A0 A1]. split.
       + intros Hz0. apply Vm_rename; [done|by apply A0].
       + intros Hz0 j Hj Hj'. apply Vm_rename; [done|by apply A1].
     - eapply (at_cost_transfer κ cm n Xs Xt _ _ Ξ' _ _ _ h D'); [done|done| | | |apply hcrel_refl|exact AP].
       + simpl. rewrite EΞ'. exact Fs1.
       + simpl. rewrite EΞ'. exact Gf.
-      + apply hfz_of. intros N HN. rewrite HN in Hcnt. destruct Hcnt as [_ Hnx].
-        destruct Hnx as (? & ? & ? & ? & ? & ? & ? & Ξ1 & _ & _ & _ & HL1 & ->).
+      + apply hfz_of. intros N HN. unfold hidden in Hcnt. rewrite HN in Hcnt. destruct Hcnt as (_ & Hnx & _).
+        destruct Hnx as (Ξ0 & (? & ? & ? & ? & ? & ? & ? & Ξ1 & Ξ2 & _ & _ & _ & HL1 & Hr2 & ->) & Hg9).
+        cbn [cghost cpost sentc] in Hg9.
         apply (hdpairs_monoD N h D); [unfold D'; set_solver|].
         apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)].
-        apply hshD_insert; [done|]. apply hshD_filter, (hshD_hlow _ _ _ _ _ _ HL1).
+        refine (hshD_hghost h D N ∅ Ξ _ Ξ' _ _ Hg9); [intros o9 Ho9; exfalso; revert Ho9; apply not_elem_of_empty|].
+        apply hshD_insert; [done|]. apply hshD_filter. eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HL1)|].
+        apply (hshD_hopen h D N Cp w); [intros o HD Hp; by apply (notD o Hp)|exact Hr2].
   Qed.
   Local Lemma fuse_ok_sub (Σ2 : senv) (C2 : gset chan) E2 (D' : gset chan) : dom Σ2 ⊆ dom Σ → C2 ⊆ Cp → D' ⊆ D →
     (∀ o1 o2, pheld Σ2 (C2, E2) o1 → pheld Σ2 (C2, E2) o2 → ech (h o1) ∈ D → h o2 = edual (h o1) →
@@ -3859,7 +6053,7 @@ Section mclauses.
     tstep e (LSess (SClose b)) e1 → tstep g (LSess (SClose b')) g1 →
     crel R e1 e1' → crel R g1 g1' → b ∈ dom Σ → b' ∈ dom Σ → ech (h b) ∈ D → h b' = edual (h b) →
     ∃ Ξq', htau cm (EvSync i j (SClose (h b))) (Cq, M') (Cq ∖ {[ech (h b)]}, <[j := g1']> (<[i := e1']> M'))
-        (gren h Ξ) Ξq' ∧
+        Ξq Ξq' ∧
       ∀ jj, ole (oadd jj (c_give κ + c_take κ)) n →
         Pm κ cm jj W1 Ξq' T (Cq ∖ {[ech (h b)]}, <[j := g1']> (<[i := e1']> M')).
   Proof.
@@ -3931,6 +6125,7 @@ Section mclauses.
         * simpl. rewrite EΨ2. exact Gf.
         * apply hfz_of. intros N HN. by rewrite Hcm in HN.
         * rewrite Hcm. simpl. rewrite mproj_hifc_hlift by (pose proof HCq as X; set_solver).
+          rewrite hifc_hforget by (destruct Gf as (_ & E & _); simpl in E; rewrite E; apply union_subseteq_r).
           rewrite (mproj_hifc_fused h D' (Cp, <[j := g1]> (<[i := e1]> M)) Ξ2 (Cq ∖ {[ech (h b)]}));
             [|simpl; rewrite EΨ2; by destruct Gf|simpl; by destruct Gf as (_ & ? & _)].
           simpl. rewrite EΨ2. apply senv_eqv_of_eq.
@@ -3946,9 +6141,9 @@ Section mclauses.
             split; [exists u; split; [done|unfold Σ2; by rewrite !lookup_delete_ne]|]. unfold D'. rewrite elem_of_difference, elem_of_singleton. tauto.
     - assert (istep (Cp, M) (EvOffer j (SClose b')) (Cp ∖ ∅, <[j := g1]> M)) as St1j.
       { eapply p_act_session; [done|done|]. simpl. set_solver. }
-      destruct (H4 _ _ _ St1j) as (? & ? & ? & Ξj & _ & _ & _ & Hcnj & _).
+      destruct (H4 _ _ _ St1j) as (S0j & xj & fmj & Ξj & Lbj & U0j & _ & Hcnj & _).
       rewrite HN in Hcn1, Hcnj. cbn [cnt] in Hcn1, Hcnj.
-      destruct Hcn1 as (Ξa & Hhb & HLa & EΞ1a). destruct Hcnj as (Ξw & Hhb' & HLw & _).
+      destruct Hcn1 as (? & (Ξa & Hhb & HLa & ->) & EΞ1a%hghost_empty). destruct Hcnj as (? & (Ξw & Hhb' & HLw & _) & _).
       assert (hpay j {[b']} Ξa) as Hpa.
       { apply (hpay_hlow_other i j {[b']} {[b]} Ξ Ξa); [done|exact (hpay_of_hlow _ _ _ _ HLw)|exact HLa]. }
       assert (kinj h Ξa) as Ka by (apply (kinj_mono h Ξ); [by rewrite (hlow_dom _ _ _ _ HLa)|apply HkΞ]).
@@ -3959,32 +6154,42 @@ Section mclauses.
       { unfold Ξ2f. rewrite EΞ1a, hlmax_delete. apply delete_delete. }
       assert (mproj (hifc Cp Ξ2f) = Σ2) as EΨ2f.
       { unfold Ξ2f, Σ2. rewrite mproj_hifc_delete. f_equal. rewrite <-EΣ1. apply mproj_hifc_hfst_eq. apply hfst_hlmax. }
-      exists (gren h Ξ2f). split.
-      + rewrite HN. simpl. exists (gren h Ξa), (gren h (hlmax j {[b']} Ξa)). split_and!.
-        * by apply holds_gren; [apply HkΞ|].
-        * rewrite <-Ebb. by apply holds_gren; [apply HkΞ|].
-        * replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
-          apply hlow_gren; [apply HkΞ| |done]. apply holds_dom in Hhb. set_solver.
-        * rewrite <-Ebb. replace ({[h b']} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
-          apply hlow_gren; [done|set_solver|by apply hlmax_hlow].
+      assert (∀ u S0u xu fmu, hifc Cp Ξ !! u = Some ((S0u, xu), fmu) → unfoldS S0u = SEnd → holds Ξ i u ∨ holds Ξ j u →
+        h u ∈ dom Ξq) as Hlv.
+      { intros u S0u xu fmu Lu Uu Hu. apply lookup_hifc_Some in Lu as [_ [tu Lu]]. apply elem_of_dom.
+        pose proof (gren_lookup h Ξ u _ HkΞ Lu) as G. destruct (decide (ech (h u) ∈ D)).
+        - eexists. apply hforget_lookup_Some. eexists. split; [exact G|]. right. split_and!; [done| |done].
+          simpl. by apply (idle_unfold_ne _ _ Uu).
+        - eexists. rewrite hforget_lookup_ifc by done. exact G. }
+      exists (hforget D' (gren h Ξ2f)). split.
+      + rewrite HN. simpl. exists (hforget D' (gren h Ξ2f)). split; [|apply hghost_refl].
+        exists (hforget D (gren h Ξa)), (hforget D (gren h (hlmax j {[b']} Ξa))). split_and!.
+        * apply holds_hforget_r; [by apply holds_gren; [apply HkΞ|]|]. by apply (Hlv b S0 x fm); [| |left].
+        * rewrite <-Ebb. apply holds_hforget_r; [by apply holds_gren; [apply HkΞ|]|]. by apply (Hlv b' S0j xj fmj); [| |right].
+        * apply hlow_hforget.
+          replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
+          apply hlow_grenX; [apply HkΞ| |done]. apply kinjX_sub; [apply HkΞ|]. apply holds_dom in Hhb. clear -Hhb. set_solver.
+        * apply hlow_hforget.
+          rewrite <-Ebb. replace ({[h b']} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
+          apply hlow_grenX; [done| |by apply hlmax_hlow]. apply kinjX_sub; [done|]. clear -Hb'a. set_solver.
         * assert (kinj h (hlmax j {[b']} Ξa)) as Kx.
           { apply (kinj_mono h Ξa); [unfold hlmax; by rewrite dom_imap_some|done]. }
           assert (b' ∈ dom (hlmax j {[b']} Ξa)) as Hb'x by (unfold hlmax; by rewrite dom_imap_some).
           rewrite EΞ2f, gren_delete; [|apply (kinj_mono h (hlmax j {[b']} Ξa)); [rewrite dom_delete_L; set_solver|done]|].
           2:{ rewrite dom_delete_L. apply elem_of_difference. split; [unfold hlmax; by rewrite dom_imap_some|set_solver]. }
-          rewrite gren_delete by done. by rewrite Ebb.
+          rewrite gren_delete by done. rewrite Ebb. unfold D'. by rewrite !hforget_delete, hforget_minus_del.
       + intros jj Hjj. destruct (lvl_split jj Hjj) as (L1 & L2 & L3 & L4 & L5).
         pose proof (lvl_cost Xs n _ _ _ _ _ _ HXP A1 L1) as P1.
         destruct (Pm_clauses κ cm _ _ _ _ _ L2 P1 W1 (wext_refl W1)) as (_ & _ & Hk1 & _ & _ & _ & H4' & _).
         destruct (H4' _ _ _ St2) as (S0' & x' & fm' & Ξ2 & Lb' & U0' & EΞ2 & Hcn2 & A2).
-        rewrite HN in Hk1, Hcn2. cbn [cnt] in Hk1, Hcn2. destruct Hcn2 as (Ξb & _ & HLb & EΞ2b).
+        rewrite HN in Hk1, Hcn2. cbn [cnt] in Hk1, Hcn2. destruct Hcn2 as (? & (Ξb & _ & HLb & ->) & EΞ2b%hghost_empty).
         pose proof (lvl_cost (Pm κ cm (oadd jj (c_take κ))) _ _ _ _ _ _ _ (λ _ _ _ _ H, H) A2 L3) as P2.
         simpl in P2. rewrite !difference_empty_L in P2.
         assert (Pm κ cm jj W1 Ξ2f T (Cp, <[j := g1]> (<[i := e1]> M))) as P2'.
         { rewrite HN in P2 |- *. apply (Pm_cup κ N jj W1 Ξ2); [|exact P2]. rewrite EΞ2b. apply hcup_delete.
           apply (hlmax_max j {[b']} Ξ1 Ξb); [|exact HLb].
           intros o he E. destruct (hk_cap Hk1 o he.2) as (C1 & C2 & _); [unfold hview; by rewrite lookup_fmap, E|done]. }
-        apply (HL jj L5 W1 Ξ2f T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D' (gren h Ξ2f) P2').
+        apply (HL jj L5 W1 Ξ2f T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D' (hforget D' (gren h Ξ2f)) P2').
         * simpl. rewrite EΨ2f. exact Fs2.
         * simpl. rewrite EΨ2f. exact Gf.
         * apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-.
@@ -3998,7 +6203,7 @@ Section mclauses.
   (** The two ends of a channel of D move on together. *)
   (** The two new entries of a fused pair make a pair. *)
   Local Lemma hdpairs_insert_pair N (X : held) b b' eb eb' : kinj h X → b ∈ dom X → b' ∈ dom X →
-    h b' = edual (h b) → hdpairs N h D X → mpair N eb.2 eb'.2 → hdpairs N h D (<[b := eb]> (<[b' := eb']> X)).
+    h b' = edual (h b) → hdpairs N h D X → mpairi N eb.2 eb'.2 → hdpairs N h D (<[b := eb]> (<[b' := eb']> X)).
   Proof.
     intros Hk Hb Hb' Ebb H Hp o o' he he' HD Eo F1 F2.
     assert (b ≠ b') as Nbb by (intros <-; apply (edual_ne (h b)); by rewrite <-Ebb).
@@ -4013,7 +6218,7 @@ Section mclauses.
     - rewrite lookup_insert_ne in F1 by (by apply not_eq_sym). destruct (decide (o = b')) as [->|N2].
       + rewrite lookup_insert_eq in F1. injection F1 as <-.
         assert (o' = b) as -> by (apply Hi; [done|done|by rewrite Eo, Ebb, edual_edual]).
-        rewrite lookup_insert_eq in F2. injection F2 as <-. by apply mpair_sym.
+        rewrite lookup_insert_eq in F2. injection F2 as <-. by apply mpairi_sym.
       + rewrite lookup_insert_ne in F1 by (by apply not_eq_sym).
         assert (o' ≠ b) as N3.
         { intros ->. apply N2. apply Hi; [done|done|]. rewrite Ebb, Eo. by rewrite edual_edual. }
@@ -4075,7 +6280,7 @@ Section mclauses.
     i ≠ j → M !! i = Some e → M !! j = Some g →
     tstep e (LSess (SSel b k)) e1 → tstep g (LSess (SBra b' k)) g1 →
     crel R e1 e1' → crel R g1 g1' → b ∈ dom Σ → b' ∈ dom Σ → ech (h b) ∈ D → h b' = edual (h b) →
-    ∃ Ξq', htau cm (EvSync i j (SSel (h b) k)) (Cq, M') (Cq, <[j := g1']> (<[i := e1']> M')) (gren h Ξ) Ξq' ∧
+    ∃ Ξq', htau cm (EvSync i j (SSel (h b) k)) (Cq, M') (Cq, <[j := g1']> (<[i := e1']> M')) Ξq Ξq' ∧
       ∀ jj, ole (oadd jj (c_give κ + c_take κ)) n →
         Pm κ cm jj W1 Ξq' T (Cq, <[j := g1']> (<[i := e1']> M')).
   Proof.
@@ -4131,12 +6336,13 @@ Section mclauses.
         * simpl. rewrite E2. exact G.
         * apply hfz_of. intros N HN. by rewrite Hcm in HN.
         * rewrite Hcm. simpl. rewrite mproj_hifc_hlift by apply HCq.
+          rewrite hifc_hforget by apply HDq.
           rewrite (mproj_hifc_fused h D (Cp, <[j := g1]> (<[i := e1]> M)) Ξ2 Cq);
             [|simpl; rewrite E2; by destruct G|simpl; by destruct G as (_ & ? & _)].
           simpl. rewrite E2, EΣ. apply senv_eqv_refl.
     - rewrite HN in Hcn1, Hcnj. cbn [cnt] in Hcn1, Hcnj.
-      destruct Hcn1 as (S0i & xi & ai & mi & S1i & S2i & Ξa & Ebi & Ui & HLa & EΞ1a).
-      destruct Hcnj as (S0j & xj & aj & mj & S1j & S2j & Ξw & Ebj & Uj & HLw & _).
+      destruct Hcn1 as (? & (S0i & xi & ai & mi & S1i & S2i & Ξa & Ebi & Ui & HLa & ->) & EΞ1a%hghost_empty).
+      destruct Hcnj as (? & (S0j & xj & aj & mj & S1j & S2j & Ξw & Ebj & Uj & HLw & _) & _).
       assert (S0i = S0 ∧ xi = x) as [-> ->].
       { apply lookup_hifc_Some in LbΨ as [_ [t L]]. rewrite Ebi in L. by injection L as -> -> -> _. }
       rewrite U0 in Ui. injection Ui as <- <-.
@@ -4161,30 +6367,56 @@ Section mclauses.
           + rewrite decide_False by done. rewrite lookup_insert_eq, lookup_hfst, lookup_insert_eq. done.
           + rewrite lookup_insert_ne by (by apply not_eq_sym). rewrite lookup_hfst, lookup_insert_ne by (by apply not_eq_sym).
             rewrite <-lookup_hfst, hfst_hlmax, lookup_mproj_hifc. done. }
-      exists (gren h Ξ2f). split.
-      + rewrite HN. simpl. assert (kinj h (hlmax j {[b']} Ξa)) as Kx.
-        { apply (kinj_mono h Ξa); [unfold hlmax; by rewrite dom_imap_some|done]. }
-        exists S0, x, ai, mi, S1, S2, S0', (x‾), aj, mj, S1', S2', (gren h Ξa), (gren h (hlmax j {[b']} Ξa)). split_and!.
-        * by apply gren_lookup; [apply HkΞ|].
-        * done.
-        * rewrite <-Ebb. by apply gren_lookup; [apply HkΞ|].
-        * done.
-        * replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
-          apply hlow_gren; [apply HkΞ| |done]. intros u ->%elem_of_singleton. by eapply elem_of_dom_2.
-        * rewrite <-Ebb. replace ({[h b']} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
-          apply hlow_gren; [done| |by apply hlmax_hlow]. intros u ->%elem_of_singleton. by eapply elem_of_dom_2.
-        * rewrite EΞ2f. rewrite gren_insert; [|].
-          -- rewrite gren_insert; [by rewrite Ebb|].
-             apply (kinj_mono h Ξa); [|done]. rewrite dom_insert_L. unfold hlmax. rewrite dom_imap_some.
-             apply elem_of_dom_2 in Eaj. intros u [->%elem_of_singleton|Hu]%elem_of_union; done.
-          -- apply (kinj_mono h Ξa); [|done]. rewrite !dom_insert_L. unfold hlmax. rewrite dom_imap_some.
-             apply elem_of_dom_2 in Eaj, Ebi. rewrite <-(hlow_dom _ _ _ _ HLa) in Ebi. intros u Hu. rewrite !elem_of_union, !elem_of_singleton in Hu. destruct Hu as [->|[->|Hu]]; done.
+      assert (mpair N ((S0, x), (ai, mi)) ((S0', x‾), (aj, mj))) as Pbb.
+      { apply mpairi_live; [exact (HzN N HN b b' _ _ HD Ebb Ebi Ebj)|]. simpl. by apply (idle_unfold_ne _ _ U0). }
+      pose proof (mpair_choice N S0 x ai mi S1 S2 S0' (x‾) aj mj S1' S2' k (sel_pt x k) (bra_pt (x‾) k) Pbb U0 U0') as Pbb'.
+      pose proof (mpair_idle N _ _ Pbb') as Iee. simpl in Iee.
+      assert (¬ idle S0) as HlS0 by (by apply (idle_unfold_ne _ _ U0)).
+      assert (¬ idle S0') as HlS0'.
+      { rewrite <-(mpair_idle N _ _ Pbb). done. }
+      assert (kinj h (hlmax j {[b']} Ξa)) as Kx.
+      { apply (kinj_mono h Ξa); [unfold hlmax; by rewrite dom_imap_some|done]. }
+      assert (gren h Ξ2f = <[h b := eb]> (<[edual (h b) := eb']> (gren h (hlmax j {[b']} Ξa)))) as EG2.
+      { rewrite EΞ2f. rewrite gren_insert; [|].
+        -- rewrite gren_insert; [by rewrite Ebb|].
+           apply (kinj_mono h Ξa); [|done]. rewrite dom_insert_L. unfold hlmax. rewrite dom_imap_some.
+           apply elem_of_dom_2 in Eaj. intros u [->%elem_of_singleton|Hu]%elem_of_union; done.
+        -- apply (kinj_mono h Ξa); [|done]. rewrite !dom_insert_L. unfold hlmax. rewrite dom_imap_some.
+           apply elem_of_dom_2 in Eaj, Ebi. rewrite <-(hlow_dom _ _ _ _ HLa) in Ebi. intros u Hu. rewrite !elem_of_union, !elem_of_singleton in Hu. destruct Hu as [->|[->|Hu]]; done. }
+      set (Ξqb := hforget D (gren h (hlmax j {[b']} Ξa))).
+      set (Y := <[h b := (i, ((sres, sel_pt x k), (mi, mi)))]> (<[edual (h b) := (j, ((sres, bra_pt (x‾) k), (mj, mj)))]> Ξqb)).
+      assert (Relation.hrel Cq Y (hforget D (gren h Ξ2f))) as HrY.
+      { rewrite EG2. unfold eb, eb'. destruct (decide (idle (bsel k S1 S2))) as [Hi|Hi].
+        - exists {[ech (h b)]}. split; [apply elem_of_subseteq_singleton, HDq, HD|].
+          rewrite hforget_insert_idle by done. rewrite hforget_insert_idle by (first [by rewrite ech_edual|by apply Iee]).
+          fold Ξqb. apply map_eq. intros o. rewrite map_lookup_filter. unfold Y.
+          destruct (decide (o = h b)) as [->|N1]; [rewrite lookup_delete_eq, lookup_insert_eq; simpl; by rewrite option_guard_False by set_solver|].
+          rewrite lookup_delete_ne, lookup_insert_ne by done.
+          destruct (decide (o = edual (h b))) as [->|N2]; [rewrite lookup_delete_eq, lookup_insert_eq; simpl; rewrite option_guard_False; [done|rewrite ech_edual; set_solver]|].
+          rewrite lookup_delete_ne, lookup_insert_ne by done. destruct (Ξqb !! o); simpl; [|done].
+          rewrite option_guard_True; [done|]. simpl. rewrite not_elem_of_singleton. intros E. symmetry in E.
+          apply ech_eq in E as [E|E]; [by apply N1|by apply N2].
+        - rewrite hforget_insert_live by done. rewrite hforget_insert_live by (first [by rewrite ech_edual|by rewrite <-Iee]).
+          apply hrel_refl. }
+      exists (hforget D (gren h Ξ2f)). split.
+      + rewrite HN. simpl. exists Y. split; [|exists Y; split; [apply hacq_refl|exact HrY]].
+        exists sres, x, ai, mi, sres, (x‾), aj, mj, (hforget D (gren h Ξa)), Ξqb. split_and!.
+        * apply hforget_lookup_Some. eexists. split; [by apply gren_lookup; [apply HkΞ|]|]. right. by split_and!.
+        * rewrite <-Ebb. apply hforget_lookup_Some. eexists. split; [by apply gren_lookup; [apply HkΞ|]|].
+          right. split_and!; [by rewrite Ebb, ech_edual|done|done].
+        * apply hlow_hforget.
+          replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
+          apply hlow_grenX; [apply HkΞ| |done]. apply kinjX_sub; [apply HkΞ|]. intros u ->%elem_of_singleton. by eapply elem_of_dom_2.
+        * apply hlow_hforget. rewrite <-Ebb.
+          replace ({[h b']} : gset cend) with (set_map h ({[b']} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
+          apply hlow_grenX; [done| |by apply hlmax_hlow]. apply kinjX_sub; [done|]. intros u ->%elem_of_singleton. by eapply elem_of_dom_2.
+        * reflexivity.
       + intros jj Hjj. destruct (lvl_split jj Hjj) as (L1 & L2 & L3 & L4 & L5).
         pose proof (lvl_cost Xs n _ _ _ _ _ _ HXP A1 L1) as P1.
         destruct (Pm_clauses κ cm _ _ _ _ _ L2 P1 W1 (wext_refl W1)) as (_ & _ & Hk1 & _ & _ & _ & _ & _ & H6' & _).
         destruct (H6' _ _ _ _ St2) as (S0'' & x'' & fm'' & S1''' & S2''' & Ξ2 & LbΨ' & U2 & EΞ2 & Hcn2 & A2).
         rewrite HN in Hk1, Hcn2. cbn [cnt] in Hk1, Hcn2.
-        destruct Hcn2 as (S0b & xb & ab & mb & S1b & S2b & Ξb & Ebb' & Ub & HLb & EΞ2b).
+        destruct Hcn2 as (? & (S0b & xb & ab & mb & S1b & S2b & Ξb & Ebb' & Ub & HLb & ->) & EΞ2b%hghost_empty).
         assert (Ξ1 !! b' = Some (j, ((S0', (x‾)), (aj, mj)))) as E1j by (rewrite EΞ1a, lookup_insert_ne by done; exact Eaj).
         rewrite E1j in Ebb'. injection Ebb' as <- <- <- <-. rewrite U0' in Ub. injection Ub as <- <-.
         pose proof (lvl_cost (Pm κ cm (oadd jj (c_take κ))) _ _ _ _ _ _ _ (λ _ _ _ _ H, H) A2 L4) as P2.
@@ -4193,7 +6425,7 @@ Section mclauses.
         { rewrite HN in P2 |- *. apply (Pm_cup κ N jj W1 Ξ2); [|exact P2]. rewrite EΞ2b. apply hcup_insert.
           apply (hlmax_max j {[b']} Ξ1 Ξb); [|exact HLb].
           intros o he E. destruct (hk_cap Hk1 o he.2) as (C1 & C2 & _); [unfold hview; by rewrite lookup_fmap, E|done]. }
-        apply (HL jj L5 W1 Ξ2f T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D (gren h Ξ2f) P2').
+        apply (HL jj L5 W1 Ξ2f T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D (hforget D (gren h Ξ2f)) P2').
         * simpl. rewrite EΨ2f. exact F.
         * simpl. rewrite EΨ2f. exact G.
         * apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-.
@@ -4204,8 +6436,7 @@ Section mclauses.
           -- done.
           -- apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)].
              eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HLa)|apply hshD_hlmax].
-          -- unfold eb, eb'. simpl. apply (mpair_choice N S0 x ai mi S1 S2 S0' (x‾) aj mj S1' S2'); [|done|done].
-             exact (HzN N HN b b' _ _ HD Ebb Ebi Ebj).
+          -- left. exact Pbb'.
         * apply hcrel_refl.
   Qed.
   Local Lemma self_msg i j b b' w e e1 e1' g g1 g1' : cm = None →
@@ -4419,6 +6650,7 @@ Section mclauses.
       + simpl. rewrite mproj_hifc_hlift by done. unfold Σ2. rewrite pt_dual_shift. exact G.
       + apply hfz_of. intros N HN. by rewrite Hcm in HN.
       + rewrite Hcm. simpl. rewrite mproj_hifc_hlift by apply HCq.
+        rewrite hifc_hforget by apply HDq.
         rewrite (mproj_hifc_fused h D (Cp, <[j := g1]> (<[i := e1]> M)) (hlift Σ2) Cq);
           [|simpl; rewrite mproj_hifc_hlift by done; unfold Σ2; rewrite pt_dual_shift; by destruct G|simpl; by destruct G as (_ & ? & _)].
         simpl. rewrite mproj_hifc_hlift by done. unfold Σ2. rewrite pt_dual_shift. rewrite EΣq. apply senv_eqv_refl.
@@ -4435,7 +6667,7 @@ Section mclauses.
     i ≠ j → M !! i = Some e → M !! j = Some g →
     tstep e (LSess (SSend b w)) e1 → tstep g (LSess (SRecv b' w)) g1 → crel R w w' →
     crel R e1 e1' → crel R g1 g1' → b ∈ dom Σ → b' ∈ dom Σ → ech (h b) ∈ D → h b' = edual (h b) →
-    ∃ Ξq', hnext NN (EvSync i j (SSend (h b) w')) (gren h Ξ) Ξq' ∧
+    ∃ Ξq', hnext NN Cq (EvSync i j (SSend (h b) w')) Ξq Ξq' ∧
       ∀ jj, ole (oadd jj (c_give κ + c_take κ)) n →
         Pm κ cm jj W1 Ξq' T (Cq, <[j := g1']> (<[i := e1']> M')).
   Proof.
@@ -4462,10 +6694,11 @@ Section mclauses.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H3 _ _ _ _ St1j) as (S0' & x' & fm' & m' & U' & S' & LbΨ' & U0' & ARX & _).
     destruct fm' as [aj mj].
-    rewrite HN in Hcnt, ARX. cbn [cnt] in Hcnt, ARX. destruct Hcnt as [Hso Hnx]. destruct ARX as [Ξw HLw].
-    destruct Hnx as (S0i & xi & ai & ti & ξi & Ui & Si & Ξa & Ebi & Ubi & Hwi & HLa & EΞ1a).
+    rewrite HN in Hcnt, ARX. cbn [cnt] in Hcnt, ARX. destruct Hcnt as (Hso & Hnx & Hdu & _ & Hun & Hupr).
+    apply hide_in in Hun. apply hide_in in Hupr. destruct ARX as [Ξw HLw].
+    destruct Hnx as (Ξ0 & (S0i & xi & ai & ti & ξi & Ui & Si & Ξa & Ξa2 & Ebi & Ubi & Hwi & HLa & Hra & ->) & EΞ1a%hghost_empty).
     assert (w' = emap h w) as ->.
-    { apply (crel_emap_eq w w' Rw). intros o Ho. apply held_hd. by eapply holds_dom, Hwi. }
+    { apply (crel_emap_eq w w' Rw). intros o Ho. destruct (Hwi o Ho) as [Hh0|[_ Hc0]]; [apply held_hd; by eapply holds_dom|by right; right]. }
     assert (S0i = S0 ∧ xi = x) as [-> ->].
     { apply lookup_hifc_Some in LbΨ as [_ [t L]]. rewrite Ebi in L. by injection L as -> -> -> _. }
     rewrite U0 in Ubi. injection Ubi as <- <- <-.
@@ -4473,11 +6706,13 @@ Section mclauses.
     { apply lookup_hifc_Some in LbΨ' as [_ [t L]].
       assert (waits (Cp, M) j b') as Wj.
       { exists g, (SRecv b' w), g1. simpl. split_and!; [done|done|]. apply elem_of_singleton. done. }
-      destruct (hk_redex Hk0 j b' Wj) as [en L']. rewrite L in L'. injection L' as Et _. by subst t. }
+      destruct (hk_redex Hk0 j b' Wj) as [en L']; [left; by eapply elem_of_dom_2|]. rewrite L in L'. injection L' as Et _. by subst t. }
     assert (b' ∉ fends w) as Nbw.
-    { intros Hbw. destruct (Hwi b' Hbw) as [en L]. rewrite Ebj in L. injection L as Eij _. by apply Hij. }
+    { intros Hbw. destruct (Hwi b' Hbw) as [[en L]|[Hn0 _]]; [rewrite Ebj in L; injection L as Eij _; by apply Hij|].
+      apply Hn0. by eapply elem_of_dom_2. }
     assert (Ξa !! b' = Some (j, ((S0', x'), (aj, mj)))) as Eaj.
     { destruct HLa as (_ & Hk' & _). apply (Hk' b' _ Ebj). left. simpl. by apply not_eq_sym. }
+    assert (Ξa2 !! b' = Some (j, ((S0', x'), (aj, mj)))) as Ea2j by (rewrite (hopen_out _ _ _ _ _ b' Hra Nb'); exact Eaj).
     assert (Ξ1 !! b' = Some (j, ((S0', x'), (aj, mj)))) as E1j.
     { rewrite EΞ1a, lookup_insert_ne by done. apply map_lookup_filter_Some. by split. }
     assert ((Σr ∪ Σe) !! b' = Some (S0', x')) as Lb'.
@@ -4643,11 +6878,12 @@ Section mclauses.
     { apply (hpay_hlow_other i j {[b']} ({[b]} ∪ fends w) Ξ Ξa); [done|exact (hpay_of_hlow _ _ _ _ HLw)|exact HLa]. }
     set (Ξb := hlmax j {[b']} Ξa).
     assert (hlow j {[b']} Ξa Ξb) as HLb by (by apply hlmax_hlow).
-    set (Ξc := map_imap (λ o he, Some (if decide (o ∈ fends w) then (j, default he.2 (Ψout !! o)) else he)) Ξb).
-    assert (∀ o, Ξc !! o = (λ he, if decide (o ∈ fends w) then (j, default he.2 (Ψout !! o)) else he) <$> Ξb !! o) as LC.
+    set (Ξc := map_imap (λ o he, Some (if decide (o ∈ fends w) then (j, (he.2.1, (default he.2 (Ψout !! o)).2)) else he)) Ξb).
+    assert (∀ o, Ξc !! o = (λ he, if decide (o ∈ fends w) then (j, (he.2.1, (default he.2 (Ψout !! o)).2)) else he) <$> Ξb !! o) as LC.
     { intros o. unfold Ξc. rewrite map_lookup_imap. by destruct (Ξb !! o). }
-    assert (∀ e0, e0 ∈ fends w → holds Ξb i e0) as Hwb.
-    { intros e0 He0. apply (hlow_holds _ _ _ _ _ _ HLb), (hlow_holds _ _ _ _ _ _ HLa), Hwi, He0. }
+    assert (∀ e0, e0 ∈ fends w → e0 ∈ dom Ξ → holds Ξb i e0) as Hwb.
+    { intros e0 He0 Hd0. apply (hlow_holds _ _ _ _ _ _ HLb), (hlow_holds _ _ _ _ _ _ HLa).
+      by apply (holds_payload_dom _ _ e0 Cp (Hwi e0 He0)). }
     assert (∀ o en, o ∈ fends w → Ξb !! o = Some (i, en) → Ξ !! o = Some (i, en)) as Hbw.
     { intros o en Ho E. pose proof (hlow_other j i {[b']} Ξa Ξb o en (not_eq_sym Hij) HLb E) as Ea.
       assert (o ∈ dom Ξ) as [he L]%elem_of_dom by (rewrite <-(hlow_dom _ _ _ _ HLa); by eapply elem_of_dom_2).
@@ -4656,27 +6892,383 @@ Section mclauses.
     { split_and!.
       - unfold Ξc. by rewrite dom_imap_some.
       - intros o he E Ho. rewrite LC, E. simpl. by rewrite decide_False.
-      - intros o en Ho E. destruct (proj2 Hso o en (Hbw o en Ho E) Ho) as (a' & Eo & Ha'). exists a'. split; [|done].
+      - intros o en Ho E. destruct (proj2 Hso o en (Hbw o en Ho E) Ho) as (S1 & a' & Eo & _ & Ha'). exists a'. split; [|done].
         rewrite LC, E. simpl. rewrite decide_True by done. by rewrite Eo. }
     assert (dom Ξc = dom Ξ) as DΞc.
     { unfold Ξc, Ξb, hlmax. rewrite !dom_imap_some. by rewrite (hlow_dom _ _ _ _ HLa). }
-    assert (kinj h Ξc) as Kc by (apply (kinj_mono h Ξ); [by rewrite DΞc|apply HkΞ]).
-    set (ΞR := <[b := (i, ((S, x⁺), (ti, ti)))]> (<[b' := (j, ((S', x‾⁺), (mj, mj)))]> Ξc)).
-    assert (hfst Ξc = hfst Ξ) as Hfc.
-    { rewrite (hfst_hmove _ _ _ _ _ Hwb HM). unfold Ξb. rewrite hfst_hlmax. apply (hfst_hlow _ _ _ _ HLa). }
+    (* facts about the entries *)
+    assert (∀ k, k ∈ dom Ξ → edual k ∈ dom Ξ → ech k ∈ Cp) as Hrs.
+    { intros k Hk1 Hk2. destruct (decide (ech k ∈ Cp)) as [|Nk]; [done|]. exfalso.
+      apply (Hpf k); rewrite dom_mproj; apply dom_hifc; (split; [rewrite ?ech_edual; done|done]). }
+    assert (∀ k, ech k ∈ Cp → k ∉ dom Ξ → edual k ∉ dom Ξ) as Hrd.
+    { intros k Hc Nk Hd'. apply Nk. rewrite <-(edual_edual k). apply (hk_restr Hk0); [by rewrite ech_edual|done]. }
+    assert (∀ k, ech k ∈ Cp → k ≠ b ∧ k ≠ b') as HnbC.
+    { intros k Hc. split; intros ->; done. }
+    assert (∀ k ha, Ξa !! k = Some ha → ech k ∈ Cp → ha.2.1.1 = sres) as Hsa.
+    { intros k [t [[Sa ya] fa]] Ea Hc. pose proof (f_equal (λ mm, mm !! k) (hfst_hlow _ _ _ _ HLa)) as Ef. simpl in Ef.
+      rewrite !lookup_hfst, Ea in Ef. destruct (Ξ !! k) as [[t0 [[S1 y1] f1]]|] eqn:E0; [|done]. simpl in Ef. injection Ef as <- <-.
+      exact (hk_shape Hk0 k t0 Sa ya f1 Hc E0). }
+    assert (∀ A B, ssub (dual A) B → (idle A ↔ idle B)) as Hid.
+    { intros A B Hs'. rewrite <-(idle_ssub _ _ Hs'). symmetry. apply idle_dual_f. }
+    assert (∀ k, k ∈ fends w → ech k ∈ fchans w) as Hfch.
+    { intros k Hk'. apply elem_of_fchans. by exists k. }
+    assert (∀ k, ech k ∈ fchans w → k ∉ fends w → edual k ∈ fends w) as Hfdu.
+    { intros k Hk' Nk. apply elem_of_fchans in Hk' as (e0 & He0 & Ee). apply ech_eq in Ee as [->| ->]; [done|]. by rewrite edual_edual. }
+    assert (∀ k, k ∉ fends w → ech k ∈ Cp → ech k ∈ fchans w → hfst Ξa2 !! k = Σe !! k) as HΣe.
+    { intros k Nk Hc Hf0. pose proof (f_equal (λ mm, mm !! k) EΞ1) as Ek. simpl in Ek.
+      rewrite lookup_mproj_hifc, decide_False in Ek by (intros [_ ?]%elem_of_difference; done).
+      rewrite lookup_insert_ne in Ek by (intros ->; done).
+      rewrite lookup_hfst, EΞ1a, lookup_insert_ne in Ek by (intros ->; done).
+      rewrite lookup_union in Ek. destruct (Σr !! k) as [v|] eqn:Er.
+      { exfalso. apply (HΣC k); [apply DrΣ; by eapply elem_of_dom_2|done]. }
+      rewrite lookup_hfst. destruct (Ξa2 !! k) as [he|] eqn:Ea.
+      - rewrite (map_lookup_filter_Some_2 _ _ _ _ Ea) in Ek by done. simpl in Ek |- *. rewrite Ek. by destruct (Σe !! k).
+      - rewrite map_lookup_filter_None_2 in Ek by (by left). simpl in Ek |- *. rewrite Ek. by destruct (Σe !! k). }
+    assert (∀ o v, mproj Ψout !! o = Some v → ech o ∈ Cp → Θe !! o = Some v) as HΨΘ.
+    { intros o v A Hp. rewrite EΨout in A. apply lookup_union_Some_raw in A as [A|[_ A]]; [|done].
+      exfalso. apply (HΣC o); [by apply DvΣ; eapply elem_of_dom_2|done]. }
+    assert (∀ k en, Ψout !! k = Some en → ech k ∈ Cp → Θe !! k = Some en.1) as HΨΘ'.
+    { intros k en E Hc. apply HΨΘ; [by rewrite lookup_mproj, E|done]. }
+    assert (∀ k, k ∈ dom Θe → Σe !! k = None) as HΘΣ.
+    { intros k Hk'. apply not_elem_of_dom. intros A. apply Ss2 in A as [_ A]. done. }
+    assert (∀ k, k ∈ fends w ↔ k ∈ dom Ψout) as HΨd by (intros k; by rewrite (proj1 Hso)).
+    assert (∀ k, k ∈ fends w → ech k ∈ Cp → k ∈ dom Θe) as HfΘ by (intros k ? ?; by apply HΘe).
+    (* the restricted channels the receive closes *)
+    set (K := closed Σ1' Θ2) in *.
+    assert (∀ c, c ∈ K ↔ c ∈ Cp ∧ c ∈ fchans w) as HK.
+    { intros c. split.
+      - intros Hc. split; [rewrite <-Erb; by apply elem_of_union_r|].
+        unfold K in Hc. apply closed_elem' in Hc as (o & Ho & <- & _). unfold fchans. rewrite <-Hfw.
+        apply elem_of_map_2. apply elem_of_union. by apply DΘ2.
+      - intros [Hc Hw']. rewrite <-Erb in Hc. apply elem_of_union in Hc as [Hc|Hc]; [|done]. exfalso.
+        apply elem_of_difference in Hc as [Hc _]. apply elem_of_difference in Hc as [_ Hc]. done. }
+    (* the dual of a released sent end of a live arrival is sent too *)
+    assert (∀ k en, k ∈ fends w → k ∉ dom Ξ → Ψout !! k = Some en → ¬ idle en.1.1 → edual k ∈ fends w) as Hsdu.
+    { intros k en Hkw Nk E Hl. destruct (decide (edual k ∈ fends w)) as [|Nek]; [done|]. exfalso.
+      assert (ech k ∈ Cp) as Hc by (destruct (Hwi k Hkw) as [[? Ek]|[_ ?]]; [exfalso; apply Nk; by eapply elem_of_dom_2|done]).
+      assert (edual k ∈ dom Σe) as [[S2' y2'] Ese]%elem_of_dom.
+      { apply Ss2. rewrite edual_edual. split; [by apply HfΘ|]. intros A. apply HΘe in A as [A _]. done. }
+      pose proof (Hdu k en.1.1 en.1.2 S2' y2' ltac:(by rewrite (HΨΘ' k en E Hc); destruct en as [[? ?] ?])
+        ltac:(by apply lookup_union_Some_l)) as Hsd.
+      pose proof (HΣe (edual k) Nek ltac:(by rewrite ech_edual) ltac:(rewrite ech_edual; by apply Hfch)) as Hst.
+      rewrite Ese, lookup_hfst in Hst. destruct (Ξa2 !! edual k) as [he1|] eqn:E1; [|done]. simpl in Hst. injection Hst as Hst.
+      assert (Ξa !! edual k = None) as Ea.
+      { apply not_elem_of_dom. rewrite (hlow_dom _ _ _ _ HLa). by apply Hrd. }
+      destruct (proj2 Hra (edual k) he1 E1 Ea) as (_ & _ & _ & Hi1 & _). rewrite Hst in Hi1. simpl in Hi1.
+      apply Hl. by apply (Hid _ _ Hsd). }
+    (* the held ends after p's receive *)
+    set (ΞU := <[b' := (j, ((S', x‾⁺), (mj, mj)))]> (hlmax j {[b']} Ξ1) ∪ ((λ en, (j, en)) <$> Ψout)).
+    set (ΞR := hforget K ΞU).
+    assert (∀ k, k ≠ b → k ≠ b' → ΞU !! k =
+      if decide (k ∈ fends w) then (λ en, (j, en)) <$> Ψout !! k else hlmax j {[b']} Ξa2 !! k) as LU.
+    { intros k N1 N2. unfold ΞU. rewrite lookup_union, lookup_fmap, lookup_insert_ne by (by apply not_eq_sym).
+      rewrite !lookup_hlmax, EΞ1a, lookup_insert_ne by (by apply not_eq_sym).
+      destruct (decide (k ∈ fends w)) as [Hk'|Hk'].
+      - rewrite map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto). simpl. by destruct (Ψout !! k).
+      - assert (Ψout !! k = None) as -> by (apply not_elem_of_dom; by rewrite (proj1 Hso)).
+        destruct (Ξa2 !! k) as [he|] eqn:Ea.
+        + rewrite (map_lookup_filter_Some_2 _ _ _ _ Ea) by done. done.
+        + rewrite map_lookup_filter_None_2 by (by left). done. }
+    assert (ΞU !! b = Some (i, ((S, x⁺), (ti, ti)))) as LUb.
+    { unfold ΞU. rewrite lookup_union, lookup_fmap, lookup_insert_ne by done. rewrite lookup_hlmax, EΞ1a, lookup_insert_eq. simpl.
+      rewrite decide_False by (simpl; intros [? _]; by apply Hij). by destruct (Ψout !! b). }
+    assert (ΞU !! b' = Some (j, ((S', x‾⁺), (mj, mj)))) as LUb'.
+    { unfold ΞU. rewrite lookup_union, lookup_fmap, lookup_insert_eq. by destruct (Ψout !! b'). }
+    assert (ΞR !! b = Some (i, ((S, x⁺), (ti, ti)))) as LRb.
+    { unfold ΞR. rewrite hforget_lookup_ifc; [done|]. intros A. apply HK in A as [A _]. done. }
+    assert (ΞR !! b' = Some (j, ((S', x‾⁺), (mj, mj)))) as LRb'.
+    { unfold ΞR. rewrite hforget_lookup_ifc; [done|]. intros A. apply HK in A as [A _]. done. }
+    assert (∀ k, k ∈ dom ΞU → k ∈ dom Ξ ∨ ech k ∈ Cp) as HUd.
+    { intros k Hk'. destruct (decide (k = b)) as [->|N1]; [left; by eapply elem_of_dom_2|].
+      destruct (decide (k = b')) as [->|N2]; [left; by eapply elem_of_dom_2|].
+      apply elem_of_dom in Hk' as [he Ek]. rewrite LU in Ek by done. destruct (decide (k ∈ fends w)) as [Hkw|Hkw].
+      - destruct (Hwi k Hkw) as [[? Ek']|[_ ?]]; [left; by eapply elem_of_dom_2|by right].
+      - rewrite lookup_hlmax in Ek. destruct (Ξa2 !! k) as [he2|] eqn:E2; [|done].
+        destruct (Ξa !! k) as [ha|] eqn:Ea.
+        + left. rewrite <-(hlow_dom _ _ _ _ HLa). by eapply elem_of_dom_2.
+        + right. by destruct (proj2 Hra k he2 E2 Ea) as [? _]. }
+    assert (∀ (X : held), (∀ k, k ∈ dom X → k ∈ dom Ξ ∨ ech k ∈ Cp) → kinj h X) as Kof.
+    { intros X HX0. apply (kinj_of_inj h (pheld Σ p)); [exact hinj|]. intros k Hk'. by apply HPh, HX0. }
+    assert (kinj h ΞR) as KR.
+    { apply Kof. intros k Hk'. apply HUd. by apply (dom_hforget K ΞU). }
     assert (mproj (hifc Cp ΞR) = Σ2) as EΣR.
-    { apply map_eq. intros k. rewrite lookup_mproj_hifc. unfold Σ2, ΞR.
-      destruct (decide (k = b)) as [->|N1]; [rewrite decide_False by done; by rewrite lookup_hfst, !lookup_insert_eq, lookup_insert_ne, lookup_insert_eq by done|].
-      destruct (decide (k = b')) as [->|N2]; [rewrite decide_False by done; by rewrite lookup_hfst, lookup_insert_ne, !lookup_insert_eq by done|].
-      rewrite !lookup_insert_ne by (by apply not_eq_sym). rewrite lookup_hfst, !lookup_insert_ne by (by apply not_eq_sym).
-      rewrite <-lookup_hfst, Hfc, <-lookup_mproj_hifc. done. }
+    { unfold ΞR. rewrite hifc_hforget by (intros c Hc; by apply HK in Hc as [? _]).
+      apply map_eq. intros k. rewrite lookup_mproj_hifc. unfold Σ2.
+      destruct (decide (k = b)) as [->|N1].
+      { rewrite decide_False by done. by rewrite lookup_hfst, LUb, lookup_insert_ne, lookup_insert_eq by done. }
+      destruct (decide (k = b')) as [->|N2].
+      { rewrite decide_False by done. by rewrite lookup_hfst, LUb', lookup_insert_eq. }
+      rewrite !lookup_insert_ne by (by apply not_eq_sym). rewrite lookup_hfst, LU by done.
+      case_decide as Hkc.
+      - symmetry. apply not_elem_of_dom. intros Hk'. by apply (HΣC k Hk').
+      - destruct (decide (k ∈ fends w)) as [Hkw|Hkw].
+        + assert (k ∈ dom Ψout) as [en Ek]%elem_of_dom by (by apply HΨd).
+          rewrite Ek. simpl. assert (mproj Ψout !! k = Some en.1) as Ek' by (by rewrite lookup_mproj, Ek).
+          rewrite EΨout in Ek'. apply lookup_union_Some_raw in Ek' as [Ek'|[_ Ek']].
+          * symmetry. by apply Lv in Ek' as [? _].
+          * exfalso. apply Hkc. by apply HΘe; eapply elem_of_dom_2.
+        + rewrite <-lookup_hfst, hfst_hlmax, lookup_hfst, (hopen_out _ _ _ _ _ k Hra Hkc), <-lookup_hfst, (hfst_hlow _ _ _ _ HLa).
+          by rewrite lookup_mproj_hifc, decide_False by done. }
+    (* p's receive *)
+    assert (hpay j {[b']} Ξ1) as Hp1.
+    { intros o en E Ho Hi0. rewrite EΞ1a in E. apply lookup_insert_Some in E as [[_ E]|[_ E]]; [by injection E as ->|].
+      apply map_lookup_filter_Some in E as [E _].
+      destruct (Ξa !! o) as [[t ena]|] eqn:Ea.
+      - destruct (proj1 Hra o _ Ea) as (So & E2 & HSo). rewrite E in E2. injection E2 as <- ->.
+        apply (Hpa o ena Ea Ho). simpl in HSo |- *. destruct HSo as [(HoC & _)| ->]; [|done].
+        pose proof (Hsa o _ Ea HoC) as Es. simpl in Es. rewrite Es. apply sres_live.
+      - exfalso. destruct (proj2 Hra o _ E Ea) as (_ & _ & _ & Hi1 & _). by apply Hi0. }
+    assert (hrecv K j b' Ψout Ξ1 ΞR) as Hrv.
+    { exists S0', (x‾), aj, mj, m, U', S', (hlmax j {[b']} Ξ1). split_and!; [done|done|by apply hlmax_hlow|done|done]. }
+    assert (∀ o en, Ψout !! o = Some en → fle en.2.1 en.2.2 ∧ fle en.2.2 NN) as Hwf2.
+    { intros o en E. assert (o ∈ fends w) as Ho by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
+      destruct (Hwi o Ho) as [[en0 E0]|[Nd Hc0]].
+      - destruct (proj2 Hso o en0 E0 Ho) as (S1 & a' & Eo & _ & Ha'). rewrite Eo in E. injection E as <-.
+        destruct (hk_cap Hk0 o en0) as (_ & C1 & C2); [unfold hview; by rewrite lookup_fmap, E0|]. simpl.
+        split; [|done]. destruct Ha' as [[_ ?]|Ha']; [done|]. eapply fle_trans; [apply flt_fle, Ha'|done].
+      - unfold hidden in Hun. exact (Hun o en Hc0 Nd E). }
+    assert (∀ e0 u, e0 ∈ fends w → u ∈ dom Ξ → edual e0 = u → ech e0 ∈ Cp) as HeC.
+    { intros e0 u He0 Hu Eu. destruct (Hwi e0 He0) as [[? Ee]|[_ ?]]; [|done].
+      apply Hrs; [by eapply elem_of_dom_2|by rewrite Eu]. }
+    assert (∀ k he, Ξa !! k = Some he → ∃ he0, Ξ !! k = Some he0 ∧ he0.2.1 = he.2.1 ∧ he0.2.2.2 = he.2.2.2) as Hab.
+    { intros k he E. destruct (hshD_hlow id {[ech k]} _ _ _ _ HLa k _ E) as (he0 & ? & ? & ?); [by apply elem_of_singleton|].
+      by exists he0. }
+    assert (mrecv_ok NN (<[b' := ((S', x‾⁺), (mj, mj))]> (hview Ξ1)) Ψout) as Hmr.
+    { intros e0 en en' E0 E0'.
+      assert (e0 ∈ fends w) as He0 by (by apply HΨd; eapply elem_of_dom_2).
+      apply lookup_union_Some_raw in E0' as [A|[A0 A]].
+      - apply lookup_insert_Some in A as [[Eb _]|[Nb1 A]].
+        { exfalso. apply Nb'. rewrite Eb, ech_edual. apply (HeC e0 b' He0); [by eapply elem_of_dom_2|by rewrite Eb]. }
+        unfold hview in A. rewrite lookup_fmap in A. destruct (Ξ1 !! edual e0) as [h1|] eqn:F1; [|done].
+        injection A as <-.
+        assert (edual e0 ≠ b) as Ne0.
+        { intros Eb. apply Nb. rewrite <-Eb, ech_edual. apply (HeC e0 b He0); [by eapply elem_of_dom_2|done]. }
+        rewrite EΞ1a, lookup_insert_ne in F1 by (by apply not_eq_sym). apply map_lookup_filter_Some in F1 as [F1 Ne1].
+        simpl in Ne1.
+        assert (ech e0 ∈ Cp) as Hc0.
+        { destruct (Ξa !! edual e0) as [ha|] eqn:Ea.
+          - apply (HeC e0 (edual e0) He0); [|done]. rewrite <-(hlow_dom _ _ _ _ HLa). by eapply elem_of_dom_2.
+          - rewrite <-ech_edual. by destruct (proj2 Hra _ _ F1 Ea) as [? _]. }
+        assert (edual e0 ∈ dom Σe) as [v Ev]%elem_of_dom.
+        { apply Ss2. rewrite edual_edual. split; [by apply HfΘ|]. intros A. apply HΘe in A as [A _]. done. }
+        pose proof (HΣe (edual e0) Ne1 ltac:(by rewrite ech_edual) ltac:(rewrite ech_edual; by apply Hfch)) as Hst.
+        rewrite Ev, lookup_hfst, F1 in Hst. simpl in Hst. injection Hst as Hst.
+        pose proof (Hdu e0 en.1.1 en.1.2 h1.2.1.1 h1.2.1.2 ltac:(by rewrite (HΨΘ' e0 en E0 Hc0); destruct en as [[? ?] ?])
+          ltac:(apply lookup_union_Some_l; rewrite Ev, <-Hst; by destruct h1 as [? [[? ?] ?]])) as Hsd.
+        destruct (Ξa !! edual e0) as [ha|] eqn:Ea.
+        + left. split; [|exact Hsd].
+          destruct (proj1 Hra _ _ Ea) as (So & E2 & _). rewrite F1 in E2. injection E2 as ->.
+          destruct (Hab _ _ Ea) as (hx & Ehx & _ & Thx).
+          assert (e0 ∈ dom Ξ) as [[t0 en0] Ee0]%elem_of_dom.
+          { rewrite <-(edual_edual e0). apply (hk_restr Hk0); [by rewrite ech_edual|by eapply elem_of_dom_2]. }
+          destruct (Hwi e0 He0) as [[en1 Ee1]|[Nd _]]; [|exfalso; apply Nd; by eapply elem_of_dom_2].
+          rewrite Ee0 in Ee1. injection Ee1 as -> <-.
+          destruct (proj2 Hso e0 en0 Ee0 He0) as (S6 & a0 & Eo & _). rewrite Eo in E0. injection E0 as <-. simpl.
+          rewrite <-Thx. apply (hk_tsum Hk0 e0 en0 hx.2); [done|unfold hview; by rewrite lookup_fmap, Ee0|unfold hview; by rewrite lookup_fmap, Ehx].
+        + right. destruct (proj2 Hra _ _ F1 Ea) as (_ & _ & _ & Hi1 & _). split; [|done].
+          by apply (Hid _ _ Hsd).
+      - assert (edual e0 ∈ fends w) as He1 by (by apply HΨd; eapply elem_of_dom_2).
+        destruct (Hwi e0 He0) as [[en0 Ee]|[Nd Hc]].
+        + destruct (Hwi (edual e0) He1) as [[en1 Ee1]|[Nd1 Hc1']].
+          * assert (ech e0 ∈ Cp) as Hc0 by (apply Hrs; by eapply elem_of_dom_2).
+            destruct (proj2 Hso e0 en0 Ee He0) as (S6 & a0 & Eo & _). rewrite Eo in E0. injection E0 as <-.
+            destruct (proj2 Hso _ en1 Ee1 He1) as (S7 & a1 & Eo1 & _). rewrite Eo1 in A. injection A as <-.
+            left. split.
+            -- simpl. apply (hk_tsum Hk0 e0 en0 en1); [done|unfold hview; by rewrite lookup_fmap, Ee|unfold hview; by rewrite lookup_fmap, Ee1].
+            -- simpl. apply (Hdu e0 S6 en0.1.2 S7 en1.1.2).
+               ++ apply HΨΘ; [by rewrite lookup_mproj, Eo|done].
+               ++ apply lookup_union_Some_raw. right. split.
+                  ** apply HΘΣ. apply HfΘ; [done|by rewrite ech_edual].
+                  ** apply HΨΘ; [by rewrite lookup_mproj, Eo1|by rewrite ech_edual].
+          * exfalso. apply Nd1. apply (hk_restr Hk0); [by rewrite <-ech_edual|by eapply elem_of_dom_2].
+        + unfold hidden in Hupr. exact (Hupr e0 en en' Hc Nd E0 A). }
+    (* the fused pair after the message *)
+    assert (¬ idle S0) as Hl0 by (eapply idle_unfold_ne; [exact U0|done]).
+    assert (¬ idle S0') as Hl0' by (eapply idle_unfold_ne; [exact U0'|done]).
+    pose proof (mpairi_live _ _ _ (HzN NN HN b b' _ _ HD Ebb Ebi Ebj) Hl0) as Hpr0.
+    pose proof (mpair_msg NN S0 x ai ti m U S S0' (x‾) aj mj m U' S' (x⁺) (x‾⁺) Hpr0 U0 U0') as Hpr.
     assert (crT U U') as HcrT.
-    { destruct (HzN NN HN b b' _ _ HD Ebb Ebi Ebj) as [_ Hs']. simpl in Hs'.
+    { destruct Hpr0 as [_ Hs']. simpl in Hs'.
       destruct (MRedex.ssub_unfold_rcv _ _ _ _ _ Hs' U0') as (T' & S4 & UT & HT' & _).
       rewrite <-dual_unfoldS, U0 in UT. simpl in UT. injection UT. intros; subst. done. }
-    exists (gren h ΞR). split.
-    { unfold ΞR. apply (hsync_gren2 NN h i j b b' w Ξ Ξa Ξb Ξc S0 x ai ti m U S S0' (x‾) aj mj m U' S');
-        [apply HkΞ|done|done|done|done|done|done|done|done|done]. }
+    (* the ghost step of p from q's update of the message to p's held ends *)
+    set (Yp := <[b := (i, ((sres, x⁺), (ti, ti)))]> (<[b' := (j, ((sres, x‾⁺), (mj, mj)))]> Ξc)).
+    set (ΞR' := <[b := (i, ((sres, x⁺), (ti, ti)))]> (<[b' := (j, ((sres, x‾⁺), (mj, mj)))]> ΞR)).
+    assert (∀ k, k ≠ b → k ≠ b' → Yp !! k = Ξc !! k) as LY.
+    { intros k N1 N2. unfold Yp. by rewrite !lookup_insert_ne by (by apply not_eq_sym). }
+    assert (∀ k, k ≠ b → k ≠ b' → ΞR' !! k = ΞR !! k) as LR'.
+    { intros k N1 N2. unfold ΞR'. by rewrite !lookup_insert_ne by (by apply not_eq_sym). }
+    assert (∀ k, k ∉ fends w → Ξc !! k = Ξb !! k) as LCn.
+    { intros k Hk'. rewrite LC. destruct (Ξb !! k); simpl; [by rewrite decide_False|done]. }
+    assert (dom Yp = dom Ξ) as DYp.
+    { unfold Yp. rewrite !dom_insert_L, DΞc. apply set_eq. intros k. rewrite !elem_of_union, !elem_of_singleton.
+      split; [intros [->|[->|?]]; [by eapply elem_of_dom_2|by eapply elem_of_dom_2|done]|tauto]. }
+    assert (hghost NN Cp Yp ΞR') as HG.
+    { apply hghost_crit.
+      - intros k he' E.
+        destruct (decide (k = b)) as [->|N1].
+        { left. unfold ΞR' in E. rewrite lookup_insert_eq in E. unfold Yp. by rewrite lookup_insert_eq. }
+        destruct (decide (k = b')) as [->|N2].
+        { left. unfold ΞR' in E. rewrite lookup_insert_ne, lookup_insert_eq in E by done.
+          unfold Yp. by rewrite lookup_insert_ne, lookup_insert_eq by done. }
+        rewrite LR' in E by done. rewrite (LY k N1 N2).
+        unfold ΞR in E. rewrite lookup_hforget, LU in E by done.
+        destruct (decide (k ∈ fends w)) as [Hkw|Hkw].
+        + assert (k ∈ dom Ψout) as [enk Ek]%elem_of_dom by (by apply HΨd). rewrite Ek in E. simpl in E.
+          destruct (Hwi k Hkw) as [[en0 E0]|[Nk Hck]].
+          * left.
+            assert (Ξa !! k = Some (i, en0)) as Ea0.
+            { destruct HLa as (_ & Hk' & _). apply (Hk' k _ E0). right. by apply elem_of_union_r. }
+            rewrite LC. unfold Ξb. rewrite lookup_hlmax, Ea0. simpl.
+            rewrite (decide_True _ _ Hkw), (decide_False _ _ (λ A, Hij (proj1 A))), Ek. simpl.
+            destruct (proj2 Hso k en0 E0 Hkw) as (Sk & a' & Ek' & HSk & _). rewrite Ek in Ek'. injection Ek' as ->. simpl in E.
+            destruct (decide (ech k ∈ Cp)) as [Hc|Hc].
+            -- assert (ech k ∈ K) as HkK by (apply HK; split; [done|by apply Hfch]).
+               rewrite (decide_True _ _ HkK) in E.
+               destruct (decide (idle Sk)); [done|]. injection E as <-.
+               destruct en0 as [[S1 y1] f1]. pose proof (hk_shape Hk0 k i S1 y1 f1 Hc E0) as ->. done.
+            -- assert (ech k ∉ K) as HkK by (intros A; apply HK in A as [A _]; done).
+               rewrite (decide_False _ _ HkK) in E. injection E as <-.
+               rewrite (HSk Hc). by destruct en0 as [[? ?] [? ?]].
+          * right. assert (ech k ∈ K) as HkK by (apply HK; split; [done|by apply Hfch]).
+            rewrite (decide_True _ _ HkK) in E. destruct (decide (idle enk.1.1)) as [|Hl]; [done|]. injection E as <-.
+            assert (fle enk.2.1 enk.2.2 ∧ fle enk.2.2 NN) as [F1 F2] by (by apply (Hwf2 k)).
+            pose proof (Hsdu k enk Hkw Nk Ek Hl) as Hkw'.
+            assert (edual k ∈ dom Ψout) as [enk' Ek']%elem_of_dom by (by apply HΨd).
+            assert (edual k ∉ dom Ξ) as Nk' by (by apply Hrd).
+            assert (ech (edual k) ∈ Cp) as Hck' by (by rewrite ech_edual).
+            assert (Θe !! k = Some enk.1) as Θk by (by apply HΨΘ').
+            assert (Θe !! edual k = Some enk'.1) as Θk' by (by apply HΨΘ').
+            assert (Σe !! edual k = None) as Σk' by (apply HΘΣ; by apply HfΘ).
+            destruct (Ss3 k enk.1.1 enk.1.2) as (S2' & Q & _); [by rewrite Θk; destruct enk as [[? ?] ?]|].
+            rewrite lookup_union, Σk', Θk' in Q. simpl in Q. injection Q as Q.
+            assert (ssub (dual enk.1.1) enk'.1.1) as Hsd.
+            { apply (Hdu k enk.1.1 enk.1.2 enk'.1.1 enk'.1.2); [by rewrite Θk; destruct enk as [[? ?] ?]|].
+              rewrite lookup_union, Σk', Θk'. simpl. by destruct enk' as [[? ?] ?]. }
+            assert (¬ idle enk'.1.1) as Hl' by (intros A; apply Hl; by apply (Hid _ _ Hsd)).
+            assert (mpair NN enk enk') as [Ht _].
+            { apply mpairi_live; [|done]. unfold hidden in Hupr. exact (Hupr k enk enk' Hck Nk Ek Ek'). }
+            destruct (HnbC (edual k) Hck') as [M1 M2].
+            assert (ech (edual k) ∈ K) as HkK' by (apply HK; split; [done|rewrite ech_edual; by apply Hfch]).
+            split_and!; [apply not_elem_of_dom; by rewrite DΞc|apply not_elem_of_dom; by rewrite DYp|done|done|done|done|].
+            exists (j, ((sres, enk'.1.2), enk'.2)). rewrite LR' by done. unfold ΞR. rewrite lookup_hforget, LU by done.
+            rewrite (decide_True _ _ Hkw'), Ek'. simpl.
+            rewrite (decide_True _ _ HkK'), (decide_False _ _ Hl').
+            split_and!; [done| |done]. simpl. by rewrite Q.
+        + rewrite <-lookup_hforget in E.
+          destruct (Ξa !! k) as [[t [[Sa ya] fa]]|] eqn:Ea.
+          * left. rewrite LCn by done.
+            destruct (proj1 Hra k _ Ea) as (Sk & E2 & HSk). simpl in E2, HSk.
+            apply (hforget_hlmax_same K j {[b']} Ξa Ξa2 k t Sa Sk ya fa he' Ea E2); [|exact E].
+            destruct HSk as [(Hc & Hf' & _)| ->].
+            -- right. split; [by apply HK|exact (Hsa k _ Ea Hc)].
+            -- left. split; [done|]. intros A. apply HK in A as [A _]. exact (Hsa k _ Ea A).
+          * exfalso. destruct (Ξa2 !! k) as [[t2 [[S2 y2] fm2]]|] eqn:E2.
+            -- destruct (proj2 Hra k _ E2 Ea) as (Hc & Hf' & _ & Hi2 & _).
+               assert (hforget K (hlmax j {[b']} Ξa2) !! k = None) as En.
+               { apply (hforget_hlmax_none K j {[b']} Ξa2 k t2 S2 y2 fm2 E2). split; [by apply HK|done]. }
+               by rewrite En in E.
+            -- rewrite lookup_hforget, lookup_hlmax, E2 in E. done.
+      - intros k he E Hnn.
+        destruct (decide (k = b)) as [->|N1]; [unfold ΞR' in Hnn; by rewrite lookup_insert_eq in Hnn|].
+        destruct (decide (k = b')) as [->|N2]; [unfold ΞR' in Hnn; by rewrite lookup_insert_ne, lookup_insert_eq in Hnn by done|].
+        rewrite LR' in Hnn by done. rewrite (LY k N1 N2) in E.
+        assert (k ∈ dom Ξ) as Hkd by (rewrite <-DΞc; by eapply elem_of_dom_2).
+        unfold ΞR in Hnn. rewrite lookup_hforget, LU in Hnn by done.
+        destruct (decide (k ∈ fends w)) as [Hkw|Hkw].
+        + assert (k ∈ dom Ψout) as [enk Ek]%elem_of_dom by (by apply HΨd). rewrite Ek in Hnn. simpl in Hnn.
+          destruct (decide (ech k ∈ K)) as [HkK|HkK]; [|done].
+          destruct (decide (idle enk.1.1)) as [Hik|]; [|done].
+          apply HK in HkK as [Hck _]. split; [done|].
+          assert (Θe !! k = Some enk.1) as Θk by (by apply HΨΘ').
+          assert (edual k ∈ dom Ξ) as Hkd' by (by apply (hk_restr Hk0)).
+          assert (ech (edual k) ∈ Cp) as Hck' by (by rewrite ech_edual).
+          assert (ech (edual k) ∈ K) as HkK' by (apply HK; split; [done|rewrite ech_edual; by apply Hfch]).
+          destruct (HnbC (edual k) Hck') as [M1 M2]. rewrite LR' by done.
+          unfold ΞR. rewrite lookup_hforget, LU by done.
+          destruct (decide (edual k ∈ fends w)) as [Hkw'|Hkw'].
+          * assert (edual k ∈ dom Ψout) as [enk' Ek']%elem_of_dom by (by apply HΨd). rewrite Ek'. simpl.
+            assert (Θe !! edual k = Some enk'.1) as Θk' by (by apply HΨΘ').
+            assert (ssub (dual enk.1.1) enk'.1.1) as Hsd.
+            { apply (Hdu k enk.1.1 enk.1.2 enk'.1.1 enk'.1.2); [by rewrite Θk; destruct enk as [[? ?] ?]|].
+              rewrite lookup_union, (HΘΣ (edual k) ltac:(by apply HfΘ)), Θk'. simpl. by destruct enk' as [[? ?] ?]. }
+            rewrite (decide_True _ _ HkK'), (decide_True _ _ (proj1 (Hid _ _ Hsd) Hik)). done.
+          * assert (edual k ∈ dom Σe) as [[S2' y2'] Ese]%elem_of_dom.
+            { apply Ss2. rewrite edual_edual. split; [by apply HfΘ|]. intros A. apply HΘe in A as [A _]. done. }
+            assert (ssub (dual enk.1.1) S2') as Hsd.
+            { apply (Hdu k enk.1.1 enk.1.2 S2' y2'); [by rewrite Θk; destruct enk as [[? ?] ?]|]. by apply lookup_union_Some_l. }
+            pose proof (HΣe (edual k) Hkw' Hck' ltac:(rewrite ech_edual; by apply Hfch)) as Hst.
+            rewrite Ese, lookup_hfst in Hst. destruct (Ξa2 !! edual k) as [[t2 [[S2 y2] fm2]]|] eqn:E2; [|done].
+            simpl in Hst. injection Hst as <- <-.
+            rewrite <-lookup_hforget.
+            apply (hforget_hlmax_none K j {[b']} Ξa2 (edual k) t2 S2 y2 fm2 E2). split; [done|]. by apply (Hid _ _ Hsd).
+        + rewrite <-lookup_hforget in Hnn.
+          destruct (Ξa !! k) as [[t [[Sa ya] fa]]|] eqn:Ea.
+          2:{ exfalso. apply not_elem_of_dom in Ea. rewrite (hlow_dom _ _ _ _ HLa) in Ea. done. }
+          destruct (proj1 Hra k _ Ea) as (Sk & E2 & HSk). simpl in E2, HSk.
+          apply (hforget_hlmax_none K j {[b']} Ξa2 k t Sk ya fa E2) in Hnn as [HkK HiK].
+          destruct HSk as [(Hc & Hf' & _)| ->].
+          2:{ exfalso. assert (ech k ∈ Cp) as Hc by (by apply HK in HkK as [? _]).
+              pose proof (Hsa k _ Ea Hc) as Es. simpl in Es. subst Sa. by apply sres_live. }
+          split; [done|].
+          pose proof (Hfdu k Hf' Hkw) as Hkw'.
+          assert (edual k ∈ dom Ψout) as [enk' Ek']%elem_of_dom by (by apply HΨd).
+          assert (ech (edual k) ∈ Cp) as Hck' by (by rewrite ech_edual).
+          assert (ech (edual k) ∈ K) as HkK' by (apply HK; split; [done|by rewrite ech_edual]).
+          assert (Θe !! edual k = Some enk'.1) as Θk' by (by apply HΨΘ').
+          assert (k ∈ dom Σe) as [[S2' y2'] Ese]%elem_of_dom.
+          { apply Ss2. split; [by apply HfΘ|]. intros A. apply HΘe in A as [A _]. done. }
+          pose proof (HΣe k Hkw Hc Hf') as Hst. rewrite Ese, lookup_hfst, E2 in Hst. simpl in Hst. injection Hst as <- <-.
+          assert (ssub (dual enk'.1.1) Sk) as Hsd.
+          { apply (Hdu (edual k) enk'.1.1 enk'.1.2 Sk ya); [by rewrite Θk'; destruct enk' as [[? ?] ?]|].
+            rewrite edual_edual. by apply lookup_union_Some_l. }
+          destruct (HnbC (edual k) Hck') as [M1 M2]. rewrite LR' by done.
+          unfold ΞR. rewrite lookup_hforget, LU, (decide_True _ _ Hkw'), Ek' by done. simpl.
+          rewrite (decide_True _ _ HkK'), (decide_True _ _ (proj2 (Hid _ _ Hsd) HiK)). done. }
+    (* the ghost step of q *)
+    assert (∀ k, k = b ∨ k = b' ∨ k ∈ dom ΞR → k ∈ dom Ξ ∨ ech k ∈ Cp) as HdomI.
+    { intros k [->|[->|Hk']]; [left; by eapply elem_of_dom_2|left; by eapply elem_of_dom_2|].
+      apply HUd. by apply (dom_hforget K ΞU). }
+    assert (kinj h (<[b' := (j, ((sres, x‾⁺), (mj, mj)))]> ΞR)) as KR1.
+    { apply Kof. intros k Hk'. apply HdomI. rewrite dom_insert_L, elem_of_union, elem_of_singleton in Hk'. tauto. }
+    assert (kinj h ΞR') as KR'.
+    { apply Kof. intros k Hk'. apply HdomI. unfold ΞR' in Hk'. rewrite !dom_insert_L, !elem_of_union, !elem_of_singleton in Hk'. tauto. }
+    pose proof (hghost_fuse NN Cp Cq D h Yp ΞR' (pheld Σ p) hinj
+      ltac:(intros o [Ho|Ho]; apply HPh; [left; by rewrite <-DYp|by right]) Hd Hchp HCpq HDc HG) as HGq.
+    assert (hforget D (gren h ΞR') = <[h b := (i, ((sres, x⁺), (ti, ti)))]> (<[h b' := (j, ((sres, x‾⁺), (mj, mj)))]>
+      (hforget D (gren h ΞR)))) as EGR'.
+    { unfold ΞR'. rewrite (gren_insert h _ b _ KR'), (gren_insert h _ b' _ KR1), !hforget_insert_sres. done. }
+    assert (h b ≠ h b') as Nhb.
+    { intros E. apply (edual_ne (h b)). by rewrite <-Ebb, E. }
+    assert (gren h ΞR !! h b = Some (i, ((S, x⁺), (ti, ti)))) as GRb by (by apply gren_lookup).
+    assert (gren h ΞR !! h b' = Some (j, ((S', x‾⁺), (mj, mj)))) as GRb' by (by apply gren_lookup).
+    assert (gren h ΞR = <[h b := (i, ((S, x⁺), (ti, ti)))]> (<[h b' := (j, ((S', x‾⁺), (mj, mj)))]> (gren h ΞR))) as EG.
+    { by rewrite (insert_id _ _ _ GRb'), (insert_id _ _ _ GRb). }
+    assert (ech (h b') ∈ D) as HD' by (by rewrite Ebb, ech_edual).
+    exists (hforget D (gren h ΞR)). split.
+    { exists (hforget D (gren h Yp)). split.
+      - apply (hstep_fsync_send NN Cp Cq D h i j b b' w Ξ Ξa Ξb Ξc S0 x ai ti S0' (x‾) aj mj (pheld Σ p));
+          [exact hinj|exact HPh| |apply Hd|exact HCpq|apply HDq|done|done|done|by intros _|exact Hwi|exact HLa|exact HLb|exact HM].
+        intros e0 He0. destruct (Hwi e0 He0) as [Hh0|[_ Hc0]]; [apply (held_pheld (Cp, M) Ξ); by eapply holds_dom|by right].
+      - change (cghost Cq (EvSync i j (SSend (h b) (emap h w)))) with Cq.
+        rewrite EG. destruct (decide (idle S)) as [HiS|HiS].
+        + assert (idle S') as HiS' by (by apply (mpair_idle _ _ _ Hpr)).
+          assert (hforget D (<[h b := (i, ((S, x⁺), (ti, ti)))]> (<[h b' := (j, ((S', x‾⁺), (mj, mj)))]> (gren h ΞR))) =
+            filter (λ oe : cend * hentry, ech oe.1 ≠ ech (h b)) (hforget D (gren h ΞR'))) as ->.
+          { rewrite EGR', (hforget_insert_idle D _ (h b) (i, ((S, x⁺), (ti, ti))) HD HiS), (hforget_insert_idle D _ (h b') (j, ((S', x‾⁺), (mj, mj))) HD' HiS').
+            apply map_eq. intros k. rewrite map_lookup_filter.
+            destruct (decide (ech k = ech (h b))) as [Ek|Ek].
+            - symmetry in Ek. apply ech_eq in Ek as [-> | ->].
+              + rewrite lookup_delete_eq, lookup_insert_eq. simpl. rewrite option_guard_False; [done|simpl; tauto].
+              + rewrite <-Ebb, lookup_delete_ne, lookup_delete_eq by done. rewrite lookup_insert_ne, lookup_insert_eq by done.
+                simpl. rewrite option_guard_False; [done|]. simpl. rewrite Ebb, ech_edual. tauto.
+            - assert (k ≠ h b ∧ k ≠ h b') as [K1 K2] by (split; intros ->; apply Ek; [done|by rewrite Ebb, ech_edual]).
+              rewrite !lookup_delete_ne, !lookup_insert_ne by (by apply not_eq_sym).
+              destruct (hforget D (gren h ΞR) !! k); simpl; [|done]. by rewrite option_guard_True. }
+          apply hghost_release; [by apply HDq|exact HGq].
+        + assert (¬ idle S') as HiS' by (intros A; apply HiS; by apply (mpair_idle _ _ _ Hpr)).
+          rewrite (hforget_insert_live D _ (h b) _ _ _ _ HD HiS), (hforget_insert_live D _ (h b') _ _ _ _ HD' HiS'), <-EGR'.
+          exact HGq. }
     intros jj Hjj. destruct (lvl_split jj Hjj) as (L1 & L2 & L3 & L4 & L5).
     pose proof (lvl_cost Xs n _ _ _ _ _ _ HXP AP L1) as P1.
     destruct (Pm_clauses κ cm _ _ _ _ _ L2 P1 W1 (wext_refl W1)) as (_ & _ & _ & _ & _ & H3' & _).
@@ -4691,90 +7283,51 @@ Section mclauses.
       - apply A1; [done|exact (oadd_lt _ _ _ Hz0 Lg)|by left]. }
     assert (Vm κ cm jj W1 Ψout (payload_at m U' x‾) w) as HV.
     { rewrite payload_at_dual. by apply (Vm_payload_crT_cm κ cm m U U' x). }
-    (* p''s receive, at the chosen held ends *)
-    assert (hpay j {[b']} Ξ1) as Hp1.
-    { intros o en E Ho Hid. rewrite EΞ1a in E. apply lookup_insert_Some in E as [[_ E]|[_ E]]; [by injection E as ->|].
-      apply map_lookup_filter_Some in E as [E _]. exact (Hpa o en E Ho Hid). }
-    assert (ΞR = <[b' := (j, ((S', x‾⁺), (mj, mj)))]> (hlmax j {[b']} Ξ1) ∪ ((λ en, (j, en)) <$> Ψout)) as EΞR.
-    { apply map_eq. intros k. unfold ΞR. rewrite lookup_union, lookup_fmap.
-      destruct (decide (k = b)) as [->|N1].
-      { rewrite lookup_insert_eq, lookup_insert_ne by done. rewrite lookup_hlmax, EΞ1a, lookup_insert_eq. simpl.
-        rewrite decide_False by (simpl; intros [? _]; by apply Hij). by destruct (Ψout !! b). }
-      rewrite lookup_insert_ne by (by apply not_eq_sym).
-      destruct (decide (k = b')) as [->|N2].
-      { rewrite !lookup_insert_eq. by destruct (Ψout !! b'). }
-      rewrite !lookup_insert_ne by (by apply not_eq_sym). rewrite LC, lookup_hlmax, EΞ1a, lookup_insert_ne by (by apply not_eq_sym).
-      destruct (decide (k ∈ fends w)) as [Hk|Hk].
-      - rewrite map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto). simpl.
-        assert (is_Some (Ψout !! k)) as [en Ek] by (apply elem_of_dom; by rewrite (proj1 Hso)).
-        assert (is_Some (Ξb !! k)) as [he Eb'] by (apply elem_of_dom; unfold Ξb, hlmax; rewrite dom_imap_some, (hlow_dom _ _ _ _ HLa); by apply (holds_dom Ξ i k), Hwi).
-        rewrite Eb', Ek. simpl. rewrite ?decide_True by done. done.
-      - assert (Ψout !! k = None) as Ek by (apply not_elem_of_dom; by rewrite (proj1 Hso)).
-        rewrite Ek. unfold Ξb. rewrite lookup_hlmax.
-        destruct (Ξa !! k) as [he|] eqn:Ea.
-        + rewrite (map_lookup_filter_Some_2 _ _ _ _ Ea) by done. simpl. destruct (decide (k ∈ fends w)) as [?|_]; [done|]. by destruct (decide _).
-        + rewrite map_lookup_filter_None_2 by (by left). done. }
-    assert (hrecv j b' Ψout Ξ1 ΞR) as Hrv.
-    { exists S0', (x‾), aj, mj, m, U', S', (hlmax j {[b']} Ξ1). split_and!; [done|done|by apply hlmax_hlow|done|exact EΞR]. }
-    assert (mwf Ψout) as Hwf.
-    { intros o en E. assert (o ∈ fends w) as Ho by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
-      destruct (Hwi o Ho) as [en0 E0]. destruct (proj2 Hso o en0 E0 Ho) as (a' & Eo & Ha'). rewrite Eo in E. injection E as <-.
-      destruct (hk_cap Hk0 o en0) as (_ & C1 & _); [unfold hview; by rewrite lookup_fmap, E0|]. simpl.
-      destruct Ha' as [[_ ?]|Ha']; [done|]. eapply fle_trans; [apply flt_fle, Ha'|done]. }
-    assert (∀ o en, Ψout !! o = Some en → fle en.2.2 NN) as Hcp.
-    { intros o en E. assert (o ∈ fends w) as Ho by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
-      destruct (Hwi o Ho) as [en0 E0]. destruct (proj2 Hso o en0 E0 Ho) as (a' & Eo & _). rewrite Eo in E. injection E as <-.
-      destruct (hk_cap Hk0 o en0) as (_ & _ & C2); [unfold hview; by rewrite lookup_fmap, E0|]. done. }
-    assert (∀ k, k ∈ dom Ξ → edual k ∈ dom Ξ → ech k ∈ Cp) as Hrs.
-    { intros k Hk1 Hk2. destruct (decide (ech k ∈ Cp)) as [|Nk]; [done|]. exfalso.
-      apply (Hpf k); rewrite dom_mproj; apply dom_hifc; (split; [rewrite ?ech_edual; done|done]). }
-    assert (∀ k he, Ξ1 !! k = Some he → k ≠ b → ∃ he0, Ξ !! k = Some he0 ∧ he0.2.1 = he.2.1 ∧ he0.2.2.2 = he.2.2.2) as HΞ1.
-    { intros k he E Nk. rewrite EΞ1a, lookup_insert_ne in E by (by apply not_eq_sym).
-      apply map_lookup_filter_Some in E as [E _].
-      destruct (hshD_hlow id {[ech k]} _ _ _ _ HLa k he E) as (he0 & ? & ? & ?); [by apply elem_of_singleton|]. by exists he0. }
-    assert (mrecv_ok NN (<[b' := ((S', x‾⁺), (mj, mj))]> (hview Ξ1)) Ψout) as Hmr.
-    { intros e0 en en' E0 E0'.
-      assert (e0 ∈ fends w) as He0 by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
-      destruct (Hwi e0 He0) as [ene Ee]. destruct (proj2 Hso e0 ene Ee He0) as (a0 & Eo & _).
-      rewrite Eo in E0. injection E0 as <-.
-      assert (e0 ∈ dom Ξ) as De0 by (by eapply elem_of_dom_2).
-      assert (∃ he, Ξ !! edual e0 = Some he ∧ he.2.1 = en'.1 ∧ he.2.2.2 = en'.2.2) as (he & Ehe & Q1 & Q2).
-      { apply lookup_union_Some_raw in E0' as [A|[_ A]].
-        - apply lookup_insert_Some in A as [[Eb _]|[Nb1 A]].
-          + exfalso. apply Nb'. apply Hrs; [by eapply elem_of_dom_2|]. by rewrite Eb, edual_edual.
-          + unfold hview in A. rewrite lookup_fmap in A. destruct (Ξ1 !! edual e0) as [h1|] eqn:F1; [|done].
-            injection A as <-. destruct (HΞ1 _ _ F1) as (he0 & ? & ? & ?).
-            * intros Eb. apply Nb. apply Hrs; [by eapply elem_of_dom_2|]. by rewrite <-Eb, edual_edual.
-            * by exists he0.
-        - assert (edual e0 ∈ fends w) as He1 by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
-          destruct (Hwi _ He1) as [ene1 Ee1]. destruct (proj2 Hso _ ene1 Ee1 He1) as (a1 & Eo1 & _).
-          rewrite Eo1 in A. injection A as <-. by exists (i, ene1). }
-      assert (ech e0 ∈ Cp) as He0p by (apply Hrs; [done|by eapply elem_of_dom_2]).
-      destruct he as [t1 [[S5 x5] fm5]]. destruct ene as [[S6 x6] fm6]. cbn [fst snd] in Q1, Q2 |- *.
-      split.
-      - rewrite <-Q2. apply (hk_tsum Hk0 e0 ((S6, x6), fm6) ((S5, x5), fm5)); [done|unfold hview; by rewrite lookup_fmap, Ee|unfold hview; by rewrite lookup_fmap, Ehe].
-      - rewrite <-Q1. exact (proj2 (hk_dual Hk0 e0 i t1 S6 x6 S5 x5 fm6 fm5 He0p Ee Ehe)). }
     assert (Pm κ cm jj W1 ΞR T (Cp, <[j := g1]> (<[i := e1]> M))) as P2.
-    { pose proof (AR jj Ψout ΞR L4) as P2. simpl in P2. rewrite Eenv, EΨout in P2. fold Θ2 in P2.
+    { pose proof (AR jj Ψout ΞR L4) as P2. simpl in P2. rewrite Eenv, EΨout in P2. fold Θ2 in P2. fold K in P2.
       rewrite Erb in P2. apply P2.
       - rewrite DΨo. pose proof Hdj as X. set_solver.
       - exact Hok2.
       - by rewrite EΣR, Erv.
-      - rewrite HN. cbn [cnt]. split_and!; done.
+      - rewrite HN. cbn [cnt]. split_and!; [intros o en E; by apply Hwf2 in E as [? _]|intros o en E; by apply Hwf2 in E as [_ ?]|exact Hmr|exact Hrv].
       - done. }
     destruct (pair_update b b' S S' (x⁺) (soup (<[j := g1]> (<[i := e1]> M)))
       (<[j := g1]> (<[i := e1]> M)) (<[j := g1']> (<[i := e1']> M'))) as (F & G & EΣq); try done.
     - apply mrel_insert; [apply mrel_insert; [apply Hr|done]|done].
-    - apply (HL jj L5 W1 ΞR T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D (gren h ΞR) P2).
+    - apply (HL jj L5 W1 ΞR T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D (hforget D (gren h ΞR)) P2).
       + simpl. rewrite EΣR. unfold Σ2. rewrite pt_dual_shift. exact F.
       + simpl. rewrite EΣR. unfold Σ2. rewrite pt_dual_shift. exact G.
-      + apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-. unfold ΞR.
-        apply hdpairs_insert_pair; [done|by rewrite DΞc; eapply elem_of_dom_2|by rewrite DΞc; eapply elem_of_dom_2|done| |].
+      + apply hfz_of. intros N' HN'. rewrite HN in HN'. injection HN' as <-.
+        set (X := <[b := (i, ((S0, x), (ai, ti)))]> (<[b' := (j, ((S0', x‾), (aj, mj)))]> ΞR)).
+        assert (ΞR = <[b := (i, ((S, x⁺), (ti, ti)))]> (<[b' := (j, ((S', x‾⁺), (mj, mj)))]> X)) as EX.
+        { apply map_eq. intros k. destruct (decide (k = b)) as [->|N1]; [by rewrite LRb, lookup_insert_eq|].
+          destruct (decide (k = b')) as [->|N2]; [by rewrite LRb', lookup_insert_ne, lookup_insert_eq|].
+          unfold X. by rewrite !lookup_insert_ne by (by apply not_eq_sym). }
+        assert (∀ k, k ∈ dom X → k ∈ dom Ξ ∨ ech k ∈ Cp) as HXd.
+        { intros k Hk'. apply HdomI. unfold X in Hk'. rewrite !dom_insert_L, !elem_of_union, !elem_of_singleton in Hk'. tauto. }
+        rewrite EX. apply hdpairs_insert_pair.
+        * by apply Kof.
+        * unfold X. rewrite dom_insert_L. set_solver.
+        * unfold X. rewrite !dom_insert_L. set_solver.
+        * done.
         * apply (hdpairs_shD NN h D Ξ); [|exact (HzN NN HN)].
-          eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HLa)|]. eapply hshD_trans; [apply hshD_hlmax|].
-          exact (hshD_hmove _ _ _ _ _ _ _ Hwb HM).
-        * simpl. apply (mpair_msg NN S0 x ai ti m U S S0' (x‾) aj mj m U' S'); [|done|done].
-          exact (HzN NN HN b b' _ _ HD Ebb Ebi Ebj).
+          intros k he' E HkD.
+          destruct (decide (k = b)) as [->|N1]. { unfold X in E. rewrite lookup_insert_eq in E. injection E as <-. by eexists. }
+          destruct (decide (k = b')) as [->|N2].
+          { unfold X in E. rewrite lookup_insert_ne, lookup_insert_eq in E by done. injection E as <-. by eexists. }
+          unfold X in E. rewrite !lookup_insert_ne in E by (by apply not_eq_sym).
+          assert (ech k ∉ Cp) as Nk by (intros A; by apply (notD k A)).
+          assert (ech k ∉ K) as NkK by (intros A; apply HK in A as [A _]; done).
+          unfold ΞR in E. rewrite hforget_lookup_ifc, LU in E by done.
+          destruct (decide (k ∈ fends w)) as [Hkw|Hkw].
+          -- destruct (Hwi k Hkw) as [[en0 E0]|[_ ?]]; [|done].
+             destruct (proj2 Hso k en0 E0 Hkw) as (Sk & a' & Ek & HSk & _). rewrite Ek in E. simpl in E. injection E as <-.
+             exists (i, en0). simpl. rewrite (HSk Nk). by destruct en0 as [[? ?] [? ?]].
+          -- rewrite lookup_hlmax, (hopen_out _ _ _ _ _ k Hra Nk) in E.
+             destruct (Ξa !! k) as [ha|] eqn:Ea; [|done]. simpl in E.
+             destruct (Hab k ha Ea) as (he0 & E0 & F1 & F2). exists he0. split; [done|].
+             injection E as <-. destruct (decide (ha.1 = j ∧ k ∉ {[b']} ∧ ¬ idle ha.2.1.1)); simpl; split; congruence.
+        * left. exact Hpr.
       + apply hcrel_refl.
   Qed.
 
@@ -4826,22 +7379,27 @@ Section mclauses.
         [done|done|apply mrel_insert; [apply mrel_insert; [apply Hr|done]|done]|].
       apply (tau_by _ (Cp, <[j := g1]> (<[i := e1]> M)) _ (EvSync i j (SSend b w)) h D);
         [by eapply p_act_msg|done|done|apply HC1|apply HCq|exact HsP|exact Hf'|intros _; apply senv_eqv_refl|].
-      intros N Ξp' HN Hnx. pose proof Hnx as (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & Ξa & Ξb & Ξc &
-        E1n & ? & E2n & ? & Hw0 & HLa & HLb & HLc & EΞ).
+      intros N Ξ0 Ξp' HN Hs0 Hg0. pose proof Hs0 as (? & ? & ? & ? & ? & ? & ? & ? & Ξa & Ξb & Ξc &
+        E1n & E2n & Hw0 & HLa & HLb & HLc & EΞ).
       assert (ech b ∈ Cp) as HbC by (apply sync_restr; [by eapply elem_of_dom_2 in E1n|by eapply elem_of_dom_2 in E2n]).
-      assert (∀ e0, e0 ∈ fends w → holds Ξb i e0) as Hwb.
-      { intros e0 He0. apply (hlow_holds _ _ _ _ _ _ HLb), (hlow_holds _ _ _ _ _ _ HLa), Hw0, He0. }
+      assert (∀ e0, e0 ∈ fends w → e0 ∈ dom Ξb → holds Ξb i e0) as Hwb.
+      { intros e0 He0 Hd0. rewrite (hlow_dom _ _ _ _ HLb), (hlow_dom _ _ _ _ HLa) in Hd0.
+        destruct (Hw0 e0 He0) as [Hh0|[Hn0 _]]; [|done].
+        apply (hlow_holds _ _ _ _ _ _ HLb), (hlow_holds _ _ _ _ _ _ HLa), Hh0. }
       split_and!.
-      + rewrite EΞ. apply senv_eqv_of_eq. rewrite mproj_hifc_ins_restr by done.
+      + apply senv_eqv_of_eq. simpl. rewrite EΞ. rewrite mproj_hifc_ins_restr by done.
         rewrite mproj_hifc_ins_restr by (by rewrite ech_edual). apply mproj_hifc_hfst_eq.
-        rewrite (hfst_hmove _ _ _ _ _ Hwb HLc), (hfst_hlow _ _ _ _ HLb), (hfst_hlow _ _ _ _ HLa). done.
+        rewrite (hfst_hmove' _ _ _ _ _ Hwb HLc), (hfst_hlow _ _ _ _ HLb), (hfst_hlow _ _ _ _ HLa). done.
       + assert (w' = emap h w) as ->.
-        { apply (crel_emap_eq w w' Rw). intros o Ho. apply held_hd. by eapply holds_dom, Hw0. }
-        rewrite Ey. apply hnext_gren_send; [apply HkΞ|apply Hd|done].
-      + rewrite EΞ. apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)].
+        { apply (crel_emap_eq w w' Rw). intros o Ho. destruct (Hw0 o Ho) as [Hh0|[_ Hc0]]; [apply held_hd; by eapply holds_dom|by right; right]. }
+        rewrite Ey. apply (hnext_fsend N Cp Cq D h i j b w Ξ Ξp' (pheld Σ p)); [exact hinj|exact HPh| |apply Hd|exact Hchp|exact HCpq
+          |apply HDq|apply HDc|by apply notD|exists Ξ0; split; [exact Hs0|exact Hg0]].
+        intros e0 He0. destruct (Hw0 e0 He0) as [Hh0|[_ Hc0]]; [apply (held_pheld (Cp, M) Ξ); by eapply holds_dom|by right].
+      + apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)]. rewrite EΞ.
         apply hshD_insert; [by apply notD|]. apply hshD_insert; [apply notD; by rewrite ech_edual|].
         eapply hshD_trans; [|exact (hshD_hmove _ _ _ _ _ _ _ Hwb HLc)].
         eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HLa)|exact (hshD_hlow _ _ _ _ _ _ HLb)].
+      + intros o Hoc. by apply notD.
   Qed.
 
   Local Lemma fuse_ok_subC (C' : gset chan) E' : C' ⊆ Cp → fuse_ok h D Σ (C', E').
@@ -4909,7 +7467,7 @@ Section mclauses.
         [by eapply p_act_close|done|done|simpl; pose proof HC1 as X; set_solver|simpl; pose proof HCq as X; set_solver
         | |exact Hf'|intros _; apply senv_eqv_refl|].
       { split_and!; [simpl; pose proof HC1 as X; set_solver|apply HT|apply Hpf]. }
-      intros N Ξp' HN Hnx. pose proof Hnx as (Ξa & Ξb & H1n & H2n & HLa & HLb & EΞ).
+      intros N Ξ0 Ξp' HN Hs0 Hg0. pose proof Hs0 as (Ξa & Ξb & H1n & H2n & HLa & HLb & EΞ).
       split_and!.
       + rewrite EΞ. apply senv_eqv_of_eq. apply mproj_hifc_eq. intros o. simpl. rewrite !lookup_hfst.
         destruct (decide (ech o = ech b)) as [Eo|Eo].
@@ -4919,10 +7477,12 @@ Section mclauses.
         * rewrite (decide_ext (ech o ∈ Cp ∖ {[ech b]}) (ech o ∈ Cp)) by set_solver. case_decide; [done|].
           rewrite lookup_delete_ne by (intros <-; done). rewrite lookup_delete_ne by (intros <-; rewrite ech_edual in Eo; done).
           rewrite <-!lookup_hfst. by rewrite (hfst_hlow _ _ _ _ HLb), (hfst_hlow _ _ _ _ HLa).
-      + rewrite Ey. apply hnext_gren_close; [apply HkΞ|apply Hd|done].
+      + rewrite Ey. apply (hnext_fclose N Cp Cq D h i j b Ξ Ξp' (pheld Σ p)); [exact hinj|exact HPh|apply Hd|exact Hchp|exact HCpq
+          |apply HDc|by apply notD|exists Ξ0; split; [exact Hs0|exact Hg0]].
       + rewrite EΞ. apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)].
         apply hshD_delete, hshD_delete.
         eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HLa)|exact (hshD_hlow _ _ _ _ _ _ HLb)].
+      + intros o Hoc. apply notD. simpl in Hoc. by apply elem_of_difference in Hoc as [? _].
   Qed.
 
   Local Lemma tau_choice i j y k e' e1' g' g1' : i ≠ j →
@@ -4960,17 +7520,19 @@ Section mclauses.
         [done|done|apply mrel_insert; [apply mrel_insert; [apply Hr|done]|done]|].
       apply (tau_by _ (Cp, <[j := g1]> (<[i := e1]> M)) _ (EvSync i j (SSel b k)) h D);
         [by eapply p_act_choice|done|done|apply HC1|apply HCq|exact HsP|exact Hf'|intros _; apply senv_eqv_refl|].
-      intros N Ξp' HN Hnx. pose proof Hnx as (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & Ξa & Ξb &
-        E1n & ? & E2n & ? & HLa & HLb & EΞ).
+      intros N Ξ0 Ξp' HN Hs0 Hg0. pose proof Hs0 as (? & ? & ? & ? & ? & ? & ? & ? & Ξa & Ξb &
+        E1n & E2n & HLa & HLb & EΞ).
       assert (ech b ∈ Cp) as HbC by (apply sync_restr; [by eapply elem_of_dom_2 in E1n|by eapply elem_of_dom_2 in E2n]).
       split_and!.
-      + rewrite EΞ. apply senv_eqv_of_eq. rewrite mproj_hifc_ins_restr by done.
+      + apply senv_eqv_of_eq. simpl. rewrite EΞ. rewrite mproj_hifc_ins_restr by done.
         rewrite mproj_hifc_ins_restr by (by rewrite ech_edual). apply mproj_hifc_hfst_eq.
         by rewrite (hfst_hlow _ _ _ _ HLb), (hfst_hlow _ _ _ _ HLa).
-      + rewrite Ey. apply hnext_gren_sel; [apply HkΞ|apply Hd|done].
-      + rewrite EΞ. apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)].
+      + rewrite Ey. apply (hnext_fsel N Cp Cq D h i j b k Ξ Ξp' (pheld Σ p)); [exact hinj|exact HPh|apply Hd|exact Hchp|exact HCpq
+          |apply HDc|by apply notD|exists Ξ0; split; [exact Hs0|exact Hg0]].
+      + apply (hdpairs_shD N h D Ξ); [|exact (HzN N HN)]. rewrite EΞ.
         apply hshD_insert; [by apply notD|]. apply hshD_insert; [apply notD; by rewrite ech_edual|].
         eapply hshD_trans; [exact (hshD_hlow _ _ _ _ _ _ HLa)|exact (hshD_hlow _ _ _ _ _ _ HLb)].
+      + intros o Hoc. by apply notD.
   Qed.
   Local Lemma HCq' o : ech o ∈ Cp → ech (h o) ∈ (set_map (gch h) Cp : gset chan).
   Proof. intros Ho. rewrite gch_ech. by apply elem_of_map_2. Qed.
@@ -5296,7 +7858,7 @@ Section mclauses.
   (** The receives of q. *)
   Local Lemma off_recv i y w' e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SRecv y w')) e1' → ech y ∉ Cq →
-    mq_recv κ cm n (Vm κ cm) (Pm κ cm) W1 (gren h Ξ) T (Cq, M') i y w' (Cq ∖ ∅, <[i := e1']> M').
+    mq_recv κ cm n (Vm κ cm) (Pm κ cm) W1 Ξq T (Cq, M') i y w' (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -5310,8 +7872,8 @@ Section mclauses.
     pose proof HC as (_ & _ & _ & _ & _ & H3 & _).
     destruct (H3 _ _ _ _ (Hst _ _ Hf0)) as (S0 & x & fm & m & U & S & LbΨ & U0 & HX7 & _).
     assert (b ∈ dom Ξ) as HbΞ by (pose proof LbΨ as A; apply lookup_hifc_Some in A as [_ [t A]]; by eapply elem_of_dom_2).
-    assert (cnt cm (λ _, ∃ Ξ1, hlow i {[h b]} (gren h Ξ) Ξ1)) as HX7q.
-    { revert HX7. apply cnt_map. intros _ (Ξ1 & HL1). exists (gren h Ξ1).
+    assert (cnt cm (λ _, ∃ Ξ1, hlow i {[h b]} Ξq Ξ1)) as HX7q.
+    { revert HX7. apply cnt_map. intros _ (Ξ1 & HL1). exists (hforget D (gren h Ξ1)). apply hlow_hforget.
       replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
       apply hlow_gren; [apply HkΞ| |exact HL1]. intros u Hu. by apply elem_of_singleton in Hu as ->. }
     assert (Σ !! b = Some (S0, x)) as Lb by (apply lookup_mproj_Some; eauto).
@@ -5617,7 +8179,7 @@ Section mclauses.
         * by rewrite edual_edual in B'. }
     simpl. rewrite EΣq0. fold Σq'.
     assert (∃ Ξp', mproj (hifc C2 Ξp') = Σ2 ∧ Pm κ cm j W1 Ξp' T (C2, <[i := f]> M) ∧ hfz cm h' D' Ξp' ∧
-      hcrel cm ((Cq ∖ ∅) ∪ closed Σq' Θ2') (gren h' Ξp') Ξq') as (Ξp' & EΞp & P2 & Hz2 & Hcr2).
+      hcrel cm ((Cq ∖ ∅) ∪ closed Σq' Θ2') (hforget D' (gren h' Ξp')) Ξq') as (Ξp' & EΞp & P2 & Hz2 & Hcr2).
     { destruct (cm_cases cm) as [Hcm|[N HN]].
       - exists (hlift Σ2). split_and!.
         + by rewrite mproj_hifc_hlift by exact HC2.
@@ -5625,15 +8187,19 @@ Section mclauses.
           * simpl. unfold Θ0 in Hok0. exact Hok0.
           * simpl. fold Θ0 Σ' C2. rewrite mproj_hifc_hlift by exact HC2. done.
         + unfold hfz. by rewrite Hcm.
-        + rewrite Hcm. simpl. rewrite (mproj_hifc_fused h' D' (C2, <[i := f]> M) (hlift Σ2) ((Cq ∖ ∅) ∪ closed Σq' Θ2'));
+        + rewrite Hcm. simpl.
+          rewrite hifc_hforget by (destruct Gf as (_ & GfC & _); simpl in GfC; rewrite GfC; apply union_subseteq_r).
+          rewrite (mproj_hifc_fused h' D' (C2, <[i := f]> M) (hlift Σ2) ((Cq ∖ ∅) ∪ closed Σq' Θ2'));
             [|simpl; rewrite mproj_hifc_hlift by exact HC2; by destruct Gf|simpl; by destruct Gf as (_ & ? & _)].
           simpl. rewrite mproj_hifc_hlift by exact HC2. rewrite ES2.
           rewrite EΣq0 in HEq'. fold Σq' in HEq'. unfold Θ2'. rewrite <-HEq'. apply senv_eqv_refl.
       - (* mode [Some N]: p receives at the pullback of q's held ends *)
-        rewrite HN in Hcntq. cbn [cnt] in Hcntq. destruct Hcntq as (Hwfq & Hcpq & Hmrq & Hrvq).
+        rewrite HN in Hcntq. cbn [cnt] in Hcntq. rewrite ?EΣq0 in Hcntq. fold Σq' Θ2' in Hcntq.
+        destruct Hcntq as (Hwfq & Hcpq & Hmrq & Hrvq).
         destruct Hrvq as (S0q & xq & aq & mq & ξq & Uq & Sq & Ξ1q & Lq & Uq0 & HL1q & EΞ1q & EΞq').
         destruct (lookup_hifc_Some Cp Ξ b ((S0, x), fm)) as [[_ [t LbΞ]] _]; [exact LbΨ|].
-        assert (gren h Ξ !! h b = Some (t, ((S0, x), fm))) as B by (apply gren_lookup; [apply HkΞ|exact LbΞ]).
+        assert (Ξq !! h b = Some (t, ((S0, x), fm))) as B.
+        { rewrite hforget_lookup_ifc by done. apply gren_lookup; [apply HkΞ|exact LbΞ]. }
         assert (t = i ∧ S0q = S0 ∧ xq = x ∧ aq = fm.1 ∧ mq = fm.2) as (-> & -> & -> & -> & ->).
         { rewrite Lq in B. injection B as E1 E2 E3 E4. subst. by split_and!. }
         rewrite U0 in Uq0. injection Uq0 as <- <- <-.
@@ -5650,10 +8216,8 @@ Section mclauses.
             + apply (Nq2 _ Hy2t). rewrite Eq1. by apply elem_of_union_r.
             + apply (NΣq2 _ Hy2t). unfold Σq'. rewrite dom_insert_L. apply elem_of_union_r.
               apply elem_of_dom in HuΣ as [v Hv]. apply elem_of_dom. exists v. by apply lookupq. }
-        assert (∀ y2, y2 ∈ dom Ψin → y2 ≠ h b ∧ Ξ1q !! y2 = None) as NY.
-        { intros y2 Hy2. split.
-          - intros ->. apply (NinΞ (h b) Hy2). rewrite gren_dom by apply HkΞ. apply elem_of_map_2. by eapply elem_of_dom_2.
-          - apply not_elem_of_dom. rewrite (hlow_dom _ _ _ _ HL1q). by apply NinΞ. }
+        assert (∀ y2, y2 ∈ dom Ψin → y2 ≠ h b) as NY.
+        { intros y2 Hy2 ->. apply (NinΞ (h b) Hy2). rewrite gren_dom by apply HkΞ. apply elem_of_map_2. by eapply elem_of_dom_2. }
         assert (∀ u, u ∈ dom Ξ → u ∉ dom Θ0 ∧ edual u ∉ dom Θ0) as NΞ0.
         { intros u Hu. destruct (decide (ech u ∈ Cp)) as [Hcu|Hcu].
           - split; intros A; apply (proj1 (Fr _ A)); [done|by rewrite ech_edual].
@@ -5671,20 +8235,31 @@ Section mclauses.
         { apply map_eq. intros y2. apply option_eq. intros en. rewrite (gren_lookup_iff h' Ψ0 y2 en K0). split.
           - intros (o & -> & Ho). by apply L02m.
           - intros E. by apply L20m. }
-        (* the pullback of q's decrement *)
-        destruct (hlow_gren_back h i {[b]} Ξ Ξ1q) as (Ξ1w & HL1w & _).
-        { apply HkΞ. }
-        { intros u Hu. apply elem_of_singleton in Hu as ->. by eapply elem_of_dom_2. }
-        { replace (set_map h ({[b]} : gset cend) : gset cend) with ({[h b]} : gset cend) by (by rewrite set_map_singleton_L). exact HL1q. }
+        (* the decrement of p, from q's *)
+        assert (hpay i {[b]} Ξ) as Hpi.
+        { intros u en E Hu Hid. assert (h u ≠ h b) as Nhu.
+          { intros Eu. apply Hu. apply elem_of_singleton. exact (HkΞ u b _ _ E LbΞ Eu). }
+          pose proof (hpay_of_hlow _ _ _ _ HL1q) as Hq.
+          destruct (decide (ech (h u) ∈ D)) as [HD'|HD'].
+          - destruct (Hq (h u) ((sres, en.1.2), en.2)) as [a1 Ha1]; [|rewrite elem_of_singleton; exact Nhu|apply sres_live|by exists a1].
+            rewrite lookup_hforget, (gren_lookup h Ξ u _ HkΞ E). simpl. rewrite decide_True, decide_False by done.
+            by destruct en as [[? ?] ?].
+          - destruct (Hq (h u) en) as [a1 Ha1]; [|rewrite elem_of_singleton; exact Nhu|done|by exists a1].
+            rewrite hforget_lookup_ifc by done. by apply gren_lookup; [apply HkΞ|]. }
         set (Ξ1 := hlmax i {[b]} Ξ).
-        assert (hlow i {[b]} Ξ Ξ1) as HL1 by (apply hlmax_hlow; exact (hpay_of_hlow _ _ _ _ HL1w)).
-        assert (gren h Ξ1 = Ξ1q) as EΞ1.
-        { unfold Ξ1. rewrite EΞ1q, hlmax_gren; [|apply HkΞ|].
+        assert (hlow i {[b]} Ξ Ξ1) as HL1 by (by apply hlmax_hlow).
+        set (Ξ1g := hlmax i {[h b]} (gren h Ξ)).
+        assert (gren h Ξ1 = Ξ1g) as EΞ1.
+        { unfold Ξ1, Ξ1g. rewrite hlmax_gren; [|apply HkΞ|].
           - by rewrite set_map_singleton_L.
           - intros u Hu. apply elem_of_singleton in Hu as ->. by eapply elem_of_dom_2. }
+        assert (hlow i {[h b]} (gren h Ξ) Ξ1g) as HL1g.
+        { rewrite <-EΞ1. replace ({[h b]} : gset cend) with (set_map h ({[b]} : gset cend) : gset cend) by (by rewrite set_map_singleton_L).
+          apply hlow_gren; [apply HkΞ| |exact HL1]. intros u Hu. by apply elem_of_singleton in Hu as ->. }
         assert (dom Ξ1 = dom Ξ) as Hd1 by exact (hlow_dom _ _ _ _ HL1).
-        set (Ξp' := <[b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψ0)).
-        assert (hrecv i b Ψ0 Ξ Ξp') as Hrv.
+        set (Pold := <[b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1 ∪ ((λ en, (i, en)) <$> Ψ0)).
+        set (Ξp' := hforget (closed Σ' Θ0) Pold).
+        assert (hrecv (closed Σ' Θ0) i b Ψ0 Ξ Ξp') as Hrv.
         { exists S0, x, fm.1, fm.2, m, U, S, Ξ1. split_and!; [by destruct fm|done|done|done|done]. }
         assert (kinj h' (<[b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1)) as Ka.
         { intros o1 o2 v1 v2 E1 E2 Eq.
@@ -5694,7 +8269,7 @@ Section mclauses.
           pose proof (Dm _ _ E1) as D1. pose proof (Dm _ _ E2) as D2.
           rewrite !Hh'Ξ in Eq by done. apply elem_of_dom in D1 as [w1 W1'], D2 as [w2 W2'].
           exact (HkΞ o1 o2 w1 w2 W1' W2' Eq). }
-        assert (kinj h' Ξp') as Kp'.
+        assert (kinj h' Pold) as Kp'.
         { apply kinj_union; [exact Ka| |].
           - apply (kinj_dom h' Ψ0); [by rewrite dom_fmap_L|exact K0].
           - intros o1 o2 Ho1 Ho2 Eq. rewrite dom_fmap_L in Ho2.
@@ -5702,14 +8277,67 @@ Section mclauses.
             { rewrite dom_insert_L, Hd1 in Ho1. apply elem_of_union in Ho1 as [E|E]; [apply elem_of_singleton in E as ->; by eapply elem_of_dom_2|done]. }
             apply elem_of_dom in Ho2 as [en2 E2]. apply (NinΞ (h' o2)); [by eapply elem_of_dom_2, L02m|].
             rewrite <-Eq, Hh'Ξ by done. rewrite gren_dom by apply HkΞ. by apply elem_of_map_2. }
-        assert (gren h' Ξp' = Ξq') as Egq.
-        { unfold Ξp'. rewrite gren_union by exact Kp'. rewrite gren_insert by exact Ka.
+        set (Ain := (λ en : mentry, (i, en)) <$> Ψin).
+        assert (gren h' Pold = <[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g ∪ Ain) as Egq.
+        { unfold Pold. rewrite gren_union by exact Kp'. rewrite gren_insert by exact Ka.
           rewrite (gren_ext h' h Ξ1) by (intros u Hu; apply Hh'Ξ; by rewrite <-Hd1).
           rewrite EΞ1, (Hh'Ξ b) by (by eapply elem_of_dom_2).
-          rewrite gren_arrive by exact K0. rewrite EΨ0. symmetry. exact EΞq'. }
+          rewrite gren_arrive by exact K0. by rewrite EΨ0. }
+        assert (hforget D Ain = Ain) as EAin.
+        { apply map_eq. intros k. rewrite lookup_hforget. unfold Ain. rewrite lookup_fmap.
+          destruct (Ψin !! k) as [en|] eqn:Ek; simpl; [|done]. rewrite decide_False; [done|]. intros A.
+          apply (Nq2 k); [unfold Θ2'; rewrite dom_mproj; by eapply elem_of_dom_2|by apply HDq]. }
+        assert (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g ##ₘ Ain) as DAin.
+        { apply map_disjoint_spec. intros k a1 a2 A1 A2. unfold Ain in A2. rewrite lookup_fmap in A2.
+          destruct (Ψin !! k) eqn:Ek; [|done]. pose proof (NY k (elem_of_dom_2 _ _ _ Ek)) as Nk1.
+          rewrite lookup_insert_ne in A1 by (by apply not_eq_sym). unfold Ξ1g in A1. rewrite lookup_hlmax in A1.
+          apply (NinΞ k (elem_of_dom_2 _ _ _ Ek)). apply elem_of_dom. destruct (gren h Ξ !! k); [by eexists|done]. }
+        assert (Ξq' = hforget (closed Σq' Θ2') (hforget D (gren h' Pold))) as EΞq'2.
+        { rewrite EΞq', EΞ1q, Egq. f_equal; [simpl; by rewrite EΣq0|]. rewrite hforget_union_disj by exact DAin.
+          rewrite EAin, hforget_insert by done. unfold Ξ1g. by rewrite hlmax_hforget. }
+        assert (∀ c, c ∈ closed Σq' Θ2' → c ∉ Cq) as KqC.
+        { intros c (y2 & Hy2 & <- & _)%closed_elem'. by apply Nq2. }
+        set (GK := (set_map (gch h') (closed Σ' Θ0) : gset chan)).
+        assert (∀ c, c ∈ GK → c ∉ Cq) as KpC.
+        { intros c (c0 & -> & Hc0)%elem_of_map. apply LRb in Hc0 as (o & Ho & <- & _).
+          rewrite <-(ech_gch h' o Hdh'). by apply N0q. }
+        assert (∀ c, c ∈ RB → c ∉ Cq) as RBC.
+        { intros c (o & Ho & <- & _)%LRB. by apply N0q. }
+        assert (∀ c, c ∈ (set_map (gch h') Cp : gset chan) → c ∈ Cq) as CpC.
+        { intros c (c0 & -> & Hc0)%elem_of_map. assert (gch h' c0 = gch h c0) as -> by (unfold gch; rewrite Hhp; [done|by right]).
+          rewrite Eq1. apply elem_of_union_l. by apply elem_of_map_2. }
+        assert (∀ c, c ∈ D' ∪ GK ↔ c ∈ closed Σq' Θ2' ∪ D) as HKeq.
+        { intros c. destruct Gf as (_ & GfC & _). simpl in GfC.
+          assert (c ∈ Cq ∖ ∅ ∪ closed Σq' Θ2' ↔ c ∈ set_map (gch h') C2 ∪ D') as Ec by (by rewrite GfC).
+          unfold C2 in Ec. rewrite set_map_union_L, !elem_of_union, difference_empty_L in Ec.
+          rewrite ?difference_empty_L in Ec. fold GK in Ec. unfold D' in Ec |- *. rewrite !elem_of_union in Ec |- *.
+          destruct (decide (c ∈ Cq)) as [Hcq|Hcq].
+          - assert (c ∉ closed Σq' Θ2') as A1 by (intros A; by apply (KqC c A)).
+            assert (c ∉ RB) as A2 by (intros A; by apply (RBC c A)).
+            assert (c ∉ GK) as A3 by (intros A; by apply (KpC c A)).
+            rewrite !elem_of_union. clear -A1 A2 A3. tauto.
+          - assert (c ∉ D) as A1 by (intros A; apply Hcq; by apply HDq).
+            assert (c ∉ (set_map (gch h') Cp : gset chan)) as A2 by (intros A; apply Hcq; by apply CpC).
+            rewrite ?elem_of_union in Ec. rewrite ?elem_of_union. clear -Ec Hcq A1 A2. tauto. }
+        assert (∀ u, u ∈ dom Θ0 → u ∈ dom Pold) as DP0.
+        { intros u Hu. unfold Pold. rewrite dom_union_L, dom_fmap_L. apply elem_of_union_r. unfold Θ0 in Hu. by rewrite dom_mproj in Hu. }
+        assert (∀ u1 u2, u1 ∈ dom Pold → u2 ∈ dom Pold → h' u1 = h' u2 → u1 = u2) as KP.
+        { intros u1 u2 [v1 V1]%elem_of_dom [v2 V2]%elem_of_dom. exact (Kp' u1 u2 v1 v2 V1 V2). }
+        assert (∀ o, o ∈ dom Pold → ech (h' o) ∈ GK → ech o ∈ closed Σ' Θ0) as HKo.
+        { intros o Ho (c & Ec & Hc9)%elem_of_map. apply LRb in Hc9 as (o2 & Ho2 & <- & Ho2').
+          rewrite <-(ech_gch h' o2 Hdh') in Ec. apply LRb. exists o2. split_and!; [done| |done].
+          apply ech_eq in Ec as [Ec|Ec].
+          - by rewrite (KP o2 o (DP0 o2 Ho2) Ho Ec).
+          - assert (o = edual o2) as -> by (apply KP; [done|by apply DP0|by rewrite Hdh', Ec, edual_edual]).
+            by rewrite ech_edual. }
+        assert (hforget D' (gren h' Ξp') = Ξq') as Egq'.
+        { rewrite EΞq'2, hforget_hforget. unfold Ξp'.
+          rewrite <-(gren_hforget h' (GK) (closed Σ' Θ0) Pold Kp').
+          - rewrite hforget_hforget. apply map_eq. intros k. apply hforget_lookup_ext. apply HKeq.
+          - intros o Ho. split; [by apply HKo|]. intros A. rewrite (ech_gch h' o Hdh'). by apply elem_of_map_2. }
         assert (mproj (hifc C2 Ξp') = Σ2) as EΞp.
         { unfold C2, Σ2, Σ', Θ0. rewrite difference_empty_L.
-          exact (hrecv_env i b Ψ0 Ξ Ξp' Cp S0 x fm m U S LbΞ U0 Nb Hrv Hdj0' Hok0). }
+          exact (hrecv_env _ i b Ψ0 Ξ Ξp' Cp S0 x fm m U S LbΞ U0 Nb Hrv (union_subseteq_r _ _) Hdj0' Hok0). }
         (* the arrivals at p *)
         assert (mrecv_ok N (<[b := ((S, x⁺), (fm.2, fm.2))]> (hview Ξ)) Ψ0) as Hmr0.
         { intros o en en' E E'. assert (o ∈ dom Θ0) as Ho by (unfold Θ0; rewrite dom_mproj; by eapply elem_of_dom_2).
@@ -5722,30 +8350,33 @@ Section mclauses.
             apply (proj2 (NΞ0 _ Hd)). by rewrite edual_edual.
           - rewrite <-Hdh'. apply lookup_union_Some_raw. right. split; [|by apply L02m].
             assert (h' (edual o) ∈ dom Ψin) as Hy by (eapply elem_of_dom_2, L02m, A).
-            destruct (NY _ Hy) as [Ny1 _]. rewrite lookup_insert_ne by (by apply not_eq_sym).
-            unfold hview. rewrite lookup_fmap. apply fmap_None. apply not_elem_of_dom. by apply NinΞ. }
+            rewrite lookup_insert_ne by (by apply not_eq_sym, NY).
+            unfold hview. rewrite lookup_fmap. apply fmap_None. apply not_elem_of_dom. intros A'.
+            apply (NinΞ _ Hy). by apply (dom_hforget D). }
         (* the fused pairs of the successor *)
         assert (kinj h Ξ1) as K1 by (apply (kinj_dom h Ξ); [by rewrite Hd1|apply HkΞ]).
-        assert (mdpairs N D (hview Ξ1q)) as Md1.
+        assert (mdpairs N D (hview Ξ1g)) as Md1.
         { rewrite <-EΞ1, hview_gren by exact K1. apply (hdpairs_mdpairs N h D Ξ1 K1).
           apply (hdpairs_shD N h D Ξ); [exact (hshD_hlow _ _ _ _ _ _ HL1)|exact (HzN N HN)]. }
-        assert (∀ z he, (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1q) !! z = Some he →
-          ∃ en0, (<[h b := ((S, x⁺), (fm.2, fm.2))]> (hview (gren h Ξ))) !! z = Some en0 ∧
+        assert (∀ z he, ech z ∉ D → (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g) !! z = Some he →
+          ∃ en0, (<[h b := ((S, x⁺), (fm.2, fm.2))]> (hview Ξq)) !! z = Some en0 ∧
             en0.1 = he.2.1 ∧ en0.2.2 = he.2.2.2) as Hsh.
-        { intros z he E. destruct (decide (z = h b)) as [->|Nz].
+        { intros z he Hz9 E. destruct (decide (z = h b)) as [->|Nz].
           - rewrite lookup_insert_eq in E. injection E as <-. exists ((S, x⁺), (fm.2, fm.2)). by rewrite lookup_insert_eq.
           - rewrite lookup_insert_ne in E by (by apply not_eq_sym). rewrite lookup_insert_ne by (by apply not_eq_sym).
-            destruct (hshD_hlow id {[ech z]} _ _ _ _ HL1q z he E) as (he0 & E0 & Q1 & Q2); [by apply elem_of_singleton|].
-            exists he0.2. split_and!; [unfold hview; by rewrite lookup_fmap, E0|done|done]. }
-        assert (∀ y2, y2 ∈ dom Ψin → hview Ξq' !! y2 = Ψin !! y2) as LQy.
-        { intros y2 Hy2. destruct (NY y2 Hy2) as [Ny1 Ny2]. unfold hview. rewrite EΞq', lookup_fmap, lookup_arrive_r.
+            destruct (hshD_hlow id {[ech z]} _ _ _ _ HL1g z he E) as (he0 & E0 & Q1 & Q2); [by apply elem_of_singleton|].
+            exists he0.2. split_and!; [unfold hview; by rewrite lookup_fmap, hforget_lookup_ifc, E0|done|done]. }
+        set (Zq := <[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g ∪ Ain).
+        assert (∀ y2, y2 ∈ dom Ψin → hview Zq !! y2 = Ψin !! y2) as LQy.
+        { intros y2 Hy2. pose proof (NY y2 Hy2) as Ny1. unfold hview, Zq, Ain. rewrite lookup_fmap, lookup_arrive_r.
           - by destruct (Ψin !! y2).
-          - rewrite lookup_insert_ne by (by apply not_eq_sym). exact Ny2. }
-        assert (∀ z, Ψin !! z = None → hview Ξq' !! z = snd <$> (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1q) !! z) as LQz.
-        { intros z Hzz. unfold hview. by rewrite EΞq', lookup_fmap, lookup_arrive_l by exact Hzz. }
-        assert (∀ a0 b0 b1, b1.1 = b0.1 → b1.2.2 = b0.2.2 → mpair N a0 b0 → mpair N a0 b1) as Mtr.
-        { intros a0 b0 b1 E1 E2 [M1 M2]. split; [by rewrite E2|by rewrite E1]. }
-        assert (mdpairs N D' (hview Ξq')) as Mdq.
+          - rewrite lookup_insert_ne by (by apply not_eq_sym). unfold Ξ1g. rewrite lookup_hlmax.
+            apply fmap_None. apply not_elem_of_dom. by apply NinΞ. }
+        assert (∀ z, Ψin !! z = None → hview Zq !! z = snd <$> (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g) !! z) as LQz.
+        { intros z Hzz. unfold hview, Zq, Ain. by rewrite lookup_fmap, lookup_arrive_l by exact Hzz. }
+        assert (∀ a0 b0 b1, b1.1 = b0.1 → b1.2.2 = b0.2.2 → mpairi N a0 b0 → mpairi N a0 b1) as Mtr.
+        { intros a0 b0 b1 E1 E2. apply mpairi_shape; done. }
+        assert (mdpairs N D' (hview Zq)) as Mdq.
         { intros k en en' HkK E E'. apply elem_of_union in HkK as [HkD|HkR].
           - assert (∀ z, ech z ∈ D → Ψin !! z = None) as NΨD.
             { intros z Hzz. apply not_elem_of_dom. intros A. apply (Nq2 z); [unfold Θ2'; by rewrite dom_mproj|].
@@ -5757,24 +8388,33 @@ Section mclauses.
             apply (Md1 k en en' HkD); unfold hview; by rewrite lookup_fmap.
           - apply LRB in HkR as (o & Ho & Eo & Hq).
             assert (h' o ∈ dom Ψin) as Hy by (pose proof (D02 o Ho) as A; unfold Θ2' in A; by rewrite dom_mproj in A).
-            assert (edual (h' o) ∈ dom (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1q)) as Hy'.
-            { rewrite dom_insert_L, (hlow_dom _ _ _ _ HL1q), (gren_dom h Ξ) by apply HkΞ.
+            assert (edual (h' o) ∈ dom (<[h b := (i, ((S, x⁺), (fm.2, fm.2)))]> Ξ1g)) as Hy'.
+            { rewrite dom_insert_L, (hlow_dom _ _ _ _ HL1g), (gren_dom h Ξ) by apply HkΞ.
               unfold Σq' in Hq. rewrite dom_insert_L in Hq. apply elem_of_union in Hq as [Hq|Hq]; [by apply elem_of_union_l|].
               apply elem_of_union_r. apply elem_of_dom in Hq as [v Hv]. destruct (lookupq_inv _ _ Hv) as (u & -> & Hu & _).
               apply elem_of_map_2. apply HΣΞ. by eapply elem_of_dom_2. }
             assert (Ψin !! edual (h' o) = None) as Nd.
             { apply not_elem_of_dom. intros A. apply (NΣq2 (edual (h' o))); [unfold Θ2'; by rewrite dom_mproj|done]. }
-            apply elem_of_dom in Hy' as [he Ehe]. destruct (Hsh _ _ Ehe) as (en0 & E0 & Q1 & Q2).
+            assert (ech (edual (h' o)) ∉ D) as NDo by (rewrite ech_edual; intros A; apply (N0q o Ho); by apply HDq).
+            apply elem_of_dom in Hy' as [he Ehe]. destruct (Hsh _ _ NDo Ehe) as (en0 & E0 & Q1 & Q2).
             apply elem_of_dom in Hy as [eny Ey].
-            assert (mpair N eny en0) as Mp.
+            assert (mpairi N eny en0) as Mp.
             { apply (Hmrq (h' o) eny en0 Ey). apply lookup_union_Some_raw. left. exact E0. }
-            assert (hview Ξq' !! edual (h' o) = Some he.2) as Ed by (by rewrite (LQz _ Nd), Ehe).
-            assert (hview Ξq' !! h' o = Some eny) as Ey' by (rewrite LQy; [done|by eapply elem_of_dom_2]).
+            assert (hview Zq !! edual (h' o) = Some he.2) as Ed by (by rewrite (LQz _ Nd), Ehe).
+            assert (hview Zq !! h' o = Some eny) as Ey' by (rewrite LQy; [done|by eapply elem_of_dom_2]).
             apply ech_eq in Eo as [-> | ->].
             + rewrite Ey' in E. injection E as <-. rewrite Ed in E'. injection E' as <-.
               apply (Mtr eny en0 he.2); [done|done|exact Mp].
             + rewrite Ed in E. injection E as <-. rewrite edual_edual, Ey' in E'. injection E' as <-.
-              apply mpair_sym. apply (Mtr eny en0 he.2); [done|done|exact Mp]. }
+              apply mpairi_sym. apply (Mtr eny en0 he.2); [done|done|exact Mp]. }
+        assert (∀ o, ech (h' o) ∈ D' → ech o ∉ closed Σ' Θ0) as NKD.
+        { intros o HoD Ho. apply LRb in Ho as (o2 & Ho2 & Eo2 & Ho2'). apply ech_eq in Eo2.
+          assert (o ∈ dom Θ0 ∧ edual o ∈ dom Θ0) as [A1 A2].
+          { destruct Eo2 as [->| ->]; [done|by rewrite edual_edual]. }
+          apply elem_of_union in HoD as [HoD|HoR]; [apply (N0q o A1); by apply HDq|].
+          apply LRB in HoR as (o3 & Ho3 & Eo3 & Hq3). symmetry in Eo3. apply ech_eq in Eo3 as [E3|E3].
+          - apply (NΣq2 (edual (h' o3))); [|done]. rewrite E3, <-Hdh'. by apply D02.
+          - apply (NΣq2 (edual (h' o3))); [|done]. rewrite E3, edual_edual. by apply D02. }
         exists Ξp'. split_and!.
         + exact EΞp.
         + apply (AR j Ψ0 Ξp' Hj Hdj0'); [| |rewrite HN; cbn [cnt]; split_and!|done].
@@ -5784,9 +8424,10 @@ Section mclauses.
           * intros o en E. apply (Hcpq (h' o)). by apply L02m.
           * exact Hmr0.
           * exact Hrv.
-        + unfold hfz. rewrite HN. cbn [cnt]. apply (hdpairs_mdpairs N h' D' Ξp' Kp').
-          rewrite <-hview_gren by exact Kp'. rewrite Egq. exact Mdq.
-        + rewrite HN. exact Egq. }
+        + unfold hfz. rewrite HN. cbn [cnt]. apply (hdpairs_shD N h' D' Pold).
+          * intros o he' E HD'. unfold Ξp' in E. rewrite hforget_lookup_ifc in E by (by apply NKD). by exists he'.
+          * apply (hdpairs_mdpairs N h' D' Pold Kp'). rewrite <-hview_gren by exact Kp'. rewrite Egq. exact Mdq.
+        + rewrite HN. simpl. exact Egq'. }
     apply (HL j (c_take_lt κ n j Hj) W1 Ξp' T (C2, <[i := f]> M) _ h' D' Ξq' P2).
     - simpl. rewrite EΞp. exact Fs2.
     - simpl. rewrite EΞp. exact Gf.
@@ -5856,7 +8497,7 @@ Section mclauses.
 
   (** A session step of q stands opposite one of p of the same kind. *)
   Local Lemma sess_back s o' e' σ' f' : M' !! s = Some e' → tstep e' (LSess σ') f' → o' ∈ sends σ' →
-    ∃ o e σ f, M !! s = Some e ∧ tstep e (LSess σ) f ∧ o ∈ sends σ ∧ R o o' ∧ ∀ S, skind σ S → skind σ' S.
+    ∃ o e σ f, M !! s = Some e ∧ tstep e (LSess σ) f ∧ o ∈ sends σ ∧ R o o' ∧ lsame σ σ'.
   Proof.
     intros He' Hst Ho'.
     destruct (mrel_lookup_r R M M' s e' Hr He') as (e & He & Hc).
@@ -5864,24 +8505,24 @@ Section mclauses.
     destruct a' as [| | |v0|o0|o0 v0|o0|z1 z2|o0 k0|o0]; destruct σ' as [o1 w|o1 w|o1|o1 k|o1 k|os];
       simpl in Hoff'; try done; destruct a as [| | |v1|b0|b0 v1|b0|b1 b2|b0 k1|b0]; simpl in Har; try done.
     - destruct Hoff' as [<- Hv]. destruct (act_offer e _ (LSess (SRecv b0 w)) Ha (conj eq_refl Hv)) as [f Hff].
-      exists b0, e, (SRecv b0 w), f. split_and!; [done|done|simpl; set_solver| |by intros S0 HS0].
+      exists b0, e, (SRecv b0 w), f. split_and!; [done|done|simpl; set_solver| |exact I].
       simpl in Ho'. apply elem_of_singleton in Ho' as ->. done.
     - destruct Hoff' as [<- <-]. destruct Har as [Rb _].
       destruct (act_offer e _ (LSess (SSend b0 v1)) Ha (conj eq_refl eq_refl)) as [f Hff].
-      exists b0, e, (SSend b0 v1), f. split_and!; [done|done|simpl; set_solver| |by intros S0 HS0].
+      exists b0, e, (SSend b0 v1), f. split_and!; [done|done|simpl; set_solver| |exact I].
       simpl in Ho'. apply elem_of_singleton in Ho' as ->. done.
     - subst o1. destruct (act_offer e _ (LSess (SClose b0)) Ha eq_refl) as [f Hff].
-      exists b0, e, (SClose b0), f. split_and!; [done|done|simpl; set_solver| |by intros S0 HS0].
+      exists b0, e, (SClose b0), f. split_and!; [done|done|simpl; set_solver| |exact I].
       simpl in Ho'. apply elem_of_singleton in Ho' as ->. done.
     - destruct Har as [R1 R2]. destruct (act_offer e _ (LSess (SLink ({[b1]} ∪ {[b2]}))) Ha eq_refl) as [f Hff].
       subst os. apply elem_of_union in Ho' as [Ho'|Ho']; apply elem_of_singleton in Ho' as ->;
-        [exists b1|exists b2]; exists e, (SLink ({[b1]} ∪ {[b2]})), f; split_and!; try done; try (by intros); simpl; set_solver.
+        [exists b1|exists b2]; exists e, (SLink ({[b1]} ∪ {[b2]})), f; split_and!; try done; try exact I; simpl; set_solver.
     - destruct Hoff' as [<- <-]. destruct Har as [Rb ->].
       destruct (act_offer e _ (LSess (SSel b0 k0)) Ha (conj eq_refl eq_refl)) as [f Hff].
-      exists b0, e, (SSel b0 k0), f. split_and!; [done|done|simpl; set_solver| |by intros S0 HS0].
+      exists b0, e, (SSel b0 k0), f. split_and!; [done|done|simpl; set_solver| |exact I].
       simpl in Ho'. apply elem_of_singleton in Ho' as ->. done.
     - subst o1. destruct (act_offer e _ (LSess (SBra b0 k)) Ha eq_refl) as [f Hff].
-      exists b0, e, (SBra b0 k), f. split_and!; [done|done|simpl; set_solver| |by intros S0 HS0].
+      exists b0, e, (SBra b0 k), f. split_and!; [done|done|simpl; set_solver| |exact I].
       simpl in Ho'. apply elem_of_singleton in Ho' as ->. done.
   Qed.
 
@@ -5895,8 +8536,80 @@ Section mclauses.
     by exists e', ({[z1]} ∪ {[z2]}), f'.
   Qed.
 
+  (** A session step that is not a link: its thread has no link redex. *)
+  Local Lemma notlink_p s e σ f : M !! s = Some e → tstep e (LSess σ) f → ¬ slink σ → ¬ link_at (Cp, M) s.
+  Proof.
+    intros He Hst Nl (e0 & os & f0 & He0 & Hst0). simpl in He0. rewrite He in He0. injection He0 as <-.
+    destruct (act_step _ _ _ Hst) as (a & Ha & Hoa). destruct (act_step _ _ _ Hst0) as (a' & Ha' & Hoa').
+    rewrite Ha in Ha'. injection Ha' as <-. destruct (offers_link _ _ Hoa') as (b1 & b2 & -> & _).
+    destruct σ; simpl in Hoa; try done.
+  Qed.
+
+  Lemma skind_live σ S0 : skind σ S0 → ¬ slink σ → ¬ idle S0.
+  Proof.
+    unfold idle. destruct σ; simpl; intros Hk Nl; try done.
+    - destruct Hk as (? & ? & ? & ->). done.
+    - destruct Hk as (? & ? & ? & ->). done.
+    - by rewrite Hk.
+    - destruct Hk as (? & ? & ->). done.
+    - destruct Hk as (? & ? & ->). done.
+  Qed.
+
+  (** An end of a link redex of p that p does not restrict is held. *)
+  Local Lemma link_held N s e os f o : cm = Some N → M !! s = Some e → tstep e (LSess (SLink os)) f →
+    o ∈ os → ech o ∉ Cp → o ∈ dom Ξ.
+  Proof.
+    intros HN He Hst Ho Nc. destruct (act_step _ _ _ Hst) as (a & Ha & Hoa).
+    destruct (offers_link _ _ Hoa) as (b1 & b2 & -> & ->).
+    assert (∃ z, ({[b1]} ∪ {[b2]} : gset cend) = {[o]} ∪ {[z]}) as [z Ez].
+    { apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->; [by exists b2|exists b1; set_solver]. }
+    rewrite Ez in Hst. pose proof HC as (_ & _ & _ & Htau & _ & _ & _ & _ & _ & Hlnk).
+    destruct (decide (ech z ∈ Cp)) as [Hz0|Hz0].
+    - assert (tstep e (LSess (SLink ({[z]} ∪ {[o]}))) f) as Hst' by (by rewrite (comm_L (∪) {[z]})).
+      pose proof (p_act_link Cp M s e z o f He Hst' Hz0) as St.
+      destruct (Htau _ _ St eq_refl) as (W' & Ξ' & _ & Hht & _).
+      { simpl. intros c Hc1 Hc2. apply elem_of_difference in Hc1 as [Hc1 _]. by apply (HC1 c). }
+      rewrite HN in Hht. destruct Hht as (Ξ0 & Hs0 & _). simpl in Hs0.
+      destruct Hs0 as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _)|[(_ & Hc & _)|[(_ & Hc & t & j & S2 & x & fm & _ & _ & E & _)|(_ & Hc & _)]]];
+        [by eapply elem_of_dom_2|done|by eapply elem_of_dom_2|done].
+    - assert (istep (Cp, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (Cp ∖ ∅, <[s := f]> M)) as St.
+      { eapply p_act_session; [done|exact Hst|]. simpl. intros c (u & -> & Hu)%elem_of_map Hc.
+        apply elem_of_union in Hu as [Hu|Hu]; apply elem_of_singleton in Hu as ->; done. }
+      destruct (Hlnk _ _ _ St) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ' & Eos & _ & L1 & L2 & _).
+      assert (o = o1 ∨ o = o2) as [->| ->].
+      { assert (o ∈ ({[o1]} ∪ {[o2]} : gset cend)) as A by (rewrite <-Eos; apply elem_of_union_l, elem_of_singleton; done).
+        clear -A. set_solver. }
+      + apply lookup_hifc_Some in L1 as [_ [t L1]]. by eapply elem_of_dom_2.
+      + apply lookup_hifc_Some in L2 as [_ [t L2]]. by eapply elem_of_dom_2.
+  Qed.
+
+  (** The entries of q are those of p, renamed, at the restricted protocol on D. *)
+  Local Lemma HqL o' he : Ξq !! o' = Some he → ∃ u he0, o' = h u ∧ Ξ !! u = Some he0 ∧ he0.1 = he.1 ∧
+    he0.2.1.2 = he.2.1.2 ∧ he0.2.2 = he.2.2 ∧ (ech o' ∉ D → he0 = he) ∧ (ech o' ∈ D → ¬ idle he0.2.1.1).
+  Proof.
+    intros E. apply hforget_lookup_Some in E as (he0 & E0 & Hc). destruct (gren_lookup_inv _ _ _ _ E0) as (u & -> & Hu).
+    exists u, he0. destruct Hc as [[ND ->]|(HD & Hi & ->)]; split_and!; try done.
+  Qed.
+
+  (** A non-link redex of p is held by its thread, and its renamed end is held in q. *)
+  Local Lemma redex_q N s o : cm = Some N → waits (Cp, M) s o → ¬ link_at (Cp, M) s →
+    ∃ en, Ξ !! o = Some (s, en) ∧ Ξq !! h o = Some (s, ((if decide (ech (h o) ∈ D) then sres else en.1.1, en.1.2), en.2)).
+  Proof.
+    intros HN Hw Hnl. destruct (hk_redex (HokN N HN) s o Hw (or_intror Hnl)) as [en E].
+    exists en. split; [done|]. rewrite lookup_hforget, (gren_lookup h Ξ o _ HkΞ E). simpl.
+    destruct (decide (ech (h o) ∈ D)) as [HD|ND]; [|by destruct en as [[? ?] ?]].
+    assert (¬ idle en.1.1) as Hl.
+    { destruct Hw as (e & σ & f & He & Hst & Ho). simpl in He.
+      assert (¬ slink σ) as Nl by (intros Hl; apply Hnl; destruct σ; try done; by exists e, os, f).
+      assert (ech o ∉ Cp) as Nc by (intros Hp; by apply (notD o Hp)).
+      pose proof HC as (_ & _ & _ & HS).
+      apply (skind_live σ); [|done]. apply (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS He Hst Ho Nc).
+      by rewrite lookup_hview, E. }
+    by rewrite decide_False by done.
+  Qed.
+
   (** P-Held of q. *)
-  Local Lemma hok_q N : cm = Some N → hok N T (Cq, M') (gren h Ξ).
+  Local Lemma hok_q N : cm = Some N → hok N T (Cq, M') Ξq.
   Proof.
     intros HN. pose proof (HokN N HN) as Hk0. pose proof HkΞ as KΞ.
     assert (∀ o', ech o' ∈ Cq → ech o' ∉ D → ∃ u, o' = h u ∧ ech u ∈ Cp) as Hres.
@@ -5913,69 +8626,124 @@ Section mclauses.
       by exists u, u', S, x, S'. }
     assert (∀ u t en, gren h Ξ !! h u = Some (t, en) → u ∈ dom Ξ → Ξ !! u = Some (t, en)) as Hback.
     { intros u t en E Hu. by apply (gren_lookup_held h Ξ). }
+    assert (∀ u, u ∈ dom Ξ → h u ∈ dom Ξq → ech u ∈ Cp → Ξq !! h u = gren h Ξ !! h u) as HqC.
+    { intros u Hu _ Hc. rewrite hforget_lookup_ifc; [done|]. by apply notD. }
+    assert (∀ u u', u ∈ dom Ξ → ech u' ∈ Cp → h u = h u' → u = u') as Hinj2.
+    { intros u u' Hu Hu' E. apply hinj; [by apply HPh; left|by apply HPh; right|done]. }
     split.
     - apply HT.
-    - intros o' t en E. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu). simpl.
-      destruct (hk_thread Hk0 u t en Hu) as [e He]. simpl in He.
+    - intros o' t en E. destruct (HqL o' _ E) as (u & he0 & -> & Hu & Et & _). simpl in Et. destruct he0 as [t0 en0]. simpl in Et. subst t0.
+      destruct (hk_thread Hk0 u t en0 Hu) as [e He]. simpl in He.
       destruct (mrel_lookup R M M' t e Hr He) as (e' & He' & _). by eexists.
-    - intros o' Ho'. destruct (decide (ech o' ∈ D)) as [HD|ND].
-      + destruct (HresD o' HD) as (u & u' & S & x & S' & -> & E2 & L1 & L2).
-        destruct (HΣΞ _ _ _ L1) as (t1 & fm1 & F1). destruct (HΣΞ _ _ _ L2) as (t2 & fm2 & F2).
-        rewrite !gren_dom by done. split; [apply elem_of_map_2; by eapply elem_of_dom_2|].
-        rewrite E2. apply elem_of_map_2; by eapply elem_of_dom_2.
-      + destruct (Hres o' Ho' ND) as (u & -> & Hu). destruct (hk_restr Hk0 u Hu) as [A B].
-        rewrite !gren_dom by done. split; [by apply elem_of_map_2|]. rewrite <-Hd. by apply elem_of_map_2.
+    - intros o' Ho' [he E]%elem_of_dom. destruct (HqL o' _ E) as (u & he0 & -> & Hu & _ & _ & _ & _ & Hl).
+      destruct (decide (ech (h u) ∈ D)) as [HD|ND].
+      + destruct (HresD (h u) HD) as (u1 & u2 & S & x & S' & E1 & E2 & L1 & L2).
+        destruct (HΣΞ _ _ _ L2) as (t2 & fm2 & F2).
+        assert (gren h Ξ !! edual (h u) = Some (t2, ((S', x‾), fm2))) as G2 by (rewrite E2; by apply gren_lookup).
+        assert (gren h Ξ !! h u = Some he0) as G1 by (by apply gren_lookup).
+        pose proof (hpaired_q N HN (ech (h u)) HD (h u) _ _ eq_refl G1 G2) as Hp.
+        assert (¬ idle S') as Hl'.
+        { intros A. apply (Hl HD). destruct Hp as [Hp|[? _]]; [|done]. apply (mpair_idle _ _ _ Hp). done. }
+        apply elem_of_dom. rewrite lookup_hforget, G2. simpl. rewrite decide_True by (by rewrite ech_edual).
+        rewrite decide_False by done. by eexists.
+      + destruct (Hres (h u) Ho' ND) as (u' & Eu & Hu'). rewrite <-(Hinj2 u u' (elem_of_dom_2 _ _ _ Hu) Hu' Eu) in Hu'.
+        pose proof (hk_restr Hk0 u Hu' (elem_of_dom_2 _ _ _ Hu)) as Hd1. apply elem_of_dom in Hd1 as [he1 E1].
+        apply elem_of_dom. rewrite hforget_lookup_ifc by (by rewrite ech_edual). rewrite <-Hd. exists he1. by apply gren_lookup.
+    - intros o' t S x fm Ho' E. destruct (decide (ech o' ∈ D)) as [HD|ND]; [exact (hforget_shape D _ o' t S x fm HD E)|].
+      destruct (HqL o' _ E) as (u & he0 & -> & Hu & _ & _ & _ & Heq & _). rewrite (Heq ND) in Hu.
+      destruct (Hres (h u) Ho' ND) as (u' & Eu & Hu'). rewrite <-(Hinj2 u u' (elem_of_dom_2 _ _ _ Hu) Hu' Eu) in Hu'.
+      exact (hk_shape Hk0 u t S x fm Hu' Hu).
     - intros o' t t' S x S' x' fm fm' Ho' E1 E2.
-      destruct (hpaired_q N HN (ech o') o' _ _ eq_refl E1 E2) as [_ Hss]. simpl in Hss.
-      split; [|done].
-      destruct (decide (ech o' ∈ D)) as [HD|ND].
-      + destruct (HresD o' HD) as (u & u' & S0 & x0 & S0' & -> & Eu' & L1 & L2).
-        destruct (HΣΞ _ _ _ L1) as (t1 & fm1 & F1). destruct (HΣΞ _ _ _ L2) as (t2 & fm2 & F2).
-        apply Hback in E1; [|by eapply elem_of_dom_2]. rewrite F1 in E1. injection E1 as _ _ <- _.
-        rewrite Eu' in E2. apply Hback in E2; [|by eapply elem_of_dom_2]. rewrite F2 in E2. by injection E2 as _ _ <- _.
-      + destruct (Hres o' Ho' ND) as (u & -> & Hu). destruct (hk_restr Hk0 u Hu) as [A B].
-        apply Hback in E1; [|done]. rewrite <-Hd in E2. apply Hback in E2; [|done].
-        exact (proj1 (hk_dual Hk0 u t t' S x S' x' fm fm' Hu E1 E2)).
+      destruct (HqL o' _ E1) as (u & he1 & -> & Hu & _ & P1 & _ & _ & _).
+      destruct (HqL _ _ E2) as (u2 & he2 & Eu2 & Hu2 & _ & P2 & _ & _ & _). simpl in P1, P2.
+      destruct (decide (ech (h u) ∈ D)) as [HD|ND].
+      + destruct (HresD (h u) HD) as (u1 & u3 & S0 & x0 & S0' & E3 & E4 & L1 & L2).
+        destruct (HΣΞ _ _ _ L1) as (t1 & fm1 & F1). destruct (HΣΞ _ _ _ L2) as (t3 & fm3 & F3).
+        assert (u = u1) as -> by (apply hinj; [by apply HPh; left; eapply elem_of_dom_2|by apply HPh; left; eapply elem_of_dom_2|done]).
+        assert (u2 = u3) as -> by (apply hinj; [by apply HPh; left; eapply elem_of_dom_2|by apply HPh; left; eapply elem_of_dom_2|by rewrite <-Eu2, E4]).
+        rewrite F1 in Hu. rewrite F3 in Hu2. injection Hu as <-. injection Hu2 as <-. simpl in P1, P2. by subst.
+      + destruct (Hres (h u) Ho' ND) as (u' & Eu & Hu'). rewrite <-(Hinj2 u u' (elem_of_dom_2 _ _ _ Hu) Hu' Eu) in Hu'.
+        rewrite hforget_lookup_ifc in E1 by done. rewrite hforget_lookup_ifc in E2 by (by rewrite ech_edual).
+        apply Hback in E1; [|by eapply elem_of_dom_2]. rewrite <-Hd in E2.
+        apply Hback in E2; [|by apply (hk_restr Hk0); [|eapply elem_of_dom_2]].
+        exact (hk_dual Hk0 u t t' S x S' x' fm fm' Hu' E1 E2).
     - simpl. rewrite EΣq0. intros o' Ho' Ho''. apply elem_of_dom in Ho' as [v1 V1], Ho'' as [v2 V2].
       destruct (lookupq_inv _ _ V1) as (u1 & -> & L1 & N1). destruct (lookupq_inv _ _ V2) as (u2 & E2 & L2 & _).
       destruct (hpart u1 u2) as [Eu|Eu]; [left; by eapply elem_of_dom_2|left; by eapply elem_of_dom_2|done| |done].
       subst u2. by apply (Hpf u1); eapply elem_of_dom_2.
-    - intros o' en E. rewrite hview_gren in E by done. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu).
-      exact (hk_cap Hk0 u en Hu).
+    - intros o' en E. unfold hview in E. rewrite lookup_fmap in E. destruct (Ξq !! o') as [he|] eqn:F; [|done].
+      injection E as <-. destruct (HqL o' _ F) as (u & he0 & -> & Hu & _ & _ & Ef & _). rewrite <-Ef.
+      apply (hk_cap Hk0 u he0.2). by rewrite lookup_hview, Hu.
     - intros o' en en' Ho' E1 E2. unfold hview in E1, E2. rewrite lookup_fmap in E1, E2.
-      destruct (gren h Ξ !! o') as [he|] eqn:F1; [|done]. destruct (gren h Ξ !! edual o') as [he'|] eqn:F2; [|done].
-      injection E1 as <-. injection E2 as <-. by destruct (hpaired_q N HN (ech o') o' _ _ eq_refl F1 F2).
-    - intros s o' Hw. destruct (waits_back s o' Hw) as (o & Hwo & Ro).
-      pose proof (hk_redex Hk0 s o Hwo) as Hh. rewrite (hR_held o o' Ro (holds_dom _ _ _ Hh)).
-      by apply holds_gren.
-    - intros s o' e' σ' f' en Zs Zst Zo' ZE. simpl in Zs.
-      destruct (sess_back s o' e' σ' f' Zs Zst Zo') as (o & e & σ & f & Ze & Zst0 & Zo & ZR & Zsk).
-      destruct (hk_redex Hk0 s o ltac:(by exists e, σ, f)) as [en0 Zh].
-      rewrite (hR_held o o' ZR (elem_of_dom_2 _ _ _ Zh)) in ZE.
-      unfold hview in ZE. rewrite lookup_fmap in ZE. destruct (gren h Ξ !! h o) as [[t1 en1]|] eqn:ZG; [|done].
-      simpl in ZE. injection ZE as <-. apply Hback in ZG; [|by eapply elem_of_dom_2]. rewrite Zh in ZG. injection ZG as _ <-.
-      apply Zsk. apply (hk_kind Hk0 s o e σ f en0); [done|done|done|]. by rewrite lookup_hview, Zh.
-    - intros o' t en ZE Zid. destruct (gren_lookup_inv _ _ _ _ ZE) as (u & -> & Zu).
-      destruct (hk_busy Hk0 u t en Zu Zid) as (e & α & f & Ze & Zst). simpl in Ze.
+      destruct (Ξq !! o') as [he|] eqn:F1; [|done]. destruct (Ξq !! edual o') as [he'|] eqn:F2; [|done].
+      injection E1 as <-. injection E2 as <-. exact (htsum_q N HN o' he he' F1 F2).
+    - intros s o' Hw Hpre. destruct (waits_back s o' Hw) as (o & Hwo & Ro).
+      pose proof Hwo as (e & σ & f & He & Hst & Ho). simpl in He.
+      assert (slink σ ∨ ¬ slink σ) as [Hl|Hl] by (destruct σ; simpl; tauto).
+      + destruct σ as [| | | | |os]; try done.
+        assert (link_at (Cq, M') s) as Hlq by (apply link_fwd; by exists e, os, f).
+        destruct Hpre as [Hin|]; [|done].
+        assert (o ∈ dom Ξ) as Hod.
+        { destruct (decide (ech o ∈ Cp)) as [Hc|Hc].
+          - apply elem_of_dom in Hin as [he Ein]. destruct (HqL o' _ Ein) as (u & he0 & -> & Hu & _).
+            rewrite <-(Hinj2 u o (elem_of_dom_2 _ _ _ Hu) Hc); [by eapply elem_of_dom_2|].
+            apply (hR o (h u) Ro). by right; right.
+          - by apply (link_held N s e os f o HN He Hst Ho Hc). }
+        destruct (hk_redex Hk0 s o Hwo (or_introl Hod)) as [en0 E0].
+        rewrite (hR_held o o' Ro Hod) in Hin |- *. apply holds_hforget_r; [|done]. by apply holds_gren; [|exists en0].
+      + pose proof (notlink_p s e σ f He Hst Hl) as Hnl.
+        destruct (redex_q N s o HN Hwo Hnl) as (en & E & Eq). rewrite (hR_held o o' Ro (elem_of_dom_2 _ _ _ E)).
+        by eexists.
+    - intros s s' e' e1' f' f1' σ' σ1' o' Ho' Zs Zst Zo' Zs' Zst' Zo1'. simpl in Zs, Zs'.
+      assert ((slink σ' ∨ slink σ1') ∨ ¬ (slink σ' ∨ slink σ1')) as [Hl|Hl] by (destruct σ', σ1'; simpl; tauto).
+      { destruct Hl as [Hl|Hl]; [destruct σ'; try done; destruct σ1'; exact I|destruct σ1'; try done; destruct σ'; exact I]. }
+      destruct (sess_back s o' e' σ' e1' Zs Zst Zo') as (u & e & σ & f & Ze & Zst0 & Zo & ZR & Zsk).
+      destruct (sess_back s' (edual o') f' σ1' f1' Zs' Zst' Zo1') as (u' & e2 & σ1 & f2 & Ze2 & Zst2 & Zo2 & ZR2 & Zsk2).
+      apply (lsame_fit σ σ1); [done|done|].
+      assert (¬ slink σ) as Nl1 by (rewrite (lsame_link _ _ Zsk); tauto).
+      assert (¬ slink σ1) as Nl2 by (rewrite (lsame_link _ _ Zsk2); tauto).
+      destruct (hk_redex Hk0 s u ltac:(by exists e, σ, f) (or_intror (notlink_p s e σ f Ze Zst0 Nl1))) as [enu Zh].
+      destruct (hk_redex Hk0 s' u' ltac:(by exists e2, σ1, f2) (or_intror (notlink_p s' e2 σ1 f2 Ze2 Zst2 Nl2))) as [enu' Zh'].
+      rewrite (hR_held u o' ZR (elem_of_dom_2 _ _ _ Zh)) in Ho', ZR2.
+      pose proof (hR_held u' (edual (h u)) ZR2 (elem_of_dom_2 _ _ _ Zh')) as Eu'.
+      destruct (decide (ech (h u) ∈ D)) as [HD|ND].
+      + assert (ech u ∉ Cp) as Nu by (intros Hp; by apply (notD u Hp)).
+        assert (ech u' ∉ Cp) as Nu' by (intros Hp; apply (notD u' Hp); by rewrite <-Eu', ech_edual).
+        pose proof HC as (_ & _ & _ & HS).
+        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS Ze Zst0 Zo Nu ltac:(by rewrite lookup_hview, Zh)) as K1.
+        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS Ze2 Zst2 Zo2 Nu' ltac:(by rewrite lookup_hview, Zh')) as K2.
+        destruct (mpairi_live _ _ _ (HzN N HN u u' _ _ HD (eq_sym Eu') Zh Zh') (skind_live _ _ K1 Nl1)) as [_ Hss].
+        exact (skind_fit σ σ1 _ _ K1 K2 Hss).
+      + destruct (hpair_restr u u' (elem_of_dom_2 _ _ _ Zh) (elem_of_dom_2 _ _ _ Zh') (eq_sym Eu') ND) as [-> Hc0].
+        exact (hk_fit Hk0 s s' e f e2 f2 σ σ1 u Hc0 Ze Zst0 Zo Ze2 Zst2 Zo2).
+    - intros o' t en ZE Zid. destruct (HqL o' _ ZE) as (u & he0 & -> & Zu & Et & _ & _ & Heq & Hl).
+      assert (¬ idle he0.2.1.1) as Zid0.
+      { destruct (decide (ech (h u) ∈ D)) as [HD|ND]; [by apply Hl|by rewrite (Heq ND)]. }
+      destruct he0 as [t0 en0]. simpl in Et, Zid0. subst t0.
+      destruct (hk_busy Hk0 u t en0 Zu Zid0) as (e & α & f & Ze & Zst). simpl in Ze.
       destruct (mrel_lookup R M M' t e Hr Ze) as (e' & Ze' & Zc).
       destruct (crel_busy R e e' α f Zc Zst) as (α' & f' & Zst'). by exists e', α', f'.
   Qed.
 
   (** hready of q. *)
-  Local Lemma hready_q N : cm = Some N → ¬ pirred p → hready W1 (Cq, M') (gren h Ξ).
+  Local Lemma hready_q N : cm = Some N → ¬ pirred p → hready W1 (Cq, M') Ξq.
   Proof.
     intros HN Hnp. pose proof (HokN N HN) as Hk0. pose proof HkΞ as KΞ.
     pose proof HC as (_ & Hrdy & _). destruct (Hrdy Hnp) as [_ Hhr]. rewrite HN in Hhr. simpl in Hhr.
     intros s o' Hw Nl e' en E Ne Hid. destruct (waits_back s o' Hw) as (o & Hwo & Ro).
-    pose proof (hk_redex Hk0 s o Hwo) as Hh. pose proof (holds_dom _ _ _ Hh) as Hod.
-    rewrite (hR_held o o' Ro Hod) in Ne |- *. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu).
-    rewrite hpt_gren by done.
     assert (¬ link_at (Cp, M) s) as Hnl by (intros Hl; by apply Nl, link_fwd).
-    apply (Hhr s o Hwo Hnl u en Hu); [by intros ->|done].
+    destruct (redex_q N s o HN Hwo Hnl) as (eno & Eo & Eqo).
+    rewrite (hR_held o o' Ro (elem_of_dom_2 _ _ _ Eo)) in Ne |- *.
+    destruct (HqL e' _ E) as (u & he0 & -> & Hu & Et & Pt & _ & Heq & Hl). simpl in Et, Pt.
+    assert (¬ idle he0.2.1.1) as Hid0.
+    { destruct (decide (ech (h u) ∈ D)) as [HD|ND]; [by apply Hl|by rewrite (Heq ND)]. }
+    destruct he0 as [t0 en0]. simpl in Et, Pt, Hid0. subst t0.
+    assert (hpt Ξq (h o) = hpt Ξ o) as -> by (unfold hpt; by rewrite Eqo, Eo).
+    rewrite <-Pt. apply (Hhr s o Hwo Hnl u en0 Hu); [by intros ->|done].
   Qed.
 
   (** The clauses of q. *)
-  Lemma mclauses_q : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 (gren h Ξ) T (Cq, M').
+  Lemma mclauses_q : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 Ξq T (Cq, M').
   Proof.
     pose proof HC as (Hstop & Hrdy & _).
     assert (∀ o, offered_p Σ p o → ech (h o) ∉ D → offered_p Σq q (h o) ∨ ¬ stable_p q) as Hfo.
@@ -6016,7 +8784,8 @@ Section mclauses.
     - (* P-Stop *)
       intros Hiq. pose proof (Hpirr Hiq) as Hip. destruct (pirred_q Hip) as (Eq & EΞ0).
       destruct (Hstop Hip) as (v & E & Ep & Hv & HE). exists v, E. split_and!; [change (erase (Cq, M')) with q; by rewrite Eq|..|done].
-      rewrite EΞ0, gren_empty, hifc_empty. by rewrite EΞ0, hifc_empty in Hv.
+      assert (hforget D (gren h ∅) = ∅) as Ef by (rewrite gren_empty; apply map_eq; intros k; by rewrite lookup_hforget, !lookup_empty).
+      rewrite EΞ0, Ef, hifc_empty. by rewrite EΞ0, hifc_empty in Hv.
     - (* P-Ready *)
       intros Hniq. assert (¬ pirred p) as Hnip.
       { intros Hip. destruct (pirred_q Hip) as (Eq & _). apply Hniq. change (erase (Cq, M')) with q. by rewrite Eq. }
@@ -6068,15 +8837,15 @@ Section theorem.
   Proof.
     induction n as [n IHn] using oind.
     intros W Ξ T p q h D Ξ' HP Hs Hf Hz HΞ.
-    apply (Pm_hcrel κ cm n W (gren h Ξ) Ξ' T q HΞ). clear Ξ' HΞ.
+    apply (Pm_hcrel κ cm n W (hforget D (gren h Ξ)) Ξ' T q HΞ). clear Ξ' HΞ.
     apply Pm_iff. intros Hn0. revert W Ξ T p HP q h D Hs Hf Hz.
     refine (Pm_ind κ cm n (λ W Ξ T p, ∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
-      MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (gren h Ξ) T q) Hn0 _).
+      MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q) Hn0 _).
     intros W Ξ T [Cp M] B [Cq M'] h D Hs Hf Hz W1 HW1.
     set (X := λ W Ξ T p, Pm κ cm n W Ξ T p ∧ (∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
-      MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (gren h Ξ) T q)).
+      MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q)).
     assert (mflow κ cm n) as HL by (intros j Hj; by apply IHn).
     assert (mfclosed κ cm X (Pm κ cm n)) as HX.
     { intros W' Ξ0 T0 p0 q0 h0 D0 Ξ0' [_ Hb] Hs0 Hf0 Hz0 HΞ0.
@@ -6091,7 +8860,7 @@ Section theorem.
       [Some N] every renaming of the held ends (design fix F1). *)
   Theorem Pm_gfuse n W Ξ T p q h D :
     Pm κ cm n W Ξ T p → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → Pm κ cm n W (gren h Ξ) T q.
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → Pm κ cm n W (hforget D (gren h Ξ)) T q.
   Proof. intros HP Hs Hf Hz. eapply (Pm_gfuse_lvl n); [done|done|done|done|apply hcrel_refl]. Qed.
 End theorem.
 
@@ -6113,9 +8882,10 @@ Section none_cor.
     rewrite Ep in HP. apply (Pm_none_lift κ n W Σ T (p.1, M) HdΣ) in HP.
     assert (qfuse h D (mproj (hifc (p.1, M).1 (hlift Σ))) (p.1, M) (q.1, M')) as Hq.
     { simpl. rewrite EΣ. split_and!; [by rewrite <-Ep|done|done]. }
-    pose proof (λ Hs' Hq' Hz', Pm_gfuse_lvl κ None n W (hlift Σ) T (p.1, M) (q.1, M') h D (gren h (hlift Σ)) HP Hs' Hq' Hz' (hcrel_refl _ _ _)) as H.
+    pose proof (λ Hs' Hq' Hz', Pm_gfuse_lvl κ None n W (hlift Σ) T (p.1, M) (q.1, M') h D (hforget D (gren h (hlift Σ))) HP Hs' Hq' Hz' (hcrel_refl _ _ _)) as H.
     simpl in H. rewrite EΣ in H. specialize (H ltac:(by rewrite <-Ep) ltac:(by simpl in Hq; rewrite EΣ in Hq) I).
     apply Pm_none_rel in H. rewrite <-Eq' in H. simpl in H.
+    rewrite hifc_hforget in H by (rewrite Eq; apply union_subseteq_r).
     rewrite (mproj_hifc_fused h D (p.1, M) (hlift Σ) q.1) in H; [|simpl; rewrite EΣ, <-Ep; done|done].
     simpl in H. by rewrite EΣ in H.
   Qed.
@@ -6137,27 +8907,34 @@ End none_cor.
 
 (** The pairs of two successive fusions. *)
 Lemma hdpairs_compose N h h2 D D2 (p q : config) Ξ :
-  qfuse h D (mproj (hifc p.1 Ξ)) p q → fuse_ok h2 D2 (mproj (hifc q.1 (gren h Ξ))) (erase q) →
-  hdpairs N h D Ξ → hdpairs N h2 D2 (gren h Ξ) → hdpairs N (h2 ∘ h) (D2 ∪ set_map (gch h2) D) Ξ.
+  qfuse h D (mproj (hifc p.1 Ξ)) p q → fuse_ok h2 D2 (mproj (hifc q.1 (hforget D (gren h Ξ)))) (erase q) →
+  hdpairs N h D Ξ → hdpairs N h2 D2 (hforget D (gren h Ξ)) → hdpairs N (h2 ∘ h) (D2 ∪ set_map (gch h2) D) Ξ.
 Proof.
   intros Hf Hf2 H1 H2 o o' he he' HD Eo F1 F2. simpl in HD, Eo.
   pose proof (fuse_kinj_held h D p Ξ (proj1 Hf)) as Kh.
   assert (gren h Ξ !! h o = Some he) as G1 by (by apply gren_lookup).
   assert (gren h Ξ !! h o' = Some he') as G2 by (by apply gren_lookup).
-  apply elem_of_union in HD as [HD|HD]; [exact (H2 (h o) (h o') he he' HD Eo G1 G2)|].
+  assert (D ⊆ q.1) as HDq by (rewrite (proj1 (proj2 Hf)); apply union_subseteq_r).
+  pose proof Hf2 as (Hd2 & _ & Hp & HDc2 & _).
+  assert (∀ k, ech (h2 k) ∈ D2 → ech k ∉ D) as ND2.
+  { intros k Hk HkD. apply (HDc2 (ech (h2 k)) Hk). rewrite (ech_gch h2 k Hd2). apply elem_of_map_2. by apply HDq. }
+  apply elem_of_union in HD as [HD|HD].
+  { apply (H2 (h o) (h o') he he' HD Eo).
+    - rewrite hforget_lookup_ifc; [done|by apply ND2].
+    - rewrite hforget_lookup_ifc; [done|]. apply ND2. by rewrite Eo, ech_edual. }
   apply elem_of_map in HD as (d & Ed & Hd).
-  assert (d ∈ q.1) as Hdq by (rewrite (proj1 (proj2 Hf)); by apply elem_of_union_r).
-  pose proof (held_pheld q (gren h Ξ) (h o) (elem_of_dom_2 _ _ _ G1)) as P1.
-  pose proof (held_pheld q (gren h Ξ) (h o') (elem_of_dom_2 _ _ _ G2)) as P2.
-  pose proof (fuse_chan h2 D2 _ (erase q) (h o) d Hf2 (or_introl P1) Hdq Ed) as Ec.
-  destruct Hf2 as (_ & _ & Hp & _). destruct (Hp (h o) (h o') P1 P2 Eo) as [E|E].
+  assert (∀ k he0, gren h Ξ !! k = Some he0 → pheld (mproj (hifc q.1 (hforget D (gren h Ξ)))) (erase q) k) as HPq.
+  { intros k he0 Gk. destruct (decide (ech k ∈ D)) as [HkD|HkD]; [right; simpl; by apply HDq|].
+    apply (held_pheld q). apply elem_of_dom. rewrite hforget_lookup_ifc by done. by eexists. }
+  pose proof (fuse_chan h2 D2 _ (erase q) (h o) d Hf2 (or_introl (HPq _ _ G1)) (HDq d Hd) Ed) as Ec.
+  destruct (Hp (h o) (h o') (HPq _ _ G1) (HPq _ _ G2) Eo) as [E|E].
   - apply (H1 o o' he he'); [by rewrite Ec|done|done|done].
-  - exact (H2 (h o) (h o') he he' E Eo G1 G2).
+  - exfalso. apply (HDc2 _ E). rewrite Ed. apply elem_of_map_2. by apply HDq.
 Qed.
 
 Definition Φfuse (cm : option fuel) (Φ : mprel) : mprel :=
   λ W Ξ T p, ∀ h D q Ξ', fside D (mproj (hifc p.1 Ξ)) T (erase p) →
-    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (gren h Ξ) Ξ' → Φ W Ξ' T q.
+    qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ → hcrel cm q.1 (hforget D (gren h Ξ)) Ξ' → Φ W Ξ' T q.
 
 Lemma mrel_compose R1 R2 M M' M'' : mrel R1 M M' → mrel R2 M' M'' → mrel (λ a c, ∃ b, R1 a b ∧ R2 b c) M M''.
 Proof.
@@ -6198,19 +8975,33 @@ Section fuse_ind.
     intros h2 D2 r Ξ'' Hs2 Hf2 Hz2 HΞ''.
     set (Σ := mproj (hifc p.1 Ξ)).
     assert (kinj h Σ) as Hk by (apply (fuse_ok_kinj h D _ _ (proj1 Hf))).
-    assert (mproj (hifc q.1 (gren h Ξ)) = sdrop D (kren h Σ)) as EΣq.
-    { apply (mproj_hifc_fused h D p Ξ q.1); [apply Hf|apply Hf]. }
+    assert (D ⊆ q.1) as HDq by (rewrite (proj1 (proj2 Hf)); apply union_subseteq_r).
+    assert (mproj (hifc q.1 (hforget D (gren h Ξ))) = sdrop D (kren h Σ)) as EΣq.
+    { rewrite hifc_hforget by done. apply (mproj_hifc_fused h D p Ξ q.1); [apply Hf|apply Hf]. }
     assert (senv_eqv (sdrop D (kren h Σ)) (mproj (hifc q.1 Ξ1))) as HE1.
-    { rewrite <-EΣq. destruct cm; simpl in HΞ1; [subst Ξ1; apply senv_eqv_refl|exact HΞ1]. }
+    { rewrite <-EΣq. destruct cm; simpl in HΞ1; [rewrite HΞ1; apply senv_eqv_refl|exact HΞ1]. }
+    assert (dcomm h2) as Hd2 by (by destruct Hf2 as ((? & _) & _)).
     assert (qfuse h2 D2 (sdrop D (kren h Σ)) q r) as Hf2' by (by eapply qfuse_conv).
     destruct (qfuse_compose h h2 D D2 Σ p q r Hf Hf2') as [Hf' Eenv].
     apply (HΦ (h2 ∘ h) (D2 ∪ set_map (gch h2) D) r Ξ''); [exact Hs|exact Hf'| |].
     - unfold hfz in *. destruct cm as [N|]; simpl in *; [|done]. subst Ξ1.
-      apply (hdpairs_compose N h h2 D D2 p q Ξ Hf (proj1 Hf2) Hz Hz2).
+      apply (hdpairs_compose N h h2 D D2 p q Ξ Hf); [exact (proj1 Hf2)|exact Hz|exact Hz2].
     - destruct cm as [N|]; simpl in HΞ1, HΞ'' |- *.
-      + subst Ξ1 Ξ''. rewrite gren_gren; [done|apply (fuse_kinj_held h D p Ξ (proj1 Hf))|].
-        apply (fuse_kinj_held h2 D2 q (gren h Ξ) (proj1 Hf2)).
+      + subst Ξ1. rewrite <-HΞ''.
+        pose proof (fuse_kinj_held h D p Ξ (proj1 Hf)) as Kh.
+        assert (∀ k, k ∈ dom (gren h Ξ) → pheld (mproj (hifc q.1 (hforget D (gren h Ξ)))) (erase q) k) as HPq.
+        { intros k [he0 Gk]%elem_of_dom. destruct (decide (ech k ∈ D)) as [HkD|HkD]; [right; simpl; by apply HDq|].
+          apply (held_pheld q). apply elem_of_dom. rewrite hforget_lookup_ifc by done. by eexists. }
+        pose proof (proj1 Hf2) as Hfo2. pose proof Hfo2 as (_ & Hi2 & _).
+        assert (kinj h2 (gren h Ξ)) as K0 by (apply (kinj_of_inj h2 (pheld (mproj (hifc q.1 (hforget D (gren h Ξ)))) (erase q))); [exact Hi2|exact HPq]).
+        rewrite <-(gren_hforget h2 (set_map (gch h2) D) D (gren h Ξ) K0).
+        * rewrite hforget_hforget, gren_gren; [done|done|done].
+        * intros o Ho. split.
+          -- intros (d & Ed & Hd0)%elem_of_map. by rewrite (fuse_chan h2 D2 _ (erase q) o d Hfo2 (or_introl (HPq o Ho)) (HDq d Hd0) Ed).
+          -- intros A. rewrite (ech_gch h2 o Hd2). by apply elem_of_map_2.
       + eapply senv_eqv_trans; [|exact HΞ''].
+        rewrite (hifc_hforget r.1 (D2 ∪ set_map (gch h2) D)) by (rewrite (proj1 (proj2 Hf')); apply union_subseteq_r).
+        rewrite (hifc_hforget r.1 D2) by (rewrite (proj1 (proj2 Hf2)); apply union_subseteq_r).
         rewrite (mproj_hifc_fused (h2 ∘ h) (D2 ∪ set_map (gch h2) D) p Ξ r.1); [|apply Hf'|apply Hf'].
         rewrite (mproj_hifc_fused h2 D2 q Ξ1 r.1); [|apply Hf2|apply Hf2].
         fold Σ. rewrite <-Eenv. apply senv_eqv_sdrop, senv_eqv_kren; [|exact HE1].
@@ -6221,7 +9012,7 @@ Section fuse_ind.
     (∀ W Ξ T p, X W Ξ T p → Pm κ cm n W Ξ T p) → fside D (mproj (hifc p.1 Ξ)) T (erase p) →
     qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W Ξ T p →
-    MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W (gren h Ξ) T q.
+    MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W (hforget D (gren h Ξ)) T q.
   Proof.
     destruct p as [Cp M], q as [Cq M']. intros Hn HX HXP Hs Hf Hz B W1 HW1.
     assert (mflow κ cm n) as HL by (intros j Hj; apply Pm_gfuse_lvl).
@@ -6247,6 +9038,6 @@ Section fuse_ind.
       - simpl. symmetry. rewrite (right_id_L ∅ (∪)). apply set_eq. intros c. rewrite elem_of_map. unfold gch. simpl.
         split; [by intros (? & -> & ?)|eauto].
       - intros i. destruct (p.2 !! i); [apply crel_refl; by intros|done]. }
-    apply (H id ∅ p Ξ Hs Hq (hfz_id cm Ξ)). rewrite gren_id; [apply hcrel_refl|done].
+    apply (H id ∅ p Ξ Hs Hq (hfz_id cm Ξ)). rewrite gren_id, hforget_empty; [apply hcrel_refl|done].
   Qed.
 End fuse_ind.

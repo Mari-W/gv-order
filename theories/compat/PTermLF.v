@@ -85,7 +85,7 @@ Definition mcap (N : fuel) (Θ : menv) : Prop :=
   ∀ o en, Θ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2 ∧ fle en.2.2 N.
 
 Definition mdp (N : fuel) (C : gset chan) (Θ : menv) : Prop :=
-  ∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → mpair N en en'.
+  ∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → mpairi N en en'.
 
 Definition pth (N : fuel) (C : gset chan) (Θ : menv) : Prop :=
   (∃ Σ ΘB, sth (mproj Θ) Σ ΘB C) ∧ mcap N Θ ∧ mdp N C Θ.
@@ -127,10 +127,10 @@ Proof.
   intros HC HΘ H o en en' Hc H1 H2. apply (H o); [set_solver|by eapply lookup_weaken|by eapply lookup_weaken].
 Qed.
 
-Lemma mpair_tick_l N en en' : mpair N en en' → mpair N (en.1, ctick en.2) en'.
+Lemma mpair_tick_l N en en' : mpairi N en en' → mpairi N (en.1, ctick en.2) en'.
 Proof. done. Qed.
 
-Lemma mpair_tick_r N en en' : mpair N en en' → mpair N en (en'.1, ctick en'.2).
+Lemma mpair_tick_r N en en' : mpairi N en en' → mpairi N en (en'.1, ctick en'.2).
 Proof. done. Qed.
 
 (** ** Raising the held ends above the environment of E *)
@@ -250,11 +250,15 @@ Qed.
 (** The two ends of a restricted channel after a link of one of them
     with an end of another restricted channel. *)
 Lemma mpair_link N e1 e1' e2 e2' :
-  mpair N e1 e1' → mpair N e2 e2' → ssub e1.1.1 (dual e2.1.1) →
+  mpairi N e1 e1' → mpairi N e2 e2' → ssub e1.1.1 (dual e2.1.1) →
   lgt N e1.2.1 e2.2.2 → lgt N e2.2.1 e1.2.2 → fle e1.2.1 e1.2.2 → fle e2.2.1 e2.2.2 →
-  mpair N e1' e2'.
+  mpairi N e1' e2'.
 Proof.
-  intros [T1 P1] [T2 P2] Hl L1 L2 W1 W2. split.
+  intros Q1 Q2 Hl L1 L2 W1 W2. destruct (decide (idle e1.1.1)) as [I1|I1].
+  { assert (idle e2.1.1) as I2 by (apply idle_dual_f, (idle_ssub _ _ Hl), I1).
+    right. split; [exact (mpairi_idle_l _ _ _ Q1 I1)|exact (mpairi_idle_l _ _ _ Q2 I2)]. }
+  assert (¬ idle e2.1.1) as I2 by (intros I2; apply I1, (idle_ssub _ _ Hl), idle_dual_f, I2).
+  destruct (mpairi_live _ _ _ Q1 I1) as [T1 P1]. destruct (mpairi_live _ _ _ Q2 I2) as [T2 P2]. left. split.
   - unfold tsum_ok, lgt in *. destruct N as [k|]; [|apply fle_inf].
     destruct e1 as [? [f1 m1]], e1' as [? [f1' m1']], e2 as [? [f2 m2]], e2' as [? [f2' m2']]; simpl in *.
     destruct f1, m1, m1', f2, m2, m2'; simpl in *; try done; lia.
@@ -292,7 +296,7 @@ Proof.
   intros Hcap D0 Hne N2 Hc1 Hkm L1 L2 Hss L12 L21. pose proof (mcap_mwf _ _ Hcap) as W0. split.
   - intros k en Hk. apply (ren_link_lookup Θ o1 o2 k en Hne N2 Hkm) in Hk as [[_ Hk]|(_ & _ & _ & Hk)];
       by apply (Hcap _ _ Hk).
-  - assert (∀ ea eb, Θ !! edual o1 = Some ea → Θ !! edual o2 = Some eb → ech o2 ∈ C → mpair N ea eb) as Hnew.
+  - assert (∀ ea eb, Θ !! edual o1 = Some ea → Θ !! edual o2 = Some eb → ech o2 ∈ C → mpairi N ea eb) as Hnew.
     { intros ea eb Ea Eb Hc2. eapply mpair_link; [exact (D0 o1 e1 ea Hc1 L1 Ea)|exact (D0 o2 e2 eb Hc2 L2 Eb)
         |done|done|done|exact (W0 o1 e1 L1)|exact (W0 o2 e2 L2)]. }
     intros k en en' Hk1 E1 E2. apply elem_of_difference in Hk1 as [Hk1 Nk1].
@@ -300,7 +304,7 @@ Proof.
     destruct E1 as [[-> E1]|(Nk1' & Nk2 & Nk3 & E1)].
     + destruct E2 as [[E _]|(_ & _ & _ & E2)]; [exfalso; destruct o2; simpl in E; discriminate|]. by apply Hnew.
     + destruct E2 as [[E E2]|(_ & _ & _ & E2)].
-      * apply mpair_sym, Hnew; [done|by rewrite <-E, edual_edual|]. by rewrite <-E, ech_edual.
+      * apply mpairi_sym, Hnew; [done|by rewrite <-E, edual_edual|]. by rewrite <-E, ech_edual.
       * by apply (D0 k).
 Qed.
 

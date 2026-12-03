@@ -12,11 +12,14 @@
 % Relation.v, MPclauses, mq_*): P-Held is hok (its field hk_tfree is the
 % tfree T of rule P), the interface readiness ready_W(Sigma, q) is
 % ready_p, the thread readiness ready^Xi is hready, the payment Xi' <= Xi -_t 1 is
-% hlow, Xi_v' <= Xi_v - 1 is hsend_out (hsend_out_iff), the update of
-% Q-Tau is hnext. Q-Recv names the receiver's update once, before the
+% hlow, the payload of the lock-free sendenv is hsend_out (hsend_out_iff),
+% its continuation hopen after hlow, the update of Q-Tau is hnext (hstep,
+% then hghost over cghost). Q-Recv names the receiver's update once, before the
 % arrivals, as compat/HeldForms.v mq_recv_u, equal to mq_recv at mode
 % Some N with its exact decrement (X10) and its conjunct X7
-% (mq_recv_uniform). Q-Send splits all of Xi \ o as compat/HeldForms.v
+% (mq_recv_uniform). Its successor forgets the protocols of the channels
+% K that the receive closes (hforget K, inside hrecv; C12). The offers
+% take no ghost step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
 % mq_send_u, equal at mode Some N and a positive level to mq_send, which
 % splits the interface and reads the moved ends on restricted channels
 % through Theta_e (mq_send_uniform). The interface equations of the Rocq
@@ -86,13 +89,13 @@
        \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\
        \Xi_0 = \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       \matches_{\lf{N}}(\senv', \cTheta_2) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
-       \Rightarrow\ (C' \cup \closedc(\senv', \cTheta_2),\ E') \in \Prel{W}{\ixs}{\Xi_0 \cup \lf{t{:}}\,\cTheta_2}{\ty}}
+       K = \closedc(\senv', \cTheta_2) \land \matches_{\lf{N}}(\senv', \cTheta_2) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\Xi_0 \cup \lf{t{:}}\,\cTheta_2\lf{)}}{\ty}}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}
   \figrule
   \Description{Inference rules for the process relation and for the obligations of an internal step and of each action on an interface end.}
-  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. $\senv = \Xi \setminus C$ and $\senv' = \Xi_0 \setminus C$ are the interfaces of $\Xi$ and $\Xi_0$. An irreducible process has no restricted channel, so P reads its value at all of $\Xi$. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\Xi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{def:proc-conds} reads the conditions on messages across the interface, and \cref{fig:proc-conds} gives them and the shaded parts.}
+  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. $\senv = \Xi \setminus C$ and $\senv' = \Xi_0 \setminus C$ are the interfaces of $\Xi$ and $\Xi_0$. An irreducible process has no restricted channel, so P reads its value at all of $\Xi$. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\Xi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{def:proc-conds} reads the conditions on messages across the interface, and \cref{fig:proc-conds} gives them and the shaded parts. \Cref{fig:proc-next} gives the update of Q-Tau.}
   \label{fig:proc-obl}
 \end{figure}

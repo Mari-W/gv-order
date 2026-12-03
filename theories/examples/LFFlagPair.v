@@ -21,7 +21,9 @@
     The program is inside P_Ξ. P reads the closed configuration, where
     only the flag inl ∗ is ever sent. Its 29 reachable states each carry
     one map of held ends ([fp_xl]), with credits lowered by every channel
-    action of the holder and tickets 2 or 3 at N = 6. [hready] asks four
+    action of the holder and tickets 2 or 3 at N = 6. Every channel is
+    restricted, so every entry carries the constant protocol [sres]
+    ([hk_shape]), and no synchronisation releases a channel. [hready] asks four
     kinds of constraint: S's f1 below the dual of f2, A's f1‾ below x‾ and
     y‾, x below y‾ (A on a with b held), and the same shape for B with
     x‾ below y. The ranked world [fp_R] holds all of them.
@@ -465,13 +467,13 @@ Definition crb (p : nat) : nat := match p with 0 => 3 | 1 | 2 => 2 | 3 | 4 | 5 =
 
 Definition fp_xl (s : stt) : list (cend * centry) :=
   let '(pA, pB, pS) := s in
-  (if pS =? 0 then (ef1, (2, ((KSnd, pp1), (Some 1, Some 1)))) :: []
+  (if pS =? 0 then (ef1, (2, ((KEnd, pp1), (Some 1, Some 1)))) :: []
    else if pS =? 1 then (ef1, (2, ((KEnd, pt_shift 1 pp1), (Some 1, Some 1)))) :: [] else []) ++
-  (if pS =? 0 then (fa', (0, ((KRcv, pt_dual pp1), (Some 1, Some 1)))) :: []
+  (if pS =? 0 then (fa', (0, ((KEnd, pt_dual pp1), (Some 1, Some 1)))) :: []
    else if pS =? 1 then (fa', (0, ((KEnd, pt_shift 1 (pt_dual pp1)), (Some 1, Some 1)))) :: [] else []) ++
-  (if pS <=? 3 then (ef2, (2, ((KSnd, pp2), (Some (2 - pS), Some 2)))) :: []
+  (if pS <=? 3 then (ef2, (2, ((KEnd, pp2), (Some (2 - pS), Some 2)))) :: []
    else if pS =? 4 then (ef2, (2, ((KEnd, pt_shift 1 pp2), (Some 2, Some 2)))) :: [] else []) ++
-  (if pS <=? 3 then (fb', (1, ((KRcv, pt_dual pp2), (Some 1, Some 1)))) :: []
+  (if pS <=? 3 then (fb', (1, ((KEnd, pt_dual pp2), (Some 1, Some 1)))) :: []
    else if pS =? 4 then (fb', (1, ((KEnd, pt_shift 1 (pt_dual pp2)), (Some 1, Some 1)))) :: [] else []) ++
   (if pA <=? 5 then (ea, (0, ((KEnd, px), (Some (cra pA), Some 2)))) :: [] else []) ++
   (if pB <=? 5 then (edual ea, (1, ((KEnd, pt_dual px), (Some (cra pB), Some 2)))) :: [] else []) ++
@@ -484,7 +486,7 @@ Definition fp_Ξ (s : stt) : held := Ξl (fp_xl s).
 
 Definition send_target (i j : nat) (o : cend) (L : list (cend * centry)) : option (list (cend * centry)) :=
   match alookup o L, alookup (edual o) L with
-  | Some (i1, ((KSnd, x), (a, m))), Some (j1, ((KRcv, x'), (a', m'))) =>
+  | Some (i1, ((_, x), (a, m))), Some (j1, ((_, x'), (a', m'))) =>
       if (i1 =? i) && (j1 =? j) && credok i (o :: []) L && credok j (edual o :: []) (hdl i (o :: []) L)
       then Some ((o, (i, ((KEnd, pt_shift 1 x), (m, m)))) :: (edual o, (j, ((KEnd, pt_shift 1 x'), (m', m')))) ::
                  hdl j (edual o :: []) (hdl i (o :: []) L))
@@ -508,33 +510,32 @@ Proof. done. Qed.
 Lemma Ξl_alookup L o c : alookup o L = Some c → Ξl L !! o = Some (decE c).
 Proof. intros H. by rewrite Ξl_lookup, H. Qed.
 
-Lemma hnext_send N i j o L L' : send_target i j o L = Some L' →
-  hnext N (EvSync i j (SSend o fl)) (Ξl L) (Ξl L').
+Lemma hnext_send N C i j o L L' : send_target i j o L = Some L' →
+  hnext N C (EvSync i j (SSend o fl)) (Ξl L) (Ξl L').
 Proof.
-  unfold send_target. destruct (alookup o L) as [[i1 [[[| |] x] [a m]]]|] eqn:E1; try done.
-  destruct (alookup (edual o) L) as [[j1 [[[| |] x'] [a' m']]]|] eqn:E2; try done.
+  unfold send_target. destruct (alookup o L) as [[i1 [[k x] [a m]]]|] eqn:E1; try done.
+  destruct (alookup (edual o) L) as [[j1 [[k' x'] [a' m']]]|] eqn:E2; try done.
   destruct ((i1 =? i) && (j1 =? j) && credok i (o :: []) L && credok j (edual o :: []) (hdl i (o :: []) L))
     eqn:Hb; [|done].
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
-  cbn [hnext].
-  exists (pty KSnd), x, a, m, 0, U0, SEnd, (pty KRcv), x', a', m', 0, U0, SEnd,
+  apply hnext_of. cbn [hstep].
+  exists (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
     (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.
   - exact (Ξl_alookup _ _ _ E1).
-  - done.
   - exact (Ξl_alookup _ _ _ E2).
-  - done.
   - rewrite fends_fl. set_solver.
   - apply hlow_hdl; [|done]. intros o0. rewrite fends_fl. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite fends_fl. apply hmove_id.
-  - done.
+  - assert (Hc : ∀ k0 c0 L0, Ξl ((k0, c0) :: L0) = <[k0 := decE c0]> (Ξl L0)) by done.
+    by rewrite !Hc.
 Qed.
 
-Lemma hnext_close N i j o L L' : close_target i j o L = Some L' →
-  hnext N (EvSync i j (SClose o)) (Ξl L) (Ξl L').
+Lemma hnext_close N C i j o L L' : close_target i j o L = Some L' →
+  hnext N C (EvSync i j (SClose o)) (Ξl L) (Ξl L').
 Proof.
   unfold close_target. destruct (alookup o L) as [[i1 c1]|] eqn:E1; try done.
   destruct (alookup (edual o) L) as [[j1 c2]|] eqn:E2; try done.
@@ -542,7 +543,7 @@ Proof.
     eqn:Hb; [|done].
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
-  cbn [hnext]. exists (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
+  apply hnext_of. cbn [hstep]. exists (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.
   - eexists. exact (Ξl_alookup _ _ _ E1).
   - eexists. exact (Ξl_alookup _ _ _ E2).
@@ -634,7 +635,8 @@ Section fp.
   Context (N : nat).
 
   Lemma step_next s ev q' : trans_ok s = true → istep (qof s) ev q' →
-    ∃ s', q' = qof s' ∧ s' ∈ fp_reach ∧ meas s' < meas s ∧ ev_tau ev ∧ hnext (Some N) ev (fp_Ξ s) (fp_Ξ s').
+    ∃ s', q' = qof s' ∧ s' ∈ fp_reach ∧ meas s' < meas s ∧ ev_tau ev ∧
+      hnext (Some N) (qof s).1 ev (fp_Ξ s) (fp_Ξ s').
   Proof.
     intros Ht Hst.
     destruct (q_step s ev q' Hst) as [(i & Hi & -> & Hl & ->)|[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & ->)
@@ -644,7 +646,7 @@ Section fp.
       apply andb_true_iff in H as [Hr Hm].
       exists (bump i s). apply bool_decide_eq_true in Hr, Hcl. apply Nat.ltb_lt in Hm.
       split_and!; [unfold qof; by rewrite Hcl|done|done|done|].
-      cbn [hnext]. unfold fp_Ξ. by apply Ξl_eq.
+      apply hnext_of. cbn [hstep]. unfold fp_Ξ. by apply Ξl_eq.
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H. apply andb_true_iff in H as [_ H].
       rewrite forallb_forall in H. specialize (H j (idx_in j Hj)). simpl in H.
       rewrite (proj2 (Nat.eqb_neq i j) Hij), Hl', bool_decide_true in H by done.
@@ -652,7 +654,7 @@ Section fp.
       apply andb_true_iff in H as [Hr Hm]. apply bool_decide_eq_true in Hr, Hcl. apply Nat.ltb_lt in Hm.
       destruct (send_target i j o (fp_xl s)) as [L'|] eqn:ET; [|done].
       exists (bump j (bump i s)). split_and!; [unfold qof; by rewrite Hcl|done|done|done|].
-      unfold fp_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_send _ _ _ _ _ _ ET).
+      unfold fp_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_send _ _ _ _ _ _ _ ET).
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H. apply andb_true_iff in H as [_ H].
       rewrite forallb_forall in H. specialize (H j (idx_in j Hj)). simpl in H.
       rewrite (proj2 (Nat.eqb_neq i j) Hij), Hl', bool_decide_true in H by done.
@@ -660,7 +662,7 @@ Section fp.
       apply andb_true_iff in H as [Hr Hm]. apply bool_decide_eq_true in Hr. apply Nat.ltb_lt in Hm.
       destruct (close_target i j o (fp_xl s)) as [L'|] eqn:ET; [|done].
       exists (bump j (bump i s)). split_and!; [unfold qof; by rewrite (cldiff_eq _ _ _ Hcl)|done|done|done|].
-      unfold fp_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_close _ _ _ _ _ _ ET).
+      unfold fp_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_close _ _ _ _ _ _ _ ET).
     - exfalso. pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H.
       destruct (lab_shape s i _ Hl) as [?|[(o & Ho)|[(o & Ho)|(o & Ho)]]]; [done| | |];
         injection Ho as ->; simpl in Hσ.
@@ -672,24 +674,25 @@ End fp.
 
 (** ** P-Held of a state *)
 
-Definition dualk (k k' : pk) : bool :=
-  match k, k' with KSnd, KRcv | KRcv, KSnd | KEnd, KEnd => true | _, _ => false end.
+(** The fit of two pending labels. *)
+Definition lfitb (σ σ' : slabel) : bool :=
+  match σ, σ' with
+  | SSend _ _, SRecv _ _ | SRecv _ _, SSend _ _ | SClose _, SClose _
+  | SSel _ _, SBra _ _ | SBra _ _, SSel _ _ => true
+  | SLink _, _ | _, SLink _ => true
+  | _, _ => false
+  end.
 
-Lemma dualk_sound k k' : dualk k k' = true → dual (pty k) = pty k'.
-Proof. destruct k, k'; done. Qed.
-
-Definition kindb (σ : slabel) (k : pk) : bool :=
-  match σ, k with SSend _ _, KSnd | SRecv _ _, KRcv | SClose _, KEnd => true | _, _ => false end.
-
-Lemma kindb_sound σ k : kindb σ k = true → skind σ (pty k).
-Proof. destruct σ, k; simpl; intros; try done; eauto. Qed.
+Lemma lfitb_sound σ σ' : lfitb σ σ' = true → lfit σ σ'.
+Proof. destruct σ, σ'; simpl; done. Qed.
 
 Definition hok_b (N : nat) (s : stt) : bool :=
   let L := fp_xl s in
   forallb (λ p, (p.2.1 <=? 2) && bool_decide (is_Some (lab s p.2.1))) L &&
   forallb (λ c, bool_decide (EPos c ∈ L.*1) && bool_decide (ENeg c ∈ L.*1)) (cl s) &&
-  forallb (λ p, match alookup (edual p.1) L with
-                | Some c' => bool_decide (c'.2.1.2 = pt_dual p.2.2.1.2) && dualk p.2.2.1.1 c'.2.1.1
+  forallb (λ p, bool_decide (p.2.2.1.1 = KEnd) &&
+                match alookup (edual p.1) L with
+                | Some c' => bool_decide (c'.2.1.2 = pt_dual p.2.2.1.2)
                 | None => true end) L &&
   forallb (λ p, bool_decide (ech p.1 ∈ cl s)) L &&
   forallb (λ p, match p.2.2.2 with (Some a, Some m) => (a <=? m) && (m <=? N) | _ => false end) L &&
@@ -698,20 +701,26 @@ Definition hok_b (N : nat) (s : stt) : bool :=
                 | None => true end) L &&
   forallb (λ i, match lab s i with
                 | Some (LSess σ0) => match act_end σ0 with
-                    | Some o => match alookup o L with Some c => (c.1 =? i) && kindb σ0 c.2.1.1 | None => false end
+                    | Some o => match alookup o L with Some c => c.1 =? i | None => false end
                     | None => true end
-                | _ => true end) idx.
+                | _ => true end) idx &&
+  forallb (λ i, forallb (λ j, match lab s i, lab s j with
+                | Some (LSess σ0), Some (LSess σ1) => match act_end σ0, act_end σ1 with
+                    | Some o, Some o' => if bool_decide (o' = edual o) then lfitb σ0 σ1 else true
+                    | _, _ => true end
+                | _, _ => true end) idx) idx.
 
 Lemma lab_end s i σ0 : lab s i = Some (LSess σ0) → ∃ o, act_end σ0 = Some o ∧ sends σ0 = {[o]}.
 Proof. intros H. destruct (lab_shape s i _ H) as [?|[(o & ?)|[(o & ?)|(o & ?)]]]; simplify_eq; eauto. Qed.
 
 Lemma sess_lab s i e σ e' : Mof s !! i = Some e → tstep e (LSess σ) e' →
-  i ≤ 2 ∧ ∃ σ0, lab s i = Some (LSess σ0) ∧ sends σ = sends σ0 ∧ (∀ S, skind σ0 S → skind σ S).
+  i ≤ 2 ∧ ∃ σ0, lab s i = Some (LSess σ0) ∧ sends σ = sends σ0 ∧
+    (∀ σ', lfit σ0 σ' → lfit σ σ') ∧ (∀ σ', lfit σ' σ0 → lfit σ' σ).
 Proof.
   intros He Hs. apply Mof_lookup in He as [Hi ->]. split; [done|].
   destruct (step_lab s i _ e' Hi Hs) as (α0 & Hl & [<-|(o & v & -> & Hv)]).
   - exists σ. done.
-  - injection Hv as ->. exists (SRecv o fl). done.
+  - injection Hv as ->. exists (SRecv o fl). split_and!; [done|done| |]; intros σ'; by destruct σ'.
 Qed.
 
 Lemma waits_lab s i o : waits (qof s) i o → i ≤ 2 ∧ ∃ σ0, lab s i = Some (LSess σ0) ∧ act_end σ0 = Some o.
@@ -737,14 +746,14 @@ Lemma fp_closedX N s : hok_b N s = true → closedX (qof s) (fp_Ξ s).
 Proof.
   unfold hok_b. intros H. repeat (apply andb_true_iff in H as [H ?]).
   intros o Ho. apply dom_Ξl in Ho. apply list_elem_of_fmap in Ho as ([o' c] & -> & Hin).
-  pose proof (forallb_at _ _ _ H3 Hin) as Hx. apply bool_decide_eq_true in Hx. simpl.
+  pose proof (forallb_at _ _ _ H4 Hin) as Hx. apply bool_decide_eq_true in Hx. simpl.
   by apply elem_of_list_to_set.
 Qed.
 
 Lemma hok_sound N s : hok_b N s = true → hok (Some N) TUnit (qof s) (fp_Ξ s).
 Proof.
   intros Hall. pose proof (fp_closedX N s Hall) as Hcl. unfold hok_b in Hall.
-  apply andb_true_iff in Hall as [H Hred]. apply andb_true_iff in H as [H Hts].
+  apply andb_true_iff in Hall as [H Hfit]. apply andb_true_iff in H as [H Hred]. apply andb_true_iff in H as [H Hts].
   apply andb_true_iff in H as [H Hcap]. apply andb_true_iff in H as [H _].
   apply andb_true_iff in H as [H Hdu]. apply andb_true_iff in H as [Hth Hre].
   unfold fp_Ξ in *. constructor.
@@ -752,15 +761,19 @@ Proof.
   - intros o i en Ho. destruct (Ξl_Some _ _ _ _ Ho) as (c & _ & <- & _ & Hin).
     pose proof (forallb_at _ _ _ Hth Hin) as Hx. apply andb_true_iff in Hx as [Hx _].
     apply Nat.leb_le in Hx. eexists. by apply Mof_tm.
-  - intros o Ho. simpl in Ho. apply elem_of_list_to_set in Ho.
+  - intros o Ho _. simpl in Ho. apply elem_of_list_to_set in Ho.
     pose proof (forallb_at _ _ _ Hre Ho) as Hx. apply andb_true_iff in Hx as [H1 H2].
     apply bool_decide_eq_true in H1, H2. rewrite !dom_Ξl. destruct o; simpl; done.
+  - intros o i S x fm _ H1.
+    destruct (Ξl_Some _ _ _ _ H1) as (c & Hc & _ & Hen & Hin).
+    pose proof (forallb_at _ _ _ Hdu Hin) as Hx. simpl in Hx.
+    apply andb_true_iff in Hx as [Hk _]. apply bool_decide_eq_true in Hk.
+    injection Hen as -> _ _. by rewrite Hk.
   - intros o i i' S x S' x' fm fm' _ H1 H2.
     destruct (Ξl_Some _ _ _ _ H1) as (c & Hc & _ & Hen & Hin). destruct (Ξl_Some _ _ _ _ H2) as (c' & Hc' & _ & Hen' & _).
     pose proof (forallb_at _ _ _ Hdu Hin) as Hx. simpl in Hx. rewrite Hc' in Hx.
-    apply andb_true_iff in Hx as [Hx Hk]. apply bool_decide_eq_true in Hx.
-    injection Hen as -> -> _. injection Hen' as -> -> _. split; [done|].
-    rewrite (dualk_sound _ _ Hk). apply ssub_refl.
+    apply andb_true_iff in Hx as [_ Hx]. apply bool_decide_eq_true in Hx.
+    injection Hen as -> -> _. injection Hen' as -> -> _. done.
   - rewrite (proj2 (hifc_empty _ _) Hcl). intros o. rewrite dom_mproj, dom_empty_L. set_solver.
   - intros o en Ho. destruct (hview_Ξl _ _ _ Ho) as [i Hi].
     destruct (Ξl_Some _ _ _ _ Hi) as (c & _ & _ & -> & Hin).
@@ -772,19 +785,20 @@ Proof.
     pose proof (forallb_at _ _ _ Hts Hin) as Hx. simpl in Hx. rewrite Hc' in Hx.
     destruct c as [h [[k y] [a [m1|]]]], c' as [h' [[k' y'] [a' [m2|]]]]; simpl in *; try done.
     apply Nat.leb_le in Hx. unfold tsum_ok. simpl. lia.
-  - intros s0 o Hw. destruct (waits_lab s s0 o Hw) as (Hi & σ0 & Hl & Ho).
+  - intros s0 o Hw _. destruct (waits_lab s s0 o Hw) as (Hi & σ0 & Hl & Ho).
     pose proof (forallb_at _ _ _ Hred (proj2 (list_elem_of_In _ _) (idx_in s0 Hi))) as Hx. simpl in Hx.
     rewrite Hl, Ho in Hx. destruct (alookup o (fp_xl s)) as [c|] eqn:Hc; [|done].
-    apply andb_true_iff in Hx as [Hx _]. apply Nat.eqb_eq in Hx.
+    apply Nat.eqb_eq in Hx.
     exists (decE c).2. rewrite (Ξl_alookup _ _ _ Hc). destruct c; simpl in *; by subst.
-  - intros s0 o e σ e' en He Hs Ho Hen.
-    destruct (sess_lab s s0 e σ e' He Hs) as (Hi & σ0 & Hl & Hσ & Hk).
+  - intros s0 s1 e e' f f' σ σ' o _ He Hs Ho Hf Hs' Ho'.
+    destruct (sess_lab s s0 e σ e' He Hs) as (Hi & σ0 & Hl & Hσ & Hk & _).
+    destruct (sess_lab s s1 f σ' f' Hf Hs') as (Hj & σ1 & Hl' & Hσ' & _ & Hk').
     destruct (lab_end s s0 σ0 Hl) as (o0 & Hae & Hse). rewrite Hσ, Hse in Ho. apply elem_of_singleton in Ho as ->.
-    pose proof (forallb_at _ _ _ Hred (proj2 (list_elem_of_In _ _) (idx_in s0 Hi))) as Hx. simpl in Hx.
-    rewrite Hl, Hae in Hx. destruct (alookup o0 (fp_xl s)) as [c|] eqn:Hc; [|done].
-    apply andb_true_iff in Hx as [_ Hx]. apply Hk.
-    destruct (hview_Ξl _ _ _ Hen) as [i Hi']. rewrite (Ξl_alookup _ _ _ Hc) in Hi'. injection Hi' as _ <-.
-    exact (kindb_sound _ _ Hx).
+    destruct (lab_end s s1 σ1 Hl') as (o1 & Hae' & Hse'). rewrite Hσ', Hse' in Ho'. apply elem_of_singleton in Ho' as <-.
+    pose proof (forallb_at _ _ _ Hfit (proj2 (list_elem_of_In _ _) (idx_in s0 Hi))) as Hx. cbv beta in Hx.
+    pose proof (forallb_at _ _ _ Hx (proj2 (list_elem_of_In _ _) (idx_in s1 Hj))) as Hy. cbv beta in Hy.
+    rewrite Hl, Hl', Hae, Hae', bool_decide_true in Hy by done.
+    apply Hk, Hk', lfitb_sound, Hy.
   - intros o i en Ho _. destruct (Ξl_Some _ _ _ _ Ho) as (c & _ & <- & _ & Hin).
     pose proof (forallb_at _ _ _ Hth Hin) as Hx. apply andb_true_iff in Hx as [Hx Hl].
     apply Nat.leb_le in Hx. apply bool_decide_eq_true in Hl. destruct Hl as [α0 Hl'].
