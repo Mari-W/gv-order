@@ -1418,7 +1418,7 @@
      "deviations": [
       {
        "kind": "simplified",
-       "reason": "The Rocq asks `wok μ W` of process typing, which is `swf W` in the lock-free mode `Some tt`. The induction behind the fundamental theorems reads worlds under `wfit N W` at the mode `N`, which is `wstrict W`, or `wranked W` in the lock-free mode with excluded middle. The lock-free view shows the ranked case only.",
+       "reason": "The Rocq asks `wok μ W` of process typing, which is `swf W` in the lock-free mode `Some tt`. The induction behind the fundamental theorems reads worlds under `wfit μ W` at the mode `μ`, which is `wstrict W`, or `wranked W` in the lock-free mode with excluded middle. The lock-free view shows the ranked case only.",
        "names": [
         "wok",
         "swf",

@@ -395,18 +395,18 @@ Proof.
     rewrite !ctx_pt_inst by done. by eapply slt_sem, (proj1 (cons_open_1 _ _ _) Hbr).
 Qed.
 
-(** The worlds a derivation at N is read at. At N = ∞ the world is
-    strict. At a finite N it may also be ranked, where a creation takes
+(** The worlds a derivation at mode μ is read at. In the deadlock-free
+    mode the world is strict. In the lock-free mode it may also be ranked, where a creation takes
     excluded middle ([Erel_new]). *)
-Definition wfit (N : mode) (W : world) : Prop :=
-  wstrict W ∨ (wranked W ∧ is_Some N ∧ excluded_middle).
+Definition wfit (μ : mode) (W : world) : Prop :=
+  wstrict W ∨ (wranked W ∧ is_Some μ ∧ excluded_middle).
 
-Lemma wfit_mono N W W' : W ⊑ W' → wfit N W → wfit N W'.
+Lemma wfit_mono μ W W' : W ⊑ W' → wfit μ W → wfit μ W'.
 Proof.
   intros HW [H|(H & HN & EM)]; [left; by apply (wext_strict W W')|right; split_and!; [by apply (wext_ranked W W')|done|done]].
 Qed.
 
-Lemma wfit_em N W : wfit N W → wranked W → excluded_middle.
+Lemma wfit_em μ W : wfit μ W → wranked W → excluded_middle.
 Proof. intros [H|(_ & _ & EM)] Hr; [by destruct (wranked_strict W Hr H)|done]. Qed.
 
 Lemma new_sem_of N W0 W Γ σ C : sworld_wf W0 → wmodels W W0 → hsat W σ Γ → wfit N W →

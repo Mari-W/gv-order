@@ -804,8 +804,8 @@ End ptop.
     One step-indexed fixpoint [MRelA κ] carries the value, term and
     process relations and an optional counter component. The mode
     [cm : option mode] is an argument of V and E: [None] is the relation
-    of deadlock freedom and of liveness, [Some N] the relation of lock
-    freedom with ticket bound N. There is one environment Ψ. Each held
+    of deadlock freedom and of liveness, [Some μ] the relation at the
+    typing mode μ, lock freedom at [Some (Some tt)]. There is one environment Ψ. Each held
     end o has one entry o : S_x^{f,m}, its protocol S with its
     annotations, its point x, its counter f and its tickets m ([menv]).
     A term carries in addition its frame d. Every condition on counters,
@@ -1035,7 +1035,7 @@ End mbodies.
     ([held]). The interface is the part of Ξ on the channels that are
     not restricted ([hifc]). At mode None the relation reads the
     protocols and points of the interface alone ([Pm_none_rel]). At mode
-    [Some N] the clauses ask the consistency of Ξ (P-Held, [hok]), the
+    [Some μ] the clauses ask the consistency of Ξ (P-Held, [hok]), the
     readiness of every thread over the points of its held ends
     ([hready]), and update Ξ along every event ([hnext]): a channel
     action of a thread lowers the credit of each other non-idle end it
@@ -1246,8 +1246,8 @@ Definition hopen (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
 (** The ghost acquires released channels of K again: Ξ' adds both ends
     of channels of K with neither end in Ξ, at chosen entries. P-Held at
     the result fixes the rest: restricted entries ([hk_shape]) at dual
-    points ([hk_dual]), credits within tickets within N ([hk_cap]), the
-    tickets of the two ends within N ([hk_tsum]). *)
+    points ([hk_dual]), credits within finite tickets ([hk_cap]), the
+    tickets of the two ends within both bounds ([hk_tsum]). *)
 Definition hacq (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None → ech o ∈ K ∧ Ξ !! edual o = None ∧ edual o ∈ dom Ξ').
@@ -1380,7 +1380,7 @@ Definition hready (W : world) (q : config) (Ξ : held) : Prop :=
     ∀ e en, Ξ !! e = Some (s, en) → e ≠ o → ¬ idle en.1.1 →
       W ⊢ hpt Ξ o ≺ (en.1.2)‾.
 
-(** A τ step: the same interface at mode None, the update at mode [Some N]. *)
+(** A τ step: the same interface at mode None, the update at mode [Some μ]. *)
 Definition htau (cm : option mode) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
   match cm with
   | None => mproj (hifc q'.1 Ξ') = mproj (hifc q.1 Ξ)
@@ -1393,12 +1393,12 @@ Definition mat_cost_P (n : Ix) (c : nat) (Pl : Ix → mprel) (X : mprel)
     (W : world) (Ξ : held) (T : ty) (q : config) : Prop :=
   (c = 0 → X W Ξ T q) ∧ (c ≠ 0 → ∀ j, ole (oadd j c) n → Pl j W Ξ T q).
 
-(** The entries of the two ends of a channel: their tickets within N, and
+(** The entries of the two ends of a channel: their tickets within both bounds, and
     their protocols dual up to ⊑ with annotations (as the soup pairs the
     two ends of an internal channel). *)
 Definition mpair (en en' : mentry) : Prop := tpair en.2.2 en'.2.2 ∧ ssub (dual en.1.1) en'.1.1.
 
-(** Q-Recv at mode [Some N]: an arriving end whose dual end the receiver
+(** Q-Recv at mode [Some μ]: an arriving end whose dual end the receiver
     holds makes a pair with it. *)
 Definition mpairi (en en' : mentry) : Prop := mpair en en' ∨ (idle en.1.1 ∧ idle en'.1.1).
 
