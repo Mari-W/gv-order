@@ -351,7 +351,7 @@ Definition pty (k : pk) : sty :=
 Lemma pty_nidle k : ¬ idle (pty k).
 Proof. unfold idle. intros H. destruct k; vm_compute in H; discriminate. Qed.
 
-Abbreviation centry := (nat * ((pk * point) * (fuel * fuel)))%type.
+Abbreviation centry := (nat * ((pk * point) * (fuel * tix)))%type.
 Definition decE (c : centry) : hentry := (c.1, ((pty c.2.1.1, c.2.1.2), c.2.2)).
 Definition Ξl (L : list (cend * centry)) : held := list_to_map ((λ p : cend * centry, (p.1, decE p.2)) <$> L).
 
@@ -467,18 +467,18 @@ Definition crb (p : nat) : nat := match p with 0 => 3 | 1 | 2 => 2 | 3 | 4 | 5 =
 
 Definition fp_xl (s : stt) : list (cend * centry) :=
   let '(pA, pB, pS) := s in
-  (if pS =? 0 then (ef1, (2, ((KEnd, pp1), (Some 1, Some 1)))) :: []
-   else if pS =? 1 then (ef1, (2, ((KEnd, pt_shift 1 pp1), (Some 1, Some 1)))) :: [] else []) ++
-  (if pS =? 0 then (fa', (0, ((KEnd, pt_dual pp1), (Some 1, Some 1)))) :: []
-   else if pS =? 1 then (fa', (0, ((KEnd, pt_shift 1 (pt_dual pp1)), (Some 1, Some 1)))) :: [] else []) ++
-  (if pS <=? 3 then (ef2, (2, ((KEnd, pp2), (Some (2 - pS), Some 2)))) :: []
-   else if pS =? 4 then (ef2, (2, ((KEnd, pt_shift 1 pp2), (Some 2, Some 2)))) :: [] else []) ++
-  (if pS <=? 3 then (fb', (1, ((KEnd, pt_dual pp2), (Some 1, Some 1)))) :: []
-   else if pS =? 4 then (fb', (1, ((KEnd, pt_shift 1 (pt_dual pp2)), (Some 1, Some 1)))) :: [] else []) ++
-  (if pA <=? 5 then (ea, (0, ((KEnd, px), (Some (cra pA), Some 2)))) :: [] else []) ++
-  (if pB <=? 5 then (edual ea, (1, ((KEnd, pt_dual px), (Some (cra pB), Some 2)))) :: [] else []) ++
-  (if pA <=? 7 then (eb, (0, ((KEnd, py), (Some (crb pA), Some 3)))) :: [] else []) ++
-  (if pB <=? 7 then (edual eb, (1, ((KEnd, pt_dual py), (Some (crb pB), Some 3)))) :: [] else []).
+  (if pS =? 0 then (ef1, (2, ((KEnd, pp1), (Some 1, (Some 1, Some 6))))) :: []
+   else if pS =? 1 then (ef1, (2, ((KEnd, pt_shift 1 pp1), (Some 1, (Some 1, Some 6))))) :: [] else []) ++
+  (if pS =? 0 then (fa', (0, ((KEnd, pt_dual pp1), (Some 1, (Some 1, Some 6))))) :: []
+   else if pS =? 1 then (fa', (0, ((KEnd, pt_shift 1 (pt_dual pp1)), (Some 1, (Some 1, Some 6))))) :: [] else []) ++
+  (if pS <=? 3 then (ef2, (2, ((KEnd, pp2), (Some (2 - pS), (Some 2, Some 6))))) :: []
+   else if pS =? 4 then (ef2, (2, ((KEnd, pt_shift 1 pp2), (Some 2, (Some 2, Some 6))))) :: [] else []) ++
+  (if pS <=? 3 then (fb', (1, ((KEnd, pt_dual pp2), (Some 1, (Some 1, Some 6))))) :: []
+   else if pS =? 4 then (fb', (1, ((KEnd, pt_shift 1 (pt_dual pp2)), (Some 1, (Some 1, Some 6))))) :: [] else []) ++
+  (if pA <=? 5 then (ea, (0, ((KEnd, px), (Some (cra pA), (Some 2, Some 6))))) :: [] else []) ++
+  (if pB <=? 5 then (edual ea, (1, ((KEnd, pt_dual px), (Some (cra pB), (Some 2, Some 6))))) :: [] else []) ++
+  (if pA <=? 7 then (eb, (0, ((KEnd, py), (Some (crb pA), (Some 3, Some 6))))) :: [] else []) ++
+  (if pB <=? 7 then (edual eb, (1, ((KEnd, pt_dual py), (Some (crb pB), (Some 3, Some 6))))) :: [] else []).
 
 Definition fp_Ξ (s : stt) : held := Ξl (fp_xl s).
 
@@ -695,9 +695,11 @@ Definition hok_b (N : nat) (s : stt) : bool :=
                 | Some c' => bool_decide (c'.2.1.2 = pt_dual p.2.2.1.2)
                 | None => true end) L &&
   forallb (λ p, bool_decide (ech p.1 ∈ cl s)) L &&
-  forallb (λ p, match p.2.2.2 with (Some a, Some m) => (a <=? m) && (m <=? N) | _ => false end) L &&
+  forallb (λ p, match p.2.2.2 with (Some a, (Some m, _)) => a <=? m | _ => false end) L &&
   forallb (λ p, match alookup (edual p.1) L with
-                | Some c' => match p.2.2.2.2, c'.2.2.2 with Some m1, Some m2 => m1 + m2 <=? N | _, _ => false end
+                | Some c' => match p.2.2.2.2, c'.2.2.2 with
+                             | (Some m1, Some u1), (Some m2, Some u2) => (m1 + m2 <=? u1) && (m1 + m2 <=? u2)
+                             | _, _ => false end
                 | None => true end) L &&
   forallb (λ i, match lab s i with
                 | Some (LSess σ0) => match act_end σ0 with
@@ -778,13 +780,13 @@ Proof.
   - intros o en Ho. destruct (hview_Ξl _ _ _ Ho) as [i Hi].
     destruct (Ξl_Some _ _ _ _ Hi) as (c & _ & _ & -> & Hin).
     pose proof (forallb_at _ _ _ Hcap Hin) as Hx. simpl in Hx.
-    destruct c as [h [[k y] [[a|] [m|]]]]; simpl in *; try done.
-    apply andb_true_iff in Hx as [H1 H2]. apply Nat.leb_le in H1, H2. split_and!; [by eexists|done|done].
+    destruct c as [h [[k y] [[a|] [[m|] u]]]]; simpl in *; try done.
+    apply Nat.leb_le in Hx. split_and!; [by eexists|done|by eexists].
   - intros o en en' _ H1 H2. destruct (hview_Ξl _ _ _ H1) as [i Hi]. destruct (hview_Ξl _ _ _ H2) as [i' Hi'].
     destruct (Ξl_Some _ _ _ _ Hi) as (c & _ & _ & -> & Hin). destruct (Ξl_Some _ _ _ _ Hi') as (c' & Hc' & _ & -> & _).
     pose proof (forallb_at _ _ _ Hts Hin) as Hx. simpl in Hx. rewrite Hc' in Hx.
-    destruct c as [h [[k y] [a [m1|]]]], c' as [h' [[k' y'] [a' [m2|]]]]; simpl in *; try done.
-    apply Nat.leb_le in Hx. unfold tsum_ok. simpl. lia.
+    destruct c as [h [[k y] [a [[m1|] [u1|]]]]], c' as [h' [[k' y'] [a' [[m2|] [u2|]]]]]; simpl in *; try done.
+    apply andb_true_iff in Hx as [Hx1 Hx2]. apply Nat.leb_le in Hx1, Hx2. unfold tpair. simpl. lia.
   - intros s0 o Hw _. destruct (waits_lab s s0 o Hw) as (Hi & σ0 & Hl & Ho).
     pose proof (forallb_at _ _ _ Hred (proj2 (list_elem_of_In _ _) (idx_in s0 Hi))) as Hx. simpl in Hx.
     rewrite Hl, Ho in Hx. destruct (alookup o (fp_xl s)) as [c|] eqn:Hc; [|done].

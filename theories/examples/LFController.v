@@ -114,15 +114,15 @@ Qed.
 (** The boxes, over ι = 0, κ = 1, ζ = 2, χ = 3. *)
 
 Definition ctl_T (S1 S2 : sty) : ty :=
-  TProd (TProd (TSess S1 (pvar 0) (Some 1) (Some 3)) (TSess S2 (pvar 1) (Some 2) (Some 3)))
-        (TSess SSkip (pvar 3) (Some 0) (Some 3)).
+  TProd (TProd (TSess S1 (pvar 0) (Some 1) (Some 3, Some 6)) (TSess S2 (pvar 1) (Some 2) (Some 3, Some 6)))
+        (TSess SSkip (pvar 3) (Some 0) (Some 3, Some 6)).
 Definition ctl_box (S1 S2 : sty) : ty := lbox 4 ctl_C (Some (pvar 2)) (ctl_T S1 S2) TUnit.
 
 (** A pair of ends beside an end whose credits fall. *)
 Lemma e_sub_ctl W N Γ Δ F e S1 x S2 y S3 z a1 a2 a3 b1 b2 b3 c :
-  typed W N ∅ Γ Δ F e (TProd (TProd (TSess S1 x a1 (Some 3)) (TSess S2 y a2 (Some 3))) (TSess S3 z a3 (Some 3))) c →
+  typed W N ∅ Γ Δ F e (TProd (TProd (TSess S1 x a1 (Some 3, Some 6)) (TSess S2 y a2 (Some 3, Some 6))) (TSess S3 z a3 (Some 3, Some 6))) c →
   fle b1 a1 → fle b2 a2 → fle b3 a3 →
-  typed W N ∅ Γ Δ F e (TProd (TProd (TSess S1 x b1 (Some 3)) (TSess S2 y b2 (Some 3))) (TSess S3 z b3 (Some 3))) c.
+  typed W N ∅ Γ Δ F e (TProd (TProd (TSess S1 x b1 (Some 3, Some 6)) (TSess S2 y b2 (Some 3, Some 6))) (TSess S3 z b3 (Some 3, Some 6))) c.
 Proof.
   intros He H1 H2 H3. eapply e_sub; [exact He| |apply fle_refl|intros HC; exact HC].
   apply sub_prod; [apply sub_prod|]; apply sub_sess; rewrite ?fadd_0_l; auto using ssub_refl.
@@ -166,8 +166,8 @@ Section body.
 
   Lemma ctl_self Δ F S1 S2 :
     Δ !! 8 = Some (Some (ctl_box S1 S2)) → (∀ y o, y ≠ 8 → Δ !! y = Some o → spare o) →
-    typed W (Some 6) ∅ Γc Δ F (EForce (Var 8)) (TLolli (UPt (pvar 2)) LNone None (TProd (TProd (TSess S1 (sh 1 (pvar 0)) (Some 1) (Some 3)) (TSess S2 (sh 1 (pvar 1)) (Some 2) (Some 3)))
-                (TSess SSkip (pvar 3) (Some 0) (Some 3))) TUnit None) (fadd (Some 0) (Some 1)).
+    typed W (Some 6) ∅ Γc Δ F (EForce (Var 8)) (TLolli (UPt (pvar 2)) LNone None (TProd (TProd (TSess S1 (sh 1 (pvar 0)) (Some 1) (Some 3, Some 6)) (TSess S2 (sh 1 (pvar 1)) (Some 2) (Some 3, Some 6)))
+                (TSess SSkip (pvar 3) (Some 0) (Some 3, Some 6))) TUnit None) (fadd (Some 0) (Some 1)).
   Proof.
     intros H8 Hs. eapply (lbox_force_eq _ _ _ _ _ _ 4 ctl_C (Some (pvar 2)) (ctl_T S1 S2) TUnit
       (sh 1 (pvar 0) :: sh 1 (pvar 1) :: pvar 2 :: pvar 3 :: [])); [done|apply ctl_hold|done|done|done|].
@@ -322,8 +322,8 @@ Proof.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_app_; [lsplit_tac (EForce ctl_srv) EUnit|apply ubu_below_empty| | | |shelve].
-    { eapply (lbox_force_eq _ _ _ _ _ _ 4 ctl_C (Some (pvar 2)) (ctl_T Sb Sa) TUnit (pt_polar false (pvar 0) :: pt_polar false ((pvar 0)·0) :: (pvar 0)·1 :: pt_polar false ((pvar 0)·2) :: []) _ (UPt ((pvar 0)·1)) (TProd (TProd (TSess Sb (pvar 0)‾ (Some 1) (Some 3)) (TSess Sa ((pvar 0)·0)‾ (Some 2) (Some 3)))
-               (TSess SSkip ((pvar 0)·2)‾ (Some 0) (Some 3))));
+    { eapply (lbox_force_eq _ _ _ _ _ _ 4 ctl_C (Some (pvar 2)) (ctl_T Sb Sa) TUnit (pt_polar false (pvar 0) :: pt_polar false ((pvar 0)·0) :: (pvar 0)·1 :: pt_polar false ((pvar 0)·2) :: []) _ (UPt ((pvar 0)·1)) (TProd (TProd (TSess Sb (pvar 0)‾ (Some 1) (Some 3, Some 6)) (TSess Sa ((pvar 0)·0)‾ (Some 2) (Some 3, Some 6)))
+               (TSess SSkip ((pvar 0)·2)‾ (Some 0) (Some 3, Some 6))));
         [done|apply ctl_hold_main|done|done|done|].
       apply (ctl_srv_typed _ 12). }
     lage_tac.
@@ -339,8 +339,8 @@ Proof.
     age_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce ctl_cli) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 4 ctl_C (Some (pvar 2)) (ctl_T Sa Sb) TUnit (pt_polar true (pvar 0) :: pt_polar true ((pvar 0)·0) :: (pvar 0)·1 :: pt_polar true ((pvar 0)·2) :: []) _ (UPt ((pvar 0)·1)) (TProd (TProd (TSess Sa (pvar 0) (Some 1) (Some 3)) (TSess Sb ((pvar 0)·0) (Some 2) (Some 3)))
-             (TSess SSkip ((pvar 0)·2) (Some 0) (Some 3))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 4 ctl_C (Some (pvar 2)) (ctl_T Sa Sb) TUnit (pt_polar true (pvar 0) :: pt_polar true ((pvar 0)·0) :: (pvar 0)·1 :: pt_polar true ((pvar 0)·2) :: []) _ (UPt ((pvar 0)·1)) (TProd (TProd (TSess Sa (pvar 0) (Some 1) (Some 3, Some 6)) (TSess Sb ((pvar 0)·0) (Some 2) (Some 3, Some 6)))
+             (TSess SSkip ((pvar 0)·2) (Some 0) (Some 3, Some 6))));
       [done|apply ctl_hold_main|done|done|done|].
     apply (ctl_cli_typed _ 11). }
   lage_tac.

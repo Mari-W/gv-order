@@ -68,10 +68,10 @@ Definition sp_x : point := MkPt (NConst 0) true 0.
 Definition sp_η : iann := khalf (Some 2).
 Definition ΣS : senv := {[dp := (SEnd, sp_x)]}.
 
-Lemma Θ_thread : tenv_ofk sp_η ΣS ∪ ∅ = {[dp := TE SEnd sp_x (Some 1) (Some 1)]}.
+Lemma Θ_thread : tenv_ofk sp_η ΣS ∪ ∅ = {[dp := TE SEnd sp_x (Some 1) (Some 1, Some 2)]}.
 Proof. unfold sp_η. rewrite tenv_ofk_half. unfold tenv_of, ΣS. by rewrite map_union_empty, map_fmap_singleton. Qed.
 
-Lemma thage_0_single o S x a m : fle (Some 0) a → fle a m →
+Lemma thage_0_single o S x a m : fle (Some 0) a → fle a m.1 →
   thage (Some 0) {[o := TE S x a m]} {[o := TE S x a m]}.
 Proof.
   intros H0 Ham o'. destruct (decide (o' = o)) as [->|Hne].
@@ -88,8 +88,8 @@ Lemma live_typed :
     (fadd (Some 0) (fadd (Some 0) (Some 1))).
 Proof.
   rewrite Θ_thread.
-  eapply e_letu with (Θ1 := ∅) (Θ2 := {[dp := TE SEnd sp_x (Some 1) (Some 1)]})
-    (Θ2' := {[dp := TE SEnd sp_x (Some 1) (Some 1)]}) (Δ1 := []) (Δ2 := []) (Δ2' := []).
+  eapply e_letu with (Θ1 := ∅) (Θ2 := {[dp := TE SEnd sp_x (Some 1) (Some 1, Some 2)]})
+    (Θ2' := {[dp := TE SEnd sp_x (Some 1) (Some 1, Some 2)]}) (Δ1 := []) (Δ2 := []) (Δ2' := []).
   - split; [apply map_disjoint_empty_l|by rewrite map_empty_union].
   - apply lsplit_nil.
   - apply e_unit. intros ? Hin. inversion Hin.
@@ -124,7 +124,7 @@ Proof.
   - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
-  - intros; apply fhalf_le.
+  - intros; apply tfin_fin; by eexists.
   - set_solver.
   - intros R HR _ n. by apply sp_thread_E.
 Qed.
@@ -145,7 +145,7 @@ Proof.
   rewrite E0, chans_ΣS, !(left_id_L ∅ (∪)) in H. apply H; clear H.
   - exact sp_thread_sems.
   - exact sp_partner_sems.
-  - intros o _. apply tsum_fhalf.
+  - intros o _. apply tpair_half.
   - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - set_solver.
   - set_solver.
@@ -222,7 +222,7 @@ Proof. done. Qed.
     it. *)
 Theorem sp_thread_rejected n W Θ Γ Δ F T c e0 :
   typed W (Some n) Θ Γ Δ F sp_thread T c → facts_const W →
-  Θ !! dp = Some e0 → te_tk e0 ≠ None → False.
+  Θ !! dp = Some e0 → (te_tk e0).1 ≠ None → False.
 Proof.
   intros H Hfc He0 Htk.
   apply inv_letu in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T' & c1 & c2
@@ -236,7 +236,7 @@ Proof.
   specialize (Hage dp). rewrite Hd2 in Hage. destruct (Θ2' !! dp) as [e2|] eqn:He2; [|done].
   destruct Hage as (Hsty & _ & _ & [Hc|Hidle] & _ & Hcrtk).
   - rewrite te_cr_pinst in Hc. rewrite te_cr_pinst, te_tk_pinst in Hcrtk.
-    destruct (te_cr e0), (te_tk e0); simpl in *; try done; congruence.
+    destruct (te_cr e0), (te_tk e0) as [[k|] u]; simpl in *; try done; congruence.
   - unfold cl in H2. apply inv_close in H2 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a & mS & c0 & Ho2 & HS0 & _ & Hch).
     destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho2) as (σ2 & Hl2 & _ & _).
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e3 & He3 & Hss); [reflexivity|].
@@ -258,11 +258,11 @@ Proof.
   apply lookup_union_Some_raw in He0 as [He0|[_ He0]].
   - rewrite lookup_tenv_ofk in He0. destruct (Σ !! dp) eqn:HΣ; [|done]. injection He0 as <-. simpl.
     pose proof (Htk dp ltac:(by apply elem_of_dom)) as Hle.
-    destruct (η dp) as [a1 [k|]]; simpl in *; try discriminate; done.
+    intros E. destruct (Hle ltac:(done)) as [k Ek]. congruence.
   - assert (dc ∈ C) as HC by (apply (HB dp), elem_of_dom; eauto).
-    destruct (HBs dc HC) as (S & x & m & m' & Hts & _ & Hp & _).
+    destruct (HBs dc HC) as (S & x & m & m' & _ & Hfm & _ & _ & Hp & _).
     unfold dp in He0. rewrite Hp in He0. injection He0 as <-. simpl.
-    unfold tsum_ok in Hts. destruct m, m'; simpl in *; try discriminate; done.
+    intros E. destruct (Hfm ltac:(done)) as [k Ek]. congruence.
 Qed.
 
 Lemma sp_thread_partner_ne : sp_thread ≠ sp_partner.
@@ -373,7 +373,7 @@ Proof.
     + apply (spin_typed W Γ F 1).
 Qed.
 
-Lemma thage_inf_single o S x : thage None {[o := TE S x None None]} {[o := TE S x None None]}.
+Lemma thage_inf_single o S x : thage None {[o := TE S x None (None, None)]} {[o := TE S x None (None, None)]}.
 Proof.
   intros o'. destruct (decide (o' = o)) as [->|Hne].
   - rewrite lookup_singleton. simpl. destruct (decide (o = o)) as [_|]; [|done]. simpl.
@@ -382,12 +382,12 @@ Proof.
 Qed.
 
 Lemma thread_df_typed :
-  typed W_cl None (tenv_of (fhalf None) ΣS ∪ ∅) hc_empty [] (∅, None) sp_thread TUnit None.
+  typed W_cl None (tenv_of (fhalf None) None ΣS ∪ ∅) hc_empty [] (∅, None) sp_thread TUnit None.
 Proof.
-  assert (tenv_of (fhalf None) ΣS ∪ ∅ = {[dp := TE SEnd sp_x None None]}) as ->.
+  assert (tenv_of (fhalf None) None ΣS ∪ ∅ = {[dp := TE SEnd sp_x None (None, None)]}) as ->.
   { unfold tenv_of, ΣS. by rewrite map_union_empty, map_fmap_singleton. }
-  eapply e_letu with (Θ1 := ∅) (Θ2 := {[dp := TE SEnd sp_x None None]})
-    (Θ2' := {[dp := TE SEnd sp_x None None]}) (Δ1 := []) (Δ2 := []) (Δ2' := []) (c1 := None).
+  eapply e_letu with (Θ1 := ∅) (Θ2 := {[dp := TE SEnd sp_x None (None, None)]})
+    (Θ2' := {[dp := TE SEnd sp_x None (None, None)]}) (Δ1 := []) (Δ2 := []) (Δ2' := []) (c1 := None).
   - split; [apply map_disjoint_empty_l|by rewrite map_empty_union].
   - apply lsplit_nil.
   - apply case_typed.

@@ -98,8 +98,8 @@ Ltac crtk_tac :=
 (** The two interface ends lose one unit of credit while the box is
     forced. *)
 Lemma thage_force2 (o1 o2 : cend) S1 S2 x1 x2 : o1 ≠ o2 →
-  thage (fadd (Some 0) (Some 1)) (<[o1 := TE S1 x1 (Some 3) (Some 3)]> {[o2 := TE S2 x2 (Some 3) (Some 3)]})
-    (<[o1 := TE S1 x1 (Some 2) (Some 3)]> {[o2 := TE S2 x2 (Some 2) (Some 3)]}).
+  thage (fadd (Some 0) (Some 1)) (<[o1 := TE S1 x1 (Some 3) (Some 3, Some 6)]> {[o2 := TE S2 x2 (Some 3) (Some 3, Some 6)]})
+    (<[o1 := TE S1 x1 (Some 2) (Some 3, Some 6)]> {[o2 := TE S2 x2 (Some 2) (Some 3, Some 6)]}).
 Proof.
   intros Hne o. destruct (decide (o = o1)) as [->|H1].
   { rewrite !lookup_insert_eq. simpl. split_and!; try done; lia. }
@@ -115,29 +115,29 @@ Lemma side_typed (b : bool) (bx : expr) S1 S2 (o1 o2 : cend) x1 x2 :
   o1 ≠ o2 →
   (∀ F, typed (W_side b) (Some 6) ∅ hc_empty [] F bx (csl_box S1 S2) (Some 0)) →
   x1 = pt_polar b ρ → x2 = pt_polar b (ρ·0) →
-  ∃ c, typed (W_side b) (Some 6) (<[o1 := TE S1 x1 (Some 3) (Some 3)]> {[o2 := TE S2 x2 (Some 3) (Some 3)]})
+  ∃ c, typed (W_side b) (Some 6) (<[o1 := TE S1 x1 (Some 3) (Some 3, Some 6)]> {[o2 := TE S2 x2 (Some 3) (Some 3, Some 6)]})
          hc_empty [] (∅, None) (App (EForce bx) (Pair (Chan o1) (Chan o2))) TUnit c.
 Proof.
   intros Ho Hbx -> ->. eexists _.
-  set (Θ := <[o1 := TE S1 (pt_polar b ρ) (Some 3) (Some 3)]> {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 3) (Some 3)]}).
-  set (Θ' := <[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3)]> {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3)]} : tenv).
+  set (Θ := <[o1 := TE S1 (pt_polar b ρ) (Some 3) (Some 3, Some 6)]> {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 3) (Some 3, Some 6)]}).
+  set (Θ' := <[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)]> {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6)]} : tenv).
   eapply (e_app (W_side b) (Some 6) Θ ∅ Θ Θ' hc_empty [] [] []).
   - split; [apply map_disjoint_empty_l|by rewrite map_empty_union].
   - apply lsplit_nil.
   - apply ubu_below_empty.
   - eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T S1 S2) TUnit
       (pt_polar b ρ :: pt_polar b (ρ·0) :: ρ·1 :: []) _ (UPt (ρ·1))
-      (TProd (TSess S1 (pt_polar b ρ) (Some 1) (Some 3)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3))));
+      (TProd (TSess S1 (pt_polar b ρ) (Some 1) (Some 3, Some 6)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6))));
       [done|apply csw_hold|by destruct b|by destruct b|done|].
     apply Hbx.
   - apply thage_force2, Ho.
   - apply lage_nil.
   - eapply (e_sub _ _ _ _ _ _ _
-      (TProd (TSess S1 (pt_polar b ρ) (Some 2) (Some 3)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3))));
+      (TProd (TSess S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6))));
       [|apply sub_prod; apply sub_sess; [apply ssub_refl|simpl; lia|apply ssub_refl|simpl; lia]|apply fle_refl
        |exact (λ H, H)].
-    eapply (e_pair _ _ Θ' {[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3)]}
-              {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3)]} {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3)]}
+    eapply (e_pair _ _ Θ' {[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)]}
+              {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6)]} {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6)]}
               hc_empty [] [] [] []).
     + split; [by apply map_disjoint_singleton_l, lookup_singleton_ne|unfold Θ'; by rewrite insert_union_singleton_l].
     + apply lsplit_nil.
@@ -174,10 +174,10 @@ Proof.
       rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
-  - intros; apply fhalf_le.
+  - intros; apply tfin_le, fhalf_le.
   - set_solver.
-  - rewrite tenv_ofk_half. assert (tenv_of (fhalf (Some 6)) ΣC ∪ ∅ =
-            <[oa := TE Sa ρ (Some 3) (Some 3)]> {[ob := TE Sb (ρ·0) (Some 3) (Some 3)]}) as ->.
+  - rewrite tenv_ofk_half. assert (tenv_of (fhalf (Some 6)) (Some 6) ΣC ∪ ∅ =
+            <[oa := TE Sa ρ (Some 3) (Some 3, Some 6)]> {[ob := TE Sb (ρ·0) (Some 3) (Some 3, Some 6)]}) as ->.
     { unfold tenv_of, ΣC. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
 Qed.
@@ -198,10 +198,10 @@ Proof.
       rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
-  - intros; apply fhalf_le.
+  - intros; apply tfin_le, fhalf_le.
   - set_solver.
-  - rewrite tenv_ofk_half. assert (tenv_of (fhalf (Some 6)) (senv_dual ΣC) ∪ ∅ =
-            <[edual oa := TE Sb ρ‾ (Some 3) (Some 3)]> {[edual ob := TE Sa (ρ·0)‾ (Some 3) (Some 3)]}) as ->.
+  - rewrite tenv_ofk_half. assert (tenv_of (fhalf (Some 6)) (Some 6) (senv_dual ΣC) ∪ ∅ =
+            <[edual oa := TE Sb ρ‾ (Some 3) (Some 3, Some 6)]> {[edual ob := TE Sa (ρ·0)‾ (Some 3) (Some 3, Some 6)]}) as ->.
     { rewrite senv_dual_ΣC. unfold tenv_of. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
 Qed.
@@ -214,7 +214,7 @@ Theorem cs_split_lock_free : excluded_middle → functional_choice →
   lock_free (∅ ∪ ∅ ∪ chans_of ΣC, {[+ t_cli +]} ⊎ {[+ t_srv +]}).
 Proof.
   intros EM FC. destruct W_cs_parts as (H1 & H2 & HS).
-  apply (lf_connect_adequacy EM FC 6 (khalf (Some 6)) W_cli W_srv ΣC ∅ ∅ _ _ TUnit (cli_term EM) (srv_term EM) (λ _ _, tsum_fhalf (Some 6)));
+  apply (lf_connect_adequacy EM FC 6 (khalf (Some 6)) W_cli W_srv ΣC ∅ ∅ _ _ TUnit (cli_term EM) (srv_term EM) (λ _ _, tpair_half (Some 6)));
     [|set_solver|set_solver|set_solver|apply W_side_wf|apply W_side_wf|done|done|done].
   intros o Ho. unfold ΣC in *. rewrite dom_insert_L, dom_singleton_L in *.
   apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
@@ -247,8 +247,8 @@ Proof.
   - intros o e. unfold ΣC. rewrite lookup_insert_Some, lookup_singleton_Some.
     intros [[_ <-]|[_ [_ <-]]]; contr_tac.
   - set_solver.
-  - assert (tenv_of (fhalf (Some 6)) ΣC ∪ ∅ =
-            <[oa := TE Sa ρ (Some 3) (Some 3)]> {[ob := TE Sb (ρ·0) (Some 3) (Some 3)]}) as ->.
+  - assert (tenv_of (fhalf (Some 6)) (Some 6) ΣC ∪ ∅ =
+            <[oa := TE Sa ρ (Some 3) (Some 3, Some 6)]> {[ob := TE Sb (ρ·0) (Some 3) (Some 3, Some 6)]}) as ->.
     { unfold tenv_of, ΣC. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
   - split; [apply W_side_wf|apply W_cs_parts].
@@ -267,8 +267,8 @@ Proof.
   - rewrite senv_dual_ΣC. intros o e. rewrite lookup_insert_Some, lookup_singleton_Some.
     intros [[_ <-]|[_ [_ <-]]]; contr_tac.
   - set_solver.
-  - assert (tenv_of (fhalf (Some 6)) (senv_dual ΣC) ∪ ∅ =
-            <[edual oa := TE Sb ρ‾ (Some 3) (Some 3)]> {[edual ob := TE Sa (ρ·0)‾ (Some 3) (Some 3)]}) as ->.
+  - assert (tenv_of (fhalf (Some 6)) (Some 6) (senv_dual ΣC) ∪ ∅ =
+            <[edual oa := TE Sb ρ‾ (Some 3) (Some 3, Some 6)]> {[edual ob := TE Sa (ρ·0)‾ (Some 3) (Some 3, Some 6)]}) as ->.
     { rewrite senv_dual_ΣC. unfold tenv_of. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
   - split; [apply W_side_wf|apply W_cs_parts].

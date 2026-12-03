@@ -17,7 +17,7 @@ Definition W_cl : sworld := sw_empty.
 Definition cl (o : cend) : expr := EClose (Chan o).
 
 Lemma cl_typed (N : fuel) o x a m :
-  fle a m →
+  fle a m.1 →
   typed W_cl N {[o := TE SEnd x a m]} hc_empty [] (∅, None) (cl o) TUnit
     (fadd (Some 0) (Some 1)).
 Proof.

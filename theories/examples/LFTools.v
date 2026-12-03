@@ -48,32 +48,51 @@ Lemma e_unit' W N Γ Δ F : (∀ y o, Δ !! y = Some o → spare o) →
   typed W N ∅ Γ Δ F EUnit TUnit (Some 0).
 Proof. intros H. by apply e_unit, spare_unl. Qed.
 
+(** The tickets m and N − m at the bound N, the embedding of a creation
+    at a bound N (co-tickets §3.3). *)
+Lemma tpair_ncap N m : fle m N → tpair (m, N) (ncap N m, N).
+Proof. intros H. destruct N as [k|]; [by apply tpair_at, tsum_ncap|split; apply fle_inf]. Qed.
+
+Lemma tfin_le N m : fle m N → tfin N (m, N).
+Proof.
+  intros H. destruct N as [k|]; [|apply tfin_none]. apply tfin_fin. simpl.
+  destruct m; [by eexists|simpl in H; contradiction].
+Qed.
+
+Lemma tfin_ncap N m : tfin N (ncap N m, N).
+Proof. destruct N as [k|]; [|apply tfin_none]. apply tfin_fin. destruct m; simpl; by eexists. Qed.
+
 Lemma e_new' W N Γ Δ F (L : fact → Prop) S :
   (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → scontr S →
   typed W N ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
-    (TProd (TSess S (pvar 0) (fhalf N) (fhalf N)) (TSess (dual S) (pvar 0)‾ (ncap N (fhalf N)) (ncap N (fhalf N))))) (Some 0).
-Proof. intros H HL HS. apply e_new; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|apply tsum_half|done]. Qed.
+    (TProd (TSess S (pvar 0) (fhalf N) (fhalf N, N)) (TSess (dual S) (pvar 0)‾ (ncap N (fhalf N)) (ncap N (fhalf N), N)))) (Some 0).
+Proof.
+  intros H HL HS. apply (e_new W N Γ Δ F _ S (fhalf N, N) (ncap N (fhalf N), N));
+    [by apply spare_unl|by apply gen_new_ok, wf_new_gen|apply tpair_ncap, fhalf_le
+    |apply tfin_le, fhalf_le|apply tfin_ncap|done].
+Qed.
 
 (** A creation at the field κ of the point x of the end y, ⟨y, new⟩, at
-    the tickets m of the anchor and N − m. *)
+    the tickets m of the anchor and N − m, both at the bound N. *)
 Lemma e_new_at' W N (Θ : tenv) Γ Δ F (y : nat) κ S0 x a m S :
-  Θ = ∅ → fle m N → Δ !! y = Some (Some (TSess S0 x a m)) → (∀ z o, z ≠ y → Δ !! z = Some o → spare o) →
+  Θ = ∅ → fle m.1 N → Δ !! y = Some (Some (TSess S0 x a m)) → (∀ z o, z ≠ y → Δ !! z = Some o → spare o) →
   scontr S →
   typed W N Θ Γ Δ F (Pair (Var y) ENew)
-    (TProd (TSess S0 x a m) (TProd (TSess S (x·κ) m m) (TSess (dual S) (x·κ)‾ (ncap N m) (ncap N m)))) (Some 0).
+    (TProd (TSess S0 x a m) (TProd (TSess S (x·κ) m.1 (m.1, N)) (TSess (dual S) (x·κ)‾ (ncap N m.1) (ncap N m.1, N)))) (Some 0).
 Proof.
   intros -> Hm Hy Hs HS. rewrite <-(fadd_0_r (Some 0)).
   eapply (e_pair _ _ ∅ ∅ ∅ ∅); [apply tsplit_empty|apply (lsplit_only y), Hs| |intros o; by rewrite lookup_empty|apply lage_0| |apply tage_0].
   - eapply e_var'; [exact Hy|exact Hs].
-  - apply e_new_fld; [by apply lenv_unl_only|by apply tsum_ncap|done].
+  - apply (e_new_fld W N Γ _ _ x κ S (m.1, N) (ncap N m.1, N)); [by apply lenv_unl_only|by apply tpair_ncap|by apply tfin_le|apply tfin_ncap|done].
 Qed.
 
-(** E-New at any tickets m1 + m2 ≤ N. *)
+(** E-New at any tickets and bounds m1, m2 with m1 + m2 within both
+    bounds, finite in the lock-free mode. *)
 Lemma e_new_tk W N Γ Δ F (L : fact → Prop) S m1 m2 :
-  (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → tsum_ok N m1 m2 → scontr S →
+  (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → tnew N m1 m2 → scontr S →
   typed W N ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
     (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0).
-Proof. intros H HL Hm HS. apply e_new; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|done|done]. Qed.
+Proof. intros H HL (Hm & H1 & H2) HS. apply e_new; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|done..]. Qed.
 
 Lemma thage_empty c : thage c ∅ ∅.
 Proof. intros o. by rewrite lookup_empty. Qed.

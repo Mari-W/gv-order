@@ -11,7 +11,7 @@
 
 From GV Require Export examples.LFTools examples.FreshBetween.
 
-Definition fbl_T : ty := TProd (TSess SEnd (pvar 0) (Some 2) (Some 3)) (TSess SEnd (pvar 1) (Some 2) (Some 3)).
+Definition fbl_T : ty := TProd (TSess SEnd (pvar 0) (Some 2) (Some 3, Some 4)) (TSess SEnd (pvar 1) (Some 2) (Some 3, Some 4)).
 Definition fbl_ty : ty := lbox 2 fb_C (Some (pvar 1)) fbl_T TUnit.
 
 Section body.
@@ -81,7 +81,7 @@ Proof.
   eexists _.
   { unfold fb_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 3) (Some 1)); [spare_tac|apply fb_wf_new|unfold tsum_ok; simpl; lia|contr_tac]. }
+  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 3, Some 4) (Some 1, Some 4)); [spare_tac|apply fb_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -112,7 +112,7 @@ Proof.
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fb_C (Some (pvar 1)) fbl_T TUnit fb_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 2) (Some 3)) (TSess SEnd ((pvar 0)·1) (Some 2) (Some 3))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fb_C (Some (pvar 1)) fbl_T TUnit fb_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 2) (Some 3, Some 4)) (TSess SEnd ((pvar 0)·1) (Some 2) (Some 3, Some 4))));
       [done|apply fbl_hold|done|done|done|].
     apply (fbl_box_typed _ _ 7). }
   lage_tac.

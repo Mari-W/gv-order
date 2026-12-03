@@ -160,7 +160,7 @@ Proof.
     + set_solver.
     + set_solver.
     + set_solver.
-    + intros; apply tsum_fhalf.
+    + intros; apply tpair_half.
   - done.
   - unfold ΣC. rewrite chans_of_singleton. simpl. set_solver.
 Qed.
@@ -180,7 +180,7 @@ Proof.
     + set_solver.
     + unfold ΣC. rewrite chans_of_empty, chans_of_senv2. chan_disj.
     + set_solver.
-    + intros; apply tsum_fhalf.
+    + intros; apply tpair_half.
   - by rewrite (left_id_L ∅ (∪)).
   - unfold ΣC. rewrite chans_of_senv2. simpl. set_solver.
 Qed.

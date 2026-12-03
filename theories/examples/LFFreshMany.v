@@ -11,7 +11,7 @@
 
 From GV Require Export examples.LFTools examples.FreshMany.
 
-Definition fml_T : ty := TProd (TSess SEnd (pvar 0) (Some 4) (Some 5)) (TSess SEnd (pvar 1) (Some 4) (Some 5)).
+Definition fml_T : ty := TProd (TSess SEnd (pvar 0) (Some 4) (Some 5, Some 8)) (TSess SEnd (pvar 1) (Some 4) (Some 5, Some 8)).
 Definition fml_ty : ty := lbox 2 fm_C (Some (pvar 1)) fml_T TUnit.
 
 Section body.
@@ -117,7 +117,7 @@ Proof.
   eexists _.
   { unfold fm_main, let_new.
   eapply e_let_; [apply lsplit_nil| | | ].
-  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 5) (Some 3)); [spare_tac|apply fm_wf_new|unfold tsum_ok; simpl; lia|contr_tac]. }
+  { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 5, Some 8) (Some 3, Some 8)); [spare_tac|apply fm_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
   eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -148,7 +148,7 @@ Proof.
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce fm_box) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fm_C (Some (pvar 1)) fml_T TUnit fm_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 4) (Some 5)) (TSess SEnd ((pvar 0)·1) (Some 4) (Some 5))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 2 fm_C (Some (pvar 1)) fml_T TUnit fm_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 4) (Some 5, Some 8)) (TSess SEnd ((pvar 0)·1) (Some 4) (Some 5, Some 8))));
       [done|apply fml_hold|done|done|done|].
     apply (fml_box_typed _ _ 7). }
   lage_tac.

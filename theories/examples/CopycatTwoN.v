@@ -25,8 +25,8 @@ From GV Require Export examples.CopycatTwo examples.LFTools.
     k tickets. Every step keeps a1, a2 ≥ 1 and k ≥ 2. *)
 
 Lemma fb_typed W Γ N p : ∀ n x y (a1 a2 k : nat), ffp W Γ p x y → 1 ≤ a1 → 1 ≤ a2 → 2 ≤ k →
-  ∃ c, typed W N ∅ Γ (Some (TSess (pS (pdual p)) y (Some a2) (Some k)) ::
-                      Some (TSess (pS p) x (Some a1) (Some k)) :: nones n)
+  ∃ c, typed W N ∅ Γ (Some (TSess (pS (pdual p)) y (Some a2) (Some k, N)) ::
+                      Some (TSess (pS p) x (Some a1) (Some k, N)) :: nones n)
     (∅, None) (fb p) TUnit c.
 Proof.
   induction p as [|p IH|p IH]; intros n x y a1 a2 k Hf H1 H2 Hk; cbn [fb pS pdual ffp] in *.
@@ -89,7 +89,7 @@ Qed.
 
 (** ** The forwarder as a thread at N ≥ 4 *)
 
-Lemma thage_single c o S x a t : fle c a → fle a t → thage c {[o := TE S x a t]} {[o := TE S x (fsub a c) t]}.
+Lemma thage_single c o S x a t : fle c a → fle a t.1 → thage c {[o := TE S x a t]} {[o := TE S x (fsub a c) t]}.
 Proof.
   intros Hc Ht o'. destruct (decide (o' = o)) as [->|Hne].
   - rewrite !lookup_singleton. cbn. rewrite !decide_True by done. cbn. repeat split; auto.
@@ -113,17 +113,17 @@ Proof.
   - intros o e He. unfold Σq in He. apply lookup_union_Some_raw in He as [He|[_ He]];
       apply lookup_singleton_Some in He as [_ <-]; apply pS_contr.
   - set_solver.
-  - assert (tenv_of (fhalf (Some K)) (Σq p) ∪ ∅ =
-      {[o1 := TE (pS p) px (Some h) (Some h)]} ∪ {[ob := TE (pS (pdual p)) pyn (Some h) (Some h)]}) as ->.
+  - assert (tenv_of (fhalf (Some K)) (Some K) (Σq p) ∪ ∅ =
+      {[o1 := TE (pS p) px (Some h) (Some h, Some K)]} ∪ {[ob := TE (pS (pdual p)) pyn (Some h) (Some h, Some K)]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, Σq. by rewrite !map_fmap_union, !map_fmap_singleton. }
     unfold fwdq_t, fwdp_t.
     eapply e_letp with (Θ2 := ∅) (Θ2' := ∅);
       [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| | |apply lage_nil|exact Hc].
-    + eapply e_pair with (Θ1 := {[o1 := TE (pS p) px (Some h) (Some h)]})
-        (Θ2 := {[ob := TE (pS (pdual p)) pyn (Some h) (Some h)]})
-        (Θ2' := {[ob := TE (pS (pdual p)) pyn (fsub (Some h) (Some 0)) (Some h)]});
+    + eapply e_pair with (Θ1 := {[o1 := TE (pS p) px (Some h) (Some h, Some K)]})
+        (Θ2 := {[ob := TE (pS (pdual p)) pyn (Some h) (Some h, Some K)]})
+        (Θ2' := {[ob := TE (pS (pdual p)) pyn (fsub (Some h) (Some 0)) (Some h, Some K)]});
         [split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]
-        |apply lsplit_nil| |apply thage_single; simpl; lia|apply lage_nil| |apply (age_sess (Some 0) (pS p) px (Some h) (Some h)); simpl; lia];
+        |apply lsplit_nil| |apply thage_single; simpl; lia|apply lage_nil| |apply (age_sess (Some 0) (pS p) px (Some h) (Some h, Some K)); simpl; lia];
         (apply e_chan; [intros o Ho; by apply elem_of_nil in Ho|simpl; lia]).
     + apply thage_empty.
   - split; [apply W_q_wf|apply W_q_wok].

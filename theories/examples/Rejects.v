@@ -62,7 +62,7 @@ Proof.
   unfold let_new, ELet in Hb. simpl in Hb.
   apply sk_letp_inv in Hb as (Δ3 & Δ4 & Δ4' & A1 & A2 & T4 & c3 & c4 & Hs3 & Hn & Ha3 & Hb & _).
   apply sk_pair_inv in Hn as (Δ5 & Δ6 & Δ6' & B1 & B1' & B2 & c5 & c6 & _ & Hn & _ & _ & Hag & HlA).
-  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & Htk & HlB).
+  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & Htk & Hf1 & Hf2 & HlB).
   apply sk_letu_inv in Hb as (Δ7 & Δ8 & Δ8' & T5 & c7 & c8 & Hs7 & _ & Ha7 & Hb & _).
   apply sk_letp_inv in Hb as (Δ9 & Δ10 & Δ10' & C1 & C2 & T6 & c9 & c10 & Hs9 & Hq & Ha9 & Hb & _).
   apply sk_var_anc in Hq. climb Hq. apply anc_top in Hq.
@@ -107,8 +107,10 @@ Proof.
   pose proof (skle_trans _ _ _ (skle_trans _ _ _ (skle_trans _ _ _ (skle_trans _ _ _ HC2 Hc')
     (tage_skle _ _ _ HagE)) HlE) HTg1) as Hcp.
   apply skle_sess_l in Hcp as (? & ? & [= _ <- _] & _ & Hpm).
-  (* a1 + m1 > N ≥ m1 + m2 and a1 ≤ p ≤ m2. *)
-  unfold lgt, tsum_ok in *. destruct a1, p, m1, m2; simpl in *; lia.
+  (* a1 + m1 > u1 ≥ m1 + m2 and a1 ≤ p ≤ m2, with m1 and m2 finite. *)
+  destruct (Hf1 ltac:(done)) as [k1 Ek1], (Hf2 ltac:(done)) as [k2 Ek2].
+  destruct m1 as [m1 u1], m2 as [m2 u2]. simpl in Ek1, Ek2. subst m1 m2.
+  unfold tlink, tpair in *. destruct a1, p, u1, u2; simpl in *; lia.
 Qed.
 
 Theorem rx_relink_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F rl_main T c.
@@ -191,7 +193,7 @@ Proof.
   (* let ⟨b, b′⟩ = new *)
   apply sk_letp_inv in H as (Δ3 & Δ4 & Δ4' & A1 & A2 & T4 & c3 & c4 & Hs3 & Hn & Ha3 & H & _).
   apply sk_pair_inv in Hn as (Δ5 & Δ6 & Δ6' & B1 & B1' & B2 & c5 & c6 & _ & Hn & _ & _ & Hag & HlA).
-  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & Htk & HlB).
+  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & _ & Htk & _ & HlB).
   apply sk_letu_inv in H as (Δ7 & Δ8 & Δ8' & T5 & c7 & c8 & Hs7 & _ & Ha7 & H & _).
   apply sk_letp_inv in H as (Δ9 & Δ10 & Δ10' & C1 & C2 & T6 & c9 & c10 & Hs9 & Hq & Ha9 & H & _).
   apply sk_var_anc in Hq. climb Hq. apply anc_top in Hq.
@@ -265,8 +267,9 @@ Proof.
   pose proof (skle_trans _ _ _ (skle_trans _ _ _ HlX HlY) HTg2) as Hself.
   apply skle_sess_inv in Hself as (_ & Hβt & _).
   (* t ≤ p ≤ β ≤ t − c with 1 ≤ c ≤ t, and β ≤ m1 is finite *)
-  clear - Htk Hβm Hpβ Htp Hct Hcr Hβt. unfold tsum_ok in Htk.
-  destruct t, p, β, cr1, cr0, m1, m2; simpl in *; lia.
+  clear - Htk Hβm Hpβ Htp Hct Hcr Hβt. destruct (Htk ltac:(done)) as [k1 Ek1].
+  destruct m1 as [m1 u1]. simpl in Ek1. subst m1.
+  destruct t, p, β, cr1, cr0; simpl in *; lia.
 Qed.
 
 Theorem rx_postpone_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F pp_main T c.
@@ -315,7 +318,7 @@ Definition dl_main : expr :=
 Local Ltac new_block H S m1 m2 C1 C2 Hnew Htk :=
   apply sk_letp_inv in H as (?nDx & ?nDx & ?nDx & ?nAx & ?nAx & ?nTx & ?ncx & ?ncx & ?nHsx & Hn & ?nHax & H & _);
   apply sk_pair_inv in Hn as (?nDx & ?nDx & ?nDx & ?nBx & ?nBx & ?nBx & ?ncx & ?ncx & _ & Hn & _ & _ & Hag & HlA);
-  apply sk_new_inv in Hn as (S & m1 & m2 & _ & Htk & HlB);
+  apply sk_new_inv in Hn as (S & m1 & m2 & _ & _ & Htk & _ & HlB);
   apply sk_letu_inv in H as (?nDx & ?nDx & ?nDx & ?nTx & ?ncx & ?ncx & ?nHsx & _ & ?nHax & H & _);
   apply sk_letp_inv in H as (?nDx & ?nDx & ?nDx & C1 & C2 & ?nTx & ?ncx & ?ncx & ?nHsx & Hq & ?nHax & H & _);
   apply sk_var_anc in Hq; climb Hq; apply anc_top in Hq;
@@ -526,8 +529,8 @@ Proof.
   apply skle_sess_inv in Hq as (_ & Hqyb & _).
   (* β ≤ p_y ≤ t_b − 1 ≤ p_x − 1 ≤ t_p − 2 ≤ t_1 − 2 ≤ p_e − 2 ≤ β − 2, β ≤ me finite *)
   clear - HtkE Hβme Hpeβ Ht1 Htp H1tp Hpx Htb H1tb Hqyb Hβq.
-  unfold tsum_ok in HtkE.
-  destruct me, me', β, pe, t1, tp, px, tb, qy; simpl in *; lia.
+  destruct (HtkE ltac:(done)) as [k1 Ek1]. destruct me as [me ue]. simpl in Ek1. subst me.
+  destruct β, pe, t1, tp, px, tb, qy; simpl in *; lia.
 Qed.
 
 Theorem rx_delegate_rejected n W Θ Γ Δ F T c : ¬ typed W (Some n) Θ Γ Δ F dl_main T c.
@@ -573,7 +576,7 @@ Proof.
   (* let ⟨a, a′⟩ = new *)
   apply sk_letp_inv in H as (Δ3 & Δ4 & Δ4' & A1 & A2 & T4 & c3 & c4 & Hs3 & Hn & Ha3 & H & _).
   apply sk_pair_inv in Hn as (Δ5 & Δ6 & Δ6' & B1 & B1' & B2 & c5 & c6 & _ & Hn & _ & _ & Hag & HlA).
-  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & Htk & HlB).
+  apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & _ & Htk & _ & HlB).
   apply sk_letu_inv in H as (Δ7 & Δ8 & Δ8' & T5 & c7 & c8 & Hs7 & _ & Ha7 & H & _).
   apply sk_letp_inv in H as (Δ9 & Δ10 & Δ10' & C1 & C2 & T6 & c9 & c10 & Hs9 & Hq & Ha9 & H & _).
   apply sk_var_anc in Hq. climb Hq. apply anc_top in Hq.
@@ -629,7 +632,8 @@ Proof.
   pose proof (skle_trans _ _ _ HlX HTarg) as Hself.
   apply skle_sess_inv in Hself as (_ & Hβt & _).
   (* β ≤ p − au1 − ce1 with 1 ≤ ce1, p ≤ β and β ≤ m1 finite *)
-  clear - Htk Hβm Hpβ Hau1 Hce Hcf Hβt. unfold tsum_ok in Htk.
+  clear - Htk Hβm Hpβ Hau1 Hce Hcf Hβt. destruct (Htk ltac:(done)) as [k1 Ek1].
+  destruct m1 as [m1 u1]. simpl in Ek1. subst m1.
   repeat match goal with x : fuel |- _ => destruct x end; simpl in *; lia.
 Qed.
 

@@ -19,16 +19,16 @@ From GV Require Export examples.LFTools examples.GrowRing.
 
 (** ** Types at a finite refill *)
 
-Definition Schl : sty := SMu (SSeq (SRcv 1 (TSess (SVar 0) (pvar 0) (Some 2) (Some 4))) SEnd).
+Definition Schl : sty := SMu (SSeq (SRcv 1 (TSess (SVar 0) (pvar 0) (Some 2) (Some 4, Some 8))) SEnd).
 
-Lemma unfold_Schl : unfoldS Schl = SSeq (SRcv 1 (TSess Schl (pvar 0) (Some 2) (Some 4))) SEnd.
+Lemma unfold_Schl : unfoldS Schl = SSeq (SRcv 1 (TSess Schl (pvar 0) (Some 2) (Some 4, Some 8))) SEnd.
 Proof. done. Qed.
-Lemma unfold_dSchl : unfoldS (dual Schl) = SSeq (SSnd 1 (TSess Schl (pvar 0) (Some 2) (Some 4))) SEnd.
+Lemma unfold_dSchl : unfoldS (dual Schl) = SSeq (SSnd 1 (TSess Schl (pvar 0) (Some 2) (Some 4, Some 8))) SEnd.
 Proof. done. Qed.
-Lemma pscoped_SchlT : pscoped 1 (TSess Schl (pvar 0) (Some 2) (Some 4)).
+Lemma pscoped_SchlT : pscoped 1 (TSess Schl (pvar 0) (Some 2) (Some 4, Some 8)).
 Proof. simpl. split_and?; try done; intros a Ha; injection Ha as <-; lia. Qed.
 
-Definition rgl_T : ty := TProd (TSess Schl (pvar 0) (Some 0) (Some 4)) (TSess (dual Schl) (pvar 1) (Some 1) (Some 4)).
+Definition rgl_T : ty := TProd (TSess Schl (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schl) (pvar 1) (Some 1) (Some 4, Some 8)).
 Definition rgl_ty : ty := lbox 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit.
 
 Ltac tsub_tac := first [apply tsub_refl | apply sub_sess; [apply ssub_refl|simpl; lia]].
@@ -43,7 +43,7 @@ Section body.
   Lemma rgl_call Δ F e X1 Y1 c0 :
     rreach (pvar 0) (pvar 1) X1 Y1 →
     typed W (Some 8) ∅ Γb Δ F e rgl_ty c0 →
-    typed W (Some 8) ∅ Γb Δ F (EForce e) (TLolli (UPt (sh 1 X1)) LNone None (TProd (TSess Schl X1 (Some 0) (Some 4)) (TSess (dual Schl) Y1 (Some 1) (Some 4))) TUnit None) (fadd c0 (Some 1)).
+    typed W (Some 8) ∅ Γb Δ F (EForce e) (TLolli (UPt (sh 1 X1)) LNone None (TProd (TSess Schl X1 (Some 0) (Some 4, Some 8)) (TSess (dual Schl) Y1 (Some 1) (Some 4, Some 8))) TUnit None) (fadd c0 (Some 1)).
   Proof.
     intros HR H.
     eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit (X1 :: Y1 :: []));
@@ -90,7 +90,7 @@ Section body.
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
       eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 1)); [done|apply ub_below_empty|].
-      eapply e_send with (x := pvar 1) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4)) (S0 := dual Schl);
+      eapply e_send with (x := pvar 1) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4, Some 8)) (S0 := dual Schl);
         [exact unfold_dSchl|exact pscoped_SchlT|split; [done|]|apply ub_below_empty| | |].
       { intros y Hy. cbn in Hy. apply elem_of_singleton in Hy as ->. rgf. }
       { eapply e_pair_; [lsplit_tac (Var 2) (Var 4)| | | | ].
@@ -109,7 +109,7 @@ Section body.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letp_; [lsplit_tac (ERecv (Var 3)) EUnit| | | ].
-    { eapply e_recv with (x := pvar 0) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4)) (S0 := Schl);
+    { eapply e_recv with (x := pvar 0) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4, Some 8)) (S0 := Schl);
         [exact unfold_Schl|exact pscoped_SchlT|fut (pvar 0)|].
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
@@ -182,7 +182,7 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve].
-  { eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit rg_xs _ (UPt (sh 1 (pvar 0))) (TProd (TSess Schl (pvar 0) (Some 0) (Some 4)) (TSess (dual Schl) (pvar 0)‾ (Some 1) (Some 4))));
+  { eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit rg_xs _ (UPt (sh 1 (pvar 0))) (TProd (TSess Schl (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schl) (pvar 0)‾ (Some 1) (Some 4, Some 8))));
       [done|apply rgl_hold|done|done|done|].
     apply (ringl_typed _ _ 3). }
   lage_tac.

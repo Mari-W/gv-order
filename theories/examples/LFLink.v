@@ -21,25 +21,25 @@ Section link.
 
   Lemma lk_new Γ (L : fact → Prop) : wf_new (bcs_of L) →
     typed W (Some N) ∅ Γ [] (∅, None) ENew (TEx LBot 1 (bcs_of L)
-      (TProd (TSess S (pvar 0) (Some N) (Some N)) (TSess (dual S) (pvar 0)‾ (Some 0) (Some 0)))) (Some 0).
+      (TProd (TSess S (pvar 0) (Some N) (Some N, Some N)) (TSess (dual S) (pvar 0)‾ (Some 0) (Some 0, Some N)))) (Some 0).
   Proof.
-    intros HL. apply e_new_tk; [intros y o Hy; by rewrite lookup_nil in Hy|done| |exact HS].
-    unfold tsum_ok. simpl. lia.
+    intros HL. apply (e_new_tk W (Some N) Γ [] _ L S (Some N, Some N) (Some 0, Some N)); [intros y o Hy; by rewrite lookup_nil in Hy|done| |exact HS].
+    split_and!; [split; simpl; lia|apply tfin_fin; by eexists..].
   Qed.
 
-  Lemma lk_ok : tsum_ok (Some N) (Some N) (Some 0).
-  Proof. unfold tsum_ok. simpl. lia. Qed.
+  Lemma lk_ok : tpair (Some N, Some N) (Some 0, Some N).
+  Proof. split; simpl; lia. Qed.
 
-  Definition Θl : tenv := {[lc := TE S x (Some N) (Some N)]} ∪ {[ld := TE (dual S) x‾ (Some N) (Some N)]}.
+  Definition Θl : tenv := {[lc := TE S x (Some N) (Some N, Some N)]} ∪ {[ld := TE (dual S) x‾ (Some N) (Some N, Some N)]}.
 
-  Lemma lk_disj : ({[lc := TE S x (Some N) (Some N)]} : tenv) ##ₘ {[ld := TE (dual S) x‾ (Some N) (Some N)]}.
+  Lemma lk_disj : ({[lc := TE S x (Some N) (Some N, Some N)]} : tenv) ##ₘ {[ld := TE (dual S) x‾ (Some N) (Some N, Some N)]}.
   Proof. apply map_disjoint_singleton_l, lookup_singleton_ne. discriminate. Qed.
 
   Lemma lk_typed : typed W (Some N) Θl hc_empty [] (∅, None) (ELink (Pair (Chan lc) (Chan ld))) TUnit (fadd (Some 0) (Some 0)).
   Proof.
     eapply e_link.
-    - eapply (e_pair W (Some N) Θl {[lc := TE S x (Some N) (Some N)]} {[ld := TE (dual S) x‾ (Some N) (Some N)]}
-        {[ld := TE (dual S) x‾ (Some N) (Some N)]} hc_empty [] [] [] [] _ _ _ _ _ _ (Some 0) (Some 0)).
+    - eapply (e_pair W (Some N) Θl {[lc := TE S x (Some N) (Some N, Some N)]} {[ld := TE (dual S) x‾ (Some N) (Some N, Some N)]}
+        {[ld := TE (dual S) x‾ (Some N) (Some N, Some N)]} hc_empty [] [] [] [] _ _ _ _ _ _ (Some 0) (Some 0)).
       + split; [exact lk_disj|done].
       + constructor.
       + apply e_chan; [apply spare_unl; intros y o Hy; by rewrite lookup_nil in Hy|solve [done|apply fle_refl|cbn; lia]].
@@ -49,8 +49,8 @@ Section link.
       + constructor.
       + apply e_chan; [apply spare_unl; intros y o Hy; by rewrite lookup_nil in Hy|solve [done|apply fle_refl|cbn; lia]].
       + apply age_sess. simpl. lia.
-    - simpl. lia.
-    - simpl. lia.
+    - unfold tlink. simpl. lia.
+    - unfold tlink. simpl. lia.
   Qed.
 End link.
 
@@ -70,7 +70,7 @@ Section closed.
   Context (N : nat) (HN : 1 ≤ N) (x : point).
 
   Definition lk_eta : iann :=
-    λ o, if decide (o = lc ∨ o = ld) then (Some N, Some N) else (Some 0, Some 0).
+    λ o, if decide (o = lc ∨ o = ld) then (Some N, (Some N, Some N)) else (Some 0, (Some 0, Some N)).
 
   Definition lk_link : expr := ELink (Pair (Chan lc) (Chan ld)).
 
@@ -102,12 +102,12 @@ Section closed.
     - intros o e He. unfold Σl in He. apply lookup_union_Some_raw in He as [He|[_ He]];
         apply lookup_singleton_Some in He as [_ <-]; exact I.
     - set_solver.
-    - intros o _. unfold lk_eta. case_decide; simpl; lia.
+    - intros o _. unfold lk_eta. case_decide; apply tfin_fin; by eexists.
     - rewrite lk_tenv. exact (lk_typed sw_empty N HN SEnd x).
     - apply sw_empty_ok.
   Qed.
 
-  Lemma lk_partner o y : lk_eta o = (Some 0, Some 0) →
+  Lemma lk_partner o y : lk_eta o = (Some 0, (Some 0, Some N)) →
     ptyped (Some N) lk_eta W_cl {[o := (SEnd, y)]}
       (∅, {[+ cl o +]}) TUnit.
   Proof.
@@ -118,9 +118,9 @@ Section closed.
     - apply pfree_singleton.
     - intros o' e' He. apply lookup_singleton_Some in He as [_ <-]. done.
     - set_solver.
-    - intros o' Ho'. rewrite dom_singleton_L, elem_of_singleton in Ho'. subst o'. rewrite Ho. simpl. lia.
+    - intros o' Ho'. rewrite dom_singleton_L, elem_of_singleton in Ho'. subst o'. rewrite Ho. apply tfin_fin. by eexists.
     - rewrite map_union_empty.
-      assert (tenv_ofk lk_eta {[o := (SEnd, y)]} = {[o := TE SEnd y (Some 0) (Some 0)]}) as ->.
+      assert (tenv_ofk lk_eta {[o := (SEnd, y)]} = {[o := TE SEnd y (Some 0) (Some 0, Some N)]}) as ->.
       { apply map_eq. intros o'. rewrite lookup_tenv_ofk. destruct (decide (o' = o)) as [->|Hne].
         - rewrite !lookup_singleton_eq. simpl. by rewrite Ho.
         - by rewrite !lookup_singleton_ne. }
@@ -148,8 +148,8 @@ Section closed.
     simpl in H1.
     pose proof (H1 lk_term (lk_partner (ENeg "c") x‾ eq_refl) ltac:(set_solver) ltac:(set_solver)
       ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) ltac:(set_solver)) as H1'. clear H1.
-    assert (Hts : ∀ o, o ∈ dom ({[lc := (SEnd, x)]} : senv) → tsum_ok (Some N) (lk_eta o).2 (lk_eta (edual o)).2).
-    { intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tsum_ok. simpl. lia. }
+    assert (Hts : ∀ o, o ∈ dom ({[lc := (SEnd, x)]} : senv) → tpair (lk_eta o).2 (lk_eta (edual o)).2).
+    { intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tpair. simpl. lia. }
     pose proof (H1' Hts) as H1''. clear H1'.
     assert (Hwk : wok (Some N) (sw_empty ⊔ W_cl)).
     { apply swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg. }
@@ -167,7 +167,7 @@ Section closed.
     - set_solver.
     - set_solver.
     - set_solver.
-    - intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tsum_ok. simpl. lia.
+    - intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tpair. simpl. lia.
     - exact (wok_join_bare_r (Some N) _ W_cl ltac:(intros g Hg; exact Hg) (proj2 (ptyped_wf _ _ _ _ _ _ H1))).
   Qed.
 
