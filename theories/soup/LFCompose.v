@@ -239,7 +239,7 @@ Section connect.
     rewrite S1 in I1. rewrite S2 in I2. simpl in I1, I2.
     destruct (ΣC !! o) as [[S x]|] eqn:C; [|by destruct (senv_dual ΣC !! edual o)].
     rewrite (senv_dual_lookup ΣC o S x C) in I2. simpl in I1, I2.
-    injection I1 as E1'. injection I2 as E2'. unfold mpair. rewrite E1', E2'. simpl. split.
+    injection I1 as E1'. injection I2 as E2'. left. unfold mpair. rewrite E1', E2'. simpl. split.
     + apply Hts. by eapply elem_of_dom_2.
     + apply ssub_refl.
   Qed.
@@ -297,9 +297,9 @@ Proof.
         |rewrite <-P1; apply hifc_chans|rewrite <-P2; apply hifc_chans|done..].
     - apply cnt_intro. intros N' E. injection E as <-.
       eapply (comp_hcut N η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption. }
-  exists (qconn (C1, M1) (C2, tshift k M2) (chans_of ΣC)), (Ξ1 ∪ Ξ2'). split_and!.
+  exists (qconn (C1, M1) (C2, tshift k M2) (chans_of ΣC)), (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2')). split_and!.
   - unfold erase, qconn. simpl. by rewrite soup_union_c, soup_tshift by done.
-  - eapply (comp_ifc η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption.
+  - unfold qconn. simpl. rewrite hifc_hforget; [|clear; set_solver]. eapply (comp_ifc η Σ1 Σ2 ΣC (C1, M1) (C2, tshift k M2) Ξ1 Ξ2'); eassumption.
   - intros n. exact (sem_pm_connect live (Some (Some N)) n R Ξ1 Ξ2' _ _ Σ1 ΣC Σ2 (senv_dual ΣC) T (hk_tfree Hk1) (HP1 n) (HP2' n) Hm).
 Qed.
 
