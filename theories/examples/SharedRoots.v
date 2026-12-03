@@ -64,7 +64,7 @@ Qed.
 Definition cl2 (o1 o2 : cend) : expr := LetU (EClose (Chan o1)) (EClose (Chan o2)).
 
 Definition tenv2 (o1 o2 : cend) (x y : point) : tenv :=
-  {[o1 := TE SEnd x None None]} ∪ {[o2 := TE SEnd y None None]}.
+  {[o1 := TE SEnd x None tinf]} ∪ {[o2 := TE SEnd y None tinf]}.
 
 Lemma cl2_typed W o1 o2 x y :
   o1 ≠ o2 → sw_facts W (FLt x y‾) →
@@ -72,8 +72,8 @@ Lemma cl2_typed W o1 o2 x y :
     (fadd (fadd (Some 0) (Some 1)) (fadd (Some 0) (Some 1))).
 Proof.
   intros Hne Hf. unfold cl2, tenv2.
-  eapply (e_letu W None _ {[o1 := TE SEnd x None None]} {[o2 := TE SEnd y None None]}
-            {[o2 := TE SEnd y None None]} _ [] [] []).
+  eapply (e_letu W None _ {[o1 := TE SEnd x None tinf]} {[o2 := TE SEnd y None tinf]}
+            {[o2 := TE SEnd y None tinf]} _ [] [] []).
   - split; [by apply map_disjoint_singleton_l, lookup_singleton_ne|done].
   - apply lsplit_nil.
   - eapply (e_close _ _ _ _ _ _ _ SEnd); [reflexivity| |].
@@ -104,9 +104,9 @@ Lemma cl2_prem W o1 o2 x y :
   o1 ≠ o2 → (o1‾)%cend ≠ o2 → sw_facts W (FLt x y‾) →
   tfree TUnit ∧ (∀ o, o ∈ dom (∅ : tenv) ↔ ech o ∈ (∅ : gset chan)) ∧ chans_of (senv2 o1 o2 x y) ## ∅ ∧
   pfree (senv2 o1 o2 x y) ∧ (∀ o e, senv2 o1 o2 x y !! o = Some e → scontr e.1) ∧
-  (∀ c, c ∈ (∅ : gset chan) → ∃ S x m m', tsum_ok None m m' ∧ scontr S ∧
-     (∅ : tenv) !! (c⁺)%cend = Some (TE S x m m) ∧ (∅ : tenv) !! (c⁻)%cend = Some (TE (dual S) x‾ m' m')) ∧
-  typed W None (tenv_of (fhalf None) (senv2 o1 o2 x y) ∪ ∅) hc_empty [] (∅, None) (cl2 o1 o2) TUnit
+  (∀ c, c ∈ (∅ : gset chan) → ∃ S x m m', tpair m m' ∧ tfin (None : fuel) m ∧ tfin (None : fuel) m' ∧ scontr S ∧
+     (∅ : tenv) !! (c⁺)%cend = Some (TE S x m.1 m) ∧ (∅ : tenv) !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) ∧
+  typed W None (tenv_of (fhalf None) None (senv2 o1 o2 x y) ∪ ∅) hc_empty [] (∅, None) (cl2 o1 o2) TUnit
     (fadd (fadd (Some 0) (Some 1)) (fadd (Some 0) (Some 1))).
 Proof.
   intros Hne Hd Hf. split_and!.

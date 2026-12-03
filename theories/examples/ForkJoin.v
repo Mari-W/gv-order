@@ -61,7 +61,7 @@ Qed.
 
 (** ** The programs *)
 
-Definition wk_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None None) TUnit None.
+Definition wk_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None.
 Definition wk_box : ty := TBox 1 0 fj_H None None wk_arr.
 
 Definition wk_body : expr :=
@@ -99,7 +99,7 @@ Section worker.
   Proof. unfold Γw, hc_open. simpl. apply elem_of_app. right. by left. Qed.
 
   Lemma wk_body_typed n :
-    dftyped W ∅ Γw (Some (TSess SEnd ρ None None) :: Some wk_box :: nones n)
+    dftyped W ∅ Γw (Some (TSess SEnd ρ None tinf) :: Some wk_box :: nones n)
       (∅, None) wk_body TUnit.
   Proof.
     unfold wk_body.
@@ -135,7 +135,7 @@ Section worker.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := ρ); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End worker.
 
@@ -164,10 +164,10 @@ Qed.
 
 (** The force of the worker at ρ‾, where the laws give H. *)
 Lemma wk_force W n F :
-  dftyped W ∅ Γm (nones n) F (EForce wk) (TLolli UTop LNone None (TSess SEnd ρ‾ None None) TUnit None).
+  dftyped W ∅ Γm (nones n) F (EForce wk) (TLolli UTop LNone None (TSess SEnd ρ‾ None tinf) TUnit None).
 Proof.
   assert (sinst_ty (slist []) (ty_inst [ρ‾] wk_arr) =
-    TLolli UTop LNone None (TSess SEnd ρ‾ None None) TUnit None) as <-.
+    TLolli UTop LNone None (TSess SEnd ρ‾ None tinf) TUnit None) as <-.
   { rewrite sinst_nil. reflexivity. }
   eapply d_force with (C := fj_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply wk_typed].
@@ -196,7 +196,7 @@ Proof.
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** P-Term types the closed program over the empty world. *)
@@ -209,7 +209,7 @@ Proof.
   - apply pfree_empty.
   - intros o e He. by rewrite lookup_empty in He.
   - set_solver.
-  - assert (tenv_of (fhalf None) ∅ ∪ ∅ = tenv_df ∅) as ->.
+  - assert (tenv_of (fhalf None) None ∅ ∪ ∅ = tenv_df ∅) as ->.
     { unfold tenv_of, tenv_df. by rewrite !fmap_empty, map_union_empty. }
     apply fj_dftyped.
   - apply sw_empty_wok.
@@ -380,7 +380,7 @@ Proof. intros x y Hf _. unfold in_tree0. by destruct (fjH_root _ _ _ Hf) as [_ -
 
 (** ** The programs *)
 
-Definition wkr_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None None) TUnit None.
+Definition wkr_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None.
 Definition wkr_box : ty := TBox 1 0 fjr_H None None wkr_arr.
 
 Definition wkr_body : expr :=
@@ -402,14 +402,14 @@ Lemma wkr_box_shift n :
   lenv_pinst (pshift 1) (Some wkr_box :: nones n) = Some wkr_box :: nones n.
 Proof. unfold lenv_pinst. rewrite fmap_cons, fmap_replicate. reflexivity. Qed.
 
-Lemma wkr_arr_inst x : ty_inst [x] wkr_arr = TLolli UTop LNone None (TSess SEnd x None None) TUnit None.
+Lemma wkr_arr_inst x : ty_inst [x] wkr_arr = TLolli UTop LNone None (TSess SEnd x None tinf) TUnit None.
 Proof. unfold ty_inst, wkr_arr. simpl. by rewrite pt_inst_pvar_at. Qed.
 
 (** The recursive call: the box variable forced at x, where H holds. *)
 Lemma wkr_force_var W Γ Δ F i x :
   Δ !! i = Some (Some wkr_box) → (∀ y o, y ≠ i → Δ !! y = Some o → spare o) →
   hold_at W Γ fjr_H [x] →
-  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess SEnd x None None) TUnit None).
+  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess SEnd x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-wkr_arr_inst, <-(sinst_nil (ty_inst [x] wkr_arr)).
   eapply d_force with (C := fjr_H) (ub := None) (c := None);
@@ -438,7 +438,7 @@ Section rworker.
   Qed.
 
   Lemma wkr_body_typed n :
-    dftyped W ∅ Γr_w (Some (TSess SEnd ρ None None) :: Some wkr_box :: nones n)
+    dftyped W ∅ Γr_w (Some (TSess SEnd ρ None tinf) :: Some wkr_box :: nones n)
       (∅, None) wkr_body TUnit.
   Proof.
     unfold wkr_body.
@@ -478,7 +478,7 @@ Section rworker.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := ρ); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End rworker.
 
@@ -503,7 +503,7 @@ Proof. intros Hf. apply (fjH_slt W Γr ρ‾); [done|unfold Γr, hc_open; simpl;
 
 (** The force of the worker at ρ‾, where the laws give H. *)
 Lemma wkr_force W n F :
-  dftyped W ∅ Γr (nones n) F (EForce wkr) (TLolli UTop LNone None (TSess SEnd ρ‾ None None) TUnit None).
+  dftyped W ∅ Γr (nones n) F (EForce wkr) (TLolli UTop LNone None (TSess SEnd ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-wkr_arr_inst, <-(sinst_nil (ty_inst [ρ‾] wkr_arr)).
   eapply d_force with (C := fjr_H) (ub := None) (c := None);
@@ -518,7 +518,7 @@ Theorem fjr_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fjr_main TUni
 Proof.
   unfold fjr_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
-  { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None None None);
+  { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply fjr_acyc|contr_tac]. }
   eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -535,7 +535,7 @@ Proof.
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** P-Term types the closed program over the empty world. *)
@@ -548,7 +548,7 @@ Proof.
   - apply pfree_empty.
   - intros o e He. by rewrite lookup_empty in He.
   - set_solver.
-  - assert (tenv_of (fhalf None) ∅ ∪ ∅ = tenv_df ∅) as ->.
+  - assert (tenv_of (fhalf None) None ∅ ∪ ∅ = tenv_df ∅) as ->.
     { unfold tenv_of, tenv_df. by rewrite !fmap_empty, map_union_empty. }
     apply fjr_dftyped.
   - apply sw_empty_wok.
@@ -657,7 +657,7 @@ Proof. intros x y Hf _. unfold in_tree0. by destruct (faH_root _ _ _ Hf) as [_ -
 Definition Sy : sty := SSeq (SSnd 0 TUnit) SEnd.
 Definition Sa : sty := SSeq (SRcv 0 TUnit) SEnd.
 
-Definition fct_arr : ty := TLolli UTop LNone None (TSess Sy ρ None None) TUnit None.
+Definition fct_arr : ty := TLolli UTop LNone None (TSess Sy ρ None tinf) TUnit None.
 Definition fct_box : ty := TBox 1 0 fa_H None None fct_arr.
 
 Definition fct_body : expr :=
@@ -679,13 +679,13 @@ Lemma fct_box_shift n :
   lenv_pinst (pshift 1) (Some fct_box :: nones n) = Some fct_box :: nones n.
 Proof. unfold lenv_pinst. rewrite fmap_cons, fmap_replicate. reflexivity. Qed.
 
-Lemma fct_arr_inst x : ty_inst [x] fct_arr = TLolli UTop LNone None (TSess Sy x None None) TUnit None.
+Lemma fct_arr_inst x : ty_inst [x] fct_arr = TLolli UTop LNone None (TSess Sy x None tinf) TUnit None.
 Proof. unfold ty_inst, fct_arr. simpl. by rewrite pt_inst_pvar_at. Qed.
 
 Lemma fct_force_var W Γ Δ F i x :
   Δ !! i = Some (Some fct_box) → (∀ y o, y ≠ i → Δ !! y = Some o → spare o) →
   hold_at W Γ fa_H [x] →
-  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None None) TUnit None).
+  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-fct_arr_inst, <-(sinst_nil (ty_inst [x] fct_arr)).
   eapply d_force with (C := fa_H) (ub := None) (c := None);
@@ -713,7 +713,7 @@ Section fworker.
   Qed.
 
   Lemma fct_body_typed n :
-    dftyped W ∅ Γf_w (Some (TSess Sy ρ None None) :: Some fct_box :: nones n)
+    dftyped W ∅ Γf_w (Some (TSess Sy ρ None tinf) :: Some fct_box :: nones n)
       (∅, None) fct_body TUnit.
   Proof.
     unfold fct_body.
@@ -754,7 +754,7 @@ Section fworker.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End fworker.
 
@@ -776,7 +776,7 @@ Lemma fa_law W u v : fa_L (FLt u v) → slt W Γfa u v.
 Proof. intros Hf. apply (faH_slt W Γfa ρ‾); [done|unfold Γfa, hc_open; simpl; by left|exact Hf]. Qed.
 
 Lemma fct_force W n F :
-  dftyped W ∅ Γfa (nones n) F (EForce fct) (TLolli UTop LNone None (TSess Sy ρ‾ None None) TUnit None).
+  dftyped W ∅ Γfa (nones n) F (EForce fct) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-fct_arr_inst, <-(sinst_nil (ty_inst [ρ‾] fct_arr)).
   eapply d_force with (C := fa_H) (ub := None) (c := None);
@@ -791,7 +791,7 @@ Theorem fct_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fct_main TUni
 Proof.
   unfold fct_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
-  { apply (d_new_acyc _ _ _ _ (bcs_of fa_L) Sa None None None None);
+  { apply (d_new_acyc _ _ _ _ (bcs_of fa_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fa_acyc|contr_tac]. }
   eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fa_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -813,7 +813,7 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fct_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fct_main +]}) TUnit.
@@ -825,7 +825,7 @@ Proof.
   - apply pfree_empty.
   - intros o e He. by rewrite lookup_empty in He.
   - set_solver.
-  - assert (tenv_of (fhalf None) ∅ ∪ ∅ = tenv_df ∅) as ->.
+  - assert (tenv_of (fhalf None) None ∅ ∪ ∅ = tenv_df ∅) as ->.
     { unfold tenv_of, tenv_df. by rewrite !fmap_empty, map_union_empty. }
     apply fct_dftyped.
   - apply sw_empty_wok.
@@ -938,7 +938,7 @@ Proof. intros x y Hf _. unfold in_tree0. by destruct (fbH_root _ _ _ Hf) as [_ -
 (** ** The programs *)
 
 
-Definition fib_arr : ty := TLolli UTop LNone None (TSess Sy ρ None None) TUnit None.
+Definition fib_arr : ty := TLolli UTop LNone None (TSess Sy ρ None tinf) TUnit None.
 Definition fib_box : ty := TBox 1 0 fb_H None None fib_arr.
 
 Definition fib_body : expr :=
@@ -964,13 +964,13 @@ Lemma fib_box_shift n :
   lenv_pinst (pshift 1) (Some fib_box :: nones n) = Some fib_box :: nones n.
 Proof. unfold lenv_pinst. rewrite fmap_cons, fmap_replicate. reflexivity. Qed.
 
-Lemma fib_arr_inst x : ty_inst [x] fib_arr = TLolli UTop LNone None (TSess Sy x None None) TUnit None.
+Lemma fib_arr_inst x : ty_inst [x] fib_arr = TLolli UTop LNone None (TSess Sy x None tinf) TUnit None.
 Proof. unfold ty_inst, fib_arr. simpl. by rewrite pt_inst_pvar_at. Qed.
 
 Lemma fib_force_var W Γ Δ F i x :
   Δ !! i = Some (Some fib_box) → (∀ y o, y ≠ i → Δ !! y = Some o → spare o) →
   hold_at W Γ fb_H [x] →
-  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None None) TUnit None).
+  dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-fib_arr_inst, <-(sinst_nil (ty_inst [x] fib_arr)).
   eapply d_force with (C := fb_H) (ub := None) (c := None);
@@ -1004,7 +1004,7 @@ Section bworker.
     repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction.
 
   Lemma fib_body_typed n :
-    dftyped W ∅ Γb_w (Some (TSess Sy ρ None None) :: Some fib_box :: nones n)
+    dftyped W ∅ Γb_w (Some (TSess Sy ρ None tinf) :: Some fib_box :: nones n)
       (∅, None) fib_body TUnit.
   Proof.
     unfold fib_body.
@@ -1056,7 +1056,7 @@ Section bworker.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End bworker.
 
@@ -1078,7 +1078,7 @@ Lemma fb_law W u v : fb_L (FLt u v) → slt W Γfb u v.
 Proof. intros Hf. apply (fbH_slt W Γfb ρ‾); [done|unfold Γfb, hc_open; simpl; by left|exact Hf]. Qed.
 
 Lemma fib_force W n F :
-  dftyped W ∅ Γfb (nones n) F (EForce fib) (TLolli UTop LNone None (TSess Sy ρ‾ None None) TUnit None).
+  dftyped W ∅ Γfb (nones n) F (EForce fib) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-fib_arr_inst, <-(sinst_nil (ty_inst [ρ‾] fib_arr)).
   eapply d_force with (C := fb_H) (ub := None) (c := None);
@@ -1093,7 +1093,7 @@ Theorem fib_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fib_main TUni
 Proof.
   unfold fib_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
-  { apply (d_new_acyc _ _ _ _ (bcs_of fb_L) Sa None None None None);
+  { apply (d_new_acyc _ _ _ _ (bcs_of fb_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fb_acyc|contr_tac]. }
   eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fb_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -1115,7 +1115,7 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fib_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fib_main +]}) TUnit.
@@ -1127,7 +1127,7 @@ Proof.
   - apply pfree_empty.
   - intros o e He. by rewrite lookup_empty in He.
   - set_solver.
-  - assert (tenv_of (fhalf None) ∅ ∪ ∅ = tenv_df ∅) as ->.
+  - assert (tenv_of (fhalf None) None ∅ ∪ ∅ = tenv_df ∅) as ->.
     { unfold tenv_of, tenv_df. by rewrite !fmap_empty, map_union_empty. }
     apply fib_dftyped.
   - apply sw_empty_wok.

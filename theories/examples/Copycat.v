@@ -70,9 +70,9 @@ Section typing.
   Context (W : sworld) (Γ : hctx) (o1 o2 : cend) (x y : point).
   Context (Ho : o1 ≠ o2) (Hf : fwd_facts W Γ x y).
 
-  Definition Θf : tenv := {[o1 := TE S1 x None None]} ∪ {[o2 := TE (dual S1) y None None]}.
+  Definition Θf : tenv := {[o1 := TE S1 x None tinf]} ∪ {[o2 := TE (dual S1) y None tinf]}.
 
-  Lemma Θf_split : tsplit Θf {[o1 := TE S1 x None None]} {[o2 := TE (dual S1) y None None]}.
+  Lemma Θf_split : tsplit Θf {[o1 := TE S1 x None tinf]} {[o2 := TE (dual S1) y None tinf]}.
   Proof. split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]. Qed.
 
   Lemma fwd_dftyped : dftyped W Θf Γ [] (∅, None) (fwd_t o1 o2) TUnit.
@@ -83,7 +83,7 @@ Section typing.
         [reflexivity|exact I| |apply d_chan, spare_unl; spare_tac].
       apply ub_below_nil; [reflexivity|]. intros z Hz.
       rewrite tenv_heads_one in Hz. cbn in Hz. set_unfold in Hz. destruct Hz as [->|Hz]; [ff_tac|set_solver]. }
-    eapply d_let with (Θ1 := {[o2 := TE (dual S1) y None None]}) (Θ2 := ∅);
+    eapply d_let with (Θ1 := {[o2 := TE (dual S1) y None tinf]}) (Θ2 := ∅);
       [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
       |lsplit_tac (ESend (Pair (Var 1) (Chan o2))) EUnit| |].
     { eapply d_send with (S0 := dual S1) (x := y) (m := 0) (T := TUnit) (S := SSeq (SRcv 0 TUnit) SEnd);
@@ -91,7 +91,7 @@ Section typing.
       - apply ub_below_nil; [reflexivity|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
         destruct Hz as [[]|[->|[]]]. ff_tac.
-      - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual S1) y None None]});
+      - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual S1) y None tinf]});
           [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
           |lsplit_tac (Var 1) (Chan o2)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
@@ -118,7 +118,7 @@ Section typing.
       destruct Hz as [[]|[->|[]]]. ff_tac. }
     eapply d_close with (S0 := SEnd) (x := y⁺⁺); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|spare_tac].
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End typing.
 
@@ -134,16 +134,16 @@ Definition p1_t (o : cend) : expr :=
 Definition p2_t (o : cend) : expr :=
   LetP (ERecv (Chan o)) (ELet (ESend (Pair (Var 1) (Var 0))) (EClose (Var 0))).
 
-Lemma p1_dftyped W Γ o z : dftyped W {[o := TE (dual S1) z None None]} Γ [] (∅, None) (p1_t o) TUnit.
+Lemma p1_dftyped W Γ o z : dftyped W {[o := TE (dual S1) z None tinf]} Γ [] (∅, None) (p1_t o) TUnit.
 Proof.
   unfold p1_t.
-  eapply d_let with (Θ1 := {[o := TE (dual S1) z None None]}) (Θ2 := ∅);
+  eapply d_let with (Θ1 := {[o := TE (dual S1) z None tinf]}) (Θ2 := ∅);
     [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
   { eapply d_send with (S0 := dual S1) (x := z) (m := 0) (T := TUnit) (S := SSeq (SRcv 0 TUnit) SEnd);
       [reflexivity|exact I|reflexivity|cbn; set_solver| |].
     - apply ub_below_nil; [reflexivity|]. intros u Hu.
       rewrite tenv_heads_empty in Hu. cbn in Hu. set_solver.
-    - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual S1) z None None]});
+    - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual S1) z None tinf]});
         [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|apply lsplit_nil| |].
       + apply d_unit'. spare_tac.
       + apply d_chan, spare_unl. spare_tac. }
@@ -156,13 +156,13 @@ Proof.
   { eapply d_var'; [reflexivity|spare_tac]. }
   eapply d_close with (S0 := SEnd) (x := z⁺⁺); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Lemma p2_dftyped W Γ o z : dftyped W {[o := TE S1 z None None]} Γ [] (∅, None) (p2_t o) TUnit.
+Lemma p2_dftyped W Γ o z : dftyped W {[o := TE S1 z None tinf]} Γ [] (∅, None) (p2_t o) TUnit.
 Proof.
   unfold p2_t.
-  eapply d_letp with (Θ1 := {[o := TE S1 z None None]}) (Θ2 := ∅);
+  eapply d_letp with (Θ1 := {[o := TE S1 z None tinf]}) (Θ2 := ∅);
     [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
   { eapply d_recv with (S0 := S1) (x := z) (m := 0) (T := TUnit) (S := SSeq (SSnd 0 TUnit) SEnd);
       [reflexivity|exact I| |apply d_chan, spare_unl; spare_tac].
@@ -178,7 +178,7 @@ Proof.
       + eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_close with (S0 := SEnd) (x := z⁺⁺); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** ** The forwarder's world
@@ -252,7 +252,7 @@ Proof. unfold o1, o2. congruence. Qed.
 
 Definition Σf : senv := {[o1 := (S1, px)]} ∪ {[o2 := (dual S1, py)]}.
 
-Lemma Θf_of : tenv_of None Σf ∪ ∅ = Θf o1 o2 px py.
+Lemma Θf_of : tenv_of None None Σf ∪ ∅ = Θf o1 o2 px py.
 Proof. rewrite map_union_empty. unfold tenv_of, Σf, Θf. by rewrite map_fmap_union, !map_fmap_singleton. Qed.
 
 Lemma Θf_df : tenv_df (Θf o1 o2 px py) = Θf o1 o2 px py.
@@ -425,7 +425,7 @@ Proof.
   - intros o e He. unfold Σx in He. apply lookup_singleton_Some in He as [_ <-]. apply S1_dual_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None Σx ∪ ∅ = tenv_df {[edual o1 := TE (dual S1) px‾ None None]}) as ->.
+    assert (tenv_of None None Σx ∪ ∅ = tenv_df {[edual o1 := TE (dual S1) px‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df, Σx. by rewrite !map_fmap_singleton. }
     apply (p1_dftyped sw_empty hc_empty).
   - apply sw_empty_wok.
@@ -445,7 +445,7 @@ Proof.
   - intros o e He. apply lookup_singleton_Some in He as [_ <-]. apply S1_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None {[edual o2 := (S1, py‾)]} ∪ ∅ = tenv_df {[edual o2 := TE S1 py‾ None None]}) as ->.
+    assert (tenv_of None None {[edual o2 := (S1, py‾)]} ∪ ∅ = tenv_df {[edual o2 := TE S1 py‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply (p2_dftyped sw_empty hc_empty).
   - apply sw_empty_wok.
@@ -633,7 +633,7 @@ Qed.
       close c' at (y·0)‾ (y·0)‾ ≺ (x⁺)‾, (y·0)‾ ≺ (y⁺)‾
       close o1 at x⁺     x⁺ ≺ (y⁺)‾ *)
 
-Definition Th : ty := TSess SEnd (pvar 0) None None.
+Definition Th : ty := TSess SEnd (pvar 0) None tinf.
 Definition Sh : sty := SSeq (SRcv 1 Th) SEnd.
 
 Lemma Th_scoped : pscoped 1 Th.
@@ -669,9 +669,9 @@ Section typing_h.
   Context (W : sworld) (Γ : hctx) (o1 o2 : cend) (x y : point).
   Context (Ho : o1 ≠ o2) (Hf : fwdh_facts W Γ x y).
 
-  Definition Θh : tenv := {[o1 := TE Sh x None None]} ∪ {[o2 := TE (dual Sh) y None None]}.
+  Definition Θh : tenv := {[o1 := TE Sh x None tinf]} ∪ {[o2 := TE (dual Sh) y None tinf]}.
 
-  Lemma Θh_split : tsplit Θh {[o1 := TE Sh x None None]} {[o2 := TE (dual Sh) y None None]}.
+  Lemma Θh_split : tsplit Θh {[o1 := TE Sh x None tinf]} {[o2 := TE (dual Sh) y None tinf]}.
   Proof. split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]. Qed.
 
   Lemma fwdh_dftyped : dftyped W Θh Γ [] (∅, None) (fwdh_t o1 o2) TUnit.
@@ -682,10 +682,10 @@ Section typing_h.
         [reflexivity|exact Th_scoped| |apply d_chan, spare_unl; spare_tac].
       apply ub_below_nil; [reflexivity|]. intros z Hz.
       rewrite tenv_heads_one in Hz. cbn in Hz. set_unfold in Hz. destruct Hz as [->|Hz]; [fh_tac|set_solver]. }
-    eapply d_letp with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual Sh) y None None]});
+    eapply d_letp with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual Sh) y None tinf]});
       [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|lsplit_tac ENew EUnit| |].
     { apply (d_new_fld _ _ _ _ y 0 SEnd); [apply spare_unl; spare_tac|contr_tac]. }
-    eapply d_let with (Θ1 := {[o2 := TE (dual Sh) y None None]}) (Θ2 := ∅);
+    eapply d_let with (Θ1 := {[o2 := TE (dual Sh) y None tinf]}) (Θ2 := ∅);
       [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
       |lsplit_tac (ESend (Pair (Var 1) (Chan o2))) EUnit| |].
     { eapply d_send with (S0 := dual Sh) (x := y) (m := 1) (T := Th) (S := SEnd);
@@ -694,7 +694,7 @@ Section typing_h.
       - apply ub_below_nil; [reflexivity|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
         hz_tac.
-      - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual Sh) y None None]});
+      - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual Sh) y None tinf]});
           [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
           |lsplit_tac (Var 1) (Chan o2)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
@@ -716,7 +716,7 @@ Section typing_h.
       hz_tac. }
     eapply d_close with (S0 := SEnd) (x := y⁺); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|spare_tac].
-    Unshelve. all: exact None.
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End typing_h.
 
@@ -798,7 +798,7 @@ Proof.
       apply lookup_singleton_Some in He as [_ <-]; [apply Sh_contr|apply Sh_dual_contr].
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None Σh ∪ ∅ = tenv_df (Θh o1 o2 px py)) as ->.
+    assert (tenv_of None None Σh ∪ ∅ = tenv_df (Θh o1 o2 px py)) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df, Σh, Θh. by rewrite !map_fmap_union, !map_fmap_singleton. }
     exact (fwdh_dftyped W_h hc_empty o1 o2 px py o1_o2 W_h_facts).
   - split; [apply W_h_wf|apply swf_wok, W_h_swf].
@@ -819,13 +819,13 @@ Definition p2h_t (o : cend) : expr :=
 
 Lemma p1h_dftyped W Γ o z :
   slt W Γ z ((z·0)‾) → slt W Γ z (z·0) → slt W Γ ((z·0)‾) (z⁺‾) →
-  dftyped W {[o := TE (dual Sh) z None None]} Γ [] (∅, None) (p1h_t o) TUnit.
+  dftyped W {[o := TE (dual Sh) z None tinf]} Γ [] (∅, None) (p1h_t o) TUnit.
 Proof.
   intros H1 H2 H3. unfold p1h_t.
-  eapply d_letp with (Θ1 := ∅) (Θ2 := {[o := TE (dual Sh) z None None]});
+  eapply d_letp with (Θ1 := ∅) (Θ2 := {[o := TE (dual Sh) z None tinf]});
     [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|apply lsplit_nil| |].
   { apply (d_new_fld _ _ _ _ z 0 SEnd); [apply spare_unl; spare_tac|contr_tac]. }
-  eapply d_let with (Θ1 := {[o := TE (dual Sh) z None None]}) (Θ2 := ∅);
+  eapply d_let with (Θ1 := {[o := TE (dual Sh) z None tinf]}) (Θ2 := ∅);
     [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
     |lsplit_tac (ESend (Pair (Var 1) (Chan o))) EUnit| |].
   { eapply d_send with (S0 := dual Sh) (x := z) (m := 1) (T := Th) (S := SEnd);
@@ -834,7 +834,7 @@ Proof.
     - apply ub_below_nil; [reflexivity|]. intros u Hu.
       rewrite tenv_heads_empty in Hu. cbn in Hu. set_unfold in Hu.
       repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction; done.
-    - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual Sh) z None None]});
+    - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual Sh) z None tinf]});
         [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
         |lsplit_tac (Var 1) (Chan o)| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
@@ -846,15 +846,15 @@ Proof.
     repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction; done. }
   eapply d_close with (S0 := SEnd) (x := z⁺); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Lemma p2h_dftyped W Γ o z :
   slt W Γ (z·0) (z⁺‾) →
-  dftyped W {[o := TE Sh z None None]} Γ [] (∅, None) (p2h_t o) TUnit.
+  dftyped W {[o := TE Sh z None tinf]} Γ [] (∅, None) (p2h_t o) TUnit.
 Proof.
   intros H1. unfold p2h_t.
-  eapply d_letp with (Θ1 := {[o := TE Sh z None None]}) (Θ2 := ∅);
+  eapply d_letp with (Θ1 := {[o := TE Sh z None tinf]}) (Θ2 := ∅);
     [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
   { eapply d_recv with (S0 := Sh) (x := z) (m := 1) (T := Th) (S := SEnd);
       [reflexivity|exact Th_scoped| |apply d_chan, spare_unl; spare_tac].
@@ -867,7 +867,7 @@ Proof.
     repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction; done. }
   eapply d_close with (S0 := SEnd) (x := z⁺); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Definition W_p1 : sworld :=
@@ -949,7 +949,7 @@ Proof.
   - intros o e He. apply lookup_singleton_Some in He as [_ <-]. apply Sh_dual_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None {[edual o1 := (dual Sh, px‾)]} ∪ ∅ = tenv_df {[edual o1 := TE (dual Sh) px‾ None None]}) as ->.
+    assert (tenv_of None None {[edual o1 := (dual Sh, px‾)]} ∪ ∅ = tenv_df {[edual o1 := TE (dual Sh) px‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply p1h_dftyped; apply sl_w, sw_lt_fact; simpl; tauto.
   - split; [apply W_p1_wf|apply swf_wok, hmono_swf, W_p1_mono].
@@ -967,7 +967,7 @@ Proof.
   - intros o e He. apply lookup_singleton_Some in He as [_ <-]. apply Sh_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None {[edual o2 := (Sh, py‾)]} ∪ ∅ = tenv_df {[edual o2 := TE Sh py‾ None None]}) as ->.
+    assert (tenv_of None None {[edual o2 := (Sh, py‾)]} ∪ ∅ = tenv_df {[edual o2 := TE Sh py‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply p2h_dftyped; apply sl_w, sw_lt_fact; simpl; done.
   - split; [apply W_p2_wf|apply swf_wok, hmono_swf, W_p2_mono].
@@ -1080,7 +1080,7 @@ Fixpoint ffp (W : sworld) (Γ : hctx) (p : proto) (x y : point) : Prop :=
 Ltac hz_go := repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction.
 
 Lemma fb_dftyped W Γ p : ∀ n x y, ffp W Γ p x y →
-  dftyped W ∅ Γ (Some (TSess (pS (pdual p)) y None None) :: Some (TSess (pS p) x None None) :: nones n)
+  dftyped W ∅ Γ (Some (TSess (pS (pdual p)) y None tinf) :: Some (TSess (pS p) x None tinf) :: nones n)
     (∅, None) (fb p) TUnit.
 Proof.
   induction p as [|p IH|p IH]; intros n x y Hf; cbn [fb pS pdual ffp] in *.
@@ -1124,7 +1124,7 @@ Proof.
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac. }
     exact (IH (5 + n) (x⁺) (y⁺) Hq).
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** *** The schema as a process
@@ -1138,16 +1138,16 @@ Qed.
 Definition fwdp_t (p : proto) (o1 o2 : cend) : expr := LetP (Pair (Chan o1) (Chan o2)) (fb p).
 
 Lemma fwdp_dftyped W Γ p o1 o2 x y : o1 ≠ o2 → ffp W Γ p x y →
-  dftyped W ({[o1 := TE (pS p) x None None]} ∪ {[o2 := TE (pS (pdual p)) y None None]}) Γ [] (∅, None)
+  dftyped W ({[o1 := TE (pS p) x None tinf]} ∪ {[o2 := TE (pS (pdual p)) y None tinf]}) Γ [] (∅, None)
     (fwdp_t p o1 o2) TUnit.
 Proof.
   intros Ho Hf. unfold fwdp_t.
   eapply d_letp with (Θ2 := ∅); [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
-  { eapply d_pair with (Θ1 := {[o1 := TE (pS p) x None None]}) (Θ2 := {[o2 := TE (pS (pdual p)) y None None]});
+  { eapply d_pair with (Θ1 := {[o1 := TE (pS p) x None tinf]}) (Θ2 := {[o2 := TE (pS (pdual p)) y None tinf]});
       [split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]
                    |apply lsplit_nil| |]; apply d_chan, spare_unl; spare_tac. }
   exact (fb_dftyped W Γ p 0 x y Hf).
-  Unshelve. all: exact None.
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Fixpoint ffacts (p : proto) (x y : point) (g : fact) : Prop :=
@@ -1270,11 +1270,11 @@ Proof.
 Qed.
 
 Lemma fwdp_thread p :
-  typed (W_p p) None (tenv_of (fhalf None) (Σp p) ∪ ∅) hc_empty [] (∅, None) (fwdp_t p o1 o2) TUnit None.
+  typed (W_p p) None (tenv_of (fhalf None) None (Σp p) ∪ ∅) hc_empty [] (∅, None) (fwdp_t p o1 o2) TUnit None.
 Proof.
   change (fhalf None) with (None : fuel).
-  assert (tenv_of None (Σp p) ∪ ∅ =
-    tenv_df ({[o1 := TE (pS p) px None None]} ∪ {[o2 := TE (pS (pdual p)) py None None]})) as ->.
+  assert (tenv_of None None (Σp p) ∪ ∅ =
+    tenv_df ({[o1 := TE (pS p) px None tinf]} ∪ {[o2 := TE (pS (pdual p)) py None tinf]})) as ->.
   { rewrite map_union_empty. unfold tenv_of, tenv_df, Σp. rewrite !map_fmap_union, !map_fmap_singleton.
     unfold tentry_df. cbn [te_sty te_pt fst snd]. by rewrite !sty_df_pS. }
   exact (fwdp_dftyped _ _ p o1 o2 px py o1_o2 (W_p_facts p)).

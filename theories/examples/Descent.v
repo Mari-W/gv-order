@@ -74,7 +74,7 @@ Fixpoint erase (T : ty) : ty :=
   | TProd T1 U => TProd (erase T1) (erase U)
   | TSum T1 U => TSum (erase T1) (erase U)
   | TBox n k C ub _ U => TBox n k C ub None (erase U)
-  | TSess _ x _ _ => TSess SEnd x None None
+  | TSess _ x _ _ => TSess SEnd x None tinf
   | TEx lb n C T1 => TEx lb n C (erase T1)
   end.
 

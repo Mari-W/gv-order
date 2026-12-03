@@ -278,7 +278,7 @@ Proof.
       assert (∀ o', ech o' = ech o → Σ !! o' = None) as Hno.
       { intros o' E. apply not_elem_of_dom. intros Hd. apply (HC (ech o)); [|done].
         rewrite <-E. by apply elem_of_chans_of'. }
-      destruct (HBs _ Hc) as (S & x & m & m' & _ & _ & Hp & Hm).
+      destruct (HBs _ Hc) as (S & x & m & m' & _ & _ & _ & _ & Hp & Hm).
       destruct o as [c'|c']; simpl in *; unfold f;
         rewrite (Hno (EPos c') eq_refl), (Hno (ENeg c') eq_refl), Hp.
       * rewrite Hp in He. by injection He as <-.

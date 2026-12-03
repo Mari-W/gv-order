@@ -166,8 +166,8 @@ Proof.
       apply lookup_singleton_Some in He as [_ <-]; apply pS_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None (Σq p) ∪ ∅ =
-      tenv_df ({[o1 := TE (pS p) px None None]} ∪ {[ob := TE (pS (pdual p)) pyn None None]})) as ->.
+    assert (tenv_of None None (Σq p) ∪ ∅ =
+      tenv_df ({[o1 := TE (pS p) px None tinf]} ∪ {[ob := TE (pS (pdual p)) pyn None tinf]})) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df, Σq. rewrite !map_fmap_union, !map_fmap_singleton.
       unfold tentry_df. cbn [te_sty te_pt fst snd]. by rewrite !sty_df_pS. }
     exact (fwdp_dftyped _ _ p o1 ob px pyn o1_ob (W_q_facts p)).
@@ -419,7 +419,7 @@ Proof.
   - intros o e He. apply lookup_singleton_Some in He as [_ <-]. apply S1_contr.
   - set_solver.
   - change (fhalf None) with (None : fuel).
-    assert (tenv_of None {[o1 := (pS p0, px)]} ∪ ∅ = tenv_df {[o1 := TE S1 px None None]}) as ->.
+    assert (tenv_of None None {[o1 := (pS p0, px)]} ∪ ∅ = tenv_df {[o1 := TE S1 px None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply (p2_dftyped sw_empty hc_empty).
   - apply sw_empty_wok.

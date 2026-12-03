@@ -120,10 +120,10 @@ Qed.
 
 (** ** The arms type at their own extensions *)
 
-Definition bx_T (i : bool) : ty := TSess SEnd (bra_pt qz i) None None.
+Definition bx_T (i : bool) : ty := TSess SEnd (bra_pt qz i) None tinf.
 
 Definition bx_Θ (a b : cend) (xa xb : point) : tenv :=
-  {[a := TE SEnd xa None None]} ∪ {[b := TE SEnd xb None None]}.
+  {[a := TE SEnd xa None tinf]} ∪ {[b := TE SEnd xb None tinf]}.
 
 Lemma bx_heads a b xa xb y : y ∈ tenv_heads (bx_Θ a b xa xb) → y = xa‾ ∨ y = xb‾.
 Proof.
@@ -141,7 +141,7 @@ Lemma cl2_typed1 W a b xa xb :
   dftyped W (bx_Θ a b xa xb) hc_empty [None] (∅, None) (cl2 a b) TUnit.
 Proof.
   intros Hab Hlt. unfold cl2, bx_Θ.
-  eapply d_letu with (Θ1 := {[a := TE SEnd xa None None]}) (Θ2 := {[b := TE SEnd xb None None]})
+  eapply d_letu with (Θ1 := {[a := TE SEnd xa None tinf]}) (Θ2 := {[b := TE SEnd xb None tinf]})
     (Δ1 := [None]) (Δ2 := [None]); [|apply lsplit_none, lsplit_nil| |].
   - split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity].
   - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [done| |].
@@ -151,7 +151,7 @@ Proof.
     + apply d_chan. apply spare_unl. spare_tac.
   - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [done|apply ub_below_empty|].
     apply d_chan. apply spare_unl. spare_tac.
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 (** λw. close w; close a; close b, the binder w at the branch point of
@@ -170,7 +170,7 @@ Proof.
     assert (y ∈ tenv_heads (bx_Θ a b xa xb)) as Hy' by set_solver.
     destruct (bx_heads _ _ _ _ _ Hy') as [->| ->]; done.
   - apply d_var. split; [done|]. intros [|y] U Hy HU; [done|]. done.
-Unshelve. all: try exact None.
+Unshelve. all: try first [exact None|exact tinf].
 Qed.
 
 Lemma bx_fact (W : sworld) f x y : sw_facts W f → f = FLt x y → slt W hc_empty x y.
@@ -201,11 +201,11 @@ Qed.
 
 (** The scrutinee at [bx_W0], branch e at z while c and d are held. *)
 Theorem bx_scrut_typed :
-  dftyped bx_W0 {[oe := TE (SWith SEnd SEnd) qz None None]} hc_empty []
+  dftyped bx_W0 {[oe := TE (SWith SEnd SEnd) qz None tinf]} hc_empty []
     (sf_unionb (∅, None) (tenv_heads (bx_Θ oc od qx qy) ∪ lenv_heads []) (lenv_bot []))
     (EBra (Chan oe)) (TSum (bx_T false) (bx_T true)).
 Proof.
-  eapply d_branch with (S0 := SWith SEnd SEnd) (a := None) (mS := None); [done| |].
+  eapply d_branch with (S0 := SWith SEnd SEnd) (a := None) (mS := tinf); [done| |].
   - cbn. split_and!; [|done]. intros y Hy.
     assert (y ∈ tenv_heads (bx_Θ oc od qx qy)) as Hy' by set_solver.
     destruct (bx_heads _ _ _ _ _ Hy') as [->| ->].
