@@ -245,8 +245,8 @@ Proof.
     rewrite te_sty_pinst, Hsty, te_sty_pinst. exact Hidle.
 Qed.
 
-(** Every end of a typed thread has finite tickets: an interface end has
-    at most N, an end of a restricted channel shares N with its dual. *)
+(** Every end of a typed thread has finite tickets in the lock-free mode,
+    an interface end and an end of a restricted channel alike ([tfin]). *)
 Lemma sp_thread_side_rejected n η W Σ C T : ¬ ptyped (Some n) η W Σ (C, {[+ sp_thread +]}) T.
 Proof.
   intros H. apply ptyped_one in H as (ΘB & c & _ & HB & _ & _ & _ & HBs & Htk & Ht & [Hw _]).

@@ -1,10 +1,12 @@
 (** * A link that types once creations choose their tickets (stage 2)
 
-    E-Link asks a1 + m2 > N and a2 + m1 > N of the two linked ends. With
-    the creation tickets fixed at N/2 and N − N/2 it types for no even N
+    E-Link asks a1 + m2 > u2 and a2 + m1 > u1 of the two linked ends
+    ([tlink]). With every bound at N and the creation tickets fixed at N/2
+    and N − N/2 it types for no even N
     (.claude/notes/redesign/algorithmic-plan.md, finding 6.12). A creation now
-    chooses its tickets m1 + m2 ≤ N ([e_new_tk]), so the forwarding end of
-    each of two channels can hold all N tickets and its dual end none.
+    chooses its tickets with m1 + m2 within both bounds ([e_new_tk]), so the
+    forwarding end of each of two channels can hold all N tickets and its
+    dual end none, every bound at N.
 
     - [lk_new]: E-New gives the ends of a channel at N and 0 tickets.
     - [lk_typed]: a thread that holds c⁺ at x and d⁻ at x‾, both at N
