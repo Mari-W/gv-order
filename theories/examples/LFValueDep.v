@@ -1090,8 +1090,8 @@ Proof.
   simpl. by rewrite elem_of_list_to_set.
 Qed.
 
-Lemma closed_empty Σ : closed Σ (mproj ∅) = ∅.
-Proof. unfold closed. rewrite mproj_empty, dom_empty_L. set_solver. Qed.
+Lemma ifc_closed_empty Σ : ifc_closed Σ (mproj ∅) = ∅.
+Proof. unfold ifc_closed. rewrite mproj_empty, dom_empty_L. set_solver. Qed.
 
 (** ** P at every level *)
 
@@ -1165,23 +1165,23 @@ Proof.
         apply andb_true_iff in Hb as [Hb Heq]. apply andb_true_iff in Hb as [Hb Hcl]. apply andb_true_iff in Hb as [Hr Hm].
         apply bool_decide_eq_true in Hr. apply Nat.ltb_lt in Hm. rewrite <-(Ξl_eq _ _ Heq). exact (IH _ Hm Hr j' W' HW'). }
       assert (Hq : ∀ b' Σ, okr1 (1, pB, b) b' = true →
-        ((list_to_set (cl (1, pB, b)) ∖ sentc (SRecv od (Inj b' EUnit))) ∪ closed Σ (mproj ∅),
+        ((list_to_set (cl (1, pB, b)) ∖ sentc (SRecv od (Inj b' EUnit))) ∪ ifc_closed Σ (mproj ∅),
          <[0 := Krecv (Inj b' EUnit)]> (Mof (1, pB, b))) = qof (2, pB, b')).
       { intros b' Σ Hb. unfold okr1 in Hb.
         apply andb_true_iff in Hb as [Hb _]. apply andb_true_iff in Hb as [_ Hcl]. apply bool_decide_eq_true in Hcl.
         unfold qof. f_equal.
-        - rewrite closed_empty, <-Hcl. simpl. set_solver.
+        - rewrite ifc_closed_empty, <-Hcl. simpl. set_solver.
         - unfold Mof. simpl. rewrite insert_insert_eq. f_equal. f_equal.
           destruct pB as [|[|[|pB]]]; [done|done|done|lia]. }
       assert (hifc (qof (1, pB, b)).1 (vd_Ξ (1, pB, b)) !! od = Some ((pty KRcv, x), (a, m))) as Hifd.
       { unfold vd_Ξ. rewrite hifc_Ξl. rewrite decide_False by exact (ifcb_d _ Hifc).
         apply Ξl_Some in Hen as (c & Hc & _ & Hc' & _). rewrite Hc. simpl. f_equal. symmetry. exact Hc'. }
       exists (pty KRcv), x, (a, m), 0, U0, SEnd. split_and!; [exact Hifd|done|exact Hlow|].
-      intros j Ψin Ξ' Hj _ _ _ Hc HV.
+      intros j Ψin Ξ' K Hj _ [-> _] _ Hc HV.
       assert (payload_at 0 U0 x = U0) as Hpl by done. rewrite Hpl in HV.
       destruct Hc as (_ & _ & _ & Hrv).
       apply Vm_sum_iff in HV as [(v' & -> & Hv)|(v' & -> & Hv)]; apply Vm_unit_iff in Hv as [-> ->];
-        rewrite (Hdet _ Ξ' (closed_empty _) Hrv); cbn [fst snd].
+        rewrite (Hdet _ Ξ' (ifc_closed_empty _) Hrv); cbn [fst snd].
       * rewrite (Hq false _ Hr1). exact (Hgo false Hr1 j W1 HR1).
       * rewrite (Hq true _ Hr2). exact (Hgo true Hr2 j W1 HR1).
     + (* Q-Close: the close of d *) intros i o q' Hst.

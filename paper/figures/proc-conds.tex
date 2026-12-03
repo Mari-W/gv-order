@@ -20,10 +20,10 @@
 % an offered link, whose dual ends no thread holds (X5).
 \begin{figure}[tbp]
   \small
-  \judghead{Messages across the interface}{\Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \quad \opened(\senv, \senv_e, \cTheta_e) \quad \matches_{\lf{N}}(\senv, \cTheta_2) \quad \closedc(\senv, \cTheta_2)}
+  \judghead{Messages across the interface}{\Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp_{\lf{N}}(\senv, \cTheta_2, K)}
   \[
   \begin{array}{@{}l@{}}
-    \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \opened(\senv, \senv_e, \cTheta_e) \\
+    \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \sendp(\senv, \senv_e, \cTheta_e) \\
     \Xi_v, \Xi_r \sendenv{\valB} \Xi_v', \Xi_r' \iff \exists \cTheta_e, \senv_e.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \Xi_v' = \Xi_v \cup \cTheta_e \land \Xi_r' = \Xi_r \cup \senv_e \\
     \lf{\Xi_v, \Xi_r \sendenv{t,\valB} \Xi_v', \Xi_r' \iff \exists \cTheta_e, \senv_e, \Xi_1.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \mathrm{dom}\,\Xi_v \subseteq \mathrm{dom}\,\Xi_v' = \fends(\valB) \land {}} \\
     \qquad \lf{(\forall \eo{} \in \fends(\valB) \setminus \mathrm{dom}\,\Xi_v.\ \eo{} \notin \mathrm{dom}\,\Xi_r \land \ech(\eo{}) \in C) \land \Xi_v' \setminus C \leq (\Xi_v \setminus C) - 1 \land {}} \\
@@ -34,11 +34,11 @@
     \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \land (\Xi_v' \cup \Xi_r')(\dual{\eo{}}) = \eta_z^{a',m'} \Rightarrow m + m' \leq N) \land {}} \\
     \qquad \lf{\forall \eo{} \in \mathrm{dom}\,\cTheta_e \setminus \mathrm{dom}\,\Xi_v.\ \Xi_v'(\eo{}) = \sty_y^{a,m} \Rightarrow a \leq m \leq N \land {}} \\
     \qquad \qquad \lf{(\Xi_v'(\dual{\eo{}}) = \sty'^{a',m'}_{y'} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq N) \lor (\neg\live\,\sty_y \land \neg\live\,\sty'_{y'}))} \\[2pt]
-    \opened(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
+    \sendp(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
     \qquad {} \land (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty}) \\[2pt]
-    \matches_{\lf{N}}(\senv, \cTheta_2) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m}} \Rightarrow \lf{a \leq m \leq N \land {}} \\
-    \qquad ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m'}}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq N) \lor (\neg\live\,\sty_y \land \neg\live\,\sty'_{y'}))}) \\[2pt]
-    \closedc(\senv, \cTheta_2) = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\}
+    \recvp_{\lf{N}}(\senv, \cTheta_2, K) \iff K = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\} \land {} \\
+    \qquad (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m}} \Rightarrow \lf{a \leq m \leq N \land {}} \\
+    \qquad ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m'}}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq N) \lor (\neg\live\,\sty_y \land \neg\live\,\sty'_{y'}))})
   \end{array}
   \]
   \judghead{Held ends}{\lf{\Xi' \leq \Xi \hdec{t} \quad \cTheta' \leq \cTheta - 1 \quad \hheld_N(\proc, \Xi) \quad \ready^{\Xi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_K(\Xi)}}
@@ -104,6 +104,6 @@
   \]
   \figrule
   \Description{Definitions of the held ends after an internal step in the lock-free instance.}
-  \caption{The held ends after an internal step $\tau$ from $\proc = (C, E)$ to $\proc' = (C', E')$, for \ruleref{Q-Tau} in the lock-free instance at a bound $N$. The update is the update $\Xi \hself{\tau} \Xi_0$ of the step followed by a ghost step over the restricted channels $C'$ of $\proc'$, and a link takes no ghost step. The ghost step acquires released channels again and then releases channels, both ends of a channel together. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. When one of two restricted ends is released, the link releases the channel of the other. When $\eo{}_1$ is released and $\eo{}_2$ is an idle interface end, the link acquires $\eo{}_2$ again.}
+  \caption{The held ends after an internal step $\tau$ from $\proc = (C, E)$ to $\proc' = (C', E')$, for \ruleref{Q-Tau} in the lock-free instance at a bound $N$. The update is the update $\Xi \hself{\tau} \Xi_0$ of the step followed by a ghost step over the restricted channels $C'$ of $\proc'$, and a link takes no ghost step. The ghost step acquires released channels again and then releases channels, both ends of a channel together. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link releases the restricted channels of $\eo{}_1$ and $\eo{}_2$ and acquires an idle interface $\eo{}_2$ again.}
   \label{fig:proc-next}
 \end{figure}

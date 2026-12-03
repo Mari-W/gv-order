@@ -89,7 +89,7 @@
        \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\
        \Xi_0 = \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       K = \closedc(\senv', \cTheta_2) \land \matches_{\lf{N}}(\senv', \cTheta_2) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \recvp_{\lf{N}}(\senv', \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
        \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\Xi_0 \cup \lf{t{:}}\,\cTheta_2\lf{)}}{\ty}}
       {\mathsf{Pobl}^{W}_{\lf{t:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}

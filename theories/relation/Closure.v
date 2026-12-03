@@ -205,7 +205,7 @@ Section closure.
       eapply at_cost_V_down; [exact Hmn|exact A8].
     - intros q i o w q' Hq Hst. destruct (H3 q i o w q' Hq Hst) as (S0 & x & m' & U & S & A1 & A2 & A3).
       exists S0, x, m', U, S. split_and!; [done|done|].
-      intros j Θ2 Hj Hd Hok Hw. apply A3; [exact (ole_trans _ _ _ Hj Hmn)|done..].
+      intros j Θ2 K Hj Hd Hok Hw. apply (A3 _ Θ2 K); [exact (ole_trans _ _ _ Hj Hmn)|done..].
     - intros q i o q' Hq Hst. destruct (H4 q i o q' Hq Hst) as (S0 & x & A1 & A2 & A3).
       exists S0, x. split_and!; [done|done|by apply Hac].
     - intros q i o b q' Hq Hst. destruct (H5 q i o b q' Hq Hst) as (S0 & x & S1 & S2 & A1 & A2 & A3).
