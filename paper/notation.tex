@@ -23,7 +23,6 @@
 % Type-level operators and metavariables that lrlight.sty does not declare.
 \DeclareRobustCommand{\tyotimes}{\mathbin{{\color{cTy}\otimes}}}
 \DeclareRobustCommand{\tyoplus}{\mathbin{{\color{cTy}\oplus}}}
-\DeclareRobustCommand{\tywith}{\mathbin{{\color{cTy}\&}}}
 \DeclareRobustCommand{\tymultimap}{\mathbin{{\color{cTy}\multimap}}}
 \DeclareRobustCommand{\tyBox}{\mathord{{\color{cTy}\Box}}}
 \DeclareRobustCommand{\tyexists}{\mathord{{\color{cTy}\exists}}}
@@ -77,13 +76,11 @@
 % The world condition of process typing, cons W and in the lock-free
 % instance ranked W (static/Contexts.v wok).
 \DeclareRobustCommand{\wok}{\mathsf{ok}}
-\DeclareRobustCommand{\po}{\mathsf{po}}
 \DeclareRobustCommand{\ordW}[1][W]{\prec_{#1}}
 \DeclareRobustCommand{\wext}{\sqsubseteq}
 \DeclareRobustCommand{\wjoin}{\sqcup}
 \DeclareRobustCommand{\ssub}{\lesssim}
 \DeclareRobustCommand{\grow}[2]{\oplus_{#1} #2}
-\DeclareRobustCommand{\tree}{\mathsf{tree}}
 \DeclareRobustCommand{\ech}{\mathsf{chan}}
 \DeclareRobustCommand{\fends}{\mathsf{fends}}
 
@@ -104,7 +101,6 @@
 \DeclareRobustCommand{\tfree}{\mathsf{tfree}}
 \DeclareRobustCommand{\pfree}{\mathsf{pfree}}
 \DeclareRobustCommand{\pairs}{\mathsf{pairs}}
-\DeclareRobustCommand{\Inst}{\mathsf{Inst}}
 \DeclareRobustCommand{\spare}{\mathsf{spare}}
 \DeclareRobustCommand{\chans}{\mathsf{chans}}
 \DeclareRobustCommand{\ends}{\mathsf{ends}}
@@ -115,7 +111,6 @@
 % environment, as \tk(o) its tickets.
 \DeclareRobustCommand{\bnd}{u}
 \DeclareRobustCommand{\bd}{\mathsf{bd}}
-\DeclareRobustCommand{\contr}{\mathsf{contr}}
 \DeclareRobustCommand{\capped}{\mathsf{capped}}
 \DeclareRobustCommand{\fits}{\mathsf{fits}}
 \DeclareRobustCommand{\sendp}{\mathsf{send}}
@@ -146,20 +141,11 @@
 \DeclareRobustCommand{\tyj}[5]{#1 ; #2 \vdash^{#3} #4 : #5}
 \DeclareRobustCommand{\eff}[1]{\lf{\ !\ #1}}
 \DeclareRobustCommand{\held}{\triangleleft}
-\DeclareRobustCommand{\pj}[4]{#1 \vdash_{#2} #3 : #4}
 
 % ------------------------------------------------------------------ relations
 \DeclareRobustCommand{\Vrel}[4]{V^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
 \DeclareRobustCommand{\Erel}[5]{E^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
 \DeclareRobustCommand{\Prel}[4]{P^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
-% The counter component of E and V at kappa_L (def:counters): a shaded
-% bracket after the main one (\Ecomp), or the bracket alone (\Ecnt, \Vcnt).
-\DeclareRobustCommand{\Ecomp}[3]{\lf{\llbracket #2 \vdash #3 \rrbracket^{#1}}}
-\DeclareRobustCommand{\Ecnt}[4]{E_{#2}\llbracket #3 \vdash #4 \rrbracket^{#1}}
-\DeclareRobustCommand{\Vcnt}[4]{V_{#2}\llbracket #3 \vdash #4 \rrbracket^{#1}}
-\DeclareRobustCommand{\act}{\mathsf{act}}
-\DeclareRobustCommand{\positive}{\mathsf{positive}}
-\DeclareRobustCommand{\LFrel}[4]{L^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
 \DeclareRobustCommand{\ready}{\mathsf{ready}}
 \DeclareRobustCommand{\offered}{\mathsf{offered}}
 \DeclareRobustCommand{\irred}{\mathsf{irred}}

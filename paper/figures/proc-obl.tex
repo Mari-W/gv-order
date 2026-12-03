@@ -4,11 +4,10 @@
 % through Sigma (Pm_none_rel), so there Xi = Sigma. The disjointness side
 % conditions of Q-Tau and Q-Recv (C' disjoint from chans Sigma,
 % ech[dom Theta_2] disjoint from C) are covered by the convention on
-% disjoint contexts. opens (opened is taken by static/Inversion.v),
-% matches with mrecv_ok and mwf, and closed are opened, matches and
-% closed, defined in fig:proc-conds;
+% disjoint contexts. ifc_send and ifc_recv (ifc_matches with mrecv_ok and
+% mwf, ifc_closed for K) are send and recv, defined in fig:proc-conds;
 % recv_env is the interface of Xi_0 u Theta_2 at C' u closed (recv_ifc).
-% The shaded parts are the clauses of P at mode Some N (relation/
+% The shaded parts are the clauses of P at mode Some (Some tt) (relation/
 % Relation.v, MPclauses, mq_*): P-Held is hok (its field hk_tfree is the
 % tfree T of rule P), the interface readiness ready_W(Sigma, q) is
 % ready_p, the thread readiness ready^Xi is hready, the payment Xi' <= Xi -_t 1 is
@@ -16,11 +15,11 @@
 % its continuation hopen after hlow, the update of Q-Tau is hnext (hstep,
 % then hghost over cghost). Q-Recv names the receiver's update once, before the
 % arrivals, as compat/HeldForms.v mq_recv_u, equal to mq_recv at mode
-% Some N with its exact decrement (X10) and its conjunct X7
+% Some (Some tt) with its exact decrement (X10) and its conjunct X7
 % (mq_recv_uniform). Its successor forgets the protocols of the channels
 % K that the receive closes (hforget K, inside hrecv; C12). The offers
 % take no ghost step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
-% mq_send_u, equal at mode Some N and a positive level to mq_send, which
+% mq_send_u, equal at mode Some (Some tt) and a positive level to mq_send, which
 % splits the interface and reads the moved ends on restricted channels
 % through Theta_e (mq_send_uniform). The interface equations of the Rocq
 % clauses (X4) hold of the update and are left out (ifc_close,
@@ -32,6 +31,7 @@
 % offered end in hready (.claude/notes/redesign/p-xi-log.md, C9).
 \begin{figure}[tbp]
   \small
+  \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
   \judghead{Processes}{\proc \in \Prel{W}{\ix}{\Xi}{\ty}}
   \begin{rules}
     \infer*[lab=P-Zero]{ }{\proc \in \Prel{W}{0}{\Xi}{\ty}}
@@ -48,7 +48,7 @@
   \judghead{Obligations of process steps}{\mathsf{Pobl}^{W}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{\Xi \hnext{\tau} \Xi'} \\\\
+      {\lf{\Xi \hnext{\tau} \Xi'} \\
        \exists W' \sqsupseteq W.\ \proc'\ \mathsf{at}_{W'}\ \Xi\lf{'}}
       {\mathsf{Pobl}^{W}_{\tau}(\proc')}
     \label{rule:Q-Tau}

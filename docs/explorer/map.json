@@ -112,7 +112,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation and the lock-free judgment read $P$ with the names of its threads (\\`lf_semx\\`). The lock-free fundamental theorem holds at each naming of the threads of a typed process (\\`lf_fundamental\\`). In both instances and the steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
+   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation and the lock-free judgment read $P$ with the names of its threads (`lf_semx`, `lf_sems`). The lock-free fundamental theorem holds at each naming of the threads of a typed process (`lf_fundamental`). The steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
    "appliesTo": {
     "keys": [
      "prop.df",
@@ -123,7 +123,6 @@
      "se.reach",
      "se.acc",
      "tp.pjudg",
-     "tp.lfjudg",
      "P-Term*",
      "P-Connect*",
      "th.par",
@@ -177,7 +176,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq typing judgments `typed` and `ptyped` take a mode argument `N`, `None` for deadlock freedom and `Some _` for lock freedom, and no rule reads its value. The relation keeps its mode `cm`, read as `Some (Some N)` in the lock-free instance, and the lock-free judgments `lf_semx` and `lf_sems` keep the number `N`. Their clauses read only whether the mode is `None`. The map writes judgments and relation without the argument, as the paper does, and names the deadlock-free mode and the lock-free mode.",
+   "reason": "The Rocq typing judgments `typed` and `ptyped` take a mode `μ`, `None` for deadlock freedom and `Some tt` for lock freedom. The relation takes the mode `cm : option mode`, `None` for the relation that reads no counters and `Some μ` for the counting relation at the typing mode `μ`, so the lock-free instance is `Some (Some tt)`. The map writes judgments and relation without the argument, as the paper does, and names the deadlock-free mode and the lock-free mode.",
    "appliesTo": {
     "keys": [
      "t-judgment",
@@ -1291,7 +1290,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the holding thread postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. Each end also has a bound $u$. The two ends of a channel have together at most as many tickets as the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|held ends]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the holding thread postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. Each end also has a bound $u$. The tickets of the two ends of a channel sum to at most the bound of each end. So the dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|held ends]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The holding thread needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its credit to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -1373,7 +1372,7 @@
        },
        {
         "formula": "\\sym{w.lfworld}{\\mathsf{ranked}\\,W}",
-        "text": "process typing at a finite bound asks a ranked world"
+        "text": "process typing in the lock-free mode asks a ranked world"
        },
        {
         "formula": "\\sym{lfi.measure}{\\varrho(x)}",
@@ -1381,9 +1380,9 @@
        }
       ]
      },
-     "caption": "A waiting thread waits on the thread holding its dual end, which may itself wait at a lower point. [[r-new|E-New]] at a fresh base $\\rho$ asks that the new tree can be ranked. Along a run the world grows, and ranks fixed once chosen keep the union of its worlds well-founded, as [[w-wf]] states for the worlds of typing. So this chain of waits ends, and the thread at its bottom can act. [[p-typing|Typing at a finite bound]] asks a ranked world, and [[th-adeq|lock-free adequacy]] asks only that the world be ranked.",
+     "caption": "A waiting thread waits on the thread holding its dual end, which may itself wait at a lower point. [[r-new|E-New]] at a fresh base $\\rho$ asks that the new tree can be ranked. Along a run the world grows, and ranks fixed once chosen keep the union of its worlds well-founded, as [[w-wf]] states for the worlds of typing. So this chain of waits ends, and the thread at its bottom can act. [[p-typing|Typing in the lock-free mode]] asks a ranked world, and [[th-adeq|lock-free adequacy]] asks only that the world be ranked.",
      "why": "It rules out a chain of waiting threads that grows forever, each waiting below the previous one.",
-     "example": "The [[rx-chain|growing waiting chain]] has no typing at a finite bound. Its box would have to call itself at a strictly lower dual point in each round, and ranks admit no infinite descent.",
+     "example": "The [[rx-chain|growing waiting chain]] has no typing in the lock-free mode. Its box would have to call itself at a strictly lower dual point in each round, and ranks admit no infinite descent.",
      "modes": [
       "lf"
      ],
@@ -1419,7 +1418,7 @@
      "deviations": [
       {
        "kind": "simplified",
-       "reason": "The Rocq asks `wok N W` of process typing, which is `swf W` in the lock-free mode, the mode argument `N` not `None`. The induction behind the fundamental theorems reads worlds under `wfit N W`, which is `wstrict W`, or `wranked W` in the lock-free mode with excluded middle. The lock-free view shows the ranked case only.",
+       "reason": "The Rocq asks `wok μ W` of process typing, which is `swf W` in the lock-free mode `Some tt`. The induction behind the fundamental theorems reads worlds under `wfit N W` at the mode `N`, which is `wstrict W`, or `wranked W` in the lock-free mode with excluded middle. The lock-free view shows the ranked case only.",
        "names": [
         "wok",
         "swf",
@@ -1913,7 +1912,7 @@
       },
       {
        "kind": "notation",
-       "reason": "The Rocq bundles the premises as `acyc_new W Γ C`, which is $\\mathsf{acyc}_{\\bar\\iota}(C) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$, and `new_ok N W Γ C`, which adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$ when the mode argument `N` is not `None` as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ at one base, as [[r-ex]] states. The field case has no such premise in the Rocq, and $\\mathsf{acyc}_{\\cdot}(\\varnothing)$ and $\\mathsf{conserv}_{\\Gamma}(\\cdot, \\varnothing)$ hold.",
+       "reason": "The Rocq bundles the premises as `acyc_new W Γ C`, which is $\\mathsf{acyc}_{\\bar\\iota}(C) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$, and `new_ok μ W Γ C`, which adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$ in the lock-free mode as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ at one base, as [[r-ex]] states. The field case has no such premise in the Rocq, and $\\mathsf{acyc}_{\\cdot}(\\varnothing)$ and $\\mathsf{conserv}_{\\Gamma}(\\cdot, \\varnothing)$ hold.",
        "names": [
         "acyc_new",
         "cons_open",
@@ -1992,7 +1991,7 @@
      "id": "t-lemmas",
      "title": "Two static lemmas",
      "formula": "\\begin{array}{l}\\sym{th.cl2-needs}{\\begin{array}{l}o_1 \\neq o_2 \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\Delta(o_1) = S_x \\land \\Delta(o_2) = {S'}_y \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = \\sym{prim.close}{\\mathsf{close}}\\,o_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ \\sym{prim.close}{\\mathsf{close}}\\,o_2 : T \\\\ \\quad\\Longrightarrow\\ \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} x \\prec \\overline{y}\\end{array}} \\\\[1.5ex] \\sym{th.pinst}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.hinst}{\\Gamma' \\vdash \\sigma(\\Gamma)} \\ \\land\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\\\ \\quad\\Longrightarrow\\ \\Gamma' ; \\sigma(\\Delta) \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sigma(F)}_{W} e : \\sigma(T)\\end{array}}\\end{array}",
-     "caption": "Two closes in sequence need the point of the first below the dual point of the second, which the rejections of the [[ex-flag|self-computed flag]] and of the [[ex-gennew|creations with exits]] use. A derivation stays a derivation when a substitution $\\sigma$ instantiates its point variables, over each context $\\Gamma'$ that derives the instantiated facts.\\inmode{lf}{ The rejection of [[ex-forkjoin|recursive fork-join]] at a finite bound uses the first lemma.}",
+     "caption": "Two closes in sequence need the point of the first below the dual point of the second, which the rejections of the [[ex-flag|self-computed flag]] and of the [[ex-gennew|creations with exits]] use. A derivation stays a derivation when a substitution $\\sigma$ instantiates its point variables, over each context $\\Gamma'$ that derives the instantiated facts.\\inmode{lf}{ The rejection of [[ex-forkjoin|recursive fork-join]] in the lock-free mode uses the first lemma.}",
      "why": "Both are inversions or substitutions of the static system, with no reference to the relation.",
      "source": [
       {
@@ -2018,7 +2017,7 @@
     {
      "id": "p-typing",
      "title": "Process typing",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} t : T\\inmode{lf}{\\ !\\ c}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{t\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect$^{n}$}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} t : T\\inmode{lf}{\\ !\\ c}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{t\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
      "caption": "P-Term types one thread $t$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. The left premise lets $\\Sigma_C$ hold no two dual ends, so the rule does not ask for this condition. It asks the [[w-ext|join]] of their two [[w-world|worlds]] consistent\\inmode{lf}{ and ranked}, the condition $\\mathsf{ok}$ of [[w-wf]], and the composite has that join as its world. The check reads the joined order, never two worlds at a time, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is process typing in the lock-free mode. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has a credit $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor k/2 \\rfloor$ tickets and the bound $k$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has credits, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
      "why": "Processes are built from single threads by P-Term and composed by P-Connect. The type of a component is its interface and its world, and P-Connect reads only the two worlds of its premises, so the rule is compositional. Typing holds up to renaming of constants, so two components that order one private constant oppositely compose after one of them is renamed.",
      "source": [
@@ -2053,7 +2052,7 @@
      "deviations": [
       {
        "kind": "simplified",
-       "reason": "The Rocq premise is `wok N W` at the mode argument `N`, `sacyc W` at `None` and `swf W` in the lock-free mode. The map writes it $\\mathsf{ok}\\,W$, consistent and in the lock-free mode ranked, which is `wok N W` because a ranked world is consistent (`swf_sacyc`).",
+       "reason": "The Rocq premise is `wok μ W` at the mode `μ`, `sacyc W` at `None` and `swf W` in the lock-free mode. The map writes it $\\mathsf{ok}\\,W$, consistent and in the lock-free mode ranked, which is `wok μ W` because a ranked world is consistent (`swf_sacyc`).",
        "names": [
         "wok",
         "sacyc",
@@ -2141,8 +2140,8 @@
         ]
        },
        {
-        "formula": "P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\Sigma;\\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}",
-        "text": "the process $P$ with held ends $\\Xi$ is safe with interface $\\Sigma$",
+        "formula": "P \\in \\sym{th.Prel}{P^{W}_{\\beta}\\llbracket \\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}",
+        "text": "the process $P = (C, E)$ with held ends $\\Xi$ is safe with interface $\\Xi \\setminus C$",
         "modes": [
          "lf"
         ]
@@ -2284,7 +2283,7 @@
       {
        "kind": "simplified",
        "part": "o : S_x^{a,m,u}",
-       "reason": "The Rocq environment `menv` gives each end its session type, point, exact counter and tickets, and the clauses read the exact counter. The map reads the counter entry as a credit, a lower bound. The relation is upward closed in the counters and the cost bound (`Em_cle`, `Vm_cle`), so a premise at counters equal to the credits gives each larger counter (`Em_credits`).",
+       "reason": "The Rocq environment `menv` gives each end its session type, point, exact counter, tickets and bound, and the clauses read the exact counter. The map reads the counter entry as a credit, a lower bound. The relation is upward closed in the counters and the cost bound (`Em_cle`, `Vm_cle`), so a premise at counters equal to the credits gives each larger counter (`Em_credits`).",
        "names": [
         "menv",
         "Em_cle",
@@ -2306,7 +2305,7 @@
       {
        "kind": "omitted",
        "part": "\\bar s",
-       "reason": "V-Box asks of each instance $\\bar s$ `Forall contractive`, `Forall sscoped` and, in the lock-free instance, `sinsts N`. The map leaves them to the convention on implicit premises.",
+       "reason": "V-Box asks of each instance $\\bar s$ `Forall contractive`, `Forall sscoped` and, in the lock-free instance, `sinsts μ`. The map leaves them to the convention on implicit premises.",
        "names": [
         "sinsts",
         "contractive",
@@ -2694,7 +2693,7 @@
       }
      ],
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.DF}{\\kappa_{DF}}(ev)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\kappa}(ev)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
      }
     },
     {
@@ -2799,7 +2798,7 @@
       {
        "kind": "other",
        "part": "one fixed point",
-       "reason": "`MRelA` is one `osfix` over `marg`, whose value and term arguments have the mode `cm : option fuel`. Mode `None` is the relation of deadlock freedom and of liveness, mode `Some N` the lock-free one. `MEsteps_none_iff` and `mnone_indep` show that mode `None` reads only the session types and points, so the counter-free clauses `Ebody` and `Erel_iff` keep their statements.",
+       "reason": "`MRelA` is one `osfix` over `marg`, whose value and term arguments have the mode `cm : option mode`. Mode `None` is the relation of deadlock freedom and of liveness, mode `Some (Some tt)` the lock-free one. `MEsteps_none_iff` and `mnone_indep` show that mode `None` reads only the session types and points, so the counter-free clauses `Ebody` and `Erel_iff` keep their statements.",
        "names": [
         "MRelA",
         "marg",
@@ -2901,8 +2900,8 @@
     {
      "id": "p-next",
      "title": "Held ends after an internal step",
-     "formula": "\\begin{array}{l}\n\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi' \\iff \\exists \\Xi_0.\\ \\Xi \\mathrel{\\sym{p.self}{\\rightharpoonup_{\\tau}}} \\Xi_0 \\land \\sym{p.ghost}{\\mathsf{ghost}^{K}(\\Xi_0, \\Xi')}} \\\\\n(\\tau = t{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow K = \\varnothing) \\land (\\tau \\neq t{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow K = C') \\\\\n\\sym{p.ghost}{\\mathsf{ghost}^{K}(\\Xi_0, \\Xi') \\iff \\exists \\Xi_a, R.\\ \\mathsf{acq}^{K}(\\Xi_0, \\Xi_a) \\land R \\subseteq K \\land \\Xi' = \\Xi_a \\setminus \\{o \\mid \\mathsf{chan}(o) \\in R\\}} \\\\\n\\sym{p.ghost}{\\mathsf{acq}^{K}(\\Xi_0, \\Xi_a) \\iff \\Xi_0 \\subseteq \\Xi_a \\land \\forall o \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0.\\ \\mathsf{chan}(o) \\in K \\land \\overline{o} \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0} \\\\[1.5ex]\n\\sym{p.self}{\\Xi \\rightharpoonup_{t:\\beta} \\Xi} \\qquad \\sym{p.self}{\\Xi \\rightharpoonup_{t:\\sym{lbl.force}{\\mathsf{force}}} \\Xi_0 \\iff \\sym{p.dec}{\\Xi_0 \\leq \\Xi -_{t} 1}} \\qquad \\sym{p.self}{\\Xi \\uplus \\sym{p.give}{t{:}\\,\\Theta} \\rightharpoonup_{t:\\sym{lbl.spawn}{\\mathsf{spawn}}\\,s} \\Xi \\uplus \\sym{p.give}{s{:}\\,\\Theta}} \\\\\n\\sym{p.self}{\\Xi \\rightharpoonup_{t:\\sym{lbl.new}{\\mathsf{new}}\\,c} \\Xi \\uplus t{:}\\,\\{c^{+} : \\pi^{m_1,m_1,u_1},\\ c^{-} : \\overline{\\pi}^{m_2,m_2,u_2}\\}} \\\\[1.5ex]\n\\sym{p.self}{\\Xi = \\Xi_r \\uplus t{:}\\,\\Theta \\uplus \\{o \\mapsto t{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto s{:}\\,y^{a',m',u'}\\} \\land \\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(w) \\cap \\mathrm{dom}\\,\\Xi \\land (\\forall o' \\in \\mathsf{fends}(w) \\setminus \\mathrm{dom}\\,\\Xi.\\ \\sym{end.ech}{\\mathsf{chan}}(o') \\in C) \\land {}} \\\\\n\\quad \\sym{p.self}{\\sym{p.dec}{\\Xi_1 \\leq \\Xi_r -_{t} 1} \\land \\sym{p.dec}{\\Xi_2 \\leq \\Xi_1 -_{s} 1} \\land \\sym{p.moved}{\\Theta' \\leq \\Theta - 1} \\Rightarrow \\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.send}{\\mathsf{send}}\\,o\\,w} \\Xi_2 \\uplus s{:}\\,\\Theta' \\uplus \\{o \\mapsto t{:}\\,{x^{+}}^{m,m,u},\\ \\overline{o} \\mapsto s{:}\\,{y^{+}}^{m',m',u'}\\}} \\\\\n\\sym{p.self}{\\Xi = \\Xi_r \\uplus \\{o \\mapsto t{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto s{:}\\,y^{a',m',u'}\\} \\land \\Xi_1 \\leq \\Xi_r -_{t} 1 \\land \\Xi_2 \\leq \\Xi_1 -_{s} 1 \\Rightarrow \\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.close}{\\mathsf{close}}\\,o} \\Xi_2 \\land {}} \\\\\n\\quad \\sym{p.self}{\\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.sel}{\\mathsf{select}}_i\\,o} \\Xi_2 \\uplus \\{o \\mapsto t{:}\\,{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}^{m,m,u},\\ \\overline{o} \\mapsto s{:}\\,{\\sym{pt.bra}{y\\cdot\\kappa_i}}^{m',m',u'}\\}} \\\\[1.5ex]\n\\sym{p.self}{\\Xi(o_1) = t{:}\\,x^{a_1,m_1,u_1} \\land \\Xi(o_2) = t{:}\\,\\eta_{\\overline{x}}^{a_2,m_2,u_2} \\land \\Xi(\\overline{o_1}) = s{:}\\,\\overline{x}^{a,m,u} \\land a_1 + m_2 > u_2 \\land a_2 + m_1 > u_1 \\land \\eta_{\\overline{x}} \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\eta'_{\\overline{x}}} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow \\Xi \\rightharpoonup_{t:\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2} (\\Xi \\setminus \\{o_1, \\overline{o_1}, o_2\\}) \\uplus \\{o_2 \\mapsto s{:}\\,{\\eta'}^{a,m,u}_{\\overline{x}}\\}} \\qquad x \\lesssim x \\qquad S_x \\lesssim S'_x \\iff S \\lesssim S' \\\\\n\\sym{p.self}{\\{o_1, o_2\\} \\not\\subseteq \\mathrm{dom}\\,\\Xi \\land \\mathsf{chan}(o_2) \\in C \\Rightarrow \\Xi \\rightharpoonup_{t:\\mathsf{link}\\,o_1\\,o_2} \\Xi \\setminus \\{o_1, \\overline{o_1}, o_2, \\overline{o_2}\\}} \\\\\n\\sym{p.self}{o_1 \\notin \\mathrm{dom}\\,\\Xi \\land \\Xi(o_2) = s{:}\\,S_y^{a,m,u} \\land \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,S_y \\land S \\lesssim S' \\Rightarrow \\Xi \\rightharpoonup_{t:\\mathsf{link}\\,o_1\\,o_2} \\Xi[o_2 \\mapsto s'{:}\\,{S'}^{a',m',u'}_y]}\n\\end{array}",
-     "caption": "The update $\\Xi \\longrightarrow_{\\tau} \\Xi'$ gives the [[p-held|held ends]] after an internal step $\\tau$ from $P = (C, E)$ to $P' = (C', E')$. It is the update $\\Xi \\rightharpoonup_{\\tau} \\Xi_0$ of the step followed by a ghost step over the restricted channels $C'$, and a link takes no ghost step. The ghost step acquires released channels again, both ends together, and then releases channels, both ends together. P-Held at the result puts the acquired ends at dual points with credits within finite tickets and tickets within both bounds. A $\\beta$ step changes nothing. A force lowers the credit of each live end of its thread by at least one. A spawn gives ends of $t$ to the child $s$, and a creation gives both ends of the new channel to $t$ without protocols. P-Held bounds their tickets unless the ghost step releases the channel. A message from $t$ to $s$ lowers the credits of both threads, moves the held sent ends to $s$ at a lower credit and puts the two acted ends back at their tickets. A link of an end $o_1$ of a restricted channel with $o_2$ renames $\\overline{o_1}$ to $o_2$ when both are held. Otherwise the link releases the restricted channels among those of $o_1$ and $o_2$, and when $o_2$ is an interface end, it is idle and the link acquires it again.",
+     "formula": "\\begin{array}{l}\n\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi' \\iff \\exists \\Xi_0.\\ \\Xi \\mathrel{\\sym{p.self}{\\rightharpoonup_{\\tau}}} \\Xi_0 \\land \\sym{p.ghost}{\\mathsf{ghost}^{K}(\\Xi_0, \\Xi')}} \\\\\n(\\tau = t{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow K = \\varnothing) \\land (\\tau \\neq t{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow K = C') \\\\\n\\sym{p.ghost}{\\mathsf{ghost}^{K}(\\Xi_0, \\Xi') \\iff \\exists \\Xi_a, R.\\ \\mathsf{acq}^{K}(\\Xi_0, \\Xi_a) \\land R \\subseteq K \\land \\Xi' = \\Xi_a \\setminus \\{o \\mid \\mathsf{chan}(o) \\in R\\}} \\\\\n\\sym{p.ghost}{\\mathsf{acq}^{K}(\\Xi_0, \\Xi_a) \\iff \\Xi_0 \\subseteq \\Xi_a \\land \\forall o \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0.\\ \\mathsf{chan}(o) \\in K \\land \\overline{o} \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0} \\\\[1.5ex]\n\\sym{p.self}{\\Xi \\rightharpoonup_{t:\\beta} \\Xi} \\qquad \\sym{p.self}{\\Xi \\rightharpoonup_{t:\\sym{lbl.force}{\\mathsf{force}}} \\Xi_0 \\iff \\sym{p.dec}{\\Xi_0 \\leq \\Xi -_{t} 1}} \\qquad \\sym{p.self}{\\Xi \\uplus \\sym{p.give}{t{:}\\,\\Theta} \\rightharpoonup_{t:\\sym{lbl.spawn}{\\mathsf{spawn}}\\,s} \\Xi \\uplus \\sym{p.give}{s{:}\\,\\Theta}} \\\\\n\\sym{p.self}{\\Xi \\rightharpoonup_{t:\\sym{lbl.new}{\\mathsf{new}}\\,c} \\Xi \\uplus t{:}\\,\\{c^{+} : \\pi^{m_1,m_1,u_1},\\ c^{-} : \\overline{\\pi}^{m_2,m_2,u_2}\\}} \\\\[1.5ex]\n\\sym{p.self}{\\Xi = \\Xi_r \\uplus t{:}\\,\\Theta \\uplus \\{o \\mapsto t{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto s{:}\\,y^{a',m',u'}\\} \\land \\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(w) \\cap \\mathrm{dom}\\,\\Xi \\land (\\forall o' \\in \\mathsf{fends}(w) \\setminus \\mathrm{dom}\\,\\Xi.\\ \\sym{end.ech}{\\mathsf{chan}}(o') \\in C) \\land {}} \\\\\n\\quad \\sym{p.self}{\\sym{p.dec}{\\Xi_1 \\leq \\Xi_r -_{t} 1} \\land \\sym{p.dec}{\\Xi_2 \\leq \\Xi_1 -_{s} 1} \\land \\sym{p.moved}{\\Theta' \\leq \\Theta - 1} \\Rightarrow \\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.send}{\\mathsf{send}}\\,o\\,w} \\Xi_2 \\uplus s{:}\\,\\Theta' \\uplus \\{o \\mapsto t{:}\\,{x^{+}}^{m,m,u},\\ \\overline{o} \\mapsto s{:}\\,{y^{+}}^{m',m',u'}\\}} \\\\\n\\sym{p.self}{\\Xi = \\Xi_r \\uplus \\{o \\mapsto t{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto s{:}\\,y^{a',m',u'}\\} \\land \\Xi_1 \\leq \\Xi_r -_{t} 1 \\land \\Xi_2 \\leq \\Xi_1 -_{s} 1 \\Rightarrow \\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.close}{\\mathsf{close}}\\,o} \\Xi_2 \\land {}} \\\\\n\\quad \\sym{p.self}{\\Xi \\rightharpoonup_{t \\to s:\\sym{lbl.sel}{\\mathsf{select}}_i\\,o} \\Xi_2 \\uplus \\{o \\mapsto t{:}\\,{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}^{m,m,u},\\ \\overline{o} \\mapsto s{:}\\,{\\sym{pt.bra}{y\\cdot\\kappa_i}}^{m',m',u'}\\}} \\\\[1.5ex]\n\\sym{p.self}{\\Xi(o_1) = t{:}\\,x^{a_1,m_1,u_1} \\land \\Xi(o_2) = t{:}\\,\\eta_{\\overline{x}}^{a_2,m_2,u_2} \\land \\Xi(\\overline{o_1}) = s{:}\\,\\overline{x}^{a,m,u} \\land a_1 + m_2 > u_2 \\land a_2 + m_1 > u_1 \\land \\eta_{\\overline{x}} \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\eta'_{\\overline{x}}} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow \\Xi \\rightharpoonup_{t:\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2} (\\Xi \\setminus \\{o_1, \\overline{o_1}, o_2\\}) \\uplus \\{o_2 \\mapsto s{:}\\,{\\eta'}^{a,m,u}_{\\overline{x}}\\}} \\qquad x \\lesssim x \\qquad S_x \\lesssim S'_x \\iff S \\lesssim S' \\\\\n\\sym{p.self}{\\{o_1, o_2\\} \\not\\subseteq \\mathrm{dom}\\,\\Xi \\land (\\mathsf{chan}(o_2) \\in C \\Rightarrow \\Xi' = \\Xi \\setminus \\{o_1, \\overline{o_1}, o_2, \\overline{o_2}\\}) \\land {}} \\\\\n\\quad \\sym{p.self}{(\\mathsf{chan}(o_2) \\notin C \\Rightarrow \\Xi(o_2) = s{:}\\,S_y^{a,m,u} \\land \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,S_y \\land S \\lesssim S' \\land \\Xi' = \\Xi[o_2 \\mapsto s'{:}\\,{S'}^{a',m',u'}_y]) \\Rightarrow \\Xi \\rightharpoonup_{t:\\mathsf{link}\\,o_1\\,o_2} \\Xi'}\n\\end{array}",
+     "caption": "The update $\\Xi \\longrightarrow_{\\tau} \\Xi'$ gives the [[p-held|held ends]] after an internal step $\\tau$ from $P = (C, E)$ to $P' = (C', E')$. It is the update $\\Xi \\rightharpoonup_{\\tau} \\Xi_0$ of the step followed by a ghost step over the restricted channels $C'$, and a link takes no ghost step. The ghost step acquires released channels again, both ends together, and then releases channels, both ends together. P-Held at the result puts the acquired ends at dual points with credits within finite tickets and tickets within both bounds. A $\\beta$ step changes nothing. A force lowers the credit of each live end of its thread by at least one. A spawn gives ends of $t$ to the child $s$, and a creation gives both ends of the new channel to $t$ without protocols. P-Held bounds their tickets unless the ghost step releases the channel. A message from $t$ to $s$ lowers the credits of both threads, moves the held sent ends to $s$ at a lower credit and puts the two acted ends back at their tickets. A link of an end $o_1$ of a restricted channel with $o_2$ renames $\\overline{o_1}$ to $o_2$ when both are held. Otherwise the link releases the channels of $o_1$ and $o_2$ when $o_2$ is an end of a restricted channel, and an interface end $o_2$ is idle and the link acquires it again.",
      "why": "Q-Tau names the held ends of the successor of an internal step through this update. Each action lowers the credit of the live ends of its thread, and a message lowers that of the moved ends. A link of two held ends gives the dual of a removed end a dual end with fewer tickets. A channel that a thread waits on stays held, because the waiting thread holds its end, and the ghost step never acquires a channel it releases in the same step. So the credit of the awaited dual end only falls.",
      "modes": [
       "lf"
@@ -2963,7 +2962,7 @@
       {
        "kind": "notation",
        "part": "\\rightharpoonup_{\\tau}",
-       "reason": "`hstep` lowers $\\Xi$ with the acted ends exempt, `hlow i X`, and the map lowers $\\Xi$ without them, which `hlow_minus` and `hlow_minus_back` prove the same. A spawn in `hstep` reads a set `M` of ends held by $t$ (`hown`), written $\\Xi \\uplus t{:}\\,\\Theta$. A link is `hlink`, which renames by `kmapr` with `csub` and sets the protocol of the renamed entry by `hsty1`. Its second case releases the restricted channels of $o_1$ and $o_2$ whenever one of the two ends is released, and it equals the three releasing cases of `hlink4` under the both-or-neither condition of P-Held (`hlink_iff4`). `hacq` and `hghost` keep the mode argument `N` as an unused parameter. The bounds the update leaves to P-Held at the result are proved there (`hghost_full`, `hnew_tsum`, `hopen_cap`). The moved entries of a message are `hmove`. The ghost step is `hacq` followed by `hrel`.",
+       "reason": "`hstep` lowers $\\Xi$ with the acted ends exempt, `hlow i X`, and the map lowers $\\Xi$ without them, which `hlow_minus` and `hlow_minus_back` prove the same. A spawn in `hstep` reads a set `M` of ends held by $t$ (`hown`), written $\\Xi \\uplus t{:}\\,\\Theta$. A link is `hlink`, which renames by `kmapr` with `csub` and sets the protocol of the renamed entry by `hsty1`. Its second case, for a released $o_1$ or $o_2$, releases both channels when $o_2$ is restricted and acquires an idle interface end $o_2$ again. It equals the three releasing cases of `hlink4` under the both-or-neither condition of P-Held (`hlink_iff4`). The bounds the update leaves to P-Held at the result are proved there (`hghost_full`, `hnew_tsum`, `hopen_cap`). The moved entries of a message are `hmove`. The ghost step is `hacq` followed by `hrel`.",
        "names": [
         "hstep",
         "hlow",
@@ -3186,7 +3185,7 @@
      "id": "th-conserv",
      "title": "Conservativity and embedding",
      "formula":"\\begin{array}{l}\\inmode{lf}{\\sym{th.conservative}{\\begin{array}{l}(\\exists \\varepsilon.\\ \\Gamma;\\sym{th.df}{\\Delta_{df}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W\\inmode{lf}{,\\infty}} e : T_{df}\\ !\\ \\varepsilon) \\\\ \\quad\\iff\\ \\Gamma ; \\Delta_{df} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T_{df}\\end{array}}} \\\\[1.5ex] \\inmode{lf}{\\sym{th.embed}{\\begin{array}{l}\\Gamma ; \\Delta \\vdash^{F}_{W,N} e : T\\ !\\ c \\land \\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta \\\\ \\quad\\Longrightarrow\\ \\Gamma ; \\ulcorner \\Delta \\urcorner_N \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : \\ulcorner T \\urcorner_N\\ !\\ c \\\\[1ex] \\Sigma \\vdash^{N}_{W} P : T \\ \\Longrightarrow\\ \\ulcorner \\Sigma \\urcorner_N \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W} P : \\ulcorner T \\urcorner_N\\end{array}}}\\end{array}",
-     "caption": "The annotated judgment in the deadlock-free mode, written $\\vdash_{W,\\infty}$, with the annotations of [[ty-ann]] at $\\infty$, types the same terms as deadlock-free typing. Erasing the annotations of a lock-free typing gives a deadlock-free typing. $\\vdash_{W,N}$ and $\\vdash^{N}_{W}$ are term and process typing at one bound $N \\in \\mathbb{N}$ for all channels, whose rules read tickets and no bound. There E-New asks $m_1 + m_2 \\leq N$, and E-Link asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$. P-Term asks at most $N$ tickets of each interface end and of the two ends of each restricted channel together. P-Connect asks at most $N$ tickets of the two ends of each cut channel together. $\\ulcorner \\cdot \\urcorner_N$ sets each bound to $N$, in types, in the payloads of session types, in contexts and in interfaces. A derivation at one bound over contractive session types maps rule by rule to a derivation with bounds. E-Box types its body at fresh session variables and instantiates them, which needs the contractive contexts.",
+     "caption": "The annotated judgment in the deadlock-free mode, written $\\vdash_{W,\\infty}$, with the annotations of [[ty-ann]] at $\\infty$, types the same terms as deadlock-free typing. Erasing the annotations of a lock-free typing gives a deadlock-free typing. $\\vdash_{W,N}$ and $\\vdash^{N}_{W}$ are term and process typing at one bound $N \\in \\mathbb{N}$ shared by the channels, whose rules read tickets and no bound. There E-New asks $m_1 + m_2 \\leq N$, and E-Link asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$. P-Term asks at most $N$ tickets of each interface end and of the two ends of each restricted channel together. P-Connect asks at most $N$ tickets of the two ends of each cut channel together. $\\ulcorner \\cdot \\urcorner_N$ sets each bound to $N$, in types, in the payloads of session types, in contexts and in interfaces. A derivation at one bound over contractive session types maps rule by rule to a derivation with bounds. E-Box types its body at fresh session variables and instantiates them, which needs the contractive contexts.",
      "why": "Lock-free typing therefore rejects no deadlock-free program, and typing with a bound per end rejects no program that typing at one bound accepts.",
      "modes": [
       "lf"
@@ -3249,7 +3248,7 @@
   {
    "id": "algorithmic",
    "title": "Algorithmic typing",
-   "intro": "The algorithmic system types annotated terms by two syntax-directed judgments, synthesis and checking. It is sound and complete for the declarative judgment of [[t-judgment]] and decidable relative to oracles for the order facts and for session types.\\inmode{lf}{ Costs and credits are literals of the annotations or computed from them. The tickets and bounds of $\\mathsf{new}$ carry no annotation, and the algorithm tries the finitely many candidates up to a number $n$.}",
+   "intro": "The algorithmic system types annotated terms by two syntax-directed judgments, synthesis and checking. It is sound and complete for the declarative judgment of [[t-judgment]] and decidable relative to oracles for the order facts and for session types.\\inmode{lf}{ Each cost and credit is a literal of an annotation or a number the algorithm computes. A $\\mathsf{new}$ has no annotation for its tickets and bounds, and the algorithm tries the finitely many candidates up to a number $n$.}",
    "blocks": [
     {
      "id": "alg-annot",
@@ -3285,7 +3284,7 @@
       },
       {
        "kind": "notation",
-       "reason": "The Rocq has two layers. The terms `aexpr` of the rules carry the tickets of `ANew` and `ANewF` and both lists of `AForce`. The surface terms `sexpr` that the map shows leave them out (`INew C S None`, `IForce None t`), and `elabs N u` lists the terms `aexpr` a surface term stands for. At the mode argument `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way.",
+       "reason": "The Rocq has two layers. The terms `aexpr` of the rules hold the tickets of `ANew` and `ANewF` and both lists of `AForce`. The surface terms `sexpr` that the map shows leave them out (`INew C S None`, `IForce None t`), and `elabs N u` lists the terms `aexpr` a surface term stands for. At the enumeration bound `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way.",
        "names": [
         "sexpr",
         "elabs",
@@ -3562,7 +3561,7 @@
      "id": "alg-thms",
      "title": "Soundness, completeness and decidability",
      "formula": "\\begin{array}{l}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} |t| : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]\\sym{ctx.contr}{\\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t.\\ |t| = e \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]\\sym{alg.dec}{\\mathsf{alg}(t)(\\Gamma, \\Delta, F) = (T\\inmode{lf}{, \\varepsilon}) \\iff \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}} \\\\[1ex]\\sym{ctx.contr}{\\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta} \\implies \\bigl(\\inmodeplain{df}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T}\\inmode{lf}{(\\exists t.\\ |t| = e \\land \\sym{alg.cand}{\\mathsf{cand}_n(t)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\ \\sym{tj.eff}{!}\\ \\varepsilon)} \\iff \\exists u.\\ |u| = e \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} u \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\bigr)\\end{array}",
-     "caption": "Soundness. A synthesized type is a declarative type of the erasure, at the same contexts\\inmode{lf}{ and cost}. Completeness. Over a contractive context a declarative derivation for $e$ gives an annotation of $e$ that synthesizes the same type\\inmode{lf}{ and cost}. Decidability. The function $\\mathsf{alg}$ computes synthesis and checking by recursion on $t$ and returns exactly the derivable results, so each judgment is decidable relative to the [[alg-oracles|oracles]] and has at most one result. The three theorems hold in both modes. Surface terms. Over the terms $u$ of [[alg-annot]], whose $\\mathsf{new}$ carries no tickets, the agreement of the last line holds with no ticket annotation, and a surface term has finitely many typings, which the algorithm enumerates.\\inmode{lf}{ Surface synthesis tries the candidates up to a number $n$, finite tickets at most $n$ and bounds at most $n$ or $\\infty$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and $\\mathsf{cand}_n(t)$ says that each $\\mathsf{new}$ of $t$ takes candidates. The candidates hold each pair of tickets with $m_1 + m_2 \\leq n$ at both bounds $n$, the tickets of typing at one bound $n$ of [[th-conserv]].} In the deadlock-free mode the annotations of a derivation carry no number.",
+     "caption": "Soundness. A synthesized type is a declarative type of the erasure, at the same contexts\\inmode{lf}{ and cost}. Completeness. Over a contractive context a declarative derivation for $e$ gives an annotation of $e$ that synthesizes the same type\\inmode{lf}{ and cost}. Decidability. The function $\\mathsf{alg}$ computes synthesis and checking by recursion on $t$ and returns exactly the derivable results, so each judgment is decidable relative to the [[alg-oracles|oracles]] and has at most one result. The three theorems hold in both modes. Surface terms. Over the terms $u$ of [[alg-annot]], whose $\\mathsf{new}$ names no tickets, the agreement of the last line holds with no ticket annotation, and a surface term has finitely many typings, which the algorithm enumerates.\\inmode{lf}{ Surface synthesis tries the candidates up to a number $n$, finite tickets at most $n$ and bounds at most $n$ or $\\infty$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and $\\mathsf{cand}_n(t)$ says that each $\\mathsf{new}$ of $t$ takes candidates. The candidates hold each pair of tickets with $m_1 + m_2 \\leq n$ at both bounds $n$, the tickets of typing at one bound $n$ of [[th-conserv]].} In the deadlock-free mode no annotation of a derivation names a number.",
      "why": "Together they make the algorithmic system an implementation of the declarative one for annotated programs. A program typed by P-Term starts from contractive ends and no variables, so completeness covers the programs that P-Term types.",
      "source": [
       {
@@ -3624,7 +3623,7 @@
        "modes": [
         "lf"
        ],
-       "reason": "The Rocq takes the number $n$ of the candidates from the mode argument `Some n` of `typed`, which no rule of typing reads. $\\mathsf{cand}_n(t)$ is `tk_in (Some n) t`, and `tk_cands_at` shows that the candidates hold the tickets of typing at one bound $n$.",
+       "reason": "The Rocq surface synthesis `ssyn` takes the number $n$ of the candidates as its argument `Some n`, and the annotated side synthesizes in the lock-free mode `Some tt`. $\\mathsf{cand}_n(t)$ is `tk_in (Some n) t`, and `tk_cands_at` shows that the candidates hold the tickets of typing at one bound $n$.",
        "names": [
         "tk_in",
         "tk_cands",
@@ -7942,7 +7941,7 @@
   "w.lfworld": {
    "title": "$\\mathsf{ranked}$ for a world of typing",
    "meaning": "$\\mathsf{ranked}\\,W$ when $W$ is well formed and its order has a rank function $\\varrho$ into the ordinals, $\\varrho(x) < \\varrho(y)$ whenever $x \\prec_W y$. So no infinite chain $\\cdots \\prec x_2 \\prec x_1 \\prec x_0$ exists.",
-   "why": "A world of typing has a ranked extension exactly when its order has ranks, and these ranks give the extension. Process typing at a finite bound asks a ranked world.",
+   "why": "A world of typing has a ranked extension exactly when its order has ranks, and these ranks give the extension. Process typing in the lock-free mode asks a ranked world.",
    "breaks": "A world whose order holds an infinite descending chain has no ranks, and lock-free adequacy would have no measure.",
    "example": "$W$ with no facts is ranked.",
    "signature": "\\mathsf{ranked} : \\sym{type.World}{\\mathsf{World}} \\to \\mathsf{Prop}",
@@ -8562,7 +8561,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$ names `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`, the part that `new_ok` adds at a finite bound. $\\mathsf{tree}(\\iota)$ stands for the points that `in_tree0` describes, and $\\mathsf{Point}_{\\Gamma}$ for the points of the context that `ctx_pt` gives.",
+     "reason": "$\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$ names `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`, the part that `new_ok` adds in the lock-free mode. $\\mathsf{tree}(\\iota)$ stands for the points that `in_tree0` describes, and $\\mathsf{Point}_{\\Gamma}$ for the points of the context that `ctx_pt` gives.",
      "names": [
       "new_ok",
       "gen_new_rel",
@@ -8885,7 +8884,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "\\`wt\\` relates the pending thread to the thread holding $\\overline{o}$, and \\`hcr\\` reads the credit of $\\overline{o}$ from the held ends of the run.",
+     "reason": "`wt` relates the pending thread to the thread holding $\\overline{o}$, and `hcr` reads the credit of $\\overline{o}$ from the held ends of the run.",
      "names": [
       "wt",
       "hcr",
@@ -9737,7 +9736,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "`sub_sess` asks `ssub s s'` alone. The map shows $S \\approx S'$ and, at a finite bound, $S \\lesssim S'$, which implies it (`ssub_df`), and at annotations $\\infty$ the two agree (`sequiv_ssub`).",
+     "reason": "`sub_sess` asks `ssub s s'` alone. The map shows $S \\approx S'$ and, in the lock-free mode, $S \\lesssim S'$, which implies it (`ssub_df`), and at annotations $\\infty$ the two agree (`sequiv_ssub`).",
      "names": [
       "sub_sess",
       "ssub_df",
@@ -11470,7 +11469,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The rule asks `wok N (W1 ⊔ W2)` only. The join of the two component worlds is well formed by `ptyped_wf`, so the well-formedness folded into $\\mathsf{ok}$ asks nothing more.",
+     "reason": "The rule asks `wok μ (W1 ⊔ W2)` only. The join of the two component worlds is well formed by `ptyped_wf`, so the well-formedness folded into $\\mathsf{ok}$ asks nothing more.",
      "names": [
       "p_connect",
       "ptyped_wf"
@@ -11480,7 +11479,7 @@
   },
   "P-Term.wf": {
    "title": "$\\mathsf{ok}\\,W$",
-   "meaning": "The world of a single thread meets $\\mathsf{ok}$ of [[w-wf]], consistent\\inmode{lf}{ and ranked at a finite bound}, well-formedness included.",
+   "meaning": "The world of a single thread meets $\\mathsf{ok}$ of [[w-wf]], consistent\\inmode{lf}{ and ranked in the lock-free mode}, well-formedness included.",
    "why": "The world of each process derivation then has an extension of the right kind.",
    "breaks": "Without it P-Connect would have to check the whole join, and a thread world with a cycle would make the semantic judgment vacuous.",
    "example": "The empty world.",
@@ -11503,7 +11502,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "`p_term` asks `sworld_wf W ∧ wok N W`. The map folds `sworld_wf` into $\\mathsf{cons}$\\inmode{lf}{ and $\\mathsf{ranked}$} and shows `wok N W` as $\\mathsf{ok}\\,W$.",
+     "reason": "`p_term` asks `sworld_wf W ∧ wok μ W`. The map folds `sworld_wf` into $\\mathsf{cons}$\\inmode{lf}{ and $\\mathsf{ranked}$} and shows `wok μ W` as $\\mathsf{ok}\\,W$.",
      "names": [
       "p_term"
      ]
@@ -14453,36 +14452,6 @@
     }
    ]
   },
-  "P.clauses": {
-   "title": "$\\mathsf{clauses}_{W'}(\\Sigma, P)$",
-   "meaning": "The stop, ready and step clauses of $P$ at the interface $\\Sigma$ in the world $W'$.",
-   "why": "$P$ asks them in each larger world, and a term asks the same three of itself.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "A finished process $(\\varnothing, \\{v\\})$ meets them when $v \\in V$.",
-   "signature": "\\mathsf{clauses}_{W'} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
-   "args": [
-    {
-     "name": "W'",
-     "meaning": "the later world"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface"
-    },
-    {
-     "name": "P",
-     "meaning": "the process"
-    }
-   ],
-   "source": [
-    {
-     "file": "relation/Relation.v",
-     "names": [
-      "Pclauses"
-     ]
-    }
-   ]
-  },
   "P-Stop": {
    "title": "P-Stop",
    "meaning": "$\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists t.\\ E(t) \\in V\\llbracket\\Xi \\vdash T\\rrbracket \\land \\forall t' \\neq t.\\ E(t') = \\ast$.",
@@ -15290,7 +15259,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "\\`lf_sems\\` reads \\`lf_semx\\` at each ranked Rocq world that models $W$. The held ends of \\`lf_semx\\` have the interface \\`tkmenv (tenv_ofk η Σ)\\` at the tickets and bounds of \\`η\\`, which the map writes $\\Sigma^{\\top}$.",
+     "reason": "`lf_sems` reads `lf_semx` at each ranked Rocq world that models $W$. The held ends of `lf_semx` have the interface `tkmenv (tenv_ofk η Σ)` at the tickets and bounds of `η`, which the map writes $\\Sigma^{\\top}$.",
      "names": [
       "lf_sems",
       "lf_semx",
@@ -15327,28 +15296,6 @@
      "file": "relation/ExProp.v",
      "names": [
       "exist_prop"
-     ]
-    }
-   ]
-  },
-  "sr.thunk": {
-   "title": "$\\mathsf{thunk}(e)$",
-   "meaning": "$\\mathsf{thunk}(e) = \\lambda\\_.\\,e[!e]$.",
-   "why": "Forcing $!e$ steps to $e[!e]$, which the thunk delays by one $\\lambda$.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$\\mathsf{thunk}(\\mathsf{force}\\,f) = \\lambda\\_.\\,\\mathsf{force}\\,(!\\mathsf{force}\\,f)$.",
-   "signature": "\\mathsf{thunk} : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.Val}{\\mathsf{Val}}",
-   "args": [
-    {
-     "name": "e",
-     "meaning": "the body of a box"
-    }
-   ],
-   "source": [
-    {
-     "file": "relation/Relation.v",
-     "names": [
-      "thunk"
      ]
     }
    ]
@@ -15980,7 +15927,7 @@
   },
   "th.embed": {
    "title": "Embedding of typing at one bound",
-   "meaning": "A derivation at one bound $N \\in \\mathbb{N}$ for all channels, over contractive session types, gives a derivation with each bound at $N$. A process derivation at one bound gives a process derivation over the interface with each bound at $N$.",
+   "meaning": "A derivation at one bound $N \\in \\mathbb{N}$ shared by the channels, over contractive session types, gives a derivation with each bound at $N$. A process derivation at one bound gives a process derivation over the interface with each bound at $N$.",
    "why": "At the bound $N$ the premises of E-New, E-Link, P-Term and P-Connect read the same numbers, $m_1 + m_2 \\leq \\min(N, N)$ for $m_1 + m_2 \\leq N$ and $a_1 + m_2 > N$ for itself. So typing with a bound per end accepts each program that typing at one bound accepts.",
    "breaks": "Nothing. It is a theorem.",
    "example": "The [[ex-link|link]] at each $N \\geq 1$.",
@@ -15988,7 +15935,7 @@
    "args": [
     {
      "name": "N",
-     "meaning": "the one bound of all channels in the source derivation"
+     "meaning": "the one bound of the channels in the source derivation"
     },
     {
      "name": "\\ulcorner \\cdot \\urcorner_N",
@@ -16298,50 +16245,6 @@
     "FC"
    ]
   },
-  "th.live-fundamental-ranked": {
-   "title": "Fundamental theorem for lock-free typing",
-   "meaning": "A derivation in the lock-free mode gives the semantic judgment at $\\kappa_L$ at erased environments and type, at each consistent extension $W'$ of $W$ of either kind.",
-   "why": "The lock-free process relation reads each thread at a ranked world. In the lock-free mode the creations meet $\\mathsf{gen\\_new}$, which finds ranks for the new tree.",
-   "breaks": "Nothing. It is a theorem.",
-   "example": "Each thread of a lock-free example.",
-   "signature": "\\mathsf{world\\_wf}\\,W \\land \\varnothing ; \\Delta \\vdash^{F}_{W} t : T\\ !\\ c \\land W \\sqsubseteq W' \\land \\mathsf{cons}\\,W' \\Rightarrow \\Delta_{df} \\mathrel{\\vDash[\\kappa_L]}^{F}_{W'} t : T_{df}",
-   "args": [
-    {
-     "name": "W",
-     "meaning": "a world"
-    },
-    {
-     "name": "W'",
-     "meaning": "a consistent world"
-    },
-    {
-     "name": "\\Delta",
-     "meaning": "the linear context of ends and variables"
-    },
-    {
-     "name": "F",
-     "meaning": "the future"
-    }
-   ],
-   "source": [
-    {
-     "file": "static/Fundamental.v",
-     "names": [
-      "live_fundamental_ranked",
-      "wfit"
-     ]
-    },
-    {
-     "file": "compat/Redex.v",
-     "names": [
-      "Erel_new_any"
-     ]
-    }
-   ],
-   "assumes": [
-    "EM"
-   ]
-  },
   "th.sem-p-connect-sw": {
    "title": "Semantic P-Connect at the worlds of typing",
    "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\vDash_{W_1} P_1 : T$ and $\\Sigma_2 \\cup \\Sigma_D \\vDash_{W_2} P_2 : \\ast$, then the composite is in the semantic judgment at $W_1 \\sqcup W_2$.",
@@ -16550,7 +16453,7 @@
   "E-Force.one": {
    "title": "The force costs $1$",
    "meaning": "E-Force has effect $\\varepsilon_0 \\cdot 1 \\cdot \\varepsilon$, the effect of $e$, one unit for the force and the effect of the body.",
-   "why": "The unit accounts for the counter decrement of [[e-obl|F-Force]]. The rule that holds an end across the force lowers the credit of the end by the effect. So a loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ has effect $\\infty$ and fails the check $c \\leq a$ at a finite bound.",
+   "why": "The unit accounts for the counter decrement of [[e-obl|F-Force]]. The rule that holds an end across the force lowers the credit of the end by the effect. So a loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ has effect $\\infty$ and fails the check $c \\leq a$ at a finite credit.",
    "breaks": "Without it a loop could hold an end with $S \\not\\doteq \\mathsf{Skip}$ forever, and the thread holding its dual end would wait without bound.",
    "example": "$(\\mathsf{force}\\,f)\\,\\langle a, b\\rangle$ lowers the credits of $\\langle a, b\\rangle$ by one before the call.",
    "signature": "\\varepsilon_0 \\cdot 1 \\cdot \\varepsilon",
@@ -16952,11 +16855,6 @@
    "meaning": "The points at which ends act.",
    "def": "syn-points"
   },
-  "type.Pt": {
-   "title": "$\\mathsf{Pt}$",
-   "meaning": "The points at which ends act.",
-   "def": "syn-points"
-  },
   "type.PVar": {
    "title": "$\\mathsf{PVar}$",
    "meaning": "The point variables.",
@@ -17035,7 +16933,7 @@
   "new.wf": {
    "title": "$\\mathsf{wf}$ of a relation",
    "meaning": "$\\mathsf{wf}(R)$ when the relation $R$ has no infinite descending chain $\\cdots \\mathrel{R} x_2 \\mathrel{R} x_1 \\mathrel{R} x_0$.",
-   "why": "E-New at a finite bound asks it of the order $\\prec^{\\iota}_{C}$ on the new tree, so that ranks for the tree exist.",
+   "why": "E-New in the lock-free mode asks it of the order $\\prec^{\\iota}_{C}$ on the new tree, so that ranks for the tree exist.",
    "breaks": "Nothing. It is a definition.",
    "example": "The program order on a finite tree is well-founded.",
    "signature": "\\mathsf{wf} : (\\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Point}{\\mathsf{Point}} \\to \\mathsf{Prop}) \\to \\mathsf{Prop}",
@@ -17863,7 +17761,7 @@
      ]
     }
    ],
-   "signature": "\\Xi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\inmode{lf}{\\mathbb{N} \\times (}\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}\\inmode{lf}{ + \\sym{type.Point}{\\mathsf{Point}}) \\times \\mathbb{N} \\times \\mathbb{N}}",
+   "signature": "\\Xi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\inmode{lf}{\\mathbb{N} \\times (}\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}\\inmode{lf}{ + \\sym{type.Point}{\\mathsf{Point}}) \\times (\\mathbb{N} \\cup \\{\\infty\\})^{3}}",
    "args": [
     {
      "name": "t",
@@ -17874,7 +17772,7 @@
     },
     {
      "name": "S_x\\inmode{lf}{^{a,m,u}}",
-     "meaning": "the end type\\inmode{lf}{ with its credit and tickets}"
+     "meaning": "the end type\\inmode{lf}{ with its credit, tickets and bound}"
     }
    ],
    "deviations": [
@@ -17893,7 +17791,7 @@
   },
   "p.held": {
    "title": "$\\mathsf{held}(P, \\Xi)$",
-   "meaning": "The condition P-Held of the held ends of $P$, the fields of \\`hok\\`.",
+   "meaning": "The condition P-Held of the held ends of $P$, the fields of `hok`.",
    "why": "Lock-free adequacy reads from it that the dual end of an awaited end is held, that the thread holding it can step and that its pending action fits the waiting one.",
    "source": [
     {
@@ -17916,7 +17814,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{held}$ is \\`hok\\`, whose fields are \\`hk_thread\\` to \\`hk_busy\\`.",
+     "reason": "$\\mathsf{held}$ is `hok`, whose fields are `hk_thread` to `hk_busy`.",
      "names": [
       "hok",
       "hk_thread",
@@ -17949,7 +17847,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{held})$ labels the third clause of \\`MPclauses\\`.",
+     "reason": "$(\\mathsf{held})$ labels the third clause of `MPclauses`.",
      "names": [
       "MPclauses"
      ]
@@ -17958,7 +17856,7 @@
   },
   "p.hready": {
    "title": "$\\mathsf{ready}^{\\Xi}_W(P)$",
-   "meaning": "The thread readiness. Each thread with a session step on $o$ and no link step has the point of $o$ below the dual point of each other end it holds with an action left.",
+   "meaning": "The thread readiness. Each thread with a session step on $o$ and no link step has the point of $o$ below the dual point of each other live end it holds.",
    "why": "It is the readiness of a term for each thread of the process, read over the held ends, and it makes the chain of waits in lock-free adequacy descend in the world.",
    "source": [
     {
@@ -18095,7 +17993,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{ends}(\\ell)$ is \\`sends\\`.",
+     "reason": "$\\mathsf{ends}(\\ell)$ is `sends`.",
      "names": [
       "sends"
      ]
@@ -18165,7 +18063,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{ok}$ is `wok N` at the mode argument `N`, which is `sacyc` at `None` and `swf` at `Some _`. The map writes it as $\\mathsf{cons}$ with, in the lock-free mode, $\\mathsf{ranked}$, equal by `swf_sacyc`.",
+     "reason": "$\\mathsf{ok}$ is `wok μ` at the mode `μ`, which is `sacyc` at `None` and `swf` at `Some tt`. The map writes it as $\\mathsf{cons}$ with, in the lock-free mode, $\\mathsf{ranked}$, equal by `swf_sacyc`.",
      "names": [
       "wok",
       "sacyc",
@@ -18249,7 +18147,7 @@
   },
   "p.ghost": {
    "title": "$\\mathsf{ghost}^{K}$",
-   "meaning": "The ghost step after an internal step other than a link. It first acquires released channels of $K$ again, both ends at once at dual points, each credit within finite tickets and the tickets of the two ends within both bounds. It then releases channels of $K$, both ends at once.",
+   "meaning": "The ghost step after an internal step other than a link. It first acquires released channels of $K$ again, both ends at once. P-Held at the result puts them at dual points, each credit within finite tickets and the tickets of the two ends within both bounds. It then releases channels of $K$, both ends at once.",
    "why": "A restricted channel whose ends no action needs can leave $\\Xi$, and a later step can bring it back at fresh credits. A channel is never released and acquired in one step, so a channel that a thread waits on keeps its credit.",
    "source": [
     {
@@ -18265,7 +18163,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{ghost}^{K}$ is `hghost N K`, $\\mathsf{acq}$ is `hacq` and the release is `hrel`.",
+     "reason": "$\\mathsf{ghost}^{K}$ is `hghost K`, $\\mathsf{acq}$ is `hacq` and the release is `hrel`.",
      "names": [
       "hghost",
       "hacq",
@@ -18553,7 +18451,7 @@
    "title": "Two threads closing one channel",
    "lead": "The smallest process built from two typed threads by [[p-typing|P-Term and P-Connect]].",
    "code": "cl c⁺ ∥ cl c⁻,   cl o = close o\n-- each thread by P-Term over its end\n-- the cut on c by P-Connect at exactly dual types",
-   "meaning": "Two threads each close one end of $c$. P-Term types each thread over its end, and P-Connect cuts $c$ at dual types in a world without facts. It is the smallest use of the two process rules, and [[th-sound|soundness]] makes the process deadlock free.\\inmode{lf}{ The same derivation types at each finite bound, and lock-free soundness makes the process lock free.}",
+   "meaning": "Two threads each close one end of $c$. P-Term types each thread over its end, and P-Connect cuts $c$ at dual types in a world without facts. It is the smallest use of the two process rules, and [[th-sound|soundness]] makes the process deadlock free.\\inmode{lf}{ The same derivation types in the lock-free mode, and lock-free soundness makes the process lock free.}",
    "source": [
     {
      "file": "examples/LFClose.v",
@@ -18644,7 +18542,7 @@
    "title": "The spawn forwarder",
    "lead": "A thread that receives closures and spawns them types in the lock-free judgment. A received closure owns the ends it mentions, by the exactness of the [[v-rel|value relation]].",
    "code": "fw o = let ⟨w, c⟩ = recv o in let ∗ = close c in spawn w\no : ?((∗ ⊸ ∗)^2).Close\ndead_thunk q = λ_. let ∗ = Ω in close q",
-   "meaning": "The forwarder receives a closure on $o$ and spawns the closure as a new thread. $\\mathsf{dead\\_thunk}\\,q$ mentions the end $q$ without owning it, so it is a value of the relation at no environment without $q$ and cannot arrive on $o$. Each closure the forwarder receives therefore owns its ends, and $\\mathsf{fw}$ is in the lock-free term relation at each bound.",
+   "meaning": "The forwarder receives a closure on $o$ and spawns the closure as a new thread. $\\mathsf{dead\\_thunk}\\,q$ mentions the end $q$ without owning it, so it is a value of the relation at no environment without $q$ and cannot arrive on $o$. Each closure the forwarder receives therefore owns its ends, and $\\mathsf{fw}$ is in the lock-free term relation.",
    "modes": [
     "lf"
    ],
@@ -18724,7 +18622,7 @@
     "df": {
      "ok": false,
      "part": "P-Connect",
-     "rocq": "sbv_rejected, for every world and every bound. E-Open asks cons, so the dead arm needs y ≺ x̄ from its own world, and the joined world has the cycle y ≺ x̄ ≺ y"
+     "rocq": "sbv_rejected, for every mode, annotation and world. E-Open asks cons, so the dead arm needs y ≺ x̄ from its own world, and the joined world has the cycle y ≺ x̄ ≺ y"
     },
     "sem": {
      "ok": true,
@@ -18790,7 +18688,7 @@
    "title": "Two threads on one received flag",
    "lead": "Two threads that branch on one flag sent by a third thread are deadlock free. Static typing rejects the process, because [[r-data|E-Case]] types both arms of each thread in one world. A proof that follows the reductions of the whole process in the [[p-rel|process relation]] shows deadlock freedom, and a proof that puts each thread into the [[e-rel|term relation]] on its own fails.",
    "code": "A = let ⟨z, f′⟩ = recv f in let ∗ = close f′ in\n    case z of inl w ⇒ let ∗ = w in let ∗ = close a in close b\n            | inr w ⇒ let ∗ = w in let ∗ = close b in close a\nB = A with f, a, b replaced by g, ā, b̄\nC = let ∗ = close (send ⟨inj₁ ∗, f̄⟩) in close (send ⟨inj₁ ∗, ḡ⟩)\n-- the process ({a, b, f, g}, {A, B, C}), a at x, b at y",
-   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world, so A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$. A derivation of the process types each thread in a world contained in its own world, with the two ends of each channel at dual points. That world then holds the cycle $x \\prec \\overline{y} \\prec x$, so no bound, annotation or world types the process. In the term relation the received flag is either value of $V$ at $\\ast \\oplus \\ast$, so each thread has to be in $E$ for both flags. With $\\mathsf{inl}$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inr}$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. One such thread alone fits in a consistent world, the pair does not. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly. This last argument has no Rocq proof.",
+   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world, so A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$. A derivation of the process types each thread in a world contained in its own world, with the two ends of each channel at dual points. That world then holds the cycle $x \\prec \\overline{y} \\prec x$, so no mode, annotation or world types the process. In the term relation the received flag is either value of $V$ at $\\ast \\oplus \\ast$, so each thread has to be in $E$ for both flags. With $\\mathsf{inl}$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inr}$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. One such thread alone fits in a consistent world, the pair does not. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly. This last argument has no Rocq proof.",
    "source": [
     {
      "file": "examples/FlagPair.v",
@@ -18807,7 +18705,7 @@
     "df": {
      "ok": false,
      "part": "P-Connect",
-     "rocq": "fp_static_rejected, for every world, bound and annotation. Each thread asks both orders of its two closes, and the world of the derivation has the cycle x ≺ ȳ ≺ x"
+     "rocq": "fp_static_rejected, for every mode, world and annotation. Each thread asks both orders of its two closes, and the world of the derivation has the cycle x ≺ ȳ ≺ x"
     },
     "sem": {
      "ok": true,
@@ -18848,7 +18746,7 @@
     "lf": {
      "ok": false,
      "part": "E-Case",
-     "rocq": "sp_rejected, for every finite bound, annotation and world. The case costs ∞ by sk_spin_cost, and sp_thread_rejected ages the held end by it"
+     "rocq": "sp_rejected, for every annotation and world. The case costs ∞ by sk_spin_cost, and sp_thread_rejected ages the held end by it"
     },
     "lfsem": {
      "ok": true,
@@ -18946,7 +18844,7 @@
    "title": "Copycat, a forwarder at independent points",
    "lead": "A forwarder that holds its two ends at independent points types by the [[r-act|action rules]] over a world with five facts, and two forwarders in a ring do not, because [[p-typing|P-Connect]] finds a cycle. Put into the cut of two typed components, the forwarder keeps the composite typed.",
    "code": "-- o₁ : S_x, o₂ : S̄_y, S = ?∗.!∗.Close\nfwd o₁ o₂ = let ⟨v, o₁⟩ = recv o₁ in let o₂ = send ⟨v, o₂⟩ in\n            let ⟨w, o₂⟩ = recv o₂ in let o₁ = send ⟨w, o₁⟩ in\n            let ∗ = close o₁ in close o₂\nring      = fwd(o₁, o₂) ∥ fwd(ō₂, ō₁)        -- cut on both channels\nP ∥ Q              -- cut on a, Q holds a⁺ at x\nP ∥ fwd(a⁺, b⁻) ∥ Q′ -- Q′ = Q with b for a and the base of y for that of x",
-   "meaning": "Each action of the forwarder asks its point below the dual point of the other end. The five facts are $x \\prec \\overline{y}$, $y \\prec \\overline{x^{+}}$, $y^{+} \\prec \\overline{x^{+}}$, $x^{+} \\prec \\overline{y^{++}}$ and $x^{++} \\prec \\overline{y^{++}}$, and [[p-typing|P-Term]] types the forwarder over a world that holds these facts. In the ring the first forwarder needs $x \\prec \\overline{y}$ and the second $\\overline{y} \\prec x$, so no world, bound or type types the ring. A process that holds $\\overline{o_1}$ types at the same interface type with the forwarder put behind that end, when the base of $y$ is no base of its world. A thread, the forwarder and a second thread compose to a deadlock-free process by [[th-sound]]. The forwarder extends to each protocol of unit messages that ends in $\\mathsf{Close}$, and a received end as payload is eta-expanded through a channel at the field $y\\cdot 0$. Two components $P$ and $Q$ that type by [[p-typing|P-Connect]] at a cut on $a$ also type with the forwarder between them, holding $a^{+}$ at $x$ and $b^{-}$ at $\\overline{y}$. The component $Q'$ is $Q$ with the channel $b$ for $a$ and the base of $y$ for that of $x$, by the renaming of channels and of bases of a typed process. The worlds of $P$ and $Q$ only have to miss the base of $y$. Read with the base of $y$ sent back to the base of $x$, each fact of the forwarder is an equality or a step of program order, and no two equalities follow each other. So a cycle of the new world maps to a cycle of the world of $P \\parallel Q$, and the new world is consistent. \\inmode{lf}{With each bound at $N \\geq 4$ the forwarder types and the expansion holds as well. The same reading maps a descending chain of the new world to one of the world of $P \\parallel Q$, so the new world is well-founded when that world is. Each end of the forwarder has $N/2$ credits and waits for at most two actions. Under excluded middle and functional choice a closed $P \\parallel Q$ typed with each bound at $N$ then stays lock free with the forwarder in the cut.}",
+   "meaning": "Each action of the forwarder asks its point below the dual point of the other end. The five facts are $x \\prec \\overline{y}$, $y \\prec \\overline{x^{+}}$, $y^{+} \\prec \\overline{x^{+}}$, $x^{+} \\prec \\overline{y^{++}}$ and $x^{++} \\prec \\overline{y^{++}}$, and [[p-typing|P-Term]] types the forwarder over a world that holds these facts. In the ring the first forwarder needs $x \\prec \\overline{y}$ and the second $\\overline{y} \\prec x$, so no mode, world or type types the ring. A process that holds $\\overline{o_1}$ types at the same interface type with the forwarder put behind that end, when the base of $y$ is no base of its world. A thread, the forwarder and a second thread compose to a deadlock-free process by [[th-sound]]. The forwarder extends to each protocol of unit messages that ends in $\\mathsf{Close}$, and a received end as payload is eta-expanded through a channel at the field $y\\cdot 0$. Two components $P$ and $Q$ that type by [[p-typing|P-Connect]] at a cut on $a$ also type with the forwarder between them, holding $a^{+}$ at $x$ and $b^{-}$ at $\\overline{y}$. The component $Q'$ is $Q$ with the channel $b$ for $a$ and the base of $y$ for that of $x$, by the renaming of channels and of bases of a typed process. The worlds of $P$ and $Q$ only have to miss the base of $y$. Read with the base of $y$ sent back to the base of $x$, each fact of the forwarder is an equality or a step of program order, and no two equalities follow each other. So a cycle of the new world maps to a cycle of the world of $P \\parallel Q$, and the new world is consistent. \\inmode{lf}{With each bound at $N \\geq 4$ the forwarder types and the expansion holds as well. The same reading maps a descending chain of the new world to one of the world of $P \\parallel Q$, so the new world is well-founded when that world is. Each end of the forwarder has $N/2$ credits and waits for at most two actions. Under excluded middle and functional choice a closed $P \\parallel Q$ typed with each bound at $N$ then stays lock free with the forwarder in the cut.}",
    "source": [
     {
      "file": "examples/Copycat.v",
@@ -19114,7 +19012,7 @@
   {
    "id": "ex-gennew",
    "title": "Creations with exits",
-   "lead": "A creation may state exits, facts from its new base down to points of the context. [[r-new|E-New]] accepts exits, and the simpler condition that each fact of the constraint ends in the new tree rejects each exit.\\inmode{lf}{ It shows the sets $Y$ of the premise of E-New at a finite bound.}",
+   "lead": "A creation may state exits, facts from its new base down to points of the context. [[r-new|E-New]] accepts exits, and the simpler condition that each fact of the constraint ends in the new tree rejects each exit.\\inmode{lf}{ It shows the sets $Y$ of the premise of E-New in the lock-free mode.}",
    "code": "-- a at ρ with the facts ρ·0 ≺ ρ·2 ≺ ρ̄, ρ·1 ≺ ρ·3 ≺ ρ̄ and ρ·0 ≺ (ρ·1)‾\nte = let ⟨a, a′⟩ = new in\n     let ⟨e₁, e₁′⟩ = new in   -- at the field ρ·0\n     let ⟨e₂, e₂′⟩ = new in   -- at the field ρ·1\n     let ∗ = spawn (λu. close e₁′) in let ∗ = spawn (λu. close e₂′) in\n     let ∗ = spawn (λu. close a′) in\n     let ⟨d, d′⟩ = new in     -- d at π, C = {ρ·0 ≺ π, ρ·1 ≺ π, π ≺ ρ̄}\n     let ∗ = spawn (λu. let ∗ = close e₁ in let ∗ = close e₂ in close d′) in\n     let ∗ = close d in close a",
    "meaning": "The second creation has the exit $\\pi \\prec \\overline{\\rho}$ and the two entries $\\rho\\cdot 0 \\prec \\pi$ and $\\rho\\cdot 1 \\prec \\pi$. The thread after it closes $d$ while it holds $a$, which asks $\\pi \\prec \\overline{\\rho}$. The simpler condition that each fact of a constraint ends in the new tree admits no exit. Under each constraint it accepts, the thread after the creation has no typing. In a second program the constraint has two exits, $\\pi \\prec \\overline{\\rho}$ and $\\pi \\prec \\overline{\\rho\\cdot 0}$. Both programs type\\inmode{lf}{ in the deadlock-free mode} under $\\mathsf{acyc\\_new}$ and are deadlock free.\\inmode{lf}{ No point of the context lies above both entries of the first program and below $\\overline{\\rho}$, so the premise of [[r-new|E-New]] in the lock-free mode pairs $\\pi$ with the set $Y = \\{\\rho\\cdot 2, \\rho\\cdot 3\\}$. In the second program it pairs $\\pi$ with a different context point for each exit.}",
    "source": [
@@ -19196,7 +19094,7 @@
    "title": "Postponement, a holding thread that never serves",
    "lead": "A deadlock-free program in which one thread waits forever, because the thread holding its dual end never acts on that end. The [[t-agecap|credits after a cost]] reject the program, and the rejection is proved.",
    "code": "chat = !(f = λa. let a = send ⟨∗, a⟩ in (force f) a)\nloop = !(f = λp. let ⟨a, b⟩ = p in let ⟨u, a⟩ = recv a in let ∗ = u in\n               (force f) ⟨a, b⟩)\nmain = let ⟨a, a′⟩ = new in let ⟨b, b′⟩ = new in\n       let ∗ = spawn (λu. let ∗ = u in (force chat) a′) in\n       let ∗ = spawn (λu. let ∗ = u in close b′) in\n       (force loop) ⟨a, b⟩            -- holds b forever, close b′ waits forever",
-   "meaning": "Main holds $b$ across a loop that never returns, and the thread with $b'$ waits forever while other threads step. The thread of $\\mathsf{close}\\,b'$ gives the session of $b$ $S \\not\\doteq \\mathsf{Skip}$. Each round receives on $a$ while it holds $b$, so typing asks the cost of the receive, at least $1$, below the credit of $b$ and lowers that credit by the cost. The recursive call passes $b$ where the parameter asks the old credit. That credit is finite, because $b$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
+   "meaning": "Main holds $b$ across a loop that never returns, and the thread with $b'$ waits forever while other threads step. The thread of $\\mathsf{close}\\,b'$ gives the session of $b$ $S \\not\\doteq \\mathsf{Skip}$. Each round receives on $a$ while it holds $b$, so typing asks the cost of the receive, at least $1$, below the credit of $b$ and lowers that credit by the cost. The recursive call passes $b$ where the parameter asks the old credit. That credit is finite, because $b$ comes from a channel with finite tickets. So no annotation, world or type gives the program a lock-free typing.",
    "modes": [
     "lf"
    ],
@@ -19235,7 +19133,7 @@
    "title": "Endless delegation, an end that travels forever",
    "lead": "A deadlock-free program in which an end is sent back and forth forever while the thread holding its dual end waits. The payload premise of [[r-act|E-Send]] rejects the program, and the rejection is proved.",
    "code": "pass = !(f = λp. let ⟨e, r⟩ = p in let ⟨x, y⟩ = r in let x = send ⟨e, x⟩ in\n               let ⟨e, y⟩ = recv y in (force f) ⟨e, ⟨x, y⟩⟩)\nback = !(f = λp. let ⟨x, y⟩ = p in let ⟨e, x⟩ = recv x in let y = send ⟨e, y⟩ in\n               (force f) ⟨x, y⟩)\nmain = let ⟨e, e′⟩ = new in let ⟨x, x′⟩ = new in let ⟨y, y′⟩ = new in\n       let ∗ = spawn (λu. let ∗ = u in close e′) in       -- waits for e forever\n       let ∗ = spawn (λu. let ∗ = u in (force back) ⟨x′, y′⟩) in\n       (force pass) ⟨e, ⟨x, y⟩⟩                -- e goes back and forth forever",
-   "meaning": "Two threads send the end $e$ back and forth forever, and the thread with $e'$ waits. The thread of $\\mathsf{close}\\,e'$ gives the session of $e$ $S \\not\\doteq \\mathsf{Skip}$. E-Send lowers the credit of the payload by $1$, so $\\mathsf{pass}$ sends $e$ on $x$ at a payload credit $p_x$ below the credit $b$ that its parameter gives $e$. The thread $\\mathsf{back}$ sends the received $e$ on $y'$ at a payload credit $p_y < p_x$. The two ends of a channel have the same payloads, so $\\mathsf{pass}$ receives $e$ at credit $p_y$ and passes it where its parameter asks $b$. Then $b \\leq p_y < p_x < b$, and $b$ is finite because $e$ comes from a channel with finite tickets. So no finite bound, world or type gives the program a lock-free typing.",
+   "meaning": "Two threads send the end $e$ back and forth forever, and the thread with $e'$ waits. The thread of $\\mathsf{close}\\,e'$ gives the session of $e$ $S \\not\\doteq \\mathsf{Skip}$. E-Send lowers the credit of the payload by $1$, so $\\mathsf{pass}$ sends $e$ on $x$ at a payload credit $p_x$ below the credit $b$ that its parameter gives $e$. The thread $\\mathsf{back}$ sends the received $e$ on $y'$ at a payload credit $p_y < p_x$. The two ends of a channel have the same payloads, so $\\mathsf{pass}$ receives $e$ at credit $p_y$ and passes it where its parameter asks $b$. Then $b \\leq p_y < p_x < b$, and $b$ is finite because $e$ comes from a channel with finite tickets. So no annotation, world or type gives the program a lock-free typing.",
    "modes": [
     "lf"
    ],
@@ -19312,7 +19210,7 @@
   {
    "id": "rx-chain",
    "title": "A waiting chain that grows forever",
-   "lead": "A deadlock-free program in which a chain of waiting threads grows forever. The box cannot call itself one level lower at a finite bound under the creations of [[r-new|E-New]], and the rejection is proved.",
+   "lead": "A deadlock-free program in which a chain of waiting threads grows forever. The box cannot call itself one level lower in the lock-free mode under the creations of [[r-new|E-New]], and the rejection is proved.",
    "code": "grow = !(f = λw. let ⟨c, c′⟩ = new in                 -- c below the point of w\n                 let ⟨d, d′⟩ = new in let ∗ = spawn (λ_. wait d′) in\n                 let ∗ = close (send ⟨∗, d⟩) in              -- one session action\n                 let ∗ = spawn (λ_. (force f) c′) in\n                 let ∗ = close c in close w)                 -- waits on its child\nmain = let ⟨w, w′⟩ = new in let ∗ = spawn (λ_. close w′) in (force grow) w\n-- every thread waits on the one it spawned, close w′ never proceeds",
    "meaning": "Each thread spawns a child, waits on it, and the child does the same. Closing $c$ while the thread holds $w$ asks the point $q$ of $c$ below $\\overline{s}$, where $s$ is the point of $w$. The child holds $c'$ at $\\overline{q}$ and forces the box there, so the box must hold its constraint at an instance whose dual point lies below $\\overline{s}$. The proof reads each derivation at each ranked world in which the facts of its context hold. It reads a value through its points, the witnesses of its existentials and the constraint of a box, and E-Sub, E-Pack and E-Open keep this reading. A creation at a fresh base under $\\mathsf{gen\\_new}$ extends each such world, with excluded middle as a hypothesis, and a creation at a field keeps the world. So each call of the box at such a world leads to a call at an extension with a strictly lower dual point, and ranks admit no infinite descent. No context whose facts hold in a ranked world types the program in the lock-free mode, and the process of its one thread is not in the lock-free judgment. The argument uses only that each creation extends each ranked world of its context. So each premise of E-New with this property rejects the program as well, which is argued. In the deadlock-free mode the program types and is deadlock free. The box hypothesis at the point $s$ of $w$ is $H(s) = \\{ t\\cdot 0 \\prec \\overline{t} \\mid t = s \\text{ or } t = \\overline{s\\cdot\\kappa_1\\cdots\\kappa_k},\\ k \\geq 1 \\}$, so $H(\\overline{s\\cdot 0}) \\subseteq H(s)$ and the child forces the box where its hypothesis holds. The thread creates $d$ at a fresh base $\\pi$. Its constraint puts $\\pi$ and $\\pi^{+}$ below each head the thread holds. These heads are $\\overline{s}$, $s\\cdot 0$ and $\\overline{s\\cdot 0}$. main creates $w$ at a fresh base $\\rho$ with the facts $H(\\rho)$, which hold in no ranked world and satisfy $\\mathsf{acyc\\_new}$.",
    "modes": [

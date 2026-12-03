@@ -98,7 +98,6 @@ Empty future & $\displaystyle F = \varnothing$ \\
 $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists {\color{cTy}S}\,x\lfadd{\,m\,m'\,u\,u'}.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x^{\lfadd{m,m,u}} \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{m',m',u'}}\lfadd{ \land m + m' \leq \min(u, u') \land m, m' < \infty}$ \\
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} t : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
-$\mathsf{clauses}_{W'}({\senv}, P)$ & $\displaystyle \mathsf{clauses}_{W'} : \mathsf{Env} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 Later worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
 Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket \Xi \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{q\_close}, \mathsf{q\_select}, \mathsf{q\_branch}, \mathsf{q\_link}$ \\
@@ -222,7 +221,7 @@ The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\be
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
-Held ends $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times (}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ + \mathsf{Point}) \times \mathbb{N} \times \mathbb{N}}$ \\
+Held ends $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times (}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ + \mathsf{Point}) \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
@@ -308,7 +307,6 @@ $\mathsf{ready}_W({\cTheta} \mid F, t)$ & $\displaystyle \mathsf{ready} : \maths
 $\mathsf{ready}_W({\senv}, P)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{size}\,{\color{cTy}T}$ & $\displaystyle \mathsf{size} : \mathsf{Ty} \to \mathbb{N}$ \\
 $|{\lenv}|$ & $\displaystyle |\cdot| : \mathsf{Ctx} \to {\mathsf{Env}}$ \\
-$\mathsf{thunk}({\color{cTm}e})$ & $\displaystyle \mathsf{thunk} : \mathsf{Expr} \to {\mathsf{Val}}$ \\
 Chosen continuation & $\displaystyle (\mathsf{if}\ i\ \mathsf{then}\ {\color{cTy}S}''\ \mathsf{else}\ {\color{cTy}S}') \in \mathsf{STy}$ \\
 $\tyc{Close}$ & $\displaystyle \tyc{Close} \in \mathsf{STy}$ \\
 Contractive session types & $\displaystyle \mathsf{contr} \subseteq \mathsf{STy}$ \\
@@ -366,7 +364,6 @@ P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \m
 Lock-free adequacy at a world of typing & $\displaystyle \mathsf{ranked}\,W \land \varnothing \Vvdash_W P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 Lock-free soundness & $\displaystyle \varnothing \vdash_{W} P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} t : {\color{cTy}T}\ !\ \varepsilon \land W' \models W \Rightarrow \forall \beta.\ t \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
-Fundamental theorem for lock-free typing & $\displaystyle \mathsf{world\_wf}\,W \land \varnothing ; {\lenv} \vdash^{F}_{W} t : {\color{cTy}T}\ !\ c \land W \sqsubseteq W' \land \mathsf{cons}\,W' \Rightarrow {\lenv}_{df} \mathrel{\vDash[\kappa_L]}^{F}_{W'} t : {\color{cTy}T}_{df}$ \\
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
 $\mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T}) : \mathsf{Prop}$ \\
