@@ -2,6 +2,10 @@
 
     python3 .claude/notes/redesign/algorithmic-map.py docs/explorer/map.json
 
+Stale since 2026-12-03. The map section was then edited in place (tickets
+left the annotations of new, force without instance, the surface theorems of
+algorithmic/Surface.v). Do not rerun before porting those edits.
+
 Replaces the section with id algorithmic and its alg.* notes, then
 docs/explorer/check.sh and paper/tools/map2tex.py run as usual.
 """

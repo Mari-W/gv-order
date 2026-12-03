@@ -62,6 +62,17 @@ For the oracles of \cref{def:oracles}, a function $\mathsf{alg}$ computes, by re
 \]
 and the same for checking. So both judgments are decidable and have at most one result.
 \end{theorem}
+
+\begin{theorem}[Inferred tickets \rocq{styped_iff} \rocq{ssyn_dec} \rocq{styped_iff_df}]
+\label{thm:algo-surface}
+Let $\lenv$ hold only contractive session types. For a surface term $u$, in which $\tnew$ carries no tickets, $\cGamma ; \lenv \vdash^{F}_{W\lf{,N}} u \Rightarrow \ty \eff{\varepsilon}$ holds when some elaboration of $u$ synthesizes $\ty\lf{, \varepsilon}$. Then
+\[
+  \cGamma ; \lenv \vdash^{F}_{W\lf{,N}} \tm : \ty \eff{\varepsilon}
+  \iff
+  \cGamma ; \lenv \vdash^{F}_{W\lf{,N}} u \Rightarrow \ty \eff{\varepsilon} \text{ for some surface term } u \text{ with } |u| = \tm
+\]
+at every finite bound $N$, and at $N = \infty$ with annotations that carry no number. A surface term has finitely many elaborations, so surface synthesis is decidable relative to the oracles.
+\end{theorem}
 % PAR: the three theorems at each bound N, so for both instances, the deadlock-free instance at N = infinity | example: - | figure/rule: thm:algo-complete | map: alg-thms
 % PAR: not done, inference of credits, tickets and N as linear constraints, inference of the annotations of new and open | example: - | figure/rule: - | map: -
 
