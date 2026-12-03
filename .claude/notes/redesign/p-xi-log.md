@@ -624,3 +624,10 @@ candidates, in the order of the brief.
   is the Rocq form only, the paper form mq_recv_u has one decrement.
   hacq and hghost keep N as an unused parameter, recorded on the map
   block p-next.
+- Builds (2026-12-03). Forced full build (make -B, -j10) green, 172
+  files, CheckAll 336 of 336 Print Assumptions closed (365 closed lines in
+  the build), no Admitted, Axiom or Parameter. Public statements
+  unchanged. Theories +353/-159 lines over 12 files. Map check 0 errors
+  (1 old warning). Paper 0 errors, 29 pages, PDF copied to the main
+  checkout. Prose for the author: the caption of fig:proc-next still
+  describes the releasing link in the old three cases.
