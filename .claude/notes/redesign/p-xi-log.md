@@ -697,3 +697,20 @@ candidates, in the order of the brief.
   the derivations whose creations take candidate tickets (tk_in); the
   candidates contain every old pair at N = n with bound n (tk_cands_at).
   styped_iff_any (every mode, no restriction) is unchanged.
+- (T7) The mode (stage 8). The typing mode is mode := option unit
+  (types/Costs.v), None deadlock-free, Some tt lock-free; the relation
+  mode is option mode. hok, hnext, hstep, hacq, hghost, hlink, hlinkok,
+  hopen, mpair, mpairi, mrecv_ok and the soup's kcap_ok, ktsum_ok,
+  soup_gen lose their parameter. fmode N := (λ _, tt) <$> N is the mode
+  of a bound, for the lemmas that keep a number as the bound of every end
+  (p_term_half, p_connect_half, khalf-based examples, Surface's
+  enumeration bound). The soup's closed judgments (soup_inv, lf_sem) read
+  khalf None at the empty interface, where soup_gen_ann shows the
+  annotations are not read. lf_soundness: ptyped (Some tt) η W ∅ p T →
+  lock_free p, with EM and FC.
+- (T8) NMono's composite is accepted (examples/NMonoPos.v):
+  link⟨c⁺, d⁻⟩ at η(c⁺) = η(d⁻) = (1, (1, 1)) in parallel with close e⁺ at
+  (2, (2, u)) types by P-Term twice and P-Connect over the empty cut
+  (nm_compose_typed) and is in lf_sems (nm_compose_sem, EM). The link
+  reads only the bounds of its own ends (1 + 1 ≥ 1 + 1), close and the cap
+  read no bound, and the empty cut asks no tpair.
