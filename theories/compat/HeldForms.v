@@ -380,7 +380,7 @@ Qed.
     only the interface of Ξ0 matters. *)
 Definition ifc_matchesN (N : fuel) (Ξ0 : held) (Ψin : menv) : Prop :=
   (∀ k, k ∈ dom Ψin → k ∉ dom Ξ0) ∧
-  ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2 ∧
+  ∀ k en, Ψin !! k = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1 ∧
     ∀ en', (hview Ξ0 ∪ Ψin) !! edual k = Some en' →
       en'.1.2 = en.1.2‾ ∧ sdual en.1.1 en'.1.1 ∧ mpairi N en en'.
 
@@ -703,7 +703,7 @@ Definition mq_send_u (κ : ctable) (N : fuel) (n : Ix) (Vl : Ix → mvrel) (VN :
     (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
     (∀ e en en', ech e ∈ q.1 → e ∈ dom Ψv → Ψv' !! e = Some en → (hview Ξr' ∪ Ψv') !! edual e = Some en' →
        tpair en.2.2 en'.2.2) ∧
-    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) ∧
+    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
     (∀ e en en', ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → Ψv' !! edual e = Some en' → mpairi N en en') ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
     mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T q'.
@@ -1167,7 +1167,7 @@ Qed.
 Definition hacq_full (N : fuel) (K : gset chan) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2.1 ∧ tfin N he'.2.2.2 ∧
+     ech o ∈ K ∧ Ξ !! edual o = None ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2.1 ∧ is_Some he'.2.2.2.1 ∧
      ∃ he'', Ξ' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧ tpair he'.2.2.2 he''.2.2.2).
 
 Lemma hghost_full N T (q : config) K (Ξ Ξ' : held) : K ⊆ q.1 → hok N T q Ξ' → hghost N K Ξ Ξ' →
@@ -1223,7 +1223,7 @@ Qed.
     interface entry of the result, so P-Held bounds its credit and
     tickets. *)
 Lemma hopen_cap N T (q : config) (Ξ' : held) o he : ech o ∉ q.1 → hok N T q Ξ' → Ξ' !! o = Some he →
-  fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2.
+  fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1.
 Proof.
   intros Ho Hk E. destruct (hk_cap Hk o he.2) as (_ & A & B); [by rewrite lookup_hview, E|]. by split.
 Qed.

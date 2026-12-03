@@ -310,15 +310,15 @@ Section lf.
           * simpl. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new NN C i c S π m1 m2 Θ Np Nn).
           * eapply acE; [done| |apply hcup_refl|exact HS]. split_and!.
             -- exists Σ, (new_env c S π ΘB). rewrite mproj_mnew. by apply sth_new.
-            -- destruct (tsum_le_l _ _ _ Hm12) as [A1 B1]. destruct (tsum_le_r _ _ _ Hm12) as [A2 B2].
+            -- destruct Hm12 as (Hp12 & F1 & F2). specialize (F1 ltac:(done)). specialize (F2 ltac:(done)).
                unfold mnew. apply mcap_insert; [apply mcap_insert|..]; simpl; try done; apply fle_refl.
             -- intros o en en' Ho E1 E2. unfold mnew in E1, E2.
                destruct (decide (ech o = c)) as [Ec|Ec].
                ++ destruct o as [c0|c0]; simpl in Ec; subst c0; simpl in E1, E2.
                   ** rewrite lookup_insert_eq in E1. rewrite lookup_insert_ne, lookup_insert_eq in E2 by done.
-                     injection E1 as <-. injection E2 as <-. left. split; [done|]. simpl. apply ssub_refl.
+                     injection E1 as <-. injection E2 as <-. left. split; [apply Hm12|]. simpl. apply ssub_refl.
                   ** rewrite lookup_insert_ne, lookup_insert_eq in E1 by done. rewrite lookup_insert_eq in E2.
-                     injection E1 as <-. injection E2 as <-. left. split; [by apply tpair_comm|]. simpl.
+                     injection E1 as <-. injection E2 as <-. left. split; [by apply tpair_comm, Hm12|]. simpl.
                      rewrite dual_involutive. apply ssub_refl.
                ++ assert (ech o ∈ C) as HoC by (apply elem_of_union in Ho as [?|?%elem_of_singleton]; done).
                   rewrite !lookup_insert_ne in E1 by (intros <-; done).

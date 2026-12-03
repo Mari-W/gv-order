@@ -1125,7 +1125,7 @@ Inductive hok (N : fuel) (T : ty) (q : config) (Ξ : held) : Prop :=
     (∀ o i i' S x S' x' fm fm', ech o ∈ q.1 →                           (* hk_dual *)
        Ξ !! o = Some (i, ((S, x), fm)) → Ξ !! edual o = Some (i', ((S', x'), fm')) → x' = x‾) →
     pfree (mproj (hifc q.1 Ξ)) →                                        (* hk_ifc *)
-    (∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) →  (* hk_cap *)
+    (∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) →  (* hk_cap *)
     (∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →     (* hk_tsum *)
        tpair en.2.2 en'.2.2) →
     (∀ s o, waits q s o → o ∈ dom Ξ ∨ ¬ link_at q s → holds Ξ s o) →    (* hk_redex *)
@@ -1151,7 +1151,7 @@ Section hok_fields.
   Proof. by destruct H. Qed.
   Lemma hk_ifc : pfree (mproj (hifc q.1 Ξ)).
   Proof. by destruct H. Qed.
-  Lemma hk_cap : ∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ tfin N en.2.2.
+  Lemma hk_cap : ∀ o en, hview Ξ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1.
   Proof. by destruct H. Qed.
   Lemma hk_tsum : ∀ o en en', ech o ∈ q.1 → hview Ξ !! o = Some en → hview Ξ !! edual o = Some en' →
     tpair en.2.2 en'.2.2.
@@ -1432,7 +1432,7 @@ Section mpbodies.
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tpair en.2.2 en'.2.2) ∧
-          (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ tfin N en.2.2) ∧
+          (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
           ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
             mpairi N en en') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
@@ -1445,7 +1445,7 @@ Section mpbodies.
           ifc_recv (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) K →
           mproj (hifc (q'.1 ∪ K) Ξ') =
             recv_env (<[o := (S, x⁺)]> (mproj (hifc q.1 Ξ))) (mproj Ψin) →
-          cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → tfin N en.2.2) ∧
+          cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → is_Some en.2.2.1) ∧
                        mrecv_ok N (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (hview Ξ)) Ψin ∧
                        hrecv K i o Ψin Ξ Ξ') →
           Vl j W Ψin (payload_at m U x) w →

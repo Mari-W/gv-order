@@ -1004,7 +1004,7 @@ Section run.
         assert (Hc2 : csub (edual o) o2 (edual o2) = edual o2).
         { apply csub_eq_off; [|done]. rewrite edual_edual. intros Hx. apply H12. by rewrite <-Hx, edual_edual. }
         destruct H2 as [en2 Hen2]. rewrite Hl2 in Hen2. injection Hen2 as <-.
-        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o2 _ (lookup_hentry _ _ _ _ Hl2))) ltac:(done))
+        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o2 _ (lookup_hentry _ _ _ _ Hl2))))
           L1 (Htsum o2 _ _ (ex_intro _ _ Hl2) Hl2 Hr2)) as (kr & Ekr & Hkr).
         apply (Hdrop o2 s2 r2 Hr').
         { apply (hghost_keep _ _ _ _ _ _ Hg); [|right; rewrite edual_edual, <-Hc1; exact Hdt].
@@ -1022,7 +1022,7 @@ Section run.
         assert (edual o1 ≠ o1) as Hd1 by apply edual_ne.
         assert (edual o1 ≠ edual o) as Hd2 by (intros Hx; apply Ho1; symmetry; by apply edual_inj).
         assert (Hc1 : csub o1 (edual o) (edual o1) = edual o) by (unfold csub; by rewrite decide_True).
-        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o1 _ (lookup_hentry _ _ _ _ Hl1))) ltac:(done))
+        destruct (tlink_tpair_lt m _ _ (proj2 (proj2 (hk_cap Hh o1 _ (lookup_hentry _ _ _ _ Hl1))))
           L2 (Htsum o1 _ _ H1 Hl1 Hr1)) as (kr & Ekr & Hkr).
         destruct (link_keep' _ _ _ _ _ _ _ _ Hn0 Hr1 Hd1 Hd2) as [S1' HS1'].
         apply (Hdrop o s1 ((S1', r1.1.2), r1.2) Hr').

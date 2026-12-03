@@ -82,7 +82,7 @@ Proof. intros Hs. rewrite hifc_tag, mproj_mfiltC. symmetry. exact (sth_if _ _ _ 
 (** ** The invariant of the environment of a single thread *)
 
 Definition mcap (N : fuel) (Θ : menv) : Prop :=
-  ∀ o en, Θ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ tfin N en.2.2.
+  ∀ o en, Θ !! o = Some en → is_Some en.2.1 ∧ fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1.
 
 Definition mdp (N : fuel) (C : gset chan) (Θ : menv) : Prop :=
   ∀ o en en', ech o ∈ C → Θ !! o = Some en → Θ !! edual o = Some en' → mpairi N en en'.

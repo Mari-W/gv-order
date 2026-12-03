@@ -81,7 +81,7 @@ Qed.
     protocol again, or enters again idle when the cut pair was idle. *)
 Lemma hstep_forget_send N C K i o w (X X' : held) : K ## C → ech o ∉ K →
   (∀ e he, X !! e = Some he → ech e ∈ K → ech e ∈ fchans w → e ∉ fends w →
-     fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2) →
+     fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) →
   hstep N C (EvOffer i (SSend o w)) X X' →
   hstep N (C ∪ K) (EvOffer i (SSend o w)) (hforget K X) (hforget (K ∖ fchans w) X').
 Proof.
@@ -159,7 +159,7 @@ Qed.
 
 Lemma hnext_send_forget N C i o w (X X' : held) : ech o ∉ C →
   (∀ e he, X !! e = Some he → ech e ∈ C → ech e ∈ fchans w → e ∉ fends w →
-     fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2) →
+     fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) →
   hstep N ∅ (EvOffer i (SSend o w)) X X' →
   hnext N C (EvOffer i (SSend o w)) (hforget C X) (hforget (C ∖ fchans w) X').
 Proof.
@@ -742,7 +742,7 @@ Section offers.
         apply Hk1. simpl. apply elem_of_union_r. rewrite <-(hc_KD _ _ _ _ _ _ _ _ _ Hm). by apply elem_of_chans_of. }
     (* side A's held ends after the receive *)
     assert (∃ ΞA', mproj (hifc (qA.1 ∪ RB1) ΞA') = E1 ∧
-       cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → tfin N en.2.2) ∧
+       cnt cm (λ N, mwf Ψin ∧ (∀ o' en, Ψin !! o' = Some en → is_Some en.2.2.1) ∧
                     mrecv_ok N (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (hview ΞA)) Ψin ∧ hrecv RB1 i o Ψin ΞA ΞA') ∧
        (∀ N, cm = Some N → Ξ' = hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB) ∧ hcut N (chans_of (fout Σ' E1)) ΞA' ΞB)) as (ΞA' & HifA & HcntA & HΞ').
     { destruct (cm_cases cm) as [Hcm|[N Hcm]].

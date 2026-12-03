@@ -63,7 +63,7 @@ Proof.
   by destruct (Σ !! o) as [[? ?]|].
 Qed.
 
-Lemma pterm_sth N η Σ (ΘB : tenv) C0 :
+Lemma pterm_sth (N : fuel) η Σ (ΘB : tenv) C0 :
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
   (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
@@ -71,7 +71,7 @@ Lemma pterm_sth N η Σ (ΘB : tenv) C0 :
 Proof.
   intros HB HΣ Hf Hd. constructor; [|intros o; unfold tenv_erase; rewrite dom_fmap_L; apply HB|done|done|].
   - unfold tenv_erase at 1. rewrite map_fmap_union. f_equal. apply tenv_erase_ofk.
-  - intros o Ho. destruct (Hd (ech o) Ho) as (S & x & m & m' & _ & _ & H1 & H2). unfold tenv_erase.
+  - intros o Ho. destruct (Hd (ech o) Ho) as (S & x & m & m' & _ & _ & _ & _ & H1 & H2). unfold tenv_erase.
     destruct o as [c|c]; cbn [ech] in H1, H2; simpl.
     + exists S, x, (dual S). rewrite !lookup_fmap, H1, H2. split_and!; [done|done|apply seqv_refl].
     + exists (dual S), x‾, S. rewrite !lookup_fmap, H1, H2. simpl. rewrite pt_dual_dual.

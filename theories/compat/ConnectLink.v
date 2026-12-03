@@ -547,7 +547,7 @@ Section ext_hnext.
 
   (** o2 an interface end of the composite. *)
   Lemma ext_hnextA : ech o2 ∉ C → D = ∅ →
-    fle hb1.2.2.1 hb1.2.2.2.1 → tfin N hb1.2.2.2 →
+    fle hb1.2.2.1 hb1.2.2.2.1 → is_Some hb1.2.2.2.1 →
     hnext N C (EvSolo i (LSess (SLink os)) (PickLink o1 o2)) (hforget K Y) Z.
   Proof.
     intros Hn2 ED C1 C2. pose proof Ne as Ne0. destruct B12 as [B1 B2].

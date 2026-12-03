@@ -1891,7 +1891,7 @@ Section hnext_gren.
     (∀ e, e ∈ fends w → P e) → dcomm h → (∀ o c, P o → c ∈ Cp → ech (h o) = gch h c → ech o = c) →
     D ## set_map (gch h) Cp → set_map (gch h) Cp ⊆ Cq → D ⊆ Cq →
     ech (h b) ∉ D → D' ⊆ D → (∀ c, c ∈ D → c ∉ D' → c ∈ fchans (emap h w)) →
-    (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2) →
+    (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) →
     hnext N Cp (EvOffer i (SSend b w)) Ξ Ξ' →
     hnext N Cq (EvOffer i (SSend (h b) (emap h w))) (hforget D (gren h Ξ)) (hforget D' (gren h Ξ')).
   Proof.
@@ -2006,7 +2006,7 @@ Section hnext_gren.
   Lemma hghost_crit N K (Y Y' : held) :
     (∀ o he', Y' !! o = Some he' → Y !! o = Some he' ∨
        (Y !! o = None ∧ Y !! edual o = None ∧ ech o ∈ K ∧ he'.2.1.1 = sres ∧ fle he'.2.2.1 he'.2.2.2.1 ∧
-        tfin N he'.2.2.2 ∧ ∃ he'', Y' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧
+        is_Some he'.2.2.2.1 ∧ ∃ he'', Y' !! edual o = Some he'' ∧ he''.2.1.2 = (he'.2.1.2)‾ ∧
           tpair he'.2.2.2 he''.2.2.2)) →
     (∀ o he, Y !! o = Some he → Y' !! o = None → ech o ∈ K ∧ Y' !! edual o = None) →
     hghost N K Y Y'.
@@ -4740,7 +4740,7 @@ Section mclauses.
       assert (idle S1 ↔ idle S2) as I12. { rewrite (idle_ssub _ _ Hss). apply idle_dual_f. }
       assert (idle S1 ↔ idle he1.2.1.1) as I1e.
       { destruct P1 as [[_ Hs1]|[I1 I2]]; [|tauto]. simpl in Hs1. rewrite <-(idle_ssub _ _ Hs1). by rewrite idle_dual_f. }
-      assert (∀ k he, gren h Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2) as Hcap.
+      assert (∀ k he, gren h Ξ !! k = Some he → is_Some he.2.2.1 ∧ fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) as Hcap.
       { intros k he E. destruct (gren_lookup_inv _ _ _ _ E) as (u & -> & Hu). apply (hk_cap Hk0 u he.2). by rewrite lookup_hview, Hu. }
       assert (∀ k he, gren h Ξ !! k = Some he → ech k ∈ D → idle he.2.1.1 → Ξq !! k = None) as HqN.
       { intros k he E HK Hi. apply hforget_lookup_None. right. by exists he. }
@@ -5841,7 +5841,7 @@ Section mclauses.
       { intros e0 He0. rewrite <-Hfw in He0. apply elem_of_union in He0 as [He0|He0]; [left; by apply DvΣ|right; by apply HΘp]. }
       assert (∀ o, o ∈ dom Ξ ∨ ech o ∈ Cp → pheld Σ p o) as HPd.
       { intros o [Ho'|Ho']; [by apply (held_pheld (Cp, M) Ξ)|by right]. }
-      assert (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2.1 ∧ tfin N he.2.2.2) as Hcap0.
+      assert (∀ o he, Ξ !! o = Some he → fle he.2.2.1 he.2.2.2.1 ∧ is_Some he.2.2.2.1) as Hcap0.
       { intros o he E. destruct (hk_cap (HokN N HN) o he.2) as (_ & ? & ?); [by rewrite lookup_hview, E|done]. }
       destruct Hnx as (Ξ0 & (S0' & x' & a' & m' & ξ' & U' & S' & Ξ1 & Ξ2 & E1' & U1' & Hw & HL1 & Hr2 & EΞ'2) & Hg9).
       cbn [cghost cpost sentc] in Hg9.
@@ -7026,7 +7026,7 @@ Section mclauses.
       - exfalso. destruct (proj2 Hra o _ E Ea) as (_ & _ & _ & Hi1). by apply Hi0. }
     assert (hrecv K j b' Ψout Ξ1 ΞR) as Hrv.
     { exists S0', (x‾), aj, mj, m, U', S', (hlmax j {[b']} Ξ1). split_and!; [done|done|by apply hlmax_hlow|done|done]. }
-    assert (∀ o en, Ψout !! o = Some en → fle en.2.1 en.2.2.1 ∧ tfin NN en.2.2) as Hwf2.
+    assert (∀ o en, Ψout !! o = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) as Hwf2.
     { intros o en E. assert (o ∈ fends w) as Ho by (rewrite <-(proj1 Hso); by eapply elem_of_dom_2).
       destruct (Hwi o Ho) as [[en0 E0]|[Nd Hc0]].
       - destruct (proj2 Hso o en0 E0 Ho) as (S1 & a' & Eo & _ & Ha'). rewrite Eo in E. injection E as <-.
@@ -7138,7 +7138,7 @@ Section mclauses.
                rewrite (HSk Hc). by destruct en0 as [[? ?] [? ?]].
           * right. assert (ech k ∈ K) as HkK by (apply HK; split; [done|by apply Hfch]).
             rewrite (decide_True _ _ HkK) in E. destruct (decide (idle enk.1.1)) as [|Hl]; [done|]. injection E as <-.
-            assert (fle enk.2.1 enk.2.2.1 ∧ tfin NN enk.2.2) as [F1 F2] by (by apply (Hwf2 k)).
+            assert (fle enk.2.1 enk.2.2.1 ∧ is_Some enk.2.2.1) as [F1 F2] by (by apply (Hwf2 k)).
             pose proof (Hsdu k enk Hkw Nk Ek Hl) as Hkw'.
             assert (edual k ∈ dom Ψout) as [enk' Ek']%elem_of_dom by (by apply HΨd).
             assert (edual k ∉ dom Ξ) as Nk' by (by apply Hrd).
