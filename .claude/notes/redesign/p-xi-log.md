@@ -659,3 +659,41 @@ candidates, in the order of the brief.
   in hk_cap (tcap keeps it: m < ∞, a ≤ m). What soundness needs is
   finite per-end tickets plus transfinite indices, both kept by the
   co-ticket design.
+- (T1) Representation. Tickets and bound are one pair t = (m, u) : tix
+  (types/Costs.v), so TSess, TE and the entries keep their arity. Three
+  predicates: tcap a t (a ≤ m < ∞), tpair t t' (m + m' ≤ u, m + m' ≤ u'),
+  tlink a1 t2 (u2 + 1 ≤ a1 + m2). At u2 = ∞, tlink holds only when
+  a1 + m2 = ∞ (not True as lgt None was).
+- (T2) Creation reads the mode. E's creation (mo_new) asks
+  cnt cm (λ N, tnew N m1 m2) with tnew μ t1 t2 := tpair t1 t2 ∧ tfin μ t1
+  ∧ tfin μ t2 and tfin μ t := μ ≠ None → t.1 finite. Reason: typed_msem
+  maps typing at mode None (deadlock-free, tickets ∞) to the relation at
+  mode Some None, so an unconditional finiteness premise would break the
+  deadlock-free fundamental theorem. E-New and P-Term carry the same tfin.
+- (T3) P asks finite tickets unconditionally (hk_cap: is_Some a ∧
+  a ≤ m ∧ m < ∞; arrivals and released sent ends likewise). An attempt
+  with tfin N in hk_cap failed in the link fusion (Fusion, the τ link of a
+  restricted b1 with b2) at mode Some None. Counterexample to the relink
+  invariant without finite tickets: t1 = (∞, ∞), its dual t1' = (100, ∞),
+  t2 = (1, 3), its dual t2' = (1, 3), credit c1 = 2 on o1. tlink 2 t2
+  (2 + 1 ≥ 3 + 1) and tlink c2 t1 hold, both pairs hold, and after the
+  link the dual ends have 100 + 1 > 3 = u(ō2). P is read only in the
+  lock-free mode, and the one place that builds P from E (PTermLF3, the
+  creation) runs at Some (Some N), where tfin gives finiteness.
+- (T4) The soup engine follows P: holds carry h_cap : tix, kcap_ok reads
+  tcap, ktsum_ok tpair, links tlink. The interface cap sp_sigcap becomes
+  tbelow h_cap (η o).2 (fewer tickets, larger bound), the order form of
+  the old fle h_cap (η o).2.
+- (T5) Embedding (static/Embed.v). ntyped N is the typing at a finite N
+  of main 9cd6d958, over the new syntax with junk bounds; ⌜·⌝_N sets every
+  bound to N. ntyped_typed needs contractive contexts (tenv_contr,
+  lenv_contr): only E-Box uses them, through typed_sinst at a generic
+  instance of fresh variables, and examples/SinstStuck.v shows that
+  typed_sinst needs them. nptyped_ptyped needs nothing (P-Term supplies
+  contractive contexts) and concludes over ⌜Σ⌝ and ⌜T⌝, whose payload
+  types carry bounds.
+- (T6) Surface (algorithmic). Without N no finite enumeration of tickets
+  is complete for typed at a finite mode, so styped_iff is restated over
+  the derivations whose creations take candidate tickets (tk_in); the
+  candidates contain every old pair at N = n with bound n (tk_cands_at).
+  styped_iff_any (every mode, no restriction) is unchanged.

@@ -282,9 +282,9 @@ Section moved.
   Proof.
     intros Hcap. unfold hsend_out. split; intros [D H]; split; [done| |done|].
     - intros e en E He. destruct (H e en E He) as (S & a' & E' & H2 & Ha). exists S, a'.
-      apply (moved_iff en.1.1 en.2.1 a' en.2.2 (Hcap e en E)) in Ha. tauto.
+      apply (moved_iff en.1.1 en.2.1 a' en.2.2.1 (Hcap e en E)) in Ha. tauto.
     - intros e en E He. destruct (H e en E He) as (S & a' & E' & H2 & Hm & Ha). exists S, a'.
-      split_and!; [done|done|]. apply (moved_iff en.1.1 en.2.1 a' en.2.2 (Hcap e en E)). by split.
+      split_and!; [done|done|]. apply (moved_iff en.1.1 en.2.1 a' en.2.2.1 (Hcap e en E)). by split.
   Qed.
 
   Theorem hmove_iff i j M (Ξ Ξ' : held) :
@@ -296,9 +296,9 @@ Section moved.
   Proof.
     intros Hcap. unfold hmove. split; intros (D & K & H); split_and!; try done.
     - intros o en Ho E. destruct (H o en Ho E) as (a' & E' & Ha). exists a'. split; [done|].
-      by apply (moved_iff en.1.1 en.2.1 a' en.2.2 (Hcap o en E)) in Ha.
+      by apply (moved_iff en.1.1 en.2.1 a' en.2.2.1 (Hcap o en E)) in Ha.
     - intros o en Ho E. destruct (H o en Ho E) as (a' & E' & Hm & Ha). exists a'. split; [done|].
-      apply (moved_iff en.1.1 en.2.1 a' en.2.2 (Hcap o en E)). by split.
+      apply (moved_iff en.1.1 en.2.1 a' en.2.2.1 (Hcap o en E)). by split.
   Qed.
 End moved.
 
