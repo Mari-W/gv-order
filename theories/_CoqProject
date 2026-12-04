@@ -165,6 +165,7 @@ soup/LFCompose.v
 soup/LFTyped.v
 soup/LFConnectN.v
 examples/LFSemSpin.v
+examples/ThunkWait.v
 examples/LFFlagPair.v
 examples/LFValueDep.v
 test/SoupNotations.v
