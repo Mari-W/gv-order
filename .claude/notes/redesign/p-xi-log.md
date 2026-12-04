@@ -810,3 +810,33 @@ Design in ordinal-credits.md.
   and lf_p_connect is its instance at cut_sub_dual. No closure lemma of P
   under subtyping of the interface was needed. The direction is the one
   of mpair, ssub (dual S) S' for S on the side of ΣC.
+
+## Clean scope, version 2 (branch clean-scope off main 99ad7595, 2026-12-04)
+
+Design in clean-scope.md.
+
+- (S1) C is the set of hidden channels and the semantics reads it only
+  to hide. The step relation never moves the scope boundary at an offer.
+  P-Act-Session keeps C, and `sentc` leaves the semantics. Q-Send
+  continues at `p'.1 ∖ set_map ech (dom Θe)`, the mirror of Q-Recv's
+  `p'.1 ∪ K`. The event type stays.
+- (S2) `subjs σ ## C` stays. It is the hiding rule of ν and reads no
+  syntax. Moving it into P would put the same premise into every
+  Q-clause and needs a no-stray clause for P-Connect.
+- (S3) The close guard `ech o ∈ C` stays. Without it a channel free
+  program that closes one end twice deadlocks today and terminates after,
+  so no class closed under steps that contains such programs gives
+  agreement. Proved in lang/ScopeAgree.v.
+- (S4) The growing set K of retired names is correct and agrees with
+  today's semantics on `kinv`, which holds for every closed configuration
+  and is kept by every τ step. New removes the name from K instead of
+  checking it, so agreement holds on the nose and not up to fresh names.
+  On `kinv` the guard and the K check coincide, so K is the guard written
+  as a second set. Not adopted, because it costs a third component of
+  every configuration and changes nothing P can observe.
+- (S5) The link guard stays. Without it a link of an interface o1 with a
+  restricted o2 leaves ō2 hidden while its partner is outside, and the
+  component is stuck. The fix reads C again.
+- (S6) Agreement is stated for every configuration, as a lockstep
+  theorem between the old relation and the new one up to the old scope
+  update at an offer. The τ fragment is identical.
