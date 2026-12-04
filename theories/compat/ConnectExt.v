@@ -619,7 +619,8 @@ Section offers.
     - exact HΘ.
     - rewrite Ecf. exact Hspl.
     - rewrite HΨo, mproj_mfin. symmetry. exact Hpay.
-    - rewrite (sscope_old _ _ _ w HΘ), Eq', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), Hifc, mproj_union, !mproj_mfin, FB. done.
+    - cbn [sscope fst snd]. pose proof (send_scope _ w _ HΘ) as Es. change (qA.1 ∪ qB.1 ∪ K) with qc.1 in Es. rewrite Es.
+      change (qc.1 ∖ fchans w) with ((qc.1 ∖ fchans w, <[i := e']> qc.2).1). rewrite Eq', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), Hifc, mproj_union, !mproj_mfin, FB. done.
     - apply cnt_intro. intros N Hcm. destruct (cnt_elim _ _ _ Hcm Hcnt) as (Hso & Hnx & Hssd & Hts & Hcp & Hpi).
       assert (∀ e, e ∈ fends w → holds ΞA i e ∨ (e ∉ dom ΞA ∧ ech e ∈ qA.1)) as Hw.
       { destruct Hnx as (Ξ0 & Hs0 & _). destruct Hs0 as (? & ? & ? & ? & ? & ? & ? & ? & ? & _ & _ & Hw0 & _). exact Hw0. }
@@ -696,7 +697,8 @@ Section offers.
         * exfalso. destruct (HKe e0 Hq F0) as [ena Ea]. destruct (HKe (edual e0) ltac:(by rewrite ech_edual) F0') as [enb Eb'].
           pose proof (oneA e0 Hq (elem_of_dom_2 _ _ _ Ea)) as DB. apply (Hdis (edual e0)); [by eapply elem_of_dom_2|done].
     - exact AV.
-    - rewrite (sscope_old _ _ _ w HΘ), Eq'. exact (Comp _ _ _ _ _ _ _ AP Hc').
+    - pose proof (sscope_old _ (<[i := e']> qc.2) _ w HΘ) as Es. change (qA.1 ∪ qB.1 ∪ K) with qc.1 in Es.
+      rewrite Es, Eq'. exact (Comp _ _ _ _ _ _ _ AP Hc').
   Qed.
 
   (** Q-Recv of the composite. *)

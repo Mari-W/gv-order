@@ -423,14 +423,14 @@ Proof.
   - eapply rtc_l.
     { exists (EvSync 0 1 (SClose (gc⁺))). split; [|done].
       eapply (p_act_close _ _ 0 1 (gc⁺)); [done| |by rewrite lookup_insert_eq|apply dclose_step|apply dclose_step|].
-      - by rewrite lookup_insert_ne, lookup_singleton_eq.
+      - rewrite lookup_insert_ne by done; apply lookup_singleton_eq.
       - simpl. set_solver. }
-    rewrite (insert_commute _ 0 1) by done. rewrite insert_insert_eq, insert_singleton.
+    rewrite (insert_insert_ne _ 0 1) by done. rewrite insert_insert_eq, insert_singleton.
     eapply rtc_l.
     { exists (EvSolo 0 LBeta PickNone). split; [|done].
       eapply (p_act_beta _ _ 0); [|apply unit_step|by left].
-      by rewrite lookup_insert_ne, lookup_singleton_eq. }
-    rewrite (insert_commute _ 0 1) by done. rewrite insert_singleton.
+      rewrite lookup_insert_ne by done; apply lookup_singleton_eq. }
+    rewrite (insert_insert_ne _ 0 1) by done. rewrite insert_singleton.
     eapply rtc_l.
     { exists (EvSolo 1 LBeta PickNone). split; [|done].
       eapply (p_act_beta _ _ 1); [by rewrite lookup_insert_eq|apply unit_step|by left]. }
@@ -447,11 +447,12 @@ Proof.
     + exists ∅, (<[1 := EClose (Chan (gc⁻))]> {[0 := EClose (Chan (gc⁺))]}), 0, 1, (gc⁺),
         (EClose (Chan (gc⁺))), EUnit, (EClose (Chan (gc⁻))), EUnit.
       split_and!; [done|done|done| |by rewrite lookup_insert_eq|apply close_step|apply close_step|done].
-      by rewrite lookup_insert_ne, lookup_singleton_eq.
+      rewrite lookup_insert_ne by done; apply lookup_singleton_eq.
     + done.
-    + rewrite (insert_commute _ 0 1) by done. rewrite insert_insert_eq, insert_singleton.
+    + rewrite (insert_insert_ne _ 0 1) by done. rewrite insert_insert_eq, insert_singleton.
+      assert ((∅ ∖ {[gc]} : gset chan) = ∅) as -> by set_solver.
       exists EUnit, {[+ EUnit +]}. unfold erase. simpl. split_and!.
-      * f_equal; [set_solver|]. rewrite soup_insert by (by rewrite lookup_singleton_ne).
+      * f_equal. rewrite soup_insert by (by rewrite lookup_singleton_ne).
         rewrite <-insert_empty, soup_insert, soup_empty by done. multiset_solver.
       * done.
       * intros e He. by apply gmultiset_elem_of_singleton in He.

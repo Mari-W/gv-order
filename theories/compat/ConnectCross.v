@@ -823,6 +823,7 @@ Section cmsg.
     destruct (S1s _ _ _ _ (St1 Hn1)) as (S0 & x & fm & m & U & Sc & Ψv & Ψr & Θe & Σe & Ψout & Ξ1' &
       L1 & U1 & Dvr & Edel & HΘe & Hss & HΨo & EΣ1 & Hcnt & AV & AP).
     destruct (S2r _ _ _ _ (St2 Hn2)) as (S0' & x' & fm' & m' & U' & Sc' & L2 & U2 & HX7 & AR).
+    rewrite (sscope_old _ _ _ w HΘe) in EΣ1, AP.
     simpl in EΣ1, AP, AR. rewrite ?difference_empty_L in AR. rewrite E2 in AR.
     pose proof (lk1 _ _ _ L1) as L1s. pose proof (lk2 _ _ _ L2) as L2s.
     assert (ech o ∈ K) as HoK.
@@ -1023,6 +1024,7 @@ Section cmsg.
     destruct (S2s _ _ _ _ (St2 Hn2)) as (S0 & x & fm & m & U & Sc & Ψv & Ψr & Θe & Σe & Ψout & Ξ2' &
       L2 & U1 & Dvr & Edel & HΘe & Hss & HΨo & EΣ2 & Hcnt & AV & AP).
     destruct (S1r _ _ _ _ (St1 Hn1)) as (S0' & x' & fm' & m' & U' & Sc' & L1 & U2 & HX7 & AR).
+    rewrite (sscope_old _ _ _ w HΘe) in EΣ2, AP.
     simpl in EΣ2, AP, AR. rewrite ?difference_empty_L in AR. rewrite E1 in AR.
     pose proof (lk2 _ _ _ L2) as L2s. pose proof (lk1 _ _ _ L1) as L1s.
     assert (ech o ∈ K) as HoK.
