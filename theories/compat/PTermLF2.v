@@ -245,7 +245,8 @@ Section lf.
   Proof.
     intros HE Hrd s o (e0 & σ & e' & Hs0 & Hst & Ho) Hnl e1 en He1 Hne Hid.
     simpl in Hs0. apply lookup_singleton_Some in Hs0 as [<- <-].
-    destruct (ftag_Some _ _ _ _ _ _ He1) as (_ & en1 & He1' & P1 & _).
+    destruct (ftag_Some _ _ _ _ _ _ He1) as (_ & en1 & He1' & P1 & _ & Hen1).
+    assert (¬ idle en1.1.1) as Hid1 by (destruct Hen1 as [[_ ->]|(_ & ? & _)]; done).
     assert (¬ link_t e) as Hl.
     { intros (os & e'' & Hl). apply Hnl. exists e, os, e''. split; [simpl; by rewrite lookup_singleton_eq|done]. }
     assert (¬ irred e) as Hni by (intros Hi; exact (Hi _ _ Hst)).
@@ -260,7 +261,7 @@ Section lf.
       exfalso. apply Hnl. exists e, os, e'. split; [simpl; by rewrite lookup_singleton_eq|done]. }
     destruct (ftag_live C i Θ o _ Lo (λ _, HlS)) as (en2 & Lf & Pt & _).
     unfold hpt. rewrite Lf. simpl. rewrite Pt, P1. simpl.
-    apply (B e1 en1.1.1 en1.1.2); [rewrite lookup_mproj, He1'; by destruct en1 as [[? ?] ?]|].
+    apply (B e1 en1.1.1 en1.1.2); [rewrite lookup_mproj, He1'; by destruct en1 as [[? ?] ?]| |exact Hid1].
     intros Hot'. apply Hne. symmetry. exact (offered_one _ _ _ _ Hot Hot' Hl).
   Qed.
 

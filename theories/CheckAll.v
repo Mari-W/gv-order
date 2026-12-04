@@ -213,6 +213,8 @@ Print Assumptions hopen_cap.
 Print Assumptions lf_soup_connect.
 Print Assumptions lf_soup_term.
 Print Assumptions lf_p_connect.
+Print Assumptions lf_p_connect_sub.
+Print Assumptions cut_sub_cut.
 Print Assumptions lf_p_term_gen.
 Print Assumptions join_models.
 Print Assumptions lf_sems_adequacy.

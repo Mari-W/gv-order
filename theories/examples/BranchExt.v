@@ -261,7 +261,7 @@ Proof.
     split; [apply cl2_step|simpl; set_solver]. }
   destruct (Hb od SEnd qy Hoff Hd) as [H1 _].
   assert (bx_R ⊢ qy ≺ qx‾) as Hlt.
-  { apply (H1 oc SEnd qx Hc). intros [_ (σ & t' & Hs & Hin)].
+  { apply (H1 oc SEnd qx Hc); [|intros Hi; unfold idle in Hi; simpl in Hi; discriminate]. intros [_ (σ & t' & Hs & Hin)].
     apply cl2_step_inv in Hs as [Hσ _]. injection Hσ as ->. simpl in Hin.
     apply elem_of_singleton in Hin. discriminate. }
   apply (w_lt_irrefl bx_R qy). eapply w_lt_trans; [exact Hlt|exact bx_R_opp].

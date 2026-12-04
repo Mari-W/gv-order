@@ -4,7 +4,7 @@
     every position of a run. A thread whose redex is a session action
     other than a link acts on an end o it holds ([s_held_end]). Its
     readiness puts the point of o below the dual point of every other
-    end it holds ([s_ready]). The dual end of o is held by another thread
+    live end it holds ([s_ready]). The dual end of o is held by another thread
     ([s_partner]), and when that thread's redex acts on the dual end, the
     two redexes fit and the thread is enabled ([compat_enabled]). A
     thread that holds an end is not a value ([s_value_empty]). *)
@@ -49,6 +49,13 @@ Definition akind (a : action) (S0 : sty) : Prop :=
   | ABra _ => ∃ S1 S2, unfoldS S0 = SWith S1 S2
   | _ => True
   end.
+
+(** A redex of a session kind acts on an end that is not at Skip. *)
+Lemma akind_live a S0 o : akind a S0 → aend a = Some o → ¬ idle S0.
+Proof.
+  unfold idle. intros Hk Ho Hi. destruct a; simpl in Hk, Ho; try discriminate;
+    repeat match goal with H : ∃ _, _ |- _ => destruct H end; congruence.
+Qed.
 
 (** Two redexes that fit on the two ends of a channel. *)
 Definition compat (a1 a2 : action) : Prop :=
@@ -182,12 +189,13 @@ Section local.
   Qed.
 
   (** Readiness: the end a thread acts on lies below the dual point of
-      every other end it holds. *)
+      every other live end it holds. *)
   Lemma s_ready t e a1 o S0 x o' S' x' :
     q.2 !! t = Some e → act e = Some a1 → aend a1 = Some o →
-    kres K t A !! o = Some (S0, x) → kres K t A !! o' = Some (S', x') → o' ≠ o → W ⊢ x ≺ pt_dual x'.
+    kres K t A !! o = Some (S0, x) → kres K t A !! o' = Some (S', x') → o' ≠ o → ¬ idle S' →
+    W ⊢ x ≺ pt_dual x'.
   Proof.
-    intros He Ha Ho Hx Hx' Hne. pose proof (l_E t e He) as HE. apply Em_iff in HE.
+    intros He Ha Ho Hx Hx' Hne Hlv. pose proof (l_E t e He) as HE. apply Em_iff in HE.
     destruct (HE W (wext_refl W)) as (_ & Hready & _). rewrite l_proj in Hready.
     assert (¬ irred e) as Hni by (rewrite irred_act, Ha; done).
     assert (Hsends : ∀ σ e', tstep e (LSess σ) e' → sends σ = {[o]}).
@@ -202,7 +210,7 @@ Section local.
     assert (offered_t (kres K t A) e o) as Hoff.
     { split; [by apply elem_of_dom_2 in Hx|]. destruct (aend_step e a1 o Ha Ho) as (σ & e' & Hs' & Hσ).
       exists σ, e'. split; [done|]. rewrite Hσ. set_solver. }
-    destruct (Hbr o S0 x Hoff Hx) as [Hrest _]. apply (Hrest o' S' x' Hx').
+    destruct (Hbr o S0 x Hoff Hx) as [Hrest _]. apply (Hrest o' S' x' Hx'); [|exact Hlv].
     intros [_ (σ & e' & Hs' & Hin)]. rewrite (Hsends σ e' Hs') in Hin. apply elem_of_singleton in Hin. done.
   Qed.
 
@@ -210,7 +218,7 @@ Section local.
   Lemma s_partner t e a1 o : q.2 !! t = Some e → act e = Some a1 → aend a1 = Some o →
     ∃ s es h', K !! edual o = Some h' ∧ h'.(h_th) = s ∧ q.2 !! s = Some es ∧ s ≠ t.
   Proof.
-    intros He Ha Ho. destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & _).
+    intros He Ha Ho. destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & Hkd).
     destruct (s_owner_of _ _ _ Hx) as (h & Kh & Eh).
     assert (edual o ∈ dom K) as Hd.
     { apply (s_pair _ _ _ _ _ _ Hs). by apply elem_of_dom_2 in Kh. }
@@ -221,9 +229,10 @@ Section local.
     assert (kres K t A !! edual o = Some (S', x')) as Hx'.
     { apply lookup_kres. split; [done|]. exists h'. split; [done|congruence]. }
     pose proof (lookup_kres K t A o (S0, x)) as Hk. apply Hk in Hx as [HA _].
-    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
+    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> Hd].
+    assert (¬ idle S') as Hlv by (rewrite <-(idle_sdual _ _ Hd); exact (akind_live a1 S0 o Hkd Ho)).
     pose proof (s_ready t e a1 o S0 x (edual o) S' (pt_dual x) He Ha Ho (proj2 (lookup_kres K t A o (S0, x))
-      (conj HA (ex_intro _ h (conj Kh Eh)))) Hx' (edual_ne o)) as Hlt.
+      (conj HA (ex_intro _ h (conj Kh Eh)))) Hx' (edual_ne o) Hlv) as Hlt.
     rewrite pt_dual_dual in Hlt. exact (w_lt_irrefl W x Hlt).
   Qed.
 
@@ -258,14 +267,15 @@ Section local.
     W ⊢ kpt K o2 ≺ kpt K o.
   Proof.
     intros He Ha Ho (h' & Kh' & Eh') Hes Ha2 Ho2 Hne.
-    destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & _).
+    destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & Hk).
     destruct (s_held_end s es a2 o2 Hes Ha2 Ho2) as (S2 & x2 & Hx2 & _).
     assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
     apply elem_of_dom in HdA as [[S' x'] HA'].
     assert (kres K s A !! edual o = Some (S', x')) as Hx' by (apply lookup_kres; split; [done|eauto]).
-    pose proof (s_ready s es a2 o2 S2 x2 (edual o) S' x' Hes Ha2 Ho2 Hx2 Hx' (not_eq_sym Hne)) as Hlt.
-    apply lookup_kres in Hx as [HA _]. apply lookup_kres in Hx2 as [HA2 _].
-    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> _].
+    apply lookup_kres in Hx as [HA _]. destruct (proj1 (lookup_kres K s A o2 (S2, x2)) Hx2) as [HA2 _].
+    destruct (s_sdual _ _ _ _ _ _ Hs o S0 x S' x' HA HA') as [-> Hd].
+    assert (¬ idle S') as Hlv by (rewrite <-(idle_sdual _ _ Hd); exact (akind_live a1 S0 o Hk Ho)).
+    pose proof (s_ready s es a2 o2 S2 x2 (edual o) S' (pt_dual x) Hes Ha2 Ho2 Hx2 Hx' (not_eq_sym Hne) Hlv) as Hlt.
     rewrite pt_dual_dual in Hlt.
     rewrite (s_kpt _ _ _ _ _ _ Hs o2 S2 x2 HA2), (s_kpt _ _ _ _ _ _ Hs o S0 x HA). done.
   Qed.

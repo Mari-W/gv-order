@@ -7775,6 +7775,22 @@ Section mclauses.
       eapply p_act_choice; [done|done|done|done|]. by rewrite edual_edual.
   Qed.
 
+  (** An offered end of p whose image lies on a channel of D is live
+      when q is stable. *)
+  Local Lemma offered_live o S0 y : stable_p q → Σ !! o = Some (S0, y) → offered_p Σ p o →
+    ech (h o) ∈ D → ¬ idle S0.
+  Proof.
+    intros Hstq Lo Hoff HD Hid. destruct (offered_lift o Hoff) as (i & σ1 & pc1 & S1 & Ho1).
+    assert (ech (h o) ∈ Cq) as Hq by (rewrite Eq1; by apply elem_of_union_r).
+    destruct (offer_thread i σ1 pc1 S1) as (e & e1 & Hi & He).
+    destruct (sends_ssubj _ _ Ho1) as [[os ->]|E1].
+    { by apply (link_q i e e1 os o Hi He Ho1 (elem_of_dom_2 _ _ _ Lo) Hq). }
+    destruct (proj2 (proj2 HCs) (Cp, M) i σ1 pc1 o eq_refl S1 E1) as (S0' & x' & L1 & D1).
+    rewrite Lo in L1. injection L1 as <- <-. unfold idle in Hid. rewrite Hid in D1.
+    destruct σ1; simpl in D1, E1; try discriminate;
+      repeat match goal with H : ∃ _, _ |- _ => destruct H end; discriminate.
+  Qed.
+
   Local Lemma chain :
     above_offered W1 Σ (offered_p Σ p) → stable_p q →
     ∀ y, Acc (λ a b, a ∈ pts Σ ∧ W1 ⊢ a ≺ b) y → ∀ o S0, Σ !! o = Some (S0, y) → offered_p Σ p o → ech (h o) ∈ D →
@@ -7789,7 +7805,8 @@ Section mclauses.
       destruct (offered_lift o' Hoff') as (j & σ2 & pc2 & S2 & Ho2).
       apply (fwd_sync i j σ1 σ2 pc1 pc2 o o' S1 S2 Ho1 Ho2); try done;
         [by eapply elem_of_dom_2|by eapply elem_of_dom_2]. }
-    destruct (Hab o' T2 y‾ Lo' Noff) as (o2 & S2 & y2 & Hoff2 & Lo2 & Hlt). rewrite pt_dual_dual in Hlt.
+    assert (¬ idle T2) as Nid by (rewrite <-(idle_sdual _ _ Hs3); exact (offered_live o S0 y Hstq Lo Hoff HD)).
+    destruct (Hab o' T2 y‾ Lo' Noff Nid) as (o2 & S2 & y2 & Hoff2 & Lo2 & Hlt). rewrite pt_dual_dual in Hlt.
     destruct (decide (ech (h o2) ∈ D)) as [HD2|HD2]; [|by exists o2, S2, y2].
     destruct (IH y2 (conj (pts_elem _ _ _ _ Lo2) Hlt) o2 S2 Lo2 Hoff2 HD2) as (o3 & S3 & y3 & Lo3 & Hoff3 & HD3 & Hlt3).
     exists o3, S3, y3. split_and!; [done|done|done|]. by eapply w_lt_trans.
@@ -8807,9 +8824,9 @@ Section mclauses.
           destruct (HA Hnop) as (v & E & Ep & Hv & HE). apply all_vals_pirred. intros e He. change (erase (Cp, M)) with p in Ep. rewrite Ep in He. simpl in He.
           apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He as ->|].
           by rewrite (HE e He).
-        * intros o' S x Lo' Noff. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
+        * intros o' S x Lo' Noff Nid. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
           assert (¬ offered_p Σ p o) as Noffp by (intros Hoff; by destruct (Hfo o Hoff ND')).
-          destruct (HB o S x Lo Noffp) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).
+          destruct (HB o S x Lo Noffp Nid) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).
           destruct (chain' o1 S1 y1 HB Sq Lo1 Hoff1) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & Hle).
           destruct (Hfo o2 Hoff2 ND2) as [Hq|Hq]; [|done].
           exists (h o2), S2, y2. split_and!; [done|by apply lookupq|]. destruct Hle as [->|Hle]; [done|by eapply w_lt_trans].

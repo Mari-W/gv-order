@@ -88,6 +88,22 @@ Definition seqv (S S' : sty) : Prop := sequiv (sty_df S) (sty_df S').
 (** S' is the dual of S, up to annotations. *)
 Definition sdual (S S' : sty) : Prop := seqv S' (dual S).
 
+(** ≈ up to annotations, and duality up to annotations, keep an end at
+    Skip at Skip. *)
+Lemma idle_seqv S S' : seqv S S' → idle S ↔ idle S'.
+Proof.
+  unfold seqv. intros H. apply idle_sequiv in H.
+  rewrite !idle_hd, !hd_df in H. rewrite !idle_hd.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
+Lemma idle_sdual S S' : sdual S S' → idle S ↔ idle S'.
+Proof.
+  unfold sdual, seqv. intros H. apply idle_sequiv in H.
+  rewrite !idle_hd, !hd_df, hd_dual in H. rewrite !idle_hd.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
 (** The continuation of branch i. *)
 Definition bsel (i : bool) (S1 S2 : sty) : sty := if i then S2 else S1.
 

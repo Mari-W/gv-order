@@ -87,7 +87,7 @@ Proof.
   assert (fp_env a b x y !! b = Some (SEnd, y)) as Lb.
   { unfold fp_env. rewrite lookup_union_r by (by rewrite lookup_singleton_ne).
     apply lookup_singleton_eq. }
-  destruct (Hb a SEnd x Ha La) as [H _]. exact (H b SEnd y Lb Hnb).
+  destruct (Hb a SEnd x Ha La) as [H _]. exact (H b SEnd y Lb Hnb ltac:(intros Hi; unfold idle in Hi; simpl in Hi; discriminate)).
 Qed.
 
 (** ** One case step *)

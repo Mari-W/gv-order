@@ -12,6 +12,9 @@
                      lf_sems η W2 (Σ2 ∪ Σ̄C) (C2, M2) ∗, M1 ##ₘ M2,
                      the channel and ticket premises of P-Connect
                      ⟹ lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ C(ΣC), M1 ∪ M2) T
+      lf_p_connect_sub : the same with Σ̄C replaced by any ΣD that holds
+                     each dual end at a supertype of the dual protocol
+                     ([cut_sub])
 
     P-Term is [pm_term_lf] (compat/PTermLF5.v), P-Connect is [sem_pm_connect]
     (compat/ConnectP.v) on the union of the held ends, both components read
@@ -237,10 +240,39 @@ Proof.
   exact H.
 Qed.
 
+(** ** A cut up to subtyping ([cut_sub], compat/Connect.v) *)
+
+Lemma cut_sub_dual ΣC : cut_sub ΣC (senv_dual ΣC).
+Proof.
+  split; [intros o; apply dom_senv_dual|].
+  intros o S x H. exists (dual S). split; [by apply senv_dual_lookup|apply ssub_refl].
+Qed.
+
+Lemma conn_of_cut Σ1 Σ2 ΣC ΣD C1 C2 :
+  cut_dual ΣC ΣD → pfree (Σ1 ∪ ΣC) → pfree (Σ2 ∪ ΣD) →
+  C1 ## chans_of (Σ1 ∪ ΣC) → C2 ## chans_of (Σ2 ∪ ΣD) →
+  chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
+  C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
+  conn Σ1 ΣC C1 Σ2 ΣD C2.
+Proof.
+  intros Hcut F1 F2 K1 K2 H12 H1C H2C HC HC1 HC2.
+  pose proof (cut_dual_chans _ _ Hcut) as ED.
+  pose proof (chans_disj_map _ _ H1C) as D1.
+  assert (Σ2 ##ₘ ΣD) as D2 by (apply chans_disj_map; by rewrite ED).
+  rewrite chans_of_union in K1, K2. rewrite ED in K2.
+  constructor; try done.
+  - eapply pfree_sub'; [|exact F1]. rewrite dom_union_L. set_solver.
+  - eapply pfree_sub'; [|exact F2]. rewrite dom_union_L. set_solver.
+  - exact (pfree_union_r _ _ F1).
+  - clear -K1 HC1. set_solver.
+  - clear -K2 HC2. set_solver.
+Qed.
+
 Section connect.
-  Context (η : iann) (Σ1 Σ2 ΣC : senv) (q1 q2 : config) (Ξ1 Ξ2 : held).
+  Context (η : iann) (Σ1 Σ2 ΣC ΣD : senv) (q1 q2 : config) (Ξ1 Ξ2 : held).
+  Context (Hcs : cut_sub ΣC ΣD).
   Context (E1 : hifc q1.1 Ξ1 = tkmenv (tenv_ofk η (Σ1 ∪ ΣC))).
-  Context (E2 : hifc q2.1 Ξ2 = tkmenv (tenv_ofk η (Σ2 ∪ senv_dual ΣC))).
+  Context (E2 : hifc q2.1 Ξ2 = tkmenv (tenv_ofk η (Σ2 ∪ ΣD))).
   Context (Hd : dom Ξ1 ## dom Ξ2).
   Context (H12 : chans_of Σ1 ## chans_of Σ2) (H1C : chans_of Σ1 ## chans_of ΣC) (H2C : chans_of Σ2 ## chans_of ΣC).
   Context (HC : q1.1 ## q2.1) (HC1 : q1.1 ## chans_of Σ2 ∪ chans_of ΣC) (HC2 : q2.1 ## chans_of Σ1 ∪ chans_of ΣC).
@@ -249,13 +281,13 @@ Section connect.
   Local Lemma ifc1 o : ech o ∉ q1.1 → Relation.hview Ξ1 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ1 ∪ ΣC) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q1.1) by done. rewrite E1. apply lookup_tkmenv_ofk. Qed.
   Local Lemma ifc2 o : ech o ∉ q2.1 →
-    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ2 ∪ senv_dual ΣC) !! o.
+    Relation.hview Ξ2 !! o = (λ e : sty * point, (e, ((η o).2.1, (η o).2))) <$> (Σ2 ∪ ΣD) !! o.
   Proof. intros Ho. rewrite lookup_hview, <-(lookup_hifc q2.1) by done. rewrite E2. apply lookup_tkmenv_ofk. Qed.
 
-  Local Lemma dchC o : o ∈ dom (senv_dual ΣC) → ech o ∈ chans_of ΣC.
+  Local Lemma dchC o : o ∈ dom ΣD → ech o ∈ chans_of ΣC.
   Proof.
-    intros Ho. apply elem_of_dom in Ho as [y Hy]. apply senv_dual_lookup_inv in Hy as (S & x & Hy & _).
-    rewrite <-(ech_edual o). apply elem_of_chans_of'. by eapply elem_of_dom_2.
+    intros Ho. apply (proj1 Hcs) in Ho.
+    rewrite <-(ech_edual o). by apply elem_of_chans_of'.
   Qed.
 
   Lemma comp_ifc : hifc (q1.1 ∪ q2.1 ∪ chans_of ΣC) (Ξ1 ∪ Ξ2) = tkmenv (tenv_ofk η (Σ1 ∪ Σ2)).
@@ -269,7 +301,7 @@ Section connect.
       assert (ech o ∉ q1.1 ∧ ech o ∉ q2.1 ∧ ech o ∉ chans_of ΣC) as (N1 & N2 & NK) by set_solver.
       pose proof (ifc1 o N1) as I1. pose proof (ifc2 o N2) as I2. unfold Relation.hview in I1, I2. rewrite lookup_fmap in I1, I2.
       assert (ΣC !! o = None) as C0 by (apply not_elem_of_dom; intros D; apply NK; by apply elem_of_chans_of').
-      assert (senv_dual ΣC !! o = None) as D0 by (apply not_elem_of_dom; intros D; apply NK; by apply dchC).
+      assert (ΣD !! o = None) as D0 by (apply not_elem_of_dom; intros D; apply NK; by apply dchC).
       rewrite lookup_union, C0 in I1. rewrite lookup_union, D0 in I2.
       rewrite lookup_union.
       destruct (Ξ1 !! o) as [he1|] eqn:L1, (Ξ2 !! o) as [he2|] eqn:L2.
@@ -298,11 +330,12 @@ Section connect.
     assert (Σ2 !! edual o = None) as S2.
     { apply not_elem_of_dom. intros D. apply elem_of_chans_of' in D. rewrite ech_edual in D. clear -D Ho H2C. set_solver. }
     rewrite S1 in I1. rewrite S2 in I2. simpl in I1, I2.
-    destruct (ΣC !! o) as [[S x]|] eqn:C; [|by destruct (senv_dual ΣC !! edual o)].
-    rewrite (senv_dual_lookup ΣC o S x C) in I2. simpl in I1, I2.
+    destruct (ΣC !! o) as [[S x]|] eqn:C; [|by destruct (ΣD !! edual o)].
+    destruct (proj2 Hcs o S x C) as (S' & LD & Hsub).
+    rewrite LD in I2. simpl in I1, I2.
     injection I1 as E1'. injection I2 as E2'. left. unfold mpair. rewrite E1', E2'. simpl. split.
     + apply Hts. by eapply elem_of_dom_2.
-    + apply ssub_refl.
+    + exact Hsub.
   Qed.
 End connect.
 
@@ -310,15 +343,16 @@ End connect.
     world R, their thread names disjoint, the held ends united
     ([sem_pm_connect], compat/ConnectP.v). Ξ at level n comes from level
     n + 1, which gives the facts of [hok] ([Pm_hok]). *)
-Theorem lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T :
-  lf_sems η W1 (Σ1 ∪ ΣC) (C1, M1) T → lf_sems η W2 (Σ2 ∪ senv_dual ΣC) (C2, M2) TUnit → M1 ##ₘ M2 →
+Theorem lf_p_connect_sub η W1 W2 Σ1 Σ2 ΣC ΣD C1 C2 M1 M2 T :
+  cut_sub ΣC ΣD →
+  lf_sems η W1 (Σ1 ∪ ΣC) (C1, M1) T → lf_sems η W2 (Σ2 ∪ ΣD) (C2, M2) TUnit → M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
   lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2) T.
 Proof.
-  intros H1 H2 HM Hts Hf H12 H1C H2C HC HC1 HC2 R HR Hr n.
+  intros Hcs H1 H2 HM Hts Hf H12 H1C H2C HC HC1 HC2 R HR Hr n.
   destruct (H1 R ltac:(by eapply wmodels_ext; [apply swext_join_l|]) Hr (osucc n)) as (Ξ1 & EI1 & HS1).
   destruct (H2 R ltac:(by eapply wmodels_ext; [apply swext_join_r|]) Hr (osucc n)) as (Ξ2' & EI2' & HS2).
   simpl in EI1, EI2'.
@@ -328,10 +362,8 @@ Proof.
   pose proof (Pm_down live (Some (Some tt)) n (osucc n) R Ξ1 T (C1, M1) (olt_ole _ _ (olt_succ n)) HS1) as HP1.
   pose proof (Pm_down live (Some (Some tt)) n (osucc n) R Ξ2' TUnit (C2, M2) (olt_ole _ _ (olt_succ n)) HS2) as HP2.
   assert (mproj (hifc C1 Ξ1) = Σ1 ∪ ΣC) as P1 by (by rewrite EI1, mproj_tkmenv_ofk).
-  assert (mproj (hifc C2 Ξ2') = Σ2 ∪ senv_dual ΣC) as P2 by (by rewrite EI2', mproj_tkmenv_ofk).
-  assert (dchC : ∀ o, o ∈ dom (senv_dual ΣC) → edual o ∈ dom ΣC).
-  { intros o Ho. apply elem_of_dom in Ho as [y Hy]. apply senv_dual_lookup_inv in Hy as (S & x & Hy & _).
-    by eapply elem_of_dom_2. }
+  assert (mproj (hifc C2 Ξ2') = Σ2 ∪ ΣD) as P2 by (by rewrite EI2', mproj_tkmenv_ofk).
+  assert (dchC : ∀ o, o ∈ dom ΣD → edual o ∈ dom ΣC) by (intros o; apply (proj1 Hcs)).
   assert (dom Ξ1 ## dom Ξ2') as Hd.
   { intros o O1 O2.
     destruct (held_restr_or_ifc C1 Ξ1 o O1) as [A|A], (held_restr_or_ifc C2 Ξ2' o O2) as [B|B]; try rewrite P1 in A; try rewrite P2 in B.
@@ -349,16 +381,26 @@ Proof.
   { pose proof (hifc_chans C1 Ξ1) as Z. rewrite P1, chans_of_union in Z. clear -Z. set_solver. }
   assert (C2 ## chans_of Σ2) as HD2.
   { pose proof (hifc_chans C2 Ξ2') as Z. rewrite P2, chans_of_union in Z. clear -Z. set_solver. }
-  assert (hconn (Some (Some tt)) Ξ1 (C1, M1) Ξ2' (C2, M2) Σ1 ΣC Σ2 (senv_dual ΣC)) as Hm.
+  assert (hconn (Some (Some tt)) Ξ1 (C1, M1) Ξ2' (C2, M2) Σ1 ΣC Σ2 ΣD) as Hm.
   { split_and!; [done|done|done| |].
-    - apply conn_of; [rewrite <-P1; exact (hk_ifc Hk1)|rewrite <-P2; exact (hk_ifc Hk2)
+    - apply conn_of_cut; [exact (cut_sub_cut _ _ Hcs)|rewrite <-P1; exact (hk_ifc Hk1)|rewrite <-P2; exact (hk_ifc Hk2)
         |rewrite <-P1; apply hifc_chans|rewrite <-P2; apply hifc_chans|done..].
     - apply cnt_intro. intros N' E. injection E as <-.
-      eapply (comp_hcut η Σ1 Σ2 ΣC (C1, M1) (C2, M2) Ξ1 Ξ2'); eassumption. }
+      eapply (comp_hcut η Σ1 Σ2 ΣC ΣD (C1, M1) (C2, M2) Ξ1 Ξ2'); eassumption. }
   exists (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2')). split.
-  - simpl. rewrite hifc_hforget; [|clear; set_solver]. eapply (comp_ifc η Σ1 Σ2 ΣC (C1, M1) (C2, M2) Ξ1 Ξ2'); eassumption.
-  - exact (sem_pm_connect live (Some (Some tt)) n R Ξ1 Ξ2' _ _ Σ1 ΣC Σ2 (senv_dual ΣC) T (hk_tfree Hk1) HP1 HP2 Hm).
+  - simpl. rewrite hifc_hforget; [|clear; set_solver]. eapply (comp_ifc η Σ1 Σ2 ΣC ΣD (C1, M1) (C2, M2) Ξ1 Ξ2'); eassumption.
+  - exact (sem_pm_connect live (Some (Some tt)) n R Ξ1 Ξ2' _ _ Σ1 ΣC Σ2 ΣD T (hk_tfree Hk1) HP1 HP2 Hm).
 Qed.
+
+(** The exact cut Σ̄C. *)
+Theorem lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T :
+  lf_sems η W1 (Σ1 ∪ ΣC) (C1, M1) T → lf_sems η W2 (Σ2 ∪ senv_dual ΣC) (C2, M2) TUnit → M1 ##ₘ M2 →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
+  (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
+  chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
+  C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
+  lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2) T.
+Proof. intros H1 H2. exact (lf_p_connect_sub η W1 W2 Σ1 Σ2 ΣC (senv_dual ΣC) C1 C2 M1 M2 T (cut_sub_dual ΣC) H1 H2). Qed.
 
 (** ** P-Term *)
 

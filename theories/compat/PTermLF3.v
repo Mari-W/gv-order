@@ -248,7 +248,12 @@ Section lf.
         { split; [|exists σ, e'; split; [done|rewrite Ho; by apply elem_of_singleton]].
           pose proof (Em_sends_any κ cm n W1 Θ T ∅ None e σ e' HE1 He') as Hsub. rewrite dom_mproj.
           apply Hsub. rewrite Ho. by apply elem_of_singleton. }
-        pose proof (offered_free W1 (mproj Θ) Σ ΘB C Hs e o Hbr Hl Hot) as Hc.
+        assert (∀ S x, mproj Θ !! o = Some (S, x) → ¬ idle S) as Hlv.
+        { intros S x HoS. rewrite lookup_mproj in HoS. destruct (Θ !! o) as [en|] eqn:E; [|done].
+          simpl in HoS. injection HoS as HoS.
+          pose proof (kind_one κ n W1 Θ T e σ e' o en HE1 He' ltac:(rewrite Ho; by apply elem_of_singleton) E) as Hk.
+          rewrite HoS in Hk. apply (skind_live σ S Hk). destruct σ; simpl; [tauto..|intros _; apply Hl; by eexists _, _]. }
+        pose proof (offered_free W1 (mproj Θ) Σ ΘB C Hs e o Hbr Hl Hot Hlv) as Hc.
         destruct (offered_sess (mproj Θ) Σ ΘB C Hs e o Hot Hl Hc) as [HoΣ Hop]. eauto. }
       assert (∀ π p', pstep (C, {[+ e +]}) π p' → ¬ irred e) as Hps.
       { intros π p' (q & ev & q' & Hq & Hst & _) Hi.
@@ -282,9 +287,9 @@ Section lf.
           2: { exfalso. apply Hni. intros π p' Hp'. apply (Hps π p' Hp'). by apply irred_act. }
           destruct (Hoff a ltac:(first [exact Ha|reflexivity]) Hst Hl) as (o & HoΣ & Hop & Hot & Hbr). split.
           * intros Hno. by destruct (Hno o).
-          * intros o' S' x' Ho' Hno'. apply elem_of_dom in HoΣ as [[S0 x0] HoS].
+          * intros o' S' x' Ho' Hno' Hlv'. apply elem_of_dom in HoΣ as [[S0 x0] HoS].
             exists o, S0, x0. split_and!; [done|done|].
-            apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')).
+            apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')); [|exact Hlv'].
             intros Hot'. apply Hno'. by rewrite <-(offered_one _ _ _ _ Hot Hot' Hl).
         + simpl. exact (hready_one κ n W1 W1 Θ T e i C HE1 Hready).
       - (* P-Held *)

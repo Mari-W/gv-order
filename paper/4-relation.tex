@@ -54,7 +54,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   \and
   \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,t}{\ready_W(\cTheta \mid F, t)}
   \and
-  \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta \setminus O} \cup F}{\ready_W(\cTheta \mid F, t)}
+  \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta^{\live} \setminus O} \cup F}{\ready_W(\cTheta \mid F, t)}
 \end{rules}
 \judghead{Interface readiness of a process}{\ready_W(\senv, \proc)}
 \begin{rules}
@@ -64,7 +64,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   \and
   \infer*[lab=RP-Done]{\terminated\,\proc \\ \senv = \varnothing}{\ready_W(\senv, \proc)}
   \and
-  \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
+  \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv^{\live} \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
 \end{rules}
 \begin{center}
 \small
@@ -73,7 +73,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   $\stable\,t$, $\stable\,\proc$ & every step of $t$ is a session step (\cref{fig:reduction}), and $\proc$ has no internal step \\
   $\atlink\,t$, $\atlink\,\proc$ & $t$ or $\proc$ can link two ends, ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
   $\cTheta|_{O}$, $\senv|_{O}$ & the points of the offered ends \\
-  $\dual{\cTheta \setminus O}$, $\dual{\senv \setminus O}$ & the dual points of the ends that are not offered \\
+  $\dual{\cTheta^{\live} \setminus O}$, $\dual{\senv^{\live} \setminus O}$ & the dual points of the live ends that are not offered, an end being live when its protocol is not $\Skip$ \\
   $A \ordW B$ & $x \ordW y$ for each $x \in A$ and $y \in B$ \\
   $\terminated\,\proc$ & $\proc$ has no restricted channel, its main thread is a value and each other thread is $\tunit$ (\cref{def:df})
 \end{tabular}

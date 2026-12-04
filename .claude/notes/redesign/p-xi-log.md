@@ -778,3 +778,35 @@ Design in ordinal-credits.md.
   quantifier.
 - (O6) Stop after stage 2. The port is about 7000 changed lines, the
   smallest slice that proves the example semantically about 3500.
+
+## Readiness ignores ends at Skip, subtyping at the cut (branch readiness-skip off main e7a3bc91, 2026-12-04)
+
+- (R1) The deadlock-free readiness compares only live ends, like the
+  thread readiness hready. below_rest asks ¬ idle S' of each held end o'
+  it compares an offered end with, and above_offered asks ¬ idle S of
+  each interface end that needs an offered end below its dual point. The
+  comparison with F stays. An end at Skip has no action left, so no
+  partner waits on it. No proof needed the comparison with a Skip end.
+  Every consumer compares an offered end o with the dual end of o, and o
+  is live because it offers an action (hd_ok, skind or akind). Duality up
+  to ≈ keeps Skip at Skip (idle_sdual, idle_seqv in relation/Relation.v),
+  so the dual end is live too. The places: offered_free (compat/PTerm.v,
+  used by PTerm and PTermLF3), chain and pc_ready (compat/Connect.v, new
+  offered_live), chain and mclauses_q (compat/Fusion.v, new local
+  offered_live), s_ready (soup/LFLocal.v, new akind_live) and hready_one
+  (compat/PTermLF2.v, an entry of hforget is live). The producers of
+  readiness (Bind, MBind, Conv, Redex) take one more premise and ignore it.
+  No new EM or FC.
+- (R2) Subtyping at the cut. In the deadlock-free mode there is no
+  subtyping to speak of. ⊑ differs from ≈ only in credits and tickets
+  (crT), and seqv compares the erasures, so ssub S S' gives seqv S S'
+  (ssub_df). A cut with ssub (dual S) S' is a cut_dual (cut_sub_cut,
+  compat/Connect.v), and P-Connect applies unchanged. In the lock-free
+  mode the general composition sem_pm_connect already pairs the cut ends
+  by mpairi, which asks ssub (dual S) S'. Only lf_p_connect fixed the
+  partner to senv_dual ΣC and proved the pair by ssub_refl. The new
+  lf_p_connect_sub (soup/LFCompose.v) takes any ΣD with cut_sub ΣC ΣD
+  (each dual end at a supertype of the dual protocol, at the dual point),
+  and lf_p_connect is its instance at cut_sub_dual. No closure lemma of P
+  under subtyping of the interface was needed. The direction is the one
+  of mpair, ssub (dual S) S' for S on the side of ΣC.
