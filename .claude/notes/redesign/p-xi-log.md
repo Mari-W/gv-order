@@ -748,3 +748,33 @@ candidates, in the order of the brief.
   equivalent under EM and FC. New uses of EM and FC: lf_semx_uniform,
   called from lf_sems_adequacy and lf_connect_adequacy, which already
   took EM and FC. No theorem gains a hypothesis.
+
+## Ordinal credits (branch ordinal-credits off main e7a3bc91, 2026-12-04)
+
+Design in ordinal-credits.md.
+
+- (O1) The negative example is open, not closed. tw_thread receives a
+  thunk on t⁻, runs it and closes s⁺ (examples/ThunkWait.v). A closed
+  server that runs a thunk of cost i in round i is rejected statically
+  with ordinals too (recursion pays c ⊕ 1 ≤ c), and today's P accepts it
+  in principle by the ghost, which releases the restricted channel
+  between rounds and acquires it again at new tickets. The ghost never
+  touches interface ends, so the open thread is where a fixed annotation
+  fails.
+- (O2) Rejection in three theorems. tw_rejected (static, payload cost ∞,
+  every world and annotation), tw_thunk_cost (tw_thunk k types at no
+  cost below k, so a finite payload cost c excludes tw_env (c + 1)),
+  tw_sem_rejected (lf_semx at payload cost ∞ fails at every η and R, EM
+  for the V of the spinning thunk through lf_thread).
+- (O3) Ordinals in Cantor normal form below ω^ω, not the Brouwer trees of
+  Ord.v. Annotations need a decidable order and a natural sum.
+- (O4) Natural sum everywhere a sum appears, natural difference for
+  aging with the pointwise order as premise. Lowering a limit by a finite
+  cost goes through Sub-Sess, so the premise loses nothing.
+- (O5) Decrements in E become choices of the E proof, made after the
+  step and, at a receive, after the arrival (option (b) of
+  ordinal-credits-check.md). Option (a) breaks the monotonicity of E in
+  its frame. hrecv's exact hlmax becomes some hlow inside the arrival
+  quantifier.
+- (O6) Stop after stage 2. The port is about 7000 changed lines, the
+  smallest slice that proves the example semantically about 3500.

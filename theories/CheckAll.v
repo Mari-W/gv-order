@@ -21,7 +21,7 @@ From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
-From GV Require Import examples.LFSemSpin examples.LFFlagPair.
+From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait.
 From GV Require Import examples.NMonoPos.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
 From GV Require Import static.Embed.
@@ -250,6 +250,10 @@ Print Assumptions sbv_rejected.
 Print Assumptions sp_lock_free.
 Print Assumptions sp_rejected.
 Print Assumptions sp_deadlock_free.
+(** examples/ThunkWait.v: a received thunk of unbounded cost, rejected at every fixed cost *)
+Print Assumptions tw_rejected.
+Print Assumptions tw_thunk_cost.
+Print Assumptions tw_sem_rejected.
 (** examples/BranchExt.v: one world per arm of E-Case fails in the relation *)
 Print Assumptions bx_not_E.
 Print Assumptions bx_rejected.
