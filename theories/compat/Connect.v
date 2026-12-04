@@ -27,6 +27,22 @@ Definition cut_dual (ΣC ΣD : senv) : Prop :=
   (∀ o, o ∈ dom ΣD ↔ edual o ∈ dom ΣC) ∧
   (∀ o S x, ΣC !! o = Some (S, x) → ∃ S', ΣD !! edual o = Some (S', x‾) ∧ sdual S S').
 
+(** ΣD holds the dual end of each end of ΣC at the dual point, at a
+    protocol that is a supertype of the dual protocol. The exact cut
+    ΣD = Σ̄C is one ([cut_sub_dual], soup/LFCompose.v). *)
+Definition cut_sub (ΣC ΣD : senv) : Prop :=
+  (∀ o, o ∈ dom ΣD ↔ edual o ∈ dom ΣC) ∧
+  (∀ o S x, ΣC !! o = Some (S, x) → ∃ S', ΣD !! edual o = Some (S', x‾) ∧ ssub (dual S) S').
+
+(** ⊑ forgets only credits and tickets, so a cut up to ⊑ is a cut up to
+    ≈ after erasure. The deadlock-free relation reads no credits and no
+    tickets, and P-Connect at [cut_sub_cut] is the cut up to ⊑. *)
+Lemma cut_sub_cut ΣC ΣD : cut_sub ΣC ΣD → cut_dual ΣC ΣD.
+Proof.
+  intros [Hd Hs]. split; [done|]. intros o S x H. destruct (Hs o S x H) as (S' & H' & Hsub).
+  exists S'. split; [done|]. unfold sdual, seqv. apply sequiv_sym. by apply ssub_df.
+Qed.
+
 (** The side conditions of P-Connect, symmetric in the two sides. *)
 Inductive conn (Σ1 ΣC : senv) (C1 : gset chan) (Σ2 ΣD : senv) (C2 : gset chan) : Prop :=
   | Conn (cn_d1 : Σ1 ##ₘ ΣC) (cn_d2 : Σ2 ##ₘ ΣD) (cn_cut : cut_dual ΣC ΣD)
@@ -455,6 +471,33 @@ Proof.
     by rewrite edual_edual.
 Qed.
 
+(** An offered cut end of a stable composite is live. A link on it
+    would meet a restricted channel, and any other offer acts on a
+    protocol that is not Skip. *)
+Lemma offered_live VN1 W1 T1 Σ1 ΣC Σ2 ΣD q1 q2 o S y :
+  conn Σ1 ΣC q1.1 Σ2 ΣD q2.1 →
+  Pshape VN1 W1 (Σ1 ∪ ΣC) T1 q1 →
+  stable_p (pconn q1 q2 (chans_of ΣC)) →
+  ΣC !! o = Some (S, y) → offered_p (Σ1 ∪ ΣC) q1 o → ¬ idle S.
+Proof.
+  intros Hc H1 Hstab L [_ (σ1 & p1' & Hs1 & Ho1)] Hid.
+  set (K := chans_of ΣC).
+  assert (ech o ∈ K) as HoK by (apply elem_of_chans_of; by eapply elem_of_dom_2).
+  destruct (erase_surj (pconn q1 q2 K)) as [q Hq]. destruct (pconn_lift _ _ _ _ Hq) as (M1 & M2 & -> & Hd & HM1 & HM2).
+  destruct (pstep_lift (q1.1, M1) (PSess σ1) p1') as (ev1 & r1 & Hi1 & Hl1 & _).
+  { unfold erase. simpl. rewrite HM1. by destruct q1. }
+  destruct ev1; try discriminate. injection Hl1 as ->.
+  destruct (sends_ssubj _ _ Ho1) as [[os ->]|E1].
+  { apply (link_tau Σ1 ΣC Σ2 ΣD q1 q2 Hc M1 M2 i os r1 Hd HM1 HM2 Hi1); [|done].
+    intros Hs. apply (Hs (ech o)); [|set_solver]. simpl. apply elem_of_map. by exists o. }
+  assert (erase (q1.1, M1) = q1) as Hq1e by (unfold erase; simpl; rewrite HM1; by destruct q1).
+  destruct (proj2 (proj2 H1) _ _ _ _ o Hq1e Hi1 E1) as (S0 & x & L1 & D1).
+  assert ((Σ1 ∪ ΣC) !! o = Some (S, y)) as L' by (apply lookup_union_Some_r; [by destruct Hc|done]).
+  rewrite L' in L1. injection L1 as <- <-. unfold idle in Hid. rewrite Hid in D1.
+  destruct σ1; simpl in D1, E1; try discriminate;
+    repeat match goal with H : ∃ _, _ |- _ => destruct H end; discriminate.
+Qed.
+
 (** ** Readiness of the composite *)
 
 Lemma chans_disj_map (Σ1 Σ2 : senv) : chans_of Σ1 ## chans_of Σ2 → Σ1 ##ₘ Σ2.
@@ -597,10 +640,11 @@ Section rdy.
     pose proof Hc as Hc0. destruct Hc0 as [_ _ Hcut ? ? HfC ? ? ? ? ? ?].
     pose proof (cut_dual_sym _ _ HfC Hcut) as Hcut'.
     intros e S [[He Ho]|[He Ho]].
-    - destruct (proj2 Hcut _ _ _ He) as (S' & He' & _).
+    - destruct (proj2 Hcut _ _ _ He) as (S' & He' & Hdu).
       destruct (A2 (edual e) S' y‾) as (o2 & S2 & x2 & Ho2 & L2 & Hlt).
       { by apply lookup_union_disj_r; [apply HdD|]. }
       { by apply not_offered_dual_1; [eapply elem_of_dom_2|..]. }
+      { rewrite <-(idle_sdual _ _ Hdu). exact (offered_live VN1 W1 T1 Σ1 ΣC Σ2 ΣD q1 q2 e S y Hc H1 Hs He Ho). }
       rewrite pt_dual_dual in Hlt.
       destruct (lookup_union_cases _ _ _ _ L2) as [L|[_ L]].
       + exists o2, S2, x2. split_and!; [apply offered_2_c; [by eapply elem_of_dom_2|done|done]| |done].
@@ -609,10 +653,12 @@ Section rdy.
         { split; [apply elem_of_app; right; by eapply pts_elem|done]. }
         { right. by split. }
         exists o', S3, y'. split_and!; [done|done|by eapply w_lt_trans].
-    - destruct (proj2 Hcut' _ _ _ He) as (S' & He' & _).
+    - destruct (proj2 Hcut' _ _ _ He) as (S' & He' & Hdu).
       destruct (A1 (edual e) S' y‾) as (o1 & S1 & x1 & Ho1 & L1 & Hlt).
       { by apply lookup_union_disj_r; [apply HdC|]. }
       { by apply not_offered_dual_2; [eapply elem_of_dom_2|..]. }
+      { rewrite <-(idle_sdual _ _ Hdu).
+        exact (offered_live VN2 W1 T2 Σ2 ΣD Σ1 ΣC q2 q1 e S y Hc' H2 ltac:(by rewrite pc_sym) He Ho). }
       rewrite pt_dual_dual in Hlt.
       destruct (lookup_union_cases _ _ _ _ L1) as [L|[_ L]].
       + exists o1, S1, x1. split_and!; [apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc);
@@ -663,10 +709,11 @@ Section rdy.
       + by eapply (proj1 HV1).
       + intros e He. apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply HE1|].
         apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He|by apply HE2].
-    - intros o S x Ho Hno. destruct (lookup_union_cases _ _ _ _ Ho) as [L|[Ln L]].
+    - intros o S x Ho Hno Hlv. destruct (lookup_union_cases _ _ _ _ Ho) as [L|[Ln L]].
       + destruct (A1 o S x) as (o1 & S1 & x1 & Ho1 & L1 & Hlt).
         { by apply lookup_union_Some_l. }
         { intros Hof. apply Hno. apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|done]. }
+        { exact Hlv. }
         destruct (lookup_union_cases _ _ _ _ L1) as [L1'|[_ L1']].
         * exists o1, S1, x1. split_and!; [|by apply lookup_union_Some_l|done].
           apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|done].
@@ -675,6 +722,7 @@ Section rdy.
       + destruct (A2 o S x) as (o2 & S2 & x2 & Ho2 & L2 & Hlt).
         { by apply lookup_union_Some_l. }
         { intros Hof. apply Hno. apply offered_2_c; [by eapply elem_of_dom_2|done|done]. }
+        { exact Hlv. }
         destruct (lookup_union_cases _ _ _ _ L2) as [L2'|[_ L2']].
         * exists o2, S2, x2. split_and!; [apply offered_2_c; [by eapply elem_of_dom_2|done|done]| |done].
           by apply lookup_union_disj_r; [apply HΣ12|].

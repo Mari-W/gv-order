@@ -468,15 +468,17 @@ Section single_ready.
         * apply Hd. intros c H1 H2. apply elem_of_map in H1 as (o & -> & Ho). eauto.
   Qed.
 
-  (** Below the rest at the empty future, an offered end is free. *)
-  Lemma offered_free o : below_rest W1 Θ (offered_t Θ e) ∅ → ¬ link_t e → offered_t Θ e o → ech o ∉ C.
+  (** Below the rest at the empty future, a live offered end is free. *)
+  Lemma offered_free o : below_rest W1 Θ (offered_t Θ e) ∅ → ¬ link_t e → offered_t Θ e o →
+    (∀ S x, Θ !! o = Some (S, x) → ¬ idle S) → ech o ∉ C.
   Proof.
-    intros Hb Hl Ho Hc. destruct (st_pairs _ _ _ _ Hs o Hc) as (S & x & S' & H1 & H2 & _).
+    intros Hb Hl Ho Hlv Hc. destruct (st_pairs _ _ _ _ Hs o Hc) as (S & x & S' & H1 & H2 & Hd).
     apply (sth_lookup_B _ _ _ _ _ _ Hs) in H1, H2.
     destruct (Hb o S x Ho H1) as [B _].
     assert (¬ offered_t Θ e (edual o)) as Hn.
     { intros Ho'. pose proof (offered_one _ _ _ _ Ho Ho' Hl) as Heq. destruct o; discriminate. }
-    pose proof (B _ _ _ H2 Hn) as Hlt. rewrite pt_dual_dual in Hlt. by apply (w_lt_irrefl W1 x).
+    assert (¬ idle S') as Hi by (rewrite <-(idle_sdual _ _ Hd); exact (Hlv S x H1)).
+    pose proof (B _ _ _ H2 Hn Hi) as Hlt. rewrite pt_dual_dual in Hlt. by apply (w_lt_irrefl W1 x).
   Qed.
 
   Lemma offered_sess o : offered_t Θ e o → ¬ link_t e → ech o ∉ C →
@@ -991,7 +993,23 @@ Section core.
       assert (offered_t Θ e o) as Hot.
       { split; [|exists σ, e'; split; [done|rewrite Ho; by apply elem_of_singleton]].
         pose proof (Erel_sends κ n W1 Θ T ∅ e σ e' HE1 He') as Hsub. apply Hsub. rewrite Ho. by apply elem_of_singleton. }
-      pose proof (offered_free W1 Θ Σ ΘB C Hs e o Hbr Hl Hot) as Hc.
+      assert (∀ S x, Θ !! o = Some (S, x) → ¬ idle S) as Hlv.
+      { intros S x HoS Hi. pose proof (Erel_step κ n W1 W1 Θ T ∅ e _ e' HE1 (wext_refl W1) He') as Hob.
+        unfold idle in Hi. destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho;
+          [| | | | |exfalso; apply Hl; by eexists _, _].
+        all: assert (o' = o) as -> by (assert (o' ∈ ({[o]} : gset cend)) as Hin by (rewrite <-Ho; set_solver);
+            by apply elem_of_singleton in Hin).
+        - destruct Hob as (S0 & x0 & m & U & S1 & ΘM & Θr & L & Hu & _).
+          rewrite L in HoS. injection HoS as <- <-. congruence.
+        - destruct Hob as (S0 & x0 & m & U & S1 & L & Hu & _).
+          rewrite L in HoS. injection HoS as <- <-. congruence.
+        - destruct Hob as (S0 & x0 & L & Hu & _).
+          rewrite L in HoS. injection HoS as <- <-. congruence.
+        - destruct Hob as (S0 & x0 & S1 & S2 & L & Hu & _).
+          rewrite L in HoS. injection HoS as <- <-. congruence.
+        - destruct Hob as (S0 & x0 & S1 & S2 & L & Hu & _).
+          rewrite L in HoS. injection HoS as <- <-. congruence. }
+      pose proof (offered_free W1 Θ Σ ΘB C Hs e o Hbr Hl Hot Hlv) as Hc.
       destruct (offered_sess Θ Σ ΘB C Hs e o Hot Hl Hc) as [HoΣ Hop]. eauto. }
     (** A pstep of (C, {e}) is a step of e. *)
     assert (∀ π p', pstep (C, {[+ e +]}) π p' → ¬ irred e) as Hps.
@@ -1024,9 +1042,9 @@ Section core.
       2: { exfalso. apply Hni. intros π p' Hp'. apply (Hps π p' Hp'). by apply irred_act. }
       destruct (Hoff a ltac:(first [exact Ha|reflexivity]) Hst Hl) as (o & HoΣ & Hop & Hot & Hbr). split.
       + intros Hno. by destruct (Hno o).
-      + intros o' S' x' Ho' Hno'. apply elem_of_dom in HoΣ as [[S0 x0] HoS].
+      + intros o' S' x' Ho' Hno' Hlv'. apply elem_of_dom in HoΣ as [[S0 x0] HoS].
         exists o, S0, x0. split_and!; [done|done|].
-        apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')).
+        apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')); [|exact Hlv'].
         intros Hot'. apply Hno'. by rewrite <-(offered_one _ _ _ _ Hot Hot' Hl).
     - (* Q-Admin and Q-Comm *)
       intros q ev q' Hq Hst Hτ.

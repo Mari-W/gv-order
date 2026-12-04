@@ -124,7 +124,7 @@ Proof.
   - right. intros o1 S1 x1 [_ (σ & e' & Hst & Hs)] Hx1.
     rewrite (Hon _ _ Hst) in Hs. apply elem_of_singleton in Hs as ->.
     rewrite Ho in Hx1. simplify_eq. split; [|done].
-    intros o' S' x' Hx' Hno. apply (Hrest o' S' x' Hx'). intros ->. apply Hno.
+    intros o' S' x' Hx' Hno _. apply (Hrest o' S' x' Hx'). intros ->. apply Hno.
     split; [by apply elem_of_dom_2 in Ho|eauto].
 Qed.
 

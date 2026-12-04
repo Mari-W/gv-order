@@ -79,9 +79,9 @@ Section bind.
         { destruct Hoff1 as [Hin _]. apply elem_of_dom in Hin as [[S1 x1] H1].
           rewrite (lookup_union_Some_l _ _ _ _ H1) in Hx. by simplify_eq. }
         destruct (Hab o S x Hoff1 Hx1) as [H1 H2]. split.
-        + intros o' S' x' Hx' Hno.
+        + intros o' S' x' Hx' Hno Hlv.
           apply lookup_union_Some_raw in Hx' as [Hx'|[_ Hx']].
-          * apply (H1 o' S' x' Hx'). intros Ho'. by apply Hno, bind_offered_up.
+          * apply (H1 o' S' x' Hx'); [|exact Hlv]. intros Ho'. by apply Hno, bind_offered_up.
           * apply H2, HF, elem_of_union_r, elem_of_senv_heads. eauto.
         + intros y Hy. apply H2, HF. set_solver.
     Qed.

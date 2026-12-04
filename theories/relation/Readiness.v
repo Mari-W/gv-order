@@ -3,10 +3,11 @@
     Readiness ready_W excludes circular waiting. It is the readiness of
     theories/relation/Readiness.v with one entry per end. A term with
     future F that is stable and reducible offers some held ends, and every
-    offered end lies below the dual point of every held end it does not
-    offer, and below every point of F. A process offers some interface
-    end, and every interface end it holds and does not offer has an
-    offered end below its dual point. A link redex compares nothing.
+    offered end lies below the dual point of every live held end it does
+    not offer, and below every point of F. A process offers some
+    interface end, and every live interface end it holds and does not
+    offer has an offered end below its dual point. An end is live when
+    its protocol does not unfold to Skip. A link redex compares nothing.
 
     The environments of the relation map an end to a session type at a
     point, S@x, with no credit: Θ and Σ share the type [senv] of
@@ -103,17 +104,19 @@ Definition link_p (p : proc) : Prop := ∃ os p', pstep p (PSess (SLink os)) p'.
 
 (** ** ready_W *)
 
-(** Every offered end at u lies below x‾ for every held end at x it
-    does not offer, and below every point of F. *)
+(** Every offered end at u lies below x‾ for every live held end at x
+    it does not offer, and below every point of F. An end at Skip is not
+    live ([idle]). It has no action left, so no partner waits on it, as
+    in the thread readiness [hready] of the lock-free mode. *)
 Definition below_rest (W : world) (Θ : senv) (off : cend → Prop) (F : gset point) : Prop :=
   ∀ o S x, off o → Θ !! o = Some (S, x) →
-    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → W ⊢ x ≺ x'‾) ∧
+    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → ¬ idle S' → W ⊢ x ≺ x'‾) ∧
     (∀ y, y ∈ F → W ⊢ x ≺ y).
 
-(** Every held end at x that is not offered has an offered end below
-    x‾. *)
+(** Every live held end at x that is not offered has an offered end
+    below x‾. *)
 Definition above_offered (W : world) (Σ : senv) (off : cend → Prop) : Prop :=
-  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o →
+  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o → ¬ idle S →
     ∃ o' S' x', off o' ∧ Σ !! o' = Some (S', x') ∧ W ⊢ x' ≺ x‾.
 
 (** ready_W(Θ ∣ F, t). *)

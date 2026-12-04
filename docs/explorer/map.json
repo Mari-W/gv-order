@@ -2483,8 +2483,8 @@
     {
      "id": "rd",
      "title": "Readiness",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{t \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "A term that is not stable is ready. A stable term is ready in three cases. It is a value. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end of $\\Theta$ it offers has its point below each point of $F$ and below the dual point of each end of $\\Theta$ it does not offer. The interface readiness $\\mathsf{ready}_W(\\Sigma, P)$ of a process holds when the process is not stable, and of a stable one in three cases. It is at a link. It is terminated and $\\Sigma$ is empty. It offers an end of $\\Sigma$, and each end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness of each reducible term and process.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{t \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
+     "caption": "A term that is not stable is ready. A stable term is ready in three cases. It is a value. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end it offers has its point below each point of $F$ and below the dual point of each live end of $\\Theta$ it does not offer. The interface readiness $\\mathsf{ready}_W(\\Sigma, P)$ of a process holds when the process is not stable, and of a stable one in three cases. It is at a link. It is terminated and $\\Sigma$ is empty. It offers an end of $\\Sigma$, and each live end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends of $\\Theta$. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness of each reducible term and process.",
      "why": "In a strict order some stuck thread waits at a minimal point, and the thread holding the dual end can act with that thread. Adequacy uses this argument to derive deadlock freedom from readiness. This is the semantic form of the [[t-side|side conditions]] of typing.",
      "source": [
       {
@@ -14233,7 +14233,7 @@
   },
   "rd.below-rest": {
    "title": "$\\mathsf{below\\_rest}$",
-   "meaning": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta \\setminus \\mathsf{offered}\\,t} \\cup F$. Each offered end lies below the dual point of each end kept but not offered and below each point of $F$.",
+   "meaning": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} \\cup F$. Each offered end lies below the dual point of each live end kept but not offered and below each point of $F$.",
    "why": "It excludes circular waiting, because a waiting thread's offer is minimal among what it holds and what its context still does.",
    "breaks": "Client and server each blocked on their second channel while holding the first, under a cyclic order.",
    "example": "Closing $c$ at $\\rho$ while $d$ is held at $\\rho\\cdot 0$ needs $\\rho \\prec \\overline{\\rho\\cdot 0}$.",
@@ -14267,7 +14267,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta \\setminus \\mathsf{offered}\\,t} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
+     "reason": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
      "names": [
       "below_rest"
      ]
@@ -14275,12 +14275,12 @@
    ]
   },
   "rd.below-held": {
-   "title": "$\\overline{\\Theta \\setminus \\mathsf{offered}\\,t}$",
-   "meaning": "The dual points of the ends held but not offered.",
+   "title": "$\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t}$",
+   "meaning": "The dual points of the live ends held but not offered. An end at $\\mathsf{Skip}$ has no action left, so no partner waits on that end.",
    "why": "The dual end of a held end acts at $\\overline{x'}$, so the offered end is served before anyone waits on the held ends.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\rho \\prec \\overline{\\rho\\cdot 0}$.",
-   "signature": "\\overline{\\Theta \\setminus \\mathsf{offered}\\,t} = \\{\\overline{x'} \\mid \\Theta(o') = {S'}_{x'},\\ o' \\notin \\mathsf{offered}\\,t\\}",
+   "signature": "\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} = \\{\\overline{x'} \\mid \\Theta(o') = {S'}_{x'},\\ o' \\notin \\mathsf{offered}\\,t,\\ \\mathsf{live}\\,{S'}_{x'}\\}",
    "args": [
     {
      "name": "x",
@@ -14296,6 +14296,21 @@
      "file": "relation/Readiness.v",
      "names": [
       "below_rest"
+     ]
+    },
+    {
+     "file": "types/Types.v",
+     "names": [
+      "idle"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{live}\\,{S'}_{x'}$ stands for the premise $\\neg$`idle`$\\,S'$ of `below_rest`.",
+     "names": [
+      "idle"
      ]
     }
    ]
@@ -14385,7 +14400,7 @@
   },
   "rd.above-offered": {
    "title": "$\\mathsf{above\\_offered}$",
-   "meaning": "$\\forall y \\in \\overline{\\Sigma \\setminus \\mathsf{offered}\\,P}.\\ \\exists x \\in \\Sigma|_{\\mathsf{offered}\\,P}.\\ W \\vdash x \\prec y$. Each interface end kept but not offered has an offered end below its dual point.",
+   "meaning": "$\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,P}.\\ \\exists x \\in \\Sigma|_{\\mathsf{offered}\\,P}.\\ W \\vdash x \\prec y$. Each live interface end kept but not offered has an offered end below its dual point.",
    "why": "The environment can always serve some offered end first, so composing two ready processes over one world keeps one of them able to move.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{above\\_offered}\\,W\\,\\Sigma\\,(\\mathsf{offered}\\,P)$.",
@@ -14401,7 +14416,7 @@
     },
     {
      "name": "o, x",
-     "meaning": "an interface end that is not offered and its point"
+     "meaning": "a live interface end that is not offered and its point"
     },
     {
      "name": "o', x'",
@@ -14419,7 +14434,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The map quantifies over the dual points $\\overline{\\Sigma \\setminus \\mathsf{offered}\\,P}$ and the points $\\Sigma|_{\\mathsf{offered}\\,P}$, where `above_offered` quantifies over the ends.",
+     "reason": "The map quantifies over the dual points $\\overline{\\Sigma^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,P}$ and the points $\\Sigma|_{\\mathsf{offered}\\,P}$, where `above_offered` quantifies over the ends.",
      "names": [
       "above_offered"
      ]
