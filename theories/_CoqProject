@@ -8,6 +8,7 @@ test/LangNotations.v
 lang/Semantics.v
 lang/Process.v
 lang/Safety.v
+lang/ScopeAgree.v
 lang/ChannelSwap.v
 lockfree/Fair.v
 lockfree/TauThread.v

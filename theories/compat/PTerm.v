@@ -123,7 +123,7 @@ Lemma istep_single q ev q' C e :
   (∃ i o1 o2 e', ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2) ∧ tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' ∧ ech o1 ∈ C ∧
      erase q' = (C ∖ {[ech o1]}, {[+ emap (csub o1 o2) e' +]})) ∨
   (∃ i σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧
-     erase q' = (C ∖ sentc σ, {[+ e' +]})).
+     erase q' = (C, {[+ e' +]})).
 Proof.
   intros Hq Hst. destruct q as [C' M]. unfold erase in Hq. simpl in Hq. injection Hq as -> HM.
   inversion Hst; subst;
@@ -399,9 +399,9 @@ Proof.
 Qed.
 
 Lemma single_sess C e σ e' : tstep e (LSess σ) e' → subjs σ ## C →
-  pstep (C, {[+ e +]}) (PSess σ) (C ∖ sentc σ, {[+ e' +]}).
+  pstep (C, {[+ e +]}) (PSess σ) (C, {[+ e' +]}).
 Proof.
-  intros Hs Hc. exists (q1 C e), (EvOffer 0 σ), (C ∖ sentc σ, <[0 := e']> {[0 := e]}).
+  intros Hs Hc. exists (q1 C e), (EvOffer 0 σ), (C, <[0 := e']> {[0 := e]}).
   split_and!; [apply erase_q1|by eapply p_act_session; [rewrite lookup_singleton_eq| |]|  |done].
   unfold erase. simpl. rewrite insert_singleton. by rewrite <-(erase_q1 _ e').
 Qed.
@@ -461,7 +461,7 @@ Section single_ready.
     - intros α e' Hs'. destruct α as [| | | |σ]; [..|by eauto];
         (destruct (single_tau C e _ e' Hs') as [p' Hp']; [done|]; by destruct (Hst p')).
     - intros (os & e' & Hl). destruct (decide (subjs (SLink os) ## C)) as [Hd|Hd].
-      + exists os, (C ∖ sentc (SLink os), {[+ e' +]}). by apply single_sess.
+      + exists os, (C, {[+ e' +]}). by apply single_sess.
       + exfalso. rewrite subjs_sends in Hd. simpl in Hd.
         destruct (decide (∃ o, o ∈ os ∧ ech o ∈ C)) as [(o & Ho & Hc)|Hn].
         * destruct (single_link_tau C e os e' o Hl Ho Hc) as [p' Hp']. by destruct (Hst p').
@@ -487,7 +487,7 @@ Section single_ready.
     intros Ho Hl Hc. destruct Ho as [Hd (σ & e' & Hs' & Hσ)].
     assert (o ∈ dom Σ) as HoΣ.
     { apply elem_of_dom in Hd as [v Hv]. eapply elem_of_dom_2. by apply (sth_lookup_nC _ _ _ _ _ _ Hs Hc). }
-    split; [done|]. split; [done|]. exists σ, (C ∖ sentc σ, {[+ e' +]}). split; [|done].
+    split; [done|]. split; [done|]. exists σ, (C, {[+ e' +]}). split; [|done].
     apply single_sess; [done|]. rewrite subjs_sends.
     destruct σ; simpl in Hσ |- *; try (exfalso; apply Hl; by eexists _, _).
     all: apply elem_of_singleton in Hσ as ->; rewrite set_map_singleton_L; set_solver.
@@ -928,7 +928,7 @@ Definition PTermL (κ : ctable) (m : Ix) : Prop :=
     (C, {[+ t +]}) ∈ P[κ]^W _ m⟦Σ ⊢ T⟧.
 
 Lemma istep_single_sess q i σ q' C e : erase q = (C, {[+ e +]}) → istep q (EvOffer i σ) q' →
-  ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ erase q' = (C ∖ sentc σ, {[+ e' +]}).
+  ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ erase q' = (C, {[+ e' +]}).
 Proof.
   intros Hq Hst.
   destruct (istep_single _ _ _ _ _ Hq Hst) as [(?&?&?&Heq&_)|[(?&?&?&?&Heq&_)|[(?&?&?&?&?&Heq&_)|
@@ -1077,17 +1077,19 @@ Section core.
           [exact (Vrel_exact _ _ _ _ _ _ (proj1 HV Hc0))|exact (Vrel_exact _ _ _ _ _ _ (proj2 HV Hc0 ozero Hn0 (or_intror eq_refl)))]. }
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       destruct (snd_split Θ Σ ΘB C Hs o ΘM Θr Hd HΘ) as [Hd' HΣ].
+      assert (Hex : ∀ o', o' ∈ dom (rin C ΘM) ↔ o' ∈ fends w ∧ ech o' ∈ C).
+      { intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
+        * intros (v & Hv & Hc'). split; [by eapply elem_of_dom_2|done].
+        * intros [Hv Hc']. apply elem_of_dom in Hv as [v Hv]. eauto. }
       exists S0, x, m, U, S, (rout C ΘM), (rout C Θr), (rin C ΘM), (rpart C ΘM Θr). split_and!.
       + exact (snd_Σo Θ Σ ΘB C Hs o S0 x Ho Hc).
       + done.
       + done.
       + done.
-      + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
-        * intros (v & Hv & Hc'). split; [by eapply elem_of_dom_2|done].
-        * intros [Hv Hc']. apply elem_of_dom in Hv as [v Hv]. eauto.
+      + exact Hex.
       + exact (snd_ifc_send Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ).
       + by rewrite (snd_ΘM C ΘM).
-      + simpl. unfold fchans. rewrite <-HM. eapply ac_EP; [done|exact (snd_sth Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ _)|exact HA].
+      + rewrite (sscope_old _ _ _ w Hex). simpl. unfold fchans. rewrite <-HM. eapply ac_EP; [done|exact (snd_sth Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ _)|exact HA].
     - (* Q-Recv *)
       intros q i o w q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H6 _ _ _ Hs') as (S0 & x & m & U & S & Ho & Hu & HR).
@@ -1100,26 +1102,25 @@ Section core.
       { apply map_disjoint_spec. intros o' v1 v2 V1 V2. destruct (decide (o' = o)) as [->|Ne].
         - apply (proj1 (map_disjoint_spec _ _) Hd1 o (S, x⁺) v2); [by rewrite lookup_insert_eq|done].
         - apply (proj1 (map_disjoint_spec _ _) Hd1 o' v1 v2); [by rewrite lookup_insert_ne|done]. }
-      rewrite difference_empty_L.
       refine (IH j (c_take_lt κ n j Hj) W1 _ T e' _ _ _ HT (rcv_sth _ _ _ _ Hs1 Θ2 HC2 Hok) _). apply HR; first [exact Hj|done|exact (conj eq_refl Hok)].
     - (* Q-Close *)
       intros q i o q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H7 _ _ Hs') as (S0 & x & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|by apply sth_del|exact HA].
+      simpl. eapply ac_EP; [done|by apply sth_del|exact HA].
     - (* Q-Select *)
       intros q i o bb q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H8 _ _ _ Hs') as (S0 & x & S1 & S2 & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x, S1, S2. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
+      simpl. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
     - (* Q-Branch *)
       intros q i o bb q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H9 _ _ _ Hs') as (S0 & x & S1 & S2 & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x, S1, S2. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
+      simpl. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
     - (* Q-Link *)
       intros q i os q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & Hos & Hne & L1 & L2 & Hd & HA).
@@ -1127,7 +1128,7 @@ Section core.
       assert (ech p1 ∉ C ∧ ech p2 ∉ C) as [Hc1 Hc2] by (clear -Hsub; set_solver).
       exists p1, p2, S1, S2, x. split_and!; [done|done|exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc1 L1)
         |exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc2 L2)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_del; [by apply sth_del|done]|exact HA].
+      simpl. eapply ac_EP; [done|apply sth_del; [by apply sth_del|done]|exact HA].
   Qed.
 End core.
 

@@ -30,7 +30,7 @@ Qed.
 
 (** The steps of an offer. *)
 Lemma off_inv (q : config) i σ q' : istep q (EvOffer i σ) q' →
-  ∃ e e', q.2 !! i = Some e ∧ tstep e (LSess σ) e' ∧ subjs σ ## q.1 ∧ q' = (q.1 ∖ sentc σ, <[i := e']> q.2).
+  ∃ e e', q.2 !! i = Some e ∧ tstep e (LSess σ) e' ∧ subjs σ ## q.1 ∧ q' = (q.1, <[i := e']> q.2).
 Proof. intros H. inversion H; subst. simpl. eauto 10. Qed.
 
 (** An offer on ends outside K keeps the entries of K. *)
@@ -315,7 +315,7 @@ Section offers.
   Qed.
 
   Local Lemma sub_off i σ e e' : qA.2 !! i = Some e → tstep e (LSess σ) e' → subjs σ ## qc.1 →
-    istep qA (EvOffer i σ) (qA.1 ∖ sentc σ, <[i := e']> qA.2).
+    istep qA (EvOffer i σ) (qA.1, <[i := e']> qA.2).
   Proof.
     intros Hi He Hs. rewrite (surjective_pairing qA) at 1. eapply p_act_session; [exact Hi|exact He|].
     simpl in Hs. clear -Hs. set_solver.
@@ -427,7 +427,7 @@ Section offers.
     assert (ech o ∉ qc.1) as Ho by (simpl in Hsub; clear -Hsub; set_solver).
     pose proof HA as (_ & _ & _ & (_ & _ & _ & CA & _)).
     destruct (CA i o _ HstA) as (S0 & x & fm & ΞA' & Lo & Uo & Hif & Hnx & A).
-    cbn [sentc] in Hif, A |- *. rewrite difference_empty_L in Hif, A |- *. cbn [fst] in Hif.
+    cbn [fst] in Hif.
     destruct (not_K _ _ _ Lo Ho) as [LoA Do].
     pose proof (cls_1 _ _ _ _ _ _ Hc o Do) as (B1 & B2 & B3 & _).
     assert (hconn cm ΞA' (qA.1, <[i := e']> qA.2) ΞB qB (delete o ΣA) ΣCA ΣB ΣDB) as Hc'.
@@ -471,7 +471,7 @@ Section offers.
     assert (ech o ∉ qc.1) as Ho by (simpl in Hsub; clear -Hsub; set_solver).
     pose proof HA as (_ & _ & _ & (_ & _ & _ & _ & CA & _)).
     destruct (CA i o b _ HstA) as (S0 & x & fm & S1 & S2 & ΞA' & Lo & Uo & Hif & Hnx & A).
-    cbn [sentc] in Hif, A |- *. rewrite difference_empty_L in Hif, A |- *. cbn [fst] in Hif.
+    cbn [fst] in Hif.
     destruct (not_K _ _ _ Lo Ho) as [LoA Do].
     pose proof (cls_1 _ _ _ _ _ _ Hc o Do) as (B1 & B2 & B3 & _).
     pose proof (choice_hconn i e' o ΞA' (bsel b S1 S2, sel_pt x b) ltac:(by rewrite Lo) Ho ltac:(by rewrite Hi) Hif
@@ -492,7 +492,7 @@ Section offers.
     assert (ech o ∉ qc.1) as Ho by (simpl in Hsub; clear -Hsub; set_solver).
     pose proof HA as (_ & _ & _ & (_ & _ & _ & _ & _ & CA & _)).
     destruct (CA i o b _ HstA) as (S0 & x & fm & S1 & S2 & ΞA' & Lo & Uo & Hif & Hnx & A).
-    cbn [sentc] in Hif, A |- *. rewrite difference_empty_L in Hif, A |- *. cbn [fst] in Hif.
+    cbn [fst] in Hif.
     destruct (not_K _ _ _ Lo Ho) as [LoA Do].
     pose proof (cls_1 _ _ _ _ _ _ Hc o Do) as (B1 & B2 & B3 & _).
     pose proof (choice_hconn i e' o ΞA' (bsel b S1 S2, bra_pt x b) ltac:(by rewrite Lo) Ho ltac:(by rewrite Hi) Hif
@@ -513,7 +513,7 @@ Section offers.
     apply side_A in Hi; [|done]. pose proof (sub_off _ _ _ _ Hi He Hsub) as HstA.
     pose proof HA as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & CA)).
     destruct (CA i os _ HstA) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & ΞA' & -> & Ne & L1 & L2 & Hs12 & Hif & Hnx & A).
-    cbn [sentc] in Hif, A |- *. rewrite difference_empty_L in Hif, A |- *. cbn [fst] in Hif.
+    cbn [fst] in Hif.
     cbn [subjs] in Hsub. rewrite set_map_union_L, !set_map_singleton_L in Hsub.
     assert (ech o1 ∉ qc.1) as Ho1 by (intros H; apply (Hsub (ech o1)); [apply elem_of_union; left; apply elem_of_singleton; done|exact H]).
     assert (ech o2 ∉ qc.1) as Ho2 by (intros H; apply (Hsub (ech o2)); [apply elem_of_union; right; apply elem_of_singleton; done|exact H]).
@@ -547,7 +547,7 @@ Section offers.
     pose proof HA as (_ & _ & _ & (_ & SA & _)).
     destruct (SA i o w _ HstA) as (S0 & x & fm & m & U & S & Ψv1 & Ψr1 & Θe1 & Σe1 & Ψout & ΞA' & Lo & Uo & Dvr & Edel
       & HΘ1 & Hss & HΨo & Hif & Hcnt & AV & AP).
-    cbn [sentc] in Hif, AP |- *. cbn [fst] in Hif.
+    rewrite (sscope_old _ _ _ w HΘ1) in Hif, AP. cbn [fst] in Hif.
     destruct (not_K _ _ _ Lo Ho) as [LoA Do].
     pose proof (cls_1 _ _ _ _ _ _ Hc o Do) as (B1 & B2 & B3 & B4 & B5 & _).
     assert (fends w = dom (mproj Ψv1) ∪ dom Θe1) as HM.
@@ -619,7 +619,7 @@ Section offers.
     - exact HΘ.
     - rewrite Ecf. exact Hspl.
     - rewrite HΨo, mproj_mfin. symmetry. exact Hpay.
-    - rewrite Eq', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), Hifc, mproj_union, !mproj_mfin, FB. done.
+    - rewrite (sscope_old _ _ _ w HΘ), Eq', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), Hifc, mproj_union, !mproj_mfin, FB. done.
     - apply cnt_intro. intros N Hcm. destruct (cnt_elim _ _ _ Hcm Hcnt) as (Hso & Hnx & Hssd & Hts & Hcp & Hpi).
       assert (∀ e, e ∈ fends w → holds ΞA i e ∨ (e ∉ dom ΞA ∧ ech e ∈ qA.1)) as Hw.
       { destruct Hnx as (Ξ0 & Hs0 & _). destruct Hs0 as (? & ? & ? & ? & ? & ? & ? & ? & ? & _ & _ & Hw0 & _). exact Hw0. }
@@ -696,7 +696,7 @@ Section offers.
         * exfalso. destruct (HKe e0 Hq F0) as [ena Ea]. destruct (HKe (edual e0) ltac:(by rewrite ech_edual) F0') as [enb Eb'].
           pose proof (oneA e0 Hq (elem_of_dom_2 _ _ _ Ea)) as DB. apply (Hdis (edual e0)); [by eapply elem_of_dom_2|done].
     - exact AV.
-    - rewrite Eq'. exact (Comp _ _ _ _ _ _ _ AP Hc').
+    - rewrite (sscope_old _ _ _ w HΘ), Eq'. exact (Comp _ _ _ _ _ _ _ AP Hc').
   Qed.
 
   (** Q-Recv of the composite. *)
@@ -708,7 +708,6 @@ Section offers.
     assert (ech o ∉ qc.1) as Ho by (simpl in Hsub; clear -Hsub; set_solver).
     pose proof HA as (_ & _ & _ & (_ & _ & RA & _)).
     destruct (RA i o w _ HstA) as (S0 & x & fm & m & U & S & Lo & Uo & Hpay & AR).
-    cbn [sentc] in AR |- *. rewrite difference_empty_L in AR |- *.
     destruct (not_K _ _ _ Lo Ho) as [LoA Do].
     pose proof (cls_1 _ _ _ _ _ _ Hc o Do) as (B1 & B2 & B3 & B4 & B5 & _).
     exists S0, x, fm, m, U, S. split_and!; [by apply hifc_lk|done| |].

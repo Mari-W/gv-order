@@ -390,16 +390,19 @@ Section lf.
         assert (sth (mproj Θ'') (<[o := (S, x⁺)]> (rout C (mproj Θr) ∪ rpart C (mproj ΘM) (mproj Θr)))
                   (rkeep C (mproj ΘM) (mproj Θr)) (C ∖ sentc (SSend o w))) as Hs2.
         { unfold Θ''. rewrite EC, mproj_insert, mproj_mtick. exact Hs''. }
+        assert (Hex : ∀ o', o' ∈ dom (rin C (mproj ΘM)) ↔ o' ∈ fends w ∧ ech o' ∈ C).
+        { intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
+          * intros (v' & Hv & Hc'). split; [|done]. rewrite <-dom_mproj. by eapply elem_of_dom_2.
+          * intros [Hv Hc']. rewrite <-dom_mproj in Hv. apply elem_of_dom in Hv as [v' Hv]. eauto. }
         exists S0, x, fm, m, U, S, (mfiltC C ΘM), (mfiltC C Θr), (rin C (mproj ΘM)), (rpart C (mproj ΘM) (mproj Θr)),
           (mtick ΘM), (hforget (C ∖ fchans w) Ξ').
+        rewrite (sscope_sentc _ _ _ o w Hex).
         cbn [fst snd]. split_and!.
         + by apply LΨ.
         + done.
         + by apply map_disjoint_filter.
         + rewrite hifc_hforget, hifc_tag by done. unfold mfiltC. rewrite <-map_filter_delete, HΘd. by apply map_filter_union.
-        + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
-          * intros (v' & Hv & Hc'). split; [|done]. rewrite <-dom_mproj. by eapply elem_of_dom_2.
-          * intros [Hv Hc']. rewrite <-dom_mproj in Hv. apply elem_of_dom in Hv as [v' Hv]. eauto.
+        + exact Hex.
         + rewrite EΣf. exact (snd_ifc_send (mproj Θ) Σ ΘB C Hs o S0 x Hos Hc (mproj ΘM) (mproj Θr) Hd' HΘd').
         + by rewrite mproj_mtick, ER, snd_ΘM.
         + rewrite hifc_hforget by (cbn [sentc]; reflexivity). rewrite (mproj_hifc_cup _ _ _ Hcup), (iface_sth _ i _ _ _ Hs2), ER. done.
@@ -485,7 +488,7 @@ Section lf.
         assert (hpay i {[o]} (tag i Θ)) as Hpay.
         { eapply hpay_fspare; [|exact Hfs]. unfold mctr. rewrite dom_fmap_L. set_solver. }
         exists S0, x, (a0, m0), m, U, S. split_and!; [by apply LΨ|done|simpl; eexists; by apply hlmax_hlow, hpay_hforget|].
-        intros j Ψin Ξ' K Hj HC2 [-> Hok] _ Hcin Hw'. cbn [fst snd sentc]. rewrite difference_empty_L.
+        intros j Ψin Ξ' K Hj HC2 [-> Hok] _ Hcin Hw'. cbn [fst snd sentc]. rewrite ?difference_empty_L.
         cbn [fst snd] in Hok, Hcin. rewrite EΣf in Hok, Hcin |- *.
         simpl in Hcin. destruct Hcin as (Hwin & Htin & Hmr & HR').
         destruct HR' as (S0' & x' & a' & m' & ξ' & U' & S' & Ξ1 & Ho' & Hu' & _ & -> & ->).
@@ -533,7 +536,7 @@ Section lf.
         { unfold mtick. rewrite fmap_delete. fold (mtick Θ). rewrite tag_delete. apply hcup_delete, hcup_tick, Hw. }
         assert (sth (mproj (mtick (delete o Θ))) (delete o Σ) ΘB C) as Hs2.
         { rewrite mproj_mtick, mproj_delete. by apply sth_del. }
-        exists S0, x, fm, (hforget C (delete o (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite difference_empty_L.
+        exists S0, x, fm, (hforget C (delete o (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite ?difference_empty_L.
         split_and!.
         + by apply LΨ.
         + done.
@@ -556,7 +559,7 @@ Section lf.
         { rewrite tag_insert. apply hcup_insert, hcup_tick, Hw. }
         assert (sth (mproj (<[o := v]> (mtick Θ))) (<[o := v.1]> Σ) ΘB C) as Hs2.
         { rewrite mproj_insert, mproj_mtick. apply sth_upd; [done|done|rewrite dom_mproj; by eapply elem_of_dom_2]. }
-        exists S0, x, fm, S1, S2, (hforget C (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite difference_empty_L.
+        exists S0, x, fm, S1, S2, (hforget C (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite ?difference_empty_L.
         split_and!.
         + by apply LΨ.
         + done.
@@ -577,7 +580,7 @@ Section lf.
         { rewrite tag_insert. apply hcup_insert, hcup_tick, Hw. }
         assert (sth (mproj (<[o := v]> (mtick Θ))) (<[o := v.1]> Σ) ΘB C) as Hs2.
         { rewrite mproj_insert, mproj_mtick. apply sth_upd; [done|done|rewrite dom_mproj; by eapply elem_of_dom_2]. }
-        exists S0, x, fm, S1, S2, (hforget C (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite difference_empty_L.
+        exists S0, x, fm, S1, S2, (hforget C (<[o := (i, v)]> (hlmax i {[o]} (tag i Θ)))). cbn [fst snd sentc]. rewrite ?difference_empty_L.
         split_and!.
         + by apply LΨ.
         + done.
@@ -596,7 +599,7 @@ Section lf.
         { rewrite !mproj_delete. apply sth_del; [|done]. by apply sth_del. }
         subst os.
         exists o1, o2, S1, S2, x, fm1, fm2, (hforget C (delete o1 (delete o2 (tag i Θ)))). cbn [fst snd sentc].
-        rewrite difference_empty_L. split_and!; [done|done|by apply LΨ|by apply LΨ|done| | |].
+        rewrite ?difference_empty_L. split_and!; [done|done|by apply LΨ|by apply LΨ|done| | |].
         + rewrite !hifc_hforget by done. rewrite <-!tag_delete, (iface_sth _ i _ _ _ Hs2), EΣ. done.
         + simpl. apply hnext_off_forget; [intros o' Ho'; simpl in Ho'; apply elem_of_union in Ho' as [->%elem_of_singleton| ->%elem_of_singleton]; done|intros; discriminate|].
           exists o1, o2. split_and!; [done|done| |done].

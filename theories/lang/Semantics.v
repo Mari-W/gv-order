@@ -150,7 +150,9 @@ Definition subjs (σ : slabel) : gset chan :=
   | SLink os => set_map ech os
   end.
 
-(** The channels an external send extrudes: those of the ends of its value. *)
+(** The channels of the ends of a sent value. The step relation does not
+    read it. Q-Send chooses what an offered send extrudes, and proofs use
+    [sentc] while V fixes the ends of a value. *)
 Definition sentc (σ : slabel) : gset chan :=
   match σ with SSend _ v => fchans v | _ => ∅ end.
 

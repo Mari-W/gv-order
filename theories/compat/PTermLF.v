@@ -183,7 +183,7 @@ Lemma istep_one C i e ev q' : istep (C, {[i := e]}) ev q' →
   (∃ o1 o2 e', ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2) ∧
      tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' ∧ ech o1 ∈ C ∧
      q' = (C ∖ {[ech o1]}, {[i := emap (csub o1 o2) e']})) ∨
-  (∃ σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C ∖ sentc σ, {[i := e']})).
+  (∃ σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C, {[i := e']})).
 Proof.
   intros Hst. inversion Hst; subst;
     repeat match goal with H : _ !! _ = Some _ |- _ => apply lookup_singleton_Some in H as [? ?]; subst end;

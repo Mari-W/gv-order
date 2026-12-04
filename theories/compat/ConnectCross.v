@@ -810,9 +810,9 @@ Section cmsg.
     pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2]. pose proof KD as HKD.
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & S1s & _)).
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & S2r & _)).
-    assert (ech o ∉ q1.1 → istep q1 (EvOffer i (SSend o w)) (q1.1 ∖ sentc (SSend o w), <[i := e']> q1.2)) as St1.
+    assert (ech o ∉ q1.1 → istep q1 (EvOffer i (SSend o w)) (q1.1, <[i := e']> q1.2)) as St1.
     { intros N1. rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hi|exact He|simpl; clear -N1; set_solver]. }
-    assert (ech o ∉ q2.1 → istep q2 (EvOffer j (SRecv (edual o) w)) (q2.1 ∖ sentc (SRecv (edual o) w), <[j := f']> q2.2)) as St2.
+    assert (ech o ∉ q2.1 → istep q2 (EvOffer j (SRecv (edual o) w)) (q2.1, <[j := f']> q2.2)) as St2.
     { intros N2. rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hj|exact Hf|simpl; rewrite ech_edual; clear -N2; set_solver]. }
     assert (ech o ∉ q1.1) as Hn1.
     { intros Ho. destruct (S2r _ _ _ _ (St2 ltac:(clear -Ho HCC; set_solver))) as (S0 & x & fm & m & U & S & Hl & _).
@@ -823,7 +823,7 @@ Section cmsg.
     destruct (S1s _ _ _ _ (St1 Hn1)) as (S0 & x & fm & m & U & Sc & Ψv & Ψr & Θe & Σe & Ψout & Ξ1' &
       L1 & U1 & Dvr & Edel & HΘe & Hss & HΨo & EΣ1 & Hcnt & AV & AP).
     destruct (S2r _ _ _ _ (St2 Hn2)) as (S0' & x' & fm' & m' & U' & Sc' & L2 & U2 & HX7 & AR).
-    simpl in EΣ1, AP, AR. rewrite difference_empty_L in AR. rewrite E2 in AR.
+    simpl in EΣ1, AP, AR. rewrite ?difference_empty_L in AR. rewrite E2 in AR.
     pose proof (lk1 _ _ _ L1) as L1s. pose proof (lk2 _ _ _ L2) as L2s.
     assert (ech o ∈ K) as HoK.
     { apply elem_of_dom_2, elem_of_chans_of in L1s as A. apply elem_of_dom_2, elem_of_chans_of in L2s as B.
@@ -1010,9 +1010,9 @@ Section cmsg.
     pose proof (conn_sym _ _ _ _ _ _ Hc) as Hcs. pose proof Hcs as [_ _ Hcuts _ _ _ _ _ _ _ _ _].
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & S2s & _)).
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & S1r & _)).
-    assert (ech o ∉ q2.1 → istep q2 (EvOffer i (SSend o w)) (q2.1 ∖ sentc (SSend o w), <[i := e']> q2.2)) as St2.
+    assert (ech o ∉ q2.1 → istep q2 (EvOffer i (SSend o w)) (q2.1, <[i := e']> q2.2)) as St2.
     { intros N2. rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hi|exact He|simpl; clear -N2; set_solver]. }
-    assert (ech o ∉ q1.1 → istep q1 (EvOffer j (SRecv (edual o) w)) (q1.1 ∖ sentc (SRecv (edual o) w), <[j := f']> q1.2)) as St1.
+    assert (ech o ∉ q1.1 → istep q1 (EvOffer j (SRecv (edual o) w)) (q1.1, <[j := f']> q1.2)) as St1.
     { intros N1. rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hj|exact Hf|simpl; rewrite ech_edual; clear -N1; set_solver]. }
     assert (ech o ∉ q2.1) as Hn2.
     { intros Ho. destruct (S1r _ _ _ _ (St1 ltac:(clear -Ho HCC; set_solver))) as (S0 & x & fm & m & U & S & Hl & _).
@@ -1023,7 +1023,7 @@ Section cmsg.
     destruct (S2s _ _ _ _ (St2 Hn2)) as (S0 & x & fm & m & U & Sc & Ψv & Ψr & Θe & Σe & Ψout & Ξ2' &
       L2 & U1 & Dvr & Edel & HΘe & Hss & HΨo & EΣ2 & Hcnt & AV & AP).
     destruct (S1r _ _ _ _ (St1 Hn1)) as (S0' & x' & fm' & m' & U' & Sc' & L1 & U2 & HX7 & AR).
-    simpl in EΣ2, AP, AR. rewrite difference_empty_L in AR. rewrite E1 in AR.
+    simpl in EΣ2, AP, AR. rewrite ?difference_empty_L in AR. rewrite E1 in AR.
     pose proof (lk2 _ _ _ L2) as L2s. pose proof (lk1 _ _ _ L1) as L1s.
     assert (ech o ∈ K) as HoK.
     { apply elem_of_dom_2, elem_of_chans_of in L2s as A. apply elem_of_dom_2, elem_of_chans_of in L1s as B.

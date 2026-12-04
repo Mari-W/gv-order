@@ -12,7 +12,7 @@ From GV Require Export compat.PTermLF.
 (** ** Facts of single-thread steps *)
 
 Lemma istep_one_offer C i e i' σ q' : istep (C, {[i := e]}) (EvOffer i' σ) q' →
-  i' = i ∧ ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C ∖ sentc σ, {[i := e']}).
+  i' = i ∧ ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C, {[i := e']}).
 Proof.
   intros Hst. destruct (istep_one _ _ _ _ _ Hst) as [(?&?&Heq&_)|[(?&?&Heq&_)|[(?&?&?&Heq&_)|
     [(?&?&?&Heq&_)|(σ' & e' & Heq & H1 & H2 & H3)]]]]; try discriminate.

@@ -72,8 +72,10 @@ Theorem istep_agree q ev q' :
 Corollary itstep_agree q ev q' : itstep_old q ev q' ↔ itstep q ev q'.
 Corollary preduction_agree p p' : preduction_old p p' ↔ preduction p p'.
 Corollary deadlock_free_agree p : deadlock_free_old p ↔ deadlock_free p.
-Corollary lock_free_agree p : lock_free_old p ↔ lock_free p.
 ```
+
+`lock_free`, `wfair`, `maximal` and `stuck` read `itstep` alone, so
+`itstep_agree` covers them without a second copy of each definition.
 
 The class is every configuration. No restriction on duplicated ends or
 on restriction is needed, because the τ fragment is literally the old

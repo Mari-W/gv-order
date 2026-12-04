@@ -314,7 +314,7 @@ Section px.
     destruct (act_offer es _ (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e' Hs].
     destruct (PX_clauses W Ξ q HP) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & HL).
     destruct q as [C M]. simpl in *.
-    assert (istep (C, M) (EvOffer s (SLink ({[o1]} ∪ {[o2]}))) (C ∖ sentc (SLink ({[o1]} ∪ {[o2]})), <[s := e']> M)) as Hst.
+    assert (istep (C, M) (EvOffer s (SLink ({[o1]} ∪ {[o2]}))) (C, <[s := e']> M)) as Hst.
     { apply (p_act_session C M s es); [done|done|]. simpl. set_solver. }
     destruct (HL _ _ _ Hst) as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Ξ' & _ & _ & Hp1 & _).
     rewrite (proj2 (hifc_empty _ _) Hc) in Hp1. done.
