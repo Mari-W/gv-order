@@ -277,7 +277,7 @@ Proof.
     |Γ s s' x a a' mt Hss _
     |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros Hwf σ n W Θ v HW Hs; simpl.
   - done.
-  - rewrite !Vrel_lolli_iff. intros (e & -> & Hfe & Hlb & H). exists e. split_and!; [done|done|done|].
+  - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e. split_and!; [done|done|].
     intros W' j Θ' w F HW' Hj Hd Hub Hw.
     eapply Erel_ty_mono; [|apply H; [done..|]].
     + intros m' W2 Θ2 v' HW2 _. apply IH2; [done| | ].
@@ -287,7 +287,7 @@ Proof.
   - rewrite !Vrel_prod_iff. intros (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
     exists v1, v2, Θ1, Θ2. split_and!; eauto.
   - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
-  - rewrite !Vrel_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split_and!; [done|done|].
+  - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split_and!; [done|].
     intros W' xs ss j F HW' Hxs Hss' Hsc HC Hj Hub. specialize (H W' xs ss j F HW' Hxs Hss' Hsc HC Hj Hub).
     destruct kk as [|kk]; simpl in HU.
     2: { destruct HU as [->|(HU & HcU & HcU')]; [done|].
@@ -447,9 +447,8 @@ Proof.
   destruct o as [T|], o' as [T'|]; simpl in Ho; try discriminate; simpl; [|by apply IH].
   simpl in Ho. injection Ho as HT.
   destruct (L 0).
-  - intros [(Hu & Hf & HV) HG]. split; [|by apply IH]. split_and!.
+  - intros [(Hu & HV) HG]. split; [|by apply IH]. split_and!.
     + by rewrite <-unlimited_df, HT, unlimited_df.
-    + done.
     + intros j Hj. rewrite (Vrel_blind κ _ _ _ T' T); [by apply HV|done].
   - intros (Θ1 & Θ2 & Hd & -> & HV & HG). exists Θ1, Θ2. split_and!; [done|done| |by apply IH].
     by rewrite (Vrel_blind κ _ _ _ T' T).

@@ -77,7 +77,7 @@ Section node.
       (λ _ W' Ψ' F' e0, XtL W' Ψ' TUnit F' None e0) TUnit TUnit UTop LBot None (Some 0) W ΘM v →
     pth CM ΘM → ∀ m, ole m n → Pm κ cm m W (hforget CM (tag j ΘM)) TUnit (CM, {[j := App v EUnit]}).
   Proof.
-    intros (e1 & -> & _ & _ & _ & Hv0) Hm m Hle.
+    intros (e1 & -> & _ & _ & Hv0) Hm m Hle.
     assert (cnt cm (λ _, ccall (Some 0) (mctr ΘM) (mctr ΘM))) as Hcc.
     { split; [done|]. intros o f f' H1 H2. rewrite H1 in H2. injection H2 as <-.
       split; [done|apply fsub_le]. }

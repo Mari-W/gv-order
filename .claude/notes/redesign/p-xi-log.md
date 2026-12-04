@@ -840,3 +840,18 @@ Design in clean-scope.md.
 - (S6) Agreement is stated for every configuration, as a lockstep
   theorem between the old relation and the new one up to the old scope
   update at an offer. The τ fragment is identical.
+- (S7) Stage 3 drops exactness from V and makes the moved set of a send
+  the domain of the payload environment. `hopen`, `hsnd` and `hstep` at
+  a message take the moved set M as an argument, existential in `hstep`.
+  No statement of the relation or of the held ends reads `fends` of a
+  payload.
+- (S8) Fusion needs V and E closed under renaming at the held ends only
+  (`Vm_crel`, `Em_crel`). Proved by induction on the level. This is the
+  one new semantic lemma of the port.
+- (S9) The soup reads the moved set from the choice of the step
+  (`tc_M`), filtered by the ends the actor holds. Choosing per step uses
+  the same excluded middle and functional choice as the tickets of a
+  creation (`lfsoup_run`), so no new classical assumption.
+- (S10) Positive example `dead_branch_value` (examples/Forwarder.v).
+  `dead_thunk_rejected` is gone, because its proof was `Vm_exact`.
+

@@ -14,11 +14,9 @@
     - A rule that splits its context binds the first premise in a frame
       that holds the other part ([later_bind]). The hole runs with the
       heads of that part in its future ([GrelL_heads], [Erel_cover]).
-    - E-Abs and E-Box build values. A typing derivation gives the ends
-      of the term and an entry for every free variable ([tfacts]), and
-      the values of a grounding are exact ([Vrel_exact]), so the
-      instance of the term mentions exactly the ends of its environment
-      ([GrelL_fends]).
+    - E-Abs and E-Box build values. A typing derivation gives an entry
+      for every free variable ([tfacts]). The ends a value mentions are
+      not read (clean scope).
     - A marked variable is not a term of the judgment ([later_var] asks
       the mark off).
     - A box marks its self ([later_box]). The thunk of the box at level
@@ -146,7 +144,7 @@ Fixpoint GrelL (κ : ctable) (n : Ix) (W : world) (Θ : senv) (Δ : lenv) (L : n
   | None :: Δ' => GrelL κ n W Θ Δ' (λ x, L (S x)) (λ x, γ (S x))
   | Some T :: Δ' =>
       if L 0 then
-        (unlimited T ∧ fends (γ 0) = ∅ ∧ ∀ j, olt j n → Vrel κ j W ∅ T (γ 0)) ∧
+        (unlimited T ∧ ∀ j, olt j n → Vrel κ j W ∅ T (γ 0)) ∧
         GrelL κ n W Θ Δ' (λ x, L (S x)) (λ x, γ (S x))
       else
         ∃ Θ1 Θ2, Θ1 ##ₘ Θ2 ∧ Θ = Θ1 ∪ Θ2 ∧
@@ -182,7 +180,7 @@ Section groundL.
   Proof.
     intros HW. revert Θ L γ. induction Δ as [|[T|] Δ IH]; intros Θ L γ; simpl; [done| |auto].
     destruct (L 0).
-    - intros [(Hu & Hf & HV) HG]. split; [|auto]. split_and!; [done|done|]. intros j Hj. eapply Vrel_mono; [done|auto].
+    - intros [(Hu & HV) HG]. split; [|auto]. split_and!; [done|]. intros j Hj. eapply Vrel_mono; [done|auto].
     - intros (Θ1 & Θ2 & Hd & -> & HV & HG). exists Θ1, Θ2. split_and!; try done; [|auto].
       by eapply Vrel_mono.
   Qed.
@@ -191,7 +189,7 @@ Section groundL.
   Proof.
     intros Hm. revert Θ L γ. induction Δ as [|[T|] Δ IH]; intros Θ L γ; simpl; [done| |auto].
     destruct (L 0).
-    - intros [(Hu & Hf & HV) HG]. split; [|auto]. split_and!; [done|done|]. intros j Hj. apply HV.
+    - intros [(Hu & HV) HG]. split; [|auto]. split_and!; [done|]. intros j Hj. apply HV.
       exact (olt_trans_le _ _ _ Hj Hm).
     - intros (Θ1 & Θ2 & Hd & -> & HV & HG). exists Θ1, Θ2. split_and!; try done; [|auto].
       by eapply Vrel_down.
@@ -202,7 +200,7 @@ Section groundL.
   Proof.
     intros Hj. revert Θ L γ. induction Δ as [|[T|] Δ IH]; intros Θ L γ; simpl; [done| |].
     - destruct (L 0).
-      + intros [(Hu & Hf & HV) HG]. exists ∅, Θ. split_and!; [apply map_disjoint_empty_l
+      + intros [(Hu & HV) HG]. exists ∅, Θ. split_and!; [apply map_disjoint_empty_l
           |by rewrite map_empty_union|by apply HV|]. eapply IH, HG.
       + intros (Θ1 & Θ2 & Hd & -> & HV & HG). exists Θ1, Θ2. split_and!; try done.
         * eapply Vrel_down; [|exact HV]. by apply olt_ole.
@@ -231,7 +229,7 @@ Section groundL.
     - intros ->. exists ∅, ∅. split_and!; try done; apply map_disjoint_empty_l.
     - apply IH.
     - destruct (L 0).
-      + intros [(Hu' & Hf & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
+      + intros [(Hu' & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
         exists Θ1, Θ2. split_and!; done.
       + intros (Θa & Θb & Hd & -> & HV & HG).
         destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd' & -> & H1 & H2).
@@ -242,7 +240,7 @@ Section groundL.
         * exists Θa, Θ1. split_and!; done.
         * done.
     - destruct (L 0).
-      + intros [(Hu' & Hf & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
+      + intros [(Hu' & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
         exists Θ1, Θ2. split_and!; done.
       + intros (Θa & Θb & Hd & -> & HV & HG).
         destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd' & -> & H1 & H2).
@@ -253,7 +251,7 @@ Section groundL.
         * done.
         * exists Θa, Θ2. split_and!; done.
     - destruct (L 0).
-      + intros [(Hu' & Hf & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
+      + intros [(Hu' & HV) HG]. destruct (IH _ _ _ HG) as (Θ1 & Θ2 & Hd & -> & H1 & H2).
         exists Θ1, Θ2. split_and!; done.
       + intros (Θa & Θb & Hd & -> & HV & HG).
         pose proof (Vrel_unl_empty κ _ _ _ _ _ Hu HV) as ->.
@@ -276,39 +274,6 @@ Section groundL.
         * destruct (Vrel_heads κ _ _ _ _ _ HV Hb1 o S x Hx) as (h & ? & ?). exists h. set_solver.
         * destruct (IH _ _ _ HG Hb2 o S x Hx) as (h & ? & ?). exists h. set_solver.
     - intros HG Hb. by apply (IH _ _ _ HG Hb).
-  Qed.
-
-  Lemma GrelL_ends n W Θ Δ L γ : GrelL κ n W Θ Δ L γ →
-    (∀ x σ, Δ !! x = Some (Some σ) → fends (γ x) ⊆ dom Θ) ∧
-    (∀ o, o ∈ dom Θ → ∃ x T, Δ !! x = Some (Some T) ∧ ¬ unlimited T ∧ o ∈ fends (γ x)).
-  Proof.
-    revert Θ L γ. induction Δ as [|[T|] Δ IH]; intros Θ L γ; simpl.
-    - intros ->. split; [intros x σ; by rewrite lookup_nil|intros o; rewrite dom_empty_L; set_solver].
-    - destruct (L 0).
-      + intros [(Hu & Hf & HV) HG]. destruct (IH _ _ _ HG) as [A B]. split.
-        * intros [|x] σ Hx'; simpl in Hx'; [rewrite Hf; set_solver|by apply (A x σ)].
-        * intros o Ho. destruct (B o Ho) as (x & T' & ? & ? & ?). by exists (S x), T'.
-      + intros (Θ1 & Θ2 & Hd & -> & HV & HG).
-        destruct (IH _ _ _ HG) as [A B]. pose proof (Vrel_exact κ _ _ _ _ _ HV) as Hx. split.
-        * intros [|x] σ Hx'; simpl in Hx'; rewrite dom_union_L; [rewrite <-Hx; set_solver|].
-          specialize (A x σ Hx'). set_solver.
-        * intros o. rewrite dom_union_L. intros [Ho|Ho]%elem_of_union.
-          { exists 0, T. split_and!; [done| |by rewrite <-Hx].
-            intros Hu. rewrite (Vrel_unl_empty κ _ _ _ _ _ Hu HV) in Ho. set_solver. }
-          destruct (B o Ho) as (x & T' & ? & ? & ?). by exists (S x), T'.
-    - intros HG. destruct (IH _ _ _ HG) as [A B]. split.
-      + intros [|x] σ Hx'; simpl in Hx'; [done|]. by apply (A x σ).
-      + intros o Ho. destruct (B o Ho) as (x & T' & ? & ? & ?). by exists (S x), T'.
-  Qed.
-
-  Lemma GrelL_fends n W Θ0 Θ Δ L γ e :
-    tfacts Θ0 Δ e → GrelL κ n W Θ Δ L γ → fends (subst γ e) = dom Θ0 ∪ dom Θ.
-  Proof.
-    intros (Hf & Hv1 & Hv2) HG. destruct (GrelL_ends _ _ _ _ _ _ HG) as [A B].
-    rewrite <-Hf. apply fends_subst_eq.
-    - intros x Hx. destruct (Hv1 x Hx) as [σ Hσ]. exact (A x σ Hσ).
-    - intros o Ho. destruct (B o Ho) as (x & T & Hx & Hu & Ho'). exists x. split; [|done].
-      by apply (Hv2 x T).
   Qed.
 
   Lemma GrelL_only n W Θ Δ L γ x T :
@@ -372,14 +337,13 @@ Lemma gen_e_box κ W Δ F e m kk C ub c U :
   sem_typed_at κ W ∅ Δ F (EBox e) (TBox m kk C ub c U).
 Proof.
   intros Htf Hu Hbody n W' Θ' γ HW Hd HG.
-  pose proof (GrelL_fends κ _ _ _ _ _ _ _ _ Htf (proj2 (GrelL_unmarked κ _ _ _ _ _) HG)) as Hx.
   pose proof (GrelL_unl κ _ _ _ _ _ _ Hu (proj2 (GrelL_unmarked κ _ _ _ _ _) HG)) as ->.
-  rewrite tenv_erase_empty, map_union_empty. simpl in Hx. rewrite !dom_empty_L, union_empty_r_L in Hx.
-  set (eb := subst (up γ) e). fold eb in Hx.
+  rewrite tenv_erase_empty, map_union_empty.
+  set (eb := subst (up γ) e).
   apply Vrel_Erel.
   assert (∀ j W2, ole j n → W' ⊑ W2 → Vrel κ j W2 ∅ (TBox m kk C ub c U) (EBox eb)) as Hlob.
   { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vrel_box_iff.
-    split; [done|]. exists eb. split_and!; [done|done|].
+    split; [done|]. exists eb. split_and!; [done|].
     intros W3 xs ss j' F' HW3 Hxs Hss Hsc HC Hj' Hub.
     assert (W ⊑ W3) as HW03.
     { eapply wext_trans; [exact HW|]. by eapply wext_trans. }
@@ -505,8 +469,6 @@ Section later.
     intros Htf Hlb0 Hbody n W' Θ' γ HW Hd HG. apply Vrel_Erel, Vrel_lolli_iff.
     exists (subst (up γ) e). split_and!.
     - done.
-    - pose proof (GrelL_fends κ _ _ _ _ _ _ _ _ Htf HG) as Hx. simpl in Hx.
-      by rewrite Hx, dom_union_L, dom_tenv_erase.
     - destruct Hlb0 as [->|[Hb Hlb]]; [done|].
       destruct lb as [| |l]; simpl in Hlb |- *; [| done |].
       + apply senv_heads_empty_iff.
@@ -557,7 +519,7 @@ Section later.
               (TLolli ub lb c T U aU) U Hk Hs Hl); [done|done|exact He1|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     pose proof (Vrel_val κ _ _ _ _ _ HV) as Hvv.
-    pose proof HV as (eb & -> & _ & Hlbv & _)%Vrel_lolli_iff.
+    pose proof HV as (eb & -> & Hlbv & _)%Vrel_lolli_iff.
     rewrite (map_union_comm Θv) by done.
     change (App (Lam eb) (subst γ e2)) with (fill_frame (FAppR (Lam eb)) (subst γ e2)).
     apply (Erel_bind κ j _ W' _ _ T); [done|by symmetry| |].

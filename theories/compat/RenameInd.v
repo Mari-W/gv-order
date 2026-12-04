@@ -96,10 +96,9 @@ Section ren_ind.
       exists (mren h ΨM), (mren h Ψr). split_and!.
       + by apply gren_disjoint.
       + by apply gren_union.
-      + destruct A4 as (e1 & -> & Hfe & Hlb & Hc & HA). exists (emap h e1).
+      + destruct A4 as (e1 & -> & Hlb & Hc & HA). exists (emap h e1).
         split_and!.
         * done.
-        * by rewrite gren_dom, fends_emap, Hfe.
         * rewrite mproj_mren, kren_heads; [done|by apply kinj_mproj|done].
         * revert Hc. apply cnt_map. intros _. by apply ren_cabove.
         * intros W' j Ψ0' Ψ' w' F0 HW Hj Hd Hub Hp Hc'.
@@ -158,7 +157,7 @@ Section ren_ind.
       { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
       intros j Ψw Hj Hd HVw. pose proof (c_take_pos κ).
       destruct (mpull_value κ cm j W1 (payload_at m' U x0) h Ψ Ψw w X (λ W' Ψ' v' h0 Hk0 Hv', Vm_rename κ cm j W' Ψ' _ v' h0 Hk0 Hv') Hk
-        ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren).
+        ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & _).
       assert (is_val w0) as Hv0 by (rewrite <-Hww, is_val_emap in Hw; done).
       destruct (act_offer e (ARecv o) (LSess (SRecv o w0)) Ha (conj eq_refl Hv0)) as [e0 He0].
       assert (h' o = h o) as Hho by (apply Hext, HXd; done).

@@ -80,13 +80,6 @@ Section mpclosure.
     - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; eauto.
   Qed.
 
-  Lemma mat_cost_V_exact n c W Ψ T v :
-    olt ozero n → mat_cost_V n c (Vm κ cm) (Vm κ cm n) W Ψ T v → dom Ψ = fends v.
-  Proof.
-    intros Hn [H1 H2]. destruct (decide (c = 0)) as [->|Hc].
-    - by eapply Vm_exact, H1.
-    - eapply Vm_exact. apply (H2 Hc ozero Hn). by right.
-  Qed.
 End mpclosure.
 
 
@@ -576,7 +569,7 @@ Section relabel_facts.
       destruct (H2 o _ E Hn) as (A1 & A2 & A3). split_and!; [done|by apply hrelabel_None|by rewrite dom_hrelabel].
   Qed.
 
-  Lemma hopen_rl f C w Ξ Ξ' : hopen C w Ξ Ξ' → hopen C w (hrelabel f Ξ) (hrelabel f Ξ').
+  Lemma hopen_rl f C M Ξ Ξ' : hopen C M Ξ Ξ' → hopen C M (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [H1 H2]. split.
     - intros o [t en] (t0 & E & ->)%hrelabel_Some. destruct (H1 o _ E) as (S & E' & HS). exists S. split; [|done].
@@ -590,6 +583,20 @@ Section relabel_facts.
     assert (o ∈ dom Ξ1) as Ho by (rewrite <-Hd; by apply elem_of_dom_2 in E).
     apply elem_of_dom in Ho as [[t0 en0] E0]. destruct (H o _ _ E0 E) as (Ht & _). simpl in Ht. subst t0.
     exact (Hth o t en0 E0).
+  Qed.
+
+  Lemma hsnd_rl f A C M i o Ξ Ξ' : finj f A → hth Ξ A → A i →
+    hsnd C M i o Ξ Ξ' → hsnd C M (f i) o (hrelabel f Ξ) (hrelabel f Ξ').
+  Proof.
+    intros Hinj Hth Hi (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & E1 & U1 & Hw & H1 & Hq & ->).
+    exists S0, x, a, m, ξ, U, S, (hrelabel f Ξ1), (hrelabel f Ξ2). split_and!.
+    - apply hrelabel_Some. eauto.
+    - done.
+    - intros e He. destruct (Hw e He) as [Hh|[Hd0 Hc0]]; [left; by apply holds_rl|right].
+      rewrite dom_hrelabel. done.
+    - by apply (hlow_rl f A).
+    - by apply hopen_rl.
+    - by rewrite hrelabel_insert, hrelabel_filter.
   Qed.
 
   (** The update of an event, relabelled. The actors are in A, the
@@ -611,10 +618,10 @@ Section relabel_facts.
       + apply hlink_rl.
     - assert (A i) as Hi by (apply Hparts; set_solver). assert (A j) as Hj by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
+      + intros (M & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
           E1 & E2 & Hw & Ha & Hb & Hc & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha. pose proof (hlow_hth _ _ _ _ _ Hb Htha) as Hthb.
-        exists S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc).
+        exists M, S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc).
         split_and!.
         * apply hrelabel_Some. eauto.
         * apply hrelabel_Some. eauto.
@@ -638,15 +645,7 @@ Section relabel_facts.
         * by rewrite !hrelabel_insert.
     - assert (A i) as Hi by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
-      + intros (S0 & x & a & m & ξ & U & S & Ξ1 & Ξ2 & E1 & U1 & Hw & H1 & Hq & ->).
-        exists S0, x, a, m, ξ, U, S, (hrelabel f Ξ1), (hrelabel f Ξ2). split_and!.
-        * apply hrelabel_Some. eauto.
-        * done.
-        * intros e He. destruct (Hw e He) as [Hh|[Hd0 Hc0]]; [left; by apply holds_rl|right].
-          rewrite dom_hrelabel. done.
-        * by apply (hlow_rl f A).
-        * by apply hopen_rl.
-        * by rewrite hrelabel_insert, hrelabel_filter.
+      + intros (M & HM). exists M. by apply (hsnd_rl f A).
       + intros (Ξ1 & H1 & H2 & ->). exists (hrelabel f Ξ1).
         split_and!; [by apply holds_rl|by apply (hlow_rl f A)|by rewrite hrelabel_delete].
       + intros (S0 & x & a & m & S1 & S2 & Ξ1 & E1 & U1 & H1 & ->).
@@ -704,10 +703,10 @@ Section relabel_facts.
     apply hth_hforget, hth_union; [apply hth_insert; [by eapply hlow_hth|done]|by apply hth_arrive].
   Qed.
 
-  Lemma hsend_out_rl f A C i w Ξ Ψout : finj f A → hth Ξ A → A i →
-    hsend_out C i w Ξ Ψout → hsend_out C (f i) w (hrelabel f Ξ) Ψout.
+  Lemma hsend_out_rl f A C i Ξ Ψout : finj f A → hth Ξ A → A i →
+    hsend_out C i Ξ Ψout → hsend_out C (f i) (hrelabel f Ξ) Ψout.
   Proof.
-    intros Hinj Hth Hi [Hd H]. split; [done|]. intros e en (t0 & E & Ht)%hrelabel_Some He.
+    intros Hinj Hth Hi H. intros e en (t0 & E & Ht)%hrelabel_Some He.
     assert (t0 = i) as -> by (apply Hinj; [exact (Hth e t0 en E)|done|by symmetry]). by apply H.
   Qed.
 End relabel_facts.
@@ -982,7 +981,7 @@ Section relabel.
       rewrite !hifc_hrelabel. split_and!; [done..| | |change (sscope (q1'.1, M2') Θe) with ((sscope q1' Θe).1, M2'); by eapply Hac].
       + simpl in A9 |- *. destruct A9 as (B1 & B2 & B3 & B4 & B5 & B6). rewrite Ef. split_and!.
         * by apply (hsend_out_rl f' (λ t, is_Some (q1'.2 !! t))).
-        * by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvOffer i1 (SSend o w))).
+        * by apply (hsnd_rl f' (λ t, is_Some (q1'.2 !! t))).
         * done.
         * rewrite hview_hrelabel, dom_hrelabel. exact B4.
         * rewrite dom_hrelabel. exact B5.

@@ -49,8 +49,8 @@ Section osync.
   Lemma ostep_msg tc i j e e' f f' o w :
     i ≠ j → Mq !! i = Some e → Mq !! j = Some f →
     tstep e (LSess (SSend o w)) e' → tstep f (LSess (SRecv (edual o) w)) f' →
-    ∃ A', soup_invk η lv W Σ T
-      (lf_next tc (LFState (C, Mq) K Ws) (EvSync i j (SSend o w)) (C, <[j := f']> (<[i := e']> Mq))) A' U.
+    ∃ Mv A', soup_invk η lv W Σ T
+      (lf_next (tc_mv tc Mv) (LFState (C, Mq) K Ws) (EvSync i j (SSend o w)) (C, <[j := f']> (<[i := e']> Mq))) A' U.
   Proof.
     intros Hij He Hf Hst Hst'.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HEi.
@@ -60,7 +60,7 @@ Section osync.
     destruct HEj as (S0' & x' & [fj mj] & m' & U0' & S' & Ho' & Hu' & _ & HR).
     apply lookup_th in Ho as [Ho Hoc]. apply lookup_th in Ho' as [Ho' Hoc'].
     pose proof (mat_cost_V_live (Some (Some tt)) (c_give live) n lv W _ _ _ ltac:(cbn; lia) HV Hlv) as HVp.
-    assert (HM : dom ΨM = fends w) by (rewrite <-(Vm_exact _ _ _ _ _ _ _ HVp); by rewrite dom_mtick).
+    assert (∃ Mw, dom ΨM = Mw) as [Mw HM] by eauto.
     destruct (msplit_parts _ _ _ Hd HΨ) as [[HM1 HM2] [Hr1 Hr2]].
     rewrite mproj_delete, Pj, HM in HM1. rewrite mproj_delete, Pj, HM in Hr1.
     rewrite mctr_delete, Cj, HM in HM2. rewrite mctr_delete, Cj, HM in Hr2.
@@ -74,14 +74,14 @@ Section osync.
     destruct (pdual_snd _ _ _ _ _ _ _ _ Hpd Hu Hu') as (_ & HT & HPP').
     pose proof (os_kpt _ _ _ _ _ _ _ _ Hs o S0 x HA) as Hkx. cbn [s_K] in Hkx.
     pose proof (os_kpt _ _ _ _ _ _ _ _ Hs (edual o) S0' (pt_dual x) HA') as Hkx'. cbn [s_K] in Hkx'.
-    assert (HMi : ∀ o1, o1 ∈ (fends w) → ∃ h, K !! o1 = Some h ∧ h.(h_th) = i ∧ o1 ≠ o).
+    assert (HMi : ∀ o1, o1 ∈ Mw → ∃ h, K !! o1 = Some h ∧ h.(h_th) = i ∧ o1 ≠ o).
     { intros o1 Ho1. rewrite <-HM, <-dom_mproj, HM1, dom_mres, dom_delete_L in Ho1.
       apply elem_of_intersection in Ho1 as [Ho1 _]. apply elem_of_difference in Ho1 as [Ho1 Hne].
       apply elem_of_dom in Ho1 as [v1 Hv1]. destruct (owner_of i o1 v1 Hv1) as (h & ? & ?).
       exists h. set_solver. }
     assert (Hoo : o ≠ edual o) by (destruct o; discriminate).
-    assert (HoM : o ∉ fends w) by (intros Hin; destruct (HMi _ Hin) as (_ & _ & _ & Hn); done).
-    assert (HoM' : edual o ∉ (fends w)).
+    assert (HoM : o ∉ Mw) by (intros Hin; destruct (HMi _ Hin) as (_ & _ & _ & Hn); done).
+    assert (HoM' : edual o ∉ Mw).
     { intros Hin. destruct (HMi _ Hin) as (h & Hh & Ht & _). rewrite Khj in Hh. simplify_eq; congruence. }
     (* the receiver *)
     assert (HVr : Vm live (Some (Some tt)) lv W (mtick ΨM) (payload_at m U0' (pt_dual x)) w).
@@ -94,25 +94,25 @@ Section osync.
       apply elem_of_dom_kth in H1 as (h1 & Hh1 & Ht1). apply elem_of_dom_kth in H2 as (h2 & Hh2 & Ht2).
       simplify_eq; congruence. }
     pose proof (HR lv _ ltac:(cbn; exact Hlv) Hdisj HVr) as HEr.
-    exists (<[o := (S, pt_shift 1 x)]> (<[edual o := (S', pt_shift 1 (pt_dual x))]> A)).
+    exists Mw, (<[o := (S, pt_shift 1 x)]> (<[edual o := (S', pt_shift 1 (pt_dual x))]> A)).
     unfold lf_next. cbn [s_K s_q].
     assert (Hoi : ∃ h, K !! o = Some h ∧ h.(h_th) = i) by eauto.
     assert (Hoj : ∃ h, K !! edual o = Some h ∧ h.(h_th) = j) by eauto.
-    pose proof (λ Y, @sync_kres_i K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo Y) as Ki.
-    pose proof (λ Y, @sync_kres_j K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo Y) as Kj.
-    pose proof (λ Y, @sync_kres_other K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo Y) as Kt.
-    pose proof (sync_ctrs_i K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo) as Ci.
-    pose proof (sync_ctrs_j K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo) as Cjj.
-    pose proof (sync_ctrs_other K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) Hij Hoi Hoj HMi Hoo) as Ct.
-    cbn [own_next]. rewrite Hkx, Hkx'.
-    pose proof (lookup_ksync K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w)) as HK'.
-    assert (HdK : dom (ksync i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) K) = dom K).
+    pose proof (λ Y, @sync_kres_i K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo Y) as Ki.
+    pose proof (λ Y, @sync_kres_j K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo Y) as Kj.
+    pose proof (λ Y, @sync_kres_other K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo Y) as Kt.
+    pose proof (sync_ctrs_i K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo) as Ci.
+    pose proof (sync_ctrs_j K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo) as Cjj.
+    pose proof (sync_ctrs_other K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw Hij Hoi Hoj HMi Hoo) as Ct.
+    cbn [own_next tc_M tc_mv]. rewrite (kmine_sync K i o Mw HMi). rewrite Hkx, Hkx'.
+    pose proof (lookup_ksync K i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw) as HK'.
+    assert (HdK : dom (ksync i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw K) = dom K).
     { apply set_eq. intros o0. rewrite !elem_of_dom, HK'.
       destruct (decide (o0 = o)) as [->|]; [split; intros _; [by eexists|done]|].
       destruct (decide (o0 = edual o)) as [->|]; [split; intros _; [by eexists|done]|].
       by rewrite fmap_is_Some. }
     assert (HdA' : dom (<[o := (S, pt_shift 1 x)]> (<[edual o := (S', pt_shift 1 (pt_dual x))]> A)) =
-                   dom (ksync i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) (fends w) K)).
+                   dom (ksync i j o (pt_shift 1 x) (pt_shift 1 (pt_dual x)) Mw K)).
     { rewrite HdK, !dom_insert_L, dA. apply elem_of_dom_2 in Khi, Khj. clear - Khi Khj. set_solver. }
     assert (HCh : ∀ o0, o0 ∈ ({[o]} ∪ {[edual o]} : gset cend) ↔ edual o0 ∈ ({[o]} ∪ {[edual o]} : gset cend)).
     { intros o0. rewrite !elem_of_union, !elem_of_singleton. split.
@@ -132,7 +132,7 @@ Section osync.
           rewrite (kenv_of _ _ i (<[o := ((S, pt_shift 1 x), (mi.1, mi))]> (mtick Ψr))); [|exact HdA'| |].
           -- eapply mat_cost_E_live; [|exact HE'|exact Hlv]. cbn; lia.
           -- by rewrite Ki, mproj_insert, mproj_mtick, Hr1.
-          -- assert (mrem (fends w) (ctrs K i) !! o = Some (fi, mi)) as Hoc2 by (by apply lookup_mrem_Some).
+          -- assert (mrem Mw (ctrs K i) !! o = Some (fi, mi)) as Hoc2 by (by apply lookup_mrem_Some).
              rewrite Ci, mctr_insert, mctr_mtick, Hr2, (refill_lookup _ _ _ _ Hoc2), delete_mrem. done.
         * rewrite (kenv_same' K A); [|by apply Kt|by apply Ct].
           split; [exact (o_other _ _ _ _ Hlv _ _ _ _ _ _ _ _ Hs t e1 He1)|exact (o_ty _ _ _ _ _ _ _ _ _ _ _ Hs t e1 He1)].

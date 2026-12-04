@@ -6,10 +6,8 @@
     [Erel_new_at], [Erel_new], [Erel_force]). The β redexes are
     [Erel_beta] and [Erel_app].
 
-    Two facts about V carry the proofs. The environment of a value in V
-    holds exactly the ends the value mentions ([Vrel_exact], decision
-    Q14), so a send and a spawn hand over the environment of the value,
-    which O-Send and O-Spawn therefore need not state. The heads of the
+    A send and a spawn hand over the environment of the value, whatever
+    ends the value mentions (clean scope). The heads of the
     environment of a value lie above the heads of its type when its type
     has no ⊥ flag ([Vrel_heads]), so readiness of a send follows from
     the payload premises of E-Send. *)
@@ -25,29 +23,6 @@ Notation excluded_middle := lockfree.FairRun.excluded_middle.
 Section values.
   Context (κ : ctable).
 
-  Lemma Vrel_exact n W Θ T v : Vrel κ n W Θ T v → dom Θ = fends v.
-  Proof.
-    revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
-    - intros [-> ->]%Vrel_unit_iff. by rewrite dom_empty_L.
-    - by intros (e & -> & Hfe & _)%Vrel_lolli_iff.
-    - intros (v1 & v2 & Θ1 & Θ2 & -> & _ & -> & H1 & H2)%Vrel_prod_iff. simpl.
-      rewrite dom_union_L. erewrite (IH T1), (IH U); [done|simpl; lia|done|simpl; lia|done].
-    - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff; simpl;
-        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - intros (-> & e & -> & Hfe & _)%Vrel_box_iff. simpl. by rewrite dom_empty_L.
-    - intros (o & s' & -> & -> & _)%Vrel_sess_iff. simpl. by rewrite dom_singleton_L.
-    - intros (_ & xs & _ & _ & H)%Vrel_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
-      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-  Qed.
-
-  Lemma at_cost_V_exact n c m W Θ T v :
-    olt ozero n → at_cost_V n c (Vrel κ) (Vrel κ m) W Θ T v → dom Θ = fends v.
-  Proof.
-    intros Hn [H0 H1]. destruct (decide (c = 0)) as [Hc|Hc];
-      [exact (Vrel_exact _ _ _ _ _ (H0 Hc))|exact (Vrel_exact _ _ _ _ _ (H1 Hc ozero Hn (or_intror eq_refl)))].
-  Qed.
-
   Lemma Vrel_heads n W Θ T v :
     Vrel κ n W Θ T v → hbot T = false →
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
@@ -55,7 +30,7 @@ Section values.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x0 a mt|lb m C T1].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
-    - intros (e & -> & _ & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
+    - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try discriminate.
       + rewrite Hlb in Hh. set_solver.
@@ -195,7 +170,7 @@ Section redex.
     Vrel κ n W Θ1 (TLolli ub lb c T1 U a2) f → Vrel κ n W Θ2 T1 w →
     Erel κ n W (Θ1 ∪ Θ2) U F (App f w).
   Proof.
-    intros Hd Hub (e & -> & _ & _ & H)%Vrel_lolli_iff Hw.
+    intros Hd Hub (e & -> & _ & H)%Vrel_lolli_iff Hw.
     pose proof (Vrel_val κ _ _ _ _ _ Hw) as Hwv.
     apply (Erel_beta _ _ _ _ _ _ (subst1 w e)).
     - intros α e'' Hs. assert (head_step (App (Lam e) w) α e'') as Hh by head_only.
@@ -930,7 +905,7 @@ Section redex.
     Vrel κ n W ∅ (TBox m kk C ub c U) v →
     Erel κ n W ∅ (sinst_ty (slist ss) (ty_inst xs U)) F (EForce v).
   Proof.
-    intros Hxs Hss Hsc HC Hub (_ & e & -> & Hfe & H)%Vrel_box_iff.
+    intros Hxs Hss Hsc HC Hub (_ & e & -> & H)%Vrel_box_iff.
     apply (Erel_fstep _ _ _ _ _ _ (subst1 (EBox e) e)).
     - intros α e'' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst.
     - by apply tstep_head, t_act_force.

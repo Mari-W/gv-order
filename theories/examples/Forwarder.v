@@ -5,17 +5,20 @@
     which mentions q and holds nothing, and the thread
       fw o = let ⟨w, c⟩ = recv o in let ∗ = close c in spawn w
     was typed by P-Term at every bound and had no counters
-    (.claude/notes/redesign/progress.md, S7.1). Q15 asks a closure to hold
-    exactly the ends it mentions. [dead_thunk_rejected] checks that the
-    closure is no value of the one relation at an environment without q,
-    at any mode, and [fw_typed] and [fw_ptyped] keep the typing of the
-    forwarder, whose thread [lf_thread] (relation/MFund.v) puts in the
-    relation of mode Some N. *)
+    (.claude/notes/redesign/progress.md, S7.1). The failure came from a
+    spawn that moved the ends the thunk mentions. Since clean scope
+    (.claude/notes/redesign/clean-scope.md) no step and no update of
+    held ends reads the ends of a value. The moved ends of a spawn and of
+    a send are chosen, and a closure may mention ends it does not hold
+    ([dead_branch_value]). [fw_typed] and [fw_ptyped] keep the typing of
+    the forwarder, whose thread [lf_thread] (relation/MFund.v) puts in
+    the relation of mode Some N. *)
 
 From GV Require Export relation.MClosure static.Typing.
+From GV Require Import relation.MRedex.
 
 
-(** ** The closure Q15 rejects *)
+(** ** A closure that mentions an end it does not hold *)
 
 Definition div_ω : expr := Lam (App (Var 0) (Var 0)).
 Definition div_Ω : expr := App div_ω div_ω.
@@ -28,11 +31,42 @@ Definition T_thk : ty := TLolli UNone LNone (Some 0) TUnit TUnit (Some 2).
 Lemma fends_dead q : q ∈ fends (dead_thunk q).
 Proof. simpl. set_solver. Qed.
 
-(** A value mentions exactly the ends of its environment, so
-    [dead_thunk q] is a value at no environment that misses q. *)
-Lemma dead_thunk_rejected κ cm n W q Ψ :
-  q ∉ dom Ψ → ¬ Vm κ cm n W Ψ T_thk (dead_thunk q).
-Proof. intros Hq H. apply Vm_exact in H. apply Hq. rewrite H. apply fends_dead. Qed.
+(** The closure dead_branch q = λ_. case inl ∗ of inl _ ⇒ ∗ | inr _ ⇒ close q
+    mentions q only in the branch that no run takes. Under A1 a value
+    held exactly the ends it mentions, so this closure was a value at no
+    environment without q. Now it is a value at the empty environment, at
+    every mode and every index. *)
+Definition dead_body (q : cend) : expr := Case (Inj false EUnit) EUnit (EClose (Chan q)).
+Definition dead_branch (q : cend) : expr := Lam (dead_body q).
+
+(** The type ∗ ⊸ ∗ with no bound, no frame and no credit. *)
+Definition T_unit_fn : ty := TLolli UNone LBot None TUnit TUnit None.
+
+Lemma fends_dead_branch q : q ∈ fends (dead_branch q).
+Proof. simpl. set_solver. Qed.
+
+Lemma dead_branch_value κ cm n W q : Vm κ cm n W ∅ T_unit_fn (dead_branch q).
+Proof.
+  apply Vm_lolli_iff. exists (dead_body q).
+  split; [done|]. split; [exact I|]. split.
+  { destruct cm as [N|]; [|exact I]. cbn [cnt]. unfold cabove. intros o f Hf.
+    unfold mctr in Hf. rewrite fmap_empty, lookup_empty in Hf. discriminate. }
+  intros W' j Ψ0 Ψ' w F _ _ _ _ Hp _ Hw.
+  apply Vm_unit_iff in Hw as [-> ->].
+  assert (Ψ0 = ∅) as ->.
+  { apply map_eq. intros o. rewrite lookup_empty. destruct (Ψ0 !! o) as [en|] eqn:E; [|done].
+    assert (mproj Ψ0 !! o = Some en.1) as A by (unfold mproj; by rewrite lookup_fmap, E).
+    rewrite Hp in A. unfold mproj in A. rewrite fmap_empty, lookup_empty in A. discriminate. }
+  rewrite map_union_empty.
+  change (subst1 EUnit (dead_body q)) with (dead_body q).
+  apply (Em_beta κ cm j W' ∅ TUnit F None _ EUnit).
+  - intros α e'' Hs. unfold dead_body in Hs.
+    assert (head_step (Case (Inj false EUnit) EUnit (EClose (Chan q))) α e'') as Hh by head_only.
+    inversion Hh; subst; split; reflexivity.
+  - apply (tstep_head _ _ (subst1 EUnit EUnit)). by apply t_act_case_inl.
+  - intros j' _. apply Vm_Em. by apply Vm_unit_iff.
+Qed.
+
 
 
 (** ** The spawn forwarder *)

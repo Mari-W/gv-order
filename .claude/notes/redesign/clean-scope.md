@@ -211,8 +211,8 @@ Version 2 goes further than version 1 in three ways. The semantics never
 reads a payload. The event type stays, so no rule and no event match
 changes outside the session rule. The guards are justified by theorems
 instead of kept by default. Against the Fable design it keeps C and the
-literature reading of closed reduction, at the price of a relation that
-names two continuations that are not successors, both at the interface.
+literature reading of closed reduction. Its relation names two
+continuations that are not successors, both at the interface.
 
 ## 7. Stage 2 plan and the minimal repair
 
@@ -225,3 +225,44 @@ names two continuations that are not successors, both at the interface.
    exactness clause (lemma `send_scope`). For the other offers `sentc` was
    ∅.
 4. lang/ScopeAgree.v, the theorems of sections 3 and 4.
+
+## 8. The relation port (stage 3, as built)
+
+V has no exactness clause. `Varr`, `MVarr` and the box drop
+`dom Θ = fends e` and `fends e = ∅`. `Vm_exact`, `Vrel_exact`,
+`GrelM_fends` and `GrelL_fends` are deleted, and so is the marked
+grounding clause `fends (γ 0) = ∅` of `GrelL`. Q-Send at both modes asks
+`∀ o', o' ∈ dom Θe → ech o' ∈ p.1`. The exact form
+`o' ∈ dom Θe ↔ o' ∈ dom Ψout ∧ ech o' ∈ p.1` is a lemma
+(`send_exact_hifc`), read off the split of the interface.
+
+The held ends at a send take a moved set M of ends in place of
+`fends w`. `hopen C M` opens the channels of C with one end in M and the
+other outside M. `hsnd C M i o Ξ Ξ'` is the offered send that moves M,
+and `hstep` at a message is `∃ M`. `mq_send` uses `hsnd q.1 (dom Ψout)`,
+so the moved set is the domain of the payload environment and no
+statement reads the ends of w. `hsend_out` loses w and its domain clause.
+
+Fusion renames the ends of the payload by h only where the payload
+environment holds them. A fused payload therefore agrees with the
+renamed one at the held ends and may differ at the ends it mentions
+without holding. Two new lemmas close V and E under that relation
+(`Vm_crel`, `Em_crel` in compat/CrelRename.v). Their relation is
+`hR h Ψ o o' := o ∈ dom Ψ → o' = h o`. The proof is by induction on the
+level and reads only the steps of the term, so it needs no clause about
+the ends a term mentions.
+
+The soup takes the moved ends from the choice of the step. `tchoice`
+gets a field `tc_M`, and `own_next` moves `kmine K i (tc_M tc)`, the
+moved ends that the actor holds (minus o at a send). A spawn and a
+message choose `tc_M := dom ΨM` from the obligation of the thread, the
+same way a creation chooses its tickets. The filter by the actor makes
+`ev_ends` independent of the choice, so the lock-free adequacy keeps
+its statement.
+
+The positive example is `dead_branch q = λ_. case inl ∗ of inl _ ⇒ ∗ |
+inr _ ⇒ close q` in examples/Forwarder.v. It mentions q and is a value
+of type `∗ ⊸ ∗` at the empty environment at every mode and index
+(`dead_branch_value`). Under A1 it was a value at no environment without
+q.
+

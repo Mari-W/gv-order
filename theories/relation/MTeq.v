@@ -135,7 +135,7 @@ Section some.
         destruct kk' as [|kk'].
         - destruct ss; [|done]. rewrite !sinst_ty_slist_nil. unfold ty_inst. by apply teq_pinst.
         - match goal with H : U = U' |- _ => rewrite H end. apply teq_refl. }
-      split; intros (-> & e & -> & Hfe & H); (split; [done|]); exists e; (split; [done|]); (split; [done|]);
+      split; intros (-> & e & -> & H); (split; [done|]); exists e; (split; [done|]);
         intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub; specialize (H W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub);
         by apply HE.
     - rewrite !Vm_sess_iff. split; intros (o & s0 & fm & -> & -> & Hs & Hc); exists o, s0, fm;
@@ -177,8 +177,8 @@ Section some.
     destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|m k C ub c U0|s x a mt|lb m C T1],
       U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|m' k' C' ub' c' U0'|s' x' a' mt'|lb' m' C' U1];
       simpl in Hc; try done.
-    - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hab & H).
-      exists e. split_and!; [done|done|done|by eapply cabove_anti|].
+    - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
+      exists e. split_and!; [done|done|by eapply cabove_anti|].
       intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hcc Hw.
       apply (proj1 (Em_teq _ _ _ T2 U2 _ _ _ ltac:(done))).
       apply H; [done..|by eapply ccall_anti|]. by apply (Vm_teq _ _ _ T1 U1); [|done].

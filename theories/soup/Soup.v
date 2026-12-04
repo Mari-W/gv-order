@@ -142,6 +142,30 @@ Definition kact (o : cend) (i : nat) (y : point) (K : own) : own :=
 
 Definition kpt (K : own) (o : cend) : point := default (pvar 0) (h_pt <$> K !! o).
 
+(** The ends of M that thread t holds. *)
+Definition kmine (K : own) (t : nat) (M : gset cend) : gset cend :=
+  filter (λ m, h_th <$> K !! m = Some t) M.
+
+Arguments kmine : simpl never.
+
+Lemma elem_of_kmine K t M m : m ∈ kmine K t M ↔ m ∈ M ∧ ∃ h, K !! m = Some h ∧ h.(h_th) = t.
+Proof.
+  unfold kmine. rewrite elem_of_filter. split.
+  - intros [H Hm]. split; [done|]. destruct (K !! m) as [h|]; [|done]. simpl in H. injection H as <-. by exists h.
+  - intros [Hm (h & Hh & <-)]. split; [by rewrite Hh|done].
+Qed.
+
+Lemma kmine_all K t M : (∀ m, m ∈ M → ∃ h, K !! m = Some h ∧ h.(h_th) = t) → kmine K t M = M.
+Proof. intros H. apply set_eq. intros m. rewrite elem_of_kmine. naive_solver. Qed.
+
+Lemma kmine_sync K t o M : (∀ m, m ∈ M → ∃ h, K !! m = Some h ∧ h.(h_th) = t ∧ m ≠ o) →
+  kmine K t M ∖ {[o]} = M.
+Proof.
+  intros H. rewrite kmine_all by (intros m Hm; destruct (H m Hm) as (h & ? & ? & _); eauto).
+  apply set_eq. intros m. rewrite elem_of_difference, elem_of_singleton.
+  split; [tauto|]. intros Hm. split; [done|]. by destruct (H m Hm) as (_ & _ & _ & ?).
+Qed.
+
 (** [kmapr], the renaming of the keys, is defined in relation/Relation.v. *)
 
 (** A synchronization of thread i on o with thread j on o‾: the actors
@@ -152,7 +176,7 @@ Definition ksync (i j : nat) (o : cend) (y y' : point) (M : gset cend) (K : own)
 
 (** The ownership after an event. The actors of a message, a close and
     a choice tick their other ends first, then the acted ends refill and
-    the ends of the moved value move. *)
+    the moved ends of the choice that the actor holds move. *)
 Definition own_next (tc : tchoice) (ev : event) (K : own) : own :=
   match ev with
   | EvSolo i α k =>
@@ -163,10 +187,11 @@ Definition own_next (tc : tchoice) (ev : event) (K : own) : own :=
                 end in
       match k with
       | PickLink o1 o2 => kmapr (csub o1 o2) (delete o1 (delete o2 K))
-      | PickChild j => match α with LSpawn v => kspawn (fends v) j K | _ => kn end
+      | PickChild j => match α with LSpawn v => kspawn (kmine K i (tc_M tc)) j K | _ => kn end
       | PickNone => kn
       end
-  | EvSync i j (SSend o v) => ksync i j o (pt_shift 1 (kpt K o)) (pt_shift 1 (kpt K (edual o))) (fends v) K
+  | EvSync i j (SSend o v) =>
+      ksync i j o (pt_shift 1 (kpt K o)) (pt_shift 1 (kpt K (edual o))) (kmine K i (tc_M tc) ∖ {[o]}) K
   | EvSync i j (SClose o) => ktick i j ∅ (delete o (delete o‾ K))
   | EvSync i j (SSel o b) => ksync i j o (sel_pt (kpt K o) b) (bra_pt (kpt K (edual o)) b) ∅ K
   | _ => K

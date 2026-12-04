@@ -79,7 +79,7 @@ Section ty_mono.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x0 a mt|lb m C T1].
     - intros [-> ->]%Vm_unit_iff _ o S x Hx. by rewrite mproj_empty, lookup_empty in Hx.
-    - intros (e & -> & _ & Hlb & _)%Vm_lolli_iff Hb o S x Hx.
+    - intros (e & -> & Hlb & _)%Vm_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads (mproj Ψ)) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try discriminate.
       + rewrite Hlb in Hh. set_solver.
@@ -156,8 +156,8 @@ Section some.
       destruct Hcc as (Hm & Hss & Hf).
       exists o, s', (fsub fm.1 c, fm.2). rewrite mfsub_singleton. split_and!; try done.
       simpl. split_and!; [done|done|by apply fsub_mono_l].
-    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hab & H). exists e.
-      split_and!; [done|by rewrite dom_mfsub|by rewrite mproj_mfsub| |].
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H). exists e.
+      split_and!; [done|by rewrite mproj_mfsub| |].
       + simpl in *. rewrite mpen_mfsub. intros o f Ho Hi. rewrite lookup_mctr_mfsub in Ho.
         apply fmap_Some in Ho as (f0 & Ho & ->). simpl. apply fsub_mono_l. by apply (Hab o f0).
       + intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hcc Hw. rewrite mproj_mfsub in Hp.
@@ -201,7 +201,7 @@ Section some.
       apply lookup_singleton_Some in Ho as [<- <-]. exfalso. apply Hn.
       exists s'. unfold mpen. rewrite map_fmap_singleton, lookup_singleton_eq. split; [done|].
       by apply (idle_ssub _ _ Hss).
-    - rewrite Vm_lolli_iff. intros (e & _ & _ & _ & Hab & _) o f Ho Hn. simpl in Hab.
+    - rewrite Vm_lolli_iff. intros (e & _ & _ & Hab & _) o f Ho Hn. simpl in Hab.
       eapply fle_trans; [exact Hle|exact (Hab o f Ho Hn)].
     - rewrite Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & _ & Hd & -> & Hv1 & Hv2) o f Ho Hn.
       assert (Hd' : mpen Ψ1 ##ₘ mpen Ψ2) by (apply map_disjoint_dom; unfold mpen; rewrite !dom_fmap_L; by apply map_disjoint_dom).
@@ -237,8 +237,8 @@ Section some.
       |Γ s s' x a a' mt Hss Ha
       |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros Hwf σ n W Ψ v HW Hs; simpl.
     - done.
-    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hab & H).
-      exists e. split_and!; [done|done|done|by eapply cabove_anti|].
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
+      exists e. split_and!; [done|done|by eapply cabove_anti|].
       intros W' j Ψ0 Ψ' w F HW' Hj Hd Hub Hp Hcc Hw.
       eapply Em_ty_mono; [|exact Hc|apply H; [done..|by eapply ccall_anti|]].
       + intros m' W2 Ψ2 v' HW2 _. apply IH2; [done| |].
@@ -248,7 +248,7 @@ Section some.
     - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
       exists v1, v2, Ψ1, Ψ2. split_and!; eauto.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
-    - rewrite !Vm_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split_and!; [done|done|].
+    - rewrite !Vm_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split_and!; [done|].
       intros W' xs ss j F HW' Hxs Hss' Hsc Hsi HC Hj Hub.
       specialize (H W' xs ss j F HW' Hxs Hss' Hsc Hsi HC Hj Hub).
       eapply Em_ty_mono; [|exact Hc|exact H].

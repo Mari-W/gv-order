@@ -95,8 +95,8 @@ Section cle.
     MVarr κ (Some N) n Vl El VNa ENb T1 U ub lb c a W Ψ v →
     MVarr κ (Some N) n Vl El VNa ENb T1 U ub lb c a W Ψ' v.
   Proof.
-    intros Hc (e & -> & Hfe & Hlb & Hca & H). exists e.
-    split_and!; [done|by rewrite <-(mcle_dom _ _ Hc)|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
+    intros Hc (e & -> & Hlb & Hca & H). exists e.
+    split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
     intros W' j Ψ0 Ψa w F HW Hj Hd Hub Hp Hcc.
     apply H; [done|done|done|done|by rewrite (proj1 Hc)|by eapply ccall_mcle].
   Qed.

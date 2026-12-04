@@ -72,7 +72,7 @@ Section mredex.
     V n W Ψ1 (TLolli ub lb c T1 U a2) f → V n W Ψ2 T1 w →
     E n W (Ψ1 ∪ Ψ2) U F d (App f w).
   Proof.
-    intros Hd Hub Hcd (e & -> & _ & _ & _ & H)%Vm_lolli_iff Hw.
+    intros Hd Hub Hcd (e & -> & _ & _ & H)%Vm_lolli_iff Hw.
     pose proof (Vm_val κ cm _ _ _ _ _ Hw) as Hwv.
     apply (Em_beta _ _ _ _ _ _ _ (subst1 w e)).
     - intros α e'' Hs. assert (head_step (App (Lam e) w) α e'') as Hh by head_only.
@@ -450,8 +450,8 @@ Section mredex_some.
       + apply map_disjoint_empty_r.
       + by rewrite map_union_empty.
       + pose proof (Vm_mono κ (Some N) _ _ _ _ _ _ HW1 HV) as HV1.
-        apply Vm_lolli_iff in HV1 as (e & -> & Hfe & _ & Hab & H).
-        exists e. split_and!; [done|done|done| |].
+        apply Vm_lolli_iff in HV1 as (e & -> & _ & Hab & H).
+        exists e. split_and!; [done|done| |].
         { simpl. intros o f _ _. destruct f as [[f|] m]; simpl; [lia|done]. }
         intros W' j Ψ0 Ψ' w F0 HW Hj Hd Hub Hp Hc. simpl in Hub. subst F0.
         assert (cnt (Some N) (λ _, ccall a (mctr Ψ) (mctr Ψ0))) as Hc'.
@@ -470,7 +470,7 @@ Section mredex_some.
     V n W Ψ (TBox m kk C ub c U) v →
     E n W Ψ (sinst_ty (slist ss) (ty_inst xs U)) F d (EForce v).
   Proof.
-    intros Hxs Hss Hsc Hsi HC Hub Hcd (-> & e & -> & Hfe & H)%Vm_box_iff.
+    intros Hxs Hss Hsc Hsi HC Hub Hcd (-> & e & -> & H)%Vm_box_iff.
     apply (Em_fstep κ (Some N) _ _ _ _ _ _ _ (subst1 (EBox e) e)).
     - intros α e'' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst.
     - by apply tstep_head, t_act_force.
