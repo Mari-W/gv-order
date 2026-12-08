@@ -23,6 +23,7 @@ From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait.
 From GV Require Import examples.NMonoPos.
+From GV Require Import examples.LFLinkServer.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
 From GV Require Import static.Embed.
 
@@ -174,6 +175,11 @@ Print Assumptions lk_new.
 Print Assumptions lk_typed.
 Print Assumptions lk_closed_typed.
 Print Assumptions lk_closed_lock_free.
+(** examples/LFLinkServer.v: a server that links each new client to a new worker forever *)
+Print Assumptions ls_srv_typed.
+Print Assumptions ls_gen_typed.
+Print Assumptions ls_typed.
+Print Assumptions ls_lock_free.
 (** examples/NMonoPos.v: the composite of NMono accepted with bounds per end *)
 Print Assumptions examples.NMonoPos.nm_link_typed.
 Print Assumptions examples.NMonoPos.nm_close_typed.
