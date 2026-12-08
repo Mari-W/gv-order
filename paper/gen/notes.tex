@@ -113,7 +113,7 @@ T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Exp
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Case-Inl, T-Act-Case-Inr & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Close & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
-T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'}{f[{\color{cTm}e}] \xrightarrow{\ell} f[{\color{cTm}e}']}$ \\
+T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'}{K[{\color{cTm}e}] \xrightarrow{\ell} K[{\color{cTm}e}']}$ \\
 T-Act-Force & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Let-Unit, T-Act-Let-Pair & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Link & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -274,7 +274,7 @@ $\mathsf{spare}({\cTheta}, \varepsilon)$ & $\displaystyle \mathsf{spare}({\cThet
 Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle V : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
 Accessibility $\mathsf{Acc}$ & $\displaystyle \mathsf{Acc} : (X \to X \to \mathsf{Prop}) \to X \to \mathsf{Prop}$ \\
 $\mathsf{echans}(E)$ & $\displaystyle \mathsf{echans} : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
-Frame filling $f[{\color{cTm}e}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Frame} \to {\mathsf{Expr}} \to {\mathsf{Expr}}$ \\
+Frame filling $K[{\color{cTm}e}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Frame} \to {\mathsf{Expr}} \to {\mathsf{Expr}}$ \\
 Participants $\mathsf{parts}(ev)$ & $\displaystyle \mathsf{parts} : \mathsf{Event} \to \mathcal{P}_{\mathrm{fin}}(\mathbb{N})$ \\
 The run starts at $P$ & $\displaystyle r_0 = P$ \\
 Reachability $\to^{*}$ & $\displaystyle \cdot \to^{*} \cdot \subseteq \mathsf{Proc} \times \mathsf{Proc}$ \\
@@ -283,7 +283,7 @@ Session label $\sigma$ & $\displaystyle \sigma \in \mathsf{SLabel} \subseteq \ma
 Subjects $\mathsf{subj}\,\sigma$ & $\displaystyle \mathsf{subj} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 Substitution ${\color{cTm}e}[{\color{cTm}v}/{\color{cTm}w}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Expr} \to {\mathsf{Val}} \to {\mathsf{Expr}}$ \\
 Map update $E[i \mapsto {\color{cTm}e}]$ & $\displaystyle \cdot[\cdot \mapsto \cdot] : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathbb{N} \to {\mathsf{Expr}} \to (\mathbb{N} \rightharpoonup {\mathsf{Expr}})$ \\
-Evaluation frames & $\displaystyle f \in \mathsf{Frame}$ \\
+Evaluation frames & $\displaystyle K \in \mathsf{Frame}$ \\
 Value left of the hole & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Global freshness & $\displaystyle c \notin C \cup \mathsf{echans}(E)$ \\
 $\mathsf{sentc}$ & $\displaystyle \mathsf{sentc} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
@@ -349,7 +349,7 @@ Unit value $\ast$ & $\displaystyle \ast \in \mathsf{Val}$ \\
 Values & $\displaystyle {\color{cTm}v} \in \mathsf{Val} \subseteq \mathsf{Expr}$ \\
 Variable & $\displaystyle {\color{cTm}w} \in \mathsf{Expr}$ \\
 The term relation $E$ & $\displaystyle E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{F} \subseteq \mathsf{Expr}$ \\
-Bind & $\displaystyle {\color{cTm}e} \in E^{W}_{\beta}\llbracket{\cTheta}_1 \vdash {\color{cTy}T}\rrbracket^{F \cup \mathsf{ap}\,{\cTheta}_2} \land (\forall W' \sqsupseteq W, \gamma \leq \beta, {\color{cTm}v}.\ \ldots) \Rightarrow f[{\color{cTm}e}] \in E^{W}_{\beta}\llbracket{\cTheta}_1 \cup {\cTheta}_2 \vdash {\color{cTy}U}\rrbracket^{F}$ \\
+Bind & $\displaystyle {\color{cTm}e} \in E^{W}_{\beta}\llbracket{\cTheta}_1 \vdash {\color{cTy}T}\rrbracket^{F \cup \mathsf{ap}\,{\cTheta}_2} \land (\forall W' \sqsupseteq W, \gamma \leq \beta, {\color{cTm}v}.\ \ldots) \Rightarrow K[{\color{cTm}e}] \in E^{W}_{\beta}\llbracket{\cTheta}_1 \cup {\cTheta}_2 \vdash {\color{cTy}U}\rrbracket^{F}$ \\
 The process relation $P$ & $\displaystyle P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
 The value relation $V$ & $\displaystyle V^{W}_{\gamma}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Val}$ \\
 Adequacy at a world of typing & $\displaystyle \mathsf{cons}\,W \land \varnothing \vDash_W P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\

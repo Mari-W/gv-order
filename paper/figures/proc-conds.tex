@@ -25,13 +25,13 @@
   \begin{array}{@{}l@{}}
     \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \sendp(\senv, \senv_e, \cTheta_e) \\
     \senv_v, \senv_r \sendenv{\valB} \cTheta_v, \senv_r' \iff \exists \cTheta_e, \senv_e.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \cTheta_v = \senv_v \cup \cTheta_e \land \senv_r' = \senv_r \cup \senv_e \\
-    \lf{\senv_v, \senv_r; \Psi \sendenv{i,\valB} \cTheta_v, \senv_r'; \Psi' \iff \exists \cTheta_e, \senv_e, \senv_1, \Psi_1.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \mathrm{dom}\,\cTheta_v = \fends(\valB) \land \cTheta_v \setminus C \leq \lfloor\senv_v\rfloor - 1 \land {}} \\
+    \lf{\senv_v, \senv_r; \Psi \sendenv{i,\valB} \cTheta_v, \senv_r'; \Psi' \iff \exists \cTheta_e, \senv_e, \senv_1, \Psi_1.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \mathrm{dom}\,\cTheta_v = \fends(\valB) \land \cTheta_v \setminus C \leq \erasethr{\senv_v} - 1 \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists a', m', \bnd'.\ \cTheta_v(\eo{}) = \sty_y^{a',m',\bnd'} \land (\eo{} \in \mathrm{dom}\,\Psi \Rightarrow \exists a.\ \Psi(\eo{}) = i{:}\,y^{a,m',\bnd'} \land a' < a)) \land {}} \\
     \qquad \lf{(\forall \eo{} \in \fends(\valB) \setminus \mathrm{dom}\,(\senv_v \cup \Psi).\ \ech(\eo{}) \in C \land \dual{\eo{}} \notin \mathrm{dom}\,\Psi) \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi \setminus \fends(\valB)) \hdec{i} \land {}} \\
     \qquad \lf{\Psi' = \Psi_1 \setminus \mathrm{dom}\,\senv_e \land (\forall \eo{} \notin \mathrm{dom}\,\senv_e.\ \senv_r'(\eo{}) = \senv_1(\eo{})) \land \forall \eo{}.\ \senv_e(\eo{}) = \sty_y \Rightarrow \exists j, a, m, \bnd.\ \senv_r'(\eo{}) = j{:}\,\sty_y^{a,m,\bnd} \land {}} \\
     \qquad \qquad \lf{(\eo{} \in \mathrm{dom}\,\Psi_1 \Rightarrow \Psi_1(\eo{}) = j{:}\,y^{a,m,\bnd}) \land (\eo{} \notin \mathrm{dom}\,\Psi_1 \Rightarrow \sty \doteq \Skip) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \land (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow \dual{\sty} \ssub \sty') \land {}} \\
-    \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Psi.\ \cTheta_v(\eo{}) = \sty_y^{a,m,\bnd} \land (\cTheta_v \cup \lfloor\senv_r'\rfloor)(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{z} \Rightarrow m + m' \leq \min(\bnd, \bnd')) \land {}} \\
+    \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Psi.\ \cTheta_v(\eo{}) = \sty_y^{a,m,\bnd} \land (\cTheta_v \cup \erasethr{\senv_r'})(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{z} \Rightarrow m + m' \leq \min(\bnd, \bnd')) \land {}} \\
     \qquad \lf{\forall \eo{} \in \mathrm{dom}\,\cTheta_e \setminus \mathrm{dom}\,\Psi.\ \cTheta_v(\eo{}) = \sty_y^{a,m,\bnd} \Rightarrow a \leq m < \infty \land {}} \\
     \qquad \qquad \lf{(\cTheta_v(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{y'} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))}\\[2pt]
     \sendp(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
@@ -46,8 +46,8 @@
   \begin{array}{@{}l@{}}
     \lf{\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ (\ech(\eo{}) \notin C)} \quad \lf{\Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ (\ech(\eo{}) \in C)} \\
     \lf{\senv(i) = \{\eo{} \mapsto \sty_x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\}} \quad \lf{\Psi(i) = \{\eo{} \mapsto x^{a,m,\bnd} \mid \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\}} \\
-    \lf{\lfloor\senv\rfloor = \{\eo{} \mapsto \sty_x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\}} \quad \lf{(i{:}\,\cTheta)(\eo{}) = i{:}\,\cTheta(\eo{})} \\
-    \lf{\mathsf{pt}(\eo{}) = x \iff \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}} \\
+    \lf{\erasethr{\senv} = \{\eo{} \mapsto \sty_x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\}} \quad \lf{(i{:}\,\cTheta)(\eo{}) = i{:}\,\cTheta(\eo{})} \\
+    \lf{\hpt(\eo{}) = x \iff \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}} \\
     \lf{\live\,\eo{} \iff \eo{} \in \mathrm{dom}\,\Psi \lor (\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \land \sty \not\doteq \Skip)} \\
     \lf{\senv' \leq \senv \hdec{i} \iff \mathrm{dom}\,\senv' = \mathrm{dom}\,\senv \land \forall \eo{}.\ \senv(\eo{}) = j{:}\,\sty_x^{a,m,\bnd} \Rightarrow \senv'(\eo{}) = j{:}\,\sty_x^{a',m,\bnd} \land {}} \\
     \qquad \lf{(j = i \land \live\,\eo{} \Rightarrow a' < a) \land (j \neq i \lor \neg\live\,\eo{} \Rightarrow a' = a)} \\
@@ -57,14 +57,14 @@
     \lf{\cTheta' \leq \cTheta - 1 \iff \mathrm{dom}\,\cTheta' = \mathrm{dom}\,\cTheta \land \forall \eo{}.\ \cTheta(\eo{}) = \sty_x^{a,m,\bnd} \Rightarrow {}} \\
     \qquad \lf{\cTheta'(\eo{}) = \sty_x^{a',m,\bnd} \land a' \leq m \land (\sty \not\doteq \Skip \Rightarrow a' < a)} \\
     \lf{\cTheta_\Psi' \leq \cTheta_\Psi - 1 \iff \mathrm{dom}\,\cTheta_\Psi' = \mathrm{dom}\,\cTheta_\Psi \land \forall \eo{}.\ \cTheta_\Psi(\eo{}) = x^{a,m,\bnd} \Rightarrow \cTheta_\Psi'(\eo{}) = x^{a',m,\bnd} \land a' < a} \\[2pt]
-    \lf{\hheld(\proc, \senv, \Psi) \iff \pfree\,\lfloor\senv\rfloor \land {}} \\
+    \lf{\hheld(\proc, \senv, \Psi) \iff \pfree\,\erasethr{\senv} \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \exists j, a', m', \bnd'.\ \Psi(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow {}} \\
     \qquad \qquad \lf{i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \land {}} \\
     \qquad \lf{(\forall i, \ell, \eo{}.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\Psi) \Rightarrow \eo{} \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i)) \land {}} \\
     \qquad \lf{\forall i, j, \ell, \ell', \eo{}.\ \ech(\eo{}) \in C \land E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land E(j) \xrightarrow{\ell'} \land \dual{\eo{}} \in \ends(\ell') \Rightarrow \ell \fit \ell'} \\
     \lf{\ready^{\senv,\Psi}_W(\proc) \iff \forall i, \ell, \eo{}, \eo{}'.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land {}} \\
-    \qquad \lf{\eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \mathsf{pt}(\eo{}) \ordW \dual{\mathsf{pt}(\eo{}')}} \\
+    \qquad \lf{\eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')}} \\
     \lf{\tsend\,\eo{}\,\valB \fit \trecv\,\eo{}'\,\valB'} \quad \lf{\tclose\,\eo{} \fit \tclose\,\eo{}'} \quad \lf{\tselect_k\,\eo{} \fit \tbranch_{k'}\,\eo{}'} \quad \lf{\tlink\,\eo{}_1\,\eo{}_2 \fit \ell} \quad \lf{\ell \fit \ell' \Rightarrow \ell' \fit \ell} \\
     \lf{\hforget_K(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin K\};} \\
     \qquad \lf{\Psi \cup \{\eo{} \mapsto i{:}\,x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \in K,\ \sty \not\doteq \Skip\})}
