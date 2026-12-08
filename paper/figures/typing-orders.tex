@@ -15,12 +15,12 @@
     \and
     \infer*[lab=E-Box]
       {B = \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[\varepsilon]}\,\tyB) \\ \unl\,\lenv \\\\
-       \forall \bar s.\ \tyj{\cGamma, C(\bar\iota)}{\lenv, \tmB{} : B}{\up{u}}{\tm}{\tyB[\bar s]}\eff{\varepsilon}}
+       \tyj{\cGamma, C(\bar\iota)}{\lenv, \tmB{} : B}{\up{u}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{B}\eff{0}}
     \label{rule:E-Box}
   \end{rules}
   \figrule
-  \Description{Inference rules E-New and E-Box.}
+  \Description{Inference rules E-New and E-Box. E-Box types the body once, at the session variables of the box.}
   \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. $\tyB[\bar s][\bar x]$ instantiates the session variables $\bar\tvar{}$ of a box by $\bar s$ and its point variables $\bar\iota$ by $\bar x$. A creation takes a fresh point variable $\iota$ as its base with facts $C$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. In E-Box the latent cost is the cost $\varepsilon$ of the body. E-Force, E-Open and E-Pack are in \cref{fig:typing-boxsub}.}
   \label{fig:typing-orders}
 \end{figure}

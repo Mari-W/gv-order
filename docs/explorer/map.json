@@ -397,7 +397,7 @@
      "title": "Points",
      "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\rho, \\sym{lbl.field}{\\kappa} \\in \\mathbb{N} \\qquad \\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
      "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A point has a polarity, positive or negative, and an offset, the number of shifts $^{+}$ in its path. $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset by one, and $x\\cdot\\kappa$ starts a new point at offset $0$ and positive polarity under $x$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. Constants $\\rho$ and field labels $\\kappa$ are natural numbers. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
-     "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order. Fields give points of their own to payload ends and to the continuations of a choice, each related to the point of the carrier. A [[r-new|creation]] may also put a new channel at a field.",
+     "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the dual points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order. Fields give points of their own to payload ends and to the continuations of a choice, each related to the point of the carrier. A [[r-new|creation]] may also put a new channel at a field.",
      "source": [
       {
        "file": "types/Points.v",
@@ -620,7 +620,7 @@
      "title": "Properties",
      "formula": "\\begin{array}{l}\n\\sym{prop.terminated}{\\mathsf{terminated}\\,(C, E) \\iff C = \\varnothing \\land \\exists i.\\ E(i) \\in \\mathsf{Val} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\\n\\sym{prop.df}{\\mathsf{deadlock\\_free}\\,P \\iff \\forall P'.\\ P \\sym{se.reach}{\\to^{*}} P' \\Rightarrow \\mathsf{terminated}\\,P' \\lor \\exists P''.\\ P' \\to P''}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.notau}{\\mathsf{no\\_tau\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\sym{se.acc}{\\mathsf{Acc}}\\ \\sym{prop.padmin}{\\to_{\\mathsf{admin}}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.nofree}{\\mathsf{no\\_free\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\mathsf{Acc}\\ \\to_{\\mathsf{free}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.lf}{\\begin{array}{l} \\mathsf{lock\\_free}\\,P \\iff \\forall \\sym{se.run}{(r, l) \\in \\mathsf{Run}}.\\ \\sym{se.r0}{r_0 = P} \\Rightarrow \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,l} \\Rightarrow \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,l} \\Rightarrow {} \\\\ \\qquad \\sym{prop.lfrun}{\\forall n\\,i.\\ \\sym{prop.pend}{\\mathsf{pend}(r_n, i)} \\Rightarrow \\exists n' \\geq n.\\ i \\in \\sym{se.parts}{\\mathsf{parts}(l_{n'})}} \\end{array}}}\n\\end{array}",
      "caption": "A process is deadlock free when each process reachable by [[sem-proc|$\\tau$ steps]] has terminated or can step. A terminated process has no restricted channel, a value in its main thread and $\\ast$ in each other thread. \\inmode{lf}{It has no internal divergence when no reachable process takes administrative steps forever, and no divergence by free steps when no reachable process takes free steps forever. A free step is an administrative step other than a force. The process is lock free when, on each weakly fair maximal [[sem-events|run]] from it, each thread $i$ that is [[sem-events|pending]] at some position takes part in a later step. Closed typed processes have no divergence by free steps. Absence of internal divergence is no consequence of typing, and the development uses it only as the hypothesis of a corollary of lock freedom.}",
-     "why": "The theorems establish these properties for typed processes. Deadlock freedom allows one thread to wait forever while others step. \\inmode{lf}{Lock freedom excludes that. It quantifies over weakly fair runs, because without fairness a scheduler could withhold each step from a thread that is able to step.}",
+     "why": "The theorems prove deadlock freedom\\inmode{lf}{, lock freedom and absence of divergence by free steps} of typed processes. Deadlock freedom allows one thread to wait forever while others step. \\inmode{lf}{Lock freedom excludes that. It quantifies over weakly fair runs, because without fairness a scheduler could withhold each step from a thread that is able to step.}",
      "source": [
       {
        "file": "lang/Safety.v",
@@ -661,8 +661,8 @@
      "variants": {
       "df": "\\begin{array}{rl} T, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{T \\multimap^{\\sym{ty.arrow.ub}{u}}_{\\sym{ty.arrow.lb}{l}} U} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x} \\\\ \\mid & \\sym{ty.box}{\\Box(\\forall \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{C}.\\ \\ast \\multimap^{u} U)} \\mid \\sym{ty.ex}{\\exists^{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ C.\\ T} \\end{array}"
      },
-     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $u$ and a lower point $l$, both defined in [[ty-heads]]. $u$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $u$ has $u = \\bot$, and without $l$ has $l = \\top$. A box quantifies over points and session types under a constraint $C$, a set of facts $x \\prec y$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $c$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Credits $a$ appear on ends and on closures, the two kinds of value that hold ends themselves. The credit of an end is a lower bound on its counter. The credit of a closure is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
-     "why": "A type says what a value is and, for an end, at which point it waits. The [[t-judgment|typing judgment]] assigns these types, and the [[v-rel|value relation]] gives each type its meaning. \\inmode{lf}{A credit bounds how long the thread holding an end may postpone it.}",
+     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $u$ and a lower point $l$, both defined in [[ty-heads]]. $u$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $u$ has $u = \\bot$, and without $l$ has $l = \\top$. A box quantifies over points and session types under a constraint $C$, a set of facts $x \\prec y$. A box is forced with $\\ast$, and $\\mathsf{force}$ returns $U$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $c$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Credits $a$ appear on ends and on closures, the two kinds of value that hold ends themselves. The credit of an end is a lower bound on its counter. The credit of a closure is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
+     "why": "A type says what a value is and, for an end, at which point it waits. The [[t-judgment|typing judgment]] assigns these types, and the [[v-rel|value relation]] gives each type its meaning. \\inmode{lf}{A credit bounds how long the owner of an end may postpone it.}",
      "source": [
       {
        "file": "types/Types.v",
@@ -1159,7 +1159,7 @@
      "title": "Contexts and the fact theory",
      "formula": "\\begin{array}{l}\\sym{tj.Delta}{\\Delta : o \\mapsto \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}},\\ w \\mapsto T} \\qquad \\sym{ctx.lsplit}{\\Delta = \\Delta_1, \\Delta_2} \\\\ \\sym{tj.Gamma}{\\Gamma ::= \\cdot \\mid \\Gamma, \\sym{ctx.hyps}{C[\\bar x]}} \\qquad \\sym{tj.F}{F = X \\cup \\sym{ctx.fvarF}{{\\vartriangle}v}} \\\\[2ex] \\dfrac{\\sym{w.lt}{x \\prec_W y}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-w}{\\textsf{Ord-World}} \\qquad \\dfrac{\\sym{ctx.hyps}{C[\\bar x]} \\in \\Gamma \\quad \\sym{ctx.fl-h}{(x \\prec y) \\in C[\\bar x]}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-h}{\\textsf{Ord-Fact}} \\qquad \\dfrac{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y} \\quad \\sym{ctx.slt}{\\Gamma \\vdash_W y \\prec z}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec z}}\\;\\sym{ctx.fl-trans}{\\textsf{Ord-Trans}}\\end{array}",
      "caption": "$\\Delta$ maps [[syn-ends|ends]] to end types and variables to types, and a split $\\Delta = \\Delta_1, \\Delta_2$ gives each end to one side. $\\Gamma$ is a list of constraints $C$ instantiated at points $\\bar x$, and the rules read order facts only through $\\Gamma \\vdash_W x \\prec y$. Three rules derive a fact from the order $\\prec_W$ of [[w-order]], which contains program order, from a fact of an instance in $\\Gamma$, or by transitivity. $\\Gamma \\vdash_W x \\preccurlyeq y$ means $x = y$ or $\\Gamma \\vdash_W x \\prec y$. The future $F$ says where the thread still acts after the term returns, and an action at $x$ asks $x \\prec F$. Most futures are finite sets of points, and $x \\prec F$ then says that each point of $F$ lies above $x$. In general $F = X \\cup {\\vartriangle}v$, a finite set $X$ of [[ty-heads|bounds]] and the points above $v$, where $v$ is a point, $\\bot$ or $\\top$. For $v = \\top$ the context acts only at the points of $X$. When the context holds an end at a point the term cannot name, $\\bot \\in X$ or $v = \\bot$, and no session action types, because no point lies below $\\bot$.",
-     "why": "The rules split $\\Delta$ between subterms and extend $\\Gamma$ under boxes and existentials. A fact enters $\\Gamma$ only through a world or an opened constraint, so the facts a derivation uses are exactly the facts the semantic judgment is read at.",
+     "why": "The rules split $\\Delta$ between subterms and extend $\\Gamma$ under boxes and existentials. A fact enters $\\Gamma$ only through a box or an opened constraint, and the order judgment reads the facts of the world directly. So the facts a derivation uses are exactly the facts the semantic judgment is read at.",
      "source": [
       {
        "file": "static/Contexts.v",
@@ -1307,7 +1307,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $f(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$, and a cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $f(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$, and a cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its credit to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -1642,9 +1642,12 @@
     },
     {
      "id": "r-boxes",
+     "introduces": [
+      "s"
+     ],
      "title": "Boxes",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\forall \\bar s.\\ \\sym{E-Box.open}{\\Gamma, C(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}u}} e : \\sym{tp.sinst}{U[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{E-Force}\\end{array}",
-     "caption": "E-Box types the body of a [[syn-terms|box]] once for each allowed list $\\bar s$ of session types $s$. Its premise has fresh point variables $\\bar\\iota$, the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}u$ of the points above the upper point $u$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of the box type $B$. The context is unlimited, because a box may be copied. E-Force picks points $\\bar x$ and session types $\\bar s$ and asks $C[\\bar x]$ and $u[\\bar x] \\prec F$ by [[t-side]]. Its result is the instantiated result type, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. The [[v-rel|value relation]] at a box asks the same of each instance. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the credits of what the thread holds across it by one.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\sym{E-Box.open}{\\Gamma, C(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}u}} e : \\sym{E-Box.inst}{U}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{E-Force}\\end{array}",
+     "caption": "E-Box types the body of a [[syn-terms|box]] once, at the session variables $\\bar\\alpha$ of the box. Its premise has fresh point variables $\\bar\\iota$, the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}u$ of the points above the upper point $u$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of the box type $B$. The context is unlimited, because a box may be copied. E-Force picks points $\\bar x$ and session types $\\bar s$ and asks $C[\\bar x]$ and $u[\\bar x] \\prec F$ by [[t-side]]. Its result is the instantiated result type, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. The [[v-rel|value relation]] at a box asks the same of each instance. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the credits of what the thread holds across it by one.}",
      "why": "Boxes give recursion and polymorphism over points and session types. Each force chooses an instance, so a loop can order the points of its rounds by one constraint that mentions the round through $\\bar\\iota$.",
      "source": [
       {
@@ -2104,12 +2107,12 @@
   {
    "id": "semantic",
    "title": "Semantic typing",
-   "intro": "The logical relation states when a value, a term and a process are safe, by induction on an ordinal step index. A safe term that cannot act is a value, and a safe term that waits does so below the dual points of the ends it holds. In a stuck process some thread then waits at a minimal point, and the thread holding the dual end can act. The fundamental theorems show that typed programs are safe, and adequacy shows that safe closed processes are deadlock free. \\inmode{lf}{For lock freedom we read the same relation with other step costs, add counters to each thread and combine the two in the lock-free process relation.}",
+   "intro": "The logical relation states when a value, a term and a process are safe, by induction on an ordinal step index. A safe term that cannot act is a value, and a safe term that waits does so below the dual points of the ends it holds. In a stuck process some thread then waits at a minimal point, and the thread holding the dual end can act. The fundamental theorems show that typed programs are safe, and adequacy shows that safe closed processes are deadlock free. \\inmode{lf}{For lock freedom we read the same relation with other step costs, add counters to the ends and combine the two in the lock-free process relation.}",
    "blocks": [
     {
      "id": "sr-reading",
      "title": "Reading the relations",
-     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $W$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each lower index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\kappa_L$ the same relation is read as the lock-free instance, with credits, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation also reads the owner of each end and the restricted ends $\\Psi$ of each process.}",
+     "caption": "The relations $V$, $E$ and $P$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $W$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\kappa_L$ the same relation is read as the lock-free instance, with credits, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation also reads the owner of each end and the restricted ends $\\Psi$ of each process.}",
      "why": "Each typing rule has a compatibility lemma, which says that the term is in $E$ when its subterms are in $E$. The fundamental theorem is the induction over a derivation that applies these lemmas, and adequacy reads deadlock freedom off readiness. A premise of a rule is justified exactly when its compatibility lemma uses the premise. The table says in words what each judgment of this section means.",
      "source": [
       {
@@ -2322,7 +2325,7 @@
       {
        "kind": "omitted",
        "part": "\\bar s",
-       "reason": "V-Box asks of each instance $\\bar s$ `Forall contractive`, `Forall sscoped` and, in the lock-free instance, `sinsts μ`. The map leaves them to the convention on implicit premises.",
+       "reason": "V-Box asks of each instance $\\bar s$ `Forall contractive` and `Forall sscoped`, which the note on $\\bar s$ states, and in the lock-free instance `sinsts μ`, which the map leaves to the convention on implicit premises.",
        "names": [
         "sinsts",
         "contractive",
@@ -2409,7 +2412,7 @@
      "id": "e-obl",
      "title": "Conditions on term steps",
      "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, \\pi, W'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ W \\sym{w.ext}{\\sqsubseteq} W'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{W'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{\\pi}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{\\pi}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\kappa(\\mathsf{send}) \\leq \\beta \\Rightarrow w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,w}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\kappa(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,w}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
-     "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the lower indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\beta$ step and a force keep the ends. A [[r-threads|spawn]] gives the child exactly the ends of its thunk, and a [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $\\pi$, a fresh base or a field, and $c^{-}$ at $\\overline{\\pi}$. A send gives away exactly the ends $\\mathsf{fends}(w)$ of its payload $w$ of [[syn-fends]], instantiated as in [[ty-payload]], read at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as credit. A creation picks the finite tickets and the bounds of its two ends with the session type, and a link asks each credit to exceed the bound minus the tickets of the other end.}",
+     "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\beta$ step and a force keep the ends. A [[r-threads|spawn]] gives the child exactly the ends of its thunk, and a [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $\\pi$, a fresh base or a field, and $c^{-}$ at $\\overline{\\pi}$. A send gives away exactly the ends $\\mathsf{fends}(w)$ of its payload $w$ of [[syn-fends]], instantiated as in [[ty-payload]], read at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as credit. A creation picks the finite tickets and the bounds of its two ends with the session type, and a link asks each credit to exceed the bound minus the tickets of the other end.}",
      "why": "The relation reads step labels only in these conditions. O-New quantifies existentially over the position and the facts of the new channel, so the semantics never reads a type, and the fundamental theorem supplies the choice of E-New.",
      "source": [
       {
@@ -2890,7 +2893,7 @@
      "deviations": [
       {
        "kind": "simplified",
-       "part": "\\mathsf{held}",
+       "part": "\\mathsf{owned}",
        "reason": "$\\mathsf{owned}$ states the fields of `hok` other than `hk_tfree`, which P-Own states as $\\mathsf{tfree}\\,T$. Its line on restricted channels joins `hk_restr`, `hk_shape`, `hk_dual` and `hk_tsum`. A step of a thread is `tstep`, the ends of a session label are `sends`, a thread with a session step on $o$ is `waits`, and a thread with a link step is `link_at`.",
        "names": [
         "hok",
@@ -3091,7 +3094,7 @@
     {
      "id": "th-sound",
      "title": "Soundness",
-     "formula": "\\begin{array}{l}\\sym{th.soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-soundness}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{cl.fc}{\\mathsf{FC}} \\land \\varnothing \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
      "caption": "A closed typed process is deadlock free in the sense of [[sem-props]], with no classical hypothesis. The proof combines [[th-fund-proc]] and [[th-adeq]] for the rules of [[p-typing]]. \\inmode{lf}{A closed process typed in the lock-free instance over a [[t-lf-wf|ranked world]] is lock free, under excluded middle and functional choice.} The development also proves soundness for n-ary composites and for one closed thread.\\inmode{lf}{ It also proves the absence of divergence by free steps, a weakly fair maximal run and lock freedom in reachability form.}",
      "why": "These are the main results. Each one composes a fundamental theorem with adequacy.",
      "source": [
@@ -3112,7 +3115,7 @@
     {
      "id": "th-compose",
      "title": "Semantic composition rules",
-     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ e \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{e\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, e, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{e\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ e \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{e\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, e, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{e\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
      "caption": "In the [[p-rel|process relation]] a safe thread is a safe process, and two safe processes connected at dual interfaces form a safe process at the join of their worlds. A component proved safe without typing therefore composes with typed components. \\inmode{lf}{The same holds for the lock-free judgment.}",
      "why": "P-Term and P-Connect hold in the relation, so the approach is compositional. An induction over the steps of both components proves P-Connect. The [[ex-flag|self-computed flag]] combines a thread proved safe by its reductions with typed threads in this way.",
      "source": [
@@ -3178,7 +3181,7 @@
     {
      "id": "th-fund-proc",
      "title": "Fundamental theorem",
-     "formula": "\\begin{array}{l}\\sym{th.fundamental-proc}{\\begin{array}{l}\\Sigma \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\Sigma \\mathrel{\\sym{sj.sw}{\\vDash}}_{W} P : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-fundamental}{\\begin{array}{l}\\Sigma \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\Sigma \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_{W} P : T\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.fundamental-proc}{\\begin{array}{l}\\Sigma \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\Sigma \\mathrel{\\sym{sj.sw}{\\vDash}}_{W} P : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-fundamental}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\Sigma \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\Sigma \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_{W} P : T\\end{array}}}\\end{array}",
      "caption": "A typed process is in the semantic judgment of [[sj-all]] at the world $W$ of its derivation. The proof is one induction on the derivation over the rules of [[p-typing]], and each case uses a composition rule of [[th-compose]]. In the case of P-Term the thread is in the relation by the fundamental theorem for terms of [[th-terms]]. The case of P-Connect composes the two components at the join of their worlds. \\inmode{lf}{The same holds in the lock-free instance, with the lock-free judgment.} \\inmode{lf}{The development also proves the deadlock-free form at $\\kappa_L$, at strict worlds.}",
      "why": "Each process typing rule has its compatibility lemma in the relation, so a typed process satisfies each clause of the relation at each index.",
      "source": [
@@ -3202,8 +3205,8 @@
     {
      "id": "th-adeq",
      "title": "Adequacy",
-     "formula": "\\begin{array}{l}\\sym{th.adequacy-h}{\\begin{array}{l}\\sym{w.acyc}{\\mathsf{cons}}\\,W \\land \\varnothing \\mathrel{\\sym{sj.sw}{\\vDash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-sems-adequacy}{\\begin{array}{l}\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\land \\varnothing \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. Let $P$ also have no internal divergence. On each weakly fair maximal run from $P$, each thread at each position later takes part in a step that is not administrative, or has no next step. The measure for a thread waiting on an end $o$ is the credit of $\\overline{o}$ in the [[p-held|obligations]] $\\Psi$ together with the rank of the point of $o$. The waiting thread owns $o$, so $\\overline{o}$ has an owner too, and its credit falls at each action of that owner.}",
+     "formula": "\\begin{array}{l}\\sym{th.adequacy-h}{\\begin{array}{l}\\sym{w.acyc}{\\mathsf{cons}}\\,W \\land \\varnothing \\mathrel{\\sym{sj.sw}{\\vDash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-sems-adequacy}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{cl.fc}{\\mathsf{FC}} \\land \\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\land \\varnothing \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
+     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. Let $P$ also have no [[sem-props|internal divergence]]. On each weakly fair maximal run from $P$, each thread at each position later takes part in a step that is not [[sem-props|administrative]], or has no next step. The measure for a thread waiting on an end $o$ is the credit of $\\overline{o}$ in the [[p-held|obligations]] $\\Psi$ together with the rank of the point of $o$. The waiting thread owns $o$, so $\\overline{o}$ has an owner too, and its credit falls at each action of that owner.}",
      "why": "In a stuck process in the relation each thread is ready, so each offered end lies below the dual points of the live ends its thread keeps. A minimal offered point then has its dual end offered too, and the two threads can step.",
      "source": [
       {
@@ -3273,8 +3276,22 @@
     },
     {
      "id": "th-terms",
+     "deviations": [
+      {
+       "kind": "omitted",
+       "part": "\\mathsf{strict}",
+       "reason": "`fundamental` reads the extension $W'$ under `wfit None`, which is `wstrict`. In the paper a world of the relation is strict by definition, so the deadlock-free view hides the hypothesis, and the lock-free view writes it as $\\mathsf{strict}\\,W'$ beside the ranked case.",
+       "names": [
+        "wfit",
+        "wstrict"
+       ],
+       "modes": [
+        "df"
+       ]
+      }
+     ],
      "title": "Fundamental theorem for terms",
-     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} e : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ e \\in \\sym{th.Erel}{E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} e : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ e \\in \\sym{th.Erel}{E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
      "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A thread typed in the lock-free instance that owns only the ends $\\Delta$ is in the lock-free term relation at each extension $W \\sqsubseteq W'$ of its world, under excluded middle. $\\Delta^{\\top}$ puts the credit of each end at its tickets. The proof is the same induction for the lock-free instance and reads the annotations of [[ty-ann]].}",
      "why": "The case of P-Term in the fundamental theorem for processes is this theorem.",
      "source": [
@@ -3310,7 +3327,7 @@
      "id": "alg-annot",
      "title": "Annotated terms",
      "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[C, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,C.\\,T} \\mid \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{force}[\\bar x, \\bar s]\\,t| = \\mathsf{force}\\,|t| \\qquad |(t : T)| = |\\mathsf{pack}[\\bar x]\\,t : T| = |\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
-     "caption": "An annotated term $t$ is a [[syn-terms|term]] with five more forms, each of which records a choice that the declarative rules make and the term does not show. $\\mathsf{new}[C, S]$ creates at a fresh base with the constraint $C$ of [[r-new|E-New]], and $\\mathsf{new}[x\\cdot\\kappa, S]$ creates at a field. $\\mathsf{force}[\\bar x, \\bar s]$ fixes the instance of [[r-boxes|E-Force]], and $\\mathsf{force}\\,t$ forces a box that binds no point and no session variable. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]], $\\mathsf{pack}$ one use of E-Pack and $\\mathsf{open}$ one use of E-Open of [[r-ex]]. Inside $\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
+     "caption": "An annotated term $t$ is a [[syn-terms|term]] with seven more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[C, S]$ creates at a fresh base with the constraint $C$ of [[r-new|E-New]], and $\\mathsf{new}[x\\cdot\\kappa, S]$ creates at a field. $\\mathsf{force}[\\bar x, \\bar s]$ fixes the instance of [[r-boxes|E-Force]], and $\\mathsf{force}\\,t$ forces a box that binds no point and no session variable. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]], $\\mathsf{pack}$ one use of E-Pack and $\\mathsf{open}$ one use of E-Open of [[r-ex]]. Inside $\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
      "why": "No program mentions a point, so the term alone does not fix where E-Open applies, which points it introduces, or at which position and constraint $\\mathsf{new}$ creates. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
      "source": [
       {
@@ -3693,6 +3710,52 @@
   }
  ],
  "notes": {
+  "cl.em": {
+   "title": "Excluded middle $\\mathsf{EM}$",
+   "meaning": "$\\mathsf{EM}$ is excluded middle, $\\forall P.\\ P \\lor \\lnot P$, taken as a hypothesis of a theorem.",
+   "why": "The lock-free proofs choose the largest of finitely many ranks and decide whether a thread is pending. The deadlock-free results take no classical hypothesis.",
+   "signature": "\\mathsf{EM} \\iff \\forall P.\\ P \\lor \\lnot P",
+   "deviations": [
+   {
+    "kind": "renamed",
+    "reason": "The map writes `excluded_middle` as $\\mathsf{EM}$.",
+    "names": [
+     "excluded_middle"
+    ]
+   }
+  ],
+   "source": [
+    {
+     "file": "lockfree/FairRun.v",
+     "names": [
+      "excluded_middle"
+     ]
+    }
+   ]
+  },
+  "cl.fc": {
+   "title": "Functional choice $\\mathsf{FC}$",
+   "meaning": "$\\mathsf{FC}$ is functional choice, a choice function for each total relation, taken as a hypothesis of a theorem.",
+   "why": "Lock-free adequacy fixes one set of witnesses of the lock-free process relation for each index through the existential property of [[sr-ord]], which needs choice.",
+   "signature": "\\mathsf{FC} \\iff \\forall R.\\ (\\forall x.\\ \\exists y.\\ R\\,x\\,y) \\Rightarrow \\exists f.\\ \\forall x.\\ R\\,x\\,(f\\,x)",
+   "deviations": [
+   {
+    "kind": "renamed",
+    "reason": "The map writes `functional_choice` as $\\mathsf{FC}$.",
+    "names": [
+     "functional_choice"
+    ]
+   }
+  ],
+   "source": [
+    {
+     "file": "lockfree/FairRun.v",
+     "names": [
+      "functional_choice"
+     ]
+    }
+   ]
+  },
   "syn.var": {
    "title": "Variable",
    "meaning": "A variable $w$, bound by a $\\lambda$, a $\\mathsf{let}$, a branch of a $\\mathsf{case}$ or a box.",
@@ -5372,7 +5435,7 @@
    ]
   },
   "T-Act-Let": {
-   "title": "T-Act-Let-Unit, T-Act-Let-Pair",
+   "title": "T-Act-Let",
    "meaning": "A unit elimination of $\\ast$ continues with its body, and a pair elimination of a pair of values substitutes both components.",
    "why": "The two lets sequence code. The derived one-variable $\\mathsf{let}$ takes one step of each.",
    "example": "$\\mathsf{let}\\ \\langle w, w'\\rangle = \\langle \\ast, c^{+}\\rangle\\ \\mathsf{in}\\ \\mathsf{close}\\,w' \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
@@ -5387,6 +5450,16 @@
      "meaning": "The components of the pair, values."
     }
    ],
+   "deviations": [
+   {
+    "kind": "merged",
+    "reason": "The Rocq has one constructor per elimination, `t_act_let_unit` and `t_act_let_pair`. The map shows both under one name.",
+    "names": [
+     "t_act_let_unit",
+     "t_act_let_pair"
+    ]
+   }
+  ],
    "source": [
     {
      "file": "lang/Semantics.v",
@@ -5398,7 +5471,7 @@
    ]
   },
   "T-Act-Case": {
-   "title": "T-Act-Case-Inl, T-Act-Case-Inr",
+   "title": "T-Act-Case",
    "meaning": "A case of an injected value continues with the branch of its side, the value substituted for the bound variable.",
    "why": "Case is the only eliminator of sums, and it consumes the result of $\\mathsf{branch}$.",
    "example": "$\\mathsf{case}\\ (\\mathsf{inj}_1\\,\\ast)\\,(w.\\,e_1)\\,(w.\\,e_2) \\xrightarrow{\\beta} e_1[\\ast/w]$.",
@@ -5417,6 +5490,16 @@
      "meaning": "The side of the injection."
     }
    ],
+   "deviations": [
+   {
+    "kind": "merged",
+    "reason": "The Rocq has one constructor per injection, `t_act_case_inl` and `t_act_case_inr`. The map writes one rule over $\\mathsf{inj}_i$.",
+    "names": [
+     "t_act_case_inl",
+     "t_act_case_inr"
+    ]
+   }
+  ],
    "source": [
     {
      "file": "lang/Semantics.v",
@@ -6317,7 +6400,7 @@
   "prop.wfair": {
    "title": "Weak fairness",
    "meaning": "For each position $n$ and thread $i$, there is $n' \\geq n$ with $i \\in \\mathsf{parts}(l_{n'})$ or $i$ takes part in no $\\tau$ step of $r_{n'}$.",
-   "why": "Without fairness a scheduler may never run an enabled thread $i$, and no program with two threads is lock free.",
+   "why": "Without fairness a scheduler may never run an enabled thread $i$, so a program whose pending thread needs a second thread would not be lock free.",
    "example": "A run that never schedules an enabled thread is not weakly fair.",
    "signature": "\\mathsf{wfair} : \\sym{type.Run}{\\mathsf{Run}} \\to \\mathsf{Prop}",
    "args": [
@@ -6572,7 +6655,7 @@
    "title": "Credit $a$",
    "meaning": "$a \\in \\mathbb{N} \\cup \\{\\infty\\}$ on an end type $S_x^{a,m,u}$ is a lower bound on the counter of that end. On a closure type $(T \\multimap [c]\\, U)^{a}$ each captured end with $S \\not\\doteq \\mathsf{Skip}$ has counter at least $a$.",
    "why": "A counter bounds how many actions of other ends an end may still wait through. Only ends and closures hold ends of their own. A pair, a sum or an existential holds the ends of its parts, and their types have the credits.",
-   "breaks": "When a send accepts an end whose counter may be $0$, the end can be sent on forever while the thread holding its dual end waits.",
+   "breaks": "When a send accepts an end whose counter may be $0$, the end can be sent on forever while the owner of its dual end waits.",
    "example": "A fresh end with $m$ tickets and bound $u$ has type $S_{\\rho}^{m,m,u}$, so its credit is $m$. A closure keeps its credit in the superscript, $(T \\multimap [c]\\, U)^{a}$.",
    "signature": "a \\in \\mathbb{N} \\cup \\{\\infty\\}",
    "args": [
@@ -6681,7 +6764,7 @@
   },
   "ty.box": {
    "title": "Box type",
-   "meaning": "$\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\multimap^{u} U)$ is a replicable thunk, usable at each point instance $\\bar x$ with $C[\\bar x]$ and each session instance $\\bar s$.",
+   "meaning": "$\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\multimap^{u} U)$ is a replicable thunk, usable at each point instance $\\bar x$ with $C[\\bar x]$ and each session instance $\\bar s$. A box is forced with $\\ast$, and $\\mathsf{force}$ returns $U$.",
    "why": "A loop needs fresh points in each round. Quantifying over $\\bar\\iota$ under $\\Box$ gives each call its own instance.",
    "example": "A client loop has type $\\Box\\forall\\iota_1\\,\\iota_2\\,\\iota_3.\\ C.\\ \\ast \\multimap (S_{\\iota_1} \\otimes {S'}_{\\iota_2} \\multimap^{\\iota_3} \\ast)$.",
    "signature": "\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\multimap^{u}\\inmode{lf}{[c]}\\,U) \\in \\mathsf{Ty}",
@@ -8322,8 +8405,8 @@
   },
   "lfi.counter": {
    "title": "Counters, two bounds",
-   "meaning": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. The credit $a$ bounds the counter from below and the tickets $m$ from above.",
-   "why": "The two bounds serve two threads. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. An action on the end resets the counter to $m$, and each other action lowers it by one.",
+   "meaning": "The counter $f(o)$ of an end $o$ at run time, which [[t-lf-counters]] defines. The credit $a$ bounds the counter from below and the tickets $m$ from above.",
+   "why": "An action on the end resets the counter to $m$, and each other action of the owner lowers it by one.",
    "example": "An end $S_x\\inmode{lf}{^{2,3,4}}$ has a counter of $2$ or $3$.",
    "signature": "f : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N}",
    "args": [
@@ -8529,7 +8612,7 @@
   "new.gen": {
    "title": "$\\mathsf{gen\\_new}\\,\\Gamma\\,\\iota\\,C$",
    "meaning": "The lock-free premise of E-New, acyclicity and conservativity together with $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$, which the note on $\\mathsf{rankable}$ in [[t-lf-wf]] states.",
-   "why": "At a ranked world the creation must find ordinal ranks for the new tree in each ranked world in which the facts of $\\Gamma$ hold. It takes the least ranks above the context points below the tree. A paired point stays at or below the largest rank in its set, so each exit holds. Choosing the largest of finitely many ranks needs excluded middle.",
+   "why": "The premise is read at a ranked world, where the ranks of the new tree come from $\\mathsf{rankable}$, as the note in [[t-lf-wf]] explains. Choosing the largest of finitely many ranks needs excluded middle.",
    "breaks": "With single context points in place of the sets $Y$, a creation with two exits below context points that no common point lies below is rejected.",
    "example": "$\\Gamma \\vdash_W z \\prec y$ and $C = \\{\\iota \\prec y\\}$ with $\\mathcal{S} = \\{(\\iota, \\{z\\})\\}$. The [[ex-gennew|creation with two entries]] needs the set $\\{\\iota\\cdot 2, \\iota\\cdot 3\\}$.",
    "signature": "\\mathsf{gen\\_new} : \\sym{type.Ctx}{\\mathsf{Ctx}} \\to \\sym{type.PVar}{\\mathsf{PVar}} \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}}^{2}) \\to \\mathsf{Prop}",
@@ -9797,7 +9880,7 @@
   "tp.sub-teq": {
    "title": "Equal up to $\\simeq$",
    "meaning": "$T \\equiv T'$, the two types have the same shape and their session types are pairwise $\\simeq$.",
-   "why": "The body of a box and of an existential is compared exactly up to protocol spellings. \\inmode{lf}{Credits inside it are not lowered, because a box is copied and an existential is opened at its own credit.}",
+   "why": "The body of a box is compared exactly up to protocol spellings. \\inmode{lf}{Credits inside it are not lowered, because a box is copied.}",
    "example": "$\\Box(\\ldots\\,(\\mathsf{Skip}.S)_x) \\leq \\Box(\\ldots\\,S_x)$.",
    "signature": "T \\equiv T'",
    "args": [
@@ -10171,17 +10254,11 @@
    ]
   },
   "E-Box.inst": {
-   "title": "Typed for each instance",
-   "meaning": "The premise has one derivation of the body for each list $\\bar s$ with $\\mathsf{sinsts}\\,\\bar s$, one session type per session variable $\\bar \\alpha$ of the box.",
-   "why": "A force may pick an allowed $\\bar s$, and the derivation for that $\\bar s$ justifies the call. Checking the instances up front keeps E-Force a plain lookup. The derivation at the identity instance gives the others, because the session types of the body are contractive and contractive instances keep $\\simeq$.",
-   "example": "A box with no session variable has exactly one instance, the empty list, so the premise is one derivation.",
-   "signature": "\\forall \\bar s.\\ \\mathsf{sinsts}\\,\\bar s \\Rightarrow \\ldots",
-   "args": [
-    {
-     "name": "\\bar s",
-     "meaning": "a list of session types, one per session variable of the box"
-    }
-   ],
+   "title": "One instance",
+   "meaning": "The body is typed once, at the session variables $\\bar \\alpha$ of the box, and its result type is $U$ itself.",
+   "why": "A force may pick each list $\\bar s$ of contractive session types, and the derivation at $\\bar \\alpha$ gives one at each $U[\\bar s]$, because the session types of the body are contractive and contractive instances keep $\\simeq$.",
+   "example": "A box with no session variable has the result type $U$ in both forms.",
+   "signature": "e : U",
    "source": [
     {
      "file": "static/Typing.v",
@@ -10190,20 +10267,32 @@
      ]
     },
     {
+     "file": "algorithmic/Sound.v",
+     "names": [
+      "box_body_all"
+     ]
+    },
+    {
      "file": "static/Sinst.v",
      "names": [
       "typed_sinst",
       "typed_sinst_slist"
      ]
-    },
+    }
+   ],
+   "deviations": [
     {
-     "file": "examples/SinstStuck.v",
+     "kind": "simplified",
+     "reason": "The Rocq rule `e_box` asks a derivation of the body for each list $\\bar s$ of session types with `sinsts`. The map and the paper show the one derivation at the session variables of the box. The two forms are equivalent at contractive contexts (`box_body_all`).",
      "names": [
-      "typed_sinst_false"
+      "e_box",
+      "sinsts",
+      "box_body_all"
      ]
     }
    ]
   },
+
   "E-Abs.contr": {
    "title": "Contractive argument",
    "meaning": "The argument type $T$ of the closure is contractive.",
@@ -10278,7 +10367,7 @@
    "meaning": "The body is typed with no end, the fresh point variables $\\bar\\iota$, the hypothesis $C(\\bar\\iota)$, the box as $f$, and the future ${\\vartriangle}u$, under which no action types when $u = \\bot$.",
    "why": "Each force instantiates $\\bar\\iota$ and the session variables anew. The body may assume only $C(\\bar\\iota)$ and the points above $u$.",
    "example": "The body of the [[ex-cs|client loop]].",
-   "signature": "\\Gamma, C(\\bar\\iota) ; \\Delta, f \\vdash^{{\\vartriangle}u} e : U[\\bar s]\\inmode{lf}{\\ !\\ \\varepsilon}",
+   "signature": "\\Gamma, C(\\bar\\iota) ; \\Delta, f \\vdash^{{\\vartriangle}u} e : U\\inmode{lf}{\\ !\\ \\varepsilon}",
    "args": [
     {
      "name": "\\bar\\iota",
@@ -10395,7 +10484,7 @@
   "E-Send.unfold": {
    "title": "Send head",
    "meaning": "$\\mathsf{unfold}(S) = {!}(\\bar\\iota.\\,T).S'$.",
-   "why": "Rules read the first action of $S$ after unfolding, so a recursive protocol $\\mu \\alpha.S$ needs no rule of its own.",
+   "why": "The rule matches on $\\mathsf{unfold}(S)$ of [[ty-session]].",
    "example": "$S = \\mu \\alpha.\\,{!}\\ast.\\alpha$ unfolds to ${!}\\ast.(\\mu \\alpha.\\,{!}\\ast.\\alpha)$.",
    "signature": "\\mathsf{unfold}(S) = {!}(\\bar\\iota.\\,T).S'",
    "args": [
@@ -10498,7 +10587,7 @@
   "E-Recv.unfold": {
    "title": "Receive head",
    "meaning": "$\\mathsf{unfold}(S) = {?}(\\bar\\iota.\\,T).S'$.",
-   "why": "Rules read the first action of $S$ after unfolding, so recursive protocols need no rule of their own.",
+   "why": "The rule matches on $\\mathsf{unfold}(S)$ of [[ty-session]].",
    "example": "$\\mu \\alpha.\\,{?}\\ast.\\alpha$ unfolds to ${?}\\ast.(\\mu \\alpha.\\,{?}\\ast.\\alpha)$.",
    "signature": "\\mathsf{unfold}(S) = {?}(\\bar\\iota.\\,T).S'",
    "args": [
@@ -10523,7 +10612,7 @@
   "E-Close.unfold": {
    "title": "Close head",
    "meaning": "$\\mathsf{unfold}(S) = \\mathsf{Close}$.",
-   "why": "Rules read the first action of $S$ after unfolding.",
+   "why": "The rule matches on $\\mathsf{unfold}(S)$ of [[ty-session]].",
    "example": "$\\mathsf{Close}_x$.",
    "signature": "\\mathsf{unfold}(S) = \\mathsf{Close}",
    "args": [
@@ -10548,7 +10637,7 @@
   "E-Select.unfold": {
    "title": "Select head",
    "meaning": "$\\mathsf{unfold}(S) = \\oplus(S_1, S_2)$.",
-   "why": "Rules read the first action of $S$ after unfolding.",
+   "why": "The rule matches on $\\mathsf{unfold}(S)$ of [[ty-session]].",
    "example": "$\\oplus(\\mathsf{Close}, \\mathsf{Close})$.",
    "signature": "\\mathsf{unfold}(S) = \\oplus(S_1, S_2)",
    "args": [
@@ -10573,7 +10662,7 @@
   "E-Branch.unfold": {
    "title": "Branch head",
    "meaning": "$\\mathsf{unfold}(S) = \\&(S_1, S_2)$.",
-   "why": "Rules read the first action of $S$ after unfolding.",
+   "why": "The rule matches on $\\mathsf{unfold}(S)$ of [[ty-session]].",
    "example": "$\\&(\\mathsf{Close}, \\mathsf{Close})$.",
    "signature": "\\mathsf{unfold}(S) = \\&(S_1, S_2)",
    "args": [
@@ -11082,7 +11171,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "$\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ is `conserv W Γ m C`, stated over the points of $\\Gamma$ shifted past the $m$ binders, which are the points outside the tree. The typing rules check the finite form `cons_open W Γ m C`. It asks $\\Gamma$ to derive $z \\prec y$ for each path `bridge_at` from an old point $z$ to an old point $y$. Such a path uses one fact of $C$, or it enters the tree by a fact of $C$, follows facts of $C$ and program order inside the tree and leaves by a fact of $C$. `cons_open_iff` proves `cons_open` and `conserv` equivalent for a world whose facts lie at constant bases.",
+     "reason": "$\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ is `conserv W Γ m C`, and the typing rules check the finite form `cons_open W Γ m C`, which `cons_open_iff` proves equivalent for a world whose facts lie at constant bases. The deviation of [[r-ex]] spells out both forms.",
      "names": [
       "cons_open",
       "bridge_at",
@@ -11143,7 +11232,7 @@
   "P-Term.pairs": {
    "title": "$\\mathsf{pairs}(\\Theta_B, C_0)$",
    "meaning": "$\\Theta_B$ holds exactly the two ends of each channel of $C_0$, the restricted channels of the thread, at dual points and dual session types.\\inmode{lf}{ Each end has credit equal to its tickets, the tickets are finite, and the two tickets sum to at most the bound of each end.}",
-   "why": "A restricted channel has both ends inside the process. \\inmode{lf}{They synchronize with each other only, so they need dual types at dual points, and their tickets meet the bound of each channel.}",
+   "why": "A restricted channel has both ends inside the process, and they synchronize with each other only, so they need dual types at dual points. \\inmode{lf}{Their tickets meet the bound of each channel.}",
    "example": "$c^{+} : S_x$ and $c^{-} : \\overline{S}_{\\overline{x}}$.",
    "signature": "\\forall c \\in C_0.\\ \\exists S\\,x\\inmode{lf}{\\,m\\,m'\\,u\\,u'}.\\ \\Theta_B(c^{+}) = S_x\\inmode{lf}{^{m,m,u}} \\land \\Theta_B(c^{-}) = \\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}",
    "args": [
@@ -11625,7 +11714,7 @@
    "why": "The rules read the first action of a protocol after unfolding, and a contractive instance keeps a contractive type contractive and keeps $\\simeq$. \\inmode{lf}{In the deadlock-free instance each annotation in a derivation is $\\infty$, and an instance with a finite credit inside its payloads would bring one in.}",
    "breaks": "Without contractivity a box with a variable $\\alpha$ could be forced at $\\mu \\alpha.\\alpha$, and an end of type $\\mu \\alpha.\\alpha$ would be stuck with no action to perform.",
    "example": "$\\mu \\alpha.\\,!\\ast.\\alpha$ and $\\mathsf{Close}$ are allowed, $\\mu \\alpha.\\alpha$ and $\\mu \\alpha.\\,\\mathsf{Skip}.\\alpha$ are not.",
-   "signature": "\\mathsf{sinsts} : \\sym{type.Sty}{\\mathsf{Sty}}^{*} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{sinsts} : \\sym{type.STy}{\\mathsf{STy}}^{*} \\to \\mathsf{Prop}",
    "args": [
     {
      "name": "\\bar s",
@@ -12963,7 +13052,7 @@
   "E.step": {
    "title": "(step)",
    "meaning": "$\\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}_\\ell(e')$.",
-   "why": "One conjunct per kind of label keeps $X$ strictly positive.",
+   "why": "One conjunct per kind of label keeps the definition of $E_\\beta$ strictly positive.",
    "example": "A send step meets O-Send.",
    "signature": "\\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}_\\ell(e')",
    "args": [
@@ -13082,7 +13171,7 @@
   "O-New.grow": {
    "title": "Position and world",
    "meaning": "$\\exists S, \\pi, W'.\\ W \\sqsubseteq W'$. The step condition picks the point $\\pi$ freely, and $W'$ extends $W$\\inmode{lf}{, with the same kind and each rank kept}.",
-   "why": "E-New at a fresh base picks a constant $a$ that is no base of $W$ and adds it with the facts $C[a]$ to $W'$. \\inmode{lf}{A ranked world also ranks the tree.} E-New at a field picks $x\\cdot\\kappa$ and keeps $W$. No order is lost\\inmode{lf}{ and no rank changes}, so the worlds of a run form a chain.",
+   "why": "For E-New at a fresh base the fundamental theorem picks a constant $a$ that is no base of $W$ and adds it with the facts $C[a]$ to $W'$. \\inmode{lf}{A ranked world also ranks the tree.} At a field it picks $x\\cdot\\kappa$ and keeps $W$. No order is lost\\inmode{lf}{ and no rank changes}, so the worlds of a run form a chain.",
    "breaks": "A world that lost a fact would not extend $W$, and the step condition reads its successor only at extensions.\\inmode{lf}{ If a creation could change a rank, the measure of a waiting thread could rise.}",
    "example": "At $\\pi = \\rho$ with $C = \\{\\rho \\prec \\overline{\\rho\\cdot 0},\\ \\overline{\\rho} \\prec \\rho\\cdot 0\\}$ the world $W'$ adds the base $\\rho$ and the facts $C$\\inmode{lf}{, and a ranked $W'$ adds the ranks $\\varrho(\\rho) = 0$ and $\\varrho(\\rho\\cdot 0) = 1$}.",
    "signature": "\\exists S, \\pi, W'.\\ W \\sqsubseteq W'",
@@ -14969,7 +15058,7 @@
   "th.fundamental-proc": {
    "title": "Fundamental theorem for processes",
    "meaning": "$\\Sigma \\vdash\\inmode{lf}{^{\\infty}}_{W} P : T$ implies $\\Sigma \\vDash_{W} P : T$, the semantic judgment at the world of the derivation.",
-   "why": "The proof is one induction on the derivation. The case of P-Term is the fundamental theorem for terms, and the case of P-Connect is the semantic P-Connect at the join of the two component worlds. \\inmode{lf}{No excluded middle and no choice enter the proof.}",
+   "why": "The induction is over the derivation, with the cases of [[th-fund-proc]]. \\inmode{lf}{No excluded middle and no choice enter the proof.}",
    "example": "Two threads closing the two ends of $c$.",
    "signature": "\\Sigma \\vdash\\inmode{lf}{^{\\infty}}_{W} P : T \\Rightarrow \\Sigma \\vDash_{W} P : T",
    "args": [
@@ -15132,7 +15221,7 @@
   },
   "th.lf-p-connect": {
    "title": "P-Connect in the lock-free judgment",
-   "meaning": "If $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T$, $\\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast$ and $\\mathsf{fits}(\\Sigma_C)$, then $\\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T$. With $W_1$, $W_2$ and $W_1|_S \\sqcup W_2|_S$ ranked, a closed composite is lock free. The proof of the fundamental theorem for processes uses this lemma at the worlds of the two components.",
+   "meaning": "If $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T$, $\\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast$ and $\\mathsf{fits}(\\Sigma_C)$, then $\\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T$. With $W_1$, $W_2$ and $W_1|_S \\sqcup W_2|_S$ ranked, where $S$ is the set of shared bases and $W|_S$ the restriction of [[w-ext]], a closed composite is lock free. The proof of the fundamental theorem for processes uses this lemma at the worlds of the two components.",
    "why": "Each component is read at the ranked extensions of its own world. A ranked extension $W'$ of the join extends both. The first component starts at some extension of $W'$, and the second is read there and starts at a further extension $W''$. The first moves up to $W''$ because the relation is monotone in the world. A ranked extension of the join exists exactly when the join is ranked, which the condition on the shared bases gives. Its ranks come from the order of the join, never from the ranks of a component.",
    "breaks": "Two components at fixed ranked worlds $W_1' \\sqsupseteq W_1$ and $W_2' \\sqsupseteq W_2$ do not compose, because the two rankings may order shared points that no fact relates in opposite directions.",
    "example": "The client at $W_{cli}$ and the server at $W_{srv}$, which share the base $\\rho$, compose over the cut $\\{a, b\\}$.",
@@ -16300,11 +16389,6 @@
    "meaning": "The session types.",
    "def": "ty-session"
   },
-  "type.Sty": {
-   "title": "$\\mathsf{Sty}$",
-   "meaning": "The session types.",
-   "def": "ty-session"
-  },
   "type.Env": {
    "title": "$\\mathsf{Env}$",
    "meaning": "The environments of the relation, finite maps from ends to a session type and a point.",
@@ -16431,7 +16515,7 @@
   "alg.split": {
    "title": "Split by occurrence",
    "meaning": "$\\Delta{\\restriction}t$ holds the entries of $\\Delta$ that $|t|$ mentions and the unlimited ones, $\\Delta{\\setminus}t$ the others and the unlimited ones.",
-   "why": "Linear entries occur exactly in the subterm that uses them, so the split needs no choice.",
+   "why": "The split follows the occurrences of the linear entries, as [[alg-judgment]] explains, so it needs no choice.",
    "example": "With $\\Delta = c : S_x, d : S'_y$ and $t = \\mathsf{close}\\,c$, $\\Delta{\\restriction}t = c : S_x$.",
    "source": [
     {
@@ -16598,7 +16682,7 @@
   "alg.boxcontr": {
    "title": "Contractive box context",
    "meaning": "$U$ and the types of $\\Delta$ are contractive.",
-   "why": "A derivation over contractive contexts at fresh session variables gives one at each contractive instance, so one check suffices.",
+   "why": "One check at fresh session variables gives a derivation at each contractive instance, as [[alg-intro]] explains.",
    "example": "A box whose context holds only contractive boxes.",
    "source": [
     {
@@ -18067,7 +18151,7 @@
    "title": "Two threads on one received flag",
    "lead": "Two threads that branch on one flag sent by a third thread are deadlock free. Static typing rejects the process, because [[r-data|E-Case]] types both arms of each thread in one world. A proof that follows the reductions of the whole process in the [[p-rel|process relation]] shows deadlock freedom, and a proof that puts each thread into the [[e-rel|term relation]] on its own fails.",
    "code": "A = let ⟨z, f′⟩ = recv f in let ∗ = close f′ in\n    case z of inl w ⇒ let ∗ = w in let ∗ = close a in close b\n            | inr w ⇒ let ∗ = w in let ∗ = close b in close a\nB = A with f, a, b replaced by g, ā, b̄\nC = let ∗ = close (send ⟨inj₁ ∗, f̄⟩) in close (send ⟨inj₁ ∗, ḡ⟩)\n-- the process ({a, b, f, g}, {A, B, C}), a at x, b at y",
-   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world, so A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$. A derivation of the process types each thread in a world that the world of the process extends, with the two ends of each channel at dual points. That world then holds the cycle $x \\prec \\overline{y} \\prec x$, so no mode, annotation or world types the process. In the term relation the received flag is either value of $V$ at $\\ast \\oplus \\ast$, so each thread has to be in $E$ for both flags. With $\\mathsf{inl}$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inr}$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. One such thread alone fits in a consistent world, the pair does not. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly.",
+   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world, so A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$. A derivation of the process types each thread in a world that the world of the process extends, with the two ends of each channel at dual points. That world then holds the cycle $x \\prec \\overline{y} \\prec x$, so no mode, annotation or world types the process. In the term relation the received flag is either value of $V$ at $\\ast \\oplus \\ast$, so each thread has to be in $E$ for both flags. With $\\mathsf{inj}_1$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inj}_2$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. One such thread alone fits in a consistent world, the pair does not. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly.",
    "deviations": [
     {
      "kind": "unsourced",
@@ -18433,7 +18517,7 @@
    "title": "The bit program",
    "lead": "A thread that branches on a received bit closes two channels in either order. [[r-data|E-Case]] types both arms in one world, and the program types because the two ends of each channel have dual points.",
    "code": "main = let ⟨e, e′⟩ = new in          -- e at ρ, with the six facts below\n       let ⟨c, c′⟩ = new in          -- at the field ρ·0\n       let ⟨d, d′⟩ = new in          -- at the field ρ·1\n       let ∗ = spawn (λu. let ∗ = u in close (send ⟨inj₁ ∗, e′⟩)) in\n       let ∗ = spawn (λu. let ∗ = u in close c′) in let ∗ = spawn (λu. let ∗ = u in close d′) in\n       let ⟨v, e⟩ = recv e in let ∗ = close e in\n       case v of inl w ⇒ let ∗ = w in let ∗ = close c in close d\n               | inr w ⇒ let ∗ = w in let ∗ = close d in close c",
-   "meaning": "The main thread holds $c$ at $\\rho\\cdot 0$ and $d$ at $\\rho\\cdot 1$, and the dual ends are at $\\overline{\\rho\\cdot 0}$ and $\\overline{\\rho\\cdot 1}$. The arm $\\mathsf{inl}$ closes $c$ while it holds $d$ and asks $\\rho\\cdot 0 \\prec \\overline{\\rho\\cdot 1}$. The arm $\\mathsf{inr}$ asks $\\rho\\cdot 1 \\prec \\overline{\\rho\\cdot 0}$. The receive and the close of $e$ ask $\\rho \\prec \\overline{\\rho\\cdot 0}$ and $\\rho \\prec \\overline{\\rho\\cdot 1}$, and the same two facts at $\\rho^{+}$. The creation of $e$ states these six facts. They end in the tree of $\\rho$, and a rank that counts three per offset, five per field and one for a negative point rises along each fact and along program order. With one point per channel the two arms would ask $\\rho\\cdot 0 \\prec \\rho\\cdot 1$ and $\\rho\\cdot 1 \\prec \\rho\\cdot 0$, a cycle. The program types\\inmode{lf}{ in the deadlock-free mode} and is deadlock free.",
+   "meaning": "The main thread holds $c$ at $\\rho\\cdot 0$ and $d$ at $\\rho\\cdot 1$, and the dual ends are at $\\overline{\\rho\\cdot 0}$ and $\\overline{\\rho\\cdot 1}$. The branch $\\mathsf{inj}_1$ closes $c$ while it holds $d$ and asks $\\rho\\cdot 0 \\prec \\overline{\\rho\\cdot 1}$. The branch $\\mathsf{inj}_2$ asks $\\rho\\cdot 1 \\prec \\overline{\\rho\\cdot 0}$. The receive and the close of $e$ ask $\\rho \\prec \\overline{\\rho\\cdot 0}$ and $\\rho \\prec \\overline{\\rho\\cdot 1}$, and the same two facts at $\\rho^{+}$. The creation of $e$ states these six facts. They end in the tree of $\\rho$, and a rank that counts three per offset, five per field and one for a negative point rises along each fact and along program order. With one point per channel the two arms would ask $\\rho\\cdot 0 \\prec \\rho\\cdot 1$ and $\\rho\\cdot 1 \\prec \\rho\\cdot 0$, a cycle. The program types\\inmode{lf}{ in the deadlock-free mode} and is deadlock free.",
    "source": [
     {
      "file": "examples/BitProgram.v",
