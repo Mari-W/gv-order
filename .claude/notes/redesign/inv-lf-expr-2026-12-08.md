@@ -19,7 +19,7 @@ Item 1 has a Rocq example, items 2 and 3 are reading and argument.
    removes the only clash with the uniform obligation forms. The receive
    picks its decrement before the arrival, relationally, as `mq_recv_u`
    already does. The note's option (b), a decrement chosen after the
-   arrival, is not needed. Estimate 6500 changed lines, the slice for the
+   arrival, is not needed. Estimate 6800 changed lines, the slice for the
    example 3200. No conflict with the bound u.
 3. Literature programs rejected only by the lock-free instance. None
    counts. Every program the instance rejects and the deadlock-free
