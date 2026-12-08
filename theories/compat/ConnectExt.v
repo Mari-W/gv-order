@@ -900,6 +900,7 @@ Section offers.
     pose proof (hc_iface_f _ _ _ _ _ _ _ _ _ Hc') as I1. rewrite Hifc in I1.
     pose proof (eq_rect _ (λ q, Pm κ cm j W1 (hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB)) T q) HL _ Eq') as HL'.
     pose proof (eq_rect _ (λ q : config, mproj (hifc q.1 (hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB))) = Σ') I1 _ Eq') as I1'.
+    cbn [fst snd sentc] in Hif' |- *. rewrite ?difference_empty_L in Hif' |- *.
     destruct (cm_cases cm) as [Hcm|[N Hcm]].
     - rewrite Hcm in HL' |- *. eapply Pm_none_conv; [|exact HL'].
       apply senv_eqv_of_eq. etransitivity; [exact I1'|]. symmetry. exact Hif'.
