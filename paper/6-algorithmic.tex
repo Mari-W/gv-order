@@ -21,7 +21,7 @@ with $\cGamma$, $\lenv$, $F$ and $W$ as in \cref{def:judgment} and
   $\Leftarrow \ty$ & checking, $\ty$ is an input and $\lf{\varepsilon}$ an output
 \end{tabular}
 \end{center}
-A binary rule gives the first premise the entries of $\lenv$ that its term mentions and the second premise the rest, both the entries of box type (\cref{app:alg-judgment}). The rules are in \cref{fig:alg-a,fig:alg-b}.
+A binary rule gives the first premise the entries of $\lenv$ that its term mentions and the second premise the rest, and it gives the entries of box type to both (\cref{app:alg-judgment}). The rules are in \cref{fig:alg-a,fig:alg-b}, and a let reads the direction $d \in \{\Rightarrow, \Leftarrow\}$ of its conclusion. The leaves synthesize the types of \cref{fig:typing-core,fig:typing-rest} with the same premises, and $\tnew$ synthesizes the type of \ruleref{E-New} at the base or field, constraint\lf{, tickets and bounds} its annotation names. The rules only check a $\lambda$, an injection, a case and a box, and Chk-Box checks the body once at fresh session variables $\bar\zeta$. Syn-Op stands for one rule per constant $k$, with the premises $\mathsf{prem}_k$ and the result $\mathsf{res}_k$ of its declarative rule\lf{ and the cost $\varepsilon_k$}. $\mathsf{sinsts}\,\bar s$ and $\bar\zeta \mathrel{\#} \lenv, B$ are the well-formed instances and the freshness of \cref{conv:implicit}.
 \end{definition}
 \input{figures/algorithmic}
 % PAR: split by occurrence, linear entries to the subterm that mentions them, boxes to both, future of the first premise known | example: - | figure/rule: def:algo, app:alg-elim | map: alg-judgment, alg-elim
@@ -65,13 +65,13 @@ and the same for checking. So both judgments are decidable and have at most one 
 
 \begin{theorem}[Inferred tickets \rocq{styped_iff} \rocq{ssyn_dec} \rocq{styped_iff_df}]
 \label{thm:algo-surface}
-Let $\lenv$ hold only contractive session types. A surface term $u$ is an annotated term in which some creations $\tnew$ carry no tickets, and $|u|$ is its erasure. An elaboration of $u$ at $n \in \mathbb{N}$ is an annotated term $t$ with $|t| = |u|$ that gives each such creation finite tickets at most $n$ and bounds at most $n$ or $\infty$, with the tickets of the two ends summing to at most each bound, and $\cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon}$ holds when some elaboration of $u$ at $n$ synthesizes $\ty\lf{, \varepsilon}$. In the lock-free instance, for each $n$,
+Let $\lenv$ hold only contractive session types. A surface term $u$ is an annotated term in which some creations $\tnew$ carry no tickets, and $|u|$ is its erasure. An elaboration of $u$ at $n \in \mathbb{N}$ is an annotated term $t$ with $|t| = |u|$ that gives each such creation finite tickets at most $n$ and bounds at most $n$ or $\infty$, with the tickets of the two ends summing to at most each bound. $\cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon}$ holds when some elaboration of $u$ at $n$ synthesizes $\ty\lf{, \varepsilon}$. In the lock-free instance, for each $n$,
 \[
   \cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}
   \iff
   \cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon} \text{ for some surface term } u \text{ with } |u| = \tm,
 \]
-and $u$ can be chosen with no tickets at all exactly when the left side has a derivation in which each creation takes finite tickets at most $n$ and bounds at most $n$ or $\infty$. In the deadlock-free instance the same holds with $u$ a surface term whose annotations carry no number. A surface term has finitely many elaborations at each $n$, so surface synthesis is decidable relative to the oracles.
+and some such $u$ carries no tickets at all exactly when the left side has a derivation in which each creation takes finite tickets at most $n$ and bounds at most $n$ or $\infty$. In the deadlock-free instance the same holds with $u$ a surface term whose annotations carry no number. A surface term has finitely many elaborations at each $n$, so surface synthesis is decidable relative to the oracles.
 \end{theorem}
 % PAR: the three theorems at each bound N, so for both instances, the deadlock-free instance at N = infinity | example: - | figure/rule: thm:algo-complete | map: alg-thms
 % PAR: not done, inference of credits, tickets and N as linear constraints, inference of the annotations of new and open | example: - | figure/rule: - | map: -

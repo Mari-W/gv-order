@@ -2,7 +2,6 @@
 \begin{longtable}{p{0.38\linewidth}p{0.56\linewidth}}
 Body of a ${\color{cTm}\lambda}$ & $\displaystyle {\cGamma} ; {\lenv}\lfadd{ - a}, {\color{cTm}w} : {\color{cTy}T} \vdash^{{\vartriangle}u} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Capture lowers the credits & $\displaystyle {\lenv} - a$ \\
-Contractive argument & $\displaystyle \mathsf{contr}\,{\color{cTy}T}$ \\
 Lower point of a closure & $\displaystyle l \preccurlyeq {\lenv} \iff l \preccurlyeq \mathsf{ap}({\lenv})$ \\
 The first subterm runs while the rest is held & $\displaystyle {\cGamma} ; {\lenv}_1 \vdash^{F \triangleleft {\lenv}_2} {\color{cTm}e}_1 : \ldots$ \\
 The argument runs while the closure is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft ({\color{cTy}T} \tymultimap ^{u}_{l} {\color{cTy}U})^{\lfadd{a}}} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
@@ -20,7 +19,6 @@ Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
 The instance meets $C$ & $\displaystyle {\cGamma} \vdash C[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + c$ \\
 $u[\bar x] \prec F$ & $\displaystyle u[\bar x] \prec F$ \\
-Contractive sum & $\displaystyle \mathsf{contr}\,({\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2)$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 Lower bound $\bot$ & $\displaystyle \tyexists^{\bot}$ \\
@@ -42,7 +40,6 @@ Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color
 The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
 Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
-Subtyping keeps contractivity & $\displaystyle \mathsf{contr}\,{\color{cTy}T} \Rightarrow \mathsf{contr}\,{\color{cTy}T}'$ \\
 Costs may rise & $\displaystyle \varepsilon \leq \varepsilon' \iff c \leq c'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\

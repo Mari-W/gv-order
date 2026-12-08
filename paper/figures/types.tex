@@ -27,7 +27,7 @@
   \judghead{Lock-free annotations}{\lf{\sty_x^{a,m,\bnd} \quad (\ty \arr{u}{l}[c]\, \tyB)^{a}}}
   \begin{center}
   \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
-    $\lf{\eo{} : \sty_x^{a,m,\bnd}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$,} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
+    $\lf{\eo{} : \sty_x^{a,m,\bnd}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$} \lfw{(\cref{def:counters}),} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
     $\lf{(\ty \arr{u}{l}[c]\, \tyB)^{a}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{each} \lfw{captured} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$,} \lfw{and} \lfw{latent} \lfw{cost} \lfw{$c$} \lfw{of} \lfw{the} \lfw{body} \\
     $\lf{\bnd}$ & \lfw{bound} \lfw{on} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{a} \lfw{channel,} \lfw{$\tk(\eo{}) + \tk(\dual{\eo{}}) \leq \bd(\eo{})$} \\
     $\lf{a, c, m, \bnd \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - c = \infty$}

@@ -19,7 +19,7 @@
 % Some (Some tt) with its exact decrement (X10) and its conjunct X7
 % (mq_recv_uniform). Its successor forgets the protocols of the channels
 % K that the receive closes (hforget K, inside hrecv; C12). The offers
-% take no ghost step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
+% take no creation or discharge step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
 % mq_send_u, equal at mode Some (Some tt) and a positive level to mq_send, which
 % splits the interface and reads the moved ends on restricted channels
 % through Theta_e (mq_send_uniform). The interface equations of the Rocq
@@ -97,6 +97,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules for the process relation and for the conditions on an internal step and on each action on an interface end.}
-  \caption{The process relation and the conditions on process steps, under \cref{def:rel-anatomy,def:proc-rel,def:proc-conds}}
+  \caption{The process relation and the conditions on process steps, under \cref{def:rel-anatomy,def:proc-rel,def:proc-conds,def:lf-rel}}
   \label{fig:proc-obl}
 \end{figure}
