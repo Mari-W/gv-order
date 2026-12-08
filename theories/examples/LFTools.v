@@ -17,7 +17,7 @@ Notation functional_choice := lockfree.FairRun.functional_choice.
 (** ** Closed programs *)
 
 Lemma lf_main_typed N W t T c :
-  sworld_wf W ∧ swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
+  swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
   ∅ ⊩^(khalf (Some N)) _ W (∅, {[+ t +]}) : T.
 Proof.
   intros HS Hp Ht.
@@ -31,7 +31,7 @@ Proof.
 Qed.
 
 Lemma lf_main (EM : excluded_middle) (FC : functional_choice) W t T c :
-  sworld_wf W ∧ swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
+  swf W → tfree T → typed W (Some tt) ∅ hc_empty [] (∅, None) t T c →
   lock_free (∅, {[+ t +]}).
 Proof. intros HS Hp Ht. eapply (lf_soundness _ _ _ T EM FC), (lf_main_typed 0); eauto. Qed.
 

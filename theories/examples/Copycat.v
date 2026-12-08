@@ -193,14 +193,14 @@ Definition fwd_fact (x y : point) (g : fact) : Prop :=
   g = FLt x (y‾) ∨ g = FLt y (x⁺‾) ∨ g = FLt (y⁺) (x⁺‾) ∨
   g = FLt (x⁺) (y⁺⁺‾) ∨ g = FLt (x⁺⁺) (y⁺⁺‾).
 
-Definition W_f : sworld := SWorld ({[0]} ∪ {[1]}) (fwd_fact px py).
-
-Lemma W_f_wf : sworld_wf W_f.
+Lemma W_f_wf : facts_in ({[0]} ∪ {[1]}) (fwd_fact px py).
 Proof.
-  split; simpl. intros u v H.
+  intros u v H.
   destruct H as [H|[H|[H|[H|H]]]]; injection H as Hu Hv; subst;
     split; eexists; (split; [reflexivity|set_solver]).
 Qed.
+
+Definition W_f : sworld := mk_sworld ({[0]} ∪ {[1]}) (fwd_fact px py) W_f_wf.
 
 Definition fpot (u : point) : nat := 2 * pt_off u + (rk u + pt_off u) mod 2.
 
@@ -234,8 +234,8 @@ Proof.
   intros u. by apply (Hacc (fpot u)).
 Qed.
 
-Lemma W_f_ok : sworld_wf W_f ∧ swf W_f.
-Proof. split; [apply W_f_wf|apply W_f_swf]. Qed.
+Lemma W_f_ok : swf W_f.
+Proof. apply W_f_swf. Qed.
 
 Lemma W_f_facts : fwd_facts W_f hc_empty px py.
 Proof.
@@ -405,8 +405,8 @@ Proof.
   - set_solver.
   - rewrite ?chans_Σy, ?chans_Σx. set_solver.
   - set_solver.
-  - destruct (ptyped_wf _ _ _ _ _ _ HP) as [Hw HW].
-    apply (wok_join_iff None W W_f Hw W_f_wf). split_and!; [done|apply swf_wok, W_f_swf|by apply cut_W_f_wok].
+  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW.
+    apply (wok_join_iff None W W_f). split_and!; [done|apply swf_wok, W_f_swf|by apply cut_W_f_wok].
 Qed.
 
 (** ** A closed run: partner ∥ fwd ∥ partner, deadlock free
@@ -523,7 +523,7 @@ Proof.
   intros Hab H Ha Hb Hfc. unfold fwd_t in H.
   apply inv_letp in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c1 & c2
     & Ho & Hs & _ & H1 & _ & _ & _).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & Hσs).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _]. simpl in Hd1.
   assert (Θ1 !! a = Some (tentry_pinst σ ea)) as Ha1.
   { eapply tsplit_lookup_l; [done| |by apply Hσl].
@@ -533,7 +533,7 @@ Proof.
   assert (Θ2 !! b = Some (tentry_pinst σ eb)) as Hb2.
   { eapply tsplit_lookup_r; [done| |by apply Hσl]. rewrite <-Hd1. set_solver. }
   apply inv_recv in H1 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a0 & mS & c0 & Ho2 & Hub & Hch).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho2) as (σ2 & Hl2 & Hf2 & Hs2).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho2) as (σ2 & Hl2 & Hf2 & Hs2).
   destruct (inv_chan _ _ _ _ _ _ _ _ _ Hch _ _ _ _ eq_refl) as (e & He & Hx).
   rewrite (Hl2 _ _ Ha1) in He. injection He as <-.
   destruct Hub as [Hub _].
@@ -577,8 +577,8 @@ Proof.
       apply gmultiset_elem_of_disj_union in Hp. rewrite !gmultiset_elem_of_singleton in Hp.
       destruct Hp as [Hp|Hp]; by apply Hne. }
   destruct Hcase as [[-> ->]|[-> ->]]; subst t1 t2.
-  - destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θt & ct & Hw1 & Ht & Hlt).
-    destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θp & cp & Hw2 & Hp & Hlp).
+  - destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θt & ct & Ht & Hlt).
+    destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θp & cp & Hp & Hlp).
     destruct (Hlt o1) as (S & x & e1 & Hc & He1 & <-); [rfends_tac|rfends_tac|].
     destruct (Hlt o2) as (S' & y & e2 & Hd & He2 & <-); [rfends_tac|rfends_tac|].
     destruct (Hlp (edual o2)) as (S2 & y' & e2' & Hd' & He2' & <-); [rfends_tac|rfends_tac|].
@@ -587,13 +587,13 @@ Proof.
     pose proof (senv_pt_iface _ TUnit _ _ _ Hc') as Ic'. pose proof (senv_pt_iface _ TUnit _ _ _ Hd') as Id'.
     rewrite (sdual_lookup _ _ _ _ Hc) in Hc'. rewrite (sdual_lookup _ _ _ _ Hd) in Hd'.
     injection Hc' as _ Hx'. injection Hd' as _ Hy'.
-    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o1_o2 Ht He1 He2 (facts_const_wf _ Hw1))) as Ha.
-    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o2o1_dual_ne Hp He2' He1' (facts_const_wf _ Hw2))) as Hb.
+    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o1_o2 Ht He1 He2 (facts_const_all _))) as Ha.
+    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o2o1_dual_ne Hp He2' He1' (facts_const_all _))) as Hb.
     rewrite <-Hx', <-Hy', pt_dual_dual in Hb.
     apply (Hirr (te_pt e1)). eapply sw_lt_trans; [eapply sw_lt_mono; [apply swext_join_l|exact Ha]|].
     eapply sw_lt_mono; [apply swext_join_r|exact Hb].
-  - destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θt & ct & Hw2 & Ht & Hlt).
-    destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θp & cp & Hw1 & Hp & Hlp).
+  - destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θt & ct & Ht & Hlt).
+    destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θp & cp & Hp & Hlp).
     destruct (Hlt o1) as (S & x & e1 & Hc & He1 & <-); [rfends_tac|rfends_tac|].
     destruct (Hlt o2) as (S' & y & e2 & Hd & He2 & <-); [rfends_tac|rfends_tac|].
     destruct (Hlp (edual o2)) as (S2 & p & e2' & Hd' & He2' & <-); [rfends_tac|rfends_tac|].
@@ -603,8 +603,8 @@ Proof.
     pose proof (sdual_lookup _ _ _ _ Hc') as Hc2. pose proof (sdual_lookup _ _ _ _ Hd') as Hd2.
     rewrite edual_edual in Hc2, Hd2. rewrite Hc2 in Hc. rewrite Hd2 in Hd.
     injection Hc as _ Hx. injection Hd as _ Hy.
-    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o1_o2 Ht He1 He2 (facts_const_wf _ Hw2))) as Ha.
-    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o2o1_dual_ne Hp He2' He1' (facts_const_wf _ Hw1))) as Hb.
+    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o1_o2 Ht He1 He2 (facts_const_all _))) as Ha.
+    pose proof (slt_empty_w _ _ _ (fwd_needs _ _ _ _ _ _ _ _ _ _ _ _ o2o1_dual_ne Hp He2' He1' (facts_const_all _))) as Hb.
     rewrite <-Hx, <-Hy, pt_dual_dual in Ha.
     apply (Hirr (te_pt e2')). eapply sw_lt_trans; [eapply sw_lt_mono; [apply swext_join_l|exact Hb]|].
     eapply sw_lt_mono; [apply swext_join_r|exact Ha].
@@ -732,15 +732,15 @@ Definition fwdh_fact (x y : point) (g : fact) : Prop :=
   g = FLt ((y·0)‾) (x⁺‾) ∨ g = FLt ((y·0)‾) (y⁺‾) ∨
   g = FLt (x⁺) (y⁺‾).
 
-Definition W_h : sworld := SWorld ({[0]} ∪ {[1]}) (fwdh_fact px py).
-
 Ltac fh_cases H := repeat match type of H with _ ∨ _ => destruct H as [H|H] end.
 
-Lemma W_h_wf : sworld_wf W_h.
+Lemma W_h_wf : facts_in ({[0]} ∪ {[1]}) (fwdh_fact px py).
 Proof.
-  split; simpl. intros u v H. unfold fwdh_fact in H. fh_cases H;
+  intros u v H. unfold fwdh_fact in H. fh_cases H;
     injection H as Hu Hv; subst; split; eexists; (split; [reflexivity|set_solver]).
 Qed.
+
+Definition W_h : sworld := mk_sworld ({[0]} ∪ {[1]}) (fwdh_fact px py) W_h_wf.
 
 Definition hcls (n : pname) : nat :=
   match n with
@@ -801,7 +801,7 @@ Proof.
     assert (tenv_of None None Σh ∪ ∅ = tenv_df (Θh o1 o2 px py)) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df, Σh, Θh. by rewrite !map_fmap_union, !map_fmap_singleton. }
     exact (fwdh_dftyped W_h hc_empty o1 o2 px py o1_o2 W_h_facts).
-  - split; [apply W_h_wf|apply swf_wok, W_h_swf].
+  - apply swf_wok, W_h_swf.
 Qed.
 
 (** *** A closed higher-order run, deadlock free
@@ -870,20 +870,20 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Definition W_p1 : sworld :=
-  SWorld {[0]} (λ g, g = FLt (px‾) ((px‾·0)‾) ∨ g = FLt (px‾) (px‾·0) ∨ g = FLt ((px‾·0)‾) (px‾⁺‾)).
-Definition W_p2 : sworld := SWorld {[1]} (λ g, g = FLt (py‾·0) (py‾⁺‾)).
-
-Lemma W_p1_wf : sworld_wf W_p1.
+Lemma W_p1_wf : facts_in {[0]} (λ g, g = FLt (px‾) ((px‾·0)‾) ∨ g = FLt (px‾) (px‾·0) ∨ g = FLt ((px‾·0)‾) (px‾⁺‾)).
 Proof.
-  split; simpl. intros u v H. fh_cases H;
+  intros u v H. fh_cases H;
     injection H as Hu Hv; subst; split; eexists; (split; [reflexivity|set_solver]).
 Qed.
 
-Lemma W_p2_wf : sworld_wf W_p2.
+Lemma W_p2_wf : facts_in {[1]} (λ g, g = FLt (py‾·0) (py‾⁺‾)).
 Proof.
-  split; simpl. intros u v H. injection H as Hu Hv; subst; split; eexists; (split; [reflexivity|set_solver]).
+  intros u v H. injection H as Hu Hv; subst; split; eexists; (split; [reflexivity|set_solver]).
 Qed.
+
+Definition W_p1 : sworld :=
+  mk_sworld {[0]} (λ g, g = FLt (px‾) ((px‾·0)‾) ∨ g = FLt (px‾) (px‾·0) ∨ g = FLt ((px‾·0)‾) (px‾⁺‾)) W_p1_wf.
+Definition W_p2 : sworld := mk_sworld {[1]} (λ g, g = FLt (py‾·0) (py‾⁺‾)) W_p2_wf.
 
 (** Worlds whose steps raise [hpot]. *)
 Definition hmono (W : sworld) : Prop := ∀ u v, swstep W u v → hpot u < hpot v.
@@ -952,7 +952,7 @@ Proof.
     assert (tenv_of None None {[edual o1 := (dual Sh, px‾)]} ∪ ∅ = tenv_df {[edual o1 := TE (dual Sh) px‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply p1h_dftyped; apply sl_w, sw_lt_fact; simpl; tauto.
-  - split; [apply W_p1_wf|apply swf_wok, hmono_swf, W_p1_mono].
+  - apply swf_wok, hmono_swf, W_p1_mono.
 Qed.
 
 Lemma p2h_term : ptyped None (khalf None) W_p2 (∅ ∪ senv_dual Σhy)
@@ -970,7 +970,7 @@ Proof.
     assert (tenv_of None None {[edual o2 := (Sh, py‾)]} ∪ ∅ = tenv_df {[edual o2 := TE Sh py‾ None tinf]}) as ->.
     { rewrite map_union_empty. unfold tenv_of, tenv_df. by rewrite !map_fmap_singleton. }
     apply p2h_dftyped; apply sl_w, sw_lt_fact; simpl; done.
-  - split; [apply W_p2_wf|apply swf_wok, hmono_swf, W_p2_mono].
+  - apply swf_wok, hmono_swf, W_p2_mono.
 Qed.
 
 Definition fwdh_config : proc :=
@@ -1180,15 +1180,15 @@ Proof.
     apply IH in H. unfold pt_root in *. simpl in *. exact H.
 Qed.
 
-Definition W_p (p : proto) : sworld := SWorld ({[0]} ∪ {[1]}) (ffacts p px py).
-
-Lemma W_p_wf p : sworld_wf (W_p p).
+Lemma W_p_wf p : facts_in ({[0]} ∪ {[1]}) (ffacts p px py).
 Proof.
-  split; simpl. intros u v H. apply ffacts_roots in H as [Hu Hv].
+  intros u v H. apply ffacts_roots in H as [Hu Hv].
   unfold croot_in. split.
   - destruct Hu as [Hu|Hu]; [exists 0|exists 1]; rewrite Hu; split; [done|set_solver|done|set_solver].
   - destruct Hv as [Hv|Hv]; [exists 0|exists 1]; rewrite Hv; split; [done|set_solver|done|set_solver].
 Qed.
+
+Definition W_p (p : proto) : sworld := mk_sworld ({[0]} ∪ {[1]}) (ffacts p px py) (W_p_wf p).
 
 (** Does the end at x act first at offset k? *)
 Fixpoint pfirst (p : proto) (k : nat) : bool :=
@@ -1292,7 +1292,7 @@ Proof.
       apply lookup_singleton_Some in He as [_ <-]; apply pS_contr.
   - set_solver.
   - apply fwdp_thread.
-  - split; [apply W_p_wf|apply swf_wok, W_p_swf].
+  - apply swf_wok, W_p_swf.
 Qed.
 
 (** *** Identity expansion for every first-order protocol
@@ -1406,8 +1406,8 @@ Proof.
   - set_solver.
   - rewrite ?Ey, ?Ex. set_solver.
   - set_solver.
-  - destruct (ptyped_wf _ _ _ _ _ _ HP) as [Hw HW].
-    apply (wok_join_iff None W (W_p p) Hw (W_p_wf p)). split_and!; [done|apply swf_wok, W_p_swf|by apply cut_W_p_wok].
+  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW.
+    apply (wok_join_iff None W (W_p p)). split_and!; [done|apply swf_wok, W_p_swf|by apply cut_W_p_wok].
 Qed.
 
 (** The schema is semantically sound at every protocol: the fundamental
@@ -1415,9 +1415,9 @@ Qed.
     world that models its static world, and such a world exists. *)
 Corollary fwdp_sem p R : wmodels R (W_p p) → wstrict R → Σp p ⊨_R (∅, {[+ fwdp_t p o1 o2 +]}) : TUnit.
 Proof.
-  intros HR HS. refine (sem_p_term_sw κ_DF (λ W' R' N Θ t T' c HW' Ht HR' HS',
-    fundamental_typed W' R' N Θ [] (∅, None) t T' c HW' Ht HR' HS') None (khalf None) (W_p p) (Σp p) ∅ ∅ _ TUnit None
-    _ _ _ _ _ ltac:(rewrite tenv_ofk_half; exact (fwdp_thread p)) (W_p_wf p) R HR HS).
+  intros HR HS. refine (sem_p_term_sw κ_DF (λ W' R' N Θ t T' c Ht HR' HS',
+    fundamental_typed W' R' N Θ [] (∅, None) t T' c Ht HR' HS') None (khalf None) (W_p p) (Σp p) ∅ ∅ _ TUnit None
+    _ _ _ _ _ ltac:(rewrite tenv_ofk_half; exact (fwdp_thread p)) R HR HS).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -1426,7 +1426,7 @@ Proof.
 Qed.
 
 Lemma W_p_models p : ∃ R, wstrict R ∧ wmodels R (W_p p).
-Proof. apply dmodels_exists; [apply W_p_wf|apply swf_sacyc, W_p_swf]. Qed.
+Proof. apply dmodels_exists, swf_sacyc, W_p_swf. Qed.
 
 (** The concrete forwarder is the schema at ?∗.!∗.Close. *)
 Lemma pS_S1 : pS (PRcv (PSnd PEnd)) = S1.

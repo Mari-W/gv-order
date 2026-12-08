@@ -115,7 +115,7 @@ Proof.
   { apply det_beta_letu, det_beta_case, (det_beta_inr EUnit). done. }
   intros j2 _. apply (Em_det _ _ _ _ _ _ _ _ _ (LetU EUnit (cl dp))).
   { apply det_beta_letu, (det_beta_inl EUnit). done. }
-  intros j3 _. exact (lf_thread EM W_cl R _ _ TUnit _ (proj1 sw_empty_ok) live_typed HR j3).
+  intros j3 _. exact (lf_thread EM W_cl R _ _ TUnit _ live_typed HR j3).
 Qed.
 
 Lemma sp_thread_sems : lf_sems sp_η W_cl ΣS (∅, {[0 := sp_thread]}) TUnit.
@@ -167,7 +167,6 @@ End sem.
 Theorem sp_lock_free : excluded_middle → functional_choice → lock_free sp_config.
 Proof.
   intros EM FC. rewrite <-sp_q_erase. apply (lf_sems_adequacy EM FC sp_η (swjoin W_cl W_cl) sp_q TUnit).
-  - apply swjoin_wf; apply sw_empty_ok.
   - apply swf_bare. intros g [Hg|Hg]; destruct Hg.
   - exact (sp_sems EM).
 Qed.
@@ -235,7 +234,7 @@ Proof.
   intros H Hfc He0 Htk.
   apply inv_letu in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T' & c1 & c2
     & Ho & Hs & _ & H1 & Hage & _ & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & _).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & _).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _].
   unfold sb_flag, sb_not, sp_spin in Hd1. simpl in Hd1.
   assert (Θ2 !! dp = Some (tentry_pinst σ e0)) as Hd2.
@@ -246,7 +245,7 @@ Proof.
   - rewrite te_cr_pinst in Hc. rewrite te_cr_pinst, te_tk_pinst in Hcrtk.
     destruct (te_cr e0), (te_tk e0) as [[k|] u]; simpl in *; try done; congruence.
   - unfold cl in H2. apply inv_close in H2 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a & mS & c0 & Ho2 & HS0 & _ & Hch).
-    destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho2) as (σ2 & Hl2 & _ & _).
+    destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho2) as (σ2 & Hl2 & _ & _).
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e3 & He3 & Hss); [reflexivity|].
     rewrite (Hl2 _ _ He2) in He3. injection He3 as <-.
     apply (end_not_idle S0 HS0). apply (idle_ssub _ _ Hss).
@@ -257,12 +256,12 @@ Qed.
     an interface end and an end of a restricted channel alike ([tfin]). *)
 Lemma sp_thread_side_rejected η W Σ C T : ¬ ptyped (Some tt) η W Σ (C, {[+ sp_thread +]}) T.
 Proof.
-  intros H. apply ptyped_one in H as (ΘB & c & _ & HB & _ & _ & _ & HBs & Htk & Ht & [Hw _]).
+  intros H. apply ptyped_one in H as (ΘB & c & _ & HB & _ & _ & _ & HBs & Htk & Ht & _).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ Ht) as [Hd _].
   assert (dp ∈ dom (tenv_ofk η Σ ∪ ΘB)) as Hin.
   { rewrite <-Hd. unfold sp_thread, cl, sb_flag, sb_not, sp_spin. simpl. set_solver. }
   apply elem_of_dom in Hin as [e0 He0].
-  apply (sp_thread_rejected W _ _ _ _ _ _ e0 Ht (facts_const_wf _ Hw) He0).
+  apply (sp_thread_rejected W _ _ _ _ _ _ e0 Ht (facts_const_all _) He0).
   apply lookup_union_Some_raw in He0 as [He0|[_ He0]].
   - rewrite lookup_tenv_ofk in He0. destruct (Σ !! dp) eqn:HΣ; [|done]. injection He0 as <-. simpl.
     pose proof (Htk dp ltac:(by apply elem_of_dom)) as Hle.

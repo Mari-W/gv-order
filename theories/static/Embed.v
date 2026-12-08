@@ -606,7 +606,7 @@ Inductive nptyped (N : nat) (η : iann) : sworld → senv → proc → ty → Pr
          ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
       (∀ o, o ∈ dom Σ → fle (η o).2.1 (Some N)) →
       ntyped N W (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-      sworld_wf W ∧ wok (Some tt) W →
+      wok (Some tt) W →
       nptyped N η W Σ (C0, {[+ t +]}) T
   | np_connect W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
       nptyped N η W1 (Σ1 ∪ ΣC) (C1, E1) T →

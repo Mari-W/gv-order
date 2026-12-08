@@ -18,10 +18,40 @@
 
 From GV Require Export relation.Ranks.
 
+(** A constant base in a set. *)
+Definition croot_in (S : gset nat) (x : point) : Prop :=
+  ∃ a, pt_root x = NConst a ∧ a ∈ S.
+
+Global Instance croot_in_dec S x : Decision (croot_in S x).
+Proof.
+  unfold croot_in. destruct (pt_root x) as [a|a|p b κ];
+    [destruct (decide (a ∈ S))|..]; first [left; naive_solver|right; naive_solver].
+Defined.
+
+(** The facts relate points with constant bases of A. *)
+Definition facts_in (A : gset nat) (F : fact → Prop) : Prop :=
+  ∀ x y, F (FLt x y) → croot_in A x ∧ croot_in A y.
+
+(** A proposition as a strict proposition. A static world keeps its
+    well-formedness as a strict proposition, so two worlds with the same
+    constants and facts are equal without proof irrelevance
+    ([sworld_eq]). Membership of a constant base is decidable, so the
+    proposition comes back ([wf_facts]). *)
+Inductive sq (P : Prop) : SProp := sq_in : P → sq P.
+Inductive sFalse : SProp := .
+
+(** A static world carries its well-formedness: its facts relate points
+    with constant bases of its constants. *)
 Record sworld := SWorld {
   sw_consts : gset nat;
-  sw_facts : fact → Prop
+  sw_facts : fact → Prop;
+  sw_wf : ∀ x y, sw_facts (FLt x y) → sq (croot_in sw_consts x ∧ croot_in sw_consts y)
 }.
+
+Notation mk_sworld A F H := (SWorld A F (λ x y Hf, sq_in _ ((H : facts_in A F) x y Hf))) (only parsing).
+
+Lemma sworld_eq A A' F P P' : A = A' → SWorld A F P = SWorld A' F P'.
+Proof. by intros ->. Qed.
 
 (** One generating step of ≺_W. *)
 Inductive swstep (W : sworld) : point → point → Prop :=
@@ -34,20 +64,15 @@ Definition sw_lt (W : sworld) : point → point → Prop := tc (swstep W).
 Notation "W ⊢ₛ x ≺ y" := (sw_lt W x y)
   (at level 74, x at level 60, y at level 60, format "W  ⊢ₛ  x  ≺  y").
 
-(** A constant base in a set. *)
-Definition croot_in (S : gset nat) (x : point) : Prop :=
-  ∃ a, pt_root x = NConst a ∧ a ∈ S.
-
-Global Instance croot_in_dec S x : Decision (croot_in S x).
-Proof.
-  unfold croot_in. destruct (pt_root x) as [a|a|p b κ];
-    [destruct (decide (a ∈ S))|..]; first [left; naive_solver|right; naive_solver].
-Defined.
-
 (** The facts of W relate points with constant bases of W. *)
-Record sworld_wf (W : sworld) : Prop := {
-  wf_facts x y : sw_facts W (FLt x y) → croot_in (sw_consts W) x ∧ croot_in (sw_consts W) y
-}.
+Lemma wf_facts W x y : sw_facts W (FLt x y) → croot_in (sw_consts W) x ∧ croot_in (sw_consts W) y.
+Proof.
+  intros Hf. destruct (decide (croot_in (sw_consts W) x ∧ croot_in (sw_consts W) y)) as [H|H]; [exact H|].
+  exfalso. exact (sFalse_rect (λ _, False) (sq_sind _ (λ _, sFalse) (λ p, match H p with end) (sw_wf W x y Hf))).
+Qed.
+
+Lemma facts_in_bare A F : (∀ g, ¬ F g) → facts_in A F.
+Proof. intros Hf x y H. by destruct (Hf _ H). Qed.
 
 (** W is well-founded: ≺_W has a rank function (relation/Ranks.v), so
     no infinite descending chain. P-Term asks it, and [wf_join_iff]
@@ -114,14 +139,11 @@ Proof.
   apply IH. by apply (sw_lt_bare W).
 Qed.
 
-Lemma sworld_wf_bare W : (∀ g, ¬ sw_facts W g) → sworld_wf W.
-Proof. intros Hf. split. intros x y H. by destruct (Hf _ H). Qed.
-
 (** The static world with no constant and no fact. *)
-Definition sw_empty : sworld := SWorld ∅ (λ _, False).
+Definition sw_empty : sworld := mk_sworld ∅ (λ _, False) (facts_in_bare _ _ (λ _ H, H)).
 
-Lemma sw_empty_ok : sworld_wf sw_empty ∧ swf sw_empty.
-Proof. split; [apply sworld_wf_bare|apply swf_bare]; intros ? []. Qed.
+Lemma sw_empty_ok : swf sw_empty.
+Proof. apply swf_bare. intros ? []. Qed.
 
 (** A relation contained in a well-founded one is well-founded. *)
 Lemma wf_sub {A} (R R' : A → A → Prop) : (∀ x y, R' x y → R x y) → well_founded R → well_founded R'.
@@ -168,8 +190,15 @@ Proof. intros HW. apply tc_congruence with (f := id). intros. by eapply swstep_m
 Lemma swf_mono W W' : W ⊑ₛ W' → swf W' → swf W.
 Proof. intros HW [ρ Hρ]. exists ρ. intros x y H. apply Hρ. by eapply sw_lt_mono. Qed.
 
+Lemma swjoin_wf W1 W2 : facts_in (sw_consts W1 ∪ sw_consts W2) (λ g, sw_facts W1 g ∨ sw_facts W2 g).
+Proof.
+  intros x y [Hf|Hf]; [destruct (wf_facts _ x y Hf) as [[a [??]] [b [??]]]
+                      |destruct (wf_facts _ x y Hf) as [[a [??]] [b [??]]]];
+    split; eexists; split; eauto; set_solver.
+Qed.
+
 Definition swjoin (W1 W2 : sworld) : sworld :=
-  SWorld (sw_consts W1 ∪ sw_consts W2) (λ g, sw_facts W1 g ∨ sw_facts W2 g).
+  mk_sworld (sw_consts W1 ∪ sw_consts W2) (λ g, sw_facts W1 g ∨ sw_facts W2 g) (swjoin_wf W1 W2).
 
 Notation "W1 ⊔ W2" := (swjoin W1 W2) (at level 50).
 
@@ -179,22 +208,16 @@ Proof. split; simpl; [set_solver|auto]. Qed.
 Lemma swext_join_r W1 W2 : W2 ⊑ₛ W1 ⊔ W2.
 Proof. split; simpl; [set_solver|auto]. Qed.
 
-Lemma swjoin_wf W1 W2 : sworld_wf W1 → sworld_wf W2 → sworld_wf (W1 ⊔ W2).
-Proof.
-  intros H1 H2. split; simpl.
-  intros x y [Hf|Hf]; [destruct (wf_facts _ H1 x y Hf) as [[a [??]] [b [??]]]
-                      |destruct (wf_facts _ H2 x y Hf) as [[a [??]] [b [??]]]];
-    split; eexists; split; eauto; set_solver.
-Qed.
-
 (** W restricted to the constants S: the facts of ≺_W between points
     with constant bases in S. *)
-Definition swrestrict (W : sworld) (S : gset nat) : sworld :=
-  SWorld (sw_consts W ∩ S)
+Lemma swrestrict_wf W S : facts_in (sw_consts W ∩ S)
     (λ g, match g with FLt x y => W ⊢ₛ x ≺ y ∧ croot_in (sw_consts W ∩ S) x ∧ croot_in (sw_consts W ∩ S) y end).
+Proof. by intros x y (_ & ? & ?). Qed.
 
-Lemma swrestrict_wf W S : sworld_wf (swrestrict W S).
-Proof. split; simpl. by intros x y (_ & ? & ?). Qed.
+Definition swrestrict (W : sworld) (S : gset nat) : sworld :=
+  mk_sworld (sw_consts W ∩ S)
+    (λ g, match g with FLt x y => W ⊢ₛ x ≺ y ∧ croot_in (sw_consts W ∩ S) x ∧ croot_in (sw_consts W ∩ S) y end)
+    (swrestrict_wf W S).
 
 (** The restriction says nothing W does not. *)
 Lemma swrestrict_lt W S x y : swrestrict W S ⊢ₛ x ≺ y → W ⊢ₛ x ≺ y.
@@ -237,12 +260,11 @@ Proof. intros HW H x Hx. apply (H x). by eapply sw_lt_mono. Qed.
 Lemma sacyc_bare W : (∀ g, ¬ sw_facts W g) → sacyc W.
 Proof. intros Hf. apply swf_sacyc, swf_bare, Hf. Qed.
 
-Lemma sw_empty_acyc : sworld_wf sw_empty ∧ sacyc sw_empty.
-Proof. split; [apply sworld_wf_bare|apply sacyc_bare]; intros ? []. Qed.
+Lemma sw_empty_acyc : sacyc sw_empty.
+Proof. apply sacyc_bare. intros ? []. Qed.
 
 Section join.
   Context (W1 W2 : sworld).
-  Context (H1 : sworld_wf W1) (H2 : sworld_wf W2).
 
   Local Abbreviation J := (W1 ⊔ W2).
   Local Abbreviation S := (swshared W1 W2).
@@ -259,16 +281,16 @@ Section join.
   Proof. intros Hp. apply po_root in Hp as [Hr _]. unfold zone, croot_in. by rewrite Hr. Qed.
 
   (** A chain of one world either is program order or stays in its zone. *)
-  Lemma lt_zone (W : sworld) x y : sworld_wf W → W ⊢ₛ x ≺ y → po x y ∨ (zone W x ∧ zone W y).
+  Lemma lt_zone (W : sworld) x y : W ⊢ₛ x ≺ y → po x y ∨ (zone W x ∧ zone W y).
   Proof.
-    intros Hwf. induction 1 as [x y Hs|x y z Hs _ IH].
+    induction 1 as [x y Hs|x y z Hs _ IH].
     - destruct Hs as [x y Hf|x|x].
-      + right. exact (wf_facts _ Hwf x y Hf).
+      + right. exact (wf_facts _ x y Hf).
       + left. apply tc_once. by left.
       + left. apply tc_once. by right.
     - assert (po x y ∨ (zone W x ∧ zone W y)) as Hxy.
       { destruct Hs as [x y Hf|x|x].
-        + right. exact (wf_facts _ Hwf x y Hf).
+        + right. exact (wf_facts _ x y Hf).
         + left. apply tc_once. by left.
         + left. apply tc_once. by right. }
       destruct Hxy as [Hp|[Zx Zy]], IH as [Hp'|[Zy' Zz]].
@@ -306,21 +328,21 @@ Section join.
       split.
       + intros x Hx [Hxz|Hxz]; destruct Hs as [Hs|Hs].
         * apply tc_once. split_and!; [done|done|left]. eapply sw_lt_trans; [done|by apply swstep_lt].
-        * destruct (lt_zone W1 x z H1 Hxz) as [Hp|[_ Zz]].
+        * destruct (lt_zone W1 x z Hxz) as [Hp|[_ Zz]].
           -- apply tc_once. split_and!; [done|done|right].
              eapply sw_lt_trans; [by apply po_slt|by apply swstep_lt].
           -- assert (zone W2 z) as Zz2.
-             { destruct (lt_zone W2 z y H2 (swstep_lt _ _ _ Hs)) as [Hp|[Z _]]; [|done].
+             { destruct (lt_zone W2 z y (swstep_lt _ _ _ Hs)) as [Hp|[Z _]]; [|done].
                apply po_root in Hp as [Hr _]. destruct Hy as (a & Ha & HaS).
                exists a. split; [congruence|unfold swshared in HaS; set_solver]. }
              pose proof (zone_shared z Zz Zz2) as Hz.
              eapply tc_l; [split_and!; [done|done|by left]|].
              apply tc_once. split_and!; [done|done|right]. by apply swstep_lt.
-        * destruct (lt_zone W2 x z H2 Hxz) as [Hp|[_ Zz]].
+        * destruct (lt_zone W2 x z Hxz) as [Hp|[_ Zz]].
           -- apply tc_once. split_and!; [done|done|left].
              eapply sw_lt_trans; [by apply po_slt|by apply swstep_lt].
           -- assert (zone W1 z) as Zz1.
-             { destruct (lt_zone W1 z y H1 (swstep_lt _ _ _ Hs)) as [Hp|[Z _]]; [|done].
+             { destruct (lt_zone W1 z y (swstep_lt _ _ _ Hs)) as [Hp|[Z _]]; [|done].
                apply po_root in Hp as [Hr _]. destruct Hy as (a & Ha & HaS).
                exists a. split; [congruence|unfold swshared in HaS; set_solver]. }
              pose proof (zone_shared z Zz1 Zz) as Hz.
@@ -332,17 +354,17 @@ Section join.
     - destruct (IH Hy) as [IH1 IH2]. apply jstep_inv in Hs. split.
       + intros x Hx [Hxz|Hxz]; destruct Hs as [Hs|Hs].
         * apply IH1; [done|left]. eapply sw_lt_trans; [done|by apply swstep_lt].
-        * destruct (lt_zone W1 x z H1 Hxz) as [Hp|[_ Zz]].
+        * destruct (lt_zone W1 x z Hxz) as [Hp|[_ Zz]].
           -- apply IH1; [done|right]. eapply sw_lt_trans; [by apply po_slt|by apply swstep_lt].
-          -- destruct (lt_zone W2 z w H2 (swstep_lt _ _ _ Hs)) as [Hp|[Zz2 _]].
+          -- destruct (lt_zone W2 z w (swstep_lt _ _ _ Hs)) as [Hp|[Zz2 _]].
              ++ assert (W1 ⊢ₛ x ≺ w) by (eapply sw_lt_trans; [done|by apply po_slt]).
                 apply IH1; [done|by left].
              ++ pose proof (zone_shared z Zz Zz2) as Hz.
                 eapply tc_l; [split_and!; [done|done|by left]|].
                 apply IH1; [done|right]. by apply swstep_lt.
-        * destruct (lt_zone W2 x z H2 Hxz) as [Hp|[_ Zz]].
+        * destruct (lt_zone W2 x z Hxz) as [Hp|[_ Zz]].
           -- apply IH1; [done|left]. eapply sw_lt_trans; [by apply po_slt|by apply swstep_lt].
-          -- destruct (lt_zone W1 z w H1 (swstep_lt _ _ _ Hs)) as [Hp|[Zz1 _]].
+          -- destruct (lt_zone W1 z w (swstep_lt _ _ _ Hs)) as [Hp|[Zz1 _]].
              ++ assert (W2 ⊢ₛ x ≺ w) by (eapply sw_lt_trans; [done|by apply po_slt]).
                 apply IH1; [done|by right].
              ++ pose proof (zone_shared z Zz1 Zz) as Hz.
@@ -378,12 +400,12 @@ Section join.
 
   (** A step of the join into a point outside the zone of Wb is a step of Wa. *)
   Local Lemma step_into (Wa Wb : sworld) z x :
-    sworld_wf Wb → (swstep J z x → swstep Wa z x ∨ swstep Wb z x) →
+    (swstep J z x → swstep Wa z x ∨ swstep Wb z x) →
     swstep J z x → ¬ zone Wb x → swstep Wa z x.
   Proof.
-    intros Hwf Hinv Hs Hx. destruct (Hinv Hs) as [?|Hs']; [done|].
+    intros Hinv Hs Hx. destruct (Hinv Hs) as [?|Hs']; [done|].
     destruct Hs' as [z x Hf|z|z].
-    - destruct (wf_facts _ Hwf z x Hf) as [_ ?]. by destruct Hx.
+    - destruct (wf_facts _ z x Hf) as [_ ?]. by destruct Hx.
     - apply ws_po.
     - apply ws_dpo.
   Qed.
@@ -391,18 +413,18 @@ Section join.
   (** Below a point outside the zone of Wb, the steps of the join are
       accessible as soon as every shared point Wa puts below it is. *)
   Local Lemma acc_side (Wa Wb : sworld) :
-    sworld_wf Wa → sworld_wf Wb → swf Wa →
+    swf Wa →
     (∀ z x, swstep J z x → swstep Wa z x ∨ swstep Wb z x) →
     (∀ x, zone Wa x → zone Wb x → shared x) →
     ∀ x, ¬ zone Wb x → (∀ v, shared v → Wa ⊢ₛ v ≺ x → Acc (swstep J) v) → Acc (swstep J) x.
   Proof.
-    intros Ha Hb Hwfa Hinv Hsh x. apply swf_iff in Hwfa. induction (Hwfa x) as [x _ IH]. intros Hx Hv.
+    intros Hwfa Hinv Hsh x. apply swf_iff in Hwfa. induction (Hwfa x) as [x _ IH]. intros Hx Hv.
     constructor. intros z Hz.
-    pose proof (step_into Wa Wb z x Hb (Hinv z x) Hz Hx) as Hza.
+    pose proof (step_into Wa Wb z x (Hinv z x) Hz Hx) as Hza.
     destruct (decide (zone Wb z)) as [Zb|Zb].
     - apply Hv; [|by apply swstep_lt]. apply Hsh; [|done].
       inversion Hza as [z' x' Hf| |]; subst.
-      + exact (proj1 (wf_facts _ Ha z x Hf)).
+      + exact (proj1 (wf_facts _ z x Hf)).
       + exfalso. apply Hx. apply (zone_po Wb z z⁺); [apply tc_once; by left|done].
       + exfalso. apply Hx. apply (zone_po Wb z z‾⁺); [apply tc_once; by right|done].
     - apply IH; [by apply swstep_lt|done|]. intros v Hvs Hvz. apply Hv; [done|].
@@ -437,16 +459,16 @@ Section join.
         - apply IH; [|done]. apply join_shared; [done|done|by apply tc_once].
         - destruct (decide (zone W2 z)) as [Z2|Z2].
           + assert (¬ zone W1 z) as Z1 by (intros Z1; by apply Zs, zone_shared).
-            apply (acc_side W2 W1 H2 H1 HS2 Hi2 (λ x a b, zone_shared x b a) z Z1).
+            apply (acc_side W2 W1 HS2 Hi2 (λ x a b, zone_shared x b a) z Z1).
             intros v Hv Hvz. apply Hbelow; [done|by right].
-          + apply (acc_side W1 W2 H1 H2 HS1 Hi1 zone_shared z Z2).
+          + apply (acc_side W1 W2 HS1 Hi1 zone_shared z Z2).
             intros v Hv Hvz. apply Hbelow; [done|by left]. }
       assert (∀ x, Acc (swstep J) x) as Hall.
       { intros x. destruct (decide (zone W2 x)) as [Z2|Z2].
         - destruct (decide (zone W1 x)) as [Z1|Z1]; [by apply Hsh, zone_shared|].
-          apply (acc_side W2 W1 H2 H1 HS2 Hi2 (λ x a b, zone_shared x b a) x Z1).
+          apply (acc_side W2 W1 HS2 Hi2 (λ x a b, zone_shared x b a) x Z1).
           intros v Hv _. by apply Hsh.
-        - apply (acc_side W1 W2 H1 H2 HS1 Hi1 zone_shared x Z2).
+        - apply (acc_side W1 W2 HS1 Hi1 zone_shared x Z2).
           intros v Hv _. by apply Hsh. }
       apply swf_iff. intros x. exact (acc_tc _ x (Hall x)).
   Qed.
@@ -461,18 +483,18 @@ Section join.
     - assert (J ⊢ₛ x ≺ w) as Hxw by by apply tc_once.
       destruct IH as [H|[H|(z & Hz & Hxz & Hzy)]].
       + apply jstep_inv in Hs as [Hs|Hs]; [left; eapply sw_lt_trans; [by apply swstep_lt|done]|].
-        destruct (lt_zone W1 w y H1 H) as [Hp|[Zw _]].
+        destruct (lt_zone W1 w y H) as [Hp|[Zw _]].
         * right; left. eapply sw_lt_trans; [by apply swstep_lt|by apply po_slt].
         * destruct Hs as [x w Hf|x|x].
-          -- right; right. exists w. split; [apply zone_shared; [done|exact (proj2 (wf_facts _ H2 x w Hf))]|].
+          -- right; right. exists w. split; [apply zone_shared; [done|exact (proj2 (wf_facts _ x w Hf))]|].
              split; [by right|]. right. by eapply sw_lt_mono; [apply swext_join_l|].
           -- left. eapply sw_lt_trans; [apply sw_lt_po|done].
           -- left. eapply sw_lt_trans; [apply sw_lt_dpo|done].
       + apply jstep_inv in Hs as [Hs|Hs]; [|right; left; eapply sw_lt_trans; [by apply swstep_lt|done]].
-        destruct (lt_zone W2 w y H2 H) as [Hp|[Zw _]].
+        destruct (lt_zone W2 w y H) as [Hp|[Zw _]].
         * left. eapply sw_lt_trans; [by apply swstep_lt|by apply po_slt].
         * destruct Hs as [x w Hf|x|x].
-          -- right; right. exists w. split; [apply zone_shared; [exact (proj2 (wf_facts _ H1 x w Hf))|done]|].
+          -- right; right. exists w. split; [apply zone_shared; [exact (proj2 (wf_facts _ x w Hf))|done]|].
              split; [by right|]. right. by eapply sw_lt_mono; [apply swext_join_r|].
           -- right; left. eapply sw_lt_trans; [apply sw_lt_po|done].
           -- right; left. eapply sw_lt_trans; [apply sw_lt_dpo|done].
@@ -727,18 +749,18 @@ Proof.
   intros x _. split; apply Hρ; [apply sw_lt_po|apply sw_lt_dpo].
 Defined.
 
-Lemma wrank_models W ρ Hρ : sworld_wf W → wmodels (wrank W ρ Hρ) W.
+Lemma wrank_models W ρ Hρ : wmodels (wrank W ρ Hρ) W.
 Proof.
-  intros Hwf. split; [intros a Ha; simpl; set_solver|]. intros x y Hf. right.
-  destruct (wf_facts _ Hwf x y Hf) as [(a & Ha & Ha') (b & Hb & Hb')].
+  split; [intros a Ha; simpl; set_solver|]. intros x y Hf. right.
+  destruct (wf_facts _ x y Hf) as [(a & Ha & Ha') (b & Hb & Hb')].
   split_and!; [unfold rin; simpl; rewrite Ha; set_solver|unfold rin; simpl; rewrite Hb; set_solver|].
   apply Hρ, sw_lt_fact, Hf.
 Qed.
 
 (** A well-founded static world has a ranked model. *)
-Lemma wmodels_exists W : sworld_wf W → swf W → ∃ R, wranked R ∧ wmodels R W.
+Lemma wmodels_exists W : swf W → ∃ R, wranked R ∧ wmodels R W.
 Proof.
-  intros Hwf [ρ Hρ]. exists (wrank W ρ Hρ). split; [apply wranked_of_ranked|by apply wrank_models].
+  intros [ρ Hρ]. exists (wrank W ρ Hρ). split; [apply wranked_of_ranked|by apply wrank_models].
 Qed.
 
 (** ** Strict worlds
@@ -758,17 +780,17 @@ Defined.
 Lemma wstrict_of_strict W Hac : wstrict (wstrict_of W Hac).
 Proof. done. Qed.
 
-Lemma wstrict_of_models W Hac : sworld_wf W → wmodels (wstrict_of W Hac) W.
+Lemma wstrict_of_models W Hac : wmodels (wstrict_of W Hac) W.
 Proof.
-  intros Hwf. split; [intros a Ha; simpl; set_solver|]. intros x y Hf. right.
-  destruct (wf_facts _ Hwf x y Hf) as [(a & Ha & Ha') (b & Hb & Hb')].
+  split; [intros a Ha; simpl; set_solver|]. intros x y Hf. right.
+  destruct (wf_facts _ x y Hf) as [(a & Ha & Ha') (b & Hb & Hb')].
   split_and!; [unfold rin; simpl; rewrite Ha; set_solver|unfold rin; simpl; rewrite Hb; set_solver|].
   apply sw_lt_fact, Hf.
 Qed.
 
 (** An acyclic static world has a strict model, constructively. *)
-Lemma dmodels_exists W : sworld_wf W → sacyc W → ∃ R, wstrict R ∧ wmodels R W.
-Proof. intros Hwf Hac. exists (wstrict_of W Hac). split; [done|by apply wstrict_of_models]. Qed.
+Lemma dmodels_exists W : sacyc W → ∃ R, wstrict R ∧ wmodels R W.
+Proof. intros Hac. exists (wstrict_of W Hac). split; [done|by apply wstrict_of_models]. Qed.
 
 (** ** Growing a ranked world by bases
 

@@ -101,7 +101,7 @@ Lemma hsat_mono W W' σ Γ : W ⊑ W' → hsat W σ Γ → hsat W' σ Γ.
 Proof. intros HW H1 C xs x y HC Hf. eapply w_lt_mono; [exact HW|]. by eapply H1. Qed.
 
 Section facts.
-  Context (W0 : sworld) (W : world) (Hwf : sworld_wf W0) (HW : wmodels W W0).
+  Context (W0 : sworld) (W : world) (HW : wmodels W W0).
 
   Lemma slt_sem σ Γ x y : hsat W σ Γ → slt W0 Γ x y → W ⊢ pt_inst σ x ≺ pt_inst σ y.
   Proof.
@@ -262,14 +262,14 @@ Qed.
 
 (** The lower bound of E-Pack at the witnesses follows from the bound
     under the binder ([ex_wf]) and the constraint at the witnesses. *)
-Lemma lbx_pack_sem W0 W σ Γ lb m C T xs : sworld_wf W0 → wmodels W W0 →
+Lemma lbx_pack_sem W0 W σ Γ lb m C T xs : wmodels W W0 →
   length xs = m → hsat W σ Γ → hold_at W0 Γ C xs → ex_wf W0 Γ lb m C T →
   lbx_ok W (lb_map (pt_inst σ) lb) (pinst_ty σ (ty_inst xs T)).
 Proof.
-  intros Hwf HW Hm Hs HC Hex.
+  intros HW Hm Hs HC Hex.
   assert (length (pt_inst σ <$> xs) = m) as Hm' by by rewrite length_fmap.
-  pose proof (hsat_open W σ Γ m C _ Hm' Hs (hold_sem W0 W Hwf HW σ Γ C xs Hs HC)) as Hs'.
-  pose proof (lbx_sem W0 W Hwf HW _ _ _ T Hs' Hex) as H.
+  pose proof (hsat_open W σ Γ m C _ Hm' Hs (hold_sem W0 W HW σ Γ C xs Hs HC)) as Hs'.
+  pose proof (lbx_sem W0 W HW _ _ _ T Hs' Hex) as H.
   rewrite lb_map_comp, (lb_map_ext _ (pt_inst σ)) in H
     by (intros x; exact (pt_unshift _ σ m (pclose_shift _ m σ Hm') x)).
   rewrite pinst_ty_inst, Hm, <-pclose_ty. exact H.
@@ -281,7 +281,7 @@ Qed.
     hold under σ. Sub-Ex reads the facts of the new constraint off the
     old one and Γ at the witnesses of the value. *)
 
-Lemma Vrel_tsub κ W0 Γ T T' : tsub W0 Γ T T' → sworld_wf W0 → ∀ σ n W Θ v,
+Lemma Vrel_tsub κ W0 Γ T T' : tsub W0 Γ T T' → ∀ σ n W Θ v,
   wmodels W W0 → hsat W σ Γ → Vrel κ n W Θ (pinst_ty σ T) v → Vrel κ n W Θ (pinst_ty σ T') v.
 Proof.
   induction 1 as [Γ
@@ -290,15 +290,15 @@ Proof.
     |Γ T1 U T1' U' _ IH1 _ IH2
     |Γ m kk C ub c U U' c' _ HU
     |Γ s s' x a a' mt Hss _
-    |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros Hwf σ n W Θ v HW Hs; simpl.
+    |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros σ n W Θ v HW Hs; simpl.
   - done.
   - rewrite !Vrel_lolli_iff. intros (e & -> & Hfe & Hlb & H). exists e. split_and!; [done|done|done|].
     intros W' j Θ' w F HW' Hj Hd Hub Hw.
     eapply Erel_ty_mono; [|apply H; [done..|]].
-    + intros m' W2 Θ2 v' HW2 _. apply IH2; [done| | ].
+    + intros m' W2 Θ2 v' HW2 _. apply IH2; [|].
       * apply (wmodels_mono W). { by eapply wext_trans. } done.
       * apply (hsat_mono W). { by eapply wext_trans. } done.
-    + apply IH1; [done|by apply (wmodels_mono W)|by apply (hsat_mono W)|done].
+    + apply IH1; [by apply (wmodels_mono W)|by apply (hsat_mono W)|done].
   - rewrite !Vrel_prod_iff. intros (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
     exists v1, v2, Θ1, Θ2. split_and!; eauto.
   - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
@@ -329,19 +329,19 @@ Proof.
         destruct (Hh Hhb o S x Ho) as (h & Hin & Hhy).
         apply elem_of_map in Hin as (h0 & -> & Hh0).
         eapply w_le_trans; [|exact Hhy]. rewrite <-Hu.
-        exact (sle_sem W0 W Hwf HW _ _ _ _ Hs' (Hle h0 Hh0)). }
+        exact (sle_sem W0 W HW _ _ _ _ Hs' (Hle h0 Hh0)). }
     exists xs. split_and!; [done| |].
-    + pose proof (hold_sem W0 W Hwf HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
+    + pose proof (hold_sem W0 W HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
       by rewrite (bcs_unshift _ σ m (pclose_shift xs m σ Hxs)), (pclose_ids xs m σ Hxs) in H2.
-    + rewrite <-!pclose_ty in H |- *. exact (IH Hwf (pclose xs m σ) n W Θ v HW Hs' H).
+    + rewrite <-!pclose_ty in H |- *. exact (IH (pclose xs m σ) n W Θ v HW Hs' H).
 Qed.
 
 Lemma later_conv_tsub κ W0 Γ σ W1 Θ Δ L F e T T' :
-  sworld_wf W0 → tsub W0 Γ (ty_df T) (ty_df T') → wmodels W1 W0 → hsat W1 σ Γ →
+  tsub W0 Γ (ty_df T) (ty_df T') → wmodels W1 W0 → hsat W1 σ Γ →
   sem_later κ W1 Θ Δ L F e (pinst_ty σ T) → sem_later κ W1 Θ Δ L F e (pinst_ty σ T').
 Proof.
-  intros Hwf Hsub HW Hs. apply later_conv. intros m W2 Θ2 v HW2. rewrite !ty_df_pinst.
-  apply (Vrel_tsub κ W0 Γ (ty_df T) (ty_df T')); [done|done|by apply (wmodels_mono W1)|by apply (hsat_mono W1)].
+  intros Hsub HW Hs. apply later_conv. intros m W2 Θ2 v HW2. rewrite !ty_df_pinst.
+  apply (Vrel_tsub κ W0 Γ (ty_df T) (ty_df T')); [done|by apply (wmodels_mono W1)|by apply (hsat_mono W1)].
 Qed.
 
 (** ** (gen-new) in a ranked world
@@ -365,10 +365,10 @@ Proof. destruct C as [env P]. unfold new_step, bcs_inst. simpl. by rewrite lengt
 Lemma cfact_inst σ C x y : cfact (bcs_inst σ C) x y ↔ cfact C x y.
 Proof. destruct C as [env P]. unfold cfact, bcs_inst. simpl. by rewrite length_fmap. Qed.
 
-Lemma gen_new_sem_of W0 W Γ σ C : sworld_wf W0 → wmodels W W0 → hsat W σ Γ →
+Lemma gen_new_sem_of W0 W Γ σ C : wmodels W W0 → hsat W σ Γ →
   gen_new W0 Γ C → gen_new_sem W (bcs_inst σ C).
 Proof.
-  intros Hwf HW Hs (Hwn & Hcc & Sr & Hne & Hex & Hst & Hen).
+  intros HW Hs (Hwn & Hcc & Sr & Hne & Hex & Hst & Hen).
   assert (∀ x y, cfact C x y → pn_vb (1 + length (bc_env C)) (pt_name x) ∧ pn_vb (1 + length (bc_env C)) (pt_name y))
     as Hsc by (intros x y [_ H]; exact H).
   split_and!.
@@ -397,10 +397,10 @@ Qed.
 Lemma cbridge_inst σ C z y : cbridge (bcs_inst σ C) z y ↔ cbridge C z y.
 Proof. unfold cbridge. by setoid_rewrite cfact_inst; rewrite new_step_inst. Qed.
 
-Lemma acyc_new_sem_of W0 W Γ σ C : sworld_wf W0 → wmodels W W0 → hsat W σ Γ →
+Lemma acyc_new_sem_of W0 W Γ σ C : wmodels W W0 → hsat W σ Γ →
   acyc_new W0 Γ C → acyc_new_sem W (bcs_inst σ C).
 Proof.
-  intros Hwf HW Hs [Hcyc Hbr]. split.
+  intros HW Hs [Hcyc Hbr]. split.
   - rewrite new_step_inst. done.
   - intros z y Hb. apply (proj1 (cbridge_inst σ C z y)) in Hb.
     assert (pn_vb (1 + length (bc_env C)) (pt_name z) ∧ pn_vb (1 + length (bc_env C)) (pt_name y)) as [Hsz Hsy].
@@ -424,12 +424,12 @@ Qed.
 Lemma wfit_em μ W : wfit μ W → wranked W → excluded_middle.
 Proof. intros [H|(_ & _ & EM)] Hr; [by destruct (wranked_strict W Hr H)|done]. Qed.
 
-Lemma new_sem_of N W0 W Γ σ C : sworld_wf W0 → wmodels W W0 → hsat W σ Γ → wfit N W →
+Lemma new_sem_of N W0 W Γ σ C : wmodels W W0 → hsat W σ Γ → wfit N W →
   new_ok N W0 Γ C → new_sem W (bcs_inst σ C).
 Proof.
-  intros Hwf HW Hs HK HC. split; [by eapply acyc_new_sem_of, new_ok_acyc|].
+  intros HW Hs HK HC. split; [by eapply acyc_new_sem_of, new_ok_acyc|].
   intros Hr. destruct HK as [HS|(_ & [k ->] & _)]; [by destruct (wranked_strict W Hr HS)|].
-  eapply gen_new_sem_of; [done|done|done|]. by apply (new_ok_gen (Some k)).
+  eapply gen_new_sem_of; [done|done|]. by apply (new_ok_gen (Some k)).
 Qed.
 
 (** ** Identity instances *)
@@ -556,11 +556,11 @@ Section fund.
     first [ assumption | apply rest_ok_unionb; assumption | apply rest_ok_unionb_b; assumption ].
 
   Theorem typed_sem W N Θ Γ Δ F e T c :
-    sworld_wf W → typed W N Θ Γ Δ F e T c →
+    typed W N Θ Γ Δ F e T c →
     ∀ L, G L e → ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
     sem_later κ W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) L (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T).
   Proof.
-    intros Hwf. induction 1 as
+    induction 1 as
       [Γ Δ F HΔ
       |Γ Δ F x T HΔ
       |Γ Δ F o S x a mt HΔ
@@ -596,7 +596,7 @@ Section fund.
       assert (tfacts Θ Δ (Lam e)) as Htf by (eapply (typed_tfacts W N _ _ _ F), e_abs; eassumption).
       apply later_abs.
       + by apply tfacts_pinst.
-      + destruct (lbu_sem W W1 Hwf HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
+      + destruct (lbu_sem W W1 HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
         split; [by rewrite lenv_bot_pinst|]. heads_p. rewrite <-set_map_union_L. exact Hlb'.
       + intros W2 F' HW2 Hub'.
         destruct (rest_abs W2 σ ub F' Hub') as [Hr' Hden].
@@ -608,7 +608,7 @@ Section fund.
     - (* E-App *)
       destruct (HGapp _ _ _ Hgl) as (L' & Hk & Hg1 & Hg2).
       eapply later_app; [exact Hk|by apply tsplit_pinst|by apply lenv_split_pinst
-                        |exact (ubu_sem W W1 Hwf HW σ ρ Γ ub F Hs Hr Hub)| |].
+                        |exact (ubu_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)| |].
       + intros B'. eapply sem_later_future; [|apply (IH1 L Hg1 W1 σ (ρ ∪ (if lenv_bot Δ2 then B' else ∅)) HW HK Hs ltac:(rest_tac))].
         heads_p. fut.
       + intros B'. eapply sem_later_future; [|eapply sem_later_ctx; [exact (thage_erase _ _ _ _ Hta)
@@ -684,35 +684,35 @@ Section fund.
     - (* E-Force *)
       subst m. rewrite pinst_sinst, pinst_ty_inst.
       eapply (later_force κ _ _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)|
+        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
          |exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
       assert (pt_inst σ <$> (pt_inst (plist xs) <$> ub) =
               pt_inst (plist (pt_inst σ <$> xs)) <$> (pt_inst (pup (length xs) σ) <$> ub)) as <-.
       { destruct ub; simpl; [|done]. f_equal. apply pt_inst_plist_inst. }
-      exact (ub_sem W W1 Hwf HW σ ρ Γ _ F Hs Hr Hub).
+      exact (ub_sem W W1 HW σ ρ Γ _ F Hs Hr Hub).
     - (* E-Send *)
       rewrite pt_inst_shift.
       eapply (later_send κ _ _ _ _ _ _ _ S0 (pt_inst σ x) m T S aS _ _ Hu).
       + rewrite <-(pinst_payload_at σ) by done. by rewrite hbot_pinst.
       + intros y. rewrite <-(pinst_payload_at σ), heads_pinst by done.
         intros (y0 & -> & Hy)%elem_of_map. by eapply slt_sem, Hh.
-      + exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub).
+      + exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub).
       + rewrite <-(pinst_payload_at σ) by done.
         eapply (later_conv_tsub κ W Γ σ _ _ _ _ _ _ (TProd Tp (TSess S0 x aS mS)) (TProd (payload_at m T x) (TSess S0 x aS mS)));
-          [exact Hwf| |exact HW|exact Hs|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
+          [|exact HW|exact Hs|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
         cbn [ty_df]. apply sub_prod; [|apply tsub_refl].
         rewrite <-(tage_df_eq _ _ _ Hag). exact (tsub_df _ _ _ _ Hsub).
     - (* E-Recv *)
       rewrite pinst_payload_at, pt_inst_shift by done.
-      eapply later_recv; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply later_recv; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Close *)
-      eapply later_close; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply later_close; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Select *)
       rewrite pt_inst_sel.
-      eapply later_select; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply later_select; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Branch *)
       rewrite !pt_inst_bra.
-      eapply later_branch; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|].
+      eapply later_branch; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|].
       exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac)).
     - (* E-Link *)
       pose proof (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.
@@ -726,11 +726,11 @@ Section fund.
     - (* E-New at a field *)
       rewrite pt_inst_dual. apply later_new_fld. by apply lenv_unl_pinst.
     - (* E-Sub *)
-      eapply (later_conv_tsub κ W Γ σ _ _ _ _ _ _ T T'); [exact Hwf|exact (tsub_df _ _ _ _ Hsub)|exact HW|exact Hs|by apply IH].
+      eapply (later_conv_tsub κ W Γ σ _ _ _ _ _ _ T T'); [exact (tsub_df _ _ _ _ Hsub)|exact HW|exact Hs|by apply IH].
     - (* E-Pack *)
       subst m. eapply (later_pack κ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)| |].
-      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs Hwf HW eq_refl Hs HC Hexw).
+        [by rewrite length_fmap|exact (hold_sem W W1 HW σ Γ C xs Hs HC)| |].
+      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs HW eq_refl Hs HC Hexw).
       + rewrite <-pinst_ty_inst. by apply IH.
     - (* E-Open *)
       intros n W' Θ' γ HW' Hd HG.
@@ -758,12 +758,12 @@ End fund.
 Definition nomarks (L : nat → bool) (_ : expr) : Prop := ∀ x, L x = false.
 
 Lemma typed_sem_nm κ W N Θ Γ Δ F e T c :
-  sworld_wf W → typed W N Θ Γ Δ F e T c →
+  typed W N Θ Γ Δ F e T c →
   ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
   sem_typed_at κ W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T).
 Proof.
-  intros Hwf Ht W1 σ ρ HW HK Hs Hr. apply sem_later_empty.
-  refine (typed_sem κ nomarks _ _ _ _ _ _ _ _ _ _ W N Θ Γ Δ F e T c Hwf Ht ∅ _ W1 σ ρ HW HK Hs Hr);
+  intros Ht W1 σ ρ HW HK Hs Hr. apply sem_later_empty.
+  refine (typed_sem κ nomarks _ _ _ _ _ _ _ _ _ _ W N Θ Γ Δ F e T c Ht ∅ _ W1 σ ρ HW HK Hs Hr);
     [..|done]; unfold nomarks.
   - intros L y H. apply H.
   - intros L b H [|x]; [done|apply H].
@@ -783,14 +783,14 @@ Proof.
 Qed.
 
 Lemma typed_sem_df W N Θ Γ Δ F e T c :
-  sworld_wf W → typed W N Θ Γ Δ F e T c →
+  typed W N Θ Γ Δ F e T c →
   ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
   sem_typed_at κ_DF W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T).
 Proof. apply typed_sem_nm. Qed.
 
 (** The live instance: no guard, a force costs one unit. *)
 Lemma typed_sem_live W N Θ Γ Δ F e T c :
-  sworld_wf W → typed W N Θ Γ Δ F e T c →
+  typed W N Θ Γ Δ F e T c →
   ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
   sem_typed_at κ_L W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T).
 Proof. apply typed_sem_nm. Qed.
@@ -803,10 +803,10 @@ Proof. apply typed_sem_nm. Qed.
     ([live_fundamental_ranked]), which the lock-free threads use. *)
 
 Theorem fundamental W R Θ Δ F t T :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊨^F _ R t : T.
+  Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊨^F _ R t : T.
 Proof.
-  intros HW Ht HR HS ρ Hr.
-  pose proof (typed_sem_df W None _ hc_empty _ F t _ _ HW Ht R pvar ρ HR (or_introl HS) (hsat_empty _ _)
+  intros Ht HR HS ρ Hr.
+  pose proof (typed_sem_df W None _ hc_empty _ F t _ _ Ht R pvar ρ HR (or_introl HS) (hsat_empty _ _)
                 ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   apply sem_later_empty, sem_later_undf, sem_later_empty, H.
@@ -814,25 +814,25 @@ Qed.
 
 (** The merged judgment at any refill, through its DF erasure. *)
 Theorem fundamental_typed W R N Θ Δ F t T c :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _{W,N} t : T ▷ c → wmodels R W → wstrict R →
+  Θ ; hc_empty ; Δ ⊢^F _{W,N} t : T ▷ c → wmodels R W → wstrict R →
   tenv_df Θ ; lenv_df Δ ⊨^F _ R t : ty_df T.
-Proof. intros HW Ht HR HS. apply (fundamental W); [done| |done|done]. exact (typed_dftyped _ _ _ _ _ _ _ _ _ Ht). Qed.
+Proof. intros Ht HR HS. apply (fundamental W); [|done|done]. exact (typed_dftyped _ _ _ _ _ _ _ _ _ Ht). Qed.
 
 Theorem live_fundamental W R Θ Δ F t T :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊫^F _ R t : T.
+  Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊫^F _ R t : T.
 Proof.
-  intros HW Ht HR HS ρ Hr.
-  pose proof (typed_sem_live W None _ hc_empty _ F t _ _ HW Ht R pvar ρ HR (or_introl HS)
+  intros Ht HR HS ρ Hr.
+  pose proof (typed_sem_live W None _ hc_empty _ F t _ _ Ht R pvar ρ HR (or_introl HS)
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   apply sem_later_empty, sem_later_undf, sem_later_empty, H.
 Qed.
 
 Theorem live_fundamental_typed W R N Θ Δ F t T c :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _{W,N} t : T ▷ c → wmodels R W → wstrict R →
+  Θ ; hc_empty ; Δ ⊢^F _{W,N} t : T ▷ c → wmodels R W → wstrict R →
   tenv_df Θ ; lenv_df Δ ⊫^F _ R t : ty_df T.
 Proof.
-  intros HW Ht HR HS. apply (live_fundamental W); [done| |done|done].
+  intros Ht HR HS. apply (live_fundamental W); [|done|done].
   exact (typed_dftyped _ _ _ _ _ _ _ _ _ Ht).
 Qed.
 
@@ -855,13 +855,13 @@ Qed.
     at any world. At a ranked world its creations take (gen-new) and
     excluded middle. The lock-free threads use this theorem. *)
 Theorem live_fundamental_ranked (EM : excluded_middle) W R Θ Δ F t T c :
-  sworld_wf W → Θ ; hc_empty ; Δ ⊢^F _{W,Some tt} t : T ▷ c → wmodels R W →
+  Θ ; hc_empty ; Δ ⊢^F _{W,Some tt} t : T ▷ c → wmodels R W →
   tenv_df Θ ; lenv_df Δ ⊫^F _ R t : ty_df T.
 Proof.
-  intros HW Ht HR ρ Hr.
+  intros Ht HR ρ Hr.
   assert (wfit (Some tt) R) as HK.
   { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
-  pose proof (typed_sem_live W (Some tt) _ hc_empty _ F t _ _ HW Ht R pvar ρ HR HK
+  pose proof (typed_sem_live W (Some tt) _ hc_empty _ F t _ _ Ht R pvar ρ HR HK
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   apply sem_later_empty, sem_later_df, sem_later_empty, H.

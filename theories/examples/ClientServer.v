@@ -54,7 +54,7 @@ Proof.
 Qed.
 #[global] Hint Resolve cs_wf_new : wfnew.
 
-Lemma W_cs_wf : sworld_wf W_cs ∧ swf W_cs.
+Lemma W_cs_wf : swf W_cs.
 Proof. apply sw_empty_ok. Qed.
 
 
@@ -308,4 +308,4 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ cs_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem cs_deadlock_free : deadlock_free (∅, {[+ cs_main +]}).
-Proof. exact (soundness_source W_cs cs_main TUnit (proj1 W_cs_wf) (swf_sacyc _ (proj2 W_cs_wf)) ltac:(constructor) cs_dftyped). Qed.
+Proof. exact (soundness_source W_cs cs_main TUnit (swf_sacyc _ W_cs_wf) ltac:(constructor) cs_dftyped). Qed.

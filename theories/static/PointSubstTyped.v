@@ -175,7 +175,8 @@ Proof.
 Qed.
 
 Section order.
-  Context (W : sworld) (Hfc : facts_const W).
+  Context (W : sworld).
+  Local Notation Hfc := (facts_const_all W).
 
   Lemma slt_hinst σ Γ Γ' x y : hinst W σ Γ Γ' → slt W Γ x y → slt W Γ' (pt_inst σ x) (pt_inst σ y).
   Proof. intros Hh H. by eapply slt_inst. Qed.
@@ -222,7 +223,7 @@ Section order.
   Lemma slt_open_shift m C Γ x y : slt W Γ x y →
     slt W (hc_open m C Γ) (pt_inst (pshift m) x) (pt_inst (pshift m) y).
   Proof.
-    intros H. eapply slt_inst; [done|exact H|]. intros u v (C0 & ys & Hin & Hat).
+    intros H. eapply slt_inst; [exact H|]. intros u v (C0 & ys & Hin & Hat).
     apply fl_h. exists (bcs_inst (pshift m) C0), (pt_inst (pshift m) <$> ys). split.
     - simpl. apply elem_of_app. left. apply list_elem_of_fmap. by exists (C0, ys).
     - apply bcs_at_inst. by exists (FLt u v).
@@ -258,19 +259,18 @@ End order.
 
 (** ** Subtyping, aging and creation under an instantiation *)
 
-Lemma lb_lower_hinst W σ Γ Γ' n C lb lb' T : facts_const W →
-  hinst W (pup n σ) (hc_open n C Γ) (hc_open n (bcs_inst σ C) Γ') →
+Lemma lb_lower_hinst W σ Γ Γ' n C lb lb' T : hinst W (pup n σ) (hc_open n C Γ) (hc_open n (bcs_inst σ C) Γ') →
   lb_lower W Γ n C lb lb' T →
   lb_lower W Γ' n (bcs_inst σ C) (lb_map (pt_inst σ) lb) (lb_map (pt_inst σ) lb') (pinst_ty (pup n σ) T).
 Proof.
-  intros Hfc Hh [->|H]; [by left|right].
+  pose proof (facts_const_all W) as Hfc. intros Hh [->|H]; [by left|right].
   rewrite <-pup_shift_lb, heads_pinst, hbot_pinst. by eapply lbx_below_h_hinst.
 Qed.
 
-Lemma tsub_hinst W Γ T U : facts_const W → tsub W Γ T U →
+Lemma tsub_hinst W Γ T U : tsub W Γ T U →
   ∀ σ Γ', hinst W σ Γ Γ' → tsub W Γ' (pinst_ty σ T) (pinst_ty σ U).
 Proof.
-  intros Hfc. induction 1 as [Γ|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2
+  pose proof (facts_const_all W) as Hfc. induction 1 as [Γ|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2
     |Γ T1 U T1' U' _ IH1 _ IH2|Γ T1 U T1' U' _ IH1 _ IH2|Γ n k C ub c U U' c' Hc HU
     |Γ s s' x a a' mt Hs Ha|Γ lb lb' n C C' T T' HC Hlb _ IH]; intros σ Γ' Hh; simpl.
   - apply sub_unit.
@@ -282,7 +282,7 @@ Proof.
     + destruct HU as [->|(Heq & H1 & H2)]; [by left|right].
       split_and!; [by apply teq_pinst|by rewrite tcontr_pinst|by rewrite tcontr_pinst].
   - by apply sub_sess.
-  - pose proof (hinst_open W Hfc σ Γ Γ' n C Hh) as Ho. apply sub_ex.
+  - pose proof (hinst_open W σ Γ Γ' n C Hh) as Ho. apply sub_ex.
     + rewrite <-pup_shift_bcs, <-(pup_ids n σ). by eapply hold_at_hinst.
     + by eapply lb_lower_hinst.
     + by apply IH.
@@ -336,10 +336,10 @@ Proof.
   rewrite !lookup_app_r by (rewrite length_ids; lia). rewrite length_ids, list_lookup_fmap, He. done.
 Qed.
 
-Lemma cons_open_hinst W σ Γ Γ' m C : facts_const W → hinst W σ Γ Γ' →
+Lemma cons_open_hinst W σ Γ Γ' m C : hinst W σ Γ Γ' →
   cons_open W Γ m C → cons_open W Γ' m (bcs_inst σ C).
 Proof.
-  intros Hfc Hh Hc z y Hb.
+  pose proof (facts_const_all W) as Hfc. intros Hh Hc z y Hb.
   assert (bridge_at m C z y) as Hb'.
   { unfold bridge_at, cfact_at, tree_step, cfact_at in *. simpl in Hb. rewrite length_fmap in Hb. exact Hb. }
   assert (pn_vb (m + length (bc_env C)) (pt_name z) ∧ pn_vb (m + length (bc_env C)) (pt_name y)) as [Hsz Hsy].
@@ -364,10 +364,10 @@ Proof. destruct C as [env P]. unfold new_step, bcs_inst. simpl. by rewrite lengt
 Local Lemma cfact_inst' σ C x y : cfact (bcs_inst σ C) x y ↔ cfact C x y.
 Proof. destruct C as [env P]. unfold cfact, bcs_inst. simpl. by rewrite length_fmap. Qed.
 
-Lemma new_ok_hinst N W σ Γ Γ' C : facts_const W → hinst W σ Γ Γ' →
+Lemma new_ok_hinst N W σ Γ Γ' C : hinst W σ Γ Γ' →
   new_ok N W Γ C → new_ok N W Γ' (bcs_inst σ C).
 Proof.
-  intros Hfc Hh [[Hcyc Hbr] Hrk]. split; [split|].
+  pose proof (facts_const_all W) as Hfc. intros Hh [[Hcyc Hbr] Hrk]. split; [split|].
   - unfold tree_acyclic. by rewrite new_step_inst'.
   - by eapply cons_open_hinst.
   - intros HN. destruct (Hrk HN) as (Hwf & Sr & Hne & Hex & Hst & Hen).
@@ -401,11 +401,10 @@ Local Ltac fut_p H :=
   rewrite ?sf_pinst_unionb, ?set_map_union_L, <-?tenv_heads_pinst, <-?lenv_heads_pinst,
     <-?heads_pinst, <-?lb_heads_pinst in H.
 
-Theorem typed_pinst W N Θ Γ Δ F e T c : facts_const W →
-  typed W N Θ Γ Δ F e T c → ∀ σ Γ', hinst W σ Γ Γ' →
+Theorem typed_pinst W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c → ∀ σ Γ', hinst W σ Γ Γ' →
   typed W N (tenv_pinst σ Θ) Γ' (lenv_pinst σ Δ) (sf_pinst σ F) e (pinst_ty σ T) c.
 Proof.
-  intros Hfc. induction 1 as
+  pose proof (facts_const_all W) as Hfc. induction 1 as
     [Γ Δ F HΔ
     |Γ Δ F x T HΔ
     |Γ Δ F o S x a mt HΔ Hamt
@@ -437,11 +436,11 @@ Proof.
     pose proof (IH σ Γ' Hh) as Hb'. rewrite sf_pinst_abs_fut in Hb'. cbn [lenv_pinst fmap list_fmap option_fmap option_map] in Hb'.
     eapply e_abs; [|by apply thage_pinst|by apply lage_pinst|by rewrite tcontr_pinst|exact Hb'].
     rewrite tenv_heads_pinst, lenv_heads_pinst, lenv_bot_pinst, <-set_map_union_L.
-    eapply lbx_below_h_hinst; [done|exact Hh|exact Hlb].
+    eapply lbx_below_h_hinst; [exact Hh|exact Hlb].
   - (* E-App *)
     pose proof (IH1 σ Γ' Hh) as K1. pose proof (IH2 σ Γ' Hh) as K2. fut_p K1. fut_p K2.
     rewrite <-(lenv_bot_pinst σ Δ2) in K1. rewrite <-(lb_bot_map (pt_inst σ) lb) in K2.
-    eapply e_app; [by apply tsplit_pinst|by apply lenv_split_pinst|eapply ub_below_u_hinst; [done|exact Hh|exact Hub]
+    eapply e_app; [by apply tsplit_pinst|by apply lenv_split_pinst|eapply ub_below_u_hinst; [exact Hh|exact Hub]
       |exact K1|by apply thage_pinst|by apply lage_pinst|exact K2|done].
   - (* E-Pair *)
     pose proof (IH1 σ Γ' Hh) as K1. pose proof (IH2 σ Γ' Hh) as K2. fut_p K1. fut_p K2.
@@ -468,7 +467,7 @@ Proof.
       |by apply lage_pinst|exact K1|exact K2].
   - (* E-Box *)
     rewrite tenv_pinst_empty. apply e_box; [by apply lenv_unl_pinst|by rewrite tcontr_pinst|].
-    intros ss Hl Hs. pose proof (IH ss Hl Hs (pup m σ) _ (hinst_open W Hfc σ Γ Γ' m C Hh)) as K.
+    intros ss Hl Hs. pose proof (IH ss Hl Hs (pup m σ) _ (hinst_open W σ Γ Γ' m C Hh)) as K.
     rewrite tenv_pinst_empty, pup_shift_lenv, pinst_sinst in K.
     replace (sf_pinst (pup m σ) (∅, Some (rest_of ub))) with
       ((∅, Some (rest_of (pt_inst (pup m σ) <$> ub))) : sfuture) in K
@@ -477,30 +476,30 @@ Proof.
   - (* E-Force *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. subst m.
     rewrite pinst_sinst, pinst_ty_inst.
-    eapply e_force; [by rewrite length_fmap|eapply hold_at_hinst; [done|exact Hh|exact HC]|done|done| |exact K].
-    rewrite <-option_fmap_compose. apply (ub_below_s_hinst W Hfc σ Γ Γ') in Hub; [|done].
+    eapply e_force; [by rewrite length_fmap|eapply hold_at_hinst; [exact Hh|exact HC]|done|done| |exact K].
+    rewrite <-option_fmap_compose. apply (ub_below_s_hinst W σ Γ Γ') in Hub; [|done].
     rewrite <-option_fmap_compose in Hub. erewrite option_fmap_ext; [exact Hub|].
     intros u. simpl. symmetry. apply pt_inst_plist_inst.
   - (* E-Send *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite pt_inst_shift.
-    eapply e_send; [exact Hu|exact Hsc|split|by apply (ub_below_s_hinst W Hfc σ Γ Γ' (Some x))
+    eapply e_send; [exact Hu|exact Hsc|split|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))
       |exact K|by apply tage_pinst|].
     + rewrite hbot_payload_at in Hbot. by rewrite hbot_payload_at.
     + intros y Hy. rewrite <-pinst_payload_at, heads_pinst in Hy by done.
       apply elem_of_map in Hy as (y0 & -> & Hy0). by eapply slt_hinst, Hhd.
-    + rewrite <-pinst_payload_at by done. eapply tsub_hinst; [done|exact Hsub|exact Hh].
+    + rewrite <-pinst_payload_at by done. eapply tsub_hinst; [exact Hsub|exact Hh].
   - (* E-Recv *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite pt_inst_shift, pinst_payload_at by done.
-    eapply e_recv; [exact Hu|exact Hsc|by apply (ub_below_s_hinst W Hfc σ Γ Γ' (Some x))|exact K].
+    eapply e_recv; [exact Hu|exact Hsc|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))|exact K].
   - (* E-Close *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K.
-    eapply e_close; [exact Hu|by apply (ub_below_s_hinst W Hfc σ Γ Γ' (Some x))|exact K].
+    eapply e_close; [exact Hu|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))|exact K].
   - (* E-Select *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite pt_inst_sel.
-    eapply e_select; [exact Hu|by apply (ub_below_s_hinst W Hfc σ Γ Γ' (Some x))|exact K].
+    eapply e_select; [exact Hu|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))|exact K].
   - (* E-Branch *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite !pt_inst_bra.
-    eapply e_branch; [exact Hu|by apply (ub_below_s_hinst W Hfc σ Γ Γ' (Some x))|exact K].
+    eapply e_branch; [exact Hu|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))|exact K].
   - (* E-Link *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite pt_inst_dual in K.
     eapply e_link; [exact K|done|done].
@@ -508,47 +507,46 @@ Proof.
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. by eapply e_spawn.
   - (* E-New *)
     rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_pup1_0.
-    apply e_new; [by apply lenv_unl_pinst|eapply new_ok_hinst; [done|exact Hh|exact HC]|done|done|done|done].
+    apply e_new; [by apply lenv_unl_pinst|eapply new_ok_hinst; [exact Hh|exact HC]|done|done|done|done].
   - (* E-New-Field *)
     rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_field.
     apply e_new_fld; [by apply lenv_unl_pinst|done|done|done|done].
   - (* E-Sub *)
-    eapply e_sub; [exact (IH σ Γ' Hh)|eapply tsub_hinst; [done|exact Hsub|exact Hh]|done|by rewrite !tcontr_pinst].
+    eapply e_sub; [exact (IH σ Γ' Hh)|eapply tsub_hinst; [exact Hsub|exact Hh]|done|by rewrite !tcontr_pinst].
   - (* E-Pack *)
     pose proof (IH σ Γ' Hh) as K. subst m. rewrite pinst_ty_inst in K.
-    eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|eapply hold_at_hinst; [done|exact Hh|exact HC]
+    eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|eapply hold_at_hinst; [exact Hh|exact HC]
       | |exact K].
     unfold ex_wf. rewrite <-pup_shift_lb, heads_pinst, hbot_pinst.
-      eapply lbx_below_h_hinst; [done|by apply hinst_open|exact Hwf].
+      eapply lbx_below_h_hinst; [by apply hinst_open|exact Hwf].
   - (* E-Open *)
-    pose proof (IH (pup m σ) _ (hinst_open W Hfc σ Γ Γ' m C Hh)) as K.
+    pose proof (IH (pup m σ) _ (hinst_open W σ Γ Γ' m C Hh)) as K.
     rewrite pup_shift_tenv, lenv_pinst_insert, pup_shift_lenv, pup_shift_sf, pup_shift_ty in K.
     eapply e_open; [rewrite lenv_pinst_lookup, Hi; done|by rewrite unlimited_pinst_iff
-      |eapply cons_open_hinst; [done|exact Hh|exact Hcons]|exact K].
+      |eapply cons_open_hinst; [exact Hh|exact Hcons]|exact K].
 Qed.
 
 (** ** Closing an opening
 
     A derivation under [hc_open m C Γ] over shifted contexts gives one
     over Γ at any instance xs at which C holds. *)
-Corollary typed_open_inst W N Θ Γ Δ F e T c m C xs : facts_const W →
-  length xs = m → hold_at W Γ C xs →
+Corollary typed_open_inst W N Θ Γ Δ F e T c m C xs : length xs = m → hold_at W Γ C xs →
   typed W N (tenv_pinst (pshift m) Θ) (hc_open m C Γ) Δ (sf_pinst (pshift m) F) e (pinst_ty (pshift m) T) c →
   typed W N Θ Γ (lenv_pinst (plist xs) Δ) F e T c.
 Proof.
-  intros Hfc Hl HC H. pose proof (typed_pinst W N _ _ _ _ _ _ _ Hfc H (plist xs) Γ (hinst_close W Γ m C xs Hl HC)) as K.
+  pose proof (facts_const_all W) as Hfc. intros Hl HC H. pose proof (typed_pinst W N _ _ _ _ _ _ _ H (plist xs) Γ (hinst_close W Γ m C xs Hl HC)) as K.
   by rewrite pshift_back_tenv, pshift_back_sf, pshift_back_ty in K.
 Qed.
 
 (** A constraint that holds under an opening of C holds at every
     instance of C. *)
-Lemma hold_close W Γ m C C' xs : facts_const W → length xs = m → hold_at W Γ C xs →
+Lemma hold_close W Γ m C C' xs : length xs = m → hold_at W Γ C xs →
   hold_at W (hc_open m C Γ) (bcs_inst (pshift m) C') (ids m) → hold_at W Γ C' xs.
 Proof.
-  intros Hfc Hl HC H. pose proof (hold_at_hinst W Hfc _ _ _ _ _ (hinst_close W Γ m C xs Hl HC) H) as K.
+  pose proof (facts_const_all W) as Hfc. intros Hl HC H. pose proof (hold_at_hinst W _ _ _ _ _ (hinst_close W Γ m C xs Hl HC) H) as K.
   by rewrite bcs_close, ids_close in K.
 Qed.
 
-Lemma tsub_close W Γ m C xs T U : facts_const W → length xs = m → hold_at W Γ C xs →
+Lemma tsub_close W Γ m C xs T U : length xs = m → hold_at W Γ C xs →
   tsub W (hc_open m C Γ) T U → tsub W Γ (ty_inst xs T) (ty_inst xs U).
-Proof. intros Hfc Hl HC H. exact (tsub_hinst W _ _ _ Hfc H (plist xs) Γ (hinst_close W Γ m C xs Hl HC)). Qed.
+Proof. pose proof (facts_const_all W) as Hfc. intros Hl HC H. exact (tsub_hinst W _ _ _ H (plist xs) Γ (hinst_close W Γ m C xs Hl HC)). Qed.

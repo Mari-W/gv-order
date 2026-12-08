@@ -184,7 +184,7 @@ Qed.
 
 Theorem ms_deadlock_free : deadlock_free (∅, {[+ ms_main +]}).
 Proof.
-  apply (soundness_source sw_empty ms_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty ms_main TUnit); [apply sw_empty_acyc|constructor|].
   exact ms_dftyped.
 Qed.
 

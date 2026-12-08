@@ -268,10 +268,10 @@ Notation "Θ ; Γ ; Δ ⊢^ F '_' W t : T" := (dftyped W Θ Γ Δ F t T)
    format "Θ  ;  Γ  ;  Δ  ⊢^ F  '_'  W  t  :  T").
 
 (** The mode premise of a join reduces to the shared constants. *)
-Lemma wok_join_iff N W1 W2 : sworld_wf W1 → sworld_wf W2 →
+Lemma wok_join_iff N W1 W2 :
   wok N (W1 ⊔ W2) ↔ wok N W1 ∧ wok N W2 ∧
     wok N (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)).
-Proof. intros H1 H2. destruct N; [apply wf_join_iff|apply acyc_join_iff]; done. Qed.
+Proof. destruct N; [apply wf_join_iff|apply acyc_join_iff]; done. Qed.
 
 Lemma chans_of_union (Σ1 Σ2 : senv) : chans_of (Σ1 ∪ Σ2) = chans_of Σ1 ∪ chans_of Σ2.
 Proof. unfold chans_of. by rewrite dom_union_L, set_map_union_L. Qed.
@@ -311,7 +311,7 @@ Inductive ptyped (μ : mode) (η : iann) : sworld → senv → proc → ty → P
          ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
       (∀ o, o ∈ dom Σ → tfin μ (η o).2) →
       typed W μ (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-      sworld_wf W ∧ wok μ W →
+      wok μ W →
       ptyped μ η W Σ (C0, {[+ t +]}) T
   | p_connect W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
       ptyped μ η W1 (Σ1 ∪ ΣC) (C1, E1) T →
@@ -332,7 +332,7 @@ Lemma p_term_half N W Σ ΘB C0 t T c :
   (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin (fmode N) m ∧ tfin (fmode N) m' ∧ scontr S ∧
      ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
   typed W (fmode N) (tenv_of (fhalf N) N Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-  sworld_wf W ∧ wok (fmode N) W →
+  wok (fmode N) W →
   ptyped (fmode N) (khalf N) W Σ (C0, {[+ t +]}) T.
 Proof.
   intros. apply (p_term (fmode N) (khalf N) W Σ ΘB C0 t T c); try done.
@@ -358,10 +358,10 @@ Notation "Σ ⊢_ W p : T" := (ptyped None (khalf None) W Σ p T)
 
 (** Every derivation sits over a well-formed world, acyclic at N = ∞
     and well-founded at a finite N. *)
-Lemma ptyped_wf N η W Σ p T : ptyped N η W Σ p T → sworld_wf W ∧ wok N W.
+Lemma ptyped_wf N η W Σ p T : ptyped N η W Σ p T → wok N W.
 Proof.
-  induction 1 as [W Σ ΘB C0 t T c _ _ _ _ _ _ _ _ HW|W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T _ [Hw1 _] _ [Hw2 _] _ _ _ _ _ _ _ HS];
-    [exact HW|split; [by apply swjoin_wf|exact HS]].
+  induction 1 as [W Σ ΘB C0 t T c _ _ _ _ _ _ _ _ HW|W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T _ _ _ _ _ _ _ _ _ _ _ HS];
+    [exact HW|exact HS].
 Qed.
 
 Lemma ptyped_tfree N η W Σ p T : ptyped N η W Σ p T → tfree T.

@@ -27,11 +27,11 @@ Section mfund.
     first [ assumption | apply rest_ok_unionb; assumption | apply rest_ok_unionb_b; assumption ].
 
   Theorem typed_msem W N Θ Γ Δ F e T c :
-    sworld_wf W → typed W N Θ Γ Δ F e T c →
+    typed W N Θ Γ Δ F e T c →
     ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
     msem κ N W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T) c.
   Proof.
-    intros Hwf. induction 1 as
+    induction 1 as
       [Γ Δ F HΔ
       |Γ Δ F x T HΔ
       |Γ Δ F o S x a mt HΔ
@@ -67,7 +67,7 @@ Section mfund.
       assert (tfacts Θ Δ (Lam e)) as Htf by (eapply (typed_tfacts W N _ _ _ F), e_abs; eassumption).
       apply (msem_abs κ N _ _ (tenv_pinst σ Θh) _ (lenv_pinst σ Δh)).
       + by apply tfacts_pinst.
-      + destruct (lbu_sem W W1 Hwf HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
+      + destruct (lbu_sem W W1 HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
         split; [by rewrite lenv_bot_pinst|]. heads_p. rewrite <-set_map_union_L. exact Hlb'.
       + by apply thage_pinst.
       + by apply lage_pinst.
@@ -77,7 +77,7 @@ Section mfund.
         rewrite Hden in Hb'. exact Hb'.
     - (* E-App *)
       eapply msem_app; [by apply tsplit_pinst|by apply lenv_split_pinst
-                        |exact (ubu_sem W W1 Hwf HW σ ρ Γ ub F Hs Hr Hub)
+                        |exact (ubu_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)
                         |by apply thage_pinst|by apply lage_pinst|exact Hc| |].
       + intros B'. eapply msem_future; [|apply (IH1 W1 σ (ρ ∪ (if lenv_bot Δ2 then B' else ∅)) HW HK Hs ltac:(rest_tac))].
         heads_p. fut.
@@ -129,35 +129,35 @@ Section mfund.
     - (* E-Force *)
       subst m. rewrite pinst_sinst, pinst_ty_inst.
       eapply (msem_force κ N _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact Hsi|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)|
+        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact Hsi|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
          |exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
       assert (pt_inst σ <$> (pt_inst (plist xs) <$> ub) =
               pt_inst (plist (pt_inst σ <$> xs)) <$> (pt_inst (pup (length xs) σ) <$> ub)) as <-.
       { destruct ub; simpl; [|done]. f_equal. apply pt_inst_plist_inst. }
-      exact (ub_sem W W1 Hwf HW σ ρ Γ _ F Hs Hr Hub).
+      exact (ub_sem W W1 HW σ ρ Γ _ F Hs Hr Hub).
     - (* E-Send *)
       rewrite pt_inst_shift.
       eapply (msem_send κ N _ _ _ _ _ S0 (pt_inst σ x) m T S aS _ (pinst_ty σ Tp) (pinst_ty σ Tp') _ Hu).
       + rewrite <-(pinst_payload_at σ) by done. by rewrite hbot_pinst.
       + intros y. rewrite <-(pinst_payload_at σ), heads_pinst by done.
         intros (y0 & -> & Hy)%elem_of_map. by eapply slt_sem, Hh.
-      + exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub).
+      + exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub).
       + by apply tage_pinst.
       + intros j W' Ψ' w HW' Hw. rewrite <-(pinst_payload_at σ) by done.
-        eapply (Vm_tsub κ N W Γ Tp' (payload_at m T x)); [exact Hsub|exact Hwf| |exact (hsat_mono _ _ _ _ HW' Hs)|exact Hw].
+        eapply (Vm_tsub κ N W Γ Tp' (payload_at m T x)); [exact Hsub| |exact (hsat_mono _ _ _ _ HW' Hs)|exact Hw].
         exact (wmodels_mono _ _ _ HW' HW).
       + exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac)).
     - (* E-Recv *)
       rewrite pinst_payload_at, pt_inst_shift by done.
-      eapply msem_recv; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply msem_recv; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Close *)
-      eapply msem_close; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply msem_close; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Select *)
       rewrite pt_inst_sel.
-      eapply msem_select; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
+      eapply msem_select; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Branch *)
       rewrite !pt_inst_bra.
-      eapply msem_branch; [exact Hu|exact (ub_sem W W1 Hwf HW σ ρ Γ (Some x) F Hs Hr Hub)|].
+      eapply msem_branch; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|].
       exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac)).
     - (* E-Link *)
       pose proof (IH W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.
@@ -174,12 +174,12 @@ Section mfund.
     - (* E-Sub *)
       eapply msem_conv; [|exact Hc|by apply IH].
       intros m W2 Ψ v HW2 Hv.
-      eapply (Vm_tsub κ N W Γ T T'); [exact Hsub|exact Hwf| |exact (hsat_mono _ _ _ _ HW2 Hs)|exact Hv].
+      eapply (Vm_tsub κ N W Γ T T'); [exact Hsub| |exact (hsat_mono _ _ _ _ HW2 Hs)|exact Hv].
       exact (wmodels_mono _ _ _ HW2 HW).
     - (* E-Pack *)
       subst m. eapply (msem_pack κ N _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)| |].
-      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs Hwf HW eq_refl Hs HC Hexw).
+        [by rewrite length_fmap|exact (hold_sem W W1 HW σ Γ C xs Hs HC)| |].
+      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs HW eq_refl Hs HC Hexw).
       + rewrite <-pinst_ty_inst. by apply IH.
     - (* E-Open *)
       intros n W' ΨΘ Ψγ γ HW' HT Hd HG.
@@ -211,13 +211,13 @@ Proof.
 Qed.
 
 Theorem lf_thread (EM : excluded_middle) W R Θ t T c :
-  sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some tt} t : T ▷ c → wmodels R W →
+  Θ ; hc_empty ; [] ⊢^(∅, None) _{W,Some tt} t : T ▷ c → wmodels R W →
   ∀ n, Em live (Some (Some tt)) n R (tkm Θ) T ∅ None t.
 Proof.
-  intros HW Ht HR n.
+  intros Ht HR n.
   assert (wfit (Some tt) R) as HK.
   { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
-  pose proof (typed_msem live W (Some tt) _ hc_empty _ _ t _ _ HW Ht R pvar ∅ HR HK
+  pose proof (typed_msem live W (Some tt) _ hc_empty _ _ t _ _ Ht R pvar ∅ HR HK
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
   pose proof (H n R (tkm Θ) ∅ Var (wext_refl R) (threal_tkm Θ (typed_cr_tk _ _ _ _ _ _ _ _ _ Ht))

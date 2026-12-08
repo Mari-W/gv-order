@@ -140,7 +140,7 @@ Qed.
 
 Theorem bit_deadlock_free : deadlock_free (∅, {[+ bit_main +]}).
 Proof.
-  apply (soundness_source sw_empty bit_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty bit_main TUnit); [apply sw_empty_acyc|constructor|].
   exact bit_dftyped.
 Qed.
 

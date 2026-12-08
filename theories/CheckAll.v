@@ -32,6 +32,8 @@ Print Assumptions pt_field_dual.
 (** types/Worlds.v *)
 Print Assumptions wf_join_iff.
 Print Assumptions wmodels_exists.
+Print Assumptions wf_facts.
+Print Assumptions sworld_eq.
 Print Assumptions wchain_lt_wf.
 (** static/Typing.v *)
 Print Assumptions ptyped_wf.
@@ -313,6 +315,7 @@ Print Assumptions ring_df.
     lower bound below the heads of the body *)
 Print Assumptions Vrel_heads.
 Print Assumptions Vrel_tsub.
+Print Assumptions lbx_pack_sem.
 Print Assumptions tsub_open_pack.
 (** relation/Ranks.v: the largest of finitely many ranks, under excluded
     middle *)

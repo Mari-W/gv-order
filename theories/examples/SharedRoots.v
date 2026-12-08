@@ -40,23 +40,21 @@ Qed.
 
 Definition p0 : point := MkPt (NConst 0) true 0.
 
-Definition W0 : sworld :=
-  SWorld {[0]} (λ g, g = FLt p0 (p0·0)‾ ∨ g = FLt p0‾ (p0·0)).
+Lemma W0_wf : facts_in {[0]} (λ g, g = FLt p0 (p0·0)‾ ∨ g = FLt p0‾ (p0·0)).
+Proof. intros x y [E|E]; injection E as -> ->; split; exists 0; split; try done; set_solver. Qed.
 
-Lemma W0_wf : sworld_wf W0.
-Proof.
-  split. intros x y [E|E]; injection E as -> ->; split; exists 0; split; try done; set_solver.
-Qed.
+Definition W0 : sworld :=
+  mk_sworld {[0]} (λ g, g = FLt p0 (p0·0)‾ ∨ g = FLt p0‾ (p0·0)) W0_wf.
 
 Lemma W0_facts x y : sw_facts W0 (FLt x y) → pmeas x < pmeas y.
 Proof. intros [E|E]; injection E as -> ->; unfold pmeas; simpl; lia. Qed.
 
-Lemma W0_ok : sworld_wf W0 ∧ swf W0.
-Proof. split; [apply W0_wf|apply swf_meas, W0_facts]. Qed.
+Lemma W0_ok : swf W0.
+Proof. apply swf_meas, W0_facts. Qed.
 
-Lemma W00_ok : sworld_wf (W0 ⊔ W0) ∧ swf (W0 ⊔ W0).
+Lemma W00_ok : swf (W0 ⊔ W0).
 Proof.
-  split; [by apply swjoin_wf; apply W0_wf|]. apply swf_meas. intros x y [H|H]; by apply W0_facts.
+  apply swf_meas. intros x y [H|H]; by apply W0_facts.
 Qed.
 
 (** ** One thread closes two ends in order *)
@@ -152,9 +150,9 @@ Proof.
   - by eapply sw_lt_trans.
 Qed.
 
-Theorem fact_needs_zero W : sworld_wf W → slt W hc_empty p0 (p0·0)‾ → 0 ∈ sw_consts W.
+Theorem fact_needs_zero W : slt W hc_empty p0 (p0·0)‾ → 0 ∈ sw_consts W.
 Proof.
-  intros Hwf H. apply fl_empty in H. destruct (lt_zone W _ _ Hwf H) as [Hp|[[a [Ha Hin]] _]].
+  intros H. apply fl_empty in H. destruct (lt_zone W _ _ H) as [Hp|[[a [Ha Hin]] _]].
   - apply po_name in Hp. discriminate.
   - simpl in Ha. by injection Ha as ->.
 Qed.
@@ -170,7 +168,7 @@ Lemma swrestrict_empty_facts W g : ¬ sw_facts (swrestrict W ∅) g.
 Proof. destruct g as [x y]. simpl. intros (_ & (a & _ & Ha) & _). set_solver. Qed.
 
 Lemma cl2_hterm W o1 o2 x y :
-  sworld_wf W ∧ swf W → o1 ≠ o2 → (o1‾)%cend ≠ o2 → sw_facts W (FLt x y‾) →
+  swf W → o1 ≠ o2 → (o1‾)%cend ≠ o2 → sw_facts W (FLt x y‾) →
   ptyped None (khalf None) W (senv2 o1 o2 x y) (∅, {[+ cl2 o1 o2 +]}) TUnit.
 Proof.
   intros HW Hne Hd Hf. destruct (cl2_prem W o1 o2 x y Hne Hd Hf) as (H1 & H2 & H3 & H4 & H4c & H5 & H6).
@@ -241,7 +239,8 @@ Qed.
     deadlock-free process ([opposite_df]). *)
 
 Definition Wop : sworld :=
-  SWorld {[0]} (λ g, g = FLt (p0·0) p0‾ ∨ g = FLt (p0·0)‾ p0).
+  mk_sworld {[0]} (λ g, g = FLt (p0·0) p0‾ ∨ g = FLt (p0·0)‾ p0)
+    ltac:(intros u v [E|E]; injection E as -> ->; split; exists 0; split; try done; set_solver).
 
 Definition pmeas' (x : point) : nat := 2 * pt_off x + (1 - pdepth (pt_name x)).
 
@@ -255,11 +254,9 @@ Proof.
   apply (wf_sub (ltof point pmeas')); [exact Hm|]. apply well_founded_ltof.
 Qed.
 
-Lemma Wop_ok : sworld_wf Wop ∧ swf Wop.
+Lemma Wop_ok : swf Wop.
 Proof.
-  split.
-  - split. intros x y [E|E]; injection E as -> ->; split; exists 0; split; try done; set_solver.
-  - apply swf_meas'. intros x y [E|E]; injection E as -> ->; unfold pmeas'; simpl; lia.
+  apply swf_meas'. intros x y [E|E]; injection E as -> ->; unfold pmeas'; simpl; lia.
 Qed.
 
 Definition comp' (e f : chan) : gmultiset expr :=
@@ -310,7 +307,7 @@ Proof.
     split; [|set_solver]. intros [Ha (b & -> & Hb)]. exfalso.
     assert (b = 0) as -> by set_solver. unfold cswap in Ha. simpl in Ha. set_solver. }
   assert (swf ((W0 ⊔ W0) ⊔ Wr)) as HS.
-  { apply (wf_join_iff _ _ (proj1 W00_ok)); [unfold Wr; apply sworld_wf_ren, swjoin_wf; apply Wop_ok|].
+  { apply wf_join_iff.
     split_and!; [apply W00_ok|unfold Wr; apply swf_ren, (swf_sub _ Wop); [|apply Wop_ok]|].
     - intros a b H. eapply sw_lt_facts; [|exact H]. by intros g [Hg|Hg].
     - rewrite Es. apply swf_bare. intros g [Hg|Hg]; exact (swrestrict_empty_facts _ _ Hg). }

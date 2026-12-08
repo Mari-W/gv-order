@@ -985,7 +985,8 @@
       {
        "file": "types/Worlds.v",
        "names": [
-        "sworld_wf",
+        "sw_wf",
+        "wf_facts",
         "sacyc",
         "swf",
         "swf_sacyc"
@@ -1014,9 +1015,9 @@
       },
       {
        "kind": "notation",
-       "reason": "The map folds `sworld_wf` into $\\mathsf{cons}$ and $\\mathsf{ranked}$. The Rocq states `sworld_wf W` as a separate conjunct next to `sacyc W` and `swf W`, and the term-level theorems ask `sworld_wf W` alone, which the map writes $\\mathsf{world\\_wf}\\,W$.",
+       "reason": "The map folds $\\mathsf{world\\_wf}$ into $\\mathsf{cons}$ and $\\mathsf{ranked}$. In the Rocq a world is well formed by its type, the field `sw_wf` of `sworld`, read back by `wf_facts`, so `sacyc W` and `swf W` stand alone and no theorem asks well-formedness.",
        "names": [
-        "sworld_wf",
+        "sw_wf",
         "sacyc",
         "swf"
        ]
@@ -7939,7 +7940,18 @@
     {
      "file": "types/Worlds.v",
      "names": [
-      "sworld_wf"
+      "sw_wf",
+      "wf_facts"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{world\\_wf}$ is the field `sw_wf` of the Rocq type `sworld`, read back as a proposition by `wf_facts`.",
+     "names": [
+      "sw_wf",
+      "wf_facts"
      ]
     }
    ]
@@ -7976,9 +7988,9 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.",
+     "reason": "Well-formedness is part of the type of worlds in the Rocq, the field `sw_wf`, folded in here.",
      "names": [
-      "sworld_wf"
+      "sw_wf"
      ]
     },
     {
@@ -8272,9 +8284,9 @@
     },
     {
      "kind": "notation",
-     "reason": "Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.",
+     "reason": "Well-formedness is part of the type of worlds in the Rocq, the field `sw_wf`, folded in here.",
      "names": [
-      "sworld_wf"
+      "sw_wf"
      ]
     }
    ]
@@ -8305,7 +8317,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{world\\_wf}$ and $\\mathsf{cons}$ stand for `sworld_wf` and `sacyc`\\inmode{lf}{, and $\\mathsf{ranked}$ for `swf`}. `dmodels_exists` gives a strict world of the relation that extends $W$, `wstrict_of`, which is $W$ with its own order.",
+     "reason": "$\\mathsf{world\\_wf}$ holds of a world by its type (`sw_wf`), and $\\mathsf{cons}$ stands for `sacyc`\\inmode{lf}{, and $\\mathsf{ranked}$ for `swf`}. `dmodels_exists` gives a strict world of the relation that extends $W$, `wstrict_of`, which is $W$ with its own order.",
      "names": [
       "dmodels_exists",
       "wstrict_of",
@@ -11482,7 +11494,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "`p_term` asks `sworld_wf W ∧ wok μ W`. The map folds `sworld_wf` into $\\mathsf{cons}$\\inmode{lf}{ and $\\mathsf{ranked}$} and shows `wok μ W` as $\\mathsf{ok}\\,W$.",
+     "reason": "`p_term` asks `wok μ W`, shown as $\\mathsf{ok}\\,W$. Well-formedness of $W$ is part of its type, the field `sw_wf`.",
      "names": [
       "p_term"
      ]

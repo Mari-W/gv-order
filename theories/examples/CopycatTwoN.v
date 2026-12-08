@@ -126,7 +126,7 @@ Proof.
         |apply lsplit_nil| |apply thage_single; simpl; lia|apply lage_nil| |apply (age_sess (Some 0) (pS p) px (Some h) (Some h, Some K)); simpl; lia];
         (apply e_chan; [intros o Ho; by apply elem_of_nil in Ho|simpl; lia]).
     + apply thage_empty.
-  - split; [apply W_q_wf|apply W_q_wok].
+  - apply W_q_wok.
 Qed.
 
 (** ** Two-sided expansion at a finite bound *)

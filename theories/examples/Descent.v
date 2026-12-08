@@ -346,7 +346,7 @@ Qed.
 (** ** Facts of contexts read at a model *)
 
 Section sem.
-  Context (W : sworld) (Hwf : sworld_wf W).
+  Context (W : sworld).
 
   Lemma w_lt_le R x y z : R ⊢ x ≺ y → w_le R y z → R ⊢ x ≺ z.
   Proof. intros H [<-|H']; [done|by eapply w_lt_trans]. Qed.
@@ -358,7 +358,7 @@ Section sem.
     intros HW Hs Hl HC Hex Hv. simpl. exists (pt_inst σ <$> xs). split_and!.
     - by rewrite length_fmap.
     - by eapply hold_sem.
-    - pose proof (lbx_pack_sem W R σ Γ lb m C T xs Hwf HW Hl Hs HC Hex) as Hlb.
+    - pose proof (lbx_pack_sem W R σ Γ lb m C T xs HW Hl Hs HC Hex) as Hlb.
       destruct lb as [| |l]; simpl in Hlb |- *; [|done|].
       + destruct Hlb as [Hh Hb]. rewrite hbot_pinst in Hb. rewrite heads_pinst in Hh.
         eapply vheads_empty; [exact Hv|exact Hb|set_solver].
@@ -382,7 +382,7 @@ Section sem.
     - intros (xs & Hl & Hw & Hb & Hv). exists xs.
       assert (hsat R (pclose xs n σ) (hc_open n C Γ)) as Hs' by (by apply hsat_open).
       split_and!; [done| | |by eapply IH].
-      + pose proof (hold_sem W R Hwf HW _ _ _ _ Hs' HC) as H.
+      + pose proof (hold_sem W R HW _ _ _ _ Hs' HC) as H.
         rewrite bcs_inst_comp, pclose_ids in H by done.
         erewrite bcs_inst_ext; [exact H|]. intros a. unfold compose. symmetry. by apply pclose_shift.
       + destruct Hlb as [->|Hlb]; [done|]. destruct lb' as [| |l]; simpl in Hlb |- *; [|done|].
@@ -390,7 +390,7 @@ Section sem.
         * destruct Hlb as [Hh Hb']. intros y Hy.
           destruct (heads_PV R _ _ v Hv Hb' y Hy) as (h & Hh' & Hle).
           eapply w_le_trans; [|exact Hle].
-          pose proof (sle_sem W R Hwf HW _ _ _ _ Hs' (Hh h Hh')) as H.
+          pose proof (sle_sem W R HW _ _ _ _ Hs' (Hh h Hh')) as H.
           by rewrite (pt_unshift _ σ n (pclose_shift xs n σ Hl)) in H.
   Qed.
 
@@ -544,7 +544,7 @@ Section spo_forms.
 End spo_forms.
 
 Section spo_sem.
-  Context (W : sworld) (Hwf : sworld_wf W).
+  Context (W : sworld).
 
   Lemma spo_sem Q Θ Γ Δ F T : spo W Q Θ Γ Δ F T →
     ∀ R σ γ, wmodels R W → hsat R σ Γ → PΔ R σ Δ γ →
@@ -561,12 +561,12 @@ Section spo_sem.
       + intros y. by rewrite pt_inst_pvar.
     - destruct (IH R σ γ HW Hs HΔ) as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & HQ & Hs' & HΔ' & HF1 & HF2 & Hag & Hc & Hp).
       exists Θ', Γ', Δ', F', T0, σ', τ. split_and!; try done.
-      + intros R' v HR Hv. eapply PV_tsub; [done|exact Hsub|by eapply wmodels_mono|by eapply hsat_mono|by apply Hc].
+      + intros R' v HR Hv. eapply PV_tsub; [exact Hsub|by eapply wmodels_mono|by eapply hsat_mono|by apply Hc].
       + intros R' v HR Hv. apply Hp; [done|].
-        eapply PVpar_tsub; [done|exact Hsub|by eapply wmodels_mono|by eapply hsat_mono|done].
+        eapply PVpar_tsub; [exact Hsub|by eapply wmodels_mono|by eapply hsat_mono|done].
     - destruct (IH R σ γ HW Hs HΔ) as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & HQ & Hs' & HΔ' & HF1 & HF2 & Hag & Hc & Hp).
       exists Θ', Γ', Δ', F', T0, σ', τ. split_and!; try done.
-      + intros R' v HR Hv. eapply PV_pack; [done|by eapply wmodels_mono|by eapply hsat_mono|done|done|done|by apply Hc].
+      + intros R' v HR Hv. eapply PV_pack; [by eapply wmodels_mono|by eapply hsat_mono|done|done|done|by apply Hc].
     - destruct (HΔ i _ Hi) as (xs & Hl & Hw & Hb & Hv).
       assert (hsat R (pclose xs m σ) (hc_open m C Γ)) as Hs1 by (by apply hsat_open).
       assert (PΔ R (pclose xs m σ) (<[i := Some T]> (lenv_pinst (pshift m) Δ)) γ) as HΔ1.
@@ -716,13 +716,13 @@ Lemma sf_unionb_fst' F X b : (sf_unionb F X b).1 = F.1 ∪ X.
 Proof. by destruct b. Qed.
 
 Section values.
-  Context (W : sworld) (Hwf : sworld_wf W).
+  Context (W : sworld).
 
   Lemma var_PV N Θ Γ Δ F i T c R σ γ : typed W N Θ Γ Δ F (Var i) T c →
     wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → PV R σ T (γ i).
   Proof.
     intros Ht HW Hs HΔ. apply spo_var in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & [Hi _] & Hs' & HΔ' & _ & _ & _ & Hc & _).
     apply (Hc R); [apply wext_refl|]. by apply HΔ'.
   Qed.
@@ -731,7 +731,7 @@ Section values.
     wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → PV R σ T PU.
   Proof.
     intros Ht HW Hs HΔ. apply spo_unit in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & -> & Hs' & HΔ' & _ & _ & _ & Hc & _).
     by apply (Hc R); [apply wext_refl|].
   Qed.
@@ -743,10 +743,10 @@ Section values.
     ∃ R' q, R ⊑ R' ∧ PV R' σ T (PP (PE q) (PE q‾)).
   Proof.
     intros Ht HR HW Hs HΔ. apply spo_new in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & HQ & Hs' & _ & _ & _ & _ & Hc & _).
     destruct HQ as [(C & S & m1 & m2 & Hok & ->)|(x & κ & S & m1 & m2 & ->)].
-    - pose proof (gen_new_sem_of W R Γ' σ' C Hwf HW Hs' (new_ok_gen (Some tt) W Γ' C ltac:(done) Hok)) as HG.
+    - pose proof (gen_new_sem_of W R Γ' σ' C HW Hs' (new_ok_gen (Some tt) W Γ' C ltac:(done) Hok)) as HG.
       destruct (gen_new_ext EM R _ HR HG) as (π & R' & HRR & Hw).
       exists R', π. split; [done|]. apply (Hc R' _ HRR). simpl.
       exists [π]. split_and!; [done|exact Hw|done|].
@@ -763,7 +763,7 @@ Section values.
     ∃ R' q, R ⊑ R' ∧ PV R' σ T (PP (PP (PE q) (PE q‾)) PU).
   Proof.
     intros Ht HR HW Hs HΔ. apply spo_pair in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T1' & T2 & c1 & c2
         & Hls & H1 & Hla & H2 & Hag & ->) & Hs' & HΔ' & _ & _ & _ & Hc & _).
     destruct (new_PV EM _ _ _ _ _ _ _ _ _ H1 HR HW Hs' (PΔ_split_l _ _ _ _ _ _ Hls HΔ'))
@@ -784,7 +784,7 @@ Section values.
       PΔ R' σ' Δ' (PE q‾ .: PE q .: PU .: PP (PE q) (PE q‾) .: γ).
   Proof.
     intros Ht HR HW Hs HΔ. apply spo_letp in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & c1 & c2
         & Hls & H1 & Hla & H2) & Hs0 & HΔ0 & _).
     destruct (pair_new_PV EM _ _ _ _ _ _ _ _ _ H1 HR HW Hs0 (PΔ_split_l _ _ _ _ _ _ Hls HΔ0))
@@ -795,11 +795,11 @@ Section values.
     { apply PΔ_cons; [done|]. apply PΔ_cons; [done|].
       eapply PΔ_lage; [exact Hla|]. eapply PΔ_mono; [exact HR1|]. by eapply PΔ_split_r. }
     apply spo_letu in H2.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ H2 R1 σ0 _ HW1 (hsat_mono _ _ _ _ HR1 Hs0) HΔ1)
+    destruct (spo_sem W _ _ _ _ _ _ H2 R1 σ0 _ HW1 (hsat_mono _ _ _ _ HR1 Hs0) HΔ1)
       as (Θ3 & Γ3 & Δ3 & F3 & T3 & σ3 & τ3 & (Θ4 & Θ5 & Θ5' & Δ4 & Δ5 & Δ5' & c4 & c5
         & Hls2 & _ & Hla2 & H3) & Hs3 & HΔ3 & _).
     apply spo_letp in H3.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ H3 R1 σ3 _ HW1 Hs3 (PΔ_lage _ _ _ _ _ _ Hla2 (PΔ_split_r _ _ _ _ _ _ Hls2 HΔ3)))
+    destruct (spo_sem W _ _ _ _ _ _ H3 R1 σ3 _ HW1 Hs3 (PΔ_lage _ _ _ _ _ _ Hla2 (PΔ_split_r _ _ _ _ _ _ Hls2 HΔ3)))
       as (Θ6 & Γ6 & Δ6 & F6 & T6 & σ6 & τ6 & (Θ7 & Θ8 & Θ8' & Δ7 & Δ8 & Δ8' & A & B & c7 & c8
         & Hls3 & Hv1 & Hla3 & He) & Hs6 & HΔ6 & _).
     pose proof (var_PV _ _ _ _ _ _ _ _ _ _ _ Hv1 HW1 Hs6 (PΔ_split_l _ _ _ _ _ _ Hls3 HΔ6)) as Hx.
@@ -814,7 +814,7 @@ Section values.
       typed W N Θ2' Γ' Δ2' F' e2 T' c2 ∧ hsat R σ' Γ' ∧ PΔ R σ' Δ1 γ ∧ PΔ R σ' Δ2' γ.
   Proof.
     intros Ht HW Hs HΔ. apply spo_letu in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & c1 & c2
         & Hls & H1 & Hla & H2) & Hs0 & HΔ0 & _).
     do 11 eexists. split_and!; [exact H1|exact H2|exact Hs0|by eapply PΔ_split_l|].
@@ -826,10 +826,10 @@ Section values.
     ∃ Θ' Γ' Δ' F' U' c' σ', typed W N Θ' Γ' Δ' F' e U' c' ∧ hsat R σ' Γ' ∧ PΔ R σ' Δ' (PU .: γ).
   Proof.
     intros Ht HW Hs HΔ. apply spo_spawn in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (ub & lb & c' & a & c0 & Hl) & Hs0 & HΔ0 & _).
     apply spo_abs in Hl.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Hl R σ0 γ HW Hs0 HΔ0)
+    destruct (spo_sem W _ _ _ _ _ _ Hl R σ0 γ HW Hs0 HΔ0)
       as (Θ1 & Γ1 & Δ1 & F1 & T1 & σ1 & τ1 & (Θh & Δh & A & U & ub' & lb' & c'' & a' & Hla & -> & He)
         & Hs1 & HΔ1 & _ & _ & _ & _ & Hp).
     pose proof (Hp R PU (wext_refl R) eq_refl) as HA. simpl in HA.
@@ -847,7 +847,7 @@ Section values.
       PVpar R (plist xs) (erase (pinst_ty (pup m σ') U')) v.
   Proof.
     intros Ht HW Hs HΔ Hv. apply spo_force in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (m & k & C & ub' & cb & U' & xs0 & ss & c0' & Hl & HC & He & ->)
         & Hs0 & HΔ0 & _ & _ & _ & _ & Hp).
     pose proof (Hp R v (wext_refl R) Hv) as Hpv.
@@ -865,11 +865,11 @@ Section values.
     ∃ q, γ i = PE q ∧ R ⊢ q ≺ s‾.
   Proof.
     intros Ht Hfj Hj HW Hs HΔ. apply spo_letu in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ1 & Δ0 & F0 & T0 & σ1 & τ1 & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & c1 & c2
         & Hls & H1 & Hla & H2) & Hs1 & HΔ1 & _).
     apply spo_close in H1.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ H1 R σ1 γ HW Hs1 (PΔ_split_l _ _ _ _ _ _ Hls HΔ1))
+    destruct (spo_sem W _ _ _ _ _ _ H1 R σ1 γ HW Hs1 (PΔ_split_l _ _ _ _ _ _ Hls HΔ1))
       as (Θ4 & Γ2 & Δ4 & F2 & T2 & σ2 & τ2 & (S2 & x2 & a2 & m2 & c2' & _ & Hub & Hv2)
         & Hs2 & HΔ2 & HF1 & HF2 & Hag & _).
     pose proof (var_PV _ _ _ _ _ _ _ _ _ _ _ Hv2 HW Hs2 HΔ2) as Hi. simpl in Hi.
@@ -885,7 +885,7 @@ Section values.
       assert (pt_inst τ2 h ∈ F2.1) as HhF.
       { apply HF1. rewrite sf_unionb_fst'. apply elem_of_union_r, elem_of_union_r.
         by apply (lenv_heads_lookup _ _ _ HTw). }
-      destruct Hub as [Hub _]. pose proof (slt_sem W R Hwf HW σ2 Γ2 _ _ Hs2 (Hub _ HhF)) as Hlt.
+      destruct Hub as [Hub _]. pose proof (slt_sem W R HW σ2 Γ2 _ _ Hs2 (Hub _ HhF)) as Hlt.
       rewrite Hag in Hlt. eapply w_lt_le; [exact Hlt|exact Hle].
   Qed.
 
@@ -898,7 +898,7 @@ Section values.
       PΔ R' σ' Δ' (PE q‾ .: PE q .: γ).
   Proof.
     intros Ht HR HW Hs HΔ. apply spo_letp in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & c1 & c2
         & Hls & H1 & Hla & H2) & Hs0 & HΔ0 & _).
     destruct (new_PV EM _ _ _ _ _ _ _ _ _ H1 HR HW Hs0 (PΔ_split_l _ _ _ _ _ _ Hls HΔ0))
@@ -923,7 +923,7 @@ Section values.
     destruct (letu_split _ _ _ _ _ _ _ _ _ _ _ _ Hc8 HW Hs8 HΔ8)
       as (_ & Γ9 & _ & _ & _ & Θ9 & Δ9 & F9 & T9 & c9 & σ9 & _ & Hap & Hs9 & _ & HΔ9).
     apply spo_app in Hap.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Hap R σ9 _ HW Hs9 HΔ9)
+    destruct (spo_sem W _ _ _ _ _ _ Hap R σ9 _ HW Hs9 HΔ9)
       as (Θa & Γa & Δa & Fa & Ta & σa & τa & (Θa1 & Θa2' & Δa1 & Δa2 & Δa2' & Fa1 & Fa2 & uba & lba & ca0
         & Targ & aa1 & ca1 & ca2 & Hlsa & Hlaa & Hfa & Hv) & Hsa & HΔa & _).
     pose proof (var_PV _ _ _ _ _ _ _ _ _ _ _ Hv HW Hsa
@@ -949,7 +949,7 @@ Section values.
       PVpar R (plist xs) (erase (pinst_ty (pup m σ0) U)) (γ j).
   Proof.
     intros Ht HW Hs HΔ. apply spo_app in Ht.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
+    destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θa & Γa & Δa & Fa & Ta & σa & τa & (Θa1 & Θa2' & Δa1 & Δa2 & Δa2' & Fa1 & Fa2 & uba & lba & ca0
         & Targ & aa1 & ca1 & ca2 & Hlsa & Hlaa & Hf & Hv) & Hsa & HΔa & _).
     pose proof (var_PV _ _ _ _ _ _ _ _ _ _ _ Hv HW Hsa
@@ -957,7 +957,7 @@ Section values.
     destruct (force_step _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Hf HW Hsa (PΔ_split_l _ _ _ _ _ _ Hlsa HΔa) Hwv)
       as (Θb & Γb & Δb & Fb & m' & k' & C' & ub' & cb' & U' & xs & cb'' & σb & Hg & Hsb & HΔb & Hl & Hw & Hp).
     apply spo_box in Hg.
-    destruct (spo_sem W Hwf _ _ _ _ _ _ Hg R σb _ HW Hsb HΔb)
+    destruct (spo_sem W _ _ _ _ _ _ Hg R σb _ HW Hsb HΔb)
       as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & τ0 & (m & k & C & ub & cb & U & _ & Hunl0 & -> & Hbody)
         & Hs0 & _ & _ & _ & _ & Hc & _).
     pose proof (Hc R _ (wext_refl R) (PV_bden R σ0 (TBox m k C ub cb U) I)) as Hbox. simpl in Hbox.
@@ -1013,7 +1013,7 @@ Qed.
     ranked model. The model with the least rank at f(xs) has no model
     below it, which [descent] states without excluded middle. *)
 Section prop7.
-  Context (W : sworld) (Hwf : sworld_wf W).
+  Context (W : sworld).
 
   Theorem prop7 Γ0 m H Γc (τ : nat → point) xs' f :
     (∀ R σ, wranked R → wmodels R W → hsat R σ (hc_open m H Γ0) →
@@ -1035,10 +1035,10 @@ Section prop7.
     exists R2, (pt_inst (pclose (pt_inst σ2 <$> xs') m σ1) f). split_and!; [done| |].
     - exists σ1, (pt_inst σ2 <$> xs'). split_and!; [by apply (wext_ranked R1 R2)|done|by eapply hsat_mono
         |by rewrite length_fmap| |done].
-      pose proof (hold_sem W R2 Hwf HW2 _ _ _ _ Hs2 HC) as Hw2.
+      pose proof (hold_sem W R2 HW2 _ _ _ _ Hs2 HC) as Hw2.
       rewrite bcs_inst_comp in Hw2. erewrite bcs_inst_ext; [exact Hw2|].
       intros a. unfold compose. rewrite Hag. symmetry. by apply pclose_add.
-    - pose proof (slt_sem W R2 Hwf HW2 σ2 Γc _ _ Hs2 Hd) as Hlt.
+    - pose proof (slt_sem W R2 HW2 σ2 Γc _ _ Hs2 Hd) as Hlt.
       assert (pt_inst σ2 (pt_inst τ f) = pt_inst (pclose xs1 m σ1) f) as E1.
       { rewrite pt_inst_comp. apply pt_inst_ext. intros a. exact (Hag a). }
       assert (pt_inst σ2 (pt_inst (λ a, if decide (a < m) then plist xs' a else τ a) f) =
@@ -1063,7 +1063,7 @@ Section prop7.
   Proof.
     intros HG. apply (prop7 Γ0 m H _ (pshift 1)).
     intros R σ HR HW Hs.
-    destruct (gen_new_ext EM R _ HR (gen_new_sem_of W R _ σ C Hwf HW Hs HG)) as (π & R' & HRR & Hw).
+    destruct (gen_new_ext EM R _ HR (gen_new_sem_of W R _ σ C HW Hs HG)) as (π & R' & HRR & Hw).
     exists R', (pclose [π] 1 σ). split_and!; [done| |].
     - apply hsat_open; [done|by eapply hsat_mono|done].
     - intros a. by apply pclose_shift.
@@ -1130,7 +1130,7 @@ Qed.
 (** The body of a box called at a model is typed at a model of its
     context, with the parameter at s and the box variable at the value
     of the box. *)
-Lemma box_enter W N Γb0 Δ0 m k C ub cb U b R σ0 xs s : sworld_wf W → lenv_unl Δ0 →
+Lemma box_enter W N Γb0 Δ0 m k C ub cb U b R σ0 xs s : lenv_unl Δ0 →
   (∀ ss, length ss = k → sinsts N ss →
      typed W N ∅ (hc_open m C Γb0) (lenv_pinst (pshift m) (Some (TBox m k C ub cb U) :: Δ0))
        (∅, Some (rest_of ub)) (Lam b) (sinst_ty (slist ss) U) cb) →
@@ -1139,7 +1139,7 @@ Lemma box_enter W N Γb0 Δ0 m k C ub cb U b R σ0 xs s : sworld_wf W → lenv_u
   ∃ Θ' Γ' Δ' F' T' c' σ', typed W N Θ' Γ' Δ' F' b T' c' ∧ hsat R σ' Γ' ∧
     PΔ R σ' Δ' (PE s .: bden σ0 (TBox m k C ub cb U) .: lden σ0 Δ0).
 Proof.
-  intros Hwf Hunl Hbody HW Hs Hl Hw Hp.
+  intros Hunl Hbody HW Hs Hl Hw Hp.
   pose proof (Hbody (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _)) as Hb.
   assert (hsat R (pclose xs m σ0) (hc_open m C Γb0)) as Hsb by (by apply hsat_open).
   assert (PΔ R (pclose xs m σ0) (lenv_pinst (pshift m) (Some (TBox m k C ub cb U) :: Δ0))
@@ -1149,7 +1149,7 @@ Proof.
   assert (PVpar R (pclose xs m σ0) (sinst_ty (slist (repeat SEnd k)) U) (PE s)) as Hpar.
   { apply (PVpar_erase R _ U _ _ (erase_sinst _ _)). by apply PVpar_box_inst. }
   apply spo_abs in Hb.
-  destruct (spo_sem W Hwf _ _ _ _ _ _ Hb R _ _ HW Hsb HΔb)
+  destruct (spo_sem W _ _ _ _ _ _ Hb R _ _ HW Hsb HΔb)
     as (Θ1 & Γ1 & Δ1 & F1 & T1 & σ1 & τ1 & (Θh & Δh & Tw & U1 & ub1 & lb1 & c1 & a1 & Hla & -> & He)
       & Hs1 & HΔ1 & _ & _ & _ & _ & Hp1).
   pose proof (Hp1 R (PE s) (wext_refl R) Hpar) as Hw1. simpl in Hw1.
@@ -1169,7 +1169,7 @@ Qed.
     holds w, which asks q ≺ s̄ ([close_PV]). Its child calls the box with
     c′ at q̄ ([child_step]). *)
 Section rc.
-  Context (W : sworld) (Hwf : sworld_wf W) (EM : excluded_middle).
+  Context (W : sworld) (EM : excluded_middle).
   Context (Γb0 : hctx) (Δ0 : lenv) (m k : nat) (C : bcs) (ub : option point) (cb : fuel) (U : ty).
   Context (Hunl : lenv_unl Δ0).
   Context (Hbody : ∀ ss, length ss = k → sinsts (Some tt) ss →
@@ -1180,25 +1180,25 @@ Section rc.
     ∃ R' s', R ⊑ R' ∧ box_P W Γb0 m C U R' s' ∧ R' ⊢ s'‾ ≺ s‾.
   Proof.
     intros (σ0 & xs & HR & HW & Hs & Hl & Hw & Hp).
-    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hwf Hunl Hbody HW Hs Hl Hw Hp)
+    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hunl Hbody HW Hs Hl Hw Hp)
       as (Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & He & Hs1 & HΔ1).
     unfold rc_body, let_new, ELet in He. simpl in He.
-    destruct (letnew_step W Hwf EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
+    destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
       as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
     assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
     assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-    destruct (letnew_step W Hwf EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
+    destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
       as (R2 & r & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
     assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
-    destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
+    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
       as (_ & Γ4 & _ & _ & _ & Θ4 & Δ4 & F4 & T4 & c4 & σ4 & _ & He4 & Hs4 & _ & HΔ4).
-    destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ4)
+    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ4)
       as (_ & Γ5 & _ & _ & _ & Θ5 & Δ5 & F5 & T5 & c5 & σ5 & _ & He5 & Hs5 & _ & HΔ5).
-    destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He5 HW2 Hs5 HΔ5)
+    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He5 HW2 Hs5 HΔ5)
       as (Θ6 & Γ6 & Δ6 & F6 & c6 & Θ7 & Δ7 & F7 & T7 & c7 & σ6 & Hch & Hrd & Hs6 & HΔ6 & HΔ7).
-    destruct (close_PV W Hwf _ _ _ _ _ 5 8 _ _ _ _ _ _ s Hrd ltac:(simpl; done) eq_refl HW2 Hs6 HΔ7)
+    destruct (close_PV W _ _ _ _ _ 5 8 _ _ _ _ _ _ s Hrd ltac:(simpl; done) eq_refl HW2 Hs6 HΔ7)
       as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
-    destruct (child_step W Hwf _ _ _ _ _ 9 4 _ _ _ _ _ _ _ _ Hch HW2 Hs6 HΔ6 eq_refl) as (xs' & Hl' & Hw' & Hp').
+    destruct (child_step W _ _ _ _ _ 9 4 _ _ _ _ _ _ _ _ Hch HW2 Hs6 HΔ6 eq_refl) as (xs' & Hl' & Hw' & Hp').
     assert (R ⊑ R2) as HRR2 by (by eapply wext_trans).
     exists R2, q‾. split_and!; [done| |by rewrite pt_dual_dual].
     exists σ0, xs'. split_and!; [by apply (wext_ranked R R2 HRR2)|done|by eapply hsat_mono|done|done|done].
@@ -1217,21 +1217,21 @@ Proof. unfold rc_main, rc_grow, rc_body, let_new, ELet. simpl. lia. Qed.
     which gives [box_P] at the point of w, and [rc_grow_no_model]
     refutes it. *)
 Theorem rx_chain_rejected (EM : excluded_middle) W Θ Γ Δ F T c :
-  sworld_wf W → (∃ R σ, wranked R ∧ wmodels R W ∧ hsat R σ Γ) →
+  (∃ R σ, wranked R ∧ wmodels R W ∧ hsat R σ Γ) →
   ¬ typed W (Some tt) Θ Γ Δ F rc_main T c.
 Proof.
-  intros Hwf (R & σ & HR & HW & Hs) Ht.
+  intros (R & σ & HR & HW & Hs) Ht.
   pose proof (closed_unl _ _ _ _ _ _ _ _ _ rc_main_closed Ht) as Hunl.
   unfold rc_main, let_new, ELet in Ht. simpl in Ht.
-  destruct (letnew_step W Hwf EM _ _ _ _ _ _ _ _ _ _ Ht HR HW Hs (PΔ_lden R σ Δ Hunl))
+  destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ Ht HR HW Hs (PΔ_lden R σ Δ Hunl))
     as (R1 & q & Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & HR1 & He1 & Hs1 & HΔ1).
   assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
   assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-  destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He1 HW1 Hs1 HΔ1)
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He1 HW1 Hs1 HΔ1)
     as (_ & Γ2 & _ & _ & _ & Θ2 & Δ2 & F2 & T2 & c2 & σ2 & _ & Hap & Hs2 & _ & HΔ2).
-  destruct (main_force_step W Hwf _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs2 HΔ2)
+  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs2 HΔ2)
     as (Γ0 & Δ0 & m & k & C & ub & cb & U & σ0 & xs & Hunl0 & Hbody & Hs0 & Hl & Hw & Hp).
-  apply (rc_grow_no_model W Hwf EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q).
+  apply (rc_grow_no_model W EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q).
   by exists σ0, xs.
 Qed.
 
@@ -1240,9 +1240,9 @@ Qed.
 Corollary rx_chain_proc_rejected (EM : excluded_middle) η W Σ C0 T :
   ¬ ptyped (Some tt) η W Σ (C0, {[+ rc_main +]}) T.
 Proof.
-  intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & Ht & [Hwf Hwk]).
-  destruct (wmodels_exists W Hwf Hwk) as (R & HR & HW).
-  refine (rx_chain_rejected EM W _ _ _ _ _ _ Hwf _ Ht).
+  intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & Ht & Hwk).
+  destruct (wmodels_exists W Hwk) as (R & HR & HW).
+  refine (rx_chain_rejected EM W _ _ _ _ _ _ _ Ht).
   exists R, pvar. split_and!; [done|done|apply hsat_empty].
 Qed.
 
@@ -1255,7 +1255,7 @@ Qed.
     program at every finite N, whereas [fjr_dftyped] types it at
     N = ∞. *)
 Section fj.
-  Context (W : sworld) (Hwf : sworld_wf W) (EM : excluded_middle).
+  Context (W : sworld) (EM : excluded_middle).
   Context (Γb0 : hctx) (Δ0 : lenv) (m k : nat) (C : bcs) (ub : option point) (cb : fuel) (U : ty).
   Context (Hunl : lenv_unl Δ0).
   Context (Hbody : ∀ ss, length ss = k → sinsts (Some tt) ss →
@@ -1266,23 +1266,23 @@ Section fj.
     ∃ R' s', R ⊑ R' ∧ box_P W Γb0 m C U R' s' ∧ R' ⊢ s'‾ ≺ s‾.
   Proof.
     intros (σ0 & xs & HR & HW & Hs & Hl & Hw & Hp).
-    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hwf Hunl Hbody HW Hs Hl Hw Hp)
+    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hunl Hbody HW Hs Hl Hw Hp)
       as (Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & He & Hs1 & HΔ1).
     unfold wkr_body in He.
-    destruct (letp_new_step W Hwf EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
+    destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
       as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
     assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
     assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-    destruct (letp_new_step W Hwf EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
+    destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
       as (R2 & r & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
     assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
-    destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
+    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
       as (Θ4 & Γ4 & Δ4 & F4 & c4 & Θ5 & Δ5 & F5 & T5 & c5 & σ4 & Hch & He4 & Hs4 & HΔ4 & HΔ5).
-    destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ5)
+    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ5)
       as (_ & Γ6 & _ & _ & _ & Θ6 & Δ6 & F6 & T6 & c6 & σ6 & _ & Hrd & Hs6 & _ & HΔ6).
-    destruct (close_PV W Hwf _ _ _ _ _ 3 4 _ _ _ _ _ _ s Hrd ltac:(simpl; auto) eq_refl HW2 Hs6 HΔ6)
+    destruct (close_PV W _ _ _ _ _ 3 4 _ _ _ _ _ _ s Hrd ltac:(simpl; auto) eq_refl HW2 Hs6 HΔ6)
       as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
-    destruct (child_step W Hwf _ _ _ _ _ 5 2 _ _ _ _ _ _ _ _ Hch HW2 Hs4 HΔ4 eq_refl) as (xs' & Hl' & Hw' & Hp').
+    destruct (child_step W _ _ _ _ _ 5 2 _ _ _ _ _ _ _ _ Hch HW2 Hs4 HΔ4 eq_refl) as (xs' & Hl' & Hw' & Hp').
     assert (R ⊑ R2) as HRR2 by (by eapply wext_trans).
     exists R2, q‾. split_and!; [done| |by rewrite pt_dual_dual].
     exists σ0, xs'. split_and!; [by apply (wext_ranked R R2 HRR2)|done|by eapply hsat_mono|done|done|done].
@@ -1298,32 +1298,32 @@ Proof. unfold fjr_main, wkr, wkr_body, let_new, ELet. simpl. lia. Qed.
 (** The recursive fork-join worker has no typing at any finite N, in
     any context that has a ranked model. *)
 Theorem fjr_lf_rejected (EM : excluded_middle) W Θ Γ Δ F T c :
-  sworld_wf W → (∃ R σ, wranked R ∧ wmodels R W ∧ hsat R σ Γ) →
+  (∃ R σ, wranked R ∧ wmodels R W ∧ hsat R σ Γ) →
   ¬ typed W (Some tt) Θ Γ Δ F fjr_main T c.
 Proof.
-  intros Hwf (R & σ & HR & HW & Hs) Ht.
+  intros (R & σ & HR & HW & Hs) Ht.
   pose proof (closed_unl _ _ _ _ _ _ _ _ _ fjr_main_closed Ht) as Hunl.
   unfold fjr_main, let_new, ELet in Ht. simpl in Ht.
-  destruct (letnew_step W Hwf EM _ _ _ _ _ _ _ _ _ _ Ht HR HW Hs (PΔ_lden R σ Δ Hunl))
+  destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ Ht HR HW Hs (PΔ_lden R σ Δ Hunl))
     as (R1 & q & Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & HR1 & He1 & Hs1 & HΔ1).
   assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-  destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ He1 HW1 Hs1 HΔ1)
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He1 HW1 Hs1 HΔ1)
     as (Θ2 & Γ2 & Δ2 & F2 & c2 & _ & _ & _ & _ & _ & σ2 & Hch & _ & Hs2 & HΔ2 & _).
-  destruct (spawn_lam_step W Hwf _ _ _ _ _ _ _ _ _ _ _ Hch HW1 Hs2 HΔ2)
+  destruct (spawn_lam_step W _ _ _ _ _ _ _ _ _ _ _ Hch HW1 Hs2 HΔ2)
     as (Θ3 & Γ3 & Δ3 & F3 & U3 & c3 & σ3 & Hc3 & Hs3 & HΔ3).
-  destruct (letu_split W Hwf _ _ _ _ _ _ _ _ _ _ _ _ Hc3 HW1 Hs3 HΔ3)
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ Hc3 HW1 Hs3 HΔ3)
     as (_ & Γ4 & _ & _ & _ & Θ4 & Δ4 & F4 & T4 & c4 & σ4 & _ & Hap & Hs4 & _ & HΔ4).
-  destruct (main_force_step W Hwf _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs4 HΔ4)
+  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs4 HΔ4)
     as (Γ0 & Δ0 & m & k & C & ub & cb & U & σ0 & xs & Hunl0 & Hbody & Hs0 & Hl & Hw & Hp).
-  apply (wkr_no_model W Hwf EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q‾).
+  apply (wkr_no_model W EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q‾).
   exists σ0, xs. split_and!; [by apply (wext_ranked R R1)|done|done|done|done|done].
 Qed.
 
 Corollary fjr_lf_proc_rejected (EM : excluded_middle) η W Σ C0 T :
   ¬ ptyped (Some tt) η W Σ (C0, {[+ fjr_main +]}) T.
 Proof.
-  intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & Ht & [Hwf Hwk]).
-  destruct (wmodels_exists W Hwf Hwk) as (R & HR & HW).
-  refine (fjr_lf_rejected EM W _ _ _ _ _ _ Hwf _ Ht).
+  intros H. apply ptyped_one in H as (ΘB & c & _ & _ & _ & _ & _ & _ & _ & Ht & Hwk).
+  destruct (wmodels_exists W Hwk) as (R & HR & HW).
+  refine (fjr_lf_rejected EM W _ _ _ _ _ _ _ Ht).
   exists R, pvar. split_and!; [done|done|apply hsat_empty].
 Qed.
