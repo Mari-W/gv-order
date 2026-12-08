@@ -206,6 +206,15 @@ Proof.
   exact (adequacy_sw W p T Hwf HW (fundamental_proc W ∅ p T Hty)).
 Qed.
 
+(** A well-typed process at an interface Σ is deadlock free relative
+    to the channels of Σ. *)
+Theorem soundness_ifc W Σ p T : Σ ⊢_W p : T → deadlock_free_ifc (chans_of Σ) p.
+Proof.
+  intros Hty. destruct (ptyped_wf _ _ _ _ _ _ Hty) as [Hwf HW].
+  destruct (dmodels_exists W Hwf HW) as (R & HS & HR).
+  apply (adequacy_ifc_gen κ_DF R Σ T p). by apply (fundamental_proc W Σ p T Hty).
+Qed.
+
 Theorem live_soundness W p T : ∅ ⊢_W p : T → deadlock_free p ∧ no_free_divergence p.
 Proof.
   intros Hty. destruct (ptyped_wf _ _ _ _ _ _ Hty) as [Hwf HW].

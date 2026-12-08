@@ -85,6 +85,51 @@ Section adequacy.
     destruct (Prel_steps m W 1 T p p' Hm (HP _)) as [W' H'].
     exact (Prel_safe (onat 1) W' T p' (onat_lt 0 1 ltac:(lia)) H').
   Qed.
+
+  (** ** At an interface
+
+      The same argument at an interface Σ, along runs that create no
+      channel of Σ. A τ step keeps Σ. An irreducible state is terminated
+      by P-Stop, and a state with a step offers it. *)
+  Lemma Prel_tau_ifc n W Σ T p p' :
+    Prel κ (onat (n + S (cmax κ))) W Σ T p → pred_out (chans_of Σ) p p' → ∃ W', Prel κ (onat n) W' Σ T p'.
+  Proof.
+    intros HP [(q & ev & q' & <- & Hst & <- & Hτ) Hd].
+    destruct (Prel_clauses κ _ _ _ _ _ (onat_lt 0 (n + S (cmax κ)) ltac:(lia)) HP W (wext_refl W)) as (_ & _ & H1 & _).
+    destruct (H1 q ev q' eq_refl Hst Hτ Hd) as (W' & _ & A1 & A2).
+    exists W'. pose proof (ev_cost_le κ ev Hτ).
+    destruct (decide (ev_cost κ ev = 0)) as [Hc|Hc].
+    - eapply Prel_down; [|exact (A1 Hc)]. apply onat_le. lia.
+    - apply (A2 Hc). rewrite oadd_onat. apply onat_le. lia.
+  Qed.
+
+  Lemma Prel_steps_ifc m : ∀ W n Σ T p p',
+    nsteps (pred_out (chans_of Σ)) m p p' → Prel κ (onat (m * S (cmax κ) + n)) W Σ T p →
+    ∃ W', Prel κ (onat n) W' Σ T p'.
+  Proof.
+    induction m as [|m IH]; intros W n Σ T p p' Hrun HP.
+    { inversion Hrun; subst. by exists W. }
+    inversion Hrun as [|? ? p1 ? Hp1 Hrest]; subst.
+    destruct (Prel_tau_ifc (m * S (cmax κ) + n) W Σ T p p1) as [W1 H1]; [|done|].
+    { by replace (m * S (cmax κ) + n + S (cmax κ)) with (S m * S (cmax κ) + n) by lia. }
+    exact (IH W1 n Σ T p1 p' Hrest H1).
+  Qed.
+
+  Lemma Prel_progress_ifc n W Σ T p :
+    olt ozero n → Prel κ n W Σ T p → terminated p ∨ ∃ π p', pstep p π p'.
+  Proof.
+    intros Hn HP. destruct (proc_progress p) as [Hirr|Hs]; [left|by right].
+    destruct (Prel_clauses κ _ _ _ _ _ Hn HP W (wext_refl W)) as (Hs & _ & _).
+    destruct (Hs Hirr) as (v & E & -> & Hv & HE). exists v, E.
+    split_and!; [done|by eapply Vrel_val|done].
+  Qed.
+
+  Theorem adequacy_ifc_gen W Σ T p : sem_ptyped κ W Σ p T → deadlock_free_ifc (chans_of Σ) p.
+  Proof.
+    intros HP p' Hsteps. apply rtc_nsteps_1 in Hsteps as [m Hm].
+    destruct (Prel_steps_ifc m W 1 Σ T p p' Hm (HP _)) as [W' H'].
+    exact (Prel_progress_ifc (onat 1) W' Σ T p' (onat_lt 0 1 ltac:(lia)) H').
+  Qed.
 End adequacy.
 
 (** ∅ ⊨_W p : T ⟹ deadlock_free p. *)
