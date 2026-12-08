@@ -2,7 +2,7 @@
 % of term steps. From map blocks e-rel, e-obl. The process relation P and
 % its obligations are in figures/proc-obl.tex. One relation
 % (relation/Relation.v, MEbody, mo_*, mat_cost_E, mat_cost_V), the shaded
-% parts are the clauses of the lock-free mode, Theta - 1 is mtick after fspare.
+% parts are the clauses of the lock-free mode, Theta - 1 is mtick, defined under fspare.
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
@@ -23,9 +23,9 @@
       \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \kappa(\ell) > 0
     \end{cases}
   \]
-  \judghead{One unit left}{\lf{\spare(\cTheta, \varepsilon)}}
+  \judghead{One unit of credit less}{\lf{\cTheta - 1 \quad \varepsilon - 1}}
   \[
-    \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
+    \lf{\cTheta - 1 = \{\eo{} \mapsto \sty_x^{a,m,\bnd} - 1 \mid \cTheta(\eo{}) = \sty_x^{a,m,\bnd}\} \qquad 1 \leq \varepsilon \Rightarrow \varepsilon - 1 \in \mathbb{N} \cup \{\infty\}}
   \]
   \judghead{Step costs}{\kappa(\ell)}
   \[
@@ -36,7 +36,7 @@
   \end{array}
   \]
   \figrule
-  \Description{The rule for the term relation, the reading of the successor of a step at its cost, the predicate spare, and the table of step costs.}
+  \Description{The rule for the term relation, the reading of the successor of a step at its cost, the lowering by one unit, and the table of step costs.}
   \caption{The term relation, under \cref{def:rel-anatomy,def:term-rel}}
   \label{fig:term-rel}
 \end{figure}
@@ -49,10 +49,10 @@
     \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{\varepsilon}}{\Obl^{W}_{\beta}(\tm')}
     \label{rule:O-Beta}
     \and
-    \infer*[lab=O-Force]{\lf{\spare(\cTheta, \varepsilon)} \\ \tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tforce}(\tm')}
+    \infer*[lab=O-Force]{\tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m,\bnd}} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
@@ -67,13 +67,13 @@
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
-      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
+      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
        \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
-      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\\\
        \forall \ixs < \ix,\ \cTheta_{in} \mathbin{\#} \cTheta.\ \
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
        \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
@@ -81,13 +81,13 @@
     \label{rule:O-Recv}
     \and
     \infer*[lab=O-Select]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\\\
        \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tselect_i\,\eo{}}(\tm')}
     \label{rule:O-Select}
     \and
     \infer*[lab=O-Branch]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\\\
        \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Obl^{W}_{\tbranch_i\,\eo{}}(\tm')}
     \label{rule:O-Branch}
