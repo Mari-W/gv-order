@@ -65,13 +65,13 @@ and the same for checking. So both judgments are decidable and have at most one 
 
 \begin{theorem}[Inferred tickets \rocq{styped_iff} \rocq{ssyn_dec} \rocq{styped_iff_df}]
 \label{thm:algo-surface}
-Let $\lenv$ hold only contractive session types. A surface term $u$ is an annotated term in which some creations $\tnew$ carry no tickets, and $|u|$ is its erasure. An elaboration of $u$ at $n \in \mathbb{N}$ is an annotated term $t$ with $|t| = |u|$ that gives each such creation tickets and bounds at most $n$, and $\cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon}$ holds when some elaboration of $u$ at $n$ synthesizes $\ty\lf{, \varepsilon}$. In the lock-free instance, for each $n$,
+Let $\lenv$ hold only contractive session types. A surface term $u$ is an annotated term in which some creations $\tnew$ carry no tickets, and $|u|$ is its erasure. An elaboration of $u$ at $n \in \mathbb{N}$ is an annotated term $t$ with $|t| = |u|$ that gives each such creation finite tickets at most $n$ and bounds at most $n$ or $\infty$, with the tickets of the two ends summing to at most each bound, and $\cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon}$ holds when some elaboration of $u$ at $n$ synthesizes $\ty\lf{, \varepsilon}$. In the lock-free instance, for each $n$,
 \[
   \cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}
   \iff
   \cGamma ; \lenv \vdash^{F}_{W} u \Rightarrow_n \ty \eff{\varepsilon} \text{ for some surface term } u \text{ with } |u| = \tm,
 \]
-and $u$ can be chosen with no tickets at all exactly when the left side has a derivation whose tickets and bounds are at most $n$. In the deadlock-free instance the same holds with $u$ an annotated term whose annotations carry no number. A surface term has finitely many elaborations at each $n$, so surface synthesis is decidable relative to the oracles.
+and $u$ can be chosen with no tickets at all exactly when the left side has a derivation in which each creation takes finite tickets at most $n$ and bounds at most $n$ or $\infty$. In the deadlock-free instance the same holds with $u$ a surface term whose annotations carry no number. A surface term has finitely many elaborations at each $n$, so surface synthesis is decidable relative to the oracles.
 \end{theorem}
 % PAR: the three theorems at each bound N, so for both instances, the deadlock-free instance at N = infinity | example: - | figure/rule: thm:algo-complete | map: alg-thms
 % PAR: not done, inference of credits, tickets and N as linear constraints, inference of the annotations of new and open | example: - | figure/rule: - | map: -
