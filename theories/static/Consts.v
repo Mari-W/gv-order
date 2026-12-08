@@ -727,11 +727,29 @@ Qed.
 
 (** ** Static worlds *)
 
+Lemma croot_in_ren π S x : croot_in S x → croot_in (set_map (cb_f π) S) (pt_ren (cb_f π) x).
+Proof.
+  intros (a & Ha & HS). exists (cb_f π a). rewrite pt_ren_root, Ha. split; [done|]. set_solver.
+Qed.
+
+Lemma croot_in_ren_inv π S x : croot_in (set_map (cb_f π) S) x → croot_in S (pt_ren (cb_g π) x).
+Proof.
+  intros (a & Ha & HS). apply elem_of_map in HS as (b & -> & Hb). exists b.
+  rewrite pt_ren_root, Ha. simpl. by rewrite cb_gf.
+Qed.
+
+Lemma sw_ren_wf (π : cbij) (W : sworld) :
+  facts_in (set_map (cb_f π) (sw_consts W)) (λ g, sw_facts W (fact_ren (cb_g π) g)).
+Proof.
+  intros x y Hf. simpl in Hf. destruct (wf_facts _ _ _ Hf) as [Hx Hy].
+  apply (croot_in_ren π) in Hx, Hy. rewrite !pt_ren_cb in Hx, Hy. done.
+Qed.
+
 Definition sw_ren (π : cbij) (W : sworld) : sworld :=
-  SWorld (set_map (cb_f π) (sw_consts W)) (λ g, sw_facts W (fact_ren (cb_g π) g)).
+  mk_sworld (set_map (cb_f π) (sw_consts W)) (λ g, sw_facts W (fact_ren (cb_g π) g)) (sw_ren_wf π W).
 
 Lemma sw_ren_join π W1 W2 : sw_ren π (W1 ⊔ W2) = sw_ren π W1 ⊔ sw_ren π W2.
-Proof. unfold sw_ren, swjoin. simpl. by rewrite set_map_union_L. Qed.
+Proof. unfold sw_ren, swjoin. simpl. apply sworld_eq. by rewrite set_map_union_L. Qed.
 
 Lemma sw_lt_ren π W x y : W ⊢ₛ x ≺ y → sw_ren π W ⊢ₛ pt_ren (cb_f π) x ≺ pt_ren (cb_f π) y.
 Proof.
@@ -745,23 +763,6 @@ Proof.
   assert (∀ x y, swstep (sw_ren π W) x y → swstep W (pt_ren (cb_g π) x) (pt_ren (cb_g π) y)) as Hs.
   { intros a b [a' b' H|a'|a']; [by apply ws_fact|apply ws_po|apply ws_dpo]. }
   induction 1 as [x y H|x y z H _ IH]; [by apply tc_once, Hs|]. eapply tc_l; [by apply Hs|done].
-Qed.
-
-Lemma croot_in_ren π S x : croot_in S x → croot_in (set_map (cb_f π) S) (pt_ren (cb_f π) x).
-Proof.
-  intros (a & Ha & HS). exists (cb_f π a). rewrite pt_ren_root, Ha. split; [done|]. set_solver.
-Qed.
-
-Lemma croot_in_ren_inv π S x : croot_in (set_map (cb_f π) S) x → croot_in S (pt_ren (cb_g π) x).
-Proof.
-  intros (a & Ha & HS). apply elem_of_map in HS as (b & -> & Hb). exists b.
-  rewrite pt_ren_root, Ha. simpl. by rewrite cb_gf.
-Qed.
-
-Lemma sworld_wf_ren π W : sworld_wf W → sworld_wf (sw_ren π W).
-Proof.
-  intros Hwf. split. intros x y Hf. simpl in Hf. destruct (wf_facts _ Hwf _ _ Hf) as [Hx Hy].
-  apply (croot_in_ren π) in Hx, Hy. rewrite !pt_ren_cb in Hx, Hy. done.
 Qed.
 
 Lemma swf_ren π W : swf W → swf (sw_ren π W).

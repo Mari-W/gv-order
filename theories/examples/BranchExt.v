@@ -57,11 +57,6 @@ Definition bx_base (f : fact) : Prop :=
   f = FLt qz (qx‾) ∨ f = FLt qz (qy‾) ∨
   (∃ i, f = FLt (bra_pt qz i) (qx‾)) ∨ (∃ i, f = FLt (bra_pt qz i) (qy‾)).
 
-Definition bx_W0 : sworld := SWorld bx_consts bx_base.
-Definition bx_Wl : sworld := SWorld bx_consts (λ f, bx_base f ∨ f = FLt qx (qy‾)).
-Definition bx_Wr : sworld := SWorld bx_consts (λ f, bx_base f ∨ f = FLt qy (qx‾)).
-Definition bx_Wopp : sworld := SWorld bx_consts (λ f, bx_base f ∨ f = FLt (qx‾) qy).
-
 Lemma bx_croot x : pt_root x = NConst 0 ∨ pt_root x = NConst 1 ∨ pt_root x = NConst 2 →
   croot_in bx_consts x.
 Proof.
@@ -77,17 +72,22 @@ Ltac bx_base_wf :=
   match goal with H : FLt _ _ = FLt _ _ |- _ => injection H as -> -> end;
   split; apply bx_croot; cbn; auto.
 
-Lemma bx_W0_wf : sworld_wf bx_W0.
-Proof. split. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
+Lemma bx_W0_wf : facts_in bx_consts bx_base.
+Proof. intros x y Hf. revert Hf. bx_base_wf. Qed.
 
-Lemma bx_Wl_wf : sworld_wf bx_Wl.
-Proof. split. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
+Lemma bx_Wl_wf : facts_in bx_consts (λ f, bx_base f ∨ f = FLt qx (qy‾)).
+Proof. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
 
-Lemma bx_Wr_wf : sworld_wf bx_Wr.
-Proof. split. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
+Lemma bx_Wr_wf : facts_in bx_consts (λ f, bx_base f ∨ f = FLt qy (qx‾)).
+Proof. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
 
-Lemma bx_Wopp_wf : sworld_wf bx_Wopp.
-Proof. split. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
+Lemma bx_Wopp_wf : facts_in bx_consts (λ f, bx_base f ∨ f = FLt (qx‾) qy).
+Proof. intros x y Hf. simpl in Hf. revert Hf. bx_base_wf. Qed.
+
+Definition bx_W0 : sworld := mk_sworld bx_consts bx_base bx_W0_wf.
+Definition bx_Wl : sworld := mk_sworld bx_consts (λ f, bx_base f ∨ f = FLt qx (qy‾)) bx_Wl_wf.
+Definition bx_Wr : sworld := mk_sworld bx_consts (λ f, bx_base f ∨ f = FLt qy (qx‾)) bx_Wr_wf.
+Definition bx_Wopp : sworld := mk_sworld bx_consts (λ f, bx_base f ∨ f = FLt (qx‾) qy) bx_Wopp_wf.
 
 (** Every fact of [bx_Wopp] raises the constant. *)
 Lemma bx_Wopp_swf : swf bx_Wopp.
@@ -108,13 +108,13 @@ Proof. done. Qed.
 
 Lemma bx_R_models : wmodels bx_R bx_W0.
 Proof.
-  apply (wmodels_ext _ _ bx_Wopp); [|by apply wstrict_of_models, bx_Wopp_wf].
+  apply (wmodels_ext _ _ bx_Wopp); [|by apply wstrict_of_models].
   split; [done|]. intros g Hg. by left.
 Qed.
 
 Lemma bx_R_opp : bx_R ⊢ qx‾ ≺ qy.
 Proof.
-  apply (wmodels_lt _ bx_Wopp); [by apply wstrict_of_models, bx_Wopp_wf|].
+  apply (wmodels_lt _ bx_Wopp); [by apply wstrict_of_models|].
   apply sw_lt_fact. simpl. by right.
 Qed.
 
@@ -308,9 +308,9 @@ Qed.
 (** The current rules reject the thread at every static world that
     [bx_R] models, by the fundamental theorem. *)
 Theorem bx_rejected W Θ :
-  sworld_wf W → wmodels bx_R W → tenv_df Θ = Θ → tenv_erase Θ = bx_Σ →
+  wmodels bx_R W → tenv_df Θ = Θ → tenv_erase Θ = bx_Σ →
   ¬ dftyped W Θ hc_empty [] (∅, None) bx_thread TUnit.
 Proof.
-  intros HW HR Hd He Ht. apply bx_not_E. rewrite <-He.
-  exact (typed_E_df W bx_R Θ bx_thread (onat 3) HW HR bx_R_strict Hd Ht).
+  intros HR Hd He Ht. apply bx_not_E. rewrite <-He.
+  exact (typed_E_df W bx_R Θ bx_thread (onat 3) HR bx_R_strict Hd Ht).
 Qed.

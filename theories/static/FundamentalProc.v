@@ -6,7 +6,7 @@
       soundness             : ∅ ⊢_W p : T → deadlock_free p
       live_soundness        : ∅ ⊢_W p : T →
                                 deadlock_free p ∧ no_free_divergence p
-      soundness_source      : wf W → tfree T → ∅ ; ∅ ; [] ⊢^(∅, None) _ W t : T →
+      soundness_source      : sacyc W → tfree T → ∅ ; ∅ ; [] ⊢^(∅, None) _ W t : T →
                                 deadlock_free (∅, {[+ t +]})
 
     One induction on [ptyped] for every cost table whose threads satisfy
@@ -123,7 +123,7 @@ Qed.
 
 Section proc.
   Context (κ : ctable).
-  Context (Hthr : ∀ W R N Θ t T c, sworld_wf W → Θ ; hc_empty ; [] ⊢^(∅, None) _{W,N} t : T ▷ c →
+  Context (Hthr : ∀ W R N Θ t T c, Θ ; hc_empty ; [] ⊢^(∅, None) _{W,N} t : T ▷ c →
                     wmodels R W → wstrict R → sem_typed κ R (tenv_df Θ) (lenv_df []) (∅, None) t (ty_df T)).
 
   (** P-Term at the whole world of the thread. *)
@@ -131,17 +131,17 @@ Section proc.
     tfree T → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
     (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
        ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
-    typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c → sworld_wf W →
+    typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
     sem_ptyped_sw κ W Σ (C0, {[+ t +]}) T.
   Proof.
-    intros Hp HB HΣ Hpf Hd Ht Hw R HR HS n.
+    intros Hp HB HΣ Hpf Hd Ht R HR HS n.
     apply (sem_p_term κ n R _ Σ (tenv_erase ΘB) C0 t T Hp (pterm_sth N η Σ ΘB C0 HB HΣ Hpf Hd)).
-    apply typed_E. exact (Hthr W R N _ t T c Hw Ht HR HS).
+    apply typed_E. exact (Hthr W R N _ t T c Ht HR HS).
   Qed.
 
   Lemma proc_gen N η W Σ p T : ptyped N η W Σ p T → sem_ptyped_sw κ W Σ p T.
   Proof.
-    induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd _ Ht [Hw _]
+    induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd _ Ht _
                    |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 _ _].
     - by eapply sem_p_term_sw.
     - pose proof (ptyped_pfree _ _ _ _ _ _ Hty1) as F1. pose proof (ptyped_pfree _ _ _ _ _ _ Hty2) as F2.
@@ -154,12 +154,12 @@ Section proc.
 End proc.
 
 (** One closed thread of the DF judgment, with no creation constraint. *)
-Theorem soundness_source W t T : sworld_wf W → sacyc W → tfree T →
+Theorem soundness_source W t T : sacyc W → tfree T →
   ∅ ; hc_empty ; [] ⊢^(∅, None) _ W t : T → deadlock_free (∅, {[+ t +]}).
 Proof.
-  intros Hwf HW HT Ht. destruct (dmodels_exists W Hwf HW) as (R & HS & HR).
+  intros HW HT Ht. destruct (dmodels_exists W HW) as (R & HS & HR).
   apply (adequacy R T _). intros n.
-  pose proof (fundamental W R ∅ [] (∅, None) t T Hwf Ht HR HS ∅ ltac:(by intros u Hu) n R ∅ Var (wext_refl _)
+  pose proof (fundamental W R ∅ [] (∅, None) t T Ht HR HS ∅ ltac:(by intros u Hu) n R ∅ Var (wext_refl _)
                 (map_disjoint_empty_r _) eq_refl) as H.
   rewrite subst_ids, map_union_empty, tenv_erase_empty in H.
   assert (sf_den ∅ (∅, None) = ∅) as E.
@@ -177,37 +177,37 @@ Qed.
     gives deadlock freedom ([soundness], [live_soundness]). *)
 Theorem fundamental_proc W Σ p T : Σ ⊢_W p : T → sem_ptyped_sw κ_DF W Σ p T.
 Proof.
-  exact (proc_gen κ_DF (λ W' R' N Θ t T' c HW' Ht HR' HS',
-    fundamental_typed W' R' N Θ [] (∅, None) t T' c HW' Ht HR' HS') None (khalf None) W Σ p T).
+  exact (proc_gen κ_DF (λ W' R' N Θ t T' c Ht HR' HS',
+    fundamental_typed W' R' N Θ [] (∅, None) t T' c Ht HR' HS') None (khalf None) W Σ p T).
 Qed.
 
 Theorem live_fundamental_proc W Σ p T : Σ ⊢_W p : T → sem_ptyped_sw κ_L W Σ p T.
 Proof.
-  exact (proc_gen κ_L (λ W' R' N Θ t T' c HW' Ht HR' HS',
-    live_fundamental_typed W' R' N Θ [] (∅, None) t T' c HW' Ht HR' HS') None (khalf None) W Σ p T).
+  exact (proc_gen κ_L (λ W' R' N Θ t T' c Ht HR' HS',
+    live_fundamental_typed W' R' N Θ [] (∅, None) t T' c Ht HR' HS') None (khalf None) W Σ p T).
 Qed.
 
-Theorem adequacy_sw W p T : sworld_wf W → sacyc W → sem_ptyped_sw κ_DF W ∅ p T → deadlock_free p.
+Theorem adequacy_sw W p T : sacyc W → sem_ptyped_sw κ_DF W ∅ p T → deadlock_free p.
 Proof.
-  intros Hwf HW Hs. destruct (dmodels_exists W Hwf HW) as (R & HS & HR).
+  intros HW Hs. destruct (dmodels_exists W HW) as (R & HS & HR).
   apply (adequacy R T p). by apply Hs.
 Qed.
 
-Theorem live_adequacy_sw W p T : sworld_wf W → sacyc W → sem_ptyped_sw κ_L W ∅ p T →
+Theorem live_adequacy_sw W p T : sacyc W → sem_ptyped_sw κ_L W ∅ p T →
   deadlock_free p ∧ no_free_divergence p.
 Proof.
-  intros Hwf HW Hs. destruct (dmodels_exists W Hwf HW) as (R & HS & HR).
+  intros HW Hs. destruct (dmodels_exists W HW) as (R & HS & HR).
   apply (live_adequacy R T p). by apply Hs.
 Qed.
 
 Theorem soundness W p T : ∅ ⊢_W p : T → deadlock_free p.
 Proof.
-  intros Hty. destruct (ptyped_wf _ _ _ _ _ _ Hty) as [Hwf HW].
-  exact (adequacy_sw W p T Hwf HW (fundamental_proc W ∅ p T Hty)).
+  intros Hty. pose proof (ptyped_wf _ _ _ _ _ _ Hty) as HW.
+  exact (adequacy_sw W p T HW (fundamental_proc W ∅ p T Hty)).
 Qed.
 
 Theorem live_soundness W p T : ∅ ⊢_W p : T → deadlock_free p ∧ no_free_divergence p.
 Proof.
-  intros Hty. destruct (ptyped_wf _ _ _ _ _ _ Hty) as [Hwf HW].
-  exact (live_adequacy_sw W p T Hwf HW (live_fundamental_proc W ∅ p T Hty)).
+  intros Hty. pose proof (ptyped_wf _ _ _ _ _ _ Hty) as HW.
+  exact (live_adequacy_sw W p T HW (live_fundamental_proc W ∅ p T Hty)).
 Qed.

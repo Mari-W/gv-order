@@ -25,16 +25,16 @@ Definition csw_L (b : bool) (g : fact) : Prop :=
     g = FLt (sh k α) (sh k β)‾ ∨ g = FLt (sh k β) (sh (S k) α)‾ ∨
     g = FLt (sh k α) (ρ·1) ∨ g = FLt (sh k β) (ρ·1).
 
-Definition W_side (b : bool) : sworld := SWorld {[0]} (csw_L b).
-Definition W_cli : sworld := W_side true.
-Definition W_srv : sworld := W_side false.
-
-Lemma W_side_wf b : sworld_wf (W_side b).
+Lemma W_side_wf b : facts_in {[0]} (csw_L b).
 Proof.
-  split. intros x y (k & Hk). unfold croot_in. simpl.
+  intros x y (k & Hk). unfold croot_in. simpl.
   destruct b; destruct Hk as [E|[E|[E|E]]]; injection E as -> ->;
     split; exists 0; (split; [reflexivity|set_solver]).
 Qed.
+
+Definition W_side (b : bool) : sworld := mk_sworld {[0]} (csw_L b) (W_side_wf b).
+Definition W_cli : sworld := W_side true.
+Definition W_srv : sworld := W_side false.
 
 (** A static world is well-founded when a lexicographic measure rises
     along its facts and along program order. *)
@@ -65,7 +65,7 @@ Qed.
 Lemma W_cs_parts :
   swf W_cli ∧ swf W_srv ∧
   swf (swrestrict W_cli (swshared W_cli W_srv) ⊔ swrestrict W_srv (swshared W_cli W_srv)).
-Proof. exact (proj1 (wf_join_iff W_cli W_srv (W_side_wf true) (W_side_wf false)) W_cs_join_wf). Qed.
+Proof. exact (proj1 (wf_join_iff W_cli W_srv) W_cs_join_wf). Qed.
 
 (** The box constraint holds at the instance of each side, by the facts
     of its world. *)
@@ -167,7 +167,6 @@ Lemma cli_term (EM : excluded_middle) : lf_sems (khalf (Some 6)) W_cli ΣC (∅,
 Proof.
   destruct (side_typed true cli Sa Sb oa ob ρ (ρ·0) ltac:(done) cli_box eq_refl eq_refl) as [c Hc].
   apply (lf_p_term EM W_cli (khalf (Some 6)) ΣC ∅ ∅ t_cli TUnit c).
-  - apply W_side_wf.
   - constructor.
   - intros o Ho. unfold ΣC in *. rewrite dom_insert_L, dom_singleton_L in *.
     apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
@@ -191,7 +190,6 @@ Proof.
   destruct (side_typed false srv Sb Sa (edual oa) (edual ob) ρ‾ (ρ·0)‾ ltac:(done) srv_box eq_refl eq_refl)
     as [c Hc].
   apply (lf_p_term EM W_srv (khalf (Some 6)) (senv_dual ΣC) ∅ ∅ t_srv TUnit c).
-  - apply W_side_wf.
   - constructor.
   - rewrite senv_dual_ΣC. intros o Ho. rewrite dom_insert_L, dom_singleton_L in *.
     apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
@@ -217,7 +215,7 @@ Proof.
   rewrite <-(erase_two _ 0 1 t_cli t_srv) by done.
   apply (lf_connect_adequacy EM FC (khalf (Some 6)) W_cli W_srv ΣC ∅ ∅ _ _ TUnit (cli_term EM) (srv_term EM)
            ltac:(by apply map_disjoint_singleton_l; rewrite lookup_singleton_ne) (λ _ _, tpair_half (Some 6)));
-    [|set_solver|set_solver|set_solver|apply W_side_wf|apply W_side_wf|done|done|done].
+    [|set_solver|set_solver|set_solver|done|done|done].
   intros o Ho. unfold ΣC in *. rewrite dom_insert_L, dom_singleton_L in *.
   apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
     rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
@@ -253,7 +251,7 @@ Proof.
             <[oa := TE Sa ρ (Some 3) (Some 3, Some 6)]> {[ob := TE Sb (ρ·0) (Some 3) (Some 3, Some 6)]}) as ->.
     { unfold tenv_of, ΣC. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
-  - split; [apply W_side_wf|apply W_cs_parts].
+  - apply W_cs_parts.
 Qed.
 
 Lemma srv_hterm :
@@ -273,7 +271,7 @@ Proof.
             <[edual oa := TE Sb ρ‾ (Some 3) (Some 3, Some 6)]> {[edual ob := TE Sa (ρ·0)‾ (Some 3) (Some 3, Some 6)]}) as ->.
     { rewrite senv_dual_ΣC. unfold tenv_of. by rewrite map_union_empty, fmap_insert, map_fmap_singleton. }
     exact Hc.
-  - split; [apply W_side_wf|apply W_cs_parts].
+  - apply W_cs_parts.
 Qed.
 
 Theorem cs_split_typed : ∃ W, ptyped (Some tt) (khalf (Some 6)) W ∅ (∅ ∪ ∅ ∪ chans_of ΣC, {[+ t_cli +]} ⊎ {[+ t_srv +]}) TUnit.

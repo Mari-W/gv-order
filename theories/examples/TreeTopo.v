@@ -45,14 +45,14 @@ Definition tt_config : proc :=
     well-founded. The potential 10·offset + (0 for a positive point, 1 for
     a negative one) grows along both facts and along both kinds of step. *)
 
-Definition Wd : sworld :=
-  SWorld ({[0]} ∪ {[1]}) (λ f, f = FLt px (py‾) ∨ f = FLt py (px‾)).
-
-Lemma Wd_wf : sworld_wf Wd.
+Lemma Wd_wf : facts_in ({[0]} ∪ {[1]}) (λ f, f = FLt px (py‾) ∨ f = FLt py (px‾)).
 Proof.
-  split; simpl. intros x y [H|H]; injection H as Hx Hy; subst;
+  intros x y [H|H]; injection H as Hx Hy; subst;
     split; eexists; (split; [reflexivity|set_solver]).
 Qed.
+
+Definition Wd : sworld :=
+  mk_sworld ({[0]} ∪ {[1]}) (λ f, f = FLt px (py‾) ∨ f = FLt py (px‾)) Wd_wf.
 
 Definition pot (x : point) : nat := 10 * pt_off x + (if pt_pol x then 0 else 1).
 
@@ -91,7 +91,7 @@ Section sem.
 Lemma leaf_E o x n :
   Erel κ_DF n R (tenv_erase (Θl o x)) TUnit ∅ (EClose (Chan o)).
 Proof.
-  apply (typed_E_df Wa); [apply Wa_wf|by eapply wmodels_ext; [apply swext_join_l|]|exact HS| |apply leaf_typed].
+  apply (typed_E_df Wa); [by eapply wmodels_ext; [apply swext_join_l|]|exact HS| |apply leaf_typed].
   unfold tenv_df, Θl. by rewrite map_fmap_singleton.
 Qed.
 
@@ -204,7 +204,7 @@ End sem.
 
 Theorem tt_deadlock_free : deadlock_free tt_config.
 Proof.
-  destruct (dmodels_exists _ (proj1 Wab_ok) (swf_sacyc _ (proj2 Wab_ok))) as (R & HS & HR).
+  destruct (dmodels_exists _ (swf_sacyc _ Wab_ok)) as (R & HS & HR).
   exact (tt_deadlock_free_R R HR HS).
 Qed.
 

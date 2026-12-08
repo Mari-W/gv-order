@@ -600,8 +600,7 @@ Proof.
   - (* asc *)
     eexists. split; [apply fle_inf|]. eapply a_asc; [eassumption|apply fle_inf].
   - (* pack *)
-    eexists. split; [eassumption|]. eapply a_pack; [done|done| | |].
-    + rewrite ty_inst_df. by hdf.
+    eexists. split; [eassumption|]. eapply a_pack; [done|done| |].
     + unfold ex_wf in *. by hdf.
     + rewrite ty_inst_df. eassumption.
   - (* open *)

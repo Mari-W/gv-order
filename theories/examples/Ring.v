@@ -34,10 +34,10 @@ Definition ΣB : senv := senv2 (ENeg "a") (EPos "b") pa‾ pb.
 Definition ΣCc : senv := senv2 (ENeg "b") (EPos "c") pb‾ pc.
 Definition ΣC' : senv := senv2 (EPos "c") (ENeg "b") pc pb‾.
 
-Definition WA : sworld := SWorld ({[0]} ∪ {[2]}) (λ g, g = FLt pc‾ pa‾).
-Definition WB : sworld := SWorld ({[0]} ∪ {[1]}) (λ g, g = FLt pa‾ pb‾).
-Definition WC : sworld := SWorld ({[1]} ∪ {[2]}) (λ g, g = FLt pb‾ pc‾).
-Definition WC' : sworld := SWorld ({[1]} ∪ {[2]}) (λ g, g = FLt pc pb).
+Definition WA : sworld := mk_sworld ({[0]} ∪ {[2]}) (λ g, g = FLt pc‾ pa‾) ltac:(intros u v E; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver])).
+Definition WB : sworld := mk_sworld ({[0]} ∪ {[1]}) (λ g, g = FLt pa‾ pb‾) ltac:(intros u v E; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver])).
+Definition WC : sworld := mk_sworld ({[1]} ∪ {[2]}) (λ g, g = FLt pb‾ pc‾) ltac:(intros u v E; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver])).
+Definition WC' : sworld := mk_sworld ({[1]} ∪ {[2]}) (λ g, g = FLt pc pb) ltac:(intros u v E; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver])).
 
 (** The closed ring with third thread t. *)
 Definition ring_cfg (t : expr) : proc := ({["a"]} ∪ {["c"]} ∪ {["b"]}, {[+ tA +]} ⊎ {[+ tB +]} ⊎ {[+ t +]}).
@@ -78,29 +78,24 @@ Proof.
   induction 1 as [x y H|x y z H _ IH]; [by apply Hs|]. eapply sw_lt_trans; [by apply Hs|done].
 Qed.
 
-Ltac W_ok := split; intros u v E; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver]).
 
-Lemma WA_ok : sworld_wf WA ∧ swf WA.
+Lemma WA_ok : swf WA.
 Proof.
-  split; [W_ok|].
   apply (swf_rk _ [(pa‾, 1)]); [rk_ok|]. intros x y E. injection E as -> ->. rk_tac.
 Qed.
 
-Lemma WB_ok : sworld_wf WB ∧ swf WB.
+Lemma WB_ok : swf WB.
 Proof.
-  split; [W_ok|].
   apply (swf_rk _ [(pb‾, 1)]); [rk_ok|]. intros x y E. injection E as -> ->. rk_tac.
 Qed.
 
-Lemma WC_ok : sworld_wf WC ∧ swf WC.
+Lemma WC_ok : swf WC.
 Proof.
-  split; [W_ok|].
   apply (swf_rk _ [(pc‾, 1)]); [rk_ok|]. intros x y E. injection E as -> ->. rk_tac.
 Qed.
 
-Lemma WC'_ok : sworld_wf WC' ∧ swf WC'.
+Lemma WC'_ok : swf WC'.
 Proof.
-  split; [W_ok|].
   apply (swf_rk _ [(pb, 1)]); [rk_ok|]. intros x y E. injection E as -> ->. rk_tac.
 Qed.
 
@@ -303,7 +298,8 @@ Lemma ring'_comps : pcomps None (khalf None) (WA :: WB :: [WC']) ∅ (ring_cfg t
 Proof. apply ring_three, tC'_typed. Qed.
 
 Definition Wall : sworld :=
-  SWorld ({[0]} ∪ {[1]} ∪ {[2]}) (λ g, g = FLt pc‾ pa‾ ∨ g = FLt pa‾ pb‾ ∨ g = FLt pc pb).
+  mk_sworld ({[0]} ∪ {[1]} ∪ {[2]}) (λ g, g = FLt pc‾ pa‾ ∨ g = FLt pa‾ pb‾ ∨ g = FLt pc pb)
+    ltac:(intros u v [E|[E|E]]; injection E as -> ->; split; eexists; (split; [reflexivity|set_solver])).
 
 Lemma ring'_wf : swf (sw_joins (WA :: WB :: [WC'])).
 Proof.

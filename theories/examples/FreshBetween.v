@@ -100,7 +100,7 @@ Proof.
 Qed.
 #[global] Hint Resolve fb_wf_new : wfnew.
 
-Lemma W_fb_wf : sworld_wf W_fb ∧ swf W_fb.
+Lemma W_fb_wf : swf W_fb.
 Proof. apply sw_empty_ok. Qed.
 
 
@@ -167,4 +167,4 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ fb_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem fb_deadlock_free : deadlock_free (∅, {[+ fb_main +]}).
-Proof. exact (soundness_source W_fb fb_main TUnit (proj1 W_fb_wf) (swf_sacyc _ (proj2 W_fb_wf)) ltac:(constructor) fb_dftyped). Qed.
+Proof. exact (soundness_source W_fb fb_main TUnit (swf_sacyc _ W_fb_wf) ltac:(constructor) fb_dftyped). Qed.

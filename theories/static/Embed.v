@@ -585,9 +585,7 @@ Inductive ntyped (N : nat) (W : sworld) :
       ntyped N W Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
       ntyped N W Θ Γ Δ F e T' c'
   | n_pack Θ Γ Δ F e lb m C T xs c :
-      length xs = m → hold_at W Γ C xs →
-      lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
-      ex_wf W Γ lb m C T →
+      length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
       ntyped N W Θ Γ Δ F e (ty_inst xs T) c →
       ntyped N W Θ Γ Δ F e (TEx lb m C T) c
   | n_open Θ Γ Δ F e i lb m C T U c :
@@ -608,7 +606,7 @@ Inductive nptyped (N : nat) (η : iann) : sworld → senv → proc → ty → Pr
          ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
       (∀ o, o ∈ dom Σ → fle (η o).2.1 (Some N)) →
       ntyped N W (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c →
-      sworld_wf W ∧ wok (Some tt) W →
+      wok (Some tt) W →
       nptyped N η W Σ (C0, {[+ t +]}) T
   | np_connect W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
       nptyped N η W1 (Σ1 ∪ ΣC) (C1, E1) T →
@@ -648,7 +646,7 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Hm HSc
     |Γ Δ F x κf S m1 m2 HΔ Hm HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hlb Hwf H IH
+    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros HΘ HΔc.
   - (* E-Unit *)
     rewrite tenv_bd_empty. by apply e_unit, lenv_unl_bd.
@@ -772,8 +770,7 @@ Proof.
   - (* E-Sub *)
     eapply e_sub; [exact (IH HΘ HΔc)|by apply tsub_bd|done|by rewrite !tcontr_bd].
   - (* E-Pack *)
-    cbn [ty_bd]. eapply e_pack; [done|done| | |].
-    + rewrite ty_inst_bd, heads_bd, hbot_bd. exact Hlb.
+    cbn [ty_bd]. eapply e_pack; [done|done| |].
     + unfold ex_wf in *. by rewrite heads_bd, hbot_bd.
     + rewrite ty_inst_bd. exact (IH HΘ HΔc).
   - (* E-Open *)

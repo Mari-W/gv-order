@@ -226,7 +226,7 @@ Section some.
       Γ hold under σ (static/Fundamental.v, [Vrel_tsub]). A frame may
       rise, a credit may fall, and the bodies of the two existentials
       compare under Γ extended by the constraint. *)
-  Lemma Vm_tsub W0 Γ T T' : tsub W0 Γ T T' → sworld_wf W0 → ∀ σ n W Ψ v,
+  Lemma Vm_tsub W0 Γ T T' : tsub W0 Γ T T' → ∀ σ n W Ψ v,
     wmodels W W0 → hsat W σ Γ → V n W Ψ (pinst_ty σ T) v → V n W Ψ (pinst_ty σ T') v.
   Proof.
     induction 1 as [Γ
@@ -235,16 +235,16 @@ Section some.
       |Γ T1 U T1' U' _ IH1 _ IH2
       |Γ m kk C ub c U U' c' Hc HU
       |Γ s s' x a a' mt Hss Ha
-      |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros Hwf σ n W Ψ v HW Hs; simpl.
+      |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros σ n W Ψ v HW Hs; simpl.
     - done.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hab & H).
       exists e. split_and!; [done|done|done|by eapply cabove_anti|].
       intros W' j Ψ0 Ψ' w F HW' Hj Hd Hub Hp Hcc Hw.
       eapply Em_ty_mono; [|exact Hc|apply H; [done..|by eapply ccall_anti|]].
-      + intros m' W2 Ψ2 v' HW2 _. apply IH2; [done| |].
+      + intros m' W2 Ψ2 v' HW2 _. apply IH2; [|].
         * apply (wmodels_mono W). { by eapply wext_trans. } done.
         * apply (hsat_mono W). { by eapply wext_trans. } done.
-      + apply IH1; [done|by apply (wmodels_mono W)|by apply (hsat_mono W)|done].
+      + apply IH1; [by apply (wmodels_mono W)|by apply (hsat_mono W)|done].
     - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
       exists v1, v2, Ψ1, Ψ2. split_and!; eauto.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
@@ -277,19 +277,19 @@ Section some.
           destruct (Hh Hhb o S x Ho) as (h & Hin & Hhy).
           apply elem_of_map in Hin as (h0 & -> & Hh0).
           eapply w_le_trans; [|exact Hhy]. rewrite <-Hu.
-          exact (sle_sem W0 W Hwf HW _ _ _ _ Hs' (Hle h0 Hh0)). }
+          exact (sle_sem W0 W HW _ _ _ _ Hs' (Hle h0 Hh0)). }
       exists xs. split_and!; [done| |].
-      + pose proof (hold_sem W0 W Hwf HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
+      + pose proof (hold_sem W0 W HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
         by rewrite (bcs_unshift _ σ m (pclose_shift xs m σ Hxs)), (pclose_ids xs m σ Hxs) in H2.
-      + rewrite <-!pclose_ty in H |- *. exact (IH Hwf (pclose xs m σ) n W Ψ v HW Hs' H).
+      + rewrite <-!pclose_ty in H |- *. exact (IH (pclose xs m σ) n W Ψ v HW Hs' H).
   Qed.
 
   (** E follows subtyping in its result type and a rise of its frame. *)
   Lemma Em_tsub W0 Γ T T' σ n W Ψ F d d' e :
-    tsub W0 Γ T T' → sworld_wf W0 → wmodels W W0 → hsat W σ Γ → fle d d' →
+    tsub W0 Γ T T' → wmodels W W0 → hsat W σ Γ → fle d d' →
     E n W Ψ (pinst_ty σ T) F d e → E n W Ψ (pinst_ty σ T') F d' e.
   Proof.
-    intros Hs Hwf HW Hh Hd. apply Em_ty_mono; [|done].
-    intros m W2 Ψ2 v HW2 _. apply (Vm_tsub W0 Γ T T' Hs Hwf); [by apply (wmodels_mono W)|by apply (hsat_mono W)].
+    intros Hs HW Hh Hd. apply Em_ty_mono; [|done].
+    intros m W2 Ψ2 v HW2 _. apply (Vm_tsub W0 Γ T T' Hs); [by apply (wmodels_mono W)|by apply (hsat_mono W)].
   Qed.
 End some.

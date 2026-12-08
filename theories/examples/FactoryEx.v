@@ -35,7 +35,7 @@ Proof.
 Qed.
 #[global] Hint Resolve fx_wf_new : wfnew.
 
-Lemma W_fx_wf : sworld_wf W_fx ∧ swf W_fx.
+Lemma W_fx_wf : swf W_fx.
 Proof. apply sw_empty_ok. Qed.
 
 
@@ -99,7 +99,7 @@ Proof.
   { worker_tac (pvar 0) 2. }
   (* pack c′ at the fresh base *)
   change (pinst_ty (pshift 1) Tres) with Tres. unfold Tres.
-  eapply d_pack with (xs := pvar 0 :: []); [done| |exact I|exact I|].
+  eapply d_pack with (xs := pvar 0 :: []); [done| |exact I|].
   - apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by left|simpl; lia].
@@ -201,4 +201,4 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ fx_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem fx_deadlock_free : deadlock_free (∅, {[+ fx_main +]}).
-Proof. exact (soundness_source W_fx fx_main TUnit (proj1 W_fx_wf) (swf_sacyc _ (proj2 W_fx_wf)) ltac:(constructor) fx_dftyped). Qed.
+Proof. exact (soundness_source W_fx fx_main TUnit (swf_sacyc _ W_fx_wf) ltac:(constructor) fx_dftyped). Qed.

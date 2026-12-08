@@ -169,12 +169,12 @@ Qed.
     well-founded when the two sides are and their restrictions to the
     shared constants are together ([wf_join_iff]). *)
 Lemma join_models W1 W2 :
-  sworld_wf W1 → sworld_wf W2 → swf W1 → swf W2 →
+  swf W1 → swf W2 →
   swf (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)) →
   ∃ R, wranked R ∧ wmodels R (W1 ⊔ W2).
 Proof.
-  intros Hw1 Hw2 HS1 HS2 HS. apply wmodels_exists; [by apply swjoin_wf|].
-  by apply (wf_join_iff W1 W2 Hw1 Hw2).
+  intros HS1 HS2 HS. apply wmodels_exists.
+  by apply (wf_join_iff W1 W2).
 Qed.
 
 (** ** P-Term *)
@@ -427,7 +427,7 @@ Qed.
     in the one relation at every level of every model of W, every end at
     its tickets ([lf_thread], relation/MFund.v). *)
 Theorem lf_p_term (EM : excluded_middle) W η Σ ΘB C0 t T c i :
-  sworld_wf W → tfree T → pfree Σ →
+  tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
   (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
   (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
@@ -435,9 +435,9 @@ Theorem lf_p_term (EM : excluded_middle) W η Σ ΘB C0 t T c i :
   tenv_ofk η Σ ∪ ΘB ; hc_empty ; [] ⊢^(∅, None) _{W,(Some tt)} t : T ▷ c →
   lf_sems η W Σ (C0, {[i := t]}) T.
 Proof.
-  intros HW Hp Hf HB HΣ Htk Hd Hty.
+  intros Hp Hf HB HΣ Htk Hd Hty.
   apply (lf_p_term_gen W η Σ ΘB C0 t T i); try done.
-  intros R HR _ n. exact (lf_thread EM W R _ t T c HW Hty HR n).
+  intros R HR _ n. exact (lf_thread EM W R _ t T c Hty HR n).
 Qed.
 
 (** ** Adequacy at a static world
@@ -447,9 +447,9 @@ Qed.
     Ξ serves every level ([lf_semx_uniform]), and P_Ξ at the empty
     interface gives lock freedom ([plf_adequacy], lockfree/PAdequacy.v). *)
 Theorem lf_sems_adequacy (EM : excluded_middle) (FC : functional_choice) η W q T :
-  sworld_wf W → swf W → lf_sems η W ∅ q T → lock_free (erase q).
+  swf W → lf_sems η W ∅ q T → lock_free (erase q).
 Proof.
-  intros Hwf HW Hs. destruct (wmodels_exists W Hwf HW) as (R & Hr & HR).
+  intros HW Hs. destruct (wmodels_exists W HW) as (R & Hr & HR).
   destruct (lf_semx_uniform EM FC η R ∅ q T (Hs R HR Hr)) as (Ξ & EI & HP).
   apply (plf_adequacy EM FC T R Ξ q Hr); [|exact HP].
   rewrite EI. apply map_eq. intros o. rewrite lookup_tkmenv_ofk. by rewrite !lookup_empty.
@@ -463,12 +463,12 @@ Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) η W
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
   (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   C1 ## C2 → C1 ## chans_of ΣC → C2 ## chans_of ΣC →
-  sworld_wf W1 → sworld_wf W2 → swf W1 → swf W2 →
+  swf W1 → swf W2 →
   swf (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)) →
   lock_free (erase (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2)).
 Proof.
-  intros H1 H2 HM Hts Hf HC HC1 HC2 Hw1 Hw2 HS1 HS2 HS.
-  destruct (join_models W1 W2 Hw1 Hw2 HS1 HS2 HS) as (R & Hr & HR).
+  intros H1 H2 HM Hts Hf HC HC1 HC2 HS1 HS2 HS.
+  destruct (join_models W1 W2 HS1 HS2 HS) as (R & Hr & HR).
   pose proof (lf_p_connect η W1 W2 ∅ ∅ ΣC C1 C2 M1 M2 T) as Hc.
   assert (chans_of (∅ : senv) = ∅) as E0 by (unfold chans_of; by rewrite dom_empty_L, set_map_empty).
   rewrite E0, !(left_id_L ∅ (∪)) in Hc.
@@ -483,15 +483,15 @@ Qed.
     A closed thread of primitive type, typed at a finite N, is
     lock free, under excluded middle and functional choice. *)
 Theorem lf_soundness_source (EM : excluded_middle) (FC : functional_choice) W t T c :
-  sworld_wf W → swf W → tfree T →
+  swf W → tfree T →
   ∅ ; hc_empty ; [] ⊢^(∅, None) _{W,(Some tt)} t : T ▷ c →
   lock_free (∅, {[+ t +]}).
 Proof.
-  intros Hwf HW Hp Hty.
+  intros HW Hp Hty.
   assert (tenv_ofk (khalf None) ∅ ∪ ∅ = (∅ : tenv)) as E.
   { rewrite map_union_empty. apply map_eq. intros o. by rewrite lookup_tenv_ofk, !lookup_empty. }
   rewrite <-E in Hty.
   assert (∀ o, o ∈ dom (∅ : tenv) ↔ ech o ∈ (∅ : gset chan)) as HB by (intros o; rewrite dom_empty_L; set_solver).
-  rewrite <-(erase_one ∅ 0 t). apply (lf_sems_adequacy EM FC (khalf None) W _ T Hwf HW).
-  exact (lf_p_term EM W (khalf None) ∅ ∅ ∅ t T c 0 Hwf Hp pfree_empty HB ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) Hty).
+  rewrite <-(erase_one ∅ 0 t). apply (lf_sems_adequacy EM FC (khalf None) W _ T HW).
+  exact (lf_p_term EM W (khalf None) ∅ ∅ ∅ t T c 0 Hp pfree_empty HB ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) Hty).
 Qed.

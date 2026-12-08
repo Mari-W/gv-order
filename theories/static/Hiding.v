@@ -116,9 +116,8 @@ Section ren.
     - rewrite tenv_ren_empty, dual_ren. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
     - rewrite tenv_ren_empty, dual_ren, pt_ren_dual, pt_ren_field. apply e_new_fld; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].
     - eapply e_sub; [exact IHtyped|by apply (tsub_ren π)|done|by rewrite !tcontr_ren].
-    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap|by apply hold_at_ren| |by apply ex_wf_ren
+    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap|by apply hold_at_ren|by apply ex_wf_ren
         |exact IHtyped].
-      rewrite <-ty_ren_inst, heads_ren, hbot_ren. by apply lbx_below_h_ren.
     - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_ren_insert, lenv_pinst_pshift_ren, sf_pinst_pshift_ren,
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by rewrite unlimited_ren
@@ -205,7 +204,7 @@ Qed.
 Theorem ptyped_ren π N η W Σ p T : ptyped N η W Σ p T →
   ptyped N η (sw_ren π W) (senv_ren (cb_f π) Σ) p (ty_ren (cb_f π) T).
 Proof.
-  induction 1 as [W Σ ΘB C0 t T c Hp HB HΣ Hpf HΣc Hd Htk Ht [Hw HW]
+  induction 1 as [W Σ ΘB C0 t T c Hp HB HΣ Hpf HΣc Hd Htk Ht HW
                  |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 Hts HS].
   - apply (p_term N η (sw_ren π W) _ (tenv_ren (cb_f π) ΘB) C0 t _ c).
     + by apply tfree_ren.
@@ -220,7 +219,7 @@ Proof.
     + by rewrite dom_senv_ren.
     + pose proof (typed_ren π _ _ _ _ _ _ _ _ _ Ht) as H.
       rewrite tenv_ren_union, tenv_ofk_ren in H. unfold sf_ren in H. simpl in H. rewrite set_map_empty in H. exact H.
-    + split; [by apply sworld_wf_ren|by apply wok_ren].
+    + by apply wok_ren.
   - rewrite senv_ren_union in IH1, IH2 |- *. rewrite senv_dual_ren in IH2. simpl in IH2.
     rewrite sw_ren_join, <-(chans_of_ren (cb_f π) ΣC).
     apply p_connect; [exact IH1|exact IH2|by rewrite ?chans_of_ren..|by rewrite dom_senv_ren|].

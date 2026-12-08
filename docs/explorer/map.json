@@ -985,7 +985,8 @@
       {
        "file": "types/Worlds.v",
        "names": [
-        "sworld_wf",
+        "sw_wf",
+        "wf_facts",
         "sacyc",
         "swf",
         "swf_sacyc"
@@ -1014,9 +1015,9 @@
       },
       {
        "kind": "notation",
-       "reason": "The map folds `sworld_wf` into $\\mathsf{cons}$ and $\\mathsf{ranked}$. The Rocq states `sworld_wf W` as a separate conjunct next to `sacyc W` and `swf W`, and the term-level theorems ask `sworld_wf W` alone, which the map writes $\\mathsf{world\\_wf}\\,W$.",
+       "reason": "The map folds $\\mathsf{world\\_wf}$ into $\\mathsf{cons}$ and $\\mathsf{ranked}$. In the Rocq a world is well formed by its type, the field `sw_wf` of `sworld`, read back by `wf_facts`, so `sacyc W` and `swf W` stand alone and no theorem asks well-formedness.",
        "names": [
-        "sworld_wf",
+        "sw_wf",
         "sacyc",
         "swf"
        ]
@@ -1687,8 +1688,8 @@
     {
      "id": "r-ex",
      "title": "Existentials",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, C(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Pack} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)}\\quad \\sym{E-Open.body}{\\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Open} \\\\[2ex] \\sym{w.tree}{\\mathsf{tree}(\\bar\\iota) = \\{x \\mid \\mathsf{base}(x) \\in \\bar\\iota\\}} \\\\[2ex] \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C) \\iff \\forall z, y \\notin \\mathsf{tree}(\\bar\\iota).\\ \\Gamma, C(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} z \\prec y \\Rightarrow \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} z \\prec y}\\end{array}",
-     "caption": "E-Pack chooses witness points $\\bar x$ with $\\Gamma \\vdash C[\\bar x]$, and the lower bound $l$ must lie at or below the dual points of the packed value by [[t-side]] and [[ty-heads]]. E-Open names the witnesses by fresh point variables $\\bar\\iota$ with the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]]. The tree $\\mathsf{tree}(\\bar\\iota)$ is the set of points whose [[syn-points|base]] is one of the $\\bar\\iota$, such as $\\iota$, its steps $\\iota^{+}$, its dual side $\\overline{\\iota}$ and the fields $\\iota\\cdot\\kappa$ of channels sent on $\\iota$. The points outside the tree are the old points. E-Open asks $C$ conservative over $\\Gamma$, so the hypothesis derives no fact between two old points that $\\Gamma$ does not derive. A hypothesis may order the new points against old ones and never two old points against each other, because the relation must hold in each extension of the world. [[r-new|E-New]] asks the same condition at one base. The [[ex-flag|self-computed flag]] shows why E-Open asks conservativity. The [[v-rel|value relation]] at an existential is a value of the body at some witness.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.wf}{\\Gamma, C(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Pack} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)}\\quad \\sym{E-Open.body}{\\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Open} \\\\[2ex] \\sym{w.tree}{\\mathsf{tree}(\\bar\\iota) = \\{x \\mid \\mathsf{base}(x) \\in \\bar\\iota\\}} \\\\[2ex] \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C) \\iff \\forall z, y \\notin \\mathsf{tree}(\\bar\\iota).\\ \\Gamma, C(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} z \\prec y \\Rightarrow \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} z \\prec y}\\end{array}",
+     "caption": "E-Pack chooses witness points $\\bar x$ with $\\Gamma \\vdash C[\\bar x]$. The lower bound $l$ lies at or below the dual points of the body $T$ under the binder by [[t-side]] and [[ty-heads]], and so $l \\preccurlyeq T[\\bar x]$ holds at the witnesses. E-Open names the witnesses by fresh point variables $\\bar\\iota$ with the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]]. The tree $\\mathsf{tree}(\\bar\\iota)$ is the set of points whose [[syn-points|base]] is one of the $\\bar\\iota$, such as $\\iota$, its steps $\\iota^{+}$, its dual side $\\overline{\\iota}$ and the fields $\\iota\\cdot\\kappa$ of channels sent on $\\iota$. The points outside the tree are the old points. E-Open asks $C$ conservative over $\\Gamma$, so the hypothesis derives no fact between two old points that $\\Gamma$ does not derive. A hypothesis may order the new points against old ones and never two old points against each other, because the relation must hold in each extension of the world. [[r-new|E-New]] asks the same condition at one base. The [[ex-flag|self-computed flag]] shows why E-Open asks conservativity. The [[v-rel|value relation]] at an existential is a value of the body at some witness.",
      "why": "An existential abstracts the points of a created channel and keeps only the facts it states about these points. The abstraction has two effects. The context has no name for the new base, so it holds no fact about it, and a creation inside a box needs no point variable in the box type. Conservativity keeps an opened binder that no value inhabits from ordering the points the code already holds.",
      "source": [
       {
@@ -1696,6 +1697,12 @@
        "names": [
         "e_pack",
         "e_open"
+       ]
+      },
+      {
+       "file": "static/Fundamental.v",
+       "names": [
+        "lbx_pack_sem"
        ]
       },
       {
@@ -3447,7 +3454,7 @@
     {
      "id": "alg-struct",
      "title": "Constants, force and the annotation rules",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Box.inst}{\\sym{tp.sinsts}{\\mathsf{sinsts}}\\,\\bar s}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, C \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,C.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)} \\\\ \\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Box.inst}{\\sym{tp.sinsts}{\\mathsf{sinsts}}\\,\\bar s}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.wf}{\\Gamma, C \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,C.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)} \\\\ \\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
      "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Asc, Syn-Pack and Syn-Open are E-Sub, E-Pack and E-Open at the place that the annotation marks.",
      "why": "A constant reads the session type of its argument, so the argument synthesizes. The three annotation rules are the only places, besides Chk-Sub, where a type changes without a change of term.",
      "source": [
@@ -7933,7 +7940,18 @@
     {
      "file": "types/Worlds.v",
      "names": [
-      "sworld_wf"
+      "sw_wf",
+      "wf_facts"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{world\\_wf}$ is the field `sw_wf` of the Rocq type `sworld`, read back as a proposition by `wf_facts`.",
+     "names": [
+      "sw_wf",
+      "wf_facts"
      ]
     }
    ]
@@ -7970,9 +7988,9 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.",
+     "reason": "Well-formedness is part of the type of worlds in the Rocq, the field `sw_wf`, folded in here.",
      "names": [
-      "sworld_wf"
+      "sw_wf"
      ]
     },
     {
@@ -8266,9 +8284,9 @@
     },
     {
      "kind": "notation",
-     "reason": "Well-formedness `sworld_wf` is a separate conjunct in the Rocq, folded in here.",
+     "reason": "Well-formedness is part of the type of worlds in the Rocq, the field `sw_wf`, folded in here.",
      "names": [
-      "sworld_wf"
+      "sw_wf"
      ]
     }
    ]
@@ -8299,7 +8317,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{world\\_wf}$ and $\\mathsf{cons}$ stand for `sworld_wf` and `sacyc`\\inmode{lf}{, and $\\mathsf{ranked}$ for `swf`}. `dmodels_exists` gives a strict world of the relation that extends $W$, `wstrict_of`, which is $W$ with its own order.",
+     "reason": "$\\mathsf{world\\_wf}$ holds of a world by its type (`sw_wf`), and $\\mathsf{cons}$ stands for `sacyc`\\inmode{lf}{, and $\\mathsf{ranked}$ for `swf`}. `dmodels_exists` gives a strict world of the relation that extends $W$, `wstrict_of`, which is $W$ with its own order.",
      "names": [
       "dmodels_exists",
       "wstrict_of",
@@ -11046,32 +11064,6 @@
     }
    ]
   },
-  "E-Pack.lb": {
-   "title": "Lower bound of a pack",
-   "meaning": "$l \\preccurlyeq T[\\bar x]$, each head of the packed value lies at or above $l$. $l = \\bot$ asks nothing of the ends, and $l = \\top$ asks that $T[\\bar x]$ holds no end.",
-   "why": "After packing, a holding thread refers to the ends only through $l$, so $l$ must bound the active points of the packed value from below. The value relation at an existential states exactly this bound.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "Packing a fresh pair at $\\bot$.",
-   "signature": "l \\preccurlyeq T[\\bar x]",
-   "args": [
-    {
-     "name": "l",
-     "meaning": "the lower bound of the existential"
-    },
-    {
-     "name": "\\bar x",
-     "meaning": "the witness points"
-    }
-   ],
-   "source": [
-    {
-     "file": "static/Contexts.v",
-     "names": [
-      "lbx_below_h"
-     ]
-    }
-   ]
-  },
   "E-Pack.wf": {
    "title": "Well-formed existential",
    "meaning": "Under $\\Gamma$ and $C$ at the bound variables $\\bar\\iota$, the lower bound satisfies $l \\preccurlyeq T$. Each head of $T$ lies at or above $l$, and $l = \\top$ asks that $T$ holds no end.",
@@ -11502,7 +11494,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "`p_term` asks `sworld_wf W ∧ wok μ W`. The map folds `sworld_wf` into $\\mathsf{cons}$\\inmode{lf}{ and $\\mathsf{ranked}$} and shows `wok μ W` as $\\mathsf{ok}\\,W$.",
+     "reason": "`p_term` asks `wok μ W`, shown as $\\mathsf{ok}\\,W$. Well-formedness of $W$ is part of its type, the field `sw_wf`.",
      "names": [
       "p_term"
      ]

@@ -91,7 +91,7 @@ Proof.
 Qed.
 #[global] Hint Resolve ctl_wf_new : wfnew.
 
-Lemma W_ctl_wf : sworld_wf W_ctl ∧ swf W_ctl.
+Lemma W_ctl_wf : swf W_ctl.
 Proof. apply sw_empty_ok. Qed.
 
 Definition Γmc : hctx := hc_open 1 (bcs_of (ctl_L)) hc_empty.

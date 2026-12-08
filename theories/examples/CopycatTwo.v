@@ -30,15 +30,15 @@ From GV Require Export examples.Copycat static.ChanRen.
 Definition ob : cend := ENeg "b".
 Definition pyn : point := py‾.
 
-Definition W_q (p : proto) : sworld := SWorld ({[0]} ∪ {[1]}) (ffacts p px pyn).
-
-Lemma W_q_wf p : sworld_wf (W_q p).
+Lemma W_q_wf p : facts_in ({[0]} ∪ {[1]}) (ffacts p px pyn).
 Proof.
-  split; simpl. intros u v H. apply ffacts_roots in H as [Hu Hv].
+  intros u v H. apply ffacts_roots in H as [Hu Hv].
   unfold croot_in. split.
   - destruct Hu as [Hu|Hu]; [exists 0|exists 1]; rewrite Hu; split; [done|set_solver|done|set_solver].
   - destruct Hv as [Hv|Hv]; [exists 0|exists 1]; rewrite Hv; split; [done|set_solver|done|set_solver].
 Qed.
+
+Definition W_q (p : proto) : sworld := mk_sworld ({[0]} ∪ {[1]}) (ffacts p px pyn) (W_q_wf p).
 
 (** *** Collapsing the constant 1 onto 0 *)
 
@@ -171,7 +171,7 @@ Proof.
     { rewrite map_union_empty. unfold tenv_of, tenv_df, Σq. rewrite !map_fmap_union, !map_fmap_singleton.
       unfold tentry_df. cbn [te_sty te_pt fst snd]. by rewrite !sty_df_pS. }
     exact (fwdp_dftyped _ _ p o1 ob px pyn o1_ob (W_q_facts p)).
-  - split; [apply W_q_wf|apply W_q_acyc].
+  - apply W_q_acyc.
 Qed.
 
 (** ** The joined world is acyclic when P ∥ Q's world is
@@ -200,30 +200,30 @@ Proof.
   unfold compose, cswap, f01. repeat case_decide; subst; try lia; done.
 Qed.
 
-Lemma J_step p W1 W2 u v : sworld_wf W1 → sworld_wf W2 → 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
+Lemma J_step p W1 W2 u v : 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
   swstep (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2)) u v → (W1 ⊔ W2) ⊢ₛ φ u ≺ φ v ∨ idf u v.
 Proof.
-  intros Hw1 Hw2 H1 H2 Hs. apply swstep_join_inv in Hs as [Hs|Hs].
+  intros H1 H2 Hs. apply swstep_join_inv in Hs as [Hs|Hs].
   - left. destruct Hs as [u v Hf|u|u].
-    + destruct (wf_facts _ Hw1 u v Hf) as [Hu Hv].
+    + destruct (wf_facts _ u v Hf) as [Hu Hv].
       rewrite (φ_fix _ u H1 Hu), (φ_fix _ v H1 Hv). apply sw_lt_fact. by left.
     + rewrite φ_shift. apply sw_lt_po.
     + rewrite φ_shift, φ_dual. apply sw_lt_dpo.
   - apply swstep_join_inv in Hs as [Hs|Hs]; [by apply (W_q_step _ p)|left].
     destruct Hs as [u v Hf|u|u].
-    + simpl in Hf. destruct (wf_facts _ Hw2 _ _ Hf) as [Hu Hv].
+    + simpl in Hf. destruct (wf_facts _ _ _ Hf) as [Hu Hv].
       rewrite (φ_swap _ u H2 Hu), (φ_swap _ v H2 Hv). apply sw_lt_fact. by right.
     + rewrite φ_shift. apply sw_lt_po.
     + rewrite φ_shift, φ_dual. apply sw_lt_dpo.
 Qed.
 
-Lemma J_acyc p W1 W2 : sworld_wf W1 → sworld_wf W2 → 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
+Lemma J_acyc p W1 W2 : 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
   sacyc (W1 ⊔ W2) → sacyc (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2)).
-Proof. intros Hw1 Hw2 H1 H2. apply collapse_acyc. intros u v. by apply J_step. Qed.
+Proof. intros H1 H2. apply collapse_acyc. intros u v. by apply J_step. Qed.
 
-Lemma J_wok N p W1 W2 : sworld_wf W1 → sworld_wf W2 → 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
+Lemma J_wok N p W1 W2 : 1 ∉ sw_consts W1 → 1 ∉ sw_consts W2 →
   wok N (W1 ⊔ W2) → wok N (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2)).
-Proof. intros Hw1 Hw2 H1 H2. apply collapse_wok. intros u v. by apply J_step. Qed.
+Proof. intros H1 H2. apply collapse_wok. intros u v. by apply J_step. Qed.
 
 (** The order of a join of restrictions is inside the order of the join. *)
 Lemma rjoin_lt A B S x y : (swrestrict A S ⊔ swrestrict B S) ⊢ₛ x ≺ y → (A ⊔ B) ⊢ₛ x ≺ y.
@@ -313,7 +313,7 @@ Proof.
   intros Hfwd HP HQ HD1 HD2 H12 Ha1 Ha2 HC HC1 HC2 HS Hb1 Hb2 HbC1 HbC2 H01 H02.
   set (h := sswap "a" "b"). set (Σ2' := senv_ren (cswap 0 1) Σ2).
   set (Wq := W_q p) in Hfwd.
-  destruct (ptyped_wf _ _ _ _ _ _ HP) as [Hw1 Hk1]. destruct (ptyped_wf _ _ _ _ _ _ HQ) as [Hw2 Hk2].
+  pose proof (ptyped_wf _ _ _ _ _ _ HP) as Hk1. pose proof (ptyped_wf _ _ _ _ _ _ HQ) as Hk2.
   assert (wok (fmode N) (W1 ⊔ (W_q p ⊔ sw_ren sw01 W2))) as HJ by (by apply J_wok).
   assert (chans_of Σ2' = chans_of Σ2) as EΣ2 by apply chans_of_ren.
   (* The partner Q', renamed. *)

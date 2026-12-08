@@ -170,7 +170,7 @@ Section closed.
     - set_solver.
     - set_solver.
     - intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tpair. simpl. lia.
-    - exact (wok_join_bare_r (Some tt) _ W_cl ltac:(intros g Hg; exact Hg) (proj2 (ptyped_wf _ _ _ _ _ _ H1))).
+    - exact (wok_join_bare_r (Some tt) _ W_cl ltac:(intros g Hg; exact Hg) (ptyped_wf _ _ _ _ _ _ H1)).
   Qed.
 
   Theorem lk_closed_lock_free : excluded_middle → functional_choice →

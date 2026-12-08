@@ -95,7 +95,7 @@ Section complete.
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F x κf S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-      |Θ Γ Δ F e lb m C T xs c Hxs HC Hlb Hwf H IH
+      |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
@@ -193,7 +193,7 @@ Section complete.
       exists (AAsc T' c' t). split; [done|]. apply a_asc with (c := c); [|done]. by eapply syn_chk_sub.
     - (* E-Pack *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (APack lb m C T xs t). split; [done|]. eapply a_pack; [done|done|done|done|by apply syn_chk].
+      exists (APack lb m C T xs t). split; [done|]. eapply a_pack; [done|done|done|by apply syn_chk].
     - (* E-Open *)
       pose proof (lenv_wk_sub _ _ _ _ Hw Hi) as Hi'.
       assert (tcontr T) as HT by (by apply (HΔ' i (TEx lb m C T))).

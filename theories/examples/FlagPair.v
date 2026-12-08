@@ -177,7 +177,7 @@ Proof.
   intros Hab Hz H Ha Hb Hfc. unfold fpv_case in H.
   apply inv_case in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c0 & c1 & c2
     & Ho & Hs & _ & H0 & Hage & _ & H1 & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & Hσs).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H0) as [Hd0 _]. rewrite Hz in Hd0.
   assert (∀ o, o ∉ dom Θ1) as Hn1 by (intros o; rewrite <-Hd0; set_solver).
   destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 a) (Hσl _ _ Ha)))
@@ -198,7 +198,7 @@ Proof.
   intros Hab Hfa Hfb H Ha Hb Hfc. unfold fpv_thread in H.
   apply inv_letp in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c1 & c2
     & Ho & Hs & _ & H1 & Hage & _ & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & Hσs).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _]. simpl in Hd1.
   assert ((a ∉ dom Θ1) ∧ (b ∉ dom Θ1)) as [Hn1 Hn2] by (rewrite <-Hd1; set_solver).
   destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs Hn1 (Hσl _ _ Ha)))
@@ -208,7 +208,7 @@ Proof.
   clear Ho Hs H1 Hage Hd1 Hn1 Hn2.
   apply inv_letu in H2 as (Θ'' & Γ'' & Δ'' & F'' & Θ3 & Θ4 & Θ4' & Δ3 & Δ4 & Δ4' & T'' & c3 & c4
     & Ho & Hs & _ & H3 & Hage & _ & H4).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (τ & Hτl & _ & Hτs).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (τ & Hτl & _ & Hτs).
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H3) as [Hd3 _]. simpl in Hd3.
   assert (∀ o, o ∉ dom Θ3) as Hn3 by (intros o; rewrite <-Hd3; set_solver).
   destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn3 a) (Hτl _ _ Ha')))
@@ -247,11 +247,11 @@ Definition pt0 : point := MkPt (NConst 0) true 0.
 Lemma ptyped_threads N η W Σ p T :
   ptyped N η W Σ p T →
   ∃ f, (∀ o S x, Σ !! o = Some (S, x) → pof f o = x) ∧
-    ∀ t, t ∈ p.2 → ∃ W' Θ T' c, W' ⊑ₛ W ∧ sworld_wf W' ∧
+    ∀ t, t ∈ p.2 → ∃ W' Θ T' c, W' ⊑ₛ W ∧
       typed W' N Θ hc_empty [] (∅, None) t T' c ∧
       ∀ o e, Θ !! o = Some e → ech o ∈ p.1 ∪ chans_of Σ ∧ te_pt e = pof f o.
 Proof.
-  induction 1 as [W Σ ΘB C0 t T c _ HB HC Hpf _ HBs _ Ht [Hw _]|
+  induction 1 as [W Σ ΘB C0 t T c _ HB HC Hpf _ HBs _ Ht _|
     W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T H1 (f1 & HΣ1 & Ht1) H2 (f2 & HΣ2 & Ht2) D12 D1C D2C DC12 DC1 DC2 _ _].
   - set (f := λ c, match Σ !! EPos c with
                   | Some (_, x) => x
@@ -267,7 +267,7 @@ Proof.
         { apply not_elem_of_dom. intros Hc. apply (Hpf (EPos c')); [done|]. simpl. by apply elem_of_dom. }
         by rewrite Ho, pt_dual_dual. }
     exists f. split; [exact HΣ|]. intros t' Ht'. simpl in Ht'. apply gmultiset_elem_of_singleton in Ht' as ->.
-    exists W, (tenv_ofk η Σ ∪ ΘB), T, c. split_and!; [apply swext_refl|done|done|].
+    exists W, (tenv_ofk η Σ ∪ ΘB), T, c. split_and!; [apply swext_refl|done|].
     intros o e He. apply lookup_union_Some_raw in He as [He|[Hn He]].
     + rewrite lookup_tenv_ofk in He. destruct (Σ !! o) as [[S x]|] eqn:Ho; [|done].
       injection He as <-. simpl. split; [apply elem_of_union_r, elem_of_chans_of'; by apply elem_of_dom|].
@@ -304,14 +304,14 @@ Proof.
         rewrite Hf2; [apply (HΣ2 o S); by apply lookup_union_Some_l|].
         unfold L. rewrite chans_of_union. set_solver.
     + intros t Ht. simpl in Ht. apply gmultiset_elem_of_disj_union in Ht as [Ht|Ht].
-      * destruct (Ht1 t Ht) as (W' & Θ & T' & c & Hle & Hw & Hty & Hpt).
-        exists W', Θ, T', c. split_and!; [eapply swext_trans; [exact Hle|apply swext_join_l]|done|done|].
+      * destruct (Ht1 t Ht) as (W' & Θ & T' & c & Hle & Hty & Hpt).
+        exists W', Θ, T', c. split_and!; [eapply swext_trans; [exact Hle|apply swext_join_l]|done|].
         intros o e He. destruct (Hpt o e He) as [Hc Hp]. simpl in Hc.
         rewrite chans_of_union in Hc.
         rewrite Hf1 by (unfold L; rewrite chans_of_union; set_solver). split; [|done].
         rewrite !chans_of_union. simpl. set_solver.
-      * destruct (Ht2 t Ht) as (W' & Θ & T' & c & Hle & Hw & Hty & Hpt).
-        exists W', Θ, T', c. split_and!; [eapply swext_trans; [exact Hle|apply swext_join_r]|done|done|].
+      * destruct (Ht2 t Ht) as (W' & Θ & T' & c & Hle & Hty & Hpt).
+        exists W', Θ, T', c. split_and!; [eapply swext_trans; [exact Hle|apply swext_join_r]|done|].
         intros o e He. destruct (Hpt o e He) as [Hc Hp]. simpl in Hc.
         rewrite chans_of_union, chans_of_senv_dual in Hc.
         split; [rewrite !chans_of_union; simpl; set_solver|].
@@ -326,10 +326,10 @@ Qed.
 (** No bound, annotation or world types the process. *)
 Theorem fp_static_rejected N η W : ¬ ptyped N η W ∅ fp_config TUnit.
 Proof.
-  intros H. pose proof (wok_acyc N _ (proj2 (ptyped_wf _ _ _ _ _ _ H))) as Hirr.
+  intros H. pose proof (wok_acyc N _ (ptyped_wf _ _ _ _ _ _ H)) as Hirr.
   destruct (ptyped_threads _ _ _ _ _ _ H) as (f & _ & Hth).
-  destruct (Hth fp_A) as (WA & ΘA & TA & cA & HleA & HwA & HA & HptA); [unfold fp_config; cbn [snd]; multiset_solver|].
-  destruct (Hth fp_B) as (WB & ΘB & TB & cB & HleB & HwB & HB & HptB); [unfold fp_config; cbn [snd]; multiset_solver|].
+  destruct (Hth fp_A) as (WA & ΘA & TA & cA & HleA & HA & HptA); [unfold fp_config; cbn [snd]; multiset_solver|].
+  destruct (Hth fp_B) as (WB & ΘB & TB & cB & HleB & HB & HptB); [unfold fp_config; cbn [snd]; multiset_solver|].
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ HA) as [HdA _].
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ HB) as [HdB _].
   assert (∀ o, o ∈ fends fp_A → ∃ e, ΘA !! o = Some e) as LA
@@ -341,9 +341,9 @@ Proof.
   destruct (LB (ENeg "a")) as [ea' Ha']; [unfold fp_B, fpv_thread, fpv_case, cl2; simpl; set_solver|].
   destruct (LB (ENeg "b")) as [eb' Hb']; [unfold fp_B, fpv_thread, fpv_case, cl2; simpl; set_solver|].
   destruct (fpv_thread_needs _ _ _ _ _ _ (EPos "f") (EPos "a") (EPos "b") _ _ _ _
-    ltac:(done) ltac:(done) ltac:(done) HA Ha Hb (facts_const_wf _ HwA)) as [GA _].
+    ltac:(done) ltac:(done) ltac:(done) HA Ha Hb (facts_const_all _)) as [GA _].
   destruct (fpv_thread_needs _ _ _ _ _ _ (EPos "g") (ENeg "a") (ENeg "b") _ _ _ _
-    ltac:(done) ltac:(done) ltac:(done) HB Ha' Hb' (facts_const_wf _ HwB)) as [_ GB].
+    ltac:(done) ltac:(done) ltac:(done) HB Ha' Hb' (facts_const_all _)) as [_ GB].
   apply slt_empty_w in GA, GB.
   rewrite (proj2 (HptA _ _ Ha)), (proj2 (HptA _ _ Hb)) in GA.
   rewrite (proj2 (HptB _ _ Ha')), (proj2 (HptB _ _ Hb')) in GB.

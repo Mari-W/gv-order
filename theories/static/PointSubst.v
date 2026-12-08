@@ -231,16 +231,16 @@ Proof. unfold sf_pinst. simpl. by rewrite set_map_empty. Qed.
 
 (** ** Facts *)
 
-(** The facts of W sit at constant bases, the first half of [sworld_wf]. *)
+(** The facts of W sit at constant bases. *)
 Definition facts_const (W : sworld) : Prop :=
   ∀ x y, sw_facts W (FLt x y) → croot_in (sw_consts W) x ∧ croot_in (sw_consts W) y.
 
-Lemma facts_const_wf W : sworld_wf W → facts_const W.
-Proof. intros Hwf. exact (wf_facts _ Hwf). Qed.
+Lemma facts_const_all W : facts_const W.
+Proof. exact (wf_facts W). Qed.
 
-Lemma sw_lt_pinst_fc W σ x y : facts_const W → W ⊢ₛ x ≺ y → W ⊢ₛ pt_inst σ x ≺ pt_inst σ y.
+Lemma sw_lt_pinst_fc W σ x y : W ⊢ₛ x ≺ y → W ⊢ₛ pt_inst σ x ≺ pt_inst σ y.
 Proof.
-  intros Hwf. apply tc_congruence. intros a b Hs.
+  pose proof (facts_const_all W) as Hwf. apply tc_congruence. intros a b Hs.
   destruct Hs as [a b Hf|a|a].
   - destruct (Hwf a b Hf) as [[c [Hc _]] [d [Hd _]]].
     rewrite !pt_inst_novar by (intros ?; congruence). by apply ws_fact.
@@ -248,8 +248,8 @@ Proof.
   - rewrite pt_inst_shift, pt_inst_dual. apply ws_dpo.
 Qed.
 
-Lemma sw_lt_pinst W σ x y : sworld_wf W → W ⊢ₛ x ≺ y → W ⊢ₛ pt_inst σ x ≺ pt_inst σ y.
-Proof. intros Hwf. by apply sw_lt_pinst_fc, facts_const_wf. Qed.
+Lemma sw_lt_pinst W σ x y : W ⊢ₛ x ≺ y → W ⊢ₛ pt_inst σ x ≺ pt_inst σ y.
+Proof. apply sw_lt_pinst_fc. Qed.
 
 (** ** Instances and the bridge condition
 
@@ -264,11 +264,11 @@ Proof.
   intros a. unfold compose, pshift. rewrite pt_inst_pvar_at. by apply plist_shift.
 Qed.
 
-Lemma slt_inst W Γ Γ' τ x y : facts_const W → slt W Γ' x y →
+Lemma slt_inst W Γ Γ' τ x y : slt W Γ' x y →
   (∀ u v, hyp_fact (hc_hyps Γ') (FLt u v) → slt W Γ (pt_inst τ u) (pt_inst τ v)) →
   slt W Γ (pt_inst τ x) (pt_inst τ y).
 Proof.
-  intros Hwf H Hh. unfold slt in H. induction H as [x y Hw|x y Hf|x y z _ IH1 _ IH2].
+  pose proof (facts_const_all W) as Hwf. intros H Hh. unfold slt in H. induction H as [x y Hw|x y Hf|x y z _ IH1 _ IH2].
   - apply sl_w. by apply sw_lt_pinst_fc.
   - by apply Hh.
   - eapply sl_trans; [apply IH1|apply IH2].
@@ -280,12 +280,12 @@ Proof. unfold ids. by rewrite length_fmap, length_seq. Qed.
 Lemma ids_lookup m a : a < m → ids m !! a = Some (pvar a).
 Proof. intros Ha. unfold ids. rewrite list_lookup_fmap, lookup_seq_lt by done. done. Qed.
 
-Lemma cons_of_hold W Γ m C xs : facts_const W → length xs = m → hold_at W Γ C xs →
+Lemma cons_of_hold W Γ m C xs : length xs = m → hold_at W Γ C xs →
   ∀ x y, slt W (hc_open m C Γ) (pt_inst (pshift m) x) (pt_inst (pshift m) y) → slt W Γ x y.
 Proof.
-  intros Hwf Hl HC x y H.
+  pose proof (facts_const_all W) as Hwf. intros Hl HC x y H.
   rewrite <-(pshift_back xs m x), <-(pshift_back xs m y) by done.
-  apply (slt_inst W Γ (hc_open m C Γ)); [done|done|].
+  apply (slt_inst W Γ (hc_open m C Γ)); [done|].
   intros u v (C' & ys & Hin & Hat). simpl in Hin. apply elem_of_app in Hin as [Hin|Hin].
   - unfold hyps_inst in Hin. apply list_elem_of_fmap in Hin as ([C0 ys0] & Heq & Hin).
     injection Heq as -> ->.
@@ -312,9 +312,9 @@ Proof.
 Qed.
 
 (** A chain of the world never leaves the tree of the variable 0. *)
-Lemma sw_lt_tree0 W x y : facts_const W → W ⊢ₛ x ≺ y → in_tree0 x → in_tree0 y.
+Lemma sw_lt_tree0 W x y : W ⊢ₛ x ≺ y → in_tree0 x → in_tree0 y.
 Proof.
-  intros Hwf. induction 1 as [x y Hs|x y z Hs _ IH]; intros Hx.
+  pose proof (facts_const_all W) as Hwf. induction 1 as [x y Hs|x y z Hs _ IH]; intros Hx.
   - destruct Hs as [x y Hf|x|x]; [|done|done].
     destruct (Hwf x y Hf) as [[c [Hc _]] _]. unfold in_tree0 in Hx. congruence.
   - apply IH. destruct Hs as [x y Hf|x|x]; [|done|done].
@@ -350,11 +350,11 @@ Lemma wf_new_tree0 C x y :
   wf_new C → bcs_at (bcs_inst (pshift 1) C) (ids 1) (FLt x y) → in_tree0 y.
 Proof. intros [HC _]. by apply tree_ends_open. Qed.
 
-Lemma slt_open_out_te W Γ C x y : facts_const W → tree_ends C →
+Lemma slt_open_out_te W Γ C x y : tree_ends C →
   slt W (hc_open 1 C Γ) x y → ¬ in_tree0 y →
   ¬ in_tree0 x ∧ ∀ z, slt W Γ (pt_inst (plist [z]) x) (pt_inst (plist [z]) y).
 Proof.
-  intros Hwf HC H. unfold slt in H. induction H as [x y Hw|x y Hf|x y w _ IH1 _ IH2]; intros Hy.
+  pose proof (facts_const_all W) as Hwf. intros HC H. unfold slt in H. induction H as [x y Hw|x y Hf|x y w _ IH1 _ IH2]; intros Hy.
   - split; [intros Hx; by apply Hy, (sw_lt_tree0 W x y)|].
     intros z. apply sl_w. by apply sw_lt_pinst_fc.
   - destruct Hf as (C' & ys & Hin & Hat). simpl in Hin. apply elem_of_app in Hin as [Hin|Hin].
@@ -369,10 +369,10 @@ Proof.
     split; [done|]. intros z. eapply sl_trans; [apply IH1'|apply IH2'].
 Qed.
 
-Lemma slt_open_out W Γ C x y : facts_const W → wf_new C →
+Lemma slt_open_out W Γ C x y : wf_new C →
   slt W (hc_open 1 C Γ) x y → ¬ in_tree0 y →
   ¬ in_tree0 x ∧ ∀ z, slt W Γ (pt_inst (plist [z]) x) (pt_inst (plist [z]) y).
-Proof. intros Hwf [HC _]. by apply slt_open_out_te. Qed.
+Proof. pose proof (facts_const_all W) as Hwf. intros [HC _]. by apply slt_open_out_te. Qed.
 
 (** Conservativity when every fact ends in the tree of the new base:
     no fact leaves the tree, so C has no bridge. *)
@@ -413,7 +413,7 @@ Qed.
 
 Section cons_bridge.
   Context (W : sworld) (Γ : hctx) (m : nat) (C : bcs).
-  Context (Hfc : facts_const W).
+  Local Notation Hfc := (facts_const_all W).
   Context (Hbr : cons_open W Γ m C).
 
   Local Notation tin := (in_tree m).
@@ -591,11 +591,11 @@ End cons_bridge.
 
 (** The bridge condition makes an opening conservative: a fact between
     two shifted outer points in [hc_open m C Γ] holds in Γ already. *)
-Lemma cons_open_conservative W Γ m C : facts_const W → cons_open W Γ m C →
+Lemma cons_open_conservative W Γ m C : cons_open W Γ m C →
   ∀ x y, slt W (hc_open m C Γ) (pt_inst (pshift m) x) (pt_inst (pshift m) y) → slt W Γ x y.
 Proof.
-  intros Hfc Hbr x y H.
-  destruct (binv_slt W Γ m C Hfc Hbr _ _ H) as [H1 _].
+  pose proof (facts_const_all W) as Hfc. intros Hbr x y H.
+  destruct (binv_slt W Γ m C Hbr _ _ H) as [H1 _].
   specialize (H1 (pshift_not_tree m x) (pshift_not_tree m y)). unfold unb in H1.
   by rewrite !pshift_back in H1 by (apply length_ids).
 Qed.
@@ -657,9 +657,9 @@ Proof.
 Qed.
 
 (** Conservativity equals the bridge condition, at m bound variables. *)
-Lemma cons_open_iff W Γ m C : facts_const W → cons_open W Γ m C ↔ conserv W Γ m C.
+Lemma cons_open_iff W Γ m C : cons_open W Γ m C ↔ conserv W Γ m C.
 Proof.
-  intros Hfc. split; [intros H; exact (cons_open_conservative W Γ m C Hfc H)|apply conserv_cons_open].
+  pose proof (facts_const_all W) as Hfc. split; [intros H; exact (cons_open_conservative W Γ m C H)|apply conserv_cons_open].
 Qed.
 
 (** (wf-new) reads the facts and the number of outer points of C, which

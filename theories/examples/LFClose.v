@@ -37,7 +37,7 @@ Proof.
   - intros o' e' He. apply lookup_singleton_Some in He as [_ <-]. done.
   - set_solver.
   - rewrite map_union_empty. unfold tenv_of. rewrite map_fmap_singleton. apply cl_typed, fle_refl.
-  - destruct sw_empty_ok as [Hw Hf]. split; [exact Hw|by apply swf_wok].
+  - apply swf_wok, sw_empty_ok.
 Qed.
 
 (** The composite at any bound, at the join of the two thread worlds. *)

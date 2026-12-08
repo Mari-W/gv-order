@@ -28,7 +28,7 @@ Proof.
 Qed.
 #[global] Hint Resolve cy_wf_new : wfnew.
 
-Lemma W_cy_wf : sworld_wf W_cy ∧ swf W_cy.
+Lemma W_cy_wf : swf W_cy.
 Proof. apply sw_empty_ok. Qed.
 
 Definition cy_thunk : expr := Lam (LetU (Var 0) (LetU (EClose (Var 5)) (EClose (Var 1)))).
@@ -82,4 +82,4 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ cy_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem cy_deadlock_free : deadlock_free (∅, {[+ cy_main +]}).
-Proof. exact (soundness_source W_cy cy_main TUnit (proj1 W_cy_wf) (swf_sacyc _ (proj2 W_cy_wf)) ltac:(constructor) cy_dftyped). Qed.
+Proof. exact (soundness_source W_cy cy_main TUnit (swf_sacyc _ W_cy_wf) ltac:(constructor) cy_dftyped). Qed.

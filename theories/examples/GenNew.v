@@ -212,7 +212,7 @@ Qed.
 
 Theorem tu_deadlock_free : deadlock_free (∅, {[+ tu_main +]}).
 Proof.
-  apply (soundness_source sw_empty tu_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty tu_main TUnit); [apply sw_empty_acyc|constructor|].
   exact tu_dftyped.
 Qed.
 
@@ -351,7 +351,7 @@ Qed.
 
 Theorem te_deadlock_free : deadlock_free (∅, {[+ te_main +]}).
 Proof.
-  apply (soundness_source sw_empty te_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty te_main TUnit); [apply sw_empty_acyc|constructor|].
   exact te_dftyped.
 Qed.
 
@@ -366,7 +366,7 @@ Qed.
 Lemma exit_rejected_wf_new W Γ C : facts_const W → wf_new C →
   ¬ slt W (hc_open 1 C Γ) (pvar 0) (pvar 1)‾.
 Proof.
-  intros Hfc HC H. destruct (slt_open_out W Γ C _ _ Hfc HC H) as [Hx _]; [intros Hy; nt Hy|].
+  intros Hfc HC H. destruct (slt_open_out W Γ C _ _ HC H) as [Hx _]; [intros Hy; nt Hy|].
   by apply Hx.
 Qed.
 

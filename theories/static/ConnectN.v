@@ -31,8 +31,16 @@ From GV Require Export static.FundamentalProc.
 
 (** ** The join of a list of static worlds *)
 
+Lemma sw_joins_wf (Ws : list sworld) : facts_in (⋃ (sw_consts <$> Ws)) (λ g, ∃ W, W ∈ Ws ∧ sw_facts W g).
+Proof.
+  intros x y (W & HW & Hf). destruct (wf_facts W x y Hf) as [(a & Ha & Ha') (b & Hb & Hb')].
+  assert (sw_consts W ⊆ ⋃ (sw_consts <$> Ws)) as Hsub.
+  { intros c Hc. apply elem_of_union_list. exists (sw_consts W). split; [|done]. by apply list_elem_of_fmap_2. }
+  split; [exists a|exists b]; split; try done; by apply Hsub.
+Qed.
+
 Definition sw_joins (Ws : list sworld) : sworld :=
-  SWorld (⋃ (sw_consts <$> Ws)) (λ g, ∃ W, W ∈ Ws ∧ sw_facts W g).
+  mk_sworld (⋃ (sw_consts <$> Ws)) (λ g, ∃ W, W ∈ Ws ∧ sw_facts W g) (sw_joins_wf Ws).
 
 Lemma swext_joins W Ws : W ∈ Ws → W ⊑ₛ sw_joins Ws.
 Proof.

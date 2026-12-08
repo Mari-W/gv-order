@@ -280,7 +280,7 @@ Proof.
 Qed.
 #[global] Hint Resolve rg_wf_new : wfnew.
 
-Lemma W_rg_wf : sworld_wf W_rg ∧ swf W_rg.
+Lemma W_rg_wf : swf W_rg.
 Proof. apply sw_empty_ok. Qed.
 
 
@@ -329,4 +329,4 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ rg_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem rg_deadlock_free : deadlock_free (∅, {[+ rg_main +]}).
-Proof. exact (soundness_source W_rg rg_main TUnit (proj1 W_rg_wf) (swf_sacyc _ (proj2 W_rg_wf)) ltac:(constructor) rg_dftyped). Qed.
+Proof. exact (soundness_source W_rg rg_main TUnit (swf_sacyc _ W_rg_wf) ltac:(constructor) rg_dftyped). Qed.

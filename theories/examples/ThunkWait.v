@@ -103,7 +103,7 @@ Lemma tw_hop W Θ Γ Δ F Θ' Γ' Δ' F' Θ1 Θ2 Θ2' c o e :
     (fle c (te_cr e) ∨ idle (te_sty e)) ∧ fle (te_cr e) (te_tk e).1.
 Proof.
   intros Hfc Ho Hs Hn Ha He.
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & _).
+  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & _).
   pose proof (tsplit_lookup_r _ _ _ _ _ Hs Hn (Hσl _ _ He)) as H2.
   specialize (Ha o). rewrite H2 in Ha. destruct (Θ2' !! o) as [e'|]; [|done].
   destruct Ha as (Hsty & _ & Htk & Hc & _ & Hle). exists e'. by split_and!.
@@ -126,14 +126,14 @@ Proof.
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _]. simpl in Hd1.
   (* the payload type is an arrow of cost ∞ *)
   assert (∃ A B a', skel T1 = TLolli UNone LNone None A B a') as (A & B & a' & HT1).
-  { destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho) as (σ & Hσl & _ & _).
+  { destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & _).
     assert (Θ1 !! tw_tm = Some (tentry_pinst σ et)) as Ht1.
     { destruct Hs as [Hdisj HΘ]. pose proof (Hσl _ _ Het) as Hl. rewrite HΘ in Hl.
       apply lookup_union_Some_raw in Hl as [Hl|[Hn _]]; [done|].
       exfalso. assert (tw_tm ∈ dom Θ1) as Hin by (rewrite <-Hd1; simpl; set_solver).
       apply elem_of_dom in Hin as [? Hin]. by rewrite Hn in Hin. }
     apply inv_recv_sk in H1 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a & mS & c0 & m0 & T0 & S & Ho1 & Hu0 & Hch & Hsk).
-    destruct (opened_cons _ _ _ _ _ _ _ _ _ Hfc Ho1) as (σ1 & Hσl1 & _ & _).
+    destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho1) as (σ1 & Hσl1 & _ & _).
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e1 & He1 & Hss); [reflexivity|].
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
     destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
@@ -181,7 +181,7 @@ Theorem tw_rejected η W Σ C T S x Sc y m P S' :
   ¬ ptyped (Some tt) η W Σ (C, {[+ tw_thread +]}) T.
 Proof.
   intros HS Hu HP HSc Hend H.
-  apply ptyped_one in H as (ΘB & c & _ & HB & HC & _ & _ & _ & Htk & Ht & [Hw _]).
+  apply ptyped_one in H as (ΘB & c & _ & HB & HC & _ & _ & _ & Htk & Ht & _).
   assert (ΘB !! tw_tm = None) as HBt.
   { apply not_elem_of_dom. rewrite HB. intros Hin. apply (HC tw_tc); [|done].
     unfold chans_of. apply elem_of_map. exists tw_tm. split; [done|]. by apply elem_of_dom_2 in HS. }
@@ -189,7 +189,7 @@ Proof.
   { apply not_elem_of_dom. rewrite HB. intros Hin. apply (HC tw_sc); [|done].
     unfold chans_of. apply elem_of_map. exists tw_sp. split; [done|]. by apply elem_of_dom_2 in HSc. }
   apply (tw_thread_rejected W _ _ _ _ _ _ (TE S x (η tw_tm).1 (η tw_tm).2) (TE Sc y (η tw_sp).1 (η tw_sp).2)
-    m P S' Ht (facts_const_wf _ Hw)); try done.
+    m P S' Ht (facts_const_all _)); try done.
   - apply lookup_union_Some_l. rewrite lookup_tenv_ofk, HS. done.
   - apply lookup_union_Some_l. rewrite lookup_tenv_ofk, HSc. done.
   - simpl. destruct (Htk tw_sp ltac:(by apply elem_of_dom_2 in HSc) ltac:(done)) as [k Ek]. by rewrite Ek.
@@ -267,7 +267,7 @@ Lemma tw_spin_V (EM : excluded_middle) R n : Vm live LF n R ∅ tw_pay tw_spin_t
 Proof.
   assert (wmodels R W_cl) as HR.
   { split; [intros a Ha; simpl in Ha; set_solver|intros ? ? []]. }
-  pose proof (lf_thread EM W_cl R ∅ tw_spin_thunk tw_pay (Some 0) (proj1 sw_empty_ok) tw_spin_thunk_typed HR n) as H.
+  pose proof (lf_thread EM W_cl R ∅ tw_spin_thunk tw_pay (Some 0) tw_spin_thunk_typed HR n) as H.
   unfold tkm in H. rewrite fmap_empty in H.
   apply (Em_stop live LF) in H; [done|]. by apply val_irred.
 Qed.

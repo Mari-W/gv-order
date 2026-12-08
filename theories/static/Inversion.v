@@ -198,13 +198,12 @@ Proof. destruct e. unfold tentry_pinst, pinst_sty. simpl. by rewrite pt_inst_pva
 Lemma tentry_pinst_comp τ σ e : tentry_pinst τ (tentry_pinst σ e) = tentry_pinst (pt_inst τ ∘ σ) e.
 Proof. destruct e. unfold tentry_pinst, pinst_sty. simpl. by rewrite pt_inst_comp. Qed.
 
-Lemma opened_cons W Θ Γ Δ F Θ' Γ' Δ' F' : facts_const W →
-  opened W Θ Γ Δ F Θ' Γ' Δ' F' →
+Lemma opened_cons W Θ Γ Δ F Θ' Γ' Δ' F' : opened W Θ Γ Δ F Θ' Γ' Δ' F' →
   ∃ σ, (∀ o e, Θ !! o = Some e → Θ' !! o = Some (tentry_pinst σ e)) ∧
        (∀ y, y ∈ F.1 → pt_inst σ y ∈ F'.1) ∧
        (∀ x y, slt W Γ' (pt_inst σ x) (pt_inst σ y) → slt W Γ x y).
 Proof.
-  intros Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T Hi Hu Hc _ (σ & Hl & Hf & Hs)].
+  pose proof (facts_const_all W) as Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T Hi Hu Hc _ (σ & Hl & Hf & Hs)].
   - exists pvar. split_and!.
     + intros o e ->. by rewrite tentry_pinst_pvar.
     + intros y Hy. by rewrite pt_inst_pvar.
@@ -214,7 +213,7 @@ Proof.
       unfold tenv_pinst. by rewrite lookup_fmap, Ho.
     + intros y Hy. rewrite <-pt_inst_comp. apply Hf. unfold sf_pinst. simpl.
       by apply elem_of_map_2.
-    + intros x y H. rewrite <-!pt_inst_comp in H. by apply (cons_open_conservative W Γ m C Hfc Hc), Hs.
+    + intros x y H. rewrite <-!pt_inst_comp in H. by apply (cons_open_conservative W Γ m C Hc), Hs.
 Qed.
 
 (** ** Processes *)
@@ -240,7 +239,7 @@ Lemma ptyped_one N η W Σ C0 t T :
        ΘB !! (ch⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (ch⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) ∧
     (∀ o, o ∈ dom Σ → tfin N (η o).2) ∧
     typed W N (tenv_ofk η Σ ∪ ΘB) hc_empty [] (∅, None) t T c ∧
-    (sworld_wf W ∧ wok N W).
+    wok N W.
 Proof.
   intros H. remember (C0, {[+ t +]}) as p eqn:Hp. destruct H as [W' Σ' ΘB C0' t' T' c Hf HB HC Hpf HΣc HBs Htk Ht Hs|
     W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' H1 H2].
@@ -375,7 +374,7 @@ Section inversion_var.
     - injection He as <-. destruct H as [Hx _]. rewrite Hx in Hi. injection Hi as ->.
       by rewrite fadd_0_r'.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
-    - eapply e_pack; [exact H|exact H0|exact H1|exact H2|by eapply IHtyped].
+    - eapply e_pack; [exact H|exact H0|exact H1|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H I).
   Qed.
 End inversion_var.
