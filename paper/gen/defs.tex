@@ -384,7 +384,7 @@ $\displaystyle a_1 + m_2 > u_2,\ a_2 + m_1 > u_1$ & after a link the new dual en
 \expandafter\gdef\csname map@table@t-lf-wf\endcsname{\begin{tabular}{lp{0.45\linewidth}}
 $\displaystyle \varrho : \mathsf{Point} \to \mathsf{Ord}$ & a ranked world orders its points by ordinals \\[0.5ex]
 $\displaystyle \mathsf{gen\_new}\,{\cGamma}\,\rho\,C$ & E-New at a fresh base asks that the new tree can be ranked \\[0.5ex]
-$\displaystyle \mathsf{ranked}\,W$ & process typing in the lock-free mode asks a ranked world \\[0.5ex]
+$\displaystyle \mathsf{ranked}\,W$ & lock-free process typing asks a ranked world \\[0.5ex]
 $\displaystyle \varrho(x)$ & lock-free adequacy ranks a thread waiting on an end at $x$ by $\varrho(x)$ \\[0.5ex]
 \end{tabular}}%
 \expandafter\gdef\csname map@block@t-agecap\endcsname{\begin{array}{c}\begin{array}{c}\dfrac{\begin{array}{c}\mathsf{tfree}\,{\color{cTy}T}\end{array}}{{\color{cTy}T} - c = {\color{cTy}T}}\;\textsf{Lower-Free} \qquad \dfrac{\begin{array}{c}c \leq a\end{array}}{{\color{cTy}S}_x^{\lfadd{a,m,u}} - c = {\color{cTy}S}_x^{a - c,m,u}}\;\textsf{Lower-Credit} \\[2ex] \dfrac{\begin{array}{c}{\color{cTy}S} \doteq \tyc{Skip}\end{array}}{{\color{cTy}S}_x^{\lfadd{a,m,u}} - c = {\color{cTy}S}_x^{\lfadd{\max(a - c, 0),m,u}}}\;\textsf{Lower-Skip} \qquad \dfrac{\begin{array}{c}c \leq a\end{array}}{({\color{cTy}T} \mathrel{\tymultimap } {\color{cTy}U})^{\lfadd{a}} - c = ({\color{cTy}T} \mathrel{\tymultimap } {\color{cTy}U})^{a - c}}\;\textsf{Lower-Arr} \\[2ex] ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - c = ({\color{cTy}T}_1 - c) \tyotimes  ({\color{cTy}T}_2 - c) \qquad ({\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2) - c = ({\color{cTy}T}_1 - c) \tyoplus  ({\color{cTy}T}_2 - c) \qquad (\tyexists^{l}\bar\iota.\,C.\,{\color{cTy}T}) - c = \tyexists^{l}\bar\iota.\,C.\,({\color{cTy}T} - c)\end{array}\end{array}}%
@@ -532,7 +532,7 @@ $\displaystyle P \in P^{W}_{\beta}\llbracket {\senv} \vdash {\color{cTy}T} \rrbr
 $\displaystyle \mathsf{Step}_\ell({\color{cTm}e}')$ & what a step ${\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'$ must preserve \\[0.5ex]
 $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is safe holding ${\cTheta}'$, at the same index after a free step and at each $\gamma$ with $\gamma + c \leq \beta$ after a step of cost $c$ \\[0.5ex]
 \lfadd{$\displaystyle {\color{cTm}e} \in E[\kappa_L]^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}\ !\ \varepsilon \rrbracket^{F}$} & the term ${\color{cTm}e}$, holding ${\cTheta}$ with credits and tickets, is safe and returns within $\varepsilon$ actions and forces \\[0.5ex]
-\lfadd{$\displaystyle P \in {P^{W}_{\beta}\llbracket {\senv}; \Psi \vdash {\color{cTy}T} \rrbracket}$} & the process $P = (C, E)$ is safe with interface ${\senv}$, whose entries name their threads, and restricted ends $\Psi$ \\[0.5ex]
+\lfadd{$\displaystyle P \in {P^{W}_{\beta}\llbracket {\senv}; \Psi \vdash {\color{cTy}T} \rrbracket}$} & the process $P = (C, E)$ is safe with interface ${\senv}$, whose entries name their owners, and restricted ends $\Psi$ \\[0.5ex]
 \end{tabular}}%
 \expandafter\gdef\csname map@block@sr-ord\endcsname{\begin{array}{l}
 \beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{x \in X} f(x) \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
