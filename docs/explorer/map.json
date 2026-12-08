@@ -8381,18 +8381,14 @@
   "new.acyc": {
    "title": "$\\mathsf{acyc}_{\\bar\\iota}(C)$",
    "meaning": "The order $\\prec^{\\bar\\iota}_{C}$ has no cycle on $\\mathsf{tree}(\\bar\\iota)$.",
-   "why": "The creation adds the facts of $C$ to a consistent world. A cycle of the result lies inside the new tree, which the first clause excludes, or passes through old points. A cycle through old points gives a fact between two old points in $\\Gamma, C[\\iota]$, which conservativity turns into a cycle of the old world. So the two clauses keep the grown world consistent. The second clause is the premise of E-Open at one base, so opening the existential is conservative over the points of $\\Gamma$.",
-   "breaks": "Without conservativity a creation could order two context points against the context and close a cycle through the new tree.",
+   "why": "The creation adds the facts of $C$ to a consistent world. A cycle of the result lies inside the new tree, which $\\mathsf{acyc}_{\\bar\\iota}(C)$ excludes, or passes through old points. A cycle through old points gives a fact between two old points in $\\Gamma, C(\\bar\\iota)$, which the conservativity premise of [[r-new|E-New]] turns into a cycle of the old world. So acyclicity and conservativity together keep the grown world consistent.",
+   "breaks": "Without it the constraint $\\{\\iota \\prec \\iota\\cdot 0,\\ \\iota\\cdot 0 \\prec \\iota\\}$ is allowed, although no world satisfies this constraint.",
    "example": "$C = \\{\\iota \\prec \\overline{\\iota\\cdot 0},\\ \\overline{\\iota} \\prec \\iota\\cdot 0\\}$ has no cycle and orders no two old points. [[ex-forkjoin|Recursive fork-join]] uses a $C$ whose order on the tree holds an infinite descending chain.",
    "signature": "\\mathsf{acyc}_{\\bar\\iota}(C) \\iff \\forall x \\in \\mathsf{tree}(\\bar\\iota).\\ \\neg\\, x \\mathrel{(\\prec^{\\bar\\iota}_{C})^{+}} x",
    "args": [
     {
-     "name": "\\Gamma",
-     "meaning": "the fact context"
-    },
-    {
-     "name": "\\iota",
-     "meaning": "the fresh base"
+     "name": "\\bar\\iota",
+     "meaning": "the bound point variables, the one fresh base at a creation"
     },
     {
      "name": "C",
@@ -9103,7 +9099,7 @@
    "meaning": "The least relation closed under Ord-World, Ord-Fact and Ord-Trans, so the least transitive relation containing $\\prec_W$ and the facts of the instances $C[\\bar x]$ in $\\Gamma$.",
    "why": "Each order fact a typing rule reads is a judgment $\\Gamma \\vdash_W x \\prec y$.",
    "example": "$\\Gamma \\vdash_W x \\prec x^{+}$ for each $\\Gamma$ and $x$.",
-   "signature": "\\Gamma \\vdash_W x \\prec y \\subseteq \\mathsf{World} \\times \\mathsf{Hctx} \\times \\mathsf{Pt} \\times \\mathsf{Pt}",
+   "signature": "\\Gamma \\vdash_W x \\prec y \\subseteq \\sym{type.World}{\\mathsf{World}} \\times \\sym{type.Ctx}{\\mathsf{Ctx}} \\times \\sym{type.Point}{\\mathsf{Point}} \\times \\sym{type.Point}{\\mathsf{Point}}",
    "args": [
     {
      "name": "W",
@@ -9154,11 +9150,11 @@
    "meaning": "In $\\Delta, w : T$ the entry $w$ is used and each entry of $\\Delta$ has unlimited type.",
    "why": "Each linear entry is used exactly once, and an unlimited entry may go unused.",
    "example": "$w$ types under $w : T$.",
-   "signature": "\\Delta, x : T",
+   "signature": "\\Delta, w : T",
    "args": [
     {
      "name": "x",
-     "meaning": "the variable or end used"
+     "meaning": "the variable or end used, written $o$ for an end"
     },
     {
      "name": "T",
@@ -9285,7 +9281,7 @@
    ]
   },
   "side.lb": {
-   "title": "$l \\preccurlyeq F$",
+   "title": "$l \\preccurlyeq H$",
    "meaning": "$l$ lies at or below each element of $X$, with $\\bot$ below and $\\top$ above each bound. So $\\bot \\preccurlyeq X$ holds always, $\\top \\preccurlyeq X$ only when $X \\subseteq \\{\\top\\}$, and a point $l$ fails when $\\bot \\in X$. For a type or a context $H$, $l \\preccurlyeq H$ is $l \\preccurlyeq \\mathsf{ap}(H)$.",
    "why": "For the thread holding a closure, the active points of its ends are bounded only through $l$. Hence $l$ must be a lower bound of those active points.",
    "example": "$\\overline{\\rho} \\preccurlyeq \\{\\overline{\\rho}\\}$.",
@@ -9329,15 +9325,15 @@
    "args": [
     {
      "name": "C",
-     "meaning": "a constraint over $m$ point variables"
+     "meaning": "a constraint over the point variables $\\bar\\iota$"
     },
     {
      "name": "\\bar x",
-     "meaning": "a list of $m$ points, the instance"
+     "meaning": "a list of points, one for each variable of $\\bar\\iota$"
     },
     {
      "name": "\\Gamma",
-     "meaning": "the facts, constraint instances $(C, \\bar x)$"
+     "meaning": "the facts, instantiated constraints $C[\\bar x]$"
     }
    ],
    "source": [
@@ -9409,7 +9405,7 @@
    "meaning": "$S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}$ when $S \\doteq \\mathsf{Skip}$, for an end type held by a variable and for an entry $o : S_x^{a,m,u}$ of a context of ends alike.",
    "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so no action counter bounds the credit of such an end. Truncation keeps its credit at or below its counter, which decrements and truncates at $0$ in the same way.",
    "breaks": "With $c \\leq a$ required an end with $S \\doteq \\mathsf{Skip}$ held across a loop loses credit each round and no finite tickets type the loop. Keeping the credit instead exceeds the counter after one decrement.",
-   "example": "$\\mathsf{Skip}_{\\chi}\\inmode{lf}{^{0}} - 1 = \\mathsf{Skip}_{\\chi}\\inmode{lf}{^{0}}$.",
+   "example": "$\\mathsf{Skip}_{x}\\inmode{lf}{^{0}} - 1 = \\mathsf{Skip}_{x}\\inmode{lf}{^{0}}$.",
    "signature": "S \\doteq \\mathsf{Skip} \\Rightarrow S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}",
    "args": [
     {
@@ -9780,7 +9776,7 @@
    "meaning": "$l \\preccurlyeq \\Delta$. A point $l$ lies at or below each element of $\\mathsf{ap}(\\Delta)$, $l = \\bot$ claims no bound, and $l = \\top$ asks that $\\Delta$ holds no end.",
    "why": "A thread holding the closure reads the dual points of its ends only through $l$. A closure at $l = \\bot$ puts $\\bot$ into the active points, so a thread holding it may not wait, as for $\\exists^{\\bot}$.",
    "breaks": "A thread holding ends at the unrelated points $1$ and $2$ has no common lower point. A $\\lambda$ that captures both types at $l = \\bot$ and can then only be spawned or called in tail position.",
-   "example": "Capturing $a^{+}$ at $\\rho$ gives $l = \\overline{\\rho}$.",
+   "example": "Capturing $a^{+}$ at $\\rho$ allows $l = \\overline{\\rho}$.",
    "signature": "l \\preccurlyeq \\Delta \\iff l \\preccurlyeq \\mathsf{ap}(\\Delta)",
    "args": [
     {
@@ -10701,7 +10697,7 @@
   "E-New.wf": {
    "title": "$\\mathsf{acyc}_{\\bar\\iota}(C),\\ \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)\\inmode{lf}{,\\ \\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)}$",
    "meaning": "The facts $C$ of a creation at a fresh base are acyclic on the new tree and conservative over $\\Gamma$\\inmode{lf}{, and rankable}.",
-   "why": "The fundamental theorem grows the world by the new tree. \\inmode{lf}{A strict world stays strict under an acyclic and conservative constraint, and a ranked world finds ranks for the tree under a rankable one.}",
+   "why": "The fundamental theorem grows the world by the new tree. A consistent world stays consistent under an acyclic and conservative constraint.\\inmode{lf}{ A ranked world finds ranks for the tree under a rankable one.}",
    "breaks": "A fact from the tree down to a context point with nothing below it in $\\Gamma$, or a cycle through the tree, would leave no world that satisfies $C$.",
    "example": "$C = \\{\\iota \\prec \\overline{\\iota\\cdot 0},\\ \\overline{\\iota} \\prec \\iota\\cdot 0\\}$ for the [[ex-cycle|cycle]].",
    "signature": "\\mathsf{acyc}_{\\bar\\iota}(C) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)\\inmode{lf}{ \\land \\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)} : \\mathsf{Prop}",
@@ -10764,7 +10760,7 @@
    "title": "Dual pair",
    "meaning": "$c^{+}$ has type $S_{y}\\inmode{lf}{^{m_1,m_1,u_1}}$ and $c^{-}$ type $\\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}$ for the position $y$, the fresh base or the field. \\inmode{lf}{Each end starts at credit equal to its tickets.}",
    "why": "\\inmode{lf}{The relation starts each counter of a new channel at the tickets of its end, and the credits are lower bounds on these counters.}",
-   "example": "$S_{\\rho}\\inmode{lf}{^{3,3,4}} \\otimes \\overline{S}_{\\overline{\\rho}}\\inmode{lf}{^{1,1,4}}$.",
+   "example": "$S_{\\iota}\\inmode{lf}{^{3,3,4}} \\otimes \\overline{S}_{\\overline{\\iota}}\\inmode{lf}{^{1,1,4}}$.",
    "signature": "S_{y}\\inmode{lf}{^{m_1,m_1,u_1}} \\otimes \\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}",
    "args": [
     {
@@ -10773,7 +10769,7 @@
     },
     {
      "name": "y",
-     "meaning": "the position, the fresh base $\\rho$ or the field $x\\cdot\\kappa$"
+     "meaning": "the position, the fresh base $\\iota$ or the field $x\\cdot\\kappa$"
     },
     {
      "name": "m_1, m_2",
@@ -10988,7 +10984,7 @@
   },
   "E-Open.cons": {
    "title": "Conservativity $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$",
-   "meaning": "Each fact $z \\prec y$ between points outside $\\mathsf{tree}(\\bar\\iota)$ that $\\Gamma, C(\\bar\\iota)$ derives, $\\Gamma$ derives already. Opening adds facts about the $m$ fresh points $\\bar\\iota$ and none between old points.",
+   "meaning": "Each fact $z \\prec y$ between points outside $\\mathsf{tree}(\\bar\\iota)$ that $\\Gamma, C(\\bar\\iota)$ derives, $\\Gamma$ derives already. Opening adds facts about the fresh points $\\bar\\iota$ and none between old points.",
    "why": "A case branch that never runs, or an abstraction that is never called, receives no value, so the type of its binder may state facts that no world holds. Without the premise opening such a binder supplies the arm with an order fact that no world holds. The premise reads only the static order. E-New asks the same condition at one base, so each existential it creates satisfies the premise.",
    "breaks": "Without it [[ex-flag|the self-computed flag]] types. Its branch that never runs opens a binder whose constraint states $y \\prec \\overline{x}$, and the running arm asks only $x \\prec \\overline{y}$ of the world.",
    "example": "Opening $\\exists^{\\top}.\\,\\{y \\prec \\overline{x}\\}.\\,\\ast$ in a world with only $x \\prec \\overline{y}$ fails the premise. Its one fact orders two old points, and the world does not derive $y \\prec \\overline{x}$.",
@@ -11000,7 +10996,7 @@
     },
     {
      "name": "\\bar\\iota",
-     "meaning": "the $m$ fresh point variables of the existential"
+     "meaning": "the fresh point variables of the existential"
     },
     {
      "name": "C",
@@ -11309,7 +11305,7 @@
    "title": "$\\mathsf{ok}\\,W$",
    "meaning": "The world of a single thread meets $\\mathsf{ok}$ of [[w-wf]], consistent\\inmode{lf}{ and ranked in the lock-free mode}, well-formedness included.",
    "why": "The world of each process derivation then has an extension of the right kind.",
-   "breaks": "Without it P-Connect would have to check the whole join, and a thread world with a cycle would make the semantic judgment vacuous.",
+   "breaks": "Without it a single thread could be typed in a world with a cycle, and the semantic judgment at such a world proves nothing about the thread.",
    "example": "The empty world.",
    "signature": "\\mathsf{ok}\\,W",
    "args": [
@@ -16127,7 +16123,7 @@
    "meaning": "$\\Gamma'$ derives $\\sigma(u) \\prec \\sigma(v)$ for each fact $u \\prec v$ of an instance in $\\Gamma$.",
    "why": "It is the one condition point substitution puts on the new context.",
    "example": "$\\Gamma \\vdash \\sigma(\\Gamma, (C, \\bar\\iota))$ for $\\sigma$ that closes $\\bar\\iota$ at $\\bar x$, when $\\Gamma \\vdash C[\\bar x]$.",
-   "signature": "\\Gamma' \\vdash \\sigma(\\Gamma) \\subseteq \\mathsf{Hctx} \\times (\\mathbb{N} \\to \\mathsf{Pt}) \\times \\mathsf{Hctx}",
+   "signature": "\\Gamma' \\vdash \\sigma(\\Gamma) \\subseteq \\sym{type.Ctx}{\\mathsf{Ctx}} \\times (\\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}) \\times \\sym{type.Ctx}{\\mathsf{Ctx}}",
    "args": [
     {
      "name": "\\sigma",
