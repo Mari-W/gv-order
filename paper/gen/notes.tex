@@ -91,7 +91,7 @@ Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\se
 The join of the two worlds is checked & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2)$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{W'}({\senv}, P)$ \\
 P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Pobl}_{ev}(P')$ \\
-P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists t.\ E(t) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
+P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
 Empty future & $\displaystyle F = \varnothing$ \\
@@ -100,7 +100,7 @@ Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varno
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
 Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
-Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Pobl}_{\kw{close}\,o}(P'),\ \mathsf{Pobl}_{\kw{select}_i\,o}(P'),\ \mathsf{Pobl}_{\kw{branch}_i\,o}(P'),\ \mathsf{Pobl}_{\kw{link}\,o_1\,o_2}(P')$ \\
+Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Pobl}_{\kw{close}\,o}(P'),\ \mathsf{Pobl}_{\kw{select}_b\,o}(P'),\ \mathsf{Pobl}_{\kw{branch}_b\,o}(P'),\ \mathsf{Pobl}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Pobl}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : \mathsf{Env} \to {\mathsf{Env}} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
@@ -222,7 +222,7 @@ Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
 Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times {}}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
-${\senv}(t)$ and $\Psi(t)$ & $\displaystyle {\senv}(t),\ \Psi(t)$ \\
+${\senv}(i)$ and $\Psi(i)$ & $\displaystyle {\senv}(i),\ \Psi(i)$ \\
 $\mathsf{pt}(o)$ & $\displaystyle \mathsf{pt}(o) \in {\mathsf{Point}}$ \\
 Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
@@ -235,7 +235,7 @@ $\kw{select}_i$ & $\displaystyle \kw{select}_i : {\color{cTy}S}_x \tymultimap ^{
 $\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{spawn}$ & $\displaystyle \kw{spawn} : (\ast \tymultimap ^{u}_{l} \ast) \tymultimap  \ast$ \\
 Process $P = (C, E)$ & $\displaystyle P = (C, E) \in \mathsf{Proc} = \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \times (\mathbb{N} \rightharpoonup_{\mathrm{fin}} \mathsf{Expr})$ \\
-$P \sim P'$ & $\displaystyle P \sim P' \iff C = C' \land \exists \pi.\ \forall t.\ E(t) = E'(\pi(t))$ \\
+$P \sim P'$ & $\displaystyle P \sim P' \iff C = C' \land \exists \pi.\ \forall i.\ E(i) = E'(\pi(i))$ \\
 $\mathsf{deadlock\_free}$ & $\displaystyle \mathsf{deadlock\_free} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 $\mathsf{lock\_free}$ & $\displaystyle \mathsf{lock\_free} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 $\mathsf{lf\_run}$ & $\displaystyle \mathsf{lf\_run} : \mathsf{Run} \to \mathsf{Prop}$ \\
