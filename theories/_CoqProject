@@ -129,6 +129,8 @@ examples/SinstStuck.v
 examples/SharedRoots.v
 examples/Ring.v
 examples/GenNew.v
+examples/ReplyField.v
+examples/ReplyPack.v
 examples/Copycat.v
 examples/CopycatTwo.v
 examples/CopycatTwoN.v

@@ -26,6 +26,7 @@ From GV Require Import examples.NMonoPos.
 From GV Require Import examples.LFLinkServer.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
 From GV Require Import static.Embed.
+From GV Require Import examples.ReplyField examples.ReplyPack.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -342,6 +343,16 @@ Print Assumptions te_not_wf_new.
 Print Assumptions te_dftyped.
 Print Assumptions te_deadlock_free.
 Print Assumptions te_rejected_wf_new.
+(** examples/ReplyField.v, examples/ReplyPack.v: the request with its reply
+    end, and the lock-free mode of the packed variant *)
+Print Assumptions rf_deadlock_free.
+Print Assumptions rp1_deadlock_free.
+Print Assumptions rp2_deadlock_free.
+Print Assumptions rp1_not_gen_new.
+Print Assumptions rp1_not_new_ok.
+Print Assumptions rp_pack_no_room.
+Print Assumptions a1r_wf_new.
+Print Assumptions r1_new_ok.
 (** examples/Copycat.v *)
 Print Assumptions fwd_dftyped.
 Print Assumptions fwd_expand.
