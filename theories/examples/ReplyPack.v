@@ -51,7 +51,7 @@
     [rp2_deadlock_free] prove it deadlock free by soundness. *)
 
 From GV Require Export examples.GenNew.
-From GV Require Import static.FundamentalProc.
+From GV Require Import static.FundamentalProc examples.Descent.
 
 (** r : !∗.Close, r′ : ?∗.Close. *)
 Definition Sd : sty := SSeq (SSnd 0 TUnit) SEnd.
@@ -463,3 +463,249 @@ Proof.
   apply (soundness_source sw_empty rp_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
   exact rp2_dftyped.
 Qed.
+
+(** ** The lock-free mode: the reply end needs room the carrier did not leave
+
+    The lock-free judgment asks (gen-new) of C_r ([new_ok] at [Some tt],
+    static/Contexts.v). C_r has the entry ρ·0 ≺ σ‾ and the exit
+    σ⁺ ≺ (ρ·0)⁺, with the program-order step σ‾ ≺ σ⁺ between them, so
+    (gen-new) asks Γ_a for two points t′, t with ρ·0 ≺ t′ ≺ t ≺ (ρ·0)⁺.
+    Under C_a the only step from ρ·0 up to (ρ·0)⁺ is program order. The
+    ranks 3·off at the base and 3·roff + 1 + off at a field model Γ_a
+    with ϱ(ρ·0) = 1 and ϱ((ρ·0)⁺) = 2, and no ordinal lies between
+    them. [rp1_not_gen_new] rejects C_r, without excluded middle, and
+    [rp_pack_no_room] rejects every constraint of r that (gen-new)
+    accepts under Γ_a and whose opening derives the two facts, through
+    the creation of [gen_new_ext]. This is the restriction of
+    .claude/notes/redesign/check-layers-open.md, section 1, between two
+    points of the carrier instead of below a context point.
+
+    The carrier can reserve the room. C_a′ ([a1r_L]) adds the field
+    δ = (ρ·0)·1 with ρ·0 ≺ δ, δ⁺ ≺ (ρ·0)⁺ and δ⁺ ≺ ρ‾⁺, which (wf-new)
+    accepts ([a1r_wf_new]), and C_r meets (gen-new) under it with the
+    partners δ for σ and σ‾ and δ⁺ for σ⁺ and σ‾⁺ ([r1_gen],
+    [r1_new_ok]). *)
+
+Lemma w_lt_rank_lt W x y : wranked W → rin W x → W ⊢ x ≺ y → rin W y ∧ olt (w_rank W x) (w_rank W y).
+Proof.
+  intros HW Hx [Hp|(_ & Hy & Ho)].
+  - split; [by apply (rin_po W x y)|by apply rank_po].
+  - split; [done|by apply w_ord_rank].
+Qed.
+
+(** No ordinal lies strictly between n and n + 1 with another below it. *)
+Lemma no_room_between n (a b : rank_ord) : olt (onat n : rank_ord) a → olt a b → olt b (onat (S n) : rank_ord) → False.
+Proof.
+  intros H1 H2 H3. rewrite onat_S in H3. apply olt_succ_iff in H3.
+  apply (olt_irrefl (onat n)). eapply olt_trans_le; [eapply olt_trans; [exact H1|exact H2]|exact H3].
+Qed.
+
+(** The model of Γ_a: ρ at the constant 0, ranks 3·off at the base and
+    3·roff + 1 + off at a field. *)
+Definition rp_c : point := MkPt (NConst 0) true 0.
+
+Definition rp_f (x : point) : nat :=
+  match pt_name x with NField _ _ _ => 3 * pt_roff x + 1 + pt_off x | _ => 3 * pt_off x end.
+
+Lemma rp_f_po : ranks_po {[NConst 0]} (λ x, onat (rp_f x)).
+Proof. intros [p b o] _. split; apply onat_lt; unfold rp_f, pt_roff; destruct p; simpl; lia. Qed.
+
+Definition rp_R : world := wranked_of {[NConst 0]} (λ x, onat (rp_f x)) rp_f_po.
+
+Lemma rp_R_models : wmodels rp_R sw_empty.
+Proof. split; [intros a Ha; set_solver|intros x y []]. Qed.
+
+Lemma rp_R_rin x : pt_root x = NConst 0 → rin rp_R x.
+Proof. intros Hx. change (pt_root x ∈ ({[NConst 0]} : gset pname)). rewrite Hx. set_solver. Qed.
+
+Lemma rp_R_lt x y : pt_root x = NConst 0 → pt_root y = NConst 0 → rp_f x < rp_f y → rp_R ⊢ x ≺ y.
+Proof. intros Hx Hy H. right. split_and!; [by apply rp_R_rin|by apply rp_R_rin|]. exact (onat_lt _ _ H). Qed.
+
+Definition rp_σ : nat → point := pclose [rp_c] 1 pvar.
+
+Lemma rp_σ_0 : rp_σ 0 = rp_c.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma rp_hsat : hsat rp_R rp_σ (Γnew a1_L).
+Proof.
+  unfold rp_σ, Γnew. apply hsat_open; [done|apply hsat_empty|].
+  intros x y (g0 & (f & Hf & _ & ->) & E).
+  destruct Hf as [->|[->| ->]]; vm_compute in E; injection E as -> ->;
+    (apply rp_R_lt; [reflexivity|reflexivity|vm_compute; lia]).
+Qed.
+
+(** The ranks of ρ·0 and (ρ·0)⁺ in the model. *)
+Lemma rp_rank_1 : w_rank rp_R (rp_c·0) = onat 1.
+Proof. vm_compute. reflexivity. Qed.
+Lemma rp_rank_2 : w_rank rp_R (rp_c·0)⁺ = onat 2.
+Proof. vm_compute. reflexivity. Qed.
+
+(** C_r of variant 1 fails (gen-new) under C_a. *)
+Theorem rp1_not_gen_new : ¬ gen_new sw_empty (Γnew a1_L) r1_C.
+Proof.
+  intros (_ & _ & Sr & _ & Hex & Hst & Hen).
+  destruct (Hex (pvar 0)⁺ ((pvar 1)·0)⁺ ltac:(split; [disj_tac|cbn; lia]) eq_refl ltac:(intros H; nt H))
+    as (T & HT & HTy).
+  destruct (Hst (pvar 0)⁺ T (pvar 0)‾ HT ltac:(split_and!; [reflexivity|reflexivity|right; right; reflexivity]))
+    as (T' & HT' & HT'T).
+  destruct (Hen (pvar 0)‾ T' ((pvar 1)·0) HT' ltac:(split; [disj_tac|cbn; lia]) ltac:(intros H; nt H))
+    as (t' & Ht' & Hzt').
+  destruct (HT'T t' Ht') as (t & Ht & Ht't). specialize (HTy t Ht).
+  pose proof (proj1 sw_empty_ok) as Hwf.
+  apply (slt_sem sw_empty rp_R Hwf rp_R_models rp_σ _ _ _ rp_hsat) in Hzt', Ht't, HTy.
+  replace (pt_inst rp_σ (ctx_pt r1_C ((pvar 1)·0))) with (rp_c·0) in Hzt' by (vm_compute; reflexivity).
+  replace (pt_inst rp_σ (ctx_pt r1_C ((pvar 1)·0)⁺)) with ((rp_c·0)⁺) in HTy by (vm_compute; reflexivity).
+  destruct (w_lt_rank_lt rp_R _ _ (wranked_of_ranked _ _ _) (rp_R_rin (rp_c·0) eq_refl) Hzt') as [Hr1 H1].
+  destruct (w_lt_rank_lt rp_R _ _ (wranked_of_ranked _ _ _) Hr1 Ht't) as [Hr2 H2].
+  destruct (w_lt_rank_lt rp_R _ _ (wranked_of_ranked _ _ _) Hr2 HTy) as [_ H3].
+  rewrite rp_rank_1 in H1. rewrite rp_rank_2 in H3.
+  exact (no_room_between 1 _ _ H1 H2 H3).
+Qed.
+
+Theorem rp1_not_new_ok : ¬ new_ok (Some tt) sw_empty (Γnew a1_L) r1_C.
+Proof. intros H. apply rp1_not_gen_new. by apply (new_ok_gen (Some tt)). Qed.
+
+(** Every constraint of r that (gen-new) accepts under Γ_a and whose
+    opening derives ρ·0 ≺ σ‾ and σ⁺ ≺ (ρ·0)⁺ is impossible: the
+    creation of [gen_new_ext] would rank σ‾ and σ⁺ strictly between
+    the ranks 1 and 2 of ρ·0 and (ρ·0)⁺. *)
+Theorem rp_pack_no_room (EM : excluded_middle) C :
+  gen_new sw_empty (Γnew a1_L) C →
+  slt sw_empty (hc_open 1 C (Γnew a1_L)) ((pvar 1)·0) (pvar 0)‾ →
+  slt sw_empty (hc_open 1 C (Γnew a1_L)) (pvar 0)⁺ ((pvar 1)·0)⁺ → False.
+Proof.
+  intros HC H1 H2.
+  pose proof (proj1 sw_empty_ok) as Hwf.
+  pose proof (gen_new_sem_of sw_empty rp_R (Γnew a1_L) rp_σ C Hwf rp_R_models rp_hsat HC) as Hsem.
+  destruct (gen_new_ext EM rp_R _ (wranked_of_ranked _ _ _) Hsem) as (π & W' & Hext & Hh).
+  pose proof (wmodels_mono _ _ _ Hext rp_R_models) as HW'.
+  pose proof (hsat_open W' rp_σ (Γnew a1_L) 1 C [π] eq_refl (hsat_mono _ _ _ _ Hext rp_hsat) Hh) as Hs'.
+  apply (slt_sem sw_empty W' Hwf HW' _ _ _ _ Hs') in H1, H2.
+  set (τ := pclose [π] 1 rp_σ) in *.
+  assert (pt_inst τ (pvar 0) = π) as E0.
+  { rewrite pt_inst_pvar_at. unfold τ, pclose, pup. rewrite decide_True by lia. by rewrite pt_inst_pvar_at. }
+  assert (pt_inst τ (pvar 1) = rp_c) as E1.
+  { change (pvar 1) with (pshift 1 0). unfold τ. rewrite pclose_shift by done. apply rp_σ_0. }
+  rewrite pt_inst_field, pt_inst_dual, E0, E1 in H1.
+  rewrite !pt_inst_shift, pt_inst_field, E0, E1 in H2.
+  pose proof (w_lt_dpo W' π‾) as Hm. rewrite pt_dual_dual in Hm.
+  pose proof (proj1 (wext_ranked _ _ Hext) (wranked_of_ranked _ _ _)) as HWr.
+  assert (rin W' (rp_c·0)) as Hin by (apply (wext_roots _ _ Hext), rp_R_rin; reflexivity).
+  destruct (w_lt_rank_lt W' _ _ HWr Hin H1) as [Hr1 K1].
+  destruct (w_lt_rank_lt W' _ _ HWr Hr1 Hm) as [Hr2 K2].
+  destruct (w_lt_rank_lt W' _ _ HWr Hr2 H2) as [_ K3].
+  rewrite (wext_rank _ _ (rp_c·0) Hext (wranked_of_ranked _ _ _)) in K1 by (apply rp_R_rin; reflexivity).
+  rewrite (wext_rank _ _ (rp_c·0)⁺ Hext (wranked_of_ranked _ _ _)) in K3 by (apply rp_R_rin; reflexivity).
+  rewrite rp_rank_1 in K1. rewrite rp_rank_2 in K3.
+  exact (no_room_between 1 _ _ K1 K2 K3).
+Qed.
+
+Corollary rp1_no_room (EM : excluded_middle) : ¬ gen_new sw_empty (Γnew a1_L) r1_C.
+Proof.
+  intros H. apply (rp_pack_no_room EM r1_C H).
+  - new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
+  - new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)⁺).
+Qed.
+
+(** ** The carrier reserves the room: C_a′ *)
+
+Abbreviation δ := ((ρ·0)·1).
+
+Definition a1r_L (g : fact) : Prop :=
+  g = FLt ρ (ρ·0) ∨ g = FLt (ρ·0) ρ‾⁺ ∨ g = FLt (ρ·0)⁺ ρ⁺ ∨
+  g = FLt (ρ·0) δ ∨ g = FLt δ⁺ (ρ·0)⁺ ∨ g = FLt δ⁺ ρ‾⁺.
+
+(** The offset of the field of depth one a point descends from. *)
+Fixpoint pn_o1 (p : pname) (o : nat) : nat :=
+  match p with NField (NField _ _ _ as q) b _ => pn_o1 q b | _ => o end.
+
+(** The second component of the measure: 0 at the base, 1 + 2·off at
+    depth one, 2 + 2·o1 deeper, so that ρ·0 ≺ δ ≺ δ⁺ ≺ (ρ·0)⁺ rises. *)
+Definition rp_g (x : point) : nat :=
+  match pt_name x with
+  | NField (NField _ _ _) _ _ => 2 + 2 * pn_o1 (pt_name x) (pt_off x)
+  | NField _ _ _ => 1 + 2 * pt_off x
+  | _ => 0
+  end.
+
+Lemma a1r_wf_new : wf_new (bcs_of a1r_L).
+Proof.
+  apply (wf_new_lex3 _ (λ x, (pt_roff x, rp_g x, pt_off x))).
+  - intros x y [E|[E|[E|[E|[E|E]]]]]; injection E as -> ->; split; reflexivity.
+  - intros [p b o]. unfold lex3, pt_roff, rp_g. destruct p as [a|a|[a|a|q b' κ'] b1 κ]; simpl; lia.
+  - intros x y [E|[E|[E|[E|[E|E]]]]]; injection E as -> ->; unfold lex3, pt_roff, rp_g; simpl; lia.
+Qed.
+#[global] Hint Resolve a1r_wf_new : wfnew.
+
+Lemma a1r_law x y : a1r_L (FLt x y) → slt sw_empty (Γnew a1r_L) x y.
+Proof.
+  intros Hf. apply law_slt'; [done|].
+  destruct Hf as [E|[E|[E|[E|[E|E]]]]]; injection E as -> ->; cbn; lia.
+Qed.
+
+Ltac lawr := apply a1r_law; disj_tac.
+
+Lemma shift_inv x y : y⁺ = x⁺ → y = x.
+Proof. destruct x as [p b o], y as [q c o']. injection 1 as -> -> Ho. f_equal. lia. Qed.
+
+Lemma dshift_inv x y : y‾⁺ = x⁺ → y = x‾.
+Proof.
+  destruct x as [p b o], y as [q c o']. injection 1 as -> <- Ho.
+  unfold pt_dual. simpl. rewrite negb_involutive. f_equal. lia.
+Qed.
+
+Lemma ctx_r1_0 : ctx_pt r1_C (pvar 1) = ρ.
+Proof. vm_compute. reflexivity. Qed.
+Lemma ctx_r1_f : ctx_pt r1_C ((pvar 1)·0) = ρ·0.
+Proof. vm_compute. reflexivity. Qed.
+Lemma ctx_r1_fs : ctx_pt r1_C ((pvar 1)·0)⁺ = (ρ·0)⁺.
+Proof. vm_compute. reflexivity. Qed.
+Lemma ctx_r1_ds : ctx_pt r1_C (pvar 1)‾⁺ = ρ‾⁺.
+Proof. vm_compute. reflexivity. Qed.
+
+(** The partners: δ⁺ for σ⁺ and σ‾⁺, δ for σ and σ‾. *)
+Definition r1_S (s t : point) : Prop :=
+  ((s = (pvar 0)⁺ ∨ s = (pvar 0)‾⁺) ∧ t = δ⁺) ∨ ((s = pvar 0 ∨ s = (pvar 0)‾) ∧ t = δ).
+
+Lemma r1_gen1 : gen_new1 sw_empty (Γnew a1r_L) r1_C.
+Proof.
+  split_and!.
+  - apply wf_step_po. intros x y [[E|[E|[E|E]]] _] Hx Hy; injection E as -> ->; first [nt Hx | nt Hy].
+  - intros x y [[E|[E|[E|E]]] _] Hx Hy; injection E as -> ->; exfalso;
+      first [apply Hx; reflexivity | apply Hy; reflexivity].
+  - exists r1_S. split_and!.
+    + intros u y [[E|[E|[E|E]]] _] Hu Hy; injection E as -> ->; try (exfalso; nt Hu).
+      * exists δ⁺. split; [left; split; [by left|done]|]. rewrite ctx_r1_fs. lawr.
+      * exists δ⁺. split; [left; split; [by right|done]|]. rewrite ctx_r1_ds. lawr.
+    + intros s t s' Hst (Hs' & _ & Hstep). destruct Hst as [[[-> | ->] ->]|[[-> | ->] ->]].
+      * destruct Hstep as [[Hf _]|[E|E]].
+        -- exfalso. destruct Hf as [E|[E|[E|E]]]; injection E as _ E; nt E.
+        -- symmetry in E. apply shift_inv in E as ->. exists δ. split; [right; split; [by left|done]|apply sl_po].
+        -- symmetry in E. apply dshift_inv in E as ->. exists δ. split; [right; split; [by right|done]|apply sl_po].
+      * destruct Hstep as [[Hf _]|[E|E]].
+        -- exfalso. destruct Hf as [E|[E|[E|E]]]; injection E as _ E; nt E.
+        -- symmetry in E. apply shift_inv in E as ->. exists δ. split; [right; split; [by right|done]|apply sl_po].
+        -- symmetry in E. apply dshift_inv in E as ->. rewrite pt_dual_dual. exists δ. split; [right; split; [by left|done]|apply sl_po].
+      * exfalso. destruct Hstep as [[Hf _]|[E|E]].
+        -- destruct Hf as [E|[E|[E|E]]]; injection E; intros; subst;
+             first [nt Hs' | match goal with H : _ = _ |- _ => nt H end].
+        -- apply (f_equal pt_off) in E. simpl in E. lia.
+        -- apply (f_equal pt_off) in E. simpl in E. lia.
+      * exfalso. destruct Hstep as [[Hf _]|[E|E]].
+        -- destruct Hf as [E|[E|[E|E]]]; injection E; intros; subst;
+             first [nt Hs' | match goal with H : _ = _ |- _ => nt H end].
+        -- apply (f_equal pt_off) in E. simpl in E. lia.
+        -- apply (f_equal pt_off) in E. simpl in E. lia.
+    + intros s t z Hst [Hf _] Hz. destruct Hst as [[[-> | ->] ->]|[[-> | ->] ->]];
+        destruct Hf as [E|[E|[E|E]]]; injection E; intros; subst;
+        try (match goal with H : _ = _ |- _ => nt H end).
+      all: rewrite ?ctx_r1_0, ?ctx_r1_f.
+      all: first [ apply (sl_trans _ _ _ (ρ·0)); lawr | lawr ].
+Qed.
+
+Lemma r1_gen : gen_new sw_empty (Γnew a1r_L) r1_C.
+Proof. apply gen_new1_gen, r1_gen1. Qed.
+
+(** The premise of E-New in the lock-free mode. *)
+Lemma r1_new_ok : new_ok (Some tt) sw_empty (Γnew a1r_L) r1_C.
+Proof. apply gen_new_ok, r1_gen. Qed.
