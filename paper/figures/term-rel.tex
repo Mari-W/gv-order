@@ -23,7 +23,7 @@
       \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \kappa(\ell) > 0
     \end{cases}
   \]
-  \judghead{A spare step}{\lf{\spare(\cTheta, \varepsilon)}}
+  \judghead{One unit left}{\lf{\spare(\cTheta, \varepsilon)}}
   \[
     \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
   \]
@@ -37,7 +37,7 @@
   \]
   \figrule
   \Description{The rule for the term relation, the reading of the successor of a step at its cost, the predicate spare, and the table of step costs.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. An obligation $\Obl_\ell(\tm')$ of \cref{fig:term-obl} says which ends $\cTheta'$\lf{ and which cost bound $\varepsilon'$} the successor $\tm'$ of a step has. It then reads $\tm'$ with $\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}$, at the same index after a step of cost $0$ and at each index that the cost leaves after a costly step, with the $W$, $\ix$, $T$ and $F$ of $e$. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ ends. $\kappa = \kappa_{DF}$ in the deadlock-free instance. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}. Each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\cTheta - 1$ and $\varepsilon - 1$ as in \cref{fig:typing-core}. Its premise $\spare(\cTheta, \varepsilon)$ says that these ends and the cost bound can spare that step, so the lowering is defined. An end with $\sty \doteq \Skip$ has no action left and needs no spare step. The end $\eo{}$ that the step acts on gets its tickets $m$ back as credit. The obligations are in \cref{fig:term-obl}.}
+  \caption{The term relation, under \cref{def:rel-anatomy,def:term-rel}}
   \label{fig:term-rel}
 \end{figure}
 
@@ -74,7 +74,7 @@
     \and
     \infer*[lab=O-Recv]
       {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \forall \ixs < \ix,\ \cTheta_{in}.\ \
+       \forall \ixs < \ix,\ \cTheta_{in} \mathbin{\#} \cTheta.\ \
        \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
        \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
       {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
@@ -100,6 +100,6 @@
   \end{rules}
   \figrule
   \Description{Inference rules for the obligations of term steps.}
-  \caption{The obligations of term steps, under \cref{fig:term-rel}. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, $\mathsf{at}_{W'}$ reads the successor in the world $W'$, and in O-New the point $\pi$ is the position of $\ch{}^{+}$, a fresh base or a field. In O-Spawn, $\top \prec F$ holds only for $F = \varnothing$, so the child runs with the empty future. The shaded parts belong to the lock-free instance.}
+  \caption{The obligations of term steps, under \cref{def:term-rel}}
   \label{fig:term-obl}
 \end{figure}

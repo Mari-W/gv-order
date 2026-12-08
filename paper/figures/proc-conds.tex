@@ -64,7 +64,7 @@
   \]
   \figrule
   \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the held ends.}
-  \caption{The conditions on messages across the interface and the held ends, for \cref{fig:proc-obl}. In the lock-free instance an entry $t{:}\,\sty_x^{a,m,\bnd}$ of $\Xi$ names the thread $t$ holding the end, the credit $a$ of the end and its tickets $m$, and an entry $t{:}\,x^{a,m,\bnd}$ of an end of a restricted channel has no protocol (\cref{def:lf-rel}). $\eta_x$ is either form. At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$. The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$, and a released channel whose end stays comes back with that end idle. An end of a restricted channel is live, and an interface end is live when its protocol is not $\Skip$. The thread readiness $\ready^{\Xi}_W(\proc)$ asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. $\hforget_K$ drops the protocols of the ends of the channels $K$ and removes their idle ends.}
+  \caption{The conditions on messages across the interface and on the held ends, under \cref{def:proc-conds,def:lf-rel}}
   \label{fig:proc-conds}
 \end{figure}
 % The held ends after an internal step, cut from fig:proc-conds for space.
@@ -104,6 +104,6 @@
   \]
   \figrule
   \Description{Definitions of the held ends after an internal step in the lock-free instance.}
-  \caption{The held ends after an internal step $\tau$ from $\proc = (C, E)$ to $\proc' = (C', E')$, for \ruleref{Q-Tau} in the lock-free instance. The update is the update $\Xi \hself{\tau} \Xi_0$ of the step followed by a ghost step over the restricted channels $C'$ of $\proc'$, and a link takes no ghost step. The ghost step acquires released channels again and then releases channels, both ends of a channel together. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link releases the restricted channels of $\eo{}_1$ and $\eo{}_2$ and acquires an idle interface $\eo{}_2$ again.}
+  \caption{The held ends after an internal step, under \cref{def:lf-rel}}
   \label{fig:proc-next}
 \end{figure}

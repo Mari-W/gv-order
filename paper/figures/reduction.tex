@@ -51,6 +51,6 @@
   \]
   \figrule
   \Description{Labels, evaluation frames, the head steps of terms, their lifting through frames, and the steps of processes.}
-  \caption{Semantics of \OurLang\ for a process $\proc = (C, E)$. A frame $f$ never sits under $\lambda$ or $!$, $\val$ ranges over values and $\cst{}$ over constants. $\trecv\,\eo{}$ has a step for each value $\val$, and $\tbranch\,\eo{}$ one for each $i$. $\ech\,\eo{}$ is the channel of the end $\eo{}$, $\chans(E)$ is the set of channels of the ends in the threads of $E$, $\mathsf{subj}\,\sigma$ the set of channels of the ends $\sigma$ acts on, and $\mathsf{sentc}\,\sigma$ the set of channels of the ends in the payload $\val$ of a send $\sigma = \eo{}!\val$, empty for other labels. A link renames the other ends of the threads by $\csub_{\eo{}_1,\eo{}_2}$, applied to each end of each thread. P-Act-Session offers an action on a channel that is not restricted to the environment. Each step has an event that records its threads (\cref{app:sem-events}).}
+  \caption{Semantics of \OurLang, under \cref{def:steps}}
   \label{fig:reduction}
 \end{figure}

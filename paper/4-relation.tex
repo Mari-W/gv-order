@@ -19,14 +19,14 @@ with the components
 \begin{tabular}{@{}l@{\quad}l@{}}
   $W$ & world whose order the relation reads \\
   $\ix$ & ordinal index (\cref{app:sr-ord}) \\
-  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m,\bnd}}$, \lf{with its credit $a$ and its tickets $m$} \\
+  $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m,\bnd}}$, \lf{with its credit $a$, its tickets $m$ and its bound $\bnd$} \\
   $\senv$ & interface of the process \\
   $\ty$ & type of the value \\
   $F$ & future of the term, a finite set of points \\
   \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$}
 \end{tabular}
 \end{center}
-The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V and E are one relation whose shaded part is absent in the deadlock-free instance, which reads only the session types and points of $\cTheta$. P reads V of the deadlock-free instance.
+The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V, E and P are one relation each, and the shaded parts of their rules, which count actions and never compare points, are absent in the deadlock-free instance. The deadlock-free instance reads only the session types and points of $\cTheta$, and each instance of P reads V of the same instance.
 \end{definition}
 
 \subsection{Values}
@@ -34,6 +34,10 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 
 % PAR: exact ownership, a value owns exactly the ends Theta | example: ex-milner | figure/rule: V-Sess | map: v-rel
 \input{figures/value-rel}
+\begin{definition}[Reading the value relation \rocq{MVbody} \rocq{MVarr}]
+\label{def:value-rel}
+\Cref{fig:value-rel} defines $V$ by recursion on $\ix$ and then on $\ty$, one rule per clause, and $W' \sqsupseteq W$ ranges over the larger worlds of \cref{fig:worlds}. In the lock-free instance an entry $\eo{} : \sty_x^{a,m,\bnd}$ of $\cTheta$ carries a credit $a$, a lower bound on the counter of $\eo{}$, its tickets $m$ and its bound $\bnd$, as in a typing context. $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so the end has no action left. $\cTheta_c \geq \cTheta - a$ has the entries of $\cTheta$ with each credit at least its credit in $\cTheta$ minus $a$, so in the deadlock-free instance $\cTheta_c = \cTheta$. In V-Arrow the body is read at each index that the cost $\kappa(\beta)$ of a $\beta$ step leaves (\cref{fig:term-rel}), each $\ixs < \ix$ under $\kappa_{DF}$ and each $\ixs \leq \ix$ under $\kappa_L$.
+\end{definition}
 
 % PAR: V-Arrow, each extension of the world, future F above u | example: - | figure/rule: V-Arrow | map: v-rel
 % PAR: V-Box, every instance of the constraint at every extension | example: ex-cs | figure/rule: V-Box | map: v-rel
@@ -62,7 +66,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   \and
   \infer*[lab=RP-Link]{\atlink\,\proc}{\ready_W(\senv, \proc)}
   \and
-  \infer*[lab=RP-Done]{\terminated\,\proc \\ \senv = \varnothing}{\ready_W(\senv, \proc)}
+  \infer*[lab=RP-Done]{\terminated\,\proc \\ \senv^{\live} = \varnothing}{\ready_W(\senv, \proc)}
   \and
   \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv^{\live} \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
 \end{rules}
@@ -78,11 +82,15 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   $\terminated\,\proc$ & $\proc$ has no restricted channel, its main thread is a value and each other thread is $\tunit$ (\cref{def:df})
 \end{tabular}
 \end{center}
-RT-Below asks every offered point below each dual point of a held end and each point of $F$. RP-Above asks each end of the interface that $\proc$ does not offer to have an offered end below its dual point. Restricted channels have no points.
+RT-Below asks every offered point below each dual point of a live held end and each point of $F$. RP-Above asks each live end of the interface that $\proc$ does not offer to have an offered end below its dual point, and RP-Done lets a terminated process keep interface ends at $\Skip$. The ends of restricted channels are not in $\senv$, so they play no part in interface readiness.
 \end{definition}
 
 % PAR: term relation, stop, ready, step, least fixpoint, each extension of the world | example: ex-milner | figure/rule: fig:term-rel | map: e-rel
 \input{figures/term-rel}
+\begin{definition}[Reading the term relation \rocq{MEbody}]
+\label{def:term-rel}
+In \cref{fig:term-rel} an obligation $\Obl_\ell(\tm')$ of \cref{fig:term-obl} says which ends $\cTheta'$\lf{ and which cost bound $\varepsilon'$} the successor $\tm'$ of a step has. It then reads $\tm'$ with $\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}$, at the same index after a step of cost $0$ and at each index that the cost leaves after a costly step, with the $W$, $\ix$, $T$ and $F$ of $e$. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, and $\mathsf{at}_{W'}$ reads the successor in the world $W'$. In O-New the point $\pi$ is the position of $\ch{}^{+}$, a fresh base or a field. In O-Spawn, $\top \prec F$ holds only for $F = \varnothing$, so the child runs with the empty future. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ ends. $\kappa = \kappa_{DF}$ in the deadlock-free instance. \lfw{In} \lfw{the} \lfw{lock-free} \lfw{instance} \lfw{$\kappa = \kappa_L$,} \lfw{and} \lfw{an} \lfw{entry} \lfw{of} \lfw{$\cTheta$} \lfw{carries} \lfw{its} \lfw{credit,} \lfw{tickets} \lfw{and} \lfw{bound} \lfw{as} \lfw{in} \lfw{\cref{fig:value-rel}.} \lfw{Each} \lfw{step} \lfw{of} \lfw{cost} \lfw{$1$} \lfw{lowers} \lfw{the} \lfw{credits} \lfw{of} \lfw{the} \lfw{ends} \lfw{it} \lfw{does} \lfw{not} \lfw{act} \lfw{on} \lfw{and} \lfw{the} \lfw{cost} \lfw{bound} \lfw{by} \lfw{one,} \lfw{written} \lfw{$\cTheta - 1$} \lfw{and} \lfw{$\varepsilon - 1$} \lfw{as} \lfw{in} \lfw{\cref{fig:typing-core}.} \lfw{Its} \lfw{premise} \lfw{$\spare(\cTheta, \varepsilon)$} \lfw{says} \lfw{that} \lfw{these} \lfw{ends} \lfw{and} \lfw{the} \lfw{cost} \lfw{bound} \lfw{have} \lfw{one} \lfw{unit} \lfw{left,} \lfw{so} \lfw{the} \lfw{lowering} \lfw{is} \lfw{defined.} \lfw{An} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left} \lfw{and} \lfw{needs} \lfw{no} \lfw{unit.} \lfw{The} \lfw{end} \lfw{$\eo{}$} \lfw{that} \lfw{the} \lfw{step} \lfw{acts} \lfw{on} \lfw{gets} \lfw{its} \lfw{tickets} \lfw{$m$} \lfw{back} \lfw{as} \lfw{credit.}
+\end{definition}
 
 % PAR: obligations per label, O-New grows the world, O-Send splits ownership, O-Recv reads every value that may arrive | example: ex-milner | figure/rule: O-New, O-Send, O-Recv | map: e-obl
 % PAR: step costs, free steps keep the index | example: - | figure/rule: fig:term-rel | map: ct-costs
@@ -90,7 +98,7 @@ RT-Below asks every offered point below each dual point of a held end and each p
 
 \begin{lemma}[Bind \rocq{Erel_bind}]
 \label{lem:bind}
-Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $f[v] \in \Erel{W'}{\ixs}{\cTheta_v \cup \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $f[\tm] \in \Erel{W}{\ix}{\cTheta_1 \cup \cTheta_2}{\tyB}{F}$.
+Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}{\cTheta_1}{\ty}{F \cup \ap(\cTheta_2)}$, and $f[v] \in \Erel{W'}{\ixs}{\cTheta_v \uplus \cTheta_2}{\tyB}{F}$ for each $W' \sqsupseteq W$, $\ixs \leq \ix$, $\cTheta_v \mathbin{\#} \cTheta_2$ and $v \in \Vrel{W'}{\ixs}{\cTheta_v}{\ty}$, then $f[\tm] \in \Erel{W}{\ix}{\cTheta_1 \uplus \cTheta_2}{\tyB}{F}$.
 \end{lemma}
 
 \subsection{Processes}
@@ -103,13 +111,17 @@ Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}
 \label{def:proc-conds}
 Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
 \begin{itemize}
-  \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\mathsf{opened}(\senv, \senv_e, \cTheta_e)$.
-  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, $\mathsf{matches}(\senv', \cTheta_2)$, its channel becomes restricted, $\mathsf{closed}(\senv', \cTheta_2)$, and both ends leave the new interface.
+  \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\sendp(\senv, \senv_e, \cTheta_e)$.
+  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, its channel joins the set $K$ of channels that become restricted, and both ends leave the new interface, $\recvp(\senv', \cTheta_2, K)$.
 \end{itemize}
 The formulas are in \cref{fig:proc-conds}.
 \end{definition}
 \input{figures/proc-obl}
 \input{figures/proc-conds}
+\begin{definition}[Reading the process relation \rocq{MPclauses}]
+\label{def:proc-rel}
+\Cref{fig:proc-obl} reads $\proc = (C, E)$ and $\proc' = (C', E')$, and $\senv = \Xi \setminus C$ and $\senv' = \Xi_0 \setminus C$ are the interfaces of $\Xi$ and $\Xi_0$. An irreducible process has no restricted channel, so P reads its value at all of $\Xi$. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\Xi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{fig:proc-conds} gives the conditions on messages across the interface of \cref{def:proc-conds} and the shaded parts, and \cref{fig:proc-next} gives the update of Q-Tau.
+\end{definition}
 
 \FloatBarrier
 \subsection{Deadlock Freedom}
@@ -120,7 +132,7 @@ The formulas are in \cref{fig:proc-conds}.
 \label{def:sem-judgments}
 \begin{align*}
   \lenv \semt^{F}_{W} \tm : \ty &\iff \forall Y.\ W \vdash u \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{W} \tm : \ty \\
-  \lenv \semt^{X}_{W} \tm : \ty &\iff \forall \ix, W' \sqsupseteq W, \cTheta', \gamma.\ \gamma \in G^{W'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{W'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
+  \lenv \semt^{X}_{W} \tm : \ty &\iff \forall \ix, W' \sqsupseteq W, \cTheta' \mathbin{\#} |\lenv|, \gamma.\ \gamma \in G^{W'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{W'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
   \senv \semt_{W} \proc : \ty &\iff \forall W' \sqsupseteq W.\ \cons\,W' \Rightarrow \forall \ix.\ \proc \in \Prel{W'}{\ix}{\senv}{\ty}
 \end{align*}
 \begin{itemize}
@@ -193,7 +205,7 @@ Let $a \neq b$ be ends with $\lenv(a) = \sty_x$ and $\lenv(b) = \sty'_y$. If $\c
 
 \begin{proposition}[The flag is untypable \rocq{sbv_rejected}]
 \label{prop:flag-rejected}
-For all $N$ and $W$,
+In both instances and for all $W$,
 \[ \neg\ \varnothing \vdash_{W} (\{c, d\}, \{\mathit{thread}, \mathit{other}\}) : \tyunit. \]
 \end{proposition}
 % PAR: the cycle xbar < y < xbar in the joined world, no world and no bound | example: ex-flag | figure/rule: prop:flag-rejected, fig:composition-example | map: p-typing, t-lemmas
@@ -261,7 +273,7 @@ The types record both. The credit $a$ and the tickets $m$ of an end $o : \sty_x^
 \label{sec:lf-annotations}
 
 % PAR: worked example, the cycle at N = 4, two tickets per end, closing c costs one, the credit of d falls from 2 to 1 and so does its counter | example: ex-cycle | figure/rule: fig:lf-example | map: t-lf-counters, t-agecap
-\begin{example}[Cycle at $N = 4$ \rocq{cy_lock_free}]
+\begin{example}[Cycle with bounds $4$ \rocq{cy_lock_free}]
 \label{ex:cycle}
 \input{gen/examples/ex-cycle}
 \end{example}
@@ -288,7 +300,7 @@ Let every credit, cost and ticket in $\lenv$ and $\ty$ be $\infty$. Then $\cGamm
 \label{sec:lf-ranked}
 
 % PAR: consistent worlds become ranked worlds, ordinal ranks, well-founded | example: ex-milner | figure/rule: def:ranked, fig:world-example | map: w-world, w-wf, t-lf-wf
-$\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. At a finite $N$, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where the deadlock-free instance reads $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
+$\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. In the lock-free instance, \ruleref{P-Term}, \ruleref{P-Connect} and the lock-free judgment read $\ranked$ where the deadlock-free instance reads $\cons$ (\cref{conv:lf}), and \ruleref{E-New} asks $\rankable$ (\cref{def:creation}).
 % PAR: the scheduler's world is ranked, ranks read the field label first | example: ex-milner | figure/rule: fig:world-example | map: t-lf-wf
 % PAR: they differ only on infinite worlds | example: ex-forkjoin | figure/rule: def:ranked | map: w-wf
 % PAR: new_ok_N, the new tree rankable | example: ex-gennew | figure/rule: E-New | map: r-new
@@ -305,7 +317,7 @@ $\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. At a 
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
 \begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
 \label{def:counters}
-The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$. The shaded parts read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
+The lock-free term and value relations are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\kappa_L$. The shaded parts count actions and never compare points, so they read no point and no world. $E$ is upward closed in the credits of $\cTheta$ and in $\varepsilon$.
 \end{definition}
 % PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
@@ -316,14 +328,17 @@ The lock-free term and value relations at a bound $N$ are $\tm \in \Erel{W}{\ix}
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
 \begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hstep} \rocq{hghost} \rocq{hlink_iff4} \rocq{hghost_full} \rocq{hforget} \rocq{mq_recv_uniform} \rocq{mq_send_uniform}]
 \label{def:lf-rel}
-The lock-free process relation at a bound $N$ is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd}$ for $\ech(\eo{}) \notin C$ and $\Xi(\eo{}) = t{:}\,x^{a,m,\bnd}$ for $\ech(\eo{}) \in C$.
+The lock-free process relation is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd}$ for $\ech(\eo{}) \notin C$ and $\Xi(\eo{}) = t{:}\,x^{a,m,\bnd}$ for $\ech(\eo{}) \in C$.
 \begin{itemize}
-  \item $t$ is the thread holding $\eo{}$, and $\sty_x^{a,m,\bnd}$ is the end type of $\eo{}$ with its credit $a$ and its tickets $m$. An end of a restricted channel has its point $x$ and no protocol.
+  \item $t$ is the thread that holds $\eo{}$, and $\sty_x^{a,m,\bnd}$ is the end type of $\eo{}$ with its credit $a$, its tickets $m$ and its bound $\bnd$. An end of a restricted channel has its point $x$ and no protocol.
   \item $\senv = \Xi \setminus C = \{\eo{} : \sty_x^{a,m,\bnd} \mid \Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \notin C\}$ is the interface. The deadlock-free instance reads $\Xi$ only through $\senv$, and there $\Xi = \senv$.
-  \item $\Xi$ holds both ends of a restricted channel or neither, and a channel with neither end in $\Xi$ is released. In \ruleref{Q-Send} $\Xi_v$ holds the held sent ends, and $\cTheta_e$ and $\senv_e$ give protocols to the sent ends of restricted channels and to their duals that stay.
-  \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads, and $\Xi[\dual{\eo{}_1} := \eo{}_2]$ renames the end $\dual{\eo{}_1}$ to $\eo{}_2$.
+  \item $\Xi$ holds both ends of a restricted channel or neither. In \ruleref{Q-Send} $\Xi_v$ holds the held sent ends, and $\cTheta_e$ and $\senv_e$ give protocols to the sent ends of restricted channels and to their duals that stay.
+  \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, and $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads.
   \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
-  \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\Xi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}, which asks each thread to act below every other live end it holds.
+  \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\Xi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}. It asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. An end of a restricted channel is live, and an interface end is live when its protocol is not $\Skip$. $\eta_x$ stands for either form of entry, $\sty_x$ or $x$.
+  \item At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$ (\cref{fig:proc-conds}). The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$, and a channel with neither end in $\Xi$ whose end stays comes back with that end at $\Skip$.
+  \item $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. $\hforget_K$ drops the protocols of the ends of the channels $K$ and removes their ends at $\Skip$.
+  \item After an internal step $\tau$ from $\proc$ to $\proc' = (C', E')$ the held ends are $\Xi \hnext{\tau} \Xi'$ (\cref{fig:proc-next}), the update $\Xi \hself{\tau} \Xi_0$ of the step followed by $\hghost^{K}(\Xi_0, \Xi')$ over the restricted channels $K = C'$ of $\proc'$, and a link takes $K = \varnothing$. $\hghost^{K}$ first adds both ends of channels in $K$ that have neither end in $\Xi_0$ and then removes both ends of some channels in $K$. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link removes the ends of the restricted channels of $\eo{}_1$ and $\eo{}_2$ from $\Xi$ and keeps an interface end $\eo{}_2$ at $\Skip$.
 \end{itemize}
 \end{definition}
 
@@ -342,9 +357,8 @@ The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the
 % PAR: lock-free composition of two components at own worlds | example: ex-cs-split | figure/rule: thm:lf-compose | map: th-compose, w-ext
 \begin{theorem}[Lock-free composition \rocq{lf_p_term} \rocq{lf_p_connect}]
 \label{thm:lf-compose}
-Let $N \in \mathbb{N}$.
 \begin{enumerate}
-  \item Assume excluded middle. If the premises of \ruleref{P-Term} at $N$ hold apart from $\ranked\,W$, then $\senv \semlf_{W} (C_0, \{\tm\}) : \ty$.
+  \item Assume excluded middle. If the premises of \ruleref{P-Term} in the lock-free instance hold apart from $\ranked\,W$, then $\senv \semlf_{W} (C_0, \{\tm\}) : \ty$.
   \item If $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semlf_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf_{W_2} \proc_2 : \tyunit$ and $\fits(\senv_C)$, then $\senv_1 \cup \senv_2 \semlf_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
 \end{enumerate}
 \end{theorem}
@@ -352,19 +366,20 @@ Let $N \in \mathbb{N}$.
 % PAR: shaded lines of thm:fundamental-terms, thm:fundamental-proc, thm:adequacy | example: ex-cs | figure/rule: sec:fundamental | map: th-terms, th-fund-proc, th-adeq
 \begin{theorem}[Lock-free fundamental theorems and adequacy \rocq{typed_msem} \rocq{lf_thread} \rocq{lf_fundamental} \rocq{lf_sems_adequacy} \rocq{plf_adequacy}]
 \label{thm:lf-fundamental}
-Let $N \in \mathbb{N}$ and assume excluded middle.
+Assume excluded middle.
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W'$ that holds the bases of $W$ and orders each fact of $W$, and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
+  \item If $\varnothing ; \lenv \vdash^{\varnothing}_{W} \tm : \ty\ !\ \varepsilon$ and $\lenv$ holds only ends, then $\tm \in \Erel{W'}{\ix}{\lenv^{\top}}{\ty\eff{\infty}}{\varnothing}$ for each $W' \sqsupseteq W$ and each $\ix$, where $\lenv^{\top}$ puts the credit of each end at its tickets.
   \item If $\senv \vdash_{W} \proc : \ty$, then $\senv \semlf_{W} \proc : \ty$.
-  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\proc$ is lock free. For a thread waiting on an end $\eo{}$ the measure is the credit of $\dual{\eo{}}$ in $\Xi$ and the rank is the point of $\eo{}$.
+  \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}
 \end{theorem}
+The proof of the third item measures a thread waiting on an end $\eo{}$ by the credit of $\dual{\eo{}}$ in $\Xi$ and by the rank of the point of $\eo{}$.
 % PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq
 
 % PAR: the main theorem, mirror of thm:df, corollary of thm:lf-fundamental (2) and (3) | example: ex-cycle | figure/rule: thm:lf, thm:df | map: th-sound
 \begin{theorem}[Lock freedom \rocq{lf_soundness}]
 \label{thm:lf}
-Every closed process that is well typed at a finite bound is lock free. Assume excluded middle and functional choice. If $N \in \mathbb{N}$ and $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is lock free (\cref{def:lf}).
+Every closed process that is well typed in the lock-free instance is lock free. Assume excluded middle and functional choice. If $\varnothing \vdash_{W} \proc : \ty$ in the lock-free instance, then $\proc$ is lock free (\cref{def:lf}).
 \end{theorem}
 % PAR: footnote slot, excluded middle and functional choice enter only here and in thm:lf-fundamental, deadlock freedom needs neither | example: - | figure/rule: thm:lf, thm:df | map: sr-ord, th-sound
 % PAR: the cycle is lock free at N = 4 | example: ex-cycle | figure/rule: ex:cycle, thm:lf | map: th-sound
