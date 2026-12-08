@@ -91,7 +91,7 @@ Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\se
 The join of the two worlds is checked & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2)$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{W'}({\senv}, P)$ \\
 P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Pobl}_{ev}(P')$ \\
-P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists t.\ E(t) \in V\llbracket\Xi \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
+P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists t.\ E(t) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
 Empty future & $\displaystyle F = \varnothing$ \\
@@ -99,7 +99,7 @@ $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists 
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} t : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
-Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket \Xi \vdash {\color{cTy}T} \rrbracket$ \\
+Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Pobl}_{\kw{close}\,o}(P'),\ \mathsf{Pobl}_{\kw{select}_i\,o}(P'),\ \mathsf{Pobl}_{\kw{branch}_i\,o}(P'),\ \mathsf{Pobl}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Pobl}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -221,7 +221,10 @@ The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\be
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
-Held ends $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times (}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ + \mathsf{Point}) \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
+Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times {}}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
+${\senv}(t)$ and $\Psi(t)$ & $\displaystyle {\senv}(t),\ \Psi(t)$ \\
+$\mathsf{pt}(o)$ & $\displaystyle \mathsf{pt}(o) \in {\mathsf{Point}}$ \\
+Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
@@ -296,7 +299,7 @@ The process relation at each index & $\displaystyle \forall \beta.\ P \in P^{W}_
 Semantic judgment at a world & $\displaystyle {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\lenv} \vDash^{F}_W {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} \vDash^{F}_{W} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \sqsubseteq W' \land \mathsf{ranked}\,W' \Rightarrow \ldots$ \\
-$\forall \beta$ before $\exists \Xi$ & $\displaystyle \forall \beta.\ \exists \Xi.\ \ldots$ \\
+$\forall \beta$ before $\exists {\senv}', \Psi$ & $\displaystyle \forall \beta.\ \exists {\senv}', \Psi.\ \ldots$ \\
 ${\senv} \Vvdash_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
