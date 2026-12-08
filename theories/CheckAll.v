@@ -25,7 +25,6 @@ From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait
 From GV Require Import examples.NMonoPos.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
 From GV Require Import static.Embed.
-From GV Require lang.ScopeAgree.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -474,10 +473,3 @@ Print Assumptions styped_iff_df.
 (** examples/LFFlagPair.v *)
 Print Assumptions fp_closed_P.
 Print Assumptions fp_closed_lock_free.
-
-(** lang/ScopeAgree.v *)
-Print Assumptions ScopeAgree.istep_agree.
-Print Assumptions ScopeAgree.deadlock_free_agree.
-Print Assumptions ScopeAgree.kstep_agree.
-Print Assumptions ScopeAgree.kstep_kinv.
-Print Assumptions ScopeAgree.guard_free_close_disagrees.

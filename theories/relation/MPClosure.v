@@ -978,7 +978,7 @@ Section relabel.
         as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ1' & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11).
       assert (is_Some (q1'.2 !! i1)) as Hi1 by (apply Hp; simpl; set_solver).
       exists S0, x, fm, m, U, S, Ψv, Ψr, Θe, Σe, Ψout, (hrelabel f' Ξ1').
-      rewrite !hifc_hrelabel. split_and!; [done..| | |change (sscope (q1'.1, M2') Θe) with ((sscope q1' Θe).1, M2'); by eapply Hac].
+      rewrite !hifc_hrelabel. split_and!; [done..| | |by eapply (Hac _ _ _ (sscope (q.1, q1'.2) Θe))].
       + simpl in A9 |- *. destruct A9 as (B1 & B2 & B3 & B4 & B5 & B6). rewrite Ef. split_and!.
         * by apply (hsend_out_rl f' (λ t, is_Some (q1'.2 !! t))).
         * by apply (hsnd_rl f' (λ t, is_Some (q1'.2 !! t))).

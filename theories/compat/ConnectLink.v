@@ -902,7 +902,7 @@ Section links.
   Proof.
     intros Hi He Ho1 Hn1 Hn2.
     pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2]. pose proof KD as HKD.
-    assert (istep q1 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q1.1, <[i := e']> q1.2)) as Hst1.
+    assert (istep q1 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q1.1 ∖ ∅, <[i := e']> q1.2)) as Hst1.
     { rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hi|exact He|]. simpl.
       rewrite set_map_union_L, !set_map_singleton_L. clear -Hn1 Hn2. set_solver. }
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl1)).
@@ -1088,7 +1088,7 @@ Section links.
     pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2]. pose proof KD as HKD.
     pose proof (conn_sym _ _ _ _ _ _ Hc) as Hcs.
     pose proof Hcs as [_ _ Hcut' _ _ HfD _ _ _ _ _ _].
-    assert (istep q2 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q2.1, <[i := e']> q2.2)) as Hst2.
+    assert (istep q2 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q2.1 ∖ ∅, <[i := e']> q2.2)) as Hst2.
     { rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hi|exact He|]. simpl.
       rewrite set_map_union_L, !set_map_singleton_L. clear -Hn1 Hn2. set_solver. }
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl2)).
@@ -1291,7 +1291,7 @@ Section links.
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & Hc1 & _)).
     assert (∀ k g g' u, q1.2 !! k = Some g → tstep g (LSess (SClose u)) g' → ech u ∉ q1.1 → u ∈ dom (Σ1 ∪ ΣC)) as Hd.
     { intros k g g' u Hk Hg Hu.
-      assert (istep q1 (EvOffer k (SClose u)) (q1.1, <[k := g']> q1.2)) as Hs.
+      assert (istep q1 (EvOffer k (SClose u)) (q1.1 ∖ ∅, <[k := g']> q1.2)) as Hs.
       { rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hk|exact Hg|]. simpl. clear -Hu. set_solver. }
       destruct (Hc1 k u _ Hs) as (S0 & x & fm & Ξ' & L & _). rewrite <-E1, dom_mproj. by eapply elem_of_dom_2. }
     apply (pfree_1C _ _ _ _ _ _ Hc o); [by apply (Hd i e e')|apply (Hd j f f'); [done|done|by rewrite ech_edual]].
@@ -1305,7 +1305,7 @@ Section links.
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & Hc2 & _)).
     assert (∀ k g g' u, q2.2 !! k = Some g → tstep g (LSess (SClose u)) g' → ech u ∉ q2.1 → u ∈ dom (Σ2 ∪ ΣD)) as Hd.
     { intros k g g' u Hk Hg Hu.
-      assert (istep q2 (EvOffer k (SClose u)) (q2.1, <[k := g']> q2.2)) as Hs.
+      assert (istep q2 (EvOffer k (SClose u)) (q2.1 ∖ ∅, <[k := g']> q2.2)) as Hs.
       { rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hk|exact Hg|]. simpl. clear -Hu. set_solver. }
       destruct (Hc2 k u _ Hs) as (S0 & x & fm & Ξ' & L & _). rewrite <-E2, dom_mproj. by eapply elem_of_dom_2. }
     apply (pfree_1C _ _ _ _ _ _ (conn_sym _ _ _ _ _ _ Hc) o); [by apply (Hd i e e')|apply (Hd j f f'); [done|done|by rewrite ech_edual]].

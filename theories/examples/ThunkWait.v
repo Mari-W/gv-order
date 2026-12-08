@@ -390,7 +390,7 @@ Proof.
   pose proof (tw_start η x y Ξ _ _ _ _ Hifc Hh (tw_Σ_sp x y)) as Hsp. rewrite Ek in Hsp.
   (* the arrival of the spinning thunk *)
   set (e1 := LetP (Pair tw_spin_thunk (Chan tw_tm)) (LetU (EClose (Var 0)) (LetU (App (Var 1) EUnit) (EClose (Chan tw_sp))))).
-  assert (istep (∅, {[0 := tw_thread]}) (EvOffer 0 (SRecv tw_tm tw_spin_thunk)) (∅, <[0 := e1]> {[0 := tw_thread]})) as Hi.
+  assert (istep (∅, {[0 := tw_thread]}) (EvOffer 0 (SRecv tw_tm tw_spin_thunk)) (∅ ∖ ∅, <[0 := e1]> {[0 := tw_thread]})) as Hi.
   { eapply p_act_session; [by rewrite lookup_singleton| |simpl; set_solver].
     apply (tstep_fill (FLetP _) (ERecv (Chan tw_tm)) _ (Pair tw_spin_thunk (Chan tw_tm)) I).
     apply tstep_head. by constructor. }
@@ -401,14 +401,14 @@ Proof.
   destruct Hlow0 as [Ξ1 Hlow1]. pose proof (hpay_of_hlow _ _ _ _ Hlow1) as Hpay.
   set (Ξ' := hforget ∅ (<[tw_tm := (0, ((SEnd, pt_shift 1 x), ((η tw_tm).2.1, (η tw_tm).2)))]> (hlmax 0 {[tw_tm]} Ξ)
                           ∪ ((λ en, (0, en)) <$> (∅ : menv)))).
-  assert (Pm live LF (onat (k + 3)) R Ξ' TUnit (∅ ∪ ∅, <[0 := e1]> {[0 := tw_thread]})) as HP1.
+  assert (Pm live LF (onat (k + 3)) R Ξ' TUnit (∅ ∖ ∅ ∪ ∅, <[0 := e1]> {[0 := tw_thread]})) as HP1.
   { apply (Hall (onat (k + 3)) ∅ Ξ' ∅).
     - rewrite oadd_onat. apply onat_le. simpl. lia.
     - set_solver.
     - split.
       + unfold ifc_closed. rewrite mproj_empty, dom_empty_L. set_solver.
       + rewrite mproj_empty. split; [set_solver|]. intros o S1 y1 S2 y2 Ho. by rewrite lookup_empty in Ho.
-    - simpl. replace (∅ ∪ ∅ : gset chan) with (∅ : gset chan) by set_solver.
+    - simpl. replace (∅ ∖ ∅ ∪ ∅ : gset chan) with (∅ : gset chan) by set_solver.
       rewrite mproj_empty, recv_env_empty, !hifc_empty_view. unfold Ξ'. rewrite fmap_empty, map_union_empty, hforget_empty.
       apply map_eq. intros o. unfold mproj, hview. rewrite !lookup_fmap.
       destruct (decide (o = tw_tm)) as [->|Hne].
@@ -423,7 +423,7 @@ Proof.
         split_and!; [exact Htm|done|by apply hlmax_hlow|done|done].
     - change (payload_at 0 tw_pay x) with tw_pay. apply (tw_spin_V EM). }
   rewrite insert_singleton in HP1.
-  replace (∅ ∪ ∅ : gset chan) with (∅ : gset chan) in HP1 by set_solver.
+  replace (∅ ∖ ∅ ∪ ∅ : gset chan) with (∅ : gset chan) in HP1 by set_solver.
   assert (Ξ' !! tw_sp = Some (0, ((SEnd, y), (Some (k - 1), (η tw_sp).2)))) as Hsp1.
   { unfold Ξ'. rewrite fmap_empty, map_union_empty, hforget_empty.
     rewrite lookup_insert_ne by discriminate. rewrite lookup_hlmax, Hsp. simpl.
@@ -435,7 +435,7 @@ Proof.
   rewrite Pm_iff in HP2.
   destruct (HP2 (onat_lt 0 (k + 3) ltac:(lia)) W2 (wext_refl W2)) as (_ & _ & _ & _ & _ & _ & Hclose & _).
   set (e3 := LetU EUnit (LetU (App tw_spin_thunk EUnit) (EClose (Chan tw_sp)))).
-  assert (istep (∅, {[0 := tw_after_recv]}) (EvOffer 0 (SClose tw_tm)) (∅, <[0 := e3]> {[0 := tw_after_recv]})) as Hi3.
+  assert (istep (∅, {[0 := tw_after_recv]}) (EvOffer 0 (SClose tw_tm)) (∅ ∖ ∅, <[0 := e3]> {[0 := tw_after_recv]})) as Hi3.
   { eapply p_act_session; [by rewrite lookup_singleton| |simpl; set_solver].
     apply (tstep_fill (FLetU _) (EClose (Chan tw_tm)) _ EUnit I). apply tstep_head. constructor. }
   destruct (Hclose _ _ _ Hi3) as (S3 & x3 & fm3 & Ξ3 & _ & _ & _ & Hn3 & Hc3).
@@ -445,7 +445,7 @@ Proof.
   destruct (D3 ltac:(apply end_not_idle; reflexivity)) as (a3 & E3 & Hlt3). simpl in E3.
   destruct a3 as [a3|]; unfold flt in Hlt3; simpl in Hlt3; [|done].
   assert (Pm live LF (onat (k + 2)) W2 (delete tw_tm Ξa) TUnit (∅, {[0 := e3]})) as HP3.
-  { rewrite insert_singleton in Hc3.
+  { rewrite insert_singleton in Hc3. replace (∅ ∖ ∅ : gset chan) with (∅ : gset chan) in Hc3 by set_solver.
     apply (proj2 Hc3 ltac:(done)). rewrite oadd_onat. apply onat_le. simpl. lia. }
   assert (delete tw_tm Ξa !! tw_sp = Some (0, ((SEnd, y), (Some a3, (η tw_sp).2)))) as Hsp3.
   { by rewrite lookup_delete_ne by discriminate. }

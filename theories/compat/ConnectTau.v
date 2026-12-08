@@ -53,7 +53,7 @@ Proof.
     rewrite HN in Hht. destruct Hht as (Ξ0 & Hs0 & _). simpl in Hs0.
     destruct Hs0 as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _)|(_ & _ & Hs0)]; [by eapply elem_of_dom_2|].
     destruct (Hs0 Nc) as (t & j & S2 & x & fm & _ & _ & E & _). by eapply elem_of_dom_2.
-  - assert (istep (C, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (C, <[s := f]> M)) as St.
+  - assert (istep (C, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (C ∖ ∅, <[s := f]> M)) as St.
     { eapply p_act_session; [done|exact Hst|]. simpl. intros c (u & -> & Hu)%elem_of_map Hc.
       apply elem_of_union in Hu as [Hu|Hu]; apply elem_of_singleton in Hu as ->; done. }
     destruct (Hlnk _ _ _ St) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ' & Eos & _ & L1 & L2 & _).

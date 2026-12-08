@@ -407,7 +407,7 @@ Section recv.
   Implicit Types (Ξ : held).
 
   Lemma istep_offer_inv q i σ q' : istep q (EvOffer i σ) q' →
-    ∃ e e', q.2 !! i = Some e ∧ tstep e (LSess σ) e' ∧ subjs σ ## q.1 ∧ q'.1 = q.1.
+    ∃ e e', q.2 !! i = Some e ∧ tstep e (LSess σ) e' ∧ subjs σ ## q.1 ∧ q'.1 = q.1 ∖ sentc σ.
   Proof. intros H. inversion H; subst. simpl. do 2 eexists. split_and!; [eassumption|eassumption|done|done]. Qed.
 
   (** A session step other than a link: its thread has no link redex. *)
@@ -706,7 +706,7 @@ Definition mq_send_u (κ : ctable) (n : Ix) (Vl : Ix → mvrel) (VN : mvrel) (Pl
     (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
     (∀ e en en', ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → Ψv' !! edual e = Some en' → mpairi en en') ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
-    mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T (sscope q' Θe).
+    mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T (sscope (q.1, q'.2) Θe).
 
 Section send.
   Implicit Types (Ξ : held).
@@ -933,7 +933,7 @@ Section send.
       { destruct Hss as (_ & Ss2 & _). apply map_eq. intros k. rewrite lookup_sent_duals.
         case_decide as Hk'.
         - destruct Hk' as (Hc & Hkw & Hkd). assert (k ≠ o) as Nko by (intros ->; done).
-          pose proof (f_equal (.!! k) Heq) as Ek. unfold sscope in Ek. simpl in Ek. rewrite Hq', (send_scope_set _ (dom Ψout) q.1 HΘ) in Ek.
+          pose proof (f_equal (.!! k) Heq) as Ek. unfold sscope in Ek. simpl in Ek. rewrite (send_scope_set _ (dom Ψout) q.1 HΘ) in Ek.
           rewrite lookup_mproj_hifc, decide_False in Ek by (rewrite elem_of_difference, ech_mchans; tauto).
           rewrite lookup_hfst, !lookup_insert_ne in Ek by done. rewrite lookup_filter_notin in Ek by done.
           rewrite lookup_union_r in Ek.
@@ -1115,7 +1115,7 @@ Section send.
              destruct (Ψv' !! k) as [en'|] eqn:E'; [|done]. exfalso.
              assert (k ∈ dom Ψv') as Hw by (by eapply elem_of_dom_2).
              apply not_elem_of_dom in Ev. destruct (Hrl k Hw Ev) as [_ Hc']. by apply Hc.
-      + unfold sscope. simpl. rewrite Hq', (send_scope_set _ (dom Ψv') q.1 DΘ), (send_ifc q.1 i o S x m (dom Ψv') Ξ Ξ1 Ξ2 ΨvR ΨrR Ho HL Hq12 HdjR HspR DΨvR). rewrite EΣ.
+      + unfold sscope. simpl. rewrite (send_scope_set _ (dom Ψv') q.1 DΘ), (send_ifc q.1 i o S x m (dom Ψv') Ξ Ξ1 Ξ2 ΨvR ΨrR Ho HL Hq12 HdjR HspR DΨvR). rewrite EΣ.
         do 2 f_equal. apply (sent_duals_ext _ _ _ _ o Ho). intros k Nk Hkw. apply L2b. unfold X0. set_solver.
       + apply (proj2 (hsend_out_iff _ _ _ _ Hcap)).
         intros k en E Hw. destruct (Hv k Hw _ E) as (en' & Eq & Ev). injection Eq as <-.

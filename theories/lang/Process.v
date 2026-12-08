@@ -196,10 +196,9 @@ Inductive istep : config → event → config → Prop :=
       M !! i = Some e → tstep e (LSess (SLink {[o1; o2]})) e' → ech o1 ∈ C →
       istep (C, M) (EvSolo i (LSess (SLink {[o1; o2]})) (PickLink o1 o2)) (C ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> M))
   | p_act_session C M i e σ e' :                       (* P-Act-Session *)
-      (* an offer on free channels. The scope does not move here, the
-         relation moves it (Q-Send and Q-Recv) *)
+      (* an offer on free channels; a send extrudes the ends of its value *)
       M !! i = Some e → tstep e (LSess σ) e' → subjs σ ## C →
-      istep (C, M) (EvOffer i σ) (C, <[i := e']> M).
+      istep (C, M) (EvOffer i σ) (C ∖ sentc σ, <[i := e']> M).
 
 (** The events of the P-Act rules, one case per rule. *)
 Lemma istep_event q ev q' : istep q ev q' →
@@ -235,7 +234,7 @@ Definition pirred (p : proc) : Prop := ∀ π p', ¬ pstep p π p'.
 Inductive pspec : proc → plabel → proc → Prop :=
   | ps_session C E e σ e' :
       tstep e (LSess σ) e' → subjs σ ## C →
-      pspec (C, E ⊎ {[+ e +]}) (PSess σ) (C, E ⊎ {[+ e' +]})
+      pspec (C, E ⊎ {[+ e +]}) (PSess σ) (C ∖ sentc σ, E ⊎ {[+ e' +]})
   | ps_beta C E α e e' :
       tstep e α e' → beta_lbl α →
       pspec (C, E ⊎ {[+ e +]}) PTau (C, E ⊎ {[+ e' +]})

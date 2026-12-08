@@ -812,9 +812,9 @@ Section cmsg.
     pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2]. pose proof KD as HKD.
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & S1s & _)).
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & S2r & _)).
-    assert (ech o ∉ q1.1 → istep q1 (EvOffer i (SSend o w)) (q1.1, <[i := e']> q1.2)) as St1.
+    assert (ech o ∉ q1.1 → istep q1 (EvOffer i (SSend o w)) (q1.1 ∖ sentc (SSend o w), <[i := e']> q1.2)) as St1.
     { intros N1. rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hi|exact He|simpl; clear -N1; set_solver]. }
-    assert (ech o ∉ q2.1 → istep q2 (EvOffer j (SRecv (edual o) w)) (q2.1, <[j := f']> q2.2)) as St2.
+    assert (ech o ∉ q2.1 → istep q2 (EvOffer j (SRecv (edual o) w)) (q2.1 ∖ sentc (SRecv (edual o) w), <[j := f']> q2.2)) as St2.
     { intros N2. rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hj|exact Hf|simpl; rewrite ech_edual; clear -N2; set_solver]. }
     assert (ech o ∉ q1.1) as Hn1.
     { intros Ho. destruct (S2r _ _ _ _ (St2 ltac:(clear -Ho HCC; set_solver))) as (S0 & x & fm & m & U & S & Hl & _).
@@ -1010,9 +1010,9 @@ Section cmsg.
     pose proof (conn_sym _ _ _ _ _ _ Hc) as Hcs. pose proof Hcs as [_ _ Hcuts _ _ _ _ _ _ _ _ _].
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & S2s & _)).
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & S1r & _)).
-    assert (ech o ∉ q2.1 → istep q2 (EvOffer i (SSend o w)) (q2.1, <[i := e']> q2.2)) as St2.
+    assert (ech o ∉ q2.1 → istep q2 (EvOffer i (SSend o w)) (q2.1 ∖ sentc (SSend o w), <[i := e']> q2.2)) as St2.
     { intros N2. rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hi|exact He|simpl; clear -N2; set_solver]. }
-    assert (ech o ∉ q1.1 → istep q1 (EvOffer j (SRecv (edual o) w)) (q1.1, <[j := f']> q1.2)) as St1.
+    assert (ech o ∉ q1.1 → istep q1 (EvOffer j (SRecv (edual o) w)) (q1.1 ∖ sentc (SRecv (edual o) w), <[j := f']> q1.2)) as St1.
     { intros N1. rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hj|exact Hf|simpl; rewrite ech_edual; clear -N1; set_solver]. }
     assert (ech o ∉ q2.1) as Hn2.
     { intros Ho. destruct (S1r _ _ _ _ (St1 ltac:(clear -Ho HCC; set_solver))) as (S0 & x & fm & m & U & S & Hl & _).

@@ -221,9 +221,10 @@ Qed.
     Q-Send. Θe holds the ends of restricted channels that leave with the
     message, and Σe the dual ends of those of them whose dual end stays.
     Those dual ends join the interface, at the dual type and point. The
-    step keeps C, so Q-Send moves the scope. The continuation hides the
-    channels of Θe no more, the mirror of the channels K that Q-Recv
-    hides. *)
+    offer extrudes every restricted channel the message mentions
+    (P-Act-Session). The continuation reads the threads after the step
+    under the restricted channels before it minus those of Θe, the mirror
+    of the channels K that Q-Recv hides. *)
 Definition sscope {A} (q : gset chan * A) (Θe : senv) : gset chan * A :=
   (q.1 ∖ set_map ech (dom Θe), q.2).
 
@@ -416,7 +417,7 @@ Section bodies.
         (∀ o', o' ∈ dom Θe → ech o' ∈ p.1) ∧
         ifc_send Σ Σe Θe ∧
         at_cost_V n (c_give κ) Vl VN W (Σv ∪ Θe) (payload_at m U x) w ∧
-        at_cost_P n (c_give κ) Pl X W (<[o := (S, x⁺)]> (Σr ∪ Σe)) T (sscope p' Θe).
+        at_cost_P n (c_give κ) Pl X W (<[o := (S, x⁺)]> (Σr ∪ Σe)) T (sscope (p.1, p'.2) Θe).
 
     Definition q_recv (o : cend) (w : expr) (p' : proc) : Prop :=
       ∃ S0 x m U S, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
@@ -1309,7 +1310,7 @@ Definition cpost (C : gset chan) (ev : event) : gset chan :=
   | EvSolo _ (LNew c) _ => C ∪ {[c]}
   | EvSolo _ (LSess (SLink _)) (PickLink o1 _) => C ∖ {[ech o1]}
   | EvSync _ _ (SClose o) => C ∖ {[ech o]}
-  | EvOffer _ σ => C
+  | EvOffer _ σ => C ∖ sentc σ
   | _ => C
   end.
 
@@ -1473,7 +1474,7 @@ Section mpbodies.
         (∀ o', o' ∈ dom Θe → ech o' ∈ q.1) ∧
         ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧
-        mproj (hifc (sscope q' Θe).1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
+        mproj (hifc (sscope (q.1, q'.2) Θe).1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
         cnt cm (λ _, hsend_out q.1 i Ξ Ψout ∧ hsnd q.1 (dom Ψout) i o Ξ Ξ' ∧
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
@@ -1482,7 +1483,7 @@ Section mpbodies.
           ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
             mpairi en en') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
-        mat_cost_P n (c_give κ) Pl X W Ξ' T (sscope q' Θe).
+        mat_cost_P n (c_give κ) Pl X W Ξ' T (sscope (q.1, q'.2) Θe).
 
     Definition mq_recv (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
       ∃ S0 x fm m U S, hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
@@ -3082,7 +3083,7 @@ Qed.
 Lemma ev_plabel_offer ev σ : ev_plabel ev = PSess σ → ∃ i, ev = EvOffer i σ.
 Proof. destruct ev; simpl; try discriminate. intros [= ->]. eauto. Qed.
 
-Lemma istep_offer_chans q i σ q' : istep q (EvOffer i σ) q' → q'.1 = q.1.
+Lemma istep_offer_chans q i σ q' : istep q (EvOffer i σ) q' → q'.1 = q.1 ∖ sentc σ.
 Proof. inversion 1; subst. done. Qed.
 
 (** The scope after an offered send, from the choice of Θe in Q-Send,
@@ -3220,9 +3221,9 @@ Section bridge.
       + done.
       + done.
       + rewrite <-A7. exact (proj1 (mcost_V _ _ _ _ _ _) A10).
-      + assert (erase (sscope q' Θe) = erase (sscope q0' Θe)) as Hqs.
-        { revert Hq'. unfold erase, sscope. simpl. intros [= E1 E2]. by rewrite E1, E2. }
-        change (sscope (erase q0') Θe) with (erase (sscope q0' Θe)). by eapply Hac.
+      + assert (erase (sscope (q.1, q'.2) Θe) = erase (sscope (q.1, q0'.2) Θe)) as Hqs.
+        { revert Hq'. unfold erase, sscope. simpl. intros [= E1 E2]. by rewrite E2. }
+        change (sscope ((erase q).1, (erase q0').2) Θe) with (erase (sscope (q.1, q0'.2) Θe)). by eapply Hac.
     - intros q0 i o w q0' Hq0 Hs0.
       destruct (istep_relift q0 _ q0' q Hq0 Hs0) as (ev & q' & Hs & Hq' & Hl & _).
       destruct (ev_plabel_offer ev _ Hl) as [i' ->].
@@ -3300,8 +3301,8 @@ Section bridge.
       destruct (msplit (delete o (hifc q.1 Ξ)) Σv Σr A3 ltac:(by rewrite mproj_delete))
         as (Ψv & Ψr & HΨ & Hd & <- & <-).
       set (Σ' := <[o := (S, x⁺)]> (mproj Ψr ∪ Σe)).
-      assert ((sscope q' Θe).1 ## chans_of Σ') as Hcons.
-      { unfold sscope. rewrite (istep_offer_chans _ _ _ _ Hs). simpl.
+      assert ((sscope (q.1, q'.2) Θe).1 ## chans_of Σ') as Hcons.
+      { unfold sscope. simpl.
         intros c Hc Hc'. apply elem_of_difference in Hc as [Hc Hc2].
         unfold chans_of, Σ' in Hc'. apply elem_of_map in Hc' as (o' & -> & Ho').
         rewrite dom_insert_L, elem_of_union, elem_of_singleton, dom_union_L, elem_of_union in Ho'.

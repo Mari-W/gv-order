@@ -7,10 +7,13 @@
     was typed by P-Term at every bound and had no counters
     (.claude/notes/redesign/progress.md, S7.1). The failure came from a
     spawn that moved the ends the thunk mentions. Since clean scope
-    (.claude/notes/redesign/clean-scope.md) no step and no update of
-    held ends reads the ends of a value. The moved ends of a spawn and of
-    a send are chosen, and a closure may mention ends it does not hold
-    ([dead_branch_value]). [fw_typed] and [fw_ptyped] keep the typing of
+    (.claude/notes/redesign/clean-scope.md) no update of held ends reads
+    the ends of a value. The moved ends of a spawn and of a send are
+    chosen, and a closure may mention ends it does not hold
+    ([dead_branch_value]). An offered send extrudes the channels its
+    value mentions, and Q-Send continues under the restricted channels
+    before the step minus those of the ends it moves
+    (.claude/notes/redesign/v3-new-2026-12-08.md). [fw_typed] and [fw_ptyped] keep the typing of
     the forwarder, whose thread [lf_thread] (relation/MFund.v) puts in
     the relation of mode Some N. *)
 

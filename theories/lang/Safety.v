@@ -535,7 +535,7 @@ Proof.
     destruct (decide (S ## C)) as [HSC|HSC]; [|exfalso; naive_solver].
     destruct (asubjs_offers a S HS) as (σ & Hσ & Hoff).
     destruct (act_offer_sig e a (LSess σ) Ha Hoff) as [e' Hs].
-    exists (EvOffer t σ, (C, <[t := e']> M)). simpl.
+    exists (EvOffer t σ, (C ∖ sentc σ, <[t := e']> M)). simpl.
     eapply p_act_session; [done|done|by rewrite Hσ].
   - right. simpl. intros t e a S Ht Ha HS HSC. apply (Hno t e Ht). eauto.
 Qed.

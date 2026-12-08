@@ -123,7 +123,7 @@ Lemma istep_single q ev q' C e :
   (∃ i o1 o2 e', ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2) ∧ tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' ∧ ech o1 ∈ C ∧
      erase q' = (C ∖ {[ech o1]}, {[+ emap (csub o1 o2) e' +]})) ∨
   (∃ i σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧
-     erase q' = (C, {[+ e' +]})).
+     erase q' = (C ∖ sentc σ, {[+ e' +]})).
 Proof.
   intros Hq Hst. destruct q as [C' M]. unfold erase in Hq. simpl in Hq. injection Hq as -> HM.
   inversion Hst; subst;
@@ -399,9 +399,9 @@ Proof.
 Qed.
 
 Lemma single_sess C e σ e' : tstep e (LSess σ) e' → subjs σ ## C →
-  pstep (C, {[+ e +]}) (PSess σ) (C, {[+ e' +]}).
+  pstep (C, {[+ e +]}) (PSess σ) (C ∖ sentc σ, {[+ e' +]}).
 Proof.
-  intros Hs Hc. exists (q1 C e), (EvOffer 0 σ), (C, <[0 := e']> {[0 := e]}).
+  intros Hs Hc. exists (q1 C e), (EvOffer 0 σ), (C ∖ sentc σ, <[0 := e']> {[0 := e]}).
   split_and!; [apply erase_q1|by eapply p_act_session; [rewrite lookup_singleton_eq| |]|  |done].
   unfold erase. simpl. rewrite insert_singleton. by rewrite <-(erase_q1 _ e').
 Qed.
@@ -461,7 +461,7 @@ Section single_ready.
     - intros α e' Hs'. destruct α as [| | | |σ]; [..|by eauto];
         (destruct (single_tau C e _ e' Hs') as [p' Hp']; [done|]; by destruct (Hst p')).
     - intros (os & e' & Hl). destruct (decide (subjs (SLink os) ## C)) as [Hd|Hd].
-      + exists os, (C, {[+ e' +]}). by apply single_sess.
+      + exists os, (C ∖ sentc (SLink os), {[+ e' +]}). by apply single_sess.
       + exfalso. rewrite subjs_sends in Hd. simpl in Hd.
         destruct (decide (∃ o, o ∈ os ∧ ech o ∈ C)) as [(o & Ho & Hc)|Hn].
         * destruct (single_link_tau C e os e' o Hl Ho Hc) as [p' Hp']. by destruct (Hst p').
@@ -487,7 +487,7 @@ Section single_ready.
     intros Ho Hl Hc. destruct Ho as [Hd (σ & e' & Hs' & Hσ)].
     assert (o ∈ dom Σ) as HoΣ.
     { apply elem_of_dom in Hd as [v Hv]. eapply elem_of_dom_2. by apply (sth_lookup_nC _ _ _ _ _ _ Hs Hc). }
-    split; [done|]. split; [done|]. exists σ, (C, {[+ e' +]}). split; [|done].
+    split; [done|]. split; [done|]. exists σ, (C ∖ sentc σ, {[+ e' +]}). split; [|done].
     apply single_sess; [done|]. rewrite subjs_sends.
     destruct σ; simpl in Hσ |- *; try (exfalso; apply Hl; by eexists _, _).
     all: apply elem_of_singleton in Hσ as ->; rewrite set_map_singleton_L; set_solver.
@@ -928,7 +928,7 @@ Definition PTermL (κ : ctable) (m : Ix) : Prop :=
     (C, {[+ t +]}) ∈ P[κ]^W _ m⟦Σ ⊢ T⟧.
 
 Lemma istep_single_sess q i σ q' C e : erase q = (C, {[+ e +]}) → istep q (EvOffer i σ) q' →
-  ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ erase q' = (C, {[+ e' +]}).
+  ∃ e', tstep e (LSess σ) e' ∧ subjs σ ## C ∧ erase q' = (C ∖ sentc σ, {[+ e' +]}).
 Proof.
   intros Hq Hst.
   destruct (istep_single _ _ _ _ _ Hq Hst) as [(?&?&?&Heq&_)|[(?&?&?&?&Heq&_)|[(?&?&?&?&?&Heq&_)|

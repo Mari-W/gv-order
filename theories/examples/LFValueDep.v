@@ -284,7 +284,7 @@ Lemma q_step s ev q' : istep (qof s) ev q' →
        lab s j = Some (LSess (SClose (edual o))) ∧ ech o ∈ (list_to_set (cl s) : gset chan) ∧
        q' = (list_to_set (cl s) ∖ {[ech o]}, Mof (bump j (bump i s))))
   ∨ (∃ i σ e', i ≤ 1 ∧ ev = EvOffer i σ ∧ tstep (tm s i) (LSess σ) e' ∧
-       subjs σ ## (list_to_set (cl s) : gset chan) ∧ q' = (list_to_set (cl s), <[i := e']> (Mof s))).
+       subjs σ ## (list_to_set (cl s) : gset chan) ∧ q' = (list_to_set (cl s) ∖ sentc σ, <[i := e']> (Mof s))).
 Proof.
   unfold qof. intros Hst.
   inversion Hst as [C0 M0 i α e e' Hi Hs' Hα|C0 M0 i e c e' Hi Hs' HC Hcf
@@ -1029,8 +1029,8 @@ Proof.
       apply bool_decide_eq_true in H1, H2, H3; subst; eexists; split_and!; done. }
   split; [unfold ifc_of; rewrite Hc; by rewrite dom_singleton_L, elem_of_singleton|].
   destruct (lab_end s 0 σ Hl) as (o0 & Hae' & Hse). rewrite Hae in Hae'. injection Hae' as <-.
-  exists σ, (erase (list_to_set (cl s), <[0 := tm (bump 0 s) 0]> (Mof s))). split; [|rewrite Hse; set_solver].
-  exists (qof s), (EvOffer 0 σ), (list_to_set (cl s), <[0 := tm (bump 0 s) 0]> (Mof s)).
+  exists σ, (erase (list_to_set (cl s) ∖ sentc σ, <[0 := tm (bump 0 s) 0]> (Mof s))). split; [|rewrite Hse; set_solver].
+  exists (qof s), (EvOffer 0 σ), (list_to_set (cl s) ∖ sentc σ, <[0 := tm (bump 0 s) 0]> (Mof s)).
   split_and!; [done| |done|done].
   unfold qof. eapply p_act_session; [apply Mof_tm; lia|apply (T_can s 0 _ ltac:(lia) Hl)|].
   destruct (lab_shape s 0 _ Hl) as [?|[(o & v & Ho)|[(o & v & Ho)|(o & Ho)]]]; [done| | |]; injection Ho as ->;
@@ -1164,7 +1164,7 @@ Proof.
         apply andb_true_iff in Hb as [Hb Heq]. apply andb_true_iff in Hb as [Hb Hcl]. apply andb_true_iff in Hb as [Hr Hm].
         apply bool_decide_eq_true in Hr. apply Nat.ltb_lt in Hm. rewrite <-(Ξl_eq _ _ Heq). exact (IH _ Hm Hr j' W' HW'). }
       assert (Hq : ∀ b' Σ, okr1 (1, pB, b) b' = true →
-        ((list_to_set (cl (1, pB, b))) ∪ ifc_closed Σ (mproj ∅),
+        ((list_to_set (cl (1, pB, b)) ∖ sentc (SRecv od (Inj b' EUnit))) ∪ ifc_closed Σ (mproj ∅),
          <[0 := Krecv (Inj b' EUnit)]> (Mof (1, pB, b))) = qof (2, pB, b')).
       { intros b' Σ Hb. unfold okr1 in Hb.
         apply andb_true_iff in Hb as [Hb _]. apply andb_true_iff in Hb as [_ Hcl]. apply bool_decide_eq_true in Hcl.
@@ -1198,7 +1198,7 @@ Proof.
       apply bool_decide_eq_true in Hod, Hr, Hcl, Hn, Hk. apply Nat.ltb_lt in Hm. subst o.
       destruct (close_off i od (vd_xl s)) as [L'|] eqn:EC; [|done].
       destruct (alookup od (vd_xl s)) as [c|] eqn:Ec; [|done]. simpl in Hk. injection Hk as Hk.
-      assert ((list_to_set (cl s) : gset chan) = (qof (bump i s)).1) as Ecl.
+      assert ((list_to_set (cl s) ∖ sentc (SClose od) : gset chan) = (qof (bump i s)).1) as Ecl.
       { simpl. rewrite Hcl. set_solver. }
       exists (pty KEnd), c.2.1.2, c.2.2, (vd_Ξ (bump i s)). split_and!.
       * rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec, lookup_singleton_eq. unfold decE. simpl. by rewrite Hk.
@@ -1207,7 +1207,7 @@ Proof.
         rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec. unfold mproj.
         by rewrite fmap_empty, map_fmap_singleton, delete_singleton.
       * unfold cnt, vd_Ξ. rewrite (Ξl_eq _ _ Hc). exact (hnext_close_off _ _ _ _ _ EC).
-      * assert ((list_to_set (cl s), <[i := tm (bump i s) i]> (Mof s)) = qof (bump i s)) as ->.
+      * assert ((list_to_set (cl s) ∖ sentc (SClose od), <[i := tm (bump i s) i]> (Mof s)) = qof (bump i s)) as ->.
         { unfold qof. rewrite Mof_bump by done. f_equal. exact Ecl. }
         split; [intros _; exact (IH _ Hm Hr n W1 HR1)|intros _ j _; exact (IH _ Hm Hr j W1 HR1)].
     + (* Q-Select *) intros i o b q' Hst. exfalso.

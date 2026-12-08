@@ -5260,14 +5260,14 @@ Section mclauses.
 
   Local Lemma off_close i y e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SClose y)) e1' → ech y ∉ Cq →
-    mq_close κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y (Cq, <[i := e1']> M').
+    mq_close κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
     destruct a'; simpl in Ho'; try done. subst. destruct a as [| | | | | |b| | |]; simpl in Har; try done.
     destruct (thread_fwd R e e' (AClose b) (LSess (SClose b)) (LSess (SClose y)) e1' Hc Ha) as (e1 & Hs1 & Hc1); [done|done|done|].
     destruct (subj_iface i e _ e1 b y He Hs1 eq_refl Har Ny) as (Hb & -> & Nb & ND).
-    assert (istep (Cp, M) (EvOffer i (SClose b)) (Cp, <[i := e1]> M)) as Hst.
+    assert (istep (Cp, M) (EvOffer i (SClose b)) (Cp ∖ ∅, <[i := e1]> M)) as Hst.
     { eapply p_act_session; [done|done|]. simpl. set_solver. }
     pose proof HC as (_ & _ & _ & _ & _ & _ & H4 & _).
     destruct (H4 _ _ _ Hst) as (S0 & x & fm & Ξ' & Lb & U & EΞ' & Hcn & A).
@@ -5289,7 +5289,7 @@ Section mclauses.
 
   Local Lemma off_sel i y k e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SSel y k)) e1' → ech y ∉ Cq →
-    mq_select κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq, <[i := e1']> M').
+    mq_select κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -5297,7 +5297,7 @@ Section mclauses.
     destruct a as [| | | | | | | |b k0|]; simpl in Har; try done. destruct Har as [Rb ->].
     destruct (thread_fwd R e e' (ASel b k) (LSess (SSel b k)) (LSess (SSel y k)) e1' Hc Ha) as (e1 & Hs1 & Hc1); [done|done|done|].
     destruct (subj_iface i e _ e1 b y He Hs1 eq_refl Rb Ny) as (Hb & -> & Nb & ND).
-    assert (istep (Cp, M) (EvOffer i (SSel b k)) (Cp, <[i := e1]> M)) as Hst.
+    assert (istep (Cp, M) (EvOffer i (SSel b k)) (Cp ∖ ∅, <[i := e1]> M)) as Hst.
     { eapply p_act_session; [done|done|]. simpl. set_solver. }
     pose proof HC as (_ & _ & _ & _ & _ & _ & _ & H5 & _).
     destruct (H5 _ _ _ _ Hst) as (S0 & x & fm & S1 & S2 & Ξ' & Lb & U & EΞ' & Hcn & A).
@@ -5320,7 +5320,7 @@ Section mclauses.
 
   Local Lemma off_bra i y k e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SBra y k)) e1' → ech y ∉ Cq →
-    mq_branch κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq, <[i := e1']> M').
+    mq_branch κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i y k (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -5328,7 +5328,7 @@ Section mclauses.
     destruct a as [| | | | | | | | |b]; simpl in Har; try done.
     destruct (thread_fwd R e e' (ABra b) (LSess (SBra b k)) (LSess (SBra y k)) e1' Hc Ha) as (e1 & Hs1 & Hc1); [done|done|done|].
     destruct (subj_iface i e _ e1 b y He Hs1 eq_refl Har Ny) as (Hb & -> & Nb & ND).
-    assert (istep (Cp, M) (EvOffer i (SBra b k)) (Cp, <[i := e1]> M)) as Hst.
+    assert (istep (Cp, M) (EvOffer i (SBra b k)) (Cp ∖ ∅, <[i := e1]> M)) as Hst.
     { eapply p_act_session; [done|done|]. simpl. set_solver. }
     pose proof HC as (_ & _ & _ & _ & _ & _ & _ & _ & H6 & _).
     destruct (H6 _ _ _ _ Hst) as (S0 & x & fm & S1 & S2 & Ξ' & Lb & U & EΞ' & Hcn & A).
@@ -5351,7 +5351,7 @@ Section mclauses.
 
   Local Lemma off_link i y1 y2 e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SLink ({[y1]} ∪ {[y2]}))) e1' → subjs (SLink ({[y1]} ∪ {[y2]})) ## Cq →
-    mq_link κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i ({[y1]} ∪ {[y2]}) (Cq, <[i := e1']> M').
+    mq_link κ cm n (Pm κ cm) Xt W1 Ξq T (Cq, M') i ({[y1]} ∪ {[y2]}) (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Hsj. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -5365,7 +5365,7 @@ Section mclauses.
       apply elem_of_union_l. by apply elem_of_map_2. }
     destruct (thread_fwd R e e' (ALink b1 b2) (LSess (SLink ({[b1]} ∪ {[b2]}))) (LSess (SLink ({[y1]} ∪ {[y2]}))) e1' Hc Ha)
       as (e1 & Hs1 & Hc1); [done|done|done|].
-    assert (istep (Cp, M) (EvOffer i (SLink ({[b1]} ∪ {[b2]}))) (Cp, <[i := e1]> M)) as Hst.
+    assert (istep (Cp, M) (EvOffer i (SLink ({[b1]} ∪ {[b2]}))) (Cp ∖ ∅, <[i := e1]> M)) as Hst.
     { eapply p_act_session; [done|done|]. simpl. rewrite set_map_union_L, !set_map_singleton_L.
       pose proof (Hnp b1 z1 Rb1 Nz1). pose proof (Hnp b2 z2 Rb2 Nz2). set_solver. }
     pose proof HC as (_ & _ & _ & _ & _ & _ & _ & _ & _ & H7).
@@ -5433,7 +5433,7 @@ Section mclauses.
 
   Local Lemma off_send i y w' e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SSend y w')) e1' → ech y ∉ Cq →
-    mq_send κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 Ξq T (Cq, M') i y w' (Cq, <[i := e1']> M').
+    mq_send κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) Xt W1 Ξq T (Cq, M') i y w' (Cq ∖ fchans w', <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -5441,7 +5441,7 @@ Section mclauses.
     destruct a as [| | | | |b w| | | |]; simpl in Har; try done. destruct Har as [Rb Rw].
     destruct (thread_fwd R e e' (ASend b w) (LSess (SSend b w)) (LSess (SSend y w')) e1' Hc Ha) as (e1 & Hs1 & Hc1); [done|done|done|].
     destruct (subj_iface i e _ e1 b y He Hs1 eq_refl Rb Ny) as (Hb & -> & Nb & ND).
-    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp, <[i := e1]> M)) as Hst.
+    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp ∖ fchans w, <[i := e1]> M)) as Hst.
     { eapply p_act_session; [done|done|]. simpl. set_solver. }
     pose proof HC as (_ & _ & _ & _ & H2 & _).
     destruct (H2 _ _ _ _ Hst)
@@ -6024,14 +6024,14 @@ Section mclauses.
     assert (ech b' ∉ Cp) as Nb' by (intros Hp; apply (notD b' Hp); by rewrite Ebb, ech_edual).
     assert (b ≠ b') as Nbb by (intros <-; apply (edual_ne (h b)); by rewrite <-Ebb).
     pose proof HC as (_ & _ & _ & _ & _ & _ & H4 & _).
-    assert (istep (Cp, M) (EvOffer i (SClose b)) (Cp, <[i := e1]> M)) as St1.
+    assert (istep (Cp, M) (EvOffer i (SClose b)) (Cp ∖ ∅, <[i := e1]> M)) as St1.
     { eapply p_act_session; [done|done|]. simpl. set_solver. }
     destruct (H4 _ _ _ St1) as (S0 & x & fm & Ξ1 & Lb & U0 & EΞ1 & Hcn1 & A1).
-    assert (istep (Cp, <[i := e1]> M) (EvOffer j (SClose b')) (Cp, <[j := g1]> (<[i := e1]> M))) as St2.
+    assert (istep (Cp ∖ ∅, <[i := e1]> M) (EvOffer j (SClose b')) (Cp ∖ ∅ ∖ ∅, <[j := g1]> (<[i := e1]> M))) as St2.
     { eapply p_act_session; [by rewrite lookup_insert_ne|done|]. simpl. set_solver. }
     set (Σ2 := delete b' (delete b Σ)). set (D' := D ∖ {[ech (h b)]}).
     assert (mproj (hifc Cp Ξ1) = delete b Σ) as EΣ1.
-    { simpl in EΞ1. exact EΞ1. }
+    { simpl in EΞ1. by replace (Cp ∖ ∅) with Cp in EΞ1 by set_solver. }
     assert (∀ u, pheld Σ p u → ech (h u) = ech (h b) → u = b ∨ u = b') as Hon.
     { intros u Hu E. apply ech_eq in E as [E|E].
       - left. symmetry. apply hinj; [by left|done|done].
@@ -6080,8 +6080,8 @@ Section mclauses.
         pose proof (lvl_cost (Pm κ cm (oadd jj (c_take κ))) _ _ _ _ _ _ _ (λ _ _ _ _ H, H) A2 L3) as P2.
         simpl in P2. rewrite ?difference_empty_L in P2.
         assert (mproj (hifc Cp Ξ2) = Σ2) as EΨ2.
-        { simpl in EΞ2.
-          by rewrite EΞ2, EΣ1. }
+        { simpl in EΞ2. replace (Cp ∖ ∅ ∖ ∅) with Cp in EΞ2 by set_solver.
+          replace (Cp ∖ ∅) with Cp in EΞ2 by set_solver. by rewrite EΞ2, EΣ1. }
         apply (HL jj L5 W1 Ξ2 T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D' (hlift Σq) P2).
         * simpl. rewrite EΨ2. exact Fs2.
         * simpl. rewrite EΨ2. exact Gf.
@@ -6101,7 +6101,7 @@ Section mclauses.
           -- intros [(u & -> & Lu) Nu]. assert (u ≠ b) as N1 by (intros ->; done).
             assert (u ≠ b') as N2 by (intros ->; apply Nu; by rewrite Ebb, ech_edual).
             split; [exists u; split; [done|unfold Σ2; by rewrite !lookup_delete_ne]|]. unfold D'. rewrite elem_of_difference, elem_of_singleton. tauto.
-    - assert (istep (Cp, M) (EvOffer j (SClose b')) (Cp, <[j := g1]> M)) as St1j.
+    - assert (istep (Cp, M) (EvOffer j (SClose b')) (Cp ∖ ∅, <[j := g1]> M)) as St1j.
       { eapply p_act_session; [done|done|]. simpl. set_solver. }
       destruct (H4 _ _ _ St1j) as (S0j & xj & fmj & Ξj & Lbj & U0j & _ & Hcnj & _).
       rewrite HN in Hcn1, Hcnj. cbn [cnt] in Hcn1, Hcnj.
@@ -6251,16 +6251,16 @@ Section mclauses.
     assert (ech b' ∉ Cp) as Nb' by (intros Hp; apply (notD b' Hp); by rewrite Ebb, ech_edual).
     assert (b ≠ b') as Nbb by (intros <-; apply (edual_ne (h b)); by rewrite <-Ebb).
     pose proof HC as (_ & _ & _ & _ & _ & _ & _ & H5 & H6 & _).
-    assert (istep (Cp, M) (EvOffer i (SSel b k)) (Cp, <[i := e1]> M)) as St1.
+    assert (istep (Cp, M) (EvOffer i (SSel b k)) (Cp ∖ ∅, <[i := e1]> M)) as St1.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H5 _ _ _ _ St1) as (S0 & x & fm & S1 & S2 & Ξ1 & LbΨ & U0 & EΞ1 & Hcn1 & A1).
-    assert (istep (Cp, M) (EvOffer j (SBra b' k)) (Cp, <[j := g1]> M)) as St1j.
+    assert (istep (Cp, M) (EvOffer j (SBra b' k)) (Cp ∖ ∅, <[j := g1]> M)) as St1j.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H6 _ _ _ _ St1j) as (S0' & x' & fm' & S1' & S2' & Ξj & LbΨj & U0' & _ & Hcnj & _).
-    assert (istep (Cp, <[i := e1]> M) (EvOffer j (SBra b' k)) (Cp, <[j := g1]> (<[i := e1]> M))) as St2.
+    assert (istep (Cp ∖ ∅, <[i := e1]> M) (EvOffer j (SBra b' k)) (Cp ∖ ∅ ∖ ∅, <[j := g1]> (<[i := e1]> M))) as St2.
     { eapply p_act_session; [by rewrite lookup_insert_ne|done|]. simpl. rewrite ?difference_empty_L.
       intros c A B. apply elem_of_singleton in A as ->. done. }
-    simpl in EΞ1.
+    simpl in EΞ1. replace (Cp ∖ ∅) with Cp in EΞ1 by set_solver.
     assert (Σ !! b = Some (S0, x)) as Lb by (apply lookup_mproj_Some; eauto).
     assert (Σ !! b' = Some (S0', x')) as Lb' by (apply lookup_mproj_Some; eauto).
     destruct (Hdp (h b) HD) as (T1 & y & T2 & K3 & K4 & Hs3).
@@ -6290,8 +6290,8 @@ Section mclauses.
         destruct (H6' _ _ _ _ St2) as (S0'' & x'' & fm'' & S1''' & S2''' & Ξ2 & LbΨ' & U2 & EΞ2 & _ & A2).
         pose proof (lvl_cost (Pm κ cm (oadd jj (c_take κ))) _ _ _ _ _ _ _ (λ _ _ _ _ H, H) A2 L4) as P2.
         simpl in P2. rewrite ?difference_empty_L in P2.
-        simpl in EΞ2, LbΨ'.
-       
+        simpl in EΞ2, LbΨ'. replace (Cp ∖ ∅ ∖ ∅) with Cp in EΞ2 by set_solver.
+        replace (Cp ∖ ∅) with Cp in EΞ2, LbΨ' by set_solver.
         pose proof (EΣ2 _ _ _ _ _ _ LbΨ' U2 EΞ2) as E2.
         apply (HL jj L5 W1 Ξ2 T (Cp, <[j := g1]> (<[i := e1]> M)) _ h D (hlift Σq) P2).
         * simpl. rewrite E2. exact F.
@@ -6416,7 +6416,7 @@ Section mclauses.
     assert (D ≠ ∅) as HDne by (intros E0; rewrite E0 in HD; by apply not_elem_of_empty in HD).
     destruct (proj2 Hs) as [HT Hpf].
     pose proof HC as (_ & _ & _ & _ & H2 & _).
-    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp, <[i := e1]> M)) as St1.
+    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp ∖ fchans w, <[i := e1]> M)) as St1.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H2 _ _ _ _ St1)
       as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ1 & LbΨ & U0 & DvrΨ & EdelΨ & HΘe & Hss & EΨout & EΞ1 & Hcnt & AV & AP).
@@ -6429,7 +6429,7 @@ Section mclauses.
     assert (delete b Σ = Σv ∪ Σr) as Edel by (by rewrite <-mproj_delete, EdelΨ, mproj_union).
     pose proof (lvl_cost Xs n _ _ _ _ _ _ HXP AP L1) as P1.
     destruct (Pm_clauses κ cm _ _ _ _ _ L2 P1 W1 (wext_refl W1)) as (_ & _ & _ & _ & _ & H3' & _).
-    assert (istep (Cp ∖ mchans (dom Ψout), <[i := e1]> M) (EvOffer j (SRecv b' w)) (Cp ∖ mchans (dom Ψout), <[j := g1]> (<[i := e1]> M))) as St2.
+    assert (istep (Cp ∖ mchans (dom Ψout), <[i := e1]> M) (EvOffer j (SRecv b' w)) ((Cp ∖ mchans (dom Ψout)) ∖ ∅, <[j := g1]> (<[i := e1]> M))) as St2.
     { eapply p_act_session; [by rewrite lookup_insert_ne|done|]. simpl.
       intros c A B. apply elem_of_singleton in A as ->. apply elem_of_difference in B as [? _]. done. }
     destruct (H3' _ _ _ _ St2) as (S0' & x' & fm' & m' & U' & S' & LbΨ' & U0' & ARX & AR).
@@ -6576,7 +6576,7 @@ Section mclauses.
             -- intros E. apply DΘ2 in E as [E|E].
                ++ apply (Pf o); [by apply DrΣ; eapply elem_of_dom_2|by apply DvΣ].
                ++ apply (HΣC o); [by apply DrΣ; eapply elem_of_dom_2|rewrite <-ech_edual; by apply HΘp]. }
-    assert ((Cp ∖ mchans (dom Ψout)) ∪ ifc_closed Σ1' Θ2 = Cp) as Erb.
+    assert ((Cp ∖ mchans (dom Ψout)) ∖ ∅ ∪ ifc_closed Σ1' Θ2 = Cp) as Erb.
     { rewrite ?difference_empty_L. apply set_eq. intros c. rewrite elem_of_union, elem_of_difference, closed_elem'. split.
       - intros [[? _]|(o & Ho & <- & Eo)]; [done|]. apply DΘ2 in Ho as [Ho|Ho].
         + exfalso. destruct (Fv o Ho) as (Ho' & _ & _).
@@ -6642,7 +6642,7 @@ Section mclauses.
     assert (b ≠ b') as Nbb by (intros <-; apply (edual_ne (h b)); by rewrite <-Ebb).
     destruct (proj2 Hs) as [HT Hpf].
     pose proof HC as (_ & _ & _ & _ & H2 & H3 & _).
-    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp, <[i := e1]> M)) as St1.
+    assert (istep (Cp, M) (EvOffer i (SSend b w)) (Cp ∖ fchans w, <[i := e1]> M)) as St1.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H2 _ _ _ _ St1)
       as (S0 & x & fm & m & U & S & Ψv & Ψr & Θe & Σe & Ψout & Ξ1 & LbΨ & U0 & DvrΨ & EdelΨ & HΘe & Hss & EΨout & EΞ1 & Hcnt & AV & AP).
@@ -6653,10 +6653,10 @@ Section mclauses.
     assert (Σ !! b = Some (S0, x)) as Lb by (apply lookup_mproj_Some; eauto).
     assert (Σv ##ₘ Σr) as Dvr by (by apply mdisj).
     assert (delete b Σ = Σv ∪ Σr) as Edel by (by rewrite <-mproj_delete, EdelΨ, mproj_union).
-    assert (istep (Cp ∖ mchans (dom Ψout), <[i := e1]> M) (EvOffer j (SRecv b' w)) (Cp ∖ mchans (dom Ψout), <[j := g1]> (<[i := e1]> M))) as St2.
+    assert (istep (Cp ∖ mchans (dom Ψout), <[i := e1]> M) (EvOffer j (SRecv b' w)) ((Cp ∖ mchans (dom Ψout)) ∖ ∅, <[j := g1]> (<[i := e1]> M))) as St2.
     { eapply p_act_session; [by rewrite lookup_insert_ne|done|]. simpl.
       intros c A B. apply elem_of_singleton in A as ->. apply elem_of_difference in B as [? _]. done. }
-    assert (istep (Cp, M) (EvOffer j (SRecv b' w)) (Cp, <[j := g1]> M)) as St1j.
+    assert (istep (Cp, M) (EvOffer j (SRecv b' w)) (Cp ∖ ∅, <[j := g1]> M)) as St1j.
     { eapply p_act_session; [done|done|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     destruct (H3 _ _ _ _ St1j) as (S0' & x' & fm' & m' & U' & S' & LbΨ' & U0' & ARX & _).
     destruct fm' as [aj mj].
@@ -6815,7 +6815,7 @@ Section mclauses.
             -- intros E. apply DΘ2 in E as [E|E].
                ++ apply (Pf o); [by apply DrΣ; eapply elem_of_dom_2|by apply DvΣ].
                ++ apply (HΣC o); [by apply DrΣ; eapply elem_of_dom_2|rewrite <-ech_edual; by apply HΘp]. }
-    assert ((Cp ∖ mchans (dom Ψout)) ∪ ifc_closed Σ1' Θ2 = Cp) as Erb.
+    assert ((Cp ∖ mchans (dom Ψout)) ∖ ∅ ∪ ifc_closed Σ1' Θ2 = Cp) as Erb.
     { rewrite ?difference_empty_L. apply set_eq. intros c. rewrite elem_of_union, elem_of_difference, closed_elem'. split.
       - intros [[? _]|(o & Ho & <- & Eo)]; [done|]. apply DΘ2 in Ho as [Ho|Ho].
         + exfalso. destruct (Fv o Ho) as (Ho' & _ & _).
@@ -6905,7 +6905,7 @@ Section mclauses.
         unfold K in Hc. apply closed_elem' in Hc as (o & Ho & <- & _). unfold mchans. rewrite <-Hfw.
         apply elem_of_map_2. apply elem_of_union. by apply DΘ2.
       - intros [Hc Hw']. rewrite <-Erb in Hc. apply elem_of_union in Hc as [Hc|Hc]; [|done]. exfalso.
-        apply elem_of_difference in Hc as [_ Hc]. done. }
+        apply elem_of_difference in Hc as [Hc _]. apply elem_of_difference in Hc as [_ Hc]. done. }
     (* the dual of a released sent end of a live arrival is sent too *)
     assert (∀ k en, k ∈ dom Ψout → k ∉ dom Ξ → Ψout !! k = Some en → ¬ idle en.1.1 → edual k ∈ dom Ψout) as Hsdu.
     { intros k en Hkw Nk E Hl. destruct (decide (edual k ∈ dom Ψout)) as [|Nek]; [done|]. exfalso.
@@ -7600,8 +7600,8 @@ Section mclauses.
     destruct (act_step _ _ _ Hs0) as (a & Ha & Hoa). destruct (fwd_act i e0 Hi a Ha) as (e' & a' & Hi' & _ & Ha' & Har).
     destruct (act_offer e' a' (alabel a') Ha' (offers_alabel a')) as [e1' He1'].
     assert (∀ σ', alabel a' = LSess σ' → h o ∈ sends σ' → subjs σ' ## Cq → offered_p Σq q (h o)) as Hoff.
-    { intros σ' Ea Hos Hsj'. split; [done|]. exists σ', (erase (Cq, <[i := e1']> M')). split; [|done].
-      exists (Cq, M'), (EvOffer i σ'), (Cq, <[i := e1']> M'). split_and!; [by apply eraseq| |done|done].
+    { intros σ' Ea Hos Hsj'. split; [done|]. exists σ', (erase (Cq ∖ sentc σ', <[i := e1']> M')). split; [|done].
+      exists (Cq, M'), (EvOffer i σ'), (Cq ∖ sentc σ', <[i := e1']> M'). split_and!; [by apply eraseq| |done|done].
       eapply p_act_session; [done|by rewrite <-Ea|done]. }
     destruct σ as [o1 w|o1 w|o1|o1 k|o1 k|os]; simpl in Ho.
     1-5: apply elem_of_singleton in Ho as ->;
@@ -7796,8 +7796,8 @@ Section mclauses.
     destruct (decide (ech z2 ∈ Cq)) as [Q2|Q2].
     { right. eapply (not_stable_q (EvSolo i _ (PickLink z2 z1))); [|done].
       eapply p_act_link; [done|by rewrite (comm_L (∪) {[z2]})|done]. }
-    left. exists ({[z1]} ∪ {[z2]}), (erase (Cq, <[i := e1']> M')).
-    exists (Cq, M'), (EvOffer i (SLink ({[z1]} ∪ {[z2]}))), (Cq, <[i := e1']> M').
+    left. exists ({[z1]} ∪ {[z2]}), (erase (Cq ∖ ∅, <[i := e1']> M')).
+    exists (Cq, M'), (EvOffer i (SLink ({[z1]} ∪ {[z2]}))), (Cq ∖ ∅, <[i := e1']> M').
     split_and!; [by apply eraseq| |done|done]. eapply p_act_session; [done|done|].
     simpl. rewrite set_map_union_L, !set_map_singleton_L. set_solver.
   Qed.
@@ -7837,7 +7837,7 @@ Section mclauses.
   (** The receives of q. *)
   Local Lemma off_recv i y w' e' e1' : M' !! i = Some e' →
     tstep e' (LSess (SRecv y w')) e1' → ech y ∉ Cq →
-    mq_recv κ cm n (Vm κ cm) (Pm κ cm) W1 Ξq T (Cq, M') i y w' (Cq, <[i := e1']> M').
+    mq_recv κ cm n (Vm κ cm) (Pm κ cm) W1 Ξq T (Cq, M') i y w' (Cq ∖ ∅, <[i := e1']> M').
   Proof.
     intros Hi Hs' Ny. destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hc).
     destruct (thread_back R e e' _ e1' Hc Hs') as (a & a' & Ha & Ha' & Har & Ho').
@@ -7846,7 +7846,7 @@ Section mclauses.
     destruct (act_offer e (ARecv b) (LSess (SRecv b w')) Ha (conj eq_refl Hw')) as [f0 Hf0].
     destruct (subj_iface i e _ f0 b y He Hf0 eq_refl Har Ny) as (Hb & -> & Nb & ND).
     assert (∀ w0 f, tstep e (LSess (SRecv b w0)) f →
-      istep (Cp, M) (EvOffer i (SRecv b w0)) (Cp, <[i := f]> M)) as Hst.
+      istep (Cp, M) (EvOffer i (SRecv b w0)) (Cp ∖ ∅, <[i := f]> M)) as Hst.
     { intros w0 f Hff. eapply p_act_session; [done|exact Hff|]. simpl. intros c A B. apply elem_of_singleton in A as ->. done. }
     pose proof HC as (_ & _ & _ & _ & _ & H3 & _).
     destruct (H3 _ _ _ _ (Hst _ _ Hf0)) as (S0 & x & fm & m & U & S & LbΨ & U0 & HX7 & _).
@@ -7861,7 +7861,7 @@ Section mclauses.
     pose proof EΨq as HEq. pose proof HkΨ as HkΨ0.
     pose proof Ψq_sub as HΨq.
     set (Θ2' := mproj Ψin).
-    assert (set_map ech (dom Θ2') ## Cq) as Hdj by (unfold Θ2'; rewrite dom_mproj; pose proof HdjΨ as X; set_solver).
+    assert (set_map ech (dom Θ2') ## Cq ∖ ∅) as Hdj by (unfold Θ2'; rewrite dom_mproj; pose proof HdjΨ as X; set_solver).
     assert (ifc_matches (<[h b := (S, x⁺)]> Σq) Θ2') as HokQ.
     { rewrite EΣq0 in HokQm. exact HokQm. }
     set (Σ' := <[b := (S, x⁺)]> Σ). set (Σq' := <[h b := (S, x⁺)]> Σq).
@@ -7963,7 +7963,7 @@ Section mclauses.
     assert (∀ c, c ∈ RB ↔ ∃ o, o ∈ dom Θ0 ∧ ech (h' o) = c ∧ edual (h' o) ∈ dom Σq') as LRB.
     { intros c. unfold RB. rewrite elem_of_map. setoid_rewrite elem_of_filter. naive_solver. }
     set (D' := D ∪ RB).
-    set (Σ2 := recv_env Σ' Θ0). set (C2 := Cp ∪ ifc_closed Σ' Θ0).
+    set (Σ2 := recv_env Σ' Θ0). set (C2 := (Cp ∖ ∅) ∪ ifc_closed Σ' Θ0).
     assert (∀ u, u ∈ dom Σ → edual u ∉ dom Θ0) as NΣ0.
     { intros u Hu A. apply (proj2 (FΣ (edual u) A)). by rewrite edual_edual. }
     assert (∀ u v, Σ2 !! u = Some v ↔ Σ' !! u = Some v ∨ (Θ0 !! u = Some v ∧ edual u ∉ dom Θ0)) as LΣ2.
@@ -8116,7 +8116,7 @@ Section mclauses.
              ++ apply LRB in HRB as (o & Ho & Eo & Hq). symmetry in Eo. apply ech_eq in Eo as [Eo|Eo].
                 ** apply N1. by rewrite <-Eo.
                 ** apply (NQ (h' u)); [by rewrite Eo, edual_edual in Hq|by eapply elem_of_dom_2]. }
-    assert (qfuse h' D' Σ2 (C2, <[i := f]> M) (Cq ∪ ifc_closed Σq' Θ2', <[i := e1']> M')) as Gf.
+    assert (qfuse h' D' Σ2 (C2, <[i := f]> M) ((Cq ∖ ∅) ∪ ifc_closed Σq' Θ2', <[i := e1']> M')) as Gf.
     { split_and!.
       + eapply fuse_ok_proc; [|exact Hok2]. done.
       + simpl. apply set_eq. intros c. rewrite !elem_of_union, ?difference_empty_L, closed_elem'.
@@ -8158,7 +8158,7 @@ Section mclauses.
         * by rewrite edual_edual in B'. }
     simpl. rewrite EΣq0. fold Σq'.
     assert (∃ Ξp', mproj (hifc C2 Ξp') = Σ2 ∧ Pm κ cm j W1 Ξp' T (C2, <[i := f]> M) ∧ hfz cm h' D' Ξp' ∧
-      hcrel cm (Cq ∪ ifc_closed Σq' Θ2') (hforget D' (gren h' Ξp')) Ξq') as (Ξp' & EΞp & P2 & Hz2 & Hcr2).
+      hcrel cm ((Cq ∖ ∅) ∪ ifc_closed Σq' Θ2') (hforget D' (gren h' Ξp')) Ξq') as (Ξp' & EΞp & P2 & Hz2 & Hcr2).
     { destruct (cm_cases cm) as [Hcm|[N HN]].
       - exists (hlift Σ2). split_and!.
         + by rewrite mproj_hifc_hlift by exact HC2.
@@ -8168,7 +8168,7 @@ Section mclauses.
         + unfold hfz. by rewrite Hcm.
         + rewrite Hcm. simpl.
           rewrite hifc_hforget by (destruct Gf as (_ & GfC & _); simpl in GfC; rewrite GfC; apply union_subseteq_r).
-          rewrite (mproj_hifc_fused h' D' (C2, <[i := f]> M) (hlift Σ2) (Cq ∪ ifc_closed Σq' Θ2'));
+          rewrite (mproj_hifc_fused h' D' (C2, <[i := f]> M) (hlift Σ2) ((Cq ∖ ∅) ∪ ifc_closed Σq' Θ2'));
             [|simpl; rewrite mproj_hifc_hlift by exact HC2; by destruct Gf|simpl; by destruct Gf as (_ & ? & _)].
           simpl. rewrite mproj_hifc_hlift by exact HC2. rewrite ES2.
           rewrite EΣq0 in HEq'. fold Σq' in HEq'. unfold Θ2'. rewrite <-HEq'. apply senv_eqv_refl.
@@ -8287,7 +8287,7 @@ Section mclauses.
           rewrite Eq1. apply elem_of_union_l. by apply elem_of_map_2. }
         assert (∀ c, c ∈ D' ∪ GK ↔ c ∈ ifc_closed Σq' Θ2' ∪ D) as HKeq.
         { intros c. destruct Gf as (_ & GfC & _). simpl in GfC.
-          assert (c ∈ Cq ∪ ifc_closed Σq' Θ2' ↔ c ∈ set_map (gch h') C2 ∪ D') as Ec by (by rewrite GfC).
+          assert (c ∈ Cq ∖ ∅ ∪ ifc_closed Σq' Θ2' ↔ c ∈ set_map (gch h') C2 ∪ D') as Ec by (by rewrite GfC).
           unfold C2 in Ec. rewrite set_map_union_L, !elem_of_union, ?difference_empty_L in Ec.
           rewrite ?difference_empty_L in Ec. fold GK in Ec. unfold D' in Ec |- *. rewrite !elem_of_union in Ec |- *.
           destruct (decide (c ∈ Cq)) as [Hcq|Hcq].
@@ -8456,7 +8456,7 @@ Section mclauses.
   Qed.
 
   Local Lemma offer_q i σ q' : istep (Cq, M') (EvOffer i σ) q' →
-    ∃ e' e1', M' !! i = Some e' ∧ tstep e' (LSess σ) e1' ∧ subjs σ ## Cq ∧ q' = (Cq, <[i := e1']> M').
+    ∃ e' e1', M' !! i = Some e' ∧ tstep e' (LSess σ) e1' ∧ subjs σ ## Cq ∧ q' = (Cq ∖ sentc σ, <[i := e1']> M').
   Proof.
     intros Hst. remember (EvOffer i σ) as ev eqn:Eev. remember (Cq, M') as qc eqn:Eqc.
     destruct Hst; try discriminate. injection Eev as -> ->. injection Eqc as -> ->. eauto 10.
@@ -8569,7 +8569,7 @@ Section mclauses.
       rewrite HN in Hht. destruct Hht as (Ξ0 & Hs0 & _). simpl in Hs0.
       destruct Hs0 as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _)|(_ & _ & Hs0)]; [by eapply elem_of_dom_2|].
       destruct (Hs0 Nc) as (t & j & S2 & x & fm & _ & _ & E & _). by eapply elem_of_dom_2.
-    - assert (istep (Cp, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (Cp, <[s := f]> M)) as St.
+    - assert (istep (Cp, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (Cp ∖ ∅, <[s := f]> M)) as St.
       { eapply p_act_session; [done|exact Hst|]. simpl. intros c (u & -> & Hu)%elem_of_map Hc.
         apply elem_of_union in Hu as [Hu|Hu]; apply elem_of_singleton in Hu as ->; done. }
       destruct (Hlnk _ _ _ St) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ' & Eos & _ & L1 & L2 & _).
