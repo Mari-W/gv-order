@@ -71,16 +71,16 @@ b ::= \rho \mid {\iota} \qquad x ::= b \mid {x^{+}} \mid {x\cdot\kappa} \mid {\o
 \rho, \kappa \in \mathbb{N} \qquad {\overline{\overline{x}} = x \quad \overline{x}\cdot\kappa = x\cdot\kappa \quad \overline{x^{+}} = \overline{x}^{+}}
 \end{array}}%
 \expandafter\gdef\csname map@block@syn-moves\endcsname{\begin{array}{l}
-x \;\mapsto\; x^{+} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
-\mathsf{sel\_pt}\,x\,i = \overline{x\cdot\kappa_i} \qquad {\mathsf{bra\_pt}\,x\,i = x\cdot\kappa_i} \qquad {\mathsf{payload\_pts}\,x\,n = (x\cdot 0, \dots, x\cdot(n-1))}
+x \;\mapsto\; x^{+} \qquad {x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}} \qquad {x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
+x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@syn-moves\endcsname{\begin{array}{l}
-x \;\mapsto\; x^{+} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
-\mathsf{sel\_pt}\,x\,i = \overline{x\cdot\kappa_i} \qquad {\mathsf{bra\_pt}\,x\,i = x\cdot\kappa_i} \qquad {\mathsf{payload\_pts}\,x\,n = (x\cdot 0, \dots, x\cdot(n-1))}
+x \;\mapsto\; x^{+} \qquad {x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}} \qquad {x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
+x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@syn-moves\endcsname{\begin{array}{l}
-x \;\mapsto\; x^{+} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
-\mathsf{sel\_pt}\,x\,i = \overline{x\cdot\kappa_i} \qquad {\mathsf{bra\_pt}\,x\,i = x\cdot\kappa_i} \qquad {\mathsf{payload\_pts}\,x\,n = (x\cdot 0, \dots, x\cdot(n-1))}
+x \;\mapsto\; x^{+} \qquad {x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}} \qquad {x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i} \qquad {\kappa_1 = 0 \quad \kappa_2 = 1} \\
+x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))
 \end{array}}%
 \expandafter\gdef\csname map@block@syn-csub\endcsname{\mathsf{csub}\,o_1\,o_2\,(o) = \begin{cases} o_2 & o = \overline{o_1} \\ \overline{o_2} & o = o_1 \\ o & o \notin \{o_1, \overline{o_1}\} \end{cases}}%
 \expandafter\gdef\csname map@blockdf@syn-csub\endcsname{\mathsf{csub}\,o_1\,o_2\,(o) = \begin{cases} o_2 & o = \overline{o_1} \\ \overline{o_2} & o = o_1 \\ o & o \notin \{o_1, \overline{o_1}\} \end{cases}}%

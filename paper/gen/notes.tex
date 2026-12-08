@@ -243,13 +243,13 @@ Administrative step & $\displaystyle \cdot \to_{\mathsf{admin}} \cdot \subseteq 
 Pending thread & $\displaystyle \mathsf{pend} : \mathsf{Proc} \to \mathbb{N} \to \mathsf{Prop}$ \\
 $\mathsf{terminated}$ & $\displaystyle \mathsf{terminated} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 Weak fairness & $\displaystyle \mathsf{wfair} : \mathsf{Run} \to \mathsf{Prop}$ \\
-Branch continuation & $\displaystyle \mathsf{bra\_pt} : \mathsf{Point} \to \{1, 2\} \to {\mathsf{Point}}$ \\
+Branch continuation & $\displaystyle x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i$ \\
 Constant $\rho$ & $\displaystyle \rho \in \mathbb{N}$ \\
 Dual point $\overline{x}$ & $\displaystyle \overline{\cdot} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Field $x\cdot\kappa$ & $\displaystyle (\cdot)\cdot\kappa : \mathsf{Point} \times \mathbb{N} \to {\mathsf{Point}}$ \\
 Point laws & $\displaystyle \forall x \in \mathsf{Point}, \kappa \in \mathbb{N}.\ \overline{\overline{x}} = x \land \overline{x}\cdot\kappa = x\cdot\kappa \land \overline{x^{+}} = \overline{x}^{+}$ \\
-Payload fields & $\displaystyle \mathsf{payload\_pts} : \mathsf{Point} \to \mathbb{N} \to {\mathsf{Point}}^{*}$ \\
-Select continuation & $\displaystyle \mathsf{sel\_pt} : \mathsf{Point} \to \{1, 2\} \to {\mathsf{Point}}$ \\
+Payload fields & $\displaystyle x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))$ \\
+Select continuation & $\displaystyle x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}$ \\
 Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
 $\mathsf{above\_offered}$ & $\displaystyle \mathsf{above\_offered} : \mathsf{World} \to {\mathsf{Env}} \to (\mathsf{End} \to \mathsf{Prop}) \to \mathsf{Prop}$ \\

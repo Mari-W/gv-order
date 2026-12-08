@@ -418,8 +418,8 @@
     {
      "id": "syn-moves",
      "title": "Where an end moves",
-     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.sel}{\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i} \\qquad \\sym{pt.payload}{\\mathsf{payload\\_pts}\\,x\\,n = (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
-     "caption": "An action moves an end from $x$ to $x^{+}$, and a choice moves it to a [[syn-points|field]] of $x$. The $j$-th payload end of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these three maps.",
+     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{pt.sel}{x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.payload}{x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
+     "caption": "An action moves an end from $x$ to $x^{+}$. A selection of $i$ moves it to $\\overline{x\\cdot\\kappa_i}$, and a branch that receives $i$ moves it to $x\\cdot\\kappa_i$, the two sides of one [[syn-points|field]]. The $j$-th of the $n$ payload ends of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these moves.",
      "why": "The point of an end changes as its protocol advances. One point per end therefore describes a whole protocol, and no action needs a point of its own.",
      "example": "An end at $x$ that sends twice is at $x^{++}$ afterwards.",
      "source": [
@@ -435,6 +435,17 @@
      "usedIn": [
       "r-act",
       "ty-payload"
+     ],
+     "deviations": [
+      {
+       "kind": "renamed",
+       "reason": "The Rocq writes the three moves as functions, `sel_pt x i`, `bra_pt x i` and `payload_pts x n`.",
+       "names": [
+        "sel_pt",
+        "bra_pt",
+        "payload_pts"
+       ]
+      }
      ]
     },
     {
@@ -4680,10 +4691,10 @@
   },
   "pt.sel": {
    "title": "Select continuation",
-   "meaning": "$\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}$, the point of the end after $\\mathsf{select}_i$ at $x$.",
+   "meaning": "An end at $x$ continues at $\\overline{x\\cdot\\kappa_i}$ after $\\mathsf{select}_i$.",
    "why": "Selecting end and branching end continue at the two sides $\\overline{x\\cdot\\kappa_i}$ and $x\\cdot\\kappa_i$ of one field.",
    "example": "$\\mathsf{select}_{1}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
-   "signature": "\\mathsf{sel\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\{1, 2\\} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "signature": "x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}",
    "args": [
     {
      "name": "x",
@@ -4701,18 +4712,27 @@
       "sel_pt"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes this point as the function `sel_pt x i`.",
+     "names": [
+      "sel_pt"
+     ]
+    }
    ]
   },
   "pt.bra": {
    "title": "Branch continuation",
-   "meaning": "$\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i$, the point of the end after $\\mathsf{branch}$ at $\\overline{x}$ receives $i$.",
-   "why": "It is $\\overline{\\mathsf{sel\\_pt}\\,x\\,i}$, the dual point of the selecting side.",
-   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $x\\cdot\\kappa_i$.",
-   "signature": "\\mathsf{bra\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\{1, 2\\} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "meaning": "An end at $x$ continues at $x\\cdot\\kappa_i$ after $\\mathsf{branch}$ receives $i$.",
+   "why": "The selecting end is at $\\overline{x}$ and continues at $\\overline{\\overline{x}\\cdot\\kappa_i} = \\overline{x\\cdot\\kappa_i}$, the dual point.",
+   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $\\overline{x}\\cdot\\kappa_i = x\\cdot\\kappa_i$.",
+   "signature": "x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i",
    "args": [
     {
      "name": "x",
-     "meaning": "The point of the selecting end, the branching end is at $\\overline{x}$."
+     "meaning": "The point of the branching end before the step."
     },
     {
      "name": "i",
@@ -4726,6 +4746,15 @@
       "bra_pt"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes this point as the function `bra_pt x i`.",
+     "names": [
+      "bra_pt"
+     ]
+    }
    ]
   },
   "pt.payload": {
@@ -4733,7 +4762,7 @@
    "meaning": "The $j$-th end of a message sent at $x$ is at $x\\cdot j$.",
    "why": "$\\overline{x}\\cdot j = x\\cdot j$, so sender at $x$ and receiver at $\\overline{x}$ compute the same points for the delivered ends.",
    "example": "A message on $o$ at $y$ delivers its end at $y\\cdot 0$.",
-   "signature": "\\mathsf{payload\\_pts} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}^{*}",
+   "signature": "x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))",
    "args": [
     {
      "name": "x",
@@ -4751,6 +4780,15 @@
       "payload_pts"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes these points as the function `payload_pts x n`.",
+     "names": [
+      "payload_pts"
+     ]
+    }
    ]
   },
   "lbl.field": {
@@ -4758,7 +4796,7 @@
    "meaning": "$\\kappa \\in \\mathbb{N}$ selects the field $x\\cdot\\kappa$ of a point $x$.",
    "why": "Payloads, choices and the position of a new channel use fields. $x\\cdot\\kappa = x\\cdot\\kappa'$ iff $\\kappa = \\kappa'$.",
    "breaks": "Two channels created at one field $x\\cdot\\kappa$ are at the same points $x\\cdot\\kappa$ and $\\overline{x\\cdot\\kappa}$, so no fact orders one before the other ([[ex-point-reuse]]).",
-   "example": "$\\mathsf{bra\\_pt}\\,x\\,2 = x\\cdot 1$.",
+   "example": "$\\mathsf{branch}$ at $x$ that receives $2$ continues at $x\\cdot 1$.",
    "signature": "\\kappa \\in \\mathbb{N}",
    "args": [
     {
