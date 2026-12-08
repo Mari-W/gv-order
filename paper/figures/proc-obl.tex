@@ -1,4 +1,4 @@
-% The process relation and the obligations of process steps. From map
+% The process relation and the conditions on process steps. From map
 % blocks p-rel and p-obls. The relation reads the interface Sigma; the
 % lock-free instance adds thread names to Sigma and the restricted ends Psi.
 % The Rocq keeps one map held: Sigma is hifc C Xi with the threads, Psi
@@ -42,38 +42,38 @@
        \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\senv}{\ty} \\\\
        \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \\\\
        \lf{\tfree\,\ty \land \hheld(\proc, \senv, \Psi)} \\\\
-       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \mathsf{Pobl}^{W'}_{ev}(\proc')}
+       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{W'}_{ev}(\proc')}
       {\proc \in \Prel{W}{\ix}{\senv\lf{; \Psi}}{\ty}}
     \label{rule:P}
   \end{rules}
-  \judghead{Obligations of process steps}{\mathsf{Pobl}^{W}_{ev}(\proc')}
+  \judghead{Conditions on process steps}{\Step^{W}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
       {\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')} \\
        \exists W' \sqsupseteq W.\ \proc'\ \mathsf{at}_{W'}\ \senv\lf{'; \Psi'}}
-      {\mathsf{Pobl}^{W}_{\tau}(\proc')}
+      {\Step^{W}_{\tau}(\proc')}
     \label{rule:Q-Tau}
     \and
     \infer*[lab=Q-Select]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\dual{\fld{x}{\kappa_b}}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
     \label{rule:Q-Select}
     \and
     \infer*[lab=Q-Branch]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\Close_x \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
       {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
        \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \proc'\ \mathsf{at}\ \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
@@ -82,7 +82,7 @@
        \senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \\\\
        \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_v}{\payload{\tyB}{x}} \\
        \proc'\ \mathsf{at}\ \senv_r'[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}]\lf{; \Psi'}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
@@ -92,11 +92,11 @@
        \forall \ixs < \ix,\ \cTheta_2.\ \
        \recvp(\senv_0, \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
        \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
-      {\mathsf{Pobl}^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
+      {\Step^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}
   \figrule
-  \Description{Inference rules for the process relation and for the obligations of an internal step and of each action on an interface end.}
-  \caption{The process relation and the obligations of process steps, under \cref{def:rel-anatomy,def:proc-rel,def:proc-conds}}
+  \Description{Inference rules for the process relation and for the conditions on an internal step and on each action on an interface end.}
+  \caption{The process relation and the conditions on process steps, under \cref{def:rel-anatomy,def:proc-rel,def:proc-conds}}
   \label{fig:proc-obl}
 \end{figure}

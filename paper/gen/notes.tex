@@ -47,30 +47,30 @@ Costs may rise & $\displaystyle \varepsilon \leq \varepsilon' \iff c \leq c'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 (ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{W'}({\cTheta} \mid F, {\color{cTm}e})$ \\
-(step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Obl}_\ell({\color{cTm}e}')$ \\
+(step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}_\ell({\color{cTm}e}')$ \\
 (stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in V^{W'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
-O-Beta & $\displaystyle \mathsf{Obl}_{\beta}({\color{cTm}e}')$ \\
-O-Branch & $\displaystyle \mathsf{Obl}_{\kw{branch}_i\,o}({\color{cTm}e}')$ \\
-O-Close & $\displaystyle \mathsf{Obl}_{\kw{close}\,o}({\color{cTm}e}')$ \\
-O-Force & $\displaystyle \mathsf{Obl}_{\kw{force}}({\color{cTm}e}')$ \\
-O-Link & $\displaystyle \mathsf{Obl}_{\kw{link}\,o_1\,o_2}({\color{cTm}e}')$ \\
+O-Beta & $\displaystyle \mathsf{Step}_{\beta}({\color{cTm}e}')$ \\
+O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_i\,o}({\color{cTm}e}')$ \\
+O-Close & $\displaystyle \mathsf{Step}_{\kw{close}\,o}({\color{cTm}e}')$ \\
+O-Force & $\displaystyle \mathsf{Step}_{\kw{force}}({\color{cTm}e}')$ \\
+O-Link & $\displaystyle \mathsf{Step}_{\kw{link}\,o_1\,o_2}({\color{cTm}e}')$ \\
 $o_1 \neq o_2$ & $\displaystyle o_1 \neq o_2 : \mathsf{Prop}$ \\
 Dual at dual points & $\displaystyle {\cTheta}(o_1) = {\color{cTy}S}_x \land {\cTheta}(o_2) = {{\color{cTy}S}'}_{\overline{x}} \land \mathsf{sdual}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land {\color{cTy}S} \lesssim \overline{{\color{cTy}S}'}}$ \\
 $a_1 + m_2 > u_2$, $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
-O-New & $\displaystyle \mathsf{Obl}_{\kw{new}\,c}({\color{cTm}e}')$ \\
+O-New & $\displaystyle \mathsf{Step}_{\kw{new}\,c}({\color{cTm}e}')$ \\
 $c^{\pm} \notin \mathrm{dom}\,{\cTheta}$ & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cTheta} : \mathsf{Prop}$ \\
 Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{\pi},\ c^{-} \mapsto \overline{{\color{cTy}S}}_{\overline{\pi}}] \in \mathsf{Env}$ \\
 Position and world & $\displaystyle \exists {\color{cTy}S}, \pi, W'.\ W \sqsubseteq W'$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
-O-Recv & $\displaystyle \mathsf{Obl}_{\kw{recv}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
+O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
 Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \kappa(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}w} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
 Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in E^{W}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
-O-Select & $\displaystyle \mathsf{Obl}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
-O-Send & $\displaystyle \mathsf{Obl}_{\kw{send}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
+O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
+O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
 Payload level & $\displaystyle {\color{cTm}w} \in V^{W}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
 $o : {\color{cTy}S}_{x^{+}}$ & $\displaystyle {\cTheta}_r, o : {\color{cTy}S}_{x^{+}} \in \mathsf{Env}$ \\
 ${\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle {\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ \\
-O-Spawn & $\displaystyle \mathsf{Obl}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
+O-Spawn & $\displaystyle \mathsf{Step}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 ${\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle \exists {\cTheta}_M, {\cTheta}_r.\ {\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ \\
 ${\color{cTm}v} \in V^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ & $\displaystyle {\color{cTm}v} \in V^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ \\
 P-Act-Beta & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
@@ -89,7 +89,7 @@ Right component at $\ast$ & $\displaystyle {\senv}_2 \cup \overline{{\senv}_C} \
 Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\senv}_C) \iff \forall o \in \mathrm{dom}\,{\senv}_C.\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ \\
 The join of the two worlds is checked & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2)$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{W'}({\senv}, P)$ \\
-P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Pobl}_{ev}(P')$ \\
+P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Step}_{ev}(P')$ \\
 P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
@@ -99,15 +99,15 @@ Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varno
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
 Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
-Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Pobl}_{\kw{close}\,o}(P'),\ \mathsf{Pobl}_{\kw{select}_b\,o}(P'),\ \mathsf{Pobl}_{\kw{branch}_b\,o}(P'),\ \mathsf{Pobl}_{\kw{link}\,o_1\,o_2}(P')$ \\
-Q-Recv & $\displaystyle \mathsf{Pobl}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
+Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
+Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : \mathsf{Env} \to {\mathsf{Env}} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
-Q-Send & $\displaystyle \mathsf{Pobl}_{\kw{send}\,o\,{\color{cTm}w}}(P')$ \\
+Q-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}w}}(P')$ \\
 ${\senv}_e$ joins the interface & $\displaystyle {\senv}_e \in \mathsf{Env}$ \\
 $\kw{send}$ & $\displaystyle \kw{send} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathsf{Prop}$ \\
 Extruded ends ${\cTheta}_e$ & $\displaystyle \mathrm{dom}\,{\cTheta}_e = \{o' \in \mathsf{fends}({\color{cTm}w}) \mid \mathsf{chan}(o') \in C\}$ \\
-Q-Tau & $\displaystyle \mathsf{Pobl}_{\tau}(P')$ \\
+Q-Tau & $\displaystyle \mathsf{Step}_{\tau}(P')$ \\
 T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Case-Inl, T-Act-Case-Inr & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -301,9 +301,9 @@ $\forall \beta$ before $\exists {\senv}', \Psi$ & $\displaystyle \forall \beta.\
 ${\senv} \Vvdash_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-$\mathsf{Obl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Obl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
+$\mathsf{Step}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Step} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{pirred}\,P$ & $\displaystyle \mathsf{pirred} : \mathsf{Proc} \to \mathsf{Prop}$ \\
-$\mathsf{Pobl}_{ev}(P')$ & $\displaystyle \mathsf{Pobl} : \mathsf{Event} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
+$\mathsf{Step}_{ev}(P')$ & $\displaystyle \mathsf{Step} : \mathsf{Event} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{ready}_W({\cTheta} \mid F, {\color{cTm}e})$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Point}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{ready}_W({\senv}, P)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{size}\,{\color{cTy}T}$ & $\displaystyle \mathsf{size} : \mathsf{Ty} \to \mathbb{N}$ \\
