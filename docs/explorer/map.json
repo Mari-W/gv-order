@@ -3736,7 +3736,7 @@
   "syn.lam": {
    "title": "$\\lambda$-abstraction",
    "meaning": "A one-argument closure $\\lambda w.\\,e$, a value for each $e$ because no frame has its hole under $\\lambda$.",
-   "why": "A plain term former and the value form of a user function.",
+   "why": "It is the value form of a user function.",
    "example": "$\\lambda w.\\,\\mathsf{send}\\,w$ is $\\mathsf{send}$ as a function value.",
    "signature": "\\lambda w.\\,e \\in \\mathsf{Val}",
    "args": [
@@ -3847,7 +3847,7 @@
   "syn.letp": {
    "title": "Pair elimination",
    "meaning": "$\\mathsf{let}\\ \\langle w, w'\\rangle = e_1\\ \\mathsf{in}\\ e_2$ evaluates $e_1$ to $\\langle v_1, v_2\\rangle$ and steps to $e_2[v_1/w, v_2/w']$ by $\\beta$.",
-   "why": "A plain term former and the only eliminator of $\\otimes$. A $\\mathsf{recv}$ returns $\\langle v, o\\rangle$, and the continuation reads $v$ and $o$ through the pair elimination.",
+   "why": "It is the only eliminator of $\\otimes$. A $\\mathsf{recv}$ returns $\\langle v, o\\rangle$, and the continuation reads $v$ and $o$ through the pair elimination.",
    "example": "$\\mathsf{let}\\ \\langle v, c\\rangle = \\mathsf{recv}\\,c\\ \\mathsf{in}\\ e$.",
    "signature": "\\mathsf{let}\\ \\langle w, w'\\rangle = e_1\\ \\mathsf{in}\\ e_2 \\in \\mathsf{Expr}",
    "args": [
@@ -3947,7 +3947,7 @@
   "syn.case": {
    "title": "Case",
    "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v/w]$ by $\\beta$.",
-   "why": "A plain term former and the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
+   "why": "It is the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(w.\\,\\mathsf{close}\\,w)\\,(w.\\,\\mathsf{close}\\,w)$.",
    "signature": "\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) \\in \\mathsf{Expr}",
    "args": [
@@ -4202,7 +4202,7 @@
   "prim.branch": {
    "title": "$\\mathsf{branch}$",
    "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
-   "why": "A plain constant that receives the choice of $\\mathsf{select}_i$ on the dual end. The injection $\\mathsf{inj}_i$ passes the chosen $i$ to the program.",
+   "why": "It receives the choice of $\\mathsf{select}_i$ on the dual end. The injection $\\mathsf{inj}_i$ passes the chosen $i$ to the program.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(a.\\,e_1)\\,(a.\\,e_2)$.",
    "signature": "\\mathsf{branch} : S_x \\multimap^{x} {S_1}_{x\\cdot\\kappa_1} \\oplus {S_2}_{x\\cdot\\kappa_2}",
    "args": [
@@ -4921,7 +4921,6 @@
   "se.upd": {
    "title": "Map update $E[i \\mapsto e]$",
    "meaning": "$E[i \\mapsto e]$ maps $i$ to $e$ and each $j \\neq i$ to $E(j)$.",
-   "why": "A plain definition.",
    "example": "$\\{0 \\mapsto e\\}[0 \\mapsto e'] = \\{0 \\mapsto e'\\}$.",
    "signature": "\\cdot[\\cdot \\mapsto \\cdot] : (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}}) \\to \\mathbb{N} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}})",
    "args": [
@@ -6869,7 +6868,7 @@
   "sty.send": {
    "title": "Send",
    "meaning": "$!(\\bar\\iota.\\ T)$ sends a value of $T[x\\cdot 0, \\ldots, x\\cdot(n{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{n-1}$. \\inmode{lf}{The ends of $T$ have their credits, and the sender lowers the credits of the payload by one.}",
-   "why": "A plain protocol action, $\\mathsf{dual}$ of receive.",
+   "why": "It is the dual of receive.",
    "example": "$!\\ast.\\mathsf{Close}$.",
    "signature": "!(\\bar\\iota.\\ T) \\in \\mathsf{STy}",
    "args": [
@@ -6915,7 +6914,7 @@
   "sty.with": {
    "title": "External choice",
    "meaning": "$\\&(S', S'')$, where the branching side receives $i$ and continues with $S'$ or $S''$.",
-   "why": "A plain protocol action, $\\mathsf{dual}$ of internal choice.",
+   "why": "It is the dual of internal choice.",
    "example": "$\\&(\\mathsf{Close}, ?\\ast.\\mathsf{Close})$.",
    "signature": "\\&(S', S'') \\in \\mathsf{STy}",
    "args": [
