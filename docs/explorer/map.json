@@ -901,7 +901,7 @@
      "title": "Worlds",
      "formula": "\\begin{array}{l}\n\\sym{w.world}{W = (\\sym{w.consts}{A}, \\sym{w.facts}{\\prec_A}\\inmode{lf}{, \\sym{w.kind}{k}})} \\qquad \\sym{w.facts}{{\\prec_A} \\subseteq \\mathsf{Point}^{2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.kind}{k ::= \\mathsf{strict} \\mid \\mathsf{ranked}\\ \\varrho} \\qquad \\sym{w.rank}{\\varrho : \\mathsf{Point} \\to \\mathsf{Ord}}}\n\\end{array}",
      "caption": "A world $W$ has a finite set $A$ of [[syn-points|bases]] and a set $\\prec_A$ of facts $x \\prec y$ between points. $\\mathsf{Point}_A$ is the set of points whose base lies in $A$, and the facts of a well-formed world relate such points, as [[w-wf]] states. Typing writes a world over the bases of an interface, which are constants. The relation reads worlds over the bases of a running process, and $\\mathsf{new}$ adds fresh bases to such a world. \\inmode{lf}{A world also has a kind $k$. A strict world has no ranks. A ranked world has a rank function $\\varrho$ into the ordinals, and its order is the order of the ranks. Typing writes strict worlds.} [[w-order]] defines the order of a world, and [[w-ext]] how worlds grow.",
-     "why": "Typing and the relation read one kind of world. A typing derivation names only the bases of its interface, because existentials abstract fresh bases, so the world of a derivation speaks about constants alone. A run creates channels at fresh bases, so the world the relation reads at a process has more bases and more facts, and it extends the world of typing. \\inmode{lf}{Deadlock freedom inspects one stuck process, and a strict order on its finitely many waiting points has a minimal one. Lock freedom follows one wait through a run whose world grows. Only ranks fixed once chosen keep the union of these worlds well-founded. So the deadlock-free results and the results at $\\kappa_L$ read strict worlds, and the lock-free threads read ranked ones.}",
+     "why": "Typing and the relation read one kind of world. A typing derivation names only the bases of its interface, because existentials abstract fresh bases, so the world of a derivation speaks about constants alone. A run creates channels at fresh bases, so the world the relation reads at a process has more bases and more facts, and it extends the world of typing. \\inmode{lf}{Deadlock freedom inspects one stuck process, and a strict order on its finitely many waiting points has a minimal one. Lock freedom follows one wait through a run whose world grows. Only ranks fixed once chosen keep the union of these worlds well-founded. So the deadlock-free results and the results on divergence by free steps read strict worlds, and the lock-free results read ranked ones.}",
      "source": [
       {
        "file": "types/Worlds.v",
@@ -5161,7 +5161,7 @@
   "lbl.spawn": {
    "title": "Label $\\mathsf{spawn}\\,v$",
    "meaning": "It contains the thunk $v$ that starts the child thread $v\\,\\ast$.",
-   "why": "The relation splits the environment of the parent as $\\Theta = \\Theta_c \\uplus \\Theta_r$ with $v$ in the thunk relation at $\\Theta_c$. The value relation gives a thunk exactly the ends in it ([[v-rel]]), so the split is determined by $v$.",
+   "why": "The ends of the parent split into the ends in $v$, which go to the child, and the rest. The value relation gives a thunk exactly the ends in it ([[v-rel]]), so $v$ determines the split.",
    "example": "$\\mathsf{spawn}\\,(\\lambda u.\\,\\mathsf{close}\\,d')$ transfers $d'$ to the child.",
    "signature": "\\mathsf{spawn}\\,v \\in \\mathsf{TLabel}",
    "args": [
@@ -5232,7 +5232,7 @@
   "lbl.close": {
    "title": "Close label $o\\,\\mathsf{end}$",
    "meaning": "An offer to close $o$.",
-   "why": "Its obligation removes $o$ from the environment $\\Theta$, so after a close $o \\notin \\mathrm{dom}\\,\\Theta$.",
+   "why": "After a close the thread holds $o$ no more, and the [[e-obl|obligation]] of the step drops $o$ from the ends the relation assigns to the thread.",
    "example": "$\\mathsf{close}\\,c^{+} \\xrightarrow{c^{+}\\,\\mathsf{end}} \\ast$.",
    "signature": "o\\,\\mathsf{end} \\in \\mathsf{SLabel}",
    "args": [
@@ -5253,7 +5253,7 @@
   "lbl.sel": {
    "title": "Select label $o \\lhd i$",
    "meaning": "An offer to select branch $i$ on $o$.",
-   "why": "Its obligation moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
+   "why": "The [[e-obl|obligation]] of the step moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
    "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "o \\lhd i \\in \\mathsf{SLabel}",
    "args": [
@@ -5278,7 +5278,7 @@
   "lbl.bra": {
    "title": "Branch label $o \\rhd i$",
    "meaning": "An offer to receive the choice $i$ on $o$, for both $i$.",
-   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the obligation moves $o$ to $x\\cdot\\kappa_i$.",
+   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the [[e-obl|obligation]] of the step moves $o$ from $x$ to $x\\cdot\\kappa_i$.",
    "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd 1$ and $o \\rhd 2$.",
    "signature": "o \\rhd i \\in \\mathsf{SLabel}",
    "args": [
@@ -5493,7 +5493,7 @@
   "T-Act-Recv": {
    "title": "T-Act-Recv",
    "meaning": "$\\mathsf{recv}\\,o \\xrightarrow{o?v} \\langle v, o\\rangle$ for each value $v$.",
-   "why": "The step of a single thread does not depend on what the other thread sends, so it has a step for each $v$. The receive obligation quantifies only over $v$ in the value relation at the payload type.",
+   "why": "The step of a single thread does not depend on what the other thread sends, so it has a step for each $v$. The [[e-obl|obligation]] of a receive quantifies only over the $v$ in the value relation at the payload type.",
    "example": "$\\mathsf{recv}\\,b \\xrightarrow{b?\\ast} \\langle \\ast, b\\rangle$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
@@ -6073,7 +6073,7 @@
   },
   "ev.admin": {
    "title": "Administrative events",
-   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,k$, the steps by $\\beta$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in $\\kappa_L$.}",
+   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,k$, the steps by $\\beta$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in the lock-free [[ct-costs|cost table]].}",
    "why": "They act on no protocol. \\inmode{lf}{Absence of internal divergence states that each chain of them is finite.}",
    "example": "An unbounded chain of spawns takes only administrative steps.",
    "signature": "\\mathsf{admin} \\subseteq \\mathsf{Event}",
@@ -6369,7 +6369,7 @@
   },
   "ty.unit": {
    "title": "Unit type $\\ast$",
-   "meaning": "The type of $\\ast$, with $V\\llbracket\\Theta \\vdash \\ast\\rrbracket = \\{\\ast\\}$ at $\\Theta = \\varnothing$ and empty otherwise.",
+   "meaning": "The type of $\\ast$, a value that holds no end ([[v-rel|V-Unit]]).",
    "why": "$\\mathsf{close}$, $\\mathsf{link}$ and $\\mathsf{spawn}$ return $\\ast$, and a spawned thread returns $\\ast$.",
    "example": "$\\mathsf{close}\\,o : \\ast$.",
    "signature": "\\ast \\in \\mathsf{Ty}",
@@ -6475,7 +6475,7 @@
    "args": [
     {
      "name": "u",
-     "meaning": "A point, $\\bot$ or $\\top$. The body is in $E$ under each future $F$ that $u$ lies below."
+     "meaning": "A point, $\\bot$ or $\\top$, below the remaining actions of each caller."
     }
    ],
    "source": [
@@ -6559,7 +6559,7 @@
   },
   "ty.prod": {
    "title": "Product",
-   "meaning": "$T \\otimes U$. Its value relation splits $\\Theta = \\Theta_1 \\uplus \\Theta_2$ between the components.",
+   "meaning": "$T \\otimes U$. A pair holds the ends of its two components, and the [[v-rel|value relation]] splits them between the components.",
    "why": "$\\mathsf{send}$ takes a pair and $\\mathsf{recv}$ returns one.",
    "example": "$S_{\\iota_1} \\otimes {S'}_{\\iota_2}$ for two ends of a client.",
    "signature": "T \\otimes U \\in \\mathsf{Ty}",
@@ -7148,7 +7148,7 @@
   "ty2.stydf": {
    "title": "$\\mathsf{sty\\_df}$",
    "meaning": "$\\mathsf{sty\\_df}(S)$ sets each annotation of $S$ to $\\infty$.",
-   "why": "\\inmode{lf}{The relations at $\\kappa_{DF}$ and at $\\kappa_L$ read no credit, so two protocols that differ only in annotations are equal for them.}",
+   "why": "\\inmode{lf}{The relation reads no annotation at either [[ct-costs|cost table]], so two protocols that differ only in annotations are equal for it.}",
    "example": "$\\mathsf{sty\\_df}(!(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{2,2,4}).\\mathsf{Close}) = !(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{\\infty,\\infty,\\infty}).\\mathsf{Close}$.",
    "signature": "\\mathsf{sty\\_df} : \\sym{type.STy}{\\mathsf{STy}} \\to \\sym{type.STy}{\\mathsf{STy}}",
    "args": [
@@ -7169,7 +7169,7 @@
   "sty.seqv": {
    "title": "Protocol equivalence $\\approx$",
    "meaning": "$S \\approx S'$ when $\\mathsf{unfold}(S)$ and $\\mathsf{unfold}(S')$ have the same first action and equivalent continuations. \\inmode{lf}{With annotations, $S \\approx S' \\iff \\mathsf{sty\\_df}(S) \\simeq \\mathsf{sty\\_df}(S')$, the equivalence after erasing them.}",
-   "why": "One protocol has many spellings, unrolled or not, and the rules and the relation compare protocols up to $\\approx$. \\inmode{lf}{The relations at $\\kappa_{DF}$ and at $\\kappa_L$ ignore credits, tickets and bounds.}",
+   "why": "One protocol has many spellings, unrolled or not, and the rules and the relation compare protocols up to $\\approx$. \\inmode{lf}{The relation ignores credits, tickets and bounds at each [[ct-costs|cost table]].}",
    "example": "$\\mu \\alpha.\\,!\\ast.\\alpha \\approx\\ !\\ast.\\mu \\alpha.\\,!\\ast.\\alpha$\\inmode{lf}{, and $!(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{2,2,4}).\\mathsf{Close} \\approx !(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{\\infty,\\infty,\\infty}).\\mathsf{Close}$}.",
    "signature": "\\cdot \\approx \\cdot \\subseteq \\mathsf{STy} \\times \\mathsf{STy}",
    "args": [
@@ -7483,7 +7483,7 @@
   "ty.unlimited": {
    "title": "$\\mathsf{unlimited}$",
    "meaning": "$\\mathsf{unlimited}\\,T$ iff $T$ is a box type, so its variables admit weakening and contraction.",
-   "why": "$V$ at a box type asks $\\Theta = \\varnothing$, so copying or dropping the value duplicates or loses no end.",
+   "why": "A box holds no end ([[v-rel|V-Box]]), so copying or dropping the value duplicates or loses no end.",
    "example": "The variable of a box is unlimited.",
    "signature": "\\mathsf{unlimited} : \\sym{type.Ty}{\\mathsf{Ty}} \\to \\mathsf{Prop}",
    "args": [
@@ -7503,7 +7503,7 @@
   },
   "ty.tfree": {
    "title": "$\\mathsf{tfree}$",
-   "meaning": "$\\mathsf{tfree}\\,T$ iff $T$ is built from $\\ast$, boxes, $\\otimes$ and $\\oplus$. A value of such a type holds no end, because $V$ at a box asks $\\Theta = \\varnothing$.",
+   "meaning": "$\\mathsf{tfree}\\,T$ iff $T$ is built from $\\ast$, boxes, $\\otimes$ and $\\oplus$. A value of such a type holds no end, because a box holds none ([[v-rel|V-Box]]).",
    "why": "\\inmode{lf}{A cost and capture leave an entry at a $\\mathsf{tfree}$ type unchanged. }P-Term asks it of the result, so no thread waits on an end in the result of a process.",
    "breaks": "A main thread that returns an end holds the end forever, and the thread holding the dual end waits forever.",
    "example": "$\\mathsf{tfree}(\\ast \\otimes \\Box\\ldots)$.",
@@ -8137,7 +8137,7 @@
   "w.kind": {
    "title": "Kind of a world",
    "meaning": "A world is $\\mathsf{strict}$, with no ranks, or $\\mathsf{ranked}$ by a rank function $\\varrho$ that gives its order on its points. $k \\sqsubseteq k'$ holds when both kinds are strict, or both are ranked and the ranks of $k'$ agree with those of $k$ on the points of $A$. Extension keeps the kind, so a world and its extensions have one kind. A world of typing is strict.",
-   "why": "Deadlock freedom reads one stuck process at a time, and a strict order suffices for that. Lock freedom follows one wait across a whole run, through a chain of growing worlds. Ranks fixed once chosen make the union of that chain well-founded, and lock-free adequacy measures the wait by the rank of its point. The deadlock-free theorems and the theorems at $\\kappa_L$ read strict worlds, the lock-free threads ranked worlds.",
+   "why": "Deadlock freedom reads one stuck process at a time, and a strict order suffices for that. Lock freedom follows one wait across a whole run, through a chain of growing worlds. Ranks fixed once chosen make the union of that chain well-founded, and lock-free adequacy measures the wait by the rank of its point. The deadlock-free theorems and the theorems on divergence by free steps read strict worlds, the lock-free theorems ranked worlds.",
    "breaks": "Without ranks the union of the strict worlds of a run could hold an infinite descending chain of points, and a wait could pass down that chain forever.",
    "example": "A creation in a strict world adds the facts of $C$. A creation in a ranked world must also find ordinals for the new tree ([[r-ex]]).",
    "signature": "k \\in \\{\\mathsf{strict}\\} \\cup \\{\\mathsf{ranked}\\ \\varrho \\mid \\varrho : \\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Ord}{\\mathsf{Ord}}\\}",
@@ -16182,7 +16182,7 @@
    "title": "Label $\\mathsf{force}$",
    "meaning": "The step $\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$ of a box.",
    "why": "A force has a label of its own, so that a cost table can charge it apart from $\\beta$. A loop goes through a force, so a loop is charged at each force.",
-   "breaks": "\\inmode{lf}{With the label $\\beta$ a force is free at $\\kappa_L$, and $!(f = \\mathsf{force}\\,f)$ is in no relation at $\\kappa_L$.}",
+   "breaks": "\\inmode{lf}{With the label $\\beta$ a force costs $0$ in the lock-free [[ct-costs|cost table]], and the term relation admits only finitely many such steps in a row. It then rejects $\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$, which types ([[ex-guard-neg]]).}",
    "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f) \\xrightarrow{\\mathsf{force}} \\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$.",
    "signature": "\\mathsf{force} \\in \\mathsf{TLabel}",
    "source": [
