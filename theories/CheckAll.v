@@ -92,6 +92,7 @@ Print Assumptions Vrel_ex_iff.
 (** relation/Adequacy.v *)
 Print Assumptions adequacy_gen.
 Print Assumptions adequacy.
+Print Assumptions adequacy_ifc_gen.
 Print Assumptions live_adequacy.
 (** examples/Forwarder.v *)
 Print Assumptions dead_thunk_rejected.
@@ -131,6 +132,7 @@ Print Assumptions fundamental_proc.
 Print Assumptions live_fundamental_proc.
 Print Assumptions adequacy_sw.
 Print Assumptions soundness.
+Print Assumptions soundness_ifc.
 Print Assumptions live_soundness.
 (** examples/GuardEx.v *)
 Print Assumptions div_box_typed.

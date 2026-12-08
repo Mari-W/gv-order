@@ -21,6 +21,15 @@ Definition safe (p : proc) : Prop :=
 Definition deadlock_free (p : proc) : Prop :=
   ∀ p', pred_star p p' → safe p'.
 
+(** Deadlock freedom relative to the channels K of an interface. A run
+    stays out of K when no channel it creates lies in K, as no name of
+    the environment is reused. Each state of such a run has terminated
+    or has a step, silent or an offer on a free channel. *)
+Definition pred_out (K : gset chan) (p p' : proc) : Prop := preduction p p' ∧ p'.1 ## K.
+
+Definition deadlock_free_ifc (K : gset chan) (p : proc) : Prop :=
+  ∀ p', rtc (pred_out K) p p' → terminated p' ∨ ∃ π p'', pstep p' π p''.
+
 (** ** The action offered by a term *)
 
 Inductive action :=

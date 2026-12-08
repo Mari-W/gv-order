@@ -215,10 +215,7 @@ Proof.
   rewrite <-(erase_two _ 0 1 t_cli t_srv) by done.
   apply (lf_connect_adequacy EM FC (khalf (Some 6)) W_cli W_srv ΣC ∅ ∅ _ _ TUnit (cli_term EM) (srv_term EM)
            ltac:(by apply map_disjoint_singleton_l; rewrite lookup_singleton_ne) (λ _ _, tpair_half (Some 6)));
-    [|set_solver|set_solver|set_solver|done|done|done].
-  intros o Ho. unfold ΣC in *. rewrite dom_insert_L, dom_singleton_L in *.
-  apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->;
-    rewrite elem_of_union, !elem_of_singleton; intros [H|H]; discriminate.
+    [set_solver|set_solver|set_solver|done|done|done].
 Qed.
 
 (** ** The composite in the process judgment

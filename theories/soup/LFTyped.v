@@ -43,10 +43,9 @@ Proof.
     intros ch Hch. destruct (Hd ch Hch) as (S & x & m & m' & Hp1 & Hf1 & Hf2 & _ & H1 & H2).
     exists S, x, m, m'. exact (conj (conj Hp1 (conj Hf1 Hf2)) (conj H1 H2)).
   - destruct (soup_split M E1 E2 HM) as (M1 & M2 & -> & Hd & HM1 & HM2).
-    pose proof (ptyped_pfree _ _ _ _ _ _ Hty1) as F1.
     exact (lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T'
              (IH1 (C1, M1) ltac:(by unfold erase; simpl; rewrite HM1)) (IH2 (C2, M2) ltac:(by unfold erase; simpl; rewrite HM2))
-             Hd Hts (pfree_union_r _ _ F1) H12 H1C H2C HC HC1 HC2).
+             Hd Hts H12 H1C H2C HC HC1 HC2).
 Qed.
 
 Theorem lf_fundamental (EM : excluded_middle) η W Σ q T : Σ ⊩^η _ W erase q : T → lf_sems η W Σ q T.

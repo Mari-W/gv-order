@@ -3055,13 +3055,14 @@
      "id": "th-sound",
      "title": "Soundness",
      "formula": "\\begin{array}{l}\\sym{th.soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed typed process is deadlock free, the property of [[sem-props]], and no classical hypothesis enters. The proof combines [[th-fund-proc]] and [[th-adeq]] for the rules of [[p-typing]]. \\inmode{lf}{A closed process typed in the lock-free mode over a [[t-lf-wf|ranked world]] is lock free.} The Rocq also proves soundness for n-ary composites and for one closed thread.\\inmode{lf}{ It also proves the absence of divergence by free steps, a weakly fair maximal run and lock freedom in reachability form.}",
+     "caption": "A closed typed process is deadlock free, the property of [[sem-props]], and no classical hypothesis enters. The proof combines [[th-fund-proc]] and [[th-adeq]] for the rules of [[p-typing]]. \\inmode{lf}{A closed process typed in the lock-free mode over a [[t-lf-wf|ranked world]] is lock free.} The Rocq also proves soundness for n-ary composites and for one closed thread. A typed process at an interface $\\Sigma$ is deadlock free relative to the channels of $\\Sigma$. Along each run that creates no channel of $\\Sigma$, each state is terminated or has a step, silent or an offer on a free channel.\\inmode{lf}{ It also proves the absence of divergence by free steps, a weakly fair maximal run and lock freedom in reachability form.}",
      "why": "These are the main results. Each one composes a fundamental theorem with adequacy.",
      "source": [
       {
        "file": "static/FundamentalProc.v",
        "names": [
-        "soundness"
+        "soundness",
+        "soundness_ifc"
        ]
       },
       {
@@ -3123,6 +3124,14 @@
         "conn",
         "sem_p_connect_sw"
        ]
+      },
+      {
+       "kind": "simplified",
+       "reason": "`lf_p_connect` asks the channel conditions of `conn` and no condition that an interface holds no two dual ends. The interface of the held ends holds no two dual ends (`hk_ifc`), which gives the condition for $\\Sigma_1 \\cup \\Sigma_C$ and $\\Sigma_2 \\cup \\overline{\\Sigma_C}$. The deadlock-free relation keeps no held ends, so `sem_p_connect_sw` asks it in `conn`. The map writes `conn` for both rules.",
+       "names": [
+        "lf_p_connect",
+        "hk_ifc"
+       ]
       }
      ]
     },
@@ -3161,7 +3170,8 @@
        "file": "relation/Adequacy.v",
        "names": [
         "adequacy",
-        "adequacy_gen"
+        "adequacy_gen",
+        "adequacy_ifc_gen"
        ]
       },
       {
