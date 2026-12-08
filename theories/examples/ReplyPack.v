@@ -299,7 +299,7 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ rp1_dftyped). Qed.
 
 Theorem rp1_deadlock_free : deadlock_free (∅, {[+ rp_main +]}).
 Proof.
-  apply (soundness_source sw_empty rp_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty rp_main TUnit); [apply sw_empty_acyc|constructor|].
   exact rp1_dftyped.
 Qed.
 
@@ -456,7 +456,7 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ rp2_dftyped). Qed.
 
 Theorem rp2_deadlock_free : deadlock_free (∅, {[+ rp_main +]}).
 Proof.
-  apply (soundness_source sw_empty rp_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty rp_main TUnit); [apply sw_empty_acyc|constructor|].
   exact rp2_dftyped.
 Qed.
 

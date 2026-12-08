@@ -158,6 +158,6 @@ Proof. apply (dftyped_typed _ _ _ _ _ _ _ rf_dftyped). Qed.
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem rf_deadlock_free : deadlock_free (∅, {[+ rf_main +]}).
 Proof.
-  apply (soundness_source sw_empty rf_main TUnit); [apply sw_empty_acyc|apply sw_empty_acyc|constructor|].
+  apply (soundness_source sw_empty rf_main TUnit); [apply sw_empty_acyc|constructor|].
   exact rf_dftyped.
 Qed.
