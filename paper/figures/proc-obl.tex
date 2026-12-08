@@ -1,17 +1,17 @@
 % The process relation and the conditions on process steps. From map
 % blocks p-rel and p-obls. The relation reads the interface Sigma; the
-% lock-free instance adds thread names to Sigma and the restricted ends Psi.
-% The Rocq keeps one map held: Sigma is hifc C Xi with the threads, Psi
-% the entries on C (protocol field sres). The disjointness side
+% lock-free instance adds owners to Sigma and the restricted ends Psi, the
+% obligations. The Rocq keeps one map held: Sigma is hifc C Xi with the
+% threads, Psi the entries on C (protocol field sres). The disjointness side
 % conditions of Q-Tau and Q-Recv (C' disjoint from chans Sigma,
 % ech[dom Theta_2] disjoint from C) are covered by the convention on
 % disjoint contexts. ifc_send and ifc_recv (ifc_matches with mrecv_ok and
 % mwf, ifc_closed for K) are send and recv, defined in fig:proc-conds;
 % recv_env is the interface of Xi_0 u Theta_2 at C' u closed (recv_ifc).
 % The shaded parts are the clauses of P at mode Some (Some tt) (relation/
-% Relation.v, MPclauses, mq_*): P-Held is hok (its field hk_tfree is the
+% Relation.v, MPclauses, mq_*): P-Own is hok (its field hk_tfree is the
 % tfree T of rule P), the interface readiness ready_W(Sigma, q) is
-% ready_p, the thread readiness ready^{Sigma,Psi} is hready, the payment (Sigma'; Psi') <= (Sigma; Psi) -_t 1 is
+% ready_p, the thread readiness ready^{Sigma,Psi} is hready, the lowering (Sigma'; Psi') <= (Sigma; Psi) -_i 1 is
 % hlow, the payload of the lock-free sendenv is hsend_out (hsend_out_iff),
 % its continuation hopen after hlow, the update of Q-Tau is hnext (hstep,
 % then hghost over cghost). Q-Recv names the receiver's update once, before the
@@ -24,11 +24,11 @@
 % splits the interface and reads the moved ends on restricted channels
 % through Theta_e (mq_send_uniform). The interface equations of the Rocq
 % clauses (X4) hold of the update and are left out (ifc_close,
-% ifc_choice, ifc_link, recv_ifc, send_ifc). The holder t of the end of
+% ifc_choice, ifc_link, recv_ifc, send_ifc). The owner i of the end of
 % an offer is the thread of the event (hk_redex). P-Stop reads V at Sigma without the threads.
 % An irreducible configuration has no restricted channel, so hifc q.1 Xi
 % = hview Xi (compat/HeldForms.v, hifc_stop). The interface readiness is
-% not implied by hok and hready, an idle interface end compares with no
+% not implied by hok and hready, an interface end at Skip compares with no
 % offered end in hready (.claude/notes/redesign/p-xi-log.md, C9).
 \begin{figure}[tbp]
   \small
@@ -41,7 +41,7 @@
       {\ix > 0 \\\\
        \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\senv}{\ty} \\\\
        \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \\\\
-       \lf{\tfree\,\ty \land \hheld(\proc, \senv, \Psi)} \\\\
+       \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
        \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{W'}_{ev}(\proc')}
       {\proc \in \Prel{W}{\ix}{\senv\lf{; \Psi}}{\ty}}
     \label{rule:P}

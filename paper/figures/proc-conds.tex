@@ -1,23 +1,23 @@
-% The conditions on messages across the interface and on the interface and restricted ends of
+% The conditions on messages across the interface and on the obligations of
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
 % clauses of P at mode Some (Some tt) (relation/Relation.v). The shaded part of
 % matches is matchesN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
-% cap on arrivals (mq_recv_uniform); its pair up to idleness is mpairi (X19). held_N is hok (hk_thread, hk_restr,
+% cap on arrivals (mq_recv_uniform); its pair up to Skip is mpairi (X19). owned is hok (hk_thread, hk_restr,
 % hk_shape, hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_fit, hk_busy,
 % with hk_tfree in rule P), the thread readiness ready^{Sigma,Psi} is hready, fit
-% is lfit, live is the negation of idle, the decrement is hlow,
+% is lfit, live is the negation of idle, the lowering is hlow,
 % Theta' <= Theta - 1 is hsend_out and hmove (hsend_out_iff, hmove_iff).
-% A restricted entry t:x^{a,m} is the Rocq entry with the constant sres in
+% A restricted obligation i:x^{a,m,u} is the Rocq entry with the constant sres in
 % the protocol field (hk_shape), never idle, so live. The lock-free
 % sendenv is the offered send of hstep with hopen and the conjuncts of
 % mq_send on Theta_e and Sigma_e (compat/HeldForms.v, mq_send_u): the
-% tickets of held sent restricted ends, and for released sent ends the
-% bounds and the pair up to idleness mpairi (X19). The update of an internal step is
+% tickets of sent restricted ends with obligations, and for sent ends without
+% obligations the bounds and the pair up to Skip mpairi (X19). The update of an internal step is
 % hnext = hstep followed by hghost (hacq, then hrel) over cghost C ev,
 % the empty set at a link and cpost C ev = C' otherwise: hlow at a force,
 % hown at a spawn, hlink at a link, the EvSync cases of hstep at a
 % message. forget is hforget. The renaming of Q-Link is the identity at
-% an offered link, whose dual ends no thread holds (X5).
+% an offered link, whose dual ends no thread owns (X5).
 \begin{figure}[tbp]
   \small\setlength{\abovedisplayskip}{0pt}\setlength{\belowdisplayskip}{1pt}%
   \judghead{Messages across the interface}{\senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp(\senv, \cTheta_2, K)}
@@ -41,7 +41,7 @@
     \qquad \qquad y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))})
   \end{array}
   \]
-  \judghead{Interface and restricted ends}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \hheld(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_K(\senv; \Psi)}}
+  \judghead{Obligations}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \howned(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_K(\senv; \Psi)}}
   \[
   \begin{array}{@{}l@{}}
     \lf{\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ (\ech(\eo{}) \notin C)} \quad \lf{\Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ (\ech(\eo{}) \in C)} \\
@@ -57,7 +57,7 @@
     \lf{\cTheta' \leq \cTheta - 1 \iff \mathrm{dom}\,\cTheta' = \mathrm{dom}\,\cTheta \land \forall \eo{}.\ \cTheta(\eo{}) = \sty_x^{a,m,\bnd} \Rightarrow {}} \\
     \qquad \lf{\cTheta'(\eo{}) = \sty_x^{a',m,\bnd} \land a' \leq m \land (\sty \not\doteq \Skip \Rightarrow a' < a)} \\
     \lf{\cTheta_\Psi' \leq \cTheta_\Psi - 1 \iff \mathrm{dom}\,\cTheta_\Psi' = \mathrm{dom}\,\cTheta_\Psi \land \forall \eo{}.\ \cTheta_\Psi(\eo{}) = x^{a,m,\bnd} \Rightarrow \cTheta_\Psi'(\eo{}) = x^{a',m,\bnd} \land a' < a} \\[2pt]
-    \lf{\hheld(\proc, \senv, \Psi) \iff \pfree\,\erasethr{\senv} \land {}} \\
+    \lf{\howned(\proc, \senv, \Psi) \iff \pfree\,\erasethr{\senv} \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \exists j, a', m', \bnd'.\ \Psi(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow {}} \\
     \qquad \qquad \lf{i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \land {}} \\
@@ -71,32 +71,32 @@
   \end{array}
   \]
   \figrule
-  \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on the interface and the restricted ends.}
-  \caption{The conditions on messages across the interface and on the interface and restricted ends, under \cref{def:proc-conds,def:lf-rel}}
+  \Description{Definitions of the conditions on messages across the interface and, for the lock-free instance, of the conditions on obligations.}
+  \caption{The conditions on messages across the interface and on obligations, under \cref{def:proc-conds,def:lf-rel}}
   \label{fig:proc-conds}
 \end{figure}
-% The interface and restricted ends after an internal step, cut from fig:proc-conds for space.
+% The obligations after an internal step, cut from fig:proc-conds for space.
 % hnext (relation/Relation.v) is hstep followed by hghost over cghost C ev:
-% hacq, then hrel. The own updates are the cases of hstep: hlow at a
+% the creation hacq, then the discharge hrel, which the figure writes out. The own updates are the cases of hstep: hlow at a
 % force, hown at a spawn, the restricted entries at sres at a creation,
 % hlink at a link of an end of a restricted channel, and the EvSync cases
 % at a message (hlow, hmove). The offers take no ghost step (C13').
-% hlink has two cases (log D3): both held, or the restricted channels of
-% o1 and o2 are released and an interface o2 is acquired again idle; it
-% equals the four cases of hlink4 under hk_restr (hlink_iff4,
-% relation/MPClosure.v). No update states a bound that P-Held at its
-% result implies (log D5): acq, the creation and the ends acquired again
-% at a send or a link carry no credit or ticket bound (hghost_full,
+% hlink has two cases (log D3): both ends with obligations, or the obligations
+% on the restricted channels of o1 and o2 are discharged and an interface o2
+% gets a new obligation at Skip; it equals the four cases of hlink4 under
+% hk_restr (hlink_iff4, relation/MPClosure.v). No update states a bound that
+% P-Own at its result implies (log D5): the created obligations, the creation
+% and the ends with new obligations at a send or a link carry no credit or
+% ticket bound (hghost_full,
 % hnew_tsum, hopen_cap in compat/HeldForms.v).
 \begin{figure}[tbp]
   \small
-  \judghead{Interface and restricted ends after an internal step}{\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \quad (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \quad \hghost^{K}(\Psi_0, \Psi')}}
+  \judghead{Obligations after an internal step}{\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \quad (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \quad \hcreate^{K}(\Psi_0, \Psi_a)}}
   \[
   \begin{array}{@{}l@{}}
-    \lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \iff \exists \Psi_0.\ (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \land \hghost^{K}(\Psi_0, \Psi')} \\
+    \lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \iff \exists \Psi_0, \Psi_a, R.\ (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \land \hcreate^{K}(\Psi_0, \Psi_a) \land R \subseteq K \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
     \qquad \lf{\text{with } K = \varnothing \text{ at a link and } K = C' \text{ otherwise}} \\
-    \lf{\hghost^{K}(\Psi_0, \Psi') \iff \exists \Psi_a, R.\ \hacq^{K}(\Psi_0, \Psi_a) \land R \subseteq K \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
-    \lf{\hacq^{K}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0} \\[2pt]
+    \lf{\hcreate^{K}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0} \\[2pt]
     \lf{(\senv; \Psi) \hself{i:\beta} (\senv; \Psi) \qquad (\senv; \Psi) \hself{i:\tforce} (\senv'; \Psi') \iff (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i}} \\
     \lf{(\senv \uplus i{:}\,\cTheta; \Psi \uplus i{:}\,\cTheta_\Psi) \hself{i:\tspawn\,j} (\senv \uplus j{:}\,\cTheta; \Psi \uplus j{:}\,\cTheta_\Psi)} \\
     \lf{(\senv; \Psi) \hself{i:\tnew\,\ch} (\senv; \Psi \uplus i{:}\,\{\ch^{+} : \pi^{m_1,m_1,\bnd_1},\ \ch^{-} : \dual{\pi}^{m_2,m_2,\bnd_2}\})} \\
@@ -121,7 +121,7 @@
   \end{array}
   \]
   \figrule
-  \Description{Definitions of the interface and the restricted ends after an internal step in the lock-free instance.}
-  \caption{The interface and restricted ends after an internal step, under \cref{def:lf-rel}}
+  \Description{Definitions of the obligations after an internal step in the lock-free instance.}
+  \caption{The obligations after an internal step, under \cref{def:lf-rel}}
   \label{fig:proc-next}
 \end{figure}
