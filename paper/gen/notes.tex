@@ -265,7 +265,7 @@ $t \in \mathsf{Val}$ & $\displaystyle t \in \mathsf{Val}$ \\
 ${\color{cTm}e}'$ at ${\cTheta}'$ & $\displaystyle {\color{cTm}e}' \mathsf{at}\ {\cTheta}' : \mathsf{Prop}$ \\
 The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 An entry $o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ \\
-Least fixpoint $X$ & $\displaystyle X : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to \mathcal{P}(\mathsf{Point}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
+Least fixpoint at the index $\beta$ & $\displaystyle E^{W}_{\beta}\llbracket {\cTheta}' \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 ${\cTheta} - 1$ and $\varepsilon - 1$ & $\displaystyle {\cTheta} - 1,\quad \varepsilon - 1$ \\
 $\mathsf{spare}({\cTheta}, \varepsilon)$ & $\displaystyle \mathsf{spare}({\cTheta}, \varepsilon) \iff 1 \leq \varepsilon \land \forall (o : {\color{cTy}S}_x^{a,m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow 1 \leq a$ \\
 Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle V : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
@@ -368,9 +368,9 @@ $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 =
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
 $\mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T}) : \mathsf{Prop}$ \\
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
-Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C \land t \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C, \{t\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
+Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C) \land t \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C, \{t\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
-$\mathsf{sth}\,{\cTheta}\,{\senv}\,{\cTheta}_B\,C$ & $\displaystyle \mathsf{sth} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
+$\mathsf{pairs}({\cTheta}_B, C)$ in the relation & $\displaystyle \mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C) \land \mathsf{chans}\,{\senv} \cap C = \varnothing \land \forall c \in C.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}{\color{cTm}v},\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ {\color{cTm}v} \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 ${\cGamma}$, facts & $\displaystyle {\cGamma} ::= \cdot \mid {\cGamma}, C[\bar x]$ \\

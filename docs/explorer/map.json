@@ -2312,7 +2312,7 @@
     {
      "id": "e-rel",
      "title": "The term relation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Obl}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Obl}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{X(W, \\Theta', T, F, e')} & c = 0 \\\\ \\forall \\gamma.\\ \\gamma + c \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & c > 0 \\end{cases} \\qquad c = \\sym{ct.table}{\\kappa}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.spare}{\\mathsf{spare}(\\Theta, \\varepsilon) \\iff 1 \\leq \\varepsilon \\land \\forall (o : S_x^{a,m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow 1 \\leq a}}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{V^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Obl}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Obl}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & c = 0 \\\\ \\forall \\gamma.\\ \\gamma + c \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{E^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & c > 0 \\end{cases} \\qquad c = \\sym{ct.table}{\\kappa}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.spare}{\\mathsf{spare}(\\Theta, \\varepsilon) \\iff 1 \\leq \\varepsilon \\land \\forall (o : S_x^{a,m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow 1 \\leq a}}\\end{array}",
      "caption": "A term in $E$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible. Each of its steps meets its [[e-obl|obligation]]. This holds at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $c > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + c \\leq \\beta$, and after a free step at $\\beta$ itself. At a limit index this is each smaller index. At a fixed index the rule is read inductively, so $E_\\beta$ is the least relation closed under the rule. This matters only for the steps of cost $0$, whose successor is read at $\\beta$ itself.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. $\\mathsf{spare}(\\Theta, \\varepsilon)$ says that the ends of $\\Theta$ with $S \\not\\doteq \\mathsf{Skip}$ and the cost bound have at least one unit left.}",
      "why": "Values, obligations and readiness are the three clauses of the term relation. A free step is read inside the least fixpoint at the same level, so a term may take only finitely many free steps in a row before a step of positive cost.",
      "source": [
@@ -2351,6 +2351,15 @@
       "p-obls"
      ],
      "deviations": [
+      {
+       "kind": "notation",
+       "part": "c = 0",
+       "reason": "For a step of cost $0$ the Rocq reads the successor in the inductive relation under construction at the index $\\beta$, the argument `X` of `mat_cost_E` instantiated by `MEind`. The map writes it $E^{W}_{\\beta}$, the least relation closed under rule E.",
+       "names": [
+        "mat_cost_E",
+        "MEind"
+       ]
+      },
       {
        "kind": "renamed",
        "part": "\\varepsilon",
@@ -3072,7 +3081,7 @@
     {
      "id": "th-compose",
      "title": "Semantic composition rules",
-     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.sth}{\\mathsf{sth}\\,\\Theta\\,\\Sigma\\,\\Theta_B\\,C} \\\\ \\land\\ t \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C, \\{t\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, t, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{t\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C)} \\\\ \\land\\ t \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C, \\{t\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, t, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{t\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
      "caption": "A safe thread is a safe process, and two safe processes connected at dual interfaces form a safe process at the join of their worlds, in the [[p-rel|process relation]]. A component proved safe without typing therefore composes with typed components. \\inmode{lf}{The same holds for the lock-free judgment.}",
      "why": "P-Term and P-Connect hold in the relation, which makes the approach compositional. The connect rule is proved by an induction over the steps of both components. The [[ex-flag|self-computed flag]] uses this to combine a thread proved safe by its reductions with typed threads.",
      "source": [
@@ -12184,8 +12193,8 @@
   },
   "rel.atcost": {
    "title": "$e'$ at $\\Theta'$",
-   "meaning": "Take a step $\\ell$ of cost $c = \\kappa(\\ell)$ at the ordinal index $\\beta$. Its successor is read in the fixpoint $X$ if $c = 0$, and in $E_\\gamma$ for each ordinal $\\gamma$ with $\\gamma + c \\leq \\beta$ if $c > 0$, with $\\gamma + c$ the $c$-fold successor of $\\gamma$.",
-   "why": "Stated as two implications, $X$ occurs strictly positively and the inductive definition is admissible. At a successor $\\beta = \\delta + c$ the second case is the index $\\delta$, and at a limit $\\lambda$ it is each $\\gamma < \\lambda$, the later modality of transfinite step indexing, read in the [[e-rel|least fixpoint]].",
+   "meaning": "Take a step $\\ell$ of cost $c = \\kappa(\\ell)$ at the ordinal index $\\beta$. Its successor is read in $E_\\beta$ itself if $c = 0$, inside the least fixpoint of index $\\beta$, and in $E_\\gamma$ for each ordinal $\\gamma$ with $\\gamma + c \\leq \\beta$ if $c > 0$, with $\\gamma + c$ the $c$-fold successor of $\\gamma$.",
+   "why": "At a successor $\\beta = \\delta + c$ the second case is the index $\\delta$, and at a limit $\\lambda$ it is each $\\gamma < \\lambda$, the later modality of transfinite step indexing. The first case reads the relation at $\\beta$ positively, so the [[e-rel|least fixpoint]] exists.",
    "example": "\\inmode{lf}{Under $\\kappa_L$ a $\\beta$ step stays at index $\\beta$, and at the limit $\\omega$ a step of cost $2$ obliges the successor at each finite index.}",
    "signature": "e' \\mathsf{at}\\ \\Theta' : \\mathsf{Prop}",
    "args": [
@@ -12204,10 +12213,6 @@
     {
      "name": "\\beta, \\gamma",
      "meaning": "ordinal indices"
-    },
-    {
-     "name": "X",
-     "meaning": "the least fixpoint under construction at index $\\beta$"
     }
    ],
    "source": [
@@ -12228,16 +12233,16 @@
    ]
   },
   "rel.lfp": {
-   "title": "Least fixpoint $X$",
+   "title": "Least fixpoint at the index $\\beta$",
    "meaning": "$E_\\beta$ and $P_\\beta$ are read inductively at a fixed index, as the least relations closed under their rules. Only the steps of cost $0$ read the relation at $\\beta$ itself.",
    "why": "\\inmode{lf}{A least fixpoint admits only finite sequences of cost-$0$ steps, so under $\\kappa_L$ no term in $E_\\beta$ diverges internally.}",
    "breaks": "\\inmode{lf}{A greatest fixpoint would admit $(\\lambda w.\\,w\\,w)\\,(\\lambda w.\\,w\\,w)$, which takes only $\\beta$ steps, free under $\\kappa_L$.}",
    "example": "Induction on $E_\\beta$ is induction on cost-$0$ steps.",
-   "signature": "X : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Ty}{\\mathsf{Ty}} \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}}) \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "E^{W}_{\\beta}\\llbracket \\Theta' \\vdash T \\rrbracket^{F}",
    "args": [
     {
-     "name": "X",
-     "meaning": "the least relation closed under the clauses of index $\\beta$"
+     "name": "\\beta",
+     "meaning": "the index, fixed while the rule is read inductively"
     }
    ],
    "source": [
@@ -12252,10 +12257,10 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{lfp})$ marks the least fixpoints, the inductive types `Eind` and `Pind`.",
+     "reason": "The least fixpoints are the inductive types `MEind` and `MPind`.",
      "names": [
-      "Eind",
-      "Pind"
+      "MEind",
+      "MPind"
      ]
     }
    ]
@@ -14990,10 +14995,10 @@
   },
   "th.sem-p-term": {
    "title": "Semantic P-Term",
-   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{sth}\\,\\Theta\\,\\Sigma\\,\\Theta_B\\,C$ and $t \\in E[\\kappa]^{W}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{\\varnothing}$, then $(C, \\{t\\}) \\in P[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
+   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C)$ and $t \\in E[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C, \\{t\\}) \\in P[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
    "why": "It is P-Term in the relation. When $t$ spawns $v$, the child receives exactly the ends $\\mathsf{fends}(v)$, which $V$ fixes by $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$, and the proof composes parent and child as P-Connect does.",
    "example": "A single thread with $\\Sigma = \\varnothing$ and $C = \\varnothing$.",
-   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{sth}\\,\\Theta\\,\\Sigma\\,\\Theta_B\\,C \\land t \\in E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C, \\{t\\}) \\in P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
+   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C) \\land t \\in E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C, \\{t\\}) \\in P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
    "args": [
     {
      "name": "\\kappa",
@@ -15033,20 +15038,12 @@
    ]
   },
   "th.sth": {
-   "title": "$\\mathsf{sth}\\,\\Theta\\,\\Sigma\\,\\Theta_B\\,C$",
-   "meaning": "$\\Theta = \\Sigma \\cup \\Theta_B$, $\\mathrm{dom}\\,\\Theta_B = \\mathsf{ends}(C)$, $\\mathsf{chans}\\,\\Sigma \\cap C = \\varnothing$, $\\mathsf{pfree}\\,\\Sigma$, and for each $c \\in C$ the two entries of $\\Theta_B$ are dual at dual points.",
-   "why": "These are the environment premises of P-Term, as the semantic proof uses these premises.",
-   "example": "$\\Sigma = \\varnothing$ and $C = \\varnothing$ for a source program.",
-   "signature": "\\mathsf{sth} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathcal{P}(\\sym{type.Chan}{\\mathsf{Chan}}) \\to \\mathsf{Prop}",
+   "title": "$\\mathsf{pairs}(\\Theta_B, C)$ in the relation",
+   "meaning": "$\\Theta_B$ holds exactly the two ends of each channel of $C$, at dual points with dual session types, and $\\Sigma$ mentions no channel of $C$.",
+   "why": "A restricted channel has both ends inside the process, and they synchronize with each other only. The condition is the one of [[p-typing|P-Term]] without annotations.",
+   "example": "$\\Theta_B = \\{c^{+} : S_x,\\ c^{-} : \\overline{S}_{\\overline{x}}\\}$ for $C = \\{c\\}$.",
+   "signature": "\\mathrm{dom}\\,\\Theta_B = \\mathsf{ends}(C) \\land \\mathsf{chans}\\,\\Sigma \\cap C = \\varnothing \\land \\forall c \\in C.\\ \\Theta_B(c^{+}) = S_x \\land \\Theta_B(c^{-}) = \\overline{S}_{\\overline{x}}",
    "args": [
-    {
-     "name": "\\Theta",
-     "meaning": "the ends held by the term"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface of the process"
-    },
     {
      "name": "\\Theta_B",
      "meaning": "the entries of the ends of restricted channels"
@@ -15054,11 +15051,24 @@
     {
      "name": "C",
      "meaning": "the restricted channels"
+    },
+    {
+     "name": "\\Sigma",
+     "meaning": "the interface of the process"
     }
    ],
    "source": [
     {
      "file": "compat/PTerm.v",
+     "names": [
+      "sth"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "merged",
+     "reason": "`sth Θ Σ Θ_B C` bundles $\\Theta = \\Sigma \\cup \\Theta_B$, $\\mathsf{pfree}\\,\\Sigma$ and the conditions shown here (`st_dom`, `st_disj`, `st_pairs`). The map writes $\\Theta$ as $\\Sigma \\cup \\Theta_B$, shows $\\mathsf{pfree}\\,\\Sigma$ apart, and names the rest $\\mathsf{pairs}(\\Theta_B, C)$ as P-Term does.",
      "names": [
       "sth"
      ]
