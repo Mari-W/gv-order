@@ -884,7 +884,7 @@ Section offers.
     rewrite <-EA' in Hok1.
     assert (RB1 = ifc_closed (<[o := vS]> (mproj (hifc qA.1 ΞA))) Θ2) as HRB by (unfold RB1; by rewrite <-EA').
     pose proof (AR j Ψin ΞA' RB1 Hj HdjA (conj HRB Hok1)) as AR'.
-    rewrite EA' in AR'. specialize (AR' HifA HcntA HV).
+    rewrite EA' in AR'. cbn [fst snd sentc] in AR'. rewrite ?difference_empty_L in AR'. specialize (AR' HifA HcntA HV).
     assert (hconn cm ΞA' (qA.1 ∪ RB1, <[i := e']> qA.2) ΞB qB (fin Σ' E1) (fout Σ' E1) (fin Σ' (ΣB ∪ ΣDB)) (fout Σ' (ΣB ∪ ΣDB))) as Hc'.
     { split_and!.
       - rewrite fin_fout. exact HifA.
