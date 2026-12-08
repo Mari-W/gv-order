@@ -1307,7 +1307,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. Each end also has a bound $u$. The tickets of the two ends of a channel sum to at most the bound of each end. So the dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|held ends]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets $f(o)$ to its reset value, and each action of the thread lowers the counters of its other ends by one. Typing gives each end two numbers, those of [[ty-ann]]. The credit $a$ is a static lower bound on $f(o)$. A cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the reset value, the value an [[r-act|action]] on $o$ resets the counter to, and so an upper bound on the counter. Each end also has a bound $u$. The tickets of the two ends of a channel sum to at most the bound of each end. So the dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have a credit, the counter of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its credit, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|interface and restricted ends]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its credit to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -8798,7 +8798,7 @@
   },
   "lfi.measure": {
    "title": "The measure, rank of the awaited end",
-   "meaning": "A pending thread $i$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the credit of $\\overline{o}$ in the held ends $\\Xi$.",
+   "meaning": "A pending thread $i$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the credit of $\\overline{o}$ in the restricted ends $\\Psi$.",
    "why": "The thread holding $\\overline{o}$ can step, and its step acts on $\\overline{o}$ or on an end whose point lies below, so the rank falls along each chain of waits. Within one rank the credit of $\\overline{o}$ falls at each action of that thread on other ends, at each send of $\\overline{o}$ and at each link of $\\overline{o}$. A spawn passes $\\overline{o}$ to the child at its credit, and the administrative steps terminate, so this happens finitely often between two decrements.",
    "breaks": "Without ranks a chain of waits could descend forever along an infinite chain of points.",
    "example": "A thread waiting on $c$ at $\\rho$ with $\\varrho(\\rho) = \\omega$.",
@@ -8810,7 +8810,7 @@
     },
     {
      "name": "x",
-     "meaning": "its point, recorded in $\\Xi$"
+     "meaning": "its point, recorded in $\\Psi$"
     }
    ],
    "source": [
@@ -8826,7 +8826,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "`wt` relates the pending thread to the thread holding $\\overline{o}$, and `hcr` reads the credit of $\\overline{o}$ from the held ends of the run.",
+     "reason": "`wt` relates the pending thread to the thread holding $\\overline{o}$, and `hcr` reads the credit of $\\overline{o}$ from the map `held` of the run, whose part on restricted channels is $\\Psi$.",
      "names": [
       "wt",
       "hcr",

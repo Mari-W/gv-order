@@ -1,4 +1,4 @@
-% The conditions on messages across the interface and the held ends of
+% The conditions on messages across the interface and on the interface and restricted ends of
 % the lock-free instance, cut from fig:proc-obl for space. Shaded: the
 % clauses of P at mode Some (Some tt) (relation/Relation.v). The shaded part of
 % matches is matchesN (compat/HeldForms.v), equal to mrecv_ok, mwf and the
@@ -75,7 +75,7 @@
   \caption{The conditions on messages across the interface and on the interface and restricted ends, under \cref{def:proc-conds,def:lf-rel}}
   \label{fig:proc-conds}
 \end{figure}
-% The held ends after an internal step, cut from fig:proc-conds for space.
+% The interface and restricted ends after an internal step, cut from fig:proc-conds for space.
 % hnext (relation/Relation.v) is hstep followed by hghost over cghost C ev:
 % hacq, then hrel. The own updates are the cases of hstep: hlow at a
 % force, hown at a spawn, the restricted entries at sres at a creation,
