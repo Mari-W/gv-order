@@ -1135,7 +1135,7 @@
     {
      "id": "t-contexts",
      "title": "Contexts and the fact theory",
-     "formula": "\\begin{array}{l}\\sym{tj.Delta}{\\Delta : o \\mapsto \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}},\\ w \\mapsto T} \\qquad \\sym{ctx.lsplit}{\\Delta = \\Delta_1, \\Delta_2} \\\\ \\sym{tj.Gamma}{\\Gamma ::= \\cdot \\mid \\Gamma, \\sym{ctx.hyps}{C[\\bar x]}} \\qquad \\sym{tj.F}{F = X \\cup \\sym{ctx.fvarF}{{\\vartriangle}v}} \\\\[2ex] \\dfrac{\\sym{w.lt}{x \\prec_W y}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-w}{\\textsf{Ord-World}} \\qquad \\dfrac{\\sym{ctx.hyps}{C[\\bar x]} \\in \\Gamma \\quad \\sym{ctx.fl-h}{(x \\prec y) \\in C[\\bar x]}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-h}{\\textsf{Ord-Fact}} \\qquad \\dfrac{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y} \\quad \\sym{ctx.slt}{\\Gamma \\vdash_W y \\prec z}}{\\sym{ctx.slt}{\\Gamma \\vdash x \\prec z}}\\;\\sym{ctx.fl-trans}{\\textsf{Ord-Trans}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{tj.Delta}{\\Delta : o \\mapsto \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}},\\ w \\mapsto T} \\qquad \\sym{ctx.lsplit}{\\Delta = \\Delta_1, \\Delta_2} \\\\ \\sym{tj.Gamma}{\\Gamma ::= \\cdot \\mid \\Gamma, \\sym{ctx.hyps}{C[\\bar x]}} \\qquad \\sym{tj.F}{F = X \\cup \\sym{ctx.fvarF}{{\\vartriangle}v}} \\\\[2ex] \\dfrac{\\sym{w.lt}{x \\prec_W y}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-w}{\\textsf{Ord-World}} \\qquad \\dfrac{\\sym{ctx.hyps}{C[\\bar x]} \\in \\Gamma \\quad \\sym{ctx.fl-h}{(x \\prec y) \\in C[\\bar x]}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y}}\\;\\sym{ctx.fl-h}{\\textsf{Ord-Fact}} \\qquad \\dfrac{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec y} \\quad \\sym{ctx.slt}{\\Gamma \\vdash_W y \\prec z}}{\\sym{ctx.slt}{\\Gamma \\vdash_W x \\prec z}}\\;\\sym{ctx.fl-trans}{\\textsf{Ord-Trans}}\\end{array}",
      "caption": "$\\Delta$ maps [[syn-ends|ends]] to end types and variables to types, and a split $\\Delta = \\Delta_1, \\Delta_2$ gives each end to one side. $\\Gamma$ is a list of constraints $C$ instantiated at points $\\bar x$, and the rules read order facts only through $\\Gamma \\vdash_W x \\prec y$. Three rules derive a fact from the order $\\prec_W$ of [[w-order]], which contains program order, from a fact of an instance in $\\Gamma$, or by transitivity. $\\Gamma \\vdash_W x \\preccurlyeq y$ means $x = y$ or $\\Gamma \\vdash_W x \\prec y$. The future $F$ says where the thread still acts after the term returns, and an action at $x$ asks $x \\prec F$. Most futures are finite sets of points, and $x \\prec F$ then says that each point of $F$ lies above $x$. In general $F = X \\cup {\\vartriangle}v$, a finite set $X$ of [[ty-heads|bounds]] and the points above $v$, where $v$ is a point, $\\bot$ or $\\top$. For $v = \\top$ the context acts only at the points of $X$. When the context holds an end at a point the term cannot name, $\\bot \\in X$ or $v = \\bot$, and no session action types, because no point lies below $\\bot$.",
      "why": "The rules split $\\Delta$ between subterms and extend $\\Gamma$ under boxes and existentials. A fact enters $\\Gamma$ only through a world or an opened constraint, so the facts a derivation uses are exactly the facts the semantic judgment is read at.",
      "source": [
@@ -1622,7 +1622,7 @@
      "id": "r-boxes",
      "title": "Boxes",
      "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\forall \\bar s.\\ \\sym{E-Box.open}{\\Gamma, C(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}u}} e : \\sym{tp.sinst}{U[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{E-Force}\\end{array}",
-     "caption": "E-Box types the body of a [[syn-terms|box]] once for each allowed list $\\bar s$ of session types $s$. The body is typed with fresh point variables $\\bar\\iota$, the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}u$ of the points above the upper point $u$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of the box type $B$. The context is unlimited, because a box may be copied. E-Force picks points $\\bar x$ and session types $\\bar s$, requires $C[\\bar x]$ and $u[\\bar x] \\prec F$ by [[t-side]], and gives the instantiated result type, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. The [[v-rel|value relation]] at a box asks the same of each instance. \\inmode{lf}{A force costs one unit of effect, so the enclosing rules lower the credits of what the thread holds across it by one.}",
+     "caption": "E-Box types the body of a [[syn-terms|box]] once for each allowed list $\\bar s$ of session types $s$. The body is typed with fresh point variables $\\bar\\iota$, the hypothesis $C(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}u$ of the points above the upper point $u$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of the box type $B$. The context is unlimited, because a box may be copied. E-Force picks points $\\bar x$ and session types $\\bar s$, requires $C[\\bar x]$ and $u[\\bar x] \\prec F$ by [[t-side]], and gives the instantiated result type, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. The [[v-rel|value relation]] at a box asks the same of each instance. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the credits of what the thread holds across it by one.}",
      "why": "Boxes provide recursion and polymorphism over points and session types. Each force chooses an instance, so a loop can order the points of its rounds by one constraint that mentions the round through $\\bar\\iota$.",
      "source": [
       {
@@ -3463,7 +3463,7 @@
     {
      "id": "alg-struct",
      "title": "Constants, force and the annotation rules",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, C \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,C.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)} \\\\ \\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ C.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{u}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\quad \\sym{E-Force.ub}{u[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} C[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, C(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,C.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,C.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,C.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)} \\\\ \\Gamma, C(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
      "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Asc, Syn-Pack and Syn-Open are E-Sub, E-Pack and E-Open at the place that the annotation marks.",
      "why": "A constant reads the session type of its argument, so the argument synthesizes. The three annotation rules are the only places, besides Chk-Sub, where a type changes without a change of term.",
      "source": [
@@ -8200,15 +8200,15 @@
    "meaning": "$S_i$ is the continuation of branch $i$ of $\\oplus(S_1, S_2)$ or $\\&(S_1, S_2)$.",
    "why": "A choice moves its end to the field of the chosen branch with the protocol of that branch. The end type writes its point as a subscript, so the protocol is named without an index of its own.",
    "example": "$\\mathsf{select}_2$ on $\\oplus(\\mathsf{Close}, S_2)_x$ continues with $S_2$.",
-   "signature": "(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S') \\in \\mathsf{STy}",
+   "signature": "S_i \\in \\mathsf{STy}",
    "args": [
     {
      "name": "i",
-     "meaning": "The choice."
+     "meaning": "the chosen branch, $1$ or $2$"
     },
     {
-     "name": "S', S''",
-     "meaning": "The continuations of the two branches."
+     "name": "S_1, S_2",
+     "meaning": "the continuations of the two branches"
     }
    ],
    "source": [
@@ -8813,11 +8813,11 @@
    ]
   },
   "tj.eff": {
-   "title": "Effect $\\varepsilon$",
+   "title": "Cost $\\varepsilon$",
    "meaning": "$\\varepsilon = c$ is the cost of a term, an upper bound on its session actions and forces before it returns.",
    "why": "A rule that holds $\\Delta$ while a subterm of cost $c$ runs lowers the credits of $\\Delta$ by $c$, written $\\Delta - c$. E-App bounds the cost of an argument by the credit $a$ of the closure.",
    "example": "A send has cost $\\varepsilon + 1$, one more action than its argument.",
-   "signature": "\\varepsilon = c \\in \\mathsf{Eff} = \\mathbb{N} \\cup \\{\\infty\\}",
+   "signature": "\\varepsilon = c \\in \\mathsf{Cost} = \\mathbb{N} \\cup \\{\\infty\\}",
    "args": [
     {
      "name": "c",
@@ -8838,11 +8838,11 @@
    "meaning": "$\\varepsilon_1 + \\varepsilon_2$ is addition in $\\mathbb{N} \\cup \\{\\infty\\}$, with $\\infty + c = c + \\infty = \\infty$.",
    "why": "A term that runs two parts in sequence adds their costs.",
    "example": "$1 + 1 = 2$.",
-   "signature": "+ : \\mathsf{Eff} \\times \\mathsf{Eff} \\to \\mathsf{Eff}",
+   "signature": "+ : \\mathsf{Cost} \\times \\mathsf{Cost} \\to \\mathsf{Cost}",
    "args": [
     {
      "name": "\\varepsilon_1, \\varepsilon_2",
-     "meaning": "the effects of the first and the second part"
+     "meaning": "the costs of the first and the second part"
     }
    ],
    "source": [
@@ -8855,11 +8855,11 @@
    ]
   },
   "tj.zero": {
-   "title": "No effect $0$",
-   "meaning": "$0$, the effect of a value.",
+   "title": "No cost $0$",
+   "meaning": "$0$, the cost of a value.",
    "why": "A value performs no action.",
-   "example": "$\\lambda w.\\,e$ has effect $0$.",
-   "signature": "0 \\in \\mathsf{Eff}",
+   "example": "$\\lambda w.\\,e$ has cost $0$.",
+   "signature": "0 \\in \\mathsf{Cost}",
    "source": [
     {
      "file": "static/Typing.v",
@@ -8876,7 +8876,7 @@
    "meaning": "$1$, the cost of one session action or force.",
    "why": "Each action adds one to the cost.",
    "example": "$\\mathsf{close}\\,e$ has cost $\\varepsilon + 1$.",
-   "signature": "1 \\in \\mathsf{Eff}",
+   "signature": "1 \\in \\mathsf{Cost}",
    "source": [
     {
      "file": "static/Typing.v",
@@ -9184,7 +9184,7 @@
    "why": "While the term waits at $x$, each point at which its context acts later lies above $x$. This is readiness against the future.",
    "breaks": "Without it a term may wait at $x$ while its context must first act at a point below $x$, and the thread waits on itself through the dual end.",
    "example": "E-Close at $x$ asks $x \\prec F$.",
-   "signature": "x \\prec X \\cup {\\vartriangle}v \\iff (\\forall y \\in X.\\ \\Gamma \\vdash_W x \\prec y) \\land \\Gamma \\vdash x \\preccurlyeq v",
+   "signature": "x \\prec X \\cup {\\vartriangle}v \\iff (\\forall y \\in X.\\ \\Gamma \\vdash_W x \\prec y) \\land \\Gamma \\vdash_W x \\preccurlyeq v",
    "args": [
     {
      "name": "x",
@@ -9481,7 +9481,7 @@
   "age.ctx": {
    "title": "The credits of what is held after a cost",
    "meaning": "$\\Delta - \\varepsilon$ lowers the credit of each entry of $\\Delta$ by the cost $\\varepsilon$.",
-   "why": "The entries are held while the subterm with effect $\\varepsilon$ runs, and each of its actions lowers their counters by $1$.",
+   "why": "The entries are held while the subterm of cost $\\varepsilon$ runs, and each of its actions lowers their counters by $1$.",
    "breaks": "Without it a thread holds an end across unboundedly many actions on other ends, and the thread holding the dual end waits without bound.",
    "example": "In the [[ex-cycle|cycle]] main loses $1$ of the credit of $d$ while it closes $c$.",
    "signature": "\\Delta - \\varepsilon",
@@ -9492,7 +9492,7 @@
     },
     {
      "name": "\\varepsilon",
-     "meaning": "the effect of that subterm, its cost, which lowers the credit of each entry"
+     "meaning": "the cost of that subterm, which lowers the credit of each entry"
     }
    ],
    "source": [
@@ -9907,7 +9907,7 @@
     },
     {
      "name": "\\varepsilon",
-     "meaning": "the effect recorded on the arrow",
+     "meaning": "the cost of the body, recorded on the arrow",
      "modes": [
       "lf"
      ]
@@ -10246,7 +10246,7 @@
     },
     {
      "name": "f",
-     "meaning": "the box itself at index $0$"
+     "meaning": "the variable bound to the box itself"
     },
     {
      "name": "{\\vartriangle}u",
@@ -10361,7 +10361,7 @@
    "args": [
     {
      "name": "S",
-     "meaning": "the session type of the end before the action, and $S'$, $S''$ its continuations"
+     "meaning": "the session type of the end before the action, and $S'$ its continuation"
     },
     {
      "name": "\\mathsf{unfold}",
@@ -10464,7 +10464,7 @@
    "args": [
     {
      "name": "S",
-     "meaning": "the session type of the end before the action, and $S'$, $S''$ its continuations"
+     "meaning": "the session type of the end before the action, and $S'$ its continuation"
     },
     {
      "name": "\\mathsf{unfold}",
@@ -10489,7 +10489,7 @@
    "args": [
     {
      "name": "S",
-     "meaning": "the session type of the end before the action, and $S'$, $S''$ its continuations"
+     "meaning": "the session type of the end before the action"
     },
     {
      "name": "\\mathsf{unfold}",
@@ -10507,14 +10507,14 @@
   },
   "E-Select.unfold": {
    "title": "Select head",
-   "meaning": "$\\mathsf{unfold}(S) = \\oplus(S', S'')$.",
+   "meaning": "$\\mathsf{unfold}(S) = \\oplus(S_1, S_2)$.",
    "why": "Rules read the first action of $S$ after unfolding.",
    "example": "$\\oplus(\\mathsf{Close}, \\mathsf{Close})$.",
-   "signature": "\\mathsf{unfold}(S) = \\oplus(S', S'')",
+   "signature": "\\mathsf{unfold}(S) = \\oplus(S_1, S_2)",
    "args": [
     {
      "name": "S",
-     "meaning": "the session type of the end before the action, and $S'$, $S''$ its continuations"
+     "meaning": "the session type of the end before the action, and $S_1$, $S_2$ the continuations of its two branches"
     },
     {
      "name": "\\mathsf{unfold}",
@@ -10532,14 +10532,14 @@
   },
   "E-Branch.unfold": {
    "title": "Branch head",
-   "meaning": "$\\mathsf{unfold}(S) = \\&(S', S'')$.",
+   "meaning": "$\\mathsf{unfold}(S) = \\&(S_1, S_2)$.",
    "why": "Rules read the first action of $S$ after unfolding.",
    "example": "$\\&(\\mathsf{Close}, \\mathsf{Close})$.",
-   "signature": "\\mathsf{unfold}(S) = \\&(S', S'')",
+   "signature": "\\mathsf{unfold}(S) = \\&(S_1, S_2)",
    "args": [
     {
      "name": "S",
-     "meaning": "the session type of the end before the action, and $S'$, $S''$ its continuations"
+     "meaning": "the session type of the end before the action, and $S_1$, $S_2$ the continuations of its two branches"
     },
     {
      "name": "\\mathsf{unfold}",
@@ -10828,19 +10828,19 @@
    ]
   },
   "E-Sub.cost": {
-   "title": "Effects may rise",
+   "title": "Costs may rise",
    "meaning": "$\\varepsilon \\leq \\varepsilon'$, so $c \\leq c'$ in $\\mathbb{N} \\cup \\{\\infty\\}$.",
-   "why": "The cost is an upper bound, so a larger bound is also correct. The branches of a case and closures passed to one parameter have different effects, and the larger bound covers both.",
+   "why": "The cost is an upper bound, so a larger bound is also correct. The branches of a case and closures passed to one parameter have different costs, and the larger bound covers both.",
    "example": "Each cost may rise to $\\infty$.",
    "signature": "\\varepsilon \\leq \\varepsilon' \\iff c \\leq c'",
    "args": [
     {
      "name": "\\varepsilon = c",
-     "meaning": "the effect derived"
+     "meaning": "the derived cost"
     },
     {
      "name": "\\varepsilon' = c'",
-     "meaning": "the weaker one concluded"
+     "meaning": "the larger cost concluded"
     }
    ],
    "source": [
@@ -10914,7 +10914,7 @@
    "why": "The condition reads the type alone and keeps the lower bound of an existential meaningful at each instance.",
    "breaks": "Without it an existential at a point lower bound may be packed at one instance and need a later instance to be repacked, and no single place to open it is best.",
    "example": "$\\exists^{\\bot}\\iota.\\,C.\\,T$ is always well formed.",
-   "signature": "\\Gamma, C \\vdash_W l \\preccurlyeq T",
+   "signature": "\\Gamma, C(\\bar\\iota) \\vdash_W l \\preccurlyeq T",
    "args": [
     {
      "name": "l",
@@ -11495,7 +11495,7 @@
   "E-Box.fresh": {
    "title": "$\\bar\\iota$ fresh",
    "meaning": "The bound point variables $\\bar\\iota$ occur nowhere in $\\Gamma$, $\\Delta$, $F$ or the result type.",
-   "why": "They stand for points chosen later, at each force or for the unknown witness of an existential, so nothing in scope may mention these variables. The Rocq shifts the point variables of the context instead.",
+   "why": "They stand for points chosen later, at each force or for the unknown witness of an existential, so nothing in scope may mention these variables.",
    "example": "Opening $\\exists^{\\bot}\\iota.\\,C.\\,T$ under a context that mentions $\\rho$ picks $\\iota \\neq \\rho$.",
    "signature": "\\bar\\iota \\cap \\mathsf{pvars}(\\Gamma, \\Delta, F, U) = \\varnothing",
    "args": [
@@ -11516,6 +11516,15 @@
      "names": [
       "e_box",
       "e_open"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "The Rocq names point variables by de Bruijn indices and shifts the point variables of the context past the new binders (`pshift`), so it states no freshness premise.",
+     "names": [
+      "pshift"
      ]
     }
    ]
@@ -11602,13 +11611,13 @@
   "tp.max": {
    "title": "$\\max(\\varepsilon_1, \\varepsilon_2)$",
    "meaning": "The larger of two costs, $\\max(c_1, c_2)$.",
-   "why": "Only one branch of a case runs, so its effect is bounded by the larger of the two.",
+   "why": "Only one branch of a case runs, so its cost is bounded by the larger of the two.",
    "example": "$\\max(1, 2) = 2$.",
-   "signature": "\\max : \\mathsf{Eff} \\times \\mathsf{Eff} \\to \\mathsf{Eff}",
+   "signature": "\\max : \\mathsf{Cost} \\times \\mathsf{Cost} \\to \\mathsf{Cost}",
    "args": [
     {
      "name": "\\varepsilon_1, \\varepsilon_2",
-     "meaning": "the effects of the two branches"
+     "meaning": "the costs of the two branches"
     }
    ],
    "source": [
@@ -16354,7 +16363,6 @@
    "title": "An empty existential",
    "meaning": "$\\exists^{\\bot}\\cdot.\\ \\varnothing.\\ T$ binds no point and states no fact, and it is the type $T$.",
    "why": "The field case of E-New has nothing to abstract, so its result is the product of the two ends.",
-   "breaks": "Nothing. It is a notation.",
    "example": "$\\exists^{\\bot}\\cdot.\\ \\varnothing.\\ (S_{x\\cdot 0} \\otimes \\overline{S}_{\\overline{x\\cdot 0}}) = S_{x\\cdot 0} \\otimes \\overline{S}_{\\overline{x\\cdot 0}}$.",
    "signature": "\\exists^{\\bot}\\cdot.\\ \\varnothing.\\ T = T",
    "args": [
@@ -16547,7 +16555,7 @@
    "meaning": "The order judgment is transitive.",
    "why": "A waiting chain combines facts of the world and of several instances.",
    "example": "$1 \\prec \\overline{2}$ and $\\overline{2} \\prec \\overline{2}^{+}$ give $1 \\prec \\overline{2}^{+}$.",
-   "signature": "\\Gamma \\vdash_W x \\prec y \\land \\Gamma \\vdash y \\prec z \\Rightarrow \\Gamma \\vdash x \\prec z",
+   "signature": "\\Gamma \\vdash_W x \\prec y \\land \\Gamma \\vdash_W y \\prec z \\Rightarrow \\Gamma \\vdash_W x \\prec z",
    "args": [
     {
      "name": "x, y, z",
