@@ -22,7 +22,7 @@ k ::= & \kw{send} \mid {\kw{recv}} \mid {\kw{close}} \mid {\kw{select}_i} \mid {
 \mid & \kw{inj}_i\,{\color{cTm}e} \mid {\kw{case}\ {\color{cTm}e}\,({\color{cTm}w}.\,{\color{cTm}e}_1)\,({\color{cTm}w}.\,{\color{cTm}e}_2)} \\
 \mid & !(f = {\color{cTm}e}) \mid {\kw{new}} \mid {k\,{\color{cTm}e}}
 \end{array} \\[1.5ex]
-\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, u\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = u\ \kw{in}\ {\color{cTm}e}_2
+\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = {\color{cTm}w}'\ \kw{in}\ {\color{cTm}e}_2
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@syn-terms\endcsname{\begin{array}{c}\begin{array}{rl}
 {\color{cTm}e} ::= & {\color{cTm}w} \mid {\ast} \mid {o} \mid {{\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e}} \mid {{\color{cTm}e}_1\,{\color{cTm}e}_2} \mid {\mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{cTm}e}_2\mathclose{{\color{cTm}\rangle}}} \\
@@ -30,7 +30,7 @@ k ::= & \kw{send} \mid {\kw{recv}} \mid {\kw{close}} \mid {\kw{select}_i} \mid {
 \mid & \kw{inj}_i\,{\color{cTm}e} \mid {\kw{case}\ {\color{cTm}e}\,({\color{cTm}w}.\,{\color{cTm}e}_1)\,({\color{cTm}w}.\,{\color{cTm}e}_2)} \\
 \mid & !(f = {\color{cTm}e}) \mid {\kw{new}} \mid {k\,{\color{cTm}e}}
 \end{array} \\[1.5ex]
-\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, u\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = u\ \kw{in}\ {\color{cTm}e}_2
+\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = {\color{cTm}w}'\ \kw{in}\ {\color{cTm}e}_2
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@syn-terms\endcsname{\begin{array}{c}\begin{array}{rl}
 {\color{cTm}e} ::= & {\color{cTm}w} \mid {\ast} \mid {o} \mid {{\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e}} \mid {{\color{cTm}e}_1\,{\color{cTm}e}_2} \mid {\mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{cTm}e}_2\mathclose{{\color{cTm}\rangle}}} \\
@@ -38,7 +38,7 @@ k ::= & \kw{send} \mid {\kw{recv}} \mid {\kw{close}} \mid {\kw{select}_i} \mid {
 \mid & \kw{inj}_i\,{\color{cTm}e} \mid {\kw{case}\ {\color{cTm}e}\,({\color{cTm}w}.\,{\color{cTm}e}_1)\,({\color{cTm}w}.\,{\color{cTm}e}_2)} \\
 \mid & !(f = {\color{cTm}e}) \mid {\kw{new}} \mid {k\,{\color{cTm}e}}
 \end{array} \\[1.5ex]
-\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, u\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = u\ \kw{in}\ {\color{cTm}e}_2
+\kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \ \triangleq\ \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, \ast\mathclose{{\color{cTm}\rangle}}\ \kw{in}\ \kw{let}\ \ast = {\color{cTm}w}'\ \kw{in}\ {\color{cTm}e}_2
 \end{array}}%
 \expandafter\gdef\csname map@block@syn-values\endcsname{{\color{cTm}v} ::= \ast \mid o \mid {\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e} \mid\ !(f = {\color{cTm}e}) \mid \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \mid \kw{inj}_i\,{\color{cTm}v}}%
 \expandafter\gdef\csname map@blockdf@syn-values\endcsname{{\color{cTm}v} ::= \ast \mid o \mid {\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e} \mid\ !(f = {\color{cTm}e}) \mid \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \mid \kw{inj}_i\,{\color{cTm}v}}%

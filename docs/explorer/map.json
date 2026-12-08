@@ -255,8 +255,8 @@
     {
      "id": "syn-terms",
      "title": "Terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2}\n\\end{array}",
-     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $u$ fresh.",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2}\n\\end{array}",
+     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $w'$ fresh.",
      "why": "Typing has one rule per term former and one per constant, and the semantics one head step per redex. The term syntax has no point\\inmode{lf}{ and no annotation}, so one program has many typings, and the examples choose a typing for each program. The one-variable $\\mathsf{let}$ makes the examples easier to read. As notation it needs no typing rule of its own, and its typing follows from [[r-data|E-Pair, E-LetP and E-LetU]].",
      "source": [
       {
@@ -3733,7 +3733,7 @@
    "title": "$\\lambda$-abstraction",
    "meaning": "A one-argument closure $\\lambda w.\\,e$, a value for each $e$ because no frame has its hole under $\\lambda$.",
    "why": "A plain term former and the value form of a user function.",
-   "example": "$\\lambda x.\\,\\mathsf{send}\\,x$ is $\\mathsf{send}$ as a function value.",
+   "example": "$\\lambda w.\\,\\mathsf{send}\\,w$ is $\\mathsf{send}$ as a function value.",
    "signature": "\\lambda w.\\,e \\in \\mathsf{Val}",
    "args": [
     {
@@ -3767,7 +3767,7 @@
    "title": "Application",
    "meaning": "Application, left to right, with $(\\lambda w.\\,e)\\,v \\xrightarrow{\\beta} e[v/w]$.",
    "why": "It is the only way to run a closure, received or built.",
-   "example": "$(\\lambda x.\\,\\mathsf{close}\\,x)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\lambda w.\\,\\mathsf{close}\\,w)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
    "signature": "e_1\\,e_2 \\in \\mathsf{Expr}",
    "args": [
     {
@@ -3880,7 +3880,7 @@
   },
   "syn.let": {
    "title": "Derived let",
-   "meaning": "$\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 := \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2$ with $u$ fresh.",
+   "meaning": "$\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 := \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2$ with $w'$ fresh.",
    "why": "The abbreviation binds one variable without a $\\lambda$, so its body keeps the ends of the context and the typing needs no lower point $l$ for these ends. It uses only $\\otimes$ and $\\ast$.",
    "breaks": "Written as $(\\lambda w.\\,e_2)\\,e_1$, the abstraction captures the ends of the context and names one lower point for the whole context ([[r-fun|E-Abs]]). Right after $\\mathsf{let}\\ \\langle a, a'\\rangle = \\mathsf{new}$ the two ends are at a fresh point and its dual, which have no common lower bound, so the abstraction needs $l = \\bot$, and then E-App forbids the argument $e_1$ to wait. The derived $\\mathsf{let}$ keeps the ends in the context and needs no lower point.",
    "example": "$\\mathsf{let}\\ p = \\mathsf{force}\\,mk\\,\\ast\\ \\mathsf{in}\\ e$ keeps the ends of the context in $e$.",
@@ -3891,7 +3891,7 @@
      "meaning": "The bound variable, standing for the value of $e_1$."
     },
     {
-     "name": "u",
+     "name": "w'",
      "meaning": "A variable not free in $e_2$, bound to the unit component."
     },
     {
@@ -3942,7 +3942,7 @@
   },
   "syn.case": {
    "title": "Case",
-   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v]$ by $\\beta$.",
+   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v/w]$ by $\\beta$.",
    "why": "A plain term former and the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(w.\\,\\mathsf{close}\\,w)\\,(w.\\,\\mathsf{close}\\,w)$.",
    "signature": "\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) \\in \\mathsf{Expr}",
@@ -3982,7 +3982,7 @@
    "title": "Box $!(f = e)$",
    "meaning": "A recursive thunk value whose body binds the box as $f$, $\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$.",
    "why": "One former gives recursion and replication. A box holds no end ([[v-rel|V-Box]]), so copying a box duplicates no end.",
-   "example": "$!(f = \\lambda x.\\,\\mathsf{let}\\ \\langle v, x'\\rangle = \\mathsf{recv}\\,x\\ \\mathsf{in}\\ \\mathsf{force}\\,f\\,x')$ is a server loop.",
+   "example": "$!(f = \\lambda w.\\,\\mathsf{let}\\ \\langle w', w''\\rangle = \\mathsf{recv}\\,w\\ \\mathsf{in}\\ \\mathsf{force}\\,f\\,w'')$ is a server loop.",
    "signature": "!(f = e) \\in \\mathsf{Val}",
    "args": [
     {
@@ -4049,7 +4049,7 @@
   "syn.op": {
    "title": "Constant application $k\\,e$",
    "meaning": "The term $k\\,e$ applies the constant $k$ to its argument $e$. It evaluates $e$ to a value $v$ and then takes the head step of $k$ on $v$. A constant never occurs without its argument, so $k\\,e$ is never a value.",
-   "why": "The constants are the operations on channels, boxes and threads, and one term former covers each constant. Each constant has its own typing rule. A constant passed as a function is written as its eta-expansion $\\lambda x.\\,k\\,x$.",
+   "why": "The constants are the operations on channels, boxes and threads, and one term former covers each constant. Each constant has its own typing rule. A constant passed as a function is written as its eta-expansion $\\lambda w.\\,k\\,w$.",
    "example": "$\\mathsf{send}\\,\\langle \\ast, o\\rangle$ applies $\\mathsf{send}$ to a pair.",
    "signature": "k\\,e \\in \\mathsf{Expr}",
    "args": [
@@ -4153,8 +4153,8 @@
      "meaning": "The point of the end acted on, also the upper point of the call."
     },
     {
-     "name": "S, S'",
-     "meaning": "The session type of the end before the action and its continuation."
+     "name": "S",
+     "meaning": "The session type of the end, which unfolds to $\\mathsf{Close}$."
     }
    ],
    "source": [
@@ -4303,7 +4303,7 @@
    "title": "Values",
    "meaning": "$v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_i\\,v$.",
    "why": "The results of evaluation. A thread that is a value has finished.",
-   "example": "$\\langle \\ast, c^{+}\\rangle$ and $\\lambda x.\\,\\mathsf{close}\\,x$ are values, $\\mathsf{close}\\,c^{+}$ is not.",
+   "example": "$\\langle \\ast, c^{+}\\rangle$ and $\\lambda w.\\,\\mathsf{close}\\,w$ are values, $\\mathsf{close}\\,c^{+}$ is not.",
    "signature": "v \\in \\mathsf{Val} \\subseteq \\mathsf{Expr}",
    "args": [
     {
@@ -4836,19 +4836,19 @@
    ]
   },
   "se.subst": {
-   "title": "Substitution $e[v]$",
+   "title": "Substitution $e[v/w]$",
    "meaning": "$e[v/w]$ is $e$ with the value $v$ for the variable $w$.",
    "why": "Application, the two lets, case and force step by substitution.",
-   "example": "$(\\mathsf{close}\\,x)[c^{+}] = \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\mathsf{close}\\,w)[c^{+}/w] = \\mathsf{close}\\,c^{+}$.",
    "signature": "\\cdot[\\cdot] : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Expr}{\\mathsf{Expr}}",
    "args": [
     {
      "name": "e",
-     "meaning": "The body, with a free index $0$."
+     "meaning": "The body, in which $w$ may occur free."
     },
     {
      "name": "v",
-     "meaning": "The value substituted for index $0$."
+     "meaning": "The value substituted for $w$."
     }
    ],
    "source": [
@@ -5293,7 +5293,7 @@
    "title": "T-Act-App",
    "meaning": "$(\\lambda w.\\,e)\\,v \\xrightarrow{\\beta} e[v/w]$.",
    "why": "Call by value. The argument is a value before the body runs.",
-   "example": "$(\\lambda x.\\,\\mathsf{close}\\,x)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\lambda w.\\,\\mathsf{close}\\,w)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5372,7 +5372,7 @@
   },
   "T-Act-Force": {
    "title": "T-Act-Force",
-   "meaning": "$\\mathsf{force}\\,(!e) \\xrightarrow{\\mathsf{force}} e[!e]$, so the body runs with the box for its own variable.",
+   "meaning": "$\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$, so the body runs with the box for its own variable $f$.",
    "why": "It is the only rule that unrolls a definition, so recursion and replication go through force steps.",
    "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$ steps to itself by force steps forever.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
@@ -16148,10 +16148,10 @@
   },
   "lbl.force": {
    "title": "Label $\\mathsf{force}$",
-   "meaning": "The step $\\mathsf{force}\\,(!e) \\xrightarrow{\\mathsf{force}} e[!e]$ of a box.",
+   "meaning": "The step $\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$ of a box.",
    "why": "A force has a label of its own, so that a cost table can charge it apart from $\\beta$. A loop goes through a force, so a loop is charged at each force.",
    "breaks": "\\inmode{lf}{With the label $\\beta$ a force is free at $\\kappa_L$, and $!(f = \\mathsf{force}\\,f)$ is in no relation at $\\kappa_L$.}",
-   "example": "$\\mathsf{force}\\,(!(\\mathsf{force}\\,f)) \\xrightarrow{\\mathsf{force}} \\mathsf{force}\\,(!(\\mathsf{force}\\,f))$.",
+   "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f) \\xrightarrow{\\mathsf{force}} \\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$.",
    "signature": "\\mathsf{force} \\in \\mathsf{TLabel}",
    "source": [
     {

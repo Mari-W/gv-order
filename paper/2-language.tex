@@ -17,7 +17,7 @@
 \input{figures/reduction}
 \begin{definition}[Steps \rocq{head_step} \rocq{tstep} \rocq{istep}]
 \label{def:steps}
-\Cref{fig:reduction} gives the steps of terms and of a process $\proc = (C, E)$. A frame $f$ never sits under $\lambda$ or $!$, $\val$ ranges over values and $\cst{}$ over constants. $\trecv\,\eo{}$ has a step for each value $\val$, and $\tbranch\,\eo{}$ one for each $i$. $\ech\,\eo{}$ is the channel of the end $\eo{}$, $\chans(E)$ is the set of channels of the ends in the threads of $E$, $\mathsf{subj}\,\sigma$ the set of channels of the ends $\sigma$ acts on, and $\mathsf{sentc}\,\sigma$ the set of channels of the ends in the payload $\val$ of a send $\sigma = \eo{}!\val$, empty for other labels. A link renames the ends of each thread by $\csub_{\eo{}_1,\eo{}_2}$, the continuation of the linking thread included. P-Act-Session offers an action on a channel that is not restricted to the environment. Each step has an event that records its threads (\cref{app:sem-events}).
+A process $\proc = (C, E)$ of \cref{fig:syntax} has a set $C$ of restricted channels and a finite map $E$ from thread names $t$ to terms, its threads $\proc(t) = E(t)$. \Cref{fig:reduction} gives the steps $\tm \xrightarrow{\ell} \tm'$ of terms and $\proc \xrightarrow{ev} \proc'$ of processes. A frame $f$ never sits under $\lambda$ or $!$, $\val$ ranges over values and $\cst{}$ over constants. $\trecv\,\eo{}$ has a step for each value $\val$, and $\tbranch\,\eo{}$ one for each $i$. P-Act-Choice passes the choice $b \in \{1, 2\}$ of the selecting thread to the branching thread. $\ech\,\eo{}$ is the channel of the end $\eo{}$, $\chans(E)$ is the set of channels of the ends in the threads of $E$, $\mathsf{subj}\,\sigma$ the set of channels of the ends $\sigma$ acts on, and $\mathsf{sentc}\,\sigma$ the set of channels of the ends in the payload $\val$ of a send $\sigma = \eo{}!\val$, empty for other labels. A link renames the ends of each thread by $\csub_{\eo{}_1,\eo{}_2}$, the continuation of the linking thread included. P-Act-Session offers to the environment an action on a channel outside $C$. Each step has an event that records its threads (\cref{app:sem-events}).
 \end{definition}
 \begin{definition}[Runs \rocq{maximal} \rocq{wfair}]
 \label{def:runs}
@@ -26,7 +26,7 @@ Processes step as in \cref{def:steps}.
   \item A step $\proc \xrightarrow{ev} \proc'$ has an event $ev$, which records the threads $\mathsf{parts}(ev)$ that take part and their labels (\cref{app:sem-events}).
   \item The event is internal unless a thread offers an action on a free channel to the environment. A closed step $\proc \to \proc'$ has an internal event.
   \item A run of $\proc$ is a sequence $\proc_0 \proc_1 \ldots$ with $\proc_0 = \proc$ and, at each $i$, either a closed step $\proc_i \xrightarrow{ev_i} \proc_{i+1}$ or $\proc_{i+1} = \proc_i$ with no event.
-  \item A run is maximal when $\proc_{i+1} = \proc_i$ only where $\proc_i$ has no closed step.
+  \item A run is maximal when each position $i$ without an event has no closed step from $\proc_i$.
   \item A run is weakly fair when each thread $t$ at each $i$ has some $j \geq i$ at which $t$ takes part in $ev_j$ or takes part in no closed step of $\proc_j$.
   \item A thread $t$ is pending in $\proc$ when the next step of $\proc(t)$ is a session action, a link included because a link is a session action in \cref{fig:reduction}.
 \end{itemize}
