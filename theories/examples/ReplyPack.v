@@ -7,8 +7,8 @@
 
     The lower bound ℓ is a point of the payload scope, so it names ι₀ or
     a constant and never σ′. E-Send asks ρ ≺ ℓ[ρ·0] and no ⊥ flag, and
-    E-Pack asks ℓ ≼ σ‾ at the witness and C_p ⊢ ℓ ≼ σ′‾ under the binder
-    ([ex_wf]). ℓ = ⊥ fails E-Send, no bound fails E-Pack (the package
+    E-Pack asks C_p at the witness and C_p ⊢ ℓ ≼ σ′‾ under the binder
+    ([ex_wf]), which give ℓ ≼ σ‾ at the witness. ℓ = ⊥ fails E-Send, no bound fails E-Pack (the package
     holds an end), so ℓ is a point, and only C_p can give ℓ ≼ σ′‾.
 
     The fact σ′⁺ ≺ ι₀ together with ℓ = ι₀ gives the cycle
@@ -85,7 +85,7 @@ Definition pt_pn (x : point) : nat := 2 * pt_off x + (if pt_pol x then 1 else 0)
 (** ** Why σ′⁺ ≺ ι₀ fails with ℓ = ι₀
 
     The client packs r at the witness σ, variable 0, with ρ at variable
-    1. E-Pack asks ℓ ≼ σ‾ and C_p at σ. With ℓ = ρ·0 and
+    1. E-Pack asks C_p at σ, which gives ℓ ≼ σ‾. With ℓ = ρ·0 and
     C_p = {ι₀ ≺ σ′‾, σ′⁺ ≺ ι₀} its premises derive σ⁺ ≺ σ⁺. *)
 
 Definition bad_P (g : fact) : Prop := g = FLt (pvar 1) (pvar 0)‾ ∨ g = FLt (pvar 0)⁺ (pvar 1).
@@ -107,7 +107,7 @@ Proof.
 Qed.
 
 (** For any lower bound ℓ the fact σ′⁺ ≺ ι₀ of C_p gives ℓ ≺ ρ·0,
-    because E-Pack asks ℓ ≼ σ‾ and σ‾ ≺ σ⁺ ≺ ρ·0. With E-Send, ρ ≺ ℓ ≺ ρ·0,
+    because E-Pack gives ℓ ≼ σ‾ and σ‾ ≺ σ⁺ ≺ ρ·0. With E-Send, ρ ≺ ℓ ≺ ρ·0,
     so ℓ = ρ·0 is excluded and ℓ must lie strictly between ρ and ρ·0. *)
 Lemma rp_bad_bound W Γ l :
   hold_at W Γ (BCs [(pvar 1)·0] bad_P) [pvar 0] → sle W Γ l (pvar 0)‾ → slt W Γ l ((pvar 1)·0).
@@ -268,12 +268,10 @@ Proof.
         new_fact (FLt (pvar 1) (pvar 0)).
       - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + (* pack[σ] r *)
-          eapply d_pack with (xs := pvar 0 :: []); [done| | | |].
+          eapply d_pack with (xs := pvar 0 :: []); [done| | |].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)⁺).
-          * split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
-            new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
           * split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
             new_fact (FLt (pvar 1) (pvar 0)‾).
           * eapply d_var'; [reflexivity|]. spare_tac.
@@ -428,12 +426,10 @@ Proof.
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         new_fact (FLt (pvar 1) (pvar 0)).
       - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
-        + eapply d_pack with (xs := pvar 0 :: []); [done| | | |].
+        + eapply d_pack with (xs := pvar 0 :: []); [done| | |].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0)‾ (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)).
-          * split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
-            new_fact (FLt ((pvar 1)·0)‾ (pvar 0)‾).
           * split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
             new_fact (FLt (pvar 1)‾ (pvar 0)‾).
           * eapply d_var'; [reflexivity|]. spare_tac.
@@ -551,8 +547,7 @@ Proof.
   destruct (Hen (pvar 0)‾ T' ((pvar 1)·0) HT' ltac:(split; [disj_tac|cbn; lia]) ltac:(intros H; nt H))
     as (t' & Ht' & Hzt').
   destruct (HT'T t' Ht') as (t & Ht & Ht't). specialize (HTy t Ht).
-  pose proof (proj1 sw_empty_ok) as Hwf.
-  apply (slt_sem sw_empty rp_R Hwf rp_R_models rp_σ _ _ _ rp_hsat) in Hzt', Ht't, HTy.
+  apply (slt_sem sw_empty rp_R rp_R_models rp_σ _ _ _ rp_hsat) in Hzt', Ht't, HTy.
   replace (pt_inst rp_σ (ctx_pt r1_C ((pvar 1)·0))) with (rp_c·0) in Hzt' by (vm_compute; reflexivity).
   replace (pt_inst rp_σ (ctx_pt r1_C ((pvar 1)·0)⁺)) with ((rp_c·0)⁺) in HTy by (vm_compute; reflexivity).
   destruct (w_lt_rank_lt rp_R _ _ (wranked_of_ranked _ _ _) (rp_R_rin (rp_c·0) eq_refl) Hzt') as [Hr1 H1].
@@ -575,12 +570,11 @@ Theorem rp_pack_no_room (EM : excluded_middle) C :
   slt sw_empty (hc_open 1 C (Γnew a1_L)) (pvar 0)⁺ ((pvar 1)·0)⁺ → False.
 Proof.
   intros HC H1 H2.
-  pose proof (proj1 sw_empty_ok) as Hwf.
-  pose proof (gen_new_sem_of sw_empty rp_R (Γnew a1_L) rp_σ C Hwf rp_R_models rp_hsat HC) as Hsem.
+  pose proof (gen_new_sem_of sw_empty rp_R (Γnew a1_L) rp_σ C rp_R_models rp_hsat HC) as Hsem.
   destruct (gen_new_ext EM rp_R _ (wranked_of_ranked _ _ _) Hsem) as (π & W' & Hext & Hh).
   pose proof (wmodels_mono _ _ _ Hext rp_R_models) as HW'.
   pose proof (hsat_open W' rp_σ (Γnew a1_L) 1 C [π] eq_refl (hsat_mono _ _ _ _ Hext rp_hsat) Hh) as Hs'.
-  apply (slt_sem sw_empty W' Hwf HW' _ _ _ _ Hs') in H1, H2.
+  apply (slt_sem sw_empty W' HW' _ _ _ _ Hs') in H1, H2.
   set (τ := pclose [π] 1 rp_σ) in *.
   assert (pt_inst τ (pvar 0) = π) as E0.
   { rewrite pt_inst_pvar_at. unfold τ, pclose, pup. rewrite decide_True by lia. by rewrite pt_inst_pvar_at. }
