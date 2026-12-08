@@ -32,14 +32,7 @@
    "inl",
    "inr",
    "fix",
-   "box",
-   "fun",
-   "if",
-   "then",
-   "else",
-   "end",
-   "skip",
-   "rec"
+   "end"
   ],
   "comment": [
    "(* *)",
@@ -255,8 +248,8 @@
     {
      "id": "syn-terms",
      "title": "Terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2}\n\\end{array}",
-     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $u$ fresh.",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2}\n\\end{array}",
+     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $w'$ fresh.",
      "why": "Typing has one rule per term former and one per constant, and the semantics one head step per redex. The term syntax has no point\\inmode{lf}{ and no annotation}, so one program has many typings, and the examples choose a typing for each program. The one-variable $\\mathsf{let}$ makes the examples easier to read. As notation it needs no typing rule of its own, and its typing follows from [[r-data|E-Pair, E-LetP and E-LetU]].",
      "source": [
       {
@@ -425,8 +418,8 @@
     {
      "id": "syn-moves",
      "title": "Where an end moves",
-     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.sel}{\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i} \\qquad \\sym{pt.payload}{\\mathsf{payload\\_pts}\\,x\\,n = (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
-     "caption": "An action moves an end from $x$ to $x^{+}$, and a choice moves it to a [[syn-points|field]] of $x$. The $j$-th payload end of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these three maps.",
+     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{pt.sel}{x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.payload}{x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
+     "caption": "An action moves an end from $x$ to $x^{+}$. A selection of $i$ moves it to $\\overline{x\\cdot\\kappa_i}$, and a branch that receives $i$ moves it to $x\\cdot\\kappa_i$, the two sides of one [[syn-points|field]]. The $j$-th of the $n$ payload ends of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these moves.",
      "why": "The point of an end changes as its protocol advances. One point per end therefore describes a whole protocol, and no action needs a point of its own.",
      "example": "An end at $x$ that sends twice is at $x^{++}$ afterwards.",
      "source": [
@@ -442,6 +435,17 @@
      "usedIn": [
       "r-act",
       "ty-payload"
+     ],
+     "deviations": [
+      {
+       "kind": "renamed",
+       "reason": "The Rocq writes the three moves as functions, `sel_pt x i`, `bra_pt x i` and `payload_pts x n`.",
+       "names": [
+        "sel_pt",
+        "bra_pt",
+        "payload_pts"
+       ]
+      }
      ]
     },
     {
@@ -468,7 +472,7 @@
   {
    "id": "semantics",
    "title": "Semantics",
-   "intro": "The semantics is a labelled transition system in two layers. A thread steps with a label that says what the step does. A process steps by one thread step, or by two thread steps with matching labels on the two ends of one channel. Points never appear, so the semantics is that of an untyped language. \\inmode{lf}{The section ends with the three properties the theorems establish, deadlock freedom, absence of internal divergence and lock freedom.}\\inmodeplain{df}{The section ends with deadlock freedom, the property the theorems establish.}",
+   "intro": "The semantics is a labelled transition system in two layers. A thread steps with a label that says what the step does. A process steps by one thread step, or by two thread steps with matching labels on the two ends of one channel. Points never appear, so the semantics is that of an untyped language. \\inmode{lf}{The section ends with the properties the theorems establish, deadlock freedom, absence of divergence by free steps and lock freedom. It also defines absence of internal divergence, the hypothesis of a corollary of lock freedom.}\\inmodeplain{df}{The section ends with deadlock freedom, the property the theorems establish.}",
    "blocks": [
     {
      "id": "sem-labels",
@@ -489,6 +493,16 @@
       "sem-head",
       "sem-proc",
       "ct-costs"
+     ],
+     "deviations": [
+      {
+       "kind": "notation",
+       "reason": "The Rocq indexes the two sides of a choice by booleans, `false` for the first and `true` for the second. The map writes $1$ and $2$ in the labels $o \\lhd i$ and $o \\rhd i$, as in $\\mathsf{select}_i$ and $\\mathsf{inj}_i$.",
+       "names": [
+        "SSel",
+        "SBra"
+       ]
+      }
      ]
     },
     {
@@ -526,8 +540,8 @@
     {
      "id": "sem-ctx",
      "title": "Evaluation frames (T-Act-Ctx)",
-     "formula": "\\begin{array}{c}\\sym{sem.frames}{f ::= [\\,]\\,e \\mid v\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle v, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}\\quad \\sym{sem.frameval}{\\mathsf{frame\\_val}\\,f}}{\\sym{se.frame}{f[e]} \\xrightarrow{\\ell} f[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
-     "caption": "Steps lift through one evaluation frame $f$ at a time, never under $\\lambda$ or $!$. A frame with a value $v$ on its left asks $\\mathsf{frame\\_val}\\,f$, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
+     "formula": "\\begin{array}{c}\\sym{sem.frames}{f ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{f[e]} \\xrightarrow{\\ell} f[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
+     "caption": "Steps lift through one evaluation frame $f$ at a time, never under $\\lambda$ or $!$. The frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ ask a value left of the hole, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
      "why": "Evaluation is call by value from left to right. A $\\lambda$ or a box delays its body until it is applied or forced, so a term has at most one redex and a thread at most one offered action per end.",
      "source": [
       {
@@ -547,7 +561,7 @@
      "id": "sem-proc",
      "title": "Process steps (P-Act rules)",
      "formula": "\\begin{array}{l}\n\\sym{P-Act-Beta}{E(i) \\xrightarrow{\\ell} e',\\ \\ell \\in \\{\\beta, \\mathsf{force}\\}} \\\\ \\qquad \\Rightarrow\\ (C, \\sym{se.upd}{E[i \\mapsto e']}) \\\\[4pt]\n\\sym{P-Act-New}{E(i) \\xrightarrow{\\mathsf{new}\\,c} e',\\ \\sym{sem.fresh-global}{c \\notin C \\cup \\sym{se.echans}{\\mathsf{echans}(E)}}} \\\\ \\qquad \\Rightarrow\\ (C \\cup \\{c\\}, E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Spawn}{E(i) \\xrightarrow{\\mathsf{spawn}\\,v} e',\\ j \\notin \\mathsf{dom}\\,E} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j \\mapsto v\\,\\ast]) \\\\[4pt]\n\\sym{P-Act-Msg}{E(i) \\xrightarrow{o!v} e',\\ E(j) \\xrightarrow{\\overline{o}?v} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Close}{E(i) \\xrightarrow{o\\,\\mathsf{end}} e',\\ E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f',\\ i \\neq j,\\ \\sym{end.ech}{\\mathsf{chan}}\\,o \\in C} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\{\\sym{end.ech}{\\mathsf{chan}}\\,o\\}, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Choice}{E(i) \\xrightarrow{o\\lhd b} e',\\ E(j) \\xrightarrow{\\overline{o}\\rhd b} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Link}{E(i) \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} e',\\ \\sym{end.ech}{\\mathsf{chan}}\\,o_1 \\in C} \\\\ \\qquad \\Rightarrow\\ (C\\setminus\\{\\sym{end.ech}{\\mathsf{chan}}\\,o_1\\}, \\sym{link.csub}{\\mathsf{csub}\\,o_1\\,o_2} \\circ E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Session}{E(i) \\xrightarrow{\\sigma} e',\\ \\sym{se.subj}{\\mathsf{subj}\\,\\sigma} \\cap C = \\varnothing} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\sym{sem.sentc}{\\mathsf{sentc}\\,\\sigma}, E[i\\mapsto e'])\n\\end{array}",
-     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close of a restricted channel removes the channel from $C$, and a link removes the channel of $o_1$ and renames the other threads by [[syn-csub|$\\mathsf{csub}$]]. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
+     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close of a restricted channel removes the channel from $C$, and a link removes the channel of $o_1$ and renames each thread by [[syn-csub|$\\mathsf{csub}$]], the continuation of the linking thread included. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
      "why": "A message pairs a send and a receive on the two ends of one channel. Internal steps involve one thread. Only a close and a link remove a channel whose two ends the process holds, so these two rules ask the channel to be restricted. A message or a choice on an interface channel between two threads of the process cannot occur in a typed process, because the interface holds at most one end of a channel.",
      "source": [
       {
@@ -597,7 +611,7 @@
      "id": "sem-props",
      "title": "Properties",
      "formula": "\\begin{array}{l}\n\\sym{prop.terminated}{\\mathsf{terminated}\\,(C, E) \\iff C = \\varnothing \\land \\exists t.\\ E(t) \\in \\mathsf{Val} \\land \\forall t' \\neq t.\\ E(t') = \\ast} \\\\\n\\sym{prop.df}{\\mathsf{deadlock\\_free}\\,P \\iff \\forall P'.\\ P \\sym{se.reach}{\\to^{*}} P' \\Rightarrow \\mathsf{terminated}\\,P' \\lor \\exists P''.\\ P' \\to P''}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.notau}{\\mathsf{no\\_tau\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\sym{se.acc}{\\mathsf{Acc}}\\ \\sym{prop.padmin}{\\to_{\\mathsf{admin}}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.nofree}{\\mathsf{no\\_free\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\mathsf{Acc}\\ \\to_{\\mathsf{free}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.lf}{\\begin{array}{l} \\mathsf{lock\\_free}\\,P \\iff \\forall \\sym{se.run}{(r, l) \\in \\mathsf{Run}}.\\ \\sym{se.r0}{r_0 = P} \\Rightarrow \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,l} \\Rightarrow \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,l} \\Rightarrow {} \\\\ \\qquad \\sym{prop.lfrun}{\\forall i\\,t.\\ \\sym{prop.pend}{\\mathsf{pend}(r_i, t)} \\Rightarrow \\exists j \\geq i.\\ t \\in \\sym{se.parts}{\\mathsf{parts}(l_j)}} \\end{array}}}\n\\end{array}",
-     "caption": "A process is deadlock free when each process reachable by [[sem-proc|$\\tau$ steps]] has terminated or can step. A terminated process has no restricted channel, a value in its main thread and $\\ast$ in each other thread. \\inmode{lf}{It has no internal divergence when no reachable process runs internal steps forever, and no divergence by free steps when it runs no free steps forever. \\inmode{lf}{The process is lock free when, on each weakly fair maximal [[sem-events|run]] from it, each thread $t$ that is pending at some position takes part in a later step. A thread is pending when its next step is a session action.}}",
+     "caption": "A process is deadlock free when each process reachable by [[sem-proc|$\\tau$ steps]] has terminated or can step. A terminated process has no restricted channel, a value in its main thread and $\\ast$ in each other thread. \\inmode{lf}{It has no internal divergence when no reachable process takes administrative steps forever, and no divergence by free steps when no reachable process takes free steps forever. A free step is an administrative step other than a force. The process is lock free when, on each weakly fair maximal [[sem-events|run]] from it, each thread $t$ that is pending at some position takes part in a later step. A thread is pending when its next step is a session action. Closed typed processes have no divergence by free steps. Absence of internal divergence is no consequence of typing, and the development uses it only as the hypothesis of a corollary of lock freedom.}",
      "why": "The theorems establish these properties for typed processes. Deadlock freedom allows one thread to wait forever while others step. \\inmode{lf}{Lock freedom excludes that. It quantifies over weakly fair runs, because without fairness a scheduler could withhold each step from a thread that is able to step.}",
      "source": [
       {
@@ -818,9 +832,9 @@
     {
      "id": "ty-ann",
      "title": "Annotations and tickets",
-     "formula": "\\begin{array}{c}\\sym{ann.fuel}{a, c, m, u \\in \\mathbb{N} \\cup \\{\\infty\\} \\qquad \\infty - c = \\infty}\\\\[3ex]\\begin{array}{l}\n\\sym{ty.tickets}{S_x^{a,m,\\sym{ty.bound}{u}} \\qquad a \\leq m \\qquad m \\in \\mathbb{N} \\cup \\{\\infty\\}} \\\\\n\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}\n\\end{array}\\\\[3ex]\\sym{ann.tydf}{\\mathsf{ty\\_df}:\\quad a = c = m = u = \\infty}\\end{array}",
-     "caption": "Credits $a$, costs $c$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the judgment in the deadlock-free mode with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The credit is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. The [[t-lf-counters|counters block]] says what the three numbers do.",
-     "why": "These are the numbers lock-free typing adds to types and judgments. Deadlock-free typing is the judgment in the deadlock-free mode with each annotation at $\\infty$, where each premise about annotations holds.",
+     "formula": "\\begin{array}{c}\\sym{ann.fuel}{a, c, m, u \\in \\mathbb{N} \\cup \\{\\infty\\} \\qquad \\infty - c = \\infty}\\\\[3ex]\\begin{array}{l}\n\\sym{ty.tickets}{S_x^{a,m,\\sym{ty.bound}{u}} \\qquad a \\leq m} \\\\\n\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}\n\\end{array}\\\\[3ex]\\sym{ann.tydf}{\\mathsf{ty\\_df}:\\quad a = c = m = u = \\infty}\\end{array}",
+     "caption": "Credits $a$, costs $c$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the judgment in the deadlock-free mode with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The credit is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. Credits, tickets and bounds act on the counters of [[t-lf-counters]].",
+     "why": "These are the numbers lock-free typing adds to types and judgments. At $\\infty$ each premise about annotations holds.",
      "modes": [
       "lf"
      ],
@@ -887,7 +901,7 @@
      "title": "Worlds",
      "formula": "\\begin{array}{l}\n\\sym{w.world}{W = (\\sym{w.consts}{A}, \\sym{w.facts}{\\prec_A}\\inmode{lf}{, \\sym{w.kind}{k}})} \\qquad \\sym{w.facts}{{\\prec_A} \\subseteq \\mathsf{Point}^{2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.kind}{k ::= \\mathsf{strict} \\mid \\mathsf{ranked}\\ \\varrho} \\qquad \\sym{w.rank}{\\varrho : \\mathsf{Point} \\to \\mathsf{Ord}}}\n\\end{array}",
      "caption": "A world $W$ has a finite set $A$ of [[syn-points|bases]] and a set $\\prec_A$ of facts $x \\prec y$ between points. $\\mathsf{Point}_A$ is the set of points whose base lies in $A$, and the facts of a well-formed world relate such points, as [[w-wf]] states. Typing writes a world over the bases of an interface, which are constants. The relation reads worlds over the bases of a running process, and $\\mathsf{new}$ adds fresh bases to such a world. \\inmode{lf}{A world also has a kind $k$. A strict world has no ranks. A ranked world has a rank function $\\varrho$ into the ordinals, and its order is the order of the ranks. Typing writes strict worlds.} [[w-order]] defines the order of a world, and [[w-ext]] how worlds grow.",
-     "why": "Typing and the relation read one kind of world. A typing derivation names only the bases of its interface, because existentials abstract fresh bases, so the world of a derivation speaks about constants alone. A run creates channels at fresh bases, so the world the relation reads at a process has more bases and more facts, and it extends the world of typing. \\inmode{lf}{Deadlock freedom inspects one stuck process, and a strict order on its finitely many waiting points has a minimal one. Lock freedom follows one wait through a run whose world grows. Only ranks fixed once chosen keep the union of these worlds well-founded. So the deadlock-free results and the results at $\\kappa_L$ read strict worlds, and the lock-free threads read ranked ones.}",
+     "why": "Typing and the relation read one kind of world. A typing derivation names only the bases of its interface, because existentials abstract fresh bases, so the world of a derivation speaks about constants alone. A run creates channels at fresh bases, so the world the relation reads at a process has more bases and more facts, and it extends the world of typing. \\inmode{lf}{Deadlock freedom inspects one stuck process, and a strict order on its finitely many waiting points has a minimal one. Lock freedom follows one wait through a run whose world grows. Only ranks fixed once chosen keep the union of these worlds well-founded. So the deadlock-free results and the results on divergence by free steps read strict worlds, and the lock-free results read ranked ones.}",
      "source": [
       {
        "file": "types/Worlds.v",
@@ -3722,8 +3736,8 @@
   "syn.lam": {
    "title": "$\\lambda$-abstraction",
    "meaning": "A one-argument closure $\\lambda w.\\,e$, a value for each $e$ because no frame has its hole under $\\lambda$.",
-   "why": "A plain term former and the value form of a user function.",
-   "example": "$\\lambda x.\\,\\mathsf{send}\\,x$ is $\\mathsf{send}$ as a function value.",
+   "why": "It is the value form of a user function.",
+   "example": "$\\lambda w.\\,\\mathsf{send}\\,w$ is $\\mathsf{send}$ as a function value.",
    "signature": "\\lambda w.\\,e \\in \\mathsf{Val}",
    "args": [
     {
@@ -3757,7 +3771,7 @@
    "title": "Application",
    "meaning": "Application, left to right, with $(\\lambda w.\\,e)\\,v \\xrightarrow{\\beta} e[v/w]$.",
    "why": "It is the only way to run a closure, received or built.",
-   "example": "$(\\lambda x.\\,\\mathsf{close}\\,x)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\lambda w.\\,\\mathsf{close}\\,w)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
    "signature": "e_1\\,e_2 \\in \\mathsf{Expr}",
    "args": [
     {
@@ -3833,7 +3847,7 @@
   "syn.letp": {
    "title": "Pair elimination",
    "meaning": "$\\mathsf{let}\\ \\langle w, w'\\rangle = e_1\\ \\mathsf{in}\\ e_2$ evaluates $e_1$ to $\\langle v_1, v_2\\rangle$ and steps to $e_2[v_1/w, v_2/w']$ by $\\beta$.",
-   "why": "A plain term former and the only eliminator of $\\otimes$. A $\\mathsf{recv}$ returns $\\langle v, o\\rangle$, and the continuation reads $v$ and $o$ through the pair elimination.",
+   "why": "It is the only eliminator of $\\otimes$. A $\\mathsf{recv}$ returns $\\langle v, o\\rangle$, and the continuation reads $v$ and $o$ through the pair elimination.",
    "example": "$\\mathsf{let}\\ \\langle v, c\\rangle = \\mathsf{recv}\\,c\\ \\mathsf{in}\\ e$.",
    "signature": "\\mathsf{let}\\ \\langle w, w'\\rangle = e_1\\ \\mathsf{in}\\ e_2 \\in \\mathsf{Expr}",
    "args": [
@@ -3870,7 +3884,7 @@
   },
   "syn.let": {
    "title": "Derived let",
-   "meaning": "$\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 := \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2$ with $u$ fresh.",
+   "meaning": "$\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 := \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2$ with $w'$ fresh.",
    "why": "The abbreviation binds one variable without a $\\lambda$, so its body keeps the ends of the context and the typing needs no lower point $l$ for these ends. It uses only $\\otimes$ and $\\ast$.",
    "breaks": "Written as $(\\lambda w.\\,e_2)\\,e_1$, the abstraction captures the ends of the context and names one lower point for the whole context ([[r-fun|E-Abs]]). Right after $\\mathsf{let}\\ \\langle a, a'\\rangle = \\mathsf{new}$ the two ends are at a fresh point and its dual, which have no common lower bound, so the abstraction needs $l = \\bot$, and then E-App forbids the argument $e_1$ to wait. The derived $\\mathsf{let}$ keeps the ends in the context and needs no lower point.",
    "example": "$\\mathsf{let}\\ p = \\mathsf{force}\\,mk\\,\\ast\\ \\mathsf{in}\\ e$ keeps the ends of the context in $e$.",
@@ -3881,7 +3895,7 @@
      "meaning": "The bound variable, standing for the value of $e_1$."
     },
     {
-     "name": "u",
+     "name": "w'",
      "meaning": "A variable not free in $e_2$, bound to the unit component."
     },
     {
@@ -3909,7 +3923,7 @@
    "title": "Injection",
    "meaning": "$\\mathsf{inj}_i\\,e$ for $i \\in \\{1, 2\\}$, a value when $e$ is a value.",
    "why": "$\\mathsf{branch}\\,o$ returns $\\mathsf{inj}_i\\,o$, and $i$ records which choice arrived.",
-   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd \\mathsf{true}} \\mathsf{inj}_2\\,o$.",
+   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
    "signature": "\\mathsf{inj}_i\\,e \\in \\mathsf{Expr}",
    "args": [
     {
@@ -3932,8 +3946,8 @@
   },
   "syn.case": {
    "title": "Case",
-   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v]$ by $\\beta$.",
-   "why": "A plain term former and the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
+   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v/w]$ by $\\beta$.",
+   "why": "It is the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(w.\\,\\mathsf{close}\\,w)\\,(w.\\,\\mathsf{close}\\,w)$.",
    "signature": "\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) \\in \\mathsf{Expr}",
    "args": [
@@ -3972,7 +3986,7 @@
    "title": "Box $!(f = e)$",
    "meaning": "A recursive thunk value whose body binds the box as $f$, $\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$.",
    "why": "One former gives recursion and replication. A box holds no end ([[v-rel|V-Box]]), so copying a box duplicates no end.",
-   "example": "$!(f = \\lambda x.\\,\\mathsf{let}\\ \\langle v, x'\\rangle = \\mathsf{recv}\\,x\\ \\mathsf{in}\\ \\mathsf{force}\\,f\\,x')$ is a server loop.",
+   "example": "$!(f = \\lambda w.\\,\\mathsf{let}\\ \\langle w', w''\\rangle = \\mathsf{recv}\\,w\\ \\mathsf{in}\\ \\mathsf{force}\\,f\\,w'')$ is a server loop.",
    "signature": "!(f = e) \\in \\mathsf{Val}",
    "args": [
     {
@@ -4039,7 +4053,7 @@
   "syn.op": {
    "title": "Constant application $k\\,e$",
    "meaning": "The term $k\\,e$ applies the constant $k$ to its argument $e$. It evaluates $e$ to a value $v$ and then takes the head step of $k$ on $v$. A constant never occurs without its argument, so $k\\,e$ is never a value.",
-   "why": "The constants are the operations on channels, boxes and threads, and one term former covers each constant. Each constant has its own typing rule. A constant passed as a function is written as its eta-expansion $\\lambda x.\\,k\\,x$.",
+   "why": "The constants are the operations on channels, boxes and threads, and one term former covers each constant. Each constant has its own typing rule. A constant passed as a function is written as its eta-expansion $\\lambda w.\\,k\\,w$.",
    "example": "$\\mathsf{send}\\,\\langle \\ast, o\\rangle$ applies $\\mathsf{send}$ to a pair.",
    "signature": "k\\,e \\in \\mathsf{Expr}",
    "args": [
@@ -4143,8 +4157,8 @@
      "meaning": "The point of the end acted on, also the upper point of the call."
     },
     {
-     "name": "S, S'",
-     "meaning": "The session type of the end before the action and its continuation."
+     "name": "S",
+     "meaning": "The session type of the end, which unfolds to $\\mathsf{Close}$."
     }
    ],
    "source": [
@@ -4188,7 +4202,7 @@
   "prim.branch": {
    "title": "$\\mathsf{branch}$",
    "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
-   "why": "A plain constant that receives the choice of $\\mathsf{select}_i$ on the dual end. The injection $\\mathsf{inj}_i$ passes the chosen $i$ to the program.",
+   "why": "It receives the choice of $\\mathsf{select}_i$ on the dual end. The injection $\\mathsf{inj}_i$ passes the chosen $i$ to the program.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(a.\\,e_1)\\,(a.\\,e_2)$.",
    "signature": "\\mathsf{branch} : S_x \\multimap^{x} {S_1}_{x\\cdot\\kappa_1} \\oplus {S_2}_{x\\cdot\\kappa_2}",
    "args": [
@@ -4293,7 +4307,7 @@
    "title": "Values",
    "meaning": "$v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_i\\,v$.",
    "why": "The results of evaluation. A thread that is a value has finished.",
-   "example": "$\\langle \\ast, c^{+}\\rangle$ and $\\lambda x.\\,\\mathsf{close}\\,x$ are values, $\\mathsf{close}\\,c^{+}$ is not.",
+   "example": "$\\langle \\ast, c^{+}\\rangle$ and $\\lambda w.\\,\\mathsf{close}\\,w$ are values, $\\mathsf{close}\\,c^{+}$ is not.",
    "signature": "v \\in \\mathsf{Val} \\subseteq \\mathsf{Expr}",
    "args": [
     {
@@ -4639,7 +4653,8 @@
      "file": "types/Points.v",
      "names": [
       "pt_dual_dual",
-      "pt_field_dual"
+      "pt_field_dual",
+      "pt_dual_shift"
      ]
     }
    ]
@@ -4676,10 +4691,10 @@
   },
   "pt.sel": {
    "title": "Select continuation",
-   "meaning": "$\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}$, the point of the end after $\\mathsf{select}_i$ at $x$.",
+   "meaning": "An end at $x$ continues at $\\overline{x\\cdot\\kappa_i}$ after $\\mathsf{select}_i$.",
    "why": "Selecting end and branching end continue at the two sides $\\overline{x\\cdot\\kappa_i}$ and $x\\cdot\\kappa_i$ of one field.",
-   "example": "$\\mathsf{select}_{\\mathsf{false}}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
-   "signature": "\\mathsf{sel\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{B} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "example": "$\\mathsf{select}_{1}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
+   "signature": "x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}",
    "args": [
     {
      "name": "x",
@@ -4697,18 +4712,27 @@
       "sel_pt"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes this point as the function `sel_pt x i`.",
+     "names": [
+      "sel_pt"
+     ]
+    }
    ]
   },
   "pt.bra": {
    "title": "Branch continuation",
-   "meaning": "$\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i$, the point of the end after $\\mathsf{branch}$ at $\\overline{x}$ receives $i$.",
-   "why": "It is $\\overline{\\mathsf{sel\\_pt}\\,x\\,i}$, the dual point of the selecting side.",
-   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $x\\cdot\\kappa_i$.",
-   "signature": "\\mathsf{bra\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{B} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "meaning": "An end at $x$ continues at $x\\cdot\\kappa_i$ after $\\mathsf{branch}$ receives $i$.",
+   "why": "The selecting end is at $\\overline{x}$ and continues at $\\overline{\\overline{x}\\cdot\\kappa_i} = \\overline{x\\cdot\\kappa_i}$, the dual point.",
+   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $\\overline{x}\\cdot\\kappa_i = x\\cdot\\kappa_i$.",
+   "signature": "x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i",
    "args": [
     {
      "name": "x",
-     "meaning": "The point of the selecting end, the branching end is at $\\overline{x}$."
+     "meaning": "The point of the branching end before the step."
     },
     {
      "name": "i",
@@ -4722,6 +4746,15 @@
       "bra_pt"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes this point as the function `bra_pt x i`.",
+     "names": [
+      "bra_pt"
+     ]
+    }
    ]
   },
   "pt.payload": {
@@ -4729,7 +4762,7 @@
    "meaning": "The $j$-th end of a message sent at $x$ is at $x\\cdot j$.",
    "why": "$\\overline{x}\\cdot j = x\\cdot j$, so sender at $x$ and receiver at $\\overline{x}$ compute the same points for the delivered ends.",
    "example": "A message on $o$ at $y$ delivers its end at $y\\cdot 0$.",
-   "signature": "\\mathsf{payload\\_pts} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}^{*}",
+   "signature": "x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))",
    "args": [
     {
      "name": "x",
@@ -4747,6 +4780,15 @@
       "payload_pts"
      ]
     }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The Rocq writes these points as the function `payload_pts x n`.",
+     "names": [
+      "payload_pts"
+     ]
+    }
    ]
   },
   "lbl.field": {
@@ -4754,7 +4796,7 @@
    "meaning": "$\\kappa \\in \\mathbb{N}$ selects the field $x\\cdot\\kappa$ of a point $x$.",
    "why": "Payloads, choices and the position of a new channel use fields. $x\\cdot\\kappa = x\\cdot\\kappa'$ iff $\\kappa = \\kappa'$.",
    "breaks": "Two channels created at one field $x\\cdot\\kappa$ are at the same points $x\\cdot\\kappa$ and $\\overline{x\\cdot\\kappa}$, so no fact orders one before the other ([[ex-point-reuse]]).",
-   "example": "$\\mathsf{bra\\_pt}\\,x\\,\\mathsf{true} = x\\cdot 1$.",
+   "example": "$\\mathsf{branch}$ at $x$ that receives $2$ continues at $x\\cdot 1$.",
    "signature": "\\kappa \\in \\mathbb{N}",
    "args": [
     {
@@ -4813,7 +4855,7 @@
     },
     {
      "name": "i",
-     "meaning": "A choice, $i \\in \\{\\mathsf{false}, \\mathsf{true}\\}$."
+     "meaning": "A choice, $i \\in \\{1, 2\\}$."
     }
    ],
    "source": [
@@ -4826,19 +4868,19 @@
    ]
   },
   "se.subst": {
-   "title": "Substitution $e[v]$",
+   "title": "Substitution $e[v/w]$",
    "meaning": "$e[v/w]$ is $e$ with the value $v$ for the variable $w$.",
    "why": "Application, the two lets, case and force step by substitution.",
-   "example": "$(\\mathsf{close}\\,x)[c^{+}] = \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\mathsf{close}\\,w)[c^{+}/w] = \\mathsf{close}\\,c^{+}$.",
    "signature": "\\cdot[\\cdot] : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Expr}{\\mathsf{Expr}}",
    "args": [
     {
      "name": "e",
-     "meaning": "The body, with a free index $0$."
+     "meaning": "The body, in which $w$ may occur free."
     },
     {
      "name": "v",
-     "meaning": "The value substituted for index $0$."
+     "meaning": "The value substituted for $w$."
     }
    ],
    "source": [
@@ -4854,12 +4896,12 @@
    "title": "Frame filling $f[e]$",
    "meaning": "An evaluation frame $f$ is a term with one hole in evaluation position, and $f[e]$ fills the hole with $e$.",
    "why": "The frames fix where the next step of a term happens.",
-   "example": "For $f = \\mathsf{let}\\ \\ast = \\square\\ \\mathsf{in}\\ e_2$, $f[\\mathsf{close}\\,c^{+}] = \\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e_2$.",
+   "example": "For $f = \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e_2$, $f[\\mathsf{close}\\,c^{+}] = \\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e_2$.",
    "signature": "\\cdot[\\cdot] : \\sym{type.Frame}{\\mathsf{Frame}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.Expr}{\\mathsf{Expr}}",
    "args": [
     {
      "name": "f",
-     "meaning": "An evaluation frame, a term with one hole $\\square$ in evaluation position."
+     "meaning": "An evaluation frame, a term with one hole $[\\,]$ in evaluation position."
     },
     {
      "name": "e",
@@ -4879,7 +4921,6 @@
   "se.upd": {
    "title": "Map update $E[i \\mapsto e]$",
    "meaning": "$E[i \\mapsto e]$ maps $i$ to $e$ and each $j \\neq i$ to $E(j)$.",
-   "why": "A plain definition.",
    "example": "$\\{0 \\mapsto e\\}[0 \\mapsto e'] = \\{0 \\mapsto e'\\}$.",
    "signature": "\\cdot[\\cdot \\mapsto \\cdot] : (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}}) \\to \\mathbb{N} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}})",
    "args": [
@@ -5119,7 +5160,7 @@
   "lbl.spawn": {
    "title": "Label $\\mathsf{spawn}\\,v$",
    "meaning": "It contains the thunk $v$ that starts the child thread $v\\,\\ast$.",
-   "why": "The relation splits the environment of the parent as $\\Theta = \\Theta_c \\uplus \\Theta_r$ with $v$ in the thunk relation at $\\Theta_c$. The value relation gives a thunk exactly the ends in it ([[v-rel]]), so the split is determined by $v$.",
+   "why": "The ends of the parent split into the ends in $v$, which go to the child, and the rest. The value relation gives a thunk exactly the ends in it ([[v-rel]]), so $v$ determines the split.",
    "example": "$\\mathsf{spawn}\\,(\\lambda u.\\,\\mathsf{close}\\,d')$ transfers $d'$ to the child.",
    "signature": "\\mathsf{spawn}\\,v \\in \\mathsf{TLabel}",
    "args": [
@@ -5190,7 +5231,7 @@
   "lbl.close": {
    "title": "Close label $o\\,\\mathsf{end}$",
    "meaning": "An offer to close $o$.",
-   "why": "Its obligation removes $o$ from the environment $\\Theta$, so after a close $o \\notin \\mathrm{dom}\\,\\Theta$.",
+   "why": "After a close the thread holds $o$ no more, and the [[e-obl|obligation]] of the step drops $o$ from the ends the relation assigns to the thread.",
    "example": "$\\mathsf{close}\\,c^{+} \\xrightarrow{c^{+}\\,\\mathsf{end}} \\ast$.",
    "signature": "o\\,\\mathsf{end} \\in \\mathsf{SLabel}",
    "args": [
@@ -5211,8 +5252,8 @@
   "lbl.sel": {
    "title": "Select label $o \\lhd i$",
    "meaning": "An offer to select branch $i$ on $o$.",
-   "why": "Its obligation moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o \\xrightarrow{o \\lhd \\mathsf{true}} o$.",
+   "why": "The [[e-obl|obligation]] of the step moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
+   "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "o \\lhd i \\in \\mathsf{SLabel}",
    "args": [
     {
@@ -5236,8 +5277,8 @@
   "lbl.bra": {
    "title": "Branch label $o \\rhd i$",
    "meaning": "An offer to receive the choice $i$ on $o$, for both $i$.",
-   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the obligation moves $o$ to $x\\cdot\\kappa_i$.",
-   "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd \\mathsf{false}$ and $o \\rhd \\mathsf{true}$.",
+   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the [[e-obl|obligation]] of the step moves $o$ from $x$ to $x\\cdot\\kappa_i$.",
+   "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd 1$ and $o \\rhd 2$.",
    "signature": "o \\rhd i \\in \\mathsf{SLabel}",
    "args": [
     {
@@ -5283,7 +5324,7 @@
    "title": "T-Act-App",
    "meaning": "$(\\lambda w.\\,e)\\,v \\xrightarrow{\\beta} e[v/w]$.",
    "why": "Call by value. The argument is a value before the body runs.",
-   "example": "$(\\lambda x.\\,\\mathsf{close}\\,x)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
+   "example": "$(\\lambda w.\\,\\mathsf{close}\\,w)\\,c^{+} \\xrightarrow{\\beta} \\mathsf{close}\\,c^{+}$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5362,7 +5403,7 @@
   },
   "T-Act-Force": {
    "title": "T-Act-Force",
-   "meaning": "$\\mathsf{force}\\,(!e) \\xrightarrow{\\mathsf{force}} e[!e]$, so the body runs with the box for its own variable.",
+   "meaning": "$\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$, so the body runs with the box for its own variable $f$.",
    "why": "It is the only rule that unrolls a definition, so recursion and replication go through force steps.",
    "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$ steps to itself by force steps forever.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
@@ -5451,7 +5492,7 @@
   "T-Act-Recv": {
    "title": "T-Act-Recv",
    "meaning": "$\\mathsf{recv}\\,o \\xrightarrow{o?v} \\langle v, o\\rangle$ for each value $v$.",
-   "why": "The step of a single thread does not depend on what the other thread sends, so it has a step for each $v$. The receive obligation quantifies only over $v$ in the value relation at the payload type.",
+   "why": "The step of a single thread does not depend on what the other thread sends, so it has a step for each $v$. The [[e-obl|obligation]] of a receive quantifies only over the $v$ in the value relation at the payload type.",
    "example": "$\\mathsf{recv}\\,b \\xrightarrow{b?\\ast} \\langle \\ast, b\\rangle$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
@@ -5498,7 +5539,7 @@
    "title": "T-Act-Select",
    "meaning": "$\\mathsf{select}_i\\,o \\xrightarrow{o \\lhd i} o$, returning the same end name.",
    "why": "The end keeps its name $o$, so no step reads a point.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o \\xrightarrow{o \\lhd \\mathsf{true}} o$.",
+   "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5523,7 +5564,7 @@
    "title": "T-Act-Branch",
    "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
    "why": "Either choice may arrive, so the thread has one step for each $i$.",
-   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd \\mathsf{true}} \\mathsf{inj}_2\\,o$.",
+   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5567,10 +5608,10 @@
   },
   "T-Act-Ctx": {
    "title": "T-Act-Ctx",
-   "meaning": "If $e \\xrightarrow{\\ell} e'$ and $\\mathsf{frame\\_val}\\,f$, then $f[e] \\xrightarrow{\\ell} f[e']$.",
+   "meaning": "If $e \\xrightarrow{\\ell} e'$, then $f[e] \\xrightarrow{\\ell} f[e']$ for each frame $f$.",
    "why": "No frame has its hole under $\\lambda$ or $!$, so the bodies of closures and boxes take no step before they are called.",
    "example": "$\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e$ steps when $\\mathsf{close}\\,c^{+}$ does.",
-   "signature": "\\dfrac{e \\xrightarrow{\\ell} e' \\quad \\mathsf{frame\\_val}\\,f}{f[e] \\xrightarrow{\\ell} f[e']}",
+   "signature": "\\dfrac{e \\xrightarrow{\\ell} e'}{f[e] \\xrightarrow{\\ell} f[e']}",
    "args": [
     {
      "name": "e, e'",
@@ -5595,20 +5636,29 @@
    ]
   },
   "sem.frameval": {
-   "title": "$\\mathsf{frame\\_val}$",
-   "meaning": "$\\mathsf{frame\\_val}\\,f$ holds when each subterm of $f$ left of the hole is a value.",
+   "title": "Value left of the hole",
+   "meaning": "In the frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ the subterm left of the hole is a value $v$.",
    "why": "It fixes left-to-right evaluation, so each term has at most one redex position.",
-   "example": "$\\mathsf{frame\\_val}(v_1\\,\\square)$ requires $v_1$ to be a value.",
-   "signature": "\\mathsf{frame\\_val} : \\sym{type.Frame}{\\mathsf{Frame}} \\to \\mathsf{Prop}",
+   "example": "$v_1\\,[\\,]$ is a frame only for a value $v_1$, so $(\\mathsf{close}\\,c^{+})\\,e$ steps in its function first.",
+   "signature": "v \\in \\mathsf{Val}",
    "args": [
     {
-     "name": "f",
-     "meaning": "A frame, $\\mathsf{frame\\_val}\\,f$ iff each subterm of $f$ left of the hole is a value."
+     "name": "v",
+     "meaning": "The subterm left of the hole."
     }
    ],
    "source": [
     {
      "file": "lang/Semantics.v",
+     "names": [
+      "frame_val"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "simplified",
+     "reason": "The Rocq frames `FAppR` and `FPairR` hold a term, and T-Act-Ctx asks `frame_val f`, which says that this term is a value. The map writes a value $v$ in the grammar of frames and drops the premise.",
      "names": [
       "frame_val"
      ]
@@ -5834,7 +5884,7 @@
    "title": "P-Act-Choice",
    "meaning": "If $E(i) \\xrightarrow{o \\lhd b} e'$ and $E(j) \\xrightarrow{\\overline{o} \\rhd b} f'$ with the same $b$, then the process steps to $(C, E[i \\mapsto e'][j \\mapsto f'])$.",
    "why": "Requiring the same $b$ passes the choice of thread $i$ to thread $j$.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o$ meets $\\mathsf{branch}\\,\\overline{o}$, which steps to $\\mathsf{inj}_2\\,\\overline{o}$.",
+   "example": "$\\mathsf{select}_{2}\\,o$ meets $\\mathsf{branch}\\,\\overline{o}$, which steps to $\\mathsf{inj}_2\\,\\overline{o}$.",
    "signature": "(C, E) \\xrightarrow{ev} (C', E') \\subseteq \\mathsf{Proc} \\times \\mathsf{Event} \\times \\mathsf{Proc}",
    "args": [
     {
@@ -5855,7 +5905,7 @@
     },
     {
      "name": "b",
-     "meaning": "The choice, the same in both labels."
+     "meaning": "The choice, $b \\in \\{1, 2\\}$, the same in both labels."
     },
     {
      "name": "e'",
@@ -6031,7 +6081,7 @@
   },
   "ev.admin": {
    "title": "Administrative events",
-   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,k$, the steps by $\\beta$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in $\\kappa_L$.}",
+   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,k$, the steps by $\\beta$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in the lock-free [[ct-costs|cost table]].}",
    "why": "They act on no protocol. \\inmode{lf}{Absence of internal divergence states that each chain of them is finite.}",
    "example": "An unbounded chain of spawns takes only administrative steps.",
    "signature": "\\mathsf{admin} \\subseteq \\mathsf{Event}",
@@ -6131,7 +6181,7 @@
   "prop.notau": {
    "title": "$\\mathsf{no\\_tau\\_divergence}$",
    "meaning": "For each $P'$ with $P \\to^{*} P'$, $\\mathsf{Acc}\\ {\\to_{\\mathsf{admin}}}\\ P'$, so no infinite chain of administrative steps starts at $P'$.",
-   "why": "A thread that loops on internal steps never takes a session action, so no thread waiting on it is served. Typing admits such loops when they hold no end ([[ex-guard-neg]]). Lock freedom is therefore stated for pending threads, and the adequacy proof assumes that the thread holding an awaited end does not diverge by free steps.",
+   "why": "A thread that loops on administrative steps never takes a session action, so no thread waiting on it is served. Typing admits such loops when they hold no end ([[ex-guard-neg]]), so no theorem establishes this property, and lock freedom speaks only of pending threads. Under this property the development proves that each thread of a closed process in the lock-free relation eventually stops or takes a session action ([[th-adeq]]).",
    "breaks": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$ takes force steps forever.",
    "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$ violates the property.",
    "signature": "\\mathsf{no\\_tau\\_divergence} : \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
@@ -6327,7 +6377,7 @@
   },
   "ty.unit": {
    "title": "Unit type $\\ast$",
-   "meaning": "The type of $\\ast$, with $V\\llbracket\\Theta \\vdash \\ast\\rrbracket = \\{\\ast\\}$ at $\\Theta = \\varnothing$ and empty otherwise.",
+   "meaning": "The type of $\\ast$, a value that holds no end ([[v-rel|V-Unit]]).",
    "why": "$\\mathsf{close}$, $\\mathsf{link}$ and $\\mathsf{spawn}$ return $\\ast$, and a spawned thread returns $\\ast$.",
    "example": "$\\mathsf{close}\\,o : \\ast$.",
    "signature": "\\ast \\in \\mathsf{Ty}",
@@ -6428,12 +6478,12 @@
    "meaning": "The body of the closure waits only at points at or below $u$. A caller must therefore have its remaining actions above $u$, the premise $u \\prec F$ of [[r-fun|E-App]].",
    "why": "The type of a closure does not show its body. The condition $u \\prec F$ places the later actions of the caller above the points where the body may block.",
    "breaks": "Without $u$, a closure that blocks at $x$ with $y \\prec x$ for some later action $y$ of the caller could be called first, and the thread waits on its own later action.",
-   "example": "A function that blocks on an end at $\\kappa$ has $u = \\kappa$.",
+   "example": "A function that blocks on an end at $x$ has $u = x$.",
    "signature": "u \\in \\mathsf{Point} \\cup \\{\\bot, \\top\\}",
    "args": [
     {
      "name": "u",
-     "meaning": "A point, $\\bot$ or $\\top$. The body is in $E$ under each future $F$ that $u$ lies below."
+     "meaning": "A point, $\\bot$ or $\\top$, below the remaining actions of each caller."
     }
    ],
    "source": [
@@ -6517,9 +6567,9 @@
   },
   "ty.prod": {
    "title": "Product",
-   "meaning": "$T \\otimes U$. Its value relation splits $\\Theta = \\Theta_1 \\uplus \\Theta_2$ between the components.",
+   "meaning": "$T \\otimes U$. A pair holds the ends of its two components, and the [[v-rel|value relation]] splits them between the components.",
    "why": "$\\mathsf{send}$ takes a pair and $\\mathsf{recv}$ returns one.",
-   "example": "$S_{\\iota} \\otimes {S'}_{\\kappa}$ for two ends of a client.",
+   "example": "$S_{\\iota_1} \\otimes {S'}_{\\iota_2}$ for two ends of a client.",
    "signature": "T \\otimes U \\in \\mathsf{Ty}",
    "args": [
     {
@@ -6674,7 +6724,7 @@
    "meaning": "A set of facts $x \\prec y$ over $\\bar\\iota$ and outer points, which may be infinite.",
    "why": "A loop orders the points of its rounds at once, and an infinite $C$ states the facts of each round.",
    "breaks": "Without $C$ a box cannot type a loop that waits on one end while it holds another across rounds.",
-   "example": "$C$ states $\\iota \\prec \\overline{\\kappa}$ for the points of each round of a client loop.",
+   "example": "$C$ states $\\iota_1 \\prec \\overline{\\iota_2}$ for the points of each round of a client loop.",
    "signature": "C \\subseteq \\{x \\prec y \\mid x, y \\in \\mathsf{Point}\\}",
    "args": [
     {
@@ -6803,7 +6853,7 @@
    "title": "Receive",
    "meaning": "$?(\\bar\\iota.\\ T)$ receives a value of $T[x\\cdot 0, \\ldots, x\\cdot(n{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{n-1}$ when the end is at $x$.",
    "why": "The binder $\\bar\\iota$ is no existential, because the points of the payload are determined, the fields of $x$. It lets a message have ends whose points the receiver learns as fields of $x$.",
-   "example": "$\\mu \\alpha.\\,?(\\kappa.\\ \\alpha_{\\kappa}).\\mathsf{Close}$ receives an end of the same protocol at a field.",
+   "example": "$\\mu \\alpha.\\,?(\\iota.\\ \\alpha_{\\iota}).\\mathsf{Close}$ receives an end of the same protocol at a field.",
    "signature": "?(\\bar\\iota.\\ T) \\in \\mathsf{STy}",
    "args": [
     {
@@ -6827,7 +6877,7 @@
   "sty.send": {
    "title": "Send",
    "meaning": "$!(\\bar\\iota.\\ T)$ sends a value of $T[x\\cdot 0, \\ldots, x\\cdot(n{-}1)]$ for $\\bar\\iota = \\iota_0, \\ldots, \\iota_{n-1}$. \\inmode{lf}{The ends of $T$ have their credits, and the sender lowers the credits of the payload by one.}",
-   "why": "A plain protocol action, $\\mathsf{dual}$ of receive.",
+   "why": "It is the dual of receive.",
    "example": "$!\\ast.\\mathsf{Close}$.",
    "signature": "!(\\bar\\iota.\\ T) \\in \\mathsf{STy}",
    "args": [
@@ -6858,7 +6908,7 @@
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for $i = \\mathsf{false}$ and $i = \\mathsf{true}$."
+     "meaning": "The continuations for $i = 1$ and $i = 2$."
     }
    ],
    "source": [
@@ -6873,13 +6923,13 @@
   "sty.with": {
    "title": "External choice",
    "meaning": "$\\&(S', S'')$, where the branching side receives $i$ and continues with $S'$ or $S''$.",
-   "why": "A plain protocol action, $\\mathsf{dual}$ of internal choice.",
+   "why": "It is the dual of internal choice.",
    "example": "$\\&(\\mathsf{Close}, ?\\ast.\\mathsf{Close})$.",
    "signature": "\\&(S', S'') \\in \\mathsf{STy}",
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for the received $i = \\mathsf{false}$ and $i = \\mathsf{true}$."
+     "meaning": "The continuations for the received $i = 1$ and $i = 2$."
     }
    ],
    "source": [
@@ -6999,7 +7049,7 @@
    "meaning": "$\\mathsf{contr}\\,S$ holds when the variable of each recursion $\\mu \\alpha.S'$ inside $S$, also inside payloads, is reached only through an action, a choice or $\\mathsf{Close}$. A session variable does not guard, because an instance may set it to $\\mathsf{Skip}$.",
    "why": "On a contractive type $\\mathsf{unfold}$ finds the first action within a number of unrollings bounded by the size of the type. Substituting contractive types for session variables keeps $\\approx$. The rules ask it where a session type enters a derivation, so a box body typed at one instance is typed at each instance.",
    "breaks": "Without it $\\alpha.\\mu \\alpha'.\\alpha' \\approx (\\alpha.\\mathsf{Skip}).\\mu \\alpha'.\\alpha'$, and their instances at $\\alpha = ?\\ast.(\\mathsf{Skip}.\\mathsf{Skip})$ are not equivalent, so a derivation at one instance gives none at the other.",
-   "example": "$\\mu \\alpha.\\,!\\ast.\\alpha$ and $\\mu \\alpha.\\,?(\\kappa.\\ \\alpha_{\\kappa}).\\mathsf{Close}$ are contractive, $\\mu \\alpha'.\\alpha'$ and $\\mu \\alpha'.\\,\\alpha.\\alpha'$ are not.",
+   "example": "$\\mu \\alpha.\\,!\\ast.\\alpha$ and $\\mu \\alpha.\\,?(\\iota.\\ \\alpha_{\\iota}).\\mathsf{Close}$ are contractive, $\\mu \\alpha'.\\alpha'$ and $\\mu \\alpha'.\\,\\alpha.\\alpha'$ are not.",
    "signature": "\\mathsf{contr} \\subseteq \\mathsf{STy}",
    "args": [
     {
@@ -7106,7 +7156,7 @@
   "ty2.stydf": {
    "title": "$\\mathsf{sty\\_df}$",
    "meaning": "$\\mathsf{sty\\_df}(S)$ sets each annotation of $S$ to $\\infty$.",
-   "why": "\\inmode{lf}{The relations at $\\kappa_{DF}$ and at $\\kappa_L$ read no credit, so two protocols that differ only in annotations are equal for them.}",
+   "why": "\\inmode{lf}{The relation reads no annotation at either [[ct-costs|cost table]], so two protocols that differ only in annotations are equal for it.}",
    "example": "$\\mathsf{sty\\_df}(!(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{2,2,4}).\\mathsf{Close}) = !(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{\\infty,\\infty,\\infty}).\\mathsf{Close}$.",
    "signature": "\\mathsf{sty\\_df} : \\sym{type.STy}{\\mathsf{STy}} \\to \\sym{type.STy}{\\mathsf{STy}}",
    "args": [
@@ -7127,7 +7177,7 @@
   "sty.seqv": {
    "title": "Protocol equivalence $\\approx$",
    "meaning": "$S \\approx S'$ when $\\mathsf{unfold}(S)$ and $\\mathsf{unfold}(S')$ have the same first action and equivalent continuations. \\inmode{lf}{With annotations, $S \\approx S' \\iff \\mathsf{sty\\_df}(S) \\simeq \\mathsf{sty\\_df}(S')$, the equivalence after erasing them.}",
-   "why": "One protocol has many spellings, unrolled or not, and the rules and the relation compare protocols up to $\\approx$. \\inmode{lf}{The relations at $\\kappa_{DF}$ and at $\\kappa_L$ ignore credits, tickets and bounds.}",
+   "why": "One protocol has many spellings, unrolled or not, and the rules and the relation compare protocols up to $\\approx$. \\inmode{lf}{The relation ignores credits, tickets and bounds at each [[ct-costs|cost table]].}",
    "example": "$\\mu \\alpha.\\,!\\ast.\\alpha \\approx\\ !\\ast.\\mu \\alpha.\\,!\\ast.\\alpha$\\inmode{lf}{, and $!(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{2,2,4}).\\mathsf{Close} \\approx !(\\iota_0.\\,\\mathsf{Close}_{\\iota_0}^{\\infty,\\infty,\\infty}).\\mathsf{Close}$}.",
    "signature": "\\cdot \\approx \\cdot \\subseteq \\mathsf{STy} \\times \\mathsf{STy}",
    "args": [
@@ -7241,7 +7291,7 @@
    "title": "$T[x\\cdot\\bar\\iota]$",
    "meaning": "$T[x\\cdot\\bar\\iota] = T[x\\cdot 0, \\ldots, x\\cdot(n{-}1) / \\iota_0, \\ldots, \\iota_{n-1}]$ for the $n$ binders $\\bar\\iota$ of the payload.",
    "why": "$\\overline{x}\\cdot j = x\\cdot j$, so sender at $x$ and receiver at $\\overline{x}$ compute the same payload type.",
-   "example": "A payload $\\alpha_{\\iota_0}$ sent at $Y$ has type $\\alpha_{Y\\cdot 0}$.",
+   "example": "A payload $\\alpha_{\\iota_0}$ sent at $y$ has type $\\alpha_{y\\cdot 0}$.",
    "signature": "T[x\\cdot\\bar\\iota] : \\sym{type.Ty}{\\mathsf{Ty}}",
    "args": [
     {
@@ -7441,7 +7491,7 @@
   "ty.unlimited": {
    "title": "$\\mathsf{unlimited}$",
    "meaning": "$\\mathsf{unlimited}\\,T$ iff $T$ is a box type, so its variables admit weakening and contraction.",
-   "why": "$V$ at a box type asks $\\Theta = \\varnothing$, so copying or dropping the value duplicates or loses no end.",
+   "why": "A box holds no end ([[v-rel|V-Box]]), so copying or dropping the value duplicates or loses no end.",
    "example": "The variable of a box is unlimited.",
    "signature": "\\mathsf{unlimited} : \\sym{type.Ty}{\\mathsf{Ty}} \\to \\mathsf{Prop}",
    "args": [
@@ -7461,7 +7511,7 @@
   },
   "ty.tfree": {
    "title": "$\\mathsf{tfree}$",
-   "meaning": "$\\mathsf{tfree}\\,T$ iff $T$ is built from $\\ast$, boxes, $\\otimes$ and $\\oplus$. A value of such a type holds no end, because $V$ at a box asks $\\Theta = \\varnothing$.",
+   "meaning": "$\\mathsf{tfree}\\,T$ iff $T$ is built from $\\ast$, boxes, $\\otimes$ and $\\oplus$. A value of such a type holds no end, because a box holds none ([[v-rel|V-Box]]).",
    "why": "\\inmode{lf}{A cost and capture leave an entry at a $\\mathsf{tfree}$ type unchanged. }P-Term asks it of the result, so no thread waits on an end in the result of a process.",
    "breaks": "A main thread that returns an end holds the end forever, and the thread holding the dual end waits forever.",
    "example": "$\\mathsf{tfree}(\\ast \\otimes \\Box\\ldots)$.",
@@ -7924,8 +7974,8 @@
   "w.grow": {
    "title": "Growth of a world",
    "meaning": "A creation at a fresh base $\\rho$ grows $W$ to $W \\oplus_\\rho C$, which adds the base $\\rho$ and the facts $C[\\rho]$ of the creation. \\inmode{lf}{A ranked world grows to $W \\oplus (\\rho, \\varrho_\\rho)$, which ranks the tree of $\\rho$ by $\\varrho_\\rho$ and keeps each other rank.}",
-   "why": "The world of a run grows with each creation at a fresh base and never loses a fact. The grown world stays consistent when the creation meets $\\mathsf{acyc\\_new}$. \\inmode{lf}{At a ranked world the union of the worlds of a run is one rank assignment, which lock-free adequacy uses as its measure.}",
-   "breaks": "Nothing. It is a definition.\\inmode{lf}{ If ranks could change along a run, the measure of a waiting thread could rise.}",
+   "why": "The world of a run grows with each creation at a fresh base and never loses a fact. The grown world stays consistent when the facts of the creation meet the premise $\\mathsf{acyc}$ of [[r-new|E-New]]. \\inmode{lf}{At a ranked world the union of the worlds of a run is one rank assignment, which lock-free adequacy uses as its measure.}",
+   "breaks": "\\inmode{lf}{If ranks could change along a run, the measure of a waiting thread could rise.}",
    "example": "\\inmode{lf}{$W \\oplus (\\rho, \\varrho_\\rho)$ with $\\varrho_\\rho(x) = \\alpha + \\varrho_C(x)$, where $\\alpha$ is an ordinal above the ranks of the context points below the tree and $\\varrho_C$ ranks the tree by $C$.}",
    "signature": "\\cdot \\oplus_{\\rho} \\cdot : \\sym{type.World}{\\mathsf{World}} \\to \\mathsf{Bcs} \\to \\sym{type.World}{\\mathsf{World}}",
    "args": [
@@ -8095,7 +8145,7 @@
   "w.kind": {
    "title": "Kind of a world",
    "meaning": "A world is $\\mathsf{strict}$, with no ranks, or $\\mathsf{ranked}$ by a rank function $\\varrho$ that gives its order on its points. $k \\sqsubseteq k'$ holds when both kinds are strict, or both are ranked and the ranks of $k'$ agree with those of $k$ on the points of $A$. Extension keeps the kind, so a world and its extensions have one kind. A world of typing is strict.",
-   "why": "Deadlock freedom reads one stuck process at a time, and a strict order suffices for that. Lock freedom follows one wait across a whole run, through a chain of growing worlds. Ranks fixed once chosen make the union of that chain well-founded, and lock-free adequacy measures the wait by the rank of its point. The deadlock-free theorems and the theorems at $\\kappa_L$ read strict worlds, the lock-free threads ranked worlds.",
+   "why": "Deadlock freedom reads one stuck process at a time, and a strict order suffices for that. Lock freedom follows one wait across a whole run, through a chain of growing worlds. Ranks fixed once chosen make the union of that chain well-founded, and lock-free adequacy measures the wait by the rank of its point. The deadlock-free theorems and the theorems on divergence by free steps read strict worlds, the lock-free theorems ranked worlds.",
    "breaks": "Without ranks the union of the strict worlds of a run could hold an infinite descending chain of points, and a wait could pass down that chain forever.",
    "example": "A creation in a strict world adds the facts of $C$. A creation in a ranked world must also find ordinals for the new tree ([[r-ex]]).",
    "signature": "k \\in \\{\\mathsf{strict}\\} \\cup \\{\\mathsf{ranked}\\ \\varrho \\mid \\varrho : \\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Ord}{\\mathsf{Ord}}\\}",
@@ -16138,10 +16188,10 @@
   },
   "lbl.force": {
    "title": "Label $\\mathsf{force}$",
-   "meaning": "The step $\\mathsf{force}\\,(!e) \\xrightarrow{\\mathsf{force}} e[!e]$ of a box.",
+   "meaning": "The step $\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]$ of a box.",
    "why": "A force has a label of its own, so that a cost table can charge it apart from $\\beta$. A loop goes through a force, so a loop is charged at each force.",
-   "breaks": "\\inmode{lf}{With the label $\\beta$ a force is free at $\\kappa_L$, and $!(f = \\mathsf{force}\\,f)$ is in no relation at $\\kappa_L$.}",
-   "example": "$\\mathsf{force}\\,(!(\\mathsf{force}\\,f)) \\xrightarrow{\\mathsf{force}} \\mathsf{force}\\,(!(\\mathsf{force}\\,f))$.",
+   "breaks": "\\inmode{lf}{With the label $\\beta$ a force costs $0$ in the lock-free [[ct-costs|cost table]], and the term relation admits only finitely many such steps in a row. It then rejects $\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$, which types ([[ex-guard-neg]]).}",
+   "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f) \\xrightarrow{\\mathsf{force}} \\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$.",
    "signature": "\\mathsf{force} \\in \\mathsf{TLabel}",
    "source": [
     {
@@ -16254,7 +16304,7 @@
   "prop.nofree": {
    "title": "$\\mathsf{no\\_free\\_divergence}$",
    "meaning": "For each $P'$ with $P \\to^{*} P'$, no infinite chain of free steps starts at $P'$. A free step is an administrative step other than a force.",
-   "why": "The relation with the lock-free costs admits only finitely many free steps in a row ([[ct-costs]]), which gives this property. The proof of lock-free adequacy asks it of the thread that holds an awaited end.",
+   "why": "Each closed typed process has this property, because the relation at the lock-free costs admits only finitely many free steps in a row ([[ct-costs]]). The proof of lock-free adequacy uses it to bound the free steps of the thread that holds an awaited end.",
    "example": "$\\mathsf{force}\\,!(f = \\mathsf{force}\\,f)$ has the property, because each of its steps is a force.",
    "signature": "\\mathsf{no\\_free\\_divergence} : \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
    "source": [
@@ -17902,7 +17952,7 @@
    "id": "ex-milner",
    "title": "Milner's cyclic scheduler",
    "lead": "Three agents on a ring pass a token and report to their collectors. The six channels have points at one base and its fields. The facts the agents ask rise with the field label, so [[r-new|E-New]] accepts the creation of the base.",
-   "code": "signal r = close (send ⟨∗, r⟩)\nwait r = let ⟨u, r⟩ = recv r in let ∗ = u in close r\nA₀ = let ∗ = signal c₀ in let ∗ = wait d₀ in signal a₀   -- main\nAᵢ = let ∗ = wait dᵢ in let ∗ = signal aᵢ in signal cᵢ   -- i = 1, 2, spawned\nRᵢ = wait bᵢ                                                 -- i = 0, 1, 2, spawned\n-- c₀, d₁ at ρ   a₁, b₁ at ρ·1   c₁, d₂ at ρ·2\n-- a₂, b₂ at ρ·3   c₂, d₀ at ρ·4   a₀, b₀ at ρ·5",
+   "code": "signal r = close (send ⟨∗, r⟩)\nwait r = let ⟨u, r⟩ = recv r in let ∗ = u in close r\nA₀ = let ∗ = signal c₀ in let ∗ = wait d₀ in signal a₀   -- main\nAᵢ = let ∗ = wait dᵢ in let ∗ = signal aᵢ in signal cᵢ   -- i = 1, 2, spawned\nRᵢ = wait bᵢ                                                 -- i = 0, 1, 2, spawned\n-- c₀, a₁, c₁, a₂, c₂, a₀ at ρ, ρ·1, ρ·2, ρ·3, ρ·4, ρ·5\n-- d₁, b₁, d₂, b₂, d₀, b₀ at the dual points",
    "meaning": "Agent $A_0$ starts the round by sending on $c_0$. Agent $A_i$ waits on $d_i$, reports on $a_i$ and passes the token on $c_i$. The ends $c_i$ and $d_{(i+1) \\bmod 3}$ belong to one channel, which closes the ring. Let $k_0 = \\rho$ and $k_i = \\rho\\cdot i$ for $1 \\leq i \\leq 5$. The sending end of the channel at $k_i$ has the point $k_i$ and the receiving end the point $\\overline{k_i}$. Each agent acts on an end while it holds the ends it uses later. Each such fact has the form $u \\prec v$ with $u \\in \\{k_i, \\overline{k_i}\\}$ and $v \\in \\{k_j, \\overline{k_j}\\}$ for some $i < j$. The close after each action asks the same fact at $u^{+}$. The first creation states these 18 facts, and a rank that reads the field label first rises along each fact and along program order. The scheduler types\\inmode{lf}{ in the deadlock-free mode} and is deadlock free.",
    "source": [
     {

@@ -113,7 +113,7 @@ T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Exp
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Case-Inl, T-Act-Case-Inr & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Close & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
-T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \quad \mathsf{frame\_val}\,f}{f[{\color{cTm}e}] \xrightarrow{\ell} f[{\color{cTm}e}']}$ \\
+T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'}{f[{\color{cTm}e}] \xrightarrow{\ell} f[{\color{cTm}e}']}$ \\
 T-Act-Force & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Let-Unit, T-Act-Let-Pair & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Link & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -243,13 +243,13 @@ Administrative step & $\displaystyle \cdot \to_{\mathsf{admin}} \cdot \subseteq 
 Pending thread & $\displaystyle \mathsf{pend} : \mathsf{Proc} \to \mathbb{N} \to \mathsf{Prop}$ \\
 $\mathsf{terminated}$ & $\displaystyle \mathsf{terminated} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 Weak fairness & $\displaystyle \mathsf{wfair} : \mathsf{Run} \to \mathsf{Prop}$ \\
-Branch continuation & $\displaystyle \mathsf{bra\_pt} : \mathsf{Point} \to \mathbb{B} \to {\mathsf{Point}}$ \\
+Branch continuation & $\displaystyle x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i$ \\
 Constant $\rho$ & $\displaystyle \rho \in \mathbb{N}$ \\
 Dual point $\overline{x}$ & $\displaystyle \overline{\cdot} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Field $x\cdot\kappa$ & $\displaystyle (\cdot)\cdot\kappa : \mathsf{Point} \times \mathbb{N} \to {\mathsf{Point}}$ \\
 Point laws & $\displaystyle \forall x \in \mathsf{Point}, \kappa \in \mathbb{N}.\ \overline{\overline{x}} = x \land \overline{x}\cdot\kappa = x\cdot\kappa \land \overline{x^{+}} = \overline{x}^{+}$ \\
-Payload fields & $\displaystyle \mathsf{payload\_pts} : \mathsf{Point} \to \mathbb{N} \to {\mathsf{Point}}^{*}$ \\
-Select continuation & $\displaystyle \mathsf{sel\_pt} : \mathsf{Point} \to \mathbb{B} \to {\mathsf{Point}}$ \\
+Payload fields & $\displaystyle x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))$ \\
+Select continuation & $\displaystyle x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}$ \\
 Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
 $\mathsf{above\_offered}$ & $\displaystyle \mathsf{above\_offered} : \mathsf{World} \to {\mathsf{Env}} \to (\mathsf{End} \to \mathsf{Prop}) \to \mathsf{Prop}$ \\
@@ -278,10 +278,10 @@ Reachability $\to^{*}$ & $\displaystyle \cdot \to^{*} \cdot \subseteq \mathsf{Pr
 Runs $r$ and $l$ & $\displaystyle (r, l) \in \mathsf{Run} = (\mathbb{N} \to \mathsf{Proc}) \times (\mathbb{N} \to \mathsf{Event}_{\bot})$ \\
 Session label $\sigma$ & $\displaystyle \sigma \in \mathsf{SLabel} \subseteq \mathsf{TLabel}$ \\
 Subjects $\mathsf{subj}\,\sigma$ & $\displaystyle \mathsf{subj} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
-Substitution ${\color{cTm}e}[{\color{cTm}v}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Expr} \to {\mathsf{Val}} \to {\mathsf{Expr}}$ \\
+Substitution ${\color{cTm}e}[{\color{cTm}v}/{\color{cTm}w}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Expr} \to {\mathsf{Val}} \to {\mathsf{Expr}}$ \\
 Map update $E[i \mapsto {\color{cTm}e}]$ & $\displaystyle \cdot[\cdot \mapsto \cdot] : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathbb{N} \to {\mathsf{Expr}} \to (\mathbb{N} \rightharpoonup {\mathsf{Expr}})$ \\
 Evaluation frames & $\displaystyle f \in \mathsf{Frame}$ \\
-$\mathsf{frame\_val}$ & $\displaystyle \mathsf{frame\_val} : \mathsf{Frame} \to \mathsf{Prop}$ \\
+Value left of the hole & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Global freshness & $\displaystyle c \notin C \cup \mathsf{echans}(E)$ \\
 $\mathsf{sentc}$ & $\displaystyle \mathsf{sentc} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 $x \prec F$ at an action & $\displaystyle x \prec X \cup {\vartriangle}{\color{cTm}v} \iff (\forall y \in X.\ {\cGamma} \vdash_W x \prec y) \land {\cGamma} \vdash x \preccurlyeq {\color{cTm}v}$ \\
