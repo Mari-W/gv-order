@@ -113,7 +113,7 @@ T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Exp
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Case-Inl, T-Act-Case-Inr & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Close & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
-T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \quad \mathsf{frame\_val}\,f}{f[{\color{cTm}e}] \xrightarrow{\ell} f[{\color{cTm}e}']}$ \\
+T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'}{f[{\color{cTm}e}] \xrightarrow{\ell} f[{\color{cTm}e}']}$ \\
 T-Act-Force & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Let-Unit, T-Act-Let-Pair & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Link & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -281,7 +281,7 @@ Subjects $\mathsf{subj}\,\sigma$ & $\displaystyle \mathsf{subj} : \mathsf{SLabel
 Substitution ${\color{cTm}e}[{\color{cTm}v}/{\color{cTm}w}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Expr} \to {\mathsf{Val}} \to {\mathsf{Expr}}$ \\
 Map update $E[i \mapsto {\color{cTm}e}]$ & $\displaystyle \cdot[\cdot \mapsto \cdot] : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathbb{N} \to {\mathsf{Expr}} \to (\mathbb{N} \rightharpoonup {\mathsf{Expr}})$ \\
 Evaluation frames & $\displaystyle f \in \mathsf{Frame}$ \\
-$\mathsf{frame\_val}$ & $\displaystyle \mathsf{frame\_val} : \mathsf{Frame} \to \mathsf{Prop}$ \\
+Value left of the hole & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Global freshness & $\displaystyle c \notin C \cup \mathsf{echans}(E)$ \\
 $\mathsf{sentc}$ & $\displaystyle \mathsf{sentc} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 $x \prec F$ at an action & $\displaystyle x \prec X \cup {\vartriangle}{\color{cTm}v} \iff (\forall y \in X.\ {\cGamma} \vdash_W x \prec y) \land {\cGamma} \vdash x \preccurlyeq {\color{cTm}v}$ \\

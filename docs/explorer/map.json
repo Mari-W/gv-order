@@ -540,8 +540,8 @@
     {
      "id": "sem-ctx",
      "title": "Evaluation frames (T-Act-Ctx)",
-     "formula": "\\begin{array}{c}\\sym{sem.frames}{f ::= [\\,]\\,e \\mid v\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle v, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}\\quad \\sym{sem.frameval}{\\mathsf{frame\\_val}\\,f}}{\\sym{se.frame}{f[e]} \\xrightarrow{\\ell} f[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
-     "caption": "Steps lift through one evaluation frame $f$ at a time, never under $\\lambda$ or $!$. A frame with a value $v$ on its left asks $\\mathsf{frame\\_val}\\,f$, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
+     "formula": "\\begin{array}{c}\\sym{sem.frames}{f ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{f[e]} \\xrightarrow{\\ell} f[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
+     "caption": "Steps lift through one evaluation frame $f$ at a time, never under $\\lambda$ or $!$. The frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ ask a value left of the hole, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
      "why": "Evaluation is call by value from left to right. A $\\lambda$ or a box delays its body until it is applied or forced, so a term has at most one redex and a thread at most one offered action per end.",
      "source": [
       {
@@ -5608,10 +5608,10 @@
   },
   "T-Act-Ctx": {
    "title": "T-Act-Ctx",
-   "meaning": "If $e \\xrightarrow{\\ell} e'$ and $\\mathsf{frame\\_val}\\,f$, then $f[e] \\xrightarrow{\\ell} f[e']$.",
+   "meaning": "If $e \\xrightarrow{\\ell} e'$, then $f[e] \\xrightarrow{\\ell} f[e']$ for each frame $f$.",
    "why": "No frame has its hole under $\\lambda$ or $!$, so the bodies of closures and boxes take no step before they are called.",
    "example": "$\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e$ steps when $\\mathsf{close}\\,c^{+}$ does.",
-   "signature": "\\dfrac{e \\xrightarrow{\\ell} e' \\quad \\mathsf{frame\\_val}\\,f}{f[e] \\xrightarrow{\\ell} f[e']}",
+   "signature": "\\dfrac{e \\xrightarrow{\\ell} e'}{f[e] \\xrightarrow{\\ell} f[e']}",
    "args": [
     {
      "name": "e, e'",
@@ -5636,20 +5636,29 @@
    ]
   },
   "sem.frameval": {
-   "title": "$\\mathsf{frame\\_val}$",
-   "meaning": "$\\mathsf{frame\\_val}\\,f$ holds when each subterm of $f$ left of the hole is a value.",
+   "title": "Value left of the hole",
+   "meaning": "In the frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ the subterm left of the hole is a value $v$.",
    "why": "It fixes left-to-right evaluation, so each term has at most one redex position.",
-   "example": "$\\mathsf{frame\\_val}(v_1\\,[\\,])$ requires $v_1$ to be a value.",
-   "signature": "\\mathsf{frame\\_val} : \\sym{type.Frame}{\\mathsf{Frame}} \\to \\mathsf{Prop}",
+   "example": "$v_1\\,[\\,]$ is a frame only for a value $v_1$, so $(\\mathsf{close}\\,c^{+})\\,e$ steps in its function first.",
+   "signature": "v \\in \\mathsf{Val}",
    "args": [
     {
-     "name": "f",
-     "meaning": "A frame, $\\mathsf{frame\\_val}\\,f$ iff each subterm of $f$ left of the hole is a value."
+     "name": "v",
+     "meaning": "The subterm left of the hole."
     }
    ],
    "source": [
     {
      "file": "lang/Semantics.v",
+     "names": [
+      "frame_val"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "simplified",
+     "reason": "The Rocq frames `FAppR` and `FPairR` hold a term, and T-Act-Ctx asks `frame_val f`, which says that this term is a value. The map writes a value $v$ in the grammar of frames and drops the premise.",
      "names": [
       "frame_val"
      ]
