@@ -123,16 +123,6 @@ Proof.
   intros o' f' Hf'. by rewrite lookup_mctr, lookup_empty in Hf'.
 Qed.
 
-Lemma fspare_union Ψw o sx fm :
-  Ψw !! o = None → cabove (Some 1) (mpen Ψw) (mctr Ψw) →
-  fspare (mpen (Ψw ∪ {[o := (sx, fm)]})) (mctr (Ψw ∪ {[o := (sx, fm)]})) (dom Ψw).
-Proof.
-  intros Ho Hab o' f' Ho' Hf' Hn.
-  assert (o' ≠ o) as Hne by (intros ->; apply not_elem_of_dom in Ho; done).
-  rewrite mctr_union, lookup_union_l in Hf'; [|by rewrite lookup_mctr, lookup_singleton_ne].
-  apply (Hab o' f' Hf'). intros (S' & HS & Hi). apply Hn. exists S'. split; [|done].
-  rewrite mpen_union. apply lookup_union_Some_l. done.
-Qed.
 
 (** ** Sessions up to ⊑, the protocol held below the type *)
 
@@ -237,7 +227,6 @@ Section mredex_some.
       + rewrite map_union_empty, delete_union, delete_singleton_eq, map_union_empty.
         by apply delete_id.
       + apply cact_union; [done|simpl; by rewrite Hu'|done|done].
-      + by apply fspare_union.
       + apply mat_cost_payload. eapply Vm_mono; [exact HW1|].
         exact (Vm_payload_crT κ N m U U' x _ _ _ _ HU2 Hw').
       + rewrite mtick_empty, insert_empty. apply mat_cost_val.

@@ -260,10 +260,6 @@ Section bind.
         + eapply fle_trans; [exact H1c|]. apply (Hab o' fo Hfo). intros Hi2. apply Hi'.
           apply idle_at_union_r'; [|done]. rewrite <-dom_mctr. by apply not_elem_of_dom.
       - by eapply fle_trans. }
-    assert (∀ M, M ⊆ dom Ψ1 → fspare (mpen Ψ1) (mctr Ψ1) M → fspare (mpen (Ψ1 ∪ Ψ2)) (mctr (Ψ1 ∪ Ψ2)) M) as Hspare.
-    { intros M HM Hsp o fo Ho Hfo Hi. assert (o ∉ dom Ψ2) as Ho2 by (apply map_disjoint_dom in Hd; set_solver).
-      rewrite mctr_union, lookup_union_l in Hfo; [|apply not_elem_of_dom; by rewrite dom_mctr].
-      apply (Hsp o fo Ho Hfo). intros Hi2. apply Hi. by apply idle_at_union_l'. }
     split; [|split; [|unfold MEsteps; split_and!]].
     - (* (stop) *)
       intros Hirr. exfalso. apply Hnv. eapply Vm_val, Hs.
@@ -309,8 +305,8 @@ Section bind.
       + by eapply Hac; [apply wext_refl|done|done|done|done|done|].
     - (* O-Send *)
       intros o w E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
-      destruct (H5 o w e' Hst') as (S0 & x & fm & m & U' & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
-      simpl in A5, A5'.
+      destruct (H5 o w e' Hst') as (S0 & x & fm & m & U' & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
+      simpl in A5.
       assert (Ψ2 !! o = None) as Ho2 by (eapply map_disjoint_Some_l; eauto).
       assert (ΨM ##ₘ Ψ2 ∧ Ψr ##ₘ Ψ2) as [HdM Hdr].
       { apply map_disjoint_union_l. rewrite <-A4. by apply map_disjoint_delete_l. }
@@ -323,7 +319,6 @@ Section bind.
       + by apply map_disjoint_union_r.
       + by rewrite delete_union, A4, (delete_id Ψ2 o Ho2), map_union_assoc.
       + by apply Hact.
-      + by apply Hspare.
       + rewrite mtick_union, insert_union_l. eapply Hac; [apply wext_refl| |done|done|done|done|exact A7].
         apply map_disjoint_insert_l. split; [unfold mtick; by rewrite lookup_fmap, Ho2|].
         apply map_disjoint_dom. rewrite !dom_mtick. by apply map_disjoint_dom.

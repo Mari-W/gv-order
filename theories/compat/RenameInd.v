@@ -126,7 +126,7 @@ Section ren_ind.
         (conj eq_refl eq_refl)) as [e0 He0].
       assert (lmap h (LSess (SSend o v)) = LSess (SSend (h o) (emap h v))) as Hl by reflexivity.
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I Hl eq_refl).
-      destruct (H5 _ _ _ He0) as (S0 & x0 & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      destruct (H5 _ _ _ He0) as (S0 & x0 & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
       assert (dom ΨM ∪ dom Ψr ⊆ dom Ψ ∖ {[o]}) as Hdd by (rewrite <-dom_union_L, <-A4, dom_delete_L; done).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       assert (kinj h (ΨM ∪ Ψr)) as KMr by (apply Hksub; set_solver).
@@ -138,8 +138,6 @@ Section ren_ind.
       + by apply gren_disjoint.
       + rewrite <-gren_union by done. rewrite <-A4. rewrite gren_delete; [done|done|done].
       + unfold mact in *. revert A5. apply cnt_map. intros _. by apply ren_cact.
-      + revert A5'. apply cnt_map. intros _ Hsp. rewrite gren_dom by done.
-        apply ren_fspare; [done|set_solver|done].
       + rewrite mtick_mren by done. destruct A6 as [B1 B2].
         assert (kinj h (mtick ΨM)) as KMt by (apply Hksub; rewrite dom_mtick; set_solver).
         split.

@@ -926,7 +926,7 @@ Section mbodies.
     Definition mo_send (o : cend) (w e' : expr) : Prop :=
       ∃ S0 x fm m U S ΨM Ψr, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SSnd m U) S ∧
         ΨM ##ₘ Ψr ∧ delete o Ψ = ΨM ∪ Ψr ∧
-        mact o ∧ cnt cm (λ _, fspare (mpen Ψ) (mctr Ψ) (dom ΨM)) ∧
+        mact o ∧
         mat_cost_V n (c_give κ) Vl VN W (mtick ΨM) (payload_at m U x) w ∧
         mat_cost_E n (c_give κ) El X W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψr)) T F
           (ftick d) e'.
@@ -1836,9 +1836,9 @@ Section mmaps.
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A5). }
     split.
     { intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
       exists S0, x, fm, m, U, S, ΨM, Ψr. split; [exact A1|]. split; [exact A2|].
-      split; [exact A3|]. split; [exact A4|]. split; [exact A5|]. split; [exact A5'|]. split; [exact A6|].
+      split; [exact A3|]. split; [exact A4|]. split; [exact A5|]. split; [exact A6|].
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A7). }
     split; [exact H6|].
     split.
@@ -1943,7 +1943,7 @@ Section mmono.
       + by intros.
       + intros _ j _ W0 Ψ0 F0 e0. apply HXu.
     - intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
       exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done..| |by apply Hac].
       eapply mat_cost_V_mono; [|intros; by apply HVN|exact A6].
       intros j Hj. by apply HVl.
@@ -2586,7 +2586,7 @@ Section none.
           * intros j _ W0 Ψ1 Ψ2 w Hp. rewrite <-!mproj_empty_iff, Hp. done.
           * intros j _ W0 Ψ1 Ψ2 F0 e0 Hp. by apply HX.
         + intros o w e' Hs.
-          destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & _ & _ & A6 & A7).
+          destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & _ & A6 & A7).
           exists S0, x, m, U, S, (mproj ΨM), (mproj Ψr). split_and!.
           * apply lookup_mproj_Some. eauto.
           * done.
@@ -2632,7 +2632,7 @@ Section none.
           destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & A2 & A3 & A4 & A6 & A7).
           apply lookup_mproj_Some in A1 as [fm A1].
           destruct (msplit (delete o Ψ) ΘM Θr A3 ltac:(by rewrite mproj_delete)) as (ΨM & Ψr & HΨ & Hd & <- & <-).
-          exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done|done|done|done|done|done| |].
+          exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done|done|done|done|done| |].
           * apply (proj2 (HacV _ _ _ _ _)). by rewrite mproj_mtick.
           * eapply Hac'_r; [|exact A7]. by rewrite mproj_insert, mproj_mtick.
         + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & A2 & A3).

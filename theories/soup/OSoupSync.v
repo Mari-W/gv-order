@@ -56,7 +56,7 @@ Section osync.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HEi.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs j f _ f' Hf Hst') as HEj.
     cbn [MEobl] in HEi, HEj. unfold mo_send in HEi. unfold mo_recv in HEj.
-    destruct HEi as (S0 & x & [fi mi] & m & U0 & S & ΨM & Ψr & Ho & Hu & Hd & HΨ & _ & _ & HV & HE').
+    destruct HEi as (S0 & x & [fi mi] & m & U0 & S & ΨM & Ψr & Ho & Hu & Hd & HΨ & _ & HV & HE').
     destruct HEj as (S0' & x' & [fj mj] & m' & U0' & S' & Ho' & Hu' & _ & HR).
     apply lookup_th in Ho as [Ho Hoc]. apply lookup_th in Ho' as [Ho' Hoc'].
     pose proof (mat_cost_V_live (Some (Some tt)) (c_give live) n lv W _ _ _ ltac:(cbn; lia) HV Hlv) as HVp.
