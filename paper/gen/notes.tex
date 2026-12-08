@@ -96,7 +96,7 @@ $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o 
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
 Empty future & $\displaystyle F = \varnothing$ \\
 $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists {\color{cTy}S}\,x\lfadd{\,m\,m'\,u\,u'}.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x^{\lfadd{m,m,u}} \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{m',m',u'}}\lfadd{ \land m + m' \leq \min(u, u') \land m, m' < \infty}$ \\
-Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} t : {\color{cTy}T}\lfadd{\ !\ c}$ \\
+Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
 Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
@@ -257,14 +257,14 @@ Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
 An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv}^{\mathsf{live}} \setminus O}.\ \exists x \in {\senv}|_{O}.\ W \vdash x \prec y$ \\
 The future $F$ & $\displaystyle F \subseteq \mathsf{Point}$ \\
-$\overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,t}$ & $\displaystyle \overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,t} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,t,\ \mathsf{live}\,{{\color{cTy}S}'}_{x'}\}$ \\
+$\overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e},\ \mathsf{live}\,{{\color{cTy}S}'}_{x'}\}$ \\
 Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_W \overline{{\cTheta}^{\mathsf{live}} \setminus O} \cup F$ \\
-$\kw{link}\,t$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-$\mathsf{offered}\,t$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\
+$\kw{link}\,{\color{cTm}e}$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
+$\mathsf{offered}\,{\color{cTm}e}$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\
 $\mathsf{stable}\,P$ & $\displaystyle \mathsf{stable} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 $\mathsf{terminated}\,P \land {\senv}^{\mathsf{live}} = \varnothing$ & $\displaystyle \mathsf{terminated}\,P \land {\senv}^{\mathsf{live}} = \varnothing$ \\
-$\mathsf{stable}\,t$ & $\displaystyle \mathsf{stable} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-$t \in \mathsf{Val}$ & $\displaystyle t \in \mathsf{Val}$ \\
+$\mathsf{stable}\,{\color{cTm}e}$ & $\displaystyle \mathsf{stable} : \mathsf{Expr} \to \mathsf{Prop}$ \\
+${\color{cTm}e} \in \mathsf{Val}$ & $\displaystyle {\color{cTm}e} \in \mathsf{Val}$ \\
 ${\color{cTm}e}'$ at ${\cTheta}'$ & $\displaystyle {\color{cTm}e}' \mathsf{at}\ {\cTheta}' : \mathsf{Prop}$ \\
 The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 An entry $o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ \\
@@ -306,7 +306,7 @@ $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr}
 $\mathsf{Obl}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Obl} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{pirred}\,P$ & $\displaystyle \mathsf{pirred} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 $\mathsf{Pobl}_{ev}(P')$ & $\displaystyle \mathsf{Pobl} : \mathsf{Event} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
-$\mathsf{ready}_W({\cTheta} \mid F, t)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Point}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
+$\mathsf{ready}_W({\cTheta} \mid F, {\color{cTm}e})$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to \mathcal{P}(\mathsf{Point}) \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{ready}_W({\senv}, P)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{size}\,{\color{cTy}T}$ & $\displaystyle \mathsf{size} : \mathsf{Ty} \to \mathbb{N}$ \\
 $|{\lenv}|$ & $\displaystyle |\cdot| : \mathsf{Ctx} \to {\mathsf{Env}}$ \\
@@ -358,20 +358,20 @@ $\mathsf{conn}$ & $\displaystyle \mathsf{conn}\,{\senv}_1\,{\senv}_C\,C_1\,{\sen
 Conservativity & $\displaystyle (\exists \varepsilon.\ \ldots \vdash^{F}_{W\lfadd{,\infty}} {\color{cTm}e} : {\color{cTy}T}_{df}\ !\ \varepsilon) \iff \ldots \vdash^{F}_{W} {\color{cTm}e} : {\color{cTy}T}_{df}$ \\
 Erasure $X_{df}$ & $\displaystyle X \mapsto X_{df}$ \\
 Embedding of typing at one bound & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F}_{W,N} {\color{cTm}e} : {\color{cTy}T}\ !\ c \land \mathsf{contr}\,{\lenv} \Rightarrow {\cGamma} ; \ulcorner {\lenv} \urcorner_N \vdash^{F}_{W} {\color{cTm}e} : \ulcorner {\color{cTy}T} \urcorner_N\ !\ c$ \\
-Fundamental theorem & $\displaystyle \mathsf{world\_wf}\,W \land \varnothing ; {\lenv} \vdash^{F}_{W} t : {\color{cTy}T} \land W \sqsubseteq W' \land \mathsf{cons}\,W'\lfadd{ \land \mathsf{strict}\,W'} \Rightarrow {\lenv} \vDash^{F}_{W'} t : {\color{cTy}T}$ \\
+Fundamental theorem & $\displaystyle \mathsf{world\_wf}\,W \land \varnothing ; {\lenv} \vdash^{F}_{W} {\color{cTm}e} : {\color{cTy}T} \land W \sqsubseteq W' \land \mathsf{cons}\,W'\lfadd{ \land \mathsf{strict}\,W'} \Rightarrow {\lenv} \vDash^{F}_{W'} {\color{cTm}e} : {\color{cTy}T}$ \\
 Fundamental theorem for processes & $\displaystyle {\senv} \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\cGamma}' \vdash \sigma({\cGamma})$ & $\displaystyle {\cGamma}' \vdash \sigma({\cGamma}) \subseteq {\mathsf{Ctx}} \times (\mathbb{N} \to {\mathsf{Point}}) \times {\mathsf{Ctx}}$ \\
 Lock-free fundamental theorem & $\displaystyle {\senv} \vdash_{W} P : {\color{cTy}T} \Rightarrow {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 P-Connect in the lock-free judgment & $\displaystyle \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \Vvdash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \Vvdash_{W_2} P_2 : \ast \land \mathsf{fits}({\senv}_C) \Rightarrow {\senv}_1 \cup {\senv}_2 \Vvdash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
-P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash_W (C_0, \{t\}) : {\color{cTy}T}$ \\
+P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash_W (C_0, \{{\color{cTm}e}\}) : {\color{cTy}T}$ \\
 Lock-free adequacy at a world of typing & $\displaystyle \mathsf{ranked}\,W \land \varnothing \Vvdash_W P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 Lock-free soundness & $\displaystyle \varnothing \vdash_{W} P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
-The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} t : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ t \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
+The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ {\color{cTm}e} \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
-$\mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T}) : \mathsf{Prop}$ \\
+$\mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) : \mathsf{Prop}$ \\
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
-Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land t \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{t\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
+Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land {\color{cTm}e} \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{{\color{cTm}e}\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
 $\mathsf{pairs}({\cTheta}_B, C_0)$ in the relation & $\displaystyle \mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0) \land \mathsf{chans}\,{\senv} \cap C_0 = \varnothing \land \forall c \in C_0.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\

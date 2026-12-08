@@ -50,16 +50,16 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 % PAR: readiness, a stuck term offers only ends whose points lie below the dual points of the rest and F, A_1 waiting on d_1 | example: ex-milner | figure/rule: def:readiness | map: rd
 \begin{definition}[Readiness \rocq{ready_t} \rocq{ready_p} \rocq{below_rest} \rocq{above_offered}]
 \label{def:readiness}
-A stuck term waits on the ends it offers. It is ready when those ends come first in $W$, before everything else it holds and before its future. Write $O = \offered\,t$ for the ends of $\cTheta$ on which $t$ can take a session step, and $O = \offered\,\proc$ for the ends of $\senv$ on which $\proc$ can. $\ready_W(\cTheta \mid F, t)$ and the interface readiness $\ready_W(\senv, \proc)$ hold when one of the following rules applies.
-\judghead{Readiness of a term}{\ready_W(\cTheta \mid F, t)}
+A stuck term waits on the ends it offers. It is ready when those ends come first in $W$, before everything else it holds and before its future. Write $O = \offered\,\tm$ for the ends of $\cTheta$ on which $\tm$ can take a session step, and $O = \offered\,\proc$ for the ends of $\senv$ on which $\proc$ can. $\ready_W(\cTheta \mid F, \tm)$ and the interface readiness $\ready_W(\senv, \proc)$ hold when one of the following rules applies.
+\judghead{Readiness of a term}{\ready_W(\cTheta \mid F, \tm)}
 \begin{rules}
-  \infer*[lab=RT-Step]{\neg\stable\,t}{\ready_W(\cTheta \mid F, t)}
+  \infer*[lab=RT-Step]{\neg\stable\,\tm}{\ready_W(\cTheta \mid F, \tm)}
   \and
-  \infer*[lab=RT-Value]{t \in \mathsf{Val}}{\ready_W(\cTheta \mid F, t)}
+  \infer*[lab=RT-Value]{\tm \in \mathsf{Val}}{\ready_W(\cTheta \mid F, \tm)}
   \and
-  \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,t}{\ready_W(\cTheta \mid F, t)}
+  \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,\tm}{\ready_W(\cTheta \mid F, \tm)}
   \and
-  \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta^{\live} \setminus O} \cup F}{\ready_W(\cTheta \mid F, t)}
+  \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW \dual{\cTheta^{\live} \setminus O} \cup F}{\ready_W(\cTheta \mid F, \tm)}
 \end{rules}
 \judghead{Interface readiness of a process}{\ready_W(\senv, \proc)}
 \begin{rules}
@@ -74,9 +74,9 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
 \begin{center}
 \small
 \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
-  $\irred\,t$, $\irred\,\proc$ & $t$ or $\proc$ has no step \\
-  $\stable\,t$, $\stable\,\proc$ & every step of $t$ is a session step (\cref{fig:reduction}), and $\proc$ has no internal step \\
-  $\atlink\,t$, $\atlink\,\proc$ & $t$ or $\proc$ can link two ends, ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
+  $\irred\,\tm$, $\irred\,\proc$ & $\tm$ or $\proc$ has no step \\
+  $\stable\,\tm$, $\stable\,\proc$ & every step of $\tm$ is a session step (\cref{fig:reduction}), and $\proc$ has no internal step \\
+  $\atlink\,\tm$, $\atlink\,\proc$ & $\tm$ or $\proc$ can link two ends, ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
   $\cTheta|_{O}$, $\senv|_{O}$ & the points of the offered ends \\
   $\dual{\cTheta^{\live} \setminus O}$, $\dual{\senv^{\live} \setminus O}$ & the dual points of the live ends that are not offered, an end being live when its protocol is not $\Skip$ \\
   $A \ordW B$ & $x \ordW y$ for each $x \in A$ and $y \in B$ \\
@@ -121,7 +121,7 @@ The formulas are in \cref{fig:proc-conds}.
 \input{figures/proc-conds}
 \begin{definition}[Reading the process relation \rocq{MPclauses}]
 \label{def:proc-rel}
-\Cref{fig:proc-obl} reads $\proc = (C, E)$ and $\proc' = (C', E')$, The interface $\senv$ maps each end of $\proc$ on a channel outside $C$ to its end type, and $\senv_0$ is the interface after a receive. An irreducible process has no restricted channel, so P reads its value at its interface. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\senv,\Psi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{fig:proc-conds} gives the conditions on messages across the interface of \cref{def:proc-conds} and the shaded parts, and \cref{fig:proc-next} gives the update of Q-Tau.
+\Cref{fig:proc-obl} reads $\proc = (C, E)$ and $\proc' = (C', E')$. The interface $\senv$ maps each end of $\proc$ on a channel outside $C$ to its end type, and $\senv_0$ is the interface after a receive. An irreducible process has no restricted channel, so P reads its value at its interface. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\senv,\Psi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{fig:proc-conds} gives the conditions on messages across the interface of \cref{def:proc-conds} and the shaded parts, and \cref{fig:proc-next} gives the update of Q-Tau.
 \end{definition}
 
 \FloatBarrier

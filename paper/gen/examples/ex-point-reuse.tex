@@ -5,7 +5,7 @@
 round i k = \lstkw{let} (a, ā) = \lstkw{new} \lstkw{in}
             \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} (\lstkw{select} i ā)) \lstkw{in}
             \lstkw{let} ∗ = \lstkw{case} \lstkw{branch} a \lstkw{of} \lstkw{inl} c ⇒ \lstkw{close} c | \lstkw{inr} c ⇒ \lstkw{close} c \lstkw{in} k
-thread = round l (round r ∗)
+thread = round 1 (round 2 ∗)
 \lstcmt{-- both creations at the field x·0, x the point of the base ρ}
 \end{maplisting}
 \end{minipage}

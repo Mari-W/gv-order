@@ -2034,8 +2034,8 @@
     {
      "id": "p-typing",
      "title": "Process typing",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} t : T\\inmode{lf}{\\ !\\ c}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{t\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
-     "caption": "P-Term types one thread $t$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. $\\Sigma_C$ holds no two dual ends because the left premise types $\\Sigma_1 \\cup \\Sigma_C$, so the rule does not ask for this condition. It asks the [[w-ext|join]] of their two [[w-world|worlds]] consistent\\inmode{lf}{ and ranked}, the condition $\\mathsf{ok}$ of [[w-wf]], and the composite has that join as its world. The check reads the joined order, never two worlds at a time, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is process typing in the lock-free mode. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has a credit $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor k/2 \\rfloor$ tickets and the bound $k$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has credits, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} e : T\\inmode{lf}{\\ !\\ c}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{e\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
+     "caption": "P-Term types one thread $e$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. $\\Sigma_C$ holds no two dual ends because the left premise types $\\Sigma_1 \\cup \\Sigma_C$, so the rule does not ask for this condition. It asks the [[w-ext|join]] of their two [[w-world|worlds]] consistent\\inmode{lf}{ and ranked}, the condition $\\mathsf{ok}$ of [[w-wf]], and the composite has that join as its world. The check reads the joined order, never two worlds at a time, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is process typing in the lock-free mode. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has a credit $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor k/2 \\rfloor$ tickets and the bound $k$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has credits, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
      "why": "Processes are built from single threads by P-Term and composed by P-Connect. The type of a component is its interface and its world, and P-Connect reads only the two worlds of its premises, so the rule is compositional. Typing holds up to renaming of constants, so two components that order one private constant oppositely compose after one of them is renamed.",
      "source": [
       {
@@ -2509,8 +2509,8 @@
     {
      "id": "rd",
      "title": "Readiness",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{t \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma^{\\mathsf{live}} = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "$O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$. A term that can take an internal step is ready. A stable term is ready in three cases. It is a value, or it is at a link. In the third case it offers an end, and each offered point lies below the dual point of each live end it keeps and below each point of $F$, in the order $\\prec_W$ of [[w-order]]. A process is ready at its interface in four cases. It can take an internal step, or it is at a link, or it is terminated and each end of $\\Sigma$ is at $\\mathsf{Skip}$. In the fourth case it offers an interface end, and each live interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{e \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma^{\\mathsf{live}} = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
+     "caption": "$O = \\mathsf{offered}\\,e$ is the set of ends of $\\Theta$ on which $e$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$. A term that can take an internal step is ready. A stable term is ready in three cases. It is a value, or it is at a link. In the third case it offers an end, and each offered point lies below the dual point of each live end it keeps and below each point of $F$, in the order $\\prec_W$ of [[w-order]]. A process is ready at its interface in four cases. It can take an internal step, or it is at a link, or it is terminated and each end of $\\Sigma$ is at $\\mathsf{Skip}$. In the fourth case it offers an interface end, and each live interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness.",
      "why": "In a strict order some stuck thread waits at a minimal point, and the thread holding the dual end can act with that thread. Adequacy uses this argument to derive deadlock freedom from readiness. This is the semantic form of the [[t-side|side conditions]] of typing.",
      "source": [
       {
@@ -2538,7 +2538,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq states term readiness as one implication, $\\mathsf{stable}\\,t \\Rightarrow (O = \\varnothing \\Rightarrow t \\in \\mathsf{Val}) \\land (\\mathsf{link}\\,t \\lor \\mathsf{below})$, and process readiness likewise. The rules RT-Step to RT-Below and RP-Step to RP-Above split each implication into its cases and are equivalent to the implication.",
+       "reason": "The Rocq states term readiness as one implication, $\\mathsf{stable}\\,e \\Rightarrow (O = \\varnothing \\Rightarrow e \\in \\mathsf{Val}) \\land (\\mathsf{link}\\,e \\lor \\mathsf{below})$, and process readiness likewise. The rules RT-Step to RT-Below and RP-Step to RP-Above split each implication into its cases and are equivalent to the implication.",
        "names": [
         "ready_t",
         "ready_p"
@@ -2666,7 +2666,7 @@
      ],
      "introduces": [
       "r",
-      "t",
+      "i",
       "K"
      ],
      "deviations": [
@@ -3100,7 +3100,7 @@
     {
      "id": "th-compose",
      "title": "Semantic composition rules",
-     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ t \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{t\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, t, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{t\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ e \\in \\sym{th.Erel}{E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{e\\}) \\in \\sym{th.Prel}{P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, e, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{e\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
      "caption": "A safe thread is a safe process, and two safe processes connected at dual interfaces form a safe process at the join of their worlds, in the [[p-rel|process relation]]. A component proved safe without typing therefore composes with typed components. \\inmode{lf}{The same holds for the lock-free judgment.}",
      "why": "P-Term and P-Connect hold in the relation, which makes the approach compositional. The connect rule is proved by an induction over the steps of both components. The [[ex-flag|self-computed flag]] uses this to combine a thread proved safe by its reductions with typed threads.",
      "source": [
@@ -3262,7 +3262,7 @@
     {
      "id": "th-terms",
      "title": "Fundamental theorem for terms",
-     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} t : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} t : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} t : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ t \\in \\sym{th.Erel}{E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} e : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ e \\in \\sym{th.Erel}{E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
      "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A thread typed in the lock-free mode, holding only ends $\\Delta$, is in the lock-free term relation at each extension $W \\sqsubseteq W'$ of its world, under excluded middle. $\\Delta^{\\top}$ puts the credit of each end at its tickets. Its proof is the same induction for the lock-free instance, reading the annotations of [[ty-ann]].}",
      "why": "The case of P-Term in the fundamental theorem for processes is this theorem.",
      "source": [
@@ -11162,13 +11162,13 @@
   },
   "P-Term.typed": {
    "title": "Thread typing",
-   "meaning": "$t$ is typed under no facts, the interface ends and $\\Theta_B$, and the empty future.",
+   "meaning": "$e$ is typed under no facts, the interface ends and $\\Theta_B$, and the empty future.",
    "why": "The process judgment has static premises only. Its semantic content comes from the fundamental theorems.",
    "example": "The client and server main.",
-   "signature": "\\varnothing ; \\Sigma, \\Theta_B \\vdash^{\\varnothing}_{W} t : T\\inmode{lf}{\\ !\\ c}",
+   "signature": "\\varnothing ; \\Sigma, \\Theta_B \\vdash^{\\varnothing}_{W} e : T\\inmode{lf}{\\ !\\ c}",
    "args": [
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the thread"
     },
     {
@@ -13586,14 +13586,14 @@
    ]
   },
   "rd.stable": {
-   "title": "$\\mathsf{stable}\\,t$",
-   "meaning": "$\\forall \\ell, t'.\\ t \\xrightarrow{\\ell} t' \\Rightarrow \\ell \\text{ is a session label}$.",
+   "title": "$\\mathsf{stable}\\,e$",
+   "meaning": "$\\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\ell \\text{ is a session label}$.",
    "why": "Readiness constrains only terms that wait for another thread.",
    "example": "$\\mathsf{recv}\\,b$ is stable, $(\\lambda x.x)\\,\\ast$ is not.",
    "signature": "\\mathsf{stable} : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     }
    ],
@@ -13607,8 +13607,8 @@
    ]
   },
   "rd.offered": {
-   "title": "$\\mathsf{offered}\\,t$",
-   "meaning": "The ends $o$ with $t \\xrightarrow{\\sigma} t'$ for some label $\\sigma$ whose subject contains $o$. For a process, the same with $P$.",
+   "title": "$\\mathsf{offered}\\,e$",
+   "meaning": "The ends $o$ with $e \\xrightarrow{\\sigma} e'$ for some label $\\sigma$ whose subject contains $o$. For a process, the same with $P$.",
    "why": "Each end has its own entry, so the offered ends are read off the labels.",
    "example": "$\\mathsf{recv}\\,b$ offers $b$.",
    "signature": "\\mathsf{offered} : \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.End}{\\mathsf{End}} \\to \\mathsf{Prop}",
@@ -13618,7 +13618,7 @@
      "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     },
     {
@@ -13637,7 +13637,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "`offered_t`$\\,\\Theta\\,t\\,o$ also asks $o \\in \\mathrm{dom}\\,\\Theta$. The map writes it as $o \\in \\mathsf{offered}\\,t$ and takes the restriction to $\\Theta$ in $\\Theta|_{\\mathsf{offered}\\,t}$ and $\\Theta \\setminus \\mathsf{offered}\\,t$.",
+     "reason": "`offered_t`$\\,\\Theta\\,e\\,o$ also asks $o \\in \\mathrm{dom}\\,\\Theta$. The map writes it as $o \\in \\mathsf{offered}\\,e$ and takes the restriction to $\\Theta$ in $\\Theta|_{\\mathsf{offered}\\,e}$ and $\\Theta \\setminus \\mathsf{offered}\\,e$.",
      "names": [
       "offered_t",
       "offered_p"
@@ -13646,14 +13646,14 @@
    ]
   },
   "rd.value": {
-   "title": "$t \\in \\mathsf{Val}$",
+   "title": "$e \\in \\mathsf{Val}$",
    "meaning": "A value is ready.",
    "why": "A value takes no step, so it waits on no end.",
    "example": "$\\ast$ is ready at each $\\Theta$ and $F$.",
-   "signature": "t \\in \\mathsf{Val}",
+   "signature": "e \\in \\mathsf{Val}",
    "args": [
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     }
    ],
@@ -13668,7 +13668,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{Val}$ is the set of terms that `is_val` accepts. RT-Value is the case of `ready_t` with no offered end, $\\Theta|_{O} = \\varnothing \\Rightarrow t \\in \\mathsf{Val}$.",
+     "reason": "$\\mathsf{Val}$ is the set of terms that `is_val` accepts. RT-Value is the case of `ready_t` with no offered end, $\\Theta|_{O} = \\varnothing \\Rightarrow e \\in \\mathsf{Val}$.",
      "names": [
       "ready_t"
      ]
@@ -13676,15 +13676,15 @@
    ]
   },
   "rd.link": {
-   "title": "$\\mathsf{link}\\,t$",
-   "meaning": "$\\exists os, t'.\\ t \\xrightarrow{\\leftrightarrow os} t'$, and a term at a link is ready.",
+   "title": "$\\mathsf{link}\\,e$",
+   "meaning": "$\\exists os, e'.\\ e \\xrightarrow{\\leftrightarrow os} e'$, and a term at a link is ready.",
    "why": "A link step at process level needs no other thread, so a link never waits and readiness need not order the link.",
    "breaks": "Asking the order of a link would reject each link next to an end held at an unrelated point, and E-Link has no order premise.",
    "example": "$\\mathsf{link}\\,\\langle c^{+}, d^{-}\\rangle$.",
    "signature": "\\mathsf{link} : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     },
     {
@@ -13711,7 +13711,7 @@
    "args": [
     {
      "name": "O",
-     "meaning": "the offered ends, $O = \\mathsf{offered}\\,t$"
+     "meaning": "the offered ends, $O = \\mathsf{offered}\\,e$"
     },
     {
      "name": "F",
@@ -13729,7 +13729,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
+     "reason": "$\\Theta|_{\\mathsf{offered}\\,e} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,e} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
      "names": [
       "below_rest"
      ]
@@ -13737,11 +13737,11 @@
    ]
   },
   "rd.below-held": {
-   "title": "$\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t}$",
+   "title": "$\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,e}$",
    "meaning": "The dual points of the live ends held but not offered. An end at $\\mathsf{Skip}$ has no action left, so no thread waits on its dual end.",
    "why": "The dual end of a held end acts at $\\overline{x'}$, so the offered end is served before anyone waits on the held ends.",
    "example": "$\\rho \\prec \\overline{\\rho\\cdot 0}$.",
-   "signature": "\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} = \\{\\overline{x'} \\mid \\Theta(o') = {S'}_{x'},\\ o' \\notin \\mathsf{offered}\\,t,\\ \\mathsf{live}\\,{S'}_{x'}\\}",
+   "signature": "\\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,e} = \\{\\overline{x'} \\mid \\Theta(o') = {S'}_{x'},\\ o' \\notin \\mathsf{offered}\\,e,\\ \\mathsf{live}\\,{S'}_{x'}\\}",
    "args": [
     {
      "name": "x",
@@ -14733,7 +14733,7 @@
    ]
   },
   "sr.ready": {
-   "title": "$\\mathsf{ready}_W(\\Theta \\mid F, t)$",
+   "title": "$\\mathsf{ready}_W(\\Theta \\mid F, e)$",
    "meaning": "Readiness of a term with environment $\\Theta$ and future $F$ in world $W$.",
    "why": "It excludes circular waiting.",
    "example": "$\\mathsf{ready}_W(\\{c^{+} \\mapsto \\mathsf{Close}_{\\rho}\\} \\mid \\varnothing, \\mathsf{close}\\,c^{+})$.",
@@ -14752,7 +14752,7 @@
      "meaning": "the future, a finite set of points"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     }
    ],
@@ -14888,10 +14888,10 @@
   },
   "th.fundamental": {
    "title": "Fundamental theorem",
-   "meaning": "If $W$ is well formed and $\\varnothing ; \\Delta \\vdash^{F}_{W} t : T$, then $\\Delta \\vDash^{F}_{W'} t : T$ at each consistent extension $W'$ of $W$\\inmode{lf}{ that is strict}.",
+   "meaning": "If $W$ is well formed and $\\varnothing ; \\Delta \\vdash^{F}_{W} e : T$, then $\\Delta \\vDash^{F}_{W'} e : T$ at each consistent extension $W'$ of $W$\\inmode{lf}{ that is strict}.",
    "why": "Each typing rule has a semantic counterpart that holds at each index, and the theorem is the induction on the derivation. A creation grows the world by a fresh base and the facts of $C$. \\inmode{lf}{No excluded middle and no choice enter the proof.}",
    "example": "The main thread of the [[ex-cycle|cycle]] satisfies the semantic judgment.",
-   "signature": "\\mathsf{world\\_wf}\\,W \\land \\varnothing ; \\Delta \\vdash^{F}_{W} t : T \\land W \\sqsubseteq W' \\land \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\mathsf{strict}\\,W'} \\Rightarrow \\Delta \\vDash^{F}_{W'} t : T",
+   "signature": "\\mathsf{world\\_wf}\\,W \\land \\varnothing ; \\Delta \\vdash^{F}_{W} e : T \\land W \\sqsubseteq W' \\land \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\mathsf{strict}\\,W'} \\Rightarrow \\Delta \\vDash^{F}_{W'} e : T",
    "args": [
     {
      "name": "W",
@@ -14910,7 +14910,7 @@
      "meaning": "the future"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the term"
     },
     {
@@ -15019,10 +15019,10 @@
   },
   "th.sem-p-term": {
    "title": "Semantic P-Term",
-   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C_0)$ and $t \\in E[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C_0, \\{t\\}) \\in P[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
-   "why": "It is P-Term in the relation. When $t$ spawns $v$, the child receives exactly the ends $\\mathsf{fends}(v)$, which $V$ fixes by $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$, and the proof composes parent and child as P-Connect does.",
+   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C_0)$ and $e \\in E[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C_0, \\{e\\}) \\in P[\\kappa]^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
+   "why": "It is P-Term in the relation. When $e$ spawns $v$, the child receives exactly the ends $\\mathsf{fends}(v)$, which $V$ fixes by $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$, and the proof composes parent and child as P-Connect does.",
    "example": "A single thread with $\\Sigma = \\varnothing$ and $C_0 = \\varnothing$.",
-   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C_0) \\land t \\in E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C_0, \\{t\\}) \\in P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
+   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C_0) \\land e \\in E\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C_0, \\{e\\}) \\in P\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
    "args": [
     {
      "name": "\\kappa",
@@ -15048,7 +15048,7 @@
      "meaning": "the restricted channels"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the thread"
     }
    ],
@@ -15137,10 +15137,10 @@
   },
   "th.lf-p-term": {
    "title": "P-Term in the lock-free judgment",
-   "meaning": "A thread that meets the premises of P-Term in the lock-free mode satisfies $\\Sigma \\Vvdash_W (C_0, \\{t\\}) : T$.",
+   "meaning": "A thread that meets the premises of P-Term in the lock-free mode satisfies $\\Sigma \\Vvdash_W (C_0, \\{e\\}) : T$.",
    "why": "It is P-Term read in the lock-free process relation with its interface and restricted ends. The relation of the thread at each ranked world comes from the fundamental theorem at $\\kappa_L$ at ranked worlds.",
    "example": "One thread closing its end $c^{+}$.",
-   "signature": "\\mathsf{world\\_wf}\\,W \\land \\mathsf{pterm}(\\Sigma, C_0, t, T) \\Rightarrow \\Sigma \\Vvdash_W (C_0, \\{t\\}) : T",
+   "signature": "\\mathsf{world\\_wf}\\,W \\land \\mathsf{pterm}(\\Sigma, C_0, e, T) \\Rightarrow \\Sigma \\Vvdash_W (C_0, \\{e\\}) : T",
    "args": [
     {
      "name": "W",
@@ -15151,7 +15151,7 @@
      "meaning": "the interface of the process"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the single thread"
     },
     {
@@ -15644,11 +15644,11 @@
    ]
   },
   "th.ptermprem": {
-   "title": "$\\mathsf{pterm}(\\Sigma, C_0, t, T)$",
-   "meaning": "The premises of P-Term in the lock-free mode for the thread $t$ over the interface $\\Sigma$ with restricted channels $C_0$ and result $T$, except the conditions on the world, of which it keeps $\\mathsf{world\\_wf}\\,W$.",
+   "title": "$\\mathsf{pterm}(\\Sigma, C_0, e, T)$",
+   "meaning": "The premises of P-Term in the lock-free mode for the thread $e$ over the interface $\\Sigma$ with restricted channels $C_0$ and result $T$, except the conditions on the world, of which it keeps $\\mathsf{world\\_wf}\\,W$.",
    "why": "The lock-free judgment reads the thread at each ranked extension, so the world needs no condition here.",
    "example": "One thread closing its end $c^{+}$ with $C_0 = \\varnothing$.",
-   "signature": "\\mathsf{pterm}(\\Sigma, C_0, t, T) : \\mathsf{Prop}",
+   "signature": "\\mathsf{pterm}(\\Sigma, C_0, e, T) : \\mathsf{Prop}",
    "args": [
     {
      "name": "\\Sigma",
@@ -15659,7 +15659,7 @@
      "meaning": "the restricted channels"
     },
     {
-     "name": "t",
+     "name": "e",
      "meaning": "the thread"
     },
     {
@@ -17034,7 +17034,7 @@
    "meaning": "A thread typed in the lock-free mode and holding only ends is in the lock-free term relation at each index and each world that models its own. The credit of each end is its tickets.",
    "why": "It is the induction of the fundamental theorem for the lock-free instance, and P-Term of the lock-free judgment reads this thread.",
    "example": "One thread closing its end $c^{+}$.",
-   "signature": "\\varnothing ; \\Delta \\vdash^{\\varnothing}_{W} t : T\\ !\\ \\varepsilon \\land W \\sqsubseteq W' \\Rightarrow \\forall \\beta.\\ t \\in E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}",
+   "signature": "\\varnothing ; \\Delta \\vdash^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\sqsubseteq W' \\Rightarrow \\forall \\beta.\\ e \\in E[\\kappa_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}",
    "args": [],
    "source": [
     {
