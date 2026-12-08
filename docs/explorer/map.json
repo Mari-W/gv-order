@@ -112,7 +112,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq states deadlock freedom, process typing, the process relation, readiness, the obligations of process steps and the semantic judgments for `proc`, a set of channels with a multiset of terms. The map states them for a process $P$ with named threads and reads them at the erasure of $P$ (`erase`). In the deadlock-free instance they read only the restricted channels and the terms. The lock-free process relation and the lock-free judgment read $P$ with the names of its threads (`lf_semx`, `lf_sems`). The lock-free fundamental theorem holds at each naming of the threads of a typed process (`lf_fundamental`). The steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
+   "reason": "Definitions about processes are stated for processes with named threads.",
    "appliesTo": {
     "keys": [
      "prop.df",
@@ -162,7 +162,7 @@
   },
   {
    "kind": "omitted",
-   "reason": "The Rocq states the disjointness of the contexts and channel sets a rule combines as premises (`disjoint`, `chans`, `##`). The map leaves them to the convention on $\\cup$ and $\\uplus$.",
+   "reason": "Disjointness premises are left to the convention on $\\cup$ and $\\uplus$.",
    "appliesTo": {
     "keys": [
      "p-typing",
@@ -176,7 +176,7 @@
   },
   {
    "kind": "simplified",
-   "reason": "The Rocq typing judgments `typed` and `ptyped` take a mode `μ`, `None` for deadlock freedom and `Some tt` for lock freedom. The relation takes the mode `cm : option mode`, `None` for the relation that reads no counters and `Some μ` for the counting relation at the typing mode `μ`, so the lock-free instance is `Some (Some tt)`. The map writes judgments and relation without the argument, as the paper does, and names the deadlock-free mode and the lock-free mode.",
+   "reason": "Judgments and relations are written without their mode argument.",
    "appliesTo": {
     "keys": [
      "t-judgment",
@@ -254,14 +254,15 @@
     {
      "id": "syn-terms",
      "title": "Terms",
-     "formula": "\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array}",
-     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable [[syn-let|$\\mathsf{let}$]] is notation.",
-     "why": "Typing has one rule per term former and one per constant, and the semantics one head step per redex. The term syntax has no point\\inmode{lf}{ and no annotation}, so one program has many typings, and the examples choose a typing for each program.",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2}\n\\end{array}",
+     "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $u$ fresh.",
+     "why": "Typing has one rule per term former and one per constant, and the semantics one head step per redex. The term syntax has no point\\inmode{lf}{ and no annotation}, so one program has many typings, and the examples choose a typing for each program. The one-variable $\\mathsf{let}$ makes the examples easier to read. As notation it needs no typing rule of its own, and its typing follows from [[r-data|E-Pair, E-LetP and E-LetU]].",
      "source": [
       {
        "file": "lang/Syntax.v",
        "names": [
-        "expr"
+        "expr",
+        "ELet"
        ]
       }
      ],
@@ -269,7 +270,8 @@
       "sem-head",
       "r-base",
       "r-fun",
-      "r-boxes"
+      "r-boxes",
+      "r-data"
      ],
      "deviations": [
       {
@@ -282,27 +284,7 @@
         "Case",
         "Box"
        ]
-      }
-     ]
-    },
-    {
-     "id": "syn-let",
-     "title": "Derived let",
-     "formula": "\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, u\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = u\\ \\mathsf{in}\\ e_2}",
-     "caption": "The one-variable $\\mathsf{let}$ is notation for a pair followed by a unit elimination, with $u$ fresh.",
-     "why": "Examples read better with a one-variable $\\mathsf{let}$. As notation it needs no typing rule of its own, and its typing follows from [[r-data|E-Pair, E-LetP and E-LetU]].",
-     "source": [
-      {
-       "file": "lang/Syntax.v",
-       "names": [
-        "ELet"
-       ]
-      }
-     ],
-     "usedIn": [
-      "r-data"
-     ],
-     "deviations": [
+      },
       {
        "kind": "notation",
        "reason": "Derived form. Syntax.v defines `ELet e1 e2` as `LetP (Pair e1 EUnit) (LetU (Var 0) (rename S e2))`, the pair elimination and unit elimination shown.",
@@ -390,7 +372,7 @@
       {
        "kind": "merged",
        "part": "P",
-       "reason": "The Rocq has two kinds of processes. `proc` pairs a set of channels with a multiset of terms, `config` with a finite map from thread names to terms, and `erase` forgets the names. The map shows one kind, `config`. Where the Rocq states a definition for `proc`, the map states it for $P$ and means `erase` of $P$.",
+       "reason": "The Rocq has two kinds of processes. `proc` pairs a set of channels with a multiset of terms, `config` with a finite map from thread names to terms, and `erase` forgets the names. The map shows one kind, `config`. Where the Rocq states a definition for `proc`, the map states it for $P$ and means `erase` of $P$. In the deadlock-free instance such a definition reads only the restricted channels and the terms. The lock-free process relation and the lock-free judgment read $P$ with the names of its threads (`lf_semx`, `lf_sems`), and the lock-free fundamental theorem holds at each naming of the threads of a typed process (`lf_fundamental`). The steps of the erasure are the erasures of the steps of $P$ (`istep_pspec`, `pspec_lift`).",
        "names": [
         "proc",
         "config",
@@ -408,12 +390,19 @@
      ]
     },
     {
-     "id": "syn-labels",
-     "title": "Field labels",
-     "formula": "\\sym{lbl.field}{\\kappa \\in \\mathbb{N}}",
-     "caption": "Field labels $\\kappa$ are natural numbers, and $x\\cdot\\kappa$ is the field $\\kappa$ of the [[syn-points|point]] $x$.",
-     "why": "Fields give points of their own to payload ends and to the continuations of a choice, each related to the point of the carrier. They are the second place where a [[r-new|creation]] may put a new channel.",
+     "id": "syn-points",
+     "title": "Points",
+     "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\rho, \\sym{lbl.field}{\\kappa} \\in \\mathbb{N} \\qquad \\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
+     "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A path step $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset, and $x\\cdot\\kappa$ takes the field $\\kappa$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. Constants $\\rho$ and field labels $\\kappa$ are natural numbers. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
+     "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order. Fields give points of their own to payload ends and to the continuations of a choice, each related to the point of the carrier. They are the second place where a [[r-new|creation]] may put a new channel.",
      "source": [
+      {
+       "file": "types/Points.v",
+       "names": [
+        "pname",
+        "point"
+       ]
+      },
       {
        "file": "lang/Syntax.v",
        "names": [
@@ -423,28 +412,9 @@
      ],
      "usedIn": [
       "syn-moves",
-      "r-new"
-     ]
-    },
-    {
-     "id": "syn-points",
-     "title": "Points",
-     "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
-     "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A path step $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset, and $x\\cdot\\kappa$ takes a field with a [[syn-labels|field label]] $\\kappa$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
-     "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order.",
-     "source": [
-      {
-       "file": "types/Points.v",
-       "names": [
-        "pname",
-        "point"
-       ]
-      }
-     ],
-     "usedIn": [
-      "syn-moves",
       "w-world",
-      "t-side"
+      "t-side",
+      "r-new"
      ],
      "example": "A thread that holds $c^{+}$ at $x$ and $d^{+}$ at $y$ and closes $c^{+}$ first waits at $x$ while it holds $d^{+}$. It needs $x \\prec \\overline{y}$, the point of $d^{-}$, because the thread with $d^{-}$ may wait at $\\overline{y}$ for the thread with $d^{+}$."
     },
@@ -452,7 +422,7 @@
      "id": "syn-moves",
      "title": "Where an end moves",
      "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.sel}{\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i} \\qquad \\sym{pt.payload}{\\mathsf{payload\\_pts}\\,x\\,m = (x\\cdot 0, \\dots, x\\cdot(m-1))}\n\\end{array}",
-     "caption": "An action moves an end from $x$ to $x^{+}$, and a choice moves it to a [[syn-labels|field]] of $x$. The $j$-th payload end of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these three maps.",
+     "caption": "An action moves an end from $x$ to $x^{+}$, and a choice moves it to a [[syn-points|field]] of $x$. The $j$-th payload end of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these three maps.",
      "why": "The point of an end changes as its protocol advances. One point per end therefore describes a whole protocol, and no action needs a point of its own.",
      "example": "An end at $x$ that sends twice is at $x^{++}$ afterwards.",
      "source": [
@@ -1134,6 +1104,14 @@
        "names": [
         "sf_unionb"
        ]
+      },
+      {
+       "kind": "simplified",
+       "reason": "The Rocq typing judgments `typed` and `ptyped` take a mode `μ`, `None` for deadlock freedom and `Some tt` for lock freedom. The relation takes the mode `cm : option mode`, `None` for the relation that reads no counters and `Some μ` for the counting relation at the typing mode `μ`, so the lock-free instance is `Some (Some tt)`. The map writes judgments and relation without the argument, as the paper does.",
+       "names": [
+        "typed",
+        "ptyped"
+       ]
       }
      ]
     },
@@ -1578,7 +1556,7 @@
      "id": "r-data",
      "title": "Products, sums and let",
      "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{E-Pair.fut2}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} T_1} e_2 : T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\langle e_1, e_2\\rangle : \\inmode{lf}{(}T_1\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_2}}\\inmode{lf}{)} \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-Pair}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1 \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letp}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}}, w : T_1, w' : T_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = e_1\\ \\sym{syn.letp}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetP} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letu}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = e_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetU}\\end{array}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T_i\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_i\\,e} : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inj} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}}\\quad \\sym{E-Case.branches}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_i \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_i : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_i}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max}(\\varepsilon_1,\\varepsilon_2)}}\\;\\textsf{E-Case}\\end{array}\\end{array}",
-     "caption": "E-Pair holds the value of $e_1$ while $e_2$ runs, with the future of [[t-judgment]]. \\inmode{lf}{The credits of the held value drop by the cost of $e_2$, as in [[t-agecap]].} The derived [[syn-let|$\\mathsf{let}$]] is typed by E-Pair, E-LetP and E-LetU. Both branches of a case are typed under one context at one result type and in one world, and the [[r-act|branch]] of a choice is consumed by E-Case. Variables enter $\\Delta$ by E-LetP and E-Case and leave it by [[r-base|E-Var]].",
+     "caption": "E-Pair holds the value of $e_1$ while $e_2$ runs, with the future of [[t-judgment]]. \\inmode{lf}{The credits of the held value drop by the cost of $e_2$, as in [[t-agecap]].} The derived [[syn-terms|$\\mathsf{let}$]] is typed by E-Pair, E-LetP and E-LetU. Both branches of a case are typed under one context at one result type and in one world, and the [[r-act|branch]] of a choice is consumed by E-Case. Variables enter $\\Delta$ by E-LetP and E-Case and leave it by [[r-base|E-Var]].",
      "why": "A pair is the simplest place where a thread holds a value while other code runs, and E-Pair checks the order this requires.",
      "source": [
       {
@@ -1866,7 +1844,7 @@
      "id": "r-new",
      "title": "Creation",
      "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{E-New.pos}{(y, \\bar\\iota, C) \\in \\{(\\iota, \\iota, C)\\} \\cup \\{(\\sym{E-New.field}{x\\cdot\\kappa}, \\cdot, \\varnothing)\\}} \\\\ \\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(C)}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)}}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.new}{\\mathsf{new}} : \\exists^{\\sym{E-New.bot}{\\bot}}\\bar\\iota.\\ \\sym{E-New.facts}{C}.\\ \\sym{E-New.dual}{\\sym{ty.sess}{S_{y}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-New} \\qquad \\sym{E-New.vanish}{\\exists^{\\bot}\\cdot.\\ \\varnothing.\\ T = T} \\\\[2ex] \\sym{new.step}{x \\prec^{\\bar\\iota}_{C} y \\iff x, y \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota) \\land ((x \\prec y) \\in C \\lor y = x^{+} \\lor y = \\overline{x}^{+})} \\\\[2ex] \\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(C) \\iff \\forall x \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota).\\ \\neg\\, x \\mathrel{(\\sym{new.step}{\\prec^{\\bar\\iota}_{C}})^{+}} x}\\inmodeplain{lf}{ \\\\[2ex] }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C) \\iff \\sym{new.wf}{\\mathsf{wf}}(\\sym{new.step}{\\prec^{\\bar\\iota}_{C}}) \\land \\exists \\mathcal{S}.\\ \\ldots} \\qquad \\sym{new.ok}{\\mathsf{new\\_ok} \\iff \\mathsf{acyc}_{\\bar\\iota}(C) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C) \\land \\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)} \\qquad \\sym{new.gen}{\\mathsf{gen\\_new} \\iff \\mathsf{new\\_ok}}}\\end{array}",
-     "caption": "E-New creates a channel at a point $y$ and its [[ty-dual|dual]] $\\overline{y}$. At a fresh base, a point variable $\\iota$, an [[r-ex|existential]] abstracts the pair whose constraint $C$ states what the program needs about the new points. The rule asks two things of $C$. By $\\mathsf{acyc}_{\\bar\\iota}(C)$ the order $\\prec^{\\bar\\iota}_{C}$ that $C$ and program order induce on the tree of $\\iota$ has no cycle. By $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ the constraint $C$ is conservative over $\\Gamma$ as in [[r-ex|E-Open]]. A creation may order its new points against old ones and orders two old points only as $\\Gamma$ already does, because the relation must hold in each extension of the world. Then the creation keeps a consistent world consistent, and opening its existential is conservative. At a [[syn-labels|field]] $x\\cdot\\kappa$ the rule binds no point and states the empty constraint $\\varnothing$, so the existential vanishes and the pair is the plain product. A field creation adds no facts, because $x\\cdot\\kappa$ is an old point whose facts were fixed with the base of $x$. A field may be used by more than one creation. The lower bound $\\bot$ records that no fact of the context mentions the new points. The fundamental theorem proves E-New against the obligation O-New of [[e-obl]], and the world grows as in [[w-ext]]. The [[t-consts|constants]] have no entry for $\\mathsf{new}$. \\inmode{lf}{In the lock-free mode the rule adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$, a part for ranks. It asks $\\prec^{\\bar\\iota}_{C}$ well-founded and bounds each tree point by a finite set of context points, so that ranks for the new tree exist in each [[t-lf-wf|ranked world]]. The lock-free premise implies the deadlock-free premise by projection. Each creation picks finite [[ty-ann|tickets]] $m_1$ and $m_2$ and bounds $u_1$ and $u_2$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and each end starts at credit equal to its tickets, as the [[t-lf-counters|counters block]] explains.}",
+     "caption": "E-New creates a channel at a point $y$ and its [[ty-dual|dual]] $\\overline{y}$. At a fresh base, a point variable $\\iota$, an [[r-ex|existential]] abstracts the pair whose constraint $C$ states what the program needs about the new points. The rule asks two things of $C$. By $\\mathsf{acyc}_{\\bar\\iota}(C)$ the order $\\prec^{\\bar\\iota}_{C}$ that $C$ and program order induce on the tree of $\\iota$ has no cycle. By $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, C)$ the constraint $C$ is conservative over $\\Gamma$ as in [[r-ex|E-Open]]. A creation may order its new points against old ones and orders two old points only as $\\Gamma$ already does, because the relation must hold in each extension of the world. Then the creation keeps a consistent world consistent, and opening its existential is conservative. At a [[syn-points|field]] $x\\cdot\\kappa$ the rule binds no point and states the empty constraint $\\varnothing$, so the existential vanishes and the pair is the plain product. A field creation adds no facts, because $x\\cdot\\kappa$ is an old point whose facts were fixed with the base of $x$. A field may be used by more than one creation. The lower bound $\\bot$ records that no fact of the context mentions the new points. The fundamental theorem proves E-New against the obligation O-New of [[e-obl]], and the world grows as in [[w-ext]]. The [[t-consts|constants]] have no entry for $\\mathsf{new}$. \\inmode{lf}{In the lock-free mode the rule adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, C)$, a part for ranks. It asks $\\prec^{\\bar\\iota}_{C}$ well-founded and bounds each tree point by a finite set of context points, so that ranks for the new tree exist in each [[t-lf-wf|ranked world]]. The lock-free premise implies the deadlock-free premise by projection. Each creation picks finite [[ty-ann|tickets]] $m_1$ and $m_2$ and bounds $u_1$ and $u_2$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and each end starts at credit equal to its tickets, as the [[t-lf-counters|counters block]] explains.}",
      "why": "Creation places a new channel in the order. A fresh base needs facts and abstracts its points, a field needs neither, and the triple $(p, \\bar\\iota, C)$ records which. Taking the position from the term instead would put the facts in the term. Ends are linear, so each held end the facts mention would have to be passed to $\\mathsf{new}$ and returned. Fields exist because a channel created to be sent must be placed where the message delivers its payload, the field $x\\cdot j$ of the carrier. A fresh base cannot be that point, because the field already has a base. The base is abstracted because a box body that creates a channel per round would otherwise need one point variable per round in the box type.",
      "example": "Two threads that close $c$ and $d$ in the same order type with $d$ at the field $\\iota\\cdot 0$ of the base $\\iota$ of $c$. A creation at a fresh base $\\iota$ with $C = \\{\\iota \\prec \\overline{\\iota\\cdot 0},\\ \\overline{\\iota} \\prec \\iota\\cdot 0\\}$ states the two facts the threads need. $\\prec^{\\iota}_{C}$ has no cycle, and $C$ orders no two old points. The [[ex-cycle|cycle]] is this program.",
      "source": [
@@ -4502,7 +4480,7 @@
   },
   "pt.const": {
    "title": "Constant $\\rho$",
-   "meaning": "A constant base $\\rho \\in A$ of the world $W$, shared with the environment through an interface or added when $\\mathsf{new}$ creates a fresh base.",
+   "meaning": "A constant base, a natural number. A world lists the constants its facts use as its bases $A$. An interface shares constants with the environment, and $\\mathsf{new}$ adds a fresh one.",
    "why": "Each point of a held end has a base in $A$. The facts $\\prec_A$ mention only such points.",
    "breaks": "Nothing. It is a definition.",
    "example": "The constants $1, 2$ with the fact $1 \\prec \\overline{2}$.",
@@ -4510,7 +4488,7 @@
    "args": [
     {
      "name": "\\rho",
-     "meaning": "A constant, $\\rho \\in A$ for the world $W$ in use."
+     "meaning": "A constant."
     }
    ],
    "source": [
