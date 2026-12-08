@@ -2,8 +2,8 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-not     = λz. \lstkw{case} z (w. inj₂ w) (w. inj₁ w)
-thread  = \lstkw{case} not (inj₂ ∗)
+not     = λz. \lstkw{case} z (w. \lstkw{inj₂} w) (w. \lstkw{inj₁} w)
+thread  = \lstkw{case} not (\lstkw{inj₂} ∗)
             (w. \lstkw{let} ∗ = w \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{close} d)      \lstcmt{-- runs}
             (w. \lstkw{let} ∗ = w \lstkw{in} \lstkw{let} ∗ = \lstkw{close} d \lstkw{in} \lstkw{close} c)      \lstcmt{-- never runs}
 other   = \lstkw{let} ∗ = \lstkw{close} \ensuremath{\bar{c}} \lstkw{in} \lstkw{close} \ensuremath{\bar{d}}
