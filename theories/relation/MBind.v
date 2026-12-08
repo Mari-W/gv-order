@@ -155,21 +155,20 @@ Section bind.
       { intros Hi. apply Hv. eapply Vm_val, (Em_stop _ _ _ _ _ _ _ _ _ HE Hi). }
       intros Hs. assert (stable_t e) as Hse.
       { intros α e' Hst. exact (Hs _ _ (tstep_fill _ _ _ _ Hf Hst)). }
-      destruct (Em_ready _ _ _ _ _ _ _ _ _ HE Hni Hse) as [Hval Hab]. split.
-      - intros Hno. exfalso. apply Hv, Hval. intros o Ho. by apply (Hno o), mbind_offered_up.
-      - destruct Hab as [(os & e1 & Hl)|Hab].
-        { left. exists os, (fill_frame f e1). by apply tstep_fill. }
-        right. intros o S x Hoff Hx. pose proof (mbind_offered_down o Hoff) as Hoff1.
-        rewrite mproj_union in Hx.
-        assert (mproj Ψ1 !! o = Some (S, x)) as Hx1.
-        { destruct Hoff1 as [Hin _]. apply elem_of_dom in Hin as [[S1 x1] H1].
-          rewrite (lookup_union_Some_l _ _ _ _ H1) in Hx. by simplify_eq. }
-        destruct (Hab o S x Hoff1 Hx1) as [H1 H2]. split.
-        + intros o' S' x' Hx' Hno Hlv. rewrite mproj_union in Hx'.
-          apply lookup_union_Some_raw in Hx' as [Hx'|[_ Hx']].
-          * apply (H1 o' S' x' Hx'); [|exact Hlv]. intros Ho'. by apply Hno, mbind_offered_up.
-          * apply H2, HF, elem_of_union_r, elem_of_senv_heads. eauto.
-        + intros y Hy. apply H2, HF. set_solver.
+      destruct (Em_ready _ _ _ _ _ _ _ _ _ HE Hni Hse) as [[o0 Ho0] Hab]. split; [exists o0; by apply mbind_offered_up|].
+      destruct Hab as [(os & e1 & Hl)|Hab].
+      { left. exists os, (fill_frame f e1). by apply tstep_fill. }
+      right. intros o S x Hoff Hx. pose proof (mbind_offered_down o Hoff) as Hoff1.
+      rewrite mproj_union in Hx.
+      assert (mproj Ψ1 !! o = Some (S, x)) as Hx1.
+      { destruct Hoff1 as [Hin _]. apply elem_of_dom in Hin as [[S1 x1] H1].
+        rewrite (lookup_union_Some_l _ _ _ _ H1) in Hx. by simplify_eq. }
+      destruct (Hab o S x Hoff1 Hx1) as [H1 H2]. split.
+      + intros o' S' x' Hx' Hno Hlv. rewrite mproj_union in Hx'.
+        apply lookup_union_Some_raw in Hx' as [Hx'|[_ Hx']].
+        * apply (H1 o' S' x' Hx'); [|exact Hlv]. intros Ho'. by apply Hno, mbind_offered_up.
+        * apply H2, HF, elem_of_union_r, elem_of_senv_heads. eauto.
+      + intros y Hy. apply H2, HF. set_solver.
     Qed.
   End readiness.
 

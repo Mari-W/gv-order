@@ -120,7 +120,7 @@ Lemma ready_on W Θ F e o S x :
   ready _ W(Θ ∣ F, e).
 Proof.
   intros Hv (σ0 & e0 & Hst0 & Hs0) Hon Ho Hrest HF _. split.
-  - intros Hno. exfalso. apply (Hno o). split; [by apply elem_of_dom_2 in Ho|eauto].
+  - exists o. split; [by apply elem_of_dom_2 in Ho|eauto].
   - right. intros o1 S1 x1 [_ (σ & e' & Hst & Hs)] Hx1.
     rewrite (Hon _ _ Hst) in Hs. apply elem_of_singleton in Hs as ->.
     rewrite Ho in Hx1. simplify_eq. split; [|done].
@@ -375,7 +375,7 @@ Section redex.
     apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _ Hs. split.
-      + intros Hno. exfalso. apply (Hno o1). split; [rewrite dom_union_L, dom_singleton_L; set_solver|].
+      + exists o1. split; [rewrite dom_union_L, dom_singleton_L; set_solver|].
         eexists _, _. split; [exact Hst|simpl; set_solver].
       + left. by eexists _, _.
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.

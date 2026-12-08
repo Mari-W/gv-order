@@ -140,9 +140,9 @@ Section pc.
       pose proof (Vm_tfree_nil _ _ _ _ _ _ _ HT Hv) as ->. rewrite mproj_empty in EΨ.
       assert (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)) = ∅) as -> by (apply mproj_empty_iff; by rewrite Ec, <-EΨ). done.
     - intros Hi. split.
-      + rewrite Ec, (hc_erase _ _ _ _ _ _ _ _ _ Hm).
+      + rewrite Ec, (hc_erase _ _ _ _ _ _ _ _ _ Hm). rewrite (hc_erase _ _ _ _ _ _ _ _ _ Hm) in Hi.
         exact (pc_ready (VNm κ cm n) (VNm κ cm n) (VNm_ok κ cm n) (VNm_ok κ cm n) W1 T TUnit Σ1 ΣC Σ2 ΣD (erase q1) (erase q2)
-          Hc S1 S2 HT tfree_unit eq_refl).
+          Hc S1 S2 HT tfree_unit eq_refl Hi).
       + apply cnt_intro. intros N Hcm. exact (hready_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC N Hcm).
     - apply cnt_intro. intros N Hcm. exact (hok_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC N Hcm).
     - split_and!.

@@ -525,8 +525,8 @@ Lemma comp_ready VN W1 T Σ q :
   stable_p q →
   link_p q ∨
   (above_offered W1 Σ (offered_p Σ q) ∧
-   ((∀ o, ¬ offered_p Σ q o) →
-      ∃ v E, q = (∅, {[+ v +]} ⊎ E) ∧ VN W1 Σ T v ∧ ∀ e, e ∈ E → e = EUnit)).
+   ((∃ o, offered_p Σ q o) ∨
+    ∃ v E, q = (∅, {[+ v +]} ⊎ E) ∧ VN W1 Σ T v ∧ ∀ e, e ∈ E → e = EUnit)).
 Proof.
   intros HVN HT (Hs & Hr & _) Hstab.
   assert (pirred q → Σ = ∅) as HΣ.
@@ -537,19 +537,14 @@ Proof.
       apply list_elem_of_In in He. by eapply Forall_forall in Hall; [|exact He]. }
     right. split.
     + intros o S x Ho. by rewrite (HΣ Hi), lookup_empty in Ho.
-    + intros _. destruct (Hs Hi) as (v & E & -> & Hv & HE). eauto.
+    + right. destruct (Hs Hi) as (v & E & -> & Hv & HE). eauto.
   - assert (¬ pirred q) as Hni.
     { intros Hi. destruct (Hs Hi) as (v & E & Hq & Hv & HE). apply Hall. apply Forall_forall.
       intros e He. apply list_elem_of_In, gmultiset_elem_of_elements in He. rewrite Hq in He. simpl in He.
       apply gmultiset_elem_of_disj_union in He as [He|He].
       - apply gmultiset_elem_of_singleton in He as ->. by eapply (proj1 HVN).
       - by rewrite (HE e He). }
-    destruct (Hr Hni Hstab) as [?|[Ht Ha]]; [by left|right]. split; [done|].
-    intros Hno. destruct (Ht Hno) as (v & E & Hq & Hv & HE). exfalso. apply Hall. apply Forall_forall.
-    intros e He. apply list_elem_of_In, gmultiset_elem_of_elements in He. rewrite Hq in He. simpl in He.
-    apply gmultiset_elem_of_disj_union in He as [He|He].
-    + by apply gmultiset_elem_of_singleton in He as ->.
-    + by rewrite (HE e He).
+    destruct (Hr Hni Hstab) as [?|[Ht Ha]]; [by left|right]. split; [done|by left].
 Qed.
 
 Lemma link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 :
@@ -670,9 +665,9 @@ Section rdy.
         exists o', S3, y'. split_and!; [done|done|by eapply w_lt_trans].
   Qed.
 
-  Lemma pc_ready : T2 = TUnit → ready _ W1(Σ1 ∪ Σ2, pc).
+  Lemma pc_ready : T2 = TUnit → ¬ pirred pc → ready _ W1(Σ1 ∪ Σ2, pc).
   Proof.
-    intros HTU Hs. pose proof (stable_pconn_l _ _ _ Hs) as Hs1. pose proof (stable_pconn_r _ _ _ Hs) as Hs2.
+    intros HTU Hnirr Hs. pose proof (stable_pconn_l _ _ _ Hs) as Hs1. pose proof (stable_pconn_r _ _ _ Hs) as Hs2.
     destruct (comp_ready VN1 W1 T1 _ _ HV1 HT1 H1 Hs1) as [Hl1|[A1 R1]].
     { left. by apply (link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 Hc). }
     destruct (comp_ready VN2 W1 T2 _ _ HV2 HT2 H2 Hs2) as [Hl2|[A2 R2]].
@@ -694,21 +689,22 @@ Section rdy.
       - right. destruct (chain Hs A1 A2 x o S) as (o' & S' & y' & ? & ? & _); [right; split; [done|by split; [eapply elem_of_dom_2|]]|].
         eauto. }
     right. split.
-    - intros Hno.
-      destruct (R1) as (v1 & E1 & Hq1 & Hv1 & HE1).
-      { intros o Ho. destruct (F1 o Ho) as [?|(o' & _ & _ & ? & _)]; by eapply Hno. }
-      destruct (R2) as (v2 & E2 & Hq2 & Hv2 & HE2).
-      { intros o Ho. destruct (F2 o Ho) as [?|(o' & _ & _ & ? & _)]; by eapply Hno. }
+    - destruct R1 as [[o Ho]|(v1 & E1 & Hq1 & Hv1 & HE1)].
+      { destruct (F1 o Ho) as [?|(o' & _ & _ & ? & _)]; by eexists. }
+      destruct R2 as [[o Ho]|(v2 & E2 & Hq2 & Hv2 & HE2)].
+      { destruct (F2 o Ho) as [?|(o' & _ & _ & ? & _)]; by eexists. }
+      exfalso. apply Hnirr.
       pose proof (proj1 (proj2 HV1) _ _ _ _ HT1 Hv1) as HE1'.
       assert (ΣC = ∅) as HC0.
       { apply dom_empty_iff_L. apply (f_equal dom) in HE1'. rewrite dom_union_L, dom_empty_L in HE1'. set_solver. }
       rewrite HTU in Hv2. pose proof (proj2 (proj2 HV2) _ _ _ Hv2) as ->.
-      exists v1, (E1 ⊎ ({[+ EUnit +]} ⊎ E2)). unfold pconn. rewrite Hq1, Hq2. simpl.
-      rewrite HC0. unfold chans_of. rewrite dom_empty_L, set_map_empty. split_and!.
-      + f_equal. multiset_solver.
-      + by eapply (proj1 HV1).
-      + intros e He. apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply HE1|].
-        apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He|by apply HE2].
+      apply all_vals_pirred. unfold pconn. rewrite Hq1, Hq2. simpl. intros e He.
+      apply gmultiset_elem_of_disj_union in He as [He|He];
+        [apply gmultiset_elem_of_disj_union in He as [He|He]|].
+      + apply gmultiset_elem_of_singleton in He as ->. by eapply (proj1 HV1).
+      + by rewrite (HE1 e He).
+      + apply gmultiset_elem_of_disj_union in He as [He|He];
+          [by apply gmultiset_elem_of_singleton in He as ->|by rewrite (HE2 e He)].
     - intros o S x Ho Hno Hlv. destruct (lookup_union_cases _ _ _ _ Ho) as [L|[Ln L]].
       + destruct (A1 o S x) as (o1 & S1 & x1 & Ho1 & L1 & Hlt).
         { by apply lookup_union_Some_l. }
@@ -742,15 +738,15 @@ Section rdy.
     { exfalso. apply Hnl. by apply (link_p_lift Σ1 ΣC Σ2 ΣD q1 q2 Hc). }
     destruct (comp_ready VN2 W1 T2 _ _ HV2 HT2 H2 Hs2) as [Hl2|[A2 R2]].
     { exfalso. apply Hnl. by apply link_p_2. }
-    destruct R1 as (v1 & E1 & Hq1 & Hv1 & HE1).
-    { intros o [Hd Ho]. apply elem_of_dom in Hd as [[S x] L].
+    destruct R1 as [[o [Hd Ho]]|(v1 & E1 & Hq1 & Hv1 & HE1)].
+    { exfalso. apply elem_of_dom in Hd as [[S x] L].
       destruct (lookup_union_cases _ _ _ _ L) as [L'|[_ L']].
       - apply (Hno o). apply (offered_1_c Σ1 ΣC Σ2 ΣD q1 q2 Hc); [by eapply elem_of_dom_2|done|].
         split; [rewrite dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2|done].
       - destruct (chain Hs A1 A2 x o S) as (o' & S' & y' & ? & ? & _); [left; split; [done|by split; [eapply elem_of_dom_2|]]|].
         by apply (Hno o'). }
-    destruct R2 as (v2 & E2 & Hq2 & Hv2 & HE2).
-    { intros o [Hd Ho]. apply elem_of_dom in Hd as [[S x] L].
+    destruct R2 as [[o [Hd Ho]]|(v2 & E2 & Hq2 & Hv2 & HE2)].
+    { exfalso. apply elem_of_dom in Hd as [[S x] L].
       destruct (lookup_union_cases _ _ _ _ L) as [L'|[_ L']].
       - apply (Hno o). apply offered_2_c; [by eapply elem_of_dom_2|done|].
         split; [rewrite dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2|done].

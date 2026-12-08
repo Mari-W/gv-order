@@ -184,8 +184,8 @@ Proof. intros H. unfold offered_p. by rewrite (senv_eqv_dom _ _ H). Qed.
 
 Lemma ready_t_conv W Θ Θ' F e : senv_eqv Θ Θ' → ready _ W(Θ ∣ F, e) → ready _ W(Θ' ∣ F, e).
 Proof.
-  intros H Hr Hs. destruct (Hr Hs) as [H1 H2]. split.
-  - intros Hno. apply H1. intros o Ho. apply (Hno o). by apply (offered_t_conv _ _ _ _ H).
+  intros H Hr Hs. destruct (Hr Hs) as [[o0 H1] H2]. split.
+  - exists o0. by apply (offered_t_conv _ _ _ _ H).
   - destruct H2 as [?|Hb]; [by left|right].
     intros o S x Ho Hx. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx) as (S0 & Hx0 & _).
     destruct (Hb o S0 x (proj2 (offered_t_conv _ _ _ _ H) Ho) Hx0) as [B1 B2]. split; [|done].
@@ -195,8 +195,8 @@ Qed.
 
 Lemma ready_p_conv W Σ Σ' p : senv_eqv Σ Σ' → ready _ W(Σ, p) → ready _ W(Σ', p).
 Proof.
-  intros H Hr Hs. destruct (Hr Hs) as [?|[H1 H2]]; [by left|right]. split.
-  - intros Hno. apply H1. intros o Ho. apply (Hno o). by apply (offered_p_conv _ _ _ _ H).
+  intros H Hr Hs. destruct (Hr Hs) as [?|[[o0 H1] H2]]; [by left|right]. split.
+  - exists o0. by apply (offered_p_conv _ _ _ _ H).
   - intros o S x Hx Hno Hlv. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx) as (S0 & Hx0 & Hq).
     destruct (H2 o S0 x Hx0) as (o' & S' & x' & Ho' & Hx' & Hlt).
     { intros Hoff. by apply Hno, (offered_p_conv _ _ _ _ H). }

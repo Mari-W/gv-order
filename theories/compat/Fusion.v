@@ -8816,14 +8816,9 @@ Section mclauses.
       + simpl. rewrite EΣq0. intros Sq. destruct (Hrdy Hnip) as [Hready _].
         destruct (Hready (stable_pq Sq)) as [Hl|[HA HB]]; [left; by apply Hll|right].
         split.
-        * intros Hno. exfalso. apply Hnip.
-          assert (∀ o, ¬ offered_p Σ p o) as Hnop.
-          { intros o Hoff. destruct Hoff as [HoΣ Hex]. apply elem_of_dom in HoΣ as [[S0 y] Lo].
-            destruct (chain' o S0 y HB Sq Lo (conj (elem_of_dom_2 _ _ _ Lo) Hex)) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & _).
-            destruct (Hfo o2 Hoff2 ND2); [by apply (Hno (h o2))|done]. }
-          destruct (HA Hnop) as (v & E & Ep & Hv & HE). apply all_vals_pirred. intros e He. change (erase (Cp, M)) with p in Ep. rewrite Ep in He. simpl in He.
-          apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He as ->|].
-          by rewrite (HE e He).
+        * destruct HA as [o [HoΣ Hex]]. apply elem_of_dom in HoΣ as [[S0 y] Lo].
+          destruct (chain' o S0 y HB Sq Lo (conj (elem_of_dom_2 _ _ _ Lo) Hex)) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & _).
+          destruct (Hfo o2 Hoff2 ND2) as [Hq|Hq]; [by exists (h o2)|done].
         * intros o' S x Lo' Noff Nid. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
           assert (¬ offered_p Σ p o) as Noffp by (intros Hoff; by destruct (Hfo o Hoff ND')).
           destruct (HB o S x Lo Noffp Nid) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).

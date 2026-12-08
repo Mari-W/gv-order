@@ -378,7 +378,7 @@ Section mredex_some.
     apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _ Hs. split.
-      + intros Hno. exfalso. apply (Hno o1).
+      + exists o1.
         split; [rewrite mproj_union, dom_union_L, !mproj_singleton, !dom_singleton_L; set_solver|].
         eexists _, _. split; [exact Hst|simpl; set_solver].
       + left. by eexists _, _.

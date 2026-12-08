@@ -1120,7 +1120,7 @@ Proof.
       * right. destruct (offd_sound s Hpr) as (Hd & σ & p' & Hp & Hσ).
         assert (Hoff : offered_p (mproj (hifc (qof s).1 (vd_Ξ s))) (erase (qof s)) od).
         { split; [by rewrite dom_mproj, (ifc_eq s Hifc)|]. eauto. }
-        split; [intros Hno; by destruct (Hno od Hoff)|].
+        split; [by exists od|].
         intros o S x Ho Hno. exfalso. apply Hno.
         assert (o = od) as ->; [|done].
         rewrite (ifc_eq s Hifc) in Ho. unfold ifc_of in Ho. destruct (alookup od (vd_xl s)).
