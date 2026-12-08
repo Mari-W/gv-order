@@ -123,6 +123,7 @@ examples/LFFactoryEx.v
 examples/LFGrowRing.v
 examples/LFController.v
 examples/LFLink.v
+examples/LFLinkServer.v
 examples/NMonoPos.v
 examples/SinstStuck.v
 examples/SharedRoots.v
