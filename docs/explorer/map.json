@@ -548,8 +548,8 @@
     {
      "id": "sem-ctx",
      "title": "Evaluation frames (T-Act-Ctx)",
-     "formula": "\\begin{array}{c}\\sym{sem.frames}{f ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{f[e]} \\xrightarrow{\\ell} f[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
-     "caption": "Steps lift through one evaluation frame $f$ at a time, never under $\\lambda$ or $!$. The frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ ask a value left of the hole, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
+     "formula": "\\begin{array}{c}\\sym{sem.frames}{K ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{K[e]} \\xrightarrow{\\ell} K[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
+     "caption": "Steps lift through one evaluation frame $K$ at a time, never under $\\lambda$ or $!$. The frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ ask a value left of the hole, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
      "why": "Evaluation is call by value from left to right. A $\\lambda$ or a box delays its body until it is applied or forced, so a term has at most one redex and a thread at most one offered action per end.",
      "source": [
       {
@@ -2494,7 +2494,7 @@
     {
      "id": "e-bind",
      "title": "The bind lemma",
-     "formula": "\\sym{th.Erel-bind}{\\begin{array}{l}\\begin{array}{l}e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T\\rrbracket^{F \\cup \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta_2}} \\\\ \\land\\ \\forall W' \\sym{w.ext}{\\sqsupseteq} W,\\ \\gamma \\leq \\beta,\\ \\Theta_v \\mathbin{\\#} \\Theta_2,\\ v \\in \\sym{th.Vrel}{V^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket}. \\\\ \\qquad \\sym{se.frame}{f[v]} \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\Theta_v \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\sym{se.frame}{f[e]} \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array}}",
+     "formula": "\\sym{th.Erel-bind}{\\begin{array}{l}\\begin{array}{l}e \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T\\rrbracket^{F \\cup \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta_2}} \\\\ \\land\\ \\forall W' \\sym{w.ext}{\\sqsupseteq} W,\\ \\gamma \\leq \\beta,\\ \\Theta_v \\mathbin{\\#} \\Theta_2,\\ v \\in \\sym{th.Vrel}{V^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket}. \\\\ \\qquad \\sym{se.frame}{K[v]} \\in \\sym{th.Erel}{E^{W'}_{\\gamma}\\llbracket \\Theta_v \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\sym{se.frame}{K[e]} \\in \\sym{th.Erel}{E^{W}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array}}",
      "caption": "$E$ is closed under the evaluation frames of [[sem-ctx]]. The hole runs while the frame holds $\\Theta_2$, so its future includes the dual points $\\mathsf{ap}\\,\\Theta_2$ of these ends. The rules with subterms, [[r-fun|E-App]] among them, use this lemma.",
      "why": "A frame waits for the value of its hole, so the term relation of the frame follows from the term relation of the hole and of each value it may return.",
      "source": [
@@ -4907,14 +4907,14 @@
    ]
   },
   "se.frame": {
-   "title": "Frame filling $f[e]$",
-   "meaning": "An evaluation frame $f$ is a term with one hole in evaluation position, and $f[e]$ fills the hole with $e$.",
+   "title": "Frame filling $K[e]$",
+   "meaning": "An evaluation frame $K$ is a term with one hole in evaluation position, and $K[e]$ fills the hole with $e$.",
    "why": "The frames fix where the next step of a term happens.",
-   "example": "For $f = \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e_2$, $f[\\mathsf{close}\\,c^{+}] = \\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e_2$.",
+   "example": "For $K = \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e_2$, $K[\\mathsf{close}\\,c^{+}] = \\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e_2$.",
    "signature": "\\cdot[\\cdot] : \\sym{type.Frame}{\\mathsf{Frame}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\sym{type.Expr}{\\mathsf{Expr}}",
    "args": [
     {
-     "name": "f",
+     "name": "K",
      "meaning": "An evaluation frame, a term with one hole $[\\,]$ in evaluation position."
     },
     {
@@ -5622,10 +5622,10 @@
   },
   "T-Act-Ctx": {
    "title": "T-Act-Ctx",
-   "meaning": "If $e \\xrightarrow{\\ell} e'$, then $f[e] \\xrightarrow{\\ell} f[e']$ for each frame $f$.",
+   "meaning": "If $e \\xrightarrow{\\ell} e'$, then $K[e] \\xrightarrow{\\ell} K[e']$ for each frame $K$.",
    "why": "No frame has its hole under $\\lambda$ or $!$, so the bodies of closures and boxes take no step before they are called.",
    "example": "$\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c^{+}\\ \\mathsf{in}\\ e$ steps when $\\mathsf{close}\\,c^{+}$ does.",
-   "signature": "\\dfrac{e \\xrightarrow{\\ell} e'}{f[e] \\xrightarrow{\\ell} f[e']}",
+   "signature": "\\dfrac{e \\xrightarrow{\\ell} e'}{K[e] \\xrightarrow{\\ell} K[e']}",
    "args": [
     {
      "name": "e, e'",
@@ -5636,7 +5636,7 @@
      "meaning": "The label, passed through unchanged."
     },
     {
-     "name": "f",
+     "name": "K",
      "meaning": "An evaluation frame whose subterms left of the hole are values."
     }
    ],
@@ -15195,13 +15195,13 @@
   },
   "th.Erel-bind": {
    "title": "Bind",
-   "meaning": "For each cost table, if $e \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2}$ and $f[v] \\in E^{W'}_{\\gamma}\\llbracket\\Theta_v \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$ for each $W' \\sqsupseteq W$, $\\gamma \\leq \\beta$ and $v \\in V^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket$, then $f[e] \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$.",
+   "meaning": "For each cost table, if $e \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2}$ and $K[v] \\in E^{W'}_{\\gamma}\\llbracket\\Theta_v \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$ for each $W' \\sqsupseteq W$, $\\gamma \\leq \\beta$ and $v \\in V^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket$, then $K[e] \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$.",
    "why": "Each rule with a subterm runs the subterm first. The frame holds $\\Theta_2$ while the hole runs, so the hole must not wait above $\\mathsf{ap}\\,\\Theta_2$.",
    "example": "$\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c\\ \\mathsf{in}\\ \\mathsf{close}\\,d$ runs $\\mathsf{close}\\,c$ with $\\overline{x_d}$ in its future.",
-   "signature": "e \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2} \\land (\\forall W' \\sqsupseteq W, \\gamma \\leq \\beta, v.\\ \\ldots) \\Rightarrow f[e] \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}",
+   "signature": "e \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2} \\land (\\forall W' \\sqsupseteq W, \\gamma \\leq \\beta, v.\\ \\ldots) \\Rightarrow K[e] \\in E^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}",
    "args": [
     {
-     "name": "f",
+     "name": "K",
      "meaning": "an evaluation frame"
     },
     {
@@ -17058,10 +17058,10 @@
    "meaning": "A frame is a term with one hole $[\\,]$ in a position that evaluation runs first. The hole is the function, the argument after a value, a component of a pair, the scrutinee of a let or a case, the body of an injection, or the argument of a constant.",
    "why": "Evaluation is call by value from left to right, and a step under a frame is a step of the whole term.",
    "example": "$\\mathsf{close}\\,[\\,]$ with $\\mathsf{close}\\,o$ in the hole.",
-   "signature": "f \\in \\mathsf{Frame}",
+   "signature": "K \\in \\mathsf{Frame}",
    "args": [
     {
-     "name": "f",
+     "name": "K",
      "meaning": "a frame"
     }
    ],
@@ -17078,7 +17078,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The constructors `FAppL`, `FAppR`, `FPairL`, `FPairR`, `FLetU`, `FLetP`, `FInj`, `FCase` and `FOp` of `frame` are written as terms with a hole, and `fill_frame f e` as $f[e]$.",
+     "reason": "The constructors `FAppL`, `FAppR`, `FPairL`, `FPairR`, `FLetU`, `FLetP`, `FInj`, `FCase` and `FOp` of `frame` are written as terms with a hole, and `fill_frame f e` as $K[e]$.",
      "names": [
       "frame",
       "fill_frame"

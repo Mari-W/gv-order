@@ -5,12 +5,12 @@
 % out frame and frame_val.
 \begin{figure}[tbp]
   \small
-  \judghead{Labels and evaluation frames}{\ell \quad \sigma \quad f}
+  \judghead{Labels and evaluation frames}{\ell \quad \sigma \quad K}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ell & ::= & \beta \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \sigma \qquad
     \sigma \ ::= \ \eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid \eo{} \lhd i \mid \eo{} \rhd i \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\} \\[2pt]
-    f & ::= & [\,]\,\tm \mid \val\,[\,] \mid \tpair{[\,]}{\tm} \mid \tpair{\val}{[\,]} \mid \tletu{[\,]}{\tm} \\
+    K & ::= & [\,]\,\tm \mid \val\,[\,] \mid \tpair{[\,]}{\tm} \mid \tpair{\val}{[\,]} \mid \tletu{[\,]}{\tm} \\
       & \mid & \tletp{\vr{}}{\vrB{}}{[\,]}{\tm}
           \mid \tinj_i\,[\,] \mid \tcasee{[\,]}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \cst{}\,[\,]
   \end{array}
@@ -24,7 +24,7 @@
     \tcasee{(\tinj_i\,\val)}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \xrightarrow{\beta} \tm_i[\val/\vr{}] & \tlink\,\tpair{\eo{}_1}{\eo{}_2} \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tunit \\
     \tsend\,\tpair{\val}{\eo{}} \xrightarrow{\eo{}!\val} \eo{} \qquad \trecv\,\eo{} \xrightarrow{\eo{}?\val} \tpair{\val}{\eo{}} & \tclose\,\eo{} \xrightarrow{\eo{}\,\mathsf{end}} \tunit \\
     \tselect_i\,\eo{} \xrightarrow{\eo{} \lhd i} \eo{} \qquad \tbranch\,\eo{} \xrightarrow{\eo{} \rhd i} \tinj_i\,\eo{} &
-    \tm \xrightarrow{\ell} \tm' \ \Rightarrow\ f[\tm] \xrightarrow{\ell} f[\tm'] \quad \textsf{(T-Act-Ctx)}
+    \tm \xrightarrow{\ell} \tm' \ \Rightarrow\ K[\tm] \xrightarrow{\ell} K[\tm'] \quad \textsf{(T-Act-Ctx)}
   \end{array}
   \]
   \judghead{Process steps}{\proc \longrightarrow \proc'}
