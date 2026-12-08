@@ -15,7 +15,7 @@
 % paper: a light shaded background behind the lock-free parts of a formula,
 % with no change of text colour, so that it survives greyscale printing.
 % In running text map2tex.py shades a lock-free part word by word.
-\definecolor{lfbg}{HTML}{E6DDF0}
+% The colour lfbg is defined once, in notation.tex.
 \makeatletter
 \newcommand{\lf@box}[2]{{\setlength{\fboxsep}{0.6pt}\colorbox{lfbg}{$\m@th#1#2$}}}
 \newcommand{\lfadd}[1]{\relax\ifmmode

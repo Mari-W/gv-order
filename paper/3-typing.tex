@@ -62,7 +62,7 @@ with the components
 \input{figures/side}
 \begin{definition}[Contexts and the order judgment \rocq{slt}]
 \label{def:contexts}
-$\unl\,\ty$ holds when $\ty$ is a box type, and $\unl\,\lenv$ when every entry of $\lenv$ has a box type. $\lenv_1, \lenv_2$ splits a context. The order judgment $\cGamma \vdash_W x \prec y$ is the transitive closure of $\ordW$ and the facts of the instances $C[\bar x]$ in $\cGamma$ (\cref{fig:side}). $\cGamma \vdash_W x \preccurlyeq y$ adds $x = y$, and $\cGamma \vdash_W C[\bar x]$ holds when each fact of $C[\bar x]$ does. $C(\bar\iota)$ is the instance of $C$ at its bound point variables $\bar\iota$, added to $\cGamma$ as a hypothesis. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule (\cref{fig:typing-boxsub}). \ruleref{Sub-Ex} writes $\cGamma$ because it extends $\cGamma$. Subtyping also has $\tyunit \leq \tyunit$, and $\tyB \equiv \tyB'$ holds when the two types have the same shape and their session types are pairwise equivalent (\cref{app:ty-equiv}). The structural rules \ruleref{E-Weak} and \ruleref{E-Contract} are admissible, and $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type.
+$\unl\,\ty$ holds when $\ty$ is a box type, and $\unl\,\lenv$ when every entry of $\lenv$ has a box type. $\lenv_1, \lenv_2$ splits a context. The order judgment $\cGamma \vdash_W x \prec y$ is the transitive closure of $\ordW$ and the facts of the instances $C[\bar x]$ in $\cGamma$ (\cref{fig:side}). $\cGamma \vdash_W x \preccurlyeq y$ adds $x = y$, and $\cGamma \vdash_W C[\bar x]$ holds when each fact of $C[\bar x]$ does. $C(\bar\iota)$ is the instance of $C$ at its bound point variables $\bar\iota$, added to $\cGamma$ as a hypothesis. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule (\cref{fig:typing-boxsub}). \ruleref{Sub-Ex} writes $\cGamma$ because it extends $\cGamma$. $\tyB \equiv \tyB'$ holds when the two types have the same shape and their session types are pairwise equivalent (\cref{app:ty-equiv}). The structural rules \ruleref{E-Weak} and \ruleref{E-Contract} are admissible, and $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type.
 \end{definition}
 
 \begin{definition}[Futures and side conditions]
@@ -96,12 +96,12 @@ The rules allow an action at $x$ only below every point of the future $F$ (\cref
   \sty_m = {!}\ast.\Close \qquad
   c_i : (\sty_m)_{x},\ d_{i+1} : (\dual{\sty_m})_{\dual{x}} \qquad
   a_i : (\sty_m)_{y},\ b_i : (\dual{\sty_m})_{\dual{y}} \\
-  \tnew : \tyexists^{\bot}\rho.\ C_m.\ (\sty_m)_{\rho} \tyotimes (\dual{\sty_m})_{\dual{\rho}} \quad (\ruleref{E-New}) \qquad
+  \tnew : \tyexists^{\bot}\iota.\ C_m.\ (\sty_m)_{\iota} \tyotimes (\dual{\sty_m})_{\dual{\iota}} \quad (\ruleref{E-New}) \qquad
   C_m = \{x \prec y,\ \pplus{x} \prec y \mid (x \prec y) \in B\} \\
   B = \begin{array}[t]{@{}l@{\qquad}l@{}}
-    \{\dual{\rho} \prec \dual{\fld{\rho}{1}},\ \dual{\rho} \prec \dual{\fld{\rho}{2}},\ \fld{\rho}{1} \prec \dual{\fld{\rho}{2}}, & (A_1) \\
-    \phantom{\{}\dual{\fld{\rho}{2}} \prec \dual{\fld{\rho}{3}},\ \dual{\fld{\rho}{2}} \prec \dual{\fld{\rho}{4}},\ \fld{\rho}{3} \prec \dual{\fld{\rho}{4}}, & (A_2) \\
-    \phantom{\{}\rho \prec \fld{\rho}{4},\ \rho \prec \dual{\fld{\rho}{5}},\ \dual{\fld{\rho}{4}} \prec \dual{\fld{\rho}{5}}\} & (A_0)
+    \{\dual{\iota} \prec \dual{\fld{\iota}{1}},\ \dual{\iota} \prec \dual{\fld{\iota}{2}},\ \fld{\iota}{1} \prec \dual{\fld{\iota}{2}}, & (A_1) \\
+    \phantom{\{}\dual{\fld{\iota}{2}} \prec \dual{\fld{\iota}{3}},\ \dual{\fld{\iota}{2}} \prec \dual{\fld{\iota}{4}},\ \fld{\iota}{3} \prec \dual{\fld{\iota}{4}}, & (A_2) \\
+    \phantom{\{}\iota \prec \fld{\iota}{4},\ \iota \prec \dual{\fld{\iota}{5}},\ \dual{\fld{\iota}{4}} \prec \dual{\fld{\iota}{5}}\} & (A_0)
   \end{array}
 \end{gather*}
 % PAR: reading the display, x and y the points of the listing, indices modulo 3, the first creation binds rho under C_m, each agent acts at x while it holds the ends at y and z, so it asks x below their duals, three facts per agent and their shifts for the close, 18 facts, the facts of fig:world-example | example: ex-milner | figure/rule: E-Close, fig:world-example | map: r-act, r-new

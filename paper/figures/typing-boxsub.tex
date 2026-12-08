@@ -46,6 +46,11 @@
       {\sty_x\lf{^{a,m,\bnd}} \leq \sty'_x\lf{^{a',m,\bnd}}}
     \label{rule:Sub-Sess}
     \and
+    \infer*[lab=Sub-Unit]
+      { }
+      {\tyunit \leq \tyunit}
+    \label{rule:Sub-Unit}
+    \and
     \infer*[lab=Sub-Prod]
       {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
       {\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
