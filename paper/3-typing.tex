@@ -28,11 +28,12 @@ A shaded part $\lf{X}$ belongs to the lock-free instance. In the deadlock-free i
 
 \begin{convention}[Implicit premises]
 \label{conv:implicit}
-The rules of \cref{sec:rules,sec:creation,sec:proc-typing} are read under the following premises (\cref{fig:side}).
+The rules of \cref{sec:rules,sec:creation,sec:proc-typing} are read under the following premises.
 \begin{itemize}
   \item Contexts, interfaces and channel sets combined in one rule are disjoint, except that both sides of a split $\lenv_1, \lenv_2$ may hold the same entry of box type.
+  \item Each type and each instance $\bar x$, $\bar s$ in a derivation is well formed. Its session types are contractive, and each payload mentions only its own point variables (\cref{def:types}).
+  \item Each point variable that a rule binds is fresh.
 \end{itemize}
-A derivation uses only well-formed types and instances, whose session types are contractive and whose payloads mention only their own point variables, and binds only fresh point variables (\cref{fig:types}).
 \end{convention}
 
 \subsection{The Typing Judgment}

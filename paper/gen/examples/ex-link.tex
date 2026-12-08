@@ -2,10 +2,10 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-⟨c⁺, c⁻⟩ = \lstkw{new}         \lstcmt{-- c⁺ with N tickets, c⁻ with 0, both at bound N}
-⟨d⁺, d⁻⟩ = \lstkw{new}         \lstcmt{-- d⁻ with N tickets, d⁺ with 0, both at bound N}
-\lstkw{link} ⟨c⁺, d⁻⟩          \lstcmt{-- c⁺ at x, d⁻ at \ensuremath{\bar{x}}, both at credit N}
+⟨c⁺, c⁻⟩ = \lstkw{new}         \lstcmt{-- c⁺ with n tickets, c⁻ with 0, both at bound n}
+⟨d⁺, d⁻⟩ = \lstkw{new}         \lstcmt{-- d⁻ with n tickets, d⁺ with 0, both at bound n}
+\lstkw{link} ⟨c⁺, d⁻⟩          \lstcmt{-- c⁺ at x, d⁻ at \ensuremath{\bar{x}}, both at credit n}
 
-\lstkw{link} ⟨c⁺, d⁻⟩ ∥ \lstkw{close} c⁻ ∥ \lstkw{close} d⁺   \lstcmt{-- η(c⁺) = η(d⁻) = (N, N, N), η(c⁻) = η(d⁺) = (0, 0, N)}
+\lstkw{link} ⟨c⁺, d⁻⟩ ∥ \lstkw{close} c⁻ ∥ \lstkw{close} d⁺   \lstcmt{-- c⁺, d⁻ at credit, tickets and bound n, c⁻, d⁺ at 0, 0 and n}
 \end{maplisting}
 \end{minipage}

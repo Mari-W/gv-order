@@ -13,7 +13,7 @@ Typed for each instance & $\displaystyle \forall \bar s.\ \mathsf{sinsts}\,\bar 
 Opened constraint & $\displaystyle {\cGamma}, C(\bar\iota)$ \\
 The self & $\displaystyle f : \tyBox(\tyforall  \bar\iota\,\bar {\tvar}.\ C.\ \ast \tymultimap ^{u}\lfadd{[\varepsilon]}\,{\color{cTy}U})$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
-Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}', {\color{cTy}S}'')$ \\
+Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_i, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_i : {\color{cTy}T}\lfadd{\ !\ \varepsilon_i}$ \\
 Credit at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
@@ -35,15 +35,15 @@ Body after opening & $\displaystyle {\cGamma}, C(\bar\iota) ; {\lenv}[{\color{cT
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, C)$ & $\displaystyle \mathsf{conserv}_{{\cGamma}}(\bar\iota, C) \iff \forall z, y \notin \mathsf{tree}(\bar\iota).\ {\cGamma}, C(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y$ \\
 Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\,C.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
 Lower bound of a pack & $\displaystyle l \preccurlyeq {\color{cTy}T}[\bar x]$ \\
-Well-formed existential & $\displaystyle {\cGamma}, C \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
+Well-formed existential & $\displaystyle {\cGamma}, C(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
-Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}', {\color{cTy}S}'')$ \\
+Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
 Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Subtyping keeps contractivity & $\displaystyle \mathsf{contr}\,{\color{cTy}T} \Rightarrow \mathsf{contr}\,{\color{cTy}T}'$ \\
-Effects may rise & $\displaystyle \varepsilon \leq \varepsilon' \iff c \leq c'$ \\
+Costs may rise & $\displaystyle \varepsilon \leq \varepsilon' \iff c \leq c'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 (ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{W'}({\cTheta} \mid F, {\color{cTm}e})$ \\
@@ -175,13 +175,13 @@ $1 \leq \kappa_{\mathrm{take}}$ & $\displaystyle 1 \leq \kappa_{\mathrm{take}} :
 Cost $\kappa_{\mathrm{take}}$ & $\displaystyle \kappa_{\mathrm{take}} \in \mathbb{N}$ \\
 ${\lenv}$ unlimited & $\displaystyle \mathsf{unlimited}\,{\lenv} \iff \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = \bot \lor \mathsf{unlimited}\,{\lenv}({\color{cTm}w})$ \\
 Ord-Fact & $\displaystyle C[\bar x] \in {\cGamma} \land (x \prec y) \in C[\bar x] \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
-Ord-Trans & $\displaystyle {\cGamma} \vdash_W x \prec y \land {\cGamma} \vdash y \prec z \Rightarrow {\cGamma} \vdash x \prec z$ \\
+Ord-Trans & $\displaystyle {\cGamma} \vdash_W x \prec y \land {\cGamma} \vdash_W y \prec z \Rightarrow {\cGamma} \vdash_W x \prec z$ \\
 Ord-World & $\displaystyle x \prec_W y \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
 The rest ${\vartriangle}{\color{cTm}v}$ of $F$ & $\displaystyle F = X \cup {\vartriangle}{\color{cTm}v}$ \\
 Instantiated constraint $C[\bar x]$ & $\displaystyle C[\bar x] \in {\cGamma}$ \\
 ${\lenv} = {\lenv}_1, {\lenv}_2$ & $\displaystyle {\lenv} = {\lenv}_1, {\lenv}_2$ \\
-The only used entry & $\displaystyle {\lenv}, x : {\color{cTy}T}$ \\
-${\cGamma} \vdash_W x \prec y$ & $\displaystyle {\cGamma} \vdash_W x \prec y \subseteq \mathsf{World} \times \mathsf{Hctx} \times \mathsf{Pt} \times \mathsf{Pt}$ \\
+The only used entry & $\displaystyle {\lenv}, {\color{cTm}w} : {\color{cTy}T}$ \\
+${\cGamma} \vdash_W x \prec y$ & $\displaystyle {\cGamma} \vdash_W x \prec y \subseteq {\mathsf{World}} \times {\mathsf{Ctx}} \times {\mathsf{Point}} \times {\mathsf{Point}}$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 \iff \mathrm{dom}\,{\cTheta}_1 \cap \mathrm{dom}\,{\cTheta}_2 = \varnothing \land {\cTheta} = {\cTheta}_1 \cup {\cTheta}_2$ \\
 End & $\displaystyle o \in \mathsf{End} = \{c^{+}, c^{-} \mid c \in \mathsf{Chan}\}$ \\
 Dual end $\overline{o}$ & $\displaystyle \overline{\cdot} : \mathsf{End} \to {\mathsf{End}}$ \\
@@ -284,9 +284,9 @@ Evaluation frames & $\displaystyle f \in \mathsf{Frame}$ \\
 Value left of the hole & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Global freshness & $\displaystyle c \notin C \cup \mathsf{echans}(E)$ \\
 $\mathsf{sentc}$ & $\displaystyle \mathsf{sentc} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
-$x \prec F$ at an action & $\displaystyle x \prec X \cup {\vartriangle}{\color{cTm}v} \iff (\forall y \in X.\ {\cGamma} \vdash_W x \prec y) \land {\cGamma} \vdash x \preccurlyeq {\color{cTm}v}$ \\
+$x \prec F$ at an action & $\displaystyle x \prec X \cup {\vartriangle}{\color{cTm}v} \iff (\forall y \in X.\ {\cGamma} \vdash_W x \prec y) \land {\cGamma} \vdash_W x \preccurlyeq {\color{cTm}v}$ \\
 ${\cGamma} \vdash C[\bar x]$ & $\displaystyle {\cGamma} \vdash_W C[\bar x] \iff \forall (y \prec z) \in C[\bar x].\ {\cGamma} \vdash_W y \prec z$ \\
-$l \preccurlyeq F$ & $\displaystyle l \preccurlyeq X \iff \forall y \in X.\ {\cGamma} \vdash_W l \preccurlyeq y$ \\
+$l \preccurlyeq H$ & $\displaystyle l \preccurlyeq X \iff \forall y \in X.\ {\cGamma} \vdash_W l \preccurlyeq y$ \\
 $\bot$ below and $\top$ above each bound & $\displaystyle \bot \prec u \qquad u \prec \top \qquad u \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 $u \prec F$ & $\displaystyle u \prec X \iff \forall y \in X.\ {\cGamma} \vdash_W u \prec y \qquad u \prec X \cup {\vartriangle}{\color{cTm}v} \iff u \prec X \land {\cGamma} \vdash_W u \preccurlyeq {\color{cTm}v}$ \\
 Judgment at a set of points $X$ & $\displaystyle {\lenv} \vDash^{X}_{W} {\color{cTm}e} : {\color{cTy}T}$ \\
@@ -307,7 +307,7 @@ $\mathsf{ready}_W({\cTheta} \mid F, t)$ & $\displaystyle \mathsf{ready} : \maths
 $\mathsf{ready}_W({\senv}, P)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{size}\,{\color{cTy}T}$ & $\displaystyle \mathsf{size} : \mathsf{Ty} \to \mathbb{N}$ \\
 $|{\lenv}|$ & $\displaystyle |\cdot| : \mathsf{Ctx} \to {\mathsf{Env}}$ \\
-Chosen continuation & $\displaystyle (\mathsf{if}\ i\ \mathsf{then}\ {\color{cTy}S}''\ \mathsf{else}\ {\color{cTy}S}') \in \mathsf{STy}$ \\
+Chosen continuation & $\displaystyle {\color{cTy}S}_i \in \mathsf{STy}$ \\
 $\tyc{Close}$ & $\displaystyle \tyc{Close} \in \mathsf{STy}$ \\
 Contractive session types & $\displaystyle \mathsf{contr} \subseteq \mathsf{STy}$ \\
 Duality & $\displaystyle \mathsf{dual} : \mathsf{STy} \to {\mathsf{STy}}$ \\
@@ -357,7 +357,7 @@ Erasure $X_{df}$ & $\displaystyle X \mapsto X_{df}$ \\
 Embedding of typing at one bound & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F}_{W,N} {\color{cTm}e} : {\color{cTy}T}\ !\ c \land \mathsf{contr}\,{\lenv} \Rightarrow {\cGamma} ; \ulcorner {\lenv} \urcorner_N \vdash^{F}_{W} {\color{cTm}e} : \ulcorner {\color{cTy}T} \urcorner_N\ !\ c$ \\
 Fundamental theorem & $\displaystyle \mathsf{world\_wf}\,W \land \varnothing ; {\lenv} \vdash^{F}_{W} t : {\color{cTy}T} \land W \sqsubseteq W' \land \mathsf{cons}\,W'\lfadd{ \land \mathsf{strict}\,W'} \Rightarrow {\lenv} \vDash^{F}_{W'} t : {\color{cTy}T}$ \\
 Fundamental theorem for processes & $\displaystyle {\senv} \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
-${\cGamma}' \vdash \sigma({\cGamma})$ & $\displaystyle {\cGamma}' \vdash \sigma({\cGamma}) \subseteq \mathsf{Hctx} \times (\mathbb{N} \to \mathsf{Pt}) \times \mathsf{Hctx}$ \\
+${\cGamma}' \vdash \sigma({\cGamma})$ & $\displaystyle {\cGamma}' \vdash \sigma({\cGamma}) \subseteq {\mathsf{Ctx}} \times (\mathbb{N} \to {\mathsf{Point}}) \times {\mathsf{Ctx}}$ \\
 Lock-free fundamental theorem & $\displaystyle {\senv} \vdash_{W} P : {\color{cTy}T} \Rightarrow {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 P-Connect in the lock-free judgment & $\displaystyle \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \Vvdash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \Vvdash_{W_2} P_2 : \ast \land \mathsf{fits}({\senv}_C) \Rightarrow {\senv}_1 \cup {\senv}_2 \Vvdash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
 P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{pterm}({\senv}, C_0, t, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash_W (C_0, \{t\}) : {\color{cTy}T}$ \\
@@ -375,24 +375,23 @@ ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \righthar
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}{\color{cTm}v},\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ {\color{cTm}v} \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 ${\cGamma}$, facts & $\displaystyle {\cGamma} ::= \cdot \mid {\cGamma}, C[\bar x]$ \\
 The world $W$ & $\displaystyle W : \mathsf{World}$ \\
-Effect $\varepsilon$ & $\displaystyle \varepsilon = c \in \mathsf{Eff} = \mathbb{N} \cup \{\infty\}$ \\
+Cost $\varepsilon$ & $\displaystyle \varepsilon = c \in \mathsf{Cost} = \mathbb{N} \cup \{\infty\}$ \\
 $\mathsf{def}(H - c)$, the credits of what is held after a cost & $\displaystyle H - c$ \\
 Holding $F \triangleleft H$ & $\displaystyle F \triangleleft H = F \cup \mathsf{ap}(H)$ \\
-One action $1$ & $\displaystyle 1 \in \mathsf{Eff}$ \\
-Sequencing $\varepsilon_1 + \varepsilon_2$ & $\displaystyle + : \mathsf{Eff} \times \mathsf{Eff} \to \mathsf{Eff}$ \\
-No effect $0$ & $\displaystyle 0 \in \mathsf{Eff}$ \\
+One action $1$ & $\displaystyle 1 \in \mathsf{Cost}$ \\
+Sequencing $\varepsilon_1 + \varepsilon_2$ & $\displaystyle + : \mathsf{Cost} \times \mathsf{Cost} \to \mathsf{Cost}$ \\
+No cost $0$ & $\displaystyle 0 \in \mathsf{Cost}$ \\
 $\mathsf{chans}\,{\senv}$ & $\displaystyle \mathsf{chans} : (\mathsf{End} \rightharpoonup X) \to \mathcal{P}(\mathsf{Chan})$ \\
 $\mathsf{ends}(C)$ & $\displaystyle \mathsf{ends} : \mathcal{P}(\mathsf{Chan}) \to \mathcal{P}(\mathsf{End})$ \\
 Body of a pair elimination & $\displaystyle {\cGamma} ; {\color{cTy}T}_2, {\color{cTy}T}_1, {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
 Body of a unit elimination & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
-$\max(\varepsilon_1, \varepsilon_2)$ & $\displaystyle \max : \mathsf{Eff} \times \mathsf{Eff} \to \mathsf{Eff}$ \\
+$\max(\varepsilon_1, \varepsilon_2)$ & $\displaystyle \max : \mathsf{Cost} \times \mathsf{Cost} \to \mathsf{Cost}$ \\
 Union of threads $E_1 \uplus E_2$ & $\displaystyle \uplus : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \times (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to (\mathbb{N} \rightharpoonup {\mathsf{Expr}})$ \\
 Point instance ${\color{cTy}T}[\bar x]$ & $\displaystyle {\color{cTy}T}[\bar x]$ \\
 ${\senv} \vdash_{W} P : {\color{cTy}T}$ & $\displaystyle {\senv} \vdash_{W} P : {\color{cTy}T}$ \\
 Session instance ${\color{cTy}U}[\bar s]$ & $\displaystyle {\color{cTy}U}[\bar s]$ \\
 Allowed session instances $\mathsf{sinsts}\,\bar s$ & $\displaystyle \mathsf{sinsts} : \mathsf{Sty}^{*} \to \mathsf{Prop}$ \\
 Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land {\color{cTy}T}_2 \leq {\color{cTy}T}_2'$ \\
-Box results with session variables & $\displaystyle \bar {\tvar} \neq \varnothing \Rightarrow {\color{cTy}U} = {\color{cTy}U}' \vee \mathsf{contr}\,{\color{cTy}U}, {\color{cTy}U}'$ \\
 Credits may fall & $\displaystyle a' \leq a$ \\
 An existential may weaken its constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash C'(\bar\iota)$ \\
 Bodies under the opened constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
