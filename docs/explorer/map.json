@@ -12415,7 +12415,7 @@
    "title": "$V$ at $\\oplus$",
    "meaning": "$\\mathsf{inj}_i\\,v \\in V\\llbracket\\Theta \\vdash T_1 \\oplus T_2\\rrbracket \\iff v \\in V\\llbracket\\Theta \\vdash T_i\\rrbracket$.",
    "why": "The clause mirrors E-Inj and E-Case, and branch returns its end in an injection.",
-   "example": "$\\mathsf{inj}_1\\,c^{+} \\in V\\llbracket\\{c^{+} \\mapsto S_{x\\cdot\\kappa_{\\mathsf{false}}}\\} \\vdash S_{x\\cdot\\kappa_{\\mathsf{false}}} \\oplus T\\rrbracket$.",
+   "example": "$\\mathsf{inj}_1\\,c^{+} \\in V\\llbracket\\{c^{+} \\mapsto S_{x\\cdot\\kappa_1}\\} \\vdash S_{x\\cdot\\kappa_1} \\oplus T\\rrbracket$.",
    "signature": "\\mathsf{inj}_i\\,v \\in V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
    "args": [
     {
@@ -13465,7 +13465,7 @@
    "title": "O-Select",
    "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_i)_{\\overline{x\\cdot\\kappa_i}}]$ for the selected choice $i$.",
    "why": "The selecting end keeps its name and moves to the dual side of the field of choice $i$, where E-Select places the end.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o$.",
+   "example": "$\\mathsf{select}_2\\,o$.",
    "signature": "\\mathsf{Obl}_{\\mathsf{select}_i\\,o}(e')",
    "args": [
     {
@@ -15792,7 +15792,7 @@
   "ct.force": {
    "title": "$\\kappa_{\\mathrm{force}}$",
    "meaning": "The cost of a force, one level in each table.",
-   "why": "The box rule reads the body of a box at a level below the level of the box, where the box itself is already in $V$. Deadlock-free typing accepts $!(f = \\mathsf{force}\\,f)$, so the deadlock-free table needs this cost as well, or the box rule fails for a box that forces itself. \\inmode{lf}{In $\\kappa_L$ the same cost charges a loop at each round, and [[e-obl|F-Force]] lowers the counters of the held ends.}",
+   "why": "The box rule reads the body of a box at a level below the level of the box, where the box itself is already in $V$. Deadlock-free typing accepts $!(f = \\mathsf{force}\\,f)$, so the deadlock-free table needs this cost as well, or the box rule fails for a box that forces itself. \\inmode{lf}{In $\\kappa_L$ the same cost charges a loop at each round, and [[e-obl|O-Force]] lowers the counters of the held ends.}",
    "breaks": "At cost $0$ the body of $!(f = \\mathsf{force}\\,f)$ is read at the level of the box, and the box is in no $V$.",
    "example": "$\\mathsf{force}\\,(!e) \\xrightarrow{\\mathsf{force}} e[!e]$ costs one level.",
    "signature": "\\kappa_{\\mathrm{force}} \\in \\mathbb{N}",
@@ -18049,8 +18049,8 @@
    "id": "ex-point-reuse",
    "title": "Two exchanges at one point",
    "lead": "A typed thread receives two labels at one point. A map from points to the labels received there cannot describe its run.",
-   "code": "round i k = let (a, ā) = new in\n            let ∗ = spawn (λu. let ∗ = u in close (select i ā)) in\n            let ∗ = case branch a of inl c ⇒ close c | inr c ⇒ close c in k\nthread = round l (round r ∗)\n-- both creations at the field x·0, x the point of the base ρ",
-   "meaning": "Both creations type by E-New-Field at the field $x \\cdot 0$, and E-New-Field asks no freshness of the field. In each round the thread keeps $a$ at $x \\cdot 0$ and gives $\\overline{a}$ at $\\overline{x \\cdot 0}$ to a new thread, which selects. The first round receives $\\mathsf{l}$ at $x \\cdot 0$ and the second receives $\\mathsf{r}$ at the same point. [[p-typing|P-Term]] types the closed program over the empty world, and the program is deadlock free. So a typed program exchanges twice at one point with two different labels, and a labelling of points that the world fixes before the run agrees with at most one of the two exchanges.",
+   "code": "round i k = let (a, ā) = new in\n            let ∗ = spawn (λu. let ∗ = u in close (select i ā)) in\n            let ∗ = case branch a of inl c ⇒ close c | inr c ⇒ close c in k\nthread = round 1 (round 2 ∗)\n-- both creations at the field x·0, x the point of the base ρ",
+   "meaning": "Both creations type by the field case of [[r-new|E-New]] at the field $x \\cdot 0$, and this case asks no freshness of the field. In each round the thread keeps $a$ at $x \\cdot 0$ and gives $\\overline{a}$ at $\\overline{x \\cdot 0}$ to a new thread, which selects. The first round receives the choice $1$ at $x \\cdot 0$ and the second receives $2$ at the same point. [[p-typing|P-Term]] types the closed program over the empty world, and the program is deadlock free. So a typed program exchanges twice at one point with two different choices, and a labelling of points that the world fixes before the run agrees with at most one of the two exchanges.",
    "source": [
     {
      "file": "examples/PointReuse.v",
