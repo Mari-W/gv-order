@@ -154,7 +154,6 @@ Proof.
   - exact sp_partner_sems.
   - apply map_disjoint_singleton_l. by rewrite lookup_singleton_ne.
   - intros o _. apply tpair_half.
-  - intros o. unfold ΣS. rewrite !dom_singleton_L, !elem_of_singleton. intros ->. discriminate.
   - set_solver.
   - set_solver.
   - set_solver.

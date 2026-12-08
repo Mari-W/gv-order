@@ -342,17 +342,18 @@ End connect.
 (** The rule P-Connect on P_Ξ: both components read at the one ranked
     world R, their thread names disjoint, the held ends united
     ([sem_pm_connect], compat/ConnectP.v). Ξ at level n comes from level
-    n + 1, which gives the facts of [hok] ([Pm_hok]). *)
+    n + 1, which gives the facts of [hok] ([Pm_hok]). The interface of
+    held ends holds no dual pair ([hk_ifc]), so the cut ΣC holds none
+    and the theorem asks no [pfree]. *)
 Theorem lf_p_connect_sub η W1 W2 Σ1 Σ2 ΣC ΣD C1 C2 M1 M2 T :
   cut_sub ΣC ΣD →
   lf_sems η W1 (Σ1 ∪ ΣC) (C1, M1) T → lf_sems η W2 (Σ2 ∪ ΣD) (C2, M2) TUnit → M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
-  (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
   lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2) T.
 Proof.
-  intros Hcs H1 H2 HM Hts Hf H12 H1C H2C HC HC1 HC2 R HR Hr n.
+  intros Hcs H1 H2 HM Hts H12 H1C H2C HC HC1 HC2 R HR Hr n.
   destruct (H1 R ltac:(by eapply wmodels_ext; [apply swext_join_l|]) Hr (osucc n)) as (Ξ1 & EI1 & HS1).
   destruct (H2 R ltac:(by eapply wmodels_ext; [apply swext_join_r|]) Hr (osucc n)) as (Ξ2' & EI2' & HS2).
   simpl in EI1, EI2'.
@@ -364,6 +365,9 @@ Proof.
   assert (mproj (hifc C1 Ξ1) = Σ1 ∪ ΣC) as P1 by (by rewrite EI1, mproj_tkmenv_ofk).
   assert (mproj (hifc C2 Ξ2') = Σ2 ∪ ΣD) as P2 by (by rewrite EI2', mproj_tkmenv_ofk).
   assert (dchC : ∀ o, o ∈ dom ΣD → edual o ∈ dom ΣC) by (intros o; apply (proj1 Hcs)).
+  assert (Hf : ∀ o, o ∈ dom ΣC → edual o ∉ dom ΣC).
+  { intros o Ho Ho'. assert (pfree (Σ1 ∪ ΣC)) as Z by (rewrite <-P1; exact (hk_ifc Hk1)).
+    apply (Z o); rewrite dom_union_L; set_solver. }
   assert (dom Ξ1 ## dom Ξ2') as Hd.
   { intros o O1 O2.
     destruct (held_restr_or_ifc C1 Ξ1 o O1) as [A|A], (held_restr_or_ifc C2 Ξ2' o O2) as [B|B]; try rewrite P1 in A; try rewrite P2 in B.
@@ -396,7 +400,6 @@ Qed.
 Theorem lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T :
   lf_sems η W1 (Σ1 ∪ ΣC) (C1, M1) T → lf_sems η W2 (Σ2 ∪ senv_dual ΣC) (C2, M2) TUnit → M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
-  (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
   lf_sems η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2) T.
@@ -461,18 +464,17 @@ Qed.
 Theorem lf_connect_adequacy (EM : excluded_middle) (FC : functional_choice) η W1 W2 ΣC C1 C2 M1 M2 T :
   lf_sems η W1 ΣC (C1, M1) T → lf_sems η W2 (senv_dual ΣC) (C2, M2) TUnit → M1 ##ₘ M2 →
   (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
-  (∀ o, o ∈ dom ΣC → (o‾)%cend ∉ dom ΣC) →
   C1 ## C2 → C1 ## chans_of ΣC → C2 ## chans_of ΣC →
   sworld_wf W1 → sworld_wf W2 → swf W1 → swf W2 →
   swf (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)) →
   lock_free (erase (C1 ∪ C2 ∪ chans_of ΣC, M1 ∪ M2)).
 Proof.
-  intros H1 H2 HM Hts Hf HC HC1 HC2 Hw1 Hw2 HS1 HS2 HS.
+  intros H1 H2 HM Hts HC HC1 HC2 Hw1 Hw2 HS1 HS2 HS.
   destruct (join_models W1 W2 Hw1 Hw2 HS1 HS2 HS) as (R & Hr & HR).
   pose proof (lf_p_connect η W1 W2 ∅ ∅ ΣC C1 C2 M1 M2 T) as Hc.
   assert (chans_of (∅ : senv) = ∅) as E0 by (unfold chans_of; by rewrite dom_empty_L, set_map_empty).
   rewrite E0, !(left_id_L ∅ (∪)) in Hc.
-  pose proof (Hc H1 H2 HM Hts ltac:(done) ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) HC ltac:(set_solver) ltac:(set_solver) R HR Hr) as Hx.
+  pose proof (Hc H1 H2 HM Hts ltac:(set_solver) ltac:(set_solver) ltac:(set_solver) HC ltac:(set_solver) ltac:(set_solver) R HR Hr) as Hx.
   destruct (lf_semx_uniform EM FC η R ∅ _ T Hx) as (Ξ & EI & HP).
   apply (plf_adequacy EM FC T R Ξ _ Hr); [|exact HP].
   rewrite EI. apply map_eq. intros o. rewrite lookup_tkmenv_ofk. by rewrite !lookup_empty.
