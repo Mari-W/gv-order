@@ -19107,6 +19107,85 @@
    ]
   },
   {
+   "id": "ex-link-server",
+   "title": "A server that links each client to a worker",
+   "lead": "A server that links each new client to a new worker and never stops types in the lock-free mode, by the tickets and bounds per end of [[r-act|E-Link]].",
+   "code": "srv  = !(f = λa. let ⟨c, a⟩ = recv a in          -- c at ι·0\n                 let ⟨w′, w⟩ = new in             -- w′ at ι·0, w at (ι·0)‾\n                 let ∗ = spawn (λ_. close w′) in\n                 let ∗ = link ⟨c, w⟩ in (force f) a)\ngen  = !(g = λa′. let ⟨c, c̄⟩ = new in\n                  let ∗ = spawn (λ_. close c̄) in\n                  let a′ = send ⟨c, a′⟩ in (force g) a′)\nmain = let ⟨a, a′⟩ = new in let ∗ = spawn (λ_. (force gen) a′) in (force srv) a",
+   "meaning": "The server links once per round. The accept channel sends the client end $c$ at the field of its point with credit $1$, tickets $2$ and bound $2$. The worker channel is created at the same field, $w'$ with tickets $0$ and bound $1$, and $w$ with credit, tickets and bound $1$. E-Link asks $1 + 1 > 1$ of $c$ against $w$ and $1 + 2 > 2$ of $w$ against $c$. The point of $w$ is the dual of the point of $c$, as E-Link asks, because both channels are at the field $\\iota\\cdot 0$ of the accept end. Each loop takes its end at credit $1$ and passes it at credit $1$ to the next call, because the action sets the credit to $2$ and the force costs $1$. Main types over the empty world and is lock free under excluded middle and functional choice.",
+   "modes": [
+    "lf"
+   ],
+   "source": [
+    {
+     "file": "examples/LFLinkServer.v",
+     "names": [
+      "ls_srv_typed",
+      "ls_gen_typed",
+      "ls_typed",
+      "ls_lock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "lf": {
+     "ok": true,
+     "N": 4,
+     "rocq": "ls_typed, ls_lock_free"
+    }
+   }
+  },
+  {
+   "id": "ex-reply-field",
+   "title": "A request with its reply end at the payload field",
+   "lead": "A client creates a reply channel and sends one end with its request. Created at the payload field of the carrier, the reply end arrives at the point it already has, and [[r-new|E-New]] types the program with the constraint of the carrier alone.",
+   "code": "main   = let ⟨a, a′⟩ = new in\n         let ∗ = spawn (λu. let ∗ = u in server a′) in client a\nclient = let ⟨a, ⟨r, r′⟩⟩ = ⟨a, new⟩ in let a = send ⟨r, a⟩ in\n         let ⟨u, r′⟩ = recv r′ in let ∗ = u in let ∗ = close r′ in close a\nserver = let ⟨r, a′⟩ = recv a′ in let r = send ⟨∗, r⟩ in\n         let ∗ = close r in close a′\n-- a at ρ, r at ρ·0, r′ at (ρ·0)‾",
+   "meaning": "The carrier $a$ is at a fresh base $\\rho$ with the session $!(\\iota_0.\\,(!\\ast.\\mathsf{Close})@\\iota_0).\\mathsf{Close}$. The reply end $r$ is created at the payload field $\\rho\\cdot 0$ and $r'$ at its dual point. A creation at a field states no fact, so the constraint of $a$ holds the four facts $\\rho \\prec \\rho\\cdot 0$, $\\rho \\prec \\overline{\\rho\\cdot 0}$, $(\\rho\\cdot 0)^{+} \\prec \\rho^{+}$ and $\\overline{\\rho\\cdot 0}^{+} \\prec \\overline{\\rho}^{+}$. The program types in the deadlock-free mode and is deadlock free by [[th-sound]].",
+   "source": [
+    {
+     "file": "examples/ReplyField.v",
+     "names": [
+      "rf_dftyped",
+      "rf_deadlock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "rf_dftyped, rf_deadlock_free"
+    }
+   }
+  },
+  {
+   "id": "ex-reply-pack",
+   "title": "A request with a packed reply end",
+   "lead": "The [[ex-reply-field|request with its reply end]], with the reply end created at a fresh base of its own and sent as an existential package. It types in the deadlock-free mode in two variants. In the lock-free mode the carrier has to leave room between two of its points for the packed end.",
+   "code": "client = let ⟨r, r′⟩ = new[C_r, !∗.Close] in\n         let a = send ⟨pack[σ] r : ∃^{ρ·0} σ′. C_p. (!∗.Close)@σ′, a⟩ in …\nserver = let ⟨r, a′⟩ = recv a′ in open r : ∗ in let r = send ⟨∗, r⟩ in …\n-- C_p = {ι₀ ≺ σ′‾, σ′⁺ ≺ ι₀⁺},  C_a = {ρ ≺ ρ·0, ρ·0 ≺ ρ‾⁺, (ρ·0)⁺ ≺ ρ⁺}\n-- C_r = {ρ ≺ σ, ρ·0 ≺ σ‾, σ⁺ ≺ (ρ·0)⁺, σ‾⁺ ≺ ρ‾⁺}",
+   "meaning": "The lower bound $\\ell$ of the package is a point of the payload scope, and only the package constraint $C_p$ derives $\\ell \\preceq \\overline{\\sigma'}$. The constraint $C_a$ of the carrier holds each fact between points of the tree of $\\rho$ that the later constraints derive, because [[r-new|E-New]] and E-Open ask their constraints conservative. Both variants type in the deadlock-free mode and are deadlock free by [[th-sound]].\\inmode{lf}{ In the lock-free mode $C_r$ has the entry $\\rho\\cdot 0 \\prec \\overline{\\sigma}$ and the exit $\\sigma^{+} \\prec (\\rho\\cdot 0)^{+}$, so the premise of E-New asks two points strictly between $\\rho\\cdot 0$ and $(\\rho\\cdot 0)^{+}$. A ranked model of $C_a$ gives these two points the ranks $1$ and $2$, and no ordinal lies between the two ranks. So $C_r$ fails the premise, and under excluded middle each constraint of $r$ whose opening derives the two facts fails it as well. The carrier constraint $C_a'$ adds the field $\\delta = (\\rho\\cdot 0)\\cdot 1$ with $\\rho\\cdot 0 \\prec \\delta$, $\\delta^{+} \\prec (\\rho\\cdot 0)^{+}$ and $\\delta^{+} \\prec \\overline{\\rho}^{+}$, and $C_r$ meets the premise under it.}",
+   "source": [
+    {
+     "file": "examples/ReplyPack.v",
+     "names": [
+      "rp1_dftyped",
+      "rp2_dftyped",
+      "rp1_deadlock_free",
+      "rp2_deadlock_free",
+      "rp1_not_gen_new",
+      "rp1_not_new_ok",
+      "rp_pack_no_room",
+      "a1r_wf_new",
+      "r1_new_ok"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "rp1_dftyped, rp1_deadlock_free, rp2_dftyped, rp2_deadlock_free"
+    }
+   }
+  },
+  {
    "id": "rx-postpone",
    "title": "Postponement, a holding thread that never serves",
    "lead": "A deadlock-free program in which one thread waits forever, because the thread holding its dual end never acts on that end. The [[t-agecap|credits after a cost]] reject the program, and the rejection is proved.",
