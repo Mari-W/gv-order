@@ -489,6 +489,16 @@
       "sem-head",
       "sem-proc",
       "ct-costs"
+     ],
+     "deviations": [
+      {
+       "kind": "notation",
+       "reason": "The Rocq indexes the two sides of a choice by booleans, `false` for the first and `true` for the second. The map writes $1$ and $2$ in the labels $o \\lhd i$ and $o \\rhd i$, as in $\\mathsf{select}_i$ and $\\mathsf{inj}_i$.",
+       "names": [
+        "SSel",
+        "SBra"
+       ]
+      }
      ]
     },
     {
@@ -3909,7 +3919,7 @@
    "title": "Injection",
    "meaning": "$\\mathsf{inj}_i\\,e$ for $i \\in \\{1, 2\\}$, a value when $e$ is a value.",
    "why": "$\\mathsf{branch}\\,o$ returns $\\mathsf{inj}_i\\,o$, and $i$ records which choice arrived.",
-   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd \\mathsf{true}} \\mathsf{inj}_2\\,o$.",
+   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
    "signature": "\\mathsf{inj}_i\\,e \\in \\mathsf{Expr}",
    "args": [
     {
@@ -4678,8 +4688,8 @@
    "title": "Select continuation",
    "meaning": "$\\mathsf{sel\\_pt}\\,x\\,i = \\overline{x\\cdot\\kappa_i}$, the point of the end after $\\mathsf{select}_i$ at $x$.",
    "why": "Selecting end and branching end continue at the two sides $\\overline{x\\cdot\\kappa_i}$ and $x\\cdot\\kappa_i$ of one field.",
-   "example": "$\\mathsf{select}_{\\mathsf{false}}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
-   "signature": "\\mathsf{sel\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{B} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "example": "$\\mathsf{select}_{1}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
+   "signature": "\\mathsf{sel\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\{1, 2\\} \\to \\sym{type.Point}{\\mathsf{Point}}",
    "args": [
     {
      "name": "x",
@@ -4704,7 +4714,7 @@
    "meaning": "$\\mathsf{bra\\_pt}\\,x\\,i = x\\cdot\\kappa_i$, the point of the end after $\\mathsf{branch}$ at $\\overline{x}$ receives $i$.",
    "why": "It is $\\overline{\\mathsf{sel\\_pt}\\,x\\,i}$, the dual point of the selecting side.",
    "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $x\\cdot\\kappa_i$.",
-   "signature": "\\mathsf{bra\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\mathbb{B} \\to \\sym{type.Point}{\\mathsf{Point}}",
+   "signature": "\\mathsf{bra\\_pt} : \\sym{type.Point}{\\mathsf{Point}} \\to \\{1, 2\\} \\to \\sym{type.Point}{\\mathsf{Point}}",
    "args": [
     {
      "name": "x",
@@ -4754,7 +4764,7 @@
    "meaning": "$\\kappa \\in \\mathbb{N}$ selects the field $x\\cdot\\kappa$ of a point $x$.",
    "why": "Payloads, choices and the position of a new channel use fields. $x\\cdot\\kappa = x\\cdot\\kappa'$ iff $\\kappa = \\kappa'$.",
    "breaks": "Two channels created at one field $x\\cdot\\kappa$ are at the same points $x\\cdot\\kappa$ and $\\overline{x\\cdot\\kappa}$, so no fact orders one before the other ([[ex-point-reuse]]).",
-   "example": "$\\mathsf{bra\\_pt}\\,x\\,\\mathsf{true} = x\\cdot 1$.",
+   "example": "$\\mathsf{bra\\_pt}\\,x\\,2 = x\\cdot 1$.",
    "signature": "\\kappa \\in \\mathbb{N}",
    "args": [
     {
@@ -4813,7 +4823,7 @@
     },
     {
      "name": "i",
-     "meaning": "A choice, $i \\in \\{\\mathsf{false}, \\mathsf{true}\\}$."
+     "meaning": "A choice, $i \\in \\{1, 2\\}$."
     }
    ],
    "source": [
@@ -5212,7 +5222,7 @@
    "title": "Select label $o \\lhd i$",
    "meaning": "An offer to select branch $i$ on $o$.",
    "why": "Its obligation moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o \\xrightarrow{o \\lhd \\mathsf{true}} o$.",
+   "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "o \\lhd i \\in \\mathsf{SLabel}",
    "args": [
     {
@@ -5237,7 +5247,7 @@
    "title": "Branch label $o \\rhd i$",
    "meaning": "An offer to receive the choice $i$ on $o$, for both $i$.",
    "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the obligation moves $o$ to $x\\cdot\\kappa_i$.",
-   "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd \\mathsf{false}$ and $o \\rhd \\mathsf{true}$.",
+   "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd 1$ and $o \\rhd 2$.",
    "signature": "o \\rhd i \\in \\mathsf{SLabel}",
    "args": [
     {
@@ -5498,7 +5508,7 @@
    "title": "T-Act-Select",
    "meaning": "$\\mathsf{select}_i\\,o \\xrightarrow{o \\lhd i} o$, returning the same end name.",
    "why": "The end keeps its name $o$, so no step reads a point.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o \\xrightarrow{o \\lhd \\mathsf{true}} o$.",
+   "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5523,7 +5533,7 @@
    "title": "T-Act-Branch",
    "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
    "why": "Either choice may arrive, so the thread has one step for each $i$.",
-   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd \\mathsf{true}} \\mathsf{inj}_2\\,o$.",
+   "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
@@ -5834,7 +5844,7 @@
    "title": "P-Act-Choice",
    "meaning": "If $E(i) \\xrightarrow{o \\lhd b} e'$ and $E(j) \\xrightarrow{\\overline{o} \\rhd b} f'$ with the same $b$, then the process steps to $(C, E[i \\mapsto e'][j \\mapsto f'])$.",
    "why": "Requiring the same $b$ passes the choice of thread $i$ to thread $j$.",
-   "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o$ meets $\\mathsf{branch}\\,\\overline{o}$, which steps to $\\mathsf{inj}_2\\,\\overline{o}$.",
+   "example": "$\\mathsf{select}_{2}\\,o$ meets $\\mathsf{branch}\\,\\overline{o}$, which steps to $\\mathsf{inj}_2\\,\\overline{o}$.",
    "signature": "(C, E) \\xrightarrow{ev} (C', E') \\subseteq \\mathsf{Proc} \\times \\mathsf{Event} \\times \\mathsf{Proc}",
    "args": [
     {
@@ -5855,7 +5865,7 @@
     },
     {
      "name": "b",
-     "meaning": "The choice, the same in both labels."
+     "meaning": "The choice, $b \\in \\{1, 2\\}$, the same in both labels."
     },
     {
      "name": "e'",
@@ -6858,7 +6868,7 @@
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for $i = \\mathsf{false}$ and $i = \\mathsf{true}$."
+     "meaning": "The continuations for $i = 1$ and $i = 2$."
     }
    ],
    "source": [
@@ -6879,7 +6889,7 @@
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for the received $i = \\mathsf{false}$ and $i = \\mathsf{true}$."
+     "meaning": "The continuations for the received $i = 1$ and $i = 2$."
     }
    ],
    "source": [
