@@ -74,6 +74,6 @@
     \label{fig:points-example:payload}
   \end{subfigure}
   \Description{Panel (a) shows three agent threads in a row and a collector thread below each. Each agent lists its three ends from top to bottom in the order it acts on them, and each end is a dot labelled with its name and point. Inside each agent, arrows marked with the order symbol go from every end to each later end. Dotted lines join the two ends of a channel, and the last channel returns from the third agent to the first. Panel (b) shows a sender and a receiver, and an arrow carries a payload end to the receiver.}
-  \caption{Points of ends. Boxes are threads listing their ends $o : x$ in the order the thread acts on them, dotted lines join the two ends of a channel, an arrow between ends of one thread is the fact $x \prec \dual{y}$ the thread needs, and the hollow dot is an end after it arrived.}
+  \caption{Points of ends. Boxes are threads listing their ends $o : x$ in the order the thread acts on them, dotted lines join the two ends of a channel, an arrow between ends of one thread is the fact $x \prec \dual{y}$ the thread needs (its shift from $\pplus{x}$ not drawn), and the hollow dot is an end after it arrived.}
   \label{fig:points-example}
 \end{figure}

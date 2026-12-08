@@ -2,8 +2,8 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-cycle = \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in}          \lstcmt{-- c at ρ}
-        \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}          \lstcmt{-- d at ρ·0, C = \textbraceleft{}ρ ≺ (ρ·0)‾, ρ‾ ≺ ρ·0\textbraceright{}}
+cycle = \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in}          \lstcmt{-- c at ρ, C = \textbraceleft{}ρ ≺ (ρ·0)‾, ρ‾ ≺ ρ·0\textbraceright{}}
+        \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}          \lstcmt{-- d at ρ·0}
         \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c′ \lstkw{in} \lstkw{close} d′) \lstkw{in}
         \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{close} d
 \end{maplisting}
