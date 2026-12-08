@@ -2697,7 +2697,7 @@
       }
      ],
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\kappa}(ev)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{ev}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\kappa}(\\tau)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(w) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ w \\in \\sym{th.Vrel}{V^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, K.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,K},\\ w \\in \\sym{th.Vrel}{V^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup K, E') \\in \\sym{th.Prel}{P^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P')}}}\\;\\textsf{Q-Branch} \\qquad \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,K} \\iff K = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
      }
     },
     {
@@ -12266,36 +12266,8 @@
    "why": "A finished thread has result type $T$ or $\\ast$, and $\\Theta = \\varnothing$ shows that a thread holding a value of type $\\ast$ holds no end.",
    "breaks": "Without $\\Theta = \\varnothing$, a thread could end as $\\ast$ while owning an end on which the thread holding the dual end waits forever.",
    "example": "$\\ast \\in V\\llbracket\\varnothing \\vdash \\ast\\rrbracket$.",
-   "signature": "v \\in V\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
-   "args": [
-    {
-     "name": "\\kappa",
-     "meaning": "the cost table",
-     "modes": [
-      "lf"
-     ]
-    },
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "v",
-     "meaning": "the value"
-    }
-   ],
+   "signature": "\\ast \\in V^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket",
+   "args": [],
    "source": [
     {
      "file": "relation/Relation.v",
@@ -12311,42 +12283,15 @@
    "meaning": "$v \\in V\\llbracket\\Theta \\vdash S_x\\rrbracket \\iff \\exists o, S'.\\ v = o \\land \\Theta = \\{o \\mapsto {S'}_x\\} \\land S' \\approx S$.",
    "why": "\\inmode{lf}{$\\Theta$ keeps its annotations for the counter component of $E$, and $V$ compares session types erased.}",
    "example": "$c^{+} \\in V\\llbracket\\{c^{+} \\mapsto {S'}_{\\rho}\\} \\vdash S_{\\rho}\\rrbracket$ for $S' \\approx S$.",
-   "signature": "v \\in V\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
+   "signature": "o \\in V^{W}_{\\beta}\\llbracket \\{o : {S'}_x\\inmode{lf}{^{a',m,u}}\\} \\vdash S_x\\inmode{lf}{^{a,m,u}} \\rrbracket",
    "args": [
-    {
-     "name": "\\kappa",
-     "meaning": "the cost table",
-     "modes": [
-      "lf"
-     ]
-    },
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "v",
-     "meaning": "the value"
-    },
     {
      "name": "o",
      "meaning": "the end the value is"
     },
     {
      "name": "S'",
-     "meaning": "the session type of $o$ in $\\Theta$\\inmode{lf}{, with annotations}"
+     "meaning": "the session type of $o$ in $\\Theta$"
     }
    ],
    "source": [
@@ -12394,35 +12339,8 @@
    "meaning": "$\\langle v_1, v_2\\rangle \\in V\\llbracket\\Theta \\vdash T_1 \\otimes T_2\\rrbracket \\iff \\exists \\Theta_1, \\Theta_2.\\ \\Theta = \\Theta_1 \\uplus \\Theta_2 \\land \\forall i.\\ v_i \\in V\\llbracket\\Theta_i \\vdash T_i\\rrbracket$.",
    "why": "The clause mirrors E-Pair, and the disjoint split keeps environments exact through pairs.",
    "example": "$\\langle c^{+}, d^{-}\\rangle$ splits $\\{c^{+}, d^{-}\\}$ into $\\{c^{+}\\} \\uplus \\{d^{-}\\}$.",
-   "signature": "v \\in V\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
+   "signature": "\\langle v_1, v_2\\rangle \\in V^{W}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash T_1 \\otimes T_2 \\rrbracket",
    "args": [
-    {
-     "name": "\\kappa",
-     "meaning": "the cost table",
-     "modes": [
-      "lf"
-     ]
-    },
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "v",
-     "meaning": "the value"
-    },
     {
      "name": "\\Theta_1, \\Theta_2",
      "meaning": "the disjoint parts owned by $v_1$ and $v_2$"
@@ -12469,35 +12387,8 @@
    "meaning": "$\\mathsf{inj}_i\\,v \\in V\\llbracket\\Theta \\vdash T_1 \\oplus T_2\\rrbracket \\iff v \\in V\\llbracket\\Theta \\vdash T_i\\rrbracket$.",
    "why": "The clause mirrors E-Inj and E-Case, and branch returns its end in an injection.",
    "example": "$\\mathsf{inj}_1\\,c^{+} \\in V\\llbracket\\{c^{+} \\mapsto S_{x\\cdot\\kappa_{\\mathsf{false}}}\\} \\vdash S_{x\\cdot\\kappa_{\\mathsf{false}}} \\oplus T\\rrbracket$.",
-   "signature": "v \\in V\\inmode{lf}{[\\kappa]}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
+   "signature": "\\mathsf{inj}_i\\,v \\in V^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
    "args": [
-    {
-     "name": "\\kappa",
-     "meaning": "the cost table",
-     "modes": [
-      "lf"
-     ]
-    },
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "v",
-     "meaning": "the value"
-    },
     {
      "name": "i",
      "meaning": "the side of the injection, $i \\in \\{1, 2\\}$"
@@ -13069,33 +12960,8 @@
    "meaning": "$e'$ at $\\Theta$.",
    "why": "A $\\beta$ step changes no end, and the compatibility of each elimination rule discharges it by reading the redex at the same environment.",
    "example": "\\inmode{lf}{Under $\\kappa_L$ a $\\beta$ step stays at index $\\beta$.}",
-   "signature": "\\mathsf{o\\_beta} : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
-   "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    }
-   ],
+   "signature": "\\mathsf{Obl}_{\\beta}(e')",
+   "args": [],
    "source": [
     {
      "file": "relation/Relation.v",
@@ -13110,32 +12976,8 @@
    "meaning": "For a fresh name $c$ some $S$, position $\\pi$ and world $W' \\sqsupseteq W$ place $c^{+}$ at $S_{\\pi}$ and $c^{-}$ at $\\overline{S}_{\\overline{\\pi}}$, and the successor runs in $W'$.",
    "why": "It is the semantic counterpart of E-New. The creation picks the point and grows the world by the bases it needs. For a fresh base the fundamental theorem adds the base and the facts of $C$ to the world. \\inmode{lf}{In a ranked world it ranks the new tree above each context point below the tree, and the existential property of ordinal indices fixes the choice once per creation.}",
    "example": "$\\mathsf{new}$ in the cycle.",
-   "signature": "\\mathsf{o\\_new} : \\sym{type.Chan}{\\mathsf{Chan}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{new}\\,c}(e')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
     {
      "name": "c",
      "meaning": "the new channel name"
@@ -13268,32 +13110,8 @@
    "meaning": "$\\Theta$ splits into a part $\\Theta_M$ for the thunk, which is in $V^{W}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$, and a rest $\\Theta_r$ for the continuation.",
    "why": "Exactness of $V$ fixes $\\mathrm{dom}\\,\\Theta_M = \\mathsf{fends}(v)$, so the split is the same at each level.",
    "example": "$\\mathsf{spawn}\\,(\\lambda\\_.\\,\\mathsf{close}\\,d')$ gives the child $\\{d'\\}$.",
-   "signature": "\\mathsf{o\\_spawn} : \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{spawn}\\,v}(e')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
     {
      "name": "v",
      "meaning": "the spawned thunk"
@@ -13369,35 +13187,11 @@
    "meaning": "The subject is at a send head, $\\Theta \\setminus o$ splits into the payload part $\\Theta_M$ and the rest, the payload is in $V$, and the continuation runs at the rest with $o$ at $S_{x^{+}}$.",
    "why": "Exactness of $V$ fixes $\\mathrm{dom}\\,\\Theta_M = \\mathsf{fends}(w)$.",
    "example": "$\\mathsf{send}\\,\\langle a, y\\rangle$ in the [[ex-ring|growing ring]].",
-   "signature": "\\mathsf{o\\_send} : \\sym{type.End}{\\mathsf{End}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{send}\\,o\\,w}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the end the step acts on"
     },
     {
      "name": "w",
@@ -13405,15 +13199,15 @@
     },
     {
      "name": "x",
-     "meaning": "the point of the subject, $x \\in \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "S, S'",
-     "meaning": "the session type of the subject and its continuation after the head"
+     "meaning": "the point of $o$"
     },
     {
      "name": "\\bar\\iota, U",
      "meaning": "the point variables and the type of the payload"
+    },
+    {
+     "name": "S",
+     "meaning": "the protocol of $o$ after the send"
     }
    ],
    "source": [
@@ -13535,35 +13329,11 @@
    "meaning": "For each $\\gamma < \\beta$ and each incoming $w \\in V_{\\gamma}$ with ends disjoint from $\\Theta$, the continuation is in $E_{\\gamma}$ with those ends added.",
    "why": "The value that arrives is unknown when the receiver is typed, so it continues for each value its type admits, and the compatibility of E-Recv pairs this with the sender's O-Send.",
    "example": "$\\mathsf{let}\\ \\langle u, b\\rangle = \\mathsf{recv}\\,b\\ \\mathsf{in}\\ \\ldots$",
-   "signature": "\\mathsf{o\\_recv} : \\sym{type.End}{\\mathsf{End}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{recv}\\,o\\,w}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the end the step acts on"
     },
     {
      "name": "w",
@@ -13571,11 +13341,15 @@
     },
     {
      "name": "x",
-     "meaning": "the point of the subject, $x \\in \\sym{type.Point}{\\mathsf{Point}}$"
+     "meaning": "the point of $o$"
     },
     {
-     "name": "S, S'",
-     "meaning": "the session type of the subject and its continuation after the head"
+     "name": "\\bar\\iota, U",
+     "meaning": "the point variables and the type of the payload"
+    },
+    {
+     "name": "S",
+     "meaning": "the protocol of $o$ after the receive"
     }
    ],
    "source": [
@@ -13642,35 +13416,11 @@
    "meaning": "At a $\\mathsf{Close}$ head, $e'$ at $\\Theta \\setminus o$.",
    "why": "After the close nobody holds $o$, which matches the restriction removed by the process rule.",
    "example": "$\\mathsf{close}\\,c^{+}$.",
-   "signature": "\\mathsf{o\\_close} : \\sym{type.End}{\\mathsf{End}} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{close}\\,o}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the end the step acts on"
     }
    ],
    "source": [
@@ -13684,38 +13434,14 @@
   },
   "O-Select": {
    "title": "O-Select",
-   "meaning": "At a head $\\oplus(S', S'')$, $e'$ at $\\Theta[o \\mapsto {S'}_{\\overline{x\\cdot\\kappa_{\\mathsf{false}}}}]$ for $i = \\mathsf{false}$ and at $\\Theta[o \\mapsto {S''}_{\\overline{x\\cdot\\kappa_{\\mathsf{true}}}}]$ for $i = \\mathsf{true}$.",
+   "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_i)_{\\overline{x\\cdot\\kappa_i}}]$ for the selected choice $i$.",
    "why": "The selecting end keeps its name and moves to the dual side of the field of choice $i$, where E-Select places the end.",
    "example": "$\\mathsf{select}_{\\mathsf{true}}\\,o$.",
-   "signature": "\\mathsf{o\\_select} : \\sym{type.End}{\\mathsf{End}} \\to \\mathbb{B} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{select}_i\\,o}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the end the step acts on"
     },
     {
      "name": "i",
@@ -13733,38 +13459,14 @@
   },
   "O-Branch": {
    "title": "O-Branch",
-   "meaning": "For the choice $i$ the step took, $e'$ at $\\Theta[o \\mapsto {S'}_{x\\cdot\\kappa_{\\mathsf{false}}}]$ or $\\Theta[o \\mapsto {S''}_{x\\cdot\\kappa_{\\mathsf{true}}}]$, one level later.",
+   "meaning": "At a head $\\&(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_i)_{x\\cdot\\kappa_i}]$ for the received choice $i$.",
    "why": "The branching end moves to the field of choice $i$, the dual point of the selecting side.",
    "example": "$\\mathsf{branch}\\,o$.",
-   "signature": "\\mathsf{o\\_branch} : \\sym{type.End}{\\mathsf{End}} \\to \\mathbb{B} \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{branch}_i\\,o}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the end the step acts on"
     },
     {
      "name": "i",
@@ -13785,34 +13487,10 @@
    "meaning": "Two distinct ends at $x$ and $\\overline{x}$ with dual types leave $\\Theta$.",
    "why": "After the link $\\overline{o_1}$ and $\\overline{o_2}$ form one channel, which is well typed only if $o_1$ and $o_2$ were dual.",
    "example": "$\\mathsf{link}\\,\\langle c^{+}, d^{-}\\rangle$.",
-   "signature": "\\mathsf{o\\_link} : \\mathcal{P}_{\\mathrm{fin}}(\\sym{type.End}{\\mathsf{End}}) \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Obl}_{\\mathsf{link}\\,o_1\\,o_2}(e')",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
-    {
-     "name": "F",
-     "meaning": "the future, a finite set of points"
-    },
-    {
-     "name": "e, e'",
-     "meaning": "a term and its successor, $e, e' \\in \\sym{type.Expr}{\\mathsf{Expr}}$"
-    },
-    {
-     "name": "\\{o_1, o_2\\}",
+     "name": "o_1, o_2",
      "meaning": "the linked ends"
     }
    ],
@@ -13939,11 +13617,11 @@
    ]
   },
   "rd.value": {
-   "title": "$\\Theta|_{\\mathsf{offered}\\,t} = \\varnothing \\Rightarrow t \\in \\mathsf{Val}$",
-   "meaning": "A stable term that offers no end it holds is a value.",
-   "why": "A stable term offering only ends it does not hold would be stuck.",
-   "example": "$\\mathsf{close}\\,q$ with $q \\notin \\mathrm{dom}\\,\\Theta$ is not ready.",
-   "signature": "(\\forall o.\\ \\neg\\mathsf{offered}_\\Theta(t, o)) \\Rightarrow t \\in \\mathsf{Val}",
+   "title": "$t \\in \\mathsf{Val}$",
+   "meaning": "A value is ready.",
+   "why": "A value takes no step, so it waits on no end.",
+   "example": "$\\ast$ is ready at each $\\Theta$ and $F$.",
+   "signature": "t \\in \\mathsf{Val}",
    "args": [
     {
      "name": "t",
@@ -13961,7 +13639,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{Val}$ is the set of terms that `is_val` accepts, and $\\Theta|_{\\mathsf{offered}\\,t} = \\varnothing$ stands for $\\forall o.\\ \\neg$`offered_t`$\\,\\Theta\\,t\\,o$.",
+     "reason": "$\\mathsf{Val}$ is the set of terms that `is_val` accepts. RT-Value is the case of `ready_t` with no offered end, $\\Theta|_{O} = \\varnothing \\Rightarrow t \\in \\mathsf{Val}$.",
      "names": [
       "ready_t"
      ]
@@ -13995,24 +13673,16 @@
    ]
   },
   "rd.below-rest": {
-   "title": "$\\mathsf{below\\_rest}$",
-   "meaning": "$\\Theta|_{\\mathsf{offered}\\,t} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,t} \\cup F$. Each offered end lies below the dual point of each live end kept but not offered and below each point of $F$.",
+   "title": "Offered points below the rest",
+   "meaning": "Each offered end lies below the dual point of each live end kept but not offered and below each point of $F$.",
    "why": "It excludes circular waiting, because a waiting thread's offer is minimal among what it holds and what its context still does.",
    "breaks": "Client and server each blocked on their second channel while holding the first, under a cyclic order.",
    "example": "Closing $c$ at $\\rho$ while $d$ is held at $\\rho\\cdot 0$ needs $\\rho \\prec \\overline{\\rho\\cdot 0}$.",
-   "signature": "\\mathsf{below\\_rest} : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to (\\sym{type.End}{\\mathsf{End}} \\to \\mathsf{Prop}) \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}}) \\to \\mathsf{Prop}",
+   "signature": "\\Theta|_{O} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus O} \\cup F",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\Theta",
-     "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "A",
-     "meaning": "the offered ends, $\\mathsf{offered}\\,t$"
+     "name": "O",
+     "meaning": "the offered ends, $O = \\mathsf{offered}\\,t$"
     },
     {
      "name": "F",
@@ -14124,10 +13794,10 @@
    ]
   },
   "rd.p-term": {
-   "title": "$\\Sigma|_{\\mathsf{offered}\\,P} = \\varnothing \\Rightarrow \\mathsf{terminated}\\,P$",
-   "meaning": "A stable process that offers no interface end has terminated, and each end of its interface is at $\\mathsf{Skip}$.",
-   "why": "A stable process that offers nothing to its environment must be finished, which is the deadlock-freedom statement at the process level.",
-   "breaks": "Without it a stable process blocked on internal ends would satisfy RP-Done.",
+   "title": "$\\mathsf{terminated}\\,P \\land \\Sigma^{\\mathsf{live}} = \\varnothing$",
+   "meaning": "A terminated process is ready when each of its interface ends is at $\\mathsf{Skip}$.",
+   "why": "A terminated process offers no end, so a live interface end would leave its environment waiting forever.",
+   "breaks": "Without $\\Sigma^{\\mathsf{live}} = \\varnothing$ a terminated process could keep a live interface end whose dual end waits forever.",
    "example": "$(\\varnothing, \\{\\ast\\})$.",
    "signature": "\\mathsf{terminated}\\,P \\land \\Sigma^{\\mathsf{live}} = \\varnothing",
    "args": [
@@ -14151,35 +13821,32 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\Sigma|_{\\mathsf{offered}\\,P} = \\varnothing$ stands for $\\forall o.\\ \\neg$`offered_p`$\\,\\Sigma\\,P\\,o$.",
+     "reason": "RP-Done is the case of `ready_p` with no offered end, $\\Sigma|_{O} = \\varnothing \\Rightarrow \\mathsf{terminated}\\,P$, together with `above_offered` at no offered end, which is $\\Sigma^{\\mathsf{live}} = \\varnothing$.",
      "names": [
-      "ready_p"
+      "ready_p",
+      "above_offered"
      ]
     }
    ]
   },
   "rd.above-offered": {
-   "title": "$\\mathsf{above\\_offered}$",
-   "meaning": "$\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,P}.\\ \\exists x \\in \\Sigma|_{\\mathsf{offered}\\,P}.\\ W \\vdash x \\prec y$. Each live interface end kept but not offered has an offered end below its dual point.",
+   "title": "An offered point below each kept end",
+   "meaning": "Each live interface end kept but not offered has an offered end whose point lies below its dual point.",
    "why": "The environment can always serve some offered end first, so composing two ready processes over one world keeps one of them able to move.",
-   "example": "$\\mathsf{above\\_offered}\\,W\\,\\Sigma\\,(\\mathsf{offered}\\,P)$.",
-   "signature": "\\mathsf{above\\_offered} : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to (\\sym{type.End}{\\mathsf{End}} \\to \\mathsf{Prop}) \\to \\mathsf{Prop}",
+   "example": "A process that offers $c^{+}$ at $x$ and keeps a live end $d^{+}$ at $y$ needs $W \\vdash x \\prec \\overline{y}$.",
+   "signature": "\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "O",
+     "meaning": "the offered interface ends, $O = \\mathsf{offered}\\,P$"
     },
     {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
+     "name": "y",
+     "meaning": "the dual point of a live interface end that is not offered"
     },
     {
-     "name": "o, x",
-     "meaning": "a live interface end that is not offered and its point"
-    },
-    {
-     "name": "o', x'",
-     "meaning": "an offered end and its point"
+     "name": "x",
+     "meaning": "the point of an offered end"
     }
    ],
    "source": [
@@ -14347,30 +14014,14 @@
    "meaning": "An internal step that restricts no interface channel keeps $\\Sigma$, costs the levels of its kind of step and continues in some world $W' \\sqsupseteq W$.",
    "why": "Administrative steps and internal synchronizations are one clause. A creation among them may grow the world.",
    "example": "A message between two threads costs one level\\inmode{lf}{, and $\\kappa_{\\mathrm{give}} + \\kappa_{\\mathrm{take}}$ under a general table}.",
-   "signature": "\\mathsf{q\\_tau} : \\sym{type.Event}{\\mathsf{Event}} \\to \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Pobl}_{\\tau}(P')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
     {
      "name": "P, P'",
      "meaning": "the process before and after the step, $P = (C, E)$ and $P' = (C', E')$"
     },
     {
-     "name": "ev",
+     "name": "\\tau",
      "meaning": "the internal event"
     }
    ],
@@ -14388,31 +14039,15 @@
    "meaning": "An external send. The interface part $\\Sigma_v$ and the restricted part $\\Theta_e$ of the payload leave, and the dual ends $\\Sigma_e$ left behind join the interface.",
    "why": "It is O-Send at the process level, and the compatibility of P-Term discharges it from O-Send of the thread.",
    "example": "Sending a restricted end $d^{+}$ puts $d^{-}$ into the interface.",
-   "signature": "\\mathsf{q\\_send} : \\sym{type.End}{\\mathsf{End}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Pobl}_{\\mathsf{send}\\,o\\,w}(P')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
     {
      "name": "P, P'",
      "meaning": "the process before and after the step, $P = (C, E)$ and $P' = (C', E')$"
     },
     {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the interface end the step acts on"
     },
     {
      "name": "w",
@@ -14424,7 +14059,7 @@
     },
     {
      "name": "\\Theta_e, \\Sigma_e",
-     "meaning": "the restricted ends that leave and their dual ends that stay"
+     "meaning": "the ends of restricted channels that leave and their dual ends that stay"
     }
    ],
    "source": [
@@ -14566,31 +14201,15 @@
    "meaning": "For each incoming environment and value, the process continues with the received ends added and the channels both of whose ends it now holds restricted.",
    "why": "It is O-Recv at the process level, and composition feeds one component's Q-Send into the other's Q-Recv.",
    "example": "Receiving $d^{-}$ while holding $d^{+}$ restricts $d$.",
-   "signature": "\\mathsf{q\\_recv} : \\sym{type.End}{\\mathsf{End}} \\to \\sym{type.Val}{\\mathsf{Val}} \\to \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
+   "signature": "\\mathsf{Pobl}_{\\mathsf{recv}\\,o\\,w}(P')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
     {
      "name": "P, P'",
      "meaning": "the process before and after the step, $P = (C, E)$ and $P' = (C', E')$"
     },
     {
      "name": "o",
-     "meaning": "the subject end, $o \\in \\sym{type.End}{\\mathsf{End}}$"
+     "meaning": "the interface end the step acts on"
     },
     {
      "name": "w",
@@ -14606,7 +14225,7 @@
     },
     {
      "name": "\\Sigma'",
-     "meaning": "$\\Sigma[o \\mapsto S_{x^{+}}]$"
+     "meaning": "the interface after the receive, $\\Sigma[o \\mapsto S_{x^{+}}]$"
     }
    ],
    "source": [
@@ -14717,24 +14336,8 @@
    "meaning": "The term obligations O-Close, O-Select, O-Branch and O-Link with $\\Sigma$ for $\\Theta$ and $P$ for $E$.",
    "why": "An external close, choice or link acts on interface ends exactly as a thread acts on its own ends.",
    "example": "Q-Link removes both linked ends from $\\Sigma$.",
-   "signature": "\\mathsf{q\\_close}, \\mathsf{q\\_select}, \\mathsf{q\\_branch}, \\mathsf{q\\_link}",
+   "signature": "\\mathsf{Pobl}_{\\mathsf{close}\\,o}(P'),\\ \\mathsf{Pobl}_{\\mathsf{select}_i\\,o}(P'),\\ \\mathsf{Pobl}_{\\mathsf{branch}_i\\,o}(P'),\\ \\mathsf{Pobl}_{\\mathsf{link}\\,o_1\\,o_2}(P')",
    "args": [
-    {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
-    },
-    {
-     "name": "\\beta",
-     "meaning": "the level, an ordinal"
-    },
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "T",
-     "meaning": "the type, $T \\in \\sym{type.Ty}{\\mathsf{Ty}}$"
-    },
     {
      "name": "P, P'",
      "meaning": "the process before and after the step, $P = (C, E)$ and $P' = (C', E')$"
