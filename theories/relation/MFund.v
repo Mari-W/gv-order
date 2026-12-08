@@ -54,7 +54,7 @@ Section mfund.
       |Γ Δ F C S m1 m2 HΔ HC Htk0 Hf1 Hf2 HSc
       |Γ Δ F x κf S m1 m2 HΔ Htk0 Hf1 Hf2 HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-      |Θ Γ Δ F e lb m C T xs c Hxs HC Hlbx Hexw H IH
+      |Θ Γ Δ F e lb m C T xs c Hxs HC Hexw H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
       intros W1 σ ρ HW HK Hs Hr; cbn [pinst_ty]; rewrite ?tenv_pinst_empty, ?tenv_pinst_singleton.
     - (* E-Unit *)
@@ -179,7 +179,7 @@ Section mfund.
     - (* E-Pack *)
       subst m. eapply (msem_pack κ N _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
         [by rewrite length_fmap|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)| |].
-      + rewrite <-pinst_ty_inst. exact (lbx_sem W W1 Hwf HW σ Γ lb (ty_inst xs T) Hs Hlbx).
+      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs Hwf HW eq_refl Hs HC Hexw).
       + rewrite <-pinst_ty_inst. by apply IH.
     - (* E-Open *)
       intros n W' ΨΘ Ψγ γ HW' HT Hd HG.

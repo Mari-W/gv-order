@@ -125,9 +125,7 @@ Section algo.
         chk Θ Γ Δ F t T c → fle c c' →
         syn Θ Γ Δ F (AAsc T c' t) T c'
     | a_pack Θ Γ Δ F t lb m C T xs c :
-        length xs = m → hold_at W Γ C xs →
-        lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
-        ex_wf W Γ lb m C T →
+        length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
         chk Θ Γ Δ F t (ty_inst xs T) c →
         syn Θ Γ Δ F (APack lb m C T xs t) (TEx lb m C T) c
     | a_open Θ Γ Δ F t i lb m C T U c :

@@ -375,7 +375,7 @@ Section inversion_var.
     - injection He as <-. destruct H as [Hx _]. rewrite Hx in Hi. injection Hi as ->.
       by rewrite fadd_0_r'.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
-    - eapply e_pack; [exact H|exact H0|exact H1|exact H2|by eapply IHtyped].
+    - eapply e_pack; [exact H|exact H0|exact H1|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H I).
   Qed.
 End inversion_var.

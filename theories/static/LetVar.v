@@ -209,7 +209,7 @@ Section cont.
       eapply e_sub; [exact Hv|exact H0|apply fle_refl|exact H2].
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_pack; [exact H|exact H0|exact H1|exact H2|exact Hv].
+      eapply e_pack; [exact H|exact H0|exact H1|exact Hv].
     - exfalso. subst Δ. exact (Hn _ _ H I).
   Qed.
 End cont.
@@ -330,7 +330,7 @@ Proof.
   - (* E-Pack *)
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_pack; [exact H|exact H0|exact H1|exact H2|exact Hv].
+    eapply e_pack; [exact H|exact H0|exact H1|exact Hv].
   - (* E-Open *)
     subst Δ e. destruct i as [|[|i]]; simpl in H.
     + injection H as ->. destruct Hu as (Θu & Δu & Fu & cu & Hy & Hnu).
@@ -393,8 +393,8 @@ Proof.
       eapply e_sub; [exact He'|exact H0|apply fle_refl|exact H2].
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_pack; [exact H|exact H0|exact H1|exact H2|exact Hk].
+    + eapply e_pack; [exact H|exact H0|exact H1|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_pack; [exact H|exact H0|exact H1|exact H2|exact He'].
+      eapply e_pack; [exact H|exact H0|exact H1|exact He'].
   - exfalso. exact (Hn _ _ H I).
 Qed.

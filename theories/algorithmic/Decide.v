@@ -440,8 +440,7 @@ Section alg.
         (s, chk_of s)
     | APack lb m C T xs t =>
         let s : SynF := λ Θ Γ Δ F,
-          if decide (length xs = m ∧ hold_at W Γ C xs ∧
-                     lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) ∧ ex_wf W Γ lb m C T) then
+          if decide (length xs = m ∧ hold_at W Γ C xs ∧ ex_wf W Γ lb m C T) then
             match (alg t).2 Θ Γ Δ F (ty_inst xs T) with Some c => Some (TEx lb m C T, c) | None => None end
           else None in
         (s, chk_of s)

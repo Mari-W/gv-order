@@ -169,9 +169,7 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
       typed W μ Θ Γ Δ F e T' c'
   | e_pack Θ Γ Δ F e lb m C T xs c :
-      length xs = m → hold_at W Γ C xs →
-      lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
-      ex_wf W Γ lb m C T →
+      length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
       typed W μ Θ Γ Δ F e (ty_inst xs T) c →
       typed W μ Θ Γ Δ F e (TEx lb m C T) c
   | e_open Θ Γ Δ F e i lb m C T U c :

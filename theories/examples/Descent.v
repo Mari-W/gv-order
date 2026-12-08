@@ -352,18 +352,19 @@ Section sem.
   Proof. intros H [<-|H']; [done|by eapply w_lt_trans]. Qed.
 
   Lemma PV_pack R σ Γ lb m C T xs v :
-    wmodels R W → hsat R σ Γ → length xs = m → hold_at W Γ C xs →
-    lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
+    wmodels R W → hsat R σ Γ → length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
     PV R σ (ty_inst xs T) v → PV R σ (TEx lb m C T) v.
   Proof.
-    intros HW Hs Hl HC Hlb Hv. simpl. exists (pt_inst σ <$> xs). split_and!.
+    intros HW Hs Hl HC Hex Hv. simpl. exists (pt_inst σ <$> xs). split_and!.
     - by rewrite length_fmap.
     - by eapply hold_sem.
-    - destruct lb as [| |l]; simpl in Hlb |- *; [|done|].
-      + destruct Hlb as [Hh Hb]. by eapply vheads_empty.
-      + destruct Hlb as [Hh Hb]. intros y Hy.
+    - pose proof (lbx_pack_sem W R σ Γ lb m C T xs Hwf HW Hl Hs HC Hex) as Hlb.
+      destruct lb as [| |l]; simpl in Hlb |- *; [|done|].
+      + destruct Hlb as [Hh Hb]. rewrite hbot_pinst in Hb. rewrite heads_pinst in Hh.
+        eapply vheads_empty; [exact Hv|exact Hb|set_solver].
+      + destruct Hlb as [Hh Hb]. rewrite hbot_pinst in Hb. intros y Hy.
         destruct (heads_PV R _ σ v Hv Hb y Hy) as (h & Hh' & Hle).
-        eapply w_le_trans; [|exact Hle]. eapply sle_sem; [done|done|done|]. by apply Hh.
+        eapply w_le_trans; [|exact Hle]. apply Hh. rewrite heads_pinst. by apply elem_of_map_2.
     - apply PV_ty_inst in Hv. by rewrite Hl in Hv.
   Qed.
 
@@ -414,7 +415,7 @@ Inductive spo (W : sworld) (Q : tenv → hctx → lenv → sfuture → ty → Pr
   | spo_base Θ Γ Δ F T : Q Θ Γ Δ F T → spo W Q Θ Γ Δ F T
   | spo_sub Θ Γ Δ F T T' : spo W Q Θ Γ Δ F T → tsub W Γ T T' → spo W Q Θ Γ Δ F T'
   | spo_pack Θ Γ Δ F lb m C T xs :
-      length xs = m → hold_at W Γ C xs → lbx_below_h W Γ lb (heads (ty_inst xs T)) (hbot (ty_inst xs T)) →
+      length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
       spo W Q Θ Γ Δ F (ty_inst xs T) → spo W Q Θ Γ Δ F (TEx lb m C T)
   | spo_open Θ Γ Δ F i lb m C T U :
       Δ !! i = Some (Some (TEx lb m C T)) →

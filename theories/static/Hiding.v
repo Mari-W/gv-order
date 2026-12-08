@@ -116,9 +116,8 @@ Section ren.
     - rewrite tenv_ren_empty, dual_ren. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
     - rewrite tenv_ren_empty, dual_ren, pt_ren_dual, pt_ren_field. apply e_new_fld; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].
     - eapply e_sub; [exact IHtyped|by apply (tsub_ren π)|done|by rewrite !tcontr_ren].
-    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap|by apply hold_at_ren| |by apply ex_wf_ren
+    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap|by apply hold_at_ren|by apply ex_wf_ren
         |exact IHtyped].
-      rewrite <-ty_ren_inst, heads_ren, hbot_ren. by apply lbx_below_h_ren.
     - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_ren_insert, lenv_pinst_pshift_ren, sf_pinst_pshift_ren,
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by rewrite unlimited_ren

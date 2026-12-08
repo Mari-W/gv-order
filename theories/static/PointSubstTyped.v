@@ -428,7 +428,7 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hlb Hwf H IH
+    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros σ Γ' Hh; cbn [pinst_ty].
   - rewrite tenv_pinst_empty. by apply e_unit, lenv_unl_pinst.
   - rewrite tenv_pinst_empty. by apply e_var, lenv_only_pinst.
@@ -517,9 +517,8 @@ Proof.
   - (* E-Pack *)
     pose proof (IH σ Γ' Hh) as K. subst m. rewrite pinst_ty_inst in K.
     eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|eapply hold_at_hinst; [done|exact Hh|exact HC]
-      | | |exact K].
-    + rewrite <-pinst_ty_inst, heads_pinst, hbot_pinst. eapply lbx_below_h_hinst; [done|exact Hh|exact Hlb].
-    + unfold ex_wf. rewrite <-pup_shift_lb, heads_pinst, hbot_pinst.
+      | |exact K].
+    unfold ex_wf. rewrite <-pup_shift_lb, heads_pinst, hbot_pinst.
       eapply lbx_below_h_hinst; [done|by apply hinst_open|exact Hwf].
   - (* E-Open *)
     pose proof (IH (pup m σ) _ (hinst_open W Hfc σ Γ Γ' m C Hh)) as K.

@@ -260,6 +260,21 @@ Proof.
     rewrite (bcs_unshift _ σ m Hτ), (pclose_ids xs m σ Hm) in Hf. by apply HC.
 Qed.
 
+(** The lower bound of E-Pack at the witnesses follows from the bound
+    under the binder ([ex_wf]) and the constraint at the witnesses. *)
+Lemma lbx_pack_sem W0 W σ Γ lb m C T xs : sworld_wf W0 → wmodels W W0 →
+  length xs = m → hsat W σ Γ → hold_at W0 Γ C xs → ex_wf W0 Γ lb m C T →
+  lbx_ok W (lb_map (pt_inst σ) lb) (pinst_ty σ (ty_inst xs T)).
+Proof.
+  intros Hwf HW Hm Hs HC Hex.
+  assert (length (pt_inst σ <$> xs) = m) as Hm' by by rewrite length_fmap.
+  pose proof (hsat_open W σ Γ m C _ Hm' Hs (hold_sem W0 W Hwf HW σ Γ C xs Hs HC)) as Hs'.
+  pose proof (lbx_sem W0 W Hwf HW _ _ _ T Hs' Hex) as H.
+  rewrite lb_map_comp, (lb_map_ext _ (pt_inst σ)) in H
+    by (intros x; exact (pt_unshift _ σ m (pclose_shift _ m σ Hm') x)).
+  rewrite pinst_ty_inst, Hm, <-pclose_ty. exact H.
+Qed.
+
 (** ** Subtyping in the relation
 
     A value of T is a value of T' when W ; Γ ⊢ T ≤ T' and the facts of Γ
@@ -568,7 +583,7 @@ Section fund.
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F x κf S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-      |Θ Γ Δ F e lb m C T xs c Hxs HC Hlbx Hexw H IH
+      |Θ Γ Δ F e lb m C T xs c Hxs HC Hexw H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
       intros L Hgl W1 σ ρ HW HK Hs Hr; cbn [pinst_ty]; rewrite ?tenv_pinst_empty, ?tenv_pinst_singleton.
     - (* E-Unit *)
@@ -715,7 +730,7 @@ Section fund.
     - (* E-Pack *)
       subst m. eapply (later_pack κ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
         [by rewrite length_fmap|exact (hold_sem W W1 Hwf HW σ Γ C xs Hs HC)| |].
-      + rewrite <-pinst_ty_inst. exact (lbx_sem W W1 Hwf HW σ Γ lb (ty_inst xs T) Hs Hlbx).
+      + rewrite <-pinst_ty_inst. exact (lbx_pack_sem W W1 σ Γ lb (length xs) C T xs Hwf HW eq_refl Hs HC Hexw).
       + rewrite <-pinst_ty_inst. by apply IH.
     - (* E-Open *)
       intros n W' Θ' γ HW' Hd HG.

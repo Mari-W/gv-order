@@ -132,7 +132,7 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hlb Hwf H IH
+    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros HΘ HΔc.
   - done.
   - by eapply lenv_only_contr.
@@ -504,7 +504,7 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hlb Hwf H IH
+    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros σ Hok HΘ HΔc;
     pose proof (proj1 Hok) as Hσ.
   - rewrite tenv_sinst_empty. by apply e_unit, lenv_unl_sinst.
@@ -643,8 +643,7 @@ Proof.
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HT.
     eapply e_sub; [exact (IH σ Hok HΘ HΔc)|apply tsub_sinst; auto|done|intros _; apply tcontr_sinst; auto].
   - (* E-Pack *)
-    cbn [sinst_ty]. eapply e_pack; [done|done| | |].
-    + rewrite <-ty_inst_sinst, heads_sinst, hbot_sinst. exact Hlb.
+    cbn [sinst_ty]. eapply e_pack; [done|done| |].
     + unfold ex_wf in *. by rewrite heads_sinst, hbot_sinst.
     + rewrite <-ty_inst_sinst. exact (IH σ Hok HΘ HΔc).
   - (* E-Open *)
