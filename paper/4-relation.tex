@@ -11,7 +11,7 @@ The relations have the forms
 \[
   v \in \Vrel{W}{\ix}{\cTheta}{\ty} \qquad
   \tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F} \qquad
-  \proc \in \Prel{W}{\ix}{\senv}{\ty}
+  \proc \in \Prel{W}{\ix}{\senv\lf{; \Psi}}{\ty}
 \]
 with the components
 \begin{center}
@@ -20,7 +20,8 @@ with the components
   $W$ & world whose order the relation reads \\
   $\ix$ & ordinal index (\cref{app:sr-ord}) \\
   $\cTheta$ & owned ends, each with its end type $\sty_x\lf{^{a,m,\bnd}}$, \lf{with its credit $a$, its tickets $m$ and its bound $\bnd$} \\
-  $\senv$ & interface of the process \\
+  $\senv$ & interface of the process, its ends outside the restricted channels with their end types\lf{ and threads} \\
+  \lf{$\Psi$} & \lf{restricted ends of the process, each with its thread, point and counters} \\
   $\ty$ & type of the value \\
   $F$ & future of the term, a finite set of points \\
   \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$}
@@ -109,10 +110,10 @@ Let $f$ be an evaluation frame (\cref{fig:reduction}). If $\tm \in \Erel{W}{\ix}
 % PAR: process obligations, internal steps keep Sigma, send and receive across the interface, a sent end of a restricted channel hands its dual to the interface, an arriving end may meet its dual inside | example: - | figure/rule: fig:proc-obl | map: p-obls
 \begin{definition}[Messages across the interface \rocq{ifc_send} \rocq{ifc_recv}]
 \label{def:proc-conds}
-Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv'$ be $\senv$ after the move of that end.
+Let $\proc = (C, E)$ exchange a message with its environment on an end of its interface $\senv$, and let $\senv_0$ be $\senv$ after the move of that end.
 \begin{itemize}
   \item A send gives away the ends $\cTheta_e$ of restricted channels in its payload. Each end of $\cTheta_e$ and its dual sit at dual points with dual protocols, and each dual that stays in $\proc$ joins the interface in $\senv_e$, $\sendp(\senv, \senv_e, \cTheta_e)$.
-  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, its channel joins the set $K$ of channels that become restricted, and both ends leave the new interface, $\recvp(\senv', \cTheta_2, K)$.
+  \item A receive adds the arriving ends $\cTheta_2$ to the interface. An arriving end whose dual the receiver holds or receives sits at the dual point with a dual protocol, its channel joins the set $K$ of channels that become restricted, and both ends leave the new interface, $\recvp(\senv_0, \cTheta_2, K)$.
 \end{itemize}
 The formulas are in \cref{fig:proc-conds}.
 \end{definition}
@@ -120,7 +121,7 @@ The formulas are in \cref{fig:proc-conds}.
 \input{figures/proc-conds}
 \begin{definition}[Reading the process relation \rocq{MPclauses}]
 \label{def:proc-rel}
-\Cref{fig:proc-obl} reads $\proc = (C, E)$ and $\proc' = (C', E')$, and $\senv = \Xi \setminus C$ and $\senv' = \Xi_0 \setminus C$ are the interfaces of $\Xi$ and $\Xi_0$. An irreducible process has no restricted channel, so P reads its value at all of $\Xi$. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\Xi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{fig:proc-conds} gives the conditions on messages across the interface of \cref{def:proc-conds} and the shaded parts, and \cref{fig:proc-next} gives the update of Q-Tau.
+\Cref{fig:proc-obl} reads $\proc = (C, E)$ and $\proc' = (C', E')$, The interface $\senv$ maps each end of $\proc$ on a channel outside $C$ to its end type, and $\senv_0$ is the interface after a receive. An irreducible process has no restricted channel, so P reads its value at its interface. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\senv,\Psi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{fig:proc-conds} gives the conditions on messages across the interface of \cref{def:proc-conds} and the shaded parts, and \cref{fig:proc-next} gives the update of Q-Tau.
 \end{definition}
 
 \FloatBarrier
@@ -328,17 +329,17 @@ The lock-free term and value relations are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\e
 % PAR: lock freedom replaces P by a condition on the whole configuration, each thread in the shaded term relation, one map K | example: - | figure/rule: def:lf-rel, fig:term-rel | map: soup
 \begin{definition}[Lock-free process relation \rocq{MPclauses} \rocq{hok} \rocq{hnext} \rocq{hready} \rocq{hstep} \rocq{hghost} \rocq{hlink_iff4} \rocq{hghost_full} \rocq{hforget} \rocq{mq_recv_uniform} \rocq{mq_send_uniform}]
 \label{def:lf-rel}
-The lock-free process relation is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$ with $E(t)$ the thread named $t$, and the held ends $\Xi$, a finite map with entries $\Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd}$ for $\ech(\eo{}) \notin C$ and $\Xi(\eo{}) = t{:}\,x^{a,m,\bnd}$ for $\ech(\eo{}) \in C$.
+The lock-free process relation is $\proc \in \Prel{W}{\ix}{\senv; \Psi}{\ty}$, rule P of \cref{fig:proc-obl} with its shaded parts and the conditions of \cref{fig:proc-conds,fig:proc-next}. It reads $\proc = (C, E)$, with $E(t)$ the thread named $t$, through two finite maps.
 \begin{itemize}
-  \item $t$ is the thread that holds $\eo{}$, and $\sty_x^{a,m,\bnd}$ is the end type of $\eo{}$ with its credit $a$, its tickets $m$ and its bound $\bnd$. An end of a restricted channel has its point $x$ and no protocol.
-  \item $\senv = \Xi \setminus C = \{\eo{} : \sty_x^{a,m,\bnd} \mid \Xi(\eo{}) = t{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \notin C\}$ is the interface. The deadlock-free instance reads $\Xi$ only through $\senv$, and there $\Xi = \senv$.
-  \item $\Xi$ holds both ends of a restricted channel or neither. In \ruleref{Q-Send} $\Xi_v$ holds the held sent ends, and $\cTheta_e$ and $\senv_e$ give protocols to the sent ends of restricted channels and to their duals that stay.
-  \item $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, $\Xi \setminus M$ removes the ends $M$, and $V$ and $\Xi \cup \cTheta$ read $\Xi$ without the threads.
+  \item The interface $\senv$ has an entry $\senv(\eo{}) = t{:}\,\sty_x^{a,m,\bnd}$ for each end $\eo{}$ of $\proc$ with $\ech(\eo{}) \notin C$. The thread $t$ holds $\eo{}$, and $\sty_x^{a,m,\bnd}$ is the end type of $\eo{}$ with its credit $a$, its tickets $m$ and its bound $\bnd$. The deadlock-free instance has no thread names in $\senv$.
+  \item The restricted ends $\Psi$ have an entry $\Psi(\eo{}) = t{:}\,x^{a,m,\bnd}$ for each held end $\eo{}$ with $\ech(\eo{}) \in C$, with its thread, its point and its counters and no protocol. $\Psi$ holds both ends of a restricted channel or neither, and it exists only in the lock-free instance.
+  \item $\senv(t)$ and $\Psi(t)$ are the ends held by $t$, $\lfloor\senv\rfloor$ drops the thread names, $t{:}\,\cTheta$ gives each entry of $\cTheta$ to $t$, and $\mathsf{pt}(\eo{})$ is the point of $\eo{}$ in either map. $V$, $\sendp$ and $\recvp$ read $\lfloor\senv\rfloor$. An end of $\Psi$ is live, and an end of $\senv$ is live when its protocol is not $\Skip$.
   \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
-  \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\Xi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}. It asks each thread with a session step on $\eo{}$ and no link step to have the point of $\eo{}$ below the dual point of each other live end it holds. An end of a restricted channel is live, and an interface end is live when its protocol is not $\Skip$. $\eta_x$ stands for either form of entry, $\sty_x$ or $x$.
-  \item At a send the payload has $\Xi_v'$ and the continuation $\Xi_r'$ (\cref{fig:proc-conds}). The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels and their duals $\senv_e$ that stay. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$, and a channel with neither end in $\Xi$ whose end stays comes back with that end at $\Skip$.
-  \item $\Xi' \leq \Xi \hdec{t}$ lowers the credit of each live end of $t$, and $\cTheta' \leq \cTheta - 1$ that of each live moved end, within its tickets. $\hforget_K$ drops the protocols of the ends of the channels $K$ and removes their ends at $\Skip$.
-  \item After an internal step $\tau$ from $\proc$ to $\proc' = (C', E')$ the held ends are $\Xi \hnext{\tau} \Xi'$ (\cref{fig:proc-next}), the update $\Xi \hself{\tau} \Xi_0$ of the step followed by $\hghost^{K}(\Xi_0, \Xi')$ over the restricted channels $K = C'$ of $\proc'$, and a link takes $K = \varnothing$. $\hghost^{K}$ first adds both ends of channels in $K$ that have neither end in $\Xi_0$ and then removes both ends of some channels in $K$. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with $\eo{}_2$ renames $\dual{\eo{}_1}$ to $\eo{}_2$ when both are held. Otherwise the link removes the ends of the restricted channels of $\eo{}_1$ and $\eo{}_2$ from $\Xi$ and keeps an interface end $\eo{}_2$ at $\Skip$.
+  \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\senv,\Psi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}. It asks each thread $t$ with a session step on $\eo{}$ and no link step to have $\mathsf{pt}(\eo{})$ below the dual point of each other live end in $\senv(t)$ and $\Psi(t)$.
+  \item At a send the payload has $\cTheta_v$, and the continuation has $\senv_r'$ and $\Psi'$ (\cref{fig:proc-conds}). The deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels to the payload and their duals $\senv_e$ that stay to the interface. The lock-free instance gives the held ones the protocols of $\cTheta_e$ and $\senv_e$ and moves the duals that stay from $\Psi$ to $\senv$. A channel with neither end in $\Psi$ whose end stays enters $\senv$ with that end at $\Skip$.
+  \item $(\senv'; \Psi') \leq (\senv; \Psi) \hdec{t}$ lowers the credit of each live end of $t$. $\cTheta' \leq \cTheta - 1$ and $\cTheta_\Psi' \leq \cTheta_\Psi - 1$ lower the credit of each live moved interface end and restricted end, within its tickets. $\hforget_K$ moves the ends of the channels $K$ from $\senv$ to $\Psi$, drops their protocols and removes their ends at $\Skip$.
+  \item After an internal step $\tau$ from $\proc$ to $\proc' = (C', E')$ the maps are $(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')$ (\cref{fig:proc-next}), the update $(\senv; \Psi) \hself{\tau} (\senv'; \Psi_0)$ of the step followed by $\hghost^{K}(\Psi_0, \Psi')$ over the restricted channels $K = C'$ of $\proc'$, and a link takes $K = \varnothing$. $\hghost^{K}$ first adds both ends of channels in $K$ that have neither end in $\Psi_0$ and then removes both ends of some channels in $K$. A creation adds both ends of the new channel to $\Psi$, at a chosen point $\pi$ and at $\dual{\pi}$. A message from $t$ to $s$ lowers the credits of both threads and moves the held sent ends to $s$. A link of an end $\eo{}_1$ of a restricted channel with an end $\eo{}_2$ gives $\eo{}_2$ the thread, point and counters of $\dual{\eo{}_1}$ when $\eo{}_1$ and $\dual{\eo{}_1}$ are in $\Psi$. Otherwise the link removes the ends of the restricted channels of $\eo{}_1$ and $\eo{}_2$ from $\Psi$ and keeps an interface end $\eo{}_2$ at $\Skip$.
+  \item Restricted channels have points only in the lock-free instance. The deadlock-free relation reads $\senv$ alone, and at $\senv = \varnothing$ a stable process is at a link or terminated by RP-Link and RP-Done of \cref{def:readiness}. The lock-free relation keeps the point of a restricted end, because the thread readiness compares the points of each live end a thread holds. An end of $\Psi$ gets its point in four ways. At the cut of \ruleref{P-Connect} and at a receive that closes its channel, $\hforget_K$ keeps the point of the interface end. A creation places $\ch^{+}$ at a chosen point $\pi$ and $\ch^{-}$ at $\dual{\pi}$. A session step moves the point to $\pplus{x}$ or to the point of the chosen branch.
 \end{itemize}
 \end{definition}
 
@@ -346,9 +347,9 @@ The lock-free process relation is $\proc \in \Prel{W}{\ix}{\Xi}{\ty}$, rule P of
 \begin{definition}[Lock-free judgment \rocq{lf_sems} \rocq{lf_semx} \rocq{wranked}]
 \label{def:lf-judgment}
 \[
-  \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \Xi.\ \Xi \setminus C = \senv^{\top} \land \proc \in \Prel{W'}{\ix}{\Xi}{\ty} \qquad (\proc = (C, E))
+  \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \senv', \Psi.\ \lfloor\senv'\rfloor = \senv^{\top} \land \proc \in \Prel{W'}{\ix}{\senv'; \Psi}{\ty}
 \]
-The names of the threads of $\proc$ and $\Xi$ are chosen once for all $\ix$, the interface of $\Xi$ is $\senv^{\top}$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
+The threads of $\proc$ keep their names. At each $\ix$ the judgment chooses the thread names of $\senv'$ and the restricted ends $\Psi$, and $\senv^{\top}$ puts the credit of each end of $\senv$ at its tickets.
 \end{definition}
 
 \subsubsection{Fundamental Theorems and Lock Freedom}
@@ -373,7 +374,7 @@ Assume excluded middle.
   \item Assume also functional choice. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\proc$ is lock free.
 \end{enumerate}
 \end{theorem}
-The proof of the third item measures a thread waiting on an end $\eo{}$ by the credit of $\dual{\eo{}}$ in $\Xi$ and by the rank of the point of $\eo{}$.
+The proof of the third item measures a thread waiting on an end $\eo{}$ by the credit of $\dual{\eo{}}$ in $\Psi$ and by the rank of the point of $\eo{}$.
 % PAR: adequacy measure, rank of the awaited point plus counter | example: - | figure/rule: def:ranked, def:lf-rel | map: t-lf-wf, th-adeq
 
 % PAR: the main theorem, mirror of thm:df, corollary of thm:lf-fundamental (2) and (3) | example: ex-cycle | figure/rule: thm:lf, thm:df | map: th-sound
