@@ -3191,7 +3191,7 @@
      "id": "th-adeq",
      "title": "Adequacy",
      "formula": "\\begin{array}{l}\\sym{th.adequacy-h}{\\begin{array}{l}\\sym{w.acyc}{\\mathsf{cons}}\\,W \\land \\varnothing \\mathrel{\\sym{sj.sw}{\\vDash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-sems-adequacy}{\\begin{array}{l}\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\land \\varnothing \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. For a thread waiting on an end $o$ the measure is the credit of $\\overline{o}$ in the [[p-held|restricted ends]] $\\Psi$ together with the rank of the point of $o$. The waiting thread holds $o$, so $\\overline{o}$ is held too, and its credit falls at each action of the thread holding it.}",
+     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. Let $P$ also have no internal divergence. Then on each weakly fair maximal run from $P$ each thread at each position later takes part in a step that is not administrative or has no next step. For a thread waiting on an end $o$ the measure is the credit of $\\overline{o}$ in the [[p-held|restricted ends]] $\\Psi$ together with the rank of the point of $o$. The waiting thread holds $o$, so $\\overline{o}$ is held too, and its credit falls at each action of the thread holding it.}",
      "why": "Adequacy connects the relation with the safety property. In a stuck process each thread is ready, so each offered end lies below the dual points of the live ends its thread keeps. A minimal offered point then has its dual end offered too, and the two threads can step.",
      "source": [
       {
@@ -11659,7 +11659,7 @@
   },
   "tp.vdash": {
    "title": "The term turnstile $\\vdash$",
-   "meaning": "The least relation closed under E-Unit to E-Open. \\inmode{lf}{The deadlock-free judgment $\\Gamma ; \\Delta \\vdash^{F} t : T$ is the instance in the deadlock-free mode with each annotation $\\infty$.}",
+   "meaning": "The least relation closed under E-Unit to E-Open. \\inmode{lf}{The deadlock-free judgment $\\Gamma ; \\Delta \\vdash^{F} e : T$ is the instance in the deadlock-free mode with each annotation $\\infty$.}",
    "why": "One relation has the session type and the points of $e$\\inmode{lf}{ and, in the lock-free mode, the credits and the cost of $e$}, so each mode reads its premises off one derivation.",
    "example": "$\\varnothing ; \\varnothing \\vdash^{\\varnothing} \\ast : \\ast$.",
    "signature": "\\Gamma ; \\Delta \\vdash^{F} e : T\\inmode{lf}{\\ !\\ \\varepsilon}",
@@ -11671,10 +11671,6 @@
     {
      "name": "\\Delta",
      "meaning": "the linear context, ends $o$ with end types and variables with types"
-    },
-    {
-     "name": "H",
-     "meaning": "the entries the thread holds while $e$ runs, a context or a type"
     },
     {
      "name": "F",
@@ -11690,7 +11686,7 @@
     },
     {
      "name": "\\varepsilon",
-     "meaning": "the effect of $e$, its cost",
+     "meaning": "the cost of $e$",
      "modes": [
       "lf"
      ]
@@ -11710,7 +11706,7 @@
    "title": "Union of threads $E_1 \\uplus E_2$",
    "meaning": "$E_1 \\uplus E_2$ is the union of the threads of two processes, at disjoint thread names.",
    "why": "A composite process runs the threads of both components side by side.",
-   "example": "$\\{t_1\\} \\uplus \\{t_2\\} = \\{t_1, t_2\\}$.",
+   "example": "$\\{0 \\mapsto e_1\\} \\uplus \\{1 \\mapsto e_2\\} = \\{0 \\mapsto e_1,\\ 1 \\mapsto e_2\\}$.",
    "signature": "\\uplus : (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}}) \\times (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}}) \\to (\\mathbb{N} \\rightharpoonup \\sym{type.Expr}{\\mathsf{Expr}})",
    "args": [
     {
