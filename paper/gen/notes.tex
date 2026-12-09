@@ -59,12 +59,12 @@ $c^{\pm} \notin \mathrm{dom}\,{\cTheta}$ & $\displaystyle c^{\pm} \notin \mathrm
 Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{\pi},\ c^{-} \mapsto \overline{{\color{cTy}S}}_{\overline{\pi}}] \in \mathsf{Env}$ \\
 Position and world & $\displaystyle \exists {\color{cTy}S}, \pi, W'.\ W \sqsubseteq W'$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
-O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
-Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}w} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
+O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
+Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}v} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
 Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in E^{W}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
-O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
-Payload level & $\displaystyle {\color{cTm}w} \in V^{W}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
+O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
+Payload level & $\displaystyle {\color{cTm}v} \in V^{W}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
 $o : {\color{cTy}S}_{x^{+}}$ & $\displaystyle {\cTheta}_r, o : {\color{cTy}S}_{x^{+}} \in \mathsf{Env}$ \\
 ${\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle {\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ \\
 O-Spawn & $\displaystyle \mathsf{Step}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
@@ -100,10 +100,10 @@ Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : \mathsf{Env} \to {\mathsf{Env}} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \to \mathsf{Prop}$ \\
-Q-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}w}}(P')$ \\
+Q-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}v}}(P')$ \\
 ${\senv}_e$ joins the interface & $\displaystyle {\senv}_e \in \mathsf{Env}$ \\
 $\kw{send}$ & $\displaystyle \kw{send} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathsf{Prop}$ \\
-Extruded ends ${\cTheta}_e$ & $\displaystyle \mathrm{dom}\,{\cTheta}_e = \{o' \in \mathsf{fends}({\color{cTm}w}) \mid \mathsf{chan}(o') \in C\}$ \\
+Extruded ends ${\cTheta}_e$ & $\displaystyle \mathrm{dom}\,{\cTheta}_e = \{o' \in \mathsf{fends}({\color{cTm}v}) \mid \mathsf{chan}(o') \in C\}$ \\
 Q-Tau & $\displaystyle \mathsf{Step}_{\tau}(P')$ \\
 T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -118,7 +118,7 @@ T-Act-Recv & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Ex
 T-Act-Select & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Send & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Spawn & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
-Body in $E$ & $\displaystyle {\color{cTm}e}[{\color{cTm}w}] \in E^{W'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
+Body in $E$ & $\displaystyle {\color{cTm}e}[{\color{cTm}v}] \in E^{W'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
 ${\cTheta}_c \geq {\cTheta} - a$ & $\displaystyle {\cTheta}_c \geq {\cTheta}\lfadd{ - a}$ \\
 $\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e}) : \mathsf{Prop}$ \\
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
