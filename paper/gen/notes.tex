@@ -13,7 +13,7 @@ Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
 The self & $\displaystyle f : \tyBox(\tyforall  \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
-Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_i, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_i : {\color{cTy}T}\lfadd{\ !\ \varepsilon_i}$ \\
+Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
@@ -47,7 +47,7 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 (step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}_\ell({\color{cTm}e}')$ \\
 (stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in \mathcal{V}^{R'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
 O-Beta & $\displaystyle \mathsf{Step}_{\beta}({\color{cTm}e}')$ \\
-O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_i\,o}({\color{cTm}e}')$ \\
+O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_b\,o}({\color{cTm}e}')$ \\
 O-Close & $\displaystyle \mathsf{Step}_{\kw{close}\,o}({\color{cTm}e}')$ \\
 O-Force & $\displaystyle \mathsf{Step}_{\kw{force}}({\color{cTm}e}')$ \\
 O-Link & $\displaystyle \mathsf{Step}_{\kw{link}\,o_1\,o_2}({\color{cTm}e}')$ \\
@@ -62,7 +62,7 @@ $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 
 O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}v} \in \mathcal{V}_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
 Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in \mathcal{E}^{R}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
-O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
+O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_b\,o}({\color{cTm}e}')$ \\
 O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 Payload level & $\displaystyle {\color{cTm}v} \in \mathcal{V}^{R}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
 $o : {\color{cTy}S}_{x^{+}}$ & $\displaystyle {\cTheta}_r, o : {\color{cTy}S}_{x^{+}} \in \mathsf{Env}$ \\
@@ -139,7 +139,7 @@ ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cThe
 $\mathcal{V}$ at ${\color{cTy}S}_x$ & $\displaystyle o \in \mathcal{V}^{R}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
 $a \leq a'$ & $\displaystyle a \leq a'$ \\
 ${\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\}$ & $\displaystyle {\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\} : \mathsf{Prop}$ \\
-$\mathcal{V}$ at $\tyoplus $ & $\displaystyle \kw{inj}_i\,{\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
+$\mathcal{V}$ at $\tyoplus $ & $\displaystyle \kw{inj}_b\,{\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
 $\mathcal{V}$ at $\ast$ & $\displaystyle \ast \in \mathcal{V}^{R}_{\beta}\llbracket \varnothing \vdash \ast \rrbracket$ \\
 Fuel $m$ after an action & $\displaystyle {\color{cTy}S}_x^{\lfadd{m,m,u}}$ \\
 Lowering a product, sum or existential & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - \varepsilon = ({\color{cTy}T}_1 - \varepsilon) \tyotimes  ({\color{cTy}T}_2 - \varepsilon)$ \\
@@ -189,14 +189,14 @@ Event & $\displaystyle ev \in \mathsf{Event}$ \\
 Pick $p$ & $\displaystyle p \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
 $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
 $\mathsf{beta}$ label & $\displaystyle \mathsf{beta} \in \mathsf{TLabel}$ \\
-Branch label $o \rhd i$ & $\displaystyle o \rhd i \in \mathsf{SLabel}$ \\
+Branch label $o \rhd b$ & $\displaystyle o \rhd b \in \mathsf{SLabel}$ \\
 Close label $o\,\mathsf{end}$ & $\displaystyle o\,\mathsf{end} \in \mathsf{SLabel}$ \\
 Field label $\kappa$ & $\displaystyle \kappa \in \mathbb{N}$ \\
 Label $\kw{force}$ & $\displaystyle \kw{force} \in \mathsf{TLabel}$ \\
 Link label $\leftrightarrow\{o_1, o_2\}$ & $\displaystyle \leftrightarrow\{o_1, o_2\} \in \mathsf{SLabel}$ \\
 Label $\kw{new}\,c$ & $\displaystyle \kw{new}\,c \in \mathsf{TLabel}$ \\
 Receive label $o?{\color{cTm}v}$ & $\displaystyle o?{\color{cTm}v} \in \mathsf{SLabel}$ \\
-Select label $o \lhd i$ & $\displaystyle o \lhd i \in \mathsf{SLabel}$ \\
+Select label $o \lhd b$ & $\displaystyle o \lhd b \in \mathsf{SLabel}$ \\
 Send label $o!{\color{cTm}v}$ & $\displaystyle o!{\color{cTm}v} \in \mathsf{SLabel}$ \\
 Label $\kw{spawn}\,{\color{cTm}v}$ & $\displaystyle \kw{spawn}\,{\color{cTm}v} \in \mathsf{TLabel}$ \\
 Cost, fuel and tickets, the counting & $\displaystyle {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon,\ {\lenv} - \varepsilon,\ {\color{cTy}S}_{x^{+}}^{\lfadd{m,m,u}}$ \\
@@ -229,7 +229,7 @@ $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \as
 $\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast\tymultimap ^{h} {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
-$\kw{select}_i$ & $\displaystyle \kw{select}_i : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_i)_{\overline{x\cdot\kappa_i}}$ \\
+$\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
 $\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{spawn}$ & $\displaystyle \kw{spawn} : (\ast \tymultimap ^{h}_{l} \ast) \tymultimap  \ast$ \\
 Process $P = (C, E)$ & $\displaystyle P = (C, E) \in \mathsf{Proc} = \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \times (\mathbb{N} \rightharpoonup_{\mathrm{fin}} \mathsf{Expr})$ \\
@@ -244,13 +244,13 @@ Administrative step & $\displaystyle \cdot \to_{\mathsf{admin}} \cdot \subseteq 
 Pending thread & $\displaystyle \mathsf{pend} : \mathsf{Proc} \to \mathbb{N} \to \mathsf{Prop}$ \\
 $\mathsf{terminated}$ & $\displaystyle \mathsf{terminated} : \mathsf{Proc} \to \mathsf{Prop}$ \\
 Weak fairness & $\displaystyle \mathsf{wfair} : \mathsf{Run} \to \mathsf{Prop}$ \\
-Branch continuation & $\displaystyle x \;\overset{\rhd i}{\mapsto}\; x\cdot\kappa_i$ \\
+Branch continuation & $\displaystyle x \;\overset{\rhd b}{\mapsto}\; x\cdot\kappa_b$ \\
 Constant $\rho$ & $\displaystyle \rho \in \mathbb{N}$ \\
 Dual point $\overline{x}$ & $\displaystyle \overline{\cdot} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Field $x\cdot\kappa$ & $\displaystyle (\cdot)\cdot\kappa : \mathsf{Point} \times \mathbb{N} \to {\mathsf{Point}}$ \\
 Point laws & $\displaystyle \forall x \in \mathsf{Point}, \kappa \in \mathbb{N}.\ \overline{\overline{x}} = x \land \overline{x}\cdot\kappa = x\cdot\kappa \land \overline{x^{+}} = \overline{x}^{+}$ \\
 Payload fields & $\displaystyle x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\cdot(n-1))$ \\
-Select continuation & $\displaystyle x \;\overset{\lhd i}{\mapsto}\; \overline{x\cdot\kappa_i}$ \\
+Select continuation & $\displaystyle x \;\overset{\lhd b}{\mapsto}\; \overline{x\cdot\kappa_b}$ \\
 Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
 An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv}^{\mathsf{live}} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
@@ -307,7 +307,7 @@ $\mathsf{ready}_R({\cTheta} \mid F, {\color{cTm}e})$ & $\displaystyle \mathsf{re
 $\mathsf{ready}_R({\senv}, P)$ & $\displaystyle \mathsf{ready} : \mathsf{World} \to {\mathsf{Env}} \to {\mathsf{Proc}} \to \mathsf{Prop}$ \\
 $\mathsf{size}\,{\color{cTy}T}$ & $\displaystyle \mathsf{size} : \mathsf{Ty} \to \mathbb{N}$ \\
 $|{\lenv}|$ & $\displaystyle |\cdot| : \mathsf{Ctx} \to {\mathsf{Env}}$ \\
-Chosen continuation & $\displaystyle {\color{cTy}S}_i \in \mathsf{STy}$ \\
+Chosen continuation & $\displaystyle {\color{cTy}S}_b \in \mathsf{STy}$ \\
 $\tyc{Close}$ & $\displaystyle \tyc{Close} \in \mathsf{STy}$ \\
 Contractive session types & $\displaystyle \mathsf{contr} \subseteq \mathsf{STy}$ \\
 Duality & $\displaystyle \mathsf{dual} : \mathsf{STy} \to {\mathsf{STy}}$ \\
@@ -327,14 +327,14 @@ Session variable ${\tvar}$ & $\displaystyle {\tvar} \in \mathsf{STy}$ \\
 Dual variable $\overline{{\tvar}}$ & $\displaystyle \overline{{\tvar}} \in \mathsf{STy}$ \\
 External choice & $\displaystyle \&({\color{cTy}S}', {\color{cTy}S}'') \in \mathsf{STy}$ \\
 Subtyping ${\cGamma} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ & $\displaystyle {\color{cTy}T} \leq {\color{cTy}T}' \subseteq \mathsf{Ty} \times \mathsf{Ty}$ \\
-Field of a choice $\kappa_i$ & $\displaystyle \kappa_{(\cdot)} : \{1, 2\} \to \mathbb{N}$ \\
+Field of a choice $\kappa_b$ & $\displaystyle \kappa_{(\cdot)} : \{1, 2\} \to \mathbb{N}$ \\
 Application & $\displaystyle {\color{cTm}e}_1\,{\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Box $!(f = {\color{cTm}e})$ & $\displaystyle !(f = {\color{cTm}e}) \in \mathsf{Val}$ \\
 Case & $\displaystyle \kw{case}\ {\color{cTm}e}\,({\color{cTm}w}.\,{\color{cTm}e}_1)\,({\color{cTm}w}.\,{\color{cTm}e}_2) \in \mathsf{Expr}$ \\
 End value $o$ & $\displaystyle o \in \mathsf{Val}$ \\
 $\mathsf{fchans}$ & $\displaystyle \mathsf{fchans} : \mathsf{Expr} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 $\mathsf{fends}$ & $\displaystyle \mathsf{fends} : \mathsf{Expr} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{End})$ \\
-Injection & $\displaystyle \kw{inj}_i\,{\color{cTm}e} \in \mathsf{Expr}$ \\
+Injection & $\displaystyle \kw{inj}_b\,{\color{cTm}e} \in \mathsf{Expr}$ \\
 ${\color{cTm}\lambda}$-abstraction & $\displaystyle {\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e} \in \mathsf{Val}$ \\
 Derived let & $\displaystyle \kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Pair elimination & $\displaystyle \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\

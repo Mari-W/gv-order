@@ -46,8 +46,8 @@
     \label{rule:E-LetU}
     \and
     \infer*[lab=E-Inj]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_i}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tinj_i\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_b}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
     \label{rule:E-Inj}
     \and
     \infer*[lab=E-Spawn]
@@ -66,7 +66,7 @@
     \infer*[lab=E-Select]
       {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tselect_i\,\tm}{(\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
+      {\tyj{\cGamma}{\lenv}{F}{\tselect_b\,\tm}{(\sty_b)_{\dual{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Select}
     \and
     \infer*[lab=E-Branch]
@@ -77,6 +77,6 @@
   \end{rules}
   \figrule
   \Description{Typing rules for values, data, threads and session actions.}
-  \caption{Typing rules for values, data, threads and session actions, under \cref{conv:lf,conv:implicit,def:side}, with the field labels $\kappa_i$ of \cref{fig:worlds}}
+  \caption{Typing rules for values, data, threads and session actions, under \cref{conv:lf,conv:implicit,def:side}, with the field labels $\kappa_b$ of \cref{fig:worlds}}
   \label{fig:typing-rest}
 \end{figure}

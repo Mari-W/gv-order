@@ -247,7 +247,7 @@
     {
      "id": "syn-prims",
      "title": "Constants",
-     "formula": "\\begin{array}{rl}\nk ::= & \\sym{prim.send}{\\mathsf{send}} \\mid \\sym{prim.recv}{\\mathsf{recv}} \\mid \\sym{prim.close}{\\mathsf{close}} \\mid \\sym{prim.select}{\\mathsf{select}_i} \\mid \\sym{prim.branch}{\\mathsf{branch}} \\\\\n\\mid & \\sym{prim.link}{\\mathsf{link}} \\mid \\sym{prim.spawn}{\\mathsf{spawn}} \\mid \\sym{prim.force}{\\mathsf{force}}\n\\end{array}",
+     "formula": "\\begin{array}{rl}\nk ::= & \\sym{prim.send}{\\mathsf{send}} \\mid \\sym{prim.recv}{\\mathsf{recv}} \\mid \\sym{prim.close}{\\mathsf{close}} \\mid \\sym{prim.select}{\\mathsf{select}_b} \\mid \\sym{prim.branch}{\\mathsf{branch}} \\\\\n\\mid & \\sym{prim.link}{\\mathsf{link}} \\mid \\sym{prim.spawn}{\\mathsf{spawn}} \\mid \\sym{prim.force}{\\mathsf{force}}\n\\end{array}",
      "caption": "The operations on channels, threads and boxes are constants $k$. $\\mathsf{send}$ takes a pair of a value and an end, $\\mathsf{link}$ a pair of ends, $\\mathsf{spawn}$ a thunk and $\\mathsf{force}$ a box. Each constant has one [[sem-head|head step]] and one typing rule, collected as a [[t-consts|type of the constant]].",
      "why": "The operations share the one term former $k\\,e$, so the [[syn-terms|term syntax]] has thirteen formers and the semantics one head step per constant.",
      "source": [
@@ -267,7 +267,7 @@
     {
      "id": "syn-terms",
      "title": "Terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2}\n\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}\ne ::= & \\sym{syn.var}{w} \\mid \\sym{syn.unit}{\\ast} \\mid \\sym{syn.end}{o} \\mid \\sym{syn.lam}{\\lambda w.\\,e} \\mid \\sym{syn.app}{e_1\\,e_2} \\mid \\sym{syn.pair}{\\langle e_1, e_2\\rangle} \\\\\n\\mid & \\sym{syn.letu}{\\mathsf{let}\\ \\ast = e_1\\ \\mathsf{in}\\ e_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = e_1\\ \\mathsf{in}\\ e_2} \\\\\n\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,e} \\mid \\sym{syn.case}{\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)} \\\\\n\\mid & \\sym{syn.box}{!(f = e)} \\mid \\sym{syn.new}{\\mathsf{new}} \\mid \\sym{syn.op}{k\\,e}\n\\end{array} \\\\[1.5ex]\n\\sym{syn.let}{\\mathsf{let}\\ w = e_1\\ \\mathsf{in}\\ e_2 \\ \\triangleq\\ \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle e_1, \\ast\\rangle\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = w'\\ \\mathsf{in}\\ e_2}\n\\end{array}",
      "caption": "Thirteen term formers. A variable $w$ is bound by $\\lambda w.\\,e$, by each branch of a $\\mathsf{case}$, by $\\mathsf{let}\\ \\langle w, w'\\rangle$, which binds two, and by a box $!(f = e)$, which binds itself as $f$ in $e$. A [[syn-prims|constant]] $k$ always comes with its argument $e$, so a constant passed as a function is written $\\lambda w.\\,k\\,w$. The one-variable $\\mathsf{let}$ in the last line is notation for a pair followed by a unit elimination, with $w'$ fresh.",
      "why": "Typing has one rule per term former and one per constant, and the semantics one head step per redex. The term syntax has no point\\inmode{lf}{ and no annotation}, so one program has many typings, and the examples choose a typing for each program. The examples read more easily with the one-variable $\\mathsf{let}$. As notation it has no typing rule of its own, and its typing follows from [[r-data|E-Pair, E-LetP and E-LetU]].",
      "source": [
@@ -311,7 +311,7 @@
     {
      "id": "syn-values",
      "title": "Values",
-     "formula": "\\sym{syn.values}{v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_i\\,v}",
+     "formula": "\\sym{syn.values}{v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_b\\,v}",
      "caption": "Unit, ends, abstractions and boxes are values, and so are pairs and injections of values. A constant applied to a value is a redex, never a value. The [[v-rel|value relation]] is defined on values, and the [[e-rel|term relation]] asks a term that cannot step to be a value.",
      "why": "A thread that is a value has finished.",
      "source": [
@@ -437,8 +437,8 @@
     {
      "id": "syn-moves",
      "title": "Where an end moves",
-     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{pt.sel}{x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}} \\qquad \\sym{pt.bra}{x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.payload}{x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
-     "caption": "An action moves an end from $x$ to $x^{+}$. A selection of $i$ moves it to $\\overline{x\\cdot\\kappa_i}$, and a branch that receives $i$ moves it to $x\\cdot\\kappa_i$, the two sides of one [[syn-points|field]]. The $j$-th of the $n$ payload ends of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these moves.",
+     "formula": "\\begin{array}{l}\nx \\;\\mapsto\\; \\sym{pt.shift}{x^{+}} \\qquad \\sym{pt.sel}{x \\;\\overset{\\lhd b}{\\mapsto}\\; \\overline{x\\cdot\\kappa_b}} \\qquad \\sym{pt.bra}{x \\;\\overset{\\rhd b}{\\mapsto}\\; x\\cdot\\kappa_b} \\qquad \\sym{sx.kappai}{\\kappa_1 = 0 \\quad \\kappa_2 = 1} \\\\\n\\sym{pt.payload}{x \\;\\overset{!}{\\mapsto}\\; (x\\cdot 0, \\dots, x\\cdot(n-1))}\n\\end{array}",
+     "caption": "An action moves an end from $x$ to $x^{+}$. A selection of $b$ moves it to $\\overline{x\\cdot\\kappa_b}$, and a branch that receives $b$ moves it to $x\\cdot\\kappa_b$, the two sides of one [[syn-points|field]]. The $j$-th of the $n$ payload ends of a message at $x$ arrives at $x\\cdot j$. The [[r-act|rules for actions]] and the [[ty-payload|payload types]] use these moves.",
      "why": "The point of an end changes as its protocol advances. One point per end therefore describes a whole protocol, and no action needs a point of its own.",
      "example": "An end at $x$ that sends twice is at $x^{++}$ afterwards.",
      "source": [
@@ -496,7 +496,7 @@
     {
      "id": "sem-labels",
      "title": "Thread labels",
-     "formula": "\\begin{array}{rl}\n\\ell ::= & \\sym{lbl.beta}{\\mathsf{beta}} \\mid \\sym{lbl.force}{\\mathsf{force}} \\mid \\sym{lbl.new}{\\mathsf{new}\\,c} \\mid \\sym{lbl.spawn}{\\mathsf{spawn}\\,v} \\mid \\sym{se.slabel}{\\sigma} \\\\\n\\sigma ::= & \\sym{lbl.send}{o!v} \\mid \\sym{lbl.recv}{o?v} \\mid \\sym{lbl.close}{o\\,\\mathsf{end}} \\mid \\sym{lbl.sel}{o \\lhd i} \\mid \\sym{lbl.bra}{o \\rhd i} \\mid \\sym{lbl.link}{\\leftrightarrow\\{o_1,o_2\\}}\n\\end{array}",
+     "formula": "\\begin{array}{rl}\n\\ell ::= & \\sym{lbl.beta}{\\mathsf{beta}} \\mid \\sym{lbl.force}{\\mathsf{force}} \\mid \\sym{lbl.new}{\\mathsf{new}\\,c} \\mid \\sym{lbl.spawn}{\\mathsf{spawn}\\,v} \\mid \\sym{se.slabel}{\\sigma} \\\\\n\\sigma ::= & \\sym{lbl.send}{o!v} \\mid \\sym{lbl.recv}{o?v} \\mid \\sym{lbl.close}{o\\,\\mathsf{end}} \\mid \\sym{lbl.sel}{o \\lhd b} \\mid \\sym{lbl.bra}{o \\rhd b} \\mid \\sym{lbl.link}{\\leftrightarrow\\{o_1,o_2\\}}\n\\end{array}",
      "caption": "The label $\\mathsf{beta}$ stands for application, unit and pair elimination and case, and $\\mathsf{force}$ for the force of a box. A session label $\\sigma$ is an action offered on an end. $\\mathsf{new}\\,c$ names the channel created, and $\\mathsf{spawn}\\,v$ records the thunk of the new thread. The [[sem-head|head steps]] produce these labels, and the [[sem-proc|process steps]] match the labels of two threads.",
      "why": "An internal step needs no other thread. A step with a session label needs the dual label in another thread or an offer to the environment. \\inmode{lf}{The [[ct-costs|step costs]] of the relation are a function of the label.}",
      "source": [
@@ -516,7 +516,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq indexes the two sides of a choice by booleans, `false` for the first and `true` for the second. The map writes $1$ and $2$ in the labels $o \\lhd i$ and $o \\rhd i$, as in $\\mathsf{select}_i$ and $\\mathsf{inj}_i$.",
+       "reason": "The Rocq indexes the two sides of a choice by booleans, `false` for the first and `true` for the second. The map writes $1$ and $2$ in the labels $o \\lhd b$ and $o \\rhd b$, as in $\\mathsf{select}_b$ and $\\mathsf{inj}_b$.",
        "names": [
         "SSel",
         "SBra"
@@ -527,7 +527,7 @@
     {
      "id": "sem-head",
      "title": "Head steps (T-Act rules)",
-     "formula": "\\begin{array}{l}\n\\sym{T-Act-App}{(\\lambda w.\\,e)\\,v \\xrightarrow{\\mathsf{beta}} \\sym{se.subst}{e[v/w]}} \\qquad \\sym{T-Act-Let}{\\mathsf{let}\\ \\ast = \\ast\\ \\mathsf{in}\\ e \\xrightarrow{\\mathsf{beta}} e \\qquad \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle v_1, v_2\\rangle\\ \\mathsf{in}\\ e \\xrightarrow{\\mathsf{beta}} e[v_1/w, v_2/w']} \\\\\n\\sym{T-Act-Case}{\\mathsf{case}\\ (\\mathsf{inj}_i\\,v)\\,(w.\\,e_1)\\,(w.\\,e_2) \\xrightarrow{\\mathsf{beta}} e_i[v/w]} \\\\\n\\sym{T-Act-Force}{\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]} \\qquad \\sym{T-Act-New}{\\mathsf{new} \\xrightarrow{\\mathsf{new}\\,c} \\langle c^{+}, c^{-}\\rangle} \\\\\n\\sym{T-Act-Spawn}{\\mathsf{spawn}\\,v \\xrightarrow{\\mathsf{spawn}\\,v} \\ast} \\\\\n\\sym{T-Act-Send}{\\mathsf{send}\\,\\langle v, o\\rangle \\xrightarrow{o!v} o} \\\\\n\\sym{T-Act-Recv}{\\mathsf{recv}\\,o \\xrightarrow{o?v} \\langle v, o\\rangle} \\qquad \\sym{T-Act-Close}{\\mathsf{close}\\,o \\xrightarrow{o\\,\\mathsf{end}} \\ast} \\\\\n\\sym{T-Act-Select}{\\mathsf{select}_i\\,o \\xrightarrow{o\\lhd i} o} \\qquad \\sym{T-Act-Branch}{\\mathsf{branch}\\,o \\xrightarrow{o\\rhd i} \\mathsf{inj}_i\\,o} \\\\\n\\sym{T-Act-Link}{\\mathsf{link}\\,\\langle o_1, o_2\\rangle \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} \\ast}\n\\end{array}",
+     "formula": "\\begin{array}{l}\n\\sym{T-Act-App}{(\\lambda w.\\,e)\\,v \\xrightarrow{\\mathsf{beta}} \\sym{se.subst}{e[v/w]}} \\qquad \\sym{T-Act-Let}{\\mathsf{let}\\ \\ast = \\ast\\ \\mathsf{in}\\ e \\xrightarrow{\\mathsf{beta}} e \\qquad \\mathsf{let}\\ \\langle w, w'\\rangle = \\langle v_1, v_2\\rangle\\ \\mathsf{in}\\ e \\xrightarrow{\\mathsf{beta}} e[v_1/w, v_2/w']} \\\\\n\\sym{T-Act-Case}{\\mathsf{case}\\ (\\mathsf{inj}_b\\,v)\\,(w.\\,e_1)\\,(w.\\,e_2) \\xrightarrow{\\mathsf{beta}} e_b[v/w]} \\\\\n\\sym{T-Act-Force}{\\mathsf{force}\\,(!(f = e)) \\xrightarrow{\\mathsf{force}} e[!(f = e)/f]} \\qquad \\sym{T-Act-New}{\\mathsf{new} \\xrightarrow{\\mathsf{new}\\,c} \\langle c^{+}, c^{-}\\rangle} \\\\\n\\sym{T-Act-Spawn}{\\mathsf{spawn}\\,v \\xrightarrow{\\mathsf{spawn}\\,v} \\ast} \\\\\n\\sym{T-Act-Send}{\\mathsf{send}\\,\\langle v, o\\rangle \\xrightarrow{o!v} o} \\\\\n\\sym{T-Act-Recv}{\\mathsf{recv}\\,o \\xrightarrow{o?v} \\langle v, o\\rangle} \\qquad \\sym{T-Act-Close}{\\mathsf{close}\\,o \\xrightarrow{o\\,\\mathsf{end}} \\ast} \\\\\n\\sym{T-Act-Select}{\\mathsf{select}_b\\,o \\xrightarrow{o\\lhd b} o} \\qquad \\sym{T-Act-Branch}{\\mathsf{branch}\\,o \\xrightarrow{o\\rhd b} \\mathsf{inj}_b\\,o} \\\\\n\\sym{T-Act-Link}{\\mathsf{link}\\,\\langle o_1, o_2\\rangle \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} \\ast}\n\\end{array}",
      "caption": "One head step per redex of the [[syn-terms|term syntax]], with the [[sem-labels|labels]] above. The redexes of the [[syn-prims|constants]] $\\mathsf{send}$, $\\mathsf{recv}$, $\\mathsf{close}$, $\\mathsf{select}$, $\\mathsf{branch}$ and $\\mathsf{link}$ have session labels, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{force}$ their own labels, and the rest $\\mathsf{beta}$. $\\mathsf{recv}\\,o$ has a step for each value $v$ it may receive, and $\\mathsf{branch}\\,o$ one for each side. [[sem-ctx|T-Act-Ctx]] lifts a head step through an evaluation frame.",
      "why": "A receive steps for each possible value, so a thread steps without reference to the other thread of the channel. The process rules then pair a send with the receive of the same value.",
      "source": [
@@ -559,7 +559,7 @@
     {
      "id": "sem-ctx",
      "title": "Evaluation frames (T-Act-Ctx)",
-     "formula": "\\begin{array}{c}\\sym{sem.frames}{K ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_i\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{K[e]} \\xrightarrow{\\ell} K[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
+     "formula": "\\begin{array}{c}\\sym{sem.frames}{K ::= [\\,]\\,e \\mid \\sym{sem.frameval}{v}\\,[\\,] \\mid \\langle [\\,], e\\rangle \\mid \\langle \\sym{sem.frameval}{v}, [\\,]\\rangle \\mid \\mathsf{let}\\ \\ast = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{let}\\ \\langle w, w'\\rangle = [\\,]\\ \\mathsf{in}\\ e \\mid \\mathsf{inj}_b\\,[\\,] \\mid \\mathsf{case}\\ [\\,]\\,(w.\\,e_1)\\,(w.\\,e_2) \\mid k\\,[\\,]} \\\\[2ex] \\dfrac{\\sym{T-Act-Ctx}{e \\xrightarrow{\\ell} e'}}{\\sym{se.frame}{K[e]} \\xrightarrow{\\ell} K[e']}\\;\\textsf{T-Act-Ctx}\\end{array}",
      "caption": "Steps lift through one evaluation frame $K$ at a time, never under $\\lambda$ or $!$. The frames $v\\,[\\,]$ and $\\langle v, [\\,]\\rangle$ ask a value left of the hole, so evaluation runs from left to right. The [[sem-head|head steps]] are the base case.",
      "why": "Evaluation is call by value from left to right. A $\\lambda$ or a box delays its body until it is applied or forced, so a term has at most one redex and a thread at most one offered action per end.",
      "source": [
@@ -1628,7 +1628,7 @@
     {
      "id": "r-data",
      "title": "Products, sums and let",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{E-Pair.fut2}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} T_1} e_2 : T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\langle e_1, e_2\\rangle : \\inmode{lf}{(}T_1\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_2}}\\inmode{lf}{)} \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-Pair}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1 \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letp}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}}, w : T_1, w' : T_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = e_1\\ \\sym{syn.letp}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetP} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letu}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = e_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetU}\\end{array}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T_i\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_i\\,e} : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inj} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}}\\quad \\sym{E-Case.branches}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_i \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_i : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_i}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max}(\\varepsilon_1,\\varepsilon_2)}}\\;\\textsf{E-Case}\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{E-Pair.fut2}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} T_1} e_2 : T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\langle e_1, e_2\\rangle : \\inmode{lf}{(}T_1\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_2}}\\inmode{lf}{)} \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-Pair}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : T_1 \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letp}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}}, w : T_1, w' : T_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = e_1\\ \\sym{syn.letp}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetP} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}}\\quad \\sym{tp.letu}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = e_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{E-LetU}\\end{array}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T_b\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_b\\,e} : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inj} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e : T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}}\\quad \\sym{E-Case.branches}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_b \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_b : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_b}}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max}(\\varepsilon_1,\\varepsilon_2)}}\\;\\textsf{E-Case}\\end{array}\\end{array}",
      "caption": "In E-Pair the thread holds the value of $e_1$ while $e_2$ runs, with the future of [[t-judgment]]. \\inmode{lf}{The fuel of the held value drops by the cost of $e_2$, as in [[t-agecap]].} The derived [[syn-terms|$\\mathsf{let}$]] is typed by E-Pair, E-LetP and E-LetU. E-Case types both branches of a case under one context, at one result type and in one world. It eliminates the result of a [[r-act|branch]] on a choice. Variables enter $\\Delta$ by E-LetP and E-Case and leave it by [[r-base|E-Var]].",
      "why": "A pair is the simplest place where a thread holds a value while other code runs, and E-Pair checks the order this requires.",
      "source": [
@@ -1804,7 +1804,7 @@
     {
      "id": "t-consts",
      "title": "Types of constants",
-     "formula": "\\begin{array}{lll}\n\\sym{prim.send}{\\mathsf{send}} & : T[x\\cdot\\bar\\iota] \\otimes \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} {S'}_{\\sym{pt.shift}{x^{+}}} & \\sym{E-Send.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {!}(\\bar\\iota.\\,T).S'},\\ \\sym{E-Send.heads}{x \\prec T[x\\cdot\\bar\\iota]} \\\\\n\\sym{prim.recv}{\\mathsf{recv}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} T[x\\cdot\\bar\\iota] \\otimes {S'}_{\\sym{pt.shift}{x^{+}}} & \\sym{E-Recv.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {?}(\\bar\\iota.\\,T).S'} \\\\\n\\sym{prim.close}{\\mathsf{close}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} \\ast & \\sym{E-Close.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\sym{sty.close}{\\mathsf{Close}}} \\\\\n\\sym{prim.select}{\\mathsf{select}}_i & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} \\sym{sty.choice}{(S_i)}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}} & \\sym{E-Select.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\oplus(S_1,S_2)} \\\\\n\\sym{prim.branch}{\\mathsf{branch}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} {S_1}_{\\sym{pt.bra}{x\\cdot\\sym{sx.kappai}{\\kappa_1}}} \\oplus {S_2}_{x\\cdot\\sym{sx.kappai}{\\kappa_2}} & \\sym{E-Branch.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\&(S_1,S_2)} \\\\\n\\sym{prim.link}{\\mathsf{link}} & : \\sym{E-Link.dual}{\\sym{ty.sess}{S_x} \\otimes \\sym{ty.sess}{\\overline{S}_{\\overline{x}}}} \\mathrel{\\sym{ty.arrow}{\\multimap}} \\ast & \\\\\n\\sym{prim.spawn}{\\mathsf{spawn}} & : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} \\ast) \\mathrel{\\sym{ty.arrow}{\\multimap}} \\ast & \\\\\n\\sym{prim.force}{\\mathsf{force}} & : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{h} U) \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h[\\bar x]} U[\\bar s][\\bar x] & \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\n\\end{array}",
+     "formula": "\\begin{array}{lll}\n\\sym{prim.send}{\\mathsf{send}} & : T[x\\cdot\\bar\\iota] \\otimes \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} {S'}_{\\sym{pt.shift}{x^{+}}} & \\sym{E-Send.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {!}(\\bar\\iota.\\,T).S'},\\ \\sym{E-Send.heads}{x \\prec T[x\\cdot\\bar\\iota]} \\\\\n\\sym{prim.recv}{\\mathsf{recv}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} T[x\\cdot\\bar\\iota] \\otimes {S'}_{\\sym{pt.shift}{x^{+}}} & \\sym{E-Recv.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {?}(\\bar\\iota.\\,T).S'} \\\\\n\\sym{prim.close}{\\mathsf{close}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} \\ast & \\sym{E-Close.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\sym{sty.close}{\\mathsf{Close}}} \\\\\n\\sym{prim.select}{\\mathsf{select}}_b & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} \\sym{sty.choice}{(S_b)}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}} & \\sym{E-Select.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\oplus(S_1,S_2)} \\\\\n\\sym{prim.branch}{\\mathsf{branch}} & : \\sym{ty.sess}{S_x} \\mathrel{\\sym{ty.arrow}{\\multimap}}^{x} {S_1}_{\\sym{pt.bra}{x\\cdot\\sym{sx.kappai}{\\kappa_1}}} \\oplus {S_2}_{x\\cdot\\sym{sx.kappai}{\\kappa_2}} & \\sym{E-Branch.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\&(S_1,S_2)} \\\\\n\\sym{prim.link}{\\mathsf{link}} & : \\sym{E-Link.dual}{\\sym{ty.sess}{S_x} \\otimes \\sym{ty.sess}{\\overline{S}_{\\overline{x}}}} \\mathrel{\\sym{ty.arrow}{\\multimap}} \\ast & \\\\\n\\sym{prim.spawn}{\\mathsf{spawn}} & : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} \\ast) \\mathrel{\\sym{ty.arrow}{\\multimap}} \\ast & \\\\\n\\sym{prim.force}{\\mathsf{force}} & : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{h} U) \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h[\\bar x]} U[\\bar s][\\bar x] & \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\n\\end{array}",
      "caption": "Each [[syn-prims|constant]] has the type of its eta-expansion $\\lambda y.\\,k\\,y$, for each instance of its variables that meets the side conditions. An action on an end at $x$ has upper point $x$. An arrow written without upper point has $h = \\bot$, and one written without lower point has $l = \\top$. $\\mathsf{new}$ is a term, typed by [[r-new|E-New]]. The table restates the rules of [[r-act]], [[r-threads]] and [[r-boxes]]. \\inmode{lf}{The table omits fuel, tickets and cost.}",
      "why": "Written as types, the rules show what each constant takes and returns. A constant never occurs without its argument, so these types belong to the eta-expansions $\\lambda y.\\,k\\,y$. The upper point $x$ records that a call waits at $x$, so a caller may apply an action at $x$ only while its own future lies above $x$.",
      "source": [
@@ -1849,7 +1849,7 @@
     {
      "id": "r-act",
      "title": "Actions and link",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Send.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {!}(\\bar\\iota.\\,T).S'}\\quad \\sym{E-Send.heads}{x \\prec \\sym{ty.payload-at}{T[x\\cdot\\bar\\iota]}}\\quad \\sym{side.act}{x \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T' \\otimes \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{E-Send.floor}{T'\\inmode{lf}{ - 1} \\leq T[x\\cdot\\bar\\iota]}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.send}{\\mathsf{send}}\\,e : {S'}_{\\sym{pt.shift}{x^{+}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Send}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Recv.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {?}(\\bar\\iota.\\,T).S'}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.recv}{\\mathsf{recv}}\\,e : T[x\\cdot\\bar\\iota] \\otimes {S'}_{\\sym{pt.shift}{x^{+}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Recv}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Close.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\sym{sty.close}{\\mathsf{Close}}}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.close}{\\mathsf{close}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Close}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Select.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\oplus(S_1,S_2)}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.select}{\\mathsf{select}}_i\\,e : \\sym{sty.choice}{(S_i)}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Select}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Branch.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\&(S_1,S_2)}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.branch}{\\mathsf{branch}}\\,e : {S_1}_{\\sym{pt.bra}{x\\cdot\\sym{sx.kappai}{\\kappa_1}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}} \\oplus {S_2}_{x\\cdot\\sym{sx.kappai}{\\kappa_2}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Branch}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Link.dual}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a_1,m_1,u_1}}} \\otimes \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{a_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Link.tickets}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.link}{\\mathsf{link}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Link}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Send.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {!}(\\bar\\iota.\\,T).S'}\\quad \\sym{E-Send.heads}{x \\prec \\sym{ty.payload-at}{T[x\\cdot\\bar\\iota]}}\\quad \\sym{side.act}{x \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T' \\otimes \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{E-Send.floor}{T'\\inmode{lf}{ - 1} \\leq T[x\\cdot\\bar\\iota]}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.send}{\\mathsf{send}}\\,e : {S'}_{\\sym{pt.shift}{x^{+}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Send}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Recv.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = {?}(\\bar\\iota.\\,T).S'}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.recv}{\\mathsf{recv}}\\,e : T[x\\cdot\\bar\\iota] \\otimes {S'}_{\\sym{pt.shift}{x^{+}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Recv}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Close.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\sym{sty.close}{\\mathsf{Close}}}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.close}{\\mathsf{close}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Close}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Select.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\oplus(S_1,S_2)}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.select}{\\mathsf{select}}_b\\,e : \\sym{sty.choice}{(S_b)}_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Select}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Branch.unfold}{\\sym{sty.unfold}{\\mathsf{unfold}}(S) = \\&(S_1,S_2)}\\quad \\sym{side.act}{x \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.branch}{\\mathsf{branch}}\\,e : {S_1}_{\\sym{pt.bra}{x\\cdot\\sym{sx.kappai}{\\kappa_1}}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}} \\oplus {S_2}_{x\\cdot\\sym{sx.kappai}{\\kappa_2}}\\inmode{lf}{^{\\sym{act.reset}{m},m,u}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\sym{tj.one}{1}}}\\;\\textsf{E-Branch}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Link.dual}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.sess}{S_x\\inmode{lf}{^{a_1,m_1,u_1}}} \\otimes \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{a_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Link.tickets}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.link}{\\mathsf{link}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Link}\\end{array}",
      "caption": "An [[syn-prims|action]] on an end at $x$ waits at $x$ while the thread holds the rest of $\\Delta$. The rules require $x \\prec F$ of [[t-side]], where the enclosing rules have added the [[ty-heads|active points]] of the held values to $F$, and E-Send also asks $x$ below the active points of the payload. Send and receive read the first action of the [[ty-session|session type]]. They move the end to $x^{+}$ and the [[ty-payload|payload]] to the fields of $x$ as in [[syn-moves]]. A choice moves the end to the field of the branch. A link requires two [[ty-dual|dual]] ends and no order fact. The sent value is a subtype of the payload type. The types of [[t-consts]] summarize the rules. \\inmode{lf}{An action costs one and returns the end with fuel $m$, its [[ty-ann|tickets]]. The payload loses one unit of fuel at the send. A link asks the fuel of each linked end to exceed $u - m$ for the tickets $m$ and the bound $u$ of the other. Each link then lowers the counter of the dual end a waiting thread faces, as the [[t-lf-counters|counters block]] explains.} The fundamental theorem proves each action against [[e-obl|its step condition]] and the readiness of [[rd]]. After the derived [[r-data|let]] has bound the result, the thread continues with the end at its new point.",
      "why": "A thread waits only at actions, so these rules ask for the order facts that readiness needs. A link needs no fact because it waits on nothing, and the [[syn-csub|renaming]] it causes keeps the typing of the other threads.",
      "source": [
@@ -2266,7 +2266,7 @@
     {
      "id": "v-rel",
      "title": "The value relation",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{\\bar x,\\ R' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{R \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_b \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_b}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{\\bar x,\\ R' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{R \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
      "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ maps exactly the ends the [[syn-values|value]] owns, $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$ of [[syn-fends]]. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each instance [[r-boxes|E-Force]] may pick and at each level a force below. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
      "why": "The clauses for closures and boxes quantify over larger worlds and lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
      "source": [
@@ -2445,7 +2445,7 @@
     {
      "id": "e-obl",
      "title": "Conditions on term steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, y, R'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ R \\sym{w.ext}{\\sqsubseteq} R'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{R'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{y}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, y, R'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ R \\sym{w.ext}{\\sqsubseteq} R'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{R'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{y}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_b\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
      "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\mathsf{beta}$ step and a force keep the ends. A [[r-threads|spawn]] gives the child exactly the ends of its thunk, and a [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $y$, a fresh base or a field, and $c^{-}$ at $\\overline{y}$. A send gives away exactly the ends $\\mathsf{fends}(v)$ of its payload $v$ of [[syn-fends]], instantiated as in [[ty-payload]], read at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the fuel of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as fuel. A creation picks the finite tickets and the bounds of its two ends with the session type. A link asks the fuel of each linked end to exceed the bound minus the tickets of the other end.}",
      "why": "The relation reads step labels only in these conditions. O-New quantifies existentially over the position and the facts of the new channel, so the semantics never reads a type, and the fundamental theorem supplies the choice of E-New.",
      "source": [
@@ -3362,7 +3362,7 @@
     {
      "id": "alg-annot",
      "title": "Annotated terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_i\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T} \\mid \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{force}[\\bar x, \\bar s]\\,t| = \\mathsf{force}\\,|t| \\qquad |(t : T)| = |\\mathsf{pack}[\\bar x]\\,t : T| = |\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T} \\mid \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{force}[\\bar x, \\bar s]\\,t| = \\mathsf{force}\\,|t| \\qquad |(t : T)| = |\\mathsf{pack}[\\bar x]\\,t : T| = |\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
      "caption": "An annotated term $t$ is a [[syn-terms|term]] with seven more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[\\Phi, S]$ creates at a fresh base with the constraint $\\Phi$ of [[r-new|E-New]], and $\\mathsf{new}[x\\cdot\\kappa, S]$ creates at a field. $\\mathsf{force}[\\bar x, \\bar s]$ fixes the instance of [[r-boxes|E-Force]], and $\\mathsf{force}\\,t$ forces a box that binds no point and no session variable. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]], $\\mathsf{pack}$ one use of E-Pack and $\\mathsf{open}$ one use of E-Open of [[r-ex]]. Inside $\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
      "why": "No program mentions a point, so the term alone does not fix where E-Open applies, which points it introduces, or at which position and constraint $\\mathsf{new}$ creates. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
      "source": [
@@ -3497,7 +3497,7 @@
     {
      "id": "alg-intro",
      "title": "Checked forms",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_i\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_i\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, B} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_i\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_b\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, B} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_b\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
      "introduces": [
       "\\alpha'"
      ],
@@ -3840,7 +3840,7 @@
   "syn.end": {
    "title": "End value $o$",
    "meaning": "The value $o$ names one end of a channel, the only channel name in terms.",
-   "why": "Each end has its own name $c^{+}$ or $c^{-}$, and $\\mathsf{select}_i\\,o$ and $\\mathsf{branch}\\,o$ return the same name $o$. Hence no step of the semantics reads a point.",
+   "why": "Each end has its own name $c^{+}$ or $c^{-}$, and $\\mathsf{select}_b\\,o$ and $\\mathsf{branch}\\,o$ return the same name $o$. Hence no step of the semantics reads a point.",
    "example": "$\\mathsf{new} \\xrightarrow{\\mathsf{new}\\,c} \\langle c^{+}, c^{-}\\rangle$ returns the two end values of $c$.",
    "signature": "o \\in \\mathsf{Val}",
    "args": [
@@ -4046,14 +4046,14 @@
   },
   "syn.inj": {
    "title": "Injection",
-   "meaning": "$\\mathsf{inj}_i\\,e$ for $i \\in \\{1, 2\\}$, a value when $e$ is a value.",
-   "why": "$\\mathsf{branch}\\,o$ returns $\\mathsf{inj}_i\\,o$, and $i$ records which choice arrived.",
+   "meaning": "$\\mathsf{inj}_b\\,e$ for $b \\in \\{1, 2\\}$, a value when $e$ is a value.",
+   "why": "$\\mathsf{branch}\\,o$ returns $\\mathsf{inj}_b\\,o$, and $b$ records which choice arrived.",
    "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
-   "signature": "\\mathsf{inj}_i\\,e \\in \\mathsf{Expr}",
+   "signature": "\\mathsf{inj}_b\\,e \\in \\mathsf{Expr}",
    "args": [
     {
-     "name": "i",
-     "meaning": "The side, $i \\in \\{1, 2\\}$."
+     "name": "b",
+     "meaning": "The side, $b \\in \\{1, 2\\}$."
     },
     {
      "name": "e",
@@ -4071,14 +4071,14 @@
   },
   "syn.case": {
    "title": "Case",
-   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_i\\,v$ and steps to $e_i[v/w]$ by $\\mathsf{beta}$.",
+   "meaning": "$\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2)$ evaluates $e$ to $\\mathsf{inj}_b\\,v$ and steps to $e_b[v/w]$ by $\\mathsf{beta}$.",
    "why": "It is the only eliminator of $\\oplus$. It consumes the result of $\\mathsf{branch}$.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(w.\\,\\mathsf{close}\\,w)\\,(w.\\,\\mathsf{close}\\,w)$.",
    "signature": "\\mathsf{case}\\ e\\,(w.\\,e_1)\\,(w.\\,e_2) \\in \\mathsf{Expr}",
    "args": [
     {
      "name": "e",
-     "meaning": "The scrutinee, a term that returns $\\mathsf{inj}_i\\,v$."
+     "meaning": "The scrutinee, a term that returns $\\mathsf{inj}_b\\,v$."
     },
     {
      "name": "w",
@@ -4086,7 +4086,7 @@
     },
     {
      "name": "e_1, e_2",
-     "meaning": "The branches, $e_i$ runs when $e$ returns $\\mathsf{inj}_i\\,v$."
+     "meaning": "The branches, $e_b$ runs when $e$ returns $\\mathsf{inj}_b\\,v$."
     }
    ],
    "source": [
@@ -4296,15 +4296,15 @@
    ]
   },
   "prim.select": {
-   "title": "$\\mathsf{select}_i$",
-   "meaning": "$\\mathsf{select}_i\\,o \\xrightarrow{o \\lhd i} o$ for $i \\in \\{1, 2\\}$.",
-   "why": "The end continues at $\\overline{x\\cdot\\kappa_i}$, a point that depends on $i$. Facts can therefore order the two branches independently.",
+   "title": "$\\mathsf{select}_b$",
+   "meaning": "$\\mathsf{select}_b\\,o \\xrightarrow{o \\lhd b} o$ for $b \\in \\{1, 2\\}$.",
+   "why": "The end continues at $\\overline{x\\cdot\\kappa_b}$, a point that depends on $b$. Facts can therefore order the two branches independently.",
    "example": "$\\mathsf{select}_{2}\\,o$.",
-   "signature": "\\mathsf{select}_i : S_x \\multimap^{x} (S_i)_{\\overline{x\\cdot\\kappa_i}}",
+   "signature": "\\mathsf{select}_b : S_x \\multimap^{x} (S_b)_{\\overline{x\\cdot\\kappa_b}}",
    "args": [
     {
-     "name": "i",
-     "meaning": "The chosen branch, $i \\in \\{1, 2\\}$."
+     "name": "b",
+     "meaning": "The chosen branch, $b \\in \\{1, 2\\}$."
     },
     {
      "name": "x",
@@ -4326,8 +4326,8 @@
   },
   "prim.branch": {
    "title": "$\\mathsf{branch}$",
-   "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
-   "why": "It receives the choice of $\\mathsf{select}_i$ on the dual end. The injection $\\mathsf{inj}_i$ passes the chosen $i$ to the program.",
+   "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd b} \\mathsf{inj}_b\\,o$ for both $b$.",
+   "why": "It receives the choice of $\\mathsf{select}_b$ on the dual end. The injection $\\mathsf{inj}_b$ passes the chosen $b$ to the program.",
    "example": "$\\mathsf{case}\\ (\\mathsf{branch}\\,o)\\,(a.\\,e_1)\\,(a.\\,e_2)$.",
    "signature": "\\mathsf{branch} : S_x \\multimap^{x} {S_1}_{x\\cdot\\kappa_1} \\oplus {S_2}_{x\\cdot\\kappa_2}",
    "args": [
@@ -4430,7 +4430,7 @@
   },
   "syn.values": {
    "title": "Values",
-   "meaning": "$v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_i\\,v$.",
+   "meaning": "$v ::= \\ast \\mid o \\mid \\lambda w.\\,e \\mid\\ !(f = e) \\mid \\langle v_1, v_2\\rangle \\mid \\mathsf{inj}_b\\,v$.",
    "why": "Values are the results of evaluation.",
    "example": "$\\langle \\ast, c^{+}\\rangle$ and $\\lambda w.\\,\\mathsf{close}\\,w$ are values, $\\mathsf{close}\\,c^{+}$ is not.",
    "signature": "v \\in \\mathsf{Val} \\subseteq \\mathsf{Expr}",
@@ -4444,7 +4444,7 @@
      "meaning": "An arbitrary body."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The side of an injection."
     }
    ],
@@ -4459,7 +4459,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The Rocq writes the injections as `Inj`, shown as $\\mathsf{inj}_i$, and `is_val` decides which terms are values.",
+     "reason": "The Rocq writes the injections as `Inj`, shown as $\\mathsf{inj}_b$, and `is_val` decides which terms are values.",
      "names": [
       "is_val"
      ]
@@ -4712,7 +4712,7 @@
   "pt.field": {
    "title": "Field $x\\cdot\\kappa$",
    "meaning": "$x\\cdot\\kappa$ is a name under $x$ in the tree of its base, with offset $0$ and positive polarity. Payloads, branch continuations and channels created at a field are at such names.",
-   "why": "The $j$-th payload end of a message at $x$ is at $x\\cdot j$, and the continuation of choice $i$ at $x\\cdot\\kappa_i$. $\\mathsf{new}$ may place a channel at the same fields, so a channel created to be sent is at the field where the message delivers its payload.",
+   "why": "The $j$-th payload end of a message at $x$ is at $x\\cdot j$, and the continuation of choice $b$ at $x\\cdot\\kappa_b$. $\\mathsf{new}$ may place a channel at the same fields, so a channel created to be sent is at the field where the message delivers its payload.",
    "breaks": "A reply channel created to be sent must be at the field where the payload arrives ([[ex-factory]]). With a separate sort of point for created channels it would be away from that field, and request and reply programs would not type.",
    "example": "$\\mathsf{new}$ at the position $\\rho\\cdot 0$ places $d^{+}$ at $\\rho\\cdot 0$ and $d^{-}$ at $\\overline{\\rho\\cdot 0}$.",
    "signature": "(\\cdot)\\cdot\\kappa : \\sym{type.Point}{\\mathsf{Point}} \\times \\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}",
@@ -4785,15 +4785,15 @@
    ]
   },
   "sx.kappai": {
-   "title": "Field of a choice $\\kappa_i$",
+   "title": "Field of a choice $\\kappa_b$",
    "meaning": "$\\kappa_1 = 0$ and $\\kappa_2 = 1$, the fields of the first and the second branch.",
    "why": "The two continuations of a choice are at distinct fields $x\\cdot 0 \\neq x\\cdot 1$, so facts order them independently.",
    "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $x\\cdot 0$ or $x\\cdot 1$.",
    "signature": "\\kappa_{(\\cdot)} : \\{1, 2\\} \\to \\mathbb{N}",
    "args": [
     {
-     "name": "i",
-     "meaning": "A branch, $i \\in \\{1, 2\\}$."
+     "name": "b",
+     "meaning": "A branch, $b \\in \\{1, 2\\}$."
     }
    ],
    "source": [
@@ -4807,7 +4807,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The Rocq indexes the two branches by booleans, `false` for the first and `true` for the second. `bfield false` is $0$ and `bfield true` is $1$, shown as the fields $\\kappa_1$ and $\\kappa_2$. The relation keeps the booleans and writes $(\\mathsf{if}\\ i\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')$ for $S_i$.",
+     "reason": "The Rocq indexes the two branches by booleans, `false` for the first and `true` for the second. `bfield false` is $0$ and `bfield true` is $1$, shown as the fields $\\kappa_1$ and $\\kappa_2$. The relation keeps the booleans and writes $(\\mathsf{if}\\ b\\ \\mathsf{then}\\ S''\\ \\mathsf{else}\\ S')$ for $S_b$.",
      "names": [
       "bfield"
      ]
@@ -4816,17 +4816,17 @@
   },
   "pt.sel": {
    "title": "Select continuation",
-   "meaning": "An end at $x$ continues at $\\overline{x\\cdot\\kappa_i}$ after $\\mathsf{select}_i$.",
-   "why": "Selecting end and branching end continue at the two sides $\\overline{x\\cdot\\kappa_i}$ and $x\\cdot\\kappa_i$ of one field.",
+   "meaning": "An end at $x$ continues at $\\overline{x\\cdot\\kappa_b}$ after $\\mathsf{select}_b$.",
+   "why": "Selecting end and branching end continue at the two sides $\\overline{x\\cdot\\kappa_b}$ and $x\\cdot\\kappa_b$ of one field.",
    "example": "$\\mathsf{select}_{1}\\,o$ at $x$ continues at $\\overline{x\\cdot 0}$.",
-   "signature": "x \\;\\overset{\\lhd i}{\\mapsto}\\; \\overline{x\\cdot\\kappa_i}",
+   "signature": "x \\;\\overset{\\lhd b}{\\mapsto}\\; \\overline{x\\cdot\\kappa_b}",
    "args": [
     {
      "name": "x",
      "meaning": "The point of the selecting end before the step."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The selected branch."
     }
    ],
@@ -4850,17 +4850,17 @@
   },
   "pt.bra": {
    "title": "Branch continuation",
-   "meaning": "An end at $x$ continues at $x\\cdot\\kappa_i$ after $\\mathsf{branch}$ receives $i$.",
-   "why": "The selecting end is at $\\overline{x}$ and continues at $\\overline{\\overline{x}\\cdot\\kappa_i} = \\overline{x\\cdot\\kappa_i}$, the dual point.",
-   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $\\overline{x}\\cdot\\kappa_i = x\\cdot\\kappa_i$.",
-   "signature": "x \\;\\overset{\\rhd i}{\\mapsto}\\; x\\cdot\\kappa_i",
+   "meaning": "An end at $x$ continues at $x\\cdot\\kappa_b$ after $\\mathsf{branch}$ receives $b$.",
+   "why": "The selecting end is at $\\overline{x}$ and continues at $\\overline{\\overline{x}\\cdot\\kappa_b} = \\overline{x\\cdot\\kappa_b}$, the dual point.",
+   "example": "$\\mathsf{branch}$ at $\\overline{x}$ continues at $\\overline{x}\\cdot\\kappa_b = x\\cdot\\kappa_b$.",
+   "signature": "x \\;\\overset{\\rhd b}{\\mapsto}\\; x\\cdot\\kappa_b",
    "args": [
     {
      "name": "x",
      "meaning": "The point of the branching end before the step."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The received choice."
     }
    ],
@@ -4980,7 +4980,7 @@
     },
     {
      "name": "i",
-     "meaning": "A choice, $i \\in \\{1, 2\\}$."
+     "meaning": "A choice, $b \\in \\{1, 2\\}$."
     }
    ],
    "source": [
@@ -5375,18 +5375,18 @@
    ]
   },
   "lbl.sel": {
-   "title": "Select label $o \\lhd i$",
-   "meaning": "An offer to select branch $i$ on $o$.",
-   "why": "The [[e-obl|step condition]] moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_i}$.",
+   "title": "Select label $o \\lhd b$",
+   "meaning": "An offer to select branch $b$ on $o$.",
+   "why": "The [[e-obl|step condition]] moves $o$ from $x$ to $\\overline{x\\cdot\\kappa_b}$.",
    "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
-   "signature": "o \\lhd i \\in \\mathsf{SLabel}",
+   "signature": "o \\lhd b \\in \\mathsf{SLabel}",
    "args": [
     {
      "name": "o",
      "meaning": "The end the offer acts on, $o \\in \\sym{type.End}{\\mathsf{End}}$."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The selected branch."
     }
    ],
@@ -5400,18 +5400,18 @@
    ]
   },
   "lbl.bra": {
-   "title": "Branch label $o \\rhd i$",
-   "meaning": "An offer to receive the choice $i$ on $o$, for both $i$.",
-   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $i$, and the [[e-obl|step condition]] moves $o$ from $x$ to $x\\cdot\\kappa_i$.",
+   "title": "Branch label $o \\rhd b$",
+   "meaning": "An offer to receive the choice $b$ on $o$, for both $b$.",
+   "why": "$\\mathsf{branch}$ must meet either choice on the dual end, so it has a step for each $b$, and the [[e-obl|step condition]] moves $o$ from $x$ to $x\\cdot\\kappa_b$.",
    "example": "$\\mathsf{branch}\\,o$ has the labels $o \\rhd 1$ and $o \\rhd 2$.",
-   "signature": "o \\rhd i \\in \\mathsf{SLabel}",
+   "signature": "o \\rhd b \\in \\mathsf{SLabel}",
    "args": [
     {
      "name": "o",
      "meaning": "The end the offer acts on, $o \\in \\sym{type.End}{\\mathsf{End}}$."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The received choice."
     }
    ],
@@ -5522,14 +5522,14 @@
      "meaning": "The branches, each binding $v$."
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The side of the injection."
     }
    ],
    "deviations": [
    {
     "kind": "merged",
-    "reason": "The Rocq has one constructor per injection, `t_act_case_inl` and `t_act_case_inr`. The map writes one rule over $\\mathsf{inj}_i$.",
+    "reason": "The Rocq has one constructor per injection, `t_act_case_inl` and `t_act_case_inr`. The map writes one rule over $\\mathsf{inj}_b$.",
     "names": [
      "t_act_case_inl",
      "t_act_case_inr"
@@ -5682,13 +5682,13 @@
   },
   "T-Act-Select": {
    "title": "T-Act-Select",
-   "meaning": "$\\mathsf{select}_i\\,o \\xrightarrow{o \\lhd i} o$, returning the same end name.",
+   "meaning": "$\\mathsf{select}_b\\,o \\xrightarrow{o \\lhd b} o$, returning the same end name.",
    "why": "The end keeps its name $o$, so no step reads a point.",
    "example": "$\\mathsf{select}_{2}\\,o \\xrightarrow{o \\lhd 2} o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
     {
-     "name": "i",
+     "name": "b",
      "meaning": "The selected branch."
     },
     {
@@ -5707,8 +5707,8 @@
   },
   "T-Act-Branch": {
    "title": "T-Act-Branch",
-   "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd i} \\mathsf{inj}_i\\,o$ for both $i$.",
-   "why": "Either choice may arrive, so the thread has one step for each $i$.",
+   "meaning": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd b} \\mathsf{inj}_b\\,o$ for both $b$.",
+   "why": "Either choice may arrive, so the thread has one step for each $b$.",
    "example": "$\\mathsf{branch}\\,o \\xrightarrow{o \\rhd 2} \\mathsf{inj}_2\\,o$.",
    "signature": "\\cdot \\xrightarrow{\\cdot} \\cdot \\subseteq \\mathsf{Expr} \\times \\mathsf{TLabel} \\times \\mathsf{Expr}",
    "args": [
@@ -5717,8 +5717,8 @@
      "meaning": "The end."
     },
     {
-     "name": "i",
-     "meaning": "The received choice, one step for each $i$."
+     "name": "b",
+     "meaning": "The received choice, one step for each $b$."
     }
    ],
    "source": [
@@ -7046,14 +7046,14 @@
   },
   "sty.plus": {
    "title": "Internal choice",
-   "meaning": "$\\oplus(S', S'')$, where the selecting side chooses $i$ and continues with $S'$ or $S''$.",
+   "meaning": "$\\oplus(S', S'')$, where the selecting side chooses $b$ and continues with $S'$ or $S''$.",
    "why": "The thread holding the end decides the continuation.",
    "example": "$\\oplus(\\mathsf{Close}, !\\ast.\\mathsf{Close})$.",
    "signature": "\\oplus(S', S'') \\in \\mathsf{STy}",
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for $i = 1$ and $i = 2$."
+     "meaning": "The continuations for $b = 1$ and $b = 2$."
     }
    ],
    "source": [
@@ -7067,14 +7067,14 @@
   },
   "sty.with": {
    "title": "External choice",
-   "meaning": "$\\&(S', S'')$, where the branching side receives $i$ and continues with $S'$ or $S''$.",
+   "meaning": "$\\&(S', S'')$, where the branching side receives $b$ and continues with $S'$ or $S''$.",
    "why": "It is the dual of internal choice.",
    "example": "$\\&(\\mathsf{Close}, ?\\ast.\\mathsf{Close})$.",
    "signature": "\\&(S', S'') \\in \\mathsf{STy}",
    "args": [
     {
      "name": "S', S''",
-     "meaning": "The continuations for the received $i = 1$ and $i = 2$."
+     "meaning": "The continuations for the received $b = 1$ and $b = 2$."
     }
    ],
    "source": [
@@ -8392,13 +8392,13 @@
   },
   "sty.choice": {
    "title": "Chosen continuation",
-   "meaning": "$S_i$ is the continuation of branch $i$ of $\\oplus(S_1, S_2)$ or $\\&(S_1, S_2)$.",
+   "meaning": "$S_b$ is the continuation of branch $b$ of $\\oplus(S_1, S_2)$ or $\\&(S_1, S_2)$.",
    "why": "A choice moves its end to the field of the chosen branch with the protocol of that branch. The end type writes its point as a subscript, so the protocol is named without an index of its own.",
    "example": "$\\mathsf{select}_2$ on $\\oplus(\\mathsf{Close}, S_2)_x$ continues with $S_2$.",
-   "signature": "S_i \\in \\mathsf{STy}",
+   "signature": "S_b \\in \\mathsf{STy}",
    "args": [
     {
-     "name": "i",
+     "name": "b",
      "meaning": "the chosen branch, $1$ or $2$"
     },
     {
@@ -9893,13 +9893,13 @@
   },
   "tp.sub-agg": {
    "title": "Products and sums",
-   "meaning": "$T_1 \\otimes T_2 \\leq T_1' \\otimes T_2'$ when $T_i \\leq T_i'$ for $i = 1, 2$, and likewise for $\\oplus$.",
+   "meaning": "$T_1 \\otimes T_2 \\leq T_1' \\otimes T_2'$ when $T_b \\leq T_b'$ for $b = 1, 2$, and likewise for $\\oplus$.",
    "why": "\\inmode{lf}{A product or a sum has no fuel of its own, so it compares part by part.}",
    "example": "$(\\mathsf{Skip}.S)_x \\otimes \\ast \\leq S_x \\otimes \\ast$.",
    "signature": "T_1 \\leq T_1' \\land T_2 \\leq T_2'",
    "args": [
     {
-     "name": "T_i, T_i'",
+     "name": "T_b, T_b'",
      "meaning": "the components of the two products or sums"
     }
    ],
@@ -10245,18 +10245,18 @@
   },
   "E-Case.branches": {
    "title": "Branches",
-   "meaning": "Each branch $e_i$ is typed under $T_i, \\Delta_2$ at the common result $T$.",
+   "meaning": "Each branch $e_b$ is typed under $T_b, \\Delta_2$ at the common result $T$.",
    "why": "Exactly one branch runs, and the choice is known only at run time. Both branches must fit the same continuation.",
    "example": "$\\mathsf{case}\\,(\\mathsf{branch}\\,o)\\,(a.\\,\\mathsf{close}\\,a)\\,(a.\\,\\mathsf{close}\\,a)$.",
-   "signature": "\\Gamma ; T_i, \\Delta_2\\inmode{lf}{ - \\varepsilon_0} \\vdash^{F} e_i : T\\inmode{lf}{\\ !\\ \\varepsilon_i}",
+   "signature": "\\Gamma ; T_b, \\Delta_2\\inmode{lf}{ - \\varepsilon_0} \\vdash^{F} e_b : T\\inmode{lf}{\\ !\\ \\varepsilon_b}",
    "args": [
     {
-     "name": "i",
+     "name": "b",
      "meaning": "$1$ or $2$, the branch"
     },
     {
-     "name": "T_i",
-     "meaning": "the payload of injection $i$, bound to $w$"
+     "name": "T_b",
+     "meaning": "the payload of injection $b$, bound to $w$"
     }
    ],
    "source": [
@@ -12433,7 +12433,7 @@
   },
   "V-Prod": {
    "title": "$\\mathcal{V}$ at $\\otimes$",
-   "meaning": "$\\langle v_1, v_2\\rangle \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\otimes T_2\\rrbracket \\iff \\exists \\Theta_1, \\Theta_2.\\ \\Theta = \\Theta_1 \\uplus \\Theta_2 \\land \\forall i.\\ v_i \\in \\mathcal{V}\\llbracket\\Theta_i \\vdash T_i\\rrbracket$.",
+   "meaning": "$\\langle v_1, v_2\\rangle \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\otimes T_2\\rrbracket \\iff \\exists \\Theta_1, \\Theta_2.\\ \\Theta = \\Theta_1 \\uplus \\Theta_2 \\land \\forall b.\\ v_b \\in \\mathcal{V}\\llbracket\\Theta_b \\vdash T_b\\rrbracket$.",
    "why": "The clause mirrors E-Pair, and the disjoint split keeps environments exact through pairs.",
    "example": "$\\langle c^{+}, d^{-}\\rangle$ splits $\\{c^{+}, d^{-}\\}$ into $\\{c^{+}\\} \\uplus \\{d^{-}\\}$.",
    "signature": "\\langle v_1, v_2\\rangle \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash T_1 \\otimes T_2 \\rrbracket",
@@ -12465,8 +12465,8 @@
      "meaning": "the environment, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
     },
     {
-     "name": "\\Theta_i",
-     "meaning": "the part of component $i \\in \\{1,2\\}$"
+     "name": "\\Theta_b",
+     "meaning": "the part of component $b \\in \\{1,2\\}$"
     }
    ],
    "source": [
@@ -12481,14 +12481,14 @@
   },
   "V-Sum": {
    "title": "$\\mathcal{V}$ at $\\oplus$",
-   "meaning": "$\\mathsf{inj}_i\\,v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\oplus T_2\\rrbracket \\iff v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_i\\rrbracket$.",
+   "meaning": "$\\mathsf{inj}_b\\,v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\oplus T_2\\rrbracket \\iff v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_b\\rrbracket$.",
    "why": "The clause mirrors E-Inj and E-Case, and branch returns its end in an injection.",
    "example": "$\\mathsf{inj}_1\\,c^{+} \\in \\mathcal{V}\\llbracket\\{c^{+} \\mapsto S_{x\\cdot\\kappa_1}\\} \\vdash S_{x\\cdot\\kappa_1} \\oplus T\\rrbracket$.",
-   "signature": "\\mathsf{inj}_i\\,v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
+   "signature": "\\mathsf{inj}_b\\,v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
    "args": [
     {
-     "name": "i",
-     "meaning": "the side of the injection, $i \\in \\{1, 2\\}$"
+     "name": "b",
+     "meaning": "the side of the injection, $b \\in \\{1, 2\\}$"
     }
    ],
    "source": [
@@ -13531,17 +13531,17 @@
   },
   "O-Select": {
    "title": "O-Select",
-   "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_i)_{\\overline{x\\cdot\\kappa_i}}]$ for the selected choice $i$.",
-   "why": "The selecting end keeps its name and moves to the dual side of the field of choice $i$, where E-Select places the end.",
+   "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{\\overline{x\\cdot\\kappa_b}}]$ for the selected choice $b$.",
+   "why": "The selecting end keeps its name and moves to the dual side of the field of choice $b$, where E-Select places the end.",
    "example": "$\\mathsf{select}_2\\,o$.",
-   "signature": "\\mathsf{Step}_{\\mathsf{select}_i\\,o}(e')",
+   "signature": "\\mathsf{Step}_{\\mathsf{select}_b\\,o}(e')",
    "args": [
     {
      "name": "o",
      "meaning": "the end the step acts on"
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "the selected choice"
     }
    ],
@@ -13556,17 +13556,17 @@
   },
   "O-Branch": {
    "title": "O-Branch",
-   "meaning": "At a head $\\&(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_i)_{x\\cdot\\kappa_i}]$ for the received choice $i$.",
-   "why": "The branching end moves to the field of choice $i$, the dual point of the selecting side.",
+   "meaning": "At a head $\\&(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{x\\cdot\\kappa_b}]$ for the received choice $b$.",
+   "why": "The branching end moves to the field of choice $b$, the dual point of the selecting side.",
    "example": "$\\mathsf{branch}\\,o$.",
-   "signature": "\\mathsf{Step}_{\\mathsf{branch}_i\\,o}(e')",
+   "signature": "\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(e')",
    "args": [
     {
      "name": "o",
      "meaning": "the end the step acts on"
     },
     {
-     "name": "i",
+     "name": "b",
      "meaning": "the received choice"
     }
    ],
