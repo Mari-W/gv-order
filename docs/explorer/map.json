@@ -3072,11 +3072,11 @@
     {
      "id": "sj-all",
      "title": "Semantic judgments",
-     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}[\\chi]^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,R} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\Sigma', \\sym{p.xi}{\\Psi}.\\ \\sym{p.ifc}{\\lfloor \\Sigma' \\rfloor} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\delta.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\delta \\in \\mathcal{G}[\\chi]^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\delta(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,R} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\Sigma', \\sym{p.xi}{\\Psi}.\\ \\sym{p.ifc}{\\lfloor \\Sigma' \\rfloor} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\delta.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\delta \\in \\mathcal{G}^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\delta(e) \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
      },
-     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $R$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]], an interface $\\Sigma'$ that names the owner of each end and the restricted ends $\\Psi$. Without its owners $\\Sigma'$ is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
+     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\delta$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\delta$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $R$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]], an interface $\\Sigma'$ that names the owner of each end and the restricted ends $\\Psi$. Without its owners $\\Sigma'$ is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
      "why": "The fundamental theorems conclude the semantic judgments, and adequacy takes a semantic judgment as its premise. The judgment at a world holds at each consistent extension of the world. A component composed with another is therefore read at an extension of the join, so one judgment serves each composition.",
      "source": [
       {
@@ -12282,7 +12282,7 @@
   "rel.atcost": {
    "title": "$e'$ at $\\Theta'$",
    "meaning": "Let a step $\\ell$ of cost $n = \\chi(\\ell)$ happen at the ordinal index $\\beta$. For $n = 0$ its successor is read in $\\mathcal{E}_\\beta$ itself, inside the least fixpoint of index $\\beta$. For $n > 0$ it is read in $\\mathcal{E}_\\gamma$ for each ordinal $\\gamma$ with $\\gamma + n \\leq \\beta$, where $\\gamma + n$ is the $n$-fold successor of $\\gamma$.",
-   "why": "At a successor $\\beta = \\delta + n$ the case $n > 0$ gives the index $\\delta$, and at a limit $\\lambda$ it gives each $\\gamma < \\lambda$. This is the later modality of transfinite step indexing. The case $n = 0$ reads the relation at $\\beta$ only positively, so the [[e-rel|least fixpoint]] exists.",
+   "why": "At a successor $\\beta = \\gamma + n$ the case $n > 0$ gives the index $\\gamma$, and at a limit $\\lambda$ it gives each $\\gamma < \\lambda$. This is the later modality of transfinite step indexing. The case $n = 0$ reads the relation at $\\beta$ only positively, so the [[e-rel|least fixpoint]] exists.",
    "example": "\\inmode{lf}{Under $\\chi_L$ a $\\mathsf{beta}$ step stays at index $\\beta$, and at the limit $\\omega$ a step of cost $2$ asks for the successor at each finite index.}",
    "signature": "e' \\mathsf{at}\\ \\Theta' : \\mathsf{Prop}",
    "args": [
@@ -14462,7 +14462,7 @@
   },
   "sj.at": {
    "title": "Judgment at a set of points $X$",
-   "meaning": "For each level, later world, environment $\\Theta'$ disjoint from the ends $|\\Delta|$ and grounding $\\gamma$ of the variables of $\\Delta$ in $\\Theta'$, $\\gamma(e) \\in \\mathcal{E}_\\beta\\llbracket|\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}$, over each ordinal index $\\beta$.",
+   "meaning": "For each level, later world, environment $\\Theta'$ disjoint from the ends $|\\Delta|$ and grounding $\\delta$ of the variables of $\\Delta$ in $\\Theta'$, $\\delta(e) \\in \\mathcal{E}_\\beta\\llbracket|\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}$, over each ordinal index $\\beta$.",
    "why": "It quantifies over everything a context may supply, so it composes by the compatibility lemmas.",
    "example": "$\\Delta \\vDash^{X}_R e : T$.",
    "signature": "\\Delta \\vDash^{X}_{R} e : T",
@@ -14476,7 +14476,7 @@
      "meaning": "a set of points read as the future"
     },
     {
-     "name": "\\beta, R', \\Theta', \\gamma",
+     "name": "\\beta, R', \\Theta', \\delta",
      "meaning": "each ordinal index, extension, environment of the grounding and grounding"
     }
    ],
@@ -14490,14 +14490,14 @@
    ]
   },
   "sj.grel": {
-   "title": "Grounding $\\gamma \\in \\mathcal{G}\\llbracket\\Theta \\vdash \\Delta\\rrbracket$",
-   "meaning": "$\\gamma$ substitutes for each entry $w : T$ of $\\Delta$ a value in $\\mathcal{V}\\llbracket\\Theta_i \\vdash T\\rrbracket$, with $\\Theta = \\biguplus_i \\Theta_i$.",
+   "title": "Grounding $\\delta \\in \\mathcal{G}\\llbracket\\Theta \\vdash \\Delta\\rrbracket$",
+   "meaning": "$\\delta$ substitutes for each entry $w : T$ of $\\Delta$ a value in $\\mathcal{V}\\llbracket\\Theta_i \\vdash T\\rrbracket$, with $\\Theta = \\biguplus_i \\Theta_i$.",
    "why": "Variables of $\\Delta$ stand for values, and the ends of those values split $\\Theta$ disjointly.",
-   "example": "For $\\Delta = [T]$, $\\gamma(0) \\in \\mathcal{V}\\llbracket\\Theta \\vdash T\\rrbracket$.",
-   "signature": "\\gamma \\in \\mathcal{G}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\Delta \\rrbracket",
+   "example": "For $\\Delta = [T]$, $\\delta(0) \\in \\mathcal{V}\\llbracket\\Theta \\vdash T\\rrbracket$.",
+   "signature": "\\delta \\in \\mathcal{G}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\Delta \\rrbracket",
    "args": [
     {
-     "name": "\\gamma",
+     "name": "\\delta",
      "meaning": "a substitution $\\mathbb{N} \\to \\sym{type.Expr}{\\mathsf{Expr}}$ for the variables of $\\Delta$"
     },
     {

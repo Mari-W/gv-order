@@ -133,11 +133,11 @@ The formulas are in \cref{fig:proc-conds}.
 \label{def:sem-judgments}
 \begin{align*}
   \lenv \semt^{F}_{R} \tm : \ty &\iff \forall Y.\ R \vdash h \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{R} \tm : \ty \\
-  \lenv \semt^{X}_{R} \tm : \ty &\iff \forall \ix, R' \sqsupseteq R, \cTheta' \mathbin{\#} |\lenv|, \gamma.\ \gamma \in \mathcal{G}^{R'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{R'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
+  \lenv \semt^{X}_{R} \tm : \ty &\iff \forall \ix, R' \sqsupseteq R, \cTheta' \mathbin{\#} |\lenv|, \delta.\ \delta \in \mathcal{G}^{R'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \delta(\tm) \in \Erel{R'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
   \senv \semt_{W} \proc : \ty &\iff \forall R \sqsupseteq W.\ \cons\,R \Rightarrow \forall \ix.\ \proc \in \Prel{R}{\ix}{\senv}{\ty}
 \end{align*}
 \begin{itemize}
-  \item $\gamma \in \mathcal{G}^{R}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$ holds when $\gamma$ substitutes for each variable of $\lenv$ a value in $\mathcal{V}$ at its type, and these values own $\cTheta'$.
+  \item $\delta \in \mathcal{G}^{R}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$ holds when $\delta$ substitutes for each variable of $\lenv$ a value in $\mathcal{V}$ at its type, and these values own $\cTheta'$.
   \item $|\lenv|$ is the set of ends of $\lenv$.
   \item $\mathsf{den}_Y(F) = (X \cap \Point) \cup Y$ for $F = X \cup \up{h}$ (\cref{fig:side}) is the finite set of points that $F$ stands for when the finite set $Y$ of points above $h$ stands for its part $\up{h}$. The bounds in $X$ stand for no point.
 \end{itemize}

@@ -884,22 +884,22 @@ o_1 \notin \mathrm{dom}\,\Psi \land {\senv}(o_2) = j{:}\,{\color{cTy}S}_y^{a,m,u
 o_1 \notin \mathrm{dom}\,\Psi \land {\senv}(o_2) = j{:}\,{\color{cTy}S}_y^{a,m,u} \land {\color{cTy}S} \doteq {\tyc{Skip}} \land {\color{cTy}S} \lesssim {\color{cTy}S}' \Rightarrow ({\senv}; \Psi) \rightharpoonup_{i:\kw{link}\,o_1\,o_2} ({\senv}[o_2 \mapsto j'{:}\,{{\color{cTy}S}'}^{a',m',u'}_y]; \Psi)
 \end{array}}%
 \expandafter\gdef\csname map@block@sj-all\endcsname{\begin{array}{c}\begin{array}{l}
-{\lenv} \mathrel{\vDash[\chi]}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \gamma.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
-\quad {\gamma \in \mathcal{G}[\chi]^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \gamma({\color{cTm}e}) \in {\mathcal{E}[\chi]^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
+{\lenv} \mathrel{\vDash[\chi]}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \delta.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
+\quad {\delta \in \mathcal{G}[\chi]^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \delta({\color{cTm}e}) \in {\mathcal{E}[\chi]^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
 {\lenv} \vDash[\chi]^{F}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall Y.\ R \vdash h \prec Y \Rightarrow {\lenv} \vDash[\chi]^{\mathsf{den}_{Y}(F)}_R {\color{cTm}e} : {\color{cTy}T} \\
 {\senv} \vDash[\chi]_W P : {\color{cTy}T} \iff \forall R \mathrel{\sqsupseteq} W.\ \mathsf{cons}\,R \lfadd{\land {\mathsf{strict}}\,R} \Rightarrow {\forall \beta.\ P \in {\mathcal{P}[\chi]^{R}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket}}
 \end{array}\\[3ex]\lfadd{\begin{array}{l}
 {\senv} \Vvdash_W P : {\color{cTy}T} \iff {\forall R \mathrel{\sqsupseteq} W.\ \mathsf{ranked}\,R} \Rightarrow {\forall \beta.\ \exists {\senv}', \Psi.\ \lfloor {\senv}' \rfloor = {\senv}^{\top} \land P \in {\mathcal{P}^{R}_\beta\llbracket{\senv}'; \Psi \vdash {\color{cTy}T}\rrbracket}}
 \end{array}}\end{array}}%
 \expandafter\gdef\csname map@blockdf@sj-all\endcsname{\begin{array}{c}\begin{array}{l}
-{\lenv} \mathrel{\vDash}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \gamma.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
-\quad {\gamma \in \mathcal{G}^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \gamma({\color{cTm}e}) \in {\mathcal{E}^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
+{\lenv} \mathrel{\vDash}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \delta.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
+\quad {\delta \in \mathcal{G}^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \delta({\color{cTm}e}) \in {\mathcal{E}^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
 {\lenv} \vDash^{F}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall Y.\ R \vdash h \prec Y \Rightarrow {\lenv} \vDash^{\mathsf{den}_{Y}(F)}_R {\color{cTm}e} : {\color{cTy}T} \\
 {\senv} \vDash_W P : {\color{cTy}T} \iff \forall R \mathrel{\sqsupseteq} W.\ \mathsf{cons}\,R \Rightarrow {\forall \beta.\ P \in {\mathcal{P}^{R}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket}}
 \end{array}\end{array}}%
 \expandafter\gdef\csname map@blocklf@sj-all\endcsname{\begin{array}{c}\begin{array}{l}
-{\lenv} \mathrel{\vDash[\chi]}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \gamma.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
-\quad {\gamma \in \mathcal{G}[\chi]^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \gamma({\color{cTm}e}) \in {\mathcal{E}[\chi]^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
+{\lenv} \mathrel{\vDash[\chi]}^{X}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall \beta, R' \mathrel{\sqsupseteq} R, {\cTheta}', \delta.\ |{\lenv}| \mathbin{\#} {\cTheta}' \land {} \\
+\quad {\delta \in \mathcal{G}[\chi]^{R'}_{\beta}\llbracket{\cTheta}' \vdash {\lenv}\rrbracket \Rightarrow \delta({\color{cTm}e}) \in {\mathcal{E}[\chi]^{R'}_{\beta}\llbracket |{\lenv}| \cup {\cTheta}' \vdash {\color{cTy}T}\rrbracket^{X}}} \\
 {\lenv} \vDash[\chi]^{F}_R {\color{cTm}e} : {\color{cTy}T} \iff \forall Y.\ R \vdash h \prec Y \Rightarrow {\lenv} \vDash[\chi]^{\mathsf{den}_{Y}(F)}_R {\color{cTm}e} : {\color{cTy}T} \\
 {\senv} \vDash[\chi]_W P : {\color{cTy}T} \iff \forall R \mathrel{\sqsupseteq} W.\ \mathsf{cons}\,R \lfadd{\land {\mathsf{strict}}\,R} \Rightarrow {\forall \beta.\ P \in {\mathcal{P}[\chi]^{R}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket}}
 \end{array}\\[3ex]\lfadd{\begin{array}{l}
