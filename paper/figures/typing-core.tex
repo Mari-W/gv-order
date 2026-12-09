@@ -41,7 +41,7 @@
   \begin{rules}
     \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - c = \ty}}
     \and
-    \infer*[lab=Lower-Credit]{c \leq a}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{a - c,m,\bnd}}}
+    \infer*[lab=Lower-Fuel]{c \leq a}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{a - c,m,\bnd}}}
     \and
     \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{\max(a - c, 0),m,\bnd}}}
     \and
@@ -53,7 +53,7 @@
     \lf{(\tyexists^{l}\bar\iota.\,C.\,\ty) - c = \tyexists^{l}\bar\iota.\,C.\,(\ty - c)}
   \]
   \figrule
-  \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the credits of a type by a cost.}
+  \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}
   \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-orders,fig:typing-boxsub}.}
   \label{fig:typing-core}
 \end{figure}
