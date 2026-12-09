@@ -1202,7 +1202,7 @@
       "r-boxes",
       "r-ex"
      ],
-     "example": "Under $\\Gamma = \\cdot, \\{\\iota \\prec \\overline{\\kappa}\\}[1, 2]$ the judgment $\\Gamma \\vdash_W 1 \\prec \\overline{2}^{+}$ holds. Ord-Fact gives $1 \\prec \\overline{2}$, Ord-World gives program order $\\overline{2} \\prec \\overline{2}^{+}$, and Ord-Trans joins the two facts.",
+     "example": "Under $\\Gamma = \\cdot, \\{\\iota_1 \\prec \\overline{\\iota_2}\\}[1, 2]$ the judgment $\\Gamma \\vdash_W 1 \\prec \\overline{2}^{+}$ holds. Ord-Fact gives $1 \\prec \\overline{2}$, Ord-World gives program order $\\overline{2} \\prec \\overline{2}^{+}$, and Ord-Trans joins the two facts.",
      "deviations": [
       {
        "kind": "notation",
@@ -8716,7 +8716,7 @@
    "title": "$\\Gamma$, facts",
    "meaning": "$\\Gamma$ is a list of instantiated constraints, $\\Gamma ::= \\cdot \\mid \\Gamma, \\Phi[\\bar x]$.",
    "why": "Each order fact a rule may use beyond $\\prec_W$ is recorded in $\\Gamma$. The derivable facts are exactly the judgments $\\Gamma \\vdash_W x \\prec y$.",
-   "example": "In the body of the client loop $\\Gamma$ holds $\\Phi[\\iota, \\kappa, \\zeta]$.",
+   "example": "In the body of the client loop $\\Gamma$ holds $\\Phi[\\iota_1, \\iota_2, \\iota_3]$.",
    "signature": "\\Gamma ::= \\cdot \\mid \\Gamma, \\Phi[\\bar x]",
    "args": [
     {
@@ -9081,7 +9081,7 @@
    "title": "$\\Delta$, the linear context",
    "meaning": "$\\Delta$ maps ends $o$ to end types $S_x\\inmode{lf}{^{a,m,u}}$ and variables $w$ to types $T$, with empty entries for variables another part owns.",
    "why": "Ends and variables split the same way between two subterms, so one context holds both. A split puts an empty entry at $w$ in the half that does not own the variable $w$.",
-   "example": "$\\Delta = a : {S''}_{\\rho}\\inmode{lf}{^{3,3,4}},\\ w : S_{\\iota} \\otimes {S'}_{\\kappa}$.",
+   "example": "$\\Delta = a : {S''}_{\\rho}\\inmode{lf}{^{3,3,4}},\\ w : S_{\\iota_1} \\otimes {S'}_{\\iota_2}$.",
    "signature": "\\Delta : (\\sym{type.End}{\\mathsf{End}} \\rightharpoonup_{\\mathrm{fin}} \\sym{type.Ty}{\\mathsf{Ty}}) \\times \\sym{type.Ty}{\\mathsf{Ty}}_{\\bot}^{*}",
    "args": [
     {
@@ -9226,7 +9226,7 @@
    "title": "Instantiated constraint $\\Phi[\\bar x]$",
    "meaning": "A constraint $\\Phi$ with the points $\\bar x$ it is instantiated at, added by E-Box and E-Open.",
    "why": "A box body and the scope of an opened existential refer to their points only through these instances. The facts $\\Phi[\\bar x]$ are the only hypotheses about these points.",
-   "example": "$\\Phi[\\iota, \\kappa, \\zeta]$ in the body of the client loop.",
+   "example": "$\\Phi[\\iota_1, \\iota_2, \\iota_3]$ in the body of the client loop.",
    "signature": "\\Phi[\\bar x] \\in \\Gamma",
    "args": [
     {
@@ -9511,7 +9511,7 @@
    "title": "$\\Gamma \\vdash \\Phi[\\bar x]$",
    "meaning": "For each fact $y \\prec z$ of $\\Phi$ instantiated at $\\bar x$, $\\Gamma \\vdash_W y \\prec z$.",
    "why": "E-Force and E-Pack choose an instance $\\bar x$, and the box body or the packed value relies on $\\Phi[\\bar x]$.",
-   "example": "The recursive call of the client loop instantiates $\\Phi$ at $(\\iota^{+}, \\kappa^{+}, \\zeta)$.",
+   "example": "The recursive call of the client loop instantiates $\\Phi$ at $(\\iota_1^{+}, \\iota_2^{+}, \\iota_3)$.",
    "signature": "\\Gamma \\vdash_W \\Phi[\\bar x] \\iff \\forall (y \\prec z) \\in \\Phi[\\bar x].\\ \\Gamma \\vdash_W y \\prec z",
    "args": [
     {
@@ -9843,7 +9843,7 @@
    "title": "Bodies under the opened constraint",
    "meaning": "$\\Gamma, \\Phi(\\bar\\iota) \\vdash T \\leq T'$. The bodies compare under $\\Gamma$ extended by $\\Phi$ at the bound variables.",
    "why": "A nested existential may weaken its constraint by facts of the outer one.",
-   "example": "$\\exists \\rho.\\,\\Phi.\\,\\exists \\kappa.\\,\\{\\rho \\prec \\kappa\\}.\\,T \\leq \\exists \\rho.\\,\\Phi.\\,\\exists \\kappa.\\,\\varnothing.\\,T$.",
+   "example": "$\\exists \\rho.\\,\\Phi.\\,\\exists \\iota.\\,\\{\\rho \\prec \\iota\\}.\\,T \\leq \\exists \\rho.\\,\\Phi.\\,\\exists \\iota.\\,\\varnothing.\\,T$.",
    "signature": "\\Gamma, \\Phi(\\bar\\iota) \\vdash T \\leq T'",
    "args": [
     {
@@ -10049,7 +10049,7 @@
    "title": "Body of a $\\lambda$",
    "meaning": "$e$ is typed under $\\Gamma$, the captured $\\Delta$ extended by the argument $w : T$, and the future ${\\vartriangle}h$, everything above $h$. \\inmode{lf}{The fuel of the captured entries drops by the fuel $a$.}",
    "why": "The body runs at a later call. It may rely only on its captured entries, its argument and the points above $h$, and E-App asks $h \\prec F$ at each call. For $h = \\top$ the future is empty, so a closure at $\\top$ is the last code of its thread.",
-   "example": "The body of the [[ex-cs|client loop]] with argument $S_{\\iota} \\otimes {S'}_{\\kappa}$, and $\\lambda w.\\,e : \\ast \\multimap^{\\top}_{\\bot} \\ast$ for a thunk that is spawned.",
+   "example": "The body of the [[ex-cs|client loop]] with argument $S_{\\iota_1} \\otimes {S'}_{\\iota_2}$, and $\\lambda w.\\,e : \\ast \\multimap^{\\top}_{\\bot} \\ast$ for a thunk that is spawned.",
    "signature": "\\Gamma ; \\Delta\\inmode{lf}{ - a}, w : T \\vdash^{{\\vartriangle}h} e : U\\inmode{lf}{\\ !\\ \\varepsilon}",
    "args": [
     {
@@ -10359,7 +10359,7 @@
    "meaning": "$\\Gamma$ extended by the instance $\\Phi(\\bar\\iota)$ at the fresh variables.",
    "why": "The body relies on $\\Phi$ at its own point variables, and E-Force checks $\\Phi$ at the chosen instance.",
    "breaks": "Without $\\Phi$ the [[ex-cs|client loop]] cannot order the points of two consecutive rounds.",
-   "example": "$\\Gamma, \\Phi(\\iota, \\kappa, \\zeta)$.",
+   "example": "$\\Gamma, \\Phi(\\iota_1, \\iota_2, \\iota_3)$.",
    "signature": "\\Gamma, \\Phi(\\bar\\iota)",
    "args": [
     {
@@ -10423,7 +10423,7 @@
    "title": "$h[\\bar x] \\prec F$",
    "meaning": "$h[\\bar x]$ is the highest point at which the body waits, with the chosen points substituted. It lies below each point of the future $F$.",
    "why": "After the force returns, the caller still acts at the points of $F$. If the body waited at a point above one of them, another thread could wait on the caller while the caller waits inside the body. It is the condition $h \\prec F$ of E-App, stated for a box.",
-   "example": "The recursive call of a loop at $\\zeta$ under $F = \\varnothing$.",
+   "example": "The recursive call of a loop at $\\iota_3$ under $F = \\varnothing$.",
    "signature": "h[\\bar x] \\prec F",
    "args": [
     {
@@ -12609,7 +12609,7 @@
    "title": "$R' \\vdash h \\prec F$",
    "meaning": "The body is in $\\mathcal{E}$ under each future $F$ that $h$ lies below, $\\forall y \\in F.\\ R' \\vdash h \\prec y$ with $\\bot$ below and $\\top$ above each point. So $h = \\bot$ admits each $F$, and $h = \\top$ only $F = \\varnothing$.",
    "why": "A call may block up to $h$, so the later actions of the caller lie above $h$.",
-   "example": "The body of $\\mathsf{between}$ in [[ex-between]] runs under each $F$ above $\\kappa$.",
+   "example": "The body of $\\mathsf{between}$ in [[ex-between]] runs under each $F$ above $\\iota_2$.",
    "signature": "R' \\vdash h \\prec F : \\mathsf{Prop}",
    "args": [
     {
@@ -12741,7 +12741,7 @@
    "title": "$R' \\vdash \\Phi[\\bar x]$",
    "meaning": "The body is in $\\mathcal{E}$ at each instance $\\bar x \\in \\mathsf{Point}^n$ with $\\forall (y \\prec z) \\in \\Phi.\\ R' \\vdash y[\\bar x] \\prec z[\\bar x]$.",
    "why": "E-Force asks $\\Gamma \\vdash \\Phi[\\bar x]$ at its instance, so the box must work at each instance meeting $\\Phi$ and at no other.",
-   "example": "The recursive call of $\\mathsf{cli}$ in [[ex-cs]] at $(\\iota^{+}, \\kappa^{+}, \\zeta)$.",
+   "example": "The recursive call of $\\mathsf{cli}$ in [[ex-cs]] at $(\\iota_1^{+}, \\iota_2^{+}, \\iota_3)$.",
    "signature": "R' \\vdash \\Phi[\\bar x] : \\mathsf{Prop}",
    "args": [
     {
@@ -13844,7 +13844,7 @@
    "title": "The future $F$",
    "meaning": "The points at which the context acts after the term returns. Each offered end lies below each point of $F$.",
    "why": "The context acts at the points of $F$ after the term returns.",
-   "example": "$\\kappa \\prec y$ for each $y$ above the upper point in $\\mathsf{between}$ of [[ex-between]].",
+   "example": "$\\iota_2 \\prec y$ for each $y$ above the upper point in $\\mathsf{between}$ of [[ex-between]].",
    "signature": "F \\subseteq \\mathsf{Point}",
    "args": [
     {
@@ -16243,7 +16243,7 @@
    "meaning": "A fact of an instance $\\Phi[\\bar x]$ in $\\Gamma$ holds.",
    "why": "A box body and the scope of an opened existential refer to their points only through these instances.",
    "breaks": "Without it a box body could use no fact of its constraint.",
-   "example": "$\\cdot, \\{\\iota \\prec \\overline{\\kappa}\\}[1, 2] \\vdash 1 \\prec \\overline{2}$.",
+   "example": "$\\cdot, \\{\\iota_1 \\prec \\overline{\\iota_2}\\}[1, 2] \\vdash 1 \\prec \\overline{2}$.",
    "signature": "\\Phi[\\bar x] \\in \\Gamma \\land (x \\prec y) \\in \\Phi[\\bar x] \\Rightarrow \\Gamma \\vdash_W x \\prec y",
    "args": [
     {
