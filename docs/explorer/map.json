@@ -3493,11 +3493,11 @@
     {
      "id": "alg-intro",
      "title": "Checked forms",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_i\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_i\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\zeta \\mathrel{\\#} \\Delta, B} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\zeta]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_i\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_i\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_i\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, B} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_i\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
      "introduces": [
-      "\\zeta"
+      "\\alpha'"
      ],
-     "caption": "A $\\lambda$, an injection, a case and a box are only checked, against an expected type that fixes their points\\inmode{lf}{, fuel and cost}. Chk-Box checks the body once, at fresh session variables $\\bar\\zeta$ for the $\\bar \\alpha$ of the box. The other forms are checked by synthesis followed by [[t-subs|subtyping]].",
+     "caption": "A $\\lambda$, an injection, a case and a box are only checked, against an expected type that fixes their points\\inmode{lf}{, fuel and cost}. Chk-Box checks the body once, at fresh session variables $\\bar\\alpha'$ for the $\\bar \\alpha$ of the box. The other forms are checked by synthesis followed by [[t-subs|subtyping]].",
      "why": "E-Box quantifies over the session instances. A derivation over contractive contexts at fresh variables gives one at each contractive instance, so one check suffices. A $\\lambda$ has no best upper point, so it needs its arrow from outside.",
      "source": [
       {
@@ -3534,7 +3534,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The fresh variables $\\bar\\zeta$ are `box_inst M k` with `M = box_base k U Δ`, the session variables $M, \\ldots, M + n' - 1$ above the free session variables of the box context. Checking returns the cost of the body, and Chk-Lam and Chk-Box ask it at most the cost in the type, which E-Sub then raises.",
+       "reason": "The fresh variables $\\bar\\alpha'$ are `box_inst M k` with `M = box_base k U Δ`, the session variables $M, \\ldots, M + n' - 1$ above the free session variables of the box context. Checking returns the cost of the body, and Chk-Lam and Chk-Box ask it at most the cost in the type, which E-Sub then raises.",
        "names": [
         "box_inst",
         "box_base"
@@ -16648,10 +16648,10 @@
    ]
   },
   "alg.boxfresh": {
-   "title": "Fresh session variables $\\bar\\zeta$",
+   "title": "Fresh session variables $\\bar\\alpha'$",
    "meaning": "Session variables above the free session variables of $\\Delta$ and $B$.",
    "why": "The body is checked once at them and instantiated afterwards. The instantiation leaves the context unchanged.",
-   "example": "For a closed $\\Delta$, $\\bar\\zeta = 0, \\ldots, n' - 1$ above the box variables of $B$.",
+   "example": "For a closed $\\Delta$, $\\bar\\alpha' = 0, \\ldots, n' - 1$ above the box variables of $B$.",
    "source": [
     {
      "file": "algorithmic/Annot.v",
@@ -16661,16 +16661,16 @@
      ]
     }
    ],
-   "signature": "\\bar\\zeta \\mathrel{\\#} \\Delta, B",
+   "signature": "\\bar\\alpha' \\mathrel{\\#} \\Delta, B",
    "args": [
     {
-     "name": "\\bar\\zeta",
+     "name": "\\bar\\alpha'",
      "meaning": "the fresh session variables, one for each session variable of the box"
     }
    ]
   },
   "alg.boxinst": {
-   "title": "$U[\\bar \\alpha \\mapsto \\bar\\zeta]$",
+   "title": "$U[\\bar \\alpha \\mapsto \\bar\\alpha']$",
    "meaning": "The result of the box with its session variables replaced by the fresh ones.",
    "why": "It is one instance of E-Box, and the other instances follow from this one by instantiating the fresh session variables.",
    "example": "$\\mathsf{Close}_{x}[\\cdot] = \\mathsf{Close}_{x}$.",
