@@ -8,7 +8,7 @@
   \centering
   \begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{\qquad}c@{\qquad}c@{}}
     \toprule
-    after the line & $c$ & $d$ & cost & $f(d)$ \\
+    after the line & $c$ & $d$ & cost & $\mathsf{ct}(d)$ \\
     \midrule
     $\tletp{c}{c'}{\tnew}{}$ & $\Close_{\rho}\lf{^{2,2,4}}$ & & $0$ & \\
     $\tletp{d}{d'}{\tnew}{}$ & $\Close_{\rho}\lf{^{2,2,4}}$ & $\Close_{\fld{\rho}{0}}\lf{^{2,2,4}}$ & $0$ & $2$ \\
@@ -18,6 +18,6 @@
     \bottomrule
   \end{tabular}
   \Description{A table with one row per line of the main thread of the cycle, giving the annotated types of the ends c and d, the cost of the line and the counter of d.}
-  \caption{The types, costs and counter $f(d)$ of the main thread of \cref{ex:cycle} after each line, at tickets $2$ and bound $4$ per end, under \cref{def:lf-ann}}
+  \caption{The types, costs and counter $\mathsf{ct}(d)$ of the main thread of \cref{ex:cycle} after each line, at tickets $2$ and bound $4$ per end, under \cref{def:lf-ann}}
   \label{fig:lf-example}
 \end{figure}

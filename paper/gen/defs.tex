@@ -369,7 +369,7 @@ W_1 \sqcup W_2 = (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \qquad {W|_S 
 \expandafter\gdef\csname map@blockdf@t-side\endcsname{\begin{array}{l}h \prec X \iff \forall y \in X.\ {\cGamma} \mathrel{\vdash_W} h \prec y \qquad h \prec X \cup {\vartriangle}h' \iff h \prec X \land {\cGamma} \mathrel{\vdash_W} h \preccurlyeq h' \\ l \preccurlyeq X \iff \forall y \in X.\ {\cGamma} \mathrel{\vdash_W} l \preccurlyeq y \qquad {x \prec H \iff x \prec {\mathsf{ap}}(H)} \qquad {l \preccurlyeq H \iff l \preccurlyeq \mathsf{ap}(H)} \qquad {{\cGamma} \vdash C[\bar x]}\end{array}}%
 \expandafter\gdef\csname map@blocklf@t-side\endcsname{\begin{array}{l}h \prec X \iff \forall y \in X.\ {\cGamma} \mathrel{\vdash_W} h \prec y \qquad h \prec X \cup {\vartriangle}h' \iff h \prec X \land {\cGamma} \mathrel{\vdash_W} h \preccurlyeq h' \\ l \preccurlyeq X \iff \forall y \in X.\ {\cGamma} \mathrel{\vdash_W} l \preccurlyeq y \qquad {x \prec H \iff x \prec {\mathsf{ap}}(H)} \qquad {l \preccurlyeq H \iff l \preccurlyeq \mathsf{ap}(H)} \qquad {{\cGamma} \vdash C[\bar x]}\end{array}}%
 \expandafter\gdef\csname map@table@t-lf-counters\endcsname{\begin{tabular}{lp{0.45\linewidth}}
-$\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}} \Rightarrow a \leq f(o) \leq m$ & an end type ${\color{cTy}S}_x^{\lfadd{a,m,u}}$ has its point in the subscript, its fuel $a$, its tickets $m$ and its bound $u$ in the superscript, and its counter $f$ lies between the fuel and the tickets \\[0.5ex]
+$\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}} \Rightarrow a \leq \mathsf{ct}(o) \leq m$ & an end type ${\color{cTy}S}_x^{\lfadd{a,m,u}}$ has its point in the subscript, its fuel $a$, its tickets $m$ and its bound $u$ in the superscript, and its counter $\mathsf{ct}$ lies between the fuel and the tickets \\[0.5ex]
 $\displaystyle {\color{cTy}S}_x^{\lfadd{a}},\ ({\color{cTy}T} \mathrel{\tymultimap } {\color{cTy}U})^{\lfadd{a}}$ & a lower bound on the counter of an end, or of the ends a closure captured \\[0.5ex]
 $\displaystyle {\color{cTm}e} : {\color{cTy}T}\ !\ c$ & the term performs at most $c$ actions before it returns \\[0.5ex]
 $\displaystyle {\lenv} - c$ & what is held while ${\color{cTm}e}$ runs loses $c$, and its fuel must be at least $c$ \\[0.5ex]
@@ -535,15 +535,15 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \lfadd{$\displaystyle P \in {P^{W}_{\beta}\llbracket {\senv}; \Psi \vdash {\color{cTy}T} \rrbracket}$} & the process $P = (C, E)$ is safe with interface ${\senv}$, whose entries name their owners, and restricted ends $\Psi$ \\[0.5ex]
 \end{tabular}}%
 \expandafter\gdef\csname map@block@sr-ord\endcsname{\begin{array}{l}
-\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{x \in X} f(x) \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
+\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
 \gamma + c = \gamma \underbrace{+ 1 \cdots + 1}_{c}  \\ \lfadd{(\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@sr-ord\endcsname{\begin{array}{l}
-\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{x \in X} f(x) \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
+\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
 \gamma + c = \gamma \underbrace{+ 1 \cdots + 1}_{c} 
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@sr-ord\endcsname{\begin{array}{l}
-\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{x \in X} f(x) \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
+\beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
 \gamma + c = \gamma \underbrace{+ 1 \cdots + 1}_{c}  \\ \lfadd{(\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta}
 \end{array}}%
 \expandafter\gdef\csname map@block@ct-costs\endcsname{\begin{array}{c}\begin{array}{lcc}

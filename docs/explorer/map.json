@@ -1262,8 +1262,8 @@
      "table": {
       "rows": [
        {
-        "formula": "\\sym{lfi.counter}{o : S_x\\inmode{lf}{^{a,m,u}} \\Rightarrow a \\leq f(o) \\leq m}",
-        "text": "an end type $S_x\\inmode{lf}{^{a,m,u}}$ has its point in the subscript, its fuel $a$, its tickets $m$ and its bound $u$ in the superscript, and its counter $f$ lies between the fuel and the tickets",
+        "formula": "\\sym{lfi.counter}{o : S_x\\inmode{lf}{^{a,m,u}} \\Rightarrow a \\leq \\mathsf{ct}(o) \\leq m}",
+        "text": "an end type $S_x\\inmode{lf}{^{a,m,u}}$ has its point in the subscript, its fuel $a$, its tickets $m$ and its bound $u$ in the superscript, and its counter $\\mathsf{ct}$ lies between the fuel and the tickets",
         "label": "counter",
         "labelKey": "lfi.counter"
        },
@@ -1319,7 +1319,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $f(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $f(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The fuel $a$ is a static lower bound on $f(o)$, and a cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $\\mathsf{ct}(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $\\mathsf{ct}(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The fuel $a$ is a static lower bound on $\\mathsf{ct}(o)$, and a cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its fuel to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -2197,7 +2197,7 @@
     {
      "id": "sr-ord",
      "title": "Ordinal indices",
-     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{x \\in X} f(x)} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + c = \\gamma \\underbrace{+ 1 \\cdots + 1}_{c}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta}}\n\\end{array}",
+     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{g \\in I} \\beta_g} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + c = \\gamma \\underbrace{+ 1 \\cdots + 1}_{c}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta}}\n\\end{array}",
      "caption": "The ordinals $\\beta$ and $\\gamma$ that index the relation are Brouwer trees, whose limits are suprema of families $f$ over index types $X$. Their order is well-founded, so the relation is defined by well-founded recursion on the index. A step of cost $c$ from [[ct-costs]] moves from $\\beta$ to each index $\\gamma$ with $\\gamma + c \\leq \\beta$. \\inmode{lf}{By the existential property, a family $P$ with a witness $x$ at each index has one witness that serves each index. The property needs excluded middle and functional choice, and only the lock-free results use it.}",
      "why": "The deadlock-free proofs read the ordinals as natural numbers, where a step of cost one at $\\beta + 1$ reads its successor at $\\beta$. \\inmode{lf}{The lock-free judgment chooses the witnesses of the lock-free process relation at each index. With finite step indices no single choice serves each index.}",
      "source": [
@@ -8429,17 +8429,17 @@
   },
   "lfi.counter": {
    "title": "Counters, two bounds",
-   "meaning": "The counter $f(o)$ of an end $o$ at run time, which [[t-lf-counters]] defines. The fuel $a$ bounds the counter from below and the tickets $m$ from above.",
+   "meaning": "The counter $\\mathsf{ct}(o)$ of an end $o$ at run time, which [[t-lf-counters]] defines. The fuel $a$ bounds the counter from below and the tickets $m$ from above.",
    "why": "An action on the end resets the counter to $m$, and each other action of the owner lowers it by one.",
    "example": "An end $S_x\\inmode{lf}{^{2,3,4}}$ has a counter of $2$ or $3$.",
-   "signature": "f : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N}",
+   "signature": "\\mathsf{ct} : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N}",
    "args": [
     {
      "name": "o",
      "meaning": "a held end"
     },
     {
-     "name": "f(o)",
+     "name": "\\mathsf{ct}(o)",
      "meaning": "its counter"
     }
    ],
@@ -11791,18 +11791,18 @@
   },
   "ord.ord": {
    "title": "Ordinals",
-   "meaning": "Brouwer trees, built from $0$, the successor $\\beta + 1$ and the supremum of a family $f$ indexed by a type $X$.",
+   "meaning": "Brouwer trees, built from $0$, the successor $\\beta + 1$ and the supremum of a family $(\\beta_g)_{g \\in I}$ indexed by a type $I$.",
    "why": "The relation is indexed by ordinals. \\inmode{lf}{At a limit index a choice made at each index, such as the witnesses of the lock-free process relation, is fixed once and used at each index.}",
    "breaks": "At the finite indices alone, $\\forall n.\\ \\exists a$ does not give $\\exists a.\\ \\forall n$ for an infinite space of choices.",
    "example": "$\\omega = \\sup_{n \\in \\mathbb{N}} n$.",
    "signature": "\\mathsf{Ord}",
    "args": [
     {
-     "name": "X",
+     "name": "I",
      "meaning": "the index type of a limit"
     },
     {
-     "name": "f",
+     "name": "(\\beta_g)_{g \\in I}",
      "meaning": "the family of a limit"
     }
    ],
