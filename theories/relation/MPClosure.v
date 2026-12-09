@@ -802,7 +802,7 @@ Proof.
     rewrite lookup_insert_ne by done. by eexists. }
   inversion Hs as [C0 M0 i α e e' Hi Hst Hα|C0 M0 i e c e' Hi Hst HC Hc
     |C0 M0 i j e v e' Hi Hst Hj
-    |C0 M0 i j o v e e' f0 f0' Hij Hi Hj He Hf|C0 M0 i j o e e' f0 f0' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f0 f0' Hij Hi Hj He Hf|C0 M0 i j o e e' f0 f0' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f0 f0' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hst HC
     |C0 M0 i e σ e' Hi Hst HC]; subst.
   - destruct (H2 i e Hi) as [Hi1 Hfg].

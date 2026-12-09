@@ -363,7 +363,10 @@ Proof.
       destruct (Hw' e0 He) as [A|[A _]]; [|done]. apply (hlow_holds _ _ _ _ _ _ Lb), (hlow_holds _ _ _ _ _ _ La), A. }
     by rewrite (hfst_hmove' _ _ _ _ _ Hwb Mc), (hfst_hlow _ _ _ _ Lb), (hfst_hlow _ _ _ _ La).
   - (* close *)
-    destruct Hnx as (Ξa & Ξb & Ho1 & Ho2 & La & Lb & ->). apply senv_eqv_of_lookup. intros k. left.
+    destruct Hnx as (Ξa & Ξb & Ho1 & Ho2 & La & Lb & ->).
+    assert (ech o ∈ C) as Hoc.
+    { destruct Ho1 as [? Ho1], Ho2 as [? Ho2]. apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2. }
+    apply senv_eqv_of_lookup. intros k. left.
     rewrite !lookup_mproj_hifc, !lookup_hfst. destruct (decide (ech k ∈ C ∖ {[ech o]})) as [Hc|Hc].
     + rewrite decide_True by set_solver. done.
     + destruct (decide (ech k = ech o)) as [Ek|Nk].
@@ -692,7 +695,9 @@ Proof.
   - destruct Hs as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & _).
     assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
     intros A. by apply (HK (ech o)).
-  - intros A. by apply (HK (ech o)).
+  - destruct Hs as (Ξa & Ξb & [? E1] & [? E2] & _).
+    assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
+    intros A. by apply (HK (ech o)).
   - destruct Hs as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & E1 & E2 & _).
     assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
     intros A. by apply (HK (ech o)).

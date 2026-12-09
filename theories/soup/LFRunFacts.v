@@ -39,7 +39,7 @@ Proof.
   { intros α e' Hs. destruct (act_step _ _ _ Hs) as (a' & Ha' & Hoff). rewrite Ha in Ha'. by simplify_eq. }
   destruct Hst as [C M i α e0 e0' Hi Hs [-> | ->]|C M i e0 c e0' Hi Hs
     |C M i j e0 v e0' Hi Hs Hj
-    |C M i j o' v e0 e0' f f' Hij Hi Hj He0 Hf|C M i j o' e0 e0' f f' Hij Hi Hj He0 Hf HC
+    |C M i j o' v e0 e0' f f' Hij Hi Hj He0 Hf|C M i j o' e0 e0' f f' Hij Hi Hj He0 Hf
     |C M i j o' b e0 e0' f f' Hij Hi Hj He0 Hf|C M i e0 o1 o2 e0' Hi Hs HC
     |C M i e0 σ e0' Hi Hs HC]; simpl in Ht, He |- *.
   - apply elem_of_singleton in Ht as ->. rewrite He in Hi. injection Hi as <-.
@@ -170,7 +170,7 @@ Lemma istep_sync_step q ev q' s es p :
 Proof.
   intros Hst Hp Hes.
   destruct Hst as [C M i α e e' Hi|C M i e c e' Hi|C M i j e v e' Hi Hs Hj
-    |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf HC
+    |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf
     |C M i j o b e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi|C M i e σ e' Hi]; simpl in Hp, Hes; try done.
   all: destruct (decide (s = i)) as [->|Hsi]; [injection Hp as <-; rewrite Hi in Hes; injection Hes as <-; eauto|].
   all: destruct (decide (s = j)) as [->|Hsj]; [injection Hp as <-; rewrite Hj in Hes; injection Hes as <-; eauto|done].

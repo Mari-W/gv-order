@@ -572,9 +572,9 @@
     {
      "id": "sem-proc",
      "title": "Process steps (P-Act rules)",
-     "formula": "\\begin{array}{l}\n\\sym{P-Act-Beta}{E(i) \\xrightarrow{\\ell} e',\\ \\ell \\in \\{\\beta, \\mathsf{force}\\}} \\\\ \\qquad \\Rightarrow\\ (C, \\sym{se.upd}{E[i \\mapsto e']}) \\\\[4pt]\n\\sym{P-Act-New}{E(i) \\xrightarrow{\\mathsf{new}\\,c} e',\\ \\sym{sem.fresh-global}{c \\notin C \\cup \\sym{se.echans}{\\mathsf{echans}(E)}}} \\\\ \\qquad \\Rightarrow\\ (C \\cup \\{c\\}, E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Spawn}{E(i) \\xrightarrow{\\mathsf{spawn}\\,v} e',\\ j \\notin \\mathsf{dom}\\,E} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j \\mapsto v\\,\\ast]) \\\\[4pt]\n\\sym{P-Act-Msg}{E(i) \\xrightarrow{o!v} e',\\ E(j) \\xrightarrow{\\overline{o}?v} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Close}{E(i) \\xrightarrow{o\\,\\mathsf{end}} e',\\ E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f',\\ i \\neq j,\\ \\sym{end.ech}{\\mathsf{chan}}\\,o \\in C} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\{\\sym{end.ech}{\\mathsf{chan}}\\,o\\}, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Choice}{E(i) \\xrightarrow{o\\lhd b} e',\\ E(j) \\xrightarrow{\\overline{o}\\rhd b} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Link}{E(i) \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} e',\\ \\sym{end.ech}{\\mathsf{chan}}\\,o_1 \\in C} \\\\ \\qquad \\Rightarrow\\ (C\\setminus\\{\\sym{end.ech}{\\mathsf{chan}}\\,o_1\\}, \\sym{link.csub}{\\mathsf{csub}\\,o_1\\,o_2} \\circ E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Session}{E(i) \\xrightarrow{\\sigma} e',\\ \\sym{se.subj}{\\mathsf{subj}\\,\\sigma} \\cap C = \\varnothing} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\sym{sem.sentc}{\\mathsf{sentc}\\,\\sigma}, E[i\\mapsto e'])\n\\end{array}",
-     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close of a restricted channel removes the channel from $C$, and a link removes the channel of $o_1$ and renames the other threads by [[syn-csub|$\\mathsf{csub}$]]. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
-     "why": "A message pairs a send and a receive on the two ends of one channel. Internal steps involve one thread. Only a close and a link change $C$, so these two rules ask the channel to be restricted. A message or a choice on an interface channel between two threads of the process cannot occur in a typed process, because the interface holds at most one end of a channel.",
+     "formula": "\\begin{array}{l}\n\\sym{P-Act-Beta}{E(i) \\xrightarrow{\\ell} e',\\ \\ell \\in \\{\\beta, \\mathsf{force}\\}} \\\\ \\qquad \\Rightarrow\\ (C, \\sym{se.upd}{E[i \\mapsto e']}) \\\\[4pt]\n\\sym{P-Act-New}{E(i) \\xrightarrow{\\mathsf{new}\\,c} e',\\ \\sym{sem.fresh-global}{c \\notin C \\cup \\sym{se.echans}{\\mathsf{echans}(E)}}} \\\\ \\qquad \\Rightarrow\\ (C \\cup \\{c\\}, E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Spawn}{E(i) \\xrightarrow{\\mathsf{spawn}\\,v} e',\\ j \\notin \\mathsf{dom}\\,E} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j \\mapsto v\\,\\ast]) \\\\[4pt]\n\\sym{P-Act-Msg}{E(i) \\xrightarrow{o!v} e',\\ E(j) \\xrightarrow{\\overline{o}?v} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Close}{E(i) \\xrightarrow{o\\,\\mathsf{end}} e',\\ E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\{\\sym{end.ech}{\\mathsf{chan}}\\,o\\}, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Choice}{E(i) \\xrightarrow{o\\lhd b} e',\\ E(j) \\xrightarrow{\\overline{o}\\rhd b} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Link}{E(i) \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} e',\\ \\sym{end.ech}{\\mathsf{chan}}\\,o_1 \\in C} \\\\ \\qquad \\Rightarrow\\ (C\\setminus\\{\\sym{end.ech}{\\mathsf{chan}}\\,o_1\\}, \\sym{link.csub}{\\mathsf{csub}\\,o_1\\,o_2} \\circ E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Session}{E(i) \\xrightarrow{\\sigma} e',\\ \\sym{se.subj}{\\mathsf{subj}\\,\\sigma} \\cap C = \\varnothing} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\sym{sem.sentc}{\\mathsf{sentc}\\,\\sigma}, E[i\\mapsto e'])\n\\end{array}",
+     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close removes the channel from $C$, and a link removes the channel of $o_1$ and renames the other threads by [[syn-csub|$\\mathsf{csub}$]]. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
+     "why": "A message pairs a send and a receive on the two ends of one channel. Internal steps involve one thread. A link is the action of one thread, so it asks the channel of $o_1$ to be restricted, and on an interface channel it is an offer of P-Act-Session. The rules of two threads ask nothing of $C$. A message, a close or a choice on an interface channel between two threads of the process cannot occur in a typed process, because the interface holds at most one end of a channel.",
      "source": [
       {
        "file": "lang/Process.v",
@@ -5804,7 +5804,7 @@
   "P-Act-Msg": {
    "title": "P-Act-Msg",
    "meaning": "$E(i) \\xrightarrow{o!v} e'$, $E(j) \\xrightarrow{\\overline{o}?v} f'$, $i \\neq j$ give $E[i \\mapsto e'][j \\mapsto f']$, with no condition on $C$.",
-   "why": "In a typed process both ends of a channel are held inside only when the channel is restricted, so a condition $\\mathsf{chan}\\,o \\in C$ would add nothing for typed processes.",
+   "why": "In a typed process both ends of a channel are held inside only when the channel is restricted, so a condition $\\mathsf{chan}\\,o \\in C$ would add nothing for typed processes. P-Act-Close and P-Act-Choice ask none either.",
    "breaks": "Nothing. It is a definition.",
    "example": "The client sends on $a$ and the server receives on $a'$.",
    "signature": "(C, E) \\xrightarrow{ev} (C', E') \\subseteq \\mathsf{Proc} \\times \\mathsf{Event} \\times \\mathsf{Proc}",
@@ -5849,7 +5849,7 @@
   },
   "P-Act-Close": {
    "title": "P-Act-Close",
-   "meaning": "If $E(i) \\xrightarrow{o\\,\\mathsf{end}} e'$, $E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f'$ and $\\mathsf{chan}\\,o \\in C$, then $C$ becomes $C \\setminus \\{\\mathsf{chan}\\,o\\}$.",
+   "meaning": "If $E(i) \\xrightarrow{o\\,\\mathsf{end}} e'$ and $E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f'$, then $C$ becomes $C \\setminus \\{\\mathsf{chan}\\,o\\}$.",
    "why": "After both closes no thread holds an end of $\\mathsf{chan}\\,o$, so the channel leaves $C$.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{close}\\,c^{+}$ and $\\mathsf{close}\\,c^{-}$ in two threads remove $c$.",
@@ -5869,7 +5869,7 @@
     },
     {
      "name": "o",
-     "meaning": "The end closed by $i$, with $\\mathsf{chan}\\,o \\in C$."
+     "meaning": "The end closed by $i$."
     },
     {
      "name": "e'",

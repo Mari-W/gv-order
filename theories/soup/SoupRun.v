@@ -30,7 +30,7 @@ Proof.
   destruct a as [[C Mq] K Wa]. intros (HWa & A & U & Hs) [Hst Hτ] lv Hlv. cbn [s_q s_W] in *.
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hc
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst.
   3: { destruct (step_new _ lv Hlv _ _ _ _ _ _ _ _ Hs i e c e' Hi Hs' HC) as (tn & A' & Htn & HWn & H).

@@ -99,7 +99,7 @@ Qed.
 
 Lemma compat_enabled' q t s e es a1 a2 :
   t ≠ s → q.2 !! t = Some e → q.2 !! s = Some es → act e = Some a1 → act es = Some a2 → compat a1 a2 →
-  (∀ o, a1 = AClose o → ech o ∈ q.1) → tenabled q t.
+  tenabled q t.
 Proof. destruct q as [C M]. apply compat_enabled. Qed.
 
 Section hok_facts.
@@ -225,7 +225,7 @@ Proof.
     rewrite <-(istep_cpost _ _ _ Hst). by apply cghost_sub. }
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; cbn [hstep] in Hn; unfold closedX in *; cbn [fst] in *.
   - by subst.
@@ -419,7 +419,7 @@ Proof.
   { exists en.1.1. rewrite (hghost_keep _ _ _ _ _ Hg H0 Hd). by destruct en as [[? ?] ?]. }
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o' v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o' e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o' v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o' e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o' b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; cbn [hstep] in Hn; simpl in Hh.
   - by subst.
@@ -660,7 +660,6 @@ Section run.
         * intros <-. rewrite He in Hes. injection Hes as <-. rewrite Ha in Ha2. injection Ha2 as <-.
           rewrite Ho in Ho2. injection Ho2 as Hx'. by apply (edual_ne o).
         * exact (redex_compat _ _ _ Hh Hc t e a1 o s es a2 He Ha Ho Hes Ha2 Ho2).
-        * intros o' ->. simpl in Ho. injection Ho as ->. exact (held_closed _ _ _ Hh Hc t o Hto).
       + pose proof (redex_rank _ _ _ Hh Hc (wk k) t e a1 o s en' es a2 o2
           (PX_hready T _ _ _ t o (xk_PX k) Hc Hto) He Ha Ho Ho' Hes Ha2 Ho2 Hne) as Hlt.
         destruct (IH (hpt (xk k) o2) ltac:(by rewrite <-Hx) s es a2 o2 Hes Ha2 Ho2 eq_refl) as (s' & Hch & Hen).
@@ -706,8 +705,7 @@ Section run.
       { intros <-. rewrite He in Hes. injection Hes as <-. rewrite Ha in Ha2. injection Ha2 as <-.
         rewrite Ho1 in Ho2. injection Ho2 as Hx. by apply (edual_ne o). }
       apply (compat_enabled' _ t s e es a1 a2); try done.
-      + exact (redex_compat _ _ _ Hh Hc t e a1 o s es a2 He Ha Ho1 Hes Ha2 Ho2).
-      + intros o' ->. simpl in Ho1. injection Ho1 as ->. exact (held_closed _ _ _ Hh Hc t o Hto).
+      exact (redex_compat _ _ _ Hh Hc t e a1 o s es a2 He Ha Ho1 Hes Ha2 Ho2).
     - right. exists k. exact (redex_rank _ _ _ Hh Hc (wk k) t e a1 o s en' es a2 o2
         (PX_hready T _ _ _ t o (xk_PX k) Hc Hto) He Ha Ho1 Ho' Hes Ha2 Ho2 Hne).
   Qed.
@@ -772,16 +770,10 @@ Section run.
       apply (compat_enabled' _ t s _ _ (amap (csub o1 o2) a1) (amap (csub o1 o2) a2) (not_eq_sym Hst2) He' Hes').
       - by rewrite act_emap, Ha.
       - by rewrite act_emap, Ha2.
-      - exact (compat_amap' _ _ _ _ Hc Ho (csub_edual o1 o2 o)).
-      - intros o'' Hc'. destruct a1; simpl in Hc', Ho; try discriminate. injection Ho as ->. injection Hc' as <-.
-        apply (held_closed _ _ _ (xk_hok (S k)) (xk_cl (S k)) t (csub o1 o2 o)).
-        apply (xk_held (S k) t _ (AClose (csub o1 o2 o)) (csub o1 o2 o) He'); [by rewrite act_emap, Ha|done]. }
+      - exact (compat_amap' _ _ _ _ Hc Ho (csub_edual o1 o2 o)). }
     all: apply (compat_enabled' _ t s e es a1 a2); [exact (not_eq_sym Hst2)
       |exact (istep_other_eq _ _ _ t e (proj1 Hst') Ht ltac:(intros ?????; discriminate) He)
-      |exact (istep_other_eq _ _ _ s es (proj1 Hst') Hs ltac:(intros ?????; discriminate) Hes)|done|done|done|].
-    all: intros o'' ->; simpl in Ho; injection Ho as ->;
-      apply (held_closed _ _ _ (xk_hok (S k)) (xk_cl (S k)) t o);
-      apply (xk_held (S k) t e (AClose o) o); [exact (istep_other_eq _ _ _ t e (proj1 Hst') Ht ltac:(intros ?????; discriminate) He)|done|done].
+      |exact (istep_other_eq _ _ _ s es (proj1 Hst') Hs ltac:(intros ?????; discriminate) Hes)|done|done|done].
   Qed.
   (** *** The measure *)
 

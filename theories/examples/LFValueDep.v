@@ -281,7 +281,7 @@ Lemma q_step s ev q' : istep (qof s) ev q' →
        tstep (tm s j) (LSess (SRecv (edual o) v)) f' ∧
        q' = (list_to_set (cl s), <[j := f']> (Mof (bump i s))))
   ∨ (∃ i j o, i ≤ 1 ∧ j ≤ 1 ∧ i ≠ j ∧ ev = EvSync i j (SClose o) ∧ lab s i = Some (LSess (SClose o)) ∧
-       lab s j = Some (LSess (SClose (edual o))) ∧ ech o ∈ (list_to_set (cl s) : gset chan) ∧
+       lab s j = Some (LSess (SClose (edual o))) ∧
        q' = (list_to_set (cl s) ∖ {[ech o]}, Mof (bump j (bump i s))))
   ∨ (∃ i σ e', i ≤ 1 ∧ ev = EvOffer i σ ∧ tstep (tm s i) (LSess σ) e' ∧
        subjs σ ## (list_to_set (cl s) : gset chan) ∧ q' = (list_to_set (cl s) ∖ sentc σ, <[i := e']> (Mof s))).
@@ -289,7 +289,7 @@ Proof.
   unfold qof. intros Hst.
   inversion Hst as [C0 M0 i α e e' Hi Hs' Hα|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst.
   - apply Mof_lookup in Hi as [Hi ->].
@@ -692,6 +692,14 @@ Definition okr (s : stt) (i : nat) (o : cend) : bool :=
   let '(pA, pB, b) := s in
   (i =? 0) && bool_decide (o = od) && (pA =? 1) && (pB <=? 2) && okr1 s false && okr1 s true.
 
+(** Two threads close the two ends of a channel only when it is restricted. *)
+Definition free_ok (s : stt) : bool :=
+  forallb (λ i, forallb (λ j, if i =? j then true else
+    match lab s i, lab s j with
+    | Some (LSess (SClose o)), Some (LSess (SClose o')) => negb (bool_decide (o' = edual o)) || bool_decide (ech o ∈ cl s)
+    | _, _ => true
+    end) idx) idx.
+
 Definition trans_ok (s : stt) : bool :=
   forallb (λ i,
     match lab s i with
@@ -709,7 +717,7 @@ Definition trans_ok (s : stt) : bool :=
         else okco s i o
     | Some (LSess (SRecv o _)) => if bool_decide (ech o ∈ cl s) then true else okr s i o
     | _ => true
-    end) idx.
+    end) idx && free_ok s.
 
 Lemma trans_at s i : trans_ok s = true → i ≤ 1 →
   match lab s i with
@@ -728,7 +736,16 @@ Lemma trans_at s i : trans_ok s = true → i ≤ 1 →
   | Some (LSess (SRecv o _)) => if bool_decide (ech o ∈ cl s) then true else okr s i o
   | _ => true
   end = true.
-Proof. intros H Hi. unfold trans_ok in H. rewrite forallb_forall in H. by apply H, idx_in. Qed.
+Proof. intros H Hi. unfold trans_ok in H. apply andb_true_iff in H as [H _]. rewrite forallb_forall in H. by apply H, idx_in. Qed.
+
+Lemma trans_free s i j o : trans_ok s = true → i ≤ 1 → j ≤ 1 → i ≠ j →
+  lab s i = Some (LSess (SClose o)) → lab s j = Some (LSess (SClose (edual o))) → ech o ∈ cl s.
+Proof.
+  intros H Hi Hj Hij Hl Hl'. unfold trans_ok in H. apply andb_true_iff in H as [_ H]. unfold free_ok in H.
+  rewrite forallb_forall in H. specialize (H i (idx_in i Hi)). rewrite forallb_forall in H.
+  specialize (H j (idx_in j Hj)). rewrite (proj2 (Nat.eqb_neq i j) Hij), Hl, Hl' in H.
+  apply orb_true_iff in H as [H|H]; [by rewrite bool_decide_true in H|by apply bool_decide_eq_true in H].
+Qed.
 
 Lemma lab_send_fends s i o v : lab s i = Some (LSess (SSend o v)) → fends v = ∅.
 Proof.
@@ -745,7 +762,7 @@ Section steps.
   Proof.
     intros Ht Hst Hτ.
     destruct (q_step s ev q' Hst) as [(i & Hi & -> & Hl & ->)|[(i & j & o & v & f' & Hi & Hj & Hij & -> & Hl & Hf & ->)
-      |[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & Ho & ->)|(i & σ & e' & Hi & -> & _)]]].
+      |[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & ->)|(i & σ & e' & Hi & -> & _)]]].
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H. unfold okb in H.
       apply andb_true_iff in H as [H Heq]. apply andb_true_iff in H as [H Hcl].
       apply andb_true_iff in H as [Hr Hm].
@@ -769,7 +786,7 @@ Section steps.
         rewrite (bump_comm i j) by done. by rewrite Mof_bump.
       + unfold vd_Ξ. rewrite (Ξl_eq _ _ Heq). exact (hnext_send _ _ _ _ _ _ _ (lab_send_fends _ _ _ _ Hl) ET).
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H.
-      rewrite bool_decide_true in H by (by apply elem_of_list_to_set in Ho).
+      rewrite bool_decide_true in H by exact (trans_free s i j o Ht Hi Hj Hij Hl Hl').
       rewrite forallb_forall in H. specialize (H j (idx_in j Hj)). simpl in H.
       rewrite (proj2 (Nat.eqb_neq i j) Hij), Hl', bool_decide_true in H by done.
       unfold okc in H. apply andb_true_iff in H as [H Heq]. apply andb_true_iff in H as [H Hcl].
@@ -1008,7 +1025,7 @@ Proof.
     apply existsb_exists in H as (j & Hj & H). apply list_elem_of_In, idx_le in Hj.
     apply andb_true_iff in H as [Hij H]. apply negb_true_iff, Nat.eqb_neq in Hij. apply bool_decide_eq_true in H.
     eexists _, _. split; [eapply p_act_close; [done|by apply Mof_tm|by apply Mof_tm
-      |apply (T_can s i _ Hi Hl)|apply (T_can s j _ Hj H)|by apply elem_of_list_to_set]|done].
+      |apply (T_can s i _ Hi Hl)|apply (T_can s j _ Hj H)]|done].
 Qed.
 
 Definition offd_b (s : stt) : bool :=

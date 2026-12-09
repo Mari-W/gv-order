@@ -84,9 +84,9 @@ Qed.
 
 Lemma compat_enabled C M t s e es a1 a2 :
   t ≠ s → M !! t = Some e → M !! s = Some es → act e = Some a1 → act es = Some a2 → compat a1 a2 →
-  (∀ o, a1 = AClose o → ech o ∈ C) → tenabled (C, M) t.
+  tenabled (C, M) t.
 Proof.
-  intros Hts He Hes Ha1 Ha2 Hc Hcl.
+  intros Hts He Hes Ha1 Ha2 Hc.
   destruct a1 as [| | | |o|o w|o|o1 o2|o b|o]; destruct a2 as [| | | |o'|o' w'|o'|o1' o2'|o' b'|o']; simpl in Hc;
     try done; subst.
   - (* t receives, s sends *)
@@ -105,7 +105,7 @@ Proof.
     simpl. set_solver.
   - destruct (act_offer e (AClose o) (LSess (SClose o)) Ha1 eq_refl) as [e' He'].
     destruct (act_offer es (AClose (edual o)) (LSess (SClose (edual o))) Ha2 eq_refl) as [es' Hs'].
-    eexists _, _. split; [split; [eapply (p_act_close C M t s o); [done|done|done|exact He'|exact Hs'|by apply Hcl]|done]|].
+    eexists _, _. split; [split; [eapply (p_act_close C M t s o); [done|done|done|exact He'|exact Hs']|done]|].
     simpl. set_solver.
   - destruct (act_offer e (ASel o b) (LSess (SSel o b)) Ha1 (conj eq_refl eq_refl)) as [e' He'].
     destruct (act_offer es (ABra (edual o)) (LSess (SBra (edual o) b)) Ha2 eq_refl) as [es' Hs'].

@@ -182,7 +182,7 @@ Inductive istep : config → event → config → Prop :=
       istep (C, M) (EvSync i j (SSend o v)) (C, <[j := f']> (<[i := e']> M))
   | p_act_close C M i j o e e' f f' :                  (* P-Act-Close *)
       i ≠ j → M !! i = Some e → M !! j = Some f →
-      tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose o‾)) f' → ech o ∈ C →
+      tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose o‾)) f' →
       istep (C, M) (EvSync i j (SClose o)) (C ∖ {[ech o]}, <[j := f']> (<[i := e']> M))
   | p_act_choice C M i j o b e e' f f' :               (* P-Act-Choice *)
       i ≠ j → M !! i = Some e → M !! j = Some f →
@@ -248,7 +248,7 @@ Inductive pspec : proc → plabel → proc → Prop :=
       tstep e (LSess (SSend o v)) e' → tstep f (LSess (SRecv o‾ v)) f' →
       pspec (C, E ⊎ {[+ e +]} ⊎ {[+ f +]}) PTau (C, E ⊎ {[+ e' +]} ⊎ {[+ f' +]})
   | ps_close C E o e e' f f' :
-      tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose o‾)) f' → ech o ∈ C →
+      tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose o‾)) f' →
       pspec (C, E ⊎ {[+ e +]} ⊎ {[+ f +]}) PTau (C ∖ {[ech o]}, E ⊎ {[+ e' +]} ⊎ {[+ f' +]})
   | ps_choice C E o b e e' f f' :
       tstep e (LSess (SSel o b)) e' → tstep f (LSess (SBra o‾ b)) f' →
@@ -262,7 +262,7 @@ Theorem istep_pspec q ev q' : istep q ev q' → pspec (erase q) (ev_plabel ev) (
 Proof.
   destruct 1 as [C M i α e e' Hi Hst Hα|C M i e c e' Hi Hst HC Hc
     |C M i j e v e' Hi Hst Hj
-    |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf HC
+    |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf
     |C M i j o b e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi Hst HC
     |C M i e σ e' Hi Hst HC]; unfold erase; simpl.
   - rewrite (soup_delete M i e Hi), (soup_update M i e e' Hi). by eapply ps_beta.
@@ -288,7 +288,7 @@ Proof.
   remember (C, soup M) as p0 eqn:Hp0.
   destruct H as [C0 E e σ e' Hst HC|C0 E α e e' Hst Hα|C0 E e c e' Hst HC HcE Hce
     |C0 E e v e' Hst
-    |C0 E o v e e' f f' He Hf|C0 E o e e' f f' He Hf HC
+    |C0 E o v e e' f f' He Hf|C0 E o e e' f f' He Hf
     |C0 E o b e e' f f' He Hf|C0 E e o1 o2 e' Hst HC];
     injection Hp0 as <- HE; symmetry in HE.
   - destruct (soup_extract M E e HE) as (i & Hi & HEi).

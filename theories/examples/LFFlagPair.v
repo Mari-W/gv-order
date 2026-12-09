@@ -278,7 +278,7 @@ Lemma q_step s ev q' : istep (qof s) ev q' →
   ∨ (∃ i j o, i ≤ 2 ∧ j ≤ 2 ∧ i ≠ j ∧ ev = EvSync i j (SSend o fl) ∧ lab s i = Some (LSess (SSend o fl)) ∧
        lab s j = Some (LSess (SRecv (edual o) fl)) ∧ q' = (list_to_set (cl s), Mof (bump j (bump i s))))
   ∨ (∃ i j o, i ≤ 2 ∧ j ≤ 2 ∧ i ≠ j ∧ ev = EvSync i j (SClose o) ∧ lab s i = Some (LSess (SClose o)) ∧
-       lab s j = Some (LSess (SClose (edual o))) ∧ ech o ∈ (list_to_set (cl s) : gset chan) ∧
+       lab s j = Some (LSess (SClose (edual o))) ∧
        q' = (list_to_set (cl s) ∖ {[ech o]}, Mof (bump j (bump i s))))
   ∨ (∃ i σ σ0, i ≤ 2 ∧ ev = EvOffer i σ ∧ lab s i = Some (LSess σ0) ∧ subjs σ = subjs σ0 ∧
        subjs σ ## (list_to_set (cl s) : gset chan)).
@@ -286,7 +286,7 @@ Proof.
   unfold qof. intros Hst.
   inversion Hst as [C0 M0 i α e e' Hi Hs' Hα|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst.
   - apply Mof_lookup in Hi as [Hi ->].
@@ -639,7 +639,7 @@ Section fp.
   Proof.
     intros Ht Hst.
     destruct (q_step s ev q' Hst) as [(i & Hi & -> & Hl & ->)|[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & ->)
-      |[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & Ho & ->)|(i & σ & σ0 & Hi & -> & Hl & Hσ & Hd)]]].
+      |[(i & j & o & Hi & Hj & Hij & -> & Hl & Hl' & ->)|(i & σ & σ0 & Hi & -> & Hl & Hσ & Hd)]]].
     - pose proof (trans_at s i Ht Hi) as H. rewrite Hl in H. unfold okb in H.
       apply andb_true_iff in H as [H Heq]. apply andb_true_iff in H as [H Hcl].
       apply andb_true_iff in H as [Hr Hm].
@@ -888,7 +888,7 @@ Proof.
     apply existsb_exists in H as (j & Hj & H). apply list_elem_of_In, idx_le in Hj.
     apply andb_true_iff in H as [Hij H]. apply negb_true_iff, Nat.eqb_neq in Hij. apply bool_decide_eq_true in H.
     eexists _, _. split; [eapply p_act_close; [done|by apply Mof_tm|by apply Mof_tm
-      |apply (T_can s i _ Hi Hl)|apply (T_can s j _ Hj H)|by apply elem_of_list_to_set]|done].
+      |apply (T_can s i _ Hi Hl)|apply (T_can s j _ Hj H)]|done].
 Qed.
 
 (** ** The last state *)

@@ -181,7 +181,7 @@ Proof.
   - destruct (exist_fresh (dom (M1 ∪ M2))) as [j' Hj'].
     eexists _, _. split; [eapply p_act_spawn; [eauto|eauto|by apply not_elem_of_dom]|done].
   - eexists _, _. split; [eapply p_act_msg; eauto|done].
-  - eexists _, _. split; [eapply p_act_close; [eauto|eauto|eauto|eauto|eauto|set_solver]|done].
+  - eexists _, _. split; [eapply p_act_close; eauto|done].
   - eexists _, _. split; [eapply p_act_choice; eauto|done].
   - eexists _, _. split; [eapply p_act_link; [eauto|eauto|set_solver]|done].
 Qed.
@@ -808,7 +808,7 @@ Proof.
     simpl. rewrite fmap_emap_id. split; [by rewrite !insert_union_l|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.
   - eexists (_, _). split; [eapply p_act_msg; [done|apply Hlk; [eassumption|set_solver]|apply Hlk; [eassumption|set_solver]|eassumption|eassumption]|].
     simpl. rewrite fmap_emap_id. split; [by rewrite !insert_union_l|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.
-  - eexists (_, _). split; [eapply p_act_close; [done|apply Hlk; [eassumption|set_solver]|apply Hlk; [eassumption|set_solver]|eassumption|eassumption|done]|].
+  - eexists (_, _). split; [eapply p_act_close; [done|apply Hlk; [eassumption|set_solver]|apply Hlk; [eassumption|set_solver]|eassumption|eassumption]|].
     simpl. rewrite fmap_emap_id. split; [f_equal; [set_solver|by rewrite !insert_union_l]|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.
   - eexists (_, _). split; [eapply p_act_choice; [done|apply Hlk; [eassumption|set_solver]|apply Hlk; [eassumption|set_solver]|eassumption|eassumption]|].
     simpl. rewrite fmap_emap_id. split; [by rewrite !insert_union_l|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.

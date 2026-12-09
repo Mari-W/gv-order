@@ -3020,7 +3020,7 @@ Proof.
   destruct q as [C M]. unfold erase at 1 2. simpl. intros Hq Hs.
   destruct Hs as [C0 M0 i α e e' Hi Hst Hα|C0 M0 i e c e' Hi Hst HC Hc
     |C0 M0 i j e v e' Hi Hst Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hst HC
     |C0 M0 i e σ e' Hi Hst HC]; simpl in Hq; injection Hq as <- HM.
   - destruct (soup_match1 M0 M i e HM Hi) as (i' & Hi' & Hu).
