@@ -13353,7 +13353,7 @@
    "title": "Head of an end $\\Theta(o) \\doteq H_x$",
    "meaning": "$\\Theta(o) \\doteq H_x$ states $\\Theta(o) = S_x$ for some $S$ with $\\mathsf{unfold}\\,S = H$.",
    "why": "Each step condition reads the first action of the subject end after unfolding, so the notation states it once.",
-   "example": "$\\Theta(o) \\doteq {!}(\\bar\\iota.\\,\\ast).\\mathsf{Close}_x$ for $\\Theta(o) = (\\mu \\alpha.\\,{!}\\ast.\\mathsf{Close})_x$.",
+   "example": "$\\Theta(o) \\doteq {!}(\\bar\\xi.\\,\\ast).\\mathsf{Close}_x$ for $\\Theta(o) = (\\mu \\alpha.\\,{!}\\ast.\\mathsf{Close})_x$.",
    "signature": "\\Theta(o) \\doteq H_x \\iff \\exists S.\\ \\Theta(o) = S_x \\land \\mathsf{unfold}\\,S = H",
    "args": [
     {
