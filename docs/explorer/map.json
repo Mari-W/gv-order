@@ -80,6 +80,10 @@
    "meaning": "Natural numbers."
   },
   {
+   "symbol": "b",
+   "meaning": "The side of a choice, an injection, a selection or a branch, $b \\in \\{1, 2\\}$."
+  },
+  {
    "symbol": "N",
    "meaning": "A natural number. In a lock-free example it is the bound of each end, so the two ends of each channel have at most $N$ tickets together."
   },
@@ -402,8 +406,8 @@
     {
      "id": "syn-points",
      "title": "Points",
-     "formula": "\\begin{array}{l}\nb ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\qquad x ::= b \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\rho, \\sym{lbl.field}{\\kappa} \\in \\mathbb{N} \\qquad \\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
-     "caption": "Points are written $x$, $y$ and $z$. A point is a base $b$ followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A point has a polarity, positive or negative, and an offset, the number of shifts $^{+}$ in its path. $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset by one, and $x\\cdot\\kappa$ starts a new point at offset $0$ and positive polarity under $x$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. Constants $\\rho$ and field labels $\\kappa$ are natural numbers. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
+     "formula": "\\begin{array}{l}\nx ::= \\sym{pt.const}{\\rho} \\mid \\sym{pt.var}{\\iota} \\mid \\sym{pt.shift}{x^{+}} \\mid \\sym{pt.field}{x\\cdot\\kappa} \\mid \\sym{pt.dual}{\\overline{x}} \\\\\n\\rho, \\sym{lbl.field}{\\kappa} \\in \\mathbb{N} \\qquad \\sym{pt.laws}{\\overline{\\overline{x}} = x \\quad \\overline{x}\\cdot\\kappa = x\\cdot\\kappa \\quad \\overline{x^{+}} = \\overline{x}^{+}}\n\\end{array}",
+     "caption": "Points are written $x$, $y$ and $z$. A point is a base followed by a path. The base is a constant $\\rho$ or a variable $\\iota$, and $\\mathsf{base}(x)$ is the base of $x$. A point has a polarity, positive or negative, and an offset, the number of shifts $^{+}$ in its path. $\\overline{x}$ flips the polarity, $x^{+}$ raises the offset by one, and $x\\cdot\\kappa$ starts a new point at offset $0$ and positive polarity under $x$, so $x$, $x^{+}$, $\\overline{x}$ and $x\\cdot\\kappa$ share their base. Constants $\\rho$ and field labels $\\kappa$ are natural numbers. The bases of an interface are constants, and $\\mathsf{new}$ creates fresh bases. The two ends of a channel are at a point and its dual.",
      "why": "Points order the waits of threads. Each end has a point, and a thread may wait at a point only below the dual points of the ends it still holds. A [[w-world|world]] orders points, and the [[t-side|side conditions]] of typing read that order. Fields give points of their own to payload ends and to the continuations of a choice, each related to the point of the carrier. A [[r-new|creation]] may also put a new channel at a field.",
      "source": [
       {
