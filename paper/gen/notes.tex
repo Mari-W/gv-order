@@ -6,34 +6,34 @@ Lower point of a closure & $\displaystyle l \preccurlyeq {\lenv} \iff l \preccur
 The first subterm runs while the rest is held & $\displaystyle {\cGamma} ; {\lenv}_1 \vdash^{F \triangleleft {\lenv}_2} {\color{cTm}e}_1 : \ldots$ \\
 The argument runs while the closure is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft ({\color{cTy}T} \tymultimap ^{h}_{l} {\color{cTy}U})^{\lfadd{a}}} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
 $h \prec F$ at a call & $\displaystyle h \prec F$ \\
-Body of a box & $\displaystyle {\cGamma}, C(\bar\iota) ; {\lenv}, f \vdash^{{\vartriangle}h} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
+Body of a box & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}, f \vdash^{{\vartriangle}h} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 $\bar\iota$ fresh & $\displaystyle \bar\iota \cap \mathsf{pvars}({\cGamma}, {\lenv}, F, {\color{cTy}U}) = \varnothing$ \\
 One instance & $\displaystyle {\color{cTm}e} : {\color{cTy}U}$ \\
-Opened constraint & $\displaystyle {\cGamma}, C(\bar\iota)$ \\
-The self & $\displaystyle f : \tyBox(\tyforall  \bar\iota\,\bar {\tvar}.\ C.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})$ \\
+Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
+The self & $\displaystyle f : \tyBox(\tyforall  \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_i, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_i : {\color{cTy}T}\lfadd{\ !\ \varepsilon_i}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
-The instance meets $C$ & $\displaystyle {\cGamma} \vdash C[\bar x]$ \\
+The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + c$ \\
 $h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 Lower bound $\bot$ & $\displaystyle \tyexists^{\bot}$ \\
 Dual pair & $\displaystyle {\color{cTy}S}_{y}^{\lfadd{m_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{y}}^{\lfadd{m_2,m_2,u_2}}$ \\
-The constraint $C$ & $\displaystyle C \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
+The constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 A field $x\cdot\kappa$ & $\displaystyle x\cdot\kappa \in \mathsf{Point}$ \\
-Position of a creation & $\displaystyle (y, \bar\iota, C) \in \{(\iota, \iota, C)\} \cup \{(x\cdot\kappa, \cdot, \varnothing)\}$ \\
+Position of a creation & $\displaystyle (y, \bar\iota, {\cPhi}) \in \{(\iota, \iota, {\cPhi})\} \cup \{(x\cdot\kappa, \cdot, \varnothing)\}$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
 An empty existential & $\displaystyle \tyexists^{\bot}\cdot.\ \varnothing.\ {\color{cTy}T} = {\color{cTy}T}$ \\
-$\mathsf{acyc}_{\bar\iota}(C),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, C)\lfadd{,\ \mathsf{rankable}_{{\cGamma}}(\bar\iota, C)}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}(C) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, C)\lfadd{ \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, C)} : \mathsf{Prop}$ \\
-Body after opening & $\displaystyle {\cGamma}, C(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
-Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, C)$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, C) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, C(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
-Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\,C.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
+$\mathsf{acyc}_{\bar\iota}({\cPhi}),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{,\ \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{ \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})} : \mathsf{Prop}$ \\
+Body after opening & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
+Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, {\cPhi}(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
+Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
 Lower bound of a pack & $\displaystyle l \preccurlyeq {\color{cTy}T}[\bar x]$ \\
-Well-formed existential & $\displaystyle {\cGamma}, C(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
+Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
@@ -129,11 +129,11 @@ $W' \vdash h \prec F$ & $\displaystyle W' \vdash h \prec F : \mathsf{Prop}$ \\
 The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in E^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
-$W' \vdash C[\bar x]$ & $\displaystyle W' \vdash C[\bar x] : \mathsf{Prop}$ \\
+$W' \vdash {\cPhi}[\bar x]$ & $\displaystyle W' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $\mathsf{fends}({\color{cTm}e}) = \varnothing$ & $\displaystyle \mathsf{fends}({\color{cTm}e}) = \varnothing : \mathsf{Prop}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ W \vdash C[\bar x] \land {\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
+A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ W \vdash {\cPhi}[\bar x] \land {\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
 $V$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in V^{W}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
 $V$ at ${\color{cTy}S}_x$ & $\displaystyle o \in V^{W}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
@@ -172,11 +172,11 @@ Cost table $\chi$ & $\displaystyle \chi \in \mathsf{CTable} \subseteq \mathbb{N}
 $1 \leq \chi_{\mathrm{take}}$ & $\displaystyle 1 \leq \chi_{\mathrm{take}} : \mathsf{Prop}$ \\
 Cost $\chi_{\mathrm{take}}$ & $\displaystyle \chi_{\mathrm{take}} \in \mathbb{N}$ \\
 ${\lenv}$ unlimited & $\displaystyle \mathsf{unlimited}\,{\lenv} \iff \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = \bot \lor \mathsf{unlimited}\,{\lenv}({\color{cTm}w})$ \\
-Ord-Fact & $\displaystyle C[\bar x] \in {\cGamma} \land (x \prec y) \in C[\bar x] \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
+Ord-Fact & $\displaystyle {\cPhi}[\bar x] \in {\cGamma} \land (x \prec y) \in {\cPhi}[\bar x] \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
 Ord-Trans & $\displaystyle {\cGamma} \vdash_W x \prec y \land {\cGamma} \vdash_W y \prec z \Rightarrow {\cGamma} \vdash_W x \prec z$ \\
 Ord-World & $\displaystyle x \prec_W y \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
 The rest ${\vartriangle}h$ of $F$ & $\displaystyle F = X \cup {\vartriangle}h$ \\
-Instantiated constraint $C[\bar x]$ & $\displaystyle C[\bar x] \in {\cGamma}$ \\
+Instantiated constraint ${\cPhi}[\bar x]$ & $\displaystyle {\cPhi}[\bar x] \in {\cGamma}$ \\
 ${\lenv} = {\lenv}_1, {\lenv}_2$ & $\displaystyle {\lenv} = {\lenv}_1, {\lenv}_2$ \\
 The only used entry & $\displaystyle {\lenv}, {\color{cTm}w} : {\color{cTy}T}$ \\
 ${\cGamma} \vdash_W x \prec y$ & $\displaystyle {\cGamma} \vdash_W x \prec y \subseteq {\mathsf{World}} \times {\mathsf{Ctx}} \times {\mathsf{Point}} \times {\mathsf{Point}}$ \\
@@ -208,11 +208,11 @@ Tickets, the reset value of the counter & $\displaystyle {\color{cTy}S}_x^{\lfad
 Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 Ranked worlds & $\displaystyle \varrho_\rho : \mathsf{tree}(\rho) \to {\mathsf{Ord}}$ \\
 $\mathsf{csub}$ & $\displaystyle \mathsf{csub} : \mathsf{End} \to {\mathsf{End}} \to {\mathsf{End}} \to {\mathsf{End}}$ \\
-$\mathsf{acyc}_{\bar\iota}(C)$ & $\displaystyle \mathsf{acyc}_{\bar\iota}(C) \iff \forall x \in \mathsf{tree}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{C})^{+}} x$ \\
-$\mathsf{gen\_new}\,{\cGamma}\,\bar\iota\,C$ & $\displaystyle \mathsf{gen\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
+$\mathsf{acyc}_{\bar\iota}({\cPhi})$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \iff \forall x \in \mathsf{tree}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{{\cPhi}})^{+}} x$ \\
+$\mathsf{gen\_new}\,{\cGamma}\,\bar\iota\,{\cPhi}$ & $\displaystyle \mathsf{gen\_new} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
 $\mathsf{new\_ok}$ & $\displaystyle \mathsf{new\_ok} : \mathsf{Ctx} \to {\mathsf{PVar}} \to \mathcal{P}(\mathsf{Point}^{2}) \to \mathsf{Prop}$ \\
-Rankable, $\mathsf{rankable}_{{\cGamma}}(\bar\iota, C)$ & $\displaystyle \begin{array}{l}\mathsf{rankable}_{{\cGamma}}(\bar\iota, C) \iff \mathsf{wf}(\prec^{\bar\iota}_{C}) \land \exists \mathcal{S} \subseteq \mathsf{tree}(\iota) \times \mathcal{P}^{+}_{\mathrm{fin}}(\mathsf{Point}_{{\cGamma}}). \\ \quad (\forall (u \prec y) \in C.\ u \in \mathsf{tree}(\iota),\ y \notin \mathsf{tree}(\iota) \Rightarrow \exists (u, Y) \in \mathcal{S}.\ \forall t \in Y.\ {\cGamma} \vdash_W t \prec y) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall s' \prec^{\iota}_{C} s.\ \exists (s', Y') \in \mathcal{S}.\ \forall t' \in Y'.\ \exists t \in Y.\ {\cGamma} \vdash_W t' \prec t) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall (z \prec s) \in C.\ z \notin \mathsf{tree}(\iota) \Rightarrow \exists t \in Y.\ {\cGamma} \vdash_W z \prec t)\end{array}$ \\
-Order on the new tree $\prec^{\iota}_{C}$ & $\displaystyle \prec^{\iota}_{C} \subseteq \mathsf{tree}(\iota)^{2}$ \\
+Rankable, $\mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \mathsf{wf}(\prec^{\bar\iota}_{{\cPhi}}) \land \exists \mathcal{S} \subseteq \mathsf{tree}(\iota) \times \mathcal{P}^{+}_{\mathrm{fin}}(\mathsf{Point}_{{\cGamma}}). \\ \quad (\forall (u \prec y) \in {\cPhi}.\ u \in \mathsf{tree}(\iota),\ y \notin \mathsf{tree}(\iota) \Rightarrow \exists (u, Y) \in \mathcal{S}.\ \forall t \in Y.\ {\cGamma} \vdash_W t \prec y) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall s' \prec^{\iota}_{{\cPhi}} s.\ \exists (s', Y') \in \mathcal{S}.\ \forall t' \in Y'.\ \exists t \in Y.\ {\cGamma} \vdash_W t' \prec t) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall (z \prec s) \in {\cPhi}.\ z \notin \mathsf{tree}(\iota) \Rightarrow \exists t \in Y.\ {\cGamma} \vdash_W z \prec t)\end{array}$ \\
+Order on the new tree $\prec^{\iota}_{{\cPhi}}$ & $\displaystyle \prec^{\iota}_{{\cPhi}} \subseteq \mathsf{tree}(\iota)^{2}$ \\
 $\mathsf{wf}$ of a relation & $\displaystyle \mathsf{wf} : (\mathsf{Point} \to {\mathsf{Point}} \to \mathsf{Prop}) \to \mathsf{Prop}$ \\
 $\gamma + c$ & $\displaystyle + : \mathsf{Ord} \to \mathbb{N} \to {\mathsf{Ord}}$ \\
 The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta$ \\
@@ -226,7 +226,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
-$\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ C.\ \ast\tymultimap ^{h} {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
+$\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast\tymultimap ^{h} {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_i$ & $\displaystyle \kw{select}_i : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_i)_{\overline{x\cdot\kappa_i}}$ \\
@@ -285,7 +285,7 @@ Value left of the hole & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Global freshness & $\displaystyle c \notin C \cup \mathsf{echans}(E)$ \\
 $\mathsf{sentc}$ & $\displaystyle \mathsf{sentc} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 $x \prec F$ at an action & $\displaystyle x \prec X \cup {\vartriangle}h \iff (\forall y \in X.\ {\cGamma} \vdash_W x \prec y) \land {\cGamma} \vdash_W x \preccurlyeq h$ \\
-${\cGamma} \vdash C[\bar x]$ & $\displaystyle {\cGamma} \vdash_W C[\bar x] \iff \forall (y \prec z) \in C[\bar x].\ {\cGamma} \vdash_W y \prec z$ \\
+${\cGamma} \vdash {\cPhi}[\bar x]$ & $\displaystyle {\cGamma} \vdash_W {\cPhi}[\bar x] \iff \forall (y \prec z) \in {\cPhi}[\bar x].\ {\cGamma} \vdash_W y \prec z$ \\
 $l \preccurlyeq H$ & $\displaystyle l \preccurlyeq X \iff \forall y \in X.\ {\cGamma} \vdash_W l \preccurlyeq y$ \\
 $\bot$ below and $\top$ above each bound & $\displaystyle \bot \prec h \qquad h \prec \top \qquad h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 $h \prec F$ & $\displaystyle h \prec X \iff \forall y \in X.\ {\cGamma} \vdash_W h \prec y \qquad h \prec X \cup {\vartriangle}h' \iff h \prec X \land {\cGamma} \vdash_W h \preccurlyeq h'$ \\
@@ -339,7 +339,7 @@ ${\color{cTm}\lambda}$-abstraction & $\displaystyle {\color{cTm}\lambda} {\color
 Derived let & $\displaystyle \kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Pair elimination & $\displaystyle \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Unit elimination & $\displaystyle \kw{let}\ \ast = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
-$\kw{new}$ & $\displaystyle \kw{new} : \tyexists^{\bot}\iota.\ C.\ ({\color{cTy}S}_{\iota} \tyotimes  \overline{{\color{cTy}S}}_{\overline{\iota}}) \mid {\color{cTy}S}_{x\cdot\kappa} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x\cdot\kappa}}$ \\
+$\kw{new}$ & $\displaystyle \kw{new} : \tyexists^{\bot}\iota.\ {\cPhi}.\ ({\color{cTy}S}_{\iota} \tyotimes  \overline{{\color{cTy}S}}_{\overline{\iota}}) \mid {\color{cTy}S}_{x\cdot\kappa} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x\cdot\kappa}}$ \\
 Constant application $k\,{\color{cTm}e}$ & $\displaystyle k\,{\color{cTm}e} \in \mathsf{Expr}$ \\
 Pair & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{cTm}e}_2\mathclose{{\color{cTm}\rangle}} \in \mathsf{Expr}$ \\
 Unit value $\ast$ & $\displaystyle \ast \in \mathsf{Val}$ \\
@@ -373,7 +373,7 @@ Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{c
 $\mathsf{pairs}({\cTheta}_B, C_0)$ in the relation & $\displaystyle \mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0) \land \mathsf{chans}\,{\senv} \cap C_0 = \varnothing \land \forall c \in C_0.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}h,\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
-${\cGamma}$, facts & $\displaystyle {\cGamma} ::= \cdot \mid {\cGamma}, C[\bar x]$ \\
+${\cGamma}$, facts & $\displaystyle {\cGamma} ::= \cdot \mid {\cGamma}, {\cPhi}[\bar x]$ \\
 The world $W$ & $\displaystyle W : \mathsf{World}$ \\
 Cost $\varepsilon$ & $\displaystyle \varepsilon = c \in \mathsf{Cost} = \mathbb{N} \cup \{\infty\}$ \\
 $\mathsf{def}(H - c)$, the fuel of what is held after a cost & $\displaystyle H - c$ \\
@@ -393,9 +393,9 @@ Session instance ${\color{cTy}U}[\bar s]$ & $\displaystyle {\color{cTy}U}[\bar s
 Allowed session instances $\mathsf{sinsts}\,\bar s$ & $\displaystyle \mathsf{sinsts} : \mathsf{STy}^{*} \to \mathsf{Prop}$ \\
 Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land {\color{cTy}T}_2 \leq {\color{cTy}T}_2'$ \\
 Fuel may fall & $\displaystyle a' \leq a$ \\
-An existential may weaken its constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash C'(\bar\iota)$ \\
-Bodies under the opened constraint & $\displaystyle {\cGamma}, C(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
-The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, C(\bar\iota) \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
+An existential may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\cPhi}'(\bar\iota)$ \\
+Bodies under the opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
+The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
 Session types up to subtyping & $\displaystyle {\color{cTy}S} \approx {\color{cTy}S}'\lfadd{\quad {\color{cTy}S} \lesssim {\color{cTy}S}'}$ \\
 Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
@@ -406,11 +406,11 @@ Arrow cost $c$ & $\displaystyle c \in \mathbb{N} \cup \{\infty\}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Upper point $h$ & $\displaystyle h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Bound $u$ & $\displaystyle u \in \mathbb{N} \cup \{\infty\}$ \\
-Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ C.\ \ast \tymultimap ^{h}\lfadd{[c]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
-Box constraint $C$ & $\displaystyle C \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
+Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[c]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
+Box constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
-Existential & $\displaystyle \tyexists^{l}\bar\iota.\ C.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
+Existential & $\displaystyle \tyexists^{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 $\mathsf{ap}$ & $\displaystyle \mathsf{ap} : \mathsf{Ty} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\})$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\

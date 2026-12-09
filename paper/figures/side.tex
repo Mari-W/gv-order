@@ -7,14 +7,14 @@
   \judghead{Contexts and futures}{\lenv \quad \cGamma \quad F}
   \[
     \lenv ::= \cdot \mid \lenv, \eo{} : \sty_x\lf{^{a,m,\bnd}} \mid \lenv, \vr{} : \ty \qquad
-    \cGamma ::= \cdot \mid \cGamma, C[\bar x] \qquad
+    \cGamma ::= \cdot \mid \cGamma, \cPhi[\bar x] \qquad
     F = X \cup \up{h} \quad (X \subseteq \Point \cup \{\bot, \top\},\ h \in \Point \cup \{\bot, \top\})
   \]
   \judghead{Facts}{\cGamma \vdash_W x \prec y}
   \begin{rules}
     \infer*[lab=Ord-World]{x \ordW y}{\cGamma \vdash_W x \prec y}
     \and
-    \infer*[lab=Ord-Fact]{C[\bar x] \in \cGamma \\ (x \prec y) \in C[\bar x]}{\cGamma \vdash_W x \prec y}
+    \infer*[lab=Ord-Fact]{\cPhi[\bar x] \in \cGamma \\ (x \prec y) \in \cPhi[\bar x]}{\cGamma \vdash_W x \prec y}
     \and
     \infer*[lab=Ord-Trans]{\cGamma \vdash_W x \prec y \\ \cGamma \vdash_W y \prec z}{\cGamma \vdash_W x \prec z}
   \end{rules}
@@ -26,7 +26,7 @@
     l \preccurlyeq X \iff \forall y \in X.\ \cGamma \vdash_W l \preccurlyeq y &
     x \prec H \iff x \prec \ap(H) \qquad l \preccurlyeq H \iff l \preccurlyeq \ap(H) \\[2pt]
     \cGamma \vdash_W x \preccurlyeq y \iff x = y \lor \cGamma \vdash_W x \prec y &
-    \cGamma \vdash_W C[\bar x] \iff \forall (y \prec z) \in C[\bar x].\ \cGamma \vdash_W y \prec z
+    \cGamma \vdash_W \cPhi[\bar x] \iff \forall (y \prec z) \in \cPhi[\bar x].\ \cGamma \vdash_W y \prec z
   \end{array}
   \]
   \figrule

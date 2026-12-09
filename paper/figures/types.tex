@@ -8,17 +8,17 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[c]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-           \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c]}\, \tyB) \mid \tyexists^{l}\bar\iota.\ C.\ \ty \\[2pt]
+           \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[c]}\, \tyB) \mid \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \\[2pt]
     \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\iota}{\ty} \mid \sSend{\bar\iota}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
            \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{} \mid \dual{\tvar{}} \\[2pt]
-    C & \subseteq & \{x \prec y \mid x, y \in \Point\}
+    \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\}
   \end{array}
   \]
   \judghead{Bounds, active points and payload instantiation}{\ap(\ty) \quad \payload{\ty}{x}}
   \[
   \begin{array}{@{}l@{\qquad\quad}l@{}}
     l, h, h' \in \Point \cup \{\bot, \top\} \qquad \bot \prec h \prec \top &
-    \ap(\sty_x) = \{\dual{x}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\tyexists^{l}\bar\iota.\,C.\,\ty) = \{l\} \\[2pt]
+    \ap(\sty_x) = \{\dual{x}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\tyexists^{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[2pt]
     \payload{\ty}{x} = \ty[\fld{x}{0}, \ldots, \fld{x}{(n{-}1)} / \iota_0, \ldots, \iota_{n-1}] &
     \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \\[2pt]
     & \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing

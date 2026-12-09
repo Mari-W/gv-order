@@ -6,16 +6,16 @@
   \judghead{Creation and boxes}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-New]
-      {(y, \bar\iota, C) \in \{(\iota, \iota, C)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
-       \acyc_{\bar\iota}(C) \\ \conserv_{\cGamma}(\bar\iota, C) \\
-       \lf{\rankable_{\cGamma}(\bar\iota, C)} \\\\
+      {(y, \bar\iota, \cPhi) \in \{(\iota, \iota, \cPhi)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
+       \acyc_{\bar\iota}(\cPhi) \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\
+       \lf{\rankable_{\cGamma}(\bar\iota, \cPhi)} \\\\
        \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists^{\bot}\bar\iota.\ C.\ \sty_{y}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists^{\bot}\bar\iota.\ \cPhi.\ \sty_{y}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
     \label{rule:E-New}
     \and
     \infer*[lab=E-Box]
-      {B = \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\,\tyB) \\ \unl\,\lenv \\\\
-       \tyj{\cGamma, C(\bar\iota)}{\lenv, \tmB{} : B}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
+      {B = \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\,\tyB) \\ \unl\,\lenv \\\\
+       \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv, \tmB{} : B}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{B}\eff{0}}
     \label{rule:E-Box}
   \end{rules}

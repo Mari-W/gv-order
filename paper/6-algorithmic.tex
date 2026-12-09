@@ -35,10 +35,10 @@ The algorithm takes a decision procedure for each of
 \small
 \begin{tabular}{@{}l@{\quad}p{0.4\linewidth}@{}}
   $\cGamma \vdash_W x \prec y$ & entailment of a fact \\
-  $\cGamma \vdash_W C[\bar x]$ & an instance, for E-Force, E-Pack and Sub-Ex \\
-  $\conserv_{\cGamma}(\bar\iota, C)$ & conservativity, for E-Open (\cref{def:creation}) \\
-  $\acyc_{\bar\iota}(C)$, $\conserv_{\cGamma}(\bar\iota, C)$, $\lf{\rankable_{\cGamma}(\bar\iota, C)}$ & creation, for \ruleref{E-New} \\
-  $C = C'$ & equality of constraints \\
+  $\cGamma \vdash_W \cPhi[\bar x]$ & an instance, for E-Force, E-Pack and Sub-Ex \\
+  $\conserv_{\cGamma}(\bar\iota, \cPhi)$ & conservativity, for E-Open (\cref{def:creation}) \\
+  $\acyc_{\bar\iota}(\cPhi)$, $\conserv_{\cGamma}(\bar\iota, \cPhi)$, $\lf{\rankable_{\cGamma}(\bar\iota, \cPhi)}$ & creation, for \ruleref{E-New} \\
+  $\cPhi = \cPhi'$ & equality of constraints \\
   $\sty \approx \sty'$, $\lf{\sty \ssub \sty'}$ & equivalence and subtyping of session types (\cref{app:ty-equiv,fig:typing-boxsub})
 \end{tabular}
 \end{center}

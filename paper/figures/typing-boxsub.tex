@@ -5,20 +5,20 @@
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Force]
-      {\cGamma \vdash C[\bar x] \\ h[\bar x] \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
+      {\cGamma \vdash \cPhi[\bar x] \\ h[\bar x] \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
       {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar s][\bar x]}\eff{\varepsilon_0 + 1 + c}}
     \label{rule:E-Force}
     \and
     \infer*[lab=E-Pack]
-      {\cGamma \vdash C[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, C(\bar\iota) \vdash l \preccurlyeq \ty \\\\
+      {\cGamma \vdash \cPhi[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ C.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}
     \and
     \infer*[lab=E-Open]
-      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ C.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, C) \\\\
-       \tyj{\cGamma, C(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
+      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+       \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
     \label{rule:E-Open}
   \end{rules}
@@ -68,13 +68,13 @@
     \and
     \infer*[lab=Sub-Box]
       {\tyB \equiv \tyB' \\ \lf{c \leq c'}}
-      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c']}\,\tyB')}
+      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[c']}\,\tyB')}
     \label{rule:Sub-Box}
     \and
     \infer*[lab=Sub-Ex]
-      {\cGamma, C(\bar\iota) \vdash C'(\bar\iota) \\ l' = l \lor \cGamma, C(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
-       \cGamma, C(\bar\iota) \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists^{l}\bar\iota.\ C.\ \ty \leq \tyexists^{l'}\bar\iota.\ C'.\ \ty'}
+      {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
+       \cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty'}
+      {\cGamma \vdash \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists^{l'}\bar\iota.\ \cPhi'.\ \ty'}
     \label{rule:Sub-Ex}
   \end{rules}
   \figrule
