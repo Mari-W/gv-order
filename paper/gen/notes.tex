@@ -133,7 +133,7 @@ $W' \vdash C[\bar x]$ & $\displaystyle W' \vdash C[\bar x] : \mathsf{Prop}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $\mathsf{fends}({\color{cTm}e}) = \varnothing$ & $\displaystyle \mathsf{fends}({\color{cTm}e}) = \varnothing : \mathsf{Prop}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{m}.\ W \vdash C[\bar x] \land {\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
+A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ W \vdash C[\bar x] \land {\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
 $V$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in V^{W}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
 $V$ at ${\color{cTy}S}_x$ & $\displaystyle o \in V^{W}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
@@ -408,7 +408,7 @@ Upper point $h$ & $\displaystyle h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Bound $u$ & $\displaystyle u \in \mathbb{N} \cup \{\infty\}$ \\
 Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ C.\ \ast \tymultimap ^{h}\lfadd{[c]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
 Box constraint $C$ & $\displaystyle C \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
-Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_k$ \\
+Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
 Existential & $\displaystyle \tyexists^{l}\bar\iota.\ C.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
