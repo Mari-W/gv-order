@@ -8,9 +8,9 @@
   \judghead{Typing terms}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-App]
-      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{(\ty \arr{h}{l}\lf{[c]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
        \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ h \prec F \\ \lf{\varepsilon_2 \leq a}}
-      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + c}}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + \varepsilon}}
     \label{rule:E-App}
     \and
     \infer*[lab=E-Case]
@@ -37,20 +37,20 @@
       {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Link}
   \end{rules}
-  \judghead{Lowering by a cost}{\lf{\ty - c}}
+  \judghead{Lowering by a cost}{\lf{\ty - \varepsilon}}
   \begin{rules}
-    \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - c = \ty}}
+    \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - \varepsilon = \ty}}
     \and
-    \infer*[lab=Lower-Fuel]{c \leq a}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{a - c,m,\bnd}}}
+    \infer*[lab=Lower-Fuel]{\varepsilon \leq a}{\lf{\sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{a - \varepsilon,m,\bnd}}}
     \and
-    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{\max(a - c, 0),m,\bnd}}}
+    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{\max(a - \varepsilon, 0),m,\bnd}}}
     \and
-    \infer*[lab=Lower-Arr]{c \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - c = (\ty \tymultimap \tyB)^{a - c}}}
+    \infer*[lab=Lower-Arr]{\varepsilon \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - \varepsilon = (\ty \tymultimap \tyB)^{a - \varepsilon}}}
   \end{rules}
   \[
-    \lf{(\ty_1 \tyotimes \ty_2) - c = (\ty_1 - c) \tyotimes (\ty_2 - c)} \quad
-    \lf{(\ty_1 \tyoplus \ty_2) - c = (\ty_1 - c) \tyoplus (\ty_2 - c)} \quad
-    \lf{(\tyexists^{l}\bar\iota.\,\cPhi.\,\ty) - c = \tyexists^{l}\bar\iota.\,\cPhi.\,(\ty - c)}
+    \lf{(\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon)} \quad
+    \lf{(\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon)} \quad
+    \lf{(\tyexists^{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists^{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon)}
   \]
   \figrule
   \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}

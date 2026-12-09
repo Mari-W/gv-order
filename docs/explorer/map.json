@@ -660,11 +660,11 @@
     {
      "id": "ty-grammar",
      "title": "Types",
-     "formula": "\\begin{array}{rl}\nT, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{(T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}}\\inmode{lf}{[\\sym{ty.arrow.cost}{c}]}\\, U)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x\\inmode{lf}{^{\\sym{ty.credit}{a},\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}} \\\\\n\\mid & \\sym{ty.box}{\\Box(\\forall \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{\\Phi}.\\ \\ast \\multimap^{h}\\inmode{lf}{[c]}\\, U)} \\mid \\sym{ty.ex}{\\exists^{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T}\n\\end{array}",
+     "formula": "\\begin{array}{rl}\nT, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{(T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}}\\inmode{lf}{[\\sym{ty.arrow.cost}{\\varepsilon}]}\\, U)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x\\inmode{lf}{^{\\sym{ty.credit}{a},\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}} \\\\\n\\mid & \\sym{ty.box}{\\Box(\\forall \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{\\Phi}.\\ \\ast \\multimap^{h}\\inmode{lf}{[\\varepsilon]}\\, U)} \\mid \\sym{ty.ex}{\\exists^{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T}\n\\end{array}",
      "variants": {
       "df": "\\begin{array}{rl} T, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}} U} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x} \\\\ \\mid & \\sym{ty.box}{\\Box(\\forall \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{\\Phi}.\\ \\ast \\multimap^{h} U)} \\mid \\sym{ty.ex}{\\exists^{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T} \\end{array}"
      },
-     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $h$ and a lower point $l$, both defined in [[ty-heads]]. $h$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $h$ has $h = \\bot$, and without $l$ has $l = \\top$. A box quantifies over points and session types under a constraint $\\Phi$, a set of facts $x \\prec y$. A box is forced with $\\ast$, and $\\mathsf{force}$ returns $U$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $c$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Fuel $a$ appears on ends and on closures, the two kinds of value that hold ends themselves. The fuel of an end is a lower bound on its counter. The fuel of a closure is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
+     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $h$ and a lower point $l$, both defined in [[ty-heads]]. $h$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $h$ has $h = \\bot$, and without $l$ has $l = \\top$. A box quantifies over points and session types under a constraint $\\Phi$, a set of facts $x \\prec y$. A box is forced with $\\ast$, and $\\mathsf{force}$ returns $U$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $\\varepsilon$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Fuel $a$ appears on ends and on closures, the two kinds of value that hold ends themselves. The fuel of an end is a lower bound on its counter. The fuel of a closure is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
      "why": "A type says what a value is and, for an end, at which point it waits. The [[t-judgment|typing judgment]] assigns these types, and the [[v-rel|value relation]] gives each type its meaning. \\inmode{lf}{Fuel bounds how long the owner of an end may postpone it.}",
      "source": [
       {
@@ -856,8 +856,8 @@
     {
      "id": "ty-ann",
      "title": "Annotations and tickets",
-     "formula": "\\begin{array}{c}\\sym{ann.infty}{a, c, m, u \\in \\mathbb{N} \\cup \\{\\infty\\} \\qquad \\infty - c = \\infty}\\\\[3ex]\\begin{array}{l}\n\\sym{ty.tickets}{S_x^{a,m,\\sym{ty.bound}{u}} \\qquad a \\leq m} \\\\\n\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}\n\\end{array}\\\\[3ex]\\sym{ann.tydf}{\\mathsf{ty\\_df}:\\quad a = c = m = u = \\infty}\\end{array}",
-     "caption": "Fuel $a$, costs $c$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the deadlock-free instance of the judgment with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The fuel is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. [[t-lf-counters]] defines the counters.",
+     "formula": "\\begin{array}{c}\\sym{ann.infty}{a, \\varepsilon, m, u \\in \\mathbb{N} \\cup \\{\\infty\\} \\qquad \\infty - \\varepsilon = \\infty}\\\\[3ex]\\begin{array}{l}\n\\sym{ty.tickets}{S_x^{a,m,\\sym{ty.bound}{u}} \\qquad a \\leq m} \\\\\n\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}\n\\end{array}\\\\[3ex]\\sym{ann.tydf}{\\mathsf{ty\\_df}:\\quad a = \\varepsilon = m = u = \\infty}\\end{array}",
+     "caption": "Fuel $a$, costs $\\varepsilon$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the deadlock-free instance of the judgment with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The fuel is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. [[t-lf-counters]] defines the counters.",
      "why": "These are the numbers lock-free typing adds to types and judgments. At $\\infty$ each premise about annotations holds.",
      "modes": [
       "lf"
@@ -1129,7 +1129,7 @@
     {
      "id": "t-judgment",
      "title": "The typing judgment",
-     "formula": "\\begin{array}{l}\\sym{tj.Gamma}{\\Gamma} ; \\sym{tj.Delta}{\\Delta} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{tj.F}{F}}_{\\sym{tj.W}{W}} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{tj.held}{F \\triangleleft H = F \\cup \\sym{ty.heads}{\\mathsf{ap}}(H)}\\inmode{lf}{\\ \\land\\ \\sym{tj.hage}{\\mathsf{def}(H - c)}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{tj.eff}{\\varepsilon = c \\in \\mathbb{N} \\cup \\{\\infty\\}} \\qquad \\sym{tj.seq}{\\varepsilon_1 + \\varepsilon_2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{tj.zero}{0} \\qquad \\sym{tj.one}{1} \\qquad \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)} \\qquad \\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{tj.Gamma}{\\Gamma} ; \\sym{tj.Delta}{\\Delta} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{tj.F}{F}}_{\\sym{tj.W}{W}} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{tj.held}{F \\triangleleft H = F \\cup \\sym{ty.heads}{\\mathsf{ap}}(H)}\\inmode{lf}{\\ \\land\\ \\sym{tj.hage}{\\mathsf{def}(H - \\varepsilon)}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{tj.eff}{\\varepsilon \\in \\mathbb{N} \\cup \\{\\infty\\}} \\qquad \\sym{tj.seq}{\\varepsilon_1 + \\varepsilon_2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{tj.zero}{0} \\qquad \\sym{tj.one}{1} \\qquad \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)} \\qquad \\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}",
      "caption": "$\\Gamma$ holds facts, $\\Delta$ the ends and variables, and $F$ is the future, each defined in [[t-contexts]]. The type $T$ is one of [[ty-grammar]]. A thread that runs $e$ while it holds the values $H$ waits under $F \\triangleleft H$, which adds the [[ty-heads|active points]] of $H$ to the future. An entry of $H$ at the lower point $\\bot$ adds $\\bot$, below which no point lies, so the thread cannot act while it holds the entry. The rules leave the world $W$ implicit, because it stays fixed for a whole derivation. \\inmode{lf}{In the lock-free instance $\\varepsilon$ is the cost of $e$, an upper bound on the number of its session actions and forces. The fuel of what is held drops by it, as [[t-agecap]] defines.}",
      "why": "Several rules run one subterm while the thread holds the values of others. The notation $F \\triangleleft H$ states once what these rules need, the future of the running subterm extended by the active points of the held values. The future replaces a global order on actions. A term is typed against the points its own context will act at, so one derivation serves each context that acts above these points.",
      "example": "A thread holds $d : \\mathsf{Close}_{y}$ while it closes $c : \\mathsf{Close}_{x}$, as in $\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c\\ \\mathsf{in}\\ \\mathsf{close}\\,d$. E-LetU types $\\mathsf{close}\\,c$ under the future $F \\triangleleft \\{d : \\mathsf{Close}_y\\} = F \\cup \\{\\overline{y}\\}$, so the close needs $x \\prec \\overline{y}$. The thread with $\\overline{d}$ acts at $\\overline{y}$, and the fact says that it does so after the thread with $c$ has acted at $x$.",
@@ -1278,18 +1278,18 @@
         "labelKey": "lfi.credit"
        },
        {
-        "formula": "\\sym{tj.eff}{e : T\\ !\\ c}",
-        "text": "the term performs at most $c$ actions before it returns",
+        "formula": "\\sym{tj.eff}{e : T\\ !\\ \\varepsilon}",
+        "text": "the term performs at most $\\varepsilon$ actions before it returns",
         "label": "cost",
         "labelKey": "lfi.cost"
        },
        {
-        "formula": "\\sym{age.ctx}{\\Delta - c}",
-        "text": "what is held while $e$ runs loses $c$, and its fuel must be at least $c$"
+        "formula": "\\sym{age.ctx}{\\Delta - \\varepsilon}",
+        "text": "what is held while $e$ runs loses $\\varepsilon$, and its fuel must be at least $\\varepsilon$"
        },
        {
-        "formula": "\\sym{age.skip}{\\mathsf{Skip}_x\\inmode{lf}{^{a}} - c}",
-        "text": "an end with $S \\doteq \\mathsf{Skip}$ loses fuel without the premise $c \\leq a$"
+        "formula": "\\sym{age.skip}{\\mathsf{Skip}_x\\inmode{lf}{^{a}} - \\varepsilon}",
+        "text": "an end with $S \\doteq \\mathsf{Skip}$ loses fuel without the premise $\\varepsilon \\leq a$"
        },
        {
         "formula": "\\sym{ty.tickets}{S_x\\inmode{lf}{^{a,m,u}},\\ a \\leq m}",
@@ -1323,7 +1323,7 @@
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $\\mathsf{ct}(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $\\mathsf{ct}(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The fuel $a$ is a static lower bound on $\\mathsf{ct}(o)$, and a cost $c$ lowers it to $a - c$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $\\mathsf{ct}(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $\\mathsf{ct}(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The fuel $a$ is a static lower bound on $\\mathsf{ct}(o)$, and a cost $\\varepsilon$ lowers it to $a - \\varepsilon$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its fuel to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -1475,9 +1475,9 @@
     {
      "id": "t-agecap",
      "title": "Fuel after a cost",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - c = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - c = S_x^{a - c,m,u}}\\;\\textsf{Lower-Fuel} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.skip}{S \\doteq \\mathsf{Skip}}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0),m,u}}}\\;\\textsf{Lower-Skip} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{c \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - c = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - c}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - c = (T_1 - c) \\otimes (T_2 - c) \\qquad (T_1 \\oplus T_2) - c = (T_1 - c) \\oplus (T_2 - c) \\qquad (\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T) - c = \\exists^{l}\\bar\\iota.\\,\\Phi.\\,(T - c)}\\end{array}\\end{array}",
-     "caption": "$T - c$ lowers the fuel of [[ty-ann]] on the ends and closures in $T$ by the cost $c$. It requires $c \\leq a$ for ends with $S \\not\\doteq \\mathsf{Skip}$ and for closures, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Skip applies to an end type held by a variable and to an entry $o : S_x^{a,m,u}$ of $\\Delta$ for an end the term names directly. A closure at fuel $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own fuel minus $a$. The [[t-judgment|judgment]] lowers the fuel of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
-     "why": "An action of the thread postpones the ends the thread holds by one step. $T - c$ records this on the types of held values, and capture records it for the ends a closure takes along. No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so its fuel may fall to $0$ without a check, and a loop that holds such an end types at finite tickets ([[t-lf-counters]]).",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - \\varepsilon = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x^{a - \\varepsilon,m,u}}\\;\\textsf{Lower-Fuel} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.skip}{S \\doteq \\mathsf{Skip}}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x\\inmode{lf}{^{\\max(a - \\varepsilon, 0),m,u}}}\\;\\textsf{Lower-Skip} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - \\varepsilon}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - \\varepsilon = (T_1 - \\varepsilon) \\otimes (T_2 - \\varepsilon) \\qquad (T_1 \\oplus T_2) - \\varepsilon = (T_1 - \\varepsilon) \\oplus (T_2 - \\varepsilon) \\qquad (\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T) - \\varepsilon = \\exists^{l}\\bar\\iota.\\,\\Phi.\\,(T - \\varepsilon)}\\end{array}\\end{array}",
+     "caption": "$T - \\varepsilon$ lowers the fuel of [[ty-ann]] on the ends and closures in $T$ by the cost $\\varepsilon$. It requires $\\varepsilon \\leq a$ for ends with $S \\not\\doteq \\mathsf{Skip}$ and for closures, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Skip applies to an end type held by a variable and to an entry $o : S_x^{a,m,u}$ of $\\Delta$ for an end the term names directly. A closure at fuel $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own fuel minus $a$. The [[t-judgment|judgment]] lowers the fuel of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
+     "why": "An action of the thread postpones the ends the thread holds by one step. $T - \\varepsilon$ records this on the types of held values, and capture records it for the ends a closure takes along. No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so its fuel may fall to $0$ without a check, and a loop that holds such an end types at finite tickets ([[t-lf-counters]]).",
      "modes": [
       "lf"
      ],
@@ -1505,8 +1505,8 @@
      "deviations": [
       {
        "kind": "renamed",
-       "part": "T - c, Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr",
-       "reason": "The Rocq calls $T - c$ aging (`tage`, `lage`, `thage`). The map says that the fuel drops by the cost and names the rules Lower-Free, Lower-Fuel, Lower-Skip and Lower-Arr.",
+       "part": "T - \\varepsilon, Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr",
+       "reason": "The Rocq calls $T - \\varepsilon$ aging (`tage`, `lage`, `thage`). The map says that the fuel drops by the cost and names the rules Lower-Free, Lower-Fuel, Lower-Skip and Lower-Arr.",
        "names": [
         "tage",
         "lage",
@@ -1556,7 +1556,7 @@
     {
      "id": "r-fun",
      "title": "Functions",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\sym{E-Abs.body}{\\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,e : (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Abs}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}} \\\\ \\sym{E-App.fut2}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U)\\inmode{lf}{^{a}}} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\quad \\sym{E-App.ub}{h \\prec F}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_2 \\leq a}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_1\\,e_2 : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2 \\sym{tj.seq}{+} c}}\\;\\textsf{E-App}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\sym{E-Abs.body}{\\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,e : (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Abs}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-App.fut1}{\\Gamma ; \\Delta_1 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\Delta_2} e_1 : (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}} \\\\ \\sym{E-App.fut2}{\\Gamma ; \\Delta_2\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U)\\inmode{lf}{^{a}}} e_2 : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}}\\quad \\sym{E-App.ub}{h \\prec F}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_2 \\leq a}\\end{array}}{\\Gamma ; \\Delta_1, \\Delta_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e_1\\,e_2 : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2 \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{E-App}\\end{array}",
      "caption": "E-Abs types the body of a [[syn-terms|$\\lambda$]] under the future ${\\vartriangle}h$ of [[ty-heads]], the points above the upper point $h$. Under ${\\vartriangle}\\bot$ no action types, and ${\\vartriangle}\\top$ is the empty future. E-Abs also asks $l$ at or below the active points of the captured entries, by $\\preccurlyeq$ of [[t-side]] and $\\mathsf{ap}$ of [[ty-heads]]. The lower point $l = \\bot$ always meets this premise. In E-App the thread holds $\\Delta_2$ while $e_1$ runs and the closure while $e_2$ runs, with the future $F \\triangleleft H$ of [[t-judgment]] and the split of $\\Delta$ of [[t-contexts]]. The call asks $h \\prec F$. The upper point $h = \\bot$ always meets it, and $h = \\top$ meets it only under the empty future. \\inmode{lf}{The closure records the cost of its body. While $e_2$ runs the thread holds the closure, and its fuel drops by the cost of $e_2$ as in [[t-agecap]]. So E-App needs fuel $a \\geq \\varepsilon_2$. Its [[t-lf-counters|fuel]] $a$ lowers the fuel of the captured entries.} The [[v-rel|value relation]] at an arrow is the semantic counterpart.",
      "why": "A closure delays its body until a call. Its type records the bounds the body needs, and the call site checks them against its own future. E-Abs types the body once, for each future above $h$, and no call site types it again.",
      "source": [
@@ -1672,7 +1672,7 @@
       "s"
      ],
      "title": "Boxes",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : \\sym{E-Box.inst}{U}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Force.ub}{h[\\bar x] \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{E-Force}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{B = \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : B} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : \\sym{E-Box.inst}{U}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : B\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Force.ub}{h[\\bar x] \\prec F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast\\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{E-Force}\\end{array}",
      "caption": "E-Box types the body of a [[syn-terms|box]] once, at the session variables $\\bar\\alpha$ of the box. Its premise has fresh point variables $\\bar\\iota$, the hypothesis $\\Phi(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}h$ of the points above the upper point $h$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of the box type $B$. The context is unlimited, because a box may be copied. E-Force picks points $\\bar x$ and session types $\\bar s$ and asks $\\Phi[\\bar x]$ and $h[\\bar x] \\prec F$ by [[t-side]]. Its result is the instantiated result type, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. The [[v-rel|value relation]] at a box asks the same of each instance. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the fuel of what the thread holds across it by one.}",
      "why": "Boxes give recursion and polymorphism over points and session types. Each force chooses an instance, so a loop can order the points of its rounds by one constraint that mentions the round through $\\bar\\iota$.",
      "source": [
@@ -1886,7 +1886,7 @@
     {
      "id": "r-threads",
      "title": "Spawn",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c]}\\, \\ast)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.spawn}{\\mathsf{spawn}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Spawn}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, \\ast)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.spawn}{\\mathsf{spawn}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Spawn}\\end{array}",
      "caption": "E-Spawn spawns a [[r-fun|closure]] value with the ends it captured, at the [[t-consts|type of the constant]]. A written abstraction $\\mathsf{spawn}\\,(\\lambda w.\\,e)$ types by E-Abs at upper point $\\top$ and lower point $\\bot$, so the child body runs under the empty future. \\inmode{lf}{A spawn is no action, so the rule asks nothing of the [[t-lf-counters|fuel]] $a$, and E-Abs at $a = 0$ followed by E-Spawn passes each captured end at its fuel.}",
      "why": "A spawned thread has no code after it, so the child body is typed at the empty future. The parent keeps the ends the closure did not capture, which the [[e-obl|step condition of a spawn]] checks against the value.",
      "source": [
@@ -1977,7 +1977,7 @@
     {
      "id": "t-subs",
      "title": "Subtyping and structural rules",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\mathrel{\\sym{sty.seqv}{\\approx}} S'\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} S'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{\\sym{sub.tsub}{S_x\\inmode{lf}{^{a,m,u}} \\leq {S'}_x\\inmode{lf}{^{a',m,u}}}}\\;\\textsf{Sub-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{c \\leq c'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}} \\\\ \\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{(T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{^{a}} \\leq (T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c']}\\,U')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{c \\leq c'}}\\quad \\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[c]}\\,U) \\leq \\Box(\\ldots\\inmode{lf}{[c']}\\,U')}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists^{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\mathrel{\\sym{sty.seqv}{\\approx}} S'\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} S'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{\\sym{sub.tsub}{S_x\\inmode{lf}{^{a,m,u}} \\leq {S'}_x\\inmode{lf}{^{a',m,u}}}}\\;\\textsf{Sub-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}} \\\\ \\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{(T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{a}} \\leq (T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon']}\\,U')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U) \\leq \\Box(\\ldots\\inmode{lf}{[\\varepsilon']}\\,U')}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists^{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}",
      "variants": {
       "df": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\sym{sty.seqv}{\\approx} S'}\\end{array}}{\\sym{sub.tsub}{S_x \\leq {S'}_x}}\\;\\textsf{Sub-Sess} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists^{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U \\leq T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U'}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h} U) \\leq \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h} U')}\\;\\textsf{Sub-Box}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}"
      },
@@ -2063,7 +2063,7 @@
     {
      "id": "p-typing",
      "title": "Process typing",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} e : T\\inmode{lf}{\\ !\\ c}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{e\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} e : T\\inmode{lf}{\\ !\\ \\varepsilon}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{e\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
      "caption": "P-Term types one thread $e$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. $\\Sigma_C$ holds no two dual ends because the left premise types $\\Sigma_1 \\cup \\Sigma_C$, so the rule does not ask for this condition. It asks the [[w-ext|join]] of their two [[w-world|worlds]] consistent\\inmode{lf}{ and ranked}, the condition $\\mathsf{ok}$ of [[w-wf]], and the composite has that join as its world. The check reads the joined order, never two worlds at a time, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is the lock-free instance of process typing. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has fuel $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor n'/2 \\rfloor$ tickets and the bound $n'$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has fuel, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
      "why": "P-Term types single threads and P-Connect composes them into processes. The type of a component is its interface and its world, and P-Connect reads only the two worlds of its premises, so the rule is compositional. Typing holds up to renaming of constants, so two components that order one private constant oppositely compose after one of them is renamed.",
      "source": [
@@ -2176,7 +2176,7 @@
        },
        {
         "formula": "\\sym{rel.atcost}{e'\\ \\mathsf{at}\\ \\Theta'}",
-        "text": "$e'$ is safe holding $\\Theta'$, at the same index after a free step and at each $\\gamma$ with $\\gamma + c \\leq \\beta$ after a step of cost $c$"
+        "text": "$e'$ is safe holding $\\Theta'$, at the same index after a free step and at each $\\gamma$ with $\\gamma + n \\leq \\beta$ after a step of cost $n$"
        },
        {
         "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}[\\chi_L]^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\ !\\ \\varepsilon \\rrbracket^{F}}",
@@ -2201,8 +2201,8 @@
     {
      "id": "sr-ord",
      "title": "Ordinal indices",
-     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{g \\in I} \\beta_g} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + c = \\gamma \\underbrace{+ 1 \\cdots + 1}_{c}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta}}\n\\end{array}",
-     "caption": "The ordinals $\\beta$ and $\\gamma$ that index the relation are Brouwer trees, whose limits are suprema of families $\\beta_g$ with $g$ in an index type $I$. Their order is well-founded, so the relation is defined by well-founded recursion on the index. A step of cost $c$ from [[ct-costs]] moves from $\\beta$ to each index $\\gamma$ with $\\gamma + c \\leq \\beta$. \\inmode{lf}{By the existential property, a family $P$ with a witness $x$ at each index has one witness that serves each index. The property needs excluded middle and functional choice, and only the lock-free results use it.}",
+     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{g \\in I} \\beta_g} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + n = \\gamma \\underbrace{+ 1 \\cdots + 1}_{n}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta}}\n\\end{array}",
+     "caption": "The ordinals $\\beta$ and $\\gamma$ that index the relation are Brouwer trees, whose limits are suprema of families $\\beta_g$ with $g$ in an index type $I$. Their order is well-founded, so the relation is defined by well-founded recursion on the index. A step of cost $n$ from [[ct-costs]] moves from $\\beta$ to each index $\\gamma$ with $\\gamma + n \\leq \\beta$. \\inmode{lf}{By the existential property, a family $P$ with a witness $x$ at each index has one witness that serves each index. The property needs excluded middle and functional choice, and only the lock-free results use it.}",
      "why": "The deadlock-free proofs read the ordinals as natural numbers, where a step of cost one at $\\beta + 1$ reads its successor at $\\beta$. \\inmode{lf}{The lock-free judgment chooses the witnesses of the lock-free process relation at each index. With finite step indices no single choice serves each index.}",
      "source": [
       {
@@ -2258,7 +2258,7 @@
     {
      "id": "v-rel",
      "title": "The value relation",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{W' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ c} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Box.inst}{\\bar x,\\ W' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ c} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[c]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{W \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{W' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Box.inst}{\\bar x,\\ W' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{W \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
      "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ maps exactly the ends the [[syn-values|value]] owns, $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$ of [[syn-fends]]. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each instance [[r-boxes|E-Force]] may pick and at each level a force below. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
      "why": "The clauses for closures and boxes quantify over larger worlds and lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
      "source": [
@@ -2363,8 +2363,8 @@
     {
      "id": "e-rel",
      "title": "The term relation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & c = 0 \\\\ \\forall \\gamma.\\ \\gamma + c \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & c > 0 \\end{cases} \\qquad c = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
-     "caption": "A term in $\\mathcal{E}$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible, and each of its steps meets its [[e-obl|step condition]]. These clauses hold at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $c > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + c \\leq \\beta$, which at a limit index is each smaller index. After a free step it is read at $\\beta$ itself. At a fixed index the rule is read inductively, so $\\mathcal{E}_\\beta$ is the least relation closed under the rule, which matters only for the free steps.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. The lowering $\\Theta - 1$ applies the lowering $S_x^{a,m,u} - 1$ of [[t-agecap]] to each end of $\\Theta$. It is therefore defined only when each end with $S \\not\\doteq \\mathsf{Skip}$ has at least one unit of fuel, and $\\varepsilon - 1$ is defined only when $1 \\leq \\varepsilon$. A rule of [[e-obl]] that writes them asks that they are defined, as the typing rules do.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & n = 0 \\\\ \\forall \\gamma.\\ \\gamma + n \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & n > 0 \\end{cases} \\qquad n = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
+     "caption": "A term in $\\mathcal{E}$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible, and each of its steps meets its [[e-obl|step condition]]. These clauses hold at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $n > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + n \\leq \\beta$, which at a limit index is each smaller index. After a free step it is read at $\\beta$ itself. At a fixed index the rule is read inductively, so $\\mathcal{E}_\\beta$ is the least relation closed under the rule, which matters only for the free steps.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. The lowering $\\Theta - 1$ applies the lowering $S_x^{a,m,u} - 1$ of [[t-agecap]] to each end of $\\Theta$. It is therefore defined only when each end with $S \\not\\doteq \\mathsf{Skip}$ has at least one unit of fuel, and $\\varepsilon - 1$ is defined only when $1 \\leq \\varepsilon$. A rule of [[e-obl]] that writes them asks that they are defined, as the typing rules do.}",
      "why": "A free step is read inside the least fixpoint at the same level, so a term takes only finitely many free steps in a row before a step of positive cost.",
      "source": [
       {
@@ -2404,7 +2404,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "part": "c = 0",
+       "part": "n = 0",
        "reason": "For a step of cost $0$ the Rocq reads the successor in the inductive relation under construction at the index $\\beta$, the argument `X` of `mat_cost_E` instantiated by `MEind`. The map writes it $\\mathcal{E}^{W}_{\\beta}$, the least relation closed under rule E.",
        "names": [
         "mat_cost_E",
@@ -3271,7 +3271,7 @@
     {
      "id": "th-conserv",
      "title": "Conservativity and embedding",
-     "formula":"\\begin{array}{l}\\inmode{lf}{\\sym{th.conservative}{\\begin{array}{l}(\\exists \\varepsilon.\\ \\Gamma;\\sym{th.df}{\\Delta_{df}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W\\inmode{lf}{,\\infty}} e : T_{df}\\ !\\ \\varepsilon) \\\\ \\quad\\iff\\ \\Gamma ; \\Delta_{df} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T_{df}\\end{array}}} \\\\[1.5ex] \\inmode{lf}{\\sym{th.embed}{\\begin{array}{l}\\Gamma ; \\Delta \\vdash^{F}_{W,N} e : T\\ !\\ c \\land \\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta \\\\ \\quad\\Longrightarrow\\ \\Gamma ; \\ulcorner \\Delta \\urcorner_N \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : \\ulcorner T \\urcorner_N\\ !\\ c \\\\[1ex] \\Sigma \\vdash^{N}_{W} P : T \\ \\Longrightarrow\\ \\ulcorner \\Sigma \\urcorner_N \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W} P : \\ulcorner T \\urcorner_N\\end{array}}}\\end{array}",
+     "formula":"\\begin{array}{l}\\inmode{lf}{\\sym{th.conservative}{\\begin{array}{l}(\\exists \\varepsilon.\\ \\Gamma;\\sym{th.df}{\\Delta_{df}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W\\inmode{lf}{,\\infty}} e : T_{df}\\ !\\ \\varepsilon) \\\\ \\quad\\iff\\ \\Gamma ; \\Delta_{df} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T_{df}\\end{array}}} \\\\[1.5ex] \\inmode{lf}{\\sym{th.embed}{\\begin{array}{l}\\Gamma ; \\Delta \\vdash^{F}_{W,N} e : T\\ !\\ \\varepsilon \\land \\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta \\\\ \\quad\\Longrightarrow\\ \\Gamma ; \\ulcorner \\Delta \\urcorner_N \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : \\ulcorner T \\urcorner_N\\ !\\ \\varepsilon \\\\[1ex] \\Sigma \\vdash^{N}_{W} P : T \\ \\Longrightarrow\\ \\ulcorner \\Sigma \\urcorner_N \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W} P : \\ulcorner T \\urcorner_N\\end{array}}}\\end{array}",
      "caption": "The annotated judgment in the deadlock-free instance, written $\\vdash_{W,\\infty}$, with the annotations of [[ty-ann]] at $\\infty$, types the same terms as deadlock-free typing. Erasing the annotations of a lock-free typing gives a deadlock-free typing. $\\vdash_{W,N}$ and $\\vdash^{N}_{W}$ are term and process typing at one bound $N \\in \\mathbb{N}$ shared by the channels, whose rules read tickets and no bound. There E-New asks $m_1 + m_2 \\leq N$, and E-Link asks $a_1 + m_2 > N$ and $a_2 + m_1 > N$. P-Term asks at most $N$ tickets of each interface end and of the two ends of each restricted channel together. P-Connect asks at most $N$ tickets of the two ends of each cut channel together. $\\ulcorner \\cdot \\urcorner_N$ sets each bound to $N$, in types, in the payloads of session types, in contexts and in interfaces. A derivation at one bound over contractive session types maps rule by rule to a derivation with bounds. E-Box types its body at fresh session variables and instantiates them, and this step needs the contractive contexts.",
      "why": "Lock-free typing therefore rejects no deadlock-free program, and typing with a bound per end rejects no program that typing at one bound accepts.",
      "modes": [
@@ -3378,7 +3378,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen i U t`, and the map writes $w$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $c$ in both instances, at $\\infty$ in the deadlock-free one.",
+       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen i U t`, and the map writes $w$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $\\varepsilon$ in both instances, at $\\infty$ in the deadlock-free one.",
        "names": [
         "aexpr"
        ]
@@ -3460,7 +3460,7 @@
     {
      "id": "alg-elim",
      "title": "Application, pairs and let",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[c]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\sym{E-App.ub}{h \\prec F} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U)\\inmode{lf}{^{a}}} t_2 \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_2 \\leq a}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_1\\,t_2 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2 \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-App}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} T_1} t_2 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\langle t_1, t_2\\rangle \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\inmode{lf}{(}T_1\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_2}}\\inmode{lf}{)} \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Syn-Pair}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = t_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Alg-LetU}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}}, w : T_1, w' : T_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = t_1\\ \\sym{syn.letp}{\\mathsf{in}}\\ t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Alg-LetP}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\sym{E-App.ub}{h \\prec F} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U)\\inmode{lf}{^{a}}} t_2 \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_2 \\leq a}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_1\\,t_2 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2 \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-App}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} T_1} t_2 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\langle t_1, t_2\\rangle \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\inmode{lf}{(}T_1\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_2}}\\inmode{lf}{)} \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Syn-Pair}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = t_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Alg-LetU}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t_1} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t_1}} t_1 \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\otimes T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1}\\quad \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t_1}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_1}}, w : T_1, w' : T_2 \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_2}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = t_1\\ \\sym{syn.letp}{\\mathsf{in}}\\ t_2 \\mathrel{\\sym{alg.mode}{d}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_1 \\sym{tj.seq}{+} \\varepsilon_2}}\\;\\textsf{Alg-LetP}\\end{array}",
      "caption": "The function of an application synthesizes its arrow, which gives the argument type to check against. A pair synthesizes both components. A let checks or synthesizes its body in the mode $d \\in \\{\\Rightarrow, \\Leftarrow\\}$ of the conclusion. The futures\\inmode{lf}{ and the costs} are those of [[r-fun]] and [[r-data]], with the split of [[alg-judgment]].",
      "why": "The synthesized arrow has the upper point $h$ and the lower point $l$, and these give the premise $h \\prec F$ and the future of the argument.",
      "source": [
@@ -3548,7 +3548,7 @@
     {
      "id": "alg-struct",
      "title": "Constants, force and the annotation rules",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\quad \\sym{E-Force.ub}{h[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} c}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box(\\forall \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\quad \\sym{E-Force.ub}{h[\\bar x] \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}[\\bar x, \\bar s]\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{U[\\bar s]}\\sym{tp.pinst}{[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Pack.lb}{l \\preccurlyeq \\sym{tp.pinst}{T[\\bar x]}}\\quad \\sym{E-Pack.wf}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
      "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Asc, Syn-Pack and Syn-Open are E-Sub, E-Pack and E-Open at the place that the annotation marks.",
      "why": "A constant reads the session type of its argument, so the argument synthesizes. The three annotation rules are the only places, besides Chk-Sub, where a type changes without a change of term.",
      "source": [
@@ -6529,10 +6529,10 @@
   },
   "ty.arrow": {
    "title": "Arrow",
-   "meaning": "$T \\multimap^{h}_{l} U$ is a closure type with upper point $h$ and lower point $l$. \\inmode{lf}{In the lock-free view it is $(T \\multimap^{h}_{l}[c]\\,U)^{a}$ with a cost $c$ and fuel $a$. The body is typed with each captured end at its own fuel minus $a$.}",
+   "meaning": "$T \\multimap^{h}_{l} U$ is a closure type with upper point $h$ and lower point $l$. \\inmode{lf}{In the lock-free view it is $(T \\multimap^{h}_{l}[\\varepsilon]\\,U)^{a}$ with a cost $\\varepsilon$ and fuel $a$. The body is typed with each captured end at its own fuel minus $a$.}",
    "why": "A call runs code that may block, and the closure holds ends. The type bounds the points where the call blocks by $h$ and the dual points of the held ends by $l$.",
    "example": "$\\ast \\multimap^{\\top}_{\\bot} \\ast$ is the type of a spawned thunk.",
-   "signature": "(T \\multimap^{h}_{l}\\inmode{lf}{[c]}\\,U)\\inmode{lf}{^{a}} \\in \\mathsf{Ty}",
+   "signature": "(T \\multimap^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{a}} \\in \\mathsf{Ty}",
    "args": [
     {
      "name": "T",
@@ -6558,8 +6558,8 @@
      "meaning": "The lower point, $\\top$ only if the closure holds no end and $\\bot$ when it gives no bound for its ends."
     },
     {
-     "name": "c",
-     "meaning": "The cost of a call, $c \\in \\mathbb{N} \\cup \\{\\infty\\}$.",
+     "name": "\\varepsilon",
+     "meaning": "The cost of a call, $\\varepsilon \\in \\mathbb{N} \\cup \\{\\infty\\}$.",
      "modes": [
       "lf"
      ]
@@ -6657,15 +6657,15 @@
    ]
   },
   "ty.arrow.cost": {
-   "title": "Arrow cost $c$",
-   "meaning": "A call performs at most $c \\in \\mathbb{N} \\cup \\{\\infty\\}$ session actions and forces before it returns.",
-   "why": "A thread that holds an end $o$ while a call runs delays $o$ by at most $c$ actions. The fuel of $o$ drops by $c$.",
-   "breaks": "A thread that holds an end across a call that never returns keeps the thread holding the dual end waiting forever. With $c = \\infty$ the held end has fuel $a - \\infty$, which fails $c \\leq a$ for each finite fuel $a$.",
-   "example": "A loop body that never returns has $c = \\infty$.",
-   "signature": "c \\in \\mathbb{N} \\cup \\{\\infty\\}",
+   "title": "Arrow cost $\\varepsilon$",
+   "meaning": "A call performs at most $\\varepsilon \\in \\mathbb{N} \\cup \\{\\infty\\}$ session actions and forces before it returns.",
+   "why": "A thread that holds an end $o$ while a call runs delays $o$ by at most $\\varepsilon$ actions. The fuel of $o$ drops by $\\varepsilon$.",
+   "breaks": "A thread that holds an end across a call that never returns keeps the thread holding the dual end waiting forever. With $\\varepsilon = \\infty$ the held end has fuel $a - \\infty$, which fails $\\varepsilon \\leq a$ for each finite fuel $a$.",
+   "example": "A loop body that never returns has $\\varepsilon = \\infty$.",
+   "signature": "\\varepsilon \\in \\mathbb{N} \\cup \\{\\infty\\}",
    "args": [
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "An upper bound on the session actions and forces of one call before it returns."
     }
    ],
@@ -6681,10 +6681,10 @@
   },
   "ty.credit": {
    "title": "Fuel $a$",
-   "meaning": "$a \\in \\mathbb{N} \\cup \\{\\infty\\}$ on an end type $S_x^{a,m,u}$ is a lower bound on the counter of that end. On a closure type $(T \\multimap [c]\\, U)^{a}$ each captured end with $S \\not\\doteq \\mathsf{Skip}$ has counter at least $a$.",
+   "meaning": "$a \\in \\mathbb{N} \\cup \\{\\infty\\}$ on an end type $S_x^{a,m,u}$ is a lower bound on the counter of that end. On a closure type $(T \\multimap [\\varepsilon]\\, U)^{a}$ each captured end with $S \\not\\doteq \\mathsf{Skip}$ has counter at least $a$.",
    "why": "A counter bounds how many actions of other ends an end may still wait through. Only ends and closures hold ends of their own. A pair, a sum or an existential holds the ends of its parts, and their types have the fuel.",
    "breaks": "When a send accepts an end whose counter may be $0$, the end can be sent on forever while the owner of its dual end waits.",
-   "example": "A fresh end with $m$ tickets and bound $u$ has type $S_{\\rho}^{m,m,u}$, so its fuel is $m$. A closure keeps its fuel in the superscript, $(T \\multimap [c]\\, U)^{a}$.",
+   "example": "A fresh end with $m$ tickets and bound $u$ has type $S_{\\rho}^{m,m,u}$, so its fuel is $m$. A closure keeps its fuel in the superscript, $(T \\multimap [\\varepsilon]\\, U)^{a}$.",
    "signature": "a \\in \\mathbb{N} \\cup \\{\\infty\\}",
    "args": [
     {
@@ -6795,7 +6795,7 @@
    "meaning": "$\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\multimap^{h} U)$ is a replicable thunk, usable at each point instance $\\bar x$ with $\\Phi[\\bar x]$ and each session instance $\\bar s$. A box is forced with $\\ast$, and $\\mathsf{force}$ returns $U$.",
    "why": "A loop needs fresh points in each round. Quantifying over $\\bar\\iota$ under $\\Box$ gives each call its own instance.",
    "example": "A client loop has type $\\Box\\forall\\iota_1\\,\\iota_2\\,\\iota_3.\\ \\Phi.\\ \\ast \\multimap (S_{\\iota_1} \\otimes {S'}_{\\iota_2} \\multimap^{\\iota_3} \\ast)$.",
-   "signature": "\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\multimap^{h}\\inmode{lf}{[c]}\\,U) \\in \\mathsf{Ty}",
+   "signature": "\\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\ast \\multimap^{h}\\inmode{lf}{[\\varepsilon]}\\,U) \\in \\mathsf{Ty}",
    "args": [
     {
      "name": "\\bar\\iota",
@@ -6814,7 +6814,7 @@
      "meaning": "The upper point of the thunk."
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "The cost of one force.",
      "modes": [
       "lf"
@@ -6936,7 +6936,7 @@
   "sty.skip": {
    "title": "$\\mathsf{Skip}$",
    "meaning": "The empty protocol. $S \\doteq \\mathsf{Skip}$ says that $S$ unfolds to $\\mathsf{Skip}$, and an end at such an $S$ has no action left.",
-   "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$. \\inmode{lf}{The lock-free rules lower the fuel of such an end without the premise $c \\leq a$ ([[t-agecap|Lower-Skip]]), so a thread can keep it across a loop.}",
+   "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$. \\inmode{lf}{The lock-free rules lower the fuel of such an end without the premise $\\varepsilon \\leq a$ ([[t-agecap|Lower-Skip]]), so a thread can keep it across a loop.}",
    "example": "A control end that is passed around and never used is at $\\mathsf{Skip}$.",
    "signature": "\\mathsf{Skip} \\in \\mathsf{STy}",
    "source": [
@@ -7490,7 +7490,7 @@
   },
   "ann.infty": {
    "title": "Numbers with $\\infty$",
-   "meaning": "Fuel, costs, counters, tickets and bounds range over $\\mathbb{N} \\cup \\{\\infty\\}$, where $\\infty$ means unbounded and $\\infty - c = \\infty$.",
+   "meaning": "Fuel, costs, counters, tickets and bounds range over $\\mathbb{N} \\cup \\{\\infty\\}$, where $\\infty$ means unbounded and $\\infty - \\varepsilon = \\infty$.",
    "why": "Deadlock-free typing sets each annotation to $\\infty$. Then a held end may wait through arbitrarily many actions, and each check on fuel holds.",
    "example": "Fuel $\\infty$ lowered by $3$ stays $\\infty$.",
    "signature": "\\mathbb{N} \\cup \\{\\infty\\}",
@@ -8730,19 +8730,19 @@
    ]
   },
   "tj.hage": {
-   "title": "$\\mathsf{def}(H - c)$, the fuel of what is held after a cost",
-   "meaning": "$H - c$ lowers the fuel of each entry of $H$ by the cost $c$ of $e$. It is defined when each closure and each end with $S \\not\\doteq \\mathsf{Skip}$ in $H$ has fuel at least $c$, and on a context of ends when each end has fuel at most its tickets.",
-   "why": "The thread holds $H$ while $e$ runs, and each of the up to $c$ actions of $e$ lowers the counters of the held ends by $1$.",
+   "title": "$\\mathsf{def}(H - \\varepsilon)$, the fuel of what is held after a cost",
+   "meaning": "$H - \\varepsilon$ lowers the fuel of each entry of $H$ by the cost $\\varepsilon$ of $e$. It is defined when each closure and each end with $S \\not\\doteq \\mathsf{Skip}$ in $H$ has fuel at least $\\varepsilon$, and on a context of ends when each end has fuel at most its tickets.",
+   "why": "The thread holds $H$ while $e$ runs, and each of the up to $\\varepsilon$ actions of $e$ lowers the counters of the held ends by $1$.",
    "breaks": "Without it a thread holds an end across unboundedly many actions on other ends, and the thread holding the dual end waits without bound.",
    "example": "$S_x^{2} - 1 = S_x^{1}$ is defined, $S_x\\inmode{lf}{^{0}} - 1$ is not.",
-   "signature": "H - c",
+   "signature": "H - \\varepsilon",
    "args": [
     {
      "name": "H",
      "meaning": "the entries the thread holds while $e$ runs, a context or a type"
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of $e$"
     }
    ],
@@ -8758,7 +8758,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{def}(H - c)$ stands for the Rocq relations `thage` and `lage`, which lower the fuel of the ends and the closures of $H$ by $c$ and which the Rocq calls aging.",
+     "reason": "$\\mathsf{def}(H - \\varepsilon)$ stands for the Rocq relations `thage` and `lage`, which lower the fuel of the ends and the closures of $H$ by $\\varepsilon$ and which the Rocq calls aging.",
      "names": [
       "thage",
       "lage"
@@ -8797,14 +8797,14 @@
   },
   "lfi.cost": {
    "title": "Cost, fuel and tickets, the counting",
-   "meaning": "The cost $c$ of a term bounds its actions before it returns. Each rule that runs a subterm while holding $\\Delta$ lowers the fuel of $\\Delta$ by that cost, $\\Delta - c$, which asks the fuel of each entry to be at least the cost. An action on an end resets its counter to its tickets $m$, so the end returns as $S_{x^{+}}\\inmode{lf}{^{m,m,u}}$. Ends with $S \\doteq \\mathsf{Skip}$ lose fuel without the check, because no thread acts on an end with that protocol.",
-   "why": "Fuel bounds postponement only if the actions of the thread holding the end lower the fuel. The cost says how much, $\\Delta - c$ applies it to everything held, and the reset starts the count again after the holding thread acted on the end.",
+   "meaning": "The cost $\\varepsilon$ of a term bounds its actions before it returns. Each rule that runs a subterm while holding $\\Delta$ lowers the fuel of $\\Delta$ by that cost, $\\Delta - \\varepsilon$, which asks the fuel of each entry to be at least the cost. An action on an end resets its counter to its tickets $m$, so the end returns as $S_{x^{+}}\\inmode{lf}{^{m,m,u}}$. Ends with $S \\doteq \\mathsf{Skip}$ lose fuel without the check, because no thread acts on an end with that protocol.",
+   "why": "Fuel bounds postponement only if the actions of the thread holding the end lower the fuel. The cost says how much, $\\Delta - \\varepsilon$ applies it to everything held, and the reset starts the count again after the holding thread acted on the end.",
    "breaks": "Without the reset a long-running protocol would run out of fuel after $m$ actions.",
    "example": "$\\langle c, \\mathsf{send}\\,\\langle\\ast, d\\rangle\\rangle$ lowers the fuel of $c$ by $1$ while the send on $d$ runs.",
-   "signature": "e : T\\ !\\ c,\\ \\Delta - c,\\ S_{x^{+}}\\inmode{lf}{^{m,m,u}}",
+   "signature": "e : T\\ !\\ \\varepsilon,\\ \\Delta - \\varepsilon,\\ S_{x^{+}}\\inmode{lf}{^{m,m,u}}",
    "args": [
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost, an upper bound on the actions of $e$"
     },
     {
@@ -8960,7 +8960,7 @@
   },
   "tj.held": {
    "title": "Holding $F \\triangleleft H$",
-   "meaning": "$\\Delta \\vdash^{F \\triangleleft H} e$ types $e$ while the thread holds $H$. The future $F \\triangleleft H = F \\cup \\mathsf{ap}(H)$ adds the active points of $H$.\\inmode{lf}{ In the lock-free instance the judgment also asks that $H - c$ is defined for the cost $c$ of $e$.}",
+   "meaning": "$\\Delta \\vdash^{F \\triangleleft H} e$ types $e$ while the thread holds $H$. The future $F \\triangleleft H = F \\cup \\mathsf{ap}(H)$ adds the active points of $H$.\\inmode{lf}{ In the lock-free instance the judgment also asks that $H - \\varepsilon$ is defined for the cost $\\varepsilon$ of $e$.}",
    "why": "Each rule that runs one part while it holds another states the same facts about the held part, and the notation states them once. $H$ is a context, as in E-App, or a type, as in E-Pair.",
    "breaks": "Without the future part a thread waits above an end it holds, and the thread holding the dual end waits on the first thread.",
    "example": "$\\Delta_1 \\vdash^{F \\triangleleft \\Delta_2} e_1$ in E-App.",
@@ -8975,7 +8975,7 @@
      "meaning": "the entries the thread holds while $e$ runs, a context or a type"
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of $e$, lock-free instance only",
      "modes": [
       "lf"
@@ -8997,13 +8997,13 @@
   },
   "tj.eff": {
    "title": "Cost $\\varepsilon$",
-   "meaning": "$\\varepsilon = c$ is the cost of a term, an upper bound on its session actions and forces before it returns.",
-   "why": "A rule that holds $\\Delta$ while a subterm of cost $c$ runs lowers the fuel of $\\Delta$ by $c$, written $\\Delta - c$. E-App bounds the cost of an argument by the fuel $a$ of the closure.",
+   "meaning": "$\\varepsilon$ is the cost of a term, an upper bound on its session actions and forces before it returns.",
+   "why": "A rule that holds $\\Delta$ while a subterm of cost $\\varepsilon$ runs lowers the fuel of $\\Delta$ by $\\varepsilon$, written $\\Delta - \\varepsilon$. E-App bounds the cost of an argument by the fuel $a$ of the closure.",
    "example": "A send has cost $\\varepsilon + 1$, one more action than its argument.",
-   "signature": "\\varepsilon = c \\in \\mathsf{Cost} = \\mathbb{N} \\cup \\{\\infty\\}",
+   "signature": "\\varepsilon \\in \\mathsf{Cost} = \\mathbb{N} \\cup \\{\\infty\\}",
    "args": [
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost"
     }
    ],
@@ -9018,7 +9018,7 @@
   },
   "tj.seq": {
    "title": "Sequencing $\\varepsilon_1 + \\varepsilon_2$",
-   "meaning": "$\\varepsilon_1 + \\varepsilon_2$ is addition in $\\mathbb{N} \\cup \\{\\infty\\}$, with $\\infty + c = c + \\infty = \\infty$.",
+   "meaning": "$\\varepsilon_1 + \\varepsilon_2$ is addition in $\\mathbb{N} \\cup \\{\\infty\\}$, with $\\infty + \\varepsilon = \\varepsilon + \\infty = \\infty$.",
    "why": "A term that runs two parts in sequence adds their costs.",
    "example": "$1 + 1 = 2$.",
    "signature": "+ : \\mathsf{Cost} \\times \\mathsf{Cost} \\to \\mathsf{Cost}",
@@ -9534,17 +9534,17 @@
   },
   "age.free": {
    "title": "Lowering a type without ends",
-   "meaning": "$T - c = T$ when $\\mathsf{tfree}\\,T$.",
+   "meaning": "$T - \\varepsilon = T$ when $\\mathsf{tfree}\\,T$.",
    "why": "A type without ends has no counter that could fall, so a cost changes nothing.",
    "example": "A box variable keeps its type under each cost.",
-   "signature": "\\mathsf{tfree}\\,T \\Rightarrow T - c = T",
+   "signature": "\\mathsf{tfree}\\,T \\Rightarrow T - \\varepsilon = T",
    "args": [
     {
      "name": "T",
      "meaning": "a type holding no end"
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of what runs meanwhile"
     }
    ],
@@ -9559,11 +9559,11 @@
   },
   "age.credit": {
    "title": "Lowering an end or a closure",
-   "meaning": "$S_x\\inmode{lf}{^{a}} - c = S_x^{a - c}$ and $(T \\multimap U)\\inmode{lf}{^{a}} - c = (T \\multimap U)^{a - c}$, defined when $c \\leq a$.",
-   "why": "While a term of cost $c$ runs, the thread holding the ends performs up to $c$ actions on other ends, and each lowers the counter of each held end by $1$. The premise $c \\leq a$ keeps the fuel a lower bound on the counter.",
-   "breaks": "Without $c \\leq a$ a server holds its client end while it runs a callback of cost $\\infty$ under lock-free typing, and the client waits without bound.",
+   "meaning": "$S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x^{a - \\varepsilon}$ and $(T \\multimap U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\multimap U)^{a - \\varepsilon}$, defined when $\\varepsilon \\leq a$.",
+   "why": "While a term of cost $\\varepsilon$ runs, the thread holding the ends performs up to $\\varepsilon$ actions on other ends, and each lowers the counter of each held end by $1$. The premise $\\varepsilon \\leq a$ keeps the fuel a lower bound on the counter.",
+   "breaks": "Without $\\varepsilon \\leq a$ a server holds its client end while it runs a callback of cost $\\infty$ under lock-free typing, and the client waits without bound.",
    "example": "$S_x^{3} - 1 = S_x^{2}$.",
-   "signature": "c \\leq a \\Rightarrow S_x\\inmode{lf}{^{a}} - c = S_x^{a - c}",
+   "signature": "\\varepsilon \\leq a \\Rightarrow S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x^{a - \\varepsilon}",
    "args": [
     {
      "name": "a",
@@ -9573,7 +9573,7 @@
      ]
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of what runs while it is held"
     }
    ],
@@ -9589,11 +9589,11 @@
   },
   "age.skip": {
    "title": "Lowering an end with $S \\doteq \\mathsf{Skip}$",
-   "meaning": "$S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}$ when $S \\doteq \\mathsf{Skip}$, for an end type held by a variable and for an entry $o : S_x^{a,m,u}$ of a context of ends alike.",
+   "meaning": "$S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x\\inmode{lf}{^{\\max(a - \\varepsilon, 0)}}$ when $S \\doteq \\mathsf{Skip}$, for an end type held by a variable and for an entry $o : S_x^{a,m,u}$ of a context of ends alike.",
    "why": "No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so no action counter bounds the fuel of such an end. Truncation keeps its fuel at or below its counter, which decrements and truncates at $0$ in the same way.",
-   "breaks": "If Lower-Skip required $c \\leq a$, an end with $S \\doteq \\mathsf{Skip}$ held across a loop would lose fuel each round, and no finite tickets would type the loop. Fuel kept unchanged instead exceeds the counter after one decrement.",
+   "breaks": "If Lower-Skip required $\\varepsilon \\leq a$, an end with $S \\doteq \\mathsf{Skip}$ held across a loop would lose fuel each round, and no finite tickets would type the loop. Fuel kept unchanged instead exceeds the counter after one decrement.",
    "example": "$\\mathsf{Skip}_{x}\\inmode{lf}{^{0}} - 1 = \\mathsf{Skip}_{x}\\inmode{lf}{^{0}}$.",
-   "signature": "S \\doteq \\mathsf{Skip} \\Rightarrow S_x\\inmode{lf}{^{a}} - c = S_x\\inmode{lf}{^{\\max(a - c, 0)}}",
+   "signature": "S \\doteq \\mathsf{Skip} \\Rightarrow S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x\\inmode{lf}{^{\\max(a - \\varepsilon, 0)}}",
    "args": [
     {
      "name": "S",
@@ -9611,7 +9611,7 @@
      ]
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of what runs while the end is held"
     }
    ],
@@ -9636,17 +9636,17 @@
   },
   "age.agg": {
    "title": "Lowering a product, sum or existential",
-   "meaning": "A cost goes into the parts. $(T_1 \\otimes T_2) - c = (T_1 - c) \\otimes (T_2 - c)$, likewise for $\\oplus$, and $\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T$ lowers its body.",
+   "meaning": "A cost goes into the parts. $(T_1 \\otimes T_2) - \\varepsilon = (T_1 - \\varepsilon) \\otimes (T_2 - \\varepsilon)$, likewise for $\\oplus$, and $\\exists^{l}\\bar\\iota.\\,\\Phi.\\,T$ lowers its body.",
    "why": "Only ends and closures have fuel, so a cost lowers a compound type by lowering the ends and closures it contains.",
    "example": "$(S_x^{2} \\otimes \\ast) - 1 = S_x^{1} \\otimes \\ast$.",
-   "signature": "(T_1 \\otimes T_2) - c = (T_1 - c) \\otimes (T_2 - c)",
+   "signature": "(T_1 \\otimes T_2) - \\varepsilon = (T_1 - \\varepsilon) \\otimes (T_2 - \\varepsilon)",
    "args": [
     {
      "name": "T_1, T_2",
      "meaning": "the components"
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of what runs while the value is held"
     }
    ],
@@ -10917,17 +10917,17 @@
   },
   "E-Sub.cost": {
    "title": "Costs may rise",
-   "meaning": "$\\varepsilon \\leq \\varepsilon'$, so $c \\leq c'$ in $\\mathbb{N} \\cup \\{\\infty\\}$.",
+   "meaning": "$\\varepsilon \\leq \\varepsilon'$ in $\\mathbb{N} \\cup \\{\\infty\\}$.",
    "why": "The cost is an upper bound, so a larger bound is also correct. The branches of a case and closures passed to one parameter have different costs, and the larger bound covers both.",
    "example": "Each cost may rise to $\\infty$.",
-   "signature": "\\varepsilon \\leq \\varepsilon' \\iff c \\leq c'",
+   "signature": "\\varepsilon \\leq \\varepsilon'",
    "args": [
     {
-     "name": "\\varepsilon = c",
+     "name": "\\varepsilon",
      "meaning": "the derived cost"
     },
     {
-     "name": "\\varepsilon' = c'",
+     "name": "\\varepsilon'",
      "meaning": "the larger cost concluded"
     }
    ],
@@ -11698,7 +11698,7 @@
   },
   "tp.max": {
    "title": "$\\max(\\varepsilon_1, \\varepsilon_2)$",
-   "meaning": "The larger of two costs, $\\max(c_1, c_2)$.",
+   "meaning": "The larger of two costs, $\\max(\\varepsilon_1, \\varepsilon_2)$.",
    "why": "Only one branch of a case runs, so its cost is bounded by the larger of the two.",
    "example": "$\\max(1, 2) = 2$.",
    "signature": "\\max : \\mathsf{Cost} \\times \\mathsf{Cost} \\to \\mathsf{Cost}",
@@ -11852,14 +11852,14 @@
    ]
   },
   "ord.add": {
-   "title": "$\\gamma + c$",
-   "meaning": "The $c$-fold successor of $\\gamma$ for a natural number $c$, the cost of a step.",
-   "why": "A step of cost $c > 0$ at index $\\beta$ reads its successor at each $\\gamma$ with $\\gamma + c \\leq \\beta$, which lies strictly below $\\beta$.",
+   "title": "$\\gamma + n$",
+   "meaning": "The $n$-fold successor of $\\gamma$ for a natural number $n$, the cost of a step.",
+   "why": "A step of cost $n > 0$ at index $\\beta$ reads its successor at each $\\gamma$ with $\\gamma + n \\leq \\beta$, which lies strictly below $\\beta$.",
    "example": "$\\omega + 2$.",
    "signature": "+ : \\sym{type.Ord}{\\mathsf{Ord}} \\to \\mathbb{N} \\to \\sym{type.Ord}{\\mathsf{Ord}}",
    "args": [
     {
-     "name": "c",
+     "name": "n",
      "meaning": "a number of successors"
     }
    ],
@@ -12277,8 +12277,8 @@
   },
   "rel.atcost": {
    "title": "$e'$ at $\\Theta'$",
-   "meaning": "Let a step $\\ell$ of cost $c = \\chi(\\ell)$ happen at the ordinal index $\\beta$. For $c = 0$ its successor is read in $\\mathcal{E}_\\beta$ itself, inside the least fixpoint of index $\\beta$. For $c > 0$ it is read in $\\mathcal{E}_\\gamma$ for each ordinal $\\gamma$ with $\\gamma + c \\leq \\beta$, where $\\gamma + c$ is the $c$-fold successor of $\\gamma$.",
-   "why": "At a successor $\\beta = \\delta + c$ the case $c > 0$ gives the index $\\delta$, and at a limit $\\lambda$ it gives each $\\gamma < \\lambda$. This is the later modality of transfinite step indexing. The case $c = 0$ reads the relation at $\\beta$ only positively, so the [[e-rel|least fixpoint]] exists.",
+   "meaning": "Let a step $\\ell$ of cost $n = \\chi(\\ell)$ happen at the ordinal index $\\beta$. For $n = 0$ its successor is read in $\\mathcal{E}_\\beta$ itself, inside the least fixpoint of index $\\beta$. For $n > 0$ it is read in $\\mathcal{E}_\\gamma$ for each ordinal $\\gamma$ with $\\gamma + n \\leq \\beta$, where $\\gamma + n$ is the $n$-fold successor of $\\gamma$.",
+   "why": "At a successor $\\beta = \\delta + n$ the case $n > 0$ gives the index $\\delta$, and at a limit $\\lambda$ it gives each $\\gamma < \\lambda$. This is the later modality of transfinite step indexing. The case $n = 0$ reads the relation at $\\beta$ only positively, so the [[e-rel|least fixpoint]] exists.",
    "example": "\\inmode{lf}{Under $\\chi_L$ a $\\mathsf{beta}$ step stays at index $\\beta$, and at the limit $\\omega$ a step of cost $2$ asks for the successor at each finite index.}",
    "signature": "e' \\mathsf{at}\\ \\Theta' : \\mathsf{Prop}",
    "args": [
@@ -12291,7 +12291,7 @@
      "meaning": "its environment"
     },
     {
-     "name": "c = \\chi(\\ell)",
+     "name": "n = \\chi(\\ell)",
      "meaning": "the cost of the label $\\ell$ of the step condition $\\mathsf{Step}_\\ell$ that reads $e'$"
     },
     {
@@ -15904,11 +15904,11 @@
   },
   "E-Force.one": {
    "title": "The force costs $1$",
-   "meaning": "\\inmode{lf}{E-Force has cost $\\varepsilon_0 + 1 + c$, the cost of $e$, one unit for the force and the cost of the body.}",
-   "why": "\\inmode{lf}{The unit stands for the counter decrement of [[e-obl|O-Force]]. A rule that holds an end across the force lowers the fuel of the end by this cost. A loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ therefore has cost $\\infty$ and fails the check $c \\leq a$ at each finite fuel.}",
+   "meaning": "\\inmode{lf}{E-Force has cost $\\varepsilon_0 + 1 + \\varepsilon$, the cost of $e$, one unit for the force and the cost of the body.}",
+   "why": "\\inmode{lf}{The unit stands for the counter decrement of [[e-obl|O-Force]]. A rule that holds an end across the force lowers the fuel of the end by this cost. A loop that holds an end with $S \\not\\doteq \\mathsf{Skip}$ therefore has cost $\\infty$ and fails the check $\\varepsilon \\leq a$ at each finite fuel.}",
    "breaks": "\\inmode{lf}{Without it a loop could hold an end with $S \\not\\doteq \\mathsf{Skip}$ forever, and the thread holding its dual end would wait without bound.}",
    "example": "\\inmode{lf}{$(\\mathsf{force}\\,f)\\,\\langle a, b\\rangle$ lowers the fuel of $\\langle a, b\\rangle$ by one before the call.}",
-   "signature": "\\varepsilon_0 + 1 + c",
+   "signature": "\\varepsilon_0 + 1 + \\varepsilon",
    "args": [
     {
      "name": "\\varepsilon_0",
@@ -15918,7 +15918,7 @@
      ]
     },
     {
-     "name": "c",
+     "name": "\\varepsilon",
      "meaning": "the cost of the box body",
      "modes": [
       "lf"
@@ -17016,7 +17016,7 @@
   "V-Arrow.call": {
    "title": "$\\Theta_c \\geq \\Theta - a$",
    "meaning": "At the call each captured end has the session type\\inmode{lf}{, tickets} and point it had at creation\\inmode{lf}{, and fuel at least its fuel at creation minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$.",
-   "why": "The deadlock-free relation reads only protocols and points, so the call reads the captured ends as at creation.\\inmode{lf}{ Lowering a closure by $c \\leq a$ lowers $a$ and the fuel of the captured ends by $c$ together. The difference stays, and the body was typed with the fuel of each captured end minus $a$.}",
+   "why": "The deadlock-free relation reads only protocols and points, so the call reads the captured ends as at creation.\\inmode{lf}{ Lowering a closure by $\\varepsilon \\leq a$ lowers $a$ and the fuel of the captured ends by $\\varepsilon$ together. The difference stays, and the body was typed with the fuel of each captured end minus $a$.}",
    "example": "\\inmode{lf}{A closure at fuel $1$ created with fuel $3$ on $o$ is called with fuel $2$ or more on $o$.}",
    "signature": "\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}",
    "args": [
@@ -17989,7 +17989,7 @@
    "title": "The controller",
    "lead": "An end that no thread ever acts on may be held across a loop of unbounded length, because a [[t-agecap|cost]] truncates the fuel of an end with $S \\doteq \\mathsf{Skip}$ instead of rejecting the loop.",
    "code": "main = let ⟨a, a′⟩ = new in let ⟨b, b′⟩ = new in   -- a at ρ, b at ρ·0\n       let ⟨c, c′⟩ = new in                              -- c at ρ·2\n       let ∗ = spawn (λu. let ∗ = u in (force srv) ⟨⟨a′, b′⟩, c′⟩) in\n       (force cli) ⟨⟨a, b⟩, c⟩\ncli  = !(f = λp. let ⟨q, k⟩ = p in let ⟨a, b⟩ = q in\n                let a = send ⟨∗, a⟩ in let ⟨u, b⟩ = recv b in\n                let ∗ = u in (force f) ⟨⟨a, b⟩, k⟩)\n-- c sits at Skip on each side, no action left",
-   "meaning": "The client sends on $a$ and receives on $b$ in each round, and holds the end $k$ at $\\mathsf{Skip}_{\\chi}$ throughout. A cost requires $c \\leq a$ only of ends with $S \\not\\doteq \\mathsf{Skip}$. The end $k$ with $S \\doteq \\mathsf{Skip}$ therefore has fuel $0$ across rounds of unbounded cost.",
+   "meaning": "The client sends on $a$ and receives on $b$ in each round, and holds the end $k$ at $\\mathsf{Skip}_{\\chi}$ throughout. A cost requires $\\varepsilon \\leq a$ only of ends with $S \\not\\doteq \\mathsf{Skip}$. The end $k$ with $S \\doteq \\mathsf{Skip}$ therefore has fuel $0$ across rounds of unbounded cost.",
    "modes": [
     "lf"
    ],
@@ -18138,7 +18138,7 @@
    "title": "An arm that never runs and would spin while an end is held",
    "lead": "Only the semantic relation shows that a thread whose arm that never runs would spin forever is lock free. Static typing lowers the fuel of the held end by the [[t-agecap|cost]] of [[r-data|E-Case]], the larger of its two arm costs, and the arm that spins costs $\\infty$. The [[th-compose|composition rules]] and [[th-adeq|adequacy]] accept the process.",
    "code": "spin    = force !(f = force f)                   -- never returns\nnot     = λz. case z (w. inj₂ w) (w. inj₁ w)\nthread  = let ∗ = case not (inj₂ ∗)\n                    (w. w)                        -- runs\n                    (w. let ∗ = w in spin)        -- never runs\n          in close d\nother   = close d̄\n-- the process ({d}, {thread, other}), at N = 2",
-   "meaning": "The flag is always $\\mathsf{inj}_1\\,\\ast$, so the thread closes $d$ after three $\\mathsf{beta}$ steps. A force costs $1$ plus the cost $c$ of its box, and the box of $\\mathsf{spin}$ forces itself, so $1 + c \\leq c$ and $c = \\infty$. E-Case costs the larger arm, so the case costs $\\infty$. The thread holds $d$ across the case and closes $d$ after it, so $d$ has $S \\not\\doteq \\mathsf{Skip}$, and typing asks the cost $\\infty$ below the fuel of $d$. The fuel of $d$ is at most its tickets, and these are finite in the lock-free instance. So no annotation or world types the process in the lock-free instance. In the deadlock-free instance the fuel of $d$ is $\\infty$ and the process types, so the rejection comes from the counting alone. The relation reads only the steps the thread takes. The $\\mathsf{beta}$ steps cost $0$ at $\\chi_L$ and leave the counters unchanged. The fundamental theorem places the rest of the thread, which closes $d$, in $\\mathcal{E}$ at the tickets of $d$. Semantic P-Term and P-Connect compose the thread with the other thread, and adequacy gives lock freedom.",
+   "meaning": "The flag is always $\\mathsf{inj}_1\\,\\ast$, so the thread closes $d$ after three $\\mathsf{beta}$ steps. A force costs $1$ plus the cost $\\varepsilon$ of its box, and the box of $\\mathsf{spin}$ forces itself, so $1 + \\varepsilon \\leq \\varepsilon$ and $\\varepsilon = \\infty$. E-Case costs the larger arm, so the case costs $\\infty$. The thread holds $d$ across the case and closes $d$ after it, so $d$ has $S \\not\\doteq \\mathsf{Skip}$, and typing asks the cost $\\infty$ below the fuel of $d$. The fuel of $d$ is at most its tickets, and these are finite in the lock-free instance. So no annotation or world types the process in the lock-free instance. In the deadlock-free instance the fuel of $d$ is $\\infty$ and the process types, so the rejection comes from the counting alone. The relation reads only the steps the thread takes. The $\\mathsf{beta}$ steps cost $0$ at $\\chi_L$ and leave the counters unchanged. The fundamental theorem places the rest of the thread, which closes $d$, in $\\mathcal{E}$ at the tickets of $d$. Semantic P-Term and P-Connect compose the thread with the other thread, and adequacy gives lock freedom.",
    "modes": [
     "lf"
    ],

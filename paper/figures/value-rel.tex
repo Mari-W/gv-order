@@ -32,14 +32,14 @@
        \forall W' \sqsupseteq W,\ \ixs + \chi_{\mathrm{beta}} \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta' \mathbin{\#} \cTheta_c,\ \valB. \\\\
        W' \vdash h \prec F \land \valB \in \Vrel{W'}{\ixs}{\cTheta'}{\ty}
        \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\cTheta_c \cup \cTheta'}{\tyB\eff{c}}{F}}
-      {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{h}{l}\lf{[c]}\, \tyB)\lf{^{a}}}}
+      {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}}
     \label{rule:V-Arrow}
     \and
     \infer*[lab=V-Box]
       {\forall W' \sqsupseteq W,\ \bar x,\ \bar s,\ \ixs < \ix,\ F. \\\\
        W' \vdash \cPhi[\bar x] \land W' \vdash h[\bar x] \prec F
        \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{W'}{\ixs}{\varnothing}{\tyB[\bar s][\bar x]\eff{c}}{F}}
-      {\tbox{\tmB{}}{\tm} \in \Vrel{W}{\ix}{\varnothing}{\tyBox(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyunit \tymultimap^{h}\lf{[c]}\, \tyB)}}
+      {\tbox{\tmB{}}{\tm} \in \Vrel{W}{\ix}{\varnothing}{\tyBox(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB)}}
     \label{rule:V-Box}
     \and
     \infer*[lab=V-Ex]

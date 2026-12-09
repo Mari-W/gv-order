@@ -17,7 +17,7 @@ Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_i, {\lenv}_2\lfadd{ - \vare
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
-The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + c$ \\
+The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
@@ -40,7 +40,7 @@ Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color
 The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
 Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
-Costs may rise & $\displaystyle \varepsilon \leq \varepsilon' \iff c \leq c'$ \\
+Costs may rise & $\displaystyle \varepsilon \leq \varepsilon'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 (ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{W'}({\cTheta} \mid F, {\color{cTm}e})$ \\
@@ -142,11 +142,11 @@ ${\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\}$ & $\displaystyle {\cTheta} = \{o
 $\mathcal{V}$ at $\tyoplus $ & $\displaystyle \kw{inj}_i\,{\color{cTm}v} \in \mathcal{V}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
 $\mathcal{V}$ at $\ast$ & $\displaystyle \ast \in \mathcal{V}^{W}_{\beta}\llbracket \varnothing \vdash \ast \rrbracket$ \\
 Fuel $m$ after an action & $\displaystyle {\color{cTy}S}_x^{\lfadd{m,m,u}}$ \\
-Lowering a product, sum or existential & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - c = ({\color{cTy}T}_1 - c) \tyotimes  ({\color{cTy}T}_2 - c)$ \\
-Lowering an end or a closure & $\displaystyle c \leq a \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - c = {\color{cTy}S}_x^{a - c}$ \\
+Lowering a product, sum or existential & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - \varepsilon = ({\color{cTy}T}_1 - \varepsilon) \tyotimes  ({\color{cTy}T}_2 - \varepsilon)$ \\
+Lowering an end or a closure & $\displaystyle \varepsilon \leq a \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - \varepsilon = {\color{cTy}S}_x^{a - \varepsilon}$ \\
 The fuel of what is held after a cost & $\displaystyle {\lenv} - \varepsilon$ \\
-Lowering a type without ends & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \Rightarrow {\color{cTy}T} - c = {\color{cTy}T}$ \\
-Lowering an end with ${\color{cTy}S} \doteq \tyc{Skip}$ & $\displaystyle {\color{cTy}S} \doteq \tyc{Skip} \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - c = {\color{cTy}S}_x^{\lfadd{\max(a - c, 0)}}$ \\
+Lowering a type without ends & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \Rightarrow {\color{cTy}T} - \varepsilon = {\color{cTy}T}$ \\
+Lowering an end with ${\color{cTy}S} \doteq \tyc{Skip}$ & $\displaystyle {\color{cTy}S} \doteq \tyc{Skip} \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - \varepsilon = {\color{cTy}S}_x^{\lfadd{\max(a - \varepsilon, 0)}}$ \\
 Fresh session variables $\bar\zeta$ & $\displaystyle \bar\zeta \mathrel{\#} {\lenv}, B$ \\
 \lfw{Candidate} \lfw{tickets} \lfw{$\mathsf{cand}_n(t)$} & $\displaystyle \mathsf{cand}_n : \mathsf{Term} \to \mathsf{Prop}$ \\
 Checking $\Leftarrow$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} t \Leftarrow {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
@@ -199,7 +199,7 @@ Receive label $o?{\color{cTm}v}$ & $\displaystyle o?{\color{cTm}v} \in \mathsf{S
 Select label $o \lhd i$ & $\displaystyle o \lhd i \in \mathsf{SLabel}$ \\
 Send label $o!{\color{cTm}v}$ & $\displaystyle o!{\color{cTm}v} \in \mathsf{SLabel}$ \\
 Label $\kw{spawn}\,{\color{cTm}v}$ & $\displaystyle \kw{spawn}\,{\color{cTm}v} \in \mathsf{TLabel}$ \\
-Cost, fuel and tickets, the counting & $\displaystyle {\color{cTm}e} : {\color{cTy}T}\ !\ c,\ {\lenv} - c,\ {\color{cTy}S}_{x^{+}}^{\lfadd{m,m,u}}$ \\
+Cost, fuel and tickets, the counting & $\displaystyle {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon,\ {\lenv} - \varepsilon,\ {\color{cTy}S}_{x^{+}}^{\lfadd{m,m,u}}$ \\
 Counters, two bounds & $\displaystyle \mathsf{ct} : \mathsf{End} \rightharpoonup \mathbb{N}$ \\
 Fuel, a static lower bound on the counter & $\displaystyle {\color{cTy}S}_x^{\lfadd{a}},\ ({\color{cTy}T} \tymultimap  {\color{cTy}U})^{\lfadd{a}},\ a \in \mathbb{N} \cup \{\infty\}$ \\
 Links, finitely many per wait & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
@@ -214,7 +214,7 @@ $\mathsf{new\_ok}$ & $\displaystyle \mathsf{new\_ok} : \mathsf{Ctx} \to {\mathsf
 Rankable, $\mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \mathsf{wf}(\prec^{\bar\iota}_{{\cPhi}}) \land \exists \mathcal{S} \subseteq \mathsf{tree}(\iota) \times \mathcal{P}^{+}_{\mathrm{fin}}(\mathsf{Point}_{{\cGamma}}). \\ \quad (\forall (u \prec y) \in {\cPhi}.\ u \in \mathsf{tree}(\iota),\ y \notin \mathsf{tree}(\iota) \Rightarrow \exists (u, Y) \in \mathcal{S}.\ \forall t \in Y.\ {\cGamma} \vdash_W t \prec y) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall s' \prec^{\iota}_{{\cPhi}} s.\ \exists (s', Y') \in \mathcal{S}.\ \forall t' \in Y'.\ \exists t \in Y.\ {\cGamma} \vdash_W t' \prec t) \\ \quad {} \land (\forall (s, Y) \in \mathcal{S}.\ \forall (z \prec s) \in {\cPhi}.\ z \notin \mathsf{tree}(\iota) \Rightarrow \exists t \in Y.\ {\cGamma} \vdash_W z \prec t)\end{array}$ \\
 Order on the new tree $\prec^{\iota}_{{\cPhi}}$ & $\displaystyle \prec^{\iota}_{{\cPhi}} \subseteq \mathsf{tree}(\iota)^{2}$ \\
 $\mathsf{wf}$ of a relation & $\displaystyle \mathsf{wf} : (\mathsf{Point} \to {\mathsf{Point}} \to \mathsf{Prop}) \to \mathsf{Prop}$ \\
-$\gamma + c$ & $\displaystyle + : \mathsf{Ord} \to \mathbb{N} \to {\mathsf{Ord}}$ \\
+$\gamma + n$ & $\displaystyle + : \mathsf{Ord} \to \mathbb{N} \to {\mathsf{Ord}}$ \\
 The existential property & $\displaystyle (\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta$ \\
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
@@ -375,8 +375,8 @@ ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \righthar
 The future $F$ & $\displaystyle F = X \cup {\vartriangle}h,\ X \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\}),\ h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 ${\cGamma}$, facts & $\displaystyle {\cGamma} ::= \cdot \mid {\cGamma}, {\cPhi}[\bar x]$ \\
 The world $W$ & $\displaystyle W : \mathsf{World}$ \\
-Cost $\varepsilon$ & $\displaystyle \varepsilon = c \in \mathsf{Cost} = \mathbb{N} \cup \{\infty\}$ \\
-$\mathsf{def}(H - c)$, the fuel of what is held after a cost & $\displaystyle H - c$ \\
+Cost $\varepsilon$ & $\displaystyle \varepsilon \in \mathsf{Cost} = \mathbb{N} \cup \{\infty\}$ \\
+$\mathsf{def}(H - \varepsilon)$, the fuel of what is held after a cost & $\displaystyle H - \varepsilon$ \\
 Holding $F \triangleleft H$ & $\displaystyle F \triangleleft H = F \cup \mathsf{ap}(H)$ \\
 One action $1$ & $\displaystyle 1 \in \mathsf{Cost}$ \\
 Sequencing $\varepsilon_1 + \varepsilon_2$ & $\displaystyle + : \mathsf{Cost} \times \mathsf{Cost} \to \mathsf{Cost}$ \\
@@ -401,12 +401,12 @@ Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
 \lfw{$\mathsf{tk}(o)$} \lfw{and} \lfw{$\mathsf{bd}(o)$} & $\displaystyle \mathsf{tk}(o) = m \land \mathsf{bd}(o) = u \iff {\senv}(o) = {\color{cTy}S}_x^{a,m,u}$ \\
 The term turnstile $\vdash$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
-Arrow & $\displaystyle ({\color{cTy}T} \tymultimap ^{h}_{l}\lfadd{[c]}\,{\color{cTy}U})^{\lfadd{a}} \in \mathsf{Ty}$ \\
-Arrow cost $c$ & $\displaystyle c \in \mathbb{N} \cup \{\infty\}$ \\
+Arrow & $\displaystyle ({\color{cTy}T} \tymultimap ^{h}_{l}\lfadd{[\varepsilon]}\,{\color{cTy}U})^{\lfadd{a}} \in \mathsf{Ty}$ \\
+Arrow cost $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Upper point $h$ & $\displaystyle h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Bound $u$ & $\displaystyle u \in \mathbb{N} \cup \{\infty\}$ \\
-Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[c]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
+Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
 Box constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
