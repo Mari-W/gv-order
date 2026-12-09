@@ -61,8 +61,8 @@
     \label{rule:O-Spawn}
     \and
     \infer*[lab=O-New]
-      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, \pi, R' \sqsupseteq R\lf{,\ m_1, \bnd_1, m_2, \bnd_2.\ m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \land m_1, m_2 < \infty}. \\\\
-       \tm'\ \mathsf{at}_{R'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi}\lf{^{m_1,m_1,\bnd_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}\lf{^{m_2,m_2,\bnd_2}}]\eff{\varepsilon}}
+      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, y, R' \sqsupseteq R\lf{,\ m_1, \bnd_1, m_2, \bnd_2.\ m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \land m_1, m_2 < \infty}. \\\\
+       \tm'\ \mathsf{at}_{R'}\ \cTheta[\ch{}^{+} \mapsto \sty_{y}\lf{^{m_1,m_1,\bnd_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2,\bnd_2}}]\eff{\varepsilon}}
       {\Step^{R}_{\tnew\,\ch}(\tm')}
     \label{rule:O-New}
     \and
