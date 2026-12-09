@@ -26,27 +26,34 @@ Each map edit is a raw replacement in `docs/explorer/map.json` by a script that 
 | 16 | constraint C → Φ | 34f8e0b6 | 340 | 71 | the paper writes `\cPhi`, and `\cstr` prints Φ. C stays in the process and theorem entities. `Σ_C` stays. `≺^{ῑ}_C` and `ϱ_C` became `≺^{ῑ}_Φ` and `ϱ_Φ` |
 | 18 | relations → 𝒱, ℰ, 𝒫, 𝒢 | 3a32fe5c | 235 | 3 macros, 7 | a conventions entry names the four relations, so check.sh has no var-before-intro. The E entry drops its sentence on the term relation. The 4-relation prose "V, E and P" is now math |
 
-## Not done, out of time
+## Done in the second run
 
-| # | Change | State |
-|---|---|---|
-| 17 | cost c → ε | open, 114 map and 36 paper places by the proposal. Note that χ now holds the table, so `c = χ(ℓ)` will read `ε = χ(ℓ)` |
-| 19 | W → R in the relation | open. The largest change. It needs the split between the semantic blocks and the typing rules plus "R models W" in the fundamental theorems |
-| 20 | other R | only the p-next part is done (with 15). se.acc, new.wf and `\styB` remain |
-| 21 | `!P` and `P x β` | open |
-| 22 | ζ̄ → ᾱ' | open |
-| 23 | example point variables ι, κ, ζ → ι₁, ι₂, ι₃ | open (tj.Gamma, ctx.hyps, side.hold, E-Box.open, V-Box.inst, tj.Delta, E-Abs.body, tp.sub-exbody and others) |
-| 24 | γ → δ for value substitutions | open |
-| 25 | σ → θ for point substitutions | open |
-| 26 | π → y | open |
-| 27 | i → b for choice sides | open |
-| 28 | base nonterminal b | open |
-| 29 | payload ῑ → ξ̄ | open, `\payload` in notation.tex is the one paper macro |
-| 30 | B → T | open |
-| 31 | small clashes | only X → I of a limit is done (with 13) |
-| 32 | keep s̄ | nothing to do |
+| # | Change | Commit | Map | Paper | Notes |
+|---|---|---|---|---|---|
+| 17 | cost c → ε | 5ea0e771, 69cb8a7a | 196 | 50 | the cost of an arrow or a box and the latent cost of a closure are ε. A step cost `χ(ℓ)` is the natural number n in e-rel, sr-reading, sr-ord, ord.add and rel.atcost, because e-rel already writes ε and ε' for the cost bound of the term. `ε = c` in t-judgment, tj.eff and E-Sub.cost became ε. 3-typing now says E-Abs and E-Box set the latent cost of the closure to the cost ε of the body. The leftover `κ = χ_DF` and `κ = χ_L` of 4-relation.tex:93 read `χ = χ_DF` and `χ = χ_L` |
+| 19 | W → R in the relation | f83509b9 | 351 | 149 | V, E, P, readiness, the obligations, the step conditions, groundings and the relation-side order facts read R and R'. Typing, the world blocks w-world to w-ext and their generic notes (w.ext, w.rlt, w.acyc, w.join and the rest) keep W. The term judgment ⊨ reads R, as `sem_typed` takes a relation world. The process judgments ⊨_W and ⊩_W keep W and quantify over R ⊒ W. The theorems state W ⊑ R ∧ cons R (∧ strict R), the map's form of `wmodels R W`, so no new symbol R ⊨ W. A conventions entry reads "W, R". The paper writes `\ordW[R]` for the order of the relation |
+| 20 | other R | 890f8c4a | 18 | 1 macro | Acc and wf take the relation ≺. The functional choice note cl.fc also had a relation R and now has φ. `\styB` is gone |
+| 21 | `!P`, `P x β` | 5b24a1da | 17 | 0 | duality keeps the payload `ῑ. T`, which change 29 then turned into `ξ̄. T`. The existential property reads a family φ |
+| 22 | ζ̄ → ᾱ' | c945bfac | 10 | 2 | alg-intro now introduces α' |
+| 23 | example point variables → ι₁, ι₂, ι₃ | 42be77bf | 15 | 0 | as in the listings of ex-cs and ex-between. tp.sub-exbody binds ι, and the κ of V-Arrow.ub, rd.below-future, t-contexts and ctx.fl-h is ι₂ |
+| 24 | γ → δ for groundings | 3d3fc5af | 18 | 5 | rel.atcost writes β = γ + n |
+| 25 | σ → θ for point substitutions | a9b2cff5 | 21 | 0 | |
+| 26 | π → y | 55c279ae | 37 | 10 | proc.same and syn-procs keep π for the bijection |
+| 27 | i → b for choice sides | eecb3669 | 173 | 38 | the components of a pair (V-Prod, tp.sub-agg) also take b. Committed after 28, so b was free |
+| 28 | base nonterminal b | 42406908 | 2 | 1 line | the point grammar reads `x ::= ρ \| ι \| …`. A conventions entry names b the side of a choice, which check.sh needs |
+| 29 | payload ῑ → ξ̄ | 8027fe7b, 8bbb6cac | 102 | 11, 1 macro | ty-session introduces ξ. pt.var keeps ι for boxes and existentials and names the payload binders ξ̄ |
+| 30 | box type B → T | 7d296f49 | 11 | 5 | a conventions entry names the subscript of `Θ_B`, because check.sh flagged B in p-typing and th-compose once r-boxes no longer wrote B |
+| 31 | small clashes | 6c200884 | 43 | 7, 1 macro | readiness writes X ≺_R Y. The shared bases are A₀ instead of the proposed A', because w.ext already writes A' for the bases of W'. sr.head writes `Θ(o) ≐ S'_x`. The mode is ⇔. P-Connect.wf has ρ'. th.Erel-bind has γ. `\tyC` is gone |
+| 32 | keep s̄ | none | 0 | 0 | |
+| | map2tex comment | 628cf91d | | | the comment near line 169 names the label `\mathsf{beta}` |
 
-The comment in `.claude/notes/paper/tools/map2tex.py` near line 169 still says that a beta step keeps its letter.
+Each commit was checked: check.sh 0 errors and 0 warnings, paper/gen regenerated, `make -C paper` with no undefined reference, `make -C paper check` passes. Head 628cf91d.
+
+## Left as they are
+
+- The listings of ex-many and ex-between name a point δ, and the meaning of ex-many follows its listing. δ is now also the grounding of change 24. The listings are code, so I left them.
+- rd still writes `Θ|_A` for a set of ends. The proposal moved only the point sets of `≺_R`.
+- ord.exprop says "a choice of n at each index n", which reads oddly. It predates these changes.
 
 ## PAR lines with an old letter
 
@@ -63,3 +70,5 @@ These lines keep the letters as they were. The author rewrites them.
 - 4-relation.tex:318, 4-relation.tex:319 and 4-relation.tex:324, E for the term relation
 - 4-relation.tex:330, P for the process relation, and "one map K"
 - 4-relation.tex:108, P as the figure name of the process relation
+
+Changes 17 to 31 add no PAR line. The PAR lines that mention worlds use the word, never the letter W, and "the credit of b" in 4-relation.tex:257 names an end.
