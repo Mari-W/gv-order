@@ -97,7 +97,7 @@
     \lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \iff \exists \Psi_0, \Psi_a, R.\ (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \land \hcreate^{K}(\Psi_0, \Psi_a) \land R \subseteq K \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
     \qquad \lf{\text{with } K = \varnothing \text{ at a link and } K = C' \text{ otherwise}} \\
     \lf{\hcreate^{K}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0} \\[2pt]
-    \lf{(\senv; \Psi) \hself{i:\beta} (\senv; \Psi) \qquad (\senv; \Psi) \hself{i:\tforce} (\senv'; \Psi') \iff (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i}} \\
+    \lf{(\senv; \Psi) \hself{i:\mathsf{beta}} (\senv; \Psi) \qquad (\senv; \Psi) \hself{i:\tforce} (\senv'; \Psi') \iff (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i}} \\
     \lf{(\senv \uplus i{:}\,\cTheta; \Psi \uplus i{:}\,\cTheta_\Psi) \hself{i:\tspawn\,j} (\senv \uplus j{:}\,\cTheta; \Psi \uplus j{:}\,\cTheta_\Psi)} \\
     \lf{(\senv; \Psi) \hself{i:\tnew\,\ch} (\senv; \Psi \uplus i{:}\,\{\ch^{+} : \pi^{m_1,m_1,\bnd_1},\ \ch^{-} : \dual{\pi}^{m_2,m_2,\bnd_2}\})} \\
     \lf{\senv = \senv_r \uplus i{:}\,\cTheta \land \Psi = \Psi_r \uplus i{:}\,\cTheta_\Psi \uplus \{\eo{} \mapsto i{:}\,x^{a,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,y^{a',m',\bnd'}\} \land {}} \\

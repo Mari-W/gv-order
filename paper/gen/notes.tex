@@ -124,7 +124,7 @@ $\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mat
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-Level of the body & $\displaystyle \gamma + \kappa(\beta) \leq \beta : \mathsf{Prop}$ \\
+Level of the body & $\displaystyle \gamma + \kappa_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $W' \vdash u \prec F$ & $\displaystyle W' \vdash u \prec F : \mathsf{Prop}$ \\
 The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \kappa_{\mathrm{force}} \leq \beta \land u[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in E^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
@@ -158,11 +158,11 @@ Excluded middle $\mathsf{EM}$ & $\displaystyle \mathsf{EM} \iff \forall P.\ P \l
 Functional choice $\mathsf{FC}$ & $\displaystyle \mathsf{FC} \iff \forall R.\ (\forall x.\ \exists y.\ R\,x\,y) \Rightarrow \exists f.\ \forall x.\ R\,x\,(f\,x)$ \\
 $\kappa_{DF}$, the step index & $\displaystyle \kappa_{DF} = (1,1,1,1,0,0,1) \in \mathsf{CTable}$ \\
 $\kappa_L$, the lock-free table & $\displaystyle \kappa_L = (0,1,0,0,0,1,1) \in \mathsf{CTable}$ \\
-Cost $\kappa_\beta$ & $\displaystyle \kappa_\beta \in \mathbb{N}$ \\
+Cost $\kappa_{\mathrm{beta}}$ & $\displaystyle \kappa_{\mathrm{beta}} \in \mathbb{N}$ \\
 $\kappa_{\mathrm{force}}$ & $\displaystyle \kappa_{\mathrm{force}} \in \mathbb{N}$ \\
 $1 \leq \kappa_{\mathrm{force}}$ & $\displaystyle 1 \leq \kappa_{\mathrm{force}}$ \\
 Cost $\kappa_{\mathrm{give}}$ & $\displaystyle \kappa_{\mathrm{give}} \in \mathbb{N}$ \\
-$\kappa_\beta = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}}$ & $\displaystyle \kappa_\beta = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}} : \mathsf{Prop}$ \\
+$\kappa_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}}$ & $\displaystyle \kappa_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}} : \mathsf{Prop}$ \\
 $\kappa_{\mathrm{give}} \leq \kappa_{\mathrm{take}}$ & $\displaystyle \kappa_{\mathrm{give}} \leq \kappa_{\mathrm{take}} : \mathsf{Prop}$ \\
 Cost $\kappa_{\mathrm{link}}$ & $\displaystyle \kappa_{\mathrm{link}} \in \mathbb{N}$ \\
 Cost $\kappa_{\mathrm{new}}$ & $\displaystyle \kappa_{\mathrm{new}} \in \mathbb{N}$ \\
@@ -188,7 +188,7 @@ Administrative events & $\displaystyle \mathsf{admin} \subseteq \mathsf{Event}$ 
 Event & $\displaystyle ev \in \mathsf{Event}$ \\
 Pick $k$ & $\displaystyle k \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
 $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
-$\beta$ label & $\displaystyle \beta \in \mathsf{TLabel}$ \\
+$\mathsf{beta}$ label & $\displaystyle \mathsf{beta} \in \mathsf{TLabel}$ \\
 Branch label $o \rhd i$ & $\displaystyle o \rhd i \in \mathsf{SLabel}$ \\
 Close label $o\,\mathsf{end}$ & $\displaystyle o\,\mathsf{end} \in \mathsf{SLabel}$ \\
 Field label $\kappa$ & $\displaystyle \kappa \in \mathbb{N}$ \\

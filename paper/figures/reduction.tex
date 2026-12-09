@@ -8,7 +8,7 @@
   \judghead{Labels and evaluation frames}{\ell \quad \sigma \quad K}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ell & ::= & \beta \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \sigma \qquad
+    \ell & ::= & \mathsf{beta} \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \sigma \qquad
     \sigma \ ::= \ \eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid \eo{} \lhd i \mid \eo{} \rhd i \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\} \\[2pt]
     K & ::= & [\,]\,\tm \mid \val\,[\,] \mid \tpair{[\,]}{\tm} \mid \tpair{\val}{[\,]} \mid \tletu{[\,]}{\tm} \\
       & \mid & \tletp{\vr{}}{\vrB{}}{[\,]}{\tm}
@@ -18,10 +18,10 @@
   \judghead{Term steps}{\tm \xrightarrow{\ell} \tm'}
   \[
   \begin{array}{@{}l@{\qquad}l@{}}
-    (\tlam{\vr{}}{\tm})\,\val \xrightarrow{\beta} \tm[\val/\vr{}] & \tforce\,\tbox{\tmB{}}{\tm} \xrightarrow{\tforce} \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \\
-    \tletu{\tunit}{\tm} \xrightarrow{\beta} \tm & \tnew \xrightarrow{\tnew\,\ch{}} \tpair{\ch{}^{+}}{\ch{}^{-}} \\
-    \tletp{\vr{}}{\vrB{}}{\tpair{\val_1}{\val_2}}{\tm} \xrightarrow{\beta} \tm[\val_1/\vr{}, \val_2/\vrB{}] & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\
-    \tcasee{(\tinj_i\,\val)}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \xrightarrow{\beta} \tm_i[\val/\vr{}] & \tlink\,\tpair{\eo{}_1}{\eo{}_2} \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tunit \\
+    (\tlam{\vr{}}{\tm})\,\val \xrightarrow{\mathsf{beta}} \tm[\val/\vr{}] & \tforce\,\tbox{\tmB{}}{\tm} \xrightarrow{\tforce} \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \\
+    \tletu{\tunit}{\tm} \xrightarrow{\mathsf{beta}} \tm & \tnew \xrightarrow{\tnew\,\ch{}} \tpair{\ch{}^{+}}{\ch{}^{-}} \\
+    \tletp{\vr{}}{\vrB{}}{\tpair{\val_1}{\val_2}}{\tm} \xrightarrow{\mathsf{beta}} \tm[\val_1/\vr{}, \val_2/\vrB{}] & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\
+    \tcasee{(\tinj_i\,\val)}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \xrightarrow{\mathsf{beta}} \tm_i[\val/\vr{}] & \tlink\,\tpair{\eo{}_1}{\eo{}_2} \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tunit \\
     \tsend\,\tpair{\val}{\eo{}} \xrightarrow{\eo{}!\val} \eo{} \qquad \trecv\,\eo{} \xrightarrow{\eo{}?\val} \tpair{\val}{\eo{}} & \tclose\,\eo{} \xrightarrow{\eo{}\,\mathsf{end}} \tunit \\
     \tselect_i\,\eo{} \xrightarrow{\eo{} \lhd i} \eo{} \qquad \tbranch\,\eo{} \xrightarrow{\eo{} \rhd i} \tinj_i\,\eo{} &
     \tm \xrightarrow{\ell} \tm' \ \Rightarrow\ K[\tm] \xrightarrow{\ell} K[\tm'] \quad \textsf{(T-Act-Ctx)}
@@ -30,7 +30,7 @@
   \judghead{Process steps}{\proc \xrightarrow{ev} \proc'}
   \[
   \begin{array}{@{}l@{\ \ }l@{\ \ \Longrightarrow\ \ }l@{}}
-    \textsf{P-Act-Beta} & E(i) \xrightarrow{\ell} \tm',\ \ell \in \{\beta, \tforce\} & (C, E[i \mapsto \tm']) \\
+    \textsf{P-Act-Beta} & E(i) \xrightarrow{\ell} \tm',\ \ell \in \{\mathsf{beta}, \tforce\} & (C, E[i \mapsto \tm']) \\
     \textsf{P-Act-New} & E(i) \xrightarrow{\tnew\,\ch{}} \tm',\ \ch{} \notin C \cup \chans(E) & (C \cup \{\ch{}\}, E[i \mapsto \tm']) \\
     \textsf{P-Act-Spawn} & E(i) \xrightarrow{\tspawn\,\val} \tm',\ j \notin \mathrm{dom}\,E & (C, E[i \mapsto \tm'][j \mapsto \val\,\tunit]) \\
     \textsf{P-Act-Msg} & E(i) \xrightarrow{\eo{}!\val} \tm',\ E(j) \xrightarrow{\dual{\eo{}}?\val} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
