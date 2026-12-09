@@ -25,7 +25,7 @@ From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait
 From GV Require Import examples.NMonoPos.
 From GV Require Import algorithmic.Decide algorithmic.Surface.
 From GV Require Import static.Embed.
-From GV Require Import examples.ReplyField examples.ReplyPack.
+From GV Require Import examples.ReplyField examples.ReplyPack examples.LFReplyPack.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -342,6 +342,10 @@ Print Assumptions rp1_not_new_ok.
 Print Assumptions rp_pack_no_room.
 Print Assumptions a1r_wf_new.
 Print Assumptions r1_new_ok.
+(** examples/LFReplyPack.v: the packed reply end over C_a′ *)
+Print Assumptions rpl_typed.
+Print Assumptions rp1_lftyped.
+Print Assumptions rp1_lock_free.
 (** examples/Copycat.v *)
 Print Assumptions fwd_dftyped.
 Print Assumptions fwd_expand.

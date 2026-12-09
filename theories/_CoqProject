@@ -130,6 +130,7 @@ examples/Ring.v
 examples/GenNew.v
 examples/ReplyField.v
 examples/ReplyPack.v
+examples/LFReplyPack.v
 examples/Copycat.v
 examples/CopycatTwo.v
 examples/CopycatTwoN.v
