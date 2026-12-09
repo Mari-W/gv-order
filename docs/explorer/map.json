@@ -3769,7 +3769,7 @@
    "title": "Functional choice $\\mathsf{FC}$",
    "meaning": "$\\mathsf{FC}$ is functional choice, a choice function for each total relation, taken as a hypothesis of a theorem.",
    "why": "Lock-free adequacy fixes one set of witnesses of the lock-free process relation for each index through the existential property of [[sr-ord]], which needs choice.",
-   "signature": "\\mathsf{FC} \\iff \\forall R.\\ (\\forall x.\\ \\exists y.\\ R\\,x\\,y) \\Rightarrow \\exists f.\\ \\forall x.\\ R\\,x\\,(f\\,x)",
+   "signature": "\\mathsf{FC} \\iff \\forall \\varphi.\\ (\\forall x.\\ \\exists y.\\ \\varphi\\,x\\,y) \\Rightarrow \\exists f.\\ \\forall x.\\ \\varphi\\,x\\,(f\\,x)",
    "deviations": [
    {
     "kind": "renamed",
@@ -5159,13 +5159,13 @@
   },
   "se.acc": {
    "title": "Accessibility $\\mathsf{Acc}$",
-   "meaning": "$\\mathsf{Acc}\\,R\\,P$ holds when each $R$-chain $P = P_0\\,R\\,P_1\\,R \\cdots$ is finite. Inductively, $\\mathsf{Acc}\\,R\\,P$ holds when $\\mathsf{Acc}\\,R\\,P'$ for each $P'$ with $P\\,R\\,P'$.",
-   "why": "$\\mathsf{Acc}$ states the absence of infinite $R$-chains from $P$ as an inductive definition, so proofs use it by well-founded induction.",
+   "meaning": "$\\mathsf{Acc}\\,{\\prec}\\,P$ holds when each ${\\prec}$-chain $P = P_0\\,{\\prec}\\,P_1\\,{\\prec} \\cdots$ is finite. Inductively, $\\mathsf{Acc}\\,{\\prec}\\,P$ holds when $\\mathsf{Acc}\\,{\\prec}\\,P'$ for each $P'$ with $P\\,{\\prec}\\,P'$.",
+   "why": "$\\mathsf{Acc}$ states the absence of infinite ${\\prec}$-chains from $P$ as an inductive definition, so proofs use it by well-founded induction.",
    "example": "If each administrative chain from $P$ has length at most $2$, then $\\mathsf{Acc}\\ {\\to_{\\mathsf{admin}}}\\ P$.",
    "signature": "\\mathsf{Acc} : (X \\to X \\to \\mathsf{Prop}) \\to X \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "R",
+     "name": "\\prec",
      "meaning": "A relation on $X$, instantiated with $\\to_{\\mathsf{admin}}$ on processes."
     },
     {
@@ -16379,13 +16379,13 @@
   },
   "new.wf": {
    "title": "$\\mathsf{wf}$ of a relation",
-   "meaning": "$\\mathsf{wf}(R)$ when the relation $R$ has no infinite descending chain $\\cdots \\mathrel{R} x_2 \\mathrel{R} x_1 \\mathrel{R} x_0$.",
+   "meaning": "$\\mathsf{wf}({\\prec})$ when the relation ${\\prec}$ has no infinite descending chain $\\cdots \\prec x_2 \\prec x_1 \\prec x_0$.",
    "why": "In the lock-free instance E-New asks it of the order $\\prec^{\\iota}_{\\Phi}$ on the new tree, so that ranks for the tree exist.",
    "example": "The program order on a finite tree is well-founded.",
    "signature": "\\mathsf{wf} : (\\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Point}{\\mathsf{Point}} \\to \\mathsf{Prop}) \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "R",
+     "name": "\\prec",
      "meaning": "a relation on points"
     }
    ],
