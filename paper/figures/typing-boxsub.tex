@@ -5,8 +5,8 @@
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Force]
-      {\cGamma \vdash C[\bar x] \\ u[\bar x] \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
+      {\cGamma \vdash C[\bar x] \\ h[\bar x] \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
       {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar s][\bar x]}\eff{\varepsilon_0 + 1 + c}}
     \label{rule:E-Force}
     \and
@@ -63,12 +63,12 @@
     \and
     \infer*[lab=Sub-Arr]
       {\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{c \leq c'} \\ \lf{a' \leq a}}
-      {(\ty_1 \arr{u}{l}\lf{[c]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{u}{l}\lf{[c']}\,\tyB')\lf{^{a'}}}
+      {(\ty_1 \arr{h}{l}\lf{[c]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{h}{l}\lf{[c']}\,\tyB')\lf{^{a'}}}
     \label{rule:Sub-Arr}
     \and
     \infer*[lab=Sub-Box]
       {\tyB \equiv \tyB' \\ \lf{c \leq c'}}
-      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c']}\,\tyB')}
+      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{h}\lf{[c']}\,\tyB')}
     \label{rule:Sub-Box}
     \and
     \infer*[lab=Sub-Ex]

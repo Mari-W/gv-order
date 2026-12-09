@@ -22,8 +22,8 @@
     \label{rule:E-Chan}
     \and
     \infer*[lab=E-Abs]
-      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{u}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{u}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
     \label{rule:E-Abs}
   \end{rules}
   \begin{rules}
@@ -51,7 +51,7 @@
     \label{rule:E-Inj}
     \and
     \infer*[lab=E-Spawn]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \arr{u}{l}\lf{[c]}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \arr{h}{l}\lf{[c]}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Spawn}
   \end{rules}
