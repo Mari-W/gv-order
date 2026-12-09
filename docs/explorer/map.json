@@ -2040,8 +2040,8 @@
     {
      "id": "t-lemmas",
      "title": "Two static lemmas",
-     "formula": "\\begin{array}{l}\\sym{th.cl2-needs}{\\begin{array}{l}o_1 \\neq o_2 \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\Delta(o_1) = S_x \\land \\Delta(o_2) = {S'}_y \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = \\sym{prim.close}{\\mathsf{close}}\\,o_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ \\sym{prim.close}{\\mathsf{close}}\\,o_2 : T \\\\ \\quad\\Longrightarrow\\ \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} x \\prec \\overline{y}\\end{array}} \\\\[1.5ex] \\sym{th.pinst}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.hinst}{\\Gamma' \\vdash \\sigma(\\Gamma)} \\ \\land\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\\\ \\quad\\Longrightarrow\\ \\Gamma' ; \\sigma(\\Delta) \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sigma(F)}_{W} e : \\sigma(T)\\end{array}}\\end{array}",
-     "caption": "Two closes in sequence need the point of the first below the dual point of the second, which the rejections of the [[ex-flag|self-computed flag]] and of the [[ex-gennew|creations with exits]] use. A derivation stays a derivation when a substitution $\\sigma$ instantiates its point variables, over each context $\\Gamma'$ that derives the instantiated facts.\\inmode{lf}{ The rejection of [[ex-forkjoin|recursive fork-join]] in the lock-free instance uses the first lemma.}",
+     "formula": "\\begin{array}{l}\\sym{th.cl2-needs}{\\begin{array}{l}o_1 \\neq o_2 \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\Delta(o_1) = S_x \\land \\Delta(o_2) = {S'}_y \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} \\sym{syn.letu}{\\mathsf{let}}\\ \\ast = \\sym{prim.close}{\\mathsf{close}}\\,o_1\\ \\sym{syn.letu}{\\mathsf{in}}\\ \\sym{prim.close}{\\mathsf{close}}\\,o_2 : T \\\\ \\quad\\Longrightarrow\\ \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} x \\prec \\overline{y}\\end{array}} \\\\[1.5ex] \\sym{th.pinst}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.hinst}{\\Gamma' \\vdash \\theta(\\Gamma)} \\ \\land\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\\\ \\quad\\Longrightarrow\\ \\Gamma' ; \\theta(\\Delta) \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\theta(F)}_{W} e : \\theta(T)\\end{array}}\\end{array}",
+     "caption": "Two closes in sequence need the point of the first below the dual point of the second, which the rejections of the [[ex-flag|self-computed flag]] and of the [[ex-gennew|creations with exits]] use. A derivation stays a derivation when a substitution $\\theta$ instantiates its point variables, over each context $\\Gamma'$ that derives the instantiated facts.\\inmode{lf}{ The rejection of [[ex-forkjoin|recursive fork-join]] in the lock-free instance uses the first lemma.}",
      "why": "The first lemma inverts a derivation and the second substitutes into one. Neither mentions the relation.",
      "source": [
       {
@@ -15805,14 +15805,14 @@
   },
   "th.pinst": {
    "title": "Point substitution",
-   "meaning": "Instantiating the point variables of a derivation over $\\Gamma$ by $\\sigma$ gives a derivation over each $\\Gamma'$ that derives the instance under $\\sigma$ of each fact of $\\Gamma$. Terms mention no point and stay unchanged. The world keeps its facts at constant bases, which $\\sigma$ leaves alone.",
-   "why": "Each premise that reads $\\Gamma$ survives, and the binders of E-Box, E-Open and Sub-Ex lift $\\sigma$ past their new variables. The conservativity premise of E-Open and of E-New survives the instantiation, because $\\sigma$ acts only on the outer points of $\\Phi$ and leaves its facts and its tree alone.",
+   "meaning": "Instantiating the point variables of a derivation over $\\Gamma$ by $\\theta$ gives a derivation over each $\\Gamma'$ that derives the instance under $\\theta$ of each fact of $\\Gamma$. Terms mention no point and stay unchanged. The world keeps its facts at constant bases, which $\\theta$ leaves alone.",
+   "why": "Each premise that reads $\\Gamma$ survives, and the binders of E-Box, E-Open and Sub-Ex lift $\\theta$ past their new variables. The conservativity premise of E-Open and of E-New survives the instantiation, because $\\theta$ acts only on the outer points of $\\Phi$ and leaves its facts and its tree alone.",
    "breaks": "Without it the facts a pack needs could not be discharged at its witnesses, and a term opened by E-Open could not be retyped after the opened variable is consumed.",
    "example": "Closing an opening of $\\exists\\iota.\\,\\Phi.\\,T$ at an instance $\\bar x$ where $\\Gamma \\vdash \\Phi[\\bar x]$ gives a derivation over $\\Gamma$ at $T[\\bar x]$.",
-   "signature": "\\mathsf{world\\_wf}\\,W \\land \\Gamma' \\vdash \\sigma(\\Gamma) \\land \\Gamma ; \\Delta \\vdash e : T \\Rightarrow \\Gamma' ; \\sigma(\\Delta) \\vdash e : \\sigma(T)",
+   "signature": "\\mathsf{world\\_wf}\\,W \\land \\Gamma' \\vdash \\theta(\\Gamma) \\land \\Gamma ; \\Delta \\vdash e : T \\Rightarrow \\Gamma' ; \\theta(\\Delta) \\vdash e : \\theta(T)",
    "args": [
     {
-     "name": "\\sigma",
+     "name": "\\theta",
      "meaning": "a substitution of points for point variables"
     },
     {
@@ -15834,14 +15834,14 @@
    ]
   },
   "th.hinst": {
-   "title": "$\\Gamma' \\vdash \\sigma(\\Gamma)$",
-   "meaning": "$\\Gamma'$ derives $\\sigma(u) \\prec \\sigma(v)$ for each fact $u \\prec v$ of an instance in $\\Gamma$.",
+   "title": "$\\Gamma' \\vdash \\theta(\\Gamma)$",
+   "meaning": "$\\Gamma'$ derives $\\theta(u) \\prec \\theta(v)$ for each fact $u \\prec v$ of an instance in $\\Gamma$.",
    "why": "It is the one condition point substitution puts on the new context.",
-   "example": "$\\Gamma \\vdash \\sigma(\\Gamma, (\\Phi, \\bar\\iota))$ for $\\sigma$ that closes $\\bar\\iota$ at $\\bar x$, when $\\Gamma \\vdash \\Phi[\\bar x]$.",
-   "signature": "\\Gamma' \\vdash \\sigma(\\Gamma) \\subseteq \\sym{type.Ctx}{\\mathsf{Ctx}} \\times (\\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}) \\times \\sym{type.Ctx}{\\mathsf{Ctx}}",
+   "example": "$\\Gamma \\vdash \\theta(\\Gamma, (\\Phi, \\bar\\iota))$ for $\\theta$ that closes $\\bar\\iota$ at $\\bar x$, when $\\Gamma \\vdash \\Phi[\\bar x]$.",
+   "signature": "\\Gamma' \\vdash \\theta(\\Gamma) \\subseteq \\sym{type.Ctx}{\\mathsf{Ctx}} \\times (\\mathbb{N} \\to \\sym{type.Point}{\\mathsf{Point}}) \\times \\sym{type.Ctx}{\\mathsf{Ctx}}",
    "args": [
     {
-     "name": "\\sigma",
+     "name": "\\theta",
      "meaning": "a substitution of points for point variables"
     }
    ],
