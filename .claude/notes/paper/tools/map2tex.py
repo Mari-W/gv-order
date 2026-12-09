@@ -166,7 +166,7 @@ def strip_sym(s):
 
 
 # The map uses the letters of the paper: type variables alpha, ordinal
-# indices beta and gamma, a beta step keeps its letter.
+# indices beta and gamma, and a beta step is the label \mathsf{beta}.
 
 
 def tex(s, mode):
