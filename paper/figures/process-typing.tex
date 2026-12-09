@@ -16,7 +16,7 @@
       {\senv_1 \cup \senv_C \vdash_{W_1} \proc_1 : \ty \\
        \senv_2 \cup \dual{\senv_C} \vdash_{W_2} \proc_2 : \tyunit \\\\
        \lf{\fits(\senv_C)} \\
-       \wok(W_1 \wjoin W_2)}
+       \wok(W_1|_{A_0} \wjoin W_2|_{A_0})}
       {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
     \label{rule:P-Connect}
     \and
@@ -28,6 +28,10 @@
       {\senv \vdash_{W_1 \wjoin \cdots \wjoin W_n} \textstyle\parallel_i \proc_i : \ty}
     \label{rule:P-Connect-n}
   \end{rules}
+  \judghead{Restriction to the shared bases}{W|_{A_0}}
+  \[
+    W|_{A_0} = (A \cap A_0,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap A_0\}) \qquad A_0 = A_1 \cap A_2
+  \]
   \judghead{Tickets of an interface and of a cut}{\lf{\capped(\senv) \quad \fits(\senv_C)}}
   \[
     \begin{array}{@{}c@{}}
@@ -36,7 +40,7 @@
     \end{array}
   \]
   \figrule
-  \Description{Inference rules P-Term, P-Connect and P-Connect with n components, and the ticket conditions.}
+  \Description{Inference rules P-Term, P-Connect and P-Connect with n components, the restriction of a world to the shared bases, and the ticket conditions.}
   \caption{Process typing, under \cref{conv:lf,conv:implicit}, with the conditions of \cref{def:proc-judgment}}
   \label{fig:process-typing}
 \end{figure}

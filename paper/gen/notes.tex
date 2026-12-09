@@ -84,7 +84,7 @@ Left component & $\displaystyle {\senv}_1 \cup {\senv}_C \vdash_{W_1} (C_1, E_1)
 The n-ary connect, admissible & $\displaystyle \mathsf{ok}(W_1 \sqcup \cdots \sqcup W_n)$ \\
 Right component at $\ast$ & $\displaystyle {\senv}_2 \cup \overline{{\senv}_C} \vdash_{W_2} (C_2, E_2) : \ast$ \\
 Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\senv}_C) \iff \forall o \in \mathrm{dom}\,{\senv}_C.\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ \\
-The join of the two worlds is checked & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2)$ \\
+The shared constants are checked & $\displaystyle \mathsf{ok}(W_1|_{A_0} \sqcup W_2|_{A_0})$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{R'}({\senv}, P)$ \\
 P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Step}_{ev}(P')$ \\
 P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in \mathcal{V}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\

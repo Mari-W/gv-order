@@ -1,6 +1,6 @@
 % Points, moves, worlds. From map blocks syn-labels, syn-points, syn-moves,
-% w-world, w-order, w-wf (ranked shaded, also t-lf-wf), w-ext. Restriction and the join lemma
-% come from w-ext. Point constants are written rho (map: a).
+% w-world, w-order, w-wf (ranked shaded, also t-lf-wf), w-ext. The restriction sits with
+% P-Connect in fig:process-typing. Point constants are written rho (map: a).
 \begin{figure}[tb]
   \small
   \judghead{Points}{x}
@@ -29,13 +29,11 @@
     \wok\,W & \iff & \cons\,W \lf{{} \land \ranked\,W} \\[3pt]
     W \wext W' & \iff & A \subseteq A' \land {\ordW} \subseteq {\ordW[W']} \\[3pt]
     W_1 \wjoin W_2 & = & (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \\[3pt]
-    W \grow{\rho}{\cPhi} & = & (A \cup \{\rho\},\ {\prec_A} \cup \cPhi[\rho]) \\[3pt]
-    W|_{A_0} & = & (A \cap A_0,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap A_0\}) \\[3pt]
-    \wok(W_1 \wjoin W_2) & \iff & \wok\,W_1 \land \wok\,W_2 \land \wok(W_1|_{A_0} \wjoin W_2|_{A_0}) \quad (A_0 = A_1 \cap A_2)
+    W \grow{\rho}{\cPhi} & = & (A \cup \{\rho\},\ {\prec_A} \cup \cPhi[\rho])
   \end{array}
   \]
   \figrule
-  \Description{Grammar of points, the moves of an end, and the definitions of worlds, their order, consistency, ranked worlds, extension, growth, join and restriction, and the lemma on the world condition of a join.}
+  \Description{Grammar of points, the moves of an end, and the definitions of worlds, their order, consistency, ranked worlds, extension, growth and join.}
   \caption{Points, moves and worlds, under \cref{def:worlds}}
   \label{fig:worlds}
 \end{figure}

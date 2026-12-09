@@ -1071,10 +1071,10 @@
     },
     {
      "id": "w-ext",
-     "title": "Extension, growth, join, restriction",
-     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{q \\sqsubseteq q'}}} \\\\\n\\sym{w.grow}{W \\oplus_{\\rho} \\Phi = (A \\cup \\{\\rho\\},\\ {\\prec_A} \\cup \\Phi[\\rho])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (\\rho, \\varrho_\\rho)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})} \\qquad \\sym{w.restrict}{W|_{A_0} = (A \\cap A_0,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap A_0\\})} \\\\\n\\sym{w.R7}{\\begin{array}{l} \\sym{w.ok}{\\mathsf{ok}}(W_1 \\sqcup W_2) \\iff {} \\\\ \\qquad \\mathsf{ok}\\,W_1 \\land \\mathsf{ok}\\,W_2 \\land \\mathsf{ok}(W_1|_{A_0} \\sqcup W_2|_{A_0}),\\ A_0 = A_1 \\cap A_2 \\end{array}}\n\\end{array}",
-     "caption": "A world extends another when it has at least its bases and its order. \\inmode{lf}{Extension keeps the kind and each rank.} Typing works with a world over constants, and the relation reads worlds that may hold more bases. A well-formed consistent world of typing is itself such a world\\inmode{lf}{, which is strict}, so the relation reads each world that process typing accepts. \\inmode{lf}{A well-formed ranked world of typing has a ranked extension, ranked by the rank function of its order.} A [[r-new|creation]] at a fresh base $\\rho$ adds $\\rho$ and the facts $\\Phi[\\rho]$ of the creation. \\inmode{lf}{A ranked world grows by the ranks $\\varrho_\\rho$ of the new tree.} The join of two worlds takes the unions, and $W|_{A_0}$ keeps the order $W$ derives between points with bases in $A_0$. The join meets $\\mathsf{ok}$ exactly when both worlds do and the join of their restrictions to the shared constants $A_0 = A_1 \\cap A_2$ does. [[p-typing|P-Connect]] joins the worlds of two components, and the [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations quantify over extensions.",
-     "why": "Worlds grow during a run and never lose order, and the relation holds in each larger world. The semantic judgments at a world $W$ read the relation at each consistent extension of $W$. Composition joins two worlds and checks only what they share. A chain of the join changes sides only at points with shared bases, so a cycle of the join is a cycle of one side or of the joined restrictions.",
+     "title": "Extension, growth and join",
+     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{q \\sqsubseteq q'}}} \\\\\n\\sym{w.grow}{W \\oplus_{\\rho} \\Phi = (A \\cup \\{\\rho\\},\\ {\\prec_A} \\cup \\Phi[\\rho])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (\\rho, \\varrho_\\rho)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})}\n\\end{array}",
+     "caption": "A world extends another when it has at least its bases and its order. \\inmode{lf}{Extension keeps the kind and each rank.} Typing works with a world over constants, and the relation reads worlds that may hold more bases. A well-formed consistent world of typing is itself such a world\\inmode{lf}{, which is strict}, so the relation reads each world that process typing accepts. \\inmode{lf}{A well-formed ranked world of typing has a ranked extension, ranked by the rank function of its order.} A [[r-new|creation]] at a fresh base $\\rho$ adds $\\rho$ and the facts $\\Phi[\\rho]$ of the creation. \\inmode{lf}{A ranked world grows by the ranks $\\varrho_\\rho$ of the new tree.} The join of two worlds takes the unions. [[p-typing|P-Connect]] joins the worlds of two components, and the [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations quantify over extensions.",
+     "why": "Worlds grow during a run and never lose order, and the relation holds in each larger world. The semantic judgments at a world $W$ read the relation at each consistent extension of $W$. Composition joins two worlds and checks only what they share.",
      "source": [
       {
        "file": "types/Worlds.v",
@@ -1088,23 +1088,13 @@
         "wstrict_of",
         "wmodels_exists",
         "wgrow",
-        "swjoin",
-        "swrestrict",
-        "swshared",
-        "acyc_join_iff",
-        "wf_join_iff"
+        "swjoin"
        ]
       },
       {
        "file": "compat/Redex.v",
        "names": [
         "aw_W"
-       ]
-      },
-      {
-       "file": "static/Typing.v",
-       "names": [
-        "wok_join_iff"
        ]
       }
      ],
@@ -2078,8 +2068,8 @@
     {
      "id": "p-typing",
      "title": "Process typing",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} e : T\\inmode{lf}{\\ !\\ \\varepsilon}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{e\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2)}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
-     "caption": "P-Term types one thread $e$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. $\\Sigma_C$ holds no two dual ends because the left premise types $\\Sigma_1 \\cup \\Sigma_C$, so the rule does not ask for this condition. It asks the [[w-ext|join]] of their two [[w-world|worlds]] consistent\\inmode{lf}{ and ranked}, the condition $\\mathsf{ok}$ of [[w-wf]], and the composite has that join as its world. The check reads the joined order, never two worlds at a time, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is the lock-free instance of process typing. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has fuel $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor n'/2 \\rfloor$ tickets and the bound $n'$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has fuel, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ty.tfree}{\\mathsf{tfree}\\,T}\\quad \\sym{pfree}{\\mathsf{pfree}\\,\\Sigma}\\quad \\sym{P-Term.wf}{\\sym{w.ok}{\\mathsf{ok}}\\,W}\\\\ \\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\inmode{lf}{\\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma)}} \\\\ \\sym{P-Term.typed}{\\varnothing ; \\Sigma, \\Theta_B \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{P-Term.future}{\\varnothing}} e : T\\inmode{lf}{\\ !\\ \\varepsilon}}\\end{array}}{\\Sigma \\sym{tp.pjudg}{\\vdash}_{W} (C_0, \\{e\\}) : T}\\;\\textsf{P-Term}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{P-Connect.left}{\\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} (C_1, E_1) : T} \\\\ \\sym{P-Connect.right}{\\Sigma_2 \\cup \\sym{P-Connect.cut}{\\overline{\\Sigma_C}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_2} (C_2, E_2) : \\ast} \\\\ \\inmode{lf}{\\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}} \\inmodeplain{lf}{\\\\} \\sym{P-Connect.wf}{\\sym{w.ok}{\\mathsf{ok}}(\\sym{w.restrict}{W_1|_{A_0}} \\mathbin{\\sym{w.join}{\\sqcup}} \\sym{w.restrict}{W_2|_{A_0}})}\\end{array}}{\\begin{array}{c}\\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{\\sym{P-Connect.join}{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2}} \\\\ (C_1 \\cup C_2 \\cup \\sym{tp.chans}{\\mathsf{chans}}\\,\\Sigma_C, E_1 \\mathbin{\\sym{tp.msunion}{\\uplus}} E_2) : T\\end{array}}\\;\\textsf{P-Connect} \\\\[2ex] \\sym{P-Connect.n}{\\dfrac{\\begin{array}{c}\\Sigma_1 \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1} P_1 : T \\qquad \\Sigma_i \\cup \\overline{\\Sigma_{C,i}} \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_i} P_i : \\ast\\ \\ (2 \\leq i \\leq n) \\\\ \\inmode{lf}{\\forall i.\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_{C,i})}}\\inmodeplain{lf}{\\quad }\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n)\\end{array}}{\\begin{array}{c}\\Sigma \\mathrel{\\sym{tp.pjudg}{\\vdash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} \\cdots \\mathbin{\\sym{w.join}{\\sqcup}} W_n} \\textstyle\\parallel_i P_i : T\\end{array}}\\;\\textsf{P-Connect}^{n}}\\end{array}\\\\[3ex]\\sym{P-Term.pairs}{\\mathsf{pairs}(\\Theta_B, C_0) \\iff \\sym{P-Term.C0}{\\mathrm{dom}\\,\\Theta_B = \\sym{tp.ends}{\\mathsf{ends}}(C_0)} \\land {}} \\\\ \\quad \\sym{P-Term.pairs}{\\forall c \\in C_0.\\ \\Theta_B(c^{+}) = \\sym{ty.sess}{S_x\\inmode{lf}{^{m,m,u}}} \\land \\Theta_B(c^{-}) = \\sym{ty.sess}{\\overline{S}_{\\overline{x}}\\inmode{lf}{^{m',m',u'}}}\\inmode{lf}{ \\land m + m' \\leq \\min(u, u') \\land m, m' < \\infty}} \\\\[3ex] \\sym{w.restrict}{W|_{A_0} = (A \\cap A_0,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap A_0\\})} \\qquad \\sym{P-Connect.wf}{A_0 = A_1 \\cap A_2}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\sym{tp.tk}{\\mathsf{tk}(o) = m \\land \\mathsf{bd}(o) = u \\iff \\Sigma(o) = S_x^{a,m,u}} \\qquad \\sym{P-Term.ann}{\\mathsf{capped}(\\Sigma) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma.\\ \\mathsf{tk}(o) < \\infty} \\\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C) \\iff \\forall o \\in \\mathrm{dom}\\,\\Sigma_C.\\ \\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}}\\end{array}",
+     "caption": "P-Term types one thread $e$ over an interface $\\Sigma$ that holds no two dual ends. The thread holds both ends of each channel in $C_0$ at [[ty-dual|dual]] types and points, and $\\Theta_B$ maps these ends. The thread is typed by the [[t-judgment|term judgment]] with no facts and the empty future, so that [[r-base|E-Chan]] closes each end it holds, and its result type is [[ty-kinds|end-free]]. Its world is the world $W$ of the thread. P-Connect cuts two components at $\\Sigma_C$ against $\\overline{\\Sigma_C}$. $\\Sigma_C$ holds no two dual ends because the left premise types $\\Sigma_1 \\cup \\Sigma_C$, so the rule does not ask for this condition. It asks the condition $\\mathsf{ok}$ of [[w-wf]] only on the constants $A_0 = A_1 \\cap A_2$ that the two [[w-world|worlds]] share. $W|_{A_0}$ keeps the order $W$ derives between points with bases in $A_0$, chains through private points included. The composite has the [[w-ext|join]] $W_1 \\sqcup W_2$ as its world, which meets $\\mathsf{ok}$ because both component worlds do ([[th-sound]]). The world of the left component is the join of the worlds before it, so a ring of three threads whose worlds are consistent in pairs and inconsistent together is rejected. The [[syn-procs|process]] of the conclusion restricts the cut channels. Two components may use one private constant for unrelated points. The join then holds the facts of both components, and the check reads each such fact. [[th-compose]] proves both rules in the relation, and [[w-ext]] gives the world a consistent extension. \\inmode{lf}{Lock-free process typing is the lock-free instance of process typing. The worlds must then be ranked, which [[t-lf-wf]] explains. The ends of a restricted channel have finite [[ty-ann|tickets]] whose sum is at most the bound of each end. Each interface end $o : S_x^{a,m,u}$ of $\\Sigma$ has fuel $a$, finite tickets $\\mathsf{tk}(o) = m$ and a bound $\\mathsf{bd}(o) = u$, as the [[t-lf-counters|counters block]] explains. P-Term chooses them as [[r-new|E-New]] chooses the tickets and bounds of a new channel. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds, the check of E-New, and P-Connect$^{n}$ asks it at each of its cuts. With $\\lfloor n'/2 \\rfloor$ tickets and the bound $n'$ at each interface end the ticket premise of P-Connect holds at each cut. The dual interface $\\overline{\\Sigma_C}$ has fuel, tickets and bounds of its own. A link of two interface ends types, as the [[ex-link|link example]] shows.}",
      "why": "P-Term types single threads and P-Connect composes them into processes. The type of a component is its interface and its world, and P-Connect reads only the two worlds of its premises, so the rule is compositional. Typing holds up to renaming of constants, so two components that order one private constant oppositely compose after one of them is renamed.",
      "source": [
       {
@@ -2089,7 +2079,16 @@
         "p_connect",
         "ptyped",
         "ptyped_iann_local",
-        "p_connect_iann"
+        "p_connect_iann",
+        "ptyped_wf",
+        "wok_join_iff"
+       ]
+      },
+      {
+       "file": "types/Worlds.v",
+       "names": [
+        "swrestrict",
+        "swshared"
        ]
       },
       {
@@ -3135,8 +3134,8 @@
     {
      "id": "th-sound",
      "title": "Soundness",
-     "formula": "\\begin{array}{l}\\sym{th.soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-soundness}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{cl.fc}{\\mathsf{FC}} \\land \\varnothing \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed typed process is deadlock free in the sense of [[sem-props]], with no classical hypothesis. The proof combines [[th-fund-proc]] and [[th-adeq]] for the rules of [[p-typing]]. \\inmode{lf}{A closed process typed in the lock-free instance over a [[t-lf-wf|ranked world]] is lock free, under excluded middle and functional choice.} The development also proves soundness for n-ary composites and for one closed thread.\\inmode{lf}{ It also proves the absence of divergence by free steps. Under excluded middle, dependent choice and functional choice a closed typed process has a weakly fair maximal run, so lock freedom is not vacuous. Under the same hypotheses each thread with a pending action acts in some later step, which is the reachability form of lock freedom.}",
+     "formula": "\\begin{array}{l}\\sym{th.soundness}{\\begin{array}{l}\\varnothing \\sym{tp.pjudg}{\\vdash\\inmode{lf}{^{\\infty}}_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-soundness}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{cl.fc}{\\mathsf{FC}} \\land \\varnothing \\sym{tp.pjudg}{\\vdash_W} P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}} \\\\[1.5ex] \\sym{w.R7}{\\begin{array}{l}\\sym{w.ok}{\\mathsf{ok}}(W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2) \\\\ \\quad\\iff\\ \\mathsf{ok}\\,W_1 \\land \\mathsf{ok}\\,W_2 \\land \\mathsf{ok}(\\sym{w.restrict}{W_1|_{A_0}} \\sqcup \\sym{w.restrict}{W_2|_{A_0}})\\end{array}}\\end{array}",
+     "caption": "A closed typed process is deadlock free in the sense of [[sem-props]], with no classical hypothesis. The proof combines [[th-fund-proc]] and [[th-adeq]] for the rules of [[p-typing]]. Adequacy needs $\\mathsf{ok}$ at the world of the derivation. The last line gives it at each P-Connect, with the shared constants $A_0 = A_1 \\cap A_2$ and the restriction of [[p-typing]], because P-Connect asks the last conjunct and its premises give the other two. \\inmode{lf}{A closed process typed in the lock-free instance over a [[t-lf-wf|ranked world]] is lock free, under excluded middle and functional choice.} The development also proves soundness for n-ary composites and for one closed thread.\\inmode{lf}{ It also proves the absence of divergence by free steps. Under excluded middle, dependent choice and functional choice a closed typed process has a weakly fair maximal run, so lock freedom is not vacuous. Under the same hypotheses each thread with a pending action acts in some later step, which is the reachability form of lock freedom.}",
      "why": "These are the main results. Each one composes a fundamental theorem with adequacy.",
      "source": [
       {
@@ -3151,6 +3150,20 @@
         "lf_soundness",
         "lf_soundness_run",
         "lf_soundness_padovani"
+       ]
+      },
+      {
+       "file": "static/Typing.v",
+       "names": [
+        "ptyped_wf",
+        "wok_join_iff"
+       ]
+      },
+      {
+       "file": "types/Worlds.v",
+       "names": [
+        "acyc_join_iff",
+        "wf_join_iff"
        ]
       }
      ]
@@ -8209,7 +8222,7 @@
    "title": "Restriction $W|_{A_0}$",
    "meaning": "$W|_{A_0}$ has the constants $A \\cap A_0$ and the facts $x \\prec_W y$ with the bases of $x$ and $y$ in $A \\cap A_0$.",
    "why": "It is the derived order of $W$ on the points of the bases $A_0$, chains through private points included. The consistency of a join reduces to the restrictions of the two worlds to their shared bases.",
-   "example": "$W|_{A_1 \\cap A_2}$ in the consistency of a join.",
+   "example": "$W_1|_{A_0}$ in the premise of P-Connect, with $A_0 = A_1 \\cap A_2$.",
    "signature": "\\cdot|_{\\cdot} : \\sym{type.World}{\\mathsf{World}} \\to \\mathcal{P}(\\mathbb{N}) \\to \\sym{type.World}{\\mathsf{World}}",
    "args": [
     {
@@ -8263,7 +8276,7 @@
      "meaning": "Two well-formed worlds of typing."
     },
     {
-     "name": "S",
+     "name": "A_0",
      "meaning": "The shared constants $A_1 \\cap A_2$."
     }
    ],
@@ -11354,16 +11367,20 @@
    ]
   },
   "P-Connect.wf": {
-   "title": "The join of the two worlds is checked",
-   "meaning": "$\\mathsf{ok}(W_1 \\sqcup W_2)$, where $W_1$ and $W_2$ are the worlds of the two components.",
-   "why": "The check reads only the two component worlds. Two components may pick the same private constant for unrelated points, and the join then has more facts, which the check reads. The condition is not pairwise, as the [[ex-ring3|ring of three threads]] shows, so the composite keeps the joined order for the next P-Connect.",
+   "title": "The shared constants are checked",
+   "meaning": "$\\mathsf{ok}(W_1|_{A_0} \\sqcup W_2|_{A_0})$, where $W_1$ and $W_2$ are the worlds of the two components and $A_0 = A_1 \\cap A_2$ their shared constants.",
+   "why": "The check reads only the two component worlds, and only on their shared constants. Both component worlds meet $\\mathsf{ok}$, so the join $W_1 \\sqcup W_2$ of the conclusion meets it by the lemma of [[th-sound]]. Two components may pick the same private constant for unrelated points. The constant is then shared, and the check reads the facts of both. The condition is not pairwise, as the [[ex-ring3|ring of three threads]] shows, so the composite keeps the joined order for the next P-Connect.",
    "breaks": "If $W_1$ derives $\\rho \\prec \\overline{\\rho'}$ and $W_2$ derives $\\overline{\\rho'} \\prec \\rho$ for interface points, the join has a cycle and two threads each wait on the other although each side alone is ready.",
-   "example": "Two components over an empty interface whose worlds share the constant $0$ compose when their join is consistent.",
-   "signature": "\\mathsf{ok}(W_1 \\sqcup W_2)",
+   "example": "Two components over an empty interface whose worlds share the constant $0$ compose when their restrictions to $\\{0\\}$ have a consistent join.",
+   "signature": "\\mathsf{ok}(W_1|_{A_0} \\sqcup W_2|_{A_0})",
    "args": [
     {
      "name": "W_1, W_2",
      "meaning": "the worlds of the components"
+    },
+    {
+     "name": "A_0",
+     "meaning": "the shared constants $A_1 \\cap A_2$"
     }
    ],
    "source": [
@@ -11399,10 +11416,11 @@
    ],
    "deviations": [
     {
-     "kind": "notation",
-     "reason": "The rule asks `wok μ (W1 ⊔ W2)` only. The join of the two component worlds is well formed by `ptyped_wf`, so the well-formedness folded into $\\mathsf{ok}$ asks nothing more.",
+     "kind": "simplified",
+     "reason": "The Rocq rule asks `wok μ (W1 ⊔ W2)`, the join of the two worlds. The map asks only the shared constants. Both are equivalent by `wok_join_iff`, because `ptyped_wf` gives `wok μ W1` and `wok μ W2` from the two premises.",
      "names": [
       "p_connect",
+      "wok_join_iff",
       "ptyped_wf"
      ]
     }
@@ -15195,7 +15213,7 @@
   },
   "th.lf-p-connect": {
    "title": "P-Connect in the lock-free judgment",
-   "meaning": "If $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T$, $\\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast$ and $\\mathsf{fits}(\\Sigma_C)$, then $\\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T$. With $W_1$, $W_2$ and $W_1|_{A_0} \\sqcup W_2|_{A_0}$ ranked, where $A_0$ is the set of shared bases and $W|_{A_0}$ the restriction of [[w-ext]], a closed composite is lock free. The proof of the fundamental theorem for processes uses this lemma at the worlds of the two components.",
+   "meaning": "If $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T$, $\\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast$ and $\\mathsf{fits}(\\Sigma_C)$, then $\\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T$. With $W_1$, $W_2$ and $W_1|_{A_0} \\sqcup W_2|_{A_0}$ ranked, where $A_0$ is the set of shared bases and $W|_{A_0}$ the restriction of [[p-typing]], a closed composite is lock free. The proof of the fundamental theorem for processes uses this lemma at the worlds of the two components.",
    "why": "Each component is read at the ranked extensions of its own world. A ranked extension $R$ of the join extends both. The first component starts at some extension of $R$, and the second is read there and starts at a further extension $R'$. The first moves up to $R'$ because the relation is monotone in the world. A ranked extension of the join exists exactly when the join is ranked, which the condition on the shared bases gives. Its ranks come from the order of the join, never from the ranks of a component.",
    "breaks": "Two components at fixed ranked worlds $R_1 \\sqsupseteq W_1$ and $R_2 \\sqsupseteq W_2$ do not compose, because the two rankings may order shared points that no fact relates in opposite directions.",
    "example": "The client at $W_{cli}$ and the server at $W_{srv}$, which share the base $\\rho$, compose over the cut $\\{a, b\\}$.",

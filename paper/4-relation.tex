@@ -172,6 +172,11 @@ If $\varnothing ; \lenv \vdash^{F}_{W} \tm : \ty$, then $\lenv \semt^{F}_{R} \tm
 If $\senv \vdash_{W} \proc : \ty$, then $\senv \semt_{W} \proc : \ty$.
 \end{theorem}
 
+\begin{lemma}[World of a derivation \rocq{wok_join_iff} \rocq{ptyped_wf}]
+\label{lem:wok-join}
+$\wok(W_1 \wjoin W_2)$ holds exactly when $\wok\,W_1$, $\wok\,W_2$ and $\wok(W_1|_{A_0} \wjoin W_2|_{A_0})$ hold, with $A_0 = A_1 \cap A_2$. So $\senv \vdash_{W} \proc : \ty$ implies $\wok\,W$.
+\end{lemma}
+
 % PAR: adequacy, consistent world, deadlock freedom | example: ex-flag | figure/rule: thm:adequacy | map: th-adeq
 \begin{theorem}[Adequacy \rocq{adequacy_sw}]
 \label{thm:adequacy}
