@@ -77,7 +77,7 @@
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
+      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
        \senv \setminus \eo{} = \lf{i{:}}\,\senv_v \uplus \senv_r \\
        \senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \\\\
        \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_v}{\payload{\tyB}{x}} \\
@@ -86,7 +86,7 @@
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sRecvT{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
+      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sRecvT{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
        \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\
        \senv_0 = \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \

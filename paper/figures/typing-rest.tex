@@ -58,7 +58,7 @@
   \judghead{Session actions}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Recv]
-      {\unfold(\sty) = \sRecvT{\bar\iota}{\ty}.\sty' \\ x \prec F \\\\
+      {\unfold(\sty) = \sRecvT{\bar\xi}{\ty}.\sty' \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Recv}

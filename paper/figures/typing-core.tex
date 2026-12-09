@@ -21,7 +21,7 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Send]
-      {\unfold(\sty) = \sSend{\bar\iota}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
+      {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
       {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Send}

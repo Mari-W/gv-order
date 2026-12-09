@@ -35,11 +35,11 @@ Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\
 Lower bound of a pack & $\displaystyle l \preccurlyeq {\color{cTy}T}[\bar x]$ \\
 Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
-Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
+Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
-The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
+The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\xi]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
-Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\iota.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
+Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Costs may rise & $\displaystyle \varepsilon \leq \varepsilon'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
@@ -205,7 +205,7 @@ Fuel, a static lower bound on the counter & $\displaystyle {\color{cTy}S}_x^{\lf
 Links, finitely many per wait & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 The measure, rank of the awaited end & $\displaystyle \varrho(x) \in \mathsf{Ord}$ \\
 Tickets, the reset value of the counter & $\displaystyle {\color{cTy}S}_x^{\lfadd{a,m,u}},\ a \leq m,\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ \\
-Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\iota]$ \\
+Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\xi]$ \\
 Ranked worlds & $\displaystyle \varrho_\rho : \mathsf{tree}(\rho) \to {\mathsf{Ord}}$ \\
 $\mathsf{csub}$ & $\displaystyle \mathsf{csub} : \mathsf{End} \to {\mathsf{End}} \to {\mathsf{End}} \to {\mathsf{End}}$ \\
 $\mathsf{acyc}_{\bar\iota}({\cPhi})$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \iff \forall x \in \mathsf{tree}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{{\cPhi}})^{+}} x$ \\
@@ -228,9 +228,9 @@ $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
 $\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast\tymultimap ^{h} {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
-$\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
+$\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
-$\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot\bar\iota] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
+$\kw{send}$ & $\displaystyle \kw{send} : {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{spawn}$ & $\displaystyle \kw{spawn} : (\ast \tymultimap ^{h}_{l} \ast) \tymultimap  \ast$ \\
 Process $P = (C, E)$ & $\displaystyle P = (C, E) \in \mathsf{Proc} = \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan}) \times (\mathbb{N} \rightharpoonup_{\mathrm{fin}} \mathsf{Expr})$ \\
 $P \sim P'$ & $\displaystyle P \sim P' \iff C = C' \land \exists \pi.\ \forall i.\ E(i) = E'(\pi(i))$ \\
@@ -314,9 +314,9 @@ Duality & $\displaystyle \mathsf{dual} : \mathsf{STy} \to {\mathsf{STy}}$ \\
 $\mathsf{flip}_{{\tvar}}$ & $\displaystyle \mathsf{flip}_{{\tvar}} : \mathsf{STy} \to {\mathsf{STy}}$ \\
 Recursion $\tymu {\tvar}.{\color{cTy}S}$ & $\displaystyle \tymu {\tvar}.{\color{cTy}S} \in \mathsf{STy}$ \\
 Internal choice & $\displaystyle \tyoplus ({\color{cTy}S}', {\color{cTy}S}'') \in \mathsf{STy}$ \\
-Receive & $\displaystyle ?(\bar\iota.\ {\color{cTy}T}) \in \mathsf{STy}$ \\
+Receive & $\displaystyle ?(\bar\xi.\ {\color{cTy}T}) \in \mathsf{STy}$ \\
 Dual up to $\approx$ & $\displaystyle \mathsf{sdual} : \mathsf{STy} \to {\mathsf{STy}} \to \mathsf{Prop}$ \\
-Send & $\displaystyle !(\bar\iota.\ {\color{cTy}T}) \in \mathsf{STy}$ \\
+Send & $\displaystyle !(\bar\xi.\ {\color{cTy}T}) \in \mathsf{STy}$ \\
 Sequencing & $\displaystyle {\color{cTy}S}.{\color{cTy}S}' \in \mathsf{STy}$ \\
 Session equivalence $\simeq$ & $\displaystyle \cdot \simeq \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 Protocol equivalence $\approx$ & $\displaystyle \cdot \approx \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
@@ -414,7 +414,7 @@ Existential & $\displaystyle \tyexists^{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 $\mathsf{ap}$ & $\displaystyle \mathsf{ap} : \mathsf{Ty} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\})$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
-${\color{cTy}T}[x\cdot\bar\iota]$ & $\displaystyle {\color{cTy}T}[x\cdot\bar\iota] : \mathsf{Ty}$ \\
+${\color{cTy}T}[x\cdot\bar\xi]$ & $\displaystyle {\color{cTy}T}[x\cdot\bar\xi] : \mathsf{Ty}$ \\
 Product & $\displaystyle {\color{cTy}T} \tyotimes  {\color{cTy}U} \in \mathsf{Ty}$ \\
 $\mathsf{pscoped}$ & $\displaystyle \mathsf{pscoped} : \mathsf{PVar}^{*} \to {\mathsf{Ty}} \to \mathsf{Prop}$ \\
 End type ${\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle {\color{cTy}S}_x^{\lfadd{a,m,u}} \in \mathsf{Ty}$ \\

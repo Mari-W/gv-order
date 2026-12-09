@@ -67,13 +67,13 @@
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
-      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
+      {\cTheta(\eo{}) \doteq (\sSend{\bar\xi}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
        \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
       {\Step^{R}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
-      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\\\
+      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\xi}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\\\
        \forall \ixs < \ix,\ \cTheta_{in} \mathbin{\#} \cTheta.\ \
        \valB \in \Vrel{R}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
        \ \Rightarrow\ \tm' \in \Erel{R}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
