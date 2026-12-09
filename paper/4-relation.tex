@@ -27,7 +27,7 @@ with the components
   \lf{$\varepsilon$} & \lf{cost bound of the term, written $\ty\ !\ \varepsilon$}
 \end{tabular}
 \end{center}
-The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. V, E and P are one relation each, and the shaded parts of their rules, which count actions and never compare points, are absent in the deadlock-free instance. The deadlock-free instance reads only the session types and points of $\cTheta$, and each instance of P reads V of the same instance.
+The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place of $\cGamma \vdash_W$. A closure or a box owns exactly the ends in its body, and $\fends(\tm)$ is the set of ends in $\tm$. $\ap(\cTheta)$ is the set of dual points of the ends of $\cTheta$, instances $\bar s$ are well formed as in \cref{conv:implicit}, and $\cTheta(o) \doteq \sty_x$ compares up to $\unfold$. $\mathcal{V}$, $\mathcal{E}$ and $\mathcal{P}$ are one relation each, and the shaded parts of their rules, which count actions and never compare points, are absent in the deadlock-free instance. The deadlock-free instance reads only the session types and points of $\cTheta$, and each instance of P reads V of the same instance.
 \end{definition}
 
 \subsection{Values}
@@ -37,7 +37,7 @@ The side conditions of \cref{sec:typing} are read in $W$, with $\ordW$ in place 
 \input{figures/value-rel}
 \begin{definition}[Reading the value relation \rocq{MVbody} \rocq{MVarr}]
 \label{def:value-rel}
-\Cref{fig:value-rel} defines $V$ by recursion on $\ix$ and then on $\ty$, one rule per clause, and $W' \sqsupseteq W$ ranges over the larger worlds of \cref{fig:worlds}. In the lock-free instance an entry $\eo{} : \sty_x^{a,m,\bnd}$ of $\cTheta$ carries fuel $a$, a lower bound on the counter of $\eo{}$, its tickets $m$ and its bound $\bnd$, as in a typing context. $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so the end has no action left. $\cTheta_c \geq \cTheta - a$ has the entries of $\cTheta$ with the fuel of each end at least its fuel in $\cTheta$ minus $a$, so in the deadlock-free instance $\cTheta_c = \cTheta$. In V-Arrow the body is read at each index that the cost $\chi_{\mathrm{beta}}$ of a $\mathsf{beta}$ step leaves (\cref{fig:term-rel}), each $\ixs < \ix$ under $\chi_{DF}$ and each $\ixs \leq \ix$ under $\chi_L$.
+\Cref{fig:value-rel} defines $\mathcal{V}$ by recursion on $\ix$ and then on $\ty$, one rule per clause, and $W' \sqsupseteq W$ ranges over the larger worlds of \cref{fig:worlds}. In the lock-free instance an entry $\eo{} : \sty_x^{a,m,\bnd}$ of $\cTheta$ carries fuel $a$, a lower bound on the counter of $\eo{}$, its tickets $m$ and its bound $\bnd$, as in a typing context. $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so the end has no action left. $\cTheta_c \geq \cTheta - a$ has the entries of $\cTheta$ with the fuel of each end at least its fuel in $\cTheta$ minus $a$, so in the deadlock-free instance $\cTheta_c = \cTheta$. In V-Arrow the body is read at each index that the cost $\chi_{\mathrm{beta}}$ of a $\mathsf{beta}$ step leaves (\cref{fig:term-rel}), each $\ixs < \ix$ under $\chi_{DF}$ and each $\ixs \leq \ix$ under $\chi_L$.
 \end{definition}
 
 % PAR: V-Arrow, each extension of the world, future F above u | example: - | figure/rule: V-Arrow | map: v-rel
@@ -133,11 +133,11 @@ The formulas are in \cref{fig:proc-conds}.
 \label{def:sem-judgments}
 \begin{align*}
   \lenv \semt^{F}_{W} \tm : \ty &\iff \forall Y.\ W \vdash h \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{W} \tm : \ty \\
-  \lenv \semt^{X}_{W} \tm : \ty &\iff \forall \ix, W' \sqsupseteq W, \cTheta' \mathbin{\#} |\lenv|, \gamma.\ \gamma \in G^{W'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{W'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
+  \lenv \semt^{X}_{W} \tm : \ty &\iff \forall \ix, W' \sqsupseteq W, \cTheta' \mathbin{\#} |\lenv|, \gamma.\ \gamma \in \mathcal{G}^{W'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \gamma(\tm) \in \Erel{W'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
   \senv \semt_{W} \proc : \ty &\iff \forall W' \sqsupseteq W.\ \cons\,W' \Rightarrow \forall \ix.\ \proc \in \Prel{W'}{\ix}{\senv}{\ty}
 \end{align*}
 \begin{itemize}
-  \item $\gamma \in G^{W}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$ holds when $\gamma$ substitutes for each variable of $\lenv$ a value in $V$ at its type, and these values own $\cTheta'$.
+  \item $\gamma \in \mathcal{G}^{W}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket$ holds when $\gamma$ substitutes for each variable of $\lenv$ a value in $\mathcal{V}$ at its type, and these values own $\cTheta'$.
   \item $|\lenv|$ is the set of ends of $\lenv$.
   \item $\mathsf{den}_Y(F) = (X \cap \Point) \cup Y$ for $F = X \cup \up{h}$ (\cref{fig:side}) is the finite set of points that $F$ stands for when the finite set $Y$ of points above $h$ stands for its part $\up{h}$. The bounds in $X$ stand for no point.
 \end{itemize}
@@ -319,7 +319,7 @@ $\ranked\,W$ (\cref{fig:worlds}, \rocq{swf} \rocq{wf}) implies $\cons\,W$. In th
 % PAR: mechanization insight, E and the counters kept as two fixed points, not merged | example: - | figure/rule: def:counters | map: fu-vs
 \begin{definition}[Lock-free term relation \rocq{Vm} \rocq{Em} \rocq{Em_iff} \rocq{Em_cle}]
 \label{def:counters}
-The lock-free term and value relations are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\chi_L$. The shaded parts never compare points (\cref{def:rel-anatomy}), so they read no point and no world. $E$ is upward closed in the fuel of $\cTheta$ and in $\varepsilon$.
+The lock-free term and value relations are $\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ and $\val \in \Vrel{W}{\ix}{\cTheta}{\ty}$, \cref{fig:value-rel,fig:term-rel,fig:term-obl} with their shaded parts under $\chi_L$. The shaded parts never compare points (\cref{def:rel-anatomy}), so they read no point and no world. $\mathcal{E}$ is upward closed in the fuel of $\cTheta$ and in $\varepsilon$.
 \end{definition}
 % PAR: the merge, one figure for the pair, each clause of E with its counter clause, the renamings of a link | example: - | figure/rule: fig:term-rel | map: fu-vs
 % PAR: counter obligations, force lowers every counter, an action needs counters of at least one | example: ex-guard-neg | figure/rule: def:counters | map: fu-obls
@@ -335,7 +335,7 @@ The lock-free process relation is $\proc \in \Prel{W}{\ix}{\senv; \Psi}{\ty}$, r
   \item An obligation $\eo{} \mapsto i{:}\,\sty_x^{a,m,\bnd}$ or $\eo{} \mapsto i{:}\,x^{a,m,\bnd}$ makes the thread $i$ the owner of the end $\eo{}$ and says that $i$ takes at most $a$ further steps of cost $1$ before it acts on $\eo{}$.
   \item The interface $\senv$ has the obligation $\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}$ for each end $\eo{}$ of $\proc$ with $\ech(\eo{}) \notin C$, with the end type $\sty_x^{a,m,\bnd}$ of $\eo{}$, its fuel $a$, its tickets $m$ and its bound $\bnd$. The deadlock-free instance has no owners in $\senv$.
   \item The restricted ends $\Psi$ have the obligation $\Psi(\eo{}) = i{:}\,x^{a,m,\bnd}$ for each end $\eo{}$ with $\ech(\eo{}) \in C$ and an owner $i$, with its point, fuel, tickets and bound and no protocol. $\Psi$ has both ends of a restricted channel or neither, and it exists only in the lock-free instance.
-  \item $\senv(i)$ and $\Psi(i)$ are the obligations of $i$, $\erasethr{\senv}$ drops the owners, $i{:}\,\cTheta$ makes $i$ the owner of each entry of $\cTheta$, and $\hpt(\eo{})$ is the point of $\eo{}$ in either map. $V$, $\sendp$ and $\recvp$ read $\erasethr{\senv}$. An end of $\Psi$ is live, and an end of $\senv$ is live when its protocol is not $\Skip$.
+  \item $\senv(i)$ and $\Psi(i)$ are the obligations of $i$, $\erasethr{\senv}$ drops the owners, $i{:}\,\cTheta$ makes $i$ the owner of each entry of $\cTheta$, and $\hpt(\eo{})$ is the point of $\eo{}$ in either map. $\mathcal{V}$, $\sendp$ and $\recvp$ read $\erasethr{\senv}$. An end of $\Psi$ is live, and an end of $\senv$ is live when its protocol is not $\Skip$.
   \item $\ends(\ell)$ is the set of ends of a session label $\ell$.
   \item $\howned(\proc, \senv, \Psi)$ is the condition P-Own of \cref{fig:proc-conds}. It asks $\pfree\,\erasethr{\senv}$ and four further conditions. Both ends of a restricted channel are in $\Psi$, at dual points with tickets within both bounds, or neither is. The owner of an end is a thread of $\proc$, its fuel lies within finite tickets, and the owner of a live end can step. A session step of a thread acts on ends it owns, and only a link may act on an end outside $\senv$ and $\Psi$. Two pending actions on the two ends of a restricted channel fit, $\ell \fit \ell'$, which holds for a send and a receive, for two closes, for a selection and a branch, and for a link with any label.
   \item $\ready_W(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, read over the whole interface. $\ready^{\senv,\Psi}_W(\proc)$ is the thread readiness of \cref{fig:proc-conds}. It asks each thread $i$ with a session step on $\eo{}$ and no link step to have $\hpt(\eo{})$ below the dual point of each other live end that $i$ owns, in $\senv(i)$ or $\Psi(i)$.

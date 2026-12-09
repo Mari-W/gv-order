@@ -45,7 +45,7 @@ Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 (ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{W'}({\cTheta} \mid F, {\color{cTm}e})$ \\
 (step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}_\ell({\color{cTm}e}')$ \\
-(stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in V^{W'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
+(stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in \mathcal{V}^{W'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
 O-Beta & $\displaystyle \mathsf{Step}_{\beta}({\color{cTm}e}')$ \\
 O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_i\,o}({\color{cTm}e}')$ \\
 O-Close & $\displaystyle \mathsf{Step}_{\kw{close}\,o}({\color{cTm}e}')$ \\
@@ -60,16 +60,16 @@ Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{\pi},\ c
 Position and world & $\displaystyle \exists {\color{cTy}S}, \pi, W'.\ W \sqsubseteq W'$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
 O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
-Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}v} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
-Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in E^{W}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
+Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}v} \in \mathcal{V}_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
+Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in \mathcal{E}^{W}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
 O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
-Payload level & $\displaystyle {\color{cTm}v} \in V^{W}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
+Payload level & $\displaystyle {\color{cTm}v} \in \mathcal{V}^{W}_{\gamma}\llbracket {\cTheta}_M \vdash {\color{cTy}U}[x\cdot\bar\imath] \rrbracket$ \\
 $o : {\color{cTy}S}_{x^{+}}$ & $\displaystyle {\cTheta}_r, o : {\color{cTy}S}_{x^{+}} \in \mathsf{Env}$ \\
 ${\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle {\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ \\
 O-Spawn & $\displaystyle \mathsf{Step}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 ${\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle \exists {\cTheta}_M, {\cTheta}_r.\ {\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ \\
-${\color{cTm}v} \in V^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ & $\displaystyle {\color{cTm}v} \in V^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ \\
+${\color{cTm}v} \in \mathcal{V}^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ & $\displaystyle {\color{cTm}v} \in \mathcal{V}^{W}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ \\
 P-Act-Beta & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Choice & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Close & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
@@ -87,7 +87,7 @@ Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\se
 The join of the two worlds is checked & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2)$ \\
 P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{W'}({\senv}, P)$ \\
 P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Step}_{ev}(P')$ \\
-P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in V\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
+P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in \mathcal{V}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
 Empty future & $\displaystyle F = \varnothing$ \\
@@ -95,7 +95,7 @@ $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists 
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall W' \sqsupseteq W.\ \ldots$ \\
-Index $0$ & $\displaystyle P \in P^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
+Index $0$ & $\displaystyle P \in \mathcal{P}^{W}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -118,7 +118,7 @@ T-Act-Recv & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Ex
 T-Act-Select & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Send & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Spawn & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
-Body in $E$ & $\displaystyle {\color{cTm}e}[{\color{cTm}v}] \in E^{W'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
+Body in $\mathcal{E}$ & $\displaystyle {\color{cTm}e}[{\color{cTm}v}] \in \mathcal{E}^{W'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
 ${\cTheta}_c \geq {\cTheta} - a$ & $\displaystyle {\cTheta}_c \geq {\cTheta}\lfadd{ - a}$ \\
 $\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e}) : \mathsf{Prop}$ \\
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
@@ -126,21 +126,21 @@ $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 Level of the body & $\displaystyle \gamma + \chi_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $W' \vdash h \prec F$ & $\displaystyle W' \vdash h \prec F : \mathsf{Prop}$ \\
-The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in E^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
+The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $W' \vdash {\cPhi}[\bar x]$ & $\displaystyle W' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $\mathsf{fends}({\color{cTm}e}) = \varnothing$ & $\displaystyle \mathsf{fends}({\color{cTm}e}) = \varnothing : \mathsf{Prop}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ W \vdash {\cPhi}[\bar x] \land {\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
-$V$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in V^{W}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
+A witness in $W$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ W \vdash {\cPhi}[\bar x] \land {\color{cTm}v} \in \mathcal{V}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
+$\mathcal{V}$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in \mathcal{V}^{W}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
-$V$ at ${\color{cTy}S}_x$ & $\displaystyle o \in V^{W}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
+$\mathcal{V}$ at ${\color{cTy}S}_x$ & $\displaystyle o \in \mathcal{V}^{W}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
 $a \leq a'$ & $\displaystyle a \leq a'$ \\
 ${\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\}$ & $\displaystyle {\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\} : \mathsf{Prop}$ \\
-$V$ at $\tyoplus $ & $\displaystyle \kw{inj}_i\,{\color{cTm}v} \in V^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
-$V$ at $\ast$ & $\displaystyle \ast \in V^{W}_{\beta}\llbracket \varnothing \vdash \ast \rrbracket$ \\
+$\mathcal{V}$ at $\tyoplus $ & $\displaystyle \kw{inj}_i\,{\color{cTm}v} \in \mathcal{V}^{W}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
+$\mathcal{V}$ at $\ast$ & $\displaystyle \ast \in \mathcal{V}^{W}_{\beta}\llbracket \varnothing \vdash \ast \rrbracket$ \\
 Fuel $m$ after an action & $\displaystyle {\color{cTy}S}_x^{\lfadd{m,m,u}}$ \\
 Lowering a product, sum or existential & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - c = ({\color{cTy}T}_1 - c) \tyotimes  ({\color{cTy}T}_2 - c)$ \\
 Lowering an end or a closure & $\displaystyle c \leq a \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - c = {\color{cTy}S}_x^{a - c}$ \\
@@ -266,9 +266,9 @@ ${\color{cTm}e} \in \mathsf{Val}$ & $\displaystyle {\color{cTm}e} \in \mathsf{Va
 ${\color{cTm}e}'$ at ${\cTheta}'$ & $\displaystyle {\color{cTm}e}' \mathsf{at}\ {\cTheta}' : \mathsf{Prop}$ \\
 The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 An entry $o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ \\
-Least fixpoint at the index $\beta$ & $\displaystyle E^{W}_{\beta}\llbracket {\cTheta}' \vdash {\color{cTy}T} \rrbracket^{F}$ \\
+Least fixpoint at the index $\beta$ & $\displaystyle \mathcal{E}^{W}_{\beta}\llbracket {\cTheta}' \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 ${\cTheta} - 1$ and $\varepsilon - 1$ & $\displaystyle {\cTheta} - 1,\quad \varepsilon - 1$ \\
-Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle V : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
+Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle \mathcal{V} : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
 Accessibility $\mathsf{Acc}$ & $\displaystyle \mathsf{Acc} : (X \to X \to \mathsf{Prop}) \to X \to \mathsf{Prop}$ \\
 $\mathsf{echans}(E)$ & $\displaystyle \mathsf{echans} : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 Frame filling $K[{\color{cTm}e}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Frame} \to {\mathsf{Expr}} \to {\mathsf{Expr}}$ \\
@@ -291,8 +291,8 @@ $\bot$ below and $\top$ above each bound & $\displaystyle \bot \prec h \qquad h 
 $h \prec F$ & $\displaystyle h \prec X \iff \forall y \in X.\ {\cGamma} \vdash_W h \prec y \qquad h \prec X \cup {\vartriangle}h' \iff h \prec X \land {\cGamma} \vdash_W h \preccurlyeq h'$ \\
 Judgment at a set of points $X$ & $\displaystyle {\lenv} \vDash^{X}_{W} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\mathsf{den}_{Y}(F)$ & $\displaystyle \mathsf{den} : \mathcal{P}(\mathsf{Point}) \to \mathsf{SFuture} \to \mathcal{P}(\mathsf{Point})$ \\
-Grounding $\gamma \in G\llbracket{\cTheta} \vdash {\lenv}\rrbracket$ & $\displaystyle \gamma \in G^{W}_{\beta}\llbracket {\cTheta} \vdash {\lenv} \rrbracket$ \\
-The process relation at each index & $\displaystyle \forall \beta.\ P \in P^{W}_{\beta}\llbracket {\senv} \vdash {\color{cTy}T} \rrbracket$ \\
+Grounding $\gamma \in \mathcal{G}\llbracket{\cTheta} \vdash {\lenv}\rrbracket$ & $\displaystyle \gamma \in \mathcal{G}^{W}_{\beta}\llbracket {\cTheta} \vdash {\lenv} \rrbracket$ \\
+The process relation at each index & $\displaystyle \forall \beta.\ P \in \mathcal{P}^{W}_{\beta}\llbracket {\senv} \vdash {\color{cTy}T} \rrbracket$ \\
 Semantic judgment at a world & $\displaystyle {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\lenv} \vDash^{F}_W {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} \vDash^{F}_{W} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \in \mathsf{World}.\ W \sqsubseteq W' \land \mathsf{ranked}\,W' \Rightarrow \ldots$ \\
@@ -345,10 +345,10 @@ Pair & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{
 Unit value $\ast$ & $\displaystyle \ast \in \mathsf{Val}$ \\
 Values & $\displaystyle {\color{cTm}v} \in \mathsf{Val} \subseteq \mathsf{Expr}$ \\
 Variable & $\displaystyle {\color{cTm}w} \in \mathsf{Expr}$ \\
-The term relation $E$ & $\displaystyle E\lfadd{[\chi]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{F} \subseteq \mathsf{Expr}$ \\
-Bind & $\displaystyle {\color{cTm}e} \in E^{W}_{\beta}\llbracket{\cTheta}_1 \vdash {\color{cTy}T}\rrbracket^{F \cup \mathsf{ap}\,{\cTheta}_2} \land (\forall W' \sqsupseteq W, \gamma \leq \beta, {\color{cTm}v}.\ \ldots) \Rightarrow K[{\color{cTm}e}] \in E^{W}_{\beta}\llbracket{\cTheta}_1 \cup {\cTheta}_2 \vdash {\color{cTy}U}\rrbracket^{F}$ \\
-The process relation $P$ & $\displaystyle P\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
-The value relation $V$ & $\displaystyle V^{W}_{\gamma}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Val}$ \\
+The term relation $\mathcal{E}$ & $\displaystyle \mathcal{E}\lfadd{[\chi]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{F} \subseteq \mathsf{Expr}$ \\
+Bind & $\displaystyle {\color{cTm}e} \in \mathcal{E}^{W}_{\beta}\llbracket{\cTheta}_1 \vdash {\color{cTy}T}\rrbracket^{F \cup \mathsf{ap}\,{\cTheta}_2} \land (\forall W' \sqsupseteq W, \gamma \leq \beta, {\color{cTm}v}.\ \ldots) \Rightarrow K[{\color{cTm}e}] \in \mathcal{E}^{W}_{\beta}\llbracket{\cTheta}_1 \cup {\cTheta}_2 \vdash {\color{cTy}U}\rrbracket^{F}$ \\
+The process relation $\mathcal{P}$ & $\displaystyle \mathcal{P}\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
+The value relation $\mathcal{V}$ & $\displaystyle \mathcal{V}^{W}_{\gamma}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Val}$ \\
 Adequacy at a world of typing & $\displaystyle \mathsf{cons}\,W \land \varnothing \vDash_W P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
 What two closes ask & $\displaystyle o_1 \neq o_2 \land \mathsf{world\_wf}\,W \land {\cGamma} ; {\lenv} \vdash^{F}_{W} \kw{let}\ \ast = \kw{close}\,o_1\ \kw{in}\ \kw{close}\,o_2 : {\color{cTy}T} \Rightarrow {\cGamma} \vdash_W x \prec \overline{y}$ \\
 $\mathsf{conn}$ & $\displaystyle \mathsf{conn}\,{\senv}_1\,{\senv}_C\,C_1\,{\senv}_2\,{\senv}_D\,C_2$ \\
@@ -363,12 +363,12 @@ P-Connect in the lock-free judgment & $\displaystyle \mathsf{conn} \land {\senv}
 P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash_W (C_0, \{{\color{cTm}e}\}) : {\color{cTy}T}$ \\
 Lock-free adequacy at a world of typing & $\displaystyle \mathsf{ranked}\,W \land \varnothing \Vvdash_W P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 Lock-free soundness & $\displaystyle \varnothing \vdash_{W} P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
-The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ {\color{cTm}e} \in E[\chi_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
+The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ {\color{cTm}e} \in \mathcal{E}[\chi_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
 $\mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) : \mathsf{Prop}$ \\
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
-Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land {\color{cTm}e} \in E\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{{\color{cTm}e}\}) \in P\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
+Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land {\color{cTm}e} \in \mathcal{E}\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{{\color{cTm}e}\}) \in \mathcal{P}\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
 $\mathsf{pairs}({\cTheta}_B, C_0)$ in the relation & $\displaystyle \mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0) \land \mathsf{chans}\,{\senv} \cap C_0 = \varnothing \land \forall c \in C_0.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
