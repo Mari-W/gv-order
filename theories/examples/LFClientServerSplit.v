@@ -276,5 +276,5 @@ Proof.
   eexists. pose proof (p_connect_half (Some 6) W_cli W_srv ∅ ∅ ΣC ∅ ∅ {[+ t_cli +]} {[+ t_srv +]} TUnit) as H.
   rewrite !(left_id_L ∅ (∪)) in H |- *. apply H; clear H; [rewrite (left_id_L ∅ (∪)); exact cli_hterm|rewrite (left_id_L ∅ (∪)); exact srv_hterm|..].
   all: try (rewrite ?chans_of_empty; set_solver).
-  exact W_cs_join_wf.
+  apply wok_overlap_join. exact W_cs_join_wf.
 Qed.

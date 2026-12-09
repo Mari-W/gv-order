@@ -222,8 +222,9 @@ Proof.
     + by apply wok_ren.
   - rewrite senv_ren_union in IH1, IH2 |- *. rewrite senv_dual_ren in IH2. simpl in IH2.
     rewrite sw_ren_join, <-(chans_of_ren (cb_f π) ΣC).
-    apply p_connect; [exact IH1|exact IH2|by rewrite ?chans_of_ren..|by rewrite dom_senv_ren|].
-    rewrite <-sw_ren_join. by apply wok_ren.
+    apply p_connect_join; [exact IH1|exact IH2|by rewrite ?chans_of_ren..|by rewrite dom_senv_ren|].
+    rewrite <-sw_ren_join. apply wok_ren.
+    apply wok_join_overlap; [exact (ptyped_wf _ _ _ _ _ _ Hty1)|exact (ptyped_wf _ _ _ _ _ _ Hty2)|exact HS].
 Qed.
 
 (** A renaming that fixes the interface keeps the interface and the

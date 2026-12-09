@@ -94,7 +94,7 @@ Proof.
         + by apply (swext_facts _ _ (swext_joins_app Ws [W])), (swext_facts _ _ Hle).
         + apply (swext_facts _ _ (swext_joins W (Ws ++ [W]) ltac:(set_solver))), Hg. }
     exists (Wa ⊔ W). split_and!; [|exact Hj|].
-    + apply p_connect; try done. apply (wok_sub N _ (sw_joins (Ws ++ [W]))); [|exact HS].
+    + apply p_connect_join; try done. apply (wok_sub N _ (sw_joins (Ws ++ [W]))); [|exact HS].
       intros x y. by apply sw_lt_mono.
     + split; cbn [sw_joins sw_consts sw_facts swjoin].
       * intros a Ha. rewrite fmap_app, union_list_app_L in Ha. simpl in Ha.

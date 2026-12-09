@@ -345,7 +345,7 @@ Proof.
     - set_solver.
     - rewrite chans_ΣCb, EΣ2. set_solver.
     - rewrite chans_single, chans_ΣCb. set_solver.
-    - eapply wok_sub; [|exact HJ]. intros x y Hxy. eapply sw_lt_mono; [apply swext_join_r|]. by apply Hs. }
+    - apply wok_overlap_join. eapply wok_sub; [|exact HJ]. intros x y Hxy. eapply sw_lt_mono; [apply swext_join_r|]. by apply Hs. }
   rewrite chans_ΣCb in HFQ.
   (* P ∥ (fwd ∥ Q'), cut on a. *)
   rewrite <-(chans_Σxp p). eexists.
@@ -359,7 +359,7 @@ Proof.
   - set_solver.
   - rewrite chans_Σxp, EΣ2. set_solver.
   - rewrite chans_Σxp. set_solver.
-  - exact HJ.
+  - apply wok_overlap_join. exact HJ.
 Qed.
 
 Theorem fwdp_expand2 p W1 W2 Σ1 Σ2 C1 C2 E1 E2 T :

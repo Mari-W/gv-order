@@ -278,7 +278,8 @@ Proof.
       rewrite gmultiset_size_disj_union in Hsz.
       apply gmultiset_size_non_empty_iff in N1. apply gmultiset_size_non_empty_iff in N2. lia. }
     apply gms_size_1 in S1 as [u1 ->]. apply gms_size_1 in S2 as [u2 ->].
-    exists W1, W2, Σ1, Σ2, ΣC, C1, C2, u1, u2. split_and!; done.
+    exists W1, W2, Σ1, Σ2, ΣC, C1, C2, u1, u2. split_and!; try done.
+    apply wok_join_overlap; [exact (ptyped_wf _ _ _ _ _ _ H1)|exact (ptyped_wf _ _ _ _ _ _ H2)|exact HS].
 Qed.
 
 (** ** Variables and the unit (fx-open, 2026-11-22)

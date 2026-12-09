@@ -405,8 +405,7 @@ Proof.
   - set_solver.
   - rewrite ?chans_Σy, ?chans_Σx. set_solver.
   - set_solver.
-  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW.
-    apply (wok_join_iff None W W_f). split_and!; [done|apply swf_wok, W_f_swf|by apply cut_W_f_wok].
+  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW. unfold wok_overlap. by apply cut_W_f_wok.
 Qed.
 
 (** ** A closed run: partner ∥ fwd ∥ partner, deadlock free
@@ -481,7 +480,7 @@ Proof.
   - set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
-  - apply wok_join_bare_r; [intros g Hg; exact Hg|].
+  - apply wok_overlap_join, wok_join_bare_r; [intros g Hg; exact Hg|].
     apply wok_join_bare_l; [intros g Hg; exact Hg|]. apply swf_wok, W_f_swf.
 Qed.
 
@@ -1010,7 +1009,7 @@ Proof.
     - set_solver.
     - set_solver.
     - set_solver.
-    - apply swf_wok, hmono_swf, hmono_join; [apply W_h_mono|apply W_p1_mono]. }
+    - apply wok_overlap_join, swf_wok, hmono_swf, hmono_join; [apply W_h_mono|apply W_p1_mono]. }
   pose proof (p_connect_half None Wl Wp2 ∅ ∅ Σhy (∅ ∪ ∅ ∪ {["a"]}) ∅
     ({[+ fwdh_t o1 o2 +]} ⊎ {[+ p1h_t (edual o1) +]}) {[+ p2h_t (edual o2) +]} TUnit) as H.
   rewrite !(left_id_L ∅ (∪)), chans_hy in H.
@@ -1024,7 +1023,7 @@ Proof.
   - set_solver.
   - rewrite ?chans_hy, ?chans_empty. set_solver.
   - rewrite chans_empty. set_solver.
-  - apply swf_wok, hmono_swf, hmono_join; [apply hmono_join; [apply W_h_mono|apply W_p1_mono]|apply W_p2_mono].
+  - apply wok_overlap_join, swf_wok, hmono_swf, hmono_join; [apply hmono_join; [apply W_h_mono|apply W_p1_mono]|apply W_p2_mono].
 Qed.
 
 Theorem fwdh_config_deadlock_free : deadlock_free fwdh_config.
@@ -1406,8 +1405,7 @@ Proof.
   - set_solver.
   - rewrite ?Ey, ?Ex. set_solver.
   - set_solver.
-  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW.
-    apply (wok_join_iff None W (W_p p)). split_and!; [done|apply swf_wok, W_p_swf|by apply cut_W_p_wok].
+  - pose proof (ptyped_wf _ _ _ _ _ _ HP) as HW. unfold wok_overlap. by apply cut_W_p_wok.
 Qed.
 
 (** The schema is semantically sound at every protocol: the fundamental

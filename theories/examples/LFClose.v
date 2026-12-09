@@ -62,7 +62,7 @@ Proof.
   - set_solver.
   - set_solver.
   - set_solver.
-  - apply swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg.
+  - apply wok_overlap_join, swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg.
 Qed.
 
 Theorem cl_lftyped N c :

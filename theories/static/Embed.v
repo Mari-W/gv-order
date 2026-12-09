@@ -614,7 +614,7 @@ Inductive nptyped (N : nat) (η : iann) : sworld → senv → proc → ty → Pr
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
       (∀ o, o ∈ dom ΣC → tsum_ok (Some N) (η o).2.1 (η (edual o)).2.1) →
-      wok (Some tt) (W1 ⊔ W2) →
+      wok_overlap (Some tt) W1 W2 →
       nptyped N η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
 (** ** The embedding *)

@@ -184,7 +184,7 @@ Lemma hcomp_gen W W' (ΣC : senv) (u1 u2 : expr) Σa Σb :
   swf (W ⊔ W') →
   ptyped None (khalf None) (W ⊔ W') ∅ (chans_of ΣC, {[+ u1 +]} ⊎ {[+ u2 +]}) TUnit.
 Proof.
-  intros H1 H2 -> -> Hf HS. apply (swf_wok None) in HS.
+  intros H1 H2 -> -> Hf HS. apply (swf_wok None) in HS. apply wok_overlap_join in HS.
   pose proof (p_connect_half None W W' ∅ ∅ ΣC ∅ ∅ {[+ u1 +]} {[+ u2 +]} TUnit H1 H2) as H.
   rewrite chans_of_empty, !(left_id_L ∅ (∪)) in H. apply H; clear H; try done.
   all: first [apply map_disjoint_empty_l|set_solver].
@@ -223,7 +223,7 @@ Proof.
   assert (senv_dual ∅ = ∅) as Ed by (unfold senv_dual; by rewrite fmap_empty, kmap_empty).
   rewrite Ed, !(left_id_L ∅ (∪)) in H. apply H; clear H; try done; try set_solver.
   all: try apply map_disjoint_empty_l.
-  apply swf_wok, swf_meas. intros x y [[Hg|Hg]|[Hg|Hg]]; by apply W0_facts.
+  apply wok_overlap_join, swf_wok, swf_meas. intros x y [[Hg|Hg]|[Hg|Hg]]; by apply W0_facts.
 Qed.
 
 (** ** Two components that order the same private constant oppositely
@@ -316,7 +316,7 @@ Proof.
   assert (senv_dual ∅ = ∅) as Ed by (unfold senv_dual; by rewrite fmap_empty, kmap_empty).
   rewrite Ed, !(left_id_L ∅ (∪)) in H. apply H; clear H; try done; try set_solver.
   all: try apply map_disjoint_empty_l.
-  by apply swf_wok.
+  apply wok_overlap_join. by apply swf_wok.
 Qed.
 
 Theorem opposite_df : deadlock_free (({["c"]} ∪ {["d"]}) ∪ ({["f"]} ∪ {["e"]}) ∪ chans_of ∅, comp "c" "d" ⊎ comp' "e" "f").

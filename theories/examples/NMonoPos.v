@@ -158,7 +158,7 @@ Proof.
   - set_solver.
   - set_solver.
   - intros o Ho. rewrite dom_empty_L in Ho. set_solver.
-  - apply swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg.
+  - apply wok_overlap_join, swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg.
 Qed.
 
 (** The composite is in lf_sems at the interface η'. *)

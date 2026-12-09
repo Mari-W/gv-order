@@ -273,6 +273,17 @@ Lemma wok_join_iff N W1 W2 :
     wok N (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)).
 Proof. destruct N; [apply wf_join_iff|apply acyc_join_iff]; done. Qed.
 
+(** The premise of P-Connect. The two worlds restricted to their shared
+    constants are consistent together. *)
+Definition wok_overlap N W1 W2 : Prop :=
+  wok N (swrestrict W1 (swshared W1 W2) ⊔ swrestrict W2 (swshared W1 W2)).
+
+Lemma wok_overlap_join N W1 W2 : wok N (W1 ⊔ W2) → wok_overlap N W1 W2.
+Proof. intros H. apply wok_join_iff in H. unfold wok_overlap. tauto. Qed.
+
+Lemma wok_join_overlap N W1 W2 : wok N W1 → wok N W2 → wok_overlap N W1 W2 → wok N (W1 ⊔ W2).
+Proof. intros. by apply wok_join_iff. Qed.
+
 Lemma chans_of_union (Σ1 Σ2 : senv) : chans_of (Σ1 ∪ Σ2) = chans_of Σ1 ∪ chans_of Σ2.
 Proof. unfold chans_of. by rewrite dom_union_L, set_map_union_L. Qed.
 
@@ -295,9 +306,10 @@ Qed.
 (** ** Process typing (2026-11-24, no restriction)
 
     P-Term concludes at the world of its thread. P-Connect checks the
-    join of the two component worlds and concludes at that join. The
-    check reads only the two component worlds, so the rule stays
-    compositional. Two components may use one private constant for
+    two component worlds on their shared constants and concludes at
+    their join. The join is then well formed ([ptyped_wf]), because each
+    component world already is ([wok_join_iff]). The check reads only
+    the two component worlds, so the rule stays compositional. Two components may use one private constant for
     unrelated points. The join then has more facts, and the check
     covers them. A derivation renames its constants by any bijection
     ([ptyped_ren], static/Hiding.v), so two components can always be
@@ -319,7 +331,7 @@ Inductive ptyped (μ : mode) (η : iann) : sworld → senv → proc → ty → P
       chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
       C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
       (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
-      wok μ (W1 ⊔ W2) →
+      wok_overlap μ W1 W2 →
       ptyped μ η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 
 (** P-Term and P-Connect with every interface end at credit and tickets
@@ -348,7 +360,7 @@ Lemma p_connect_half N W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   ptyped (fmode N) (khalf N) W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
-  wok (fmode N) (W1 ⊔ W2) →
+  wok_overlap (fmode N) W1 W2 →
   ptyped (fmode N) (khalf N) (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 Proof. intros. apply p_connect; try done. intros. apply tpair_half. Qed.
 
@@ -360,9 +372,21 @@ Notation "Σ ⊢_ W p : T" := (ptyped None (khalf None) W Σ p T)
     and well-founded at a finite N. *)
 Lemma ptyped_wf N η W Σ p T : ptyped N η W Σ p T → wok N W.
 Proof.
-  induction 1 as [W Σ ΘB C0 t T c _ _ _ _ _ _ _ _ HW|W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T _ _ _ _ _ _ _ _ _ _ _ HS];
-    [exact HW|exact HS].
+  induction 1 as [W Σ ΘB C0 t T c _ _ _ _ _ _ _ _ HW|W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T _ IH1 _ IH2 _ _ _ _ _ _ _ HS];
+    [exact HW|by apply wok_join_overlap].
 Qed.
+
+(** P-Connect with the join premise of the earlier rule, which implies
+    the overlap premise. *)
+Lemma p_connect_join μ η W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
+  ptyped μ η W1 (Σ1 ∪ ΣC) (C1, E1) T →
+  ptyped μ η W2 (Σ2 ∪ senv_dual ΣC) (C2, E2) TUnit →
+  chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
+  C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
+  wok μ (W1 ⊔ W2) →
+  ptyped μ η (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+Proof. intros. apply p_connect; try done. by apply wok_overlap_join. Qed.
 
 Lemma ptyped_tfree N η W Σ p T : ptyped N η W Σ p T → tfree T.
 Proof. induction 1; auto. Qed.
@@ -431,7 +455,7 @@ Lemma p_connect_iann N η1 η2 W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T :
   chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
   C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
   (∀ o, o ∈ dom ΣC → tpair (η1 o).2 (η2 (edual o)).2) →
-  wok N (W1 ⊔ W2) →
+  wok_overlap N W1 W2 →
   ptyped N (iann_pick (λ o, o ∈ dom (Σ1 ∪ ΣC) ∨ ech o ∈ C1) η1 η2)
     (W1 ⊔ W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
 Proof.

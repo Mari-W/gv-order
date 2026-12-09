@@ -155,7 +155,7 @@ Section closed.
     pose proof (H1' Hts) as H1''. clear H1'.
     assert (Hwk : wok (Some tt) (sw_empty ⊔ W_cl)).
     { apply swf_wok, swf_bare. intros g [Hg|Hg]; destruct Hg. }
-    pose proof (H1'' Hwk) as H1. clear H1''.
+    pose proof (H1'' (wok_overlap_join _ _ _ Hwk)) as H1. clear H1''.
     pose proof (p_connect (Some tt) lk_eta (sw_empty ⊔ W_cl)
       W_cl
       ∅ ∅ {[ld := (SEnd, x‾)]} (∅ ∪ {["c"]}) ∅ ({[+ lk_link +]} ⊎ {[+ cl (ENeg "c") +]}) {[+ cl (EPos "d") +]} TUnit) as H2.
@@ -170,7 +170,7 @@ Section closed.
     - set_solver.
     - set_solver.
     - intros o Ho. rewrite dom_singleton_L, elem_of_singleton in Ho. subst o. unfold tpair. simpl. lia.
-    - exact (wok_join_bare_r (Some tt) _ W_cl ltac:(intros g Hg; exact Hg) (ptyped_wf _ _ _ _ _ _ H1)).
+    - exact (wok_overlap_join _ _ _ (wok_join_bare_r (Some tt) _ W_cl ltac:(intros g Hg; exact Hg) (ptyped_wf _ _ _ _ _ _ H1))).
   Qed.
 
   Theorem lk_closed_lock_free : excluded_middle → functional_choice →
