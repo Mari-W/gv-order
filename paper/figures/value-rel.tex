@@ -29,7 +29,7 @@
   \begin{rules}
     \infer*[lab=V-Arrow]
       {l \preccurlyeq_W \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
-       \forall W' \sqsupseteq W,\ \ixs + \kappa_{\mathrm{beta}} \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta' \mathbin{\#} \cTheta_c,\ \valB. \\\\
+       \forall W' \sqsupseteq W,\ \ixs + \chi_{\mathrm{beta}} \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta' \mathbin{\#} \cTheta_c,\ \valB. \\\\
        W' \vdash u \prec F \land \valB \in \Vrel{W'}{\ixs}{\cTheta'}{\ty}
        \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\cTheta_c \cup \cTheta'}{\tyB\eff{c}}{F}}
       {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}}}}

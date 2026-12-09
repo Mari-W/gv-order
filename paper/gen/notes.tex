@@ -60,7 +60,7 @@ Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{\pi},\ c
 Position and world & $\displaystyle \exists {\color{cTy}S}, \pi, W'.\ W \sqsubseteq W'$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
 O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
-Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \kappa(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}w} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
+Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}w} \in V_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
 Continuation at level $\gamma$ & $\displaystyle {\color{cTm}e}' \in E^{W}_{\gamma}\llbracket ({\cTheta} \setminus o), o : {\color{cTy}S}_{x^{+}}, {\cTheta}_{in} \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 O-Select & $\displaystyle \mathsf{Step}_{\kw{select}_i\,o}({\color{cTm}e}')$ \\
 O-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}w}}({\color{cTm}e}')$ \\
@@ -124,9 +124,9 @@ $\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mat
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
 $\forall W' \sqsupseteq W$ & $\displaystyle \forall W' \sqsupseteq W$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-Level of the body & $\displaystyle \gamma + \kappa_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
+Level of the body & $\displaystyle \gamma + \chi_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $W' \vdash u \prec F$ & $\displaystyle W' \vdash u \prec F : \mathsf{Prop}$ \\
-The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \kappa_{\mathrm{force}} \leq \beta \land u[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in E^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
+The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land u[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in E^{W'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $W' \vdash C[\bar x]$ & $\displaystyle W' \vdash C[\bar x] : \mathsf{Prop}$ \\
@@ -156,21 +156,21 @@ $\mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd
 $\mathsf{ty\_df}$ & $\displaystyle \mathsf{ty\_df} : \mathsf{Ty} \to {\mathsf{Ty}}$ \\
 Excluded middle $\mathsf{EM}$ & $\displaystyle \mathsf{EM} \iff \forall P.\ P \lor \lnot P$ \\
 Functional choice $\mathsf{FC}$ & $\displaystyle \mathsf{FC} \iff \forall R.\ (\forall x.\ \exists y.\ R\,x\,y) \Rightarrow \exists f.\ \forall x.\ R\,x\,(f\,x)$ \\
-$\kappa_{DF}$, the step index & $\displaystyle \kappa_{DF} = (1,1,1,1,0,0,1) \in \mathsf{CTable}$ \\
-$\kappa_L$, the lock-free table & $\displaystyle \kappa_L = (0,1,0,0,0,1,1) \in \mathsf{CTable}$ \\
-Cost $\kappa_{\mathrm{beta}}$ & $\displaystyle \kappa_{\mathrm{beta}} \in \mathbb{N}$ \\
-$\kappa_{\mathrm{force}}$ & $\displaystyle \kappa_{\mathrm{force}} \in \mathbb{N}$ \\
-$1 \leq \kappa_{\mathrm{force}}$ & $\displaystyle 1 \leq \kappa_{\mathrm{force}}$ \\
-Cost $\kappa_{\mathrm{give}}$ & $\displaystyle \kappa_{\mathrm{give}} \in \mathbb{N}$ \\
-$\kappa_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}}$ & $\displaystyle \kappa_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \kappa_{\mathrm{give}} : \mathsf{Prop}$ \\
-$\kappa_{\mathrm{give}} \leq \kappa_{\mathrm{take}}$ & $\displaystyle \kappa_{\mathrm{give}} \leq \kappa_{\mathrm{take}} : \mathsf{Prop}$ \\
-Cost $\kappa_{\mathrm{link}}$ & $\displaystyle \kappa_{\mathrm{link}} \in \mathbb{N}$ \\
-Cost $\kappa_{\mathrm{new}}$ & $\displaystyle \kappa_{\mathrm{new}} \in \mathbb{N}$ \\
-Cost $\kappa_{\mathrm{spawn}}$ & $\displaystyle \kappa_{\mathrm{spawn}} \in \mathbb{N}$ \\
-Cost of an event $\kappa(ev)$ & $\displaystyle \kappa(\mathsf{solo}_i\,\ell\,k) = \kappa_{\ell} \qquad \kappa(\mathsf{sync}_{i,j}\,\sigma) = \kappa_{\mathrm{give}} + \kappa_{\mathrm{take}} \qquad \kappa(\mathsf{offer}_i\,\sigma) = \kappa_{\sigma}$ \\
-Cost table $\kappa$ & $\displaystyle \kappa \in \mathsf{CTable} \subseteq \mathbb{N}^{7}$ \\
-$1 \leq \kappa_{\mathrm{take}}$ & $\displaystyle 1 \leq \kappa_{\mathrm{take}} : \mathsf{Prop}$ \\
-Cost $\kappa_{\mathrm{take}}$ & $\displaystyle \kappa_{\mathrm{take}} \in \mathbb{N}$ \\
+$\chi_{DF}$, the step index & $\displaystyle \chi_{DF} = (1,1,1,1,0,0,1) \in \mathsf{CTable}$ \\
+$\chi_L$, the lock-free table & $\displaystyle \chi_L = (0,1,0,0,0,1,1) \in \mathsf{CTable}$ \\
+Cost $\chi_{\mathrm{beta}}$ & $\displaystyle \chi_{\mathrm{beta}} \in \mathbb{N}$ \\
+$\chi_{\mathrm{force}}$ & $\displaystyle \chi_{\mathrm{force}} \in \mathbb{N}$ \\
+$1 \leq \chi_{\mathrm{force}}$ & $\displaystyle 1 \leq \chi_{\mathrm{force}}$ \\
+Cost $\chi_{\mathrm{give}}$ & $\displaystyle \chi_{\mathrm{give}} \in \mathbb{N}$ \\
+$\chi_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \chi_{\mathrm{give}}$ & $\displaystyle \chi_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \chi_{\mathrm{give}} : \mathsf{Prop}$ \\
+$\chi_{\mathrm{give}} \leq \chi_{\mathrm{take}}$ & $\displaystyle \chi_{\mathrm{give}} \leq \chi_{\mathrm{take}} : \mathsf{Prop}$ \\
+Cost $\chi_{\mathrm{link}}$ & $\displaystyle \chi_{\mathrm{link}} \in \mathbb{N}$ \\
+Cost $\chi_{\mathrm{new}}$ & $\displaystyle \chi_{\mathrm{new}} \in \mathbb{N}$ \\
+Cost $\chi_{\mathrm{spawn}}$ & $\displaystyle \chi_{\mathrm{spawn}} \in \mathbb{N}$ \\
+Cost of an event $\chi(ev)$ & $\displaystyle \chi(\mathsf{solo}_i\,\ell\,k) = \chi_{\ell} \qquad \chi(\mathsf{sync}_{i,j}\,\sigma) = \chi_{\mathrm{give}} + \chi_{\mathrm{take}} \qquad \chi(\mathsf{offer}_i\,\sigma) = \chi_{\sigma}$ \\
+Cost table $\chi$ & $\displaystyle \chi \in \mathsf{CTable} \subseteq \mathbb{N}^{7}$ \\
+$1 \leq \chi_{\mathrm{take}}$ & $\displaystyle 1 \leq \chi_{\mathrm{take}} : \mathsf{Prop}$ \\
+Cost $\chi_{\mathrm{take}}$ & $\displaystyle \chi_{\mathrm{take}} \in \mathbb{N}$ \\
 ${\lenv}$ unlimited & $\displaystyle \mathsf{unlimited}\,{\lenv} \iff \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = \bot \lor \mathsf{unlimited}\,{\lenv}({\color{cTm}w})$ \\
 Ord-Fact & $\displaystyle C[\bar x] \in {\cGamma} \land (x \prec y) \in C[\bar x] \Rightarrow {\cGamma} \vdash_W x \prec y$ \\
 Ord-Trans & $\displaystyle {\cGamma} \vdash_W x \prec y \land {\cGamma} \vdash_W y \prec z \Rightarrow {\cGamma} \vdash_W x \prec z$ \\
@@ -345,9 +345,9 @@ Pair & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{
 Unit value $\ast$ & $\displaystyle \ast \in \mathsf{Val}$ \\
 Values & $\displaystyle {\color{cTm}v} \in \mathsf{Val} \subseteq \mathsf{Expr}$ \\
 Variable & $\displaystyle {\color{cTm}w} \in \mathsf{Expr}$ \\
-The term relation $E$ & $\displaystyle E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{F} \subseteq \mathsf{Expr}$ \\
+The term relation $E$ & $\displaystyle E\lfadd{[\chi]}^{W}_{\beta}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket^{F} \subseteq \mathsf{Expr}$ \\
 Bind & $\displaystyle {\color{cTm}e} \in E^{W}_{\beta}\llbracket{\cTheta}_1 \vdash {\color{cTy}T}\rrbracket^{F \cup \mathsf{ap}\,{\cTheta}_2} \land (\forall W' \sqsupseteq W, \gamma \leq \beta, {\color{cTm}v}.\ \ldots) \Rightarrow K[{\color{cTm}e}] \in E^{W}_{\beta}\llbracket{\cTheta}_1 \cup {\cTheta}_2 \vdash {\color{cTy}U}\rrbracket^{F}$ \\
-The process relation $P$ & $\displaystyle P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
+The process relation $P$ & $\displaystyle P\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Proc}$ \\
 The value relation $V$ & $\displaystyle V^{W}_{\gamma}\llbracket{\cTheta} \vdash {\color{cTy}T}\rrbracket \subseteq \mathsf{Val}$ \\
 Adequacy at a world of typing & $\displaystyle \mathsf{cons}\,W \land \varnothing \vDash_W P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
 What two closes ask & $\displaystyle o_1 \neq o_2 \land \mathsf{world\_wf}\,W \land {\cGamma} ; {\lenv} \vdash^{F}_{W} \kw{let}\ \ast = \kw{close}\,o_1\ \kw{in}\ \kw{close}\,o_2 : {\color{cTy}T} \Rightarrow {\cGamma} \vdash_W x \prec \overline{y}$ \\
@@ -363,12 +363,12 @@ P-Connect in the lock-free judgment & $\displaystyle \mathsf{conn} \land {\senv}
 P-Term in the lock-free judgment & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) \Rightarrow {\senv} \Vvdash_W (C_0, \{{\color{cTm}e}\}) : {\color{cTy}T}$ \\
 Lock-free adequacy at a world of typing & $\displaystyle \mathsf{ranked}\,W \land \varnothing \Vvdash_W P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
 Lock-free soundness & $\displaystyle \varnothing \vdash_{W} P : {\color{cTy}T} \Rightarrow \mathsf{lock\_free}\,P$ \\
-The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ {\color{cTm}e} \in E[\kappa_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
+The lock-free thread & $\displaystyle \varnothing ; {\lenv} \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\ !\ \varepsilon \land W \sqsubseteq W' \Rightarrow \forall \beta.\ {\color{cTm}e} \in E[\chi_L]^{W'}_{\beta}\llbracket {\lenv}^{\top} \vdash {\color{cTy}T}\ !\ \infty \rrbracket^{\varnothing}$ \\
 $P_1 \parallel_{{\senv}_C} P_2$ & $\displaystyle P_1 \parallel_{{\senv}_C} P_2 = (C_1 \cup C_2 \cup \mathsf{chans}\,{\senv}_C, E_1 \uplus E_2)$ \\
 Point substitution & $\displaystyle \mathsf{world\_wf}\,W \land {\cGamma}' \vdash \sigma({\cGamma}) \land {\cGamma} ; {\lenv} \vdash {\color{cTm}e} : {\color{cTy}T} \Rightarrow {\cGamma}' ; \sigma({\lenv}) \vdash {\color{cTm}e} : \sigma({\color{cTy}T})$ \\
 $\mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T})$ & $\displaystyle \mathsf{pterm}({\senv}, C_0, {\color{cTm}e}, {\color{cTy}T}) : \mathsf{Prop}$ \\
 Semantic P-Connect at the worlds of typing & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{conn} \land {\senv}_1 \cup {\senv}_C \vDash_{W_1} P_1 : {\color{cTy}T} \land {\senv}_2 \cup {\senv}_D \vDash_{W_2} P_2 : \ast \Rightarrow {\senv}_1 \cup {\senv}_2 \vDash_{W_1 \sqcup W_2} P_1 \parallel_{{\senv}_C} P_2 : {\color{cTy}T}$ \\
-Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land {\color{cTm}e} \in E\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{{\color{cTm}e}\}) \in P\lfadd{[\kappa]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
+Semantic P-Term & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \land \mathsf{pfree}\,{\senv} \land \mathsf{pairs}({\cTheta}_B, C_0) \land {\color{cTm}e} \in E\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \cup {\cTheta}_B \vdash {\color{cTy}T}\rrbracket^{\varnothing} \Rightarrow (C_0, \{{\color{cTm}e}\}) \in P\lfadd{[\chi]}^{W}_{\beta}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket$ \\
 Soundness & $\displaystyle \varnothing \vdash^{\lfadd{\infty}}_{W} P : {\color{cTy}T} \Rightarrow \mathsf{deadlock\_free}\,P$ \\
 $\mathsf{pairs}({\cTheta}_B, C_0)$ in the relation & $\displaystyle \mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0) \land \mathsf{chans}\,{\senv} \cap C_0 = \varnothing \land \forall c \in C_0.\ {\cTheta}_B(c^{+}) = {\color{cTy}S}_x \land {\cTheta}_B(c^{-}) = \overline{{\color{cTy}S}}_{\overline{x}}$ \\
 ${\lenv}$, the linear context & $\displaystyle {\lenv} : (\mathsf{End} \rightharpoonup_{\mathrm{fin}} \mathsf{Ty}) \times {\mathsf{Ty}}_{\bot}^{*}$ \\
