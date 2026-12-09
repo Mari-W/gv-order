@@ -725,8 +725,8 @@
     {
      "id": "ty-dual",
      "title": "Duality",
-     "formula": "\\sym{sty.dual}{\\begin{array}{l}\n\\mathsf{dual}(!P) = ?P \\qquad \\mathsf{dual}(?P) = !P \\qquad \\mathsf{dual}(\\alpha) = \\overline{\\alpha} \\\\\n\\mathsf{dual}(\\oplus(S',S'')) = \\&(\\mathsf{dual}\\,S',\\mathsf{dual}\\,S'') \\\\\n\\mathsf{dual}(S'.S'') = \\mathsf{dual}\\,S'.\\mathsf{dual}\\,S'' \\\\\n\\mathsf{dual}(\\mu \\alpha.S) = \\mu \\alpha.\\,\\sym{sty.flip}{\\mathsf{flip}_{\\alpha}}(\\mathsf{dual}\\,S)\n\\end{array}}",
-     "caption": "$\\mathsf{dual}$ swaps sending and receiving and keeps each payload $P$, $\\mathsf{Skip}$ and $\\mathsf{Close}$. We write $\\overline{S}$ for $\\mathsf{dual}\\,S$. Under a $\\mu$ the variable $\\alpha$ of a [[ty-session|session type]] is replaced by its dual $\\overline{\\alpha}$ and back by $\\mathsf{flip}_{\\alpha}$, so that $\\overline{\\mu \\alpha.S}$ unrolls to the dual of the unrolling.",
+     "formula": "\\sym{sty.dual}{\\begin{array}{l}\n\\mathsf{dual}(!(\\bar\\iota.\\ T)) = ?(\\bar\\iota.\\ T) \\qquad \\mathsf{dual}(?(\\bar\\iota.\\ T)) = !(\\bar\\iota.\\ T) \\qquad \\mathsf{dual}(\\alpha) = \\overline{\\alpha} \\\\\n\\mathsf{dual}(\\oplus(S',S'')) = \\&(\\mathsf{dual}\\,S',\\mathsf{dual}\\,S'') \\\\\n\\mathsf{dual}(S'.S'') = \\mathsf{dual}\\,S'.\\mathsf{dual}\\,S'' \\\\\n\\mathsf{dual}(\\mu \\alpha.S) = \\mu \\alpha.\\,\\sym{sty.flip}{\\mathsf{flip}_{\\alpha}}(\\mathsf{dual}\\,S)\n\\end{array}}",
+     "caption": "$\\mathsf{dual}$ swaps sending and receiving and keeps each payload $\\bar\\iota.\\ T$, $\\mathsf{Skip}$ and $\\mathsf{Close}$. We write $\\overline{S}$ for $\\mathsf{dual}\\,S$. Under a $\\mu$ the variable $\\alpha$ of a [[ty-session|session type]] is replaced by its dual $\\overline{\\alpha}$ and back by $\\mathsf{flip}_{\\alpha}$, so that $\\overline{\\mu \\alpha.S}$ unrolls to the dual of the unrolling.",
      "why": "The two ends of a channel follow dual protocols. [[r-new|Creation]], [[r-act|linking]] and [[p-typing|composition]] check duality.",
      "source": [
       {
@@ -2205,8 +2205,8 @@
     {
      "id": "sr-ord",
      "title": "Ordinal indices",
-     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{g \\in I} \\beta_g} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + n = \\gamma \\underbrace{+ 1 \\cdots + 1}_{n}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta}}\n\\end{array}",
-     "caption": "The ordinals $\\beta$ and $\\gamma$ that index the relation are Brouwer trees, whose limits are suprema of families $\\beta_g$ with $g$ in an index type $I$. Their order is well-founded, so the relation is defined by well-founded recursion on the index. A step of cost $n$ from [[ct-costs]] moves from $\\beta$ to each index $\\gamma$ with $\\gamma + n \\leq \\beta$. \\inmode{lf}{By the existential property, a family $P$ with a witness $x$ at each index has one witness that serves each index. The property needs excluded middle and functional choice, and only the lock-free results use it.}",
+     "formula": "\\begin{array}{l}\n\\sym{ord.ord}{\\beta, \\gamma ::= 0 \\mid \\beta + 1 \\mid \\sup_{g \\in I} \\beta_g} \\qquad \\sym{ord.lt}{\\gamma < \\beta \\iff \\gamma + 1 \\leq \\beta} \\qquad \\sym{ord.wf}{\\nexists (\\beta_i)_{i \\in \\mathbb{N}}.\\ \\forall i.\\ \\beta_{i+1} < \\beta_i} \\\\\n\\sym{ord.add}{\\gamma + n = \\gamma \\underbrace{+ 1 \\cdots + 1}_{n}} \\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{ord.exprop}{(\\forall \\beta.\\ \\exists x.\\ \\varphi\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land \\varphi\\,x\\,\\beta \\Rightarrow \\varphi\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ \\varphi\\,x\\,\\beta}}\n\\end{array}",
+     "caption": "The ordinals $\\beta$ and $\\gamma$ that index the relation are Brouwer trees, whose limits are suprema of families $\\beta_g$ with $g$ in an index type $I$. Their order is well-founded, so the relation is defined by well-founded recursion on the index. A step of cost $n$ from [[ct-costs]] moves from $\\beta$ to each index $\\gamma$ with $\\gamma + n \\leq \\beta$. \\inmode{lf}{By the existential property, a family $\\varphi$ with a witness $x$ at each index has one witness that serves each index. The property needs excluded middle and functional choice, and only the lock-free results use it.}",
      "why": "The deadlock-free proofs read the ordinals as natural numbers, where a step of cost one at $\\beta + 1$ reads its successor at $\\beta$. \\inmode{lf}{The lock-free judgment chooses the witnesses of the lock-free process relation at each index. With finite step indices no single choice serves each index.}",
      "source": [
       {
@@ -7235,7 +7235,7 @@
      "meaning": "A session type."
     },
     {
-     "name": "P",
+     "name": "\\bar\\iota.\\ T",
      "meaning": "A payload, kept unchanged."
     },
     {
@@ -11879,14 +11879,14 @@
   },
   "ord.exprop": {
    "title": "The existential property",
-   "meaning": "A family $P\\,x\\,\\beta$ closed downwards in $\\beta$ with a witness at each index has one witness that serves each index.",
+   "meaning": "A family $\\varphi\\,x\\,\\beta$ closed downwards in $\\beta$ with a witness at each index has one witness that serves each index.",
    "why": "The lock-free judgment chooses the witnesses of the lock-free process relation at each index, and lock-free soundness needs one that holds at each index. The proof takes a failing index for each witness and the supremum of these indices.",
    "breaks": "At finite indices a choice of $n$ at each index $n$ has no common witness.",
    "example": "$\\forall \\beta.\\ \\exists a.\\ a \\in S_\\beta$ gives $\\exists a.\\ \\forall \\beta.\\ a \\in S_\\beta$.",
-   "signature": "(\\forall \\beta.\\ \\exists x.\\ P\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land P\\,x\\,\\beta \\Rightarrow P\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ P\\,x\\,\\beta",
+   "signature": "(\\forall \\beta.\\ \\exists x.\\ \\varphi\\,x\\,\\beta) \\land (\\gamma \\leq \\beta \\land \\varphi\\,x\\,\\beta \\Rightarrow \\varphi\\,x\\,\\gamma) \\Rightarrow \\exists x.\\ \\forall \\beta.\\ \\varphi\\,x\\,\\beta",
    "args": [
     {
-     "name": "P",
+     "name": "\\varphi",
      "meaning": "a family down-closed in the index"
     }
    ],

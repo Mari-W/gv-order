@@ -220,19 +220,19 @@ ev ::= \mathsf{solo}_i\,\ell\,p \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{of
  & \mathsf{unfold} : \mathsf{STy} \to \mathsf{STy} \qquad {\mathsf{contr} \subseteq \mathsf{STy}}
 \end{array}}%
 \expandafter\gdef\csname map@block@ty-dual\endcsname{\begin{array}{l}
-\mathsf{dual}(!P) = ?P \qquad \mathsf{dual}(?P) = !P \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
+\mathsf{dual}(!(\bar\iota.\ {\color{cTy}T})) = ?(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}(?(\bar\iota.\ {\color{cTy}T})) = !(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
 \mathsf{dual}(\tyoplus ({\color{cTy}S}',{\color{cTy}S}'')) = \&(\mathsf{dual}\,{\color{cTy}S}',\mathsf{dual}\,{\color{cTy}S}'') \\
 \mathsf{dual}({\color{cTy}S}'.{\color{cTy}S}'') = \mathsf{dual}\,{\color{cTy}S}'.\mathsf{dual}\,{\color{cTy}S}'' \\
 \mathsf{dual}(\tymu {\tvar}.{\color{cTy}S}) = \tymu {\tvar}.\,\mathsf{flip}_{{\tvar}}(\mathsf{dual}\,{\color{cTy}S})
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@ty-dual\endcsname{\begin{array}{l}
-\mathsf{dual}(!P) = ?P \qquad \mathsf{dual}(?P) = !P \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
+\mathsf{dual}(!(\bar\iota.\ {\color{cTy}T})) = ?(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}(?(\bar\iota.\ {\color{cTy}T})) = !(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
 \mathsf{dual}(\tyoplus ({\color{cTy}S}',{\color{cTy}S}'')) = \&(\mathsf{dual}\,{\color{cTy}S}',\mathsf{dual}\,{\color{cTy}S}'') \\
 \mathsf{dual}({\color{cTy}S}'.{\color{cTy}S}'') = \mathsf{dual}\,{\color{cTy}S}'.\mathsf{dual}\,{\color{cTy}S}'' \\
 \mathsf{dual}(\tymu {\tvar}.{\color{cTy}S}) = \tymu {\tvar}.\,\mathsf{flip}_{{\tvar}}(\mathsf{dual}\,{\color{cTy}S})
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@ty-dual\endcsname{\begin{array}{l}
-\mathsf{dual}(!P) = ?P \qquad \mathsf{dual}(?P) = !P \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
+\mathsf{dual}(!(\bar\iota.\ {\color{cTy}T})) = ?(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}(?(\bar\iota.\ {\color{cTy}T})) = !(\bar\iota.\ {\color{cTy}T}) \qquad \mathsf{dual}({\tvar}) = \overline{{\tvar}} \\
 \mathsf{dual}(\tyoplus ({\color{cTy}S}',{\color{cTy}S}'')) = \&(\mathsf{dual}\,{\color{cTy}S}',\mathsf{dual}\,{\color{cTy}S}'') \\
 \mathsf{dual}({\color{cTy}S}'.{\color{cTy}S}'') = \mathsf{dual}\,{\color{cTy}S}'.\mathsf{dual}\,{\color{cTy}S}'' \\
 \mathsf{dual}(\tymu {\tvar}.{\color{cTy}S}) = \tymu {\tvar}.\,\mathsf{flip}_{{\tvar}}(\mathsf{dual}\,{\color{cTy}S})
@@ -536,7 +536,7 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \end{tabular}}%
 \expandafter\gdef\csname map@block@sr-ord\endcsname{\begin{array}{l}
 \beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
-\gamma + n = \gamma \underbrace{+ 1 \cdots + 1}_{n}  \\ \lfadd{(\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta}
+\gamma + n = \gamma \underbrace{+ 1 \cdots + 1}_{n}  \\ \lfadd{(\forall \beta.\ \exists x.\ \varphi\,x\,\beta) \land (\gamma \leq \beta \land \varphi\,x\,\beta \Rightarrow \varphi\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ \varphi\,x\,\beta}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@sr-ord\endcsname{\begin{array}{l}
 \beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
@@ -544,7 +544,7 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@sr-ord\endcsname{\begin{array}{l}
 \beta, \gamma ::= 0 \mid \beta + 1 \mid \sup_{g \in I} \beta_g \qquad {\gamma < \beta \iff \gamma + 1 \leq \beta} \qquad {\nexists (\beta_i)_{i \in \mathbb{N}}.\ \forall i.\ \beta_{i+1} < \beta_i} \\
-\gamma + n = \gamma \underbrace{+ 1 \cdots + 1}_{n}  \\ \lfadd{(\forall \beta.\ \exists x.\ P\,x\,\beta) \land (\gamma \leq \beta \land P\,x\,\beta \Rightarrow P\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ P\,x\,\beta}
+\gamma + n = \gamma \underbrace{+ 1 \cdots + 1}_{n}  \\ \lfadd{(\forall \beta.\ \exists x.\ \varphi\,x\,\beta) \land (\gamma \leq \beta \land \varphi\,x\,\beta \Rightarrow \varphi\,x\,\gamma) \Rightarrow \exists x.\ \forall \beta.\ \varphi\,x\,\beta}
 \end{array}}%
 \expandafter\gdef\csname map@block@ct-costs\endcsname{\begin{array}{c}\begin{array}{lcc}
  & \chi_{DF} & \lfadd{\chi_L} \\ \hline
