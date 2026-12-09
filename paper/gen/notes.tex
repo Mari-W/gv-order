@@ -298,7 +298,7 @@ ${\lenv} \vDash^{F}_R {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} 
 $\forall R \sqsupseteq W$ & $\displaystyle \forall R \in \mathsf{World}.\ W \sqsubseteq R \land \mathsf{ranked}\,R \Rightarrow \ldots$ \\
 $\forall \beta$ before $\exists {\senv}', \Psi$ & $\displaystyle \forall \beta.\ \exists {\senv}', \Psi.\ \ldots$ \\
 ${\senv} \Vvdash_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
-Head of an end ${\cTheta}(o) \doteq H_x$ & $\displaystyle {\cTheta}(o) \doteq H_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = H$ \\
+Head of an end ${\cTheta}(o) \doteq {\color{cTy}S}'_x$ & $\displaystyle {\cTheta}(o) \doteq {\color{cTy}S}'_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = {\color{cTy}S}'$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{Step}_\ell({\color{cTm}e}')$ & $\displaystyle \mathsf{Step} : \mathsf{TLabel} \to {\mathsf{Expr}} \to \mathsf{Prop}$ \\
 $\mathsf{pirred}\,P$ & $\displaystyle \mathsf{pirred} : \mathsf{Proc} \to \mathsf{Prop}$ \\
@@ -427,7 +427,7 @@ $\mathsf{unlimited}$ & $\displaystyle \mathsf{unlimited} : \mathsf{Ty} \to \math
 The points above $h'$, ${\vartriangle}h'$ & $\displaystyle h \prec {\vartriangle}h' \iff {\cGamma} \vdash_W h \preccurlyeq h'$ \\
 Order or equal $\preccurlyeq$ & $\displaystyle \cdot \preccurlyeq \cdot \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 $\mathsf{sty\_df}$ & $\displaystyle \mathsf{sty\_df} : \mathsf{STy} \to {\mathsf{STy}}$ \\
-Joins that meet $\mathsf{ok}$ & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2) \iff \mathsf{ok}\,W_1 \land \mathsf{ok}\,W_2 \land \mathsf{ok}(W_1|_S \sqcup W_2|_S)$ \\
+Joins that meet $\mathsf{ok}$ & $\displaystyle \mathsf{ok}(W_1 \sqcup W_2) \iff \mathsf{ok}\,W_1 \land \mathsf{ok}\,W_2 \land \mathsf{ok}(W_1|_{A_0} \sqcup W_2|_{A_0})$ \\
 Consistent world $\mathsf{cons}$ & $\displaystyle \mathsf{cons} : \mathsf{World} \to \mathsf{Prop}$ \\
 Bases $A$ & $\displaystyle A \in \mathcal{P}_{\mathrm{fin}}(\mathsf{Base})$ \\
 Extension $\sqsubseteq$ & $\displaystyle \cdot \sqsubseteq \cdot \subseteq \mathsf{World}^{2}$ \\
@@ -441,7 +441,7 @@ A consistent extension & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{cons
 World condition $\mathsf{ok}$ & $\displaystyle \mathsf{ok} : \mathsf{World} \to \mathsf{Prop}$ \\
 Program order $\mathsf{po}$ & $\displaystyle \mathsf{po} \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 Rank function $\varrho$ & $\displaystyle \varrho : \mathsf{Point} \to {\mathsf{Ord}}$ \\
-Restriction $W|_S$ & $\displaystyle \cdot|_{\cdot} : \mathsf{World} \to \mathcal{P}(\mathbb{N}) \to {\mathsf{World}}$ \\
+Restriction $W|_{A_0}$ & $\displaystyle \cdot|_{\cdot} : \mathsf{World} \to \mathcal{P}(\mathbb{N}) \to {\mathsf{World}}$ \\
 Order judgment $W \vdash x \prec y$ & $\displaystyle W \vdash \cdot \prec \cdot \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 Strict world & $\displaystyle \mathsf{strict} : \mathsf{World} \to \mathsf{Prop}$ \\
 Tree $\mathsf{tree}(\rho)$ & $\displaystyle \mathsf{tree} : \mathsf{Base} \to \mathcal{P}(\mathsf{Point})$ \\

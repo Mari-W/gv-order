@@ -30,8 +30,8 @@
     W \wext W' & \iff & A \subseteq A' \land {\ordW} \subseteq {\ordW[W']} \\[3pt]
     W_1 \wjoin W_2 & = & (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \\[3pt]
     W \grow{\rho}{\cPhi} & = & (A \cup \{\rho\},\ {\prec_A} \cup \cPhi[\rho]) \\[3pt]
-    W|_S & = & (A \cap S,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap S\}) \\[3pt]
-    \wok(W_1 \wjoin W_2) & \iff & \wok\,W_1 \land \wok\,W_2 \land \wok(W_1|_S \wjoin W_2|_S) \quad (S = A_1 \cap A_2)
+    W|_{A_0} & = & (A \cap A_0,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap A_0\}) \\[3pt]
+    \wok(W_1 \wjoin W_2) & \iff & \wok\,W_1 \land \wok\,W_2 \land \wok(W_1|_{A_0} \wjoin W_2|_{A_0}) \quad (A_0 = A_1 \cap A_2)
   \end{array}
   \]
   \figrule
