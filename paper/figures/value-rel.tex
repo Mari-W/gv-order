@@ -8,43 +8,43 @@
 % V-Sess, O-Link and Q-Link show seqv and, shaded, the ssub of mode Some (Some tt).
 \begin{figure}[tbp]
   \small
-  \judghead{Values}{\val \in \Vrel{W}{\ix}{\cTheta}{\ty}}
+  \judghead{Values}{\val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
   \begin{rules}
-    \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{W}{\ix}{\varnothing}{\tyunit}}
+    \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{R}{\ix}{\varnothing}{\tyunit}}
     \label{rule:V-Unit}
     \and
-    \infer*[lab=V-Sess]{\sty' \approx \sty \\ \lf{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{W}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m,\bnd}}\}}{\sty_x\lf{^{a,m,\bnd}}}}
+    \infer*[lab=V-Sess]{\sty' \approx \sty \\ \lf{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{R}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m,\bnd}}\}}{\sty_x\lf{^{a,m,\bnd}}}}
     \label{rule:V-Sess}
     \and
     \infer*[lab=V-Prod]
-      {\val_1 \in \Vrel{W}{\ix}{\cTheta_1}{\ty_1} \\ \val_2 \in \Vrel{W}{\ix}{\cTheta_2}{\ty_2}}
-      {\tpair{\val_1}{\val_2} \in \Vrel{W}{\ix}{\cTheta_1 \uplus \cTheta_2}{\ty_1 \tyotimes \ty_2}}
+      {\val_1 \in \Vrel{R}{\ix}{\cTheta_1}{\ty_1} \\ \val_2 \in \Vrel{R}{\ix}{\cTheta_2}{\ty_2}}
+      {\tpair{\val_1}{\val_2} \in \Vrel{R}{\ix}{\cTheta_1 \uplus \cTheta_2}{\ty_1 \tyotimes \ty_2}}
     \label{rule:V-Prod}
     \and
     \infer*[lab=V-Sum]
-      {\val \in \Vrel{W}{\ix}{\cTheta}{\ty_i}}
-      {\tinj_i\,\val \in \Vrel{W}{\ix}{\cTheta}{\ty_1 \tyoplus \ty_2}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\ty_i}}
+      {\tinj_i\,\val \in \Vrel{R}{\ix}{\cTheta}{\ty_1 \tyoplus \ty_2}}
     \label{rule:V-Sum}
   \end{rules}
   \begin{rules}
     \infer*[lab=V-Arrow]
-      {l \preccurlyeq_W \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
-       \forall W' \sqsupseteq W,\ \ixs + \chi_{\mathrm{beta}} \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta' \mathbin{\#} \cTheta_c,\ \valB. \\\\
-       W' \vdash h \prec F \land \valB \in \Vrel{W'}{\ixs}{\cTheta'}{\ty}
-       \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{W'}{\ixs}{\cTheta_c \cup \cTheta'}{\tyB\eff{\varepsilon}}{F}}
-      {\tlam{\vrB{}}{\tm} \in \Vrel{W}{\ix}{\cTheta}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}}
+      {l \preccurlyeq_R \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
+       \forall R' \sqsupseteq R,\ \ixs + \chi_{\mathrm{beta}} \leq \ix,\ F,\ \cTheta_c \geq \cTheta \lf{- a},\ \cTheta' \mathbin{\#} \cTheta_c,\ \valB. \\\\
+       R' \vdash h \prec F \land \valB \in \Vrel{R'}{\ixs}{\cTheta'}{\ty}
+       \ \Rightarrow\ \tm[\valB/\vrB{}] \in \Erel{R'}{\ixs}{\cTheta_c \cup \cTheta'}{\tyB\eff{\varepsilon}}{F}}
+      {\tlam{\vrB{}}{\tm} \in \Vrel{R}{\ix}{\cTheta}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}}
     \label{rule:V-Arrow}
     \and
     \infer*[lab=V-Box]
-      {\forall W' \sqsupseteq W,\ \bar x,\ \bar s,\ \ixs < \ix,\ F. \\\\
-       W' \vdash \cPhi[\bar x] \land W' \vdash h[\bar x] \prec F
-       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{W'}{\ixs}{\varnothing}{\tyB[\bar s][\bar x]\eff{\varepsilon}}{F}}
-      {\tbox{\tmB{}}{\tm} \in \Vrel{W}{\ix}{\varnothing}{\tyBox(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB)}}
+      {\forall R' \sqsupseteq R,\ \bar x,\ \bar s,\ \ixs < \ix,\ F. \\\\
+       R' \vdash \cPhi[\bar x] \land R' \vdash h[\bar x] \prec F
+       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{R'}{\ixs}{\varnothing}{\tyB[\bar s][\bar x]\eff{\varepsilon}}{F}}
+      {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB)}}
     \label{rule:V-Box}
     \and
     \infer*[lab=V-Ex]
-      {l \preccurlyeq_W \ap(\cTheta) \\ W \vdash \cPhi[\bar x] \\ \val \in \Vrel{W}{\ix}{\cTheta}{\ty[\bar x]}}
-      {\val \in \Vrel{W}{\ix}{\cTheta}{\tyexists^{l}\bar\iota.\,\cPhi.\,\ty}}
+      {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi[\bar x] \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\tyexists^{l}\bar\iota.\,\cPhi.\,\ty}}
     \label{rule:V-Ex}
   \end{rules}
   \figrule

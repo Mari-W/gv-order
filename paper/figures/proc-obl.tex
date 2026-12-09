@@ -33,56 +33,56 @@
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
-  \judghead{Processes}{\proc \in \Prel{W}{\ix}{\senv\lf{; \Psi}}{\ty}}
+  \judghead{Processes}{\proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}}
   \begin{rules}
-    \infer*[lab=P-Zero]{ }{\proc \in \Prel{W}{0}{\senv\lf{; \Psi}}{\ty}}
+    \infer*[lab=P-Zero]{ }{\proc \in \Prel{R}{0}{\senv\lf{; \Psi}}{\ty}}
     \and
     \infer*[lab=P]
       {\ix > 0 \\\\
-       \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\senv}{\ty} \\\\
-       \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \\\\
+       \forall R' \sqsupseteq R.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R'}{\ix}{\senv}{\ty} \\\\
+       \forall R' \sqsupseteq R.\ \ \neg\irred\,\proc \Rightarrow \ready_{R'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{R'}(\proc)} \\\\
        \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
-       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{W'}_{ev}(\proc')}
-      {\proc \in \Prel{W}{\ix}{\senv\lf{; \Psi}}{\ty}}
+       \forall R' \sqsupseteq R,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{R'}_{ev}(\proc')}
+      {\proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}}
     \label{rule:P}
   \end{rules}
-  \judghead{Conditions on process steps}{\Step^{W}_{ev}(\proc')}
+  \judghead{Conditions on process steps}{\Step^{R}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
       {\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')} \\
-       \exists W' \sqsupseteq W.\ \proc'\ \mathsf{at}_{W'}\ \senv\lf{'; \Psi'}}
-      {\Step^{W}_{\tau}(\proc')}
+       \exists R' \sqsupseteq R.\ \proc'\ \mathsf{at}_{R'}\ \senv\lf{'; \Psi'}}
+      {\Step^{R}_{\tau}(\proc')}
     \label{rule:Q-Tau}
     \and
     \infer*[lab=Q-Select]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\dual{\fld{x}{\kappa_b}}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
-      {\Step^{W}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
+      {\Step^{R}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
     \label{rule:Q-Select}
     \and
     \infer*[lab=Q-Branch]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
-      {\Step^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
+      {\Step^{R}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\Close_x \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
-      {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
+      {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
       {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
        \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \proc'\ \mathsf{at}\ \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi}}
-      {\Step^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
+      {\Step^{R}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
       {\senv(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
        \senv \setminus \eo{} = \lf{i{:}}\,\senv_v \uplus \senv_r \\
        \senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \\\\
-       \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_v}{\payload{\tyB}{x}} \\
+       \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_v}{\payload{\tyB}{x}} \\
        \proc'\ \mathsf{at}\ \senv_r'[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}]\lf{; \Psi'}}
-      {\Step^{W}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
+      {\Step^{R}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
@@ -90,9 +90,9 @@
        \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\
        \senv_0 = \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       \recvp(\senv_0, \cTheta_2, D) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
-       \Rightarrow\ (C' \cup D,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_D(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
-      {\Step^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
+       \recvp(\senv_0, \cTheta_2, D) \land \valB \in \Vrel{R}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \Rightarrow\ (C' \cup D,\ E') \in \Prel{R}{\ixs}{\lf{\hforget_D(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
+      {\Step^{R}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}
   \figrule

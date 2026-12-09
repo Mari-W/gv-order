@@ -41,7 +41,7 @@
     \qquad \qquad y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))})
   \end{array}
   \]
-  \judghead{Obligations}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \howned(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_D(\senv; \Psi)}}
+  \judghead{Obligations}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \howned(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_R(\proc) \quad \ell \fit \ell' \quad \hforget_D(\senv; \Psi)}}
   \[
   \begin{array}{@{}l@{}}
     \lf{\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ (\ech(\eo{}) \notin C)} \quad \lf{\Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ (\ech(\eo{}) \in C)} \\
@@ -63,8 +63,8 @@
     \qquad \qquad \lf{i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \land {}} \\
     \qquad \lf{(\forall i, \ell, \eo{}.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\Psi) \Rightarrow \eo{} \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i)) \land {}} \\
     \qquad \lf{\forall i, j, \ell, \ell', \eo{}.\ \ech(\eo{}) \in C \land E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land E(j) \xrightarrow{\ell'} \land \dual{\eo{}} \in \ends(\ell') \Rightarrow \ell \fit \ell'} \\
-    \lf{\ready^{\senv,\Psi}_W(\proc) \iff \forall i, \ell, \eo{}, \eo{}'.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land {}} \\
-    \qquad \lf{\eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')}} \\
+    \lf{\ready^{\senv,\Psi}_R(\proc) \iff \forall i, \ell, \eo{}, \eo{}'.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land {}} \\
+    \qquad \lf{\eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW[R] \dual{\hpt(\eo{}')}} \\
     \lf{\tsend\,\eo{}\,\val \fit \trecv\,\eo{}'\,\valB} \quad \lf{\tclose\,\eo{} \fit \tclose\,\eo{}'} \quad \lf{\tselect_n\,\eo{} \fit \tbranch_{n'}\,\eo{}'} \quad \lf{\tlink\,\eo{}_1\,\eo{}_2 \fit \ell} \quad \lf{\ell \fit \ell' \Rightarrow \ell' \fit \ell} \\
     \lf{\hforget_D(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin D\};} \\
     \qquad \lf{\Psi \cup \{\eo{} \mapsto i{:}\,x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \in K,\ \sty \not\doteq \Skip\})}

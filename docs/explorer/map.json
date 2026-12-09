@@ -96,6 +96,10 @@
    "meaning": "The value, term, process and grounding relations."
   },
   {
+   "symbol": "W, R",
+   "meaning": "Worlds. Typing and the static notions write $W$, and the relation writes $R$ for the world it reads."
+  },
+  {
    "symbol": "\\Sigma",
    "meaning": "The interface of a process, a finite map from the ends of its free channels to end types. In the lock-free instance each entry is an obligation and also names the owner of the end."
   },
@@ -2138,7 +2142,7 @@
     {
      "id": "sr-reading",
      "title": "Reading the relations",
-     "caption": "The relations $\\mathcal{V}$, $\\mathcal{E}$ and $\\mathcal{P}$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $W$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $W' \\sqsupseteq W$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\chi_L$ the same relation is read as the lock-free instance, with fuel, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation also reads the owner of each end and the restricted ends $\\Psi$ of each process.}",
+     "caption": "The relations $\\mathcal{V}$, $\\mathcal{E}$ and $\\mathcal{P}$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $R$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $R' \\sqsupseteq R$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\chi_L$ the same relation is read as the lock-free instance, with fuel, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation also reads the owner of each end and the restricted ends $\\Psi$ of each process.}",
      "why": "Each typing rule has a compatibility lemma, which says that the term is in $\\mathcal{E}$ when its subterms are in $\\mathcal{E}$. The fundamental theorem is the induction over a derivation that applies these lemmas, and adequacy reads deadlock freedom off readiness. A premise of a rule is justified exactly when its compatibility lemma uses the premise. The table says in words what each judgment of this section means.",
      "source": [
       {
@@ -2159,15 +2163,15 @@
      "table": {
       "rows": [
        {
-        "formula": "\\sym{th.Vrel}{v \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}",
+        "formula": "\\sym{th.Vrel}{v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}",
         "text": "the value $v$ owns exactly the ends $\\Theta$ and is safe at $T$"
        },
        {
-        "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}",
+        "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}",
         "text": "the term $e$, holding $\\Theta$, is safe until it returns a value of $T$, its context acting at $F$ afterwards"
        },
        {
-        "formula": "\\sym{th.Prel}{P \\in \\mathcal{P}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket}",
+        "formula": "\\sym{th.Prel}{P \\in \\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket}",
         "text": "the process $P$ is safe with interface $\\Sigma$"
        },
        {
@@ -2179,14 +2183,14 @@
         "text": "$e'$ is safe holding $\\Theta'$, at the same index after a free step and at each $\\gamma$ with $\\gamma + n \\leq \\beta$ after a step of cost $n$"
        },
        {
-        "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}[\\chi_L]^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\ !\\ \\varepsilon \\rrbracket^{F}}",
+        "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}[\\chi_L]^{R}_{\\beta}\\llbracket \\Theta \\vdash T\\ !\\ \\varepsilon \\rrbracket^{F}}",
         "text": "the term $e$, holding $\\Theta$ with fuel and tickets, is safe and returns within $\\varepsilon$ actions and forces",
         "modes": [
          "lf"
         ]
        },
        {
-        "formula": "P \\in \\sym{th.Prel}{\\mathcal{P}^{W}_{\\beta}\\llbracket \\Sigma; \\sym{p.xi}{\\Psi} \\vdash T \\rrbracket}",
+        "formula": "P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma; \\sym{p.xi}{\\Psi} \\vdash T \\rrbracket}",
         "text": "the process $P = (C, E)$ is safe with interface $\\Sigma$, whose entries name their owners, and restricted ends $\\Psi$",
         "modes": [
          "lf"
@@ -2258,7 +2262,7 @@
     {
      "id": "v-rel",
      "title": "The value relation",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{W' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W},\\ \\sym{V-Box.inst}{\\bar x,\\ W' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{W \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_i \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_i}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.exact}{\\mathrm{dom}\\,\\Theta = \\sym{syn.fends}{\\mathsf{fends}}(e)}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing}\\quad \\sym{V-Box.noends}{\\sym{syn.fends}{\\mathsf{fends}}(e) = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{\\bar x,\\ R' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x]\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box(\\forall\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ \\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}\\inmode{lf}{[\\varepsilon]}\\, U) \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{R \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists^{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
      "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ maps exactly the ends the [[syn-values|value]] owns, $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$ of [[syn-fends]]. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each instance [[r-boxes|E-Force]] may pick and at each level a force below. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
      "why": "The clauses for closures and boxes quantify over larger worlds and lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
      "source": [
@@ -2363,7 +2367,7 @@
     {
      "id": "e-rel",
      "title": "The term relation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{W'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & n = 0 \\\\ \\forall \\gamma.\\ \\gamma + n \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & n > 0 \\end{cases} \\qquad n = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{R'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & n = 0 \\\\ \\forall \\gamma.\\ \\gamma + n \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & n > 0 \\end{cases} \\qquad n = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
      "caption": "A term in $\\mathcal{E}$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible, and each of its steps meets its [[e-obl|step condition]]. These clauses hold at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $n > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + n \\leq \\beta$, which at a limit index is each smaller index. After a free step it is read at $\\beta$ itself. At a fixed index the rule is read inductively, so $\\mathcal{E}_\\beta$ is the least relation closed under the rule, which matters only for the free steps.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. The lowering $\\Theta - 1$ applies the lowering $S_x^{a,m,u} - 1$ of [[t-agecap]] to each end of $\\Theta$. It is therefore defined only when each end with $S \\not\\doteq \\mathsf{Skip}$ has at least one unit of fuel, and $\\varepsilon - 1$ is defined only when $1 \\leq \\varepsilon$. A rule of [[e-obl]] that writes them asks that they are defined, as the typing rules do.}",
      "why": "A free step is read inside the least fixpoint at the same level, so a term takes only finitely many free steps in a row before a step of positive cost.",
      "source": [
@@ -2405,7 +2409,7 @@
       {
        "kind": "notation",
        "part": "n = 0",
-       "reason": "For a step of cost $0$ the Rocq reads the successor in the inductive relation under construction at the index $\\beta$, the argument `X` of `mat_cost_E` instantiated by `MEind`. The map writes it $\\mathcal{E}^{W}_{\\beta}$, the least relation closed under rule E.",
+       "reason": "For a step of cost $0$ the Rocq reads the successor in the inductive relation under construction at the index $\\beta$, the argument `X` of `mat_cost_E` instantiated by `MEind`. The map writes it $\\mathcal{E}^{R}_{\\beta}$, the least relation closed under rule E.",
        "names": [
         "mat_cost_E",
         "MEind"
@@ -2437,7 +2441,7 @@
     {
      "id": "e-obl",
      "title": "Conditions on term steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, \\pi, W'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ W \\sym{w.ext}{\\sqsubseteq} W'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{W'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{\\pi}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{\\pi}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, \\pi, R'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ R \\sym{w.ext}{\\sqsubseteq} R'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{R'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{\\pi}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{\\pi}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_i}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_i\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_i)_{\\sym{pt.bra}{x\\cdot\\kappa_i}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_i\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
      "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\mathsf{beta}$ step and a force keep the ends. A [[r-threads|spawn]] gives the child exactly the ends of its thunk, and a [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $\\pi$, a fresh base or a field, and $c^{-}$ at $\\overline{\\pi}$. A send gives away exactly the ends $\\mathsf{fends}(v)$ of its payload $v$ of [[syn-fends]], instantiated as in [[ty-payload]], read at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the fuel of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as fuel. A creation picks the finite tickets and the bounds of its two ends with the session type. A link asks the fuel of each linked end to exceed the bound minus the tickets of the other end.}",
      "why": "The relation reads step labels only in these conditions. O-New quantifies existentially over the position and the facts of the new channel, so the semantics never reads a type, and the fundamental theorem supplies the choice of E-New.",
      "source": [
@@ -2525,7 +2529,7 @@
     {
      "id": "e-bind",
      "title": "The bind lemma",
-     "formula": "\\sym{th.Erel-bind}{\\begin{array}{l}\\begin{array}{l}e \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta_1 \\vdash T\\rrbracket^{F \\cup \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta_2}} \\\\ \\land\\ \\forall W' \\sym{w.ext}{\\sqsupseteq} W,\\ \\gamma \\leq \\beta,\\ \\Theta_v \\mathbin{\\#} \\Theta_2,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket}. \\\\ \\qquad \\sym{se.frame}{K[v]} \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\gamma}\\llbracket \\Theta_v \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\sym{se.frame}{K[e]} \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array}}",
+     "formula": "\\sym{th.Erel-bind}{\\begin{array}{l}\\begin{array}{l}e \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T\\rrbracket^{F \\cup \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta_2}} \\\\ \\land\\ \\forall R' \\sym{w.ext}{\\sqsupseteq} R,\\ \\gamma \\leq \\beta,\\ \\Theta_v \\mathbin{\\#} \\Theta_2,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket}. \\\\ \\qquad \\sym{se.frame}{K[v]} \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_v \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\sym{se.frame}{K[e]} \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash U\\rrbracket^{F}}\\end{array}}",
      "caption": "$\\mathcal{E}$ is closed under the evaluation frames of [[sem-ctx]]. The hole runs while the frame holds $\\Theta_2$, so its future includes the dual points $\\mathsf{ap}\\,\\Theta_2$ of these ends. The compatibility lemmas of the rules with subterms, [[r-fun|E-App]] among them, use this lemma.",
      "why": "A frame waits for the value of its hole, so the term relation of the frame follows from the term relation of the hole and of each value it may return.",
      "source": [
@@ -2540,8 +2544,8 @@
     {
      "id": "rd",
      "title": "Readiness",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{e \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-owned}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, e)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma^{\\mathsf{live}} = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "$O = \\mathsf{offered}\\,e$ is the set of ends of $\\Theta$ on which $e$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$. A term that can take an internal step is ready. A stable term is ready in three cases. It is a value, or it is at a link. In the third case it offers an end, and each offered point lies below the dual point of each live end it keeps and below each point of $F$, in the order $\\prec_W$ of [[w-order]]. A process is ready at its interface in four cases. It can take an internal step, or it is at a link, or it is terminated and each end of $\\Sigma$ is at $\\mathsf{Skip}$. In the fourth case it offers an interface end, and each live interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{e \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_R \\sym{rd.below-owned}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma^{\\mathsf{live}} = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ R \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
+     "caption": "$O = \\mathsf{offered}\\,e$ is the set of ends of $\\Theta$ on which $e$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $A \\prec_R B$ holds when $R \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$. A term that can take an internal step is ready. A stable term is ready in three cases. It is a value, or it is at a link. In the third case it offers an end, and each offered point lies below the dual point of each live end it keeps and below each point of $F$, in the order $\\prec_R$ of [[w-order]]. A process is ready at its interface in four cases. It can take an internal step, or it is at a link, or it is terminated and each end of $\\Sigma$ is at $\\mathsf{Skip}$. In the fourth case it offers an interface end, and each live interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness.",
      "why": "Readiness is the semantic form of the [[t-side|side conditions]] of typing, and adequacy derives deadlock freedom from readiness. In a strict order some stuck thread waits at a minimal point, and the thread with the dual end can act with that thread.",
      "source": [
       {
@@ -2565,7 +2569,7 @@
       "p-rel",
       "th-adeq"
      ],
-     "example": "A thread that offers $\\mathsf{close}\\,c$ at $x$ while it holds $d$ at $y$ is ready iff $W \\vdash x \\prec \\overline{y}$. The thread with $\\overline{d}$ that offers its close at $\\overline{y}$ while it holds $\\overline{c}$ at $\\overline{x}$ needs $\\overline{y} \\prec x$. A strict order cannot hold both facts, so one of the two threads is not ready, and the pair is in no process relation.",
+     "example": "A thread that offers $\\mathsf{close}\\,c$ at $x$ while it holds $d$ at $y$ is ready iff $R \\vdash x \\prec \\overline{y}$. The thread with $\\overline{d}$ that offers its close at $\\overline{y}$ while it holds $\\overline{c}$ at $\\overline{x}$ needs $\\overline{y} \\prec x$. A strict order cannot hold both facts, so one of the two threads is not ready, and the pair is in no process relation.",
      "deviations": [
       {
        "kind": "notation",
@@ -2583,8 +2587,8 @@
     {
      "id": "p-rel",
      "title": "The process relation",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{W}_{0}\\llbracket \\sym{p.ifc}{\\Sigma}\\inmode{lf}{; \\sym{p.xi}{\\Psi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{W'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{W'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_{W'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{W}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
-     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|step conditions of processes]], in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance each entry of $\\Sigma$ is an [[p-held|obligation]], which also names the owner of the end. The relation also reads the obligations $\\Psi$ on the ends of the channels of $C$, each with its owner, its point and its counters. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_{W'}(P)$ over the points of the ends each thread owns. Each step updates $\\Sigma$ and $\\Psi$ as the [[p-obls|step conditions]] say, and $\\mathcal{V}$ reads $\\Sigma$ without the owners.}",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{0}\\llbracket \\sym{p.ifc}{\\Sigma}\\inmode{lf}{; \\sym{p.xi}{\\Psi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{R'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
+     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|step conditions of processes]], in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance each entry of $\\Sigma$ is an [[p-held|obligation]], which also names the owner of the end. The relation also reads the obligations $\\Psi$ on the ends of the channels of $C$, each with its owner, its point and its counters. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)$ over the points of the ends each thread owns. Each step updates $\\Sigma$ and $\\Psi$ as the [[p-obls|step conditions]] say, and $\\mathcal{V}$ reads $\\Sigma$ without the owners.}",
      "why": "The relation reads a process only at its interface. The semantic P-Connect is proved by an induction over the steps of both components.",
      "source": [
       {
@@ -2624,8 +2628,8 @@
     {
      "id": "p-obls",
      "title": "Conditions on process steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi')}\\quad }\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, W'}\\ \\Sigma\\inmode{lf}{'; \\Psi'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\Sigma \\setminus o = \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r\\quad \\sym{Q-Send.env}{\\Sigma_v, \\Sigma_r\\inmode{lf}{; \\Psi} \\Rrightarrow_{\\inmode{lf}{i,}v} \\Theta_v, \\Sigma_r'\\inmode{lf}{; \\Psi'}} \\\\ \\forall \\gamma.\\ \\gamma + \\sym{ct.give}{\\chi(\\mathsf{send})} \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_v \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma_r'[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\Sigma_0 = \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}] \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma + \\sym{ct.takek}{\\chi(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma_0\\,\\Theta_2\\,D},\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{W}_{\\gamma}\\llbracket \\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{D}}(}\\Sigma_0 \\cup \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Theta_2\\inmode{lf}{; \\Psi')} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'} \\setminus o\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Sigma(o_2) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > u_2\\quad a_2 + m_1 > u_1}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\inmode{lf}{; \\Psi}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E')\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land \\forall o.\\ \\Theta_2(o) = S_y\\inmode{lf}{^{a,m,u}} \\Rightarrow \\inmode{lf}{a \\leq m < \\infty \\land {}} \\\\\n\\quad ((\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}\\inmode{lf}{^{a',m',u'}} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'\\inmode{lf}{ \\land ((\\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq \\min(u, u')) \\lor (S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land S' \\doteq \\sym{sty.skip}{\\mathsf{Skip}}))})\n\\end{array}\\end{array}",
-     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $W'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of restricted channels. Their dual ends $\\Sigma_e$ that stay join the interface. A receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-obl|step conditions of terms]] with the interface $\\Sigma$ in place of $\\Theta$ and the reading $\\mathsf{at}$ of the [[e-rel|term relation]]. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance the entries of $\\Sigma$ are [[p-held|obligations]], which name their owners, and the clauses also read the obligations $\\Psi$ on restricted ends. $\\mathcal{V}$, $\\mathsf{send}$ and $\\mathsf{recv}$ read $\\Sigma$ without the owners. An action of a thread $i$ on an interface end lowers the fuel of $i$ by $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ of [[p-held]] and puts the acted end back at its tickets. A send also moves the payload ends the sender owns at lower fuel. It gives protocols to the sent ends of restricted channels and to their duals that stay, which move from $\\Psi$ to $\\Sigma$. A restricted channel with neither end in $\\Psi$ whose end stays enters $\\Sigma$ with that end at $\\mathsf{Skip}$. A receive lowers the fuel once, before the arriving ends $\\Theta_2$, which keep finite tickets and dual protocols with their dual ends. $\\mathsf{forget}_D$ then moves the ends of the channels $D$ that the receive closes to $\\Psi$. Two linked ends meet the bound of E-Link. Q-Tau reads the [[p-next|update]] of an internal step.}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi')}\\quad }\\exists R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, R'}\\ \\Sigma\\inmode{lf}{'; \\Psi'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\Sigma \\setminus o = \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r\\quad \\sym{Q-Send.env}{\\Sigma_v, \\Sigma_r\\inmode{lf}{; \\Psi} \\Rrightarrow_{\\inmode{lf}{i,}v} \\Theta_v, \\Sigma_r'\\inmode{lf}{; \\Psi'}} \\\\ \\forall \\gamma.\\ \\gamma + \\sym{ct.give}{\\chi(\\mathsf{send})} \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_v \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma_r'[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\Sigma_0 = \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}] \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma + \\sym{ct.takek}{\\chi(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma_0\\,\\Theta_2\\,D},\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\gamma}\\llbracket \\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{D}}(}\\Sigma_0 \\cup \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Theta_2\\inmode{lf}{; \\Psi')} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'} \\setminus o\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Sigma(o_2) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > u_2\\quad a_2 + m_1 > u_1}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\inmode{lf}{; \\Psi}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E')\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land \\forall o.\\ \\Theta_2(o) = S_y\\inmode{lf}{^{a,m,u}} \\Rightarrow \\inmode{lf}{a \\leq m < \\infty \\land {}} \\\\\n\\quad ((\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}\\inmode{lf}{^{a',m',u'}} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'\\inmode{lf}{ \\land ((\\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq \\min(u, u')) \\lor (S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land S' \\doteq \\sym{sty.skip}{\\mathsf{Skip}}))})\n\\end{array}\\end{array}",
+     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $R'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of restricted channels. Their dual ends $\\Sigma_e$ that stay join the interface. A receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-obl|step conditions of terms]] with the interface $\\Sigma$ in place of $\\Theta$ and the reading $\\mathsf{at}$ of the [[e-rel|term relation]]. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance the entries of $\\Sigma$ are [[p-held|obligations]], which name their owners, and the clauses also read the obligations $\\Psi$ on restricted ends. $\\mathcal{V}$, $\\mathsf{send}$ and $\\mathsf{recv}$ read $\\Sigma$ without the owners. An action of a thread $i$ on an interface end lowers the fuel of $i$ by $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ of [[p-held]] and puts the acted end back at its tickets. A send also moves the payload ends the sender owns at lower fuel. It gives protocols to the sent ends of restricted channels and to their duals that stay, which move from $\\Psi$ to $\\Sigma$. A restricted channel with neither end in $\\Psi$ whose end stays enters $\\Sigma$ with that end at $\\mathsf{Skip}$. A receive lowers the fuel once, before the arriving ends $\\Theta_2$, which keep finite tickets and dual protocols with their dual ends. $\\mathsf{forget}_D$ then moves the ends of the channels $D$ that the receive closes to $\\Psi$. Two linked ends meet the bound of E-Link. Q-Tau reads the [[p-next|update]] of an internal step.}",
      "why": "Each case says how the interface changes at a step and where the successor must be safe.",
      "source": [
       {
@@ -2745,7 +2749,7 @@
       }
      ],
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, W'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(v) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,D},\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{W}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\exists R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, R'}\\ \\Sigma\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.send}{!(\\bar\\iota.\\ U)}.S)_{x}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r \\\\ \\sym{Q-Send.theta-e}{\\mathrm{dom}\\,\\Theta_e = \\{o' \\in \\sym{syn.fends}{\\mathsf{fends}}(v) \\mid \\sym{end.ech}{\\mathsf{chan}}(o') \\in C\\}}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Sigma_v \\cup \\Theta_e \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ (\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.recv}{?(\\bar\\iota.\\ U)}.S)_{x}} \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma < \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma'\\,\\Theta_2\\,D},\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\gamma}\\llbracket \\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma'\\,\\Theta_2} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma[o \\mapsto (S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\sym{ty.sess}{S_x},\\ \\Sigma(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E'),\\ \\Sigma' = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.env}{\\mathsf{iface}\\,\\Sigma\\,\\Theta_2 = \\{o \\mapsto y \\in \\Sigma \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Theta_2\\} \\cup {}} \\\\\n\\quad \\sym{Q-Recv.env}{\\{o \\mapsto y \\in \\Theta_2 \\mid \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}}\n\\end{array}\\end{array}"
      }
     },
     {
@@ -2804,10 +2808,10 @@
         "label": "a term",
         "cells": [
          {
-          "formula": "e \\in \\sym{th.Erel}{\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}"
+          "formula": "e \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}"
          },
          {
-          "formula": "e \\in \\sym{th.Erel}{\\mathcal{E}[\\chi_L]^{W}_{\\beta}\\llbracket \\Theta \\vdash T\\ !\\ \\varepsilon \\rrbracket^{F}}"
+          "formula": "e \\in \\sym{th.Erel}{\\mathcal{E}[\\chi_L]^{R}_{\\beta}\\llbracket \\Theta \\vdash T\\ !\\ \\varepsilon \\rrbracket^{F}}"
          }
         ]
        },
@@ -2865,9 +2869,9 @@
     {
      "id": "p-held",
      "title": "Obligations",
-     "formula": "\\begin{array}{l}\n\\sym{p.ifc}{\\Sigma(o) = i{:}\\,S_x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\notin C) \\qquad \\sym{p.xi}{\\Psi(o) = i{:}\\,x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C) \\qquad \\sym{p.give}{(i{:}\\,\\Theta)(o) = i{:}\\,\\Theta(o)} \\\\\n\\sym{p.own}{\\Sigma(i) = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\qquad \\sym{p.own}{\\Psi(i) = \\{o \\mapsto x^{a,m,u} \\mid \\Psi(o) = i{:}\\,x^{a,m,u}\\}} \\qquad \\sym{p.ifc}{\\lfloor \\Sigma \\rfloor = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\\\[1.5ex]\n\\sym{p.pt}{\\mathsf{pt}(o) = x \\iff \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u}} \\qquad \\sym{p.live}{\\sym{p.live}{\\mathsf{live}}\\,o \\iff o \\in \\mathrm{dom}\\,\\Psi \\lor (\\Sigma(o) = i{:}\\,S_x^{a,m,u} \\land S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}})} \\\\[1.5ex]\n\\sym{p.dec}{\\Sigma' \\leq \\Sigma -_{i} 1 \\iff \\mathrm{dom}\\,\\Sigma' = \\mathrm{dom}\\,\\Sigma \\land \\forall o.\\ \\Sigma(o) = j{:}\\,S_x^{a,m,u} \\Rightarrow \\Sigma'(o) = j{:}\\,S_x^{a',m,u} \\land {}} \\\\\n\\quad \\sym{p.dec}{(j = i \\land \\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' < a) \\land (j \\neq i \\lor \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{\\Psi' \\leq \\Psi -_{i} 1 \\iff \\mathrm{dom}\\,\\Psi' = \\mathrm{dom}\\,\\Psi \\land \\forall o.\\ \\Psi(o) = j{:}\\,x^{a,m,u} \\Rightarrow \\Psi'(o) = j{:}\\,x^{a',m,u} \\land (j = i \\Rightarrow a' < a) \\land (j \\neq i \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1 \\iff \\Sigma' \\leq \\Sigma -_{i} 1 \\land \\Psi' \\leq \\Psi -_{i} 1} \\\\\n\\sym{p.moved}{\\Theta' \\leq \\Theta - 1 \\iff \\mathrm{dom}\\,\\Theta' = \\mathrm{dom}\\,\\Theta \\land \\forall o.\\ \\Theta(o) = S_x^{a,m,u} \\Rightarrow \\Theta'(o) = S_x^{a',m,u} \\land a' \\leq m \\land (S \\not\\doteq \\mathsf{Skip} \\Rightarrow a' < a)} \\\\\n\\sym{p.moved}{\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1 \\iff \\mathrm{dom}\\,\\Theta_\\Psi' = \\mathrm{dom}\\,\\Theta_\\Psi \\land \\forall o.\\ \\Theta_\\Psi(o) = x^{a,m,u} \\Rightarrow \\Theta_\\Psi'(o) = x^{a',m,u} \\land a' < a} \\\\[1.5ex]\n\\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\lfloor\\Sigma\\rfloor \\land (\\forall o.\\ \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow \\exists j, a', m', u'.\\ \\Psi(\\overline{o}) = j{:}\\,\\overline{x}^{a',m',u'} \\land m + m' \\leq \\min(u, u')) \\land {} \\\\\n\\quad (\\forall o.\\ \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow i \\in \\mathrm{dom}\\,E \\land a \\leq m < \\infty \\land (\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow \\exists \\ell.\\ E(i) \\xrightarrow{\\ell})) \\land {} \\\\\n\\quad (\\forall i, \\ell, o.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\sym{p.ends}{\\mathsf{ends}}(\\ell)} \\land (\\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(i) \\lor o \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Psi) \\Rightarrow o \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i)) \\land {} \\\\\n\\quad \\forall i, j, \\ell, \\ell', o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land E(j) \\xrightarrow{\\ell'} \\land \\overline{o} \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell') \\Rightarrow \\ell \\mathrel{\\sym{p.fit}{\\bowtie}} \\ell' \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_W(P)} \\iff \\forall i, \\ell, o, o'.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}\\,E}(i) \\land o, o' \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i) \\land o' \\neq o \\land \\sym{p.live}{\\mathsf{live}}\\,o' \\Rightarrow \\sym{w.rlt}{W \\vdash \\mathsf{pt}(o) \\prec \\overline{\\mathsf{pt}(o')}} \\\\[1.5ex]\n\\sym{p.fit}{\\mathsf{send}\\,o\\,w \\bowtie \\mathsf{recv}\\,o'\\,w'} \\qquad \\sym{p.fit}{\\mathsf{close}\\,o \\bowtie \\mathsf{close}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{select}_n\\,o \\bowtie \\mathsf{branch}_{n'}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{link}\\,o_1\\,o_2 \\bowtie \\ell} \\qquad \\sym{p.fit}{\\ell \\bowtie \\ell' \\Rightarrow \\ell' \\bowtie \\ell} \\\\[1.5ex]\n\\sym{p.forget}{\\mathsf{forget}_D(\\Sigma; \\Psi) = (\\{o \\mapsto \\Sigma(o) \\mid \\sym{end.ech}{\\mathsf{chan}}(o) \\notin D\\};\\ \\Psi \\cup \\{o \\mapsto i{:}\\,x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in D,\\ S \\not\\doteq \\mathsf{Skip}\\})}\n\\end{array}",
-     "caption": "In the lock-free instance the [[p-rel|process relation]] reads a process $P = (C, E)$, whose threads $E(i)$ have names, through two maps of obligations. An obligation $o \\mapsto i{:}\\,S_x^{a,m,u}$ or $o \\mapsto i{:}\\,x^{a,m,u}$ says that the thread $i$ owns the end $o$ and takes at most $a$ further steps of cost $1$ from [[ct-costs]] before it acts on $o$. The thread $i$ is the owner of $o$. The interface $\\Sigma$ has the obligations on the ends of the channels outside $C$, each with the end type $S_x^{a,m,u}$ of $o$, its fuel $a$, its tickets $m$ and its bound $u$ of [[t-lf-counters]]. The restricted ends $\\Psi$ have the obligations on the ends of the channels of $C$, each with its point and its counters and no protocol. $\\Sigma(i)$ and $\\Psi(i)$ are the obligations of $i$, $\\lfloor\\Sigma\\rfloor$ drops the owners, and $i{:}\\,\\Theta$ makes $i$ the owner of each entry of $\\Theta$. $\\mathsf{pt}(o)$ is the point of $o$ in either map. An end of $\\Psi$ is live, and an end of $\\Sigma$ is live when its protocol is not $\\mathsf{Skip}$. In $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ each live end of $i$ has lower fuel. In $\\Theta' \\leq \\Theta - 1$ and $\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1$ each live moved end has lower fuel, and each moved end stays within its tickets. The condition $\\mathsf{owned}$ asks $\\mathsf{pfree}\\,\\lfloor\\Sigma\\rfloor$ and four further conditions. First, both ends of a channel of $C$ are in $\\Psi$, at dual points with tickets within both bounds, or neither is. Second, the owner of an end is a thread of $P$, its fuel lies within finite tickets, and the owner of a live end can step. Third, a session step of a thread acts on ends it owns, and only a link may act on an end outside $\\Sigma$ and $\\Psi$. Fourth, two pending actions on the two ends of a restricted channel fit. The thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_W$ asks of a thread with a session step on $o$ and no link step that $\\mathsf{pt}(o)$ lies below the dual point of each other live end in $\\Sigma(i)$ and $\\Psi(i)$. $\\mathsf{forget}_D$ moves the obligations on the ends of the channels $D$ from $\\Sigma$ to $\\Psi$, drops their protocols and removes their ends at $\\mathsf{Skip}$. The [[p-next|update]] changes $\\Sigma$ and $\\Psi$ at each internal step.",
-     "why": "Lock-free adequacy follows a thread $i$ waiting on an end $o$ of a restricted channel. The thread $i$ owns $o$, so $\\overline{o}$ has an owner too, which $\\Psi$ names. The owner can step by $\\mathsf{owned}$, because each end of a restricted channel is live. Its step acts on $\\overline{o}$ with an action that fits the waiting one, or on an end whose point lies below by $\\mathsf{ready}^{\\Sigma,\\Psi}_W$. The update lowers the fuel of $\\overline{o}$ at each action elsewhere and at each send of $\\overline{o}$, and a link gives $\\overline{o}$ a dual end with fewer tickets, which bounds how long $i$ waits.",
+     "formula": "\\begin{array}{l}\n\\sym{p.ifc}{\\Sigma(o) = i{:}\\,S_x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\notin C) \\qquad \\sym{p.xi}{\\Psi(o) = i{:}\\,x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C) \\qquad \\sym{p.give}{(i{:}\\,\\Theta)(o) = i{:}\\,\\Theta(o)} \\\\\n\\sym{p.own}{\\Sigma(i) = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\qquad \\sym{p.own}{\\Psi(i) = \\{o \\mapsto x^{a,m,u} \\mid \\Psi(o) = i{:}\\,x^{a,m,u}\\}} \\qquad \\sym{p.ifc}{\\lfloor \\Sigma \\rfloor = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\\\[1.5ex]\n\\sym{p.pt}{\\mathsf{pt}(o) = x \\iff \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u}} \\qquad \\sym{p.live}{\\sym{p.live}{\\mathsf{live}}\\,o \\iff o \\in \\mathrm{dom}\\,\\Psi \\lor (\\Sigma(o) = i{:}\\,S_x^{a,m,u} \\land S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}})} \\\\[1.5ex]\n\\sym{p.dec}{\\Sigma' \\leq \\Sigma -_{i} 1 \\iff \\mathrm{dom}\\,\\Sigma' = \\mathrm{dom}\\,\\Sigma \\land \\forall o.\\ \\Sigma(o) = j{:}\\,S_x^{a,m,u} \\Rightarrow \\Sigma'(o) = j{:}\\,S_x^{a',m,u} \\land {}} \\\\\n\\quad \\sym{p.dec}{(j = i \\land \\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' < a) \\land (j \\neq i \\lor \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{\\Psi' \\leq \\Psi -_{i} 1 \\iff \\mathrm{dom}\\,\\Psi' = \\mathrm{dom}\\,\\Psi \\land \\forall o.\\ \\Psi(o) = j{:}\\,x^{a,m,u} \\Rightarrow \\Psi'(o) = j{:}\\,x^{a',m,u} \\land (j = i \\Rightarrow a' < a) \\land (j \\neq i \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1 \\iff \\Sigma' \\leq \\Sigma -_{i} 1 \\land \\Psi' \\leq \\Psi -_{i} 1} \\\\\n\\sym{p.moved}{\\Theta' \\leq \\Theta - 1 \\iff \\mathrm{dom}\\,\\Theta' = \\mathrm{dom}\\,\\Theta \\land \\forall o.\\ \\Theta(o) = S_x^{a,m,u} \\Rightarrow \\Theta'(o) = S_x^{a',m,u} \\land a' \\leq m \\land (S \\not\\doteq \\mathsf{Skip} \\Rightarrow a' < a)} \\\\\n\\sym{p.moved}{\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1 \\iff \\mathrm{dom}\\,\\Theta_\\Psi' = \\mathrm{dom}\\,\\Theta_\\Psi \\land \\forall o.\\ \\Theta_\\Psi(o) = x^{a,m,u} \\Rightarrow \\Theta_\\Psi'(o) = x^{a',m,u} \\land a' < a} \\\\[1.5ex]\n\\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\lfloor\\Sigma\\rfloor \\land (\\forall o.\\ \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow \\exists j, a', m', u'.\\ \\Psi(\\overline{o}) = j{:}\\,\\overline{x}^{a',m',u'} \\land m + m' \\leq \\min(u, u')) \\land {} \\\\\n\\quad (\\forall o.\\ \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow i \\in \\mathrm{dom}\\,E \\land a \\leq m < \\infty \\land (\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow \\exists \\ell.\\ E(i) \\xrightarrow{\\ell})) \\land {} \\\\\n\\quad (\\forall i, \\ell, o.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\sym{p.ends}{\\mathsf{ends}}(\\ell)} \\land (\\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(i) \\lor o \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Psi) \\Rightarrow o \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i)) \\land {} \\\\\n\\quad \\forall i, j, \\ell, \\ell', o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land E(j) \\xrightarrow{\\ell'} \\land \\overline{o} \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell') \\Rightarrow \\ell \\mathrel{\\sym{p.fit}{\\bowtie}} \\ell' \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_R(P)} \\iff \\forall i, \\ell, o, o'.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}\\,E}(i) \\land o, o' \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i) \\land o' \\neq o \\land \\sym{p.live}{\\mathsf{live}}\\,o' \\Rightarrow \\sym{w.rlt}{R \\vdash \\mathsf{pt}(o) \\prec \\overline{\\mathsf{pt}(o')}} \\\\[1.5ex]\n\\sym{p.fit}{\\mathsf{send}\\,o\\,w \\bowtie \\mathsf{recv}\\,o'\\,w'} \\qquad \\sym{p.fit}{\\mathsf{close}\\,o \\bowtie \\mathsf{close}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{select}_n\\,o \\bowtie \\mathsf{branch}_{n'}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{link}\\,o_1\\,o_2 \\bowtie \\ell} \\qquad \\sym{p.fit}{\\ell \\bowtie \\ell' \\Rightarrow \\ell' \\bowtie \\ell} \\\\[1.5ex]\n\\sym{p.forget}{\\mathsf{forget}_D(\\Sigma; \\Psi) = (\\{o \\mapsto \\Sigma(o) \\mid \\sym{end.ech}{\\mathsf{chan}}(o) \\notin D\\};\\ \\Psi \\cup \\{o \\mapsto i{:}\\,x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in D,\\ S \\not\\doteq \\mathsf{Skip}\\})}\n\\end{array}",
+     "caption": "In the lock-free instance the [[p-rel|process relation]] reads a process $P = (C, E)$, whose threads $E(i)$ have names, through two maps of obligations. An obligation $o \\mapsto i{:}\\,S_x^{a,m,u}$ or $o \\mapsto i{:}\\,x^{a,m,u}$ says that the thread $i$ owns the end $o$ and takes at most $a$ further steps of cost $1$ from [[ct-costs]] before it acts on $o$. The thread $i$ is the owner of $o$. The interface $\\Sigma$ has the obligations on the ends of the channels outside $C$, each with the end type $S_x^{a,m,u}$ of $o$, its fuel $a$, its tickets $m$ and its bound $u$ of [[t-lf-counters]]. The restricted ends $\\Psi$ have the obligations on the ends of the channels of $C$, each with its point and its counters and no protocol. $\\Sigma(i)$ and $\\Psi(i)$ are the obligations of $i$, $\\lfloor\\Sigma\\rfloor$ drops the owners, and $i{:}\\,\\Theta$ makes $i$ the owner of each entry of $\\Theta$. $\\mathsf{pt}(o)$ is the point of $o$ in either map. An end of $\\Psi$ is live, and an end of $\\Sigma$ is live when its protocol is not $\\mathsf{Skip}$. In $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ each live end of $i$ has lower fuel. In $\\Theta' \\leq \\Theta - 1$ and $\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1$ each live moved end has lower fuel, and each moved end stays within its tickets. The condition $\\mathsf{owned}$ asks $\\mathsf{pfree}\\,\\lfloor\\Sigma\\rfloor$ and four further conditions. First, both ends of a channel of $C$ are in $\\Psi$, at dual points with tickets within both bounds, or neither is. Second, the owner of an end is a thread of $P$, its fuel lies within finite tickets, and the owner of a live end can step. Third, a session step of a thread acts on ends it owns, and only a link may act on an end outside $\\Sigma$ and $\\Psi$. Fourth, two pending actions on the two ends of a restricted channel fit. The thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_R$ asks of a thread with a session step on $o$ and no link step that $\\mathsf{pt}(o)$ lies below the dual point of each other live end in $\\Sigma(i)$ and $\\Psi(i)$. $\\mathsf{forget}_D$ moves the obligations on the ends of the channels $D$ from $\\Sigma$ to $\\Psi$, drops their protocols and removes their ends at $\\mathsf{Skip}$. The [[p-next|update]] changes $\\Sigma$ and $\\Psi$ at each internal step.",
+     "why": "Lock-free adequacy follows a thread $i$ waiting on an end $o$ of a restricted channel. The thread $i$ owns $o$, so $\\overline{o}$ has an owner too, which $\\Psi$ names. The owner can step by $\\mathsf{owned}$, because each end of a restricted channel is live. Its step acts on $\\overline{o}$ with an action that fits the waiting one, or on an end whose point lies below by $\\mathsf{ready}^{\\Sigma,\\Psi}_R$. The update lowers the fuel of $\\overline{o}$ at each action elsewhere and at each send of $\\overline{o}$, and a link gives $\\overline{o}$ a dual end with fewer tickets, which bounds how long $i$ waits.",
      "breaks": "Take two threads that both wait to send on the two ends of a restricted channel and a third thread that loops and owns nothing. Without the fit of two pending actions this process satisfies the remaining clauses, and it is not lock free.",
      "modes": [
       "lf"
@@ -3068,11 +3072,11 @@
     {
      "id": "sj-all",
      "title": "Semantic judgments",
-     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}[\\chi]^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\Sigma', \\sym{p.xi}{\\Psi}.\\ \\sym{p.ifc}{\\lfloor \\Sigma' \\rfloor} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{W'}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}[\\chi]^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,R} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\Sigma', \\sym{p.xi}{\\Psi}.\\ \\sym{p.ifc}{\\lfloor \\Sigma' \\rfloor} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_W e : T \\iff \\forall \\beta, W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}^{W'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}^{W'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_W e : T \\iff \\forall Y.\\ \\sym{w.rlt}{W \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_W e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall W' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,W' \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\gamma.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\gamma \\in \\mathcal{G}^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\gamma(e) \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
      },
-     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $W$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]], an interface $\\Sigma'$ that names the owner of each end and the restricted ends $\\Psi$. Without its owners $\\Sigma'$ is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
+     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\gamma$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\gamma$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $R$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]], an interface $\\Sigma'$ that names the owner of each end and the restricted ends $\\Psi$. Without its owners $\\Sigma'$ is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
      "why": "The fundamental theorems conclude the semantic judgments, and adequacy takes a semantic judgment as its premise. The judgment at a world holds at each consistent extension of the world. A component composed with another is therefore read at an extension of the join, so one judgment serves each composition.",
      "source": [
       {
@@ -3143,7 +3147,7 @@
     {
      "id": "th-compose",
      "title": "Semantic composition rules",
-     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ e \\in \\sym{th.Erel}{\\mathcal{E}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{e\\}) \\in \\sym{th.Prel}{\\mathcal{P}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, e, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{e\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
+     "formula": "\\begin{array}{l}\\sym{th.sem-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land \\sym{th.sth}{\\mathsf{pairs}(\\Theta_B, C_0)} \\\\ \\land\\ e \\in \\sym{th.Erel}{\\mathcal{E}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket \\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}}\\end{array} \\\\ \\quad\\Longrightarrow\\ (C_0, \\{e\\}) \\in \\sym{th.Prel}{\\mathcal{P}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T\\rrbracket}\\end{array}} \\\\[1.5ex] \\sym{th.sem-p-connect-sw}{\\begin{array}{l}\\begin{array}{l}\\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_2} P_2 : \\ast\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\mathrel{\\sym{sj.sw}{\\vDash}}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} \\sym{th.par}{P_1 \\parallel_{\\Sigma_C} P_2} : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-term}{\\begin{array}{l}\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\sym{th.ptermprem}{\\mathsf{pterm}(\\Sigma, C_0, e, T)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma \\sym{sp.lfsem}{\\Vvdash}_W (C_0, \\{e\\}) : T\\end{array}}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-p-connect}{\\begin{array}{l}\\begin{array}{l}\\sym{th.conn}{\\mathsf{conn}} \\land \\Sigma_1 \\cup \\Sigma_C \\sym{sp.lfsem}{\\Vvdash}_{W_1} P_1 : T \\\\ \\land\\ \\Sigma_2 \\cup \\overline{\\Sigma_C} \\sym{sp.lfsem}{\\Vvdash}_{W_2} P_2 : \\ast \\\\ \\land\\ \\sym{P-Connect.tsum}{\\mathsf{fits}(\\Sigma_C)}\\end{array} \\\\ \\quad\\Longrightarrow\\ \\Sigma_1 \\cup \\Sigma_2 \\sym{sp.lfsem}{\\Vvdash}_{W_1 \\mathbin{\\sym{w.join}{\\sqcup}} W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T\\end{array}}}\\end{array}",
      "caption": "In the [[p-rel|process relation]] a safe thread is a safe process, and two safe processes connected at dual interfaces form a safe process at the join of their worlds. A component proved safe without typing therefore composes with typed components. \\inmode{lf}{The same holds for the lock-free judgment.}",
      "why": "P-Term and P-Connect hold in the relation, so the approach is compositional. An induction over the steps of both components proves P-Connect. The [[ex-flag|self-computed flag]] combines a thread proved safe by its reductions with typed threads in this way.",
      "source": [
@@ -3308,7 +3312,7 @@
       {
        "kind": "omitted",
        "part": "\\mathsf{strict}",
-       "reason": "`fundamental` reads the extension $W'$ under `wfit None`, which is `wstrict`. In the paper a world of the relation is strict by definition, so the deadlock-free view hides the hypothesis, and the lock-free view writes it as $\\mathsf{strict}\\,W'$ beside the ranked case.",
+       "reason": "`fundamental` reads the extension $R$ under `wfit None`, which is `wstrict`. In the paper a world of the relation is strict by definition, so the deadlock-free view hides the hypothesis, and the lock-free view writes it as $\\mathsf{strict}\\,R$ beside the ranked case.",
        "names": [
         "wfit",
         "wstrict"
@@ -3319,8 +3323,8 @@
       }
      ],
      "title": "Fundamental theorem for terms",
-     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\land \\sym{w.acyc}{\\mathsf{cons}}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{W'} e : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} W' \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ e \\in \\sym{th.Erel}{\\mathcal{E}[\\chi_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
-     "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A thread typed in the lock-free instance that owns only the ends $\\Delta$ is in the lock-free term relation at each extension $W \\sqsubseteq W'$ of its world, under excluded middle. $\\Delta^{\\top}$ puts the fuel of each end at its tickets. The proof is the same induction for the lock-free instance and reads the annotations of [[ty-ann]].}",
+     "formula": "\\begin{array}{l}\\sym{th.fundamental}{\\begin{array}{l}\\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F}_{W} e : T \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} R \\land \\sym{w.acyc}{\\mathsf{cons}}\\,R\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\\\ \\quad\\Longrightarrow\\ \\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{F}_{R} e : T\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-thread}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{w.wf}{\\mathsf{world\\_wf}}\\,W \\land \\varnothing ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\mathrel{\\sym{w.ext}{\\sqsubseteq}} R \\\\ \\quad\\Longrightarrow\\ \\forall \\beta.\\ e \\in \\sym{th.Erel}{\\mathcal{E}[\\chi_L]^{R}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}}\\end{array}}}\\end{array}",
+     "caption": "A typed term is in the semantic term judgment of [[sj-all]] at each consistent extension of its world. The proof is one induction on the derivation. \\inmode{lf}{A thread typed in the lock-free instance that owns only the ends $\\Delta$ is in the lock-free term relation at each extension $W \\sqsubseteq R$ of its world, under excluded middle. $\\Delta^{\\top}$ puts the fuel of each end at its tickets. The proof is the same induction for the lock-free instance and reads the annotations of [[ty-ann]].}",
      "why": "The case of P-Term in the fundamental theorem for processes is this theorem.",
      "source": [
       {
@@ -8100,7 +8104,7 @@
     },
     {
      "kind": "merged",
-     "reason": "`wmodels` relates a world of typing to a world of the relation, which is consistent by its type. It asks the constants among the bases and each fact in the order of the larger world, which is ${\\prec_W} \\subseteq {\\prec_{W'}}$ by `wmodels_lt`. The map writes this relation as $W \\sqsubseteq W'$ with $\\mathsf{cons}\\,W'$.",
+     "reason": "`wmodels` relates a world of typing to a world of the relation, which is consistent by its type. It asks the constants among the bases and each fact in the order of the larger world, which is ${\\prec_W} \\subseteq {\\prec_{R}}$ by `wmodels_lt`. The map writes this relation as $W \\sqsubseteq R$ with $\\mathsf{cons}\\,R$.",
      "names": [
       "wmodels",
       "wmodels_lt"
@@ -11901,7 +11905,7 @@
   },
   "sj.sw": {
    "title": "Semantic judgment at a world",
-   "meaning": "$\\Sigma \\vDash_W P : T$ holds when $P \\in \\mathcal{P}^{W'}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$ for each ordinal index $\\beta$ and each consistent extension $W'$ of $W$\\inmode{lf}{ that is strict}.",
+   "meaning": "$\\Sigma \\vDash_W P : T$ holds when $P \\in \\mathcal{P}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$ for each ordinal index $\\beta$ and each consistent extension $R$ of $W$\\inmode{lf}{ that is strict}.",
    "why": "A typing derivation fixes a world over the constants of its interface, and the relation reads worlds that hold the bases of a run. The semantic judgment at $W$ reads each consistent extension of $W$, and semantic P-Connect composes two components at one consistent extension of the join.",
    "example": "$\\varnothing \\vDash_{W} P : \\ast$ for the empty world $W$.",
    "signature": "\\Sigma \\vDash_{W} P : T",
@@ -11935,7 +11939,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The Rocq quantifies over the Rocq worlds of type `world` that `wmodels` relates to $W$, and the map writes them as consistent extensions. At each of them it reads `sem_ptyped`, whose Rocq notation is $\\Sigma \\vDash_W P : T$. The map writes that judgment out as $\\forall \\beta.\\ P \\in \\mathcal{P}^{W'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket$, so that $\\vDash_W$ names this judgment alone.",
+     "reason": "The Rocq quantifies over the Rocq worlds of type `world` that `wmodels` relates to $W$, and the map writes them as consistent extensions. At each of them it reads `sem_ptyped`, whose Rocq notation is $\\Sigma \\vDash_R P : T$. The map writes that judgment out as $\\forall \\beta.\\ P \\in \\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket$, so that $\\vDash_W$ names this judgment alone.",
      "names": [
       "sem_ptyped_sw"
      ]
@@ -12322,7 +12326,7 @@
    "why": "\\inmode{lf}{A least fixpoint admits only finite sequences of cost-$0$ steps, so under $\\chi_L$ no term in $\\mathcal{E}_\\beta$ diverges internally.}",
    "breaks": "\\inmode{lf}{A greatest fixpoint would admit $(\\lambda w.\\,w\\,w)\\,(\\lambda w.\\,w\\,w)$, which takes only $\\mathsf{beta}$ steps, free under $\\chi_L$.}",
    "example": "Induction on $\\mathcal{E}_\\beta$ is induction on cost-$0$ steps.",
-   "signature": "\\mathcal{E}^{W}_{\\beta}\\llbracket \\Theta' \\vdash T \\rrbracket^{F}",
+   "signature": "\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta' \\vdash T \\rrbracket^{F}",
    "args": [
     {
      "name": "\\beta",
@@ -12355,7 +12359,7 @@
    "why": "A finished thread has result type $T$ or $\\ast$, and $\\Theta = \\varnothing$ shows that a thread holding a value of type $\\ast$ holds no end.",
    "breaks": "Without $\\Theta = \\varnothing$, a thread could end as $\\ast$ while owning an end on which the thread holding the dual end waits forever.",
    "example": "$\\ast \\in \\mathcal{V}\\llbracket\\varnothing \\vdash \\ast\\rrbracket$.",
-   "signature": "\\ast \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket",
+   "signature": "\\ast \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket",
    "args": [],
    "source": [
     {
@@ -12372,7 +12376,7 @@
    "meaning": "$v \\in \\mathcal{V}\\llbracket\\Theta \\vdash S_x\\rrbracket \\iff \\exists o, S'.\\ v = o \\land \\Theta = \\{o \\mapsto {S'}_x\\} \\land S' \\approx S$.",
    "why": "\\inmode{lf}{$\\Theta$ keeps its annotations for the counter component of $\\mathcal{E}$, and $\\mathcal{V}$ compares the session types after erasing them.}",
    "example": "$c^{+} \\in \\mathcal{V}\\llbracket\\{c^{+} \\mapsto {S'}_{\\rho}\\} \\vdash S_{\\rho}\\rrbracket$ for $S' \\approx S$.",
-   "signature": "o \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\{o : {S'}_x\\inmode{lf}{^{a',m,u}}\\} \\vdash S_x\\inmode{lf}{^{a,m,u}} \\rrbracket",
+   "signature": "o \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\{o : {S'}_x\\inmode{lf}{^{a',m,u}}\\} \\vdash S_x\\inmode{lf}{^{a,m,u}} \\rrbracket",
    "args": [
     {
      "name": "o",
@@ -12428,7 +12432,7 @@
    "meaning": "$\\langle v_1, v_2\\rangle \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\otimes T_2\\rrbracket \\iff \\exists \\Theta_1, \\Theta_2.\\ \\Theta = \\Theta_1 \\uplus \\Theta_2 \\land \\forall i.\\ v_i \\in \\mathcal{V}\\llbracket\\Theta_i \\vdash T_i\\rrbracket$.",
    "why": "The clause mirrors E-Pair, and the disjoint split keeps environments exact through pairs.",
    "example": "$\\langle c^{+}, d^{-}\\rangle$ splits $\\{c^{+}, d^{-}\\}$ into $\\{c^{+}\\} \\uplus \\{d^{-}\\}$.",
-   "signature": "\\langle v_1, v_2\\rangle \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash T_1 \\otimes T_2 \\rrbracket",
+   "signature": "\\langle v_1, v_2\\rangle \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\uplus \\Theta_2 \\vdash T_1 \\otimes T_2 \\rrbracket",
    "args": [
     {
      "name": "\\Theta_1, \\Theta_2",
@@ -12476,7 +12480,7 @@
    "meaning": "$\\mathsf{inj}_i\\,v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_1 \\oplus T_2\\rrbracket \\iff v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T_i\\rrbracket$.",
    "why": "The clause mirrors E-Inj and E-Case, and branch returns its end in an injection.",
    "example": "$\\mathsf{inj}_1\\,c^{+} \\in \\mathcal{V}\\llbracket\\{c^{+} \\mapsto S_{x\\cdot\\kappa_1}\\} \\vdash S_{x\\cdot\\kappa_1} \\oplus T\\rrbracket$.",
-   "signature": "\\mathsf{inj}_i\\,v \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
+   "signature": "\\mathsf{inj}_i\\,v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket",
    "args": [
     {
      "name": "i",
@@ -12521,7 +12525,7 @@
   },
   "V-Arrow.lb": {
    "title": "$l \\preccurlyeq \\mathsf{ap}\\,\\Theta$",
-   "meaning": "$\\forall z \\in \\mathsf{ap}\\,\\Theta.\\ l \\preccurlyeq z$ in the order of $W$, with $\\bot$ below and $\\top$ above each bound. So $l = \\bot$ asks nothing, and $l = \\top$ asks $\\mathsf{ap}\\,\\Theta = \\varnothing$.",
+   "meaning": "$\\forall z \\in \\mathsf{ap}\\,\\Theta.\\ l \\preccurlyeq z$ in the order of $R$, with $\\bot$ below and $\\top$ above each bound. So $l = \\bot$ asks nothing, and $l = \\top$ asks $\\mathsf{ap}\\,\\Theta = \\varnothing$.",
    "why": "The thread holding a closure reads its active points through $l$, which bounds the active points of the values it holds.",
    "example": "A closure over $a$ at $\\rho$ has $\\mathsf{ap}\\,\\Theta = \\{\\overline{\\rho}\\}$ and $l = \\overline{\\rho}$.",
    "signature": "l \\preccurlyeq \\mathsf{ap}\\,\\Theta : \\mathsf{Prop}",
@@ -12551,19 +12555,19 @@
    ]
   },
   "V-Arrow.kripke": {
-   "title": "$\\forall W' \\sqsupseteq W$",
-   "meaning": "The body is in $\\mathcal{E}$ in each extension $W'$ of $W$.",
-   "why": "A closure may be called after composition has extended the world, so $\\mathcal{V}$ is monotone in $W$.",
-   "example": "A received closure is called in $W \\sqcup W'$.",
-   "signature": "\\forall W' \\sqsupseteq W",
+   "title": "$\\forall R' \\sqsupseteq R$",
+   "meaning": "The body is in $\\mathcal{E}$ in each extension $R'$ of $R$.",
+   "why": "A closure may be called after composition has extended the world, so $\\mathcal{V}$ is monotone in $R$.",
+   "example": "A received closure is called in $R \\sqcup R'$.",
+   "signature": "\\forall R' \\sqsupseteq R",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
-     "name": "W'",
-     "meaning": "an extension of $W$"
+     "name": "R'",
+     "meaning": "an extension of $R$"
     }
    ],
    "source": [
@@ -12602,11 +12606,11 @@
    ]
   },
   "V-Arrow.ub": {
-   "title": "$W' \\vdash h \\prec F$",
-   "meaning": "The body is in $\\mathcal{E}$ under each future $F$ that $h$ lies below, $\\forall y \\in F.\\ W' \\vdash h \\prec y$ with $\\bot$ below and $\\top$ above each point. So $h = \\bot$ admits each $F$, and $h = \\top$ only $F = \\varnothing$.",
+   "title": "$R' \\vdash h \\prec F$",
+   "meaning": "The body is in $\\mathcal{E}$ under each future $F$ that $h$ lies below, $\\forall y \\in F.\\ R' \\vdash h \\prec y$ with $\\bot$ below and $\\top$ above each point. So $h = \\bot$ admits each $F$, and $h = \\top$ only $F = \\varnothing$.",
    "why": "A call may block up to $h$, so the later actions of the caller lie above $h$.",
    "example": "The body of $\\mathsf{between}$ in [[ex-between]] runs under each $F$ above $\\kappa$.",
-   "signature": "W' \\vdash h \\prec F : \\mathsf{Prop}",
+   "signature": "R' \\vdash h \\prec F : \\mathsf{Prop}",
    "args": [
     {
      "name": "h",
@@ -12629,14 +12633,14 @@
   },
   "V-Arrow.body": {
    "title": "Body in $\\mathcal{E}$",
-   "meaning": "$e[v] \\in \\mathcal{E}^{W'}_{\\gamma}\\llbracket\\Theta_c \\cup \\Theta' \\vdash U\\rrbracket^{F}$ for each argument $v \\in \\mathcal{V}^{W'}_{\\gamma}\\llbracket\\Theta' \\vdash T\\rrbracket$ with $\\Theta'$ disjoint from $\\Theta_c$, written $\\Theta' \\mathbin{\\#} \\Theta_c$.",
+   "meaning": "$e[v] \\in \\mathcal{E}^{R'}_{\\gamma}\\llbracket\\Theta_c \\cup \\Theta' \\vdash U\\rrbracket^{F}$ for each argument $v \\in \\mathcal{V}^{R'}_{\\gamma}\\llbracket\\Theta' \\vdash T\\rrbracket$ with $\\Theta'$ disjoint from $\\Theta_c$, written $\\Theta' \\mathbin{\\#} \\Theta_c$.",
    "why": "The call owns the ends $\\Theta_c$ of the closure and the disjoint ends $\\Theta'$ of the argument. The compatibility lemma of E-App passes exactly this union to the body.",
    "example": "$\\mathsf{cli}$ of [[ex-cs]] applied to $\\langle a, b\\rangle$ runs at $\\{a, b\\}$.",
-   "signature": "e[v] \\in \\mathcal{E}^{W'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U \\rrbracket^{F}",
+   "signature": "e[v] \\in \\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U \\rrbracket^{F}",
    "args": [
     {
      "name": "v",
-     "meaning": "the argument, in $\\mathcal{V}^{W'}_{\\gamma}\\llbracket\\Theta' \\vdash T\\rrbracket$"
+     "meaning": "the argument, in $\\mathcal{V}^{R'}_{\\gamma}\\llbracket\\Theta' \\vdash T\\rrbracket$"
     },
     {
      "name": "\\Theta'",
@@ -12707,20 +12711,20 @@
    ]
   },
   "V-Box.kripke": {
-   "title": "$\\forall W' \\sqsupseteq W$",
-   "meaning": "The body is in $\\mathcal{E}$ in each extension $W'$ of $W$.",
-   "why": "$\\mathcal{V}$ is monotone in $W$, and at a box the extension cannot be pushed into the body clause, because the instances $\\bar x$ range over points ordered only in $W'$.",
+   "title": "$\\forall R' \\sqsupseteq R$",
+   "meaning": "The body is in $\\mathcal{E}$ in each extension $R'$ of $R$.",
+   "why": "$\\mathcal{V}$ is monotone in $R$, and at a box the extension cannot be pushed into the body clause, because the instances $\\bar x$ range over points ordered only in $R'$.",
    "breaks": "Without it, a box received after composition could not be forced at an instance whose constraint holds only in the joined world.",
-   "example": "Forcing a received box in $W \\sqcup W'$.",
-   "signature": "\\forall W' \\sqsupseteq W",
+   "example": "Forcing a received box in $R \\sqcup R'$.",
+   "signature": "\\forall R' \\sqsupseteq R",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
-     "name": "W'",
-     "meaning": "an extension of $W$"
+     "name": "R'",
+     "meaning": "an extension of $R$"
     }
    ],
    "source": [
@@ -12734,11 +12738,11 @@
    ]
   },
   "V-Box.inst": {
-   "title": "$W' \\vdash \\Phi[\\bar x]$",
-   "meaning": "The body is in $\\mathcal{E}$ at each instance $\\bar x \\in \\mathsf{Point}^n$ with $\\forall (y \\prec z) \\in \\Phi.\\ W' \\vdash y[\\bar x] \\prec z[\\bar x]$.",
+   "title": "$R' \\vdash \\Phi[\\bar x]$",
+   "meaning": "The body is in $\\mathcal{E}$ at each instance $\\bar x \\in \\mathsf{Point}^n$ with $\\forall (y \\prec z) \\in \\Phi.\\ R' \\vdash y[\\bar x] \\prec z[\\bar x]$.",
    "why": "E-Force asks $\\Gamma \\vdash \\Phi[\\bar x]$ at its instance, so the box must work at each instance meeting $\\Phi$ and at no other.",
    "example": "The recursive call of $\\mathsf{cli}$ in [[ex-cs]] at $(\\iota^{+}, \\kappa^{+}, \\zeta)$.",
-   "signature": "W' \\vdash \\Phi[\\bar x] : \\mathsf{Prop}",
+   "signature": "R' \\vdash \\Phi[\\bar x] : \\mathsf{Prop}",
    "args": [
     {
      "name": "\\Phi",
@@ -12788,7 +12792,7 @@
   },
   "V-Ex.lb": {
    "title": "$l \\preccurlyeq \\mathsf{ap}\\,\\Theta$",
-   "meaning": "$\\forall z \\in \\mathsf{ap}\\,\\Theta.\\ l \\preccurlyeq z$ in the order of $W$, with $\\bot$ below and $\\top$ above each bound. So $l = \\bot$ asks nothing, and $l = \\top$ asks $\\mathsf{ap}\\,\\Theta = \\varnothing$.",
+   "meaning": "$\\forall z \\in \\mathsf{ap}\\,\\Theta.\\ l \\preccurlyeq z$ in the order of $R$, with $\\bot$ below and $\\top$ above each bound. So $l = \\bot$ asks nothing, and $l = \\top$ asks $\\mathsf{ap}\\,\\Theta = \\varnothing$.",
    "why": "With it the thread holding a packed value bounds the actual active points of the value by its static active points. The readiness of a send with a packed payload and the compatibility lemma of E-Pack use this bound.",
    "breaks": "Without it, a sender holding a packed payload could not show its offered end below the dual points of the payload ends.",
    "example": "$l = \\bot$ for the existential that E-New returns, which asks nothing.",
@@ -12813,11 +12817,11 @@
    ]
   },
   "V-Ex.witness": {
-   "title": "A witness in $W$",
-   "meaning": "$\\exists \\bar x \\in \\mathsf{Point}^n.\\ W \\vdash \\Phi[\\bar x] \\land v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T[\\bar x]\\rrbracket$.",
+   "title": "A witness in $R$",
+   "meaning": "$\\exists \\bar x \\in \\mathsf{Point}^n.\\ R \\vdash \\Phi[\\bar x] \\land v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T[\\bar x]\\rrbracket$.",
    "why": "Opening an existential substitutes fresh point variables and adds $\\Phi$ to $\\Gamma$, and the compatibility of E-Open instantiates them with this witness.",
    "example": "The fresh base $a$ with the facts $\\Phi$ of its creation.",
-   "signature": "\\exists \\bar x \\in \\mathsf{Point}^{n}.\\ W \\vdash \\Phi[\\bar x] \\land v \\in \\mathcal{V}^{W}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket",
+   "signature": "\\exists \\bar x \\in \\mathsf{Point}^{n}.\\ R \\vdash \\Phi[\\bar x] \\land v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket",
    "args": [
     {
      "name": "\\bar x",
@@ -12891,8 +12895,8 @@
    "title": "Index $0$",
    "meaning": "$P_0$ holds each process.",
    "why": "At an index with nothing below it no step of a process can be read, so the clauses start at $\\beta > 0$. The term relation has no such case, because a term at index $0$ still meets its stop and ready clauses and its steps of cost $0$.",
-   "example": "$P \\in \\mathcal{P}^{W}_0\\llbracket\\Sigma\\inmode{lf}{; \\Psi} \\vdash T\\rrbracket$ for each process $P$.",
-   "signature": "P \\in \\mathcal{P}^{W}_{0}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket",
+   "example": "$P \\in \\mathcal{P}^{R}_0\\llbracket\\Sigma\\inmode{lf}{; \\Psi} \\vdash T\\rrbracket$ for each process $P$.",
+   "signature": "P \\in \\mathcal{P}^{R}_{0}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket",
    "args": [
     {
      "name": "P",
@@ -12910,19 +12914,19 @@
    ]
   },
   "E.kripke": {
-   "title": "$\\forall W' \\sqsupseteq W$",
-   "meaning": "Each unfolding of $\\mathcal{E}$ holds in each extension $W'$ of $W$.",
-   "why": "$\\mathcal{E}$ is monotone in $W$ by definition, so no clause needs its own world quantifier.",
-   "example": "$e \\in \\mathcal{E}^{W}_{\\beta} \\Rightarrow e \\in \\mathcal{E}^{W \\sqcup W'}_{\\beta}$.",
-   "signature": "\\forall W' \\sqsupseteq W",
+   "title": "$\\forall R' \\sqsupseteq R$",
+   "meaning": "Each unfolding of $\\mathcal{E}$ holds in each extension $R'$ of $R$.",
+   "why": "$\\mathcal{E}$ is monotone in $R$ by definition, so no clause needs its own world quantifier.",
+   "example": "$e \\in \\mathcal{E}^{R}_{\\beta} \\Rightarrow e \\in \\mathcal{E}^{R \\sqcup R'}_{\\beta}$.",
+   "signature": "\\forall R' \\sqsupseteq R",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
-     "name": "W'",
-     "meaning": "an extension of $W$, the world at which the clauses are read"
+     "name": "R'",
+     "meaning": "an extension of $R$, the world at which the clauses are read"
     }
    ],
    "source": [
@@ -12936,19 +12940,19 @@
   },
   "E.stop": {
    "title": "(stop)",
-   "meaning": "$\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{W'}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket$.",
+   "meaning": "$\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R'}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket$.",
    "why": "A term that takes no step must be a value in $\\mathcal{V}$, so a stuck non-value is in no $\\mathcal{E}_\\beta$, and adequacy reads termination off $\\mathcal{V}$.",
    "breaks": "A stuck non-value would count as well typed, and adequacy would fail.",
    "example": "$\\ast \\in E_1\\llbracket\\varnothing \\vdash \\ast\\rrbracket^{\\varnothing}$.",
-   "signature": "\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{W'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
+   "signature": "\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
    "args": [
     {
      "name": "e",
      "meaning": "the term"
     },
     {
-     "name": "W'",
-     "meaning": "the extension of $W$"
+     "name": "R'",
+     "meaning": "the extension of $R$"
     },
     {
      "name": "\\beta",
@@ -12975,19 +12979,19 @@
   },
   "E.ready": {
    "title": "(ready)",
-   "meaning": "$\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{W'}(\\Theta \\mid F, e)$.",
+   "meaning": "$\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{R'}(\\Theta \\mid F, e)$.",
    "why": "Readiness excludes circular waiting between threads.",
    "breaks": "Two threads each waiting on the dual end of the other's second end deadlock.",
-   "example": "$\\mathsf{close}\\,o$ with $\\Theta = \\{o : \\mathsf{Close}_x,\\ o' : S_y\\}$, $S \\not\\doteq \\mathsf{Skip}$ and $F = \\varnothing$ is ready when $W \\vdash x \\prec \\overline{y}$.",
-   "signature": "\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{W'}(\\Theta \\mid F, e)",
+   "example": "$\\mathsf{close}\\,o$ with $\\Theta = \\{o : \\mathsf{Close}_x,\\ o' : S_y\\}$, $S \\not\\doteq \\mathsf{Skip}$ and $F = \\varnothing$ is ready when $R \\vdash x \\prec \\overline{y}$.",
+   "signature": "\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{R'}(\\Theta \\mid F, e)",
    "args": [
     {
      "name": "e",
      "meaning": "the term"
     },
     {
-     "name": "W'",
-     "meaning": "the extension of $W$"
+     "name": "R'",
+     "meaning": "the extension of $R$"
     }
    ],
    "source": [
@@ -13062,7 +13066,7 @@
   },
   "O-New": {
    "title": "O-New",
-   "meaning": "For a fresh name $c$ some $S$, position $\\pi$ and world $W' \\sqsupseteq W$ place $c^{+}$ at $S_{\\pi}$ and $c^{-}$ at $\\overline{S}_{\\overline{\\pi}}$, and the successor runs in $W'$.",
+   "meaning": "For a fresh name $c$ some $S$, position $\\pi$ and world $R' \\sqsupseteq R$ place $c^{+}$ at $S_{\\pi}$ and $c^{-}$ at $\\overline{S}_{\\overline{\\pi}}$, and the successor runs in $R'$.",
    "why": "It is the semantic counterpart of E-New. The creation picks the point and grows the world by the bases it needs. For a fresh base the fundamental theorem adds the base and the facts of $\\Phi$ to the world. \\inmode{lf}{In a ranked world it ranks the new tree above each context point below the tree, and the existential property of ordinal indices fixes the choice once per creation.}",
    "example": "$\\mathsf{new}$ in [[ex-cycle|the cycle]].",
    "signature": "\\mathsf{Step}_{\\mathsf{new}\\,c}(e')",
@@ -13080,7 +13084,7 @@
      "meaning": "the position of $c^{+}$"
     },
     {
-     "name": "W'",
+     "name": "R'",
      "meaning": "the grown world"
     }
    ],
@@ -13129,19 +13133,19 @@
   },
   "O-New.grow": {
    "title": "Position and world",
-   "meaning": "$\\exists S, \\pi, W'.\\ W \\sqsubseteq W'$. The step condition picks the point $\\pi$ freely, and $W'$ extends $W$\\inmode{lf}{, with the same kind and each rank kept}.",
-   "why": "For E-New at a fresh base the fundamental theorem picks a constant $a$ that is no base of $W$ and adds it with the facts $\\Phi[a]$ to $W'$. \\inmode{lf}{A ranked world also ranks the tree.} At a field it picks $x\\cdot\\kappa$ and keeps $W$. No order is lost\\inmode{lf}{ and no rank changes}, so the worlds of a run form a chain.",
-   "breaks": "A world that lost a fact would not extend $W$, and the step condition reads its successor only at extensions.\\inmode{lf}{ If a creation could change a rank, the measure of a waiting thread could rise.}",
-   "example": "At $\\pi = \\rho$ with $\\Phi = \\{\\rho \\prec \\overline{\\rho\\cdot 0},\\ \\overline{\\rho} \\prec \\rho\\cdot 0\\}$ the world $W'$ adds the base $\\rho$ and the facts $\\Phi$\\inmode{lf}{, and a ranked $W'$ adds the ranks $\\varrho(\\rho) = 0$ and $\\varrho(\\rho\\cdot 0) = 1$}.",
-   "signature": "\\exists S, \\pi, W'.\\ W \\sqsubseteq W'",
+   "meaning": "$\\exists S, \\pi, R'.\\ R \\sqsubseteq R'$. The step condition picks the point $\\pi$ freely, and $R'$ extends $R$\\inmode{lf}{, with the same kind and each rank kept}.",
+   "why": "For E-New at a fresh base the fundamental theorem picks a constant $a$ that is no base of $R$ and adds it with the facts $\\Phi[a]$ to $R'$. \\inmode{lf}{A ranked world also ranks the tree.} At a field it picks $x\\cdot\\kappa$ and keeps $R$. No order is lost\\inmode{lf}{ and no rank changes}, so the worlds of a run form a chain.",
+   "breaks": "A world that lost a fact would not extend $R$, and the step condition reads its successor only at extensions.\\inmode{lf}{ If a creation could change a rank, the measure of a waiting thread could rise.}",
+   "example": "At $\\pi = \\rho$ with $\\Phi = \\{\\rho \\prec \\overline{\\rho\\cdot 0},\\ \\overline{\\rho} \\prec \\rho\\cdot 0\\}$ the world $R'$ adds the base $\\rho$ and the facts $\\Phi$\\inmode{lf}{, and a ranked $R'$ adds the ranks $\\varrho(\\rho) = 0$ and $\\varrho(\\rho\\cdot 0) = 1$}.",
+   "signature": "\\exists S, \\pi, R'.\\ R \\sqsubseteq R'",
    "args": [
     {
      "name": "\\pi",
      "meaning": "the position"
     },
     {
-     "name": "W'",
-     "meaning": "an extension of $W$\\inmode{lf}{ that keeps each rank of $W$}"
+     "name": "R'",
+     "meaning": "an extension of $R$\\inmode{lf}{ that keeps each rank of $R$}"
     }
    ],
    "source": [
@@ -13196,7 +13200,7 @@
   },
   "O-Spawn": {
    "title": "O-Spawn",
-   "meaning": "$\\Theta$ splits into a part $\\Theta_M$ for the thunk, which is in $\\mathcal{V}^{W}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$, and a rest $\\Theta_r$ for the continuation.",
+   "meaning": "$\\Theta$ splits into a part $\\Theta_M$ for the thunk, which is in $\\mathcal{V}^{R}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$, and a rest $\\Theta_r$ for the continuation.",
    "why": "Exactness of $\\mathcal{V}$ fixes $\\mathrm{dom}\\,\\Theta_M = \\mathsf{fends}(v)$, so the split is the same at each level.",
    "example": "$\\mathsf{spawn}\\,(\\lambda\\_.\\,\\mathsf{close}\\,d')$ gives the child $\\{d'\\}$.",
    "signature": "\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')",
@@ -13245,11 +13249,11 @@
    ]
   },
   "O-Spawn.thunk": {
-   "title": "$v \\in \\mathcal{V}^{W}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$",
+   "title": "$v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$",
    "meaning": "The thunk is a closure at upper point $\\top$ and lower point $\\bot$, in $\\mathcal{V}$ at the parent's index $\\beta$. At $h = \\top$ its body is read at the empty future.",
    "why": "\\inmode{lf}{For $\\chi_{\\mathrm{spawn}} = 0$ the child is read inside the least fixpoint of the parent, so an infinite chain of spawns is in no $\\mathcal{E}_\\beta$.}",
    "example": "$\\lambda u.\\,\\mathsf{close}\\,d'$ at $\\Theta_M = \\{d'\\}$.",
-   "signature": "v \\in \\mathcal{V}^{W}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket",
+   "signature": "v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket",
    "args": [
     {
      "name": "v",
@@ -13372,7 +13376,7 @@
    "meaning": "$v \\in \\mathcal{V}_{\\gamma}\\llbracket\\Theta_M \\vdash U[x\\cdot\\bar\\imath]\\rrbracket$ for each $\\gamma$ with $\\gamma + \\chi(\\mathsf{send}) \\leq \\beta$, which includes $\\beta$ under $\\chi_{DF}$.",
    "why": "The payload is read at the level of the continuation, because a send costs no level in the deadlock-free relation. \\inmode{lf}{Under $\\chi_L$ it costs one.}",
    "example": "The payload $a$ of $\\mathsf{send}\\,\\langle a, y\\rangle$ at $y\\cdot 0$ in [[ex-ring]].",
-   "signature": "v \\in \\mathcal{V}^{W}_{\\gamma}\\llbracket \\Theta_M \\vdash U[x\\cdot\\bar\\imath] \\rrbracket",
+   "signature": "v \\in \\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M \\vdash U[x\\cdot\\bar\\imath] \\rrbracket",
    "args": [
     {
      "name": "U[x\\cdot\\bar\\imath]",
@@ -13480,7 +13484,7 @@
    "meaning": "$e' \\in \\mathcal{E}_{\\gamma}\\llbracket(\\Theta \\setminus o), o : S_{x^{+}}, \\Theta_{in} \\vdash T\\rrbracket^{F}$.",
    "why": "The continuation owns the old ends with $o$ advanced and the received ends, and is read at the level of the value it received.",
    "example": "A receive on $o$ of an end $o'' : S'_z$ continues with $\\Theta \\setminus o$, with $o : S_{x^{+}}$ and with $o'' : S'_z$, at the level $\\gamma$ of the received value.",
-   "signature": "e' \\in \\mathcal{E}^{W}_{\\gamma}\\llbracket (\\Theta \\setminus o), o : S_{x^{+}}, \\Theta_{in} \\vdash T \\rrbracket^{F}",
+   "signature": "e' \\in \\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o), o : S_{x^{+}}, \\Theta_{in} \\vdash T \\rrbracket^{F}",
    "args": [
     {
      "name": "\\gamma",
@@ -13767,7 +13771,7 @@
    "why": "It excludes circular waiting, because a waiting thread's offer is minimal among what it holds and what its context still does.",
    "breaks": "A client and a server that each block on their second channel while they hold the first, under a cyclic order.",
    "example": "Closing $c$ at $\\rho$ while $d$ is held at $\\rho\\cdot 0$ needs $\\rho \\prec \\overline{\\rho\\cdot 0}$.",
-   "signature": "\\Theta|_{O} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus O} \\cup F",
+   "signature": "\\Theta|_{O} \\prec_R \\overline{\\Theta^{\\mathsf{live}} \\setminus O} \\cup F",
    "args": [
     {
      "name": "O",
@@ -13789,7 +13793,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\Theta|_{\\mathsf{offered}\\,e} \\prec_W \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,e} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
+     "reason": "$\\Theta|_{\\mathsf{offered}\\,e} \\prec_R \\overline{\\Theta^{\\mathsf{live}} \\setminus \\mathsf{offered}\\,e} \\cup F$ writes `below_rest` with sets of points in place of its two quantified clauses.",
      "names": [
       "below_rest"
      ]
@@ -13922,8 +13926,8 @@
    "title": "An offered point below each kept end",
    "meaning": "Each live interface end kept but not offered has an offered end whose point lies below its dual point.",
    "why": "The environment can always serve some offered end first, so composing two ready processes over one world keeps one of them able to move.",
-   "example": "A process that offers $c^{+}$ at $x$ and keeps a live end $d^{+}$ at $y$ needs $W \\vdash x \\prec \\overline{y}$.",
-   "signature": "\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y",
+   "example": "A process that offers $c^{+}$ at $x$ and keeps a live end $d^{+}$ at $y$ needs $R \\vdash x \\prec \\overline{y}$.",
+   "signature": "\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ R \\vdash x \\prec y",
    "args": [
     {
      "name": "O",
@@ -13958,18 +13962,18 @@
   },
   "P.strict": {
    "title": "Larger worlds",
-   "meaning": "Each unfolding of $\\mathcal{P}$ holds in each world $W' \\sqsupseteq W$.",
+   "meaning": "Each unfolding of $\\mathcal{P}$ holds in each world $R' \\sqsupseteq R$.",
    "why": "Composition places a process into a larger world.",
-   "example": "$\\forall W' \\sqsupseteq W.\\ \\ldots$",
-   "signature": "\\forall W' \\sqsupseteq W.\\ \\ldots",
+   "example": "$\\forall R' \\sqsupseteq R.\\ \\ldots$",
+   "signature": "\\forall R' \\sqsupseteq R.\\ \\ldots",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
-     "name": "W'",
-     "meaning": "an extension of $W$"
+     "name": "R'",
+     "meaning": "an extension of $R$"
     }
    ],
    "source": [
@@ -14032,17 +14036,17 @@
   },
   "P-Ready": {
    "title": "P-Ready",
-   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{W'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Sigma,\\Psi}_{W'}(P)}$.",
+   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{R'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}$.",
    "why": "The interface readiness excludes circular waiting across the interface.\\inmode{lf}{ The thread readiness asks each thread to act below each other live end it owns.}",
-   "example": "$\\mathsf{ready}_{W'}(\\Sigma, P)$.",
-   "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{W'}(\\Sigma, P)",
+   "example": "$\\mathsf{ready}_{R'}(\\Sigma, P)$.",
+   "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{R'}(\\Sigma, P)",
    "args": [
     {
      "name": "\\Sigma, P",
      "meaning": "the interface and the process"
     },
     {
-     "name": "W'",
+     "name": "R'",
      "meaning": "the extension"
     }
    ],
@@ -14100,7 +14104,7 @@
   },
   "Q-Tau": {
    "title": "Q-Tau",
-   "meaning": "An internal step that restricts no interface channel keeps $\\Sigma$, costs the levels of its kind of step and continues in some world $W' \\sqsupseteq W$.",
+   "meaning": "An internal step that restricts no interface channel keeps $\\Sigma$, costs the levels of its kind of step and continues in some world $R' \\sqsupseteq R$.",
    "why": "Administrative steps and internal synchronizations are one clause. A creation among them may grow the world.",
    "example": "A message between two threads costs one level\\inmode{lf}{, and $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$ under a general table}.",
    "signature": "\\mathsf{Step}_{\\tau}(P')",
@@ -14460,8 +14464,8 @@
    "title": "Judgment at a set of points $X$",
    "meaning": "For each level, later world, environment $\\Theta'$ disjoint from the ends $|\\Delta|$ and grounding $\\gamma$ of the variables of $\\Delta$ in $\\Theta'$, $\\gamma(e) \\in \\mathcal{E}_\\beta\\llbracket|\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}$, over each ordinal index $\\beta$.",
    "why": "It quantifies over everything a context may supply, so it composes by the compatibility lemmas.",
-   "example": "$\\Delta \\vDash^{X}_W e : T$.",
-   "signature": "\\Delta \\vDash^{X}_{W} e : T",
+   "example": "$\\Delta \\vDash^{X}_R e : T$.",
+   "signature": "\\Delta \\vDash^{X}_{R} e : T",
    "args": [
     {
      "name": "\\Delta",
@@ -14472,7 +14476,7 @@
      "meaning": "a set of points read as the future"
     },
     {
-     "name": "\\beta, W', \\Theta', \\gamma",
+     "name": "\\beta, R', \\Theta', \\gamma",
      "meaning": "each ordinal index, extension, environment of the grounding and grounding"
     }
    ],
@@ -14490,7 +14494,7 @@
    "meaning": "$\\gamma$ substitutes for each entry $w : T$ of $\\Delta$ a value in $\\mathcal{V}\\llbracket\\Theta_i \\vdash T\\rrbracket$, with $\\Theta = \\biguplus_i \\Theta_i$.",
    "why": "Variables of $\\Delta$ stand for values, and the ends of those values split $\\Theta$ disjointly.",
    "example": "For $\\Delta = [T]$, $\\gamma(0) \\in \\mathcal{V}\\llbracket\\Theta \\vdash T\\rrbracket$.",
-   "signature": "\\gamma \\in \\mathcal{G}^{W}_{\\beta}\\llbracket \\Theta \\vdash \\Delta \\rrbracket",
+   "signature": "\\gamma \\in \\mathcal{G}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\Delta \\rrbracket",
    "args": [
     {
      "name": "\\gamma",
@@ -14551,11 +14555,11 @@
    ]
   },
   "sj.term": {
-   "title": "$\\Delta \\vDash^{F}_W e : T$",
-   "meaning": "$\\forall Y.\\ \\Delta \\vDash^{\\mathsf{den}_{Y}(F)}_W e : T$, with the same context $\\Delta$ as the typing judgment.",
+   "title": "$\\Delta \\vDash^{F}_R e : T$",
+   "meaning": "$\\forall Y.\\ \\Delta \\vDash^{\\mathsf{den}_{Y}(F)}_R e : T$, with the same context $\\Delta$ as the typing judgment.",
    "why": "It is the conclusion of the fundamental theorem for terms. \\inmode{lf}{The judgment at $\\chi_L$, written $\\vDash[\\chi_L]$, reads the relation at the table $\\chi_L$.}",
-   "example": "$\\varnothing \\vDash^{\\varnothing}_W e : T$.",
-   "signature": "\\Delta \\vDash^{F}_{W} e : T",
+   "example": "$\\varnothing \\vDash^{\\varnothing}_R e : T$.",
+   "signature": "\\Delta \\vDash^{F}_{R} e : T",
    "args": [
     {
      "name": "\\Delta",
@@ -14566,8 +14570,8 @@
      "meaning": "the static future"
     },
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
      "name": "e, T",
@@ -14597,17 +14601,17 @@
   },
   "sj.proc": {
    "title": "The process relation at each index",
-   "meaning": "$\\forall \\beta.\\ P \\in \\mathcal{P}^W_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket$ at a consistent world $W$, over each ordinal index $\\beta$.",
+   "meaning": "$\\forall \\beta.\\ P \\in \\mathcal{P}^R_\\beta\\llbracket\\Sigma \\vdash T\\rrbracket$ at a consistent world $R$, over each ordinal index $\\beta$.",
    "why": "Adequacy turns it into deadlock freedom. \\inmode{lf}{With $\\chi_L$ it also gives absence of divergence by free steps.}",
-   "example": "$\\forall \\beta.\\ P \\in \\mathcal{P}^W_\\beta\\llbracket\\varnothing \\vdash \\ast\\rrbracket$.",
-   "signature": "\\forall \\beta.\\ P \\in \\mathcal{P}^{W}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket",
+   "example": "$\\forall \\beta.\\ P \\in \\mathcal{P}^R_\\beta\\llbracket\\varnothing \\vdash \\ast\\rrbracket$.",
+   "signature": "\\forall \\beta.\\ P \\in \\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket",
    "args": [
     {
      "name": "\\Sigma",
      "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
     },
     {
-     "name": "W",
+     "name": "R",
      "meaning": "a consistent world"
     },
     {
@@ -14630,7 +14634,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The Rocq calls it `sem_ptyped`, with the notation $\\Sigma \\vDash_W P : T$. The map writes the quantifier out and keeps $\\Sigma \\vDash_W P : T$ for the judgment at each consistent extension of [[sj-all]].",
+     "reason": "The Rocq calls it `sem_ptyped`, with the notation $\\Sigma \\vDash_R P : T$. The map writes the quantifier out and keeps $\\Sigma \\vDash_W P : T$ for the judgment at each consistent extension of [[sj-all]].",
      "names": [
       "sem_ptyped"
      ]
@@ -14638,15 +14642,15 @@
    ]
   },
   "sp.allR": {
-   "title": "$\\forall W' \\sqsupseteq W$",
-   "meaning": "The judgment holds at each ranked extension $W'$ of the world $W$.",
+   "title": "$\\forall R \\sqsupseteq W$",
+   "meaning": "The judgment holds at each ranked extension $R$ of the world $W$.",
    "why": "Each component of P-Connect is read at the ranked extensions of its own world. A ranked extension of the join extends both worlds, so both components hold there, and only the shared constants are compared, through $\\mathsf{ranked}\\,(W_1|_S \\sqcup W_2|_S)$, which makes such a ranked world exist.",
-   "breaks": "Composition fails when each component is read at one fixed ranked world. A ranked world orders two ranked points whenever their ranks differ, so a ranked $W_1' \\sqsupseteq W_1$ may put $y \\prec \\overline{x}$ and a ranked $W_2' \\sqsupseteq W_2$ put $\\overline{x} \\prec y$ for shared points that no fact relates. A thread that owns an end at $x$ and waits at $y$ is ready in $W_1'$. The other thread owns an end at $\\overline{y}$, waits at $\\overline{x}$ and is ready in $W_2'$, and the two deadlock.",
+   "breaks": "Composition fails when each component is read at one fixed ranked world. A ranked world orders two ranked points whenever their ranks differ, so a ranked $R_1 \\sqsupseteq W_1$ may put $y \\prec \\overline{x}$ and a ranked $R_2 \\sqsupseteq W_2$ put $\\overline{x} \\prec y$ for shared points that no fact relates. A thread that owns an end at $x$ and waits at $y$ is ready in $R_1$. The other thread owns an end at $\\overline{y}$, waits at $\\overline{x}$ and is ready in $R_2$, and the two deadlock.",
    "example": "The client at $W_{cli}$ and the server at $W_{srv}$, which share the base $\\rho$.",
-   "signature": "\\forall W' \\in \\mathsf{World}.\\ W \\sqsubseteq W' \\land \\mathsf{ranked}\\,W' \\Rightarrow \\ldots",
+   "signature": "\\forall R \\in \\mathsf{World}.\\ W \\sqsubseteq R \\land \\mathsf{ranked}\\,R \\Rightarrow \\ldots",
    "args": [
     {
-     "name": "W'",
+     "name": "R",
      "meaning": "a ranked world"
     },
     {
@@ -14675,7 +14679,7 @@
   },
   "sp.lfsem": {
    "title": "$\\Sigma \\Vvdash_W P : T$",
-   "meaning": "$\\forall W' \\sqsupseteq W.\\ \\mathsf{ranked}\\,W' \\Rightarrow \\forall \\beta.\\ \\exists \\Sigma', \\Psi.\\ \\lfloor\\Sigma'\\rfloor = \\Sigma^{\\top} \\land P \\in \\mathcal{P}^{W'}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket$, at each ranked extension $W'$ of the world $W$ and each ordinal index $\\beta$. $\\Sigma^{\\top}$ puts the fuel of each end of $\\Sigma$ at its tickets, and $\\Sigma'$ adds the owner of each end.",
+   "meaning": "$\\forall R \\sqsupseteq W.\\ \\mathsf{ranked}\\,R \\Rightarrow \\forall \\beta.\\ \\exists \\Sigma', \\Psi.\\ \\lfloor\\Sigma'\\rfloor = \\Sigma^{\\top} \\land P \\in \\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket$, at each ranked extension $R$ of the world $W$ and each ordinal index $\\beta$. $\\Sigma^{\\top}$ puts the fuel of each end of $\\Sigma$ at its tickets, and $\\Sigma'$ adds the owner of each end.",
    "why": "The process relation of the lock-free instance with its obligations suffices, and its clauses give lock freedom at a closed process.",
    "example": "The lock-free fundamental theorem concludes this judgment.",
    "signature": "\\Sigma \\Vvdash_{W} P : T",
@@ -14793,15 +14797,15 @@
    ]
   },
   "sr.ready": {
-   "title": "$\\mathsf{ready}_W(\\Theta \\mid F, e)$",
-   "meaning": "Readiness of a term with environment $\\Theta$ and future $F$ in world $W$.",
+   "title": "$\\mathsf{ready}_R(\\Theta \\mid F, e)$",
+   "meaning": "Readiness of a term with environment $\\Theta$ and future $F$ in world $R$.",
    "why": "It excludes circular waiting.",
-   "example": "$\\mathsf{ready}_W(\\{c^{+} \\mapsto \\mathsf{Close}_{\\rho}\\} \\mid \\varnothing, \\mathsf{close}\\,c^{+})$.",
+   "example": "$\\mathsf{ready}_R(\\{c^{+} \\mapsto \\mathsf{Close}_{\\rho}\\} \\mid \\varnothing, \\mathsf{close}\\,c^{+})$.",
    "signature": "\\mathsf{ready} : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}}) \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
      "name": "\\Theta",
@@ -14826,15 +14830,15 @@
    ]
   },
   "sr.readyp": {
-   "title": "$\\mathsf{ready}_W(\\Sigma, P)$",
-   "meaning": "The interface readiness of a process with interface $\\Sigma$ in world $W$, global over the interface.",
+   "title": "$\\mathsf{ready}_R(\\Sigma, P)$",
+   "meaning": "The interface readiness of a process with interface $\\Sigma$ in world $R$, global over the interface.",
    "why": "It excludes circular waiting across the interface.",
-   "example": "$\\mathsf{ready}_W(\\varnothing, (\\varnothing, \\{\\ast\\}))$.",
+   "example": "$\\mathsf{ready}_R(\\varnothing, (\\varnothing, \\{\\ast\\}))$.",
    "signature": "\\mathsf{ready} : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\sym{type.Proc}{\\mathsf{Proc}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "W",
-     "meaning": "the world, $W \\in \\sym{type.World}{\\mathsf{World}}$"
+     "name": "R",
+     "meaning": "the world, $R \\in \\sym{type.World}{\\mathsf{World}}$"
     },
     {
      "name": "\\Sigma",
@@ -14967,17 +14971,17 @@
   },
   "th.fundamental": {
    "title": "Fundamental theorem",
-   "meaning": "If $W$ is well formed and $\\varnothing ; \\Delta \\vdash^{F}_{W} e : T$, then $\\Delta \\vDash^{F}_{W'} e : T$ at each consistent extension $W'$ of $W$\\inmode{lf}{ that is strict}.",
+   "meaning": "If $W$ is well formed and $\\varnothing ; \\Delta \\vdash^{F}_{W} e : T$, then $\\Delta \\vDash^{F}_{R} e : T$ at each consistent extension $R$ of $W$\\inmode{lf}{ that is strict}.",
    "why": "Each typing rule has a semantic counterpart that holds at each index, and the theorem is the induction on the derivation. A creation grows the world by a fresh base and the facts of $\\Phi$. \\inmode{lf}{No excluded middle and no choice enter the proof.}",
    "example": "The main thread of the [[ex-cycle|cycle]] satisfies the semantic judgment.",
-   "signature": "\\mathsf{world\\_wf}\\,W \\land \\varnothing ; \\Delta \\vdash^{F}_{W} e : T \\land W \\sqsubseteq W' \\land \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\mathsf{strict}\\,W'} \\Rightarrow \\Delta \\vDash^{F}_{W'} e : T",
+   "signature": "\\mathsf{world\\_wf}\\,W \\land \\varnothing ; \\Delta \\vdash^{F}_{W} e : T \\land W \\sqsubseteq R \\land \\mathsf{cons}\\,R\\inmode{lf}{ \\land \\mathsf{strict}\\,R} \\Rightarrow \\Delta \\vDash^{F}_{R} e : T",
    "args": [
     {
      "name": "W",
      "meaning": "a world"
     },
     {
-     "name": "W'",
+     "name": "R",
      "meaning": "a consistent world"
     },
     {
@@ -15098,10 +15102,10 @@
   },
   "th.sem-p-term": {
    "title": "Semantic P-Term",
-   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C_0)$ and $e \\in \\mathcal{E}[\\chi]^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C_0, \\{e\\}) \\in \\mathcal{P}[\\chi]^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
+   "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C_0)$ and $e \\in \\mathcal{E}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C_0, \\{e\\}) \\in \\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
    "why": "It is P-Term in the relation. When $e$ spawns $v$, the child receives exactly the ends $\\mathsf{fends}(v)$, which $\\mathcal{V}$ fixes by $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$, and the proof composes parent and child as P-Connect does.",
    "example": "A single thread with $\\Sigma = \\varnothing$ and $C_0 = \\varnothing$.",
-   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C_0) \\land e \\in \\mathcal{E}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C_0, \\{e\\}) \\in \\mathcal{P}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
+   "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C_0) \\land e \\in \\mathcal{E}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C_0, \\{e\\}) \\in \\mathcal{P}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
    "args": [
     {
      "name": "\\chi",
@@ -15181,8 +15185,8 @@
   "th.lf-p-connect": {
    "title": "P-Connect in the lock-free judgment",
    "meaning": "If $\\mathsf{conn}$, $\\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T$, $\\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast$ and $\\mathsf{fits}(\\Sigma_C)$, then $\\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T$. With $W_1$, $W_2$ and $W_1|_S \\sqcup W_2|_S$ ranked, where $S$ is the set of shared bases and $W|_S$ the restriction of [[w-ext]], a closed composite is lock free. The proof of the fundamental theorem for processes uses this lemma at the worlds of the two components.",
-   "why": "Each component is read at the ranked extensions of its own world. A ranked extension $W'$ of the join extends both. The first component starts at some extension of $W'$, and the second is read there and starts at a further extension $W''$. The first moves up to $W''$ because the relation is monotone in the world. A ranked extension of the join exists exactly when the join is ranked, which the condition on the shared bases gives. Its ranks come from the order of the join, never from the ranks of a component.",
-   "breaks": "Two components at fixed ranked worlds $W_1' \\sqsupseteq W_1$ and $W_2' \\sqsupseteq W_2$ do not compose, because the two rankings may order shared points that no fact relates in opposite directions.",
+   "why": "Each component is read at the ranked extensions of its own world. A ranked extension $R$ of the join extends both. The first component starts at some extension of $R$, and the second is read there and starts at a further extension $R'$. The first moves up to $R'$ because the relation is monotone in the world. A ranked extension of the join exists exactly when the join is ranked, which the condition on the shared bases gives. Its ranks come from the order of the join, never from the ranks of a component.",
+   "breaks": "Two components at fixed ranked worlds $R_1 \\sqsupseteq W_1$ and $R_2 \\sqsupseteq W_2$ do not compose, because the two rankings may order shared points that no fact relates in opposite directions.",
    "example": "The client at $W_{cli}$ and the server at $W_{srv}$, which share the base $\\rho$, compose over the cut $\\{a, b\\}$.",
    "signature": "\\mathsf{conn} \\land \\Sigma_1 \\cup \\Sigma_C \\Vvdash_{W_1} P_1 : T \\land \\Sigma_2 \\cup \\Sigma_D \\Vvdash_{W_2} P_2 : \\ast \\land \\mathsf{fits}(\\Sigma_C) \\Rightarrow \\Sigma_1 \\cup \\Sigma_2 \\Vvdash_{W_1 \\sqcup W_2} P_1 \\parallel_{\\Sigma_C} P_2 : T",
    "args": [
@@ -15270,10 +15274,10 @@
   },
   "th.Erel-bind": {
    "title": "Bind",
-   "meaning": "For each cost table, if $e \\in \\mathcal{E}^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2}$ and $K[v] \\in \\mathcal{E}^{W'}_{\\gamma}\\llbracket\\Theta_v \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$ for each $W' \\sqsupseteq W$, $\\gamma \\leq \\beta$ and $v \\in \\mathcal{V}^{W'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket$, then $K[e] \\in \\mathcal{E}^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$.",
+   "meaning": "For each cost table, if $e \\in \\mathcal{E}^{R}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2}$ and $K[v] \\in \\mathcal{E}^{R'}_{\\gamma}\\llbracket\\Theta_v \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$ for each $R' \\sqsupseteq R$, $\\gamma \\leq \\beta$ and $v \\in \\mathcal{V}^{R'}_{\\gamma}\\llbracket\\Theta_v \\vdash T\\rrbracket$, then $K[e] \\in \\mathcal{E}^{R}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}$.",
    "why": "Each rule with a subterm runs the subterm first. The frame holds $\\Theta_2$ while the hole runs, so the hole must not wait above $\\mathsf{ap}\\,\\Theta_2$.",
    "example": "$\\mathsf{let}\\ \\ast = \\mathsf{close}\\,c\\ \\mathsf{in}\\ \\mathsf{close}\\,d$ runs $\\mathsf{close}\\,c$ with $\\overline{x_d}$ in its future.",
-   "signature": "e \\in \\mathcal{E}^{W}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2} \\land (\\forall W' \\sqsupseteq W, \\gamma \\leq \\beta, v.\\ \\ldots) \\Rightarrow K[e] \\in \\mathcal{E}^{W}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}",
+   "signature": "e \\in \\mathcal{E}^{R}_{\\beta}\\llbracket\\Theta_1 \\vdash T\\rrbracket^{F \\cup \\mathsf{ap}\\,\\Theta_2} \\land (\\forall R' \\sqsupseteq R, \\gamma \\leq \\beta, v.\\ \\ldots) \\Rightarrow K[e] \\in \\mathcal{E}^{R}_{\\beta}\\llbracket\\Theta_1 \\cup \\Theta_2 \\vdash U\\rrbracket^{F}",
    "args": [
     {
      "name": "K",
@@ -15284,8 +15288,8 @@
      "meaning": "the ends the frame holds while $e$ runs"
     },
     {
-     "name": "W', j, v",
-     "meaning": "each later world, each level $\\gamma \\leq \\beta$ and each value $v$ in $\\mathcal{V}^{W'}_{\\gamma}$ that $e$ may return"
+     "name": "R', j, v",
+     "meaning": "each later world, each level $\\gamma \\leq \\beta$ and each value $v$ in $\\mathcal{V}^{R'}_{\\gamma}$ that $e$ may return"
     }
    ],
    "source": [
@@ -15426,10 +15430,10 @@
   },
   "th.Prel": {
    "title": "The process relation $\\mathcal{P}$",
-   "meaning": "$\\mathcal{P}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$ is the set of processes in the relation at the world $W$, ordinal index $\\beta$, interface $\\Sigma$ and result $T$\\inmode{lf}{, at the cost table $\\chi$}.",
+   "meaning": "$\\mathcal{P}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$ is the set of processes in the relation at the world $R$, ordinal index $\\beta$, interface $\\Sigma$ and result $T$\\inmode{lf}{, at the cost table $\\chi$}.",
    "why": "The semantic process judgment asks membership at each index.",
-   "example": "Two threads closing $c^{+}$ and $c^{-}$ lie in $\\mathcal{P}^{W}_{\\beta}\\llbracket\\varnothing \\vdash \\ast\\rrbracket$ for each $\\beta$.",
-   "signature": "\\mathcal{P}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket \\subseteq \\mathsf{Proc}",
+   "example": "Two threads closing $c^{+}$ and $c^{-}$ lie in $\\mathcal{P}^{R}_{\\beta}\\llbracket\\varnothing \\vdash \\ast\\rrbracket$ for each $\\beta$.",
+   "signature": "\\mathcal{P}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket \\subseteq \\mathsf{Proc}",
    "args": [
     {
      "name": "\\chi",
@@ -15439,7 +15443,7 @@
      ]
     },
     {
-     "name": "W",
+     "name": "R",
      "meaning": "a consistent world"
     },
     {
@@ -15466,10 +15470,10 @@
   },
   "th.Erel": {
    "title": "The term relation $\\mathcal{E}$",
-   "meaning": "$\\mathcal{E}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{F}$ is the set of terms in the relation at the world $W$ and ordinal index $\\beta$, for ends $\\Theta$, result $T$ and future $F$\\inmode{lf}{, at the cost table $\\chi$}.",
+   "meaning": "$\\mathcal{E}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{F}$ is the set of terms in the relation at the world $R$ and ordinal index $\\beta$, for ends $\\Theta$, result $T$ and future $F$\\inmode{lf}{, at the cost table $\\chi$}.",
    "why": "The semantic term judgment asks membership at each index and for each grounding of the variables.",
-   "example": "$\\mathsf{close}\\,c^{+} \\in \\mathcal{E}^{W}_{\\beta}\\llbracket\\{c^{+} \\mapsto \\mathsf{Close}_x\\} \\vdash \\ast\\rrbracket^{\\varnothing}$.",
-   "signature": "\\mathcal{E}\\inmode{lf}{[\\chi]}^{W}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{F} \\subseteq \\mathsf{Expr}",
+   "example": "$\\mathsf{close}\\,c^{+} \\in \\mathcal{E}^{R}_{\\beta}\\llbracket\\{c^{+} \\mapsto \\mathsf{Close}_x\\} \\vdash \\ast\\rrbracket^{\\varnothing}$.",
+   "signature": "\\mathcal{E}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket^{F} \\subseteq \\mathsf{Expr}",
    "args": [
     {
      "name": "\\chi",
@@ -15479,7 +15483,7 @@
      ]
     },
     {
-     "name": "W",
+     "name": "R",
      "meaning": "a consistent world"
     },
     {
@@ -15510,13 +15514,13 @@
   },
   "th.Vrel": {
    "title": "The value relation $\\mathcal{V}$",
-   "meaning": "$\\mathcal{V}^{W}_{\\gamma}\\llbracket\\Theta \\vdash T\\rrbracket$ is the set of values in the relation at world $W$ and ordinal index $\\gamma$, for ends $\\Theta$ and type $T$.",
+   "meaning": "$\\mathcal{V}^{R}_{\\gamma}\\llbracket\\Theta \\vdash T\\rrbracket$ is the set of values in the relation at world $R$ and ordinal index $\\gamma$, for ends $\\Theta$ and type $T$.",
    "why": "A term in $\\mathcal{E}$ that is irreducible is a value in $\\mathcal{V}$.",
-   "example": "$c^{+} \\in \\mathcal{V}^{W}_{\\gamma}\\llbracket\\{c^{+} \\mapsto \\mathsf{Close}_x\\} \\vdash \\mathsf{Close}_x\\rrbracket$.",
-   "signature": "\\mathcal{V}^{W}_{\\gamma}\\llbracket\\Theta \\vdash T\\rrbracket \\subseteq \\mathsf{Val}",
+   "example": "$c^{+} \\in \\mathcal{V}^{R}_{\\gamma}\\llbracket\\{c^{+} \\mapsto \\mathsf{Close}_x\\} \\vdash \\mathsf{Close}_x\\rrbracket$.",
+   "signature": "\\mathcal{V}^{R}_{\\gamma}\\llbracket\\Theta \\vdash T\\rrbracket \\subseteq \\mathsf{Val}",
    "args": [
     {
-     "name": "W",
+     "name": "R",
      "meaning": "a consistent world"
     },
     {
@@ -15936,11 +15940,11 @@
   },
   "V-Box.body": {
    "title": "The body one force below",
-   "meaning": "$e[!e] \\in \\mathcal{E}^{W'}_{\\gamma}\\llbracket\\varnothing \\vdash U[\\bar s][\\bar x]\\rrbracket^{F}$ at each level $\\gamma$ with $\\gamma + \\chi_{\\mathrm{force}} \\leq \\beta$ and each future $F$ above $h[\\bar x]$.",
+   "meaning": "$e[!e] \\in \\mathcal{E}^{R'}_{\\gamma}\\llbracket\\varnothing \\vdash U[\\bar s][\\bar x]\\rrbracket^{F}$ at each level $\\gamma$ with $\\gamma + \\chi_{\\mathrm{force}} \\leq \\beta$ and each future $F$ above $h[\\bar x]$.",
    "why": "A force steps $!e$ to $e[!e]$ at cost $\\chi_{\\mathrm{force}} \\geq 1$, so the body is read strictly below the level of the box. There the box itself is in $\\mathcal{V}$ by induction on the level, so the box rule holds at each cost table without a guard.",
    "breaks": "Read at the level of the box, the body of $!(f = \\mathsf{force}\\,f)$ would need the box at its own level, and a table with a free force would put no such box in $\\mathcal{V}$.",
    "example": "The body of $!(f = \\mathsf{force}\\,f)$ is read below the level of the box.",
-   "signature": "\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!e] \\in \\mathcal{E}^{W'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x] \\rrbracket^{F}",
+   "signature": "\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h[\\bar x] \\prec F \\Rightarrow e[!e] \\in \\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U[\\bar s][\\bar x] \\rrbracket^{F}",
    "args": [
     {
      "name": "\\gamma",
@@ -17062,7 +17066,7 @@
    "meaning": "A thread typed in the lock-free instance that owns only ends is in the lock-free term relation at each index and each extension of its world. The fuel of each end equals its tickets.",
    "why": "It is the induction of the fundamental theorem for the lock-free instance, and P-Term of the lock-free judgment reads this thread.",
    "example": "One thread closing its end $c^{+}$.",
-   "signature": "\\varnothing ; \\Delta \\vdash^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\sqsubseteq W' \\Rightarrow \\forall \\beta.\\ e \\in \\mathcal{E}[\\chi_L]^{W'}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}",
+   "signature": "\\varnothing ; \\Delta \\vdash^{\\varnothing}_{W} e : T\\ !\\ \\varepsilon \\land W \\sqsubseteq R \\Rightarrow \\forall \\beta.\\ e \\in \\mathcal{E}[\\chi_L]^{R}_{\\beta}\\llbracket \\Delta^{\\top} \\vdash T\\ !\\ \\infty \\rrbracket^{\\varnothing}",
    "args": [],
    "source": [
     {
@@ -17293,7 +17297,7 @@
    ]
   },
   "p.hready": {
-   "title": "$\\mathsf{ready}^{\\Sigma,\\Psi}_W(P)$",
+   "title": "$\\mathsf{ready}^{\\Sigma,\\Psi}_R(P)$",
    "meaning": "The thread readiness. Each thread $i$ with a session step on $o$ and no link step has $\\mathsf{pt}(o)$ below the dual point of each other live end in $\\Sigma(i)$ and $\\Psi(i)$.",
    "why": "It is the readiness of a term for each thread of the process, read over the ends the thread owns in both maps. With it the chain of waits in lock-free adequacy descends in the world.",
    "source": [
@@ -18048,7 +18052,7 @@
    "title": "One world per arm",
    "lead": "A rule E-Case that types each arm at its own extension of the world and concludes at the old world is unsound. The thread below types by such a rule, and the [[e-rel|term relation]] rejects it at a consistent extension of the old world.",
    "code": "thread = case branch e (w. let ∗ = close w in let ∗ = close c in close d)\n                       (w. let ∗ = close w in let ∗ = close d in close c)\n-- e at z, c at x, d at y",
-   "meaning": "Take the consistent extension $W'$ that adds $\\overline{x} \\prec y$ to the old world. When the right label arrives at $W'$, the thread closes $d$ while it holds $c$ and needs $y \\prec \\overline{x}$, which $W'$ refutes. The relation must hold at each extension, so a rule that types the right arm at its own extension is unsound. In detail, the left arm closes $c$ while it holds $d$ and asks $x \\prec \\overline{y}$, and the right arm asks $y \\prec \\overline{x}$. Both arms close $w$ first, so the old world orders $z$ and both branch points of $z$ below $\\overline{x}$ and $\\overline{y}$, with no fact between $x$ and $y$. The scrutinee types at the old world and each arm at the old world with its one fact. Each arm consumes $w$, $c$ and $d$ and returns $\\ast$, so no point of an arm occurs after the case. The term relation holds in each larger world of [[w-ext]], and no extension of $W'$ has $y \\prec \\overline{x}$. So the fundamental theorem fails for a rule with arms at separate extensions, and the rules reject the thread at each world that $W'$ extends.",
+   "meaning": "Take the consistent extension $R$ that adds $\\overline{x} \\prec y$ to the old world. When the right label arrives at $R$, the thread closes $d$ while it holds $c$ and needs $y \\prec \\overline{x}$, which $R$ refutes. The relation must hold at each extension, so a rule that types the right arm at its own extension is unsound. In detail, the left arm closes $c$ while it holds $d$ and asks $x \\prec \\overline{y}$, and the right arm asks $y \\prec \\overline{x}$. Both arms close $w$ first, so the old world orders $z$ and both branch points of $z$ below $\\overline{x}$ and $\\overline{y}$, with no fact between $x$ and $y$. The scrutinee types at the old world and each arm at the old world with its one fact. Each arm consumes $w$, $c$ and $d$ and returns $\\ast$, so no point of an arm occurs after the case. The term relation holds in each larger world of [[w-ext]], and no extension of $R$ has $y \\prec \\overline{x}$. So the fundamental theorem fails for a rule with arms at separate extensions, and the rules reject the thread at each world that $R$ extends.",
    "source": [
     {
      "file": "examples/BranchExt.v",
