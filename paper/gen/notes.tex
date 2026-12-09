@@ -167,7 +167,7 @@ $\chi_{\mathrm{give}} \leq \chi_{\mathrm{take}}$ & $\displaystyle \chi_{\mathrm{
 Cost $\chi_{\mathrm{link}}$ & $\displaystyle \chi_{\mathrm{link}} \in \mathbb{N}$ \\
 Cost $\chi_{\mathrm{new}}$ & $\displaystyle \chi_{\mathrm{new}} \in \mathbb{N}$ \\
 Cost $\chi_{\mathrm{spawn}}$ & $\displaystyle \chi_{\mathrm{spawn}} \in \mathbb{N}$ \\
-Cost of an event $\chi(ev)$ & $\displaystyle \chi(\mathsf{solo}_i\,\ell\,k) = \chi_{\ell} \qquad \chi(\mathsf{sync}_{i,j}\,\sigma) = \chi_{\mathrm{give}} + \chi_{\mathrm{take}} \qquad \chi(\mathsf{offer}_i\,\sigma) = \chi_{\sigma}$ \\
+Cost of an event $\chi(ev)$ & $\displaystyle \chi(\mathsf{solo}_i\,\ell\,p) = \chi_{\ell} \qquad \chi(\mathsf{sync}_{i,j}\,\sigma) = \chi_{\mathrm{give}} + \chi_{\mathrm{take}} \qquad \chi(\mathsf{offer}_i\,\sigma) = \chi_{\sigma}$ \\
 Cost table $\chi$ & $\displaystyle \chi \in \mathsf{CTable} \subseteq \mathbb{N}^{7}$ \\
 $1 \leq \chi_{\mathrm{take}}$ & $\displaystyle 1 \leq \chi_{\mathrm{take}} : \mathsf{Prop}$ \\
 Cost $\chi_{\mathrm{take}}$ & $\displaystyle \chi_{\mathrm{take}} \in \mathbb{N}$ \\
@@ -186,7 +186,7 @@ Dual end $\overline{o}$ & $\displaystyle \overline{\cdot} : \mathsf{End} \to {\m
 Channel of an end & $\displaystyle \mathsf{chan} : \mathsf{End} \to {\mathsf{Chan}}$ \\
 Administrative events & $\displaystyle \mathsf{admin} \subseteq \mathsf{Event}$ \\
 Event & $\displaystyle ev \in \mathsf{Event}$ \\
-Pick $k$ & $\displaystyle k \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
+Pick $p$ & $\displaystyle p \in \mathbb{N}_{\bot} \cup \mathsf{End} \times \mathsf{End}$ \\
 $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
 $\mathsf{beta}$ label & $\displaystyle \mathsf{beta} \in \mathsf{TLabel}$ \\
 Branch label $o \rhd i$ & $\displaystyle o \rhd i \in \mathsf{SLabel}$ \\
@@ -275,7 +275,7 @@ Frame filling $K[{\color{cTm}e}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Frame}
 Participants $\mathsf{parts}(ev)$ & $\displaystyle \mathsf{parts} : \mathsf{Event} \to \mathcal{P}_{\mathrm{fin}}(\mathbb{N})$ \\
 The run starts at $P$ & $\displaystyle r_0 = P$ \\
 Reachability $\to^{*}$ & $\displaystyle \cdot \to^{*} \cdot \subseteq \mathsf{Proc} \times \mathsf{Proc}$ \\
-Runs $r$ and $l$ & $\displaystyle (r, l) \in \mathsf{Run} = (\mathbb{N} \to \mathsf{Proc}) \times (\mathbb{N} \to \mathsf{Event}_{\bot})$ \\
+Runs $r$ and $ev$ & $\displaystyle (r, ev) \in \mathsf{Run} = (\mathbb{N} \to \mathsf{Proc}) \times (\mathbb{N} \to \mathsf{Event}_{\bot})$ \\
 Session label $\sigma$ & $\displaystyle \sigma \in \mathsf{SLabel} \subseteq \mathsf{TLabel}$ \\
 Subjects $\mathsf{subj}\,\sigma$ & $\displaystyle \mathsf{subj} : \mathsf{SLabel} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
 Substitution ${\color{cTm}e}[{\color{cTm}v}/{\color{cTm}w}]$ & $\displaystyle \cdot[\cdot] : \mathsf{Expr} \to {\mathsf{Val}} \to {\mathsf{Expr}}$ \\
@@ -434,7 +434,7 @@ Extension $\sqsubseteq$ & $\displaystyle \cdot \sqsubseteq \cdot \subseteq \math
 Facts $\prec_A$ & $\displaystyle \prec_A \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 Growth of a world & $\displaystyle \cdot \oplus_{\rho} \cdot : \mathsf{World} \to \mathsf{Bcs} \to {\mathsf{World}}$ \\
 Join $\sqcup$ & $\displaystyle \cdot \sqcup \cdot : \mathsf{World} \to {\mathsf{World}} \to {\mathsf{World}}$ \\
-Kind of a world & $\displaystyle k \in \{\mathsf{strict}\} \cup \{\mathsf{ranked}\ \varrho \mid \varrho : \mathsf{Point} \to {\mathsf{Ord}}\}$ \\
+Kind of a world & $\displaystyle q \in \{\mathsf{strict}\} \cup \{\mathsf{ranked}\ \varrho \mid \varrho : \mathsf{Point} \to {\mathsf{Ord}}\}$ \\
 $\mathsf{ranked}$ for a world of typing & $\displaystyle \mathsf{ranked} : \mathsf{World} \to \mathsf{Prop}$ \\
 $\prec_W$ & $\displaystyle W \vdash \cdot \prec \cdot \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 A consistent extension & $\displaystyle \mathsf{world\_wf}\,W \land \mathsf{cons}\,W \Rightarrow \exists W' \sqsupseteq W.\ \mathsf{cons}\,W'$ \\

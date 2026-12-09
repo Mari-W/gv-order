@@ -587,8 +587,8 @@
     {
      "id": "sem-events",
      "title": "Events and runs",
-     "formula": "\\begin{array}{l}\n\\sym{ev.event}{ev ::= \\mathsf{solo}_i\\,\\ell\\,k \\mid \\mathsf{sync}_{i,j}\\,\\sigma \\mid \\mathsf{offer}_i\\,\\sigma} \\qquad \\sym{ev.pick}{k ::= \\cdot \\mid j \\mid (o_1, o_2)} \\\\\n\\sym{ev.admin}{\\mathsf{admin} = \\{\\mathsf{solo}_i\\,\\ell\\,k\\}} \\qquad \\sym{ev.tau}{\\tau = \\mathsf{Event} \\setminus \\{\\mathsf{offer}_i\\,\\sigma\\}} \\qquad \\sym{se.parts}{\\mathsf{parts}(ev)}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{se.run}{(r, l) \\in \\mathsf{Run}} \\qquad \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,l} \\qquad \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,l} \\qquad \\sym{prop.pend}{\\mathsf{pend}(P, i)}}\n\\end{array}",
-     "caption": "An event $ev$ records the threads $\\mathsf{parts}(ev)$ that took part in a [[sem-proc|process step]], and the channel or ends of the step. An event in $\\tau$ makes no offer to the environment, and an administrative event involves one thread alone. \\inmode{lf}{A run $(r, l)$ is a sequence of processes $r_n$ with the event $l_n$ of the $\\tau$ step from $r_n$ to $r_{n+1}$, or none when $r_{n+1} = r_n$. It is maximal when each position either takes a $\\tau$ step with event $l_n$, or has no $\\tau$ step, repeats its process and records no event. It is weakly fair when each thread $i$ at each position $n$ takes part in the step of some $l_{n'}$ with $n' \\geq n$ or takes part in no $\\tau$ step of $r_{n'}$. A thread $i$ is pending in $P$ when the next step of $P(i)$ is a session action.}",
+     "formula": "\\begin{array}{l}\n\\sym{ev.event}{ev ::= \\mathsf{solo}_i\\,\\ell\\,p \\mid \\mathsf{sync}_{i,j}\\,\\sigma \\mid \\mathsf{offer}_i\\,\\sigma} \\qquad \\sym{ev.pick}{p ::= \\cdot \\mid j \\mid (o_1, o_2)} \\\\\n\\sym{ev.admin}{\\mathsf{admin} = \\{\\mathsf{solo}_i\\,\\ell\\,p\\}} \\qquad \\sym{ev.tau}{\\tau = \\mathsf{Event} \\setminus \\{\\mathsf{offer}_i\\,\\sigma\\}} \\qquad \\sym{se.parts}{\\mathsf{parts}(ev)}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{se.run}{(r, ev) \\in \\mathsf{Run}} \\qquad \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,ev} \\qquad \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,ev} \\qquad \\sym{prop.pend}{\\mathsf{pend}(P, i)}}\n\\end{array}",
+     "caption": "An event $ev$ records the threads $\\mathsf{parts}(ev)$ that took part in a [[sem-proc|process step]], and the channel or ends of the step. An event in $\\tau$ makes no offer to the environment, and an administrative event involves one thread alone. \\inmode{lf}{A run $(r, ev)$ is a sequence of processes $r_n$ with the event $ev_n$ of the $\\tau$ step from $r_n$ to $r_{n+1}$, or none when $r_{n+1} = r_n$. It is maximal when each position either takes a $\\tau$ step with event $ev_n$, or has no $\\tau$ step, repeats its process and records no event. It is weakly fair when each thread $i$ at each position $n$ takes part in the step of some $ev_{n'}$ with $n' \\geq n$ or takes part in no $\\tau$ step of $r_{n'}$. A thread $i$ is pending in $P$ when the next step of $P(i)$ is a session action.}",
      "why": "Deadlock freedom reads only $\\tau$ steps, the steps a closed process can take. \\inmode{lf}{Lock freedom speaks of the threads that take part in steps, and the event of each step records them.}",
      "source": [
       {
@@ -617,7 +617,7 @@
     {
      "id": "sem-props",
      "title": "Properties",
-     "formula": "\\begin{array}{l}\n\\sym{prop.terminated}{\\mathsf{terminated}\\,(C, E) \\iff C = \\varnothing \\land \\exists i.\\ E(i) \\in \\mathsf{Val} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\\n\\sym{prop.df}{\\mathsf{deadlock\\_free}\\,P \\iff \\forall P'.\\ P \\sym{se.reach}{\\to^{*}} P' \\Rightarrow \\mathsf{terminated}\\,P' \\lor \\exists P''.\\ P' \\to P''}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.notau}{\\mathsf{no\\_tau\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\sym{se.acc}{\\mathsf{Acc}}\\ \\sym{prop.padmin}{\\to_{\\mathsf{admin}}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.nofree}{\\mathsf{no\\_free\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\mathsf{Acc}\\ \\to_{\\mathsf{free}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.lf}{\\begin{array}{l} \\mathsf{lock\\_free}\\,P \\iff \\forall \\sym{se.run}{(r, l) \\in \\mathsf{Run}}.\\ \\sym{se.r0}{r_0 = P} \\Rightarrow \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,l} \\Rightarrow \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,l} \\Rightarrow {} \\\\ \\qquad \\sym{prop.lfrun}{\\forall n\\,i.\\ \\sym{prop.pend}{\\mathsf{pend}(r_n, i)} \\Rightarrow \\exists n' \\geq n.\\ i \\in \\sym{se.parts}{\\mathsf{parts}(l_{n'})}} \\end{array}}}\n\\end{array}",
+     "formula": "\\begin{array}{l}\n\\sym{prop.terminated}{\\mathsf{terminated}\\,(C, E) \\iff C = \\varnothing \\land \\exists i.\\ E(i) \\in \\mathsf{Val} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\\n\\sym{prop.df}{\\mathsf{deadlock\\_free}\\,P \\iff \\forall P'.\\ P \\sym{se.reach}{\\to^{*}} P' \\Rightarrow \\mathsf{terminated}\\,P' \\lor \\exists P''.\\ P' \\to P''}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.notau}{\\mathsf{no\\_tau\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\sym{se.acc}{\\mathsf{Acc}}\\ \\sym{prop.padmin}{\\to_{\\mathsf{admin}}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.nofree}{\\mathsf{no\\_free\\_divergence}\\,P \\iff \\forall P'.\\ P \\to^{*} P' \\Rightarrow \\mathsf{Acc}\\ \\to_{\\mathsf{free}}\\ P'}}\n\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{prop.lf}{\\begin{array}{l} \\mathsf{lock\\_free}\\,P \\iff \\forall \\sym{se.run}{(r, ev) \\in \\mathsf{Run}}.\\ \\sym{se.r0}{r_0 = P} \\Rightarrow \\sym{prop.maximal}{\\mathsf{maximal}\\,r\\,ev} \\Rightarrow \\sym{prop.wfair}{\\mathsf{wfair}\\,r\\,ev} \\Rightarrow {} \\\\ \\qquad \\sym{prop.lfrun}{\\forall n\\,i.\\ \\sym{prop.pend}{\\mathsf{pend}(r_n, i)} \\Rightarrow \\exists n' \\geq n.\\ i \\in \\sym{se.parts}{\\mathsf{parts}(ev_{n'})}} \\end{array}}}\n\\end{array}",
      "caption": "A process is deadlock free when each process reachable by [[sem-proc|$\\tau$ steps]] has terminated or can step. A terminated process has no restricted channel, a value in its main thread and $\\ast$ in each other thread. \\inmode{lf}{It has no internal divergence when no reachable process takes administrative steps forever, and no divergence by free steps when no reachable process takes free steps forever. A free step is an administrative step other than a force. The process is lock free when, on each weakly fair maximal [[sem-events|run]] from it, each thread $i$ that is [[sem-events|pending]] at some position takes part in a later step. Closed typed processes have no divergence by free steps. Absence of internal divergence is no consequence of typing, and the development uses it only as the hypothesis of a corollary of lock freedom.}",
      "why": "The theorems prove deadlock freedom\\inmode{lf}{, lock freedom and absence of divergence by free steps} of typed processes. Deadlock freedom allows one thread to wait forever while others step. \\inmode{lf}{Lock freedom excludes that. It quantifies over weakly fair runs, because without fairness a scheduler could withhold each step from a thread that is able to step.}",
      "source": [
@@ -919,8 +919,8 @@
     {
      "id": "w-world",
      "title": "Worlds",
-     "formula": "\\begin{array}{l}\n\\sym{w.world}{W = (\\sym{w.consts}{A}, \\sym{w.facts}{\\prec_A}\\inmode{lf}{, \\sym{w.kind}{k}})} \\qquad \\sym{w.facts}{{\\prec_A} \\subseteq \\mathsf{Point}^{2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.kind}{k ::= \\mathsf{strict} \\mid \\mathsf{ranked}\\ \\varrho} \\qquad \\sym{w.rank}{\\varrho : \\mathsf{Point} \\to \\mathsf{Ord}}}\n\\end{array}",
-     "caption": "A world $W$ has a finite set $A$ of [[syn-points|bases]] and a set $\\prec_A$ of facts $x \\prec y$ between points. $\\mathsf{Point}_A$ is the set of points whose base lies in $A$, and the facts of a well-formed world relate such points, as [[w-wf]] states. Typing writes a world over the bases of an interface, which are constants. The relation reads worlds over the bases of a running process, and $\\mathsf{new}$ adds fresh bases to such a world. \\inmode{lf}{A world also has a kind $k$. A strict world has no ranks. A ranked world has a rank function $\\varrho$ into the ordinals, and its order is the order of the ranks. Typing writes strict worlds.} [[w-order]] defines the order of a world, and [[w-ext]] how worlds grow.",
+     "formula": "\\begin{array}{l}\n\\sym{w.world}{W = (\\sym{w.consts}{A}, \\sym{w.facts}{\\prec_A}\\inmode{lf}{, \\sym{w.kind}{q}})} \\qquad \\sym{w.facts}{{\\prec_A} \\subseteq \\mathsf{Point}^{2}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.kind}{q ::= \\mathsf{strict} \\mid \\mathsf{ranked}\\ \\varrho} \\qquad \\sym{w.rank}{\\varrho : \\mathsf{Point} \\to \\mathsf{Ord}}}\n\\end{array}",
+     "caption": "A world $W$ has a finite set $A$ of [[syn-points|bases]] and a set $\\prec_A$ of facts $x \\prec y$ between points. $\\mathsf{Point}_A$ is the set of points whose base lies in $A$, and the facts of a well-formed world relate such points, as [[w-wf]] states. Typing writes a world over the bases of an interface, which are constants. The relation reads worlds over the bases of a running process, and $\\mathsf{new}$ adds fresh bases to such a world. \\inmode{lf}{A world also has a kind $q$. A strict world has no ranks. A ranked world has a rank function $\\varrho$ into the ordinals, and its order is the order of the ranks. Typing writes strict worlds.} [[w-order]] defines the order of a world, and [[w-ext]] how worlds grow.",
      "why": "Typing and the relation read one kind of world. A typing derivation names only the bases of its interface, because existentials abstract fresh bases, so the world of a derivation speaks about constants alone. A run creates channels at fresh bases, so the world the relation reads at a process has more bases and more facts, and it extends the world of typing. \\inmode{lf}{Deadlock freedom inspects one stuck process, and a strict order on its finitely many waiting points has a minimal one. Lock freedom follows one wait through a run whose world grows. Only ranks fixed once chosen keep the union of these worlds well-founded. So the deadlock-free results and the results on divergence by free steps read strict worlds, and the lock-free results read ranked ones.}",
      "source": [
       {
@@ -958,7 +958,7 @@
     {
      "id": "w-order",
      "title": "The order of a world",
-     "formula": "\\begin{array}{l}\n\\sym{w.lt}{\\begin{array}{l} \\prec_W\\ =\\ \\mathsf{tc}\\big(\\sym{w.ws-fact}{\\prec_A} \\\\ \\qquad\\qquad \\cup\\; \\sym{w.ws-po}{\\{x \\prec x^{+}\\}} \\;\\cup\\; \\sym{w.ws-dpo}{\\{x \\prec \\overline{x}^{+}\\}}\\big) \\end{array}} \\qquad \\sym{w.po}{\\mathsf{po} = \\mathsf{tc}(\\{x \\prec x^{+}\\} \\cup \\{x \\prec \\overline{x}^{+}\\})} \\\\\n\\sym{w.rlt}{W \\vdash x \\prec y \\iff x \\prec_W y} \\qquad \\sym{ty2.le}{x \\preccurlyeq y \\iff x = y \\lor x \\prec y}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.rank}{k = \\mathsf{ranked}\\ \\varrho \\Rightarrow \\forall x, y \\in \\mathsf{Point}_A.\\ (x \\prec_W y \\iff \\varrho(x) < \\varrho(y))}}\n\\end{array}",
+     "formula": "\\begin{array}{l}\n\\sym{w.lt}{\\begin{array}{l} \\prec_W\\ =\\ \\mathsf{tc}\\big(\\sym{w.ws-fact}{\\prec_A} \\\\ \\qquad\\qquad \\cup\\; \\sym{w.ws-po}{\\{x \\prec x^{+}\\}} \\;\\cup\\; \\sym{w.ws-dpo}{\\{x \\prec \\overline{x}^{+}\\}}\\big) \\end{array}} \\qquad \\sym{w.po}{\\mathsf{po} = \\mathsf{tc}(\\{x \\prec x^{+}\\} \\cup \\{x \\prec \\overline{x}^{+}\\})} \\\\\n\\sym{w.rlt}{W \\vdash x \\prec y \\iff x \\prec_W y} \\qquad \\sym{ty2.le}{x \\preccurlyeq y \\iff x = y \\lor x \\prec y}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{w.rank}{q = \\mathsf{ranked}\\ \\varrho \\Rightarrow \\forall x, y \\in \\mathsf{Point}_A.\\ (x \\prec_W y \\iff \\varrho(x) < \\varrho(y))}}\n\\end{array}",
      "caption": "$\\prec_W$ is the transitive closure $\\mathsf{tc}$ of the facts of $W$ and of program order $\\mathsf{po}$, generated by $x \\prec x^{+}$ and $x \\prec \\overline{x}^{+}$. $W \\vdash x \\prec y$ writes $x \\prec_W y$. \\inmode{lf}{A ranked world orders its points as their ranks.} The [[t-contexts|order judgment]] of typing and [[rd|readiness]] read this order.",
      "why": "Besides the stated facts, the order says that an end moves up as its protocol advances. $x \\prec \\overline{x}^{+}$ holds in each run, because the dual end acts at $\\overline{x}^{+}$ only after the synchronization at $x$.",
      "source": [
@@ -1053,7 +1053,7 @@
     {
      "id": "w-ext",
      "title": "Extension, growth, join, restriction",
-     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{k \\sqsubseteq k'}}} \\\\\n\\sym{w.grow}{W \\oplus_{\\rho} C = (A \\cup \\{\\rho\\},\\ {\\prec_A} \\cup C[\\rho])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (\\rho, \\varrho_\\rho)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})} \\qquad \\sym{w.restrict}{W|_S = (A \\cap S,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap S\\})} \\\\\n\\sym{w.R7}{\\begin{array}{l} \\sym{w.ok}{\\mathsf{ok}}(W_1 \\sqcup W_2) \\iff {} \\\\ \\qquad \\mathsf{ok}\\,W_1 \\land \\mathsf{ok}\\,W_2 \\land \\mathsf{ok}(W_1|_S \\sqcup W_2|_S),\\ S = A_1 \\cap A_2 \\end{array}}\n\\end{array}",
+     "formula": "\\begin{array}{l}\n\\sym{w.ext}{W \\sqsubseteq W' \\iff A \\subseteq A' \\land {\\prec_W} \\subseteq {\\prec_{W'}}\\inmode{lf}{\\ \\land\\ \\sym{w.kind}{q \\sqsubseteq q'}}} \\\\\n\\sym{w.grow}{W \\oplus_{\\rho} C = (A \\cup \\{\\rho\\},\\ {\\prec_A} \\cup C[\\rho])}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.grow}{W \\oplus (\\rho, \\varrho_\\rho)}} \\\\\n\\sym{w.models}{\\mathsf{cons}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\mathsf{cons}\\,W'\\inmode{lf}{ \\land \\sym{w.strict}{\\mathsf{strict}}\\,W'}}\\inmodeplain{lf}{ \\qquad }\\inmode{lf}{\\sym{w.models}{\\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\Rightarrow \\exists W' \\sqsupseteq W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,W'}} \\\\\n\\sym{w.join}{W_1 \\sqcup W_2 = (A_1 \\cup A_2,\\ {\\prec_{A_1}} \\cup {\\prec_{A_2}})} \\qquad \\sym{w.restrict}{W|_S = (A \\cap S,\\ \\{x \\prec_W y \\mid \\mathsf{base}(x), \\mathsf{base}(y) \\in A \\cap S\\})} \\\\\n\\sym{w.R7}{\\begin{array}{l} \\sym{w.ok}{\\mathsf{ok}}(W_1 \\sqcup W_2) \\iff {} \\\\ \\qquad \\mathsf{ok}\\,W_1 \\land \\mathsf{ok}\\,W_2 \\land \\mathsf{ok}(W_1|_S \\sqcup W_2|_S),\\ S = A_1 \\cap A_2 \\end{array}}\n\\end{array}",
      "caption": "A world extends another when it has at least its bases and its order. \\inmode{lf}{Extension keeps the kind and each rank.} Typing works with a world over constants, and the relation reads worlds that may hold more bases. A well-formed consistent world of typing is itself such a world\\inmode{lf}{, which is strict}, so the relation reads each world that process typing accepts. \\inmode{lf}{A well-formed ranked world of typing has a ranked extension, ranked by the rank function of its order.} A [[r-new|creation]] at a fresh base $\\rho$ adds $\\rho$ and the facts $C[\\rho]$ of the creation. \\inmode{lf}{A ranked world grows by the ranks $\\varrho_\\rho$ of the new tree.} The join of two worlds takes the unions, and $W|_S$ keeps the order $W$ derives between points with bases in $S$. The join meets $\\mathsf{ok}$ exactly when both worlds do and the join of their restrictions to the shared constants $S = A_1 \\cap A_2$ does. [[p-typing|P-Connect]] joins the worlds of two components, and the [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations quantify over extensions.",
      "why": "Worlds grow during a run and never lose order, and the relation holds in each larger world. The semantic judgments at a world $W$ read the relation at each consistent extension of $W$. Composition joins two worlds and checks only what they share. A chain of the join changes sides only at points with shared bases, so a cycle of the join is a cycle of one side or of the joined restrictions.",
      "source": [
@@ -5103,8 +5103,8 @@
   },
   "se.parts": {
    "title": "Participants $\\mathsf{parts}(ev)$",
-   "meaning": "$\\mathsf{parts}(\\mathsf{sync}_{i,j}\\,\\sigma) = \\{i, j\\}$, $\\mathsf{parts}(\\mathsf{solo}_i\\,\\ell\\,k) = \\mathsf{parts}(\\mathsf{offer}_i\\,\\sigma) = \\{i\\}$, and $\\mathsf{parts}(\\bot) = \\varnothing$ for a stutter. A spawn names only the parent $i$.",
-   "why": "A thread takes part in a step iff it is in $\\mathsf{parts}$ of its event. \\inmode{lf}{Weak fairness and lock freedom ask whether $i \\in \\mathsf{parts}(l_n)$ for some position $n$.}",
+   "meaning": "$\\mathsf{parts}(\\mathsf{sync}_{i,j}\\,\\sigma) = \\{i, j\\}$, $\\mathsf{parts}(\\mathsf{solo}_i\\,\\ell\\,p) = \\mathsf{parts}(\\mathsf{offer}_i\\,\\sigma) = \\{i\\}$, and $\\mathsf{parts}(\\bot) = \\varnothing$ for a stutter. A spawn names only the parent $i$.",
+   "why": "A thread takes part in a step iff it is in $\\mathsf{parts}$ of its event. \\inmode{lf}{Weak fairness and lock freedom ask whether $i \\in \\mathsf{parts}(ev_n)$ for some position $n$.}",
    "example": "$\\mathsf{parts}(\\mathsf{sync}_{0,1}\\,(a^{+}!\\ast)) = \\{0, 1\\}$.",
    "signature": "\\mathsf{parts} : \\sym{type.Event}{\\mathsf{Event}} \\to \\mathcal{P}_{\\mathrm{fin}}(\\mathbb{N})",
    "args": [
@@ -5210,18 +5210,18 @@
    ]
   },
   "se.run": {
-   "title": "Runs $r$ and $l$",
-   "meaning": "A run is a pair of sequences, $r_n$ the process at position $n$ and $l_n$ the event of the step from $r_n$ to $r_{n+1}$, or none when $r_{n+1} = r_n$ stutters.",
+   "title": "Runs $r$ and $ev$",
+   "meaning": "A run is a pair of sequences, $r_n$ the process at position $n$ and $ev_n$ the event of the step from $r_n$ to $r_{n+1}$, or none when $r_{n+1} = r_n$ stutters.",
    "why": "Lock freedom quantifies over infinite runs and speaks of positions $n \\leq n'$ in a run.",
    "example": "$r_0 = (\\varnothing, \\{0 \\mapsto main\\})$.",
-   "signature": "(r, l) \\in \\mathsf{Run} = (\\mathbb{N} \\to \\mathsf{Proc}) \\times (\\mathbb{N} \\to \\mathsf{Event}_{\\bot})",
+   "signature": "(r, ev) \\in \\mathsf{Run} = (\\mathbb{N} \\to \\mathsf{Proc}) \\times (\\mathbb{N} \\to \\mathsf{Event}_{\\bot})",
    "args": [
     {
      "name": "r_n",
      "meaning": "The process at position $n$."
     },
     {
-     "name": "l_n",
+     "name": "ev_n",
      "meaning": "The event of the step $r_n \\to r_{n+1}$, or $\\bot$ when $r_{n+1} = r_n$."
     }
    ],
@@ -6147,8 +6147,8 @@
   },
   "ev.event": {
    "title": "Event",
-   "meaning": "$\\mathsf{solo}_i\\,\\ell\\,k$ is a step of thread $i$ alone with thread label $\\ell$. $\\mathsf{sync}_{i,j}\\,\\sigma$ is a step in which thread $i$ takes the send, close or select $\\sigma$ on an end $o$ and thread $j$ the matching receive, close or branch on $\\overline{o}$. $\\mathsf{offer}_i\\,\\sigma$ is an offer of thread $i$ to the environment.",
-   "why": "\\inmode{lf}{Weak fairness asks of each thread $i$ that $i \\in \\mathsf{parts}(l_n)$ for some $n$, so each step names its threads.}",
+   "meaning": "$\\mathsf{solo}_i\\,\\ell\\,p$ is a step of thread $i$ alone with thread label $\\ell$. $\\mathsf{sync}_{i,j}\\,\\sigma$ is a step in which thread $i$ takes the send, close or select $\\sigma$ on an end $o$ and thread $j$ the matching receive, close or branch on $\\overline{o}$. $\\mathsf{offer}_i\\,\\sigma$ is an offer of thread $i$ to the environment.",
+   "why": "\\inmode{lf}{Weak fairness asks of each thread $i$ that $i \\in \\mathsf{parts}(ev_n)$ for some $n$, so each step names its threads.}",
    "example": "$\\mathsf{sync}_{0,1}\\,(a^{+}!\\ast)$.",
    "signature": "ev \\in \\mathsf{Event}",
    "args": [
@@ -6161,7 +6161,7 @@
      "meaning": "The thread label of a solo step."
     },
     {
-     "name": "k",
+     "name": "p",
      "meaning": "The pick of a solo step."
     },
     {
@@ -6188,11 +6188,11 @@
    ]
   },
   "ev.pick": {
-   "title": "Pick $k$",
-   "meaning": "The pick $k$ is what a process rule chooses beyond the thread label. $k = j$ names the new thread of a spawn. $k = (o_1, o_2)$ orders the ends of a link, so the channel of $o_1$ goes and the thread with $\\overline{o_1}$ then holds $o_2$. Each other solo step has $k = \\cdot$.",
+   "title": "Pick $p$",
+   "meaning": "The pick $p$ is what a process rule chooses beyond the thread label. $p = j$ names the new thread of a spawn. $p = (o_1, o_2)$ orders the ends of a link, so the channel of $o_1$ goes and the thread with $\\overline{o_1}$ then holds $o_2$. Each other solo step has $p = \\cdot$.",
    "why": "The thread label of a link is the unordered set $\\{o_1, o_2\\}$, and the thread label of a spawn names no thread, so the event records the choice the rule makes.",
    "example": "$\\mathsf{solo}_0\\,(\\leftrightarrow\\{c^{+}, d^{-}\\})\\,(c^{+}, d^{-})$ removes $c$.",
-   "signature": "k \\in \\mathbb{N}_{\\bot} \\cup \\mathsf{End} \\times \\mathsf{End}",
+   "signature": "p \\in \\mathbb{N}_{\\bot} \\cup \\mathsf{End} \\times \\mathsf{End}",
    "args": [
     {
      "name": "j",
@@ -6214,7 +6214,7 @@
   },
   "ev.admin": {
    "title": "Administrative events",
-   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,k$, the steps by $\\mathsf{beta}$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in the lock-free [[ct-costs|cost table]].}",
+   "meaning": "$\\mathsf{admin}$ is the set of solo events $\\mathsf{solo}_i\\,\\ell\\,p$, the steps by $\\mathsf{beta}$, $\\mathsf{force}$, $\\mathsf{new}$, $\\mathsf{spawn}$ and $\\mathsf{link}$.\\inmode{lf}{ Each of them but a force costs $0$ in the lock-free [[ct-costs|cost table]].}",
    "why": "They act on no protocol. \\inmode{lf}{Absence of internal divergence states that each chain of them is finite.}",
    "example": "An unbounded chain of spawns takes only administrative steps.",
    "signature": "\\mathsf{admin} \\subseteq \\mathsf{Event}",
@@ -6360,7 +6360,7 @@
   },
   "prop.lf": {
    "title": "$\\mathsf{lock\\_free}$",
-   "meaning": "For each run $(r, l)$ with $r_0 = P$ that is maximal and weakly fair, each thread $i$ pending at a position $n$ has $i \\in \\mathsf{parts}(l_{n'})$ for some $n' \\geq n$.",
+   "meaning": "For each run $(r, ev)$ with $r_0 = P$ that is maximal and weakly fair, each thread $i$ pending at a position $n$ has $i \\in \\mathsf{parts}(ev_{n'})$ for some $n' \\geq n$.",
    "why": "Deadlock freedom allows a thread to wait forever while other threads step. Lock freedom excludes it, and its definition mentions no type.",
    "breaks": "A server that serves one client forever while a second client waits is deadlock free and not lock free.",
    "example": "$(\\{c\\}, \\{\\!|\\mathsf{close}\\,c^{+}, \\mathsf{close}\\,c^{-}|\\!\\})$ is lock free.",
@@ -6371,8 +6371,8 @@
      "meaning": "The process."
     },
     {
-     "name": "(r, l)",
-     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $l_n$ the event or stutter at position $n \\in \\mathbb{N}$."
+     "name": "(r, ev)",
+     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $ev_n$ the event or stutter at position $n \\in \\mathbb{N}$."
     },
     {
      "name": "n",
@@ -6398,14 +6398,14 @@
   },
   "prop.maximal": {
    "title": "Maximal run",
-   "meaning": "For each $n$, either $r_n \\to r_{n+1}$ by a $\\tau$ event $l_n$, or $r_n$ has no $\\tau$ step and $r_{n+1} = r_n$.",
+   "meaning": "For each $n$, either $r_n \\to r_{n+1}$ by a $\\tau$ event $ev_n$, or $r_n$ has no $\\tau$ step and $r_{n+1} = r_n$.",
    "why": "A run that stutters while a step is possible would satisfy lock freedom vacuously, so the definition quantifies over maximal runs only.",
    "example": "A run that stutters at $r_n$ while $r_n$ has a $\\tau$ step is not maximal.",
    "signature": "\\mathsf{maximal} : \\sym{type.Run}{\\mathsf{Run}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "(r, l)",
-     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $l_n$ the event or stutter at position $n \\in \\mathbb{N}$."
+     "name": "(r, ev)",
+     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $ev_n$ the event or stutter at position $n \\in \\mathbb{N}$."
     },
     {
      "name": "n",
@@ -6423,14 +6423,14 @@
   },
   "prop.wfair": {
    "title": "Weak fairness",
-   "meaning": "For each position $n$ and thread $i$, there is $n' \\geq n$ with $i \\in \\mathsf{parts}(l_{n'})$ or $i$ takes part in no $\\tau$ step of $r_{n'}$.",
+   "meaning": "For each position $n$ and thread $i$, there is $n' \\geq n$ with $i \\in \\mathsf{parts}(ev_{n'})$ or $i$ takes part in no $\\tau$ step of $r_{n'}$.",
    "why": "Without fairness a scheduler may never run an enabled thread $i$, so a program whose pending thread needs a second thread would not be lock free.",
    "example": "A run that never schedules an enabled thread is not weakly fair.",
    "signature": "\\mathsf{wfair} : \\sym{type.Run}{\\mathsf{Run}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "(r, l)",
-     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $l_n$ the event or stutter at position $n \\in \\mathbb{N}$."
+     "name": "(r, ev)",
+     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $ev_n$ the event or stutter at position $n \\in \\mathbb{N}$."
     },
     {
      "name": "n",
@@ -6481,14 +6481,14 @@
   },
   "prop.lfrun": {
    "title": "$\\mathsf{lf\\_run}$",
-   "meaning": "For each $n$ and $i$, $\\mathsf{pend}(r_n, i)$ implies $i \\in \\mathsf{parts}(l_{n'})$ for some $n' \\geq n$.",
+   "meaning": "For each $n$ and $i$, $\\mathsf{pend}(r_n, i)$ implies $i \\in \\mathsf{parts}(ev_{n'})$ for some $n' \\geq n$.",
    "why": "It is the condition on one run, and $\\mathsf{lock\\_free}\\,P$ asks it of each maximal weakly fair run from $P$.",
    "example": "The server receives each message of the client at a later position.",
    "signature": "\\mathsf{lf\\_run} : \\sym{type.Run}{\\mathsf{Run}} \\to \\mathsf{Prop}",
    "args": [
     {
-     "name": "(r, l)",
-     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $l_n$ the event or stutter at position $n \\in \\mathbb{N}$."
+     "name": "(r, ev)",
+     "meaning": "A run, $r_n \\in \\sym{type.Proc}{\\mathsf{Proc}}$ the process and $ev_n$ the event or stutter at position $n \\in \\mathbb{N}$."
     },
     {
      "name": "n, i",
@@ -8277,11 +8277,11 @@
   },
   "w.kind": {
    "title": "Kind of a world",
-   "meaning": "A world is $\\mathsf{strict}$, with no ranks, or $\\mathsf{ranked}$ by a rank function $\\varrho$ that gives its order on its points. $k \\sqsubseteq k'$ holds when both kinds are strict, or both are ranked and the ranks of $k'$ agree with those of $k$ on the points of $A$. Extension keeps the kind, so a world and its extensions have one kind. A world of typing is strict.",
+   "meaning": "A world is $\\mathsf{strict}$, with no ranks, or $\\mathsf{ranked}$ by a rank function $\\varrho$ that gives its order on its points. $q \\sqsubseteq q'$ holds when both kinds are strict, or both are ranked and the ranks of $q'$ agree with those of $q$ on the points of $A$. Extension keeps the kind, so a world and its extensions have one kind. A world of typing is strict.",
    "why": "Deadlock freedom reads one stuck process at a time, and a strict order suffices for that. Lock freedom follows one wait across a whole run, through a chain of growing worlds. Ranks fixed once chosen make the union of that chain well-founded, and lock-free adequacy measures the wait by the rank of its point. The deadlock-free theorems and the theorems on divergence by free steps read strict worlds, the lock-free theorems ranked worlds.",
    "breaks": "Without ranks the union of the strict worlds of a run could hold an infinite descending chain of points, and a wait could pass down that chain forever.",
    "example": "A creation in a strict world adds the facts of $C$. A creation in a ranked world must also find ordinals for the new tree ([[r-ex]]).",
-   "signature": "k \\in \\{\\mathsf{strict}\\} \\cup \\{\\mathsf{ranked}\\ \\varrho \\mid \\varrho : \\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Ord}{\\mathsf{Ord}}\\}",
+   "signature": "q \\in \\{\\mathsf{strict}\\} \\cup \\{\\mathsf{ranked}\\ \\varrho \\mid \\varrho : \\sym{type.Point}{\\mathsf{Point}} \\to \\sym{type.Ord}{\\mathsf{Ord}}\\}",
    "args": [
     {
      "name": "\\varrho",
@@ -12239,10 +12239,10 @@
   },
   "ct.sync": {
    "title": "Cost of an event $\\chi(ev)$",
-   "meaning": "An event of one thread costs the entry of the table for its label, for instance $\\chi(\\mathsf{solo}_i\\,\\mathsf{beta}\\,k) = \\chi_{\\mathrm{beta}}$. A synchronization joins a send, select or close of one thread with a receive or branch of another, and costs $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$. An offer to the environment costs the entry of its action.",
+   "meaning": "An event of one thread costs the entry of the table for its label, for instance $\\chi(\\mathsf{solo}_i\\,\\mathsf{beta}\\,p) = \\chi_{\\mathrm{beta}}$. A synchronization joins a send, select or close of one thread with a receive or branch of another, and costs $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$. An offer to the environment costs the entry of its action.",
    "why": "Both threads of a synchronization step at once, so the process step costs the two entries together. In $\\chi_{DF}$ the sum is $0 + 1 = 1$\\inmode{lf}{, in $\\chi_L$ it is $1 + 1 = 2$}.",
    "example": "A message between two threads costs $1$ under $\\chi_{DF}$\\inmode{lf}{ and $2$ under $\\chi_L$}.",
-   "signature": "\\chi(\\mathsf{solo}_i\\,\\ell\\,k) = \\chi_{\\ell} \\qquad \\chi(\\mathsf{sync}_{i,j}\\,\\sigma) = \\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}} \\qquad \\chi(\\mathsf{offer}_i\\,\\sigma) = \\chi_{\\sigma}",
+   "signature": "\\chi(\\mathsf{solo}_i\\,\\ell\\,p) = \\chi_{\\ell} \\qquad \\chi(\\mathsf{sync}_{i,j}\\,\\sigma) = \\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}} \\qquad \\chi(\\mathsf{offer}_i\\,\\sigma) = \\chi_{\\sigma}",
    "args": [
     {
      "name": "\\chi_{\\ell}",

@@ -163,23 +163,23 @@ E(i) \xrightarrow{\leftrightarrow\{o_1,o_2\}} {\color{cTm}e}',\ \mathsf{chan}\,o
 E(i) \xrightarrow{\sigma} {\color{cTm}e}',\ \mathsf{subj}\,\sigma \cap C = \varnothing \\ \qquad \Rightarrow\ (C \setminus {\mathsf{sentc}\,\sigma}, E[i\mapsto {\color{cTm}e}'])
 \end{array}}%
 \expandafter\gdef\csname map@block@sem-events\endcsname{\begin{array}{l}
-ev ::= \mathsf{solo}_i\,\ell\,k \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {k ::= \cdot \mid j \mid (o_1, o_2)} \\
-\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,k\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)} \\ \lfadd{(r, l) \in \mathsf{Run} \qquad {\mathsf{maximal}\,r\,l} \qquad {\mathsf{wfair}\,r\,l} \qquad {\mathsf{pend}(P, i)}}
+ev ::= \mathsf{solo}_i\,\ell\,p \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {p ::= \cdot \mid j \mid (o_1, o_2)} \\
+\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,p\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)} \\ \lfadd{(r, ev) \in \mathsf{Run} \qquad {\mathsf{maximal}\,r\,ev} \qquad {\mathsf{wfair}\,r\,ev} \qquad {\mathsf{pend}(P, i)}}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@sem-events\endcsname{\begin{array}{l}
-ev ::= \mathsf{solo}_i\,\ell\,k \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {k ::= \cdot \mid j \mid (o_1, o_2)} \\
-\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,k\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)}
+ev ::= \mathsf{solo}_i\,\ell\,p \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {p ::= \cdot \mid j \mid (o_1, o_2)} \\
+\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,p\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)}
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@sem-events\endcsname{\begin{array}{l}
-ev ::= \mathsf{solo}_i\,\ell\,k \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {k ::= \cdot \mid j \mid (o_1, o_2)} \\
-\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,k\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)} \\ \lfadd{(r, l) \in \mathsf{Run} \qquad {\mathsf{maximal}\,r\,l} \qquad {\mathsf{wfair}\,r\,l} \qquad {\mathsf{pend}(P, i)}}
+ev ::= \mathsf{solo}_i\,\ell\,p \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{offer}_i\,\sigma \qquad {p ::= \cdot \mid j \mid (o_1, o_2)} \\
+\mathsf{admin} = \{\mathsf{solo}_i\,\ell\,p\} \qquad {\tau = \mathsf{Event} \setminus \{\mathsf{offer}_i\,\sigma\}} \qquad {\mathsf{parts}(ev)} \\ \lfadd{(r, ev) \in \mathsf{Run} \qquad {\mathsf{maximal}\,r\,ev} \qquad {\mathsf{wfair}\,r\,ev} \qquad {\mathsf{pend}(P, i)}}
 \end{array}}%
 \expandafter\gdef\csname map@block@sem-props\endcsname{\begin{array}{l}
 \mathsf{terminated}\,(C, E) \iff C = \varnothing \land \exists i.\ E(i) \in \mathsf{Val} \land \forall j \neq i.\ E(j) = \ast \\
 \mathsf{deadlock\_free}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow \mathsf{terminated}\,P' \lor \exists P''.\ P' \to P''
  \\ \lfadd{\mathsf{no\_tau\_divergence}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow {\mathsf{Acc}}\ \to_{\mathsf{admin}}\ P'}
  \\ \lfadd{\mathsf{no\_free\_divergence}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow \mathsf{Acc}\ \to_{\mathsf{free}}\ P'}
- \\ \lfadd{\begin{array}{l} \mathsf{lock\_free}\,P \iff \forall {(r, l) \in \mathsf{Run}}.\ r_0 = P \Rightarrow {\mathsf{maximal}\,r\,l} \Rightarrow {\mathsf{wfair}\,r\,l} \Rightarrow {} \\ \qquad {\forall n\,i.\ \mathsf{pend}(r_n, i) \Rightarrow \exists n' \geq n.\ i \in {\mathsf{parts}(l_{n'})}} \end{array}}
+ \\ \lfadd{\begin{array}{l} \mathsf{lock\_free}\,P \iff \forall {(r, ev) \in \mathsf{Run}}.\ r_0 = P \Rightarrow {\mathsf{maximal}\,r\,ev} \Rightarrow {\mathsf{wfair}\,r\,ev} \Rightarrow {} \\ \qquad {\forall n\,i.\ \mathsf{pend}(r_n, i) \Rightarrow \exists n' \geq n.\ i \in {\mathsf{parts}(ev_{n'})}} \end{array}}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@sem-props\endcsname{\begin{array}{l}
 \mathsf{terminated}\,(C, E) \iff C = \varnothing \land \exists i.\ E(i) \in \mathsf{Val} \land \forall j \neq i.\ E(j) = \ast \\
@@ -193,7 +193,7 @@ ev ::= \mathsf{solo}_i\,\ell\,k \mid \mathsf{sync}_{i,j}\,\sigma \mid \mathsf{of
 \mathsf{deadlock\_free}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow \mathsf{terminated}\,P' \lor \exists P''.\ P' \to P''
  \\ \lfadd{\mathsf{no\_tau\_divergence}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow {\mathsf{Acc}}\ \to_{\mathsf{admin}}\ P'}
  \\ \lfadd{\mathsf{no\_free\_divergence}\,P \iff \forall P'.\ P \to^{*} P' \Rightarrow \mathsf{Acc}\ \to_{\mathsf{free}}\ P'}
- \\ \lfadd{\begin{array}{l} \mathsf{lock\_free}\,P \iff \forall {(r, l) \in \mathsf{Run}}.\ r_0 = P \Rightarrow {\mathsf{maximal}\,r\,l} \Rightarrow {\mathsf{wfair}\,r\,l} \Rightarrow {} \\ \qquad {\forall n\,i.\ \mathsf{pend}(r_n, i) \Rightarrow \exists n' \geq n.\ i \in {\mathsf{parts}(l_{n'})}} \end{array}}
+ \\ \lfadd{\begin{array}{l} \mathsf{lock\_free}\,P \iff \forall {(r, ev) \in \mathsf{Run}}.\ r_0 = P \Rightarrow {\mathsf{maximal}\,r\,ev} \Rightarrow {\mathsf{wfair}\,r\,ev} \Rightarrow {} \\ \qquad {\forall n\,i.\ \mathsf{pend}(r_n, i) \Rightarrow \exists n' \geq n.\ i \in {\mathsf{parts}(ev_{n'})}} \end{array}}
 \end{array}}%
 \expandafter\gdef\csname map@block@ty-grammar\endcsname{\begin{array}{rl}
 {\color{cTy}T}, {\color{cTy}U} ::= & \ast \mid {({\color{cTy}T} \tymultimap ^{h}_{l}\lfadd{[c]}\, {\color{cTy}U})^{\lfadd{a}}} \mid {{\color{cTy}T} \tyotimes  {\color{cTy}U}} \mid {{\color{cTy}T} \tyoplus  {\color{cTy}U}} \mid {{\color{cTy}S}_x^{\lfadd{a,m,u}}} \\
@@ -300,17 +300,17 @@ l, h, h' \in \mathsf{Point} \cup \{\bot, \top\} \qquad {\bot \prec h \qquad h \p
 \mathsf{unlimited}\,{\color{cTy}T} \iff \exists \bar\iota, \bar {\tvar}, C, h, {\color{cTy}U}.\ {\color{cTy}T} = \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ C.\ \ast \tymultimap ^{h} {\color{cTy}U})
 \end{array}}%
 \expandafter\gdef\csname map@block@w-world\endcsname{\begin{array}{l}
-W = (A, \prec_A\lfadd{, k}) \qquad {{\prec_A} \subseteq \mathsf{Point}^{2}} \\ \lfadd{k ::= \mathsf{strict} \mid \mathsf{ranked}\ \varrho \qquad {\varrho : \mathsf{Point} \to \mathsf{Ord}}}
+W = (A, \prec_A\lfadd{, q}) \qquad {{\prec_A} \subseteq \mathsf{Point}^{2}} \\ \lfadd{q ::= \mathsf{strict} \mid \mathsf{ranked}\ \varrho \qquad {\varrho : \mathsf{Point} \to \mathsf{Ord}}}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@w-world\endcsname{\begin{array}{l}
 W = (A, \prec_A) \qquad {{\prec_A} \subseteq \mathsf{Point}^{2}}
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@w-world\endcsname{\begin{array}{l}
-W = (A, \prec_A\lfadd{, k}) \qquad {{\prec_A} \subseteq \mathsf{Point}^{2}} \\ \lfadd{k ::= \mathsf{strict} \mid \mathsf{ranked}\ \varrho \qquad {\varrho : \mathsf{Point} \to \mathsf{Ord}}}
+W = (A, \prec_A\lfadd{, q}) \qquad {{\prec_A} \subseteq \mathsf{Point}^{2}} \\ \lfadd{q ::= \mathsf{strict} \mid \mathsf{ranked}\ \varrho \qquad {\varrho : \mathsf{Point} \to \mathsf{Ord}}}
 \end{array}}%
 \expandafter\gdef\csname map@block@w-order\endcsname{\begin{array}{l}
 \begin{array}{l} \prec_W\ =\ \mathsf{tc}\big(\prec_A \\ \qquad\qquad \cup\; \{x \prec x^{+}\} \;\cup\; \{x \prec \overline{x}^{+}\}\big) \end{array} \qquad {\mathsf{po} = \mathsf{tc}(\{x \prec x^{+}\} \cup \{x \prec \overline{x}^{+}\})} \\
-W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \prec y} \\ \lfadd{k = \mathsf{ranked}\ \varrho \Rightarrow \forall x, y \in \mathsf{Point}_A.\ (x \prec_W y \iff \varrho(x) < \varrho(y))}
+W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \prec y} \\ \lfadd{q = \mathsf{ranked}\ \varrho \Rightarrow \forall x, y \in \mathsf{Point}_A.\ (x \prec_W y \iff \varrho(x) < \varrho(y))}
 \end{array}}%
 \expandafter\gdef\csname map@blockdf@w-order\endcsname{\begin{array}{l}
 \begin{array}{l} \prec_W\ =\ \mathsf{tc}\big(\prec_A \\ \qquad\qquad \cup\; \{x \prec x^{+}\} \;\cup\; \{x \prec \overline{x}^{+}\}\big) \end{array} \qquad {\mathsf{po} = \mathsf{tc}(\{x \prec x^{+}\} \cup \{x \prec \overline{x}^{+}\})} \\
@@ -318,7 +318,7 @@ W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@w-order\endcsname{\begin{array}{l}
 \begin{array}{l} \prec_W\ =\ \mathsf{tc}\big(\prec_A \\ \qquad\qquad \cup\; \{x \prec x^{+}\} \;\cup\; \{x \prec \overline{x}^{+}\}\big) \end{array} \qquad {\mathsf{po} = \mathsf{tc}(\{x \prec x^{+}\} \cup \{x \prec \overline{x}^{+}\})} \\
-W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \prec y} \\ \lfadd{k = \mathsf{ranked}\ \varrho \Rightarrow \forall x, y \in \mathsf{Point}_A.\ (x \prec_W y \iff \varrho(x) < \varrho(y))}
+W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \prec y} \\ \lfadd{q = \mathsf{ranked}\ \varrho \Rightarrow \forall x, y \in \mathsf{Point}_A.\ (x \prec_W y \iff \varrho(x) < \varrho(y))}
 \end{array}}%
 \expandafter\gdef\csname map@block@w-wf\endcsname{\begin{array}{l}
 \mathsf{world\_wf}\,W \iff {\prec_A} \subseteq \mathsf{Point}_A^{2} \qquad {\mathsf{cons}\,W \iff \mathsf{world\_wf}\,W \land \forall x.\ x \not\prec_W x} \\ \lfadd{\mathsf{ranked}\,W \iff \mathsf{world\_wf}\,W \land \exists {\varrho} : \mathsf{Point} \to {\mathsf{Ord}}.\ \forall x, y.\ x \prec_W y \Rightarrow \varrho(x) < \varrho(y)} \\
@@ -333,7 +333,7 @@ W \vdash x \prec y \iff x \prec_W y \qquad {x \preccurlyeq y \iff x = y \lor x \
 \mathsf{ok}\,W \iff \mathsf{cons}\,W\lfadd{ \land \mathsf{ranked}\,W}
 \end{array}}%
 \expandafter\gdef\csname map@block@w-ext\endcsname{\begin{array}{l}
-W \sqsubseteq W' \iff A \subseteq A' \land {\prec_W} \subseteq {\prec_{W'}}\lfadd{\ \land\ k \sqsubseteq k'} \\
+W \sqsubseteq W' \iff A \subseteq A' \land {\prec_W} \subseteq {\prec_{W'}}\lfadd{\ \land\ q \sqsubseteq q'} \\
 W \oplus_{\rho} C = (A \cup \{\rho\},\ {\prec_A} \cup C[\rho]) \qquad \lfadd{W \tyoplus  (\rho, \varrho_\rho)} \\
 \mathsf{cons}\,W \Rightarrow \exists W' \sqsupseteq W.\ \mathsf{cons}\,W'\lfadd{ \land {\mathsf{strict}}\,W'} \qquad \lfadd{\mathsf{ranked}\,W \Rightarrow \exists W' \sqsupseteq W.\ \mathsf{ranked}\,W'} \\
 W_1 \sqcup W_2 = (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \qquad {W|_S = (A \cap {\color{cTy}S},\ \{x \prec_W y \mid \mathsf{base}(x), \mathsf{base}(y) \in A \cap {\color{cTy}S}\})} \\
@@ -347,7 +347,7 @@ W_1 \sqcup W_2 = (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \qquad {W|_S 
 \begin{array}{l} \mathsf{ok}(W_1 \sqcup W_2) \iff {} \\ \qquad \mathsf{ok}\,W_1 \land \mathsf{ok}\,W_2 \land \mathsf{ok}(W_1|_S \sqcup W_2|_S),\ {\color{cTy}S} = A_1 \cap A_2 \end{array}
 \end{array}}%
 \expandafter\gdef\csname map@blocklf@w-ext\endcsname{\begin{array}{l}
-W \sqsubseteq W' \iff A \subseteq A' \land {\prec_W} \subseteq {\prec_{W'}}\lfadd{\ \land\ k \sqsubseteq k'} \\
+W \sqsubseteq W' \iff A \subseteq A' \land {\prec_W} \subseteq {\prec_{W'}}\lfadd{\ \land\ q \sqsubseteq q'} \\
 W \oplus_{\rho} C = (A \cup \{\rho\},\ {\prec_A} \cup C[\rho]) \qquad \lfadd{W \tyoplus  (\rho, \varrho_\rho)} \\
 \mathsf{cons}\,W \Rightarrow \exists W' \sqsupseteq W.\ \mathsf{cons}\,W'\lfadd{ \land {\mathsf{strict}}\,W'} \qquad \lfadd{\mathsf{ranked}\,W \Rightarrow \exists W' \sqsupseteq W.\ \mathsf{ranked}\,W'} \\
 W_1 \sqcup W_2 = (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \qquad {W|_S = (A \cap {\color{cTy}S},\ \{x \prec_W y \mid \mathsf{base}(x), \mathsf{base}(y) \in A \cap {\color{cTy}S}\})} \\
