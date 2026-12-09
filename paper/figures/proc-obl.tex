@@ -90,8 +90,8 @@
        \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\
        \senv_0 = \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       \recvp(\senv_0, \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
-       \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
+       \recvp(\senv_0, \cTheta_2, D) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \Rightarrow\ (C' \cup D,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_D(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
       {\Step^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}

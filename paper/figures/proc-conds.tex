@@ -20,7 +20,7 @@
 % an offered link, whose dual ends no thread owns (X5).
 \begin{figure}[tbp]
   \small\setlength{\abovedisplayskip}{0pt}\setlength{\belowdisplayskip}{1pt}%
-  \judghead{Messages across the interface}{\senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp(\senv, \cTheta_2, K)}
+  \judghead{Messages across the interface}{\senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp(\senv, \cTheta_2, D)}
   \[
   \begin{array}{@{}l@{}}
     \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \sendp(\senv, \senv_e, \cTheta_e) \\
@@ -36,12 +36,12 @@
     \qquad \qquad \lf{(\cTheta_v(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{y'} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))}\\[2pt]
     \sendp(\senv, \senv_e, \cTheta_e) \iff (\forall \eo{} \in \mathrm{dom}\,\cTheta_e.\ \eo{}, \dual{\eo{}} \notin \mathrm{dom}\,\senv) \land (\forall \eo{}.\ \eo{} \in \mathrm{dom}\,\senv_e \iff \dual{\eo{}} \in \mathrm{dom}\,\cTheta_e \land \eo{} \notin \mathrm{dom}\,\cTheta_e) \\
     \qquad {} \land (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty}) \\[2pt]
-    \recvp(\senv, \cTheta_2, K) \iff K = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\} \land {} \\
+    \recvp(\senv, \cTheta_2, D) \iff D = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\cTheta_2\} \land {} \\
     \qquad (\forall \eo{} \in \mathrm{dom}\,\cTheta_2.\ \eo{} \notin \mathrm{dom}\,\senv) \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{\lf{a,m,\bnd}} \Rightarrow \lf{a \leq m < \infty \land {}} ((\senv \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{\lf{a',m',\bnd'}}_{y'} \Rightarrow {} \\
     \qquad \qquad y' = \dual{y} \land \sty' \approx \dual{\sty} \lf{{} \land ((\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))})
   \end{array}
   \]
-  \judghead{Obligations}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \howned(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_K(\senv; \Psi)}}
+  \judghead{Obligations}{\lf{(\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \quad \cTheta' \leq \cTheta - 1 \quad \howned(\proc, \senv, \Psi) \quad \ready^{\senv,\Psi}_W(\proc) \quad \ell \fit \ell' \quad \hforget_D(\senv; \Psi)}}
   \[
   \begin{array}{@{}l@{}}
     \lf{\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ (\ech(\eo{}) \notin C)} \quad \lf{\Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ (\ech(\eo{}) \in C)} \\
@@ -66,7 +66,7 @@
     \lf{\ready^{\senv,\Psi}_W(\proc) \iff \forall i, \ell, \eo{}, \eo{}'.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land {}} \\
     \qquad \lf{\eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')}} \\
     \lf{\tsend\,\eo{}\,\val \fit \trecv\,\eo{}'\,\valB} \quad \lf{\tclose\,\eo{} \fit \tclose\,\eo{}'} \quad \lf{\tselect_n\,\eo{} \fit \tbranch_{n'}\,\eo{}'} \quad \lf{\tlink\,\eo{}_1\,\eo{}_2 \fit \ell} \quad \lf{\ell \fit \ell' \Rightarrow \ell' \fit \ell} \\
-    \lf{\hforget_K(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin K\};} \\
+    \lf{\hforget_D(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin D\};} \\
     \qquad \lf{\Psi \cup \{\eo{} \mapsto i{:}\,x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \in K,\ \sty \not\doteq \Skip\})}
   \end{array}
   \]
@@ -91,12 +91,12 @@
 % hnew_tsum, hopen_cap in compat/HeldForms.v).
 \begin{figure}[tbp]
   \small
-  \judghead{Obligations after an internal step}{\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \quad (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \quad \hcreate^{K}(\Psi_0, \Psi_a)}}
+  \judghead{Obligations after an internal step}{\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \quad (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \quad \hcreate^{D}(\Psi_0, \Psi_a)}}
   \[
   \begin{array}{@{}l@{}}
-    \lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \iff \exists \Psi_0, \Psi_a, R.\ (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \land \hcreate^{K}(\Psi_0, \Psi_a) \land R \subseteq K \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in R\}} \\
-    \qquad \lf{\text{with } K = \varnothing \text{ at a link and } K = C' \text{ otherwise}} \\
-    \lf{\hcreate^{K}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in K \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0} \\[2pt]
+    \lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \iff \exists \Psi_0, \Psi_a, D'.\ (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \land \hcreate^{D}(\Psi_0, \Psi_a) \land D' \subseteq D \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in D'\}} \\
+    \qquad \lf{\text{with } D = \varnothing \text{ at a link and } D = C' \text{ otherwise}} \\
+    \lf{\hcreate^{D}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in D \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0} \\[2pt]
     \lf{(\senv; \Psi) \hself{i:\mathsf{beta}} (\senv; \Psi) \qquad (\senv; \Psi) \hself{i:\tforce} (\senv'; \Psi') \iff (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i}} \\
     \lf{(\senv \uplus i{:}\,\cTheta; \Psi \uplus i{:}\,\cTheta_\Psi) \hself{i:\tspawn\,j} (\senv \uplus j{:}\,\cTheta; \Psi \uplus j{:}\,\cTheta_\Psi)} \\
     \lf{(\senv; \Psi) \hself{i:\tnew\,\ch} (\senv; \Psi \uplus i{:}\,\{\ch^{+} : \pi^{m_1,m_1,\bnd_1},\ \ch^{-} : \dual{\pi}^{m_2,m_2,\bnd_2}\})} \\
