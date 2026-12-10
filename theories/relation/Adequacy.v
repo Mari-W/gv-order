@@ -144,7 +144,7 @@ Proof.
   cut (∀ W Σ T p, Prel κ_L n W Σ T p → Σ = ∅ → Acc (λ y x, pfstep x y) p); [eauto|].
   clear - Hn. refine (Prel_ind κ_L n (λ W Σ T p, Σ = ∅ → Acc (λ y x, pfstep x y) p) Hn _).
   intros W Σ T p H ->. constructor. intros p' (q & ev & q' & Hq & Hst & <- & Had).
-  destruct (Pbody_id κ_L _ _ _ _ _ _ _ _ _ H W (wext_refl W)) as (_ & _ & H1 & _).
+  destruct (Prel_body_elim κ_L _ _ _ _ _ _ _ _ _ H (wext_refl W)) as (_ & _ & H1 & _).
   assert (ev_tau ev ∧ ev_cost κ_L ev = 0) as [Hτ Hc].
   { exact (istep_admin_live _ _ _ Hst Had). }
   destruct (H1 q ev q' Hq Hst Hτ) as (W' & _ & A1 & _).

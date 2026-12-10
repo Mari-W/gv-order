@@ -439,8 +439,8 @@ Section prel.
     apply Prel_iff. intros Hn0. revert W Σ T p HP Σ' HΣ0.
     refine (Prel_ind κ n (λ W Σ T p, ∀ Σ', senv_eqv Σ Σ' →
       Pbody κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W Σ' T p) Hn0 _).
-    intros W Σ T p Hb Σ' HΣ. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Σ T p Hb Σ' HΣ. apply Pbody_intro. intros W1 HW1.
+    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     assert (∀ Wx c Σa Σb p', senv_eqv Σa Σb →
       at_cost_P n c (Prel κ) (λ W Σ T p, Prel κ n W Σ T p ∧
           (∀ Σ', senv_eqv Σ Σ' → Pbody κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W Σ' T p)) Wx Σa T p' →

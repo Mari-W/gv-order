@@ -603,14 +603,21 @@ Section bodies.
     (¬ pirred p → ready _ W1(Σ, p)) ∧                           (* P-Ready *)
     Psteps n Vl Pl VN X W1 Σ T p.                               (* P-Step *)
 
-  (** One unfolding of P at level n, in every W1 ⊒ W. Every ranked world
+  (** One unfolding of P at level n, in two cases as E: an irreducible
+      process stops at W, a reducible one is ready and meets its step
+      obligations in every W1 ⊒ W ([Pbody_intro], [Pbody_elim] relate it
+      to [Pclauses] in every W1 ⊒ W). Every ranked world
       is acyclic, so the strictness premise of S4.15 is gone. The clauses
       are read at Σ and p themselves. Renaming the held ends and
       internalizing dual pairs are theorems (compat/Fusion.v), no part of
       the definition. *)
   Definition Pbody (n : Ix) (Vl : Ix → vrel) (Pl : Ix → prel) (VN : vrel) (X : prel)
       (W : world) (Σ : senv) (T : ty) (p : proc) : Prop :=
-    ∀ W1, W ⊑ W1 → Pclauses n Vl Pl VN X W1 Σ T p.
+    (pirred p → ∃ v E, p = (∅, {[+ v +]} ⊎ E) ∧ VN W Σ T v ∧      (* P-Stop *)
+                       ∀ e, e ∈ E → e = EUnit) ∧
+    (¬ pirred p → ∀ W1, W ⊑ W1 →
+       ready _ W1(Σ, p) ∧                                         (* P-Ready *)
+       Psteps n Vl Pl VN X W1 Σ T p).                             (* P-Step *)
 
   Inductive Pind (n : Ix) (Vl : Ix → vrel) (Pl : Ix → prel) (VN : vrel) : prel :=
     | PIntro W Σ T p :
@@ -741,9 +748,8 @@ Section maps.
       (f : ∀ W Σ T p, X1 W Σ T p → X2 W Σ T p) W Σ T p :
     Pbody κ n Vl Pl VN X1 W Σ T p → Pbody κ n Vl Pl VN X2 W Σ T p.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|].
-    exact (Psteps_mapX n Vl Pl VN X1 X2 f W1 Σ T p C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (Psteps_mapX n Vl Pl VN X1 X2 f W1 Σ T p C).
   Defined.
 
   Lemma Pind_ind' n Vl Pl VN (Φ : prel) :
@@ -962,10 +968,48 @@ Section mono.
     (∀ W Σ p, X1 W Σ T p → X2 W Σ T p) →
     Pbody κ n Vl1 Pl1 VN1 X1 W Σ T p → Pbody κ n Vl2 Pl2 VN2 X2 W Σ T p.
   Proof.
-    intros HVl HPl HVN HX H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [|done|by eapply Psteps_mono].
-    intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
-    exists v, E. split_and!; [done|by apply HVN|done].
+    intros HVl HPl HVN HX [A B]. split.
+    - intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HVN|done].
+    - intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|by eapply Psteps_mono].
+  Qed.
+
+  (** An irreducible process has no steps. *)
+  Lemma Psteps_red n Vl Pl VN X W Σ T p :
+    (¬ pirred p → Psteps κ n Vl Pl VN X W Σ T p) → Psteps κ n Vl Pl VN X W Σ T p.
+  Proof.
+    intros H.
+    assert (∀ q ev q', erase q = p → istep q ev q' → ¬ pirred p) as Hn.
+    { intros q ev q' <- Hs Hi. exact (Hi _ _ (istep_erase _ _ _ Hs)). }
+    split_and!.
+    - intros q ev q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (A & _). exact (A q ev q' Hq Hs).
+    - intros q i o w q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & A & _). exact (A q i o w q' Hq Hs).
+    - intros q i o w q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & A & _). exact (A q i o w q' Hq Hs).
+    - intros q i o q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & A & _). exact (A q i o q' Hq Hs).
+    - intros q i o b q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & A & _). exact (A q i o b q' Hq Hs).
+    - intros q i o b q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & _ & A & _). exact (A q i o b q' Hq Hs).
+    - intros q i os q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & _ & _ & A). exact (A q i os q' Hq Hs).
+  Qed.
+
+  (** P is equivalent to its clauses in every W1 ⊒ W, the second
+      direction when VN is monotone in the world. *)
+  Lemma Pbody_intro n Vl Pl VN X W Σ T p :
+    (∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p) → Pbody κ n Vl Pl VN X W Σ T p.
+  Proof.
+    intros H. split.
+    - intros Hi. destruct (H W (wext_refl W)) as (A & _). exact (A Hi).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & B & C). split; [exact (B Hni)|exact C].
+  Qed.
+
+  Lemma Pbody_elim n Vl Pl VN X W Σ T p :
+    (∀ W1 v, W ⊑ W1 → VN W Σ T v → VN W1 Σ T v) →
+    Pbody κ n Vl Pl VN X W Σ T p → ∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. destruct (A Hi) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HV|done].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - apply Psteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
 End mono.
@@ -1831,9 +1875,16 @@ Section mpbodies.
     cnt cm (λ _, hok T q Ξ) ∧                                                (* P-Held *)
     MPsteps n Vl Pl VN X W1 Ξ T q.                                             (* P-Step *)
 
+  (** One unfolding of P at level n, in two cases next to P-Held, which
+      reads no world. *)
   Definition MPbody (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) (X : mprel)
       (W : world) (Ξ : held) (T : ty) (q : config) : Prop :=
-    ∀ W1, W ⊑ W1 → MPclauses n Vl Pl VN X W1 Ξ T q.
+    cnt cm (λ _, hok T q Ξ) ∧                                                (* P-Held *)
+    (pirred (erase q) → ∃ v E, erase q = (∅, {[+ v +]} ⊎ E) ∧ VN W (hifc q.1 Ξ) T v ∧  (* P-Stop *)
+                             ∀ e, e ∈ E → e = EUnit) ∧
+    (¬ pirred (erase q) → ∀ W1, W ⊑ W1 →
+       (ready _ W1(mproj (hifc q.1 Ξ), erase q) ∧ cnt cm (λ _, hready W1 q Ξ)) ∧  (* P-Ready *)
+       MPsteps n Vl Pl VN X W1 Ξ T q).                                         (* P-Step *)
 
   Inductive MPind (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) : mprel :=
     | MPIntro W Ξ T q :
@@ -2482,9 +2533,9 @@ Section mpmaps.
       (f : ∀ W Ξ T q, X1 W Ξ T q → X2 W Ξ T q) W Ξ T q :
     MPbody κ cm n Vl Pl VN X1 W Ξ T q → MPbody κ cm n Vl Pl VN X2 W Ξ T q.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C & D).
-    split; [exact A|]. split; [exact B|]. split; [exact C|].
-    exact (MPsteps_mapX n Vl Pl VN X1 X2 f W1 Ξ T q D).
+    intros (Hh & A & B). split; [exact Hh|]. split; [exact A|].
+    intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (MPsteps_mapX n Vl Pl VN X1 X2 f W1 Ξ T q C).
   Defined.
 
   Lemma MPind_ind' n Vl Pl VN (Φ : mprel) :
@@ -2552,10 +2603,46 @@ Section mpmono.
     (∀ W Ξ q, X1 W Ξ T q → X2 W Ξ T q) →
     MPbody κ cm n Vl1 Pl1 VN1 X1 W Ξ T q → MPbody κ cm n Vl2 Pl2 VN2 X2 W Ξ T q.
   Proof.
-    intros HVl HPl HVN HX H W1 HW. destruct (H W1 HW) as (A & B & C & D).
-    split_and!; [|done|done|by eapply MPsteps_mono].
-    intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
-    exists v, E. split_and!; [done|by apply HVN|done].
+    intros HVl HPl HVN HX (Hh & A & B). split; [done|]. split.
+    - intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HVN|done].
+    - intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|by eapply MPsteps_mono].
+  Qed.
+
+  Lemma MPsteps_red n Vl Pl VN X W Ξ T q :
+    (¬ pirred (erase q) → MPsteps κ cm n Vl Pl VN X W Ξ T q) → MPsteps κ cm n Vl Pl VN X W Ξ T q.
+  Proof.
+    intros H.
+    assert (∀ ev q', istep q ev q' → ¬ pirred (erase q)) as Hn.
+    { intros ev q' Hs Hi. exact (Hi _ _ (istep_erase _ _ _ Hs)). }
+    split_and!.
+    - intros ev q' Hs. destruct (H (Hn _ _ Hs)) as (A & _). exact (A ev q' Hs).
+    - intros i o w q' Hs. destruct (H (Hn _ _ Hs)) as (_ & A & _). exact (A i o w q' Hs).
+    - intros i o w q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & A & _). exact (A i o w q' Hs).
+    - intros i o q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & A & _). exact (A i o q' Hs).
+    - intros i o b q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & A & _). exact (A i o b q' Hs).
+    - intros i o b q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & _ & A & _). exact (A i o b q' Hs).
+    - intros i os q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & _ & _ & A). exact (A i os q' Hs).
+  Qed.
+
+  Lemma MPbody_intro n Vl Pl VN X W Ξ T q :
+    (∀ W1, W ⊑ W1 → MPclauses κ cm n Vl Pl VN X W1 Ξ T q) → MPbody κ cm n Vl Pl VN X W Ξ T q.
+  Proof.
+    intros H. destruct (H W (wext_refl W)) as (A & _ & Hh & _). split; [exact Hh|]. split.
+    - intros Hi. exact (A Hi).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & B & _ & C). split; [exact (B Hni)|exact C].
+  Qed.
+
+  Lemma MPbody_elim n Vl Pl VN X W Ξ T q :
+    (∀ W1 v, W ⊑ W1 → VN W (hifc q.1 Ξ) T v → VN W1 (hifc q.1 Ξ) T v) →
+    MPbody κ cm n Vl Pl VN X W Ξ T q → ∀ W1, W ⊑ W1 → MPclauses κ cm n Vl Pl VN X W1 Ξ T q.
+  Proof.
+    intros HV (Hh & A & B) W1 HW1. split_and!.
+    - intros Hi. destruct (A Hi) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HV|done].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - exact Hh.
+    - apply MPsteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
   Lemma MPtop_mono n Vl1 Vl2 Pl1 Pl2 VN1 VN2 W Ξ T q :
@@ -2797,11 +2884,6 @@ Section mequations.
       |intros ? ? ? ? H; exact H|].
     intros ? ? ? [H1 H2]; split; [apply (proj2 (Pm_unfold n _ _ _ _)); intros _; exact H1|exact H2].
   Qed.
-
-  Lemma Pm_clauses n W Ψ T p :
-    olt ozero n → Pm κ cm n W Ψ T p → ∀ W1, W ⊑ W1 →
-    MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 Ψ T p.
-  Proof. intros H0 H. by apply Pm_iff. Qed.
 
   Lemma Pm_0 n W Ψ T p : ¬ olt ozero n → Pm κ cm n W Ψ T p.
   Proof. intros H. apply Pm_iff. by intros H0. Qed.
@@ -3317,16 +3399,6 @@ Section equations.
     intros ? ? ? [H1 H2]; split; [apply (proj2 (Prel_unfold n _ _ _ _)); intros _; exact H1|exact H2].
   Qed.
 
-  (** The clauses in a later world. *)
-  Lemma Pbody_id n Vl Pl VN X W Σ T p :
-    Pbody κ n Vl Pl VN X W Σ T p → ∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p.
-  Proof. done. Qed.
-
-  Lemma Prel_clauses n W Σ T p :
-    olt ozero n → Prel κ n W Σ T p → ∀ W1, W ⊑ W1 →
-    Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W1 Σ T p.
-  Proof. intros H0 H. apply Pbody_id. by apply Prel_iff. Qed.
-
   Lemma Prel_0 n W Σ T p : ¬ olt ozero n → Prel κ n W Σ T p.
   Proof. intros H. apply Prel_iff. by intros H0. Qed.
 End equations.
@@ -3513,11 +3585,11 @@ Section bridge.
     Pind κ n (Vrel κ) (Prel κ) (Vrel κ n) W (mproj (hifc q.1 Ξ)) T (erase q).
   Proof.
     intros IH. refine (MPind_ind' κ None n _ _ _ _ _). intros W Ξ T q H.
-    constructor. intros W1 HW1. destruct (H W1 HW1) as (Hst & Hr & _ & H1 & H2 & H3 & H4 & H5 & H6 & H7).
-    split; [|split].
+    constructor. destruct H as (_ & Hst & HB). split.
     { intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
       exact (proj1 (Vm_none_rel κ _ _ _ _ _) Hv). }
-    { intros Hirr. by destruct (Hr Hirr). }
+    intros Hni W1 HW1. destruct (HB Hni W1 HW1) as ([Hr _] & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    split; [exact Hr|].
     assert (∀ c W' Ξ' q' q0' Σ', erase q' = erase q0' → mproj (hifc q'.1 Ξ') = Σ' →
       mat_cost_P n c (Pm κ None)
         (λ W Ξ T q, MPind κ None n (Vm κ None) (Pm κ None) (Vm κ None n) W Ξ T q ∧
@@ -3601,8 +3673,12 @@ Section bridge.
     MPind κ None n (Vm κ None) (Pm κ None) (Vm κ None n) W Ξ T q.
   Proof.
     intros IH. refine (Pind_ind' κ n _ _ _ _ _). intros W Σ T p H q Ξ Hq HΣ.
-    constructor. intros W1 HW1. destruct (H W1 HW1) as (Hst & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
-    subst p Σ.
+    constructor. destruct H as [Hst HB]. subst p Σ.
+    split; [exact I|]. split.
+    { intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
+      exact (proj2 (Vm_none_rel κ _ _ _ _ _) Hv). }
+    intros Hni W1 HW1. destruct (HB Hni W1 HW1) as (Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    split; [split; [exact Hr|exact I]|].
     assert (∀ c W' Ξ' q' Σ', mproj (hifc q'.1 Ξ') = Σ' →
       at_cost_P n c (Prel κ) (λ W Σ T p, Pind κ n (Vrel κ) (Prel κ) (Vrel κ n) W Σ T p ∧
           ∀ q Ξ, erase q = p → mproj (hifc q.1 Ξ) = Σ →
@@ -3611,11 +3687,7 @@ Section bridge.
       as Hac.
     { intros c W' Ξ' q' Σ' HΣ A. eapply mcost_new; [exact IH|done|exact HΣ| |exact A].
       intros [_ HΦ]. by apply HΦ. }
-    unfold MPclauses, MPsteps. split_and!.
-    - intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
-      exact (proj2 (Vm_none_rel κ _ _ _ _ _) Hv).
-    - intros Hirr. split; [by apply Hr|exact I].
-    - exact I.
+    unfold MPsteps. split_and!.
     - intros ev q' Hs Hτ Hd. destruct (H1 q ev q' eq_refl Hs Hτ Hd) as (W' & HW' & A).
       exists W', (hlift (mproj (hifc q.1 Ξ))). split_and!; [done|simpl; by rewrite hlift_ok|].
       eapply Hac; [by rewrite hlift_ok|exact A].

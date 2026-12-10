@@ -943,7 +943,7 @@ Proof.
   assert (Hstep : s ≠ fp_end → ∃ ev q', itstep (qof s) ev q').
   { intros Hne. apply prog_sound. apply orb_true_iff in Hpr as [Hpr|Hpr]; [|done].
     by apply bool_decide_eq_true in Hpr. }
-  apply Pm_iff. intros _ W1 HW1. split_and!.
+  apply Pm_iff. intros _. apply MPbody_intro. intros W1 HW1. split_and!.
   - intros Hirr. destruct (decide (s = fp_end)) as [->|Hne].
     + exists EUnit, ({[+ EUnit +]} ⊎ {[+ EUnit +]}). split_and!.
       * unfold erase. simpl. by rewrite fp_end_soup.

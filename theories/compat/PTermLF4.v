@@ -58,7 +58,7 @@ Section node.
          mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']})) →
     ΦtL W Θ T ∅ None e.
   Proof.
-    intros Hb Hsp _ _ HT i C Hp. apply Pm_iff. intros Hn0 W1 HW1.
+    intros Hb Hsp _ _ HT i C Hp. apply Pm_iff. intros Hn0. apply MPbody_intro. intros W1 HW1.
     pose proof (XtL_E _ _ _ _ _ _ Hb) as HE.
     exact (core κ n IH XtL XtL_ren XtL_P W Θ T e i C Hn0 HT Hp HE Hb (Hsp i C HT Hp) W1 HW1).
   Qed.

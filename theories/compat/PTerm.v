@@ -1169,7 +1169,7 @@ Section node.
        at_cost_P n (c_spawn κ) (Prel κ) (Prel κ n) W1 Σ T (C, {[+ e' +]} ⊎ {[+ App v EUnit +]})) →
     Φt W Θ T ∅ e.
   Proof.
-    intros Hb Hsp _ HT Σ ΘB C Hs. apply Prel_iff. intros Hn0 W1 HW1.
+    intros Hb Hsp _ HT Σ ΘB C Hs. apply Prel_iff. intros Hn0. apply Pbody_intro. intros W1 HW1.
     pose proof (Xt_E _ _ _ _ _ Hb) as HE.
     pose proof (Hsp id Σ ΘB C (kinj_id Θ) HT) as Hsp'. rewrite kren_id_map, emap_id in Hsp'.
     exact (core κ n IH Xt Xt_ren Xt_P W Θ T e Σ ΘB C Hn0 HT Hs HE Hb (Hsp' Hs) W1 HW1).

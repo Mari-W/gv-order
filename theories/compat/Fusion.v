@@ -3170,8 +3170,8 @@ Section cup.
     set (Φ := λ W Ξ T q, ∀ Ξ', hcup Ξ Ξ' →
       MPbody κ (Some N) n (Vm κ (Some N)) (Pm κ (Some N)) (Vm κ (Some N) n) (Pm κ (Some N) n) W Ξ' T q).
     revert Ξ' Hc. refine (Pm_ind κ (Some N) n Φ Hn0 _ W Ξ T q HP). clear W Ξ T q HP.
-    intros W Ξ T q H Ξ' Hc W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Ξ T q H Ξ' Hc. apply MPbody_intro. intros W1 HW1.
+    destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     simpl in Hh.
     assert (∀ c W' Ξ1 Ξ1' T' q', hcup Ξ1 Ξ1' →
       mat_cost_P n c (Pm κ (Some N)) (λ W Ξ T q, Pm κ (Some N) n W Ξ T q ∧ Φ W Ξ T q) W' Ξ1 T' q' →
@@ -8838,7 +8838,7 @@ Section theorem.
     refine (Pm_ind κ cm n (λ W Ξ T p, ∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
       MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q) Hn0 _).
-    intros W Ξ T [Cp M] B [Cq M'] h D Hs Hf Hz W1 HW1.
+    intros W Ξ T [Cp M] B [Cq M'] h D Hs Hf Hz. apply MPbody_intro. intros W1 HW1.
     set (X := λ W Ξ T p, Pm κ cm n W Ξ T p ∧ (∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
       MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q)).
@@ -8847,7 +8847,7 @@ Section theorem.
     { intros W' Ξ0 T0 p0 q0 h0 D0 Ξ0' [_ Hb] Hs0 Hf0 Hz0 HΞ0.
       apply (Pm_hcrel κ cm n W' _ Ξ0' T0 q0 HΞ0). apply Pm_iff. intros _. by apply (Hb q0 h0 D0). }
     assert (∀ W Ξ T p, X W Ξ T p → Pm κ cm n W Ξ T p) as HXP by (by intros ? ? ? ? [? _]).
-    pose proof (B W1 HW1) as HC.
+    pose proof (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B HW1) as HC.
     exact (mclauses_q κ cm n Hn0 X (Pm κ cm n) HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz HC).
   Qed.
 
@@ -9010,9 +9010,9 @@ Section fuse_ind.
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W Ξ T p →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W (hforget D (gren h Ξ)) T q.
   Proof.
-    destruct p as [Cp M], q as [Cq M']. intros Hn HX HXP Hs Hf Hz B W1 HW1.
+    destruct p as [Cp M], q as [Cq M']. intros Hn HX HXP Hs Hf Hz B. apply MPbody_intro. intros W1 HW1.
     assert (mflow κ cm n) as HL by (intros j Hj; apply Pm_gfuse_lvl).
-    exact (mclauses_q κ cm n Hn X X HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz (B W1 HW1)).
+    exact (mclauses_q κ cm n Hn X X HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B HW1)).
   Qed.
 
   Lemma Pm_ind_fuse n (Φ : mprel) : olt ozero n →

@@ -277,7 +277,7 @@ Qed.
 Lemma tw_tau_beta n W Ξ T e e' : olt ozero n → tstep e LBeta e' →
   Pm live LF n W Ξ T (∅, {[0 := e]}) → ∃ W', Pm live LF n W' Ξ T (∅, {[0 := e']}).
 Proof.
-  intros H0 Hs HP. rewrite Pm_iff in HP. destruct (HP H0 W (wext_refl W)) as (_ & _ & _ & Htau & _).
+  intros H0 Hs HP. rewrite Pm_iff in HP. destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (HP H0) (wext_refl W)) as (_ & _ & _ & Htau & _).
   assert (istep (∅, {[0 := e]}) (EvSolo 0 LBeta PickNone) (∅, <[0 := e']> {[0 := e]})) as Hi.
   { apply (p_act_beta _ _ _ _ e); [by rewrite lookup_singleton|done|by left]. }
   destruct (Htau _ _ Hi eq_refl ltac:(simpl; set_solver)) as (W' & Ξ' & _ & Hn & Hc).
@@ -289,7 +289,7 @@ Lemma tw_tau_force n W Ξ T e e' : olt ozero n → tstep e LForce e' →
   Pm live LF n W Ξ T (∅, {[0 := e]}) →
   ∃ W' Ξ', hlow 0 ∅ Ξ Ξ' ∧ ∀ j, ole (oadd j 1) n → Pm live LF j W' Ξ' T (∅, {[0 := e']}).
 Proof.
-  intros H0 Hs HP. rewrite Pm_iff in HP. destruct (HP H0 W (wext_refl W)) as (_ & _ & _ & Htau & _).
+  intros H0 Hs HP. rewrite Pm_iff in HP. destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (HP H0) (wext_refl W)) as (_ & _ & _ & Htau & _).
   assert (istep (∅, {[0 := e]}) (EvSolo 0 LForce PickNone) (∅, <[0 := e']> {[0 := e]})) as Hi.
   { apply (p_act_beta _ _ _ _ e); [by rewrite lookup_singleton|done|by right]. }
   destruct (Htau _ _ Hi eq_refl ltac:(simpl; set_solver)) as (W' & Ξ' & _ & Hn & Hc).
@@ -380,12 +380,12 @@ Proof.
   intros H.
   destruct ((η tw_sp).2.1) as [k|] eqn:Ek.
   2:{ destruct (H (onat 1)) as (Ξ & Hifc & HP). rewrite Pm_iff in HP.
-      destruct (HP (onat_lt 0 1 ltac:(lia)) R (wext_refl R)) as (_ & _ & Hh & _). simpl in Hh.
+      destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (HP (onat_lt 0 1 ltac:(lia))) (wext_refl R)) as (_ & _ & Hh & _). simpl in Hh.
       pose proof (tw_start η x y Ξ _ _ _ _ Hifc Hh (tw_Σ_sp x y)) as Hs.
       destruct (hk_cap Hh tw_sp _ (lookup_hentry _ _ _ _ Hs)) as (_ & _ & Hk). simpl in Hk.
       rewrite Ek in Hk. by destruct Hk. }
   destruct (H (onat (k + 4))) as (Ξ & Hifc & HP). rewrite Pm_iff in HP.
-  destruct (HP (onat_lt 0 (k + 4) ltac:(lia)) R (wext_refl R)) as (_ & _ & Hh & _ & _ & Hrecv & _). simpl in Hh.
+  destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (HP (onat_lt 0 (k + 4) ltac:(lia))) (wext_refl R)) as (_ & _ & Hh & _ & _ & Hrecv & _). simpl in Hh.
   pose proof (tw_start η x y Ξ _ _ _ _ Hifc Hh (tw_Σ_tm x y)) as Htm.
   pose proof (tw_start η x y Ξ _ _ _ _ Hifc Hh (tw_Σ_sp x y)) as Hsp. rewrite Ek in Hsp.
   (* the arrival of the spinning thunk *)
@@ -433,7 +433,7 @@ Proof.
     ltac:(apply tstep_head; by constructor) HP1) as (W2 & HP2).
   (* the close of t, an offer *)
   rewrite Pm_iff in HP2.
-  destruct (HP2 (onat_lt 0 (k + 3) ltac:(lia)) W2 (wext_refl W2)) as (_ & _ & _ & _ & _ & _ & Hclose & _).
+  destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (HP2 (onat_lt 0 (k + 3) ltac:(lia))) (wext_refl W2)) as (_ & _ & _ & _ & _ & _ & Hclose & _).
   set (e3 := LetU EUnit (LetU (App tw_spin_thunk EUnit) (EClose (Chan tw_sp)))).
   assert (istep (∅, {[0 := tw_after_recv]}) (EvOffer 0 (SClose tw_tm)) (∅ ∖ ∅, <[0 := e3]> {[0 := tw_after_recv]})) as Hi3.
   { eapply p_act_session; [by rewrite lookup_singleton| |simpl; set_solver].

@@ -88,6 +88,20 @@ Section closure.
     apply Ebody_intro.
   Qed.
 
+  (** The body of P as its clauses in every W1 ⊒ W, by [Vrel_mono]. *)
+  Lemma Prel_body_elim n Vl Pl X W Σ T p W1 :
+    Pbody κ n Vl Pl (Vrel κ n) X W Σ T p → W ⊑ W1 →
+    Pclauses κ n Vl Pl (Vrel κ n) X W1 Σ T p.
+  Proof.
+    intros H HW1. revert W1 HW1. apply Pbody_elim; [|exact H].
+    intros W1 v HW1. by apply Vrel_mono.
+  Qed.
+
+  Lemma Prel_clauses n W Σ T p :
+    olt ozero n → Prel κ n W Σ T p → ∀ W1, W ⊑ W1 →
+    Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W1 Σ T p.
+  Proof. intros H0 H W1 HW1. apply (Prel_body_elim _ _ _ _ W); [|done]. by apply Prel_iff. Qed.
+
   Lemma Vrel_Erel n W Θ T F v : Vrel κ n W Θ T v → Erel κ n W Θ T F v.
   Proof.
     intros HV. pose proof (Vrel_val _ _ _ _ _ HV) as Hv.
@@ -108,7 +122,7 @@ Section closure.
   Lemma Prel_mono n W W' Σ T p : W ⊑ W' → Prel κ n W Σ T p → Prel κ n W' Σ T p.
   Proof.
     intros HW. rewrite !Prel_iff.
-    intros H H0 W1 HW1. apply H; [done|]. by eapply wext_trans.
+    intros H H0. apply Pbody_intro. intros W1 HW1. apply (Prel_body_elim _ _ _ _ _ _ _ _ _ (H H0)). by eapply wext_trans.
   Qed.
 
   (** ** Downward closed in the step index *)
@@ -207,8 +221,8 @@ Section closure.
     apply Prel_iff. intros Hm0. assert (olt ozero n) as Hn0 by exact (olt_trans_le _ _ _ Hm0 Hmn).
     revert W Σ T p HP.
     refine (Prel_ind κ n (λ W Σ T p, Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p) Hn0 _).
-    intros W Σ T p H. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Σ T p H. apply Pbody_intro. intros W1 HW1.
+    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     assert (∀ c W Σ T0 p', at_cost_P n c (Prel κ)
         (λ W Σ T p, Prel κ n W Σ T p ∧ Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p)
         W Σ T0 p' →

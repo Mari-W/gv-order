@@ -46,7 +46,9 @@ Section wrapper.
   Local Lemma MPbody_later X W W' Ξ U q : W ⊑ W' →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W Ξ U q →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W' Ξ U q.
-  Proof. intros HW H W1 HW1. apply H. by eapply wext_trans. Qed.
+  Proof.
+    intros HW H. apply MPbody_intro. intros W1 HW1. apply (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ H). by eapply wext_trans.
+  Qed.
 
   (** Φ1 and Φ2 pass along [hcrel]: at mode None the composite reads the
       interfaces only up to ≈. *)
@@ -91,7 +93,7 @@ Section wrapper.
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X2 W Ξ2 TUnit q2 →
     hconn cm Ξ1 q1 Ξ2 q2 Σ1 ΣC Σ2 ΣD → Pm κ cm n W (hforget (chans_of ΣC) (Ξ1 ∪ Ξ2)) T (qconn q1 q2 (chans_of ΣC)).
   Proof.
-    intros B1 B2 Hm. apply Pm_iff. intros _ W1 HW1.
+    intros B1 B2 Hm. apply Pm_iff. intros _. apply MPbody_intro. intros W1 HW1.
     pose proof (hc_conn _ _ _ _ _ _ _ _ _ Hm) as Hc.
     pose proof (MPbody_P _ _ _ _ _ B1) as P1. pose proof (MPbody_P _ _ _ _ _ B2) as P2.
     assert (∀ W Ξ U q, X1 W Ξ U q → Pm κ cm n W Ξ U q) as X1P by (by intros ? ? ? ? [? _]).
@@ -116,7 +118,7 @@ Section wrapper.
       apply (MPbody_gfuse κ cm n _ W' Ξ1 T q1 q1' h1 D1 Hn (Φfuse_closed κ cm n Φ1) X1P Hs1 Hf1 Hz1).
       eapply MPbody_later; [|exact B1]. by eapply wext_trans. }
     exact (pc_clauses _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      (CCtx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT Hm (B1 W1 HW1) (B2 W1 HW1) L X1P X2P HP1 HP2 G1 G2)).
+      (CCtx κ cm n W1 T X1 X2 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT Hm (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B1 HW1) (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B2 HW1) L X1P X2P HP1 HP2 G1 G2)).
   Qed.
 
   Local Lemma ind2 W Ξb U q2 : Pm κ cm n W Ξb U q2 → Φfuse cm Φ2 W Ξb U q2.

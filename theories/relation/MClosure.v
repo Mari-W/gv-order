@@ -74,6 +74,20 @@ Section mclosure.
     apply MEbody_intro.
   Qed.
 
+  (** The body of P as its clauses in every W1 ⊒ W, by [Vm_mono]. *)
+  Lemma Pm_body_elim n Vl Pl X W Ξ T q W1 :
+    MPbody κ cm n Vl Pl (Vm κ cm n) X W Ξ T q → W ⊑ W1 →
+    MPclauses κ cm n Vl Pl (Vm κ cm n) X W1 Ξ T q.
+  Proof.
+    intros H HW1. revert W1 HW1. apply MPbody_elim; [|exact H].
+    intros W1 v HW1. by apply Vm_mono.
+  Qed.
+
+  Lemma Pm_clauses n W Ψ T p :
+    olt ozero n → Pm κ cm n W Ψ T p → ∀ W1, W ⊑ W1 →
+    MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 Ψ T p.
+  Proof. intros H0 H W1 HW1. apply (Pm_body_elim _ _ _ _ W); [|done]. by apply Pm_iff. Qed.
+
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
   Proof.
     intros HV. pose proof (Vm_val _ _ _ _ _ HV) as Hv.
