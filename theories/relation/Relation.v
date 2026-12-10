@@ -12,9 +12,8 @@
     with β + c ≤ α. At a successor that is the level α − c, at a limit
     every level below it. A step of cost 0 is read inductively inside
     the level: E and P are least fixpoints over those steps ([Eind],
-    [Pind]). In κ_DF the steps of cost 0 are send, select, close and
-    link, which shrink the term, and in κ_L they are the τ steps β,
-    new, spawn and link. The arrow reads its body at every level β with
+    [Pind]). κ_DF has no step of cost 0. In κ_L the steps of cost 0
+    are the τ steps β, new, spawn and link. The arrow reads its body at every level β with
     β + κ(β) ≤ α. For κ_L that includes α itself, so V at level α is
     defined together with E at every level β ≤ α, by fuel on the size
     of the type ([Vbody]). The step index itself is one fixpoint by

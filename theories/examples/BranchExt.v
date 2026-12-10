@@ -269,7 +269,7 @@ Qed.
 
 (** ** The thread is not in E at [bx_R] *)
 
-Theorem bx_not_E : ¬ Erel κ_DF (onat 3) bx_R bx_Σ TUnit ∅ bx_thread.
+Theorem bx_not_E : ¬ Erel κ_DF (onat 4) bx_R bx_Σ TUnit ∅ bx_thread.
 Proof.
   intros H.
   (* the right label arrives on e *)
@@ -281,19 +281,20 @@ Proof.
   destruct H1 as (S0 & x & S1 & S2 & Hl & Hu & _ & H1).
   assert (bx_Σ !! oe = Some (SWith SEnd SEnd, qz)) as Hoe by (unfold bx_Σ; by simplify_map_eq).
   rewrite Hoe in Hl. injection Hl as <- <-. simpl in Hu. injection Hu as <- <-.
-  specialize (H1 ltac:(done) (onat 2) ltac:(rewrite oadd_onat; apply ole_refl)).
+  specialize (H1 ltac:(done) (onat 3) ltac:(rewrite oadd_onat; apply ole_refl)).
   set (Σ2 := <[oe := (bsel true SEnd SEnd, bra_pt qz true)]> bx_Σ) in H1.
   (* the case takes the right arm *)
   assert (tstep (Case (Inj true (Chan oe)) (bx_arm oc od) (bx_arm od oc)) LBeta
             (LetU (EClose (Chan oe)) (cl2 od oc))) as Hs2.
   { apply tstep_head. apply (t_act_case_inr (Chan oe)). done. }
   pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H1 (wext_refl _) Hs2) as H2.
-  destruct H2 as [_ H2]. specialize (H2 ltac:(done) (onat 1) ltac:(rewrite oadd_onat; apply ole_refl)).
+  destruct H2 as [_ H2]. specialize (H2 ltac:(done) (onat 2) ltac:(rewrite oadd_onat; apply ole_refl)).
   (* close w *)
   assert (tstep (LetU (EClose (Chan oe)) (cl2 od oc)) (LSess (SClose oe)) (LetU EUnit (cl2 od oc))) as Hs3.
   { apply (tstep_fill (FLetU (cl2 od oc)) (EClose (Chan oe))); [done|]. apply tstep_head. constructor. }
   pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H2 (wext_refl _) Hs3) as H3.
-  destruct H3 as (S3 & x3 & _ & _ & H3 & _). specialize (H3 eq_refl).
+  destruct H3 as (S3 & x3 & _ & _ & _ & H3).
+  specialize (H3 ltac:(done) (onat 1) ltac:(rewrite oadd_onat; apply ole_refl)).
   (* let () = () *)
   assert (tstep (LetU EUnit (cl2 od oc)) LBeta (cl2 od oc)) as Hs4 by (apply tstep_head; constructor).
   pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H3 (wext_refl _) Hs4) as H4.
@@ -312,5 +313,5 @@ Theorem bx_rejected W Θ :
   ¬ dftyped W Θ hc_empty [] (∅, None) bx_thread TUnit.
 Proof.
   intros HR Hd He Ht. apply bx_not_E. rewrite <-He.
-  exact (typed_E_df W bx_R Θ bx_thread (onat 3) HR bx_R_strict Hd Ht).
+  exact (typed_E_df W bx_R Θ bx_thread (onat 4) HR bx_R_strict Hd Ht).
 Qed.
