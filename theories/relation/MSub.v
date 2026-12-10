@@ -58,7 +58,7 @@ Section ty_mono.
   (** A type without ends holds no end. *)
   Lemma Vm_tfree_empty n W Ψ T v : tfree T → Vm κ cm n W Ψ T v → Ψ = ∅.
   Proof.
-    intros Hp. revert Ψ v. induction Hp as [|ub c U|n k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
+    intros Hp. revert Ψ v. induction Hp as [|ub c U|n0 k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
       intros Ψ v.
     - by intros [-> _]%Vm_unit_iff.
     - by intros [-> _]%Vm_box_iff.

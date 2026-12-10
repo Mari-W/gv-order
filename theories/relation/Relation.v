@@ -2435,9 +2435,9 @@ Section mequations.
     assert (∀ Ψ0 : menv, mproj Ψ0 = mproj ∅ → Ψ0 = ∅) as H0.
     { intros Ψ0 Hp. rewrite mproj_empty in Hp. by apply mproj_empty_iff. }
     assert (cnt cm (λ _, cabove None (mpen ∅) (mctr ∅))) as Hc.
-    { destruct cm; [|done]. simpl. intros o f. unfold mctr. by rewrite fmap_empty, lookup_empty. }
+    { destruct cm; [|done]. simpl. intros o0 f0. unfold mctr. by rewrite fmap_empty, lookup_empty. }
     assert (cnt cm (λ _, ccall None (mctr ∅) (mctr ∅))) as Hcc.
-    { destruct cm; [|done]. simpl. unfold mctr. rewrite fmap_empty. split; [done|]. intros o f f'. by rewrite lookup_empty. }
+    { destruct cm; [|done]. simpl. unfold mctr. rewrite fmap_empty. split; [done|]. intros o0 f0 f1. by rewrite lookup_empty. }
     split.
     - intros (Hv & Hl & _ & H). assert (Ψ = ∅) as -> by by apply senv_heads_mproj_empty.
       split; [done|split; [done|]].

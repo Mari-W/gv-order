@@ -49,8 +49,8 @@ Section mclosure.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
       exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - rewrite !Vm_all_iff. intros (Hv & Hlb & H). split_and!; [done|by eapply lbx_le_mono|].
-      intros W'' xs ss HW'' Hxs Hss Hsc Hsi HC. apply H; [by eapply wext_trans|done..].
+    - rewrite !Vm_all_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|by eapply lbx_le_mono|done|].
+      intros W'' xs ss Ψ0 HW'' Hxs Hss Hsc Hsi HC Hp Hcc. apply H; [by eapply wext_trans|done..].
   Qed.
 
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
@@ -89,8 +89,8 @@ Section mclosure.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
       exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - rewrite !Vm_all_iff. intros (Hv & Hlb & H). split_and!; [done|done|].
-      intros W' xs ss HW Hxs Hss Hsc Hsi HC. eapply (IH (sinst_ty (slist ss) (ty_inst xs T1))); [|by apply H].
+    - rewrite !Vm_all_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|done|done|].
+      intros W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc. eapply (IH (sinst_ty (slist ss) (ty_inst xs T1))); [|by apply H].
       unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
   Qed.
 
