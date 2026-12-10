@@ -20,7 +20,7 @@ From GV Require Import examples.Copycat examples.ForkJoin.
 From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples.LetVarCounter examples.CopycatTwoN.
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
-From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
+From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched examples.MilnerBases.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait.
 From GV Require Import examples.NMonoPos.
 From GV Require Import examples.LFLinkServer.
@@ -473,6 +473,10 @@ Print Assumptions bit_deadlock_free.
 Print Assumptions ms_wf_new.
 Print Assumptions ms_dftyped.
 Print Assumptions ms_deadlock_free.
+(** examples/MilnerBases.v: the scheduler with one fresh base per channel *)
+Print Assumptions mb_wf_new.
+Print Assumptions mb_dftyped.
+Print Assumptions mb_deadlock_free.
 (** algorithmic/Sound.v, algorithmic/Complete.v *)
 Print Assumptions algo_sound.
 Print Assumptions algo_complete.

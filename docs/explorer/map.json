@@ -17564,6 +17564,42 @@
    ]
   },
   {
+   "id": "ex-milner-bases",
+   "title": "Milner's cyclic scheduler at six bases",
+   "lead": "The agents of [[ex-milner|Milner's cyclic scheduler]], where each of the six creations binds its own base. Each creation states the facts that order its points above the points of older channels, and [[r-new|E-New]] accepts each creation.",
+   "code": "-- signal, wait, A₀, Aᵢ, Rᵢ as in Milner's cyclic scheduler\nmain = let p₀ = new in … let p₅ = new in          -- pₖ at a fresh base ιₖ with Φₖ, opened\n       let ⟨c₀, d₁⟩ = p₀ in let ⟨a₁, b₁⟩ = p₁ in let ⟨c₁, d₂⟩ = p₂ in\n       let ⟨a₂, b₂⟩ = p₃ in let ⟨c₂, d₀⟩ = p₄ in let ⟨a₀, b₀⟩ = p₅ in\n       spawn A₁; spawn A₂; spawn R₀; spawn R₁; spawn R₂; A₀\n-- Φ₀ = ∅               Φ₁ = {ι̅₀⁺ ≺ ι̅₁}          Φ₂ = {ι̅₀⁺ ≺ ι̅₂, ι₁⁺ ≺ ι̅₂}\n-- Φ₃ = {ι̅₂⁺ ≺ ι̅₃}     Φ₄ = {ι̅₂⁺ ≺ ι̅₄, ι₃⁺ ≺ ι̅₄, ι₀⁺ ≺ ι₄}   Φ₅ = {ι₀⁺ ≺ ι̅₅, ι̅₄⁺ ≺ ι̅₅}",
+   "meaning": "The agents and the order of the creations are those of [[ex-milner|Milner's cyclic scheduler]]. Channel $k$ has the fresh base $\\iota_k$, its sending end the point $\\iota_k$ and its receiving end the point $\\overline{\\iota_k}$, and main opens its existential right after the creation. Each fact the agents ask has the form $u \\prec v$ with $u$ at an older channel than $v$. The creation of channel $k$ states $\\Phi_k$, the facts $u^{+} \\prec v$ whose upper point $v$ lies at $\\iota_k$. The fact $u \\prec v$ follows from $u^{+} \\prec v$ and the law $u \\prec u^{+}$. The upper points of $\\Phi_k$ lie in the tree of $\\iota_k$ and its lower points outside, so each $\\Phi_k$ is well founded on that tree and orders no two old points. The scheduler types\\inmode{lf}{ in the deadlock-free instance} and is deadlock free.",
+   "source": [
+    {
+     "file": "examples/MilnerBases.v",
+     "names": [
+      "mb_main",
+      "mb_facts",
+      "mb_P",
+      "mb_wf_new",
+      "mb_dftyped",
+      "mb_deadlock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "mb_dftyped, mb_deadlock_free"
+    }
+   },
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "The listing calls the helpers `sendclose` and `recvclose` of the Rocq signal and wait.",
+     "names": [
+      "sendclose",
+      "recvclose"
+     ]
+    }
+   ]
+  },
+  {
    "id": "ex-cs",
    "title": "Client and server cycle",
    "lead": "Two loops that call themselves forever over the same two channels are deadlock free, because one box constraint orders the points of their infinitely many rounds at once. It shows [[r-boxes|E-Box and E-Force]] with an infinite constraint, [[r-new|E-New]] at a field, and [[th-sound|soundness]].",
