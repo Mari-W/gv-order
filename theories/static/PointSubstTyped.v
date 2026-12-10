@@ -278,7 +278,7 @@ Lemma tsub_hinst W Γ T U : tsub W Γ T U →
 Proof.
   pose proof (facts_const_all W) as Hfc. induction 1 as [Γ|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2
     |Γ T1 U T1' U' _ IH1 _ IH2|Γ T1 U T1' U' _ IH1 _ IH2|Γ ub c U U' c' Hc HU
-    |Γ s s' x a a' mt Hs Ha|Γ lb lb' n C C' T T' HC Hlb _ IH|Γ lb n k C T T' _ IH Hok]; intros σ Γ' Hh; simpl.
+    |Γ s s' x a a' mt Hs Ha|Γ lb lb' n C C' T T' HC Hlb _ IH|Γ lb n k C T T' a a' _ IH Hok Ha]; intros σ Γ' Hh; simpl.
   - apply sub_unit.
   - apply sub_arr; [done|done|by apply IH1|by apply IH2].
   - apply sub_prod; [by apply IH1|by apply IH2].
@@ -289,7 +289,7 @@ Proof.
     + rewrite <-pup_shift_bcs, <-(pup_ids n σ). by eapply hold_at_hinst.
     + by eapply lb_lower_hinst.
     + by apply IH.
-  - pose proof (hinst_open W σ Γ Γ' n C Hh) as Ho. apply sub_all; [by apply IH|by apply allsub_ok_pinst].
+  - pose proof (hinst_open W σ Γ Γ' n C Hh) as Ho. apply sub_all; [by apply IH|by apply allsub_ok_pinst|done].
 Qed.
 
 Lemma tfree_pinst σ T : tfree T → tfree (pinst_ty σ T).
@@ -305,7 +305,7 @@ Proof.
   - apply age_prod; auto.
   - apply age_sum; auto.
   - apply age_ex; auto.
-  - apply age_all; [auto|]. destruct H0 as [Hk0| ->]; auto.
+  - apply age_all; [by destruct lb|done].
 Qed.
 
 Lemma lage_pinst σ c Δ Δ' : lage c Δ Δ' → lage c (lenv_pinst σ Δ) (lenv_pinst σ Δ').
@@ -434,8 +434,8 @@ Proof.
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
-    |Θ Γ Δ F e lb m k C T xs ss c Hxs HC Hss Hsi H IH
-    |Θ Γ Δ F e lb m k C T c Hv Hlb HTc H IH]; intros σ Γ' Hh; cbn [pinst_ty].
+    |Θ Γ Δ F e lb m k C T acr xs ss c Hxs HC Hss Hsi H IH
+    |Θ Θh Γ Δ Δh F e lb m k C T acr c Hv Hlb Hth Hlc HTc H IH]; intros σ Γ' Hh; cbn [pinst_ty].
   - rewrite tenv_pinst_empty. by apply e_unit, lenv_unl_pinst.
   - rewrite tenv_pinst_empty. by apply e_var, lenv_only_pinst.
   - rewrite tenv_pinst_singleton. by apply e_chan; [apply lenv_unl_pinst|].
@@ -532,7 +532,7 @@ Proof.
     rewrite pinst_sinst, pinst_ty_inst.
     eapply e_inst; [by rewrite length_fmap|eapply hold_at_hinst; [exact Hh|exact HC]|done|done|exact K].
   - (* E-Gen *)
-    apply e_gen; [done| |by rewrite tcontr_pinst|].
+    eapply e_gen; [done| |by apply thage_pinst|by apply lage_pinst|by rewrite tcontr_pinst|].
     + rewrite tenv_heads_pinst, lenv_heads_pinst, lenv_bot_pinst, <-set_map_union_L.
       eapply lbx_below_h_hinst; [exact Hh|exact Hlb].
     + intros ss Hl Hs. pose proof (IH ss Hl Hs (pup m σ) _ (hinst_open W σ Γ Γ' m C Hh)) as K.

@@ -192,7 +192,7 @@ Fixpoint tcontr (T : ty) : bool :=
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => tcontr T1 && tcontr U
   | TBox _ _ U => tcontr U
   | TSess s _ _ _ => scontr s
-  | TEx _ _ _ T1 | TAll _ _ _ _ T1 => tcontr T1
+  | TEx _ _ _ T1 | TAll _ _ _ _ T1 _ => tcontr T1
   end
 with scontr (s : sty) : bool :=
   match s with
@@ -548,8 +548,8 @@ Proof. intros Hτ. destruct v; simpl; try done; split_and?; auto using eqT_refl.
 Lemma eqT_lim (ρ : nat → sty → sty → Prop) T : ∀ U,
   (∀ n, eqT (ρ n) T U) → eqT (λ s r, ∀ n, ρ n s r) T U.
 Proof.
-  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1];
-    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1] H;
+  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1 ac];
+    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1 ac'] H;
     try (by destruct (H 0)); simpl in *.
   - destruct (H 0) as (-> & -> & -> & -> & _). split_and!; try done.
     + apply IH1. intros j. apply (H j).
@@ -559,7 +559,7 @@ Proof.
   - destruct (H 0) as (-> & -> & _). split_and!; try done. apply IH1. intros j. apply (H j).
   - destruct (H 0) as (-> & -> & -> & _). split_and!; try done. intros j. apply (H j).
   - destruct (H 0) as (-> & -> & -> & _). split_and!; try done. apply IH1. intros j. apply (H j).
-  - destruct (H 0) as (-> & -> & -> & -> & H0). split_and!; try done.
+  - destruct (H 0) as (-> & -> & -> & -> & -> & H0). split_and!; try done.
     destruct k'; [|done]. apply IH1. intros j. apply (H j).
 Qed.
 
@@ -578,7 +578,7 @@ Qed.
 Lemma eqT_comp ρ1 ρ2 T : ∀ U V, eqT ρ1 T U → eqT ρ2 U V → eqT (λ x z, ∃ y, ρ1 x y ∧ ρ2 y z) T V.
 Proof.
   induction T; intros [] []; simpl; try done; try naive_solver.
-  intros (-> & -> & -> & -> & H1) (-> & -> & -> & -> & H2). split_and!; try done.
+  intros (-> & -> & -> & -> & -> & H1) (-> & -> & -> & -> & -> & H2). split_and!; try done.
   match goal with |- match ?k with _ => _ end => destruct k end; [by eapply IHT|congruence].
 Qed.
 
@@ -894,8 +894,8 @@ Section sequiv_sinst.
   Lemma eqT_sinst_upto T : ∀ U, tcontr T → tcontr U → eqT sequiv T U →
     eqT (upto τI) (sinst_ty σ T) (sinst_ty σ U).
   Proof.
-    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1];
-      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1] HT HU H;
+    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1 ac];
+      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1 ac'] HT HU H;
       simpl in *; try done; contr_simpl.
     - destruct H as (-> & -> & -> & -> & ? & ?). split_and!; auto.
     - destruct H as [? ?]. split; auto.
@@ -903,7 +903,7 @@ Section sequiv_sinst.
     - destruct H as (-> & -> & ?). split_and!; auto.
     - destruct H as (-> & -> & -> & ?). split_and!; try done. by apply τI_base.
     - destruct H as (-> & -> & -> & ?). split_and!; auto.
-    - destruct H as (-> & -> & -> & -> & ?). split_and!; try done.
+    - destruct H as (-> & -> & -> & -> & -> & ?). split_and!; try done.
       destruct k'; [by apply IH1|by subst].
   Qed.
 
@@ -969,8 +969,8 @@ Section sequiv_sinst.
   Lemma teq_sinst T U : tcontr T → tcontr U → teq T U → teq (sinst_ty σ T) (sinst_ty σ U).
   Proof.
     revert U.
-    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1];
-      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1] HT HU H;
+    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|lb n C T1 IH1|lb n k C T1 IH1 ac];
+      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|lb' n' C' U1|lb' n' k' C' U1 ac'] HT HU H;
       unfold teq in *; simpl in *; try done; contr_simpl.
     - destruct H as (-> & -> & -> & -> & ? & ?). split_and!; auto.
     - destruct H as [? ?]. split; auto.
@@ -978,7 +978,7 @@ Section sequiv_sinst.
     - destruct H as (-> & -> & ?). split_and!; auto.
     - destruct H as (-> & -> & -> & ?). split_and!; try done. by apply sequiv_sinst.
     - destruct H as (-> & -> & -> & ?). split_and!; auto.
-    - destruct H as (-> & -> & -> & -> & ?). split_and!; try done.
+    - destruct H as (-> & -> & -> & -> & -> & ?). split_and!; try done.
       destruct k'; [by apply IH1|by subst].
   Qed.
 End sequiv_sinst.

@@ -14,7 +14,7 @@ Section mclosure.
   Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
   Proof.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac].
     - by intros [_ ->]%Vm_unit_iff.
     - by intros (e & -> & _)%Vm_lolli_iff.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & _ & H1 & H2)%Vm_prod_iff. simpl.
@@ -31,7 +31,7 @@ Section mclosure.
   Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
   Proof.
     intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|done|].
@@ -72,7 +72,7 @@ Section mclosure.
   Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
   Proof.
     intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|lb m' kk C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|lb m' kk C T1 ac].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.

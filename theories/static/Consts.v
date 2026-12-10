@@ -221,7 +221,7 @@ Fixpoint ty_ren (f : nat → nat) (T : ty) : ty :=
   | TBox ub c U => TBox (pt_ren f <$> ub) c (ty_ren f U)
   | TSess s x a mt => TSess (sty_ren f s) (pt_ren f x) a mt
   | TEx lb n C T1 => TEx (lb_map (pt_ren f) lb) n (bcs_ren f C) (ty_ren f T1)
-  | TAll lb n k C T1 => TAll (lb_map (pt_ren f) lb) n k (bcs_ren f C) (ty_ren f T1)
+  | TAll lb n k C T1 a => TAll (lb_map (pt_ren f) lb) n k (bcs_ren f C) (ty_ren f T1) a
   end
 with sty_ren (f : nat → nat) (s : sty) : sty :=
   match s with
@@ -300,7 +300,7 @@ Lemma hbot_ren f T : hbot (ty_ren f T) = hbot T.
 Proof. induction T; simpl; try done; try congruence; by destruct lb. Qed.
 
 Lemma unlimited_ren f T : unlimited (ty_ren f T) ↔ unlimited T.
-Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
+Proof. destruct T as [| | | | | | |[| |] n k C [] ?]; simpl; tauto. Qed.
 
 Lemma tfree_ren f T : tfree T → tfree (ty_ren f T).
 Proof. induction 1; simpl; constructor; auto. Qed.
@@ -410,7 +410,7 @@ Lemma eqT_ren f (ρ ρ' : sty → sty → Prop) T : ∀ U,
   (∀ s r, ρ s r → ρ' (sty_ren f s) (sty_ren f r)) → eqT ρ T U → eqT ρ' (ty_ren f T) (ty_ren f U).
 Proof.
   induction T; intros [] Hρ; simpl; try done; try naive_solver.
-  intros (-> & -> & -> & -> & H). split_and!; try done. destruct k0; [by apply IHT|by subst].
+  intros (-> & -> & -> & -> & -> & H). split_and!; try done. destruct k0; [by apply IHT|by subst].
 Qed.
 
 Lemma aeq_ren f n : ∀ s r, aeq n s r → aeq n (sty_ren f s) (sty_ren f r).
@@ -519,7 +519,7 @@ Fixpoint ty_consts (T : ty) : gset nat :=
   | TProd T1 U | TSum T1 U => ty_consts T1 ∪ ty_consts U
   | TBox ub _ U => opt_consts ub ∪ ty_consts U
   | TSess s x _ _ => sty_consts s ∪ pt_consts x
-  | TEx lb _ C T1 | TAll lb _ _ C T1 => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
+  | TEx lb _ C T1 | TAll lb _ _ C T1 _ => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
   end
 with sty_consts (s : sty) : gset nat :=
   match s with
@@ -670,7 +670,7 @@ Lemma tage_ren f c T T' : tage c T T' → tage c (ty_ren f T) (ty_ren f T').
 Proof.
   induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_ex|apply age_all];
     auto using tfree_ren, idle_ren.
-  match goal with H : _ = 0 ∨ _ = _ |- _ => destruct H as [Hk0| ->]; auto end.
+  by destruct lb.
 Qed.
 
 Lemma lage_ren f c Δ Δ' : lage c Δ Δ' → lage c (lenv_ren f Δ) (lenv_ren f Δ').
@@ -908,7 +908,7 @@ Proof.
   - apply sub_ex; [| |by rewrite <-hc_open_ren].
     + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
     + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' n C T H0).
-  - apply sub_all; [by rewrite <-hc_open_ren|]. by apply allsub_ok_ren.
+  - apply sub_all; [by rewrite <-hc_open_ren|by apply allsub_ok_ren|done].
 Qed.
 
 (** The constraint of a creation renames with its environment. Its facts

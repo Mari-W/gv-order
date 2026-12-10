@@ -45,7 +45,7 @@ Section bd.
     | TBox ub c U => TBox ub c (ty_bd U)
     | TSess s x a t => TSess (sty_bd s) x a (t.1, u)
     | TEx lb n C T1 => TEx lb n C (ty_bd T1)
-    | TAll lb n k C T1 => TAll lb n k C (ty_bd T1)
+    | TAll lb n k C T1 a => TAll lb n k C (ty_bd T1) a
     end
   with sty_bd (s : sty) : sty :=
     match s with
@@ -65,7 +65,7 @@ Section bd.
   Proof. induction T; simpl; try congruence; by destruct lb. Qed.
 
   Lemma unlimited_bd T : unlimited (ty_bd T) ↔ unlimited T.
-  Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
+  Proof. destruct T as [| | | | | | |[| |] n k C [] ?]; simpl; tauto. Qed.
 
   Lemma tfree_bd T : tfree T → tfree (ty_bd T).
   Proof. induction 1; simpl; by constructor. Qed.
@@ -223,7 +223,7 @@ Section bd.
   Proof.
     induction T; intros [] H; try done.
     all: try (by apply (teq_bd (TBox _ _ _) (TBox _ _ _))).
-    all: try (by apply (teq_bd (TAll _ _ _ _ _) (TAll _ _ _ _ _))).
+    all: try (by apply (teq_bd (TAll _ _ _ _ _ _) (TAll _ _ _ _ _ _))).
     all: simpl in *; destruct_and?; subst; split_and?; auto using teq_bd, sequiv_bd.
   Qed.
 
@@ -364,7 +364,7 @@ Section bd.
     - by apply age_prod.
     - by apply age_sum.
     - by apply age_ex.
-    - apply age_all; [done|]. destruct H0 as [Hk0| ->]; auto.
+    - by apply age_all.
   Qed.
 
   Lemma lage_bd c Δ Δ' : lage c Δ Δ' → lage c (lenv_bd Δ) (lenv_bd Δ').
@@ -395,7 +395,7 @@ Section bd.
     - apply sub_sess; [by apply ssub_bd|done].
     - apply sub_ex; [done| |done]. destruct H0 as [->|H0]; [by left|right].
       by rewrite heads_bd, hbot_bd.
-    - apply sub_all; [done|by apply allsub_ok_bd].
+    - apply sub_all; [done|by apply allsub_ok_bd|done].
   Qed.
 
   Lemma tenv_ofk_bd η Σ : tenv_ofk (iann_bd η) (senv_bd Σ) = tenv_bd (tenv_ofk η Σ).

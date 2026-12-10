@@ -21,8 +21,9 @@
     E-Force forces a box with no binders, E-Inst instantiates a ∀ at
     points and session types, and E-Gen types a value at a ∀ from its
     typings at the fresh points ιs under C and at every instance of αs.
-    E-Gen asks of its lower bound what E-Abs asks of the lower point of
-    a closure.
+    E-Gen asks of its lower bound and its credit what E-Abs asks of the
+    lower point and the credit of a closure: the value captures its
+    context aged by the credit a of (∀ιs αs. C. T)^a.
 
     No program mentions a point. Plain [new] creates at a fresh base ρ
     with a constraint C under (wf-new) and returns the pair under ∃ρ. C
@@ -185,16 +186,17 @@ Inductive typed (W : sworld) (μ : mode) :
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
       typed W μ Θ Γ Δ F e U c
-  | e_inst Θ Γ Δ F e lb m k C T xs ss c :
+  | e_inst Θ Γ Δ F e lb m k C T a xs ss c :
       length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
-      typed W μ Θ Γ Δ F e (TAll lb m k C T) c →
+      typed W μ Θ Γ Δ F e (TAll lb m k C T a) c →
       typed W μ Θ Γ Δ F e (sinst_ty (slist ss) (ty_inst xs T)) c
-  | e_gen Θ Γ Δ F e lb m k C T c :
-      is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) → tcontr T →
+  | e_gen Θ Θh Γ Δ Δh F e lb m k C T a c :
+      is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+      thage a Θ Θh → lage a Δ Δh → tcontr T →
       (∀ ss, length ss = k → sinsts μ ss →
-         typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ) (lenv_pinst (pshift m) Δ)
+         typed W μ (tenv_pinst (pshift m) Θh) (hc_open m C Γ) (lenv_pinst (pshift m) Δh)
            (sf_pinst (pshift m) F) e (sinst_ty (slist ss) T) c) →
-      typed W μ Θ Γ Δ F e (TAll lb m k C T) c.
+      typed W μ Θ Γ Δ F e (TAll lb m k C T a) c.
 
 (** ** The force of the earlier development
 
@@ -207,9 +209,7 @@ Lemma e_force_at W μ Θ Γ Δ F e m k C ub c U xs ss c0 :
   typed W μ Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c)).
 Proof.
   intros Hxs HC Hss Hsi Hub H. eapply e_force; [exact Hub|].
-  change (TBox (pt_inst (plist xs) <$> ub) c (sinst_ty (slist ss) (ty_inst xs U)))
-    with (sinst_ty (slist ss) (ty_inst xs (TBox ub c U))).
-  eapply e_inst; [exact Hxs|exact HC|exact Hss|exact Hsi|exact H].
+  exact (e_inst W μ Θ Γ Δ F e LNone m k C (TBox ub c U) None xs ss c0 Hxs HC Hss Hsi H).
 Qed.
 
 (** ** The deadlock-freedom projection
@@ -549,8 +549,6 @@ Qed.
 Theorem typed_cr_tk W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c → cr_tk Θ.
 Proof.
   induction 1; try apply cr_tk_empty; try done;
-    try match goal with IH : ∀ ss, length ss = ?k → sinsts _ ss → cr_tk (tenv_pinst ?σ _) |- _ =>
-      destruct (sinsts_exist N k) as (ss & Hl & Hs); exact (cr_tk_pinst σ _ (IH ss Hl Hs)) end;
     try (eapply cr_tk_tsplit; [done|done|by eapply cr_tk_thage]);
     try (by eapply cr_tk_thage); try (by eapply cr_tk_pinst).
   intros o' te Hte. apply lookup_singleton_Some in Hte as [<- <-]. simpl. done.

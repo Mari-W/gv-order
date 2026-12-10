@@ -527,8 +527,7 @@ Definition sf_pinst (σ : nat → point) (F : sfuture) : sfuture :=
     An entry that holds no end stays. An end and a closure cover c by
     their credit and lose c. An idle end loses c truncated at 0 and need
     not cover c. A product, a sum and an existential age their parts. A
-    ∀ ages its body, under session variables only when aging leaves the
-    body as it is, so that aging stays a subtype step ([tage_tsub]). *)
+    ∀ covers c by its credit and loses c, as a closure does. *)
 Inductive tage (c : fuel) : ty → ty → Prop :=
   | age_free T : tfree T → tage c T T
   | age_sess S x a mt : fle c a → tage c (TSess S x a mt) (TSess S x (fsub a c) mt)
@@ -538,7 +537,7 @@ Inductive tage (c : fuel) : ty → ty → Prop :=
   | age_prod T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TProd T1 T2) (TProd T1' T2')
   | age_sum T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TSum T1 T2) (TSum T1' T2')
   | age_ex lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T')
-  | age_all lb n k C T T' : tage c T T' → k = 0 ∨ T' = T → tage c (TAll lb n k C T) (TAll lb n k C T').
+  | age_all lb n k C T a : lb ≠ LNone → fle c a → tage c (TAll lb n k C T a) (TAll lb n k C T (fsub a c)).
 
 Inductive lage (c : fuel) : lenv → lenv → Prop :=
   | lage_nil : lage c [] []
@@ -632,9 +631,9 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
       hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
       lb_lower W Γ n C lb lb' T →
       tsub W (hc_open n C Γ) T T' → tsub W Γ (TEx lb n C T) (TEx lb' n C' T')
-  | sub_all Γ lb n k C T T' :
-      tsub W (hc_open n C Γ) T T' → allsub_ok k T T' →
-      tsub W Γ (TAll lb n k C T) (TAll lb n k C T').
+  | sub_all Γ lb n k C T T' a a' :
+      tsub W (hc_open n C Γ) T T' → allsub_ok k T T' → fle a' a →
+      tsub W Γ (TAll lb n k C T a) (TAll lb n k C T' a').
 
 (** ** Instances of session variables
 

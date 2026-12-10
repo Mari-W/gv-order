@@ -25,13 +25,13 @@ End wext.
 (** ** Renaming of term variables *)
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; apply _. Defined.
+Proof. destruct T as [| | | | | | |[| |] n k C [] ?]; simpl; apply _. Defined.
 
 Lemma unlimited_heads T : unlimited T → heads T = ∅.
-Proof. by destruct T as [| | | | | | |[| |] n k C []]. Qed.
+Proof. by destruct T as [| | | | | | |[| |] n k C [] ?]. Qed.
 
 Lemma unlimited_hbot T : unlimited T → hbot T = false.
-Proof. by destruct T as [| | | | | | |[| |] n k C []]. Qed.
+Proof. by destruct T as [| | | | | | |[| |] n k C [] ?]. Qed.
 
 (** [lren r Δ Δ']: the renaming r moves every entry of Δ to an entry of
     Δ' with the same type. A linear entry is the only entry of Δ that r
@@ -202,10 +202,10 @@ Proof.
 Qed.
 
 Lemma tage_unl c T T' : tage c T T' → unlimited T → T' = T.
-Proof. induction 1; intros HU; try done. destruct lb, T; try done. by rewrite IHtage. Qed.
+Proof. induction 1; intros HU; try done; destruct lb; done. Qed.
 
 Lemma tage_unl_r c T T' : tage c T T' → unlimited T' → unlimited T.
-Proof. induction 1; intros HU; try done. destruct lb; try done. destruct T'; try done. by inversion H. Qed.
+Proof. induction 1; intros HU; try done; destruct lb; done. Qed.
 
 Lemma lren_lage c r Δ Δ2 Δr :
   lage c Δ Δ2 → lren r Δ Δr → ∃ Δr', lage c Δr Δr' ∧ lren r Δ2 Δr'.
@@ -379,7 +379,7 @@ Lemma lenv_pinst_lookup σ Δ x :
 Proof. unfold lenv_pinst. by rewrite list_lookup_fmap. Qed.
 
 Lemma unlimited_pinst_iff σ T : unlimited (pinst_ty σ T) ↔ unlimited T.
-Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
+Proof. destruct T as [| | | | | | |[| |] n k C [] ?]; simpl; tauto. Qed.
 
 Lemma lren_pinst σ r Δ Δ' : lren r Δ Δ' → lren r (lenv_pinst σ Δ) (lenv_pinst σ Δ').
 Proof.
@@ -535,8 +535,9 @@ Proof.
       [by apply lren_pinst| |simpl; tauto|done].
     by rewrite lenv_pinst_lookup, H.
   - eapply e_inst; eauto.
-  - eapply e_gen; [by rewrite is_abs_rename|by rewrite (lren_heads _ _ _ Hr), (lren_bot _ _ _ Hr)|done|].
-    intros ss Hk Hss. apply H3; [done|done|]. by apply lren_pinst.
+  - destruct (lren_lage _ _ _ _ _ H2 Hr) as (Δhr & Hc & Hr').
+    eapply e_gen; [by rewrite is_abs_rename|by rewrite (lren_heads _ _ _ Hr), (lren_bot _ _ _ Hr)|done|exact Hc|done|].
+    intros ss Hk Hss. apply H5; [done|done|]. by apply lren_pinst.
 Qed.
 
 Corollary typed_weaken_head W N Θ Γ Δ F e T c :
@@ -645,10 +646,12 @@ Section let_admissible.
   Proof. destruct a; simpl; lia. Qed.
   Lemma tage_0 T : tage (Some 0) T T.
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|lb n C T1 IH|lb n k C T1 IH];
-      try solve [apply age_free; constructor]; try solve [apply age_all; [done|by right]]; try by constructor.
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|lb n C T1 IH|lb n k C T1 IH ac];
+      try solve [apply age_free; constructor]; try by constructor.
     - rewrite <-(fsub_0 a) at 2. apply age_arr, fle_0.
     - rewrite <-(fsub_0 a) at 2. apply age_sess, fle_0.
+    - destruct lb; [apply age_free; constructor| |];
+        rewrite <-(fsub_0 ac) at 2; apply age_all; [done|apply fle_0|done|apply fle_0].
   Qed.
   Lemma lage_0 Δ : lage (Some 0) Δ Δ.
   Proof. induction Δ as [|[σ|] Δ IH]; constructor; auto using tage_0. Qed.

@@ -121,9 +121,9 @@ Section ren.
         |by apply cons_open_ren|exact IHtyped].
     - rewrite ty_ren_sinst_slist, ty_ren_inst. eapply e_inst; [by rewrite length_fmap|by apply hold_at_ren
         |by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
-    - eapply e_gen; [done| |by rewrite tcontr_ren|].
+    - eapply e_gen; [done| |by apply thage_ren|by apply lage_ren|by rewrite tcontr_ren|].
       + rewrite tenv_heads_ren, lenv_heads_ren, lenv_bot_ren, <-set_map_union_L. by apply lbx_below_h_ren.
-      + intros ss Hl Hs. pose proof (H3 (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb.
+      + intros ss Hl Hs. pose proof (H5 (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb.
         rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_pinst_pshift_ren, sf_pinst_pshift_ren, ty_ren_sinst_slist in Hb.
         rewrite <-list_fmap_compose, (list_fmap_fix (sty_ren f ∘ sty_ren (cb_g π))) in Hb
           by (intros; apply sty_ren_inv, cb_fg).

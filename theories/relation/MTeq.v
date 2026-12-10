@@ -12,8 +12,8 @@ From GV Require Export relation.MPClosure compat.Blind.
 Lemma crT_pinst T : ∀ σ U, crT T U → crT (pinst_ty σ T) (pinst_ty σ U).
 Proof.
   induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2
-                 |ub c U IHU|s x a mt|lb m C T1 IHT|lb m k C T1 IHT];
-    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1] H;
+                 |ub c U IHU|s x a mt|lb m C T1 IHT|lb m k C T1 IHT ac];
+    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1 ac'] H;
     simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
   - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
   - by apply (teq_pinst σ (TAll lb m k C T1) (TAll lb' m' k' C' U1)).
@@ -104,8 +104,8 @@ Section some.
     assert (∀ U U', tsize U < tsize T → teq U U' → ∀ j W Ψ F c e, E j W Ψ U F c e ↔ E j W Ψ U' F c e) as IHE.
     { intros U U' H1 H2 j W0 Ψ0 F0 c0 e0. split; apply Em_ty_mono; try apply fle_refl;
         intros m W2 Ψ2 v2 _ _; apply (IH U U' H1 H2). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|lb' m' kk' C' T1'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|lb' m' kk' C' T1' ac'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vm_lolli_iff. unfold MVarr_rel.
       assert (∀ j W Ψ w, V j W Ψ T1 w ↔ V j W Ψ T1' w) as E1.
@@ -179,8 +179,8 @@ Section some.
   Proof.
     induction T as [T IH] using tsize_ind.
     intros U n W Ψ v Hc.
-    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|lb m C T1|lb m k C T1],
-      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1];
+    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|lb m C T1|lb m k C T1 ac],
+      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1 ac'];
       simpl in Hc; try done.
     - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].

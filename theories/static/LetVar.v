@@ -157,7 +157,7 @@ Proof.
   - by apply sub_prod.
   - by apply sub_sum.
   - apply sub_ex; [apply hold_open_self|by left|auto].
-  - destruct H0 as [->| ->]; [by apply sub_all|apply tsub_refl].
+  - apply sub_all; [apply tsub_refl|apply allsub_ok_refl|apply fsub_le].
 Qed.
 
 (** ** The use of x and ∗
@@ -196,7 +196,7 @@ Section cont.
       typed W N ∅ Γ Δb' F (Var 1) T cv ∧ fle cv c.
   Proof.
     remember (LetU (Var 0) (Var 1)) as e0 eqn:He. remember (Some T2 :: Some T1 :: Δc) as Δ0 eqn:HΔ.
-    induction 1; try discriminate; intros Hn.
+    induction 1; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn.
     - injection He as -> ->. subst Δ.
       destruct (inv_var_ctx _ _ _ _ _ _ _ _ _ H1) as (_ & _ & _).
       destruct (inv_var_ctx _ _ _ _ _ _ _ _ _ H4) as (HΘ2 & (T0 & H0b) & _).
@@ -215,7 +215,6 @@ Section cont.
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
       eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hv].
-    - rewrite He in H; destruct H.
   Qed.
 End cont.
 
@@ -233,7 +232,7 @@ Lemma inv_pair_prod W N Θ Γ Δ F e1 e2 U c :
     thage c1 Θ2 Θ2' ∧ lage c1 Δ2 Δ2' ∧
     typed W N Θ2' Γ Δ2' (sf_unionb F (heads T2) (hbot T2)) e2 B c2 ∧ fle c1 c.
 Proof.
-  intros H. remember (Pair e1 e2) as e0 eqn:He. induction H; try discriminate; intros Hn HcΘ HcΔ A B HU.
+  intros H. remember (Pair e1 e2) as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn HcΘ HcΔ A B HU.
   - injection He as -> ->. injection HU as <- <-.
     assert (tcontr (TProd T1' T2)) as Hc.
     { eapply typed_scontr; [|done|done]. eapply e_pair; eauto. }
@@ -243,7 +242,7 @@ Proof.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. apply fle_fadd_l'.
-  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | |]; subst T.
+  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | |]; subst T.
     destruct (IHtyped He Hn HcΘ HcΔ A' B' eq_refl)
       as (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T2 & c1 & c2 & Hs & Hl & Hy1 & Ha & Hla & Hy2 & Hc).
     assert (tcontr (TProd A B)) as Hct.
@@ -256,7 +255,6 @@ Proof.
     + by eapply fle_trans.
   - exfalso. exact (Hn _ _ H I).
   - exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
-  - rewrite He in H; destruct H.
 Qed.
 
 (** ** The unit at an existential, and an opened ∗
@@ -284,7 +282,7 @@ Lemma unit_ex_wit W N Θ Γ Δ F T c : typed W N Θ Γ Δ F EUnit T c → lenv_n
   ∀ lb m C U, T = TEx lb m C U →
   ∃ xs, length xs = m ∧ hold_at W Γ C xs ∧ typed W N Θ Γ Δ F EUnit (ty_inst xs U) c.
 Proof.
-  pose proof (facts_const_all W) as Hfc. intros H. remember EUnit as e0 eqn:He. induction H; try discriminate; intros Hn lb0 m0 C0 U0 HT.
+  pose proof (facts_const_all W) as Hfc. intros H. remember EUnit as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn lb0 m0 C0 U0 HT.
   - (* E-Sub *)
     subst T'. destruct (tsub_ex_inv _ _ _ _ _ _ _ H0) as (lb & C & T0 & -> & Hh & Hs).
     destruct (IHtyped He Hn lb m0 C T0 eq_refl) as (xs & Hl & HC & Hu).
@@ -293,7 +291,6 @@ Proof.
   - (* E-Pack *) injection HT as -> -> -> ->. by exists xs.
   - exfalso. exact (Hn _ _ H I).
   - exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
-  - rewrite He in H; destruct H.
 Qed.
 
 Definition unit_ok W N Γ T2 : Prop :=
@@ -316,7 +313,7 @@ Lemma inv_cont_ex W N n : ∀ Θ Γ T2 T1 Δc F T c, ex_depth T2 < n →
 Proof.
   pose proof (facts_const_all W) as Hfc. induction n as [|n IHn]; intros Θ Γ T2 T1 Δc F T c Hd H; [lia|].
   remember (LetU (Var 0) (Var 1)) as e0 eqn:He in H. remember (Some T2 :: Some T1 :: Δc) as Δ0 eqn:HΔ in H.
-  revert Hd. induction H; try discriminate; intros Hd HT1 Hnc Hu.
+  revert Hd. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hd HT1 Hnc Hu.
   - (* E-LetU *)
     injection He as -> ->. subst Δ.
     destruct (inv_var_ctx _ _ _ _ _ _ _ _ _ H1) as (_ & (T00 & H0a) & _).
@@ -354,7 +351,6 @@ Proof.
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
     eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hv].
-  - rewrite He in H; destruct H.
 Qed.
 
 (** ** The converse, over a Δ with no existential entry *)
@@ -368,7 +364,7 @@ Theorem let_elim W N Θ Γ Δ F e T c :
     (¬ is_ex T1 → ∃ c', typed W N Θ Γ Δ F e T c' ∧ fle c' c).
 Proof.
   intros HcΘ' HcΔ' Hn' H. remember (ELet e (Var 0)) as e0 eqn:He.
-  revert HcΘ' HcΔ' Hn'. induction H; try discriminate; intros HcΘ HcΔ Hn.
+  revert HcΘ' HcΔ' Hn'. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros HcΘ HcΔ Hn.
   - (* E-LetP *)
     unfold ELet in He. injection He as -> ->. cbn [rename] in H4.
     destruct (inv_cont _ _ _ _ _ _ _ _ _ _ H4) as (HΘ2' & Hu2).
@@ -415,5 +411,4 @@ Proof.
     + eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
       eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact He'].
-  - rewrite He in H; destruct H.
 Qed.

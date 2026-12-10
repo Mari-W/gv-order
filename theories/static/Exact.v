@@ -186,8 +186,9 @@ Proof.
   - (* e_gen *)
     match goal with H : ∀ ss, length ss = ?k → _ → _ |- _ =>
       destruct (H (repeat SEnd k) (repeat_length _ _) (sinsts_end _ _)) as [Hf Hv] end.
-    split; [unfold tenv_pinst in Hf; by rewrite dom_fmap_L in Hf|].
-    eapply vfacts_lsame; [apply lsame_pinst|exact Hv].
+    assert (dom Θh = dom Θ) as HdΘ by exact (thage_dom _ _ _ H1).
+    split; [unfold tenv_pinst in Hf; rewrite dom_fmap_L in Hf; congruence|].
+    eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|exact Hv].
 Qed.
 
 (** ** The ends of a grounded instance *)
