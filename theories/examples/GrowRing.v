@@ -1,7 +1,7 @@
 (** * The growing ring (old GrowRing.v, Padovani 2014 Ex. III.7, proposal Appendix B.1)
 
       Sch  = µα. ?(∃κ. α@κ).Close
-      ring : □(∀ι₁ ι₂. Cr. ∗ ⊸ (Sch@ι₁ ⊗ S̄ch@ι₂ ⊸^{ι₁+1} ∗))
+      ring : □(∀ι₁ ι₂. Cr. Sch@ι₁ ⊗ S̄ch@ι₂ ⊸^{ι₁+1} ∗)
       ring = !(f = λp. let (x, y) = p in
                  let (y, ⟨a, a′⟩) = new_0 y in
                  let () = spawn (λw. let () = w in close (send ⟨a, y⟩)) in

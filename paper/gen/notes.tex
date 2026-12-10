@@ -10,7 +10,7 @@ Body of a box & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}, f \vdash
 $\bar\iota$ fresh & $\displaystyle \bar\iota \cap \mathsf{pvars}({\cGamma}, {\lenv}, F, {\color{cTy}U}) = \varnothing$ \\
 One instance & $\displaystyle {\color{cTm}e} : {\color{cTy}U}$ \\
 Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
-The self & $\displaystyle f : \tyBox(\tyforall  \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})$ \\
+The self & $\displaystyle f : \tyBox^{h}\lfadd{[\varepsilon]}(\tyforall  \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U})$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
@@ -223,7 +223,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
-$\kw{force}$ & $\displaystyle \kw{force} : \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast\tymultimap ^{h} {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
+$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
@@ -401,7 +401,7 @@ Arrow cost $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\inf
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Upper point $h$ & $\displaystyle h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Bound $u$ & $\displaystyle u \in \mathbb{N} \cup \{\infty\}$ \\
-Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \ast \tymultimap ^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U}) \in \mathsf{Ty}$ \\
+Box type & $\displaystyle \tyBox^{h}\lfadd{[\varepsilon]}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \in \mathsf{Ty}$ \\
 Box constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\

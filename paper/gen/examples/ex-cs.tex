@@ -10,7 +10,7 @@ cli  = !(f = λp. \lstkw{let} ⟨a, b⟩ = p \lstkw{in} \lstkw{let} a = \lstkw{s
                 \lstkw{let} ⟨u, b⟩ = \lstkw{recv} b \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) ⟨a, b⟩)
 srv  = !(g = λp. \lstkw{let} ⟨a, b⟩ = p \lstkw{in} \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} \lstkw{let} ∗ = u \lstkw{in}
                 \lstkw{let} b = \lstkw{send} ⟨∗, b⟩ \lstkw{in} (\lstkw{force} g) ⟨a, b⟩)
-\lstcmt{-- both boxes : □∀ι₁ ι₂ ι₃. C. ∗ ⊸ (S_ι₁ ⊗ S′_ι₂ ⊸^ι₃ ∗)}
+\lstcmt{-- both boxes : □(∀ι₁ ι₂ ι₃. C. S_ι₁ ⊗ S′_ι₂ ⊸^ι₃ ∗)}
 \lstcmt{-- C = \textbraceleft{}ι₁+k ≺ (ι₂+k)‾, ι₂+k ≺ (ι₁+k+1)‾, ι₁+k ≺ ι₃, ι₂+k ≺ ι₃ | k\textbraceright{}}
 \end{maplisting}
 \end{minipage}

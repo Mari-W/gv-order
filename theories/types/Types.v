@@ -1,7 +1,7 @@
 (** * Types with points, credits and costs (stage S2, proposal §2.5, §2.17)
 
     T, U ::= ∗ | (T ⊸^u_l[c] U)^a | T ⊗ U | T ⊕ U | (S@x)^a_m
-           | □(∀ιs αs. C. ∗ ⊸^u[c] U) | ∃_lb ιs. C. T
+           | □^u[c](∀ιs αs. C. U) | ∃_lb ιs. C. T
     S    ::= Skip | S;S | ?(∃ιs. T) | !(∃ιs. T) | ⊕(S, S) | &(S, S)
            | Close | µα.S | α | α‾
 

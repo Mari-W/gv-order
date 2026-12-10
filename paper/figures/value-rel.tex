@@ -39,7 +39,7 @@
       {\forall R' \sqsupseteq R,\ \bar x,\ \bar s,\ \ixs < \ix,\ F. \\\\
        R' \vdash \cPhi[\bar x] \land R' \vdash h[\bar x] \prec F
        \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{R'}{\ixs}{\varnothing}{\tyB[\bar s][\bar x]\eff{\varepsilon}}{F}}
-      {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB)}}
+      {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox^{h}\lf{[\varepsilon]}(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyB)}}
     \label{rule:V-Box}
     \and
     \infer*[lab=V-Ex]

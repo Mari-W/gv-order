@@ -14,7 +14,7 @@
     \label{rule:E-New}
     \and
     \infer*[lab=E-Box]
-      {\ty = \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\,\tyB) \\ \unl\,\lenv \\\\
+      {\ty = \tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyB) \\ \unl\,\lenv \\\\
        \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv, \tmB{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{\ty}\eff{0}}
     \label{rule:E-Box}

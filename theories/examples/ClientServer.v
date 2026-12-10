@@ -13,7 +13,7 @@
     b at the field ρ·0 (κ = 0), and the ceiling of both loops is ρ·1.
     Both boxes have the one type
 
-      □∀ι κ ζ. C. ∗ ⊸ (S1@ι ⊗ S2@κ ⊸^ζ ∗)
+      □(∀ι κ ζ. C. S1@ι ⊗ S2@κ ⊸^ζ ∗)
       C = {ι+k ≺ (κ+k)‾, κ+k ≺ (ι+k+1)‾, ι+k ≺ ζ, κ+k ≺ ζ | k}
 
     the client at S1 = µα.!∗.α, S2 = µα.?∗.α, the server at the duals.

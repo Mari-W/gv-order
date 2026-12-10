@@ -8,7 +8,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-           \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB) \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[2pt]
+           \mid \tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyB) \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[2pt]
     \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\xi}{\ty} \mid \sSend{\bar\xi}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
            \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{} \mid \dual{\tvar{}} \\[2pt]
     \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\}

@@ -185,8 +185,8 @@ MATHSF = re.compile(r'\\mathsf\s*\{')
 TM_LETTER = re.compile(r"(?<![\\A-Za-z_^])(?<!_\{)(?<!\^\{)([evw])(?![A-Za-z])")
 TY_LETTER = re.compile(r"(?<![\\A-Za-z_^])(?<!_\{)(?<!\^\{)([TUS])(?![A-Za-z])(?!\^\{N)")
 SUBS = [
-    (re.compile(r'\\Box\s*\(\s*\\forall'), r'\\tyBox(\\tyforall '),
-    (re.compile(r'\\Box\s*\('), r'\\tyBox('),
+    (re.compile(r'\\Box((?:\s*\^\{[^{}]*\})?(?:\s*\\lfadd\{[^{}]*\})?)\s*\(\s*\\forall'), r'\\tyBox\1(\\tyforall '),
+    (re.compile(r'\\Box((?:\s*\^\{[^{}]*\})?(?:\s*\\lfadd\{[^{}]*\})?)\s*\('), r'\\tyBox\1('),
     (re.compile(r'\\exists\s*\^'), r'\\tyexists^'),
     (re.compile(r'\\exists\s*_'), r'\\tyexists_'),
     (re.compile(r'\\otimes(?![A-Za-z])'), r'\\tyotimes '),

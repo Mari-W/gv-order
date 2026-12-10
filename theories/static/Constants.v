@@ -143,7 +143,7 @@ Proof.
   eapply d_spawn; var_df HΔ.
 Qed.
 
-(** force : □(∀ιs αs. C. ∗ ⊸^u U) ⊸^{u[xs]} U[ss][xs] under Γ ⊢ C[xs]. *)
+(** force : □^u(∀ιs αs. C. U) ⊸^{u[xs]} U[ss][xs] under Γ ⊢ C[xs]. *)
 Lemma k_force_df W Γ Δ F m k C ub c0 U xs ss c a :
   lenv_unl Δ → length xs = m → hold_at W Γ C xs → length ss = k → sinsts None ss → tcontr U →
   dftyped W ∅ Γ Δ F (Lam (EForce (Var 0)))

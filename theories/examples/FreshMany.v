@@ -1,6 +1,6 @@
 (** * A channel that acts several times between two points (old FreshMany.v)
 
-      many : □(∀ι κ. C. ∗ ⊸ Close@ι ⊗ Close@κ ⊸^κ ∗)
+      many : □(∀ι κ. C. Close@ι ⊗ Close@κ ⊸^κ ∗)
       many = !(f = λp. let (c, e) = p in
                        let (c, ⟨d, d′⟩) = new_0 c in
                        let () = spawn (λu. let () = u in

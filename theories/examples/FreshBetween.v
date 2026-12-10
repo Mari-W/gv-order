@@ -1,6 +1,6 @@
 (** * A channel created between two box arguments (old FreshBetween.v)
 
-      between : □(∀ι κ. C. ∗ ⊸ Close@ι ⊗ Close@κ ⊸^κ ∗)
+      between : □(∀ι κ. C. Close@ι ⊗ Close@κ ⊸^κ ∗)
       between = !(f = λp. let (c, e) = p in
                           let (c, ⟨d, d′⟩) = new_0 c in
                           let () = spawn (λu. let () = u in close d′) in
