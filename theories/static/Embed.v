@@ -42,9 +42,10 @@ Section bd.
     | TLolli ub lb c T1 U a => TLolli ub lb c (ty_bd T1) (ty_bd U) a
     | TProd T1 U => TProd (ty_bd T1) (ty_bd U)
     | TSum T1 U => TSum (ty_bd T1) (ty_bd U)
-    | TBox n k C ub c U => TBox n k C ub c (ty_bd U)
+    | TBox ub c U => TBox ub c (ty_bd U)
     | TSess s x a t => TSess (sty_bd s) x a (t.1, u)
     | TEx lb n C T1 => TEx lb n C (ty_bd T1)
+    | TAll lb n k C T1 => TAll lb n k C (ty_bd T1)
     end
   with sty_bd (s : sty) : sty :=
     match s with
@@ -64,7 +65,7 @@ Section bd.
   Proof. induction T; simpl; try congruence; by destruct lb. Qed.
 
   Lemma unlimited_bd T : unlimited (ty_bd T) ↔ unlimited T.
-  Proof. by destruct T. Qed.
+  Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
 
   Lemma tfree_bd T : tfree T → tfree (ty_bd T).
   Proof. induction 1; simpl; by constructor. Qed.
@@ -221,7 +222,8 @@ Section bd.
   Lemma crT_bd T : ∀ U, crT T U → crT (ty_bd T) (ty_bd U).
   Proof.
     induction T; intros [] H; try done.
-    all: try (by apply (teq_bd (TBox _ _ _ _ _ _) (TBox _ _ _ _ _ _))).
+    all: try (by apply (teq_bd (TBox _ _ _) (TBox _ _ _))).
+    all: try (by apply (teq_bd (TAll _ _ _ _ _) (TAll _ _ _ _ _))).
     all: simpl in *; destruct_and?; subst; split_and?; auto using teq_bd, sequiv_bd.
   Qed.
 
@@ -362,6 +364,7 @@ Section bd.
     - by apply age_prod.
     - by apply age_sum.
     - by apply age_ex.
+    - apply age_all; [done|]. destruct H0 as [?|->]; auto.
   Qed.
 
   Lemma lage_bd c Δ Δ' : lage c Δ Δ' → lage c (lenv_bd Δ) (lenv_bd Δ').
@@ -375,6 +378,12 @@ Section bd.
     destruct Hc as [Hc|Hc]; [by left|right; by apply idle_bd].
   Qed.
 
+  Lemma allsub_ok_bd k T T' : allsub_ok k T T' → allsub_ok k (ty_bd T) (ty_bd T').
+  Proof.
+    apply (allsub_ok_map ty_bd id id);
+      [intros; by apply teq_bd|intros; by rewrite tcontr_bd|intros; reflexivity].
+  Qed.
+
   Lemma tsub_bd W Γ T T' : tsub W Γ T T' → tsub W Γ (ty_bd T) (ty_bd T').
   Proof.
     induction 1; cbn [ty_bd].
@@ -382,11 +391,11 @@ Section bd.
     - by apply sub_arr.
     - by apply sub_prod.
     - by apply sub_sum.
-    - apply sub_box; [done|]. destruct k; [by apply teq_bd|].
-      destruct H0 as [->|(? & ? & ?)]; [by left|right]. rewrite !tcontr_bd. split_and!; [by apply teq_bd|done|done].
+    - apply sub_box; [done|by apply teq_bd].
     - apply sub_sess; [by apply ssub_bd|done].
     - apply sub_ex; [done| |done]. destruct H0 as [->|H0]; [by left|right].
       by rewrite heads_bd, hbot_bd.
+    - apply sub_all; [done|by apply allsub_ok_bd].
   Qed.
 
   Lemma tenv_ofk_bd η Σ : tenv_ofk (iann_bd η) (senv_bd Σ) = tenv_bd (tenv_ofk η Σ).
@@ -530,13 +539,13 @@ Inductive ntyped (N : nat) (W : sworld) :
       lenv_unl Δ → tcontr U →
       (∀ ss, length ss = k → sinsts (Some tt) ss →
          ntyped N W ∅ (hc_open m C Γ)
-           (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
+           (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
            (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) c) →
-      ntyped N W ∅ Γ Δ F (EBox e) (TBox m k C ub c U) (Some 0)
+      ntyped N W ∅ Γ Δ F (EBox e) (tbox m k C ub c U) (Some 0)
   | n_force Θ Γ Δ F e m k C ub c U xs ss c0 :
       length xs = m → hold_at W Γ C xs → length ss = k → sinsts (Some tt) ss →
       ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
-      ntyped N W Θ Γ Δ F e (TBox m k C ub c U) c0 →
+      ntyped N W Θ Γ Δ F e (tbox m k C ub c U) c0 →
       ntyped N W Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
   | n_send Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 :
       unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
@@ -701,7 +710,7 @@ Proof.
     apply e_box; [by apply lenv_unl_bd|by rewrite tcontr_bd|].
     intros ss' Hk Hss'.
     remember ((tfv U - k) `max` lfv Δ) as M eqn:HM.
-    assert (lenv_contr (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))) as Hctx
+    assert (lenv_contr (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as Hctx
       by (apply lenv_contr_pinst, lenv_contr_some; done).
     pose proof (IH (svars M k) (length_svars M k) (sinsts_svars _ M k) tenv_contr_empty Hctx) as Hb0.
     rewrite tenv_bd_empty, ty_bd_sinst in Hb0.
@@ -711,8 +720,8 @@ Proof.
     pose proof (typed_sinst _ _ _ _ _ _ _ _ _ Hb0 (sfresh_inst M ss') (sinst_ok_fresh _ M ss' Hss')
                   tenv_contr_empty (lenv_contr_bd _ _ Hctx)) as Hb1.
     rewrite tenv_sinst_empty in Hb1.
-    assert (lenv_sinst (sfresh_inst M ss') (lenv_bd (Some N) (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))) =
-            lenv_bd (Some N) (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))) as E1.
+    assert (lenv_sinst (sfresh_inst M ss') (lenv_bd (Some N) (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) =
+            lenv_bd (Some N) (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as E1.
     { etransitivity; [|apply lenv_sinst_ids]. apply lenv_sinst_fv. intros a Ha.
       rewrite lfv_bd, lfv_pinst in Ha. simpl in Ha. unfold sfresh_inst. rewrite decide_True; [done|lia]. }
     assert (sinst_ty (sfresh_inst M ss') (sinst_ty (slist (svars M k)) (ty_bd (Some N) U)) =
@@ -726,7 +735,7 @@ Proof.
     rewrite E1, E2, lenv_bd_pinst in Hb1. exact Hb1.
   - (* E-Force *)
     rewrite ty_bd_sinst_map, <-ty_inst_bd.
-    eapply e_force; [done|done|by rewrite length_fmap|by apply sinsts_bd|done|exact (IH HΘ HΔc)].
+    eapply e_force_at; [done|done|by rewrite length_fmap|by apply sinsts_bd|done|exact (IH HΘ HΔc)].
   - (* E-Send *)
     cbn [ty_bd].
     eapply e_send with (T := ty_bd (Some N) T) (S := sty_bd (Some N) S) (mS := (mS.1, Some N));

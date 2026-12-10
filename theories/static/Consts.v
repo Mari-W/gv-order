@@ -218,9 +218,10 @@ Fixpoint ty_ren (f : nat → nat) (T : ty) : ty :=
   | TLolli ub lb c T1 U a => TLolli (ub_map (pt_ren f) ub) (lb_map (pt_ren f) lb) c (ty_ren f T1) (ty_ren f U) a
   | TProd T1 U => TProd (ty_ren f T1) (ty_ren f U)
   | TSum T1 U => TSum (ty_ren f T1) (ty_ren f U)
-  | TBox n k C ub c U => TBox n k (bcs_ren f C) (pt_ren f <$> ub) c (ty_ren f U)
+  | TBox ub c U => TBox (pt_ren f <$> ub) c (ty_ren f U)
   | TSess s x a mt => TSess (sty_ren f s) (pt_ren f x) a mt
   | TEx lb n C T1 => TEx (lb_map (pt_ren f) lb) n (bcs_ren f C) (ty_ren f T1)
+  | TAll lb n k C T1 => TAll (lb_map (pt_ren f) lb) n k (bcs_ren f C) (ty_ren f T1)
   end
 with sty_ren (f : nat → nat) (s : sty) : sty :=
   match s with
@@ -238,9 +239,10 @@ Lemma ren_inv_mut f g : (∀ a, f (g a) = a) →
 Proof.
   intros H. apply ty_sty_mut_ind; intros; simpl; try congruence.
   - rewrite ub_map_comp, lb_map_comp, ub_map_id, lb_map_id by (intros; by apply pt_ren_inv). congruence.
-  - rewrite bcs_ren_inv, <-option_fmap_compose by done. f_equal; [|done].
+  - rewrite <-option_fmap_compose. f_equal; [|done].
     destruct ub; simpl; [by rewrite pt_ren_inv|done].
   - by rewrite pt_ren_inv, H0.
+  - rewrite lb_map_comp, lb_map_id, bcs_ren_inv by first [done|intros; by apply pt_ren_inv]. congruence.
   - rewrite lb_map_comp, lb_map_id, bcs_ren_inv by first [done|intros; by apply pt_ren_inv]. congruence.
 Qed.
 
@@ -257,10 +259,13 @@ Proof.
       (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren). done.
   - by rewrite IHT1, IHT2.
   - by rewrite IHT1, IHT2.
-  - rewrite IHT, bcs_inst_ren, <-!option_fmap_compose.
-    rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
-    f_equal. apply option_fmap_ext. intros x. simpl. rewrite pt_inst_ren. apply pt_inst_ext. intros; apply pup_ren.
+  - rewrite IHT, <-!option_fmap_compose.
+    f_equal. apply option_fmap_ext. intros x. simpl. apply pt_inst_ren.
   - by rewrite pt_inst_ren.
+  - rewrite IHT, bcs_inst_ren, !lb_map_comp.
+    rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
+    rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
+    done.
   - rewrite IHT, bcs_inst_ren, !lb_map_comp.
     rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
     rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
@@ -288,13 +293,14 @@ Proof.
   - apply lb_heads_ren.
   - rewrite set_map_singleton_L. done.
   - apply lb_heads_ren.
+  - apply lb_heads_ren.
 Qed.
 
 Lemma hbot_ren f T : hbot (ty_ren f T) = hbot T.
 Proof. induction T; simpl; try done; try congruence; by destruct lb. Qed.
 
 Lemma unlimited_ren f T : unlimited (ty_ren f T) ↔ unlimited T.
-Proof. by destruct T. Qed.
+Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
 
 Lemma tfree_ren f T : tfree T → tfree (ty_ren f T).
 Proof. induction 1; simpl; constructor; auto. Qed.
@@ -404,7 +410,7 @@ Lemma eqT_ren f (ρ ρ' : sty → sty → Prop) T : ∀ U,
   (∀ s r, ρ s r → ρ' (sty_ren f s) (sty_ren f r)) → eqT ρ T U → eqT ρ' (ty_ren f T) (ty_ren f U).
 Proof.
   induction T; intros [] Hρ; simpl; try done; try naive_solver.
-  intros (-> & -> & -> & -> & -> & H). split_and!; try done. destruct k0; [by apply IHT|by subst].
+  intros (-> & -> & -> & -> & H). split_and!; try done. destruct k0; [by apply IHT|by subst].
 Qed.
 
 Lemma aeq_ren f n : ∀ s r, aeq n s r → aeq n (sty_ren f s) (sty_ren f r).
@@ -459,10 +465,12 @@ Proof.
   - destruct H1 as (Hu & Hl & H1 & H2). split_and!; [|intros x Hx|auto|auto].
     + intros x Hx. destruct ub; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hu.
     + destruct lb; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hl.
-  - destruct H0 as (He & Hu & H1). split_and!; [|intros x Hx|auto].
-    + apply Forall_fmap; eapply Forall_impl; [|exact He]; intros x Hx. by apply pt_pscoped_ren.
-    + destruct ub; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hu.
+  - destruct H0 as (Hu & H1). split; [intros x Hx|auto].
+    destruct ub; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hu.
   - destruct H0. split; [auto|]. by apply pt_pscoped_ren.
+  - destruct H0 as (Hl & He & H1). split_and!; [|auto|auto].
+    + intros x Hx. destruct lb; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hl.
+    + apply Forall_fmap; eapply Forall_impl; [|exact He]; intros x Hx. by apply pt_pscoped_ren.
   - destruct H0 as (Hl & He & H1). split_and!; [|auto|auto].
     + intros x Hx. destruct lb; simpl in Hx; try done. injection Hx as <-. apply pt_pscoped_ren. by apply Hl.
     + apply Forall_fmap; eapply Forall_impl; [|exact He]; intros x Hx. by apply pt_pscoped_ren.
@@ -509,9 +517,9 @@ Fixpoint ty_consts (T : ty) : gset nat :=
   | TUnit => ∅
   | TLolli ub lb _ T1 U _ => ub_consts ub ∪ lb_consts lb ∪ ty_consts T1 ∪ ty_consts U
   | TProd T1 U | TSum T1 U => ty_consts T1 ∪ ty_consts U
-  | TBox _ _ C ub _ U => env_consts (bc_env C) ∪ opt_consts ub ∪ ty_consts U
+  | TBox ub _ U => opt_consts ub ∪ ty_consts U
   | TSess s x _ _ => sty_consts s ∪ pt_consts x
-  | TEx lb _ C T1 => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
+  | TEx lb _ C T1 | TAll lb _ _ C T1 => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
   end
 with sty_consts (s : sty) : gset nat :=
   match s with
@@ -536,9 +544,11 @@ Proof.
     + destruct ub; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H1; set_solver.
     + destruct lb; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H1; set_solver.
   - rewrite H by set_solver. f_equal.
-    + destruct C as [env P]. unfold bcs_ren. simpl in *. f_equal. apply env_ren_fix. intros; apply H0; set_solver.
-    + destruct ub; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H0; set_solver.
+    destruct ub; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H0; set_solver.
   - rewrite H by set_solver. f_equal. apply pt_ren_fix. intros; apply H0; set_solver.
+  - rewrite H by set_solver. f_equal.
+    + destruct lb; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H0; set_solver.
+    + destruct C as [env P]. unfold bcs_ren. simpl in *. f_equal. apply env_ren_fix. intros; apply H0; set_solver.
   - rewrite H by set_solver. f_equal.
     + destruct lb; simpl; try done. f_equal. apply pt_ren_fix. intros; apply H0; set_solver.
     + destruct C as [env P]. unfold bcs_ren. simpl in *. f_equal. apply env_ren_fix. intros; apply H0; set_solver.
@@ -658,8 +668,9 @@ Proof. induction 1; simpl; constructor; auto. by apply unlimited_ren. Qed.
 
 Lemma tage_ren f c T T' : tage c T T' → tage c (ty_ren f T) (ty_ren f T').
 Proof.
-  induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_ex];
+  induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_ex|apply age_all];
     auto using tfree_ren, idle_ren.
+  match goal with H : _ = 0 ∨ _ = _ |- _ => destruct H as [?|->]; auto end.
 Qed.
 
 Lemma lage_ren f c Δ Δ' : lage c Δ Δ' → lage c (lenv_ren f Δ) (lenv_ren f Δ').
@@ -878,6 +889,12 @@ Proof.
   rewrite !outer_pt_ren by done. by apply slt_ren, H.
 Qed.
 
+Lemma allsub_ok_ren f k T T' : allsub_ok k T T' → allsub_ok k (ty_ren f T) (ty_ren f T').
+Proof.
+  apply (allsub_ok_map (ty_ren f) (fmap (pt_ren f)) id);
+    [intros; by apply teq_ren|intros; by rewrite tcontr_ren|intros; reflexivity].
+Qed.
+
 Lemma tsub_ren π W Γ T T' :
   tsub W Γ T T' → tsub (sw_ren π W) (hctx_ren (cb_f π) Γ) (ty_ren (cb_f π) T) (ty_ren (cb_f π) T').
 Proof.
@@ -886,12 +903,12 @@ Proof.
   - by apply sub_arr.
   - by apply sub_prod.
   - by apply sub_sum.
-  - apply sub_box; [done|]. destruct k; [by apply teq_ren|].
-    destruct H0 as [->|(He & H1 & H2)]; [by left|right]. rewrite !tcontr_ren. split_and!; [by apply teq_ren|done|done].
+  - apply sub_box; [done|by apply teq_ren].
   - apply sub_sess; [by apply ssub_ren|done].
   - apply sub_ex; [| |by rewrite <-hc_open_ren].
     + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
     + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' n C T H0).
+  - apply sub_all; [by rewrite <-hc_open_ren|]. by apply allsub_ok_ren.
 Qed.
 
 (** The constraint of a creation renames with its environment. Its facts

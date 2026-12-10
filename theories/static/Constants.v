@@ -143,16 +143,26 @@ Proof.
   eapply d_spawn; var_df HΔ.
 Qed.
 
-(** force : □^u(∀ιs αs. C. U) ⊸^{u[xs]} U[ss][xs] under Γ ⊢ C[xs]. *)
+(** force : (∀ιs αs. C. □^u U) ⊸^{u[xs]} U[ss][xs] under Γ ⊢ C[xs], the
+    instance and the force of the box. *)
 Lemma k_force_df W Γ Δ F m k C ub c0 U xs ss c a :
   lenv_unl Δ → length xs = m → hold_at W Γ C xs → length ss = k → sinsts None ss → tcontr U →
   dftyped W ∅ Γ Δ F (Lam (EForce (Var 0)))
-    (TLolli (ubound_of (pt_inst (plist xs) <$> ub)) LNone c (TBox m k C ub c0 U) (sinst_ty (slist ss) (ty_inst xs U)) a).
+    (TLolli (ubound_of (pt_inst (plist xs) <$> ub)) LNone c (tbox m k C ub c0 U) (sinst_ty (slist ss) (ty_inst xs U)) a).
 Proof.
   intros HΔ Hxs HC Hk Hss HA. apply eta_df; [done|exact HA|].
   rewrite abs_fut_of.
-  eapply d_force; [done| |done|done|apply ub_fvar|var_df HΔ].
+  eapply d_force_at; [done| |done|done|apply ub_fvar|var_df HΔ].
   intros y z Hg. by apply HC.
+Qed.
+
+(** force : □^u U ⊸^u U, the box with no binders. *)
+Lemma k_force_box_df W Γ Δ F ub c0 U c a :
+  lenv_unl Δ → tcontr U →
+  dftyped W ∅ Γ Δ F (Lam (EForce (Var 0))) (TLolli (ubound_of ub) LNone c (TBox ub c0 U) U a).
+Proof.
+  intros HΔ HA. apply eta_df; [done|exact HA|].
+  rewrite abs_fut_of. eapply d_force; [apply ub_fvar|var_df HΔ].
 Qed.
 
 (** ** The merged judgment
@@ -237,11 +247,20 @@ Qed.
 Lemma k_force W N Γ Δ F m k C ub c0 U xs ss a :
   lenv_unl Δ → length xs = m → hold_at W Γ C xs → length ss = k → sinsts N ss → tcontr U →
   typed W N ∅ Γ Δ F (Lam (EForce (Var 0)))
-    (TLolli (ubound_of (pt_inst (plist xs) <$> ub)) LNone (fadd (Some 0) (fadd (Some 1) c0)) (TBox m k C ub c0 U) (sinst_ty (slist ss) (ty_inst xs U)) a)
+    (TLolli (ubound_of (pt_inst (plist xs) <$> ub)) LNone (fadd (Some 0) (fadd (Some 1) c0)) (tbox m k C ub c0 U) (sinst_ty (slist ss) (ty_inst xs U)) a)
     (Some 0).
 Proof.
   intros HΔ Hxs HC Hk Hss HA. apply eta; [done|exact HA|].
   rewrite abs_fut_of.
-  eapply e_force; [done| |done|done|apply ub_fvar|var HΔ].
+  eapply e_force_at; [done| |done|done|apply ub_fvar|var HΔ].
   intros y z Hg. by apply HC.
+Qed.
+
+Lemma k_force_box W N Γ Δ F ub c0 U a :
+  lenv_unl Δ → tcontr U →
+  typed W N ∅ Γ Δ F (Lam (EForce (Var 0)))
+    (TLolli (ubound_of ub) LNone (fadd (Some 0) (fadd (Some 1) c0)) (TBox ub c0 U) U a) (Some 0).
+Proof.
+  intros HΔ HA. apply eta; [done|exact HA|].
+  rewrite abs_fut_of. eapply e_force; [apply ub_fvar|var HΔ].
 Qed.

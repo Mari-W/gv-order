@@ -1,7 +1,7 @@
 (** * Types with points, credits and costs (stage S2, proposal §2.5, §2.17)
 
     T, U ::= ∗ | (T ⊸^u_l[c] U)^a | T ⊗ U | T ⊕ U | (S@x)^a_m
-           | □^u[c](∀ιs αs. C. U) | ∃_lb ιs. C. T
+           | □^u[c] U | ∃_lb ιs. C. T | ∀_lb ιs αs. C. T
     S    ::= Skip | S;S | ?(∃ιs. T) | !(∃ιs. T) | ⊕(S, S) | &(S, S)
            | Close | µα.S | α | α‾
 
@@ -37,9 +37,10 @@ Inductive ty :=
   | TLolli (ub : ubound) (lb : lbound) (c : fuel) (T U : ty) (a : fuel)
   | TProd (T U : ty)
   | TSum (T U : ty)
-  | TBox (n k : nat) (C : bcs) (ub : option point) (c : fuel) (U : ty)
+  | TBox (ub : option point) (c : fuel) (U : ty)
   | TSess (S : sty) (x : point) (a : fuel) (m : tix)
   | TEx (lb : lbound) (n : nat) (C : bcs) (T : ty)
+  | TAll (lb : lbound) (n k : nat) (C : bcs) (T : ty)
 with sty :=
   | SRcv (m : nat) (T : ty)   (* ?(∃ι₀…ιₘ₋₁. T) *)
   | SSnd (m : nat) (T : ty)   (* !(∃ι₀…ιₘ₋₁. T) *)
@@ -69,11 +70,12 @@ Fixpoint pinst_ty (σ : nat → point) (T : ty) : ty :=
       TLolli (ub_map (pt_inst σ) ub) (lb_map (pt_inst σ) lb) c (pinst_ty σ T1) (pinst_ty σ U) a
   | TProd T1 U => TProd (pinst_ty σ T1) (pinst_ty σ U)
   | TSum T1 U => TSum (pinst_ty σ T1) (pinst_ty σ U)
-  | TBox n k C ub c U =>
-      TBox n k (bcs_inst σ C) (pt_inst (pup n σ) <$> ub) c (pinst_ty (pup n σ) U)
+  | TBox ub c U => TBox (pt_inst σ <$> ub) c (pinst_ty σ U)
   | TSess s x a mt => TSess s (pt_inst σ x) a mt
   | TEx lb n C T1 =>
       TEx (lb_map (pt_inst σ) lb) n (bcs_inst σ C) (pinst_ty (pup n σ) T1)
+  | TAll lb n k C T1 =>
+      TAll (lb_map (pt_inst σ) lb) n k (bcs_inst σ C) (pinst_ty (pup n σ) T1)
   end.
 
 (** Point instantiation leaves session types alone. A payload ∃ιs.T is
@@ -101,11 +103,11 @@ Proof.
       by (intros; by apply pt_inst_ext). done.
   - by rewrite (IHT1 σ τ), (IHT2 σ τ).
   - by rewrite (IHT1 σ τ), (IHT2 σ τ).
-  - rewrite (IHT (pup n σ) (pup n τ)) by (intros; by apply pup_ext).
-    rewrite (bcs_inst_ext σ τ) by done.
-    rewrite !(option_fmap_ext (pt_inst (pup n σ)) (pt_inst (pup n τ)))
-      by (intros; apply pt_inst_ext; intros; by apply pup_ext). done.
+  - rewrite (IHT σ τ) by done.
+    rewrite !(option_fmap_ext (pt_inst σ) (pt_inst τ)) by (intros; by apply pt_inst_ext). done.
   - by rewrite (pt_inst_ext σ τ).
+  - rewrite (IHT (pup n σ) (pup n τ)) by (intros; by apply pup_ext).
+    rewrite (bcs_inst_ext σ τ), (lb_map_ext _ (pt_inst τ)) by first [done|intros; by apply pt_inst_ext]. done.
   - rewrite (IHT (pup n σ) (pup n τ)) by (intros; by apply pup_ext).
     rewrite (bcs_inst_ext σ τ), (lb_map_ext _ (pt_inst τ)) by first [done|intros; by apply pt_inst_ext]. done.
 Qed.
@@ -118,11 +120,14 @@ Proof.
       by (intros; apply pt_inst_comp). done.
   - by rewrite IHT1, IHT2.
   - by rewrite IHT1, IHT2.
-  - rewrite IHT, bcs_inst_comp, <-option_fmap_compose.
-    rewrite (pinst_ty_ext T _ (pup n (pt_inst τ ∘ σ))) by (intros; apply pup_comp).
-    rewrite (option_fmap_ext (pt_inst (pup n τ) ∘ pt_inst (pup n σ)) (pt_inst (pup n (pt_inst τ ∘ σ))))
-      by (intros; simpl; rewrite pt_inst_comp; apply pt_inst_ext; intros; apply pup_comp). done.
+  - rewrite IHT, <-option_fmap_compose.
+    rewrite (option_fmap_ext (pt_inst τ ∘ pt_inst σ) (pt_inst (pt_inst τ ∘ σ)))
+      by (intros; apply pt_inst_comp). done.
   - by rewrite pt_inst_comp.
+  - rewrite IHT, bcs_inst_comp, lb_map_comp.
+    rewrite (pinst_ty_ext T _ (pup n (pt_inst τ ∘ σ))) by (intros; apply pup_comp).
+    rewrite (lb_map_ext (pt_inst τ ∘ pt_inst σ) (pt_inst (pt_inst τ ∘ σ))) by (intros; apply pt_inst_comp).
+    done.
   - rewrite IHT, bcs_inst_comp, lb_map_comp.
     rewrite (pinst_ty_ext T _ (pup n (pt_inst τ ∘ σ))) by (intros; apply pup_comp).
     rewrite (lb_map_ext (pt_inst τ ∘ pt_inst σ) (pt_inst (pt_inst τ ∘ σ))) by (intros; apply pt_inst_comp).
@@ -134,9 +139,10 @@ Proof.
   - rewrite IHT1, IHT2, ub_map_id, lb_map_id by apply pt_inst_pvar. done.
   - by rewrite IHT1, IHT2.
   - by rewrite IHT1, IHT2.
-  - rewrite (pinst_ty_ext T _ pvar), IHT by apply pup_pvar. rewrite bcs_inst_pvar.
-    destruct ub; simpl; [|done]. rewrite (pt_inst_ext _ pvar), pt_inst_pvar by apply pup_pvar. done.
+  - rewrite IHT. destruct ub; simpl; [|done]. by rewrite pt_inst_pvar.
   - by rewrite pt_inst_pvar.
+  - rewrite (pinst_ty_ext T _ pvar), IHT by apply pup_pvar. rewrite bcs_inst_pvar.
+    by rewrite lb_map_id by apply pt_inst_pvar.
   - rewrite (pinst_ty_ext T _ pvar), IHT by apply pup_pvar. rewrite bcs_inst_pvar.
     by rewrite lb_map_id by apply pt_inst_pvar.
 Qed.
@@ -155,10 +161,9 @@ Fixpoint pscoped (k : nat) (T : ty) : Prop :=
       (∀ x, ub = UPt x → pt_pscoped k x) ∧ (∀ x, lb = LPt x → pt_pscoped k x) ∧
       pscoped k T1 ∧ pscoped k U
   | TProd T1 U | TSum T1 U => pscoped k T1 ∧ pscoped k U
-  | TBox n _ C ub _ U =>
-      Forall (pt_pscoped k) (bc_env C) ∧ (∀ x, ub = Some x → pt_pscoped (n + k) x) ∧ pscoped (n + k) U
+  | TBox ub _ U => (∀ x, ub = Some x → pt_pscoped k x) ∧ pscoped k U
   | TSess s x _ _ => sscoped s ∧ pt_pscoped k x
-  | TEx lb n C T1 =>
+  | TEx lb n C T1 | TAll lb n _ C T1 =>
       (∀ x, lb = LPt x → pt_pscoped k x) ∧ Forall (pt_pscoped k) (bc_env C) ∧ pscoped (n + k) T1
   end
 with sscoped (s : sty) : Prop :=
@@ -186,17 +191,17 @@ Definition lb_heads (lb : lbound) : gset point :=
 
 Fixpoint heads (T : ty) : gset point :=
   match T with
-  | TUnit | TBox _ _ _ _ _ _ => ∅
+  | TUnit | TBox _ _ _ => ∅
   | TLolli _ lb _ _ _ _ => lb_heads lb
   | TProd T1 U | TSum T1 U => heads T1 ∪ heads U
   | TSess _ x _ _ => {[x‾]}
-  | TEx lb _ _ _ => lb_heads lb
+  | TEx lb _ _ _ | TAll lb _ _ _ _ => lb_heads lb
   end.
 
 Fixpoint hbot (T : ty) : bool :=
   match T with
   | TProd T1 U | TSum T1 U => hbot T1 || hbot U
-  | TEx LBot _ _ _ | TLolli _ LBot _ _ _ _ => true
+  | TEx LBot _ _ _ | TLolli _ LBot _ _ _ _ | TAll LBot _ _ _ _ => true
   | _ => false
   end.
 
@@ -212,6 +217,7 @@ Proof.
   - destruct lb; simpl; set_solver.
   - rewrite set_map_singleton_L. by rewrite pt_inst_dual.
   - destruct lb; simpl; set_solver.
+  - destruct lb; simpl; set_solver.
 Qed.
 
 (** ** Session substitution, duality, unfolding (ported) *)
@@ -222,9 +228,10 @@ Fixpoint sren_ty (r : nat → nat) (T : ty) : ty :=
   | TLolli ub lb c T1 U a => TLolli ub lb c (sren_ty r T1) (sren_ty r U) a
   | TProd T1 U => TProd (sren_ty r T1) (sren_ty r U)
   | TSum T1 U => TSum (sren_ty r T1) (sren_ty r U)
-  | TBox n k C ub c U => TBox n k C ub c (sren_ty (Nat.iter k upren r) U)
+  | TBox ub c U => TBox ub c (sren_ty r U)
   | TSess s x a mt => TSess (sren r s) x a mt
   | TEx lb n C T1 => TEx lb n C (sren_ty r T1)
+  | TAll lb n k C T1 => TAll lb n k C (sren_ty (Nat.iter k upren r) T1)
   end
 with sren (r : nat → nat) (s : sty) : sty :=
   match s with
@@ -247,9 +254,10 @@ Fixpoint sflip_ty (k : nat) (T : ty) : ty :=
   | TLolli ub lb c T1 U a => TLolli ub lb c (sflip_ty k T1) (sflip_ty k U) a
   | TProd T1 U => TProd (sflip_ty k T1) (sflip_ty k U)
   | TSum T1 U => TSum (sflip_ty k T1) (sflip_ty k U)
-  | TBox n kk C ub c U => TBox n kk C ub c (sflip_ty (kk + k) U)
+  | TBox ub c U => TBox ub c (sflip_ty k U)
   | TSess s x a mt => TSess (sflip k s) x a mt
   | TEx lb n C T1 => TEx lb n C (sflip_ty k T1)
+  | TAll lb n kk C T1 => TAll lb n kk C (sflip_ty (kk + k) T1)
   end
 with sflip (k : nat) (s : sty) : sty :=
   match s with
@@ -288,9 +296,10 @@ Fixpoint sinst_ty (σ : nat → sty) (T : ty) : ty :=
   | TLolli ub lb c T1 U a => TLolli ub lb c (sinst_ty σ T1) (sinst_ty σ U) a
   | TProd T1 U => TProd (sinst_ty σ T1) (sinst_ty σ U)
   | TSum T1 U => TSum (sinst_ty σ T1) (sinst_ty σ U)
-  | TBox n k C ub c U => TBox n k C ub c (sinst_ty (Nat.iter k sty_up σ) U)
+  | TBox ub c U => TBox ub c (sinst_ty σ U)
   | TSess s x a mt => TSess (sinst σ s) x a mt
   | TEx lb n C T1 => TEx lb n C (sinst_ty σ T1)
+  | TAll lb n k C T1 => TAll lb n k C (sinst_ty (Nat.iter k sty_up σ) T1)
   end
 with sinst (σ : nat → sty) (s : sty) : sty :=
   match s with
@@ -430,11 +439,12 @@ Fixpoint eqT (ρ : sty → sty → Prop) (T U : ty) : Prop :=
       eqT ρ T1 U1 ∧ eqT ρ T2 U2
   | TProd T1 T2, TProd U1 U2 | TSum T1 T2, TSum U1 U2 =>
       eqT ρ T1 U1 ∧ eqT ρ T2 U2
-  | TBox n k C ub c T1, TBox n' k' C' ub' c' U1 =>
-      n = n' ∧ k = k' ∧ C = C' ∧ ub = ub' ∧ c = c' ∧
-      match k with 0 => eqT ρ T1 U1 | S _ => T1 = U1 end
+  | TBox ub c T1, TBox ub' c' U1 => ub = ub' ∧ c = c' ∧ eqT ρ T1 U1
   | TSess s x a mt, TSess r y a' mt' => x = y ∧ a = a' ∧ mt = mt' ∧ ρ s r
   | TEx lb n C T1, TEx lb' n' C' U1 => lb = lb' ∧ n = n' ∧ C = C' ∧ eqT ρ T1 U1
+  | TAll lb n k C T1, TAll lb' n' k' C' U1 =>
+      lb = lb' ∧ n = n' ∧ k = k' ∧ C = C' ∧
+      match k with 0 => eqT ρ T1 U1 | S _ => T1 = U1 end
   | _, _ => False
   end.
 
@@ -556,7 +566,7 @@ Fixpoint crT (T U : ty) : Prop :=
   | TLolli ub lb c T1 T2 a, TLolli ub' lb' c' U1 U2 a' =>
       ub = ub' ∧ lb = lb' ∧ c = c' ∧ fle a' a ∧ teq T1 U1 ∧ teq T2 U2
   | TProd T1 T2, TProd U1 U2 | TSum T1 T2, TSum U1 U2 => crT T1 U1 ∧ crT T2 U2
-  | TBox _ _ _ _ _ _, TBox _ _ _ _ _ _ => teq T U
+  | TBox _ _ _, TBox _ _ _ | TAll _ _ _ _ _, TAll _ _ _ _ _ => teq T U
   | TSess s x a mt, TSess r y a' mt' => x = y ∧ fle a' a ∧ mt = mt' ∧ sequiv s r
   | TEx lb n C T1, TEx lb' n' C' U1 => lb = lb' ∧ n = n' ∧ C = C' ∧ crT T1 U1
   | _, _ => False
@@ -637,23 +647,31 @@ Proof.
 Qed.
 (** ** Kinds of types *)
 
-(** The types whose variables admit contraction and weakening. *)
+(** The types whose variables admit contraction and weakening: a box,
+    and a box under a ∀ that holds no end. *)
 Definition unlimited (T : ty) : Prop :=
-  match T with TBox _ _ _ _ _ _ => True | _ => False end.
+  match T with
+  | TBox _ _ _ => True
+  | TAll LNone _ _ _ (TBox _ _ _) => True
+  | _ => False
+  end.
 
 (** Finite evidence that a type holds no end. It carries no credit, so
     aging and capture leave it alone. *)
 Inductive tfree : ty → Prop :=
   | tfree_unit : tfree TUnit
-  | tfree_box n k C ub c U : tfree (TBox n k C ub c U)
+  | tfree_box ub c U : tfree (TBox ub c U)
+  | tfree_all n k C T : tfree T → tfree (TAll LNone n k C T)
   | tfree_prod T U : tfree T → tfree U → tfree (TProd T U)
   | tfree_sum T U : tfree T → tfree U → tfree (TSum T U).
 
 Lemma unlimited_tfree T : unlimited T → tfree T.
-Proof. destruct T; try done. intros _. constructor. Qed.
+Proof.
+  destruct T as [| | | |ub c U| | |[| |] n k C []]; try done; intros _; repeat constructor.
+Qed.
 
 Lemma unlimited_pinst σ U : unlimited U → unlimited (pinst_ty σ U).
-Proof. by destruct U. Qed.
+Proof. by destruct U as [| | | | | | |[| |] n k C []]. Qed.
 
 (** ** The annotations of the instance N = ∞
 
@@ -666,9 +684,10 @@ Fixpoint ty_df (T : ty) : ty :=
   | TLolli ub lb _ T1 U _ => TLolli ub lb None (ty_df T1) (ty_df U) None
   | TProd T1 U => TProd (ty_df T1) (ty_df U)
   | TSum T1 U => TSum (ty_df T1) (ty_df U)
-  | TBox n k C ub _ U => TBox n k C ub None (ty_df U)
+  | TBox ub _ U => TBox ub None (ty_df U)
   | TSess s x _ _ => TSess (sty_df s) x None tinf
   | TEx lb n C T1 => TEx lb n C (ty_df T1)
+  | TAll lb n k C T1 => TAll lb n k C (ty_df T1)
   end
 with sty_df (s : sty) : sty :=
   match s with
@@ -688,3 +707,7 @@ Lemma ty_df_idem T : ty_df (ty_df T) = ty_df T.
 Proof. apply df_mut_idem. Qed.
 Lemma sty_df_idem s : sty_df (sty_df s) = sty_df s.
 Proof. apply df_mut_idem. Qed.
+
+(** The box of the earlier development, □^u[c](∀ιs αs. C. U), is ∀ over
+    a box that holds no end (2026-12-10, split-forall). *)
+Notation tbox n k C ub c U := (TAll LNone n k C (TBox ub c U)) (only parsing).

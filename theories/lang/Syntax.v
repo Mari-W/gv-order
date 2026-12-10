@@ -215,6 +215,19 @@ Fixpoint subst (σ : nat → expr) (e : expr) : expr :=
   | Op k e => Op k (subst σ e)
   end.
 
+(** The abstractions, a λ and a box: the values E-Gen generalizes. They
+    stay abstractions under renaming and substitution. *)
+Definition is_abs (e : expr) : bool := match e with Lam _ | EBox _ => true | _ => false end.
+
+Lemma is_abs_val e : is_abs e → is_val e.
+Proof. by destruct e. Qed.
+
+Lemma is_abs_rename r e : is_abs (rename r e) = is_abs e.
+Proof. by destruct e. Qed.
+
+Lemma is_abs_subst σ e : is_abs (subst σ e) = is_abs e.
+Proof. by destruct e. Qed.
+
 (** β-substitutions: [subst1 v e] is e[v/a] for a Lam-bound a, and
     [subst2 u v e] instantiates the two binders of LetP, e[u/a][v/b]. *)
 Definition subst1 (v : expr) (e : expr) : expr := subst (v .: Var) e.
@@ -471,6 +484,9 @@ Proof. induction e; simpl; f_equal; auto. Qed.
 
 Lemma emap_id e : emap id e = e.
 Proof. induction e; simpl; f_equal; auto. Qed.
+
+Lemma is_abs_emap g e : is_abs (emap g e) = is_abs e.
+Proof. by destruct e. Qed.
 
 Lemma is_val_emap g e : is_val (emap g e) = is_val e.
 Proof. induction e; simpl; try done; by rewrite ?IHe1, ?IHe2, ?IHe. Qed.

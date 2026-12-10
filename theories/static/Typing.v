@@ -16,6 +16,14 @@
     lock freedom. Deadlock-freedom typing is
     the mode None ([conservative] in static/Conservativity.v).
 
+    ∀ is its own type former (2026-12-10, split-forall). E-Box types a
+    box at ∀ιs αs. C. □^u[c] U, its self reference at the same type,
+    E-Force forces a box with no binders, E-Inst instantiates a ∀ at
+    points and session types, and E-Gen types a value at a ∀ from its
+    typings at the fresh points ιs under C and at every instance of αs.
+    E-Gen asks of its lower bound what E-Abs asks of the lower point of
+    a closure.
+
     No program mentions a point. Plain [new] creates at a fresh base ρ
     with a constraint C under (wf-new) and returns the pair under ∃ρ. C
     (E-New), or at a field x·κ of any point x (E-New-Field). A field
@@ -114,14 +122,13 @@ Inductive typed (W : sworld) (μ : mode) :
       lenv_unl Δ → tcontr U →
       (∀ ss, length ss = k → sinsts μ ss →
          typed W μ ∅ (hc_open m C Γ)
-           (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
+           (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
            (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) c) →
-      typed W μ ∅ Γ Δ F (EBox e) (TBox m k C ub c U) (Some 0)
-  | e_force Θ Γ Δ F e m k C ub c U xs ss c0 :
-      length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
-      ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
-      typed W μ Θ Γ Δ F e (TBox m k C ub c U) c0 →
-      typed W μ Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
+      typed W μ ∅ Γ Δ F (EBox e) (tbox m k C ub c U) (Some 0)
+  | e_force Θ Γ Δ F e ub c U c0 :
+      ub_below_s W Γ ub F →
+      typed W μ Θ Γ Δ F e (TBox ub c U) c0 →
+      typed W μ Θ Γ Δ F (EForce e) U (fadd c0 (fadd (Some 1) c))
   | e_send Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 :
       unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
       ub_below_s W Γ (Some x) F →
@@ -177,7 +184,33 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
-      typed W μ Θ Γ Δ F e U c.
+      typed W μ Θ Γ Δ F e U c
+  | e_inst Θ Γ Δ F e lb m k C T xs ss c :
+      length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
+      typed W μ Θ Γ Δ F e (TAll lb m k C T) c →
+      typed W μ Θ Γ Δ F e (sinst_ty (slist ss) (ty_inst xs T)) c
+  | e_gen Θ Γ Δ F e lb m k C T c :
+      is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) → tcontr T →
+      (∀ ss, length ss = k → sinsts μ ss →
+         typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ) (lenv_pinst (pshift m) Δ)
+           (sf_pinst (pshift m) F) e (sinst_ty (slist ss) T) c) →
+      typed W μ Θ Γ Δ F e (TAll lb m k C T) c.
+
+(** ** The force of the earlier development
+
+    force e at an instance xs, ss of a box under ∀ is E-Inst followed by
+    E-Force, with the upper point of the box at the instance. *)
+Lemma e_force_at W μ Θ Γ Δ F e m k C ub c U xs ss c0 :
+  length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
+  ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
+  typed W μ Θ Γ Δ F e (tbox m k C ub c U) c0 →
+  typed W μ Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c)).
+Proof.
+  intros Hxs HC Hss Hsi Hub H. eapply e_force; [exact Hub|].
+  change (TBox (pt_inst (plist xs) <$> ub) c (sinst_ty (slist ss) (ty_inst xs U)))
+    with (sinst_ty (slist ss) (ty_inst xs (TBox ub c U))).
+  eapply e_inst; [exact Hxs|exact HC|exact Hss|exact Hsi|exact H].
+Qed.
 
 (** ** The deadlock-freedom projection
 
@@ -516,6 +549,8 @@ Qed.
 Theorem typed_cr_tk W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c → cr_tk Θ.
 Proof.
   induction 1; try apply cr_tk_empty; try done;
+    try match goal with IH : ∀ ss, length ss = ?k → sinsts _ ss → cr_tk (tenv_pinst ?σ _) |- _ =>
+      destruct (sinsts_exist N k) as (ss & Hl & Hs); exact (cr_tk_pinst σ _ (IH ss Hl Hs)) end;
     try (eapply cr_tk_tsplit; [done|done|by eapply cr_tk_thage]);
     try (by eapply cr_tk_thage); try (by eapply cr_tk_pinst).
   intros o' te Hte. apply lookup_singleton_Some in Hte as [<- <-]. simpl. done.

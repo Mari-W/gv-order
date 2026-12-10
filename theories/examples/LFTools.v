@@ -177,7 +177,7 @@ Ltac lage_tac :=
     across it would age by ∞. *)
 
 Definition lbox (m : nat) (C : bcs) (ub : option point) (T U : ty) : ty :=
-  TBox m 0 C None (Some 0) (TLolli (ubound_of ub) LNone None T U None).
+  tbox m 0 C None (Some 0) (TLolli (ubound_of ub) LNone None T U None).
 
 Lemma lbox_typed W N Γ n F m C ub T U e c :
   tcontr T → tcontr U →
@@ -206,7 +206,7 @@ Lemma lbox_force W N Γ Δ F e m C ub T U xs c0 :
 Proof.
   intros Hm HC He. rewrite <-ub_map_of.
   rewrite <-(sinst_nil (TLolli _ _ _ _ _ _)).
-  eapply (e_force W N ∅ Γ Δ F e m 0 C None (Some 0)
+  eapply (e_force_at W N ∅ Γ Δ F e m 0 C None (Some 0)
             (TLolli (ubound_of ub) LNone None T U None) xs []);
     first [done | split; [split; apply Forall_nil|intros _; apply Forall_nil] | left; done].
 Qed.

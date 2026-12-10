@@ -149,7 +149,7 @@ Proof.
     eapply d_app; [apply tsplit_empty|apply lsplit_nil|apply ubu_below_empty| |apply d_unit'; spare_tac].
     assert (sinst_ty (slist []) (ty_inst [] (TLolli UNone LNone None TUnit Tres None)) =
             TLolli UNone LNone None TUnit Tres None) as <- by (rewrite sinst_nil; reflexivity).
-    eapply d_force with (ub := None) (c := None) (C := C0) (m := 0);
+    eapply d_force_at with (ub := None) (c := None) (C := C0) (m := 0);
       [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
     - intros x y (g0 & (f & Hf & _) & _). done.
     - by apply (mk0_typed _ 0). }
@@ -162,7 +162,7 @@ Proof.
                 (TLolli UNone LNone None (TSess Sr (pvar 0) None tinf) mk1_res None)) =
               TLolli UNone LNone None (TSess Sr (pvar 0)‾ None tinf) (TProd (TSess Sr (pvar 0)‾ None tinf) (TSess Sr ((pvar 0)·0)‾ None tinf)) None) as <-
         by (rewrite sinst_nil; reflexivity).
-      eapply d_force with (ub := None) (c := None) (C := mk1_C);
+      eapply d_force_at with (ub := None) (c := None) (C := mk1_C);
         [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
       + apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
         * apply fx_law; [by left|simpl; lia].

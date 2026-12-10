@@ -62,7 +62,7 @@ Qed.
 (** ** The programs *)
 
 Definition wk_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None.
-Definition wk_box : ty := TBox 1 0 fj_H None None wk_arr.
+Definition wk_box : ty := tbox 1 0 fj_H None None wk_arr.
 
 Definition wk_body : expr :=
   LetP ENew (LetP ENew
@@ -169,7 +169,7 @@ Proof.
   assert (sinst_ty (slist []) (ty_inst [ρ‾] wk_arr) =
     TLolli UTop LNone None (TSess SEnd ρ‾ None tinf) TUnit None) as <-.
   { rewrite sinst_nil. reflexivity. }
-  eapply d_force with (C := fj_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fj_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply wk_typed].
   apply hold_at_nil. intros f Hf _.
   destruct Hf as [->|[->| ->]]; simpl; apply law_fact; unfold fj_L.
@@ -381,7 +381,7 @@ Proof. intros x y Hf _. unfold in_tree0. by destruct (fjH_root _ _ _ Hf) as [_ -
 (** ** The programs *)
 
 Definition wkr_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None.
-Definition wkr_box : ty := TBox 1 0 fjr_H None None wkr_arr.
+Definition wkr_box : ty := tbox 1 0 fjr_H None None wkr_arr.
 
 Definition wkr_body : expr :=
   LetP ENew (LetP ENew
@@ -412,7 +412,7 @@ Lemma wkr_force_var W Γ Δ F i x :
   dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess SEnd x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-wkr_arr_inst, <-(sinst_nil (ty_inst [x] wkr_arr)).
-  eapply d_force with (C := fjr_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fjr_H) (ub := None) (c := None);
     [done|exact HC|done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
   by eapply d_var'.
 Qed.
@@ -506,7 +506,7 @@ Lemma wkr_force W n F :
   dftyped W ∅ Γr (nones n) F (EForce wkr) (TLolli UTop LNone None (TSess SEnd ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-wkr_arr_inst, <-(sinst_nil (ty_inst [ρ‾] wkr_arr)).
-  eapply d_force with (C := fjr_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fjr_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply wkr_typed].
   apply hold_at_nil. intros f Hf _.
   pose proof (fjH_inst (plist [ρ‾]) ρ f Hf) as H.
@@ -658,7 +658,7 @@ Definition Sy : sty := SSeq (SSnd 0 TUnit) SEnd.
 Definition Sa : sty := SSeq (SRcv 0 TUnit) SEnd.
 
 Definition fct_arr : ty := TLolli UTop LNone None (TSess Sy ρ None tinf) TUnit None.
-Definition fct_box : ty := TBox 1 0 fa_H None None fct_arr.
+Definition fct_box : ty := tbox 1 0 fa_H None None fct_arr.
 
 Definition fct_body : expr :=
   LetP ENew
@@ -688,7 +688,7 @@ Lemma fct_force_var W Γ Δ F i x :
   dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-fct_arr_inst, <-(sinst_nil (ty_inst [x] fct_arr)).
-  eapply d_force with (C := fa_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fa_H) (ub := None) (c := None);
     [done|exact HC|done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
   by eapply d_var'.
 Qed.
@@ -779,7 +779,7 @@ Lemma fct_force W n F :
   dftyped W ∅ Γfa (nones n) F (EForce fct) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-fct_arr_inst, <-(sinst_nil (ty_inst [ρ‾] fct_arr)).
-  eapply d_force with (C := fa_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fa_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply fct_typed].
   apply hold_at_nil. intros f Hf _.
   pose proof (faH_inst (plist [ρ‾]) ρ f Hf) as H.
@@ -939,7 +939,7 @@ Proof. intros x y Hf _. unfold in_tree0. by destruct (fbH_root _ _ _ Hf) as [_ -
 
 
 Definition fib_arr : ty := TLolli UTop LNone None (TSess Sy ρ None tinf) TUnit None.
-Definition fib_box : ty := TBox 1 0 fb_H None None fib_arr.
+Definition fib_box : ty := tbox 1 0 fb_H None None fib_arr.
 
 Definition fib_body : expr :=
   LetP ENew (LetP ENew
@@ -973,7 +973,7 @@ Lemma fib_force_var W Γ Δ F i x :
   dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess Sy x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-fib_arr_inst, <-(sinst_nil (ty_inst [x] fib_arr)).
-  eapply d_force with (C := fb_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fb_H) (ub := None) (c := None);
     [done|exact HC|done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
   by eapply d_var'.
 Qed.
@@ -1081,7 +1081,7 @@ Lemma fib_force W n F :
   dftyped W ∅ Γfb (nones n) F (EForce fib) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).
 Proof.
   rewrite <-fib_arr_inst, <-(sinst_nil (ty_inst [ρ‾] fib_arr)).
-  eapply d_force with (C := fb_H) (ub := None) (c := None);
+  eapply d_force_at with (C := fb_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply fib_typed].
   apply hold_at_nil. intros f Hf _.
   pose proof (fbH_inst (plist [ρ‾]) ρ f Hf) as H.

@@ -61,7 +61,7 @@ Proof. apply sw_empty_ok. Qed.
 Definition cs_arr (S1 S2 : sty) : ty :=
   TLolli (UPt (pvar 2)) LNone None (TProd (TSess S1 (pvar 0) None tinf) (TSess S2 (pvar 1) None tinf)) TUnit None.
 
-Definition cs_box (S1 S2 : sty) : ty := TBox 3 0 cs_C None None (cs_arr S1 S2).
+Definition cs_box (S1 S2 : sty) : ty := tbox 3 0 cs_C None None (cs_arr S1 S2).
 
 Definition cli : expr :=
   EBox (Lam (LetP (Var 0) (ELet (ESend (Pair EUnit (Var 1)))
@@ -94,7 +94,7 @@ Proof.
 Qed.
 
 Lemma cs_box_shift S1 S2 Δ :
-  lenv_pinst (pshift 3) (Some (TBox 3 0 cs_C None None (cs_arr S1 S2)) :: Δ) =
+  lenv_pinst (pshift 3) (Some (tbox 3 0 cs_C None None (cs_arr S1 S2)) :: Δ) =
   Some (cs_box S1 S2) :: lenv_pinst (pshift 3) Δ.
 Proof. reflexivity. Qed.
 
@@ -148,7 +148,7 @@ Section body.
     intros H. assert (sinst_ty (slist []) (ty_inst (sh 1 (pvar 0) :: sh 1 (pvar 1) :: pvar 2 :: []) (cs_arr S1 S2)) =
       TLolli (UPt (pvar 2)) LNone None (TProd (TSess S1 (sh 1 (pvar 0)) None tinf) (TSess S2 (sh 1 (pvar 1)) None tinf)) TUnit None) as <-.
     { rewrite sinst_nil. reflexivity. }
-    eapply d_force with (ub := None) (c := None); [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|exact H].
+    eapply d_force_at with (ub := None) (c := None); [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|exact H].
     apply hold_at_nil. intros f (k & Hf) _.
     destruct Hf as [->|[->|[->| ->]]]; simpl.
     - fct (S k).
@@ -257,7 +257,7 @@ Proof.
             (cs_arr S1 S2)) =
     TLolli (UPt ((pvar 0)·1)) LNone None (TProd (TSess S1 (pt_polar b (pvar 0)) None tinf) (TSess S2 (pt_polar b ((pvar 0)·0)) None tinf)) TUnit None) as <-.
   { rewrite sinst_nil. destruct b; reflexivity. }
-  eapply d_force with (ub := None) (c := None);
+  eapply d_force_at with (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|exact H].
   apply hold_at_nil. intros f (k & Hf) _.
   destruct Hf as [->|[->|[->| ->]]]; simpl; apply law_fact; exists k, b; destruct b;

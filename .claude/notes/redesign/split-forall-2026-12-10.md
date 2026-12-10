@@ -63,3 +63,22 @@ V at the abbreviation unfolds to the old V-Box (`Vm_tbox_iff`), so the proofs of
 - relation/. Relation.v (V at ∀ and at the box), MSem.v, MRules.v, MTeq.v, MRedex.v, MFund.v, and compat/LiveRules.v, Redex.v, LiveDF.v.
 - algorithmic/. An annotation node for E-Inst, a checking rule for E-Gen, force without instance.
 - examples/. Mechanical adaptation, same programs. New examples/PolyClosure.v.
+
+## Blocker found while porting the relation (open, needs the author)
+
+V at ∀ as a pure intersection is not a set of values. When Φ has no instance in any extension of W (worlds are strict orders, so a Φ that orders outer points against W has none), the intersection is indexed by the empty set and V⟦∀ῑ ᾱ. Φ. T⟧(W, Ψ, v) holds of every v, values or not. The development needs V ⊆ values everywhere: `Vm_val` (relation/MClosure.v) and the `vn_ok` interface of compat/Connect.v, and through them every frame lemma of compat/Bind.v, which plugs a value of V into an evaluation context. The old V-Box had no such gap, because its canonical form v = !e stood outside its binders.
+
+Three ways out, none taken yet.
+
+1. V⟦∀⟧ = values ∩ the intersection. One clause "v is a value" next to the intersection, the domain restriction that every other clause states as a canonical form (v = λe, v = !e). Smallest change. It is a clause on the shape of v, so the standing rule asks for the author's agreement.
+2. The canonical form of the body, hoisted out of the intersection: v = λe when the body is an arrow, v = !e when it is a box, and ∀ allowed only over arrows and boxes (E-Gen already generalizes only λ and boxes). The old V-Box is exactly this case. Same kind of clause as option 1, fewer types.
+3. No clause. A static premise that Φ has an instance, a semantic clause "Φ has an instance in some extension of W", and a world-extension lemma for m fresh bases under Φ (the generalization of `new_sem_of`). E-Box would need the premise too, and the recursive examples create the points of the first round after the box, so their typings would have to change. Largest change.
+
+Recommendation: option 1.
+
+## Other decisions taken so far
+
+- E-Gen generalizes abstractions only (`is_abs`: λ and box). A ∀ over a product, a sum, a unit or a channel adds nothing a program can use, and the restriction keeps the inversions of pairs, units and channels as they were (static/Inversion.v, static/LetVar.v).
+- Aging under session binders leaves the body unchanged (`age_all` asks k = 0 ∨ T′ = T), so that aging stays a subtype step (`tage_tsub`). At N = ∞ aging changes nothing, so DF typing loses nothing.
+- Sub-All compares bodies under Γ, Φ and, under session binders, asks them equal, ≈ and contractive, or two boxes whose results are so (`allsub_ok`). This reproduces the old Sub-Box.
+- Skeleton: instantiation is a skeleton subtype step (`skl_inst`), so the inversions of non-abstractions keep their statements; E-Gen is a skeleton rule `sk_gen`, and `sk_abs_inv` reads a λ at any instance of its type that is no ∀. The right views of `skle` now ask that the left type is no ∀, and the rejection proofs of examples/Rejects.v must supply that (not yet done).

@@ -79,11 +79,11 @@ Qed.
 
 (** [div_box] types in the lock-free judgment, at each bound: a box of
     cost ∞ whose body forces it. *)
-Theorem div_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F div_box (TBox 0 0 Cnil None None TUnit) (Some 0).
+Theorem div_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F div_box (tbox 0 0 Cnil None None TUnit) (Some 0).
 Proof.
   unfold div_box. eapply e_box; [intros o Ho; inversion Ho|done|].
   intros ss Hk _. destruct ss; [|done]. cbn.
-  eapply (e_force _ _ _ _ _ _ _ 0 0 Cnil None None TUnit [] [] (Some 0));
+  eapply (e_force_at _ _ _ _ _ _ _ 0 0 Cnil None None TUnit [] [] (Some 0));
     [done|apply Cnil_hold|done|done|done|].
   eapply e_var'; [reflexivity|]. spare_tac.
 Qed.
@@ -92,13 +92,13 @@ Qed.
     cost ∞ whose body applies the forced self in the hole of a let. *)
 Definition Tid : ty := TLolli UNone LBot (Some 0) TUnit TUnit (Some 0).
 
-Theorem cx_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F cx_box (TBox 0 0 Cnil None None Tid) (Some 0).
+Theorem cx_box_typed W Γ F : typed W (Some tt) ∅ Γ [] F cx_box (tbox 0 0 Cnil None None Tid) (Some 0).
 Proof.
   unfold cx_box. eapply e_box; [intros o Ho; inversion Ho|done|].
   intros ss Hk _. destruct ss; [|done]. cbn.
   eapply (e_letu_ _ _ _ _ _ _ _ _ _ _ _ None (Some 0)); [lsplit_tac (App (EForce (Var 0)) EUnit) (Lam (Var 0))| | | ].
   { eapply (e_app_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ None (Some 0)); [lsplit_tac (EForce (Var 0)) EUnit|shelve| | | |shelve].
-    { eapply (e_force _ _ _ _ _ _ _ 0 0 Cnil None None Tid [] [] (Some 0));
+    { eapply (e_force_at _ _ _ _ _ _ _ 0 0 Cnil None None Tid [] [] (Some 0));
         [done|apply Cnil_hold|done|done|done|].
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.

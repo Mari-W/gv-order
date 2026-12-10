@@ -190,9 +190,9 @@ Fixpoint tcontr (T : ty) : bool :=
   match T with
   | TUnit => true
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => tcontr T1 && tcontr U
-  | TBox _ _ _ _ _ U => tcontr U
+  | TBox _ _ U => tcontr U
   | TSess s _ _ _ => scontr s
-  | TEx _ _ _ T1 => tcontr T1
+  | TEx _ _ _ T1 | TAll _ _ _ _ T1 => tcontr T1
   end
 with scontr (s : sty) : bool :=
   match s with

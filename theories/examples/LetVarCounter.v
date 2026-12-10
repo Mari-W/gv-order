@@ -16,7 +16,7 @@ From GV Require Export static.LetVar examples.Tools.
 
 Definition Cnil : bcs := BCs [] (λ _, False).
 Definition Ucx : ty := TEx LBot 1 Cnil TUnit.
-Definition Bcx : ty := TBox 0 0 Cnil None (Some 0) Ucx.
+Definition Bcx : ty := tbox 0 0 Cnil None (Some 0) Ucx.
 Definition Δcx : lenv := [Some Bcx].
 Definition ecx : expr := EForce (Var 0).
 
@@ -27,7 +27,7 @@ Lemma force_typed N : typed sw_empty N ∅ hc_empty Δcx (∅, None) ecx Ucx (So
 Proof.
   assert (Ucx = sinst_ty (slist []) (ty_inst [] Ucx)) as E by reflexivity.
   unfold ecx. rewrite E. change (Some 1) with (fadd (Some 0) (fadd (Some 1) (Some 0))).
-  eapply (e_force _ _ _ _ _ _ _ 0 0 Cnil None (Some 0) Ucx [] []); [done|apply hold_cnil|done| |done|].
+  eapply (e_force_at _ _ _ _ _ _ _ 0 0 Cnil None (Some 0) Ucx [] []); [done|apply hold_cnil|done| |done|].
   - split; [split; constructor|]. intros _. constructor.
   - apply e_var. split; [done|]. intros [|y] σ Hne Hy; [done|]. destruct y; discriminate.
 Qed.
@@ -52,7 +52,7 @@ Qed.
 (** *** force f types only at existentials *)
 
 Definition box_or_ex (T : ty) : Prop :=
-  (∃ c U, T = TBox 0 0 Cnil None c U ∧ is_ex U) ∨ is_ex T.
+  (∃ c U, T = tbox 0 0 Cnil None c U ∧ is_ex U) ∨ is_ex T.
 
 Lemma eqT_is_ex ρ T U : eqT ρ T U → is_ex T → is_ex U.
 Proof. destruct T, U; simpl; tauto. Qed.

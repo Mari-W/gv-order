@@ -15,7 +15,10 @@ Lemma hbot_df T : hbot (ty_df T) = hbot T.
 Proof. induction T; simpl; try congruence; by destruct lb. Qed.
 
 Lemma unlimited_df T : unlimited (ty_df T) ↔ unlimited T.
-Proof. by destruct T. Qed.
+Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
+
+Lemma tfree_df T : tfree T → tfree (ty_df T).
+Proof. induction 1; simpl; constructor; auto. Qed.
 
 (** ** Point instantiation *)
 

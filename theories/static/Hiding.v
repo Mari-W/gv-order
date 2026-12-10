@@ -95,10 +95,7 @@ Section ren.
         by (intros; apply sty_ren_inv, cb_fg).
       unfold sf_ren in Hb. simpl in Hb. rewrite set_map_empty in Hb. simpl in Hb.
       replace (frest_ren f (rest_of ub)) with (rest_of (pt_ren f <$> ub)) in Hb by (by destruct ub). exact Hb.
-    - rewrite ty_ren_sinst_slist, ty_ren_inst. eapply e_force; [by rewrite length_fmap|by apply hold_at_ren
-        |by rewrite length_fmap|by apply sinsts_ren| |exact IHtyped].
-      rewrite <-option_fmap_compose. apply (ub_below_s_ren π) in H3. rewrite <-option_fmap_compose in H3.
-      erewrite option_fmap_ext; [exact H3|]. intros x. simpl. symmetry. apply pt_inst_plist_ren.
+    - eapply e_force; [by apply (ub_below_s_ren π)|exact IHtyped].
     - rewrite pt_ren_shift. destruct H1 as [Hb1 Hh1].
       eapply e_send; [by rewrite unfoldS_ren, H|by apply pscoped_ren_mut|split; [by rewrite <-ty_ren_payload, hbot_ren|]
         |by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped|by apply tage_ren|].
@@ -122,6 +119,15 @@ Section ren.
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by rewrite unlimited_ren
         |by apply cons_open_ren|exact IHtyped].
+    - rewrite ty_ren_sinst_slist, ty_ren_inst. eapply e_inst; [by rewrite length_fmap|by apply hold_at_ren
+        |by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
+    - eapply e_gen; [done| |by rewrite tcontr_ren|].
+      + rewrite tenv_heads_ren, lenv_heads_ren, lenv_bot_ren, <-set_map_union_L. by apply lbx_below_h_ren.
+      + intros ss Hl Hs. pose proof (H3 (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb.
+        rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_pinst_pshift_ren, sf_pinst_pshift_ren, ty_ren_sinst_slist in Hb.
+        rewrite <-list_fmap_compose, (list_fmap_fix (sty_ren f ∘ sty_ren (cb_g π))) in Hb
+          by (intros; apply sty_ren_inv, cb_fg).
+        exact Hb.
   Qed.
 End ren.
 

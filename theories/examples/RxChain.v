@@ -157,7 +157,7 @@ Qed.
 Definition rc_Sd : sty := SSeq (SSnd 0 TUnit) SEnd.
 
 Definition rc_arr : ty := TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None.
-Definition rc_box : ty := TBox 1 0 rc_H None None rc_arr.
+Definition rc_box : ty := tbox 1 0 rc_H None None rc_arr.
 
 Lemma rc_box_shift n :
   lenv_pinst (pshift 1) (Some rc_box :: nones n) = Some rc_box :: nones n.
@@ -173,7 +173,7 @@ Lemma rc_force_var W Γ Δ F i x :
   dftyped W ∅ Γ Δ F (EForce (Var i)) (TLolli UTop LNone None (TSess SEnd x None tinf) TUnit None).
 Proof.
   intros Hi Hs HC. rewrite <-rc_arr_inst, <-(sinst_nil (ty_inst [x] rc_arr)).
-  eapply d_force with (C := rc_H) (ub := None) (c := None);
+  eapply d_force_at with (C := rc_H) (ub := None) (c := None);
     [done|exact HC|done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
   by eapply d_var'.
 Qed.
@@ -293,7 +293,7 @@ Lemma rc_force W n F :
   dftyped W ∅ Γrc (nones n) F (EForce rc_grow) (TLolli UTop LNone None (TSess SEnd ρ None tinf) TUnit None).
 Proof.
   rewrite <-rc_arr_inst, <-(sinst_nil (ty_inst [ρ] rc_arr)).
-  eapply d_force with (C := rc_H) (ub := None) (c := None);
+  eapply d_force_at with (C := rc_H) (ub := None) (c := None);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply rc_typed].
   apply hold_at_nil. intros f Hf Hs.
   assert (fact_map (pt_inst (plist [ρ])) f = f) as ->.

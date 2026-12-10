@@ -28,6 +28,28 @@ Inductive opened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → 
         (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
       opened W Θ Γ Δ F Θ' Γ' Δ' F'.
 
+(** Contexts reached by E-Open and by E-Gen, which opens no entry and
+    adds its constraint. The rules of an abstraction read through them. *)
+Definition is_all (T : ty) : Prop := match T with TAll _ _ _ _ _ => True | _ => False end.
+Definition nall_form (e : expr) : Prop :=
+  match e with EUnit | Chan _ | Pair _ _ | Inj _ _ => True | _ => False end.
+
+Inductive gopened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → hctx → lenv → sfuture → Prop :=
+  | gop_refl Θ Γ Δ F : gopened W Θ Γ Δ F Θ Γ Δ F
+  | gop_open Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T :
+      Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+      gopened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+        (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
+      gopened W Θ Γ Δ F Θ' Γ' Δ' F'
+  | gop_gen Θ Γ Δ F Θ' Γ' Δ' F' m C :
+      gopened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ) (lenv_pinst (pshift m) Δ)
+        (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
+      gopened W Θ Γ Δ F Θ' Γ' Δ' F'.
+
+(** E-Gen applies only to an abstraction. *)
+Local Ltac gen_absurd :=
+  match goal with H : Is_true (is_abs ?x), He : ?x = _ |- _ => rewrite He in H; destruct H end.
+
 (** ** Term forms *)
 
 Section inversion.
@@ -45,6 +67,8 @@ Section inversion.
     - by apply IHtyped.
     - destruct (IHtyped He) as (Θ' & Γ' & Δ' & F' & S0 & x & a & mS & c0 & Ho & Hrest).
       exists Θ', Γ', Δ', F', S0, x, a, mS, c0. split; [|done]. by eapply op_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_case Θ Γ Δ F e e1 e2 T c :
@@ -66,6 +90,8 @@ Section inversion.
         & c1 & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, T', c0, c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_letu Θ Γ Δ F e1 e2 T c :
@@ -84,6 +110,8 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ', Γ', Δ', F', Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T', c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_letp Θ Γ Δ F e1 e2 T c :
@@ -103,6 +131,8 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, T', c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_pair Θ Γ Δ F e1 e2 T c :
@@ -122,6 +152,8 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   (** E-Let is the derived form [ELet] of lang/Syntax.v: a pair with the
@@ -146,6 +178,19 @@ Section inversion.
     split_and!; try done. by apply inv_pair in H1.
   Qed.
 
+  (** A unit, a channel, a pair and an injection never type at a ∀: no
+      rule gives them one, E-Sub keeps the head of a type and E-Gen
+      applies only to an abstraction. *)
+  Lemma typed_nall Θ Γ Δ F e T c :
+    typed W N Θ Γ Δ F e T c → nall_form e → is_all T → False.
+  Proof.
+    induction 1; intros Hf Ha; simpl in *; try done.
+    - inversion H0; subst; simpl in *; try done. by apply IHtyped.
+    - apply IHtyped; [done|]. by destruct U.
+    - by apply IHtyped.
+    - destruct e; simpl in *; done.
+  Qed.
+
   (** A channel typed at an end type sits at the point of that type in Θ.
       E-Sub keeps the point of a session type, E-Pack yields no session
       type, and E-Open shifts Θ and the type alike. *)
@@ -164,6 +209,8 @@ Section inversion.
       rewrite <-(pshift_back (replicate m (pvar 0)) m (te_pt e0)), <-(pshift_back (replicate m (pvar 0)) m x')
         by apply length_replicate.
       by rewrite Hx.
+    - intros S' x' a' m' HT. exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
+    - gen_absurd.
   Qed.
 
   (** A channel typed at an end type has, in Θ, a session type
@@ -183,6 +230,8 @@ Section inversion.
       unfold tenv_pinst in Hl. rewrite lookup_fmap in Hl.
       destruct (Θ !! o) as [e0|] eqn:E; [|discriminate]. injection Hl as <-.
       by exists e0.
+    - intros S' x' a' m' HT. exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
+    - gen_absurd.
   Qed.
 End inversion.
 
@@ -341,6 +390,8 @@ Section inversion_var.
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j); [done|].
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_unit_ctx Θ Γ Δ F T c :
@@ -359,6 +410,8 @@ Section inversion_var.
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j).
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma fle_fadd_mono a a' b b' : fle a a' → fle b b' → fle (fadd a b) (fadd a' b').
@@ -377,6 +430,8 @@ Section inversion_var.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
     - eapply e_pack; [exact H|exact H0|exact H1|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H I).
+    - eapply e_inst; [exact H|exact H0|exact H1|exact H2|by eapply IHtyped].
+    - gen_absurd.
   Qed.
 End inversion_var.
 
@@ -395,22 +450,35 @@ Local Ltac inv_open_step :=
     destruct (IH He) as (Θ' & Γ' & Δ' & F' & Ho & Hr);
     exists Θ', Γ', Δ', F'; split; [by eapply op_step|exact Hr] end.
 
+Local Ltac ginv_open_step :=
+  match goal with IH : ?e0 = _ → ∃ _ _ _ _, _ , He : ?e0 = _ |- _ =>
+    destruct (IH He) as (Θ' & Γ' & Δ' & F' & Ho & Hr);
+    exists Θ', Γ', Δ', F'; split; [by eapply gop_open|exact Hr] end.
+
+Local Ltac ginv_gen_step N :=
+  match goal with IH : ∀ ss, length ss = ?k → sinsts _ ss → ?e0 = _ → ∃ _ _ _ _, _ , He : ?e0 = _ |- _ =>
+    destruct (sinsts_exist N k) as (ss & Hl & Hs);
+    destruct (IH ss Hl Hs He) as (Θ' & Γ' & Δ' & F' & Ho & Hr);
+    exists Θ', Γ', Δ', F'; split; [by eapply gop_gen|exact Hr] end.
+
 Section inversion_rules.
   Context (W : sworld) (N : mode).
 
   Lemma inv_abs Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (Lam e) T c →
-    ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
+    ∃ Θ' Γ' Δ' F', gopened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
       ∃ Θh Δh T1 U ub lb c1 a,
         lbx_below_h W Γ' lb (tenv_heads Θ' ∪ lenv_heads Δ') (lenv_bot Δ') ∧
         thage a Θ' Θh ∧ lage a Δ' Δh ∧ tcontr T1 ∧
         typed W N Θh Γ' (Some T1 :: Δh) (abs_fut ub) e U c1.
   Proof.
     remember (Lam e) as e0 eqn:He. induction 1; try discriminate.
-    - injection He as <-. eexists _, _, _, _. split; [constructor|]. do 8 eexists. split_and!; done.
+    - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|]. do 8 eexists. split_and!; done.
     - by apply IHtyped.
     - by apply IHtyped.
-    - inv_open_step.
+    - ginv_open_step.
+    - by apply IHtyped.
+    - ginv_gen_step N.
   Qed.
 
   Lemma inv_app Θ Γ Δ F e1 e2 T c :
@@ -428,6 +496,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_spawn Θ Γ Δ F e T c :
@@ -440,6 +510,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_link Θ Γ Δ F e T c :
@@ -454,36 +526,39 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_force Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EForce e) T c →
     ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
-      ∃ m k C ub cb U xs ss c0,
-        length xs = m ∧ hold_at W Γ' C xs ∧ length ss = k ∧ sinsts N ss ∧
-        ub_below_s W Γ' (pt_inst (plist xs) <$> ub) F' ∧
-        typed W N Θ' Γ' Δ' F' e (TBox m k C ub cb U) c0.
+      ∃ ub cb U c0, ub_below_s W Γ' ub F' ∧ typed W N Θ' Γ' Δ' F' e (TBox ub cb U) c0.
   Proof.
     remember (EForce e) as e0 eqn:He. induction 1; try discriminate.
-    - injection He as <-. eexists _, _, _, _. split; [constructor|]. do 9 eexists. split_and!; done.
+    - injection He as <-. eexists _, _, _, _. split; [constructor|]. do 4 eexists. split_and!; done.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 
   Lemma inv_box Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EBox e) T c →
-    ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
+    ∃ Θ' Γ' Δ' F', gopened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
       ∃ m k C ub cb U, Θ' = ∅ ∧ lenv_unl Δ' ∧ tcontr U ∧
         (∀ ss, length ss = k → sinsts N ss →
-           typed W N ∅ (hc_open m C Γ') (lenv_pinst (pshift m) (Some (TBox m k C ub cb U) :: Δ'))
+           typed W N ∅ (hc_open m C Γ') (lenv_pinst (pshift m) (Some (tbox m k C ub cb U) :: Δ'))
              (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) cb).
   Proof.
     remember (EBox e) as e0 eqn:He. induction 1; try discriminate.
-    - injection He as <-. eexists _, _, _, _. split; [constructor|]. do 6 eexists. split_and!; done.
+    - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|]. do 6 eexists. split_and!; done.
     - by apply IHtyped.
     - by apply IHtyped.
-    - inv_open_step.
+    - ginv_open_step.
+    - by apply IHtyped.
+    - ginv_gen_step N.
   Qed.
 
   (** new types by E-New at a fresh base, under (wf-new) at N = ∞ and
@@ -501,5 +576,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
+    - gen_absurd.
   Qed.
 End inversion_rules.

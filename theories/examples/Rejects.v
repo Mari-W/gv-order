@@ -374,7 +374,7 @@ Proof.
   apply sk_abs_inv in Hbk as (Δhb & ? & ? & ? & ? & Hahb & Hbk & _).
   apply sk_app_inv in Hbk as (Dqg1 & Dqg2 & Dqg2' & cgb & TargB & UrB & arB & cg1 & cg2 & Hsg & HfB & HagB & HpB & _ & _).
   apply sk_force_inv in HfB as (kB & cbB' & UB' & ssB & cfB & HlenB & HssB & HboxB & HlRB).
-  assert (sktyped (Some n) Dqg1 dl_back (TBox 0 kB bcs0 None cbB' UB') cfB) as HboxB' by exact HboxB.
+  assert (sktyped (Some n) Dqg1 dl_back (tbox 0 kB bcs0 None cbB' UB') cfB) as HboxB' by exact HboxB.
   clear HboxB. unfold dl_back, ELet in HboxB'. simpl in HboxB'.
   apply sk_box_inv in HboxB' as (kB0 & cbB & UB & _ & HbodyB & HblB).
   apply skle_box_l in HblB as (? & ? & [= -> -> ->] & _ & HbxB).
@@ -418,7 +418,7 @@ Proof.
   (* (force pass) ⟨e, ⟨x, y⟩⟩ *)
   apply sk_app_inv in H as (Dqc1 & Dqc2 & Dqc2' & cf & Targ & Ur & ar & cc1 & cc2 & Hsc & Hf & Hac & Hp & _ & _).
   apply sk_force_inv in Hf as (k & cb' & U' & ss & cfo & Hlen & Hss & Hbox & HlR).
-  assert (sktyped (Some n) Dqc1 dl_pass (TBox 0 k bcs0 None cb' U') cfo) as Hbox' by exact Hbox.
+  assert (sktyped (Some n) Dqc1 dl_pass (tbox 0 k bcs0 None cb' U') cfo) as Hbox' by exact Hbox.
   clear Hbox. unfold dl_pass, ELet in Hbox'. simpl in Hbox'.
   apply sk_box_inv in Hbox' as (k0 & cb & U & _ & Hbody & Hbl).
   apply skle_box_l in Hbl as (? & ? & [= -> -> ->] & _ & Hbx).
@@ -561,7 +561,7 @@ Definition gp_main : expr :=
 
 Lemma sk_force_cost N Δ e T c : sktyped N Δ (EForce e) T c →
   ∃ k cb U ss c0, length ss = k ∧ sinsts N ss ∧
-    sktyped N Δ e (TBox 0 k bcs0 None cb U) c0 ∧ skle (sinst_ty (slist ss) U) T ∧
+    sktyped N Δ e (tbox 0 k bcs0 None cb U) c0 ∧ skle (sinst_ty (slist ss) U) T ∧
     fle (fadd c0 (fadd (Some 1) cb)) c.
 Proof.
   remember (EForce e) as e0 eqn:He. induction 1; try discriminate.

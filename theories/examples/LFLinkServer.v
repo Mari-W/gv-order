@@ -52,7 +52,7 @@ Proof. simpl. split_and?; try done; intros a Ha; injection Ha as <-; lia. Qed.
 
 (** A box of one arrow with upper point ⊤ and one point parameter. *)
 Definition ubox (C : bcs) (T : ty) : ty :=
-  TBox 1 0 C None (Some 0) (TLolli UTop LNone None T TUnit None).
+  tbox 1 0 C None (Some 0) (TLolli UTop LNone None T TUnit None).
 
 Lemma ubox_typed W N Γ n F C T e c :
   tcontr (TLolli UTop LNone None T TUnit None) → tcontr T →
@@ -83,7 +83,7 @@ Proof.
   assert (TLolli UTop LNone None (ty_inst [x] T) TUnit None =
           sinst_ty (slist []) (ty_inst [x] (TLolli UTop LNone None T TUnit None))) as ->.
   { rewrite sinst_nil. reflexivity. }
-  eapply (e_force W N ∅ Γ Δ F e 1 0 C None (Some 0) (TLolli UTop LNone None T TUnit None) [x] []);
+  eapply (e_force_at W N ∅ Γ Δ F e 1 0 C None (Some 0) (TLolli UTop LNone None T TUnit None) [x] []);
     first [done | split; [split; apply Forall_nil|intros _; apply Forall_nil] | exact I].
 Qed.
 

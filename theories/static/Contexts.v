@@ -526,7 +526,9 @@ Definition sf_pinst (σ : nat → point) (F : sfuture) : sfuture :=
 
     An entry that holds no end stays. An end and a closure cover c by
     their credit and lose c. An idle end loses c truncated at 0 and need
-    not cover c. A product, a sum and an existential age their parts. *)
+    not cover c. A product, a sum and an existential age their parts. A
+    ∀ ages its body, under session variables only when aging leaves the
+    body as it is, so that aging stays a subtype step ([tage_tsub]). *)
 Inductive tage (c : fuel) : ty → ty → Prop :=
   | age_free T : tfree T → tage c T T
   | age_sess S x a mt : fle c a → tage c (TSess S x a mt) (TSess S x (fsub a c) mt)
@@ -535,7 +537,8 @@ Inductive tage (c : fuel) : ty → ty → Prop :=
       tage c (TLolli ub lb c0 T U a) (TLolli ub lb c0 T U (fsub a c))
   | age_prod T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TProd T1 T2) (TProd T1' T2')
   | age_sum T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TSum T1 T2) (TSum T1' T2')
-  | age_ex lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T').
+  | age_ex lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T')
+  | age_all lb n k C T T' : tage c T T' → k = 0 ∨ T' = T → tage c (TAll lb n k C T) (TAll lb n k C T').
 
 Inductive lage (c : fuel) : lenv → lenv → Prop :=
   | lage_nil : lage c [] []
@@ -578,11 +581,40 @@ Definition thage (c : fuel) (Θ Θ' : tenv) : Prop :=
     the body ([lb_lower]), as E-Pack would after an opening (item 1 of
     2026-11-22). So e : ∃ιs. C. T types at ∃_{l′}ιs. C'. T whenever
     let x = e in x does by opening x and packing it at ιs. The bodies of
-    the two existentials compare under Γ extended by C. A box with session variables may change its
-    result up to ≈ when both results are contractive, because
-    contractive instances keep ≈ ([teq_sinst]). *)
+    the two existentials compare under Γ extended by C. A box compares
+    its result up to ≈ and its cost covariantly. Two ∀ types with the
+    same binders and bound compare their bodies under Γ extended by C.
+    Under session variables the bodies are equal, or ≈ and contractive,
+    because contractive instances keep ≈ ([teq_sinst]), or two boxes of
+    such results ([allsub_ok]). *)
 Definition lb_lower (W : sworld) (Γ : hctx) (n : nat) (C : bcs) (lb lb' : lbound) (T : ty) : Prop :=
   lb' = lb ∨ lbx_below_h W (hc_open n C Γ) (lb_map (pt_inst (pshift n)) lb') (heads T) (hbot T).
+
+Definition boxsame (T T' : ty) : Prop :=
+  match T, T' with
+  | TBox ub _ U, TBox ub' _ U' => ub = ub' ∧ (U = U' ∨ (teq U U' ∧ tcontr U ∧ tcontr U'))
+  | _, _ => False
+  end.
+
+Definition allsub_ok (k : nat) (T T' : ty) : Prop :=
+  k = 0 ∨ T = T' ∨ (teq T T' ∧ tcontr T ∧ tcontr T') ∨ boxsame T T'.
+
+Lemma allsub_ok_refl k T : allsub_ok k T T.
+Proof. right. by left. Qed.
+
+(** [allsub_ok] carried along a map of types that keeps boxes, ≈ and
+    contractivity. *)
+Lemma allsub_ok_map (f : ty → ty) (g : option point → option point) (h : fuel → fuel) k T T' :
+  (∀ T T', teq T T' → tcontr T → tcontr T' → teq (f T) (f T')) →
+  (∀ T, tcontr T → tcontr (f T)) →
+  (∀ ub c U, f (TBox ub c U) = TBox (g ub) (h c) (f U)) →
+  allsub_ok k T T' → allsub_ok k (f T) (f T').
+Proof.
+  intros Hq Hc Hb [->|[->|[(He & H1 & H2)|Hs]]]; [by left|right; by left|right; right; left; auto|].
+  right. right. right. destruct T as [| | | |ub c U| | |], T' as [| | | |ub' c' U'| | |]; try done.
+  destruct Hs as [<- HU]. rewrite !Hb. simpl. split; [done|].
+  destruct HU as [->|(HU & HcU & HcU')]; [by left|right; auto].
+Qed.
 
 Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
   | sub_unit Γ : tsub W Γ TUnit TUnit
@@ -592,16 +624,17 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
       tsub W Γ (TLolli ub lb c T1 U a) (TLolli ub lb c' T1' U' a')
   | sub_prod Γ T1 U T1' U' : tsub W Γ T1 T1' → tsub W Γ U U' → tsub W Γ (TProd T1 U) (TProd T1' U')
   | sub_sum Γ T1 U T1' U' : tsub W Γ T1 T1' → tsub W Γ U U' → tsub W Γ (TSum T1 U) (TSum T1' U')
-  | sub_box Γ n k C ub c U U' c' :
-      fle c c' →
-      (match k with 0 => teq U U' | S _ => U = U' ∨ (teq U U' ∧ tcontr U ∧ tcontr U') end) →
-      tsub W Γ (TBox n k C ub c U) (TBox n k C ub c' U')
+  | sub_box Γ ub c U U' c' :
+      fle c c' → teq U U' → tsub W Γ (TBox ub c U) (TBox ub c' U')
   | sub_sess Γ s s' x a a' mt :
       ssub s s' → fle a' a → tsub W Γ (TSess s x a mt) (TSess s' x a' mt)
   | sub_ex Γ lb lb' n C C' T T' :
       hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
       lb_lower W Γ n C lb lb' T →
-      tsub W (hc_open n C Γ) T T' → tsub W Γ (TEx lb n C T) (TEx lb' n C' T').
+      tsub W (hc_open n C Γ) T T' → tsub W Γ (TEx lb n C T) (TEx lb' n C' T')
+  | sub_all Γ lb n k C T T' :
+      tsub W (hc_open n C Γ) T T' → allsub_ok k T T' →
+      tsub W Γ (TAll lb n k C T) (TAll lb n k C T').
 
 (** ** Instances of session variables
 
@@ -610,6 +643,14 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
     another one. *)
 Definition sinsts (μ : mode) (ss : list sty) : Prop :=
   (Forall contractive ss ∧ Forall sscoped ss) ∧ (μ = None → Forall (λ s, sty_df s = s) ss).
+
+Lemma sinsts_repeat_end N k : sinsts N (repeat SEnd k).
+Proof.
+  split; [split|intros _]; induction k; simpl; constructor; auto; done.
+Qed.
+
+Lemma sinsts_exist N k : ∃ ss, length ss = k ∧ sinsts N ss.
+Proof. exists (repeat SEnd k). split; [apply repeat_length|apply sinsts_repeat_end]. Qed.
 
 (** ** The annotations of N = ∞ on contexts *)
 

@@ -295,11 +295,11 @@ Qed.
     [soundness] ([sp_deadlock_free]). *)
 
 Lemma force_unit W N Γ Δ F e C cb c0 :
-  hold_at W Γ C [] → typed W N ∅ Γ Δ F e (TBox 0 0 C None cb TUnit) c0 →
+  hold_at W Γ C [] → typed W N ∅ Γ Δ F e (tbox 0 0 C None cb TUnit) c0 →
   typed W N ∅ Γ Δ F (EForce e) TUnit (fadd c0 (fadd (Some 1) cb)).
 Proof.
   intros HC He.
-  pose proof (e_force W N ∅ Γ Δ F e 0 0 C None cb TUnit [] [] c0 eq_refl HC eq_refl (sinsts_repeat_end N 0) I He) as H.
+  pose proof (e_force_at W N ∅ Γ Δ F e 0 0 C None cb TUnit [] [] c0 eq_refl HC eq_refl (sinsts_repeat_end N 0) I He) as H.
   rewrite sinst_nil in H. exact H.
 Qed.
 

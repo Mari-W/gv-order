@@ -71,7 +71,7 @@ Lemma lsame_nil : lsame [] [].
 Proof. intros x. split; intros; rewrite lookup_nil in *; done. Qed.
 
 Lemma tage_unl c T T' : tage c T T' → unlimited T' ↔ unlimited T.
-Proof. inversion 1; subst; done. Qed.
+Proof. intros H. split; [by eapply tage_unl_r|]. intros HU. by rewrite (tage_unl c T T' H HU). Qed.
 
 Lemma lage_lsame c Δ Δ' : lage c Δ Δ' → lsame Δ Δ'.
 Proof.
@@ -182,6 +182,12 @@ Proof.
   - (* e_open *)
     split; [unfold tenv_pinst in *; by rewrite <-dom_fmap_L with (f := tentry_pinst (pshift m))|].
     eapply vfacts_lsame; [by eapply lsame_pinst_insert|done].
+  - split; done.
+  - (* e_gen *)
+    match goal with H : ∀ ss, length ss = ?k → _ → _ |- _ =>
+      destruct (H (repeat SEnd k) (repeat_length _ _) (sinsts_end _ _)) as [Hf Hv] end.
+    split; [unfold tenv_pinst in Hf; by rewrite dom_fmap_L in Hf|].
+    eapply vfacts_lsame; [apply lsame_pinst|exact Hv].
 Qed.
 
 (** ** The ends of a grounded instance *)

@@ -157,6 +157,7 @@ Proof.
   - by apply sub_prod.
   - by apply sub_sum.
   - apply sub_ex; [apply hold_open_self|by left|auto].
+  - destruct H0 as [->|->]; [by apply sub_all|apply tsub_refl].
 Qed.
 
 (** ** The use of x and ∗
@@ -211,6 +212,10 @@ Section cont.
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
       eapply e_pack; [exact H|exact H0|exact H1|exact Hv].
     - exfalso. subst Δ. exact (Hn _ _ H I).
+    - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
+      exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
+      eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hv].
+    - rewrite He in H; destruct H.
   Qed.
 End cont.
 
@@ -250,6 +255,8 @@ Proof.
       intros _. done.
     + by eapply fle_trans.
   - exfalso. exact (Hn _ _ H I).
+  - exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
+  - rewrite He in H; destruct H.
 Qed.
 
 (** ** The unit at an existential, and an opened ∗
@@ -285,6 +292,8 @@ Proof.
     eapply e_sub; [exact Hu|by eapply tsub_close|done|]. rewrite !tcontr_ty_inst. exact H2.
   - (* E-Pack *) injection HT as -> -> -> ->. by exists xs.
   - exfalso. exact (Hn _ _ H I).
+  - exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
+  - rewrite He in H; destruct H.
 Qed.
 
 Definition unit_ok W N Γ T2 : Prop :=
@@ -341,6 +350,11 @@ Proof.
       * exists Θu, Δu, Fu, cu. by split.
     + injection H as ->. by destruct HT1.
     + exfalso. exact (Hnc i _ H I).
+  - (* E-Inst *)
+    destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
+    exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
+    eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hv].
+  - rewrite He in H; destruct H.
 Qed.
 
 (** ** The converse, over a Δ with no existential entry *)
@@ -396,4 +410,10 @@ Proof.
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
       eapply e_pack; [exact H|exact H0|exact H1|exact He'].
   - exfalso. exact (Hn _ _ H I).
+  - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
+    exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
+    + eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact Hk].
+    + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
+      eapply e_inst; [exact H|exact H0|exact H1|exact H2|exact He'].
+  - rewrite He in H; destruct H.
 Qed.

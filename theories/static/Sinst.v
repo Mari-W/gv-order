@@ -121,7 +121,7 @@ Proof.
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
     |Γ Δ F e m k C ub c U HΔ HUc Hb IH
-    |Θ Γ Δ F e m k C ub c U xs ss c0 Hxs HC Hss Hsi Hub H IH
+    |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
@@ -133,7 +133,9 @@ Proof.
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros HΘ HΔc.
+    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+    |Θ Γ Δ F e lb m k C T xs ss c Hxs HC Hss Hsi H IH
+    |Θ Γ Δ F e lb m k C T c Hv Hlb HTc H IH]; intros HΘ HΔc.
   - done.
   - by eapply lenv_only_contr.
   - exact (HΘ o _ (lookup_singleton_eq _ _)).
@@ -156,8 +158,7 @@ Proof.
     assert (tcontr (TSum T1 T2)) as HS by auto. tc_split HS.
     apply IH1; [by eapply thage_contr|]. apply lenv_contr_some; [done|]. by eapply lage_contr.
   - done.
-  - assert (tcontr (TBox m k C ub c U)) as HB by auto. cbn [tcontr] in HB.
-    apply tcontr_sinst; [apply scontr_slist, Hsi|]. by rewrite tcontr_ty_inst.
+  - assert (tcontr (TBox ub c U)) as HB by auto. exact HB.
   - assert (tcontr (TProd Tp (TSess S0 x aS mS))) as HP by auto. tc_split HP.
     by destruct (unfoldS_seq_contr _ _ _ H1 Hu).
   - assert (tcontr (TSess S0 x a mS)) as HP by auto. cbn [tcontr] in HP.
@@ -177,6 +178,9 @@ Proof.
   - rewrite <-(tcontr_pinst (pshift m)). apply IH; [by apply tenv_contr_pinst|].
     apply lenv_contr_insert; [|by apply lenv_contr_pinst].
     assert (tcontr (TEx lb m C T)) as HE by (by apply (HΔc i)). done.
+  - assert (tcontr (TAll lb m k C T)) as HB by auto. cbn [tcontr] in HB.
+    apply tcontr_sinst; [apply scontr_slist, Hsi|]. by rewrite tcontr_ty_inst.
+  - exact HTc.
 Qed.
 
 (** ** Instantiation of contexts *)
@@ -191,7 +195,7 @@ Proof. induction T; simpl; congruence. Qed.
 Lemma hbot_sinst σ T : hbot (sinst_ty σ T) = hbot T.
 Proof. induction T; simpl; try congruence; by destruct lb. Qed.
 Lemma unlimited_sinst σ T : unlimited (sinst_ty σ T) ↔ unlimited T.
-Proof. by destruct T. Qed.
+Proof. destruct T as [| | | | | | |[| |] n k C []]; simpl; tauto. Qed.
 Lemma tfree_sinst σ T : tfree T → tfree (sinst_ty σ T).
 Proof. induction 1; simpl; constructor; auto. Qed.
 
@@ -251,20 +255,25 @@ Proof.
   apply idle_sinst; [done|exact (HΘ e eq_refl)|done].
 Qed.
 
+Lemma tage_sinst_gen c T T' : tage c T T' →
+  ∀ σ, (∀ a, scontr (σ a)) → tcontr T → tage c (sinst_ty σ T) (sinst_ty σ T').
+Proof.
+  induction 1; intros σ Hσ HT; simpl in *; contr_simpl.
+  - by apply age_free, tfree_sinst.
+  - by apply age_sess.
+  - apply age_idle. by apply idle_sinst.
+  - by apply age_arr.
+  - apply age_prod; auto.
+  - apply age_sum; auto.
+  - apply age_ex; auto.
+  - apply age_all; [apply IHtage; [by apply scontr_iter_sty_up|done]|]. destruct H0 as [?|->]; auto.
+Qed.
+
 Section with_σ.
   Context (σ : nat → sty) (Hσ : ∀ a, scontr (σ a)).
 
   Lemma tage_sinst c T T' : tage c T T' → tcontr T → tage c (sinst_ty σ T) (sinst_ty σ T').
-  Proof.
-    induction 1; intros HT; simpl in *; contr_simpl.
-    - by apply age_free, tfree_sinst.
-    - by apply age_sess.
-    - apply age_idle. by apply idle_sinst.
-    - by apply age_arr.
-    - apply age_prod; auto.
-    - apply age_sum; auto.
-    - apply age_ex; auto.
-  Qed.
+  Proof. intros H HT. by apply tage_sinst_gen. Qed.
 
   Lemma lage_sinst c Δ Δ' : lage c Δ Δ' → lenv_contr Δ → lage c (lenv_sinst σ Δ) (lenv_sinst σ Δ').
   Proof.
@@ -324,20 +333,27 @@ Qed.
 
 (** *** Subtyping *)
 
+Lemma allsub_ok_sinst σ k T T' : (∀ a, scontr (σ a)) → allsub_ok k T T' →
+  allsub_ok k (sinst_ty σ T) (sinst_ty σ T').
+Proof.
+  intros Hσ. apply (allsub_ok_map (sinst_ty σ) id id);
+    [intros; by apply teq_sinst|intros; by apply tcontr_sinst|intros; reflexivity].
+Qed.
+
 Lemma tsub_sinst σ W Γ T U : (∀ a, scontr (σ a)) → tsub W Γ T U → tcontr T → tcontr U →
   tsub W Γ (sinst_ty σ T) (sinst_ty σ U).
 Proof.
-  intros Hσ. induction 1; intros HT HU; simpl in *; contr_simpl.
+  intros Hσ H. revert σ Hσ. induction H; intros σ Hσ HT HU; simpl in *; contr_simpl.
   - constructor.
   - apply sub_arr; auto.
   - apply sub_prod; auto.
   - apply sub_sum; auto.
-  - apply sub_box; [done|]. destruct k; [simpl; by apply teq_sinst|].
-    destruct H0 as [->|(? & ? & ?)]; [by left|right].
-    split_and!; [apply teq_sinst; auto using scontr_iter_sty_up|apply tcontr_sinst; auto using scontr_iter_sty_up..].
+  - apply sub_box; [done|]. by apply teq_sinst.
   - apply sub_sess; [|done]. by apply ssub_sinst.
   - apply sub_ex; auto. destruct H0 as [->|H0]; [by left|right].
     by rewrite heads_sinst, hbot_sinst.
+  - apply sub_all; [apply IHtsub; auto using scontr_iter_sty_up|].
+    apply allsub_ok_sinst; [by apply scontr_iter_sty_up|done].
 Qed.
 
 (** ** A bound on the free session variables *)
@@ -346,9 +362,10 @@ Fixpoint tfv (T : ty) : nat :=
   match T with
   | TUnit => 0
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => tfv T1 `max` tfv U
-  | TBox _ k _ _ _ U => tfv U - k
+  | TBox _ _ U => tfv U
   | TSess s _ _ _ => sfv s
   | TEx _ _ _ T1 => tfv T1
+  | TAll _ _ k _ T1 => tfv T1 - k
   end
 with sfv (s : sty) : nat :=
   match s with
@@ -373,7 +390,8 @@ Lemma sinst_fv_mut :
   (∀ s σ τ, (∀ a, a < sfv s → σ a = τ a) → sinst σ s = sinst τ s).
 Proof.
   apply ty_sty_mut_ind; intros; simpl in *; f_equal; auto with lia.
-  - apply H. intros b Hb. apply (iter_sty_up_agree k (tfv U)); [|done]. intros d Hd. apply H0. lia.
+  - match goal with |- sinst_ty _ ?T0 = _ =>
+      apply H; intros b Hb; apply (iter_sty_up_agree k (tfv T0)); [|done]; intros d Hd; apply H0; lia end.
   - apply H. intros b Hb. apply (iter_sty_up_agree 1 (sfv S)); [|done]. intros d Hd. apply H0. lia.
 Qed.
 
@@ -384,6 +402,25 @@ Lemma lenv_sinst_fv σ τ Δ : (∀ a, a < lfv Δ → σ a = τ a) → lenv_sins
 Proof.
   induction Δ as [|[T|] Δ IH]; intros H; simpl in *; [done| |by rewrite IH].
   rewrite IH by (intros; apply H; lia). f_equal. f_equal. apply sinst_fv_mut. intros; apply H; lia.
+Qed.
+
+Definition tefv (Θ : tenv) : nat :=
+  foldr max 0 ((λ e : tentry, sfv (te_sty e)) <$> (map_to_list Θ).*2).
+
+Lemma foldr_max_le (l : list nat) x : x ∈ l → x ≤ foldr max 0 l.
+Proof. induction l as [|y l IH]; simpl; [set_solver|]. rewrite elem_of_cons. intros [->|H]; [lia|]. specialize (IH H). lia. Qed.
+
+Lemma tefv_lookup Θ o e : Θ !! o = Some e → sfv (te_sty e) ≤ tefv Θ.
+Proof.
+  intros He. apply foldr_max_le. apply list_elem_of_fmap. exists e. split; [done|].
+  apply list_elem_of_fmap. exists (o, e). split; [done|]. by apply elem_of_map_to_list.
+Qed.
+
+Lemma tenv_sinst_fv σ τ Θ : (∀ a, a < tefv Θ → σ a = τ a) → tenv_sinst σ Θ = tenv_sinst τ Θ.
+Proof.
+  intros H. apply map_eq. intros o. unfold tenv_sinst. rewrite !lookup_fmap.
+  destruct (Θ !! o) as [[S x a mt]|] eqn:E; [|done]. simpl. unfold tentry_sinst. simpl. do 2 f_equal.
+  apply sinst_fv_mut. intros b Hb. apply H. pose proof (tefv_lookup Θ o _ E). simpl in *. lia.
 Qed.
 
 Lemma tfv_pinst ρ T : tfv (pinst_ty ρ T) = tfv T.
@@ -493,7 +530,7 @@ Proof.
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
     |Γ Δ F e m k C ub c U HΔ HUc Hb IH
-    |Θ Γ Δ F e m k C ub c U xs ss c0 Hxs HC Hss Hsi Hub H IH
+    |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
@@ -505,7 +542,9 @@ Proof.
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros σ Hok HΘ HΔc;
+    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+    |Θ Γ Δ F e lb m k C T xs ss c Hxs HC Hss Hsi H IH
+    |Θ Γ Δ F e lb m k C T c Hv Hlb HTc H IH]; intros σ Hok HΘ HΔc;
     pose proof (proj1 Hok) as Hσ.
   - rewrite tenv_sinst_empty. by apply e_unit, lenv_unl_sinst.
   - rewrite tenv_sinst_empty. by apply e_var, lenv_only_sinst.
@@ -558,14 +597,14 @@ Proof.
     set (φ := sinst_above σ M).
     set (ss' := sren (Nat.add M) <$> ss'').
     assert (length ss' = k) as Hk' by (unfold ss'; by rewrite length_fmap).
-    assert (lenv_contr (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))) as Hctx
+    assert (lenv_contr (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as Hctx
       by (apply lenv_contr_pinst, lenv_contr_some; done).
     pose proof (IH ss' Hk' (sinsts_shift N M ss'' Hss'') φ (sinst_ok_above N σ M Hok) tenv_contr_empty Hctx) as Hb'.
     rewrite tenv_sinst_empty in Hb'.
-    assert (lenv_sinst φ (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ)) =
-            lenv_pinst (pshift m) (Some (TBox m k C ub c (sinst_ty (Nat.iter k sty_up σ) U)) :: lenv_sinst σ Δ)) as E1.
+    assert (lenv_sinst φ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) =
+            lenv_pinst (pshift m) (Some (tbox m k C ub c (sinst_ty (Nat.iter k sty_up σ) U)) :: lenv_sinst σ Δ)) as E1.
     { rewrite lenv_sinst_pinst. f_equal.
-      transitivity (lenv_sinst σ (Some (TBox m k C ub c U) :: Δ)); [|done].
+      transitivity (lenv_sinst σ (Some (tbox m k C ub c U) :: Δ)); [|done].
       apply lenv_sinst_fv. intros a Ha. unfold φ, sinst_above. case_decide; [done|].
       exfalso. simpl in Ha. lia. }
     assert (sinst_ty φ (sinst_ty (slist ss') U) = sinst_ty (slist ss'') (sinst_ty (Nat.iter k sty_up σ) U)) as E2.
@@ -582,9 +621,8 @@ Proof.
         symmetry. apply sinst_slist_shift. }
     rewrite E1, E2 in Hb'. exact Hb'.
   - (* E-Force *)
-    rewrite sinst_force, Hss, ty_inst_sinst.
-    eapply e_force; [done|done|by rewrite length_fmap|by apply sinsts_sinst|done|].
-    exact (IH σ Hok HΘ HΔc).
+    pose proof (IH σ Hok HΘ HΔc) as IH'. cbn [sinst_ty] in IH'.
+    eapply e_force; [exact Hub|exact IH'].
   - (* E-Send *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HP. tc_split2 HP.
     rename H0 into HTp, H1 into HS0. cbn [tcontr] in HS0.
@@ -651,6 +689,38 @@ Proof.
     assert (tcontr T) as HT by (by apply (HΔc i (TEx lb m C T))).
     pose proof (IH σ Hok (tenv_contr_pinst _ _ HΘ) (lenv_contr_insert _ _ _ HT (lenv_contr_pinst _ _ HΔc))) as IH'.
     rewrite tenv_sinst_pinst, lenv_sinst_insert, lenv_sinst_pinst, <-pinst_sinst in IH'. exact IH'.
+  - (* E-Inst *)
+    rewrite sinst_force, Hss, ty_inst_sinst.
+    eapply e_inst; [done|done|by rewrite length_fmap|by apply sinsts_sinst|].
+    exact (IH σ Hok HΘ HΔc).
+  - (* E-Gen *)
+    cbn [sinst_ty]. eapply e_gen; [done| |apply tcontr_sinst; [by apply scontr_iter_sty_up|done]|].
+    { rewrite tenv_heads_sinst, lenv_heads_sinst, lenv_bot_sinst. exact Hlb. }
+    intros ss'' Hk Hss''.
+    set (M := ((tfv T - k) `max` lfv Δ) `max` tefv Θ).
+    set (φ := sinst_above σ M).
+    set (ss' := sren (Nat.add M) <$> ss'').
+    assert (length ss' = k) as Hk' by (unfold ss'; by rewrite length_fmap).
+    pose proof (IH ss' Hk' (sinsts_shift N M ss'' Hss'') φ (sinst_ok_above N σ M Hok)
+                  (tenv_contr_pinst _ _ HΘ) (lenv_contr_pinst _ _ HΔc)) as Hb'.
+    rewrite tenv_sinst_pinst, lenv_sinst_pinst in Hb'.
+    assert (tenv_sinst φ Θ = tenv_sinst σ Θ) as E0.
+    { apply tenv_sinst_fv. intros a Ha. unfold φ, sinst_above. case_decide; [done|]. lia. }
+    assert (lenv_sinst φ Δ = lenv_sinst σ Δ) as E1.
+    { apply lenv_sinst_fv. intros a Ha. unfold φ, sinst_above. case_decide; [done|]. lia. }
+    assert (sinst_ty φ (sinst_ty (slist ss') T) = sinst_ty (slist ss'') (sinst_ty (Nat.iter k sty_up σ) T)) as E2.
+    { rewrite !sinst_ty_sinst. apply sinst_fv_mut. intros a Ha. unfold compose.
+      destruct (decide (a < k)) as [Hak|Hak].
+      - rewrite iter_sty_up_lt by done. cbn [sinst]. unfold slist at 1 2. unfold ss'.
+        rewrite list_lookup_fmap. destruct (ss'' !! a) as [s|] eqn:E; [|apply lookup_ge_None in E; lia].
+        simpl. rewrite sinst_sren. transitivity (sinst SVar s); [|apply sinst_ids].
+        apply sinst_ext. intros b. unfold compose, φ, sinst_above. case_decide; [lia|]. f_equal. lia.
+      - assert (slist ss' a = SVar (a - k)) as ->.
+        { unfold slist. rewrite lookup_ge_None_2 by lia. f_equal. lia. }
+        cbn [sinst]. unfold φ, sinst_above. case_decide; [|lia].
+        replace a with (k + (a - k)) at 2 by lia. rewrite iter_sty_up_ge, <-Hk.
+        symmetry. apply sinst_slist_shift. }
+    rewrite E0, E1, E2 in Hb'. exact Hb'.
 Qed.
 
 (** Typing a box body at the identity instance types it at every
