@@ -186,7 +186,7 @@ Section held.
       destruct (hk_redex (hok1 N Hcm) s o W (or_intror (notlink_at q1 s e σ e' A Hst Nσ))) as [en E].
       exists en. split_and!; [by apply lkΞ1| |done|intros B; exfalso; apply (nd12 s); [by eapply elem_of_dom_2|done]].
       intros HK. apply (skind_live σ en.1.1); [|done].
-      eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [|exact A|exact Hst|exact Ho| |].
+      eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [by rewrite Hcm| |exact A|exact Hst|exact Ho| |].
       + pose proof HS1 as HS. rewrite (surjective_pairing q1) in HS. exact HS.
       + intros B. by apply (K1 (ech o)).
       + unfold hview. by rewrite lookup_fmap, E.
@@ -194,7 +194,7 @@ Section held.
       destruct (hk_redex (hok2 N Hcm) s o W (or_intror (notlink_at q2 s e σ e' A Hst Nσ))) as [en E].
       exists en. split_and!; [by apply lkΞ2| |intros B; exfalso; apply (nd12 s B); by eapply elem_of_dom_2|done].
       intros HK. apply (skind_live σ en.1.1); [|done].
-      eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [|exact A|exact Hst|exact Ho| |].
+      eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [by rewrite Hcm| |exact A|exact Hst|exact Ho| |].
       + pose proof HS2 as HS. rewrite (surjective_pairing q2) in HS. exact HS.
       + intros B. by apply (K2 (ech o)).
       + unfold hview. by rewrite lookup_fmap, E.
@@ -330,11 +330,11 @@ Section held.
           [exfalso; apply (Hdis (edual o)); by eapply elem_of_dom_2|exfalso; apply (Hdis o); by eapply elem_of_dom_2
           | |exfalso; apply (Hdis o); by eapply elem_of_dom_2].
         assert (skind σ en1.1.1) as Kd1.
-        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [|exact A|exact Hst|exact Hos|intros Z; by apply (K1 (ech o))|].
+        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [by rewrite Hcm| |exact A|exact Hst|exact Hos|intros Z; by apply (K1 (ech o))|].
           - pose proof HS1 as HS. rewrite (surjective_pairing q1) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E1. }
         assert (skind σ' en2.1.1) as Kd2.
-        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [|exact B|exact Hst'|exact Hos'|rewrite ech_edual; intros Z; by apply (K2 (ech o))|].
+        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [by rewrite Hcm| |exact B|exact Hst'|exact Hos'|rewrite ech_edual; intros Z; by apply (K2 (ech o))|].
           - pose proof HS2 as HS. rewrite (surjective_pairing q2) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E2. }
         apply (skind_fit σ σ' en1.1.1 en2.1.1 Kd1 Kd2).
@@ -345,11 +345,11 @@ Section held.
           [exfalso; apply (Hdis o); by eapply elem_of_dom_2|exfalso; apply (Hdis (edual o)); by eapply elem_of_dom_2
           |exfalso; apply (Hdis o); by eapply elem_of_dom_2|].
         assert (skind σ' en2.1.1) as Kd2.
-        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [|exact B|exact Hst'|exact Hos'|rewrite ech_edual; intros Z; by apply (K1 (ech o))|].
+        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ1 T q1.1 q1.2); [by rewrite Hcm| |exact B|exact Hst'|exact Hos'|rewrite ech_edual; intros Z; by apply (K1 (ech o))|].
           - pose proof HS1 as HS. rewrite (surjective_pairing q1) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E2. }
         assert (skind σ en1.1.1) as Kd1.
-        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [|exact A|exact Hst|exact Hos|intros Z; by apply (K2 (ech o))|].
+        { eapply (ifc_kind κ cm n _ _ _ _ W1 Ξ2 TUnit q2.1 q2.2); [by rewrite Hcm| |exact A|exact Hst|exact Hos|intros Z; by apply (K2 (ech o))|].
           - pose proof HS2 as HS. rewrite (surjective_pairing q2) in HS. exact HS.
           - unfold hview. by rewrite lookup_fmap, E1. }
         apply lfit_sym. apply (skind_fit σ' σ en2.1.1 en1.1.1 Kd2 Kd1).

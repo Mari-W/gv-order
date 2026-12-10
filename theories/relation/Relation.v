@@ -105,6 +105,49 @@ Proof.
   destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
 Qed.
 
+(** The same for an end at Close, and so for the ends E-Close closes. *)
+Lemma end_hd S : unfoldS S = SEnd ↔ hd S = HEnd.
+Proof.
+  unfold hd. split; [by intros ->|].
+  intros H. rewrite <-(unview_view (unfoldS S)), H. done.
+Qed.
+
+Lemma end_seqv S S' : seqv S S' → unfoldS S = SEnd ↔ unfoldS S' = SEnd.
+Proof.
+  unfold seqv. intros H. specialize (H 1). simpl in H.
+  unfold eq_step in H. rewrite !end_hd. rewrite !hd_df in H.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
+Lemma end_sdual S S' : sdual S S' → unfoldS S = SEnd ↔ unfoldS S' = SEnd.
+Proof.
+  unfold sdual, seqv. intros H. specialize (H 1). simpl in H.
+  unfold eq_step in H. rewrite !end_hd. rewrite !hd_df, hd_dual in H.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
+Lemma close_ok_seqv μ S S' : seqv S S' → close_ok μ S ↔ close_ok μ S'.
+Proof.
+  intros H. unfold close_ok. rewrite (end_seqv _ _ H), (idle_seqv _ _ H). done.
+Qed.
+
+Lemma close_ok_sdual μ S S' : sdual S S' → close_ok μ S ↔ close_ok μ S'.
+Proof.
+  intros H. unfold close_ok. rewrite (end_sdual _ _ H), (idle_sdual _ _ H). done.
+Qed.
+
+(** The mode of E-Close in the one relation: the typing mode μ at
+    [Some μ], the deadlock-free mode at [None] ([cmode]). The process
+    relation closes an end at Skip only at [None] ([pmode]). *)
+Definition cmode (cm : option mode) : mode := match cm with Some N => N | None => None end.
+Definition pmode (cm : option mode) : mode := match cm with Some _ => Some tt | None => None end.
+
+Lemma close_ok_lf S : close_ok (Some tt) S → unfoldS S = SEnd.
+Proof. by intros [H|[? _]]. Qed.
+
+Lemma close_ok_pmode N S : close_ok (pmode (Some N)) S → unfoldS S = SEnd.
+Proof. apply close_ok_lf. Qed.
+
 (** The continuation of branch i. *)
 Definition bsel (i : bool) (S1 S2 : sty) : sty := if i then S2 else S1.
 
@@ -336,7 +379,7 @@ Section bodies.
           El j W (<[o := (S, x⁺)]> Θ ∪ Θin) T F e'.
 
     Definition o_close (o : cend) (e' : expr) : Prop :=
-      ∃ S0 x, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x, Θ !! o = Some (S0, x) ∧ close_ok None S0 ∧
         at_cost_E n (c_give κ) El X W (delete o Θ) T F e'.
 
     Definition o_select (o : cend) (i : bool) (e' : expr) : Prop :=
@@ -428,7 +471,7 @@ Section bodies.
             (p'.1 ∪ K, p'.2).
 
     Definition q_close (o : cend) (p' : proc) : Prop :=
-      ∃ S0 x, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x, Σ !! o = Some (S0, x) ∧ close_ok None S0 ∧
         at_cost_P n (c_give κ) Pl X W (delete o Σ) T p'.
 
     Definition q_select (o : cend) (i : bool) (p' : proc) : Prop :=
@@ -911,7 +954,7 @@ Section mbodies.
 
     (** An action on o: o is held and busy, every other busy end and the
         frame have a unit to spare. *)
-    Definition mact (o : cend) : Prop := cnt cm (λ _, cact d (mpen Ψ) (mctr Ψ) o).
+    Definition mact (o : cend) : Prop := cnt cm (λ N, cact N d (mpen Ψ) (mctr Ψ) o).
 
     Definition mo_beta (e' : expr) : Prop :=
       mat_cost_E n (c_beta κ) El X W Ψ T F d e'.
@@ -948,7 +991,7 @@ Section mbodies.
           El j W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψin) T F (ftick d) e'.
 
     Definition mo_close (o : cend) (e' : expr) : Prop :=
-      ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ mact o ∧
+      ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ close_ok (cmode cm) S0 ∧ mact o ∧
         mat_cost_E n (c_give κ) El X W (mtick (delete o Ψ)) T F (ftick d) e'.
 
     Definition mo_select (o : cend) (i : bool) (e' : expr) : Prop :=
@@ -1500,7 +1543,7 @@ Section mpbodies.
           Pl j W Ξ' T (q'.1 ∪ K, q'.2).
 
     Definition mq_close (i : nat) (o : cend) (q' : config) : Prop :=
-      ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ close_ok (pmode cm) S0 ∧
         mproj (hifc q'.1 Ξ') = delete o (mproj (hifc q.1 Ξ)) ∧
         cnt cm (λ _, hnext q.1 (EvOffer i (SClose o)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.

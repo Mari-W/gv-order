@@ -54,8 +54,8 @@ Section menv_cle.
     eapply fle_trans; [|exact Hle]. apply (H o en.2); [done|by rewrite lookup_mctr, Hen|done].
   Qed.
 
-  Lemma cact_mcle d d' Ψ Ψ' o : mcle Ψ Ψ' → fle d d' →
-    cact d (mpen Ψ) (mctr Ψ) o → cact d' (mpen Ψ') (mctr Ψ') o.
+  Lemma cact_mcle N d d' Ψ Ψ' o : mcle Ψ Ψ' → fle d d' →
+    cact N d (mpen Ψ) (mctr Ψ) o → cact N d' (mpen Ψ') (mctr Ψ') o.
   Proof.
     intros Hc Hd (Hi & Ho & Hs & H1). split_and!.
     - by rewrite <-(mpen_mproj _ _ (proj1 Hc)).

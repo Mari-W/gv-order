@@ -86,13 +86,13 @@ Proof.
         age_tac. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (EClose (Var 0)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := (pvar 0)⁺); [done| |eapply e_var'; [reflexivity|spare_tac]].
+    { eapply e_close with (S0 := SEnd) (x := (pvar 0)⁺); [by left| |eapply e_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       apply (sl_trans _ _ _ ((pvar 1)·0)⁺).
       + new_fact (FLt (pvar 0)⁺ (pvar 1)⁺).
       + old_fact (FLt (ρ·0)⁺ ρ⁺). }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   (* the client, a at ρ *)
@@ -143,11 +143,11 @@ Proof.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letu_; [lsplit_tac (EClose (Var 0)) EUnit| | | ].
-  { eapply e_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [done| |eapply e_var'; [reflexivity|spare_tac]].
+  { eapply e_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [by left| |eapply e_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
     new_fact (FLt (pvar 0)‾⁺ (pvar 1)‾⁺). }
   lage_tac.
-  eapply e_close with (S0 := SEnd) (x := (pvar 1)⁺); [done|apply ub_below_empty|].
+  eapply e_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left|apply ub_below_empty|].
   eapply e_var'; [reflexivity|]. spare_tac. }
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.

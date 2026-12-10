@@ -89,7 +89,7 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 1)); [done|apply ub_below_empty|].
+      eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 1)); [by left|apply ub_below_empty|].
       eapply e_send with (x := pvar 1) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4, Some 8)) (S0 := dual Schl);
         [exact unfold_dSchl|exact pscoped_SchlT|split; [done|]|apply ub_below_empty| | |].
       { intros y Hy. cbn in Hy. apply elem_of_singleton in Hy as ->. rgf. }
@@ -114,7 +114,7 @@ Section body.
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (EClose (Var 0)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 0)); [done|fut (sh 1 (pvar 0))|].
+    { eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 0)); [by left|fut (sh 1 (pvar 0))|].
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (ESpawn (Lam (LetU (Var 0) (App (EForce (Var 14)) (Pair (Var 2) (Var 3))))))

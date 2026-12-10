@@ -357,6 +357,20 @@ Definition unfoldS (s : sty) : sty :=
 (** An idle end: its session type is Skip, so no thread acts on it. *)
 Definition idle (S : sty) : Prop := unfoldS S = SSkip.
 
+(** E-Close closes an end at Close, and in the deadlock-free mode
+    (μ = None) also an end at Skip. In the lock-free mode an end at Skip
+    has no action ([age_idle] in static/Contexts.v ages it for free). *)
+Definition close_ok (μ : mode) (S : sty) : Prop := unfoldS S = SEnd ∨ (μ = None ∧ idle S).
+
+Global Instance close_ok_dec μ S : Decision (close_ok μ S).
+Proof.
+  unfold close_ok, idle. destruct (unfoldS S); destruct μ as [[]|];
+    first [left; left; reflexivity|left; right; split; reflexivity|right; intros [H|[H1 H2]]; discriminate].
+Defined.
+
+Lemma close_ok_mode μ S : close_ok μ S → close_ok None S.
+Proof. intros [H|[_ H]]; [by left|by right]. Qed.
+
 Inductive hview :=
   | HSkip
   | HRcv (m : nat) (T : ty) (s : sty)

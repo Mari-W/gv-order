@@ -21,7 +21,7 @@ Ltac lworker_tac pp j :=
   eapply e_spawn_lam; [apply thage_empty|lage_tac|]; unfold worker;
   eapply e_letu_; [lsplit_tac (Var 0) EUnit|eapply e_var'; [reflexivity|spare_tac]| | ];
   [lage_tac|];
-  eapply e_close with (S0 := SEnd) (x := pt_shift 1 pp); [done|apply ub_below_empty|];
+  eapply e_close with (S0 := SEnd) (x := pt_shift 1 pp); [by left|apply ub_below_empty|];
   eapply e_send with (x := pp) (m := 0) (T := TUnit) (Tp := TUnit) (S0 := Sd);
     [done|exact I|split; [done|cbn; set_solver]|apply ub_below_empty| |age_tac|shelve];
   eapply e_pair_; [lsplit_tac EUnit (Var j)|apply e_unit'; spare_tac| | | ];
@@ -141,7 +141,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 1) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := pt_shift 1 (pvar 0)‾); [done| |].
+    eapply e_close with (S0 := SEnd) (x := pt_shift 1 (pvar 0)‾); [by left| |].
     + apply ub_below_novar; [|reflexivity]. intros y Hy.
       cbn [sf_unionb fst snd lenv_bot hbot orb] in Hy. heads_cases Hy.
       apply fx_law; [by right|simpl; lia].
@@ -156,7 +156,7 @@ Proof.
   eapply e_letu_; [lsplit_tac (Var 1) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
-  eapply e_close with (S0 := SEnd) (x := pt_shift 1 ((pvar 0)·0)‾); [done|apply ub_below_empty|].
+  eapply e_close with (S0 := SEnd) (x := pt_shift 1 ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
   eapply e_var'; [reflexivity|]. spare_tac. }
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.

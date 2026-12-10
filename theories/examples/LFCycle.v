@@ -33,18 +33,18 @@ Proof.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (EClose (Var 5)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := (pvar 0)‾); [done| |eapply e_var'; [reflexivity|spare_tac]].
+    { eapply e_close with (S0 := SEnd) (x := (pvar 0)‾); [by left| |eapply e_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       rewrite pt_dual_dual. apply cy_law2. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letu_; [lsplit_tac (EClose (Var 3)) EUnit| | | ].
-  { eapply e_close with (S0 := SEnd) (x := pvar 0); [done| |eapply e_var'; [reflexivity|spare_tac]].
+  { eapply e_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply e_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. apply cy_law1. }
   lage_tac.
-  eapply e_close with (S0 := SEnd) (x := (pvar 0)·0); [done|apply ub_below_empty|].
+  eapply e_close with (S0 := SEnd) (x := (pvar 0)·0); [by left|apply ub_below_empty|].
   eapply e_var'; [reflexivity|]. spare_tac. }
   Unshelve. all: first [exact None | simpl; lia].
 Qed.

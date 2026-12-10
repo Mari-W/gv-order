@@ -247,6 +247,7 @@ Proof.
     destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho2) as (σ2 & Hl2 & _ & _).
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e3 & He3 & Hss); [reflexivity|].
     rewrite (Hl2 _ _ He2) in He3. injection He3 as <-.
+    destruct HS0 as [HS0|[Hm _]]; [|discriminate].
     apply (end_not_idle S0 HS0). apply (idle_ssub _ _ Hss).
     rewrite te_sty_pinst, Hsty, te_sty_pinst. exact Hidle.
 Qed.

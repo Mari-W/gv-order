@@ -580,7 +580,7 @@ Proof.
     rewrite <-payload_at_df. eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
     eapply a_recv with (T := ty_df T) (mS := tinf); [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df|done].
   - eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
-    eapply a_close; [eassumption|by rewrite unfoldS_df, e|done].
+    eapply a_close; [eassumption|by eapply close_ok_df|done].
   - destruct i; eexists; (split; [apply fadd_mono; [done|apply fle_refl]|]).
     + eapply (a_select W None true) with (S1 := sty_df S1) (S2 := sty_df S2) (mS := tinf);
         [eassumption|by rewrite unfoldS_df, e|done].

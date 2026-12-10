@@ -74,7 +74,7 @@ Proof.
             {[o2 := TE SEnd y None tinf]} _ [] [] []).
   - split; [by apply map_disjoint_singleton_l, lookup_singleton_ne|done].
   - apply lsplit_nil.
-  - eapply (e_close _ _ _ _ _ _ _ SEnd); [reflexivity| |].
+  - eapply (e_close _ _ _ _ _ _ _ SEnd); [by left| |].
     + simpl. split_and!; [|done]. intros z Hz.
       rewrite (left_id_L ∅ (∪)), (right_id_L ∅ (∪)) in Hz.
       apply elem_of_tenv_heads in Hz as (o & e & Ho & ->).
@@ -84,7 +84,7 @@ Proof.
     + rewrite lookup_singleton_eq. split_and!; try done. by left.
     + by rewrite lookup_singleton_ne.
   - apply lage_nil.
-  - eapply (e_close _ _ _ _ _ _ _ SEnd); [reflexivity|simpl; split_and!; [set_solver|done]|].
+  - eapply (e_close _ _ _ _ _ _ _ SEnd); [by left|simpl; split_and!; [set_solver|done]|].
     apply e_chan; [intros ? Hin; inversion Hin|solve [done|apply fle_refl|cbn; lia]].
 Qed.
 

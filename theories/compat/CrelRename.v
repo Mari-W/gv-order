@@ -387,7 +387,7 @@ Section crename.
       + done.
       + by apply gren_disjoint.
       + rewrite <-gren_union by done. rewrite <-A4. rewrite gren_delete; [done|done|done].
-      + unfold mact in *. revert A5. apply cnt_map. intros _. by apply ren_cact.
+      + unfold mact in *. revert A5. apply cnt_map. intros ?. by apply ren_cact.
       + rewrite mtick_mren by done. destruct A6 as [B1 B2].
         assert (kinj h (mtick ΨM)) as KMt by (apply Hksub; rewrite dom_mtick; set_solver).
         assert (crel (hR h (mtick ΨM)) v v') as Hcv by (apply Hcm; [rewrite dom_mtick; set_solver|done]).
@@ -409,7 +409,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm, m', U, S. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       intros j Ψw Hj Hd HVw. pose proof (c_take_pos κ).
       destruct (mpull_value κ cm j W1 (payload_at m' U x0) h Ψ Ψw w X (proj1 (mrename_level κ cm j _)) Hk
         ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & Hfr).
@@ -449,7 +449,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite <-(gren_delete h Ψ o Hk HoΨ).
       rewrite (mtick_mren h (delete o Ψ)) by (apply Hksub; rewrite dom_delete_L; set_solver).
       apply (Hac _ _ _ e0); [apply Hksub; rewrite dom_mtick, dom_delete_L; set_solver| |exact A3].
@@ -465,7 +465,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Ro HoΨ).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply (Hac _ _ _ e0); [apply Hkins; [rewrite dom_mtick; set_solver|done]| |exact A3].
@@ -481,7 +481,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply (Hac _ _ _ e0); [apply Hkins; [rewrite dom_mtick; set_solver|done]| |exact A3].

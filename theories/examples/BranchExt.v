@@ -144,12 +144,12 @@ Proof.
   eapply d_letu with (Θ1 := {[a := TE SEnd xa None tinf]}) (Θ2 := {[b := TE SEnd xb None tinf]})
     (Δ1 := [None]) (Δ2 := [None]); [|apply lsplit_none, lsplit_nil| |].
   - split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity].
-  - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [done| |].
+  - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [by left| |].
     + cbn. split_and!; [|done]. intros y Hy.
       assert (y = xb‾) as -> by (rewrite tenv_heads_one' in Hy; simpl in Hy; set_solver).
       exact Hlt.
     + apply d_chan. apply spare_unl. spare_tac.
-  - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [done|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [by left|apply ub_below_empty|].
     apply d_chan. apply spare_unl. spare_tac.
 Unshelve. all: try first [exact None|exact tinf].
 Qed.
@@ -165,7 +165,7 @@ Proof.
   intros Hab Hlt H1 H2. unfold bx_arm.
   eapply d_letu with (Θ1 := ∅) (Θ2 := bx_Θ a b xa xb) (Δ1 := [Some (bx_T i)]) (Δ2 := [None]);
     [apply tsplit_empty_l|apply lsplit_l, lsplit_nil| |by apply cl2_typed1].
-  eapply d_close with (S0 := SEnd) (x := bra_pt qz i) (a := None); [done| |].
+  eapply d_close with (S0 := SEnd) (x := bra_pt qz i) (a := None); [by left| |].
   - cbn. split_and!; [|done]. intros y Hy.
     assert (y ∈ tenv_heads (bx_Θ a b xa xb)) as Hy' by set_solver.
     destruct (bx_heads _ _ _ _ _ Hy') as [->| ->]; done.
@@ -261,7 +261,7 @@ Proof.
     split; [apply cl2_step|simpl; set_solver]. }
   destruct (Hb od SEnd qy Hoff Hd) as [H1 _].
   assert (bx_R ⊢ qy ≺ qx‾) as Hlt.
-  { apply (H1 oc SEnd qx Hc); [|intros Hi; unfold idle in Hi; simpl in Hi; discriminate]. intros [_ (σ & t' & Hs & Hin)].
+  { apply (H1 oc SEnd qx Hc). intros [_ (σ & t' & Hs & Hin)].
     apply cl2_step_inv in Hs as [Hσ _]. injection Hσ as ->. simpl in Hin.
     apply elem_of_singleton in Hin. discriminate. }
   apply (w_lt_irrefl bx_R qy). eapply w_lt_trans; [exact Hlt|exact bx_R_opp].
