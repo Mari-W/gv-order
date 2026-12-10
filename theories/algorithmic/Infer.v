@@ -27,7 +27,8 @@
     - [infer_complete]: whenever some choice of constraints types the
       surface term, the inference succeeds with the same type and cost,
       and Γ entails every emission.
-    - [letnew_body_principal], [infC_principal]: every fact of an inferred
+    - [infer_det]: the inference is a partial function of its inputs.
+    - [letnew_principal], [infC_principal]: every fact of an inferred
       constraint holds under any constraint C′ that types the creation.
     - [infC_cons_open], [infer_acyc_principal], [infC_new_ok_df]: the
       bridge condition of an inferred constraint follows from the
