@@ -55,8 +55,6 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
 \begin{rules}
   \infer*[lab=RT-Step]{\neg\stable\,\tm}{\ready_R(\cTheta \mid F, \tm)}
   \and
-  \infer*[lab=RT-Value]{\tm \in \mathsf{Val}}{\ready_R(\cTheta \mid F, \tm)}
-  \and
   \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,\tm}{\ready_R(\cTheta \mid F, \tm)}
   \and
   \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW[R] \dual{\cTheta^{\live} \setminus O} \cup F}{\ready_R(\cTheta \mid F, \tm)}
@@ -66,8 +64,6 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   \infer*[lab=RP-Step]{\neg\stable\,\proc}{\ready_R(\senv, \proc)}
   \and
   \infer*[lab=RP-Link]{\atlink\,\proc}{\ready_R(\senv, \proc)}
-  \and
-  \infer*[lab=RP-Done]{\terminated\,\proc \\ \senv^{\live} = \varnothing}{\ready_R(\senv, \proc)}
   \and
   \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv^{\live} \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW[R] y}{\ready_R(\senv, \proc)}
 \end{rules}
@@ -79,8 +75,7 @@ A stuck term waits on the ends it offers. It is ready when those ends come first
   $\atlink\,\tm$, $\atlink\,\proc$ & $\tm$ or $\proc$ can link two ends, ${\leftrightarrow}\{\eo{}_1, \eo{}_2\}$ \\
   $\cTheta|_{O}$, $\senv|_{O}$ & the points of the offered ends \\
   $\dual{\cTheta^{\live} \setminus O}$, $\dual{\senv^{\live} \setminus O}$ & the dual points of the live ends that are not offered, an end being live when its protocol is not $\Skip$ \\
-  $X \ordW[R] Y$ & $x \ordW[R] y$ for each $x \in X$ and $y \in Y$ \\
-  $\terminated\,\proc$ & $\proc$ has no restricted channel, its main thread is a value and each other thread is $\tunit$ (\cref{def:df})
+  $X \ordW[R] Y$ & $x \ordW[R] y$ for each $x \in X$ and $y \in Y$
 \end{tabular}
 \end{center}
 RT-Below asks every offered point below the dual point of each live end of $\cTheta$ that $\tm$ does not offer and below each point of $F$. RP-Above asks each live end of the interface that $\proc$ does not offer to have an offered end below its dual point, and RP-Done lets a terminated process keep interface ends at $\Skip$. The ends of restricted channels are not in $\senv$, so they play no part in interface readiness.

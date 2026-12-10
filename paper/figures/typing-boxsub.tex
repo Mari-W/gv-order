@@ -11,7 +11,7 @@
     \label{rule:E-Force}
     \and
     \infer*[lab=E-Pack]
-      {\cGamma \vdash \cPhi[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
+      {\cGamma \vdash \cPhi[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}

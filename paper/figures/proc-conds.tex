@@ -23,11 +23,11 @@
   \judghead{Messages across the interface}{\senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \quad \sendp(\senv, \senv_e, \cTheta_e) \quad \recvp(\senv, \cTheta_2, D)}
   \[
   \begin{array}{@{}l@{}}
-    \mathsf{sent}(\cTheta_e, \senv_e) \iff \mathrm{dom}\,\cTheta_e = \{\eo{}' \in \fends(\valB) \mid \ech(\eo{}') \in C\} \land \sendp(\senv, \senv_e, \cTheta_e) \\
+    \mathsf{sent}(\cTheta_e, \senv_e) \iff \ech[\mathrm{dom}\,\cTheta_e] \subseteq C \land \sendp(\senv, \senv_e, \cTheta_e) \\
     \senv_v, \senv_r \sendenv{\valB} \cTheta_v, \senv_r' \iff \exists \cTheta_e, \senv_e.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \cTheta_v = \senv_v \cup \cTheta_e \land \senv_r' = \senv_r \cup \senv_e \\
-    \lf{\senv_v, \senv_r; \Psi \sendenv{i,\valB} \cTheta_v, \senv_r'; \Psi' \iff \exists \cTheta_e, \senv_e, \senv_1, \Psi_1.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \mathrm{dom}\,\cTheta_v = \fends(\valB) \land \cTheta_v \setminus C \leq \erasethr{\senv_v} - 1 \land {}} \\
+    \lf{\senv_v, \senv_r; \Psi \sendenv{i,\valB} \cTheta_v, \senv_r'; \Psi' \iff \exists \cTheta_e, \senv_e, \senv_1, \Psi_1.\ \mathsf{sent}(\cTheta_e, \senv_e) \land \cTheta_v \setminus C \leq \erasethr{\senv_v} - 1 \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists a', m', \bnd'.\ \cTheta_v(\eo{}) = \sty_y^{a',m',\bnd'} \land (\eo{} \in \mathrm{dom}\,\Psi \Rightarrow \exists a.\ \Psi(\eo{}) = i{:}\,y^{a,m',\bnd'} \land a' < a)) \land {}} \\
-    \qquad \lf{(\forall \eo{} \in \fends(\valB) \setminus \mathrm{dom}\,(\senv_v \cup \Psi).\ \ech(\eo{}) \in C \land \dual{\eo{}} \notin \mathrm{dom}\,\Psi) \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi \setminus \fends(\valB)) \hdec{i} \land {}} \\
+    \qquad \lf{(\forall \eo{} \in \mathrm{dom}\,\cTheta_v \setminus \mathrm{dom}\,(\senv_v \cup \Psi).\ \ech(\eo{}) \in C \land \dual{\eo{}} \notin \mathrm{dom}\,\Psi) \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi \setminus \mathrm{dom}\,\cTheta_v) \hdec{i} \land {}} \\
     \qquad \lf{\Psi' = \Psi_1 \setminus \mathrm{dom}\,\senv_e \land (\forall \eo{} \notin \mathrm{dom}\,\senv_e.\ \senv_r'(\eo{}) = \senv_1(\eo{})) \land \forall \eo{}.\ \senv_e(\eo{}) = \sty_y \Rightarrow \exists j, a, m, \bnd.\ \senv_r'(\eo{}) = j{:}\,\sty_y^{a,m,\bnd} \land {}} \\
     \qquad \qquad \lf{(\eo{} \in \mathrm{dom}\,\Psi_1 \Rightarrow \Psi_1(\eo{}) = j{:}\,y^{a,m,\bnd}) \land (\eo{} \notin \mathrm{dom}\,\Psi_1 \Rightarrow \sty \doteq \Skip) \land {}} \\
     \qquad \lf{(\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \land (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow \dual{\sty} \ssub \sty') \land {}} \\
@@ -101,8 +101,7 @@
     \lf{(\senv \uplus i{:}\,\cTheta; \Psi \uplus i{:}\,\cTheta_\Psi) \hself{i:\tspawn\,j} (\senv \uplus j{:}\,\cTheta; \Psi \uplus j{:}\,\cTheta_\Psi)} \\
     \lf{(\senv; \Psi) \hself{i:\tnew\,\ch} (\senv; \Psi \uplus i{:}\,\{\ch^{+} : y^{m_1,m_1,\bnd_1},\ \ch^{-} : \dual{y}^{m_2,m_2,\bnd_2}\})} \\
     \lf{\senv = \senv_r \uplus i{:}\,\cTheta \land \Psi = \Psi_r \uplus i{:}\,\cTheta_\Psi \uplus \{\eo{} \mapsto i{:}\,x^{a,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,y^{a',m',\bnd'}\} \land {}} \\
-    \qquad \lf{\mathrm{dom}\,\cTheta \cup \mathrm{dom}\,\cTheta_\Psi = \fends(\valB) \cap \mathrm{dom}\,(\senv \cup \Psi) \land {}} \\
-    \qquad \lf{(\forall \eo{}' \in \fends(\valB) \setminus \mathrm{dom}\,(\senv \cup \Psi).\ \ech(\eo{}') \in C) \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi_r) \hdec{i} \land {}} \\
+    \qquad \lf{(\senv_1; \Psi_1) \leq (\senv_r; \Psi_r) \hdec{i} \land {}} \\
     \qquad \lf{ (\senv_2; \Psi_2) \leq (\senv_1; \Psi_1) \hdec{j} \land \cTheta' \leq \cTheta - 1 \land \cTheta_\Psi' \leq \cTheta_\Psi - 1} \\
     \qquad \lf{{} \Rightarrow (\senv; \Psi) \hself{i \to j:\tsend\,\eo{}\,\valB} (\senv_2 \uplus j{:}\,\cTheta'; \Psi_2 \uplus j{:}\,\cTheta_\Psi' \uplus \{\eo{} \mapsto i{:}\,{\pplus{x}}^{m,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,{\pplus{y}}^{m',m',\bnd'}\})} \\
     \lf{\Psi = \Psi_r \uplus \{\eo{} \mapsto i{:}\,x^{a,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,y^{a',m',\bnd'}\} \land (\senv_1; \Psi_1) \leq (\senv; \Psi_r) \hdec{i} \land (\senv_2; \Psi_2) \leq (\senv_1; \Psi_1) \hdec{j}} \\

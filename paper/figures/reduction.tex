@@ -34,7 +34,7 @@
     \textsf{P-Act-New} & E(i) \xrightarrow{\tnew\,\ch{}} \tm',\ \ch{} \notin C \cup \chans(E) & (C \cup \{\ch{}\}, E[i \mapsto \tm']) \\
     \textsf{P-Act-Spawn} & E(i) \xrightarrow{\tspawn\,\val} \tm',\ j \notin \mathrm{dom}\,E & (C, E[i \mapsto \tm'][j \mapsto \val\,\tunit]) \\
     \textsf{P-Act-Msg} & E(i) \xrightarrow{\eo{}!\val} \tm',\ E(j) \xrightarrow{\dual{\eo{}}?\val} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
-    \textsf{P-Act-Close} & E(i) \xrightarrow{\eo{}\,\mathsf{end}} \tm',\ E(j) \xrightarrow{\dual{\eo{}}\,\mathsf{end}} \tm'',\ i \neq j,\ \ech\,\eo{} \in C & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm'][j \mapsto \tm'']) \\
+    \textsf{P-Act-Close} & E(i) \xrightarrow{\eo{}\,\mathsf{end}} \tm',\ E(j) \xrightarrow{\dual{\eo{}}\,\mathsf{end}} \tm'',\ i \neq j & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm'][j \mapsto \tm'']) \\
     \textsf{P-Act-Choice} & E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
     \textsf{P-Act-Link} & E(i) \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tm',\ \ech\,\eo{}_1 \in C & (C \setminus \{\ech\,\eo{}_1\}, \csub_{\eo{}_1,\eo{}_2} \circ E[i \mapsto \tm']) \\
     \textsf{P-Act-Session} & E(i) \xrightarrow{\sigma} \tm',\ \mathsf{subj}\,\sigma \cap C = \varnothing & (C \setminus \mathsf{sentc}\,\sigma, E[i \mapsto \tm'])
