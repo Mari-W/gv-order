@@ -15,7 +15,7 @@ ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cT
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
-Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
+Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}\ \mathsf{or}\ \tyc{Skip}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
@@ -250,10 +250,10 @@ Payload fields & $\displaystyle x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\c
 Select continuation & $\displaystyle x \;\overset{\lhd b}{\mapsto}\; \overline{x\cdot\kappa_b}$ \\
 Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
-An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv}^{\mathsf{live}} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
+An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
 The future $F$ & $\displaystyle F \subseteq \mathsf{Point}$ \\
-$\overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e},\ \mathsf{live}\,{{\color{cTy}S}'}_{x'}\}$ \\
-Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{{\cTheta}^{\mathsf{live}} \setminus O} \cup F$ \\
+$\overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e}\}$ \\
+Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{{\cTheta} \setminus O} \cup F$ \\
 $\kw{link}\,{\color{cTm}e}$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{offered}\,{\color{cTm}e}$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\
 $\mathsf{stable}\,P$ & $\displaystyle \mathsf{stable} : \mathsf{Proc} \to \mathsf{Prop}$ \\

@@ -1,0 +1,16 @@
+% Generated from map example ex-tree-ser (Tree serialization, closed at Skip). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+rcv  = !(λc. \lstkw{case} \lstkw{branch} c of
+               inl c ⇒ c                                  \lstcmt{-- packed at ι·0}
+             | inr c ⇒ \lstkw{let} c = (\lstkw{force} rcv) c \lstkw{in}           \lstcmt{-- ᾱ := ?∗;\ensuremath{\bar{T}}ree;ᾱ, at ι·1}
+                       \lstkw{let} ⟨u, c⟩ = \lstkw{recv} c \lstkw{in} \lstkw{let} ∗ = u \lstkw{in}  \lstcmt{-- at the opened ι′}
+                       (\lstkw{force} rcv) c)                     \lstcmt{-- at ι′⁺}
+       : □∀ι ᾱ. (\ensuremath{\bar{T}}ree;ᾱ)@ι ⊸^⊤ ∃ι′. ᾱ@ι′
+main = \lstkw{let} ⟨a, b⟩ = \lstkw{new} \lstkw{in}                                 \lstcmt{-- a : Tree at ρ}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{let} c = (\lstkw{force} rcv) b \lstkw{in} \lstkw{close} c) \lstkw{in}
+       \lstkw{let} a = select₂ a \lstkw{in} \lstkw{let} a = select₁ a \lstkw{in}            \lstcmt{-- node(leaf, leaf)}
+       \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} \lstkw{let} a = select₁ a \lstkw{in} \lstkw{close} a
+\end{maplisting}
+\end{minipage}
