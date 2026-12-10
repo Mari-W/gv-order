@@ -230,7 +230,7 @@
       \[
       \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
         W & = & (A, {\prec_A}) \qquad {\prec_A} \subseteq \Point_A \times \Point_A \\[4pt]
-        {\ordW} & = & \mathsf{tc}\big({\prec_A} \cup \{(x, \pplus{x}), (x, \pplus{\dual{x}}) \mid x \in \Point_A\}\big) \\[4pt]
+        {\ordW} & = & \mathsf{tc}\big({\prec_A} \cup \{(x, \pplus{x}), (x, \pplus{\dual{x}}) \mid x \in \Point\}\big) \\[4pt]
         \mathsf{consistent}\,W & \iff & \forall x.\ x \not\ordW x
       \end{array}
       \]
@@ -297,12 +297,12 @@
   % TEXT: a fresh base with its own facts, or a field of a point the thread already has
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
-      {\unl\,\lenv \\ \gvnew{\acyc_{\iota}(\cPhi)} \\ \gvnew{\conserv_{\cGamma}(\iota, \cPhi)}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tnew}{\gvnew{\tyexists_{\bot}\iota.\ \cPhi.}\ \sty_{\gvnew{\iota}} \tyotimes \dual{\sty}_{\gvnew{\dual{\iota}}}}}
+      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi)}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}}}}
     \and
     \infer*[lab=\gvnew{E-New-Field}]
       {\unl\,\lenv}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tnew}{\sty_{\gvnew{\fld{x}{\kappa}}} \tyotimes \dual{\sty}_{\gvnew{\dual{\fld{x}{\kappa}}}}}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{\fld{x}{\kappa}} \tyotimes \dual{\sty}_{\dual{\fld{x}{\kappa}}}}}
   \end{rules}
   \small
   \[
@@ -391,7 +391,7 @@
     \gvold{\tfree\,\ty} & \gvold{\iff} & \gvold{\ty \in \mathcal{T}_0 ::= \tyunit \mid \tyBox(\ldots) \mid \mathcal{T}_0 \tyotimes \mathcal{T}_0 \mid \mathcal{T}_0 \tyoplus \mathcal{T}_0} &
     W_1 \wjoin W_2 & = & (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \\[2pt]
     & & &
-    W|_{B} & = & (A \cap B,\ \{x \prec_A y \mid \base(x), \base(y) \in B\})
+    W|_{B} & = & (A \cap B,\ \{x \ordW y \mid \base(x), \base(y) \in B\})
   \end{array}
   \]
 \end{frame}
@@ -621,7 +621,7 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{O-Spawn}]
-      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta_M \vdash \ast \multimap\gvnew{^{\top}_{\bot}}\, \tyunit \rrbracket \\\\
+      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta_M \vdash \ast \multimap^{\top}_{\bot}\, \tyunit \rrbracket \\\\
        \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta_r \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tspawn\,\val}[\ix, \cTheta, \ty, F](\tm')}
   \end{rules}
@@ -672,11 +672,11 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{O-Select}]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_{\gvnew{x}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{}, \eo{} : (\sty_b)_{\gvnew{\dual{\fld{x}{\kappa_b}}}} \vdash \ty \rrbracket^{F}}
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_{x} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{}, \eo{} : (\sty_b)_{\dual{\fld{x}{\kappa_b}}} \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tselect_b\,\eo{}}[\ix, \cTheta, \ty, F](\tm')}
     \and
     \infer*[lab=\gvnew{O-Branch}]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_{\gvnew{x}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{}, \eo{} : (\sty_b)_{\gvnew{\fld{x}{\kappa_b}}} \vdash \ty \rrbracket^{F}}
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_{x} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{}, \eo{} : (\sty_b)_{\fld{x}{\kappa_b}} \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tbranch_b\,\eo{}}[\ix, \cTheta, \ty, F](\tm')}
   \end{rules}
 \end{frame}
@@ -719,7 +719,7 @@
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} &
     \pi & ::= \tau \mid \sigma
   \end{array}
   \]
@@ -732,14 +732,16 @@
 % uniform-cost; the paper and main's kappa_DF charge link, send, select, close 0).
 \begin{frame}{Semantic typing: process steps}
   \hidelf
+  \vspace{-1em}
   % TEXT: an internal step keeps the interface and may grow the world; an action on the interface moves its end
   \small
   \begin{rules}
     \infer*[lab=Q-Tau]
       {\gvnew{\exists W' \sqsupseteq W}.\ 
-       \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv \vdash \ty \rrbracket}
-      {\Step^{W}_{\pi}[\ix, \senv, \ty](\proc')}
+       \forall \ixs.\ \ixs + \chi(\tau) \leq \ix \Rightarrow \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv \vdash \ty \rrbracket}
+      {\Step^{W}_{\tau}[\ix, \senv, \ty](\proc')}
   \end{rules}
+  \[ \tau ::= i{:}\,\ell \mid i \to j{:}\,\sigma \qquad \chi(i{:}\,\ell) = 1 \qquad \chi(i \to j{:}\,\sigma) = 2 \]
   \begin{rules}
     \infer*[lab=Q-Close]
       {\senv(\eo{}) \doteq \Close_{\gvnew{x}} \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{} \vdash \ty \rrbracket}
@@ -787,9 +789,9 @@
   \begin{array}{@{}r@{\ \ }l@{}}
     \mathsf{send}(\senv, \senv_e, \cTheta_e) & \iff \mathrm{dom}\,\cTheta_e \mathbin{\#} \mathrm{dom}\,\senv \cup \dual{\mathrm{dom}\,\senv}
       \ \land\ \mathrm{dom}\,\senv_e = \dual{\mathrm{dom}\,\cTheta_e} \setminus \mathrm{dom}\,\cTheta_e
-      \ \land\ \cTheta_e(\eo{}) = \sty_y \Rightarrow (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \dual{\sty}_{\dual{y}} \\[2pt]
+      \ \land\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists \sty'.\ (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty} \\[2pt]
     \mathsf{recv}(\senv_0, \cTheta_2, K) & \iff \mathrm{dom}\,\cTheta_2 \mathbin{\#} \mathrm{dom}\,\senv_0
-      \ \land\ \cTheta_2(\eo{}) = \sty_y \land \dual{\eo{}} \in \mathrm{dom}(\senv_0 \cup \cTheta_2) \Rightarrow (\senv_0 \cup \cTheta_2)(\dual{\eo{}}) = \dual{\sty}_{\dual{y}} \\
+      \ \land\ \cTheta_2(\eo{}) = \sty_y \land \dual{\eo{}} \in \mathrm{dom}(\senv_0 \cup \cTheta_2) \Rightarrow \exists \sty'.\ (\senv_0 \cup \cTheta_2)(\dual{\eo{}}) = \sty'_{\dual{y}} \land \sty' \approx \dual{\sty} \\
       & \phantom{\iff}\ \land\ K = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}(\senv_0 \cup \cTheta_2)\} \\[2pt]
     \senv_0 \oplus \cTheta_2 & = \{\eo{} \in \senv_0 \mid \dual{\eo{}} \notin \mathrm{dom}\,\cTheta_2\} \cup \{\eo{} \in \cTheta_2 \mid \dual{\eo{}} \notin \mathrm{dom}\,\senv_0 \cup \mathrm{dom}\,\cTheta_2\}
   \end{array}
@@ -1083,7 +1085,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       \[
       \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
         W & = & (A, {\prec_A}) \qquad {\prec_A} \subseteq \Point_A \times \Point_A \\[3pt]
-        {\ordW} & = & \mathsf{tc}\big({\prec_A} \cup \{(x, \pplus{x}), (x, \pplus{\dual{x}}) \mid x \in \Point_A\}\big) \\[3pt]
+        {\ordW} & = & \mathsf{tc}\big({\prec_A} \cup \{(x, \pplus{x}), (x, \pplus{\dual{x}}) \mid x \in \Point\}\big) \\[3pt]
         \mathsf{consistent}\,W & \iff & \forall x.\ x \not\ordW x \\[3pt]
         \ranked\,W & \iff & \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y) \\[3pt]
         \wok\,W & \iff & \mathsf{consistent}\,W \land \ranked\,W
@@ -1148,14 +1150,14 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \small
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
-      {\unl\,\lenv \\ \gvnew{\acyc_{\iota}(\cPhi)} \\ \gvnew{\conserv_{\cGamma}(\iota, \cPhi)} \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
+      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
        \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tnew}{\gvnew{\tyexists_{\bot}\iota.\ \cPhi.}\ \sty_{\gvnew{\iota}}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\gvnew{\dual{\iota}}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\iota}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{E-New-Field}]
       {\unl\,\lenv \\ \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tnew}{\sty_{\gvnew{\fld{x}{\kappa}}}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\gvnew{\dual{\fld{x}{\kappa}}}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{\fld{x}{\kappa}}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\fld{x}{\kappa}}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
   \end{rules}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
@@ -1242,7 +1244,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \gvold{\tfree\,\ty} & \gvold{\iff} & \gvold{\ty \in \mathcal{T}_0 ::= \tyunit \mid \tyBox(\ldots) \mid \mathcal{T}_0 \tyotimes \mathcal{T}_0 \mid \mathcal{T}_0 \tyoplus \mathcal{T}_0} &
     W_1 \wjoin W_2 & = & (A_1 \cup A_2,\ {\prec_{A_1}} \cup {\prec_{A_2}}) \\[2pt]
     \capped(\senv) & \iff & \forall \eo{} \in \mathrm{dom}\,\senv.\ \tk(\eo{}) < \infty &
-    W|_{B} & = & (A \cap B,\ \{x \prec_A y \mid \base(x), \base(y) \in B\}) \\[2pt]
+    W|_{B} & = & (A \cap B,\ \{x \ordW y \mid \base(x), \base(y) \in B\}) \\[2pt]
     \fits(\senv_C) & \iff & \multicolumn{4}{@{}l@{}}{\forall \eo{} \in \mathrm{dom}\,\senv_C.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}}))}
   \end{array}
   \]
@@ -1539,7 +1541,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{O-Spawn}]
-      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta_M \vdash (\ast \multimap\gvnew{^{\top}_{\bot}}\lf{[\infty]}\, \tyunit)\lf{^{0}} \rrbracket \\\\
+      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta_M \vdash (\ast \multimap^{\top}_{\bot}\lf{[\infty]}\, \tyunit)\lf{^{0}} \rrbracket \\\\
        \tm' \in \mathcal{E}^{W}_{\lf{\ix}}\llbracket \cTheta_r \vdash \ty\eff{\varepsilon} \rrbracket^{F}}
       {\Step^{W}_{\tspawn\,\val}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
   \end{rules}
@@ -1607,11 +1609,11 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \small
   \begin{rules}
     \infer*[lab=\gvnew{O-Select}]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\gvnew{\dual{\fld{x}{\kappa_b}}}}\lf{^{m,m,\bnd}} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_{x}\lf{^{a,m,\bnd}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\dual{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
       {\Step^{W}_{\tselect_b\,\eo{}}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
     \and
     \infer*[lab=\gvnew{O-Branch}]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\gvnew{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_{x}\lf{^{a,m,\bnd}} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\fld{x}{\kappa_b}}\lf{^{m,m,\bnd}} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
       {\Step^{W}_{\tbranch_b\,\eo{}}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
   \end{rules}
 \end{frame}
@@ -1657,7 +1659,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} & &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} & &
   \end{array}
   \]
 \end{frame}
@@ -1713,9 +1715,9 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \small
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{(\senv; \Psi) \hnext{\pi} (\senv'; \Psi')} \\ \gvnew{\exists W' \sqsupseteq W}.\
-       \forall \ixs\lf{.\ \ixs + \chi(\pi) \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\pi}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')} \\ \gvnew{\exists W' \sqsupseteq W}.\
+       \forall \ixs\lf{.\ \ixs + \chi(\tau) \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \Psi'} \vdash \ty \rrbracket}
+      {\Step^{W}_{\tau}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
   \end{rules}
   \[
     \chi(i{:}\,\mathsf{beta}) = \chi(i{:}\,\tnew\,\ch) = \chi(i{:}\,\tspawn\,j) = \chi(i{:}\,\tlink\,\eo{}_1\,\eo{}_2) = 0 \qquad
