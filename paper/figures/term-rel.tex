@@ -1,105 +1,105 @@
-% The term relation, the reading of a successor at a cost and the obligations
-% of term steps. From map blocks e-rel, e-obl. The process relation P and
-% its obligations are in figures/proc-obl.tex. One relation
+% The term relation, the reading of a successor at a cost and the conditions
+% on term steps. From map blocks e-rel, e-obl. The process relation P and
+% its step conditions are in figures/proc-obl.tex. One relation
 % (relation/Relation.v, MEbody, mo_*, mat_cost_E, mat_cost_V), the shaded
-% parts are the clauses of the lock-free mode, Theta - 1 is mtick after fspare.
+% parts are the clauses of the lock-free instance, Theta - 1 is mtick, defined under fspare.
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
-  \judghead{Terms}{\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
+  \judghead{Terms}{\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
   \begin{rules}
     \infer*[lab=E]
-      {\forall W' \sqsupseteq W.\ \ \irred\,\tm \Rightarrow \tm \in \Vrel{W'}{\ix}{\cTheta}{\ty} \\\\
-       \forall W' \sqsupseteq W.\ \ \neg\irred\,\tm \Rightarrow \ready_{W'}(\cTheta \mid F, \tm) \\\\
-       \forall W' \sqsupseteq W,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Obl^{W'}_{\ell}(\tm')}
-      {\tm \in \Erel{W}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
+      {\forall R' \sqsupseteq R.\ \ \irred\,\tm \Rightarrow \tm \in \Vrel{R'}{\ix}{\cTheta}{\ty} \\\\
+       \forall R' \sqsupseteq R.\ \ \neg\irred\,\tm \Rightarrow \ready_{R'}(\cTheta \mid F, \tm) \\\\
+       \forall R' \sqsupseteq R,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Step^{R'}_{\ell}(\tm')}
+      {\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
     \label{rule:E}
   \end{rules}
-  \judghead{The successor of a step $\ell$, read in $\Obl_\ell$ at the cost of $\ell$}{\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}}
+  \judghead{The successor of a step $\ell$, read in $\Step_\ell$ at the cost of $\ell$}{\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}}
   \[
     \tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'} \iff
     \begin{cases}
-      \tm' \in \Erel{W}{\ix}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \kappa(\ell) = 0 \\
-      \forall \ixs.\ \ixs + \kappa(\ell) \leq \ix \Rightarrow \tm' \in \Erel{W}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \kappa(\ell) > 0
+      \tm' \in \Erel{R}{\ix}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \chi(\ell) = 0 \\
+      \forall \ixs.\ \ixs + \chi(\ell) \leq \ix \Rightarrow \tm' \in \Erel{R}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F} & \text{if } \chi(\ell) > 0
     \end{cases}
   \]
-  \judghead{A spare step}{\lf{\spare(\cTheta, \varepsilon)}}
+  \judghead{One unit of fuel less}{\lf{\cTheta - 1 \quad \varepsilon - 1}}
   \[
-    \lf{\spare(\cTheta, \varepsilon) \iff 1 \leq \varepsilon \land \forall (\eo{} : \sty_x^{a,m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow 1 \leq a}
+    \lf{\cTheta - 1 = \{\eo{} \mapsto \sty_x^{a,m,\bnd} - 1 \mid \cTheta(\eo{}) = \sty_x^{a,m,\bnd}\} \qquad 1 \leq \varepsilon \Rightarrow \varepsilon - 1 \in \mathbb{N} \cup \{\infty\}}
   \]
-  \judghead{Step costs}{\kappa(\ell)}
+  \judghead{Step costs}{\chi(\ell)}
   \[
   \begin{array}{@{}l@{\quad}cccccc@{}}
-    \ell & \beta & \tforce & \tnew,\ \tspawn & \tlink & \tsend,\ \tselect,\ \tclose & \trecv,\ \tbranch \\ \hline
-    \kappa_{DF}(\ell) & 1 & 1 & 1 & 0 & 0 & 1 \\
-    \lf{\kappa_L(\ell)} & \lf{0} & \lf{1} & \lf{0} & \lf{0} & \lf{1} & \lf{1}
+    \ell & \mathsf{beta} & \tforce & \tnew,\ \tspawn & \tlink & \tsend,\ \tselect,\ \tclose & \trecv,\ \tbranch \\ \hline
+    \chi_{DF}(\ell) & 1 & 1 & 1 & 0 & 0 & 1 \\
+    \lf{\chi_L(\ell)} & \lf{0} & \lf{1} & \lf{0} & \lf{0} & \lf{1} & \lf{1}
   \end{array}
   \]
   \figrule
-  \Description{The rule for the term relation, the reading of the successor of a step at its cost, the predicate spare, and the table of step costs.}
-  \caption{The term relation, under \cref{def:rel-anatomy}. An obligation $\Obl_\ell(\tm')$ of \cref{fig:term-obl} says which ends $\cTheta'$\lf{ and which cost bound $\varepsilon'$} the successor $\tm'$ of a step has. It then reads $\tm'$ with $\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}$, at the same index after a step of cost $0$ and at each index that the cost leaves after a costly step, with the $W$, $\ix$, $T$ and $F$ of $e$. At a fixed index $\ix$ the rule E is read inductively, so $E_\ix$ is the least relation closed under it and a chain of steps of cost $0$ ends. $\kappa = \kappa_{DF}$ in the deadlock-free instance. In the lock-free instance $\kappa = \kappa_L$, an entry of $\cTheta$ carries its credit and tickets as in \cref{fig:value-rel}. Each step of cost $1$ lowers the credits of the ends it does not act on and the cost bound by one, written $\cTheta - 1$ and $\varepsilon - 1$ as in \cref{fig:typing-core}. Its premise $\spare(\cTheta, \varepsilon)$ says that these ends and the cost bound can spare that step, so the lowering is defined. An end with $\sty \doteq \Skip$ has no action left and needs no spare step. The end $\eo{}$ that the step acts on gets its tickets $m$ back as credit. The obligations are in \cref{fig:term-obl}.}
+  \Description{The rule for the term relation, the reading of the successor of a step at its cost, the lowering by one unit, and the table of step costs.}
+  \caption{The term relation, under \cref{def:rel-anatomy,def:term-rel}}
   \label{fig:term-rel}
 \end{figure}
 
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
-  \judghead{Obligations of term steps}{\Obl^{W}_{\ell}(\tm')}
+  \judghead{Conditions on term steps}{\Step^{R}_{\ell}(\tm')}
   \begin{rules}
-    \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{\varepsilon}}{\Obl^{W}_{\beta}(\tm')}
+    \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{\varepsilon}}{\Step^{R}_{\beta}(\tm')}
     \label{rule:O-Beta}
     \and
-    \infer*[lab=O-Force]{\lf{\spare(\cTheta, \varepsilon)} \\ \tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tforce}(\tm')}
+    \infer*[lab=O-Force]{\tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Obl^{W}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lf{^{a,m,\bnd}} \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
-      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \Vrel{W}{\ix}{\cTheta_M}{(\ast \arr{\top}{\bot}\lf{[\infty]}\, \tyunit)\lf{^{0}}} \\ \tm'\ \mathsf{at}\ \cTheta_r\eff{\varepsilon}}
-      {\Obl^{W}_{\tspawn\,\val}(\tm')}
+      {\cTheta = \cTheta_M \uplus \cTheta_r \\ \val \in \Vrel{R}{\ix}{\cTheta_M}{(\ast \arr{\top}{\bot}\lf{[\infty]}\, \tyunit)\lf{^{0}}} \\ \tm'\ \mathsf{at}\ \cTheta_r\eff{\varepsilon}}
+      {\Step^{R}_{\tspawn\,\val}(\tm')}
     \label{rule:O-Spawn}
     \and
     \infer*[lab=O-New]
-      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, \pi, W' \sqsupseteq W\lf{,\ m_1, \bnd_1, m_2, \bnd_2.\ m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \land m_1, m_2 < \infty}. \\\\
-       \tm'\ \mathsf{at}_{W'}\ \cTheta[\ch{}^{+} \mapsto \sty_{\pi}\lf{^{m_1,m_1,\bnd_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{\pi}}\lf{^{m_2,m_2,\bnd_2}}]\eff{\varepsilon}}
-      {\Obl^{W}_{\tnew\,\ch}(\tm')}
+      {\ch{}^{\pm} \notin \mathrm{dom}\,\cTheta\ \Rightarrow\ \exists \sty, y, R' \sqsupseteq R\lf{,\ m_1, \bnd_1, m_2, \bnd_2.\ m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \land m_1, m_2 < \infty}. \\\\
+       \tm'\ \mathsf{at}_{R'}\ \cTheta[\ch{}^{+} \mapsto \sty_{y}\lf{^{m_1,m_1,\bnd_1}},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2,\bnd_2}}]\eff{\varepsilon}}
+      {\Step^{R}_{\tnew\,\ch}(\tm')}
     \label{rule:O-New}
     \and
     \infer*[lab=O-Send]
-      {\cTheta(\eo{}) \doteq (\sSend{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
-       \forall \ixs.\ \ixs + \kappa(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{W}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
-      {\Obl^{W}_{\tsend\,\eo{}\,\valB}(\tm')}
+      {\cTheta(\eo{}) \doteq (\sSend{\bar\xi}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
+       \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
+      {\Step^{R}_{\tsend\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Send}
     \and
     \infer*[lab=O-Recv]
-      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\iota}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \forall \ixs < \ix,\ \cTheta_{in}.\ \
-       \valB \in \Vrel{W}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
-       \ \Rightarrow\ \tm' \in \Erel{W}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
-      {\Obl^{W}_{\trecv\,\eo{}\,\valB}(\tm')}
+      {\cTheta(\eo{}) \doteq (\sRecvT{\bar\xi}{\tyB}.\sty)_{x}\lf{^{a,m,\bnd}} \\\\
+       \forall \ixs < \ix,\ \cTheta_{in} \mathbin{\#} \cTheta.\ \
+       \valB \in \Vrel{R}{\ixs}{\cTheta_{in}}{\payload{\tyB}{x}}
+       \ \Rightarrow\ \tm' \in \Erel{R}{\ixs}{(\cTheta \setminus \eo{})\lf{-1}, \eo{} : \sty_{\pplus{x}}\lf{^{m,m,\bnd}}, \cTheta_{in}}{\ty\eff{\varepsilon - 1}}{F}}
+      {\Step^{R}_{\trecv\,\eo{}\,\valB}(\tm')}
     \label{rule:O-Recv}
     \and
     \infer*[lab=O-Select]
-      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
-      {\Obl^{W}_{\tselect_i\,\eo{}}(\tm')}
+      {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\dual{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
+      {\Step^{R}_{\tselect_b\,\eo{}}(\tm')}
     \label{rule:O-Select}
     \and
     \infer*[lab=O-Branch]
-      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{\spare(\cTheta \setminus \eo{}, \varepsilon)} \\\\
-       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_i)_{\fld{x}{\kappa_i}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
-      {\Obl^{W}_{\tbranch_i\,\eo{}}(\tm')}
+      {\cTheta(\eo{}) \doteq \&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\\\
+       \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\fld{x}{\kappa_b}}\lf{^{m,m,\bnd}}\eff{\varepsilon - 1}}
+      {\Step^{R}_{\tbranch_b\,\eo{}}(\tm')}
     \label{rule:O-Branch}
     \and
     \infer*[lab=O-Link]
       {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lf{^{a_1,m_1,\bnd_1}} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\\\
        \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{\varepsilon}}
-      {\Obl^{W}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
+      {\Step^{R}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
     \label{rule:O-Link}
   \end{rules}
   \figrule
-  \Description{Inference rules for the obligations of term steps.}
-  \caption{The obligations of term steps, under \cref{fig:term-rel}. An obligation reads $\Theta$, $\ix$, $T$, $F$\lf{ and $\varepsilon$} of $e$, $\mathsf{at}_{W'}$ reads the successor in the world $W'$, and in O-New the point $\pi$ is the position of $\ch{}^{+}$, a fresh base or a field. In O-Spawn, $\top \prec F$ holds only for $F = \varnothing$, so the child runs with the empty future. The shaded parts belong to the lock-free instance.}
+  \Description{Inference rules for the conditions on term steps.}
+  \caption{The conditions on term steps, under \cref{def:term-rel}}
   \label{fig:term-obl}
 \end{figure}

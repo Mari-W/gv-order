@@ -2,8 +2,8 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-spawn_loop  = !(f = λc. \lstkw{spawn} (λ_. (\lstkw{force} f) c))      \lstcmt{-- passes c on forever}
-main        = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} a′) \lstkw{in}
+spawn_loop  = !(f = λc. \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) c))      \lstcmt{-- passes c on forever}
+main        = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} a′) \lstkw{in}
               (\lstkw{force} spawn_loop) a
 \end{maplisting}
 \end{minipage}

@@ -7,30 +7,30 @@
   \judghead{Contexts and futures}{\lenv \quad \cGamma \quad F}
   \[
     \lenv ::= \cdot \mid \lenv, \eo{} : \sty_x\lf{^{a,m,\bnd}} \mid \lenv, \vr{} : \ty \qquad
-    \cGamma ::= \cdot \mid \cGamma, C[\bar x] \qquad
-    F = X \cup \up{v} \quad (X \subseteq \Point \cup \{\bot, \top\},\ v \in \Point \cup \{\bot, \top\})
+    \cGamma ::= \cdot \mid \cGamma, \cPhi[\bar x] \qquad
+    F = X \cup \up{h} \quad (X \subseteq \Point \cup \{\bot, \top\},\ h \in \Point \cup \{\bot, \top\})
   \]
   \judghead{Facts}{\cGamma \vdash_W x \prec y}
   \begin{rules}
     \infer*[lab=Ord-World]{x \ordW y}{\cGamma \vdash_W x \prec y}
     \and
-    \infer*[lab=Ord-Fact]{C[\bar x] \in \cGamma \\ (x \prec y) \in C[\bar x]}{\cGamma \vdash_W x \prec y}
+    \infer*[lab=Ord-Fact]{\cPhi[\bar x] \in \cGamma \\ (x \prec y) \in \cPhi[\bar x]}{\cGamma \vdash_W x \prec y}
     \and
     \infer*[lab=Ord-Trans]{\cGamma \vdash_W x \prec y \\ \cGamma \vdash_W y \prec z}{\cGamma \vdash_W x \prec z}
   \end{rules}
-  \judghead{Side conditions}{u \prec F \quad l \preccurlyeq H}
+  \judghead{Side conditions}{h \prec F \quad l \preccurlyeq H}
   \[
   \begin{array}{@{}l@{\qquad}l@{}}
-    u \prec X \iff \forall y \in X.\ \cGamma \vdash_W u \prec y &
-    u \prec X \cup \up{v} \iff u \prec X \land \cGamma \vdash_W u \preccurlyeq v \\[2pt]
+    h \prec X \iff \forall y \in X.\ \cGamma \vdash_W h \prec y &
+    h \prec X \cup \up{h'} \iff h \prec X \land \cGamma \vdash_W h \preccurlyeq h' \\[2pt]
     l \preccurlyeq X \iff \forall y \in X.\ \cGamma \vdash_W l \preccurlyeq y &
     x \prec H \iff x \prec \ap(H) \qquad l \preccurlyeq H \iff l \preccurlyeq \ap(H) \\[2pt]
     \cGamma \vdash_W x \preccurlyeq y \iff x = y \lor \cGamma \vdash_W x \prec y &
-    \cGamma \vdash_W C[\bar x] \iff \forall (y \prec z) \in C[\bar x].\ \cGamma \vdash_W y \prec z
+    \cGamma \vdash_W \cPhi[\bar x] \iff \forall (y \prec z) \in \cPhi[\bar x].\ \cGamma \vdash_W y \prec z
   \end{array}
   \]
   \figrule
-  \Description{Grammar of contexts, hypotheses and futures, the three rules of the fact theory, and the side conditions on points.}
-  \caption{Contexts, facts and side conditions, under \cref{def:side}. A future $F = X \cup \up{v}$ holds the finite set $X$ and the points above $v$, and $\up{\top}$ holds no point. $\bot$ lies below each bound and $\top$ above each bound, so $\bot \prec F$ holds for each $F$, $\top \prec F$ only for $X \subseteq \{\top\}$ and $v = \top$, and a point $x$ fails $x \prec F$ when $\bot \in X$ or $v = \bot$. For a type or a context $H$ the comparisons read the active points $\ap(H)$ of \cref{fig:types}.}
+  \Description{Grammar of contexts, facts and futures, the three rules of the fact theory, and the side conditions on points.}
+  \caption{Contexts, facts and side conditions, under \cref{def:contexts,def:side}}
   \label{fig:side}
 \end{figure}

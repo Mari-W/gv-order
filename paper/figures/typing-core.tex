@@ -8,20 +8,20 @@
   \judghead{Typing terms}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-App]
-      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{(\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
-       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held (\ty \arr{u}{l} \tyB)\lf{^{a}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ u \prec F \\ \lf{\varepsilon_2 \leq a}}
-      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + c}}
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ h \prec F \\ \lf{\varepsilon_2 \leq a}}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + \varepsilon}}
     \label{rule:E-App}
     \and
     \infer*[lab=E-Case]
       {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon_0} \\
-       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_0}, \vr{} : \ty_i}{F}{\tm_i}{\ty}\eff{\varepsilon_i}\ \ (i \in \{1, 2\})}
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_0}, \vr{} : \ty_b}{F}{\tm_b}{\ty}\eff{\varepsilon_b}\ \ (b \in \{1, 2\})}
       {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2}}{\ty}\eff{\varepsilon_0 + \max(\varepsilon_1, \varepsilon_2)}}
     \label{rule:E-Case}
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Send]
-      {\unfold(\sty) = \sSend{\bar\iota}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
+      {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
       {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Send}
@@ -37,23 +37,23 @@
       {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Link}
   \end{rules}
-  \judghead{Lowering by a cost}{\lf{\ty - c}}
+  \judghead{Lowering by a cost}{\lf{\ty - \varepsilon}}
   \begin{rules}
-    \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - c = \ty}}
+    \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - \varepsilon = \ty}}
     \and
-    \infer*[lab=Lower-Credit]{c \leq a}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{a - c,m,\bnd}}}
+    \infer*[lab=Lower-Fuel]{\varepsilon \leq a}{\lf{\sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{a - \varepsilon,m,\bnd}}}
     \and
-    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - c = \sty_x^{\max(a - c, 0),m,\bnd}}}
+    \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{\max(a - \varepsilon, 0),m,\bnd}}}
     \and
-    \infer*[lab=Lower-Arr]{c \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - c = (\ty \tymultimap \tyB)^{a - c}}}
+    \infer*[lab=Lower-Arr]{\varepsilon \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - \varepsilon = (\ty \tymultimap \tyB)^{a - \varepsilon}}}
   \end{rules}
   \[
-    \lf{(\ty_1 \tyotimes \ty_2) - c = (\ty_1 - c) \tyotimes (\ty_2 - c)} \quad
-    \lf{(\ty_1 \tyoplus \ty_2) - c = (\ty_1 - c) \tyoplus (\ty_2 - c)} \quad
-    \lf{(\tyexists^{l}\bar\iota.\,C.\,\ty) - c = \tyexists^{l}\bar\iota.\,C.\,(\ty - c)}
+    \lf{(\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon)} \quad
+    \lf{(\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon)} \quad
+    \lf{(\tyexists^{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists^{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon)}
   \]
   \figrule
-  \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the credits of a type by a cost.}
-  \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-boxsub}. \lfw{$\ty - c$} \lfw{lowers} \lfw{the} \lfw{credit} \lfw{of} \lfw{each} \lfw{end} \lfw{and} \lfw{closure} \lfw{in} \lfw{$\ty$} \lfw{by} \lfw{$c$} \lfw{and} \lfw{is} \lfw{defined} \lfw{only} \lfw{when} \lfw{each} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$} \lfw{and} \lfw{each} \lfw{closure} \lfw{has} \lfw{credit} \lfw{at} \lfw{least} \lfw{$c$.} \lfw{An} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left,} \lfw{and} \lfw{its} \lfw{credit} \lfw{is} \lfw{truncated} \lfw{at} \lfw{$0$.} \lfw{$\lenv - c$} \lfw{lowers} \lfw{each} \lfw{entry} \lfw{of} \lfw{$\lenv$} \lfw{and} \lfw{asks} \lfw{$a \leq m$} \lfw{of} \lfw{each} \lfw{end} \lfw{$\eo{} : \sty_x^{a,m,\bnd}$.} \lfw{A} \lfw{rule} \lfw{that} \lfw{writes} \lfw{$\ty - \varepsilon$} \lfw{or} \lfw{$\lenv - \varepsilon$} \lfw{asks} \lfw{that} \lfw{it} \lfw{is} \lfw{defined.}}
+  \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}
+  \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-orders,fig:typing-boxsub}.}
   \label{fig:typing-core}
 \end{figure}

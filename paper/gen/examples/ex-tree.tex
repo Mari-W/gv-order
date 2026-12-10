@@ -2,7 +2,8 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-mid = \lstkw{case} not (inj₂ ∗) \lstkw{of} \lstkw{inl} w ⇒ \lstkw{close} c; \lstkw{close} d | \lstkw{inr} w ⇒ \lstkw{close} d; \lstkw{close} c
+mid = \lstkw{case} not (\lstkw{inj₂} ∗) (w. \lstkw{let} ∗ = w \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{close} d)
+                        (w. \lstkw{let} ∗ = w \lstkw{in} \lstkw{let} ∗ = \lstkw{close} d \lstkw{in} \lstkw{close} c)
 a   = \lstkw{close} \ensuremath{\bar{c}}                    \lstcmt{-- leaf on c}
 b   = \lstkw{close} \ensuremath{\bar{d}}                    \lstcmt{-- leaf on d}
 \lstcmt{-- the process (\textbraceleft{}c, d\textbraceright{}, \textbraceleft{}mid, a, b\textbraceright{}), channel graph a - mid - b}

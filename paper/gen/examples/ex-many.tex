@@ -9,6 +9,6 @@ many = !(f = λp. \lstkw{let} ⟨c, e⟩ = p \lstkw{in}
                       \lstkw{let} ⟨w, d′⟩ = \lstkw{recv} d′ \lstkw{in} \lstkw{let} ∗ = w \lstkw{in} \lstkw{close} d′) \lstkw{in}
                  \lstkw{let} ∗ = \lstkw{close} c \lstkw{in}
                  \lstkw{let} ∗ = \lstkw{close} (\lstkw{send} ⟨∗, \lstkw{send} ⟨∗, d⟩⟩) \lstkw{in} \lstkw{close} e)
-\lstcmt{-- C = \textbraceleft{}ι ≺ κ, ι ≺ κ‾, ι ≺ δ‾\textbraceright{} ∪ \textbraceleft{}δ+k ≺ κ, δ+k ≺ κ‾ | k\textbraceright{},  δ = ι·0}
+\lstcmt{-- C = \textbraceleft{}ι₁ ≺ ι₂, ι₁ ≺ ι₂‾, ι₁ ≺ δ‾\textbraceright{} ∪ \textbraceleft{}δ+k ≺ ι₂, δ+k ≺ ι₂‾ | k\textbraceright{},  δ = ι₁·0}
 \end{maplisting}
 \end{minipage}

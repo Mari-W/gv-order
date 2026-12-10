@@ -1,16 +1,17 @@
-% The process relation and the obligations of process steps. From map
-% blocks p-rel and p-obls. One environment Xi; Sigma = Xi \ C is its
-% interface (hifc C Xi), and the deadlock-free instance reads Xi only
-% through Sigma (Pm_none_rel), so there Xi = Sigma. The disjointness side
+% The process relation and the conditions on process steps. From map
+% blocks p-rel and p-obls. The relation reads the interface Sigma; the
+% lock-free instance adds owners to Sigma and the restricted ends Psi, the
+% obligations. The Rocq keeps one map held: Sigma is hifc C Xi with the
+% threads, Psi the entries on C (protocol field sres). The disjointness side
 % conditions of Q-Tau and Q-Recv (C' disjoint from chans Sigma,
 % ech[dom Theta_2] disjoint from C) are covered by the convention on
 % disjoint contexts. ifc_send and ifc_recv (ifc_matches with mrecv_ok and
 % mwf, ifc_closed for K) are send and recv, defined in fig:proc-conds;
 % recv_env is the interface of Xi_0 u Theta_2 at C' u closed (recv_ifc).
 % The shaded parts are the clauses of P at mode Some (Some tt) (relation/
-% Relation.v, MPclauses, mq_*): P-Held is hok (its field hk_tfree is the
+% Relation.v, MPclauses, mq_*): P-Own is hok (its field hk_tfree is the
 % tfree T of rule P), the interface readiness ready_W(Sigma, q) is
-% ready_p, the thread readiness ready^Xi is hready, the payment Xi' <= Xi -_t 1 is
+% ready_p, the thread readiness ready^{Sigma,Psi} is hready, the lowering (Sigma'; Psi') <= (Sigma; Psi) -_i 1 is
 % hlow, the payload of the lock-free sendenv is hsend_out (hsend_out_iff),
 % its continuation hopen after hlow, the update of Q-Tau is hnext (hstep,
 % then hghost over cghost). Q-Recv names the receiver's update once, before the
@@ -18,84 +19,84 @@
 % Some (Some tt) with its exact decrement (X10) and its conjunct X7
 % (mq_recv_uniform). Its successor forgets the protocols of the channels
 % K that the receive closes (hforget K, inside hrecv; C12). The offers
-% take no ghost step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
+% take no creation or discharge step (cghost, C13'). Q-Send splits all of Xi \ o as compat/HeldForms.v
 % mq_send_u, equal at mode Some (Some tt) and a positive level to mq_send, which
 % splits the interface and reads the moved ends on restricted channels
 % through Theta_e (mq_send_uniform). The interface equations of the Rocq
 % clauses (X4) hold of the update and are left out (ifc_close,
-% ifc_choice, ifc_link, recv_ifc, send_ifc). The holder t of the end of
-% an offer is the thread of the event (hk_redex). P-Stop reads V at Xi.
+% ifc_choice, ifc_link, recv_ifc, send_ifc). The owner i of the end of
+% an offer is the thread of the event (hk_redex). P-Stop reads V at Sigma without the threads.
 % An irreducible configuration has no restricted channel, so hifc q.1 Xi
 % = hview Xi (compat/HeldForms.v, hifc_stop). The interface readiness is
-% not implied by hok and hready, an idle interface end compares with no
+% not implied by hok and hready, an interface end at Skip compares with no
 % offered end in hready (.claude/notes/redesign/p-xi-log.md, C9).
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
-  \judghead{Processes}{\proc \in \Prel{W}{\ix}{\Xi}{\ty}}
+  \judghead{Processes}{\proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}}
   \begin{rules}
-    \infer*[lab=P-Zero]{ }{\proc \in \Prel{W}{0}{\Xi}{\ty}}
+    \infer*[lab=P-Zero]{ }{\proc \in \Prel{R}{0}{\senv\lf{; \Psi}}{\ty}}
     \and
     \infer*[lab=P]
       {\ix > 0 \\\\
-       \forall W' \sqsupseteq W.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{W'}{\ix}{\Xi}{\ty} \\\\
-       \forall W' \sqsupseteq W.\ \ \neg\irred\,\proc \Rightarrow \ready_{W'}(\senv, \proc)\lf{{} \land \ready^{\Xi}_{W'}(\proc)} \\\\
-       \lf{\tfree\,\ty \land \hheld(\proc, \Xi)} \\\\
-       \forall W' \sqsupseteq W,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \mathsf{Pobl}^{W'}_{ev}(\proc')}
-      {\proc \in \Prel{W}{\ix}{\Xi}{\ty}}
+       \forall R' \sqsupseteq R.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R'}{\ix}{\senv}{\ty} \\\\
+       \forall R' \sqsupseteq R.\ \ \neg\irred\,\proc \Rightarrow \ready_{R'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{R'}(\proc)} \\\\
+       \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
+       \forall R' \sqsupseteq R,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{R'}_{ev}(\proc')}
+      {\proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}}
     \label{rule:P}
   \end{rules}
-  \judghead{Obligations of process steps}{\mathsf{Pobl}^{W}_{ev}(\proc')}
+  \judghead{Conditions on process steps}{\Step^{R}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{\Xi \hnext{\tau} \Xi'} \\
-       \exists W' \sqsupseteq W.\ \proc'\ \mathsf{at}_{W'}\ \Xi\lf{'}}
-      {\mathsf{Pobl}^{W}_{\tau}(\proc')}
+      {\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')} \\
+       \exists R' \sqsupseteq R.\ \proc'\ \mathsf{at}_{R'}\ \senv\lf{'; \Psi'}}
+      {\Step^{R}_{\tau}(\proc')}
     \label{rule:Q-Tau}
     \and
     \infer*[lab=Q-Select]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\dual{\fld{x}{\kappa_i}}}^{\lf{m,m,\bnd}}]}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\tselect_i\,\eo{}}(\proc')}
+      {\senv(\eo{}) \doteq \lf{i{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\dual{\fld{x}{\kappa_b}}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
+      {\Step^{R}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
     \label{rule:Q-Select}
     \and
     \infer*[lab=Q-Branch]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,(\sty_i)_{\fld{x}{\kappa_i}}^{\lf{m,m,\bnd}}]}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\tbranch_i\,\eo{}}(\proc')}
+      {\senv(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}^{\lf{m,m,\bnd}}]\lf{; \Psi'}}
+      {\Step^{R}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,\Close_x \\ \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\\\ \proc'\ \mathsf{at}\ \Xi\lf{'} \setminus \eo{}}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\tclose\,\eo{}}(\proc')}
+      {\senv(\eo{}) \doteq \lf{i{:}}\,\Close_x \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
+      {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \Xi(\eo{}_1) = \lf{t{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \Xi(\eo{}_2) = \lf{t{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
        \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
-       \proc'\ \mathsf{at}\ (\Xi \setminus \{\eo{}_1, \eo{}_2\})\lf{[\dual{\eo{}_1} := \eo{}_2]}}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
+       \proc'\ \mathsf{at}\ \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi}}
+      {\Step^{R}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sSend{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
-       \Xi \setminus \eo{} = \lf{t{:}}\,\Xi_v \uplus \Xi_r \\
-       \Xi_v, \Xi_r \sendenv{\lf{t,}\valB} \Xi_v', \Xi_r' \\\\
-       \valB \in \Vrel{W}{\ix}{\Xi_v'}{\payload{\tyB}{x}} \\
-       \proc'\ \mathsf{at}\ \Xi_r'[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}]}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\tsend\,\eo{}\,\valB}(\proc')}
+      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
+       \senv \setminus \eo{} = \lf{i{:}}\,\senv_v \uplus \senv_r \\
+       \senv_v, \senv_r\lf{; \Psi} \sendenv{\lf{i,}\valB} \cTheta_v, \senv_r'\lf{; \Psi'} \\\\
+       \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_v}{\payload{\tyB}{x}} \\
+       \proc'\ \mathsf{at}\ \senv_r'[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}]\lf{; \Psi'}}
+      {\Step^{R}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
-      {\Xi(\eo{}) \doteq \lf{t{:}}\,(\sRecvT{\bar\iota}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
-       \lf{\Xi' \leq (\Xi \setminus \eo{}) \hdec{t}} \\
-       \Xi_0 = \Xi\lf{'}[\eo{} \mapsto \lf{t{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
+      {\senv(\eo{}) \doteq \lf{i{:}}\,(\sRecvT{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
+       \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\
+       \senv_0 = \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,\sty^{\lf{m,m,\bnd}}_{\pplus{x}}] \\\\
        \forall \ixs < \ix,\ \cTheta_2.\ \
-       \recvp(\senv', \cTheta_2, K) \land \valB \in \Vrel{W}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
-       \Rightarrow\ (C' \cup K,\ E') \in \Prel{W}{\ixs}{\lf{\hforget_K(}\Xi_0 \cup \lf{t{:}}\,\cTheta_2\lf{)}}{\ty}}
-      {\mathsf{Pobl}^{W}_{\lf{t:}\,\trecv\,\eo{}\,\valB}(\proc')}
+       \recvp(\senv_0, \cTheta_2, D) \land \valB \in \Vrel{R}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \Rightarrow\ (C' \cup D,\ E') \in \Prel{R}{\ixs}{\lf{\hforget_D(}\senv_0 \cup \lf{i{:}}\,\cTheta_2\lf{; \Psi')}}{\ty}}
+      {\Step^{R}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}
   \figrule
-  \Description{Inference rules for the process relation and for the obligations of an internal step and of each action on an interface end.}
-  \caption{The process relation and the obligations of process steps for $\proc = (C, E)$ and $\proc' = (C', E')$, under \cref{def:rel-anatomy,def:proc-conds}. $\senv = \Xi \setminus C$ and $\senv' = \Xi_0 \setminus C$ are the interfaces of $\Xi$ and $\Xi_0$. An irreducible process has no restricted channel, so P reads its value at all of $\Xi$. $\ready_{W'}(\senv, \proc)$ is the interface readiness of \cref{def:readiness}, and $\ready^{\Xi}_{W'}(\proc)$ is the thread readiness of \cref{fig:proc-conds}. At a fixed index $\ix$ the rule P is read inductively, as E in \cref{fig:term-rel}. $\tau$ is an internal step, a message between two threads of $\proc$ included, and the other obligations belong to the actions on interface ends. $\mathsf{at}$ and $\mathsf{at}_{W'}$ are those of \cref{fig:term-obl} at the cost $\kappa(ev)$ of the event. A step $\ell$ of one thread costs $\kappa(\ell)$, and a message between two threads costs $\kappa(\tsend) + \kappa(\trecv)$. \Cref{def:proc-conds} reads the conditions on messages across the interface, and \cref{fig:proc-conds} gives them and the shaded parts. \Cref{fig:proc-next} gives the update of Q-Tau.}
+  \Description{Inference rules for the process relation and for the conditions on an internal step and on each action on an interface end.}
+  \caption{The process relation and the conditions on process steps, under \cref{def:rel-anatomy,def:proc-rel,def:proc-conds,def:lf-rel}}
   \label{fig:proc-obl}
 \end{figure}

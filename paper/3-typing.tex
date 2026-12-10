@@ -8,6 +8,10 @@
 
 % PAR: end type S_x, point in the subscript, the scheduler's ends at the protocol !*.Close at their points | example: ex-milner | figure/rule: fig:types | map: ty-grammar
 \input{figures/types}
+\begin{definition}[Reading the types \rocq{ty} \rocq{unfoldS} \rocq{contractive}]
+\label{def:types}
+In \cref{fig:types} a constraint $\cPhi$ is a finite or infinite set of facts. An arrow written without $h$ has $h = \bot$ and one without $l$ has $l = \top$, and the upper point $h$ of a box is a point or $\bot$. A box is forced with $\tyunit$, and $\tforce$ returns $\tyB$. Session types are contractive, as part of well-formedness. $\tyB[\bar s][\bar x]$ instantiates the session variables $\bar\tvar{}$ of a box by $\bar s$ and its point variables $\bar\iota$ by $\bar x$. The payload instantiation $\payload{\ty}{x}$ replaces the binders $\bar\xi = \xi_0 \ldots \xi_{n-1}$ of a payload by the fields $\fld{x}{0}, \ldots, \fld{x}{(n{-}1)}$, and a payload mentions only its own point variables $\bar\xi$. $\unfold(\sty)$ is the head normal form of $\sty$. It unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable comes first. $\sty$ is contractive when in each $\tymu\tvar{}.\sty'$ inside $\sty$ each occurrence of $\tvar{}$ in $\sty'$ follows an action. Duality $\dual{S}$ and equivalence $S \approx S'$ are standard (\cref{app:ty-dual,app:ty-equiv}). $\sty \doteq \Skip$ says that $\sty$ unfolds to $\Skip$, so an end with $\sty \doteq \Skip$ has no action left.
+\end{definition}
 
 % PAR: arrow with upper point u and lower point l | example: ex-milner | figure/rule: fig:types | map: ty-grammar, ty-heads
 % PAR: boxes quantify over points and session variables under a constraint, existentials | example: ex-cs | figure/rule: fig:types | map: ty-grammar
@@ -19,16 +23,17 @@
 
 \begin{convention}[Lock-free parts]
 \label{conv:lf}
-A shaded part $\lf{X}$ belongs to the lock-free instance at a finite bound $N$. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. The shaded annotations are the credit $a$ and the tickets $m$ of an end type $\sty_x^{a,m,\bnd}$ (\cref{fig:types}), a static lower bound on the counter of the end and its reset value, the credit $a$ and the latent cost $[c]$ of a closure, the cost $\varepsilon$ of a term and the bound $N$ (\cref{fig:types,def:judgment}). $\ty - \varepsilon$ and $\lenv - \varepsilon$ lower each credit of $\ty$ or $\lenv$ by $\varepsilon$ and are partial (\cref{fig:typing-core}). $\sty \ssub \sty'$ is session subtyping (\cref{fig:typing-boxsub}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{fig:worlds}).
+A shaded part $\lf{X}$ belongs to the lock-free instance. In the deadlock-free instance every shaded annotation is $\infty$ and every shaded premise holds. The shaded annotations are the fuel $a$, the tickets $m$ and the bound $\bnd$ of an end type $\sty_x^{a,m,\bnd}$, the fuel $a$ of a closure and the cost $[\varepsilon]$ that a call of the closure incurs (\cref{fig:types}), and the cost $\varepsilon$ of a term (\cref{def:judgment}). \ruleref{E-Abs} and \ruleref{E-Box} set the latent cost of the closure to the cost $\varepsilon$ of the body. $\ty - \varepsilon$ lowers the fuel of each end and closure in $\ty$ by $\varepsilon$ and is defined only when each end with $\sty \not\doteq \Skip$ and each closure has fuel at least $\varepsilon$ (\cref{fig:typing-core}). At an end with $\sty \doteq \Skip$ (\cref{def:types}) the lowering truncates the fuel at $0$. $\lenv - \varepsilon$ lowers each entry of $\lenv$ and asks $a \leq m$ of each end $\eo{} : \sty_x^{a,m,\bnd}$. A rule that writes $\ty - \varepsilon$ or $\lenv - \varepsilon$ asks that it is defined. Session subtyping $\sty \ssub \sty'$ asks $\sty \approx \sty'$ and equal annotations, except that a received payload may lose fuel and a sent payload may gain fuel (\cref{fig:typing-boxsub}). $\ranked\,W$ asks ordinal ranks that grow along $\ordW$ (\cref{fig:worlds}).
 \end{convention}
 
 \begin{convention}[Implicit premises]
 \label{conv:implicit}
-The rules of \cref{sec:rules,sec:creation,sec:proc-typing} are read under the following premises (\cref{fig:side}).
+The rules of \cref{sec:rules,sec:creation,sec:proc-typing} are read under the following premises.
 \begin{itemize}
   \item Contexts, interfaces and channel sets combined in one rule are disjoint, except that both sides of a split $\lenv_1, \lenv_2$ may hold the same entry of box type.
+  \item Each type and each instance $\bar x$, $\bar s$ in a derivation is well formed. Its session types are contractive, and each payload mentions only its own point variables (\cref{def:types}).
+  \item Each point variable that a rule binds is fresh.
 \end{itemize}
-A derivation uses only well-formed types and instances, whose session types are contractive and whose payloads mention only their own point variables, and binds only fresh point variables (\cref{fig:types}).
 \end{convention}
 
 \subsection{The Typing Judgment}
@@ -43,8 +48,8 @@ with the components
 \begin{center}
 \small
 \begin{tabular}{@{}l@{\quad}l@{}}
-  $\cGamma$ & facts the thread assumes, a list of instances $C[\bar x]$ of constraints \\
-  $\lenv$ & held context, ends $o : \sty_x$ and variables $a : \ty$ \\
+  $\cGamma$ & facts the thread assumes, a list of instances $\cPhi[\bar x]$ of constraints \\
+  $\lenv$ & linear context, the ends $o : \sty_x$ and variables $\vr{} : \ty$ the term may use \\
   $F$ & future, the points at which the thread acts after $\tm$ returns \\
   $W$ & world, fixed for a whole derivation and left implicit in the rules \\
   $\tm : \ty$ & the term and its type \\
@@ -55,11 +60,14 @@ with the components
 
 % PAR: future F, what the context does afterwards, F extended by the active points of the rest | example: ex-milner | figure/rule: def:side | map: t-judgment, t-contexts
 \input{figures/side}
-\begin{definition}[Contexts, futures and side conditions \rocq{slt}]
-\label{def:side}
-$\unl\,\ty$ holds when $\ty$ is a box type, and $\unl\,\lenv$ when every entry of $\lenv$ has a box type. The order judgment $\cGamma \vdash_W x \prec y$ is the transitive closure of $\ordW$ and the facts of the instances $C[\bar x]$ in $\cGamma$ (\cref{fig:side}). $\cGamma \vdash_W x \preccurlyeq y$ adds $x = y$, and $\cGamma \vdash_W C[\bar x]$ holds when each fact of $C[\bar x]$ does. $C(\bar\iota)$ is the instance of $C$ at its bound point variables $\bar\iota$, added to $\cGamma$ as a hypothesis.
+\begin{definition}[Contexts and the order judgment \rocq{slt}]
+\label{def:contexts}
+$\unl\,\ty$ holds when $\ty$ is a box type, and $\unl\,\lenv$ when every entry of $\lenv$ has a box type. $\lenv_1, \lenv_2$ splits a context. The order judgment $\cGamma \vdash_W x \prec y$ is the transitive closure of $\ordW$ and the facts of the instances $\cPhi[\bar x]$ in $\cGamma$ (\cref{fig:side}). $\cGamma \vdash_W x \preccurlyeq y$ adds $x = y$, and $\cGamma \vdash_W \cPhi[\bar x]$ holds when each fact of $\cPhi[\bar x]$ does. $\cPhi(\bar\iota)$ is the instance of $\cPhi$ at its bound point variables $\bar\iota$, added to $\cGamma$ as a hypothesis. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule (\cref{fig:typing-boxsub}). \ruleref{Sub-Ex} writes $\cGamma$ because it extends $\cGamma$. $\tyB \equiv \tyB'$ holds when the two types have the same shape and their session types are pairwise equivalent (\cref{app:ty-equiv}). The structural rules \ruleref{E-Weak} and \ruleref{E-Contract} are admissible, and $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type.
+\end{definition}
 
-A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x \prec y$ for each $y \in F$. $F \held H = F \cup \ap(H)$ adds the active points of a type or context $H$. $x \prec H$ holds when $x$ lies below each active point of $H$, and $l \preccurlyeq H$ when $l$ lies at or below each. A closure body with upper bound $u$ runs under the future $\up{u}$, and $x \prec \up{u}$ holds when $\cGamma \vdash_W x \preccurlyeq u$. The general form of futures also admits the bounds $\bot$ and $\top$ (\cref{fig:side}). No point lies below $\bot$, so $x \prec F$ and $x \prec H$ fail when $F$ or $\ap(H)$ contains $\bot$. $\lenv_1, \lenv_2$ splits a context. $\ty \leq \tyB$ is subtyping, read under the $\cGamma$ and $W$ of the rule, and \ruleref{Sub-Ex} shows $\cGamma$ because it extends it (\cref{fig:typing-boxsub}).
+\begin{definition}[Futures and side conditions]
+\label{def:side}
+The rules allow an action at $x$ only below every point of the future $F$ (\cref{def:judgment}). A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x \prec y$ for each $y \in F$. $F \held H = F \cup \ap(H)$ adds the active points $\ap(H)$ of a type or context $H$ (\cref{fig:types}). $x \prec H$ holds when $x$ lies below each active point of $H$, and $l \preccurlyeq H$ when $l$ lies at or below each. A closure body with upper point $h$ runs under the future $\up{h}$, the unknown points above $h$, and $x \prec \up{h}$ holds when $\cGamma \vdash_W x \preccurlyeq h$. In \ruleref{E-Abs} the lower point $l$ of a closure lies at or below every active point of the captured context $\lenv$. In general a future $F = X \cup \up{h}$ holds the finite set $X$ of bounds and the points above the bound $h$, and $\up{\top}$ holds no point (\cref{fig:side}). $\bot$ lies below each bound and $\top$ above each bound. So $\bot \prec F$ holds for each $F$, and $\top \prec F$ holds only for $X \subseteq \{\top\}$ and $h = \top$. A point $x$ fails $x \prec F$ when $\bot \in X$ or $h = \bot$. No point lies below $\bot$, so $x \prec H$ fails when $\ap(H)$ contains $\bot$.
 \end{definition}
 % PAR: fact theory, hypotheses from boxes and existentials, Ord rules | example: ex-cs | figure/rule: def:side, app:t-contexts | map: t-contexts
 % PAR: side conditions u < F, x < H, l below H, the first action of A_1 asks rho-bar below the duals of the points of a_1 and c_1 | example: ex-milner | figure/rule: def:side | map: t-side
@@ -88,12 +96,12 @@ A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x 
   \sty_m = {!}\ast.\Close \qquad
   c_i : (\sty_m)_{x},\ d_{i+1} : (\dual{\sty_m})_{\dual{x}} \qquad
   a_i : (\sty_m)_{y},\ b_i : (\dual{\sty_m})_{\dual{y}} \\
-  \tnew : \tyexists^{\bot}\rho.\ C_m.\ (\sty_m)_{\rho} \tyotimes (\dual{\sty_m})_{\dual{\rho}} \quad (\ruleref{E-New}) \qquad
-  C_m = \{x \prec y,\ \pplus{x} \prec y \mid (x \prec y) \in B\} \\
+  \tnew : \tyexists^{\bot}\iota.\ \cPhi_m.\ (\sty_m)_{\iota} \tyotimes (\dual{\sty_m})_{\dual{\iota}} \quad (\ruleref{E-New}) \qquad
+  \cPhi_m = \{x \prec y,\ \pplus{x} \prec y \mid (x \prec y) \in B\} \\
   B = \begin{array}[t]{@{}l@{\qquad}l@{}}
-    \{\dual{\rho} \prec \dual{\fld{\rho}{1}},\ \dual{\rho} \prec \dual{\fld{\rho}{2}},\ \fld{\rho}{1} \prec \dual{\fld{\rho}{2}}, & (A_1) \\
-    \phantom{\{}\dual{\fld{\rho}{2}} \prec \dual{\fld{\rho}{3}},\ \dual{\fld{\rho}{2}} \prec \dual{\fld{\rho}{4}},\ \fld{\rho}{3} \prec \dual{\fld{\rho}{4}}, & (A_2) \\
-    \phantom{\{}\rho \prec \fld{\rho}{4},\ \rho \prec \dual{\fld{\rho}{5}},\ \dual{\fld{\rho}{4}} \prec \dual{\fld{\rho}{5}}\} & (A_0)
+    \{\dual{\iota} \prec \dual{\fld{\iota}{1}},\ \dual{\iota} \prec \dual{\fld{\iota}{2}},\ \fld{\iota}{1} \prec \dual{\fld{\iota}{2}}, & (A_1) \\
+    \phantom{\{}\dual{\fld{\iota}{2}} \prec \dual{\fld{\iota}{3}},\ \dual{\fld{\iota}{2}} \prec \dual{\fld{\iota}{4}},\ \fld{\iota}{3} \prec \dual{\fld{\iota}{4}}, & (A_2) \\
+    \phantom{\{}\iota \prec \fld{\iota}{4},\ \iota \prec \dual{\fld{\iota}{5}},\ \dual{\fld{\iota}{4}} \prec \dual{\fld{\iota}{5}}\} & (A_0)
   \end{array}
 \end{gather*}
 % PAR: reading the display, x and y the points of the listing, indices modulo 3, the first creation binds rho under C_m, each agent acts at x while it holds the ends at y and z, so it asks x below their duals, three facts per agent and their shifts for the close, 18 facts, the facts of fig:world-example | example: ex-milner | figure/rule: E-Close, fig:world-example | map: r-act, r-new
@@ -116,11 +124,11 @@ A future $F$ is a set of points, and $x \prec F$ holds when $\cGamma \vdash_W x 
 % PAR: acyc_new, acyclic in the new tree, conservative over the context, the scheduler's constraint acyclic because its facts rise with the field label | example: ex-milner | figure/rule: def:creation, fig:world-example | map: r-new, r-ex
 \begin{definition}[Creation constraints \rocq{acyc_new} \rocq{new_ok}]
 \label{def:creation}
-The new points of the bases $\bar\iota$ are the points with a base in $\bar\iota$, and the other points are old. Below means derivably below in $\cGamma \vdash_W$ (\cref{fig:typing-orders,fig:typing-boxsub}).
+A creation (\ruleref{E-New}) takes a fresh point variable $\iota$ as its base with facts $\cPhi$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body. The new points of the bases $\bar\iota$ are the points with a base in $\bar\iota$, and the other points are old. A point lies below another when $\cGamma \vdash_W$ derives the fact (\cref{fig:side}).
 \begin{itemize}
-  \item $\acyc_{\bar\iota}(C)$ holds when the facts of $C$ among the new points of $\bar\iota$ form no cycle together with program order, the facts $x \prec \pplus{x}$ and $x \prec \pplus{\dual{x}}$.
-  \item $\conserv_{\cGamma}(\bar\iota, C)$ holds when each fact between two old points that $\cGamma, C(\bar\iota)$ derives, $\cGamma$ derives alone.
-  \item \lfw{$\rankable_{\cGamma}(\bar\iota, C)$} \lfw{holds} \lfw{when} \lfw{the} \lfw{facts} \lfw{of} \lfw{$C$} \lfw{among} \lfw{the} \lfw{new} \lfw{points} \lfw{of} \lfw{$\bar\iota$} \lfw{and} \lfw{program} \lfw{order} \lfw{are} \lfw{also} \lfw{well-founded,} \lfw{and} \lfw{some} \lfw{relation} \lfw{pairs} \lfw{new} \lfw{points} \lfw{$s$} \lfw{with} \lfw{finite} \lfw{nonempty} \lfw{sets} \lfw{$T$} \lfw{of} \lfw{old} \lfw{points} \lfw{such} \lfw{that} \lfw{each} \lfw{fact} \lfw{$u \prec y$} \lfw{of} \lfw{$C$} \lfw{from} \lfw{a} \lfw{new} \lfw{point} \lfw{$u$} \lfw{to} \lfw{an} \lfw{old} \lfw{point} \lfw{$y$} \lfw{pairs} \lfw{$u$} \lfw{with} \lfw{a} \lfw{set} \lfw{whose} \lfw{points} \lfw{lie} \lfw{below} \lfw{$y$,} \lfw{for} \lfw{each} \lfw{pair} \lfw{$(s, T)$} \lfw{each} \lfw{new} \lfw{point} \lfw{$s'$} \lfw{with} \lfw{$s' \prec s$} \lfw{in} \lfw{$C$} \lfw{or} \lfw{program} \lfw{order} \lfw{is} \lfw{paired} \lfw{with} \lfw{a} \lfw{set} \lfw{whose} \lfw{points} \lfw{each} \lfw{lie} \lfw{below} \lfw{a} \lfw{point} \lfw{of} \lfw{$T$,} \lfw{and} \lfw{for} \lfw{each} \lfw{pair} \lfw{$(s, T)$} \lfw{each} \lfw{fact} \lfw{$z \prec s$} \lfw{of} \lfw{$C$} \lfw{from} \lfw{an} \lfw{old} \lfw{point} \lfw{$z$} \lfw{has} \lfw{$z$} \lfw{below} \lfw{a} \lfw{point} \lfw{of} \lfw{$T$.}
+  \item $\acyc_{\bar\iota}(\cPhi)$ holds when the facts of $\cPhi$ among the new points of $\bar\iota$ form no cycle together with program order, the facts $x \prec \pplus{x}$ and $x \prec \pplus{\dual{x}}$.
+  \item $\conserv_{\cGamma}(\bar\iota, \cPhi)$ holds when each fact between two old points that $\cGamma, \cPhi(\bar\iota)$ derives, $\cGamma$ derives alone.
+  \item \lfw{$\rankable_{\cGamma}(\bar\iota, \cPhi)$} \lfw{holds} \lfw{when} \lfw{the} \lfw{facts} \lfw{of} \lfw{$\cPhi$} \lfw{among} \lfw{the} \lfw{new} \lfw{points} \lfw{of} \lfw{$\bar\iota$} \lfw{and} \lfw{program} \lfw{order} \lfw{are} \lfw{well-founded,} \lfw{so} \lfw{the} \lfw{new} \lfw{points} \lfw{have} \lfw{ranks} \lfw{of} \lfw{their} \lfw{own,} \lfw{and} \lfw{when} \lfw{they} \lfw{fit} \lfw{under} \lfw{the} \lfw{old} \lfw{points.} \lfw{A} \lfw{fact} \lfw{$s \prec y$} \lfw{of} \lfw{$\cPhi$} \lfw{from} \lfw{a} \lfw{new} \lfw{point} \lfw{$s$} \lfw{to} \lfw{an} \lfw{old} \lfw{point} \lfw{$y$} \lfw{bounds} \lfw{$s$} \lfw{from} \lfw{above,} \lfw{and} \lfw{a} \lfw{fact} \lfw{$z \prec s$} \lfw{from} \lfw{an} \lfw{old} \lfw{point} \lfw{$z$} \lfw{bounds} \lfw{$s$} \lfw{from} \lfw{below.} \lfw{The} \lfw{fit} \lfw{is} \lfw{a} \lfw{relation} \lfw{that} \lfw{pairs} \lfw{new} \lfw{points} \lfw{$s$} \lfw{with} \lfw{finite} \lfw{nonempty} \lfw{sets} \lfw{$Y$} \lfw{of} \lfw{old} \lfw{points.} \lfw{For} \lfw{each} \lfw{fact} \lfw{$s \prec y$} \lfw{from} \lfw{a} \lfw{new} \lfw{point} \lfw{$s$} \lfw{to} \lfw{an} \lfw{old} \lfw{point} \lfw{$y$,} \lfw{some} \lfw{set} \lfw{paired} \lfw{with} \lfw{$s$} \lfw{lies} \lfw{below} \lfw{$y$.} \lfw{For} \lfw{each} \lfw{pair} \lfw{$(s, Y)$,} \lfw{each} \lfw{old} \lfw{point} \lfw{$z$} \lfw{with} \lfw{$z \prec s$} \lfw{in} \lfw{$\cPhi$} \lfw{lies} \lfw{below} \lfw{a} \lfw{point} \lfw{of} \lfw{$Y$,} \lfw{and} \lfw{each} \lfw{new} \lfw{point} \lfw{$s'$} \lfw{with} \lfw{$s' \prec s$} \lfw{in} \lfw{$\cPhi$} \lfw{or} \lfw{program} \lfw{order} \lfw{is} \lfw{paired} \lfw{with} \lfw{a} \lfw{set} \lfw{whose} \lfw{points} \lfw{each} \lfw{lie} \lfw{below} \lfw{a} \lfw{point} \lfw{of} \lfw{$Y$.} \lfw{Each} \lfw{paired} \lfw{point} \lfw{then} \lfw{takes} \lfw{a} \lfw{rank} \lfw{just} \lfw{above} \lfw{the} \lfw{ranks} \lfw{of} \lfw{its} \lfw{set,} \lfw{and} \lfw{every} \lfw{fact} \lfw{of} \lfw{$\cPhi$} \lfw{holds} \lfw{in} \lfw{the} \lfw{ranked} \lfw{world.}
 \end{itemize}
 \end{definition}
 % PAR: exits, facts from the new base down to the context | example: ex-gennew | figure/rule: E-New | map: r-new
@@ -160,9 +168,13 @@ The rules use the following conditions (\cref{fig:process-typing}).
 \begin{itemize}
   \item $\tfree\,\ty$ holds when $\ty$ is built from $\tyunit$, box types, products and sums, so a value of type $\ty$ holds no ends.
   \item $\pfree\,\senv$ holds when $\senv$ never holds both ends of a channel.
-  \item $\pairs(\cTheta_B, C_0)$ holds when $\cTheta_B$ holds exactly the two ends of each channel in $C_0$, the restricted channels of the thread, at dual points with dual protocols\lf{,} \lfw{each} \lfw{end} \lfw{with} \lfw{credit} \lfw{equal} \lfw{to} \lfw{its} \lfw{tickets} \lfw{and} \lfw{the} \lfw{two} \lfw{tickets} \lfw{summing} \lfw{to} \lfw{at} \lfw{most} \lfw{$N$.}
-  \item $\dual{\senv_C}$ holds the dual ends of $\senv_C$ at dual points with dual protocols\lf{,} \lfw{with} \lfw{credits} \lfw{and} \lfw{tickets} \lfw{of} \lfw{their} \lfw{own,} and $\proc_1 \cpar{\senv_C} \proc_2$ runs $\proc_1$ beside $\proc_2$, with their threads at disjoint names and their restricted channels disjoint from each other and from the channels of $\senv_1$, $\senv_2$ and $\senv_C$, and restricts the channels of $\senv_C$.
+  \item $\pairs(\cTheta_B, C_0)$ holds when $\cTheta_B$ holds exactly the two ends of each channel in $C_0$, the restricted channels of the thread, at dual points with dual protocols\lf{,} \lfw{each} \lfw{end} \lfw{with} \lfw{fuel} \lfw{equal} \lfw{to} \lfw{its} \lfw{tickets,} \lfw{the} \lfw{tickets} \lfw{finite} \lfw{and} \lfw{summing} \lfw{to} \lfw{at} \lfw{most} \lfw{the} \lfw{bound} \lfw{of} \lfw{each} \lfw{end.}
+  \item $\dual{\senv_C}$ holds the dual ends of $\senv_C$ at dual points with dual protocols\lf{,} \lfw{with} \lfw{fuel,} \lfw{tickets} \lfw{and} \lfw{bounds} \lfw{of} \lfw{their} \lfw{own.}
+  \item $W|_{A_0}$ keeps the order that $W$ derives between points with bases in $A_0$, and $A_0 = A_1 \cap A_2$ is the set of bases that $W_1$ and $W_2$ share. \ruleref{P-Connect} checks $\wok$ only there, and the join $W_1 \wjoin W_2$ of its conclusion meets $\wok$ by \cref{lem:wok-join}.
+  \item $\proc_1 \cpar{\senv_C} \proc_2$ runs $\proc_1$ beside $\proc_2$ and restricts the channels of $\senv_C$. The threads of the two processes have disjoint names, and their restricted channels are disjoint from each other and from the channels of $\senv_1$, $\senv_2$ and $\senv_C$.
+  \item \lfw{$\capped(\senv)$} \lfw{asks} \lfw{finite} \lfw{tickets} \lfw{of} \lfw{each} \lfw{interface} \lfw{end,} \lfw{and} \lfw{$\fits(\senv_C)$} \lfw{bounds} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{each} \lfw{cut} \lfw{channel,} \lfw{with} \lfw{$\tk(\dual{\eo{}})$} \lfw{read} \lfw{in} \lfw{$\dual{\senv_C}$.}
 \end{itemize}
+\ruleref{P-Connect-n} cuts component $i$ over $\senv_{C,i}$ against the composite of the components $1$ to $i-1$, each step with the side conditions of \ruleref{P-Connect}, and $\senv$ is the remaining interface.
 \end{definition}
 
 % PAR: P-Term, one thread, restricted channels, consistent world, the scheduler's main thread before it runs | example: ex-milner | figure/rule: P-Term | map: p-typing

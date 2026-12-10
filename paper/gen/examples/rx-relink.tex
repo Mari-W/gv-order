@@ -8,8 +8,8 @@ refresh = !(f = λ⟨w, k⟩. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in}
                      (\lstkw{force} f) ⟨c′, k⟩)
 sink    = !(f = λk. \lstkw{let} ⟨u, k⟩ = \lstkw{recv} k \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) k)
 main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′⟩ = \lstkw{new} \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} w′) \lstkw{in}              \lstcmt{-- waits forever}
-       \lstkw{let} ∗ = \lstkw{spawn} (λ_. (\lstkw{force} sink) k′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} w′) \lstkw{in}              \lstcmt{-- waits forever}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} sink) k′) \lstkw{in}
        (\lstkw{force} refresh) ⟨w, k⟩
 \end{maplisting}
 \end{minipage}

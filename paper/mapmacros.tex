@@ -1,4 +1,4 @@
-% Macros for the TeX that paper/tools/map2tex.py takes from the proof map.
+% Macros for the TeX that .claude/notes/paper/tools/map2tex.py takes from the proof map.
 % The page renderer tools/proof-map/page/index.html defines only
 % \llbracket and \rrbracket beyond MathJax; stmaryrd gives both here.
 
@@ -15,7 +15,7 @@
 % paper: a light shaded background behind the lock-free parts of a formula,
 % with no change of text colour, so that it survives greyscale printing.
 % In running text map2tex.py shades a lock-free part word by word.
-\definecolor{lfbg}{HTML}{E6DDF0}
+% The colour lfbg is defined once, in notation.tex.
 \makeatletter
 \newcommand{\lf@box}[2]{{\setlength{\fboxsep}{0.6pt}\colorbox{lfbg}{$\m@th#1#2$}}}
 \newcommand{\lfadd}[1]{\relax\ifmmode
@@ -35,7 +35,7 @@
   \ifcsname map@#1@#2\endcsname
     \csname map@#1@#2\endcsname
   \else
-    \PackageError{mapmacros}{No map #1 `#2'. Rerun paper/tools/map2tex.py}{}%
+    \PackageError{mapmacros}{No map #1 `#2'. Rerun .claude/notes/paper/tools/map2tex.py}{}%
   \fi}
 \newcommand{\mapblock}[1]{\map@get{block}{#1}}
 \newcommand{\mapblockdf}[1]{\map@get{blockdf}{#1}}
@@ -84,6 +84,6 @@
   {fontsize=\footnotesize,xleftmargin=0.5em,samepage=true,commandchars=\\\{\}}
 \input{gen/unicode}
 
-% The author's paragraph slots are LaTeX comments of the form
+% The author's paragraph plans are LaTeX comments of the form
 %   % PAR: concept | example: id | figure/rule: label | map: block ids
 % and the gaps in the map are comments starting with % GAP:.

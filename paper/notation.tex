@@ -33,7 +33,7 @@
 \DeclareMetaVar\cTheta{Ty}{\Theta}
 \DeclareMetaVar\cPhi{Ty}{\Phi}
 \DeclareMetaVar\styZ{Ty}{Z}
-\DeclareMetaVar\cstr{Ty}{C}
+\DeclareMetaVar\cstr{Ty}{\Phi}
 % An end, in the term colour like the channels \ch of lrlight.sty.
 \DeclareMetaVar\eo{Tm}{o}
 % One macro per role. Type variables are \tvar (alpha, lrlight.sty), the
@@ -93,7 +93,7 @@
 \DeclareRobustCommand{\arr}[2]{\tymultimap^{#1}_{#2}}
 \DeclareRobustCommand{\ap}{\mathsf{ap}}
 \DeclareRobustCommand{\up}[1]{{\vartriangle}#1}
-\DeclareRobustCommand{\payload}[2]{#1[#2\cdot\bar\iota]}
+\DeclareRobustCommand{\payload}[2]{#1[#2\cdot\bar\xi]}
 \DeclareRobustCommand{\unl}{\mathsf{unlimited}}
 \DeclareRobustCommand{\acyc}{\mathsf{acyc}}
 \DeclareRobustCommand{\conserv}{\mathsf{conserv}}
@@ -101,7 +101,6 @@
 \DeclareRobustCommand{\tfree}{\mathsf{tfree}}
 \DeclareRobustCommand{\pfree}{\mathsf{pfree}}
 \DeclareRobustCommand{\pairs}{\mathsf{pairs}}
-\DeclareRobustCommand{\spare}{\mathsf{spare}}
 \DeclareRobustCommand{\chans}{\mathsf{chans}}
 \DeclareRobustCommand{\ends}{\mathsf{ends}}
 \DeclareRobustCommand{\tk}{\mathsf{tk}}
@@ -115,19 +114,22 @@
 \DeclareRobustCommand{\fits}{\mathsf{fits}}
 \DeclareRobustCommand{\sendp}{\mathsf{send}}
 \DeclareRobustCommand{\recvp}{\mathsf{recv}}
-% The held ends Xi of the lock-free process relation (def:lf-rel,
-% fig:proc-conds): P-Held, the readiness of the threads, the fit of two
-% labels on the two ends of a restricted channel, a live end, the update
-% after an internal step (hnext), its own part (hstep) and the ghost step
-% (hghost, hacq, hrel), the forgetting of protocols (hforget) and the
-% payment of a thread on its live ends.
-\DeclareRobustCommand{\hheld}{\mathsf{held}}
+% The obligations of the lock-free process relation (def:lf-rel, fig:proc-conds):
+% the interface Sigma with owners and the restricted ends Psi, the condition
+% P-Own (hok), the readiness of the threads, the fit of two labels on the two
+% ends of a restricted channel, a live end, the update after an internal step
+% (hnext), its own part (hstep), the creation of obligations (hacq, the
+% discharge hrel is written out), the forgetting of protocols (hforget) and
+% the lowering of the fuel of a thread on its live ends.
+\DeclareRobustCommand{\howned}{\mathsf{owned}}
+% The point of an end in either map, and the interface without owners.
+\DeclareRobustCommand{\hpt}{\mathsf{pt}}
+\DeclareRobustCommand{\erasethr}[1]{\lfloor #1\rfloor}
 \DeclareRobustCommand{\fit}{\mathrel{\bowtie}}
 \DeclareRobustCommand{\live}{\mathsf{live}}
 \DeclareRobustCommand{\hnext}[1]{\mathrel{\longrightarrow_{#1}}}
 \DeclareRobustCommand{\hself}[1]{\mathrel{\rightharpoonup_{#1}}}
-\DeclareRobustCommand{\hghost}{\mathsf{ghost}}
-\DeclareRobustCommand{\hacq}{\mathsf{acq}}
+\DeclareRobustCommand{\hcreate}{\mathsf{create}}
 \DeclareRobustCommand{\hforget}{\mathsf{forget}}
 \DeclareRobustCommand{\hdec}[1]{\mathbin{-_{#1}} 1}
 % The environments of the payload and of the continuation at a send.
@@ -137,19 +139,19 @@
 \DeclareRobustCommand{\csub}{\mathsf{csub}}
 \DeclareRobustCommand{\cpar}[1]{\mathrel{\parallel_{#1}}}
 
-% the typing judgment, its effect and the held values
+% the typing judgment, its effect and the extension F \triangleleft H of a future
 \DeclareRobustCommand{\tyj}[5]{#1 ; #2 \vdash^{#3} #4 : #5}
 \DeclareRobustCommand{\eff}[1]{\lf{\ !\ #1}}
 \DeclareRobustCommand{\held}{\triangleleft}
 
 % ------------------------------------------------------------------ relations
-\DeclareRobustCommand{\Vrel}[4]{V^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
-\DeclareRobustCommand{\Erel}[5]{E^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
-\DeclareRobustCommand{\Prel}[4]{P^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
+\DeclareRobustCommand{\Vrel}[4]{\mathcal{V}^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
+\DeclareRobustCommand{\Erel}[5]{\mathcal{E}^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket^{#5}}
+\DeclareRobustCommand{\Prel}[4]{\mathcal{P}^{#1}_{#2}\llbracket #3 \vdash #4 \rrbracket}
 \DeclareRobustCommand{\ready}{\mathsf{ready}}
 \DeclareRobustCommand{\offered}{\mathsf{offered}}
 \DeclareRobustCommand{\irred}{\mathsf{irred}}
-\DeclareRobustCommand{\Obl}{\mathsf{Obl}}
+\DeclareRobustCommand{\Step}{\mathsf{Step}}
 \DeclareRobustCommand{\semt}{\vDash}
 \DeclareRobustCommand{\semlf}{\Vvdash}
 \DeclareRobustCommand{\terminated}{\mathsf{terminated}}

@@ -7,34 +7,34 @@
   \judghead{Types and session types}{\ty \quad \sty}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{u}{l}\lf{[c]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-           \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\, \tyB) \mid \tyexists^{l}\bar\iota.\ C.\ \ty \\[2pt]
-    \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\iota}{\ty} \mid \sSend{\bar\iota}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
+    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
+           \mid \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\, \tyB) \mid \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \\[2pt]
+    \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\xi}{\ty} \mid \sSend{\bar\xi}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
            \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{} \mid \dual{\tvar{}} \\[2pt]
-    C & \subseteq & \{x \prec y \mid x, y \in \Point\}
+    \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\}
   \end{array}
   \]
   \judghead{Bounds, active points and payload instantiation}{\ap(\ty) \quad \payload{\ty}{x}}
   \[
   \begin{array}{@{}l@{\qquad\quad}l@{}}
-    l, u, v \in \Point \cup \{\bot, \top\} \qquad \bot \prec u \prec \top &
-    \ap(\sty_x) = \{\dual{x}\} \qquad \ap(\ty \arr{u}{l} \tyB) = \ap(\tyexists^{l}\bar\iota.\,C.\,\ty) = \{l\} \\[2pt]
-    \payload{\ty}{x} = \ty[\fld{x}{0}, \ldots, \fld{x}{(n{-}1)} / \iota_0, \ldots, \iota_{n-1}] &
+    l, h, h' \in \Point \cup \{\bot, \top\} \qquad \bot \prec h \prec \top &
+    \ap(\sty_x) = \{\dual{x}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\tyexists^{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[2pt]
+    \payload{\ty}{x} = \ty[\fld{x}{0}, \ldots, \fld{x}{(n{-}1)} / \xi_0, \ldots, \xi_{n-1}] &
     \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \\[2pt]
     & \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing
   \end{array}
   \]
-  \judghead{Lock-free annotations}{\lf{\sty_x^{a,m,\bnd} \quad (\ty \arr{u}{l}[c]\, \tyB)^{a}}}
+  \judghead{Lock-free annotations}{\lf{\sty_x^{a,m,\bnd} \quad (\ty \arr{h}{l}[\varepsilon]\, \tyB)^{a}}}
   \begin{center}
   \begin{tabular}{@{}l@{\quad}p{0.72\linewidth}@{}}
-    $\lf{\eo{} : \sty_x^{a,m,\bnd}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$,} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
-    $\lf{(\ty \arr{u}{l}[c]\, \tyB)^{a}}$ & \lfw{credit} \lfw{$a$,} \lfw{a} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{each} \lfw{captured} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$,} \lfw{and} \lfw{latent} \lfw{cost} \lfw{$c$} \lfw{of} \lfw{the} \lfw{body} \\
+    $\lf{\eo{} : \sty_x^{a,m,\bnd}}$ & \lfw{fuel} \lfw{$a$,} \lfw{a} \lfw{static} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{$\eo{}$} \lfw{(\cref{def:counters}),} \lfw{and} \lfw{tickets} \lfw{$\tk(\eo{}) = m$,} \lfw{the} \lfw{reset} \lfw{value} \lfw{of} \lfw{the} \lfw{counter,} \lfw{with} \lfw{$a \leq m$} \\
+    $\lf{(\ty \arr{h}{l}[\varepsilon]\, \tyB)^{a}}$ & \lfw{fuel} \lfw{$a$,} \lfw{a} \lfw{lower} \lfw{bound} \lfw{on} \lfw{the} \lfw{counter} \lfw{of} \lfw{each} \lfw{captured} \lfw{end} \lfw{with} \lfw{$\sty \not\doteq \Skip$,} \lfw{and} \lfw{latent} \lfw{cost} \lfw{$\varepsilon$} \lfw{of} \lfw{the} \lfw{body} \\
     $\lf{\bnd}$ & \lfw{bound} \lfw{on} \lfw{the} \lfw{tickets} \lfw{of} \lfw{the} \lfw{two} \lfw{ends} \lfw{of} \lfw{a} \lfw{channel,} \lfw{$\tk(\eo{}) + \tk(\dual{\eo{}}) \leq \bd(\eo{})$} \\
-    $\lf{a, c, m, \bnd \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - c = \infty$}
+    $\lf{a, \varepsilon, m, \bnd \in \mathbb{N} \cup \{\infty\}}$ & \lfw{every} \lfw{annotation,} \lfw{with} \lfw{$\infty - \varepsilon = \infty$}
   \end{tabular}
   \end{center}
   \figrule
   \Description{Grammar of types and session types, bounds, active points and payload instantiation, and the lock-free annotations.}
-  \caption{Types, under \cref{conv:lf}. A constraint $C$ is a finite or infinite set of facts, an arrow written without $u$ has $u = \bot$ and one without $l$ has $l = \top$, the upper point $u$ of a box is a point or $\bot$, the payload instantiation $\payload{\ty}{x}$ is for the binders $\bar\iota = \iota_0 \ldots \iota_{n-1}$ of the payload, and a payload mentions only its own point variables $\bar\iota$. $\unfold(\sty)$ is the head normal form of $\sty$. It unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable comes first. $\sty$ is contractive when in each $\tymu\tvar{}.\sty'$ inside $\sty$ each occurrence of $\tvar{}$ in $\sty'$ follows an action. Duality $\dual{S}$ and equivalence $S \approx S'$ are standard (\cref{app:ty-dual,app:ty-equiv}). \lfw{$\sty \doteq \Skip$} \lfw{says} \lfw{that} \lfw{$\sty$} \lfw{unfolds} \lfw{to} \lfw{$\Skip$,} \lfw{so} \lfw{an} \lfw{end} \lfw{with} \lfw{$\sty \doteq \Skip$} \lfw{has} \lfw{no} \lfw{action} \lfw{left.}}
+  \caption{Types, under \cref{conv:lf,def:types}}
   \label{fig:types}
 \end{figure}

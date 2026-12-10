@@ -22,8 +22,8 @@
     \label{rule:E-Chan}
     \and
     \infer*[lab=E-Abs]
-      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{u}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{u}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
     \label{rule:E-Abs}
   \end{rules}
   \begin{rules}
@@ -46,19 +46,19 @@
     \label{rule:E-LetU}
     \and
     \infer*[lab=E-Inj]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_i}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tinj_i\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_b}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
     \label{rule:E-Inj}
     \and
     \infer*[lab=E-Spawn]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \arr{u}{l}\lf{[c]}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \arr{h}{l}\lf{[\varepsilon]}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Spawn}
   \end{rules}
   \judghead{Session actions}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Recv]
-      {\unfold(\sty) = \sRecvT{\bar\iota}{\ty}.\sty' \\ x \prec F \\\\
+      {\unfold(\sty) = \sRecvT{\bar\xi}{\ty}.\sty' \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Recv}
@@ -66,7 +66,7 @@
     \infer*[lab=E-Select]
       {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tselect_i\,\tm}{(\sty_i)_{\dual{\fld{x}{\kappa_i}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
+      {\tyj{\cGamma}{\lenv}{F}{\tselect_b\,\tm}{(\sty_b)_{\dual{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
     \label{rule:E-Select}
     \and
     \infer*[lab=E-Branch]
@@ -77,6 +77,6 @@
   \end{rules}
   \figrule
   \Description{Typing rules for values, data, threads and session actions.}
-  \caption{Typing rules for values, data, threads and session actions, under \cref{conv:lf,conv:implicit}. E-Abs types the body under $\up{u}$ with $l \preccurlyeq \lenv$, so every point of the captured context $\lenv$ lies at or above $l$. In E-Abs the latent cost is the cost $\varepsilon$ of the body. In E-Select and E-Branch, $\kappa_1 = 0$ and $\kappa_2 = 1$ are the field labels of the two branches (\cref{fig:worlds}).}
+  \caption{Typing rules for values, data, threads and session actions, under \cref{conv:lf,conv:implicit,def:side}, with the field labels $\kappa_b$ of \cref{fig:worlds}}
   \label{fig:typing-rest}
 \end{figure}

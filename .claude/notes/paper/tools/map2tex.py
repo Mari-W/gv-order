@@ -166,7 +166,7 @@ def strip_sym(s):
 
 
 # The map uses the letters of the paper: type variables alpha, ordinal
-# indices beta and gamma, a beta step keeps its letter.
+# indices beta and gamma, and a beta step is the label \mathsf{beta}.
 
 
 def tex(s, mode):
@@ -486,7 +486,7 @@ UNICODE = {
     'ρ': r'\ensuremath{\rho}', 'ᵢ': r'\ensuremath{_i}', 'ḡ': r'\ensuremath{\bar g}',
     '′': r'\ensuremath{{}^{\prime}}', '‾': r'\ensuremath{^{-}}', '⁺': r'\ensuremath{^{+}}',
     '⁻': r'\ensuremath{^{-}}', '₀': r'\ensuremath{_0}', '₁': r'\ensuremath{_1}',
-    '₂': r'\ensuremath{_2}', '⇒': r'\ensuremath{\Rightarrow}', '∀': r'\ensuremath{\forall}',
+    '₂': r'\ensuremath{_2}', '₃': r'\ensuremath{_3}', '⇒': r'\ensuremath{\Rightarrow}', '∀': r'\ensuremath{\forall}',
     '∃': r'\ensuremath{\exists}', '∗': r'\ensuremath{\ast}', '∥': r'\ensuremath{\parallel}',
     '∪': r'\ensuremath{\cup}', '≈': r'\ensuremath{\approx}', '≺': r'\ensuremath{\prec}',
     '⊗': r'\ensuremath{\otimes}', '⊢': r'\ensuremath{\vdash}', '⊥': r'\ensuremath{\bot}',

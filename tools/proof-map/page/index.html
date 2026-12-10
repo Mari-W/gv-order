@@ -636,6 +636,23 @@ window.MathJax = {
   // ---------- deviations ----------
   const KIND = { notation: 'notation', merged: 'merged', renamed: 'renamed', simplified: 'simplified', omitted: 'omitted', planned: 'planned', unsourced: 'no source', other: 'differs' };
   const missing = d => !d.reason || /REASON MISSING/.test(d.reason);
+  // what each label means, shown once with the conventions; the reasons themselves stay in the block notes
+  const KIND_MEANING = {
+    notation: 'The map writes a Rocq definition in other notation with the same meaning.',
+    merged: 'The map shows several Rocq definitions as one.',
+    renamed: 'The map uses another name than the Rocq.',
+    simplified: 'The map shows a simpler form of a Rocq statement.',
+    omitted: 'The map leaves out a part of a Rocq statement.',
+    planned: 'The part is not yet in the Rocq.',
+    unsourced: 'The map cites no Rocq definition for it.',
+    other: 'The map differs from the Rocq in another way.'
+  };
+  function usedKinds() {
+    const seen = new Set((MAP.deviationRules || []).map(r => r.kind));
+    const walk = x => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (Array.isArray(x.deviations)) x.deviations.forEach(d => seen.add(d.kind)); Object.values(x).forEach(walk); } };
+    walk(MAP.sections); walk(MAP.examples || []);
+    return Object.keys(KIND).filter(k => seen.has(k));
+  }
   function devList(devs) {
     const ds = (devs || []).filter(d => !d.modes || !MODES.length || d.modes.includes(mode));
     if (!ds.length) return '';
@@ -656,7 +673,7 @@ window.MathJax = {
       let head = s.intro ? `<p class="intro">${prose(s.intro)}</p>` : '';
       if (!query && shown.length > 3) head += `<ul class="toc">${shown.map(b => `<li><a href="#${esc(s.id)}/${esc(b.id)}" data-jump="${esc(b.id)}">${esc(b.title)}</a></li>`).join('')}</ul>`;
       if (isFirst && !query && (MAP.conventions || []).length) head += `<div class="conventions"><h2>Conventions</h2><dl>${MAP.conventions.map(c => `<dt>$${esc(c.symbol)}$</dt><dd>${prose(c.meaning)}</dd>`).join('')}</dl></div>`;
-      if (isFirst && !query && (MAP.deviationRules || []).length) head += `<div class="conventions"><h2>Display rules</h2>${devList(MAP.deviationRules.map(r => ({ kind: r.kind, reason: r.reason + (r.appliesTo === 'constructors' ? ' It covers each symbol whose note cites a constructor.' : ' It covers the notes ' + r.appliesTo.keys.join(', ') + '.') })))}</div>`;
+      if (isFirst && !query) { const used = usedKinds(); if (used.length) head += `<div class="conventions"><h2>Labels</h2><p>A note of a block lists where the map differs from the Rocq. Each entry carries one label.</p>${devList(used.map(k => ({ kind: k, reason: KIND_MEANING[k] })))}</div>`; }
       root.insertAdjacentHTML('beforeend', head);
       for (const b of shown) root.appendChild(blockEl(s, b));
       if (!shown.length) noMatches(root);

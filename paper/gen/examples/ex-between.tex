@@ -2,12 +2,12 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-between : □(∀ι κ. C. ∗ ⊸ Close_ι ⊗ Close_κ ⊸^κ ∗)
+between : □(∀ι₁ ι₂. C. ∗ ⊸ Close_ι₁ ⊗ Close_ι₂ ⊸^ι₂ ∗)
 between = !(f = λp. \lstkw{let} ⟨c, e⟩ = p \lstkw{in}
-                    \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}        \lstcmt{-- d at ι·0}
+                    \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}        \lstcmt{-- d at ι₁·0}
                     \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} d′) \lstkw{in}
                     \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{let} ∗ = \lstkw{close} d \lstkw{in} \lstkw{close} e)
-\lstcmt{-- C = \textbraceleft{}ι ≺ κ, ι ≺ κ‾, ι ≺ δ‾, δ ≺ κ, δ ≺ κ‾\textbraceright{},  δ = ι·0}
+\lstcmt{-- C = \textbraceleft{}ι₁ ≺ ι₂, ι₁ ≺ ι₂‾, ι₁ ≺ δ‾, δ ≺ ι₂, δ ≺ ι₂‾\textbraceright{},  δ = ι₁·0}
 main: c by \lstkw{new} at ρ, e by \lstkw{new} at ρ·1, \lstkw{force} between at (ρ, ρ·1)
 \end{maplisting}
 \end{minipage}

@@ -7,7 +7,7 @@
 A₀ = \lstkw{let} ∗ = \lstkw{signal} c₀ \lstkw{in} \lstkw{let} ∗ = \lstkw{wait} d₀ \lstkw{in} \lstkw{signal} a₀   \lstcmt{-- main}
 Aᵢ = \lstkw{let} ∗ = \lstkw{wait} dᵢ \lstkw{in} \lstkw{let} ∗ = \lstkw{signal} aᵢ \lstkw{in} \lstkw{signal} cᵢ   \lstcmt{-- i = 1, 2, spawned}
 Rᵢ = \lstkw{wait} bᵢ                                                 \lstcmt{-- i = 0, 1, 2, spawned}
-\lstcmt{-- c₀, d₁ at ρ   a₁, b₁ at ρ·1   c₁, d₂ at ρ·2}
-\lstcmt{-- a₂, b₂ at ρ·3   c₂, d₀ at ρ·4   a₀, b₀ at ρ·5}
+\lstcmt{-- c₀, a₁, c₁, a₂, c₂, a₀ at ρ, ρ·1, ρ·2, ρ·3, ρ·4, ρ·5}
+\lstcmt{-- d₁, b₁, d₂, b₂, d₀, b₀ at the dual points}
 \end{maplisting}
 \end{minipage}

@@ -5,20 +5,20 @@
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Force]
-      {\cGamma \vdash C[\bar x] \\ u[\bar x] \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB)}\eff{\varepsilon_0}}
-      {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar s][\bar x]}\eff{\varepsilon_0 + 1 + c}}
+      {\cGamma \vdash \cPhi[\bar x] \\ h[\bar x] \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\,\tyB)}\eff{\varepsilon_0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar s][\bar x]}\eff{\varepsilon_0 + 1 + \varepsilon}}
     \label{rule:E-Force}
     \and
     \infer*[lab=E-Pack]
-      {\cGamma \vdash C[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, C(\bar\iota) \vdash l \preccurlyeq \ty \\\\
+      {\cGamma \vdash \cPhi[\bar x] \\ l \preccurlyeq \ty[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ C.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}
     \and
     \infer*[lab=E-Open]
-      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ C.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, C) \\\\
-       \tyj{\cGamma, C(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
+      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+       \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
     \label{rule:E-Open}
   \end{rules}
@@ -46,6 +46,11 @@
       {\sty_x\lf{^{a,m,\bnd}} \leq \sty'_x\lf{^{a',m,\bnd}}}
     \label{rule:Sub-Sess}
     \and
+    \infer*[lab=Sub-Unit]
+      { }
+      {\tyunit \leq \tyunit}
+    \label{rule:Sub-Unit}
+    \and
     \infer*[lab=Sub-Prod]
       {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
       {\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
@@ -57,23 +62,23 @@
     \label{rule:Sub-Sum}
     \and
     \infer*[lab=Sub-Arr]
-      {\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{c \leq c'} \\ \lf{a' \leq a}}
-      {(\ty_1 \arr{u}{l}\lf{[c]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{u}{l}\lf{[c']}\,\tyB')\lf{^{a'}}}
+      {\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}
+      {(\ty_1 \arr{h}{l}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{h}{l}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
     \label{rule:Sub-Arr}
     \and
     \infer*[lab=Sub-Box]
-      {\tyB \equiv \tyB' \\ \lf{c \leq c'}}
-      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ C.\ \tyunit \tymultimap^{u}\lf{[c']}\,\tyB')}
+      {\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon]}\,\tyB) \leq \tyBox(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyunit \tymultimap^{h}\lf{[\varepsilon']}\,\tyB')}
     \label{rule:Sub-Box}
     \and
     \infer*[lab=Sub-Ex]
-      {\cGamma, C(\bar\iota) \vdash C'(\bar\iota) \\ l' = l \lor \cGamma, C(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
-       \cGamma, C(\bar\iota) \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists^{l}\bar\iota.\ C.\ \ty \leq \tyexists^{l'}\bar\iota.\ C'.\ \ty'}
+      {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
+       \cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty'}
+      {\cGamma \vdash \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists^{l'}\bar\iota.\ \cPhi'.\ \ty'}
     \label{rule:Sub-Ex}
   \end{rules}
   \figrule
   \Description{Typing rules for boxes, existentials, subtyping and structure.}
-  \caption{Typing rules for boxes, existentials, subtyping and structure, under \cref{conv:lf,conv:implicit}. E-Weak and E-Contract are admissible. $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type, and $\tyB \equiv \tyB'$ holds when the two types have the same shape and their session types are pairwise equivalent (\cref{app:ty-equiv}). Subtyping also has $\tyunit \leq \tyunit$. \lfw{Session} \lfw{subtyping} \lfw{$\sty \ssub \sty'$} \lfw{is} \lfw{$\sty \approx \sty'$} \lfw{except} \lfw{that} \lfw{a} \lfw{received} \lfw{payload} \lfw{may} \lfw{lose} \lfw{credit} \lfw{and} \lfw{a} \lfw{sent} \lfw{payload} \lfw{may} \lfw{gain} \lfw{credit.}}
+  \caption{Typing rules for boxes, existentials, subtyping and structure, under \cref{conv:lf,conv:implicit,def:contexts}}
   \label{fig:typing-boxsub}
 \end{figure}
