@@ -345,7 +345,7 @@
      "title": "Ends a term mentions",
      "formula": "\\sym{syn.fends}{\\mathsf{fends}(e)} \\qquad \\sym{syn.fchans}{\\mathsf{fchans}(e) = \\mathsf{chan}[\\mathsf{fends}(e)]}",
      "caption": "$\\mathsf{fends}(e)$ is the set of ends in $e$, and $\\mathsf{fchans}(e)$ the set of their channels, through [[syn-ends|$\\mathsf{chan}$]].",
-     "why": "The relation reads ownership off terms. A closure or a payload owns exactly the ends in it, and the [[v-rel|value relation]] and the [[e-obl|step conditions]] check this when a value is spawned or sent.",
+     "why": "The relation reads no end of a term. The offer of a send in [[sem-proc|P-Act-Session]] removes the channels $\\mathsf{fchans}(v)$ of its payload $v$ from $C$.",
      "source": [
       {
        "file": "lang/Syntax.v",
@@ -2181,7 +2181,7 @@
       "rows": [
        {
         "formula": "\\sym{th.Vrel}{v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}",
-        "text": "the value $v$ owns exactly the ends $\\Theta$ and is safe at $T$"
+        "text": "the value $v$, holding $\\Theta$, is safe at $T$"
        },
        {
         "formula": "\\sym{th.Erel}{e \\in \\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket^{F}}",
@@ -4578,7 +4578,7 @@
   "syn.fends": {
    "title": "$\\mathsf{fends}$",
    "meaning": "$\\mathsf{fends}(e)$ is the finite set of ends that occur in $e$.",
-   "why": "The value relation asks a closure to own exactly the ends in its body ([[v-rel|V-Arrow]]), so the ends a send or a spawn moves are the ends in the value.",
+   "why": "The offer of a send removes the channels of the ends of its payload from $C$, by [[sem-proc|P-Act-Session]]. No clause of the relation reads $\\mathsf{fends}$.",
    "example": "$\\mathsf{fends}(\\lambda u.\\,\\mathsf{close}\\,a) = \\{a\\}$.",
    "signature": "\\mathsf{fends} : \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathcal{P}_{\\mathrm{fin}}(\\sym{type.End}{\\mathsf{End}})",
    "args": [
@@ -5322,7 +5322,7 @@
   "lbl.spawn": {
    "title": "Label $\\mathsf{spawn}\\,v$",
    "meaning": "It contains the thunk $v$ that starts the child thread $v\\,\\ast$.",
-   "why": "The ends of the parent split into the ends in $v$, which go to the child, and the rest. The value relation gives a thunk exactly the ends in it ([[v-rel]]), so $v$ determines the split.",
+   "why": "The ends of the parent split into a part for the child and the rest. O-Spawn of [[e-obl]] chooses the split, and it reads no end of $v$.",
    "example": "$\\mathsf{spawn}\\,(\\lambda u.\\,\\mathsf{close}\\,d')$ transfers $d'$ to the child.",
    "signature": "\\mathsf{spawn}\\,v \\in \\mathsf{TLabel}",
    "args": [
@@ -13187,7 +13187,7 @@
   "O-Spawn": {
    "title": "O-Spawn",
    "meaning": "$\\Theta$ splits into a part $\\Theta_M$ for the thunk, which is in $\\mathcal{V}^{R}_{\\beta}\\llbracket\\Theta_M \\vdash \\ast \\multimap^{\\top}_{\\bot} \\ast\\rrbracket$, and a rest $\\Theta_r$ for the continuation.",
-   "why": "Exactness of $\\mathcal{V}$ fixes $\\mathrm{dom}\\,\\Theta_M = \\mathsf{fends}(v)$, so the split is the same at each level.",
+   "why": "The relation chooses the split once, and the continuation reads $\\Theta_r$ at each level the cost of the spawn allows.",
    "example": "$\\mathsf{spawn}\\,(\\lambda\\_.\\,\\mathsf{close}\\,d')$ gives the child $\\{d'\\}$.",
    "signature": "\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')",
    "args": [
@@ -13264,7 +13264,7 @@
   "O-Send": {
    "title": "O-Send",
    "meaning": "The subject is at a send head, $\\Theta \\setminus o$ splits into the payload part $\\Theta_M$ and the rest, the payload is in $\\mathcal{V}$, and the continuation runs at the rest with $o$ at $S_{x^{+}}$.",
-   "why": "Exactness of $\\mathcal{V}$ fixes $\\mathrm{dom}\\,\\Theta_M = \\mathsf{fends}(v)$.",
+   "why": "The relation chooses the split once, and the payload and the continuation read its two parts at each level the cost of the send allows.",
    "example": "$\\mathsf{send}\\,\\langle a, y\\rangle$ in the [[ex-ring|growing ring]].",
    "signature": "\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')",
    "args": [
@@ -15010,7 +15010,7 @@
   "th.sem-p-term": {
    "title": "Semantic P-Term",
    "meaning": "If $\\mathsf{tfree}\\,T$, $\\mathsf{pfree}\\,\\Sigma$, $\\mathsf{pairs}(\\Theta_B, C_0)$ and $e \\in \\mathcal{E}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing}$, then $(C_0, \\{e\\}) \\in \\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket$.",
-   "why": "It is P-Term in the relation. When $e$ spawns $v$, the child receives exactly the ends $\\mathsf{fends}(v)$, which $\\mathcal{V}$ fixes by $\\mathrm{dom}\\,\\Theta = \\mathsf{fends}(v)$, and the proof composes parent and child as P-Connect does.",
+   "why": "It is P-Term in the relation. When $e$ spawns $v$, O-Spawn splits the ends of the thread into $\\Theta_M$ for the child and $\\Theta_r$ for the parent. The channels with one end on each side form the cut, and the proof composes parent and child as P-Connect does.",
    "example": "A single thread with $\\Sigma = \\varnothing$ and $C_0 = \\varnothing$.",
    "signature": "\\mathsf{tfree}\\,T \\land \\mathsf{pfree}\\,\\Sigma \\land \\mathsf{pairs}(\\Theta_B, C_0) \\land e \\in \\mathcal{E}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\cup \\Theta_B \\vdash T\\rrbracket^{\\varnothing} \\Rightarrow (C_0, \\{e\\}) \\in \\mathcal{P}\\inmode{lf}{[\\chi]}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket",
    "args": [
@@ -15046,7 +15046,14 @@
     {
      "file": "compat/PTerm.v",
      "names": [
-      "sem_p_term"
+      "sem_p_term",
+      "spawn_split"
+     ]
+    },
+    {
+     "file": "compat/ConnectP.v",
+     "names": [
+      "conn_all"
      ]
     }
    ]

@@ -27,9 +27,10 @@
     channel and a grown world, which ranks the bases it needs.
 
     The relation reads no syntax of a term but the labels of its steps,
-    and from a label only the value a send or a spawn moves. V fixes the
-    ends of that value (Q14), so O-Spawn and O-Send read no transfer set,
-    and Q-Send reads the ends [fends w] of the value it extrudes. Its
+    and from a label only the value a send or a spawn moves. No clause
+    reads the ends of that value. O-Spawn and O-Send choose the split of
+    the environment, and Q-Send chooses the ends Θe of restricted
+    channels it gives away and continues at [sscope (p.1, p'.2) Θe]. Its
     environments map an end to a session type at a
     point ([senv]) and carry no credit. The relation reads no annotation
     of a type. A session type is compared after erasing its annotations
