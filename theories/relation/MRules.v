@@ -92,17 +92,14 @@ Section mrules.
     apply msem_op; [apply fle_refl|]. intros W' j Ψv v i HW Hi Hv. by eapply Em_spawn.
   Qed.
 
-  Lemma msem_force W Θ Δ F e m kk C ub c U xs ss c0 :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
-    wholds W C xs → ub_lt W (pt_inst (plist xs) <$> ub) F →
-    msem κ N W Θ Δ F e (TBox m kk C ub c U) c0 →
-    msem κ N W Θ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c)).
+  Lemma msem_force W Θ Δ F e ub c U c0 :
+    ub_lt W ub F →
+    msem κ N W Θ Δ F e (TBox ub c U) c0 →
+    msem κ N W Θ Δ F (EForce e) U (fadd c0 (fadd (Some 1) c)).
   Proof.
-    intros Hxs Hss Hsc Hsi HC Hub. apply msem_op; [apply fle_add_l|].
+    intros Hub. apply msem_op; [apply fle_add_l|].
     intros W' j Ψv v i HW Hi Hv.
-    eapply Em_force; [done|done|done|done| | |by apply fle_force_after|exact Hv].
-    - by eapply wholds_mono.
-    - by eapply ub_lt_mono.
+    eapply Em_force; [|by apply fle_force_after|exact Hv]. by eapply ub_lt_mono.
   Qed.
 
   Lemma msem_new W Δ F C S m1 m2 c :

@@ -43,6 +43,9 @@ Section crel.
   Lemma crel_emap R g e : (∀ o, o ∈ fends e → R o (g o)) → crel R e (emap g e).
   Proof. induction e; simpl; intros H; constructor; eauto; set_solver. Qed.
 
+  Lemma crel_val R e e' : crel R e e' → is_val e = is_val e'.
+  Proof. induction 1; simpl; congruence. Qed.
+
   Lemma crel_refl R e : (∀ o, o ∈ fends e → R o o) → crel R e e.
   Proof. intros H. rewrite <-(emap_id e) at 2. by apply crel_emap. Qed.
 

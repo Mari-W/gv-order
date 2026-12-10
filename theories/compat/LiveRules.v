@@ -332,25 +332,25 @@ Lemma gen_e_box κ W Δ F e m kk C ub c U :
   tfacts ∅ Δ (EBox e) → lenv_unl Δ →
   (∀ W1 xs ss F', W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
      wholds W1 C xs → ub_lt W1 (pt_inst (plist xs) <$> ub) F' →
-     sem_typed_at κ W1 ∅ (Some (TBox m kk C ub c U) :: Δ) F' e
+     sem_typed_at κ W1 ∅ (Some (tbox m kk C ub c U) :: Δ) F' e
        (sinst_ty (slist ss) (ty_inst xs U))) →
-  sem_typed_at κ W ∅ Δ F (EBox e) (TBox m kk C ub c U).
+  sem_typed_at κ W ∅ Δ F (EBox e) (tbox m kk C ub c U).
 Proof.
   intros Htf Hu Hbody n W' Θ' γ HW Hd HG.
   pose proof (GrelL_unl κ _ _ _ _ _ _ Hu (proj2 (GrelL_unmarked κ _ _ _ _ _) HG)) as ->.
   rewrite tenv_erase_empty, map_union_empty.
   set (eb := subst (up γ) e).
   apply Vrel_Erel.
-  assert (∀ j W2, ole j n → W' ⊑ W2 → Vrel κ j W2 ∅ (TBox m kk C ub c U) (EBox eb)) as Hlob.
-  { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vrel_box_iff.
-    split; [done|]. exists eb. split_and!; [done|].
-    intros W3 xs ss j' F' HW3 Hxs Hss Hsc HC Hj' Hub.
+  assert (∀ j W2, ole j n → W' ⊑ W2 → Vrel κ j W2 ∅ (tbox m kk C ub c U) (EBox eb)) as Hlob.
+  { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vrel_tbox_iff.
+    split; [done|]. split; [done|].
+    intros W3 xs ss HW3 Hxs Hss Hsc HC. exists eb. split; [done|]. intros j' F' Hj' Hub.
     assert (W ⊑ W3) as HW03.
     { eapply wext_trans; [exact HW|]. by eapply wext_trans. }
     assert (W' ⊑ W3) as HW'3 by (by eapply wext_trans).
     assert (olt j' j) as Hjj.
     { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj']. }
-    assert (Grel κ j' W3 ∅ (Some (TBox m kk C ub c U) :: Δ) (EBox eb .: γ)) as HG'.
+    assert (Grel κ j' W3 ∅ (Some (tbox m kk C ub c U) :: Δ) (EBox eb .: γ)) as HG'.
     { exists ∅, ∅. split_and!; [apply map_disjoint_empty_l|by rewrite map_union_empty| |].
       - apply IH; [exact Hjj|exact (ole_trans _ _ _ (olt_ole _ _ Hjj) Hj)|done].
       - eapply Grel_down; [|eapply Grel_mono; [exact HW'3|exact HG]].
@@ -761,17 +761,58 @@ Section later.
   Proof. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_spawn. Qed.
 
 
-  Lemma later_force W Θ Δ L F e m kk C ub c U xs ss :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → wholds W C xs →
-    ub_lt W (pt_inst (plist xs) <$> ub) F →
-    sem_later κ W Θ Δ L F e (TBox m kk C ub c U) →
-    sem_later κ W Θ Δ L F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)).
+  Lemma later_force W Θ Δ L F e ub c U :
+    ub_lt W ub F →
+    sem_later κ W Θ Δ L F e (TBox ub c U) →
+    sem_later κ W Θ Δ L F (EForce e) U.
   Proof.
-    intros Hxs Hss Hsc HC Hub. apply later_op. intros W' j Θv v HW Hv.
+    intros Hub. apply later_op. intros W' j Θv v HW Hv.
     pose proof Hv as Hv'. apply Vrel_box_iff in Hv' as [-> _].
-    eapply Erel_force; [done|done|done| | |exact Hv].
-    - by eapply wholds_mono.
-    - by eapply ub_lt_mono.
+    eapply Erel_force; [|exact Hv]. by eapply ub_lt_mono.
+  Qed.
+
+  (** E-Inst: ℰ follows V, and V at ∀ is V at every instance. *)
+  Lemma later_inst W Θ Δ L F e lb m kk C T a xs ss :
+    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → wholds W C xs →
+    sem_later κ W Θ Δ L F e (TAll lb m kk C T a) →
+    sem_later κ W Θ Δ L F e (sinst_ty (slist ss) (ty_inst xs T)).
+  Proof.
+    intros Hxs Hss Hsc HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    apply Vrel_all_iff in Hv as (_ & _ & H). apply H; [apply wext_refl|done|done|done|].
+    eapply wholds_mono; [|exact HC]. by eapply wext_trans.
+  Qed.
+
+  (** E-Gen: an abstraction is a value, and its typings at the instances
+      give V at every instance. *)
+  Lemma later_gen W Θ Δ L F e lb m kk C T a :
+    is_abs e →
+    (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
+    (∀ W1 xs ss, W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
+       wholds W1 C xs → sem_later κ W1 Θ Δ L F e (sinst_ty (slist ss) (ty_inst xs T))) →
+    sem_later κ W Θ Δ L F e (TAll lb m kk C T a).
+  Proof.
+    intros Hab Hlb0 Hbody n W' Θ' γ HW Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vrel_Erel, Vrel_all_iff. split_and!.
+    - done.
+    - destruct Hlb0 as [->|[Hb Hlb]]; [done|].
+      destruct lb as [| |l]; simpl in Hlb |- *; [| done |].
+      + apply senv_heads_empty_iff.
+        assert (tenv_heads Θ = ∅ ∧ lenv_heads Δ = ∅) as [H1 H2] by set_solver.
+        assert (Θ' = ∅) as ->.
+        { apply map_empty. intros o. destruct (Θ' !! o) as [[S x]|] eqn:E; [|done].
+          destruct (GrelL_heads κ _ _ _ _ _ _ HG Hb o S x E) as (h0 & Hh & _). set_solver. }
+        rewrite map_union_empty. apply senv_heads_empty_iff. by rewrite senv_heads_erase.
+      + intros y Hy. apply senv_heads_union in Hy as [Hy|Hy].
+        * rewrite senv_heads_erase in Hy. eapply w_le_mono; [exact HW|]. apply Hlb. set_solver.
+        * apply elem_of_senv_heads in Hy as (o & S & x & Ho & ->).
+          destruct (GrelL_heads κ _ _ _ _ _ _ HG Hb o S x Ho) as (h0 & Hh & Hle).
+          eapply w_le_trans; [|exact Hle]. eapply w_le_mono; [exact HW|]. apply Hlb. set_solver.
+    - intros W'' xs ss HW' Hxs Hss Hsc HC.
+      pose proof (Hbody W'' xs ss (wext_trans _ _ _ HW HW') Hxs Hss Hsc HC n W'' Θ' γ (wext_refl _) Hd
+                    (GrelL_mono _ _ _ _ _ _ _ _ HW' HG)) as HE.
+      apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
   Qed.
 
 End later.

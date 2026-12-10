@@ -28,7 +28,7 @@ Section values.
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x0 a mt|lb m C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|lb m C T1|lb m kk C T1 ac].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
@@ -53,6 +53,11 @@ Section values.
       apply lookup_singleton_Some in Hx as [-> Heq]. injection Heq as -> ->. exists x‾.
       split; [simpl; set_solver|by left].
     - intros (Hlb & _)%Vrel_ex_iff Hb o S x Hx.
+      assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
+      destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
+      + rewrite Hlb in Hh. set_solver.
+      + exists l. split; [set_solver|by apply Hlb].
+    - intros (_ & Hlb & _)%Vrel_all_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
@@ -899,16 +904,15 @@ Section redex.
 
   (** ** Force *)
 
-  Lemma Erel_force n W m kk C ub c U xs ss F v :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → wholds W C xs →
-    ub_lt W (pt_inst (plist xs) <$> ub) F →
-    Vrel κ n W ∅ (TBox m kk C ub c U) v →
-    Erel κ n W ∅ (sinst_ty (slist ss) (ty_inst xs U)) F (EForce v).
+  Lemma Erel_force n W ub c U F v :
+    ub_lt W ub F →
+    Vrel κ n W ∅ (TBox ub c U) v →
+    Erel κ n W ∅ U F (EForce v).
   Proof.
-    intros Hxs Hss Hsc HC Hub (_ & e & -> & H)%Vrel_box_iff.
+    intros Hub (_ & e & -> & H)%Vrel_box_iff.
     apply (Erel_fstep _ _ _ _ _ _ (subst1 (EBox e) e)).
     - intros α e'' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst.
     - by apply tstep_head, t_act_force.
-    - intros j Hj. apply (H W xs ss j F (wext_refl W) Hxs Hss Hsc HC Hj). by apply ub_ltu_of.
+    - intros j Hj. apply (H W j F (wext_refl W) Hj). by apply ub_ltu_of.
   Qed.
 End redex.

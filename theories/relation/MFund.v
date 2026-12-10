@@ -43,7 +43,7 @@ Section mfund.
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
       |Γ Δ F e m k C ub c U HΔ HUc Hb IH
-      |Θ Γ Δ F e m k C ub c U xs ss c0 Hxs HC Hss Hsi Hub H IH
+      |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
@@ -55,7 +55,9 @@ Section mfund.
       |Γ Δ F x κf S m1 m2 HΔ Htk0 Hf1 Hf2 HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hexw H IH
-      |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
+      |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH
+      |Θ Γ Δ F e lb m k C T acr xs ss c Hxs HC Hss Hsi H IH
+      |Θ Θh Γ Δ Δh F e lb m k C T acr c Hab Hlb Hth Hlc HTc H IH];
       intros W1 σ ρ HW HK Hs Hr; cbn [pinst_ty]; rewrite ?tenv_pinst_empty, ?tenv_pinst_singleton.
     - (* E-Unit *)
       by apply msem_unit, lenv_unl_pinst.
@@ -127,14 +129,7 @@ Section mfund.
       rewrite tenv_pinst_empty, den_rest_pinst, (lenv_unshift _ σ m Hτ) in Hb'.
       rewrite pinst_sinst, pclose_ty in Hb'. exact Hb'.
     - (* E-Force *)
-      subst m. rewrite pinst_sinst, pinst_ty_inst.
-      eapply (msem_force κ N _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact Hsi|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
-         |exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
-      assert (pt_inst σ <$> (pt_inst (plist xs) <$> ub) =
-              pt_inst (plist (pt_inst σ <$> xs)) <$> (pt_inst (pup (length xs) σ) <$> ub)) as <-.
-      { destruct ub; simpl; [|done]. f_equal. apply pt_inst_plist_inst. }
-      exact (ub_sem W W1 HW σ ρ Γ _ F Hs Hr Hub).
+      eapply msem_force; [exact (ub_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Send *)
       rewrite pt_inst_shift.
       eapply (msem_send κ N _ _ _ _ _ S0 (pt_inst σ x) m T S aS _ (pinst_ty σ Tp) (pinst_ty σ Tp') _ Hu).
@@ -194,6 +189,22 @@ Section mfund.
       rewrite (tenv_unshift _ σ m Hτ), lenv_pinst_insert, (lenv_unshift _ σ m Hτ),
         (sf_unshift _ σ m Hτ), (ty_unshift _ σ m Hτ), pclose_ty in Hb'.
       apply (Hb' n W' ΨΘ Ψγ γ (wext_refl _) HT Hd). by apply Hk.
+    - (* E-Inst *)
+      subst m. rewrite pinst_sinst, pinst_ty_inst.
+      eapply (msem_inst κ N _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
+        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact Hsi|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
+         exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
+    - (* E-Gen *)
+      eapply msem_gen; [done| |by apply thage_pinst|by apply lage_pinst|].
+      + destruct (lbu_sem W W1 HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
+        split; [by rewrite lenv_bot_pinst|]. heads_p. rewrite <-set_map_union_L. exact Hlb'.
+      + intros W2 xs ss HW2 Hxs Hss Hsc Hsi HC.
+        assert (∀ a, pt_inst (pclose xs m σ) (pshift m a) = σ a) as Hτ by (by apply pclose_shift).
+        pose proof (IH ss Hss Hsi W2 (pclose xs m σ) ρ (wmodels_mono _ _ _ HW2 HW) (wfit_mono _ _ _ HW2 HK)
+                      (hsat_open _ _ _ _ _ _ Hxs (hsat_mono _ _ _ _ HW2 Hs) HC)
+                      ltac:(rewrite (sf_unshift _ σ m Hτ); by eapply rest_ok_mono)) as Hb'.
+        rewrite (tenv_unshift _ σ m Hτ), (lenv_unshift _ σ m Hτ), (sf_unshift _ σ m Hτ), pinst_sinst, pclose_ty in Hb'.
+        exact Hb'.
   Qed.
 End mfund.
 

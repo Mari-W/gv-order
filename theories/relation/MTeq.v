@@ -16,7 +16,7 @@ Proof.
     intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1 ac'] H;
     simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
   - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
-  - by apply (teq_pinst σ (TAll lb m k C T1) (TAll lb' m' k' C' U1)).
+  - by apply (teq_pinst σ (TAll lb m k C T1 ac) (TAll lb' m' k' C' U1 ac')).
 Qed.
 
 (** ** E reads its result type only through V *)
@@ -148,8 +148,8 @@ Section some.
         [intros xs ss Hss; destruct k;
           [destruct ss; [|done]; rewrite !sinst_ty_slist_nil; unfold ty_inst; by apply teq_pinst
           |rewrite Hm; apply teq_refl]|] end.
-      split; intros (Hv & Hl & H); split_and!; try done; intros W' xs ss HW Hxs Hss Hsc Hsi HC;
-        specialize (H W' xs ss HW Hxs Hss Hsc Hsi HC).
+      split; intros (Hv & Hl & Hc & H); split_and!; try done; intros W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc;
+        specialize (H W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc).
       + refine (proj1 (IH _ _ _ (Ht xs ss Hss) _ _ _ _) H).
         unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
       + refine (proj2 (IH _ _ _ (Ht xs ss Hss) _ _ _ _) H).

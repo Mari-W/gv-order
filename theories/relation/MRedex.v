@@ -453,13 +453,12 @@ Section mredex_some.
       + apply mat_cost_val. apply Vm_unit.
   Qed.
 
-  Lemma Em_force n W Ψ m kk C ub c U xs ss F d v :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
-    wholds W C xs → ub_lt W (pt_inst (plist xs) <$> ub) F → fle (fadd (Some 1) c) d →
-    V n W Ψ (TBox m kk C ub c U) v →
-    E n W Ψ (sinst_ty (slist ss) (ty_inst xs U)) F d (EForce v).
+  Lemma Em_force n W Ψ ub c U F d v :
+    ub_lt W ub F → fle (fadd (Some 1) c) d →
+    V n W Ψ (TBox ub c U) v →
+    E n W Ψ U F d (EForce v).
   Proof.
-    intros Hxs Hss Hsc Hsi HC Hub Hcd (-> & e & -> & H)%Vm_box_iff.
+    intros Hub Hcd (-> & e & -> & H)%Vm_box_iff.
     apply (Em_fstep κ (Some N) _ _ _ _ _ _ _ (subst1 (EBox e) e)).
     - intros α e'' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst.
     - by apply tstep_head, t_act_force.
@@ -467,7 +466,7 @@ Section mredex_some.
     - intros j Hj. rewrite mtick_empty.
       eapply (Em_ty_mono κ (Some N) j W _ _ c (ftick d)); [by intros| |].
       + destruct c as [c|], d as [d|]; unfold ftick, fsub, fadd, fle in *; simpl in *; try done; lia.
-      + apply (H W xs ss j F (wext_refl W) Hxs Hss Hsc Hsi HC Hj). by apply ub_ltu_of.
+      + apply (H W j F (wext_refl W) Hj). by apply ub_ltu_of.
   Qed.
 
   (** ** Creation *)

@@ -71,10 +71,11 @@ Section mpclosure.
       payload, at a positive level. *)
   Lemma Vm_tfree_nil n W Ψ T v : tfree T → Vm κ cm n W Ψ T v → Ψ = ∅.
   Proof.
-    intros Hp. revert Ψ v. induction Hp as [|m k C ub c U|U V HU IHU HV IHV|U V HU IHU HV IHV];
+    intros Hp. revert Ψ v. induction Hp as [|ub c U|n0 k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
       intros Ψ v.
     - by intros [-> _]%Vm_unit_iff.
     - by intros [-> _]%Vm_box_iff.
+    - intros (_ & Hl & _)%Vm_all_iff. by apply senv_heads_mproj_empty.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & -> & H1 & H2)%Vm_prod_iff.
       rewrite (IHU _ _ H1), (IHV _ _ H2). by rewrite (left_id_L ∅ (∪)).
     - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; eauto.

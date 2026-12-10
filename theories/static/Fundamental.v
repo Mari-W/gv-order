@@ -288,9 +288,10 @@ Proof.
     |Γ ub lb c T1 U a c' T1' U' a' _ _ _ IH1 _ IH2
     |Γ T1 U T1' U' _ IH1 _ IH2
     |Γ T1 U T1' U' _ IH1 _ IH2
-    |Γ m kk C ub c U U' c' _ HU
+    |Γ ub c U U' c' _ HU
     |Γ s s' x a a' mt Hss _
-    |Γ lb lb' m C C' T T' Hhold Hlo _ IH]; intros σ n W Θ v HW Hs; simpl.
+    |Γ lb lb' m C C' T T' Hhold Hlo _ IH
+    |Γ lb m kk C T T' ac ac' Hsub IH Hok Hac]; intros σ n W Θ v HW Hs; simpl.
   - done.
   - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e. split_and!; [done|done|].
     intros W' j Θ' w F HW' Hj Hd Hub Hw.
@@ -303,15 +304,8 @@ Proof.
     exists v1, v2, Θ1, Θ2. split_and!; eauto.
   - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
   - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split_and!; [done|].
-    intros W' xs ss j F HW' Hxs Hss' Hsc HC Hj Hub. specialize (H W' xs ss j F HW' Hxs Hss' Hsc HC Hj Hub).
-    destruct kk as [|kk]; simpl in HU.
-    2: { destruct HU as [->|(HU & HcU & HcU')]; [done|].
-         eapply Erel_teq_ty; [|exact H]. apply teq_df.
-         unfold ty_inst. apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
-         by apply teq_pinst, teq_pinst, teq_sym. }
-    destruct ss; [|simpl in Hss'; lia]. rewrite !sinst_ty_slist_nil in H |- *.
-    eapply Erel_teq_ty; [|exact H]. rewrite <-!ty_inst_df. apply teq_pinst.
-    rewrite !ty_df_pinst. apply teq_pinst. apply teq_df. by apply teq_sym.
+    intros W' j F HW' Hj Hub. specialize (H W' j F HW' Hj Hub).
+    eapply Erel_teq_ty; [|exact H]. apply teq_df. apply teq_pinst. by apply teq_sym.
   - rewrite !Vrel_sess_iff. intros (o & s0 & -> & -> & Hs0). exists o, s0. split_and!; [done|done|].
     unfold seqv in *. eapply sequiv_trans; [exact Hs0|]. by apply ssub_df.
   - rewrite !Vrel_ex_iff. intros (Hlb & xs & Hxs & HC & H).
@@ -334,6 +328,24 @@ Proof.
     + pose proof (hold_sem W0 W HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
       by rewrite (bcs_unshift _ σ m (pclose_shift xs m σ Hxs)), (pclose_ids xs m σ Hxs) in H2.
     + rewrite <-!pclose_ty in H |- *. exact (IH (pclose xs m σ) n W Θ v HW Hs' H).
+  - rewrite !Vrel_all_iff. intros (Hv & Hlb & H). split_and!; [done|done|].
+    intros W' xs ss HW' Hxs Hss Hsc HC. specialize (H W' xs ss HW' Hxs Hss Hsc HC).
+    destruct Hok as [->|[->|[(Hq & HcT & HcT')|Hb]]].
+    + destruct ss; [|simpl in Hss; lia]. rewrite !sinst_ty_slist_nil in H |- *.
+      rewrite <-!pclose_ty in H |- *.
+      apply (IH (pclose xs m σ) n W' Θ v); [exact (wmodels_mono _ _ _ HW' HW)| |exact H].
+      exact (hsat_open W' σ Γ m C xs Hxs (hsat_mono _ _ _ _ HW' Hs) HC).
+    + exact H.
+    + refine (proj1 (Vrel_teq κ _ _ _ _ _ _ _) H). apply teq_df. unfold ty_inst.
+      apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
+      by apply teq_pinst, teq_pinst.
+    + destruct T as [| | | |ub0 c0 U0| | | ], T' as [| | | |ub1 c1 U1| | | ]; try done.
+      destruct Hb as [<- HU]. revert H. unfold ty_inst. cbn [pinst_ty sinst_ty]. rewrite !Vrel_box_iff.
+      intros (-> & e & -> & He). split; [done|]. exists e. split; [done|].
+      intros W'' j F HW'' Hj Hub. eapply Erel_teq_ty; [|by apply He]. apply teq_df.
+      destruct HU as [<-|(HU & HcU & HcU')]; [apply teq_refl|].
+      apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
+      by apply teq_pinst, teq_pinst, teq_sym.
 Qed.
 
 Lemma later_conv_tsub κ W0 Γ σ W1 Θ Δ L F e T T' :
@@ -521,9 +533,9 @@ Definition box_rule (κ : ctable) (L : nat → bool) (mk : bool) : Prop :=
     tfacts ∅ Δ (EBox e) → lenv_unl Δ →
     (∀ W1 xs ss F', W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
        wholds W1 C xs → ub_lt W1 (pt_inst (plist xs) <$> ub) F' →
-       sem_later κ W1 ∅ (Some (TBox m kk C ub c U) :: Δ) (mk .: L) F' e
+       sem_later κ W1 ∅ (Some (tbox m kk C ub c U) :: Δ) (mk .: L) F' e
          (sinst_ty (slist ss) (ty_inst xs U))) →
-    sem_later κ W ∅ Δ L F (EBox e) (TBox m kk C ub c U).
+    sem_later κ W ∅ Δ L F (EBox e) (tbox m kk C ub c U).
 
 (** ** The induction, generic over the cost table and the marks
 
@@ -571,7 +583,7 @@ Section fund.
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
       |Γ Δ F e m k C ub c U HΔ HUc Hb IH
-      |Θ Γ Δ F e m k C ub c U xs ss c0 Hxs HC Hss Hsi Hub H IH
+      |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
@@ -583,7 +595,9 @@ Section fund.
       |Γ Δ F x κf S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hexw H IH
-      |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH];
+      |Θ Γ Δ F e i lb m C T U c Hi Hnu _ H IH
+      |Θ Γ Δ F e lb m k C T acr xs ss c Hxs HC Hss Hsi H IH
+      |Θ Θh Γ Δ Δh F e lb m k C T acr c Hab Hlb Hth Hlc HTc H IH];
       intros L Hgl W1 σ ρ HW HK Hs Hr; cbn [pinst_ty]; rewrite ?tenv_pinst_empty, ?tenv_pinst_singleton.
     - (* E-Unit *)
       by apply later_unit, lenv_unl_pinst.
@@ -681,14 +695,7 @@ Section fund.
       rewrite !ty_df_sinst_map, <-list_fmap_compose.
       f_equal. f_equal. apply list_fmap_ext. intros _ s _. apply sty_df_idem.
     - (* E-Force *)
-      subst m. rewrite pinst_sinst, pinst_ty_inst.
-      eapply (later_force κ _ _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
-        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
-         |exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
-      assert (pt_inst σ <$> (pt_inst (plist xs) <$> ub) =
-              pt_inst (plist (pt_inst σ <$> xs)) <$> (pt_inst (pup (length xs) σ) <$> ub)) as <-.
-      { destruct ub; simpl; [|done]. f_equal. apply pt_inst_plist_inst. }
-      exact (ub_sem W W1 HW σ ρ Γ _ F Hs Hr Hub).
+      eapply later_force; [exact (ub_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Send *)
       rewrite pt_inst_shift.
       eapply (later_send κ _ _ _ _ _ _ _ S0 (pt_inst σ x) m T S aS _ _ Hu).
@@ -744,6 +751,28 @@ Section fund.
       rewrite (tenv_unshift _ σ m Hτ), lenv_pinst_insert, (lenv_unshift _ σ m Hτ),
         (sf_unshift _ σ m Hτ), (ty_unshift _ σ m Hτ), pclose_ty in Hb'.
       apply (Hb' n W' Θ' γ (wext_refl _) Hd). by apply Hk.
+    - (* E-Inst *)
+      subst m. rewrite pinst_sinst, pinst_ty_inst.
+      eapply (later_inst κ _ _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs));
+        [by rewrite length_fmap|done|exact (proj1 Hsi)|exact (hold_sem W W1 HW σ Γ C xs Hs HC)|
+         exact (IH L Hgl W1 σ ρ HW HK Hs ltac:(rest_tac))].
+    - (* E-Gen *)
+      eapply later_gen; [done| |].
+      + destruct (lbu_sem W W1 HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
+        split; [by rewrite lenv_bot_pinst|]. heads_p. rewrite <-set_map_union_L. exact Hlb'.
+      + intros W2 xs ss HW2 Hxs Hss Hsc HC.
+        assert (∀ a, pt_inst (pclose xs m σ) (pshift m a) = σ a) as Hτ by (by apply pclose_shift).
+        assert (sinsts N (sty_df <$> ss)) as Hss'
+          by (apply sinsts_inf, (sinsts_df (Some tt)); split; [done|discriminate]).
+        pose proof (IH (sty_df <$> ss) ltac:(by rewrite length_fmap) Hss' L Hgl W2 (pclose xs m σ) ρ
+                      (wmodels_mono _ _ _ HW2 HW) (wfit_mono _ _ _ HW2 HK)
+                      (hsat_open _ _ _ _ _ _ Hxs (hsat_mono _ _ _ _ HW2 Hs) HC)
+                      ltac:(rewrite (sf_unshift _ σ m Hτ); by eapply rest_ok_mono)) as Hb'.
+        rewrite (tenv_unshift _ σ m Hτ), (lenv_unshift _ σ m Hτ), (sf_unshift _ σ m Hτ), pinst_sinst, pclose_ty in Hb'.
+        eapply sem_later_ctx; [exact (thage_erase _ _ _ _ Hth)|exact (lenv_df_pinst_eq _ _ _ (lage_df_eq _ _ _ Hlc))|].
+        eapply sem_later_blind; [|exact Hb'].
+        rewrite !ty_df_sinst_map, <-list_fmap_compose.
+        f_equal. f_equal. apply list_fmap_ext. intros _ s _. apply sty_df_idem.
     Unshelve. all: exact None.
   Qed.
 End fund.

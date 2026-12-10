@@ -221,7 +221,7 @@ Section rel.
     VC n T.
   Proof.
     intros IHl IHt IHe W Θ Θ' v HΘ.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|m kk C ub c U|s x a0 mt0|lb m C T1].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|lb m kk C T1 ac].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite (senv_eqv_empty _ HΘ).
     - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
       exists e. split_and!; [done|by rewrite <-(senv_eqv_heads _ _ HΘ)|].
@@ -246,6 +246,10 @@ Section rel.
     - intros (Hlb & xs & Hxs & HC & H)%Vrel_ex_iff. apply Vrel_ex_iff. rewrite <-(senv_eqv_heads _ _ HΘ).
       split; [done|]. exists xs. split_and!; [done|done|]. eapply IHt; [|apply ole_refl|exact HΘ|exact H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - intros (Hv & Hlb & H)%Vrel_all_iff. apply Vrel_all_iff. rewrite <-(senv_eqv_heads _ _ HΘ).
+      split_and!; [done|done|]. intros W' xs ss HW Hxs Hss Hsc HC.
+      eapply IHt; [|apply ole_refl|exact HΘ|by apply H].
+      unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
   Qed.
 
   Lemma Econv_step n T :

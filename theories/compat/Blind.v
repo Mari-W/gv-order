@@ -180,8 +180,8 @@ Section blind.
               ∀ n W Θ v, Vrel κ n W Θ T1 v ↔ Vrel κ n W Θ T1' v) as IH.
     { intros T1 T1' H1 H2. apply (IHk (tsize T1)); [lia|lia|done]. }
     clear IHk.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|m' kk' C' ub' c' U'|s' x' a' mt'|lb' m' C' T1'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|lb' m' kk' C' T1' ac'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vrel_lolli_iff. unfold Varr_rel.
       assert (∀ j W Θ w, Vrel κ j W Θ T1 w ↔ Vrel κ j W Θ T1' w) as E1.
@@ -202,18 +202,10 @@ Section blind.
       { intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite E1; setoid_rewrite E2.
     - rewrite !Vrel_box_iff.
-      assert (∀ xs ss, length ss = kk' →
-        ∀ j W' Θ0 F e0, Erel κ j W' Θ0 (sinst_ty (slist ss) (ty_inst xs U)) F e0 ↔
-             Erel κ j W' Θ0 (sinst_ty (slist ss) (ty_inst xs U')) F e0) as E.
-      { intros xs ss Hss j. apply Erel_teq. intros. apply IH.
-        { unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia. }
-        destruct kk' as [|kk'].
-        - destruct ss; [|done]. rewrite !sinst_ty_slist_nil, <-!ty_inst_df. by apply teq_pinst.
-        - rewrite !ty_df_sinst, <-!ty_inst_df. match goal with H : ty_df U = ty_df U' |- _ => rewrite H end.
-          apply teq_refl. }
+      assert (∀ j W' Θ0 F e0, Erel κ j W' Θ0 U F e0 ↔ Erel κ j W' Θ0 U' F e0) as E.
+      { intros j. apply Erel_teq. intros. apply IH; [simpl; lia|done]. }
       split; intros (-> & e & -> & H); (split; [done|]); exists e; (split; [done|]);
-        intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub; specialize (H W' xs ss j F HW Hxs Hss Hsc HC Hj Hub);
-        by apply E.
+        intros W' j F HW Hj Hub; specialize (H W' j F HW Hj Hub); by apply E.
     - rewrite !Vrel_sess_iff. split; intros (o & s0 & -> & -> & Hs); exists o, s0;
         split_and!; try done; unfold seqv in *; eapply sequiv_trans; eauto using sequiv_sym.
     - rewrite !Vrel_ex_iff.
@@ -221,6 +213,18 @@ Section blind.
       { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
         rewrite <-!ty_inst_df. by apply teq_pinst. }
       by setoid_rewrite E.
+    - rewrite !Vrel_all_iff.
+      match goal with Hm : match ?k with 0 => _ | S _ => _ end |- _ =>
+        assert (∀ xs ss, length ss = k → ∀ W Θ w,
+          Vrel κ n W Θ (sinst_ty (slist ss) (ty_inst xs T1)) w ↔
+          Vrel κ n W Θ (sinst_ty (slist ss) (ty_inst xs T1')) w) as E;
+        [intros xs ss Hss; apply IH;
+          [unfold ty_inst; rewrite tsize_sinst, tsize_pinst; simpl; lia|];
+          destruct k as [|k];
+          [destruct ss; [|done]; rewrite !sinst_ty_slist_nil, <-!ty_inst_df; by apply teq_pinst
+          |rewrite !ty_df_sinst, <-!ty_inst_df, Hm; apply teq_refl]|] end.
+      split; intros (Hv & Hl & H); split_and!; try done; intros W' xs ss HW Hxs Hss Hsc HC;
+        specialize (H W' xs ss HW Hxs Hss Hsc HC); by apply E.
   Qed.
 
   Lemma Vrel_teq n W Θ T T' v :
@@ -317,10 +321,13 @@ Proof. by destruct i. Qed.
 (** A value of a [tfree] type holds no end. *)
 Lemma Vrel_tfree_empty κ n W Θ T v : tfree T → Vrel κ n W Θ T v → Θ = ∅.
 Proof.
-  intros Hp. revert Θ v. induction Hp as [|m k C ub c U|U V HU IHU HV IHV|U V HU IHU HV IHV];
+  intros Hp. revert Θ v. induction Hp as [|ub c U|n0 k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
     intros Θ v.
   - by intros [-> _]%Vrel_unit_iff.
   - by intros [-> _]%Vrel_box_iff.
+  - intros (_ & Hl & _)%Vrel_all_iff. simpl in Hl. apply map_eq. intros o. rewrite lookup_empty.
+    destruct (Θ !! o) as [[S x]|] eqn:E; [exfalso|done].
+    assert (x‾ ∈ senv_heads Θ) as Hin by (apply elem_of_senv_heads; eauto). rewrite Hl in Hin. set_solver.
   - intros (v1 & v2 & Θ1 & Θ2 & -> & _ & -> & H1 & H2)%Vrel_prod_iff.
     rewrite (IHU _ _ H1), (IHV _ _ H2). by rewrite (left_id_L ∅ (∪)).
   - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff; eauto.

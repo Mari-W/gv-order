@@ -96,7 +96,7 @@ Section grel.
 
   (** A value of a box holds no end. *)
   Lemma Vrel_unl_empty n W Θ U v : unlimited U → Vrel κ n W Θ U v → Θ = ∅.
-  Proof. destruct U; try done. intros _ H. by apply Vrel_box_iff in H as [-> _]. Qed.
+  Proof. intros Hu H. apply (Vrel_tfree_empty κ n W Θ U v); [by apply unlimited_tfree|done]. Qed.
 
 End grel.
 

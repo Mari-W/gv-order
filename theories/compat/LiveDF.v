@@ -80,15 +80,16 @@ Qed.
 
 Fixpoint boxfree (T : ty) : Prop :=
   match T with
-  | TBox _ _ _ _ _ _ => False
+  | TBox _ _ _ | TAll _ _ _ _ _ _ => False
   | TProd A B | TSum A B => boxfree A ∧ boxfree B
   | _ => True
   end.
 
 Lemma Vrel_boxfree κ κ' T : tfree T → boxfree T → ∀ i i' W Θ v, Vrel κ i W Θ T v ↔ Vrel κ' i' W Θ T v.
 Proof.
-  induction 1 as [| |T1 U _ IH1 _ IH2|T1 U _ IH1 _ IH2]; simpl; intros Hb i i' W Θ v.
+  induction 1 as [| | |T1 U _ IH1 _ IH2|T1 U _ IH1 _ IH2]; simpl; intros Hb i i' W Θ v.
   - by rewrite !Vrel_unit_iff.
+  - done.
   - done.
   - destruct Hb as [Hb1 Hb2]. rewrite !Vrel_prod_iff.
     setoid_rewrite (IH1 Hb1 i i'). by setoid_rewrite (IH2 Hb2 i i').
