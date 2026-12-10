@@ -296,7 +296,7 @@ Proof. intros Hb Ht. apply acyc_new_ok. split; [done|by apply infC_cons_open]. Q
 (** ** Surface terms *)
 
 Inductive sexpr :=
-  | SVar (x : nat)
+  | SVr (x : nat)
   | SUnit
   | SChan (o : cend)
   | SLam (s : sexpr)
@@ -324,7 +324,7 @@ Definition newpair (S : sty) (m1 m2 : tix) : ty :=
 
 (** t elaborates s with some constraint at each let-bound creation. *)
 Inductive sel : sexpr → aexpr → Prop :=
-  | sel_var x : sel (SVar x) (AVar x)
+  | sel_var x : sel (SVr x) (AVar x)
   | sel_unit : sel SUnit AUnit
   | sel_chan o : sel (SChan o) (AChan o)
   | sel_lam s t : sel s t → sel (SLam s) (ALam t)
@@ -350,31 +350,42 @@ Lemma sel_by_sub s t t' : sel s t → sel s t' → by_sub t = by_sub t'.
 Proof. intros H H'. destruct H; inversion H'; subst; done. Qed.
 
 (** The erasure of a surface term, the erasure of each elaboration. *)
-Fixpoint serase (s : sexpr) : expr :=
+Fixpoint surf_erase (s : sexpr) : expr :=
   match s with
-  | SVar x => Var x
+  | SVr x => Var x
   | SUnit => EUnit
   | SChan o => Chan o
-  | SLam s => Lam (serase s)
-  | SApp s1 s2 => App (serase s1) (serase s2)
-  | SPair s1 s2 => Pair (serase s1) (serase s2)
-  | SLetU s1 s2 => LetU (serase s1) (serase s2)
-  | SLetP s1 s2 => LetP (serase s1) (serase s2)
-  | SInj b s => Inj b (serase s)
-  | SCase s s1 s2 => Case (serase s) (serase s1) (serase s2)
-  | SBox s => EBox (serase s)
+  | SLam s => Lam (surf_erase s)
+  | SApp s1 s2 => App (surf_erase s1) (surf_erase s2)
+  | SPair s1 s2 => Pair (surf_erase s1) (surf_erase s2)
+  | SLetU s1 s2 => LetU (surf_erase s1) (surf_erase s2)
+  | SLetP s1 s2 => LetP (surf_erase s1) (surf_erase s2)
+  | SInj b s => Inj b (surf_erase s)
+  | SCase s s1 s2 => Case (surf_erase s) (surf_erase s1) (surf_erase s2)
+  | SBox s => EBox (surf_erase s)
   | SNewC _ _ _ _ | SNewF _ _ _ _ _ => ENew
-  | SOp k s => Op k (serase s)
-  | SForce _ _ s => EForce (serase s)
-  | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => serase s
-  | SLetNew _ _ _ _ s => LetP (Pair ENew EUnit) (serase s)
+  | SOp k s => Op k (surf_erase s)
+  | SForce _ _ s => EForce (surf_erase s)
+  | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => surf_erase s
+  | SLetNew _ _ _ _ s => LetP (Pair ENew EUnit) (surf_erase s)
   end.
 
-Lemma sel_serase s t : sel s t → erase t = serase s.
+Lemma sel_surf_erase s t : sel s t → erase t = surf_erase s.
 Proof. induction 1; unfold newopen; simpl; congruence. Qed.
 
 Lemma sel_erase s t t' : sel s t → sel s t' → erase t = erase t'.
-Proof. intros H H'. by rewrite (sel_serase _ _ H), (sel_serase _ _ H'). Qed.
+Proof. intros H H'. by rewrite (sel_surf_erase _ _ H), (sel_surf_erase _ _ H'). Qed.
+
+(** The constraints of the creations of an annotated term, in order. *)
+Fixpoint anews (t : aexpr) : list bcs :=
+  match t with
+  | ANew C _ _ _ => C :: nil
+  | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t
+  | APack _ _ _ _ _ t | AOpen _ _ t => anews t
+  | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
+  | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
+  | _ => []
+  end.
 
 Lemma lenv_open1 Pr Tx Δ :
   <[1 := Some Pr]> (lenv_pinst (pshift 1) (Some TUnit :: Some Tx :: Δ)) =
@@ -407,12 +418,12 @@ Section infer.
         isyn d ∅ Δ F SUnit AUnit TUnit (Some 0) qnil ptrue
     | i_var d Δ F x T :
         lenv_only Δ x T →
-        isyn d ∅ Δ F (SVar x) (AVar x) T (Some 0) qnil ptrue
+        isyn d ∅ Δ F (SVr x) (AVar x) T (Some 0) qnil ptrue
     | i_chan d Θ Δ F o S x a m :
         Θ !! o = Some (TE S x a m) → dom Θ = {[o]} → lenv_unl Δ → fle a m.1 →
         isyn d Θ Δ F (SChan o) (AChan o) (TSess S x a m) (Some 0) qnil ptrue
     | i_app d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 ub lb c T U a1 c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 (TLolli ub lb c T U a1) c1 Q1 P1 →
         s_ubu ub F →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
@@ -421,20 +432,20 @@ Section infer.
         isyn d Θ Δ F (SApp s1 s2) (AApp t1 t2) U (fadd c1 (fadd c2 c))
           (qor (qor Q1 Q2) (e_ubu ub F)) (pand P1 P2)
     | i_pair d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T1' T2 c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 T1 c1 Q1 P1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         isyn d Θ2' Δ2' (sf_unionb F (heads T1) (hbot T1)) s2 t2 T2 c2 Q2 P2 →
         tage c2 T1 T1' →
         isyn d Θ Δ F (SPair s1 s2) (APair t1 t2) (TProd T1' T2) (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
     | i_letu d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         ichk d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 TUnit c1 Q1 P1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         isyn d Θ2' Δ2' F s2 t2 T c2 Q2 P2 →
         isyn d Θ Δ F (SLetU s1 s2) (ALetU t1 t2) T (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
     | i_letp d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T2 T c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 (TProd T1 T2) c1 Q1 P1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         isyn d Θ2' (Some T2 :: Some T1 :: Δ2') F s2 t2 T c2 Q2 P2 →
@@ -532,7 +543,7 @@ Section infer.
         ichk d Θ Δ F s t (if i then U else T) c Q P →
         ichk d Θ Δ F (SInj i s) (AInj i t) (TSum T U) c Q P
     | i_case d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s s1 s2 t t1 t2 T1 T2 T c0 c1 c2 Q Q1 Q2 P P1 P2 :
-        tpart (serase s) Θ = (Θ1, Θ2) → lpart (serase s) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s) Θ = (Θ1, Θ2) → lpart (surf_erase s) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s t (TSum T1 T2) c0 Q P →
         thage c0 Θ2 Θ2' → lage c0 Δ2 Δ2' →
         ichk d Θ2' (Some T1 :: Δ2') F s1 t1 T c1 Q1 P1 →
@@ -547,13 +558,13 @@ Section infer.
         ichk d ∅ Δ F (SBox s) (ABox t) (TBox m k C ub c U) (Some 0) qnil
           (λ Γ, holds W (hc_open m C Γ) Q ∧ P (hc_open m C Γ))
     | i_letu_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         ichk d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 TUnit c1 Q1 P1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         ichk d Θ2' Δ2' F s2 t2 T c2 Q2 P2 →
         ichk d Θ Δ F (SLetU s1 s2) (ALetU t1 t2) T (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
     | i_letp_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T2 T c1 c2 Q1 Q2 P1 P2 :
-        tpart (serase s1) Θ = (Θ1, Θ2) → lpart (serase s1) Δ = (Δ1, Δ2) →
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 (TProd T1 T2) c1 Q1 P1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         ichk d Θ2' (Some T2 :: Some T1 :: Δ2') F s2 t2 T c2 Q2 P2 →
@@ -589,10 +600,10 @@ Section infer.
 
   Local Ltac fix_serase :=
     repeat match goal with
-    | Hi : isyn _ _ _ _ ?s ?t _ _ _ _, H : context [serase ?s] |- _ =>
-        rewrite <-(sel_serase s t (proj1 isyn_sel _ _ _ _ _ _ _ _ _ _ Hi)) in H
-    | Hi : ichk _ _ _ _ ?s ?t _ _ _ _, H : context [serase ?s] |- _ =>
-        rewrite <-(sel_serase s t (proj2 isyn_sel _ _ _ _ _ _ _ _ _ _ Hi)) in H
+    | Hi : isyn _ _ _ _ ?s ?t _ _ _ _, H : context [surf_erase ?s] |- _ =>
+        rewrite <-(sel_surf_erase s t (proj1 isyn_sel _ _ _ _ _ _ _ _ _ _ Hi)) in H
+    | Hi : ichk _ _ _ _ ?s ?t _ _ _ _, H : context [surf_erase ?s] |- _ =>
+        rewrite <-(sel_surf_erase s t (proj2 isyn_sel _ _ _ _ _ _ _ _ _ _ Hi)) in H
     end.
 
   Local Ltac hsplit :=
@@ -760,7 +771,7 @@ Section infer.
         let t := fresh "t" in let Q := fresh "Q" in let P := fresh "P" in
         let Hst := fresh "Hst" in let Hi := fresh "Hi" in let Hq := fresh "Hq" in
         destruct (proj1 IH d _ _ _ _ _ _ _ Hs Hd) as (t & Q & P & Hst & Hi & Hq);
-        clear Hd; try rewrite (sel_serase _ _ Hs) in *; clear Hs
+        clear Hd; try rewrite (sel_surf_erase _ _ Hs) in *; clear Hs
     end.
 
   Local Ltac ih_chk IH d :=
@@ -769,7 +780,7 @@ Section infer.
         let t := fresh "t" in let Q := fresh "Q" in let P := fresh "P" in
         let Hst := fresh "Hst" in let Hi := fresh "Hi" in let Hq := fresh "Hq" in
         destruct (proj2 IH d _ _ _ _ _ _ _ Hs Hd) as (t & Q & P & Hst & Hi & Hq);
-        clear Hd; try rewrite (sel_serase _ _ Hs) in *; clear Hs
+        clear Hd; try rewrite (sel_surf_erase _ _ Hs) in *; clear Hs
     end.
 
   Local Ltac emis :=
@@ -807,8 +818,8 @@ Section infer.
     induction s as [x| |o|s IH|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|b s IH
                    |s IH s1 IH1 s2 IH2|s IH|C S m1 m2|x κ S m1 m2|k s IH|xs ss s IH|T c0 s IH
                    |lb m C T xs s IH|i U s IH|S m1 m2 U s IH].
-    - (* SVar *)
-      assert (Hsyn : icomplete_syn (SVar x)).
+    - (* SVr *)
+      assert (Hsyn : icomplete_syn (SVr x)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst. fin. }
       chk_by_sub Hsyn.
     - (* SUnit *)
