@@ -271,3 +271,24 @@ Proof.
   destruct (decide (a ∈ iface Σ2 T2)) as [Hb|Hb]; [|destruct (Hav2 a Ha2 Hb); set_solver].
   destruct (decide (a ∈ iface Σ1 T1)) as [Hc|Hc]; [done|by destruct (Hav1 a Ha1 Hc)].
 Qed.
+
+(** ** P-Connect up to a renaming of the right component
+
+    Components typed independently need no agreed point names. The
+    right component is renamed by a bijection so that its cut points
+    meet those of the left component, and then the overlap check runs
+    on the renamed world ([p_connect_ren]). *)
+
+Lemma p_connect_ren π μ η W1 W2 Σ1 Σ2 Σ2' ΣC C1 C2 E1 E2 T :
+  ptyped μ η W1 (Σ1 ∪ ΣC) (C1, E1) T →
+  ptyped μ η W2 Σ2' (C2, E2) TUnit →
+  senv_ren (cb_f π) Σ2' = Σ2 ∪ senv_dual ΣC →
+  chans_of Σ1 ## chans_of Σ2 → chans_of Σ1 ## chans_of ΣC → chans_of Σ2 ## chans_of ΣC →
+  C1 ## C2 → C1 ## chans_of Σ2 ∪ chans_of ΣC → C2 ## chans_of Σ1 ∪ chans_of ΣC →
+  (∀ o, o ∈ dom ΣC → tpair (η o).2 (η (edual o)).2) →
+  wok_overlap μ W1 (sw_ren π W2) →
+  ptyped μ η (W1 ⊔ sw_ren π W2) (Σ1 ∪ Σ2) (C1 ∪ C2 ∪ chans_of ΣC, E1 ⊎ E2) T.
+Proof.
+  intros H1 H2 HΣ. pose proof (ptyped_ren π _ _ _ _ _ _ H2) as H2'.
+  rewrite HΣ in H2'. simpl in H2'. by apply p_connect.
+Qed.

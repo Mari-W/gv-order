@@ -46,6 +46,7 @@ Print Assumptions swrestrict_iff.
 Print Assumptions typed_ren.
 Print Assumptions ptyped_ren.
 Print Assumptions ptyped_apart.
+Print Assumptions p_connect_ren.
 (** static/Conservativity.v *)
 Print Assumptions d_conv.
 Print Assumptions dftyped_typed.
