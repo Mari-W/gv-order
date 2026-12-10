@@ -138,16 +138,15 @@ Proof.
     destruct (B o' Ho') as (o & Ho & Hr). unfold flip, hR in Hr.
     assert (o ∈ dom Θ) as HoΘ by (by apply (Hsends σ f)).
     exists o. split; [by apply Hr|]. split; [done|]. eauto. }
-  split.
-  - intros Hno. rewrite <-(crel_val _ _ _ Hc). apply H1. intros o Ho. by apply (Hno (h o)), Hoff1.
-  - destruct H2 as [(os & f & Hl)|Hb]; [left|right].
-    + destruct (crel_sess _ _ _ _ _ Hc Hl) as (σ' & f' & Hs' & _ & _ & Hsl).
-      destruct σ' as [| | | | |os']; simpl in Hsl; try (by destruct (Hsl I)). by exists os', f'.
-    + intros o' S x Ho' Hx. destruct (Hoff2 _ Ho') as (o & -> & Ho).
-      apply kren_lookup_held in Hx; [|done|by destruct Ho].
-      destruct (Hb _ _ _ Ho Hx) as [B1 B2]. split; [|done].
-      intros o2' S' x' Hx' Hno. destruct (kren_lookup_inv _ _ _ _ Hx') as (o2 & -> & Ho2).
-      apply (B1 _ _ _ Ho2). intros Hoff. by apply Hno, Hoff1.
+  destruct H1 as [o0 H1]. split; [exists (h o0); by apply Hoff1|].
+  destruct H2 as [(os & f & Hl)|Hb]; [left|right].
+  - destruct (crel_sess _ _ _ _ _ Hc Hl) as (σ' & f' & Hs' & _ & _ & Hsl).
+    destruct σ' as [| | | | |os']; simpl in Hsl; try (by destruct (Hsl I)). by exists os', f'.
+  - intros o' S x Ho' Hx. destruct (Hoff2 _ Ho') as (o & -> & Ho).
+    apply kren_lookup_held in Hx; [|done|by destruct Ho].
+    destruct (Hb _ _ _ Ho Hx) as [B1 B2]. split; [|done].
+    intros o2' S' x' Hx' Hno. destruct (kren_lookup_inv _ _ _ _ Hx') as (o2 & -> & Ho2).
+    apply (B1 _ _ _ Ho2). intros Hoff. by apply Hno, Hoff1.
 Qed.
 
 Lemma mready_crel W (Ψ : menv) F e e' h :
@@ -376,7 +375,7 @@ Section crename.
       destruct a as [| | |v0|o0|o v|o0|o1 o2|o0 i|o0]; simpl in Har; try contradiction. destruct Har as [Ro Rv].
       destruct (act_offer e (ASend o v) (LSess (SSend o v)) Ha (conj eq_refl eq_refl)) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
-      destruct (H5 _ _ _ He0) as (S0 & x0 & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      destruct (H5 _ _ _ He0) as (S0 & x0 & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
       assert (dom ΨM ∪ dom Ψr ⊆ dom Ψ ∖ {[o]}) as Hdd by (rewrite <-dom_union_L, <-A4, dom_delete_L; done).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Ro HoΨ).
@@ -389,8 +388,6 @@ Section crename.
       + by apply gren_disjoint.
       + rewrite <-gren_union by done. rewrite <-A4. rewrite gren_delete; [done|done|done].
       + unfold mact in *. revert A5. apply cnt_map. intros _. by apply ren_cact.
-      + revert A5'. apply cnt_map. intros _ Hsp. rewrite gren_dom by done.
-        apply ren_fspare; [done|set_solver|done].
       + rewrite mtick_mren by done. destruct A6 as [B1 B2].
         assert (kinj h (mtick ΨM)) as KMt by (apply Hksub; rewrite dom_mtick; set_solver).
         assert (crel (hR h (mtick ΨM)) v v') as Hcv by (apply Hcm; [rewrite dom_mtick; set_solver|done]).
