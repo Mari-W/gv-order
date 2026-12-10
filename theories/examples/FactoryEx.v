@@ -8,7 +8,7 @@
              let () = recvclose p in recvclose q
       Λ_0(r) = {r‾ ≺ r·0, r‾⁺ ≺ r·0}
 
-    mk₀ : □(∗ ⊸ ∃^⊥ ι. Λ_0(ι). (?∗.Close)@ι‾) creates at a fresh base,
+    mk₀ : □(∗ ⊸ ∃_⊥ ι. Λ_0(ι). (?∗.Close)@ι‾) creates at a fresh base,
     so the first call needs no point. mk₁ : □∀ζ. {ζ ≺ ζ·0, ζ⁺ ≺ ζ·0}.
     (?∗.Close)@ζ ⊸ (?∗.Close)@ζ ⊗ (?∗.Close)@(ζ·0)‾ anchors the new
     channel at the end it receives. main opens p at ι, calls mk₁ at

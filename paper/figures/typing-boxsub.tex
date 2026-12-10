@@ -13,11 +13,11 @@
     \infer*[lab=E-Pack]
       {\cGamma \vdash \cPhi[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists^{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}
     \and
     \infer*[lab=E-Open]
-      {\lenv(\vr{}) = \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+      {\lenv(\vr{}) = \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
        \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
     \label{rule:E-Open}
@@ -74,7 +74,7 @@
     \infer*[lab=Sub-Ex]
       {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
        \cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists^{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists^{l'}\bar\iota.\ \cPhi'.\ \ty'}
+      {\cGamma \vdash \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists_{l'}\bar\iota.\ \cPhi'.\ \ty'}
     \label{rule:Sub-Ex}
   \end{rules}
   \figrule

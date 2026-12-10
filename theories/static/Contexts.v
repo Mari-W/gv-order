@@ -206,7 +206,7 @@ Definition hc_open (m : nat) (C : bcs) (Γ : hctx) : hctx :=
   HCtx (hyps_inst (pshift m) (hc_hyps Γ) ++ [(bcs_inst (pshift m) C, ids m)]).
 
 (** Well-formed existential types (finding 6.3 of
-    .claude/notes/redesign/algorithmic-plan.md). The lower bound l of ∃^l ιs. C. T
+    .claude/notes/redesign/algorithmic-plan.md). The lower bound l of ∃_l ιs. C. T
     lies below the points of T under C: l ≼ ap(T) at the m new point
     variables. A static condition on the type, read where E-Pack forms
     it. *)
@@ -576,7 +576,7 @@ Definition thage (c : fuel) (Θ Θ' : tenv) : Prop :=
     finding 6.7 of .claude/notes/redesign/algorithmic-plan.md). The lower bound
     may stay, or fall to any l′ that Γ and C place below the heads of
     the body ([lb_lower]), as E-Pack would after an opening (item 1 of
-    2026-11-22). So e : ∃ιs. C. T types at ∃^{l′}ιs. C'. T whenever
+    2026-11-22). So e : ∃ιs. C. T types at ∃_{l′}ιs. C'. T whenever
     let x = e in x does by opening x and packing it at ιs. The bodies of
     the two existentials compare under Γ extended by C. A box with session variables may change its
     result up to ≈ when both results are contractive, because

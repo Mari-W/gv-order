@@ -188,6 +188,7 @@ SUBS = [
     (re.compile(r'\\Box\s*\(\s*\\forall'), r'\\tyBox(\\tyforall '),
     (re.compile(r'\\Box\s*\('), r'\\tyBox('),
     (re.compile(r'\\exists\s*\^'), r'\\tyexists^'),
+    (re.compile(r'\\exists\s*_'), r'\\tyexists_'),
     (re.compile(r'\\otimes(?![A-Za-z])'), r'\\tyotimes '),
     (re.compile(r'\\oplus(?![A-Za-z_])(?!\s*_)'), r'\\tyoplus '),
     (re.compile(r'\\multimap(?![A-Za-z])'), r'\\tymultimap '),

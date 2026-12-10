@@ -3,7 +3,7 @@
     The program of examples/ReplyField.v, with the reply end r created
     at its own fresh base σ and sent as an existential package
 
-      a : !(ι₀. ∃^ℓ σ′. C_p. (!∗.Close)@σ′).Close
+      a : !(ι₀. ∃_ℓ σ′. C_p. (!∗.Close)@σ′).Close
 
     The lower bound ℓ is a point of the payload scope, so it names ι₀ or
     a constant and never σ′. E-Send asks ρ ≺ ℓ[ρ·0] and no ⊥ flag, and
@@ -43,7 +43,7 @@
 
       main   = let ⟨a, a′⟩ = new[C_a, S_a] in …
       client = let ⟨r, r′⟩ = new[C_r, !∗.Close] in
-               let a = send ⟨pack[σ] r : ∃^{ρ·0} σ′. C_p[ρ·0]. (!∗.Close)@σ′, a⟩ in …
+               let a = send ⟨pack[σ] r : ∃_{ρ·0} σ′. C_p[ρ·0]. (!∗.Close)@σ′, a⟩ in …
       server = let ⟨r, a′⟩ = recv a′ in
                open r : ∗ in let r = send ⟨∗, r⟩ in …
 

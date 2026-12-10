@@ -145,7 +145,7 @@ Proof.
   - apply sub_ex; [apply hold_open_self|by left|auto].
 Qed.
 
-(** Opening x : ∃^l ιs. C. T and packing it at ιs with a constraint C'
+(** Opening x : ∃_l ιs. C. T and packing it at ιs with a constraint C'
     and a lower bound l′ that Γ and C entail is one step of Sub-Ex, so
     e and let x = e in x type alike for this pattern. *)
 Lemma tsub_open_pack W Γ lb lb' n C C' T :

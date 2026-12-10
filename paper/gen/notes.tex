@@ -21,17 +21,17 @@ The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
-Lower bound $\bot$ & $\displaystyle \tyexists^{\bot}$ \\
+Lower bound $\bot$ & $\displaystyle \tyexists_{\bot}$ \\
 Dual pair & $\displaystyle {\color{cTy}S}_{y}^{\lfadd{m_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{y}}^{\lfadd{m_2,m_2,u_2}}$ \\
 The constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
 A field $x\cdot\kappa$ & $\displaystyle x\cdot\kappa \in \mathsf{Point}$ \\
 Position of a creation & $\displaystyle (y, \bar\iota, {\cPhi}) \in \{(\iota, \iota, {\cPhi})\} \cup \{(x\cdot\kappa, \cdot, \varnothing)\}$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
-An empty existential & $\displaystyle \tyexists^{\bot}\cdot.\ \varnothing.\ {\color{cTy}T} = {\color{cTy}T}$ \\
+An empty existential & $\displaystyle \tyexists_{\bot}\cdot.\ \varnothing.\ {\color{cTy}T} = {\color{cTy}T}$ \\
 $\mathsf{acyc}_{\bar\iota}({\cPhi}),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{,\ \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{ \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})} : \mathsf{Prop}$ \\
 Body after opening & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, {\cPhi}(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
-Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
+Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists_{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
 Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
@@ -334,7 +334,7 @@ ${\color{cTm}\lambda}$-abstraction & $\displaystyle {\color{cTm}\lambda} {\color
 Derived let & $\displaystyle \kw{let}\ {\color{cTm}w} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Pair elimination & $\displaystyle \kw{let}\ \mathopen{{\color{cTm}\langle}} {\color{cTm}w}, {\color{cTm}w}'\mathclose{{\color{cTm}\rangle}} = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Unit elimination & $\displaystyle \kw{let}\ \ast = {\color{cTm}e}_1\ \kw{in}\ {\color{cTm}e}_2 \in \mathsf{Expr}$ \\
-$\kw{new}$ & $\displaystyle \kw{new} : \tyexists^{\bot}\iota.\ {\cPhi}.\ ({\color{cTy}S}_{\iota} \tyotimes  \overline{{\color{cTy}S}}_{\overline{\iota}}) \mid {\color{cTy}S}_{x\cdot\kappa} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x\cdot\kappa}}$ \\
+$\kw{new}$ & $\displaystyle \kw{new} : \tyexists_{\bot}\iota.\ {\cPhi}.\ ({\color{cTy}S}_{\iota} \tyotimes  \overline{{\color{cTy}S}}_{\overline{\iota}}) \mid {\color{cTy}S}_{x\cdot\kappa} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x\cdot\kappa}}$ \\
 Constant application $k\,{\color{cTm}e}$ & $\displaystyle k\,{\color{cTm}e} \in \mathsf{Expr}$ \\
 Pair & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}e}_1, {\color{cTm}e}_2\mathclose{{\color{cTm}\rangle}} \in \mathsf{Expr}$ \\
 Unit value $\ast$ & $\displaystyle \ast \in \mathsf{Val}$ \\
@@ -405,7 +405,7 @@ Box type & $\displaystyle \tyBox(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \
 Box constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
-Existential & $\displaystyle \tyexists^{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
+Existential & $\displaystyle \tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 $\mathsf{ap}$ & $\displaystyle \mathsf{ap} : \mathsf{Ty} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\})$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
