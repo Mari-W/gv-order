@@ -58,7 +58,7 @@ Proof.
 Defined.
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. destruct T; simpl; apply _. Defined.
+Proof. destruct T as [| | | | | | |[| |] ? ? ? [] ?]; simpl; apply _. Defined.
 
 Global Instance pt_pscoped_dec k x : Decision (pt_pscoped k x).
 Proof.
@@ -71,7 +71,7 @@ Defined.
 Fixpoint pscoped_dec k T {struct T} : Decision (pscoped k T)
 with sscoped_dec s {struct s} : Decision (sscoped s).
 Proof.
-  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|n kk C ub c U|s x a mt|lb n C T1]; simpl.
+  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb n C T1|lb n kk C T1 a]; simpl.
     + left. done.
     + assert (Decision (∀ x, ub = UPt x → pt_pscoped k x)).
       { destruct ub as [|x|]; [left; by intros ? ?| |left; by intros ? ?].
@@ -82,11 +82,15 @@ Proof.
       pose proof (pscoped_dec k T1). pose proof (pscoped_dec k U). apply _.
     + pose proof (pscoped_dec k T1). pose proof (pscoped_dec k U). apply _.
     + pose proof (pscoped_dec k T1). pose proof (pscoped_dec k U). apply _.
-    + assert (Decision (∀ x, ub = Some x → pt_pscoped (n + k) x)).
+    + assert (Decision (∀ x, ub = Some x → pt_pscoped k x)).
       { destruct ub as [x|]; [|left; by intros ? ?].
-        destruct (decide (pt_pscoped (n + k) x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
-      pose proof (pscoped_dec (n + k) U). apply _.
+        destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
+      pose proof (pscoped_dec k U). apply _.
     + pose proof (sscoped_dec s). apply _.
+    + assert (Decision (∀ x, lb = LPt x → pt_pscoped k x)).
+      { destruct lb as [| |x]; [left; by intros ? ?|left; by intros ? ?|].
+        destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
+      pose proof (pscoped_dec (n + k) T1). apply _.
     + assert (Decision (∀ x, lb = LPt x → pt_pscoped k x)).
       { destruct lb as [| |x]; [left; by intros ? ?|left; by intros ? ?|].
         destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
@@ -119,9 +123,11 @@ Section oracles.
               (ty_eq_dec T1 T1') (ty_eq_dec U1 U1') (decide (a = a'))
         | TProd T1 U1, TProd T1' U1' => cast_if_and (ty_eq_dec T1 T1') (ty_eq_dec U1 U1')
         | TSum T1 U1, TSum T1' U1' => cast_if_and (ty_eq_dec T1 T1') (ty_eq_dec U1 U1')
-        | TBox n k C ub c U1, TBox n' k' C' ub' c' U1' =>
-            cast_if_and6 (decide (n = n')) (decide (k = k')) (decide (C = C'))
-              (decide (ub = ub')) (decide (c = c')) (ty_eq_dec U1 U1')
+        | TBox ub c U1, TBox ub' c' U1' =>
+            cast_if_and3 (decide (ub = ub')) (decide (c = c')) (ty_eq_dec U1 U1')
+        | TAll lb n k C T1 a, TAll lb' n' k' C' T1' a' =>
+            cast_if_and6 (decide (lb = lb')) (decide (n = n')) (decide (k = k'))
+              (decide (C = C')) (ty_eq_dec T1 T1') (decide (a = a'))
         | TSess s x a m, TSess s' x' a' m' =>
             cast_if_and4 (sty_eq_dec s s') (decide (x = x')) (decide (a = a')) (decide (m = m'))
         | TEx lb n C T1, TEx lb' n' C' T1' =>
@@ -197,25 +203,28 @@ Section oracles.
 
   Global Instance teq_dec : RelDecision teq.
   Proof.
-    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|n k C ub c U IH|s x a mt|lb n C T1 IH];
-      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|n' k' C' ub' c' U'|s' x' a' mt'|lb' n' C' T1']; simpl;
+    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|lb n C T1 IH|lb n k C T1 IH a];
+      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' n' C' T1'|lb' n' k' C' T1' a']; simpl;
       try (right; tauto); try (left; done).
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
-    - assert (Decision (match k with 0 => eqT sequiv U U' | S _ => U = U' end)).
-      { destruct k; [apply IH|apply _]. }
-      apply _.
+    - pose proof (IH U'). apply _.
     - apply _.
     - pose proof (IH T1'). apply _.
+    - assert (Decision (match k with 0 => eqT sequiv T1 T1' | S _ => T1 = T1' end)).
+      { destruct k; [apply IH|apply _]. }
+      apply _.
   Defined.
+
+  Local Instance boxsame_dec T T' : Decision (boxsame T T').
+  Proof. destruct T, T'; simpl; apply _. Defined.
+
+  Local Instance allsub_ok_dec k T T' : Decision (allsub_ok k T T').
+  Proof. unfold allsub_ok. apply _. Defined.
 
   Global Instance lb_lower_dec W Γ n C lb lb' T : Decision (lb_lower W Γ n C lb lb' T).
   Proof. unfold lb_lower. apply _. Defined.
-
-  Local Instance box_res_dec k U U' :
-    Decision (match k with 0 => teq U U' | S _ => U = U' ∨ (teq U U' ∧ tcontr U ∧ tcontr U') end).
-  Proof. destruct k; apply _. Defined.
 
   Local Ltac no := right; inversion 1; subst; tauto.
 
@@ -223,8 +232,8 @@ Section oracles.
       contravariant, so the recursion decides both orientations. *)
   Lemma tsub_dec_both W T : (∀ Γ T', Decision (tsub W Γ T T')) * (∀ Γ T', Decision (tsub W Γ T' T)).
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|n k C ub c U _|s x a mt|lb n C T1 IH] using ty_rect;
-      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|n' k' C' ub' c' U'|s' x' a' mt'|lb' n' C' T1'];
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|lb n C T1 IH|lb n k C T1 IH a] using ty_rect;
+      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' n' C' T1'|lb' n' k' C' T1' a'];
       try (right; inversion 1; fail).
     - left. constructor.
     - left. constructor.
@@ -238,13 +247,9 @@ Section oracles.
     - destruct (snd IH1 Γ T1'); [|no]. destruct (snd IH2 Γ U'); [|no]. left. by constructor.
     - destruct (fst IH1 Γ T1'); [|no]. destruct (fst IH2 Γ U'); [|no]. left. by constructor.
     - destruct (snd IH1 Γ T1'); [|no]. destruct (snd IH2 Γ U'); [|no]. left. by constructor.
-    - destruct (decide (n = n' ∧ k = k' ∧ C = C' ∧ ub = ub' ∧ fle c c' ∧
-        match k with 0 => teq U U' | S _ => U = U' ∨ (teq U U' ∧ tcontr U ∧ tcontr U') end))
-        as [(<-&<-&<-&<-&?&?)|?]; [|no].
+    - destruct (decide (ub = ub' ∧ fle c c' ∧ teq U U')) as [(<-&?&?)|?]; [|no].
       left. by constructor.
-    - destruct (decide (n' = n ∧ k' = k ∧ C' = C ∧ ub' = ub ∧ fle c' c ∧
-        match k' with 0 => teq U' U | S _ => U' = U ∨ (teq U' U ∧ tcontr U' ∧ tcontr U) end))
-        as [(<-&<-&<-&<-&?&?)|?]; [|no].
+    - destruct (decide (ub' = ub ∧ fle c' c ∧ teq U' U)) as [(<-&?&?)|?]; [|no].
       left. by constructor.
     - destruct (decide (ssub s s' ∧ fle a' a ∧ x = x' ∧ mt = mt')) as [(?&?&<-&<-)|?]; [|no].
       left. by constructor.
@@ -255,6 +260,12 @@ Section oracles.
       destruct (fst IH (hc_open n C Γ) T1'); [|no]. left. by constructor.
     - destruct (decide (n' = n ∧ hold_at W (hc_open n' C' Γ) (bcs_inst (pshift n') C) (ids n') ∧
         lb_lower W Γ n' C' lb' lb T1')) as [(<-&?&?)|?]; [|no].
+      destruct (snd IH (hc_open n' C' Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (lb = lb' ∧ n = n' ∧ k = k' ∧ C = C' ∧ allsub_ok k T1 T1' ∧ fle a' a))
+        as [(<-&<-&<-&<-&?&?)|?]; [|no].
+      destruct (fst IH (hc_open n C Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (lb' = lb ∧ n' = n ∧ k' = k ∧ C' = C ∧ allsub_ok k' T1' T1 ∧ fle a a'))
+        as [(<-&<-&<-&<-&?&?)|?]; [|no].
       destruct (snd IH (hc_open n' C' Γ) T1'); [|no]. left. by constructor.
   Defined.
 

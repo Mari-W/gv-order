@@ -10,8 +10,9 @@
     - [ANew C S m1 m2] is plain [new] at a fresh base with constraint C,
       protocol S and tickets m1, m2 (E-New).
     - [ANewF x κ S m1 m2] is plain [new] at the field x·κ (E-New-Field).
-    - [AForce xs ss t] is [force t] at the point instance xs and the
-      session instance ss (E-Force).
+    - [AInst xs ss t] is t at the point instance xs and the session
+      instance ss (E-Inst).
+    - [AGen t] generalizes the abstraction t (E-Gen).
     - [AAsc T c t] is t at the type T and the cost c (E-Sub).
     - [APack lb m C T xs t] packs t at the witness xs (E-Pack).
     - [AOpen i U t] opens the existential of the variable i around t,
@@ -20,8 +21,9 @@
       shifted by m, as in the premise of E-Open, so annotations in t can
       name the opened points.
 
-    The other forms are those of [expr]. A λ, an injection, a case and a
-    box carry no annotation and are typed against an expected type.
+    The other forms are those of [expr]. A λ, an injection, a case, a
+    box and a generalization carry no annotation and are typed against
+    an expected type.
 
     The split of a binary rule is computed from the first subterm
     ([tpart], [lpart]). An end goes to the first premise when the first
@@ -45,7 +47,9 @@ Inductive aexpr :=
   | ANew (C : bcs) (S : sty) (m1 m2 : tix)
   | ANewF (x : point) (κ : field) (S : sty) (m1 m2 : tix)
   | AOp (k : prim) (t : aexpr)
-  | AForce (xs : list point) (ss : list sty) (t : aexpr)
+  | AForce (t : aexpr)
+  | AInst (xs : list point) (ss : list sty) (t : aexpr)
+  | AGen (t : aexpr)
   | AAsc (T : ty) (c : fuel) (t : aexpr)
   | APack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (t : aexpr)
   | AOpen (i : nat) (U : ty) (t : aexpr).
@@ -65,8 +69,8 @@ Fixpoint erase (t : aexpr) : expr :=
   | ABox t => EBox (erase t)
   | ANew _ _ _ _ | ANewF _ _ _ _ _ => ENew
   | AOp k t => Op k (erase t)
-  | AForce _ _ t => EForce (erase t)
-  | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
+  | AForce t => EForce (erase t)
+  | AInst _ _ t | AGen t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
   end.
 
 (** ** Free variables, decided *)
@@ -97,10 +101,14 @@ Definition tpart (e : expr) (Θ : tenv) : tenv * tenv :=
    filter (λ oe : cend * tentry, oe.1 ∉ fends e) Θ).
 
 Definition unlb (T : ty) : bool :=
-  match T with TBox _ _ _ _ _ _ => true | _ => false end.
+  match T with
+  | TBox _ _ _ => true
+  | TAll LNone _ _ _ (TBox _ _ _) _ => true
+  | _ => false
+  end.
 
 Lemma unlb_spec T : unlb T = true ↔ unlimited T.
-Proof. destruct T; simpl; done. Qed.
+Proof. destruct T as [| | | | | | |[| |] ? ? ? [] ?]; simpl; done. Qed.
 
 Fixpoint lpart_at (e : expr) (n : nat) (Δ : lenv) : lenv * lenv :=
   match Δ with
@@ -276,6 +284,43 @@ Proof. intros Hw Hs [Hf Hl]. apply lpart_at_wk with (Δ := Δ); [done|done|exact
 Definition box_inst (M k : nat) : list sty := (λ i, SVar (M + i)) <$> seq 0 k.
 
 Definition box_base (k : nat) (U : ty) (Δ : lenv) : nat := (tfv U - k) `max` lfv Δ.
+
+(** The base of a generalization also clears the ends of Θ. It reads
+    the contexts of the conclusion, before aging and shifting. *)
+Definition gen_base (k : nat) (T : ty) (Θ : tenv) (Δ : lenv) : nat :=
+  ((tfv T - k) `max` lfv Δ) `max` tefv Θ.
+
+Lemma foldr_max_lub (l : list nat) b : (∀ x, x ∈ l → x ≤ b) → foldr max 0 l ≤ b.
+Proof.
+  induction l as [|y l IH]; intros H; simpl; [lia|].
+  assert (y ≤ b) by (apply H, list_elem_of_here).
+  assert (foldr max 0 l ≤ b) by (apply IH; intros x Hx; apply H, list_elem_of_further, Hx).
+  lia.
+Qed.
+
+Lemma tefv_le Θ' Θ :
+  (∀ o e', Θ' !! o = Some e' → ∃ e, Θ !! o = Some e ∧ sfv (te_sty e') ≤ sfv (te_sty e)) →
+  tefv Θ' ≤ tefv Θ.
+Proof.
+  intros H. apply foldr_max_lub. intros x Hx.
+  apply list_elem_of_fmap in Hx as (e' & -> & He').
+  apply list_elem_of_fmap in He' as ([o e0] & -> & Ho). apply elem_of_map_to_list in Ho.
+  destruct (H o e0 Ho) as (e & He & Hle). simpl. pose proof (tefv_lookup Θ o e He). lia.
+Qed.
+
+Lemma tefv_gen σ c Θ Θh : thage c Θ Θh → tefv (tenv_pinst σ Θh) ≤ tefv Θ.
+Proof.
+  intros Hth. apply tefv_le. intros o e' He'. unfold tenv_pinst in He'. rewrite lookup_fmap in He'.
+  specialize (Hth o). destruct (Θh !! o) as [eh|]; [|done]. simpl in He'. injection He' as <-.
+  destruct (Θ !! o) as [e|]; [|done]. exists e. split; [done|].
+  destruct Hth as (Hs & _). simpl. unfold pinst_sty. by rewrite Hs.
+Qed.
+
+Lemma tfv_tage c T T' : tage c T T' → tfv T' = tfv T.
+Proof. induction 1; simpl; congruence. Qed.
+
+Lemma lfv_lage c Δ Δ' : lage c Δ Δ' → lfv Δ' = lfv Δ.
+Proof. induction 1; simpl; [done|done|]. by rewrite (tfv_tage _ _ _ H), IHlage. Qed.
 
 Lemma box_inst_length M k : length (box_inst M k) = k.
 Proof. unfold box_inst. by rewrite length_fmap, length_seq. Qed.

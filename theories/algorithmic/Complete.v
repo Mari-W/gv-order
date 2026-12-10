@@ -3,9 +3,10 @@
     [algo_complete]: every declarative derivation over contractive
     contexts has an annotation of its term that synthesizes the same
     type and cost. The annotation puts [AAsc] at every E-Sub, [APack] at
-    every E-Pack and [AOpen] at every E-Open, and an [AAsc] above every
-    λ, injection, case and box. new carries its constraint or field and
-    its tickets, force its instances.
+    every E-Pack, [AOpen] at every E-Open and [AInst] at every E-Inst,
+    and an [AAsc] above every λ, injection, case, box and
+    generalization. new carries its constraint or field and its
+    tickets.
 
     The statement quantifies over every weakening Δ' of Δ by unlimited
     entries. The algorithm gives an unlimited entry to both premises of a
@@ -84,7 +85,7 @@ Section complete.
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
       |Γ Δ F e m k C ub c U HΔ HUc Hb IH
-      |Θ Γ Δ F e m k C ub c U xs ss c0 Hxs HC Hss Hsi Hub H IH
+      |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc Hbt Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
@@ -96,7 +97,9 @@ Section complete.
       |Γ Δ F x κf S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-      |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH];
+      |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+      |Θ Γ Δ F e lb m k C T a xs ss c Hxs HC Hss Hsi H IH
+      |Θ Θh Γ Δ Δh F e lb m k C T a c Habs Hlb Hth Hlc HTc Hb IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
     - exists (AVar x). split; [done|]. apply a_var. by eapply lenv_wk_only.
@@ -164,14 +167,14 @@ Section complete.
     - (* E-Box *)
       set (ss := box_inst (box_base k U Δ') k).
       destruct (IH ss (box_inst_length _ _) (sinsts_box_inst _ _ _) tenv_contr_empty
-                  (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ'))) as (t & Et & Ht).
+                  (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ'))) as (t & Et & Ht).
       { apply lenv_wk_pinst. by constructor. }
       { apply lenv_contr_pinst, lenv_contr_some; done. }
-      exists (AAsc (TBox m k C ub c U) (Some 0) (ABox t)). split; [simpl; congruence|].
+      exists (AAsc (tbox m k C ub c U) (Some 0) (ABox t)). split; [simpl; congruence|].
       apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_box; [by eapply lenv_wk_unl|done|done|by apply syn_chk|apply fle_refl].
     - (* E-Force *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (AForce xs ss t). split; [simpl; congruence|]. by eapply a_force.
+      exists (AForce t). split; [simpl; congruence|]. by eapply a_force.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AOp PSend t). split; [simpl; congruence|]. by eapply a_send.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
@@ -201,6 +204,19 @@ Section complete.
       { eapply lenv_wk_insert; [by apply lenv_wk_pinst|]. by rewrite lenv_pinst_lookup, Hi. }
       { apply lenv_contr_insert; [done|by apply lenv_contr_pinst]. }
       exists (AOpen i U t). split; [done|]. eapply a_open; [exact Hi'|done|done|by apply syn_chk].
+    - (* E-Inst *)
+      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AInst xs ss t). split; [done|]. by eapply a_inst.
+    - (* E-Gen *)
+      destruct (age_setup _ _ _ _ Hw Hlc HΔ') as (Δ'h & Hla' & Hwh & HΔh).
+      destruct (IH (box_inst (gen_base k T Θ Δ') k) (box_inst_length _ _) (sinsts_box_inst _ _ _)
+                  (tenv_contr_pinst _ _ (thage_contr _ _ _ Hth HΘ)) (lenv_pinst (pshift m) Δ'h)) as (t & Et & Ht).
+      { by apply lenv_wk_pinst. }
+      { by apply lenv_contr_pinst. }
+      exists (AAsc (TAll lb m k C T a) c (AGen t)). split; [done|].
+      apply a_asc with (c := c); [|apply fle_refl].
+      eapply c_gen; [by rewrite Et| |exact Hth|exact Hla'|done|by eapply thage_contr|done|by apply syn_chk].
+      by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
   Qed.
 
   (** The theorem at the context itself. *)

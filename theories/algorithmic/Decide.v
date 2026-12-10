@@ -19,7 +19,7 @@ From GV Require Export algorithmic.Oracles algorithmic.Complete.
 Fixpoint tage_f (c : fuel) (T : ty) : option ty :=
   match T with
   | TUnit => Some TUnit
-  | TBox _ _ _ _ _ _ => Some T
+  | TBox _ _ _ => Some T
   | TSess Ss x a mt => if decide (fle c a ∨ idle Ss) then Some (TSess Ss x (fsub a c) mt) else None
   | TLolli ub lb c0 T1 U a => if decide (fle c a) then Some (TLolli ub lb c0 T1 U (fsub a c)) else None
   | TProd T1 T2 =>
@@ -27,6 +27,8 @@ Fixpoint tage_f (c : fuel) (T : ty) : option ty :=
   | TSum T1 T2 =>
       match tage_f c T1, tage_f c T2 with Some T1', Some T2' => Some (TSum T1' T2') | _, _ => None end
   | TEx lb n C T1 => match tage_f c T1 with Some T1' => Some (TEx lb n C T1') | None => None end
+  | TAll LNone _ _ _ _ _ => Some T
+  | TAll lb n k C T1 a => if decide (fle c a) then Some (TAll lb n k C T1 (fsub a c)) else None
   end.
 
 Lemma tage_f_free c T : tfree T → tage_f c T = Some T.
@@ -40,7 +42,8 @@ Proof.
     + by rewrite IHtage1, IHtage2.
     + by rewrite IHtage1, IHtage2.
     + by rewrite IHtage.
-  - revert T'. induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|n k C ub c0 U _|Ss x a mt|lb n C T1 IH]
+    + destruct lb; [done| |]; by rewrite decide_True.
+  - revert T'. induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c0 U _|Ss x a mt|lb n C T1 IH|lb n k C T1 _ a]
       using ty_rect; intros T' H; simpl in H.
     + simplify_eq. apply age_free. constructor.
     + case_decide; simplify_eq. by apply age_arr.
@@ -49,6 +52,8 @@ Proof.
     + simplify_eq. apply age_free. constructor.
     + case_decide as Hd; simplify_eq. destruct Hd; [by apply age_sess|by apply age_idle].
     + destruct (tage_f c T1) eqn:E1; simplify_eq. constructor; auto.
+    + destruct lb; [simplify_eq; apply age_free; constructor| |];
+        case_decide; simplify_eq; by apply age_all.
 Qed.
 
 Definition thage_ok (c : fuel) (e : tentry) : Prop :=
@@ -146,6 +151,11 @@ Proof.
     - intros H i T Hi. exact (H i (Some T) Hi). }
   assert (∀ o, Decision (P o)) by (intros [T|]; unfold P; apply _).
   destruct (decide (Forall P Δ)) as [Hf|Hf]; [left; by apply HP|right; intros Hc; apply Hf, HP, Hc].
+Defined.
+
+Global Instance tenv_contr_dec Θ : Decision (tenv_contr Θ).
+Proof.
+  unfold tenv_contr. change (Decision (map_Forall (λ _ e, Is_true (scontr (te_sty e))) Θ)). apply _.
 Defined.
 
 Lemma dom_singleton_inv (Θ : tenv) o e : dom Θ = {[o]} → Θ !! o = Some e → Θ = {[o := e]}.
@@ -323,9 +333,9 @@ Section alg.
     | ABox t =>
         (no_syn, λ Θ Γ Δ F T,
           match T with
-          | TBox m k C ub c U =>
+          | TAll LNone m k C (TBox ub c U) None =>
               if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr U ∧ lenv_contr Δ) then
-                match (alg t).2 ∅ (hc_open m C Γ) (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
+                match (alg t).2 ∅ (hc_open m C Γ) (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
                         (∅, Some (rest_of ub)) (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) with
                 | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
                 | None => None
@@ -421,16 +431,41 @@ Section alg.
           | PForce => None
           end in
         (s, chk_of s)
-    | AForce xs ss t =>
+    | AForce t =>
         let s : SynF := λ Θ Γ Δ F,
           match (alg t).1 Θ Γ Δ F with
-          | Some (TBox m k C ub c U, c0) =>
-              if decide (length xs = m ∧ hold_at W Γ C xs ∧ length ss = k ∧ sinsts N ss ∧
-                         ub_below_s W Γ (pt_inst (plist xs) <$> ub) F)
-              then Some (sinst_ty (slist ss) (ty_inst xs U), fadd c0 (fadd (Some 1) c)) else None
+          | Some (TBox ub c U, c0) =>
+              if decide (ub_below_s W Γ ub F) then Some (U, fadd c0 (fadd (Some 1) c)) else None
           | _ => None
           end in
         (s, chk_of s)
+    | AInst xs ss t =>
+        let s : SynF := λ Θ Γ Δ F,
+          match (alg t).1 Θ Γ Δ F with
+          | Some (TAll lb m k C T a, c) =>
+              if decide (length xs = m ∧ hold_at W Γ C xs ∧ length ss = k ∧ sinsts N ss)
+              then Some (sinst_ty (slist ss) (ty_inst xs T), c) else None
+          | _ => None
+          end in
+        (s, chk_of s)
+    | AGen t =>
+        (no_syn, λ Θ Γ Δ F T,
+          match T with
+          | TAll lb m k C T1 a =>
+              if decide (is_abs (erase t) ∧ lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) ∧
+                         tcontr T1) then
+                match thage_f a Θ, lage_f a Δ with
+                | Some Θh, Some Δh =>
+                    if decide (tenv_contr Θh ∧ lenv_contr Δh) then
+                      (alg t).2 (tenv_pinst (pshift m) Θh) (hc_open m C Γ) (lenv_pinst (pshift m) Δh)
+                        (sf_pinst (pshift m) F)
+                        (sinst_ty (slist (box_inst (gen_base k T1 Θ Δ) k)) T1)
+                    else None
+                | _, _ => None
+                end
+              else None
+          | _ => None
+          end)
     | AAsc T c' t =>
         let s : SynF := λ Θ Γ Δ F,
           match (alg t).2 Θ Γ Δ F T with
@@ -523,7 +558,7 @@ Section alg.
     (∀ Θ Γ Δ F T c, (alg t).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c).
   Proof.
     induction t as [x| |o|t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|i t IH|t IH t1 IH1 t2 IH2
-                   |t IH|C Ss m1 m2|x κ Ss m1 m2|k t IH|xs ss t IH|T c' t IH|lb m C T xs t IH|i U t IH].
+                   |t IH|C Ss m1 m2|x κ Ss m1 m2|k t IH|t IH|xs ss t IH|t IH|T c' t IH|lb m C T xs t IH|i U t IH].
     all: match goal with |- (∀ _ _ _ _ _ _, (alg ?t).1 _ _ _ _ = _ → _) ∧ _ =>
       assert (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) as Hsyn end;
       [intros Θ Γ Δ F T0 c0 Hs; opt_inv Hs; prep; try subst; try (econstructor; discharge; fail)|].

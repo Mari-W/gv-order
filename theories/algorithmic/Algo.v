@@ -15,18 +15,19 @@
     open, and the premises are the premises of the declarative rules,
     which the oracles of algorithmic/Decide.v decide.
 
-    E-Sub, E-Pack and E-Open are the annotation nodes [AAsc], [APack]
-    and [AOpen]. E-Box checks its body once, at the fresh instance
-    [box_inst] of algorithmic/Annot.v, and asks the box context
-    contractive, which makes the check sound for every instance
-    ([typed_sinst], static/Sinst.v). *)
+    E-Sub, E-Pack, E-Open and E-Inst are the annotation nodes [AAsc],
+    [APack], [AOpen] and [AInst]. E-Box checks its body once, at the
+    fresh instance [box_inst] of algorithmic/Annot.v, and asks the box
+    context contractive, which makes the check sound for every instance
+    ([typed_sinst], static/Sinst.v). E-Gen, the node [AGen], checks its
+    abstraction once in the same way, above [gen_base]. *)
 
 From GV Require Export algorithmic.Annot.
 
 (** The forms checked by synthesis and subtyping. *)
 Definition by_sub (t : aexpr) : bool :=
   match t with
-  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | ALetU _ _ | ALetP _ _ => false
+  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGen _ | ALetU _ _ | ALetP _ _ => false
   | _ => true
   end.
 
@@ -74,11 +75,14 @@ Section algo.
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         syn Θ2' Γ (Some T2 :: Some T1 :: Δ2') F t2 T c2 →
         syn Θ Γ Δ F (ALetP t1 t2) T (fadd c1 c2)
-    | a_force Θ Γ Δ F t xs ss m k C ub c U c0 :
-        syn Θ Γ Δ F t (TBox m k C ub c U) c0 →
+    | a_force Θ Γ Δ F t ub c U c0 :
+        syn Θ Γ Δ F t (TBox ub c U) c0 →
+        ub_below_s W Γ ub F →
+        syn Θ Γ Δ F (AForce t) U (fadd c0 (fadd (Some 1) c))
+    | a_inst Θ Γ Δ F t lb m k C T a xs ss c :
+        syn Θ Γ Δ F t (TAll lb m k C T a) c →
         length xs = m → hold_at W Γ C xs → length ss = k → sinsts N ss →
-        ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
-        syn Θ Γ Δ F (AForce xs ss t) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c))
+        syn Θ Γ Δ F (AInst xs ss t) (sinst_ty (slist ss) (ty_inst xs T)) c
     | a_send Θ Γ Δ F t S0 x m T S aS mS Tp Tp' c0 :
         syn Θ Γ Δ F t (TProd Tp (TSess S0 x aS mS)) c0 →
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
@@ -155,10 +159,17 @@ Section algo.
     | c_box Γ Δ F t m k C ub c U c0 :
         lenv_unl Δ → tcontr U → lenv_contr Δ →
         chk ∅ (hc_open m C Γ)
-          (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
+          (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
           (∅, Some (rest_of ub)) t (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c0 →
         fle c0 c →
-        chk ∅ Γ Δ F (ABox t) (TBox m k C ub c U) (Some 0)
+        chk ∅ Γ Δ F (ABox t) (tbox m k C ub c U) (Some 0)
+    | c_gen Θ Θh Γ Δ Δh F t lb m k C T a c :
+        is_abs (erase t) → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh → tcontr T → tenv_contr Θh → lenv_contr Δh →
+        chk (tenv_pinst (pshift m) Θh) (hc_open m C Γ) (lenv_pinst (pshift m) Δh)
+          (sf_pinst (pshift m) F) t
+          (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (AGen t) (TAll lb m k C T a) c
     | c_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         chk Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 TUnit c1 →

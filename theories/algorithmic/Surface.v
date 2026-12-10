@@ -12,7 +12,7 @@
       ([tk_cands_at]). At the mode None a new channel takes ∞ tickets
       and bound. Tickets outside the candidates stay an annotation, and
       the deadlock-free instance never needs one ([styped_iff_df]).
-    - The instances of [force] when the box binds no point and no
+    - The instances of an instantiation that binds no point and no
       session variable. Both lists are then empty.
     - The witness of [pack] when the existential binds no point.
 
@@ -51,7 +51,9 @@ Inductive sexpr :=
   | INew (C : bcs) (S : sty) (tk : option (tix * tix))
   | INewF (x : point) (κ : field) (S : sty) (tk : option (tix * tix))
   | IOp (k : prim) (u : sexpr)
-  | IForce (ann : option (list point * list sty)) (u : sexpr)
+  | IForce (u : sexpr)
+  | IInst (ann : option (list point * list sty)) (u : sexpr)
+  | IGen (u : sexpr)
   | IAsc (T : ty) (c : fuel) (u : sexpr)
   | IPack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : option (list point)) (u : sexpr)
   | IOpen (i : nat) (U : ty) (u : sexpr).
@@ -71,8 +73,8 @@ Fixpoint serase (u : sexpr) : expr :=
   | IBox u => EBox (serase u)
   | INew _ _ _ | INewF _ _ _ _ => ENew
   | IOp k u => Op k (serase u)
-  | IForce _ u => EForce (serase u)
-  | IAsc _ _ u | IPack _ _ _ _ _ u | IOpen _ _ u => serase u
+  | IForce u => EForce (serase u)
+  | IInst _ u | IGen u | IAsc _ _ u | IPack _ _ _ _ _ u | IOpen _ _ u => serase u
   end.
 
 (** ** Elaboration *)
@@ -162,8 +164,10 @@ Fixpoint elabs (N : fuel) (u : sexpr) : list aexpr :=
   | INew C Sp tk => (λ p, ANew C Sp p.1 p.2) <$> tk_cands N tk
   | INewF x κ Sp tk => (λ p, ANewF x κ Sp p.1 p.2) <$> tk_cands N tk
   | IOp k u => AOp k <$> elabs N u
-  | IForce None u => AForce [] [] <$> elabs N u
-  | IForce (Some (xs, ss)) u => AForce xs ss <$> elabs N u
+  | IForce u => AForce <$> elabs N u
+  | IInst None u => AInst [] [] <$> elabs N u
+  | IInst (Some (xs, ss)) u => AInst xs ss <$> elabs N u
+  | IGen u => AGen <$> elabs N u
   | IAsc T c u => AAsc T c <$> elabs N u
   | IPack lb m C T None u => APack lb m C T [] <$> elabs N u
   | IPack lb m C T (Some xs) u => APack lb m C T xs <$> elabs N u
@@ -173,7 +177,7 @@ Fixpoint elabs (N : fuel) (u : sexpr) : list aexpr :=
 Lemma elabs_erase N u t : t ∈ elabs N u → erase t = serase u.
 Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
-                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|[[xs ss]|] u IH|T c u IH
+                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|u IH|[[xs ss]|] u IH|u IH|T c u IH
                            |lb m C T [xs|] u IH|i U u IH]; intros t Ht; simpl in Ht;
     repeat match goal with
     | H : _ ∈ [_] |- _ => apply list_elem_of_singleton in H; subst
@@ -305,8 +309,10 @@ Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   | ANew C Sp m1 m2 => INew C Sp (strip_tk N m1 m2)
   | ANewF x κ Sp m1 m2 => INewF x κ Sp (strip_tk N m1 m2)
   | AOp k t => IOp k (strip N t)
-  | AForce xs ss t =>
-      IForce (match xs, ss with [], [] => None | _, _ => Some (xs, ss) end) (strip N t)
+  | AForce t => IForce (strip N t)
+  | AInst xs ss t =>
+      IInst (match xs, ss with [], [] => None | _, _ => Some (xs, ss) end) (strip N t)
+  | AGen t => IGen (strip N t)
   | AAsc T c t => IAsc T c (strip N t)
   | APack lb m C T xs t => IPack lb m C T (match xs with [] => None | _ => Some xs end) (strip N t)
   | AOpen i U t => IOpen i U (strip N t)
@@ -321,7 +327,8 @@ Fixpoint tk_ok (N : mode) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
   | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
-  | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t =>
+  | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInst _ _ t | AGen t | AAsc _ _ t | APack _ _ _ _ _ t
+  | AOpen _ _ t =>
       tk_ok N t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_ok N t1 ∧ tk_ok N t2
   | ACase t t1 t2 => tk_ok N t ∧ tk_ok N t1 ∧ tk_ok N t2
@@ -338,7 +345,7 @@ Proof. unfold strip_tk. case_decide; [done|apply list_elem_of_here]. Qed.
 Lemma elabs_strip N t : tk_ok (fmode N) t → t ∈ elabs N (strip N t).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
-                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|xs ss t IH|T c t IH
+                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|t IH|xs ss t IH|t IH|T c t IH
                  |lb m C T xs t IH|i U t IH]; simpl; intros Hok; destruct_and?;
     try apply list_elem_of_here;
     try (apply list_elem_of_fmap; eexists; split; [reflexivity|by auto]);
@@ -368,7 +375,8 @@ Fixpoint tk_free (u : sexpr) : Prop :=
   match u with
   | IVar _ | IUnit | IChan _ => True
   | INew _ _ tk | INewF _ _ _ tk => tk = None
-  | ILam u | IInj _ u | IBox u | IOp _ u | IForce _ u | IAsc _ _ u | IPack _ _ _ _ _ u | IOpen _ _ u =>
+  | ILam u | IInj _ u | IBox u | IOp _ u | IForce u | IInst _ u | IGen u | IAsc _ _ u | IPack _ _ _ _ _ u
+  | IOpen _ _ u =>
       tk_free u
   | IApp u1 u2 | IPair u1 u2 | ILetU u1 u2 | ILetP u1 u2 => tk_free u1 ∧ tk_free u2
   | ICase u u1 u2 => tk_free u ∧ tk_free u1 ∧ tk_free u2
@@ -379,7 +387,8 @@ Fixpoint tk_in (N : fuel) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
   | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => (m1, m2) ∈ tk_cands N None
-  | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t =>
+  | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInst _ _ t | AGen t | AAsc _ _ t | APack _ _ _ _ _ t
+  | AOpen _ _ t =>
       tk_in N t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_in N t1 ∧ tk_in N t2
   | ACase t t1 t2 => tk_in N t ∧ tk_in N t1 ∧ tk_in N t2
@@ -394,7 +403,7 @@ Qed.
 Lemma elabs_tk_in N u t : tk_free u → t ∈ elabs N u → tk_in N t.
 Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
-                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|[[xs ss]|] u IH|T c u IH
+                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|u IH|[[xs ss]|] u IH|u IH|T c u IH
                            |lb m C T [xs|] u IH|i U u IH]; intros t Hf Ht; simpl in Hf, Ht; destruct_and?;
     repeat match goal with
     | H : _ ∈ [_] |- _ => apply list_elem_of_singleton in H; subst
@@ -449,7 +458,9 @@ Fixpoint t_df (t : aexpr) : aexpr :=
   | ANew C Sp _ _ => ANew C (sty_df Sp) tinf tinf
   | ANewF x κ Sp _ _ => ANewF x κ (sty_df Sp) tinf tinf
   | AOp k t => AOp k (t_df t)
-  | AForce xs ss t => AForce xs (sty_df <$> ss) (t_df t)
+  | AForce t => AForce (t_df t)
+  | AInst xs ss t => AInst xs (sty_df <$> ss) (t_df t)
+  | AGen t => AGen (t_df t)
   | AAsc T _ t => AAsc (ty_df T) None (t_df t)
   | APack lb m C T xs t => APack lb m C (ty_df T) xs (t_df t)
   | AOpen i U t => AOpen i (ty_df U) (t_df t)
@@ -470,7 +481,7 @@ Proof.
 Qed.
 
 Lemma unlb_df T : unlb (ty_df T) = unlb T.
-Proof. by destruct T. Qed.
+Proof. destruct T as [| | | | | | |[| |] ? ? ? [] ?]; done. Qed.
 
 Lemma lpart_at_df e n Δ :
   lpart_at e n (lenv_df Δ) = (lenv_df (lpart_at e n Δ).1, lenv_df (lpart_at e n Δ).2).
@@ -497,6 +508,23 @@ Proof.
   intros H i T Hi. rewrite lenv_df_lookup in Hi.
   destruct (Δ !! i) as [[T0|]|] eqn:E; simplify_eq/=. rewrite tcontr_df. by apply (H i).
 Qed.
+
+Lemma tenv_contr_df Θ : tenv_contr Θ → tenv_contr (tenv_df Θ).
+Proof.
+  intros H o e He. unfold tenv_df in He. rewrite lookup_fmap in He.
+  destruct (Θ !! o) as [e0|] eqn:E; simplify_eq/=. rewrite scontr_df. by apply (H o e0).
+Qed.
+
+Lemma tefv_df Θ : tefv (tenv_df Θ) = tefv Θ.
+Proof.
+  apply Nat.le_antisymm; apply tefv_le; intros o e' He'; unfold tenv_df in *.
+  - rewrite lookup_fmap in He'. destruct (Θ !! o) as [e|] eqn:E; simplify_eq/=.
+    exists e. split; [done|]. simpl. by rewrite (proj2 tfv_df_mut).
+  - exists (tentry_df e'). rewrite lookup_fmap, He'. split; [done|]. simpl. by rewrite (proj2 tfv_df_mut).
+Qed.
+
+Lemma gen_base_df k T Θ Δ : gen_base k (ty_df T) (tenv_df Θ) (lenv_df Δ) = gen_base k T Θ Δ.
+Proof. unfold gen_base. by rewrite (proj1 tfv_df_mut), lfv_df, tefv_df. Qed.
 
 Lemma box_inst_df M k : sty_df <$> box_inst M k = box_inst M k.
 Proof. unfold box_inst. rewrite <-list_fmap_compose. done. Qed.
@@ -566,9 +594,10 @@ Proof.
     eapply a_letp; [eassumption|eassumption| |apply thage_df|apply lage_df|eassumption].
     rewrite fut1_df. eassumption.
   - (* force *)
+    eexists. split; [|eapply a_force; [eassumption|done]]. apply fle_fadd_inf.
+  - (* inst *)
     rewrite ty_df_sinst_map, <-ty_inst_df.
-    eexists. split; [|eapply a_force; [eassumption|done|done|by rewrite length_fmap|by eapply sinsts_df|done]].
-    apply fle_fadd_inf.
+    eexists. split; [eassumption|eapply a_inst; [eassumption|done|done|by rewrite length_fmap|by eapply sinsts_df]].
   - (* send *)
     match goal with Ha : tage _ ?Tp _ |- _ => rewrite <-(tage_df_eq _ _ _ Ha) in * end.
     eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
@@ -625,6 +654,15 @@ Proof.
     match goal with H : chk _ _ _ _ _ _ (t_df t) _ _ |- _ =>
       rewrite ty_df_sinst_map, box_inst_df, lenv_df_pinst, ?lenv_df_cons, ?tenv_df_empty in H;
       cbn [ty_df fmap option_fmap option_map] in H; exact H end.
+  - (* gen *)
+    eexists. split; [eassumption|].
+    match goal with
+    | E1 : tenv_df _ = tenv_df _, E2 : lenv_df _ = lenv_df _, Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite tenv_df_pinst, lenv_df_pinst, ty_df_sinst_map, box_inst_df, E1, E2 in Hc;
+      eapply c_gen; [by rewrite erase_t_df|hdf; done|apply thage_df|apply lage_df|by rewrite tcontr_df
+                    |rewrite <-E1; by apply tenv_contr_df|rewrite <-E2; by apply lenv_contr_df|];
+      rewrite gen_base_df; exact Hc
+    end.
   - eexists. split; [by apply fadd_mono|].
     eapply c_letu; [eassumption|eassumption| |apply thage_df|apply lage_df|eassumption].
     rewrite fut1_df. eassumption.
@@ -642,7 +680,8 @@ Fixpoint df_annot (u : sexpr) : Prop :=
   | IVar _ | IUnit | IChan _ => True
   | INew _ Sp tk | INewF _ _ Sp tk => sty_df Sp = Sp ∧ tk = None
   | ILam u | IInj _ u | IBox u | IOp _ u | IOpen _ _ u => df_annot u
-  | IForce ann u => match ann with Some (_, ss) => sty_df <$> ss = ss | None => True end ∧ df_annot u
+  | IForce u | IGen u => df_annot u
+  | IInst ann u => match ann with Some (_, ss) => sty_df <$> ss = ss | None => True end ∧ df_annot u
   | IAsc T c u => ty_df T = T ∧ c = None ∧ df_annot u
   | IPack _ _ _ T _ u => ty_df T = T ∧ df_annot u
   | IApp u1 u2 | IPair u1 u2 | ILetU u1 u2 | ILetP u1 u2 => df_annot u1 ∧ df_annot u2
@@ -655,7 +694,7 @@ Proof. induction ss as [|s ss IH]; [done|]. cbn [fmap list_fmap]. by rewrite sty
 Lemma df_annot_strip t : df_annot (strip None (t_df t)).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
-                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|xs ss t IH|T c t IH
+                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|t IH|xs ss t IH|t IH|T c t IH
                  |lb m C T xs t IH|i U t IH]; simpl; split_and?; try done; try apply sty_df_idem;
     try apply ty_df_idem; try apply strip_tk_inf.
   - destruct xs, ss; cbn [fmap list_fmap]; try done; try (f_equal; [apply sty_df_idem|apply sty_df_list_idem]).

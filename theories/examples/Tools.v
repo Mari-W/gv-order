@@ -256,7 +256,8 @@ Proof. done. Qed.
 Lemma spare_heads Δ : (∀ y o, Δ !! y = Some o → spare o) → lenv_heads Δ = ∅ ∧ lenv_bot Δ = false.
 Proof.
   induction Δ as [|[U|] Δ IH]; intros H; simpl; [done| |].
-  - pose proof (H 0 _ eq_refl) as HU. destruct U; try done. simpl.
+  - pose proof (H 0 _ eq_refl) as HU. simpl in HU.
+    rewrite (unlimited_heads U HU), (unlimited_hbot U HU).
     destruct IH as [-> ->]; [intros y o Hy; apply (H (S y) o Hy)|]. split; [set_solver|done].
   - apply IH. intros y o Hy. apply (H (S y) o Hy).
 Qed.

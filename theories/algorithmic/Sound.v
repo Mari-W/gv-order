@@ -16,10 +16,10 @@ Qed.
 
 Lemma box_body_all W N Γ Δ F e m k C ub c U c' :
   lenv_contr Δ → tcontr U →
-  typed W N ∅ Γ (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ)) F e
+  typed W N ∅ Γ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) F e
     (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c' →
   ∀ ss, length ss = k → sinsts N ss →
-  typed W N ∅ Γ (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ)) F e
+  typed W N ∅ Γ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) F e
     (sinst_ty (slist ss) U) c'.
 Proof.
   intros HΔ HU H ss Hk Hss.
@@ -31,12 +31,12 @@ Proof.
     - intros a. case_decide; [done|apply Hc].
     - intros a. case_decide; [done|apply Hs].
     - intros HN a. case_decide; [done|by apply Hd]. }
-  assert (lenv_contr (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))) as Hctx
+  assert (lenv_contr (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as Hctx
     by (apply lenv_contr_pinst, lenv_contr_some; done).
   pose proof (typed_sinst _ _ _ _ _ _ _ _ _ H φ Hok tenv_contr_empty Hctx) as H'.
   rewrite tenv_sinst_empty in H'.
-  assert (lenv_sinst φ (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ)) =
-          lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ)) as E1.
+  assert (lenv_sinst φ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) =
+          lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) as E1.
   { rewrite <-(lenv_sinst_ids (lenv_pinst _ _)) at 2. apply lenv_sinst_fv.
     intros a Ha. rewrite lfv_pinst in Ha. unfold φ. case_decide as Ha'; [done|].
     exfalso. apply Ha'. unfold M, box_base. simpl in Ha. lia. }
@@ -51,6 +51,51 @@ Proof.
       cbn [sinst]. unfold φ. case_decide; [|unfold M, box_base in *; lia].
       unfold slist. rewrite lookup_ge_None_2 by lia. f_equal. lia. }
   change (box_base k U Δ) with M in H'. rewrite E1, E2 in H'. exact H'.
+Qed.
+
+Lemma tenv_sinst_ids Θ : tenv_sinst SVar Θ = Θ.
+Proof.
+  apply map_eq. intros o. unfold tenv_sinst. rewrite lookup_fmap.
+  destruct (Θ !! o) as [[S x a mt]|]; [|done]. simpl. unfold tentry_sinst. simpl.
+  by rewrite sinst_ids.
+Qed.
+
+(** ** One instance of a generalized abstraction types it at all instances *)
+
+Lemma gen_body_all W N Θ Γ Δ F e k T c' M :
+  tenv_contr Θ → lenv_contr Δ → tefv Θ ≤ M → lfv Δ ≤ M → tfv T - k ≤ M →
+  typed W N Θ Γ Δ F e (sinst_ty (slist (box_inst M k)) T) c' →
+  ∀ ss, length ss = k → sinsts N ss →
+  typed W N Θ Γ Δ F e (sinst_ty (slist ss) T) c'.
+Proof.
+  intros HΘ HΔ HM1 HM2 HM3 H ss Hk Hss.
+  set (φ := λ b, if decide (b < M) then SVar b else slist ss (b - M)).
+  destruct (sinst_ok_slist N ss Hss) as (Hc & Hs & Hd).
+  assert (sinst_ok N φ) as Hok.
+  { unfold φ. split_and!.
+    - intros a. case_decide; [done|apply Hc].
+    - intros a. case_decide; [done|apply Hs].
+    - intros HN a. case_decide; [done|by apply Hd]. }
+  pose proof (typed_sinst _ _ _ _ _ _ _ _ _ H φ Hok HΘ HΔ) as H'.
+  assert (tenv_sinst φ Θ = Θ) as E0.
+  { rewrite <-(tenv_sinst_ids Θ) at 2. apply tenv_sinst_fv.
+    intros a Ha. unfold φ. case_decide as Ha'; [done|].
+    exfalso. apply Ha'. lia. }
+  assert (lenv_sinst φ Δ = Δ) as E1.
+  { rewrite <-(lenv_sinst_ids Δ) at 2. apply lenv_sinst_fv.
+    intros a Ha. unfold φ. case_decide as Ha'; [done|].
+    exfalso. apply Ha'. lia. }
+  assert (sinst_ty φ (sinst_ty (slist (box_inst M k)) T) = sinst_ty (slist ss) T) as E2.
+  { rewrite sinst_ty_sinst. apply sinst_fv_mut. intros a Ha. unfold compose.
+    destruct (decide (a < k)) as [Hak|Hak].
+    - unfold slist at 1. rewrite box_inst_lookup by done. cbn [sinst]. unfold φ.
+      case_decide; [lia|]. f_equal. lia.
+    - assert (slist (box_inst M k) a = SVar (a - k)) as ->.
+      { unfold slist. rewrite lookup_ge_None_2 by (rewrite box_inst_length; lia).
+        rewrite box_inst_length. done. }
+      cbn [sinst]. unfold φ. case_decide; [|lia].
+      unfold slist. rewrite lookup_ge_None_2 by lia. f_equal. lia. }
+  rewrite E0, E1, E2 in H'. exact H'.
 Qed.
 
 (** ** Soundness *)
@@ -75,6 +120,7 @@ Section sound.
     - (* LetP *)
       eapply e_letp; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - by eapply e_force.
+    - by eapply e_inst.
     - by eapply e_send.
     - by eapply e_recv.
     - by eapply e_close.
@@ -97,6 +143,14 @@ Section sound.
     - (* Box *)
       apply e_box; [done|done|]. apply box_body_all; [done|done|].
       eapply e_sub; [exact H|apply tsub_refl|done|done].
+    - (* Gen *)
+      eapply e_gen; [done|done|done|done|done|].
+      eapply gen_body_all; [by apply tenv_contr_pinst|by apply lenv_contr_pinst| | | |done];
+        unfold gen_base.
+      + match goal with Ht : thage _ _ _ |- tefv (tenv_pinst ?σ _) ≤ _ =>
+          pose proof (tefv_gen σ _ _ _ Ht) end. lia.
+      + match goal with Hl : lage _ _ _ |- _ => rewrite lfv_pinst, (lfv_lage _ _ _ Hl) end. lia.
+      + lia.
     - (* LetU, checked *)
       eapply e_letu; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* LetP, checked *)
