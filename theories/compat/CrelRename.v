@@ -269,8 +269,8 @@ Section crename.
     assert (∀ c, c ∉ X → cfresh c (mproj Ψ)) as Hcf.
     { intros c Hc0. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc0, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Em_iff. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ f, tstep e (LSess σ) f → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ f Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ f HE Hst). }
     assert (∀ Wx c Ψ' d' f f' h', kinj h' Ψ' → crel (hR h' Ψ') f f' →

@@ -181,7 +181,7 @@ Section local.
   Lemma s_value_empty t e : q.2 !! t = Some e → act e = None → kres K t A = ∅.
   Proof.
     intros He Ha. pose proof (l_E t e He) as HE. apply Em_iff in HE.
-    destruct (HE W (wext_refl W)) as (Hstop & _ & _).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (Hstop & _ & _).
     pose proof (Hstop (proj2 (irred_act e) Ha)) as HV. rewrite <-l_proj.
     destruct (s_ty Hs t e He) as [Ht|Ht]; rewrite Ht in HV.
     - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ Hs) HV), mproj_empty.
@@ -196,7 +196,7 @@ Section local.
     W ⊢ x ≺ pt_dual x'.
   Proof.
     intros He Ha Ho Hx Hx' Hne Hlv. pose proof (l_E t e He) as HE. apply Em_iff in HE.
-    destruct (HE W (wext_refl W)) as (_ & Hready & _). rewrite l_proj in Hready.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & Hready & _). rewrite l_proj in Hready.
     assert (¬ irred e) as Hni by (rewrite irred_act, Ha; done).
     assert (Hsends : ∀ σ e', tstep e (LSess σ) e' → sends σ = {[o]}).
     { intros σ e' Hst. destruct (act_step _ _ _ Hst) as (a2 & Ha2 & Hoff). rewrite Ha in Ha2. simplify_eq.

@@ -226,7 +226,7 @@ Section lf.
       intros Hn0 HT Hp HE Hb Hsp W1 HW1.
       pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp). pose proof (mcap_mwf _ Hcap) as Hw.
       pose proof (Em_mono κ cm _ _ _ _ _ _ _ _ HW1 HE) as HE1.
-      destruct (Hb W1 HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
       assert (mproj (hifc C (tag i Θ)) = Σ) as EΣ by exact (iface_sth C i Θ Σ ΘB Hs).
       assert (mproj (hifc C (hforget C (tag i Θ))) = Σ) as EΣf by (rewrite hifc_hforget by done; exact EΣ).
       assert (∀ o en, Θ !! o = Some en → ech o ∉ C → hifc C (hforget C (tag i Θ)) !! o = Some en) as LΨ.

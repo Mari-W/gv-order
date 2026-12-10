@@ -88,7 +88,7 @@ Section node.
     { intros W' _. split; [intros Hi; exact (Hi _ _ Hβ)|]. intros Hst. destruct (Hst _ _ Hβ) as [σ Hσ]. discriminate. }
     apply (Pm_down κ cm m n); [exact Hle|].
     refine (node_beta W ΘM TUnit (App (Lam e1) EUnit) eq_refl _ eq_refl eq_refl tfree_unit j CM Hm).
-    intros W' HW'. destruct (Hrd W' HW') as [Hni Hr].
+    apply MEbody_intro. intros W' HW'. destruct (Hrd W' HW') as [Hni Hr].
     split; [intros Hi; by destruct Hni|split; [by intros _|unfold MEsteps; split_and!]].
     all: intros; match goal with H : tstep _ _ _ |- _ => apply app_thunk_step in H as [Hα ->] end; try discriminate.
     split.
@@ -107,7 +107,7 @@ Section node.
         mat_cost_P n (c_spawn κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (C, <[j := App v EUnit]> {[i := e']}).
   Proof.
     intros HT Hp Hb W1 HW1 j v e' Hji Hst. pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp).
-    destruct (Hb W1 HW1) as (_ & _ & _ & _ & _ & H4 & _).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (_ & _ & _ & _ & _ & H4 & _).
     destruct (H4 _ _ Hst) as (ΘM & Θr & Hd & HΘ & Hth & HA).
     assert (mproj ΘM ##ₘ mproj Θr) as Hd' by (by apply mdisj).
     assert (mproj Θ = mproj ΘM ∪ mproj Θr) as HΘ' by (by rewrite HΘ, mproj_union).

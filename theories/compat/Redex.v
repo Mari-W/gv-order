@@ -114,7 +114,7 @@ Section redex.
        Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
     Erel κ n W Θ T F e.
   Proof.
-    intros Hni Hr Hs. apply Erel_iff. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Erel_iff, Ebody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
     - apply Esteps_iff. intros α e' Hst. by apply Hs.

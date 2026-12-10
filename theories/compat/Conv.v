@@ -261,8 +261,8 @@ Section rel.
     clear W Θ Θ' F e HΘ HE.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 Θ' HΘ.
     assert (VC n T0) as HV0 by (destruct HT0 as [->| ->]; done).
-    apply Erel_iff. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θa Θb e', senv_eqv Θa Θb →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
           (T0 = T ∨ T0 = TUnit → ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e))

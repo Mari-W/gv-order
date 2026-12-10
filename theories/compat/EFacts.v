@@ -48,9 +48,9 @@ Section efacts.
     induction n as [n IHn] using oind. intros W Θ T F F' e HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', fcover W F' F → Erel κ n W Θ T F' e) _).
-    intros W Θ T F e H F' HF. apply Erel_iff. intros W1 HW1.
+    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θ0 T0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
                                      ∀ F', fcover W F' F → Erel κ n W Θ T F' e) Wx Θ0 T0 F e' →
@@ -93,9 +93,9 @@ Section efacts.
     revert Θ F e HE.
     cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → W0 ⊑ W → T0 = T → Erel κ n W Θ T' F e).
     { intros H Θ F e HE. eapply H; [exact HE|apply wext_refl|done]. }
-    refine (Erel_ind κ n _ _). intros W Θ T0 F e H HW ->. apply Erel_iff. intros W1 HW1.
+    refine (Erel_ind κ n _ _). intros W Θ T0 F e H HW ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θ0 F0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (W0 ⊑ W → T0 = T → Erel κ n W Θ T' F e)) Wx Θ0 T F0 e' →

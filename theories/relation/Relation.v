@@ -390,13 +390,15 @@ Section bodies.
     Qed.
   End obligations.
 
-  (** One unfolding of E at level n, in every W1 ⊒ W. *)
+  (** One unfolding of E at level n, in two cases. An irreducible term
+      is a value at W. A reducible term is ready and meets its step
+      obligations in every W1 ⊒ W. *)
   Definition Ebody (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
       (W : world) (Θ : senv) (T : ty) (F : gset point) (e : expr) : Prop :=
-    ∀ W1, W ⊑ W1 →
-      (irred e → VN W1 Θ T e) ∧                                 (* (stop) *)
-      (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧                      (* (ready) *)
-      Esteps n Vl El VN X W1 Θ T F e.                           (* (step) *)
+    (irred e → VN W Θ T e) ∧                                    (* (stop) *)
+    (¬ irred e → ∀ W1, W ⊑ W1 →
+       ready _ W1(Θ ∣ F, e) ∧                                   (* (ready) *)
+       Esteps n Vl El VN X W1 Θ T F e).                         (* (step) *)
 
   (** ** The obligations of the steps of a process
 
@@ -574,8 +576,8 @@ Section maps.
       (f : ∀ W Θ T F e, X1 W Θ T F e → X2 W Θ T F e) W Θ T F e :
     Ebody κ n Vl El VN X1 W Θ T F e → Ebody κ n Vl El VN X2 W Θ T F e.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|]. exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e C).
   Defined.
 
 
@@ -755,8 +757,44 @@ Section mono.
     (∀ W Θ F e, X1 W Θ TUnit F e → X2 W Θ TUnit F e) →
     Ebody κ n Vl1 El1 VN1 X1 W Θ T F e → Ebody κ n Vl2 El2 VN2 X2 W Θ T F e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [auto|done|]. by eapply Esteps_mono.
+    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
+    intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|]. by eapply Esteps_mono.
+  Qed.
+
+  (** ** E in the form with a Kripke quantifier over all three clauses
+
+      An irreducible term has no steps, so the step clause holds
+      unguarded. The value case at every W1 ⊒ W follows from the value
+      case at W when VN is monotone in the world. *)
+  Lemma Esteps_red n Vl El VN X W Θ T F e :
+    (¬ irred e → Esteps κ n Vl El VN X W Θ T F e) → Esteps κ n Vl El VN X W Θ T F e.
+  Proof.
+    intros H. apply Esteps_iff. intros α e' Hs.
+    specialize (H (λ Hi, Hi _ _ Hs)). rewrite Esteps_iff in H. by apply H.
+  Qed.
+
+  Lemma Ebody_intro n Vl El VN X W Θ T F e :
+    (∀ W1, W ⊑ W1 →
+       (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+       Esteps κ n Vl El VN X W1 Θ T F e) →
+    Ebody κ n Vl El VN X W Θ T F e.
+  Proof.
+    intros H. split.
+    - intros Hi. by destruct (H W (wext_refl W)) as (? & _).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B). split; [by apply A|exact B].
+  Qed.
+
+  Lemma Ebody_elim n Vl El VN X W Θ T F e :
+    (∀ W1, W ⊑ W1 → VN W Θ T e → VN W1 Θ T e) →
+    Ebody κ n Vl El VN X W Θ T F e →
+    ∀ W1, W ⊑ W1 →
+      (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+      Esteps κ n Vl El VN X W1 Θ T F e.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. apply HV; [done|by apply A].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - apply Esteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
   Lemma Psteps_mono n Vl1 Vl2 Pl1 Pl2 VN1 VN2 X1 X2 W Σ T p :
@@ -1002,13 +1040,13 @@ Section mbodies.
     Qed.
   End mobligations.
 
-  (** One unfolding of E at level n, in every W1 ⊒ W. *)
+  (** One unfolding of E at level n, in two cases as [Ebody]. *)
   Definition MEbody (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) (X : merel)
       (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr) : Prop :=
-    ∀ W1, W ⊑ W1 →
-      (irred e → VN W1 Ψ T e) ∧                                 (* (stop) *)
-      (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧                (* (ready) *)
-      MEsteps n Vl El VN X W1 Ψ T F d e.                        (* (step) *)
+    (irred e → VN W Ψ T e) ∧                                    (* (stop) *)
+    (¬ irred e → ∀ W1, W ⊑ W1 →
+       ready _ W1(mproj Ψ ∣ F, e) ∧                             (* (ready) *)
+       MEsteps n Vl El VN X W1 Ψ T F d e).                      (* (step) *)
 
   Inductive MEind (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) : merel :=
     | MEIntro W Ψ T F d e :
@@ -1896,8 +1934,8 @@ Section mmaps.
       (f : ∀ W Ψ T F d e, X1 W Ψ T F d e → X2 W Ψ T F d e) W Ψ T F d e :
     MEbody κ cm n Vl El VN X1 W Ψ T F d e → MEbody κ cm n Vl El VN X2 W Ψ T F d e.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|]. exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e C).
   Defined.
 
   Lemma MEind_ind' n Vl El VN (Φ : merel) :
@@ -2003,8 +2041,40 @@ Section mmono.
     (∀ W Ψ F e, X1 W Ψ TUnit F None e → X2 W Ψ TUnit F None e) →
     MEbody κ cm n Vl1 El1 VN1 X1 W Ψ T F d e → MEbody κ cm n Vl2 El2 VN2 X2 W Ψ T F d e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [auto|done|]. by eapply MEsteps_mono.
+    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
+    intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|]. by eapply MEsteps_mono.
+  Qed.
+
+  (** ** E in the form with a Kripke quantifier over all three clauses *)
+  Lemma MEsteps_red n Vl El VN X W Ψ T F d e :
+    (¬ irred e → MEsteps κ cm n Vl El VN X W Ψ T F d e) → MEsteps κ cm n Vl El VN X W Ψ T F d e.
+  Proof.
+    intros H. apply MEsteps_iff. intros α e' Hs.
+    specialize (H (λ Hi, Hi _ _ Hs)). rewrite MEsteps_iff in H. by apply H.
+  Qed.
+
+  Lemma MEbody_intro n Vl El VN X W Ψ T F d e :
+    (∀ W1, W ⊑ W1 →
+       (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+       MEsteps κ cm n Vl El VN X W1 Ψ T F d e) →
+    MEbody κ cm n Vl El VN X W Ψ T F d e.
+  Proof.
+    intros H. split.
+    - intros Hi. by destruct (H W (wext_refl W)) as (? & _).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B). split; [by apply A|exact B].
+  Qed.
+
+  Lemma MEbody_elim n Vl El VN X W Ψ T F d e :
+    (∀ W1, W ⊑ W1 → VN W Ψ T e → VN W1 Ψ T e) →
+    MEbody κ cm n Vl El VN X W Ψ T F d e →
+    ∀ W1, W ⊑ W1 →
+      (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+      MEsteps κ cm n Vl El VN X W1 Ψ T F d e.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. apply HV; [done|by apply A].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - apply MEsteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
   (** E at level n depends on V at level n only at its type, at ∗ and,
@@ -2697,13 +2767,13 @@ Section none.
       MEbody κ None n Vl El VN X W Ψ T F d e ↔
       Ebody κ n (pV Vl) (pE El) (pV0 VN) (pE0 X) W (mproj Ψ) T F e.
     Proof.
-      split; intros H W1 HW1; destruct (H W1 HW1) as (A & B & C); (split; [|split]).
+      split; intros [A B]; split.
       - intros Hi. unfold pV0. apply (vinv0_l _ HVN _ Ψ); [by rewrite mproj_mlift|by apply A].
-      - done.
-      - exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) C).
+      - intros Hni W1 HW1. destruct (B Hni W1 HW1) as [R C]. split; [done|].
+        exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) C).
       - intros Hi. apply (vinv0_l _ HVN _ (mlift (mproj Ψ))); [by rewrite mproj_mlift|by apply A].
-      - done.
-      - exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) C).
+      - intros Hni W1 HW1. destruct (B Hni W1 HW1) as [R C]. split; [done|].
+        exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) C).
     Qed.
   End steps.
 

@@ -50,10 +50,21 @@ Section mclosure.
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
   Qed.
 
+  (** The body of E in the form with a Kripke quantifier over all three
+      clauses, by [Vm_mono]. *)
+  Lemma Em_body_elim n X W Ψ T F d e W1 :
+    MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W Ψ T F d e → W ⊑ W1 →
+    (irred e → Vm κ cm n W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+    MEsteps κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W1 Ψ T F d e.
+  Proof.
+    intros H HW1. revert W1 HW1. apply MEbody_elim; [|exact H].
+    intros W1 HW1. by apply Vm_mono.
+  Qed.
+
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
   Proof.
     intros HV. pose proof (Vm_val _ _ _ _ _ HV) as Hv.
-    apply Em_iff. intros W1 HW1.
+    apply Em_iff, MEbody_intro. intros W1 HW1.
     split_and!.
     - intros _. by eapply Vm_mono.
     - intros Hirr. exfalso. by apply Hirr, val_irred.
@@ -63,7 +74,8 @@ Section mclosure.
   Lemma Em_mono n W W' Ψ T F d e : W ⊑ W' → Em κ cm n W Ψ T F d e → Em κ cm n W' Ψ T F d e.
   Proof.
     intros HW. rewrite !Em_iff.
-    intros H W1 HW1. apply H. by eapply wext_trans.
+    intros H. apply MEbody_intro. intros W1 HW1. apply (Em_body_elim _ _ _ _ _ _ _ _ _ H).
+    by eapply wext_trans.
   Qed.
 
   Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
@@ -104,8 +116,8 @@ Section mclosure.
     induction m as [m IHm] using oind. intros n W Ψ T F F' d e Hmn HF HE.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) _).
-    intros W Ψ T F d e H F' HF. apply Em_iff. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ c W Ψ T0 F0 F0' d0 e', F0' ⊆ F0 →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) W Ψ T0 F0 d0 e' →
@@ -160,14 +172,14 @@ Section mclosure.
     Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
     MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e'.
   Proof.
-    intros HE HW Hst. apply Em_iff in HE. destruct (HE W1 HW) as (_ & _ & H).
+    intros HE HW Hst. apply Em_iff in HE. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
     exact (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
   Lemma Em_stop n W Ψ T F d e : Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.
-  Proof. intros HE. apply Em_iff in HE. by destruct (HE W (wext_refl W)) as (? & _). Qed.
+  Proof. intros HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (? & _). Qed.
 
   Lemma Em_ready n W Ψ T F d e :
     Em κ cm n W Ψ T F d e → ¬ irred e → ready _ W(mproj Ψ ∣ F, e).
-  Proof. intros HE. apply Em_iff in HE. by destruct (HE W (wext_refl W)) as (_ & ? & _). Qed.
+  Proof. intros HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & ? & _). Qed.
 End mclosure.

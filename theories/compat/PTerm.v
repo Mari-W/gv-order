@@ -979,7 +979,7 @@ Section core.
   Proof.
     intros Hn0 HT Hs HE Hb Hsp W1 HW1.
     pose proof (Erel_mono κ _ _ _ _ _ _ _ HW1 HE) as HE1.
-    destruct (Hb W1 HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (** An offer of a stable thread without a link offer. *)
     assert (∀ a, act e = Some a → stable_t e → ¬ link_t e →
               ∃ o, o ∈ dom Σ ∧ offered_p Σ (C, {[+ e +]}) o ∧ offered_t Θ e o ∧
@@ -1197,7 +1197,7 @@ Section node.
     { intros W' _. split; [intros Hi; exact (Hi _ _ Hβ)|]. intros Hst. destruct (Hst _ _ Hβ) as [σ Hσ]. discriminate. }
     apply (Prel_down _ m n); [exact Hm|].
     refine (node_beta W ΘM TUnit (App (Lam e1) EUnit) eq_refl _ eq_refl tfree_unit ΣM ΘBM CM Hs).
-    intros W' HW'. destruct (Hrd W' HW') as [Hni Hr].
+    apply Ebody_intro. intros W' HW'. destruct (Hrd W' HW') as [Hni Hr].
     split; [intros Hi; by destruct Hni|split; [by intros _|unfold Esteps; split_and!]].
     all: intros; match goal with H : tstep _ _ _ |- _ => apply app_thunk_step in H as [Hα ->] end; try discriminate.
     split.
@@ -1216,7 +1216,7 @@ Section node.
       at_cost_P n (c_spawn κ) (Prel κ) (Prel κ n) W1 Σ T (C, {[+ e' +]} ⊎ {[+ App v EUnit +]}).
   Proof.
     intros HT Hs Hb W1 HW1 v e' Hst.
-    destruct (Hb W1 HW1) as (_ & _ & _ & _ & _ & H4 & _).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (_ & _ & _ & _ & _ & H4 & _).
     destruct (H4 _ _ Hst) as (ΘM & Θr & Hd & HΘ & Hth & HA).
     destruct (spawn_split Θ Σ ΘB C ΘM Θr Hs Hd HΘ) as (Hr & HM & Hc & HΣ & HC).
     pose proof (ac_EP κ n IH Xt Xt_P W1 Θr T e' _ _ _ _ HT Hr HA) as [P1 P2].

@@ -65,10 +65,21 @@ Section closure.
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
   Qed.
 
+  (** The body of E in the form with a Kripke quantifier over all three
+      clauses, by [Vrel_mono]. *)
+  Lemma Erel_body_elim n X W Θ T F e W1 :
+    Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W Θ T F e → W ⊑ W1 →
+    (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+    Esteps κ n (Vrel κ) (Erel κ) (Vrel κ n) X W1 Θ T F e.
+  Proof.
+    intros H HW1. revert W1 HW1. apply Ebody_elim; [|exact H].
+    intros W1 HW1. by apply Vrel_mono.
+  Qed.
+
   Lemma Vrel_Erel n W Θ T F v : Vrel κ n W Θ T v → Erel κ n W Θ T F v.
   Proof.
     intros HV. pose proof (Vrel_val _ _ _ _ _ HV) as Hv.
-    apply Erel_iff. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     split_and!.
     - intros _. by eapply Vrel_mono.
     - intros Hirr. exfalso. by apply Hirr, val_irred.
@@ -78,7 +89,8 @@ Section closure.
   Lemma Erel_mono n W W' Θ T F e : W ⊑ W' → Erel κ n W Θ T F e → Erel κ n W' Θ T F e.
   Proof.
     intros HW. rewrite !Erel_iff.
-    intros H W1 HW1. apply H. by eapply wext_trans.
+    intros H. apply Ebody_intro. intros W1 HW1. apply (Erel_body_elim _ _ _ _ _ _ _ _ H).
+    by eapply wext_trans.
   Qed.
 
   Lemma Prel_mono n W W' Σ T p : W ⊑ W' → Prel κ n W Σ T p → Prel κ n W' Σ T p.
@@ -127,8 +139,8 @@ Section closure.
     induction m as [m IHm] using oind. intros n W Θ T F F' e Hmn HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', F' ⊆ F → Erel κ m W Θ T F' e) _).
-    intros W Θ T F e H F' HF. apply Erel_iff. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Θ T0 F0 F0' e', F0' ⊆ F0 →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
@@ -223,7 +235,7 @@ Section closure.
     Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
     Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
   Proof.
-    intros HE HW Hst. apply Erel_iff in HE. destruct (HE W1 HW) as (_ & _ & H).
+    intros HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
     exact (proj1 (Esteps_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 

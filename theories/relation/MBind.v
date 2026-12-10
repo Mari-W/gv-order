@@ -218,10 +218,10 @@ Section bind.
       rewrite mminus_0, fsub_0' in HC. apply HC.
       apply (Em_stop _ _ _ _ _ _ _ _ _ HE), val_irred. by rewrite Hv. }
     assert (¬ is_val e) as Hnv by (rewrite Hv; intros []).
-    apply Em_iff. intros W1 HW1.
+    apply Em_iff, MEbody_intro. intros W1 HW1.
     pose proof (Em_mono κ _ _ _ _ _ _ _ _ _ HW1 HE) as HE1.
     pose proof (kont_mono _ _ _ _ _ _ _ _ _ _ HW1 HK) as HK1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c, with the context Ψ2' and frames c1', d' *)
     assert (∀ Wx c Ψ1' Ψ2' c1' d' e', W1 ⊑ Wx → Ψ1' ##ₘ Ψ2' → senv_heads (mproj Ψ2') = senv_heads (mproj Ψ2) →
       kabove c1' Ψ2' → fle c1' d' → kont n f T U F W1 Ψ2' c1' d' →

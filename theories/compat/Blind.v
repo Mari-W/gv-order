@@ -121,8 +121,8 @@ Section blind.
     revert W Θ F e HE.
     cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → T0 = T → Erel κ n W Θ T' F e).
     { intros H W Θ F e HE. by eapply H. }
-    refine (Erel_ind κ n _ _). intros W Θ T0 F e H ->. apply Erel_iff. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    refine (Erel_ind κ n _ _). intros W Θ T0 F e H ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ c W Θ F e',
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (T0 = T → Erel κ n W Θ T' F e)) W Θ T F e' →

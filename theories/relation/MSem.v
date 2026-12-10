@@ -459,9 +459,9 @@ Section mcover.
     induction n as [n IHn] using oind. intros W Ψ T F F' d e HF HE.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) _).
-    intros W Ψ T F d e H F' HF. apply Em_iff. intros W1 HW1.
+    intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Ψ0 T0 d0 e', W1 ⊑ Wx →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) Wx Ψ0 T0 F d0 e' →

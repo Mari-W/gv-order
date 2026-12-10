@@ -24,7 +24,7 @@ From GV Require Export soup.SoupRun.
 Lemma Em_tacc cm n : ∀ W Ψ T F d e, Em live cm n W Ψ T F d e → Acc tRs (cerase e).
 Proof.
   apply (Em_ind live cm n (λ W Ψ T F d e, Acc tRs (cerase e))).
-  intros W Ψ T F d e H. destruct (H W (wext_refl W)) as (_ & _ & Hsteps).
+  intros W Ψ T F d e H. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H (wext_refl W)) as (_ & _ & Hsteps).
   pose proof (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) Hsteps) as Hobl. clear H Hsteps.
   constructor. intros y Hy.
   assert (∀ α x', tstep (cerase e) α x' → free_lbl α → Acc tRs (cerase x') ∧

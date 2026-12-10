@@ -41,12 +41,12 @@ Section bind_acts.
     { apply Erel_iff. revert Hb. apply Ebody_mono; [intros; reflexivity|by intros
         |by intros|by intros|by intros ? ? ? ? []|by intros ? ? ? ? []]. }
     assert (¬ is_val e) as Hnv by (by apply HPv).
-    apply Erel_iff. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (Erel_mono κ _ _ _ _ _ _ _ HW1 HE) as HE1.
     assert (∀ W' j Θv v, W1 ⊑ W' → olt j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) as HK1.
     { intros W' j Θv v HW' Hj Hd' HV. apply HK; [by eapply wext_trans|done..]. }
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ Wx c Θ1' e', W ⊑ Wx → Θ1' ##ₘ Θ2 → (c = 0 → P e') →
       at_cost_E n c (Erel κ)

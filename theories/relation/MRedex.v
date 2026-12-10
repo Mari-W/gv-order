@@ -19,7 +19,7 @@ Section mredex.
        MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
     E n W Ψ T F d e.
   Proof.
-    intros Hni Hr Hs. apply Em_iff. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Em_iff, MEbody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
     - apply MEsteps_iff. intros α e' Hst. by apply Hs.
@@ -522,7 +522,7 @@ Section mredex_some.
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
       intros Hc. rewrite mproj_empty in Hc.
       pose proof (Hold (oadd n (c_new κ)) F) as HO. apply Erel_iff in HO.
-      destruct (HO W1 HW1) as (_ & _ & _ & _ & Hnew & _).
+      destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HO HW1) as (_ & _ & _ & _ & Hnew & _).
       assert (tstep ENew (LNew c) (Pair (Chan c⁺) (Chan c⁻))) as Hstc
         by (by apply tstep_head, t_act_new).
       destruct (Hnew c _ Hstc Hc) as (S' & π & W' & HW' & Hac).
