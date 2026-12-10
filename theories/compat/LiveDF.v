@@ -109,7 +109,7 @@ Qed.
 Lemma live_sub_df_n (EM : excluded_middle) (FC : functional_choice) n :
   ∀ W T p, tfree T → boxfree T → (∀ m, Prel κ_L m W ∅ T p) → Prel κ_DF n W ∅ T p.
 Proof.
-  induction n as [n IHn] using oind. intros W T p HT Hb W HL. apply Prel_iff. intros Hn0 W1 HW1.
+  induction n as [n IHn] using oind. intros W T p HT Hb HL. apply Prel_iff. intros Hn0 W1 HW1.
   assert (∀ m, olt ozero m → Pbody κ_L m (Vrel κ_L) (Prel κ_L) (Vrel κ_L m) (Prel κ_L m) W ∅ T p) as HB
     by (intros m Hm; by apply Prel_iff).
   pose proof (λ m Hm, HB m Hm W1 HW1) as HC.
