@@ -445,21 +445,23 @@ Section mrel.
     VRm n T1 → kinj h Ψ → set_map ech (dom Ψ) ⊆ X →
     mren h Ψ ##ₘ Ψw → Vm κ cm n W Ψw T1 w →
     ∃ h' w0 Ψ0, Vm κ cm n W Ψ0 T1 w0 ∧ Ψ ##ₘ Ψ0 ∧ emap h' w0 = w ∧
-      (∀ o, ech o ∈ X → h' o = h o) ∧ kinj h' (Ψ ∪ Ψ0) ∧ mren h' Ψ0 = Ψw.
+      (∀ o, ech o ∈ X → h' o = h o) ∧ kinj h' (Ψ ∪ Ψ0) ∧ mren h' Ψ0 = Ψw ∧
+      (∀ o, o ∈ dom Ψ0 → ech o ∉ X).
   Proof.
     intros HV Hk HX Hd Hw.
-    pose proof (Vm_exact κ cm _ _ _ _ _ Hw) as Hex.
-    destruct (fresh_pull h (set_map ech (dom Ψw)) X) as (kc & h' & K1 & K2 & K3 & K4 & K5).
-    assert (kinj (cmap kc) Ψw) as Hkk by (eapply kinj_cmap'; [reflexivity|done]).
+    destruct (fresh_pull h (set_map ech (dom Ψw) ∪ fchans w) X) as (kc & h' & K1 & K2 & K3 & K4 & K5).
+    assert (kinj (cmap kc) Ψw) as Hkk by (eapply kinj_cmap'; [apply union_subseteq_l|done]).
     assert (∀ o, o ∈ dom Ψw → h' (cmap kc o) = o) as Hback.
-    { intros o Ho. apply K3. apply elem_of_map. by exists o. }
+    { intros o Ho. apply K3. apply elem_of_union_l, elem_of_map. by exists o. }
+    assert (∀ o, o ∈ fends w → h' (cmap kc o) = o) as Hbackw.
+    { intros o Ho. apply K3. apply elem_of_union_r. unfold fchans. apply elem_of_map. by exists o. }
     assert (∀ o, o ∈ dom Ψ → h' o = h o) as Hext.
     { intros o Ho. apply K4, HX, elem_of_map. by exists o. }
     assert (Ψ ##ₘ mren (cmap kc) Ψw) as Hd0.
     { apply map_disjoint_spec. intros o v1 v2 H1 H2.
       apply elem_of_dom_2 in H2. rewrite gren_dom in H2 by done.
       apply elem_of_map in H2 as (o1 & -> & Ho1).
-      apply (K1 (ech o1)); [apply elem_of_map; by exists o1|].
+      apply (K1 (ech o1)); [apply elem_of_union_l, elem_of_map; by exists o1|].
       rewrite <-ech_cmap. apply HX, elem_of_map. eexists; split; [reflexivity|by eapply elem_of_dom_2]. }
     assert (kinj h' (Ψ ∪ mren (cmap kc) Ψw)) as Hk'.
     { apply kinj_union.
@@ -479,12 +481,14 @@ Section mrel.
     - by apply HV.
     - done.
     - rewrite emap_emap. rewrite <-(emap_id w) at 2. apply emap_ext_on.
-      intros o Ho. apply Hback. by rewrite Hex.
+      intros o Ho. by apply Hbackw.
     - done.
     - done.
     - rewrite gren_gren; [|done|].
       + apply gren_id. intros o Ho. apply Hback, Ho.
       + eapply kinj_mono; [|exact Hk']. rewrite dom_union_L. set_solver.
+    - intros o Ho. rewrite gren_dom in Ho by done. apply elem_of_map in Ho as (o1 & -> & Ho1).
+      rewrite ech_cmap. apply K1. apply elem_of_union_l, elem_of_map. by exists o1.
   Qed.
 
   (** One level of V, given E where the arrow reads it. *)
@@ -497,10 +501,9 @@ Section mrel.
     intros IHl IHt IHe W Ψ v h Hk.
     destruct T as [|ub lb c T1 U a0|T1 U|T1 U|m kk C ub c U|s x a0 mt0|lb m C T1].
     - intros [-> ->]%Vm_unit_iff. apply Vm_unit_iff. by rewrite gren_empty.
-    - intros (e & -> & Hfe & Hlb & Hc & H)%Vm_lolli_iff. apply Vm_lolli_iff.
+    - intros (e & -> & Hlb & Hc & H)%Vm_lolli_iff. apply Vm_lolli_iff.
       exists (emap h e). split_and!.
       + done.
-      + by rewrite gren_dom, fends_emap, Hfe.
       + rewrite mproj_mren, kren_heads; [done|by apply kinj_mproj|done].
       + revert Hc. apply cnt_map. intros _. by apply ren_cabove.
       + intros W' j Ψ0' Ψw w F HW Hj Hd Hub Hp Hc' Hw.
@@ -513,7 +516,7 @@ Section mrel.
         assert (kinj h (gpull h Ψ Ψ0')) as Hkc by (apply (kinj_mono _ Ψ); [by rewrite Hdom|done]).
         destruct (mpull_value j W' T1 h (gpull h Ψ Ψ0') Ψw w (set_map ech (dom Ψ) ∪ fchans e) HV1 Hkc
           ltac:(rewrite Hdom; set_solver) ltac:(by rewrite Hren0) Hw)
-          as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren).
+          as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & _).
         assert (emap h' e = emap h e) as He.
         { apply emap_ext_on. intros o Ho. apply Hext. apply elem_of_union_r, elem_of_fchans. by exists o. }
         assert (cnt cm (λ _, ccall a0 (mctr Ψ) (mctr (gpull h Ψ Ψ0')))) as Hcc.
@@ -531,8 +534,8 @@ Section mrel.
       + apply IHt; [simpl; lia|apply ole_refl| |done]. eapply kinj_mono; [|exact Hk]. rewrite dom_union_L. set_solver.
     - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; apply Vm_sum_iff; [left|right]; exists (emap h v');
         (split; [done|]); (apply IHt; [simpl; lia|apply ole_refl|done|done]).
-    - intros (-> & e & -> & Hfe & H)%Vm_box_iff. apply Vm_box_iff. rewrite gren_empty.
-      split; [done|]. exists (emap h e). split_and!; [done|by rewrite fends_emap, Hfe, set_map_empty|].
+    - intros (-> & e & -> & H)%Vm_box_iff. apply Vm_box_iff. rewrite gren_empty.
+      split; [done|]. exists (emap h e). split_and!; [done|].
       intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub.
       assert (olt j n) as Hjn.
       { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj]. }
@@ -637,10 +640,9 @@ Section mrel.
       exists (mren h ΨM), (mren h Ψr). split_and!.
       + by apply gren_disjoint.
       + by apply gren_union.
-      + destruct A4 as (e1 & -> & Hfe & Hlb & Hc & HA). exists (emap h e1).
+      + destruct A4 as (e1 & -> & Hlb & Hc & HA). exists (emap h e1).
         split_and!.
         * done.
-        * by rewrite gren_dom, fends_emap, Hfe.
         * rewrite mproj_mren, kren_heads; [done|by apply kinj_mproj|done].
         * revert Hc. apply cnt_map. intros _. by apply ren_cabove.
         * intros W' j Ψ0' Ψ' w' F0 HW Hj Hd Hub Hp Hc'.
@@ -697,7 +699,7 @@ Section mrel.
       { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
       intros j Ψw Hj Hd HVw. pose proof (c_take_pos κ).
       destruct (mpull_value j W1 (payload_at m' U x0) h Ψ Ψw w X (proj1 (IHl j (c_take_lt κ n j Hj) _)) Hk
-        ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren).
+        ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & _).
       assert (is_val w0) as Hv0 by (rewrite <-Hww, is_val_emap in Hw; done).
       destruct (act_offer e (ARecv o) (LSess (SRecv o w0)) Ha (conj eq_refl Hv0)) as [e0 He0].
       assert (h' o = h o) as Hho by (apply Hext, HXd; done).

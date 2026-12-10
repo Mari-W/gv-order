@@ -129,8 +129,8 @@ Section frame.
       destruct (decide (ech o ∉ R)); rewrite ?option_guard_True, ?option_guard_False by done; done.
   Qed.
 
-  Lemma hopen_frame C1 C w Xa Xb Ξ2 : C1 ⊆ C → (∀ o, o ∈ dom Ξ2 → ech o ∉ C1) →
-    hopen C1 w Xa Xb → hopen C w (Xa ∪ Ξ2) (Xb ∪ Ξ2).
+  Lemma hopen_frame C1 C Mw Xa Xb Ξ2 : C1 ⊆ C → (∀ o, o ∈ dom Ξ2 → ech o ∉ C1) →
+    hopen C1 Mw Xa Xb → hopen C Mw (Xa ∪ Ξ2) (Xb ∪ Ξ2).
   Proof.
     intros HC H2 [H1 H1']. split.
     - intros o he E. apply lookup_union_Some_raw in E as [E|[E0 E]].
@@ -193,6 +193,23 @@ Section frame.
 
   (** The frame rule of the event's own update, over a larger set of
       restricted channels. *)
+  Lemma hsnd_frame C1 C Mw i o Ξ Ξ' Ξ2 : C1 ⊆ C → hsnd C1 Mw i o Ξ Ξ' → dom Ξ ## dom Ξ2 →
+    (∀ o' he, Ξ2 !! o' = Some he → he.1 ≠ i) → (∀ o', o' ∈ dom Ξ2 → ech o' ∉ C1) →
+    hsnd C Mw i o (Ξ ∪ Ξ2) (Ξ' ∪ Ξ2).
+  Proof.
+    intros HC Hnx Hdj H2 H2C.
+    assert (∀ o', o' ∈ dom Ξ → o' ∉ dom Ξ2) as D by (intros o' A B; by apply (Hdj o')).
+    assert (∀ i' o', holds Ξ i' o' → o' ∉ dom Ξ2) as Dh by (intros i' o' A; by apply D, (holds_dom Ξ i' o')).
+    destruct Hnx as (S0 & x & a & m & ξ & U & S & Ξa & Ξb & E1 & U1 & Hw & L1 & R1 & ->).
+    exists S0, x, a, m, ξ, U, S, (Ξa ∪ Ξ2), (Ξb ∪ Ξ2).
+    split_and!; [by apply lookup_union_Some_l|done| |by apply hlow_frame| |].
+    - intros e He. destruct (Hw e He) as [A|[A B]]; [left; by apply holds_frame|right].
+      split; [|set_solver]. rewrite dom_union_L. apply not_elem_of_union. split; [done|]. intros Z. by apply (H2C e Z).
+    - apply (hopen_frame C1); [done|done|done].
+    - rewrite filter_frame, insert_union_l; [done|]. intros o' Ho' Hw'.
+      destruct (Hw o' Hw') as [A|[_ A]]; [by apply (Dh i o' A)|by apply (H2C o' Ho')].
+  Qed.
+
   Lemma hstep_frame C1 C ev Ξ Ξ' Ξ2 : C1 ⊆ C → hstep C1 ev Ξ Ξ' → dom Ξ ## dom Ξ2 →
     (∀ o he, Ξ2 !! o = Some he → he.1 ∉ ev_parts ev) →
     (∀ o, o ∈ dom Ξ2 → ech o ∉ cpost C1 ev ∪ C1) →
@@ -205,9 +222,9 @@ Section frame.
     assert (∀ o, o ∈ dom Ξ2 → ech o ∉ C1) as H2C by (intros o Ho A; apply (Hch o Ho); set_solver).
     assert (∀ i, i ∈ ev_parts ev → ∀ o he, Ξ2 !! o = Some he → he.1 ≠ i) as Hpi.
     { intros i Hi o he E Eh. apply (Hp o he E). by rewrite Eh. }
-    assert (∀ i w, (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C1)) →
-      ∀ e, e ∈ fends w → holds (Ξ ∪ Ξ2) i e ∨ (e ∉ dom (Ξ ∪ Ξ2) ∧ ech e ∈ C)) as Hpay.
-    { intros i w Hw e He. destruct (Hw e He) as [A|[A B]]; [left; by apply holds_frame|right].
+    assert (∀ i (Mw : gset cend), (∀ e, e ∈ Mw → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C1)) →
+      ∀ e, e ∈ Mw → holds (Ξ ∪ Ξ2) i e ∨ (e ∉ dom (Ξ ∪ Ξ2) ∧ ech e ∈ C)) as Hpay.
+    { intros i Mw Hw e He. destruct (Hw e He) as [A|[A B]]; [left; by apply holds_frame|right].
       split; [|set_solver]. rewrite dom_union_L. apply not_elem_of_union. split; [done|]. intros Z. by apply (H2C e Z). }
     destruct ev as [i α π|i j σ|i σ]; simpl in Hnx, Hpi.
     - assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ i) as H2 by (apply Hpi; set_solver).
@@ -225,10 +242,10 @@ Section frame.
     - assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ i) as H2i by (apply Hpi; set_solver).
       assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ j) as H2j by (apply Hpi; set_solver).
       destruct σ as [o w|o|o b| | |]; try done.
-      + destruct Hnx as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
+      + destruct Hnx as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
           E1 & E2 & Hw & La & Lb & Mc & ->).
-        exists S0, x, a, m, S0', x', a', m', (Ξa ∪ Ξ2), (Ξb ∪ Ξ2), (Ξc ∪ Ξ2).
-        split_and!; [by apply lookup_union_Some_l|by apply lookup_union_Some_l|by apply (Hpay i w)| | | |].
+        exists Mw, S0, x, a, m, S0', x', a', m', (Ξa ∪ Ξ2), (Ξb ∪ Ξ2), (Ξc ∪ Ξ2).
+        split_and!; [by apply lookup_union_Some_l|by apply lookup_union_Some_l|by apply (Hpay i Mw)| | | |].
         * by apply hlow_frame.
         * by apply hlow_frame.
         * by apply hmove_frame.
@@ -242,12 +259,7 @@ Section frame.
         by rewrite !insert_union_l.
     - assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ i) as H2 by (apply Hpi; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; try done.
-      + destruct Hnx as (S0 & x & a & m & ξ & U & S & Ξa & Ξb & E1 & U1 & Hw & L1 & R1 & ->).
-        exists S0, x, a, m, ξ, U, S, (Ξa ∪ Ξ2), (Ξb ∪ Ξ2).
-        split_and!; [by apply lookup_union_Some_l|done|by apply (Hpay i w)|by apply hlow_frame| |].
-        * apply (hopen_frame C1); [done|done|done].
-        * rewrite filter_frame, insert_union_l; [done|]. intros o' Ho' Hw'.
-          destruct (Hw o' Hw') as [A|[_ A]]; [by apply (Dh i o' A)|by apply (H2C o' Ho')].
+      + destruct Hnx as (Mw & HM). exists Mw. by apply (hsnd_frame C1).
       + destruct Hnx as (Ξa & Ho & L1 & ->). exists (Ξa ∪ Ξ2). split_and!; [by apply holds_frame|by apply hlow_frame|].
         rewrite delete_frame; [done|by apply (Dh i)].
       + destruct Hnx as (S0 & x & a & m & S1 & S2 & Ξa & E1 & U1 & L1 & ->).
@@ -284,6 +296,9 @@ Section frame.
 
   Lemma cghost_mono C1 C ev : C1 ⊆ C → cghost C1 ev ⊆ cghost C ev.
   Proof. intros HC. unfold cghost, cpost. repeat case_match; set_solver. Qed.
+
+  Lemma hsnd_hnext C Mw i o w Ξ Ξ' : hsnd C Mw i o Ξ Ξ' → hnext C (EvOffer i (SSend o w)) Ξ Ξ'.
+  Proof. intros H. exists Ξ'. split; [by exists Mw|simpl; apply hghost_refl]. Qed.
 
   (** The frame rule of the update. *)
   Lemma hnext_frame C1 C ev Ξ Ξ' Ξ2 : C1 ⊆ C → hnext C1 ev Ξ Ξ' → dom Ξ ## dom Ξ2 →
@@ -354,11 +369,11 @@ Proof.
   - (* spawn *)
     destruct Hnx as (A & _ & ->). rewrite (mproj_hifc_hfst_eq _ _ _ (hfst_hown _ _ _)). apply senv_eqv_refl.
   - (* message *)
-    destruct Hnx as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw' & La & Lb & Mc & ->).
+    destruct Hnx as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw' & La & Lb & Mc & ->).
     assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
     rewrite !mproj_hifc_ins_restr by (rewrite ?ech_edual; done).
     rewrite (mproj_hifc_hfst_eq _ Ξc Ξ); [apply senv_eqv_refl|].
-    assert (∀ e, e ∈ fends v → e ∈ dom Ξb → holds Ξb i e) as Hwb.
+    assert (∀ e, e ∈ Mw → e ∈ dom Ξb → holds Ξb i e) as Hwb.
     { intros e0 He Hd. rewrite (hlow_dom _ _ _ _ Lb), (hlow_dom _ _ _ _ La) in Hd.
       destruct (Hw' e0 He) as [A|[A _]]; [|done]. apply (hlow_holds _ _ _ _ _ _ Lb), (hlow_holds _ _ _ _ _ _ La), A. }
     by rewrite (hfst_hmove' _ _ _ _ _ Hwb Mc), (hfst_hlow _ _ _ _ Lb), (hfst_hlow _ _ _ _ La).
@@ -435,9 +450,9 @@ Proof.
   - destruct Hnx as (π & m1 & m2 & ->). apply hshD_insert; [simpl; set_solver|].
     apply hshD_insert; [simpl; set_solver|apply hshD_refl].
   - destruct Hnx as (A & _ & ->). apply hshD_hown.
-  - destruct Hnx as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw' & La & Lb & Mc & ->).
+  - destruct Hnx as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw' & La & Lb & Mc & ->).
     assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
-    assert (∀ e, e ∈ fends v → e ∈ dom Ξb → holds Ξb i e) as Hwb.
+    assert (∀ e, e ∈ Mw → e ∈ dom Ξb → holds Ξb i e) as Hwb.
     { intros e0 He Hd. rewrite (hlow_dom _ _ _ _ Lb), (hlow_dom _ _ _ _ La) in Hd.
       destruct (Hw' e0 He) as [A|[A _]]; [|done]. apply (hlow_holds _ _ _ _ _ _ Lb), (hlow_holds _ _ _ _ _ _ La), A. }
     apply hshD_insert; [simpl; set_solver|]. apply hshD_insert; [simpl; rewrite ech_edual; set_solver|].
@@ -571,8 +586,8 @@ Proof.
            destruct (Hs2 Hc2') as (t & j & S2 & x & fm & S' & fm' & E2 & Hid & Hs & ->).
            exists t, j, S2, x, fm, S', fm'. split_and!; [by apply Hl|done|done|by rewrite hforget_insert].
   - destruct σ as [o w|o|o b| | |]; try done.
-    + destruct Hs as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw & La & Lb & Mc & ->).
-      exists S0, x, a, m, S0', x', a', m', (hforget K Ξa), (hforget K Ξb), (hforget K Ξc).
+    + destruct Hs as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & Hw & La & Lb & Mc & ->).
+      exists Mw, S0, x, a, m, S0', x', a', m', (hforget K Ξa), (hforget K Ξb), (hforget K Ξc).
       split_and!; [by apply Hl|apply Hl; [by rewrite ech_edual|done]| |by apply hlow_hforget|by apply hlow_hforget| |].
       * intros e He. destruct (Hw e He) as [A|[A B]].
         -- destruct (decide (e ∈ dom (hforget K Ξ))) as [D|D]; [left; by apply holds_hforget_r|right].
@@ -692,7 +707,7 @@ Proof.
   intros Hk Hst (Ξ0 & Hs & _) HK Hlk.
   inversion Hst; subst; simpl in Hs |- *;
     try (match goal with H : beta_lbl _ |- _ => destruct H as [-> | ->] end; done); try done.
-  - destruct Hs as (S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & _).
+  - destruct Hs as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & E1 & E2 & _).
     assert (ech o ∈ C) as Ho by (apply (hk_both T (C, M) Ξ o Hk); by eapply elem_of_dom_2).
     intros A. by apply (HK (ech o)).
   - destruct Hs as (Ξa & Ξb & [? E1] & [? E2] & _).

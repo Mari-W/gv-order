@@ -43,7 +43,7 @@ Proof.
     - unfold mo_spawn in Ho. destruct Ho as (ΨM & Ψr & _ & _ & Hth & Hpar).
       split; [by destruct (proj1 Hpar eq_refl)|].
       intros v -> . destruct (Hsp v eq_refl) as (v1 & [= <-] & ->).
-      destruct Hth as (eb & -> & _ & _ & _ & Hb).
+      destruct Hth as (eb & -> & _ & _ & Hb).
       destruct (Hb W n ΨM ∅ EUnit ∅ (wext_refl W) ltac:(cbn; apply ole_refl) (map_disjoint_empty_r _) eq_refl
                   eq_refl ltac:(destruct cm; [exact (ccall_refl _ _)|exact I])) as [_ Hb2].
       destruct (Hb2 eq_refl (conj eq_refl eq_refl)) as [_ Hacc].

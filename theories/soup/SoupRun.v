@@ -17,7 +17,7 @@ From stdpp Require Import relations.
 From GV Require Export relation.ExProp soup.SoupLink.
 
 (** The choice of a step that creates nothing, in the world W. *)
-Definition tc0 (W : world) : tchoice := TChoice (Some 0, Some 0) (Some 0, Some 0) (pvar 0) W.
+Definition tc0 (W : world) : tchoice := TChoice (Some 0, Some 0) (Some 0, Some 0) (pvar 0) W ∅.
 
 Lemma tc0_ok W : tnew (Some tt) (tc_m1 (tc0 W)) (tc_m2 (tc0 W)).
 Proof. unfold tnew, tfin, tpair. simpl. split_and!; try done; try lia; intros _; by eexists. Qed.
@@ -35,12 +35,15 @@ Proof.
     |C0 M0 i e σ e' Hi Hs' HC]; subst.
   3: { destruct (step_new _ lv Hlv _ _ _ _ _ _ _ _ Hs i e c e' Hi Hs' HC) as (tn & A' & Htn & HWn & H).
     exists tn. split; [done|]. split; [done|]. split; [by eapply wext_trans|]. by exists A', U. }
+  3: { destruct (step_spawn _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e v e' Hi Hs' Hj) as (Mv & H).
+    exists (tc_mv (tc0 Wa) Mv). split; [apply tc0_ok|]. split; [apply wext_refl|]. split; [done|].
+    eexists _, _. exact H. }
+  3: { destruct (step_msg _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o v Hij Hi Hj He Hf) as (Mv & A' & H).
+    exists (tc_mv (tc0 Wa) Mv). split; [apply tc0_ok|]. split; [apply wext_refl|]. split; [done|].
+    by exists A', U. }
   all: try (exists (tc0 Wa); split; [apply tc0_ok|]; split; [apply wext_refl|]; split; [done|]).
   - exists A, U. exact (step_beta _ lv Hlv _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
   - exists A, U. exact (step_force _ lv Hlv _ _ _ _ _ _ _ _ Hs i e e' Hi Hs').
-  - eexists _, _. exact (step_spawn _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e v e' Hi Hs' Hj).
-  - destruct (step_msg _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o v Hij Hi Hj He Hf) as (A' & H).
-    by exists A', U.
   - destruct (step_close _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o Hij Hi Hj He Hf) as (A' & H).
     by exists A', U.
   - destruct (step_choice _ lv Hlv _ _ _ _ _ _ _ _ Hs (tc0 Wa) i j e e' f f' o b Hij Hi Hj He Hf) as (A' & H).

@@ -1,7 +1,7 @@
 (** * The ends an event touches (stage S8)
 
-    In a soup, the ends a step acts on and the ends it hands on are held
-    by its actors ([s_ev_ends]). So the entry of an end held by a thread
+    In a soup, the ends a step acts on are held by its actors
+    ([s_ev_ends]). A step hands on only moved ends its actor holds. So the entry of an end held by a thread
     outside a step other than a link is kept ([own_next_keep]), and the
     entry of an end of an actor that the step does not act on only ticks
     or moves with one unit less ([own_next_tick]). *)
@@ -14,8 +14,7 @@ Definition owns (K : own) (o : cend) (t : nat) : Prop := ∃ h, K !! o = Some h 
 
 Definition ev_ends (K : own) (ev : event) : Prop :=
   match ev with
-  | EvSync i j (SSend o v) => owns K o i ∧ owns K (edual o) j ∧ (∀ m, m ∈ fends v → owns K m i ∧ m ≠ o)
-  | EvSync i j (SClose o) | EvSync i j (SSel o _) => owns K o i ∧ owns K (edual o) j
+  | EvSync i j (SSend o _) | EvSync i j (SClose o) | EvSync i j (SSel o _) => owns K o i ∧ owns K (edual o) j
   | EvSolo u α k =>
       let fr := match α with
                 | LNew c => (EPos c ∉ dom K) ∧ (ENeg c ∉ dom K)
@@ -23,7 +22,7 @@ Definition ev_ends (K : own) (ev : event) : Prop :=
                 end in
       match k with
       | PickLink o1 o2 => owns K o1 u ∧ owns K o2 u ∧ o1 ≠ o2
-      | PickChild _ => match α with LSpawn v => ∀ m, m ∈ fends v → owns K m u | _ => fr end
+      | PickChild _ => match α with LSpawn _ => True | _ => fr end
       | PickNone => fr
       end
   | _ => True
@@ -50,23 +49,10 @@ Proof.
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
   - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ Hs _ Hd).
-  - pose proof (Hobl i e _ e' Hi Hs') as H. cbn [MEobl] in H.
-    destruct H as (ΨM & Ψr & Hd & HΨ & Hth & _).
-    assert (HM : dom ΨM = fends v) by (destruct Hth as (e1 & -> & Hfe & _); exact Hfe).
-    intros m Hm. rewrite <-HM in Hm. apply elem_of_dom in Hm as [v' Hv'].
-    apply (owns_of_k A K i m v'). rewrite HΨ. by apply lookup_union_Some_l.
   - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
-    destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _ & Hd & HΨ & _ & HV & _).
-    assert (HM : dom ΨM = fends v).
-    { destruct (decide (c_give live = 0)) as [Hc|Hc].
-      - rewrite <-(Vm_exact _ _ _ _ _ _ _ (proj1 HV Hc)). by rewrite dom_mtick.
-      - rewrite <-(Vm_exact _ _ _ _ _ _ _ (proj2 HV Hc ozero Hn (or_intror eq_refl))). by rewrite dom_mtick. }
+    destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _).
     destruct H2 as (S0' & x' & fm' & m' & U0' & S' & Ho' & _).
-    split_and!; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')|].
-    intros m1 Hm. rewrite <-HM in Hm. apply elem_of_dom in Hm as [v' Hv'].
-    assert (delete o (kenv A K i) !! m1 = Some v') as Hv'' by (rewrite HΨ; by apply lookup_union_Some_l).
-    apply lookup_delete_Some in Hv'' as [Hne Hv''].
-    split; [exact (owns_of_k _ _ _ _ _ Hv'')|done].
+    split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
   - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
     destruct H1 as (S0 & x & fm & Ho & _). destruct H2 as (S0' & x' & fm' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
@@ -97,11 +83,12 @@ Proof.
   all: try (destruct Hen as [H1 H2]; unfold knew; pose proof (elem_of_dom_2 _ _ _ Ho) as Hd;
     rewrite !lookup_insert_ne; [done|intros <-; done|intros <-; done]).
   - rewrite lookup_kspawn, Ho. simpl. case_decide as Hm; [|done].
-    destruct (Hen o Hm) as (h' & Ho' & <-). rewrite Ho in Ho'. simplify_eq. set_solver.
-  - destruct Hen as (H1 & H2 & H3).
+    apply elem_of_kmine in Hm as [_ (h' & Ho' & <-)]. rewrite Ho in Ho'. simplify_eq. set_solver.
+  - destruct Hen as (H1 & H2).
     assert (o ≠ o') by ne_tac Ho Eh. assert (o ≠ edual o') by ne_tac Ho Eh.
-    assert (o ∉ fends M) as HoM.
-    { intros Hm. destruct (H3 o Hm) as [Hm' _]. by apply (owns_ne _ _ _ _ _ _ Ho Eh Hm'); [set_solver|]. }
+    assert (o ∉ kmine K i (tc_M tc) ∖ {[o']}) as HoM.
+    { intros Hm. apply elem_of_difference in Hm as [Hm _]. apply elem_of_kmine in Hm as [_ Hm'].
+      by apply (owns_ne _ _ _ _ _ _ Ho Eh Hm'); [set_solver|]. }
     rewrite lookup_ksync, !decide_False by done. rewrite Ho. simpl.
     rewrite !decide_False; [done|subst t; set_solver|done].
   - destruct Hen as (H1 & H2).

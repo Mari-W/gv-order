@@ -49,16 +49,16 @@ Section closure.
     intros HW. revert W W' HW Θ v. induction T as [T IH] using tsize_ind. intros W W' HW Θ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
     - by rewrite !Vrel_unit_iff.
-    - rewrite !Vrel_lolli_iff. intros (e & -> & Hfe & Hlb & H). exists e.
-      split_and!; [done|done|by eapply lbx_le_mono|]. intros W'' j Θ' w F HW'' Hj Hd Hub Hw.
+    - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
+      split_and!; [done|by eapply lbx_le_mono|]. intros W'' j Θ' w F HW'' Hj Hd Hub Hw.
       apply H; [by eapply wext_trans|done..].
     - rewrite !Vrel_prod_iff. intros (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
       exists v1, v2, Θ1, Θ2. split_and!; [done|done|done| |];
         [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - rewrite !Vrel_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
-      split; [done|]. intros W'' xs ss j F HW'' Hxs Hss Hsc HC Hj Hub. apply H; [by eapply wext_trans|done..].
+    - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
+      intros W'' xs ss j F HW'' Hxs Hss Hsc HC Hj Hub. apply H; [by eapply wext_trans|done..].
     - by rewrite !Vrel_sess_iff.
     - rewrite !Vrel_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
       exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
@@ -94,16 +94,16 @@ Section closure.
     intros Hmn. revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m' kk C ub c t U|s x a mt|lb m' C T1].
     - by rewrite !Vrel_unit_iff.
-    - rewrite !Vrel_lolli_iff. intros (e & -> & Hfe & Hlb & H). exists e.
-      split_and!; [done|done|done|]. intros W' j Θ' w F HW Hj Hd Hub Hw.
+    - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
+      split_and!; [done|done|]. intros W' j Θ' w F HW Hj Hd Hub Hw.
       apply H; [done|exact (ole_trans _ _ _ Hj Hmn)|done..].
     - rewrite !Vrel_prod_iff. intros (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
       exists v1, v2, Θ1, Θ2. split_and!; [done|done|done| |];
         [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - rewrite !Vrel_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
-      split; [done|]. intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub.
+    - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
+      intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub.
       apply H; [done..|exact (ole_trans _ _ _ Hj Hmn)|done].
     - by rewrite !Vrel_sess_iff.
     - rewrite !Vrel_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
@@ -147,7 +147,7 @@ Section closure.
       exists S, π, Wn. split; [done|]. eapply Hac; [done|exact HS].
     - intros v e' Hst. destruct (H4 v e' Hst) as (ΘM & Θr & A1 & A2 & A4 & A5).
       exists ΘM, Θr. split_and!; [done|done| |eapply Hac; [done|exact A5]].
-      destruct A4 as (eb & -> & Hfe & Hlb & A4). exists eb. split_and!; [done|done|done|].
+      destruct A4 as (eb & -> & Hlb & A4). exists eb. split_and!; [done|done|].
       intros W' j Θ' w F0 HW Hj Hd Hub.
       destruct (A4 W' j Θ' w F0 HW (ole_trans _ _ _ Hj Hmn) Hd Hub) as [B1 B2].
       split; [intros Hjm; apply B1; exact (olt_trans_le _ _ _ Hjm Hmn)|].
@@ -236,7 +236,7 @@ Section closure.
     Varr κ n (Vrel κ) (Erel κ) (λ _ _ Θ' w, Θ' = ∅ ∧ w = EUnit)
       (λ _ W' Θ' F e, Erel κ n W' Θ' TUnit F e) TUnit TUnit UTop LBot W Θ v.
   Proof.
-    rewrite Vrel_lolli_iff. intros (e & -> & Hfe & _ & H). exists e. split_and!; [done|done|done|].
+    rewrite Vrel_lolli_iff. intros (e & -> & _ & H). exists e. split_and!; [done|done|].
     intros W' j Θ' w F HW Hj Hd Hub. simpl in Hub. subst F. split.
     - intros Hjn Hw. apply H; [done|done|done|apply ub_ltu_empty|exact Hw].
     - intros Hb [-> ->]. apply (H W' n); [done|rewrite Hb; apply ole_refl|done|apply ub_ltu_empty

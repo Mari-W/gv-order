@@ -1072,22 +1072,23 @@ Section core.
     - (* Q-Send *)
       intros q i o w q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H5 _ _ _ Hs') as (S0 & x & m & U & S & ΘM & Θr & Ho & Hu & Hd & HΘ & HV & HA).
-      assert (HM : dom ΘM = fends w).
-      { destruct (decide (c_give κ = 0)) as [Hc0|Hc0];
-          [exact (Vrel_exact _ _ _ _ _ _ (proj1 HV Hc0))|exact (Vrel_exact _ _ _ _ _ _ (proj2 HV Hc0 ozero Hn0 (or_intror eq_refl)))]. }
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       destruct (snd_split Θ Σ ΘB C Hs o ΘM Θr Hd HΘ) as [Hd' HΣ].
+      assert (Hrin : C ∖ set_map ech (dom (rin C ΘM)) = C ∖ set_map ech (dom ΘM)).
+      { apply set_eq. intros c. rewrite !elem_of_difference, !elem_of_map. unfold rin. split.
+        - intros [Hc1 Hn]. split; [done|]. intros (o' & -> & Ho'). apply Hn. exists o'. split; [done|].
+          apply elem_of_dom in Ho' as [v Hv]. apply elem_of_dom. exists v. by apply map_lookup_filter_Some_2.
+        - intros [Hc1 Hn]. split; [done|]. intros (o' & -> & Ho'). apply Hn. exists o'. split; [done|].
+          rewrite elem_of_dom_filter in Ho'. destruct Ho' as (v & Hv & _). by eapply elem_of_dom_2. }
       exists S0, x, m, U, S, (rout C ΘM), (rout C Θr), (rin C ΘM), (rpart C ΘM Θr). split_and!.
       + exact (snd_Σo Θ Σ ΘB C Hs o S0 x Ho Hc).
       + done.
       + done.
       + done.
-      + intros o'. unfold rin. rewrite elem_of_dom_filter, <-HM. simpl. split.
-        * intros (v & Hv & Hc'). split; [by eapply elem_of_dom_2|done].
-        * intros [Hv Hc']. apply elem_of_dom in Hv as [v Hv]. eauto.
+      + intros o'. unfold rin. rewrite elem_of_dom_filter. intros (v & _ & Hv). exact Hv.
       + exact (snd_ifc_send Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ).
       + by rewrite (snd_ΘM C ΘM).
-      + simpl. unfold fchans. rewrite <-HM. eapply ac_EP; [done|exact (snd_sth Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ _)|exact HA].
+      + unfold sscope. simpl. rewrite Hrin. eapply ac_EP; [done|exact (snd_sth Θ Σ ΘB C Hs o S0 x Ho Hc ΘM Θr Hd HΘ _)|exact HA].
     - (* Q-Recv *)
       intros q i o w q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H6 _ _ _ Hs') as (S0 & x & m & U & S & Ho & Hu & HR).
@@ -1107,19 +1108,19 @@ Section core.
       destruct (H7 _ _ Hs') as (S0 & x & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|by apply sth_del|exact HA].
+      simpl. rewrite ?difference_empty_L. eapply ac_EP; [done|by apply sth_del|exact HA].
     - (* Q-Select *)
       intros q i o bb q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H8 _ _ _ Hs') as (S0 & x & S1 & S2 & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x, S1, S2. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
+      simpl. rewrite ?difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
     - (* Q-Branch *)
       intros q i o bb q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H9 _ _ _ Hs') as (S0 & x & S1 & S2 & Ho & Hu & HA).
       assert (ech o ∉ C) as Hc by (simpl in Hsub; intros Hc'; apply (Hsub (ech o)); [by apply elem_of_singleton|done]).
       exists S0, x, S1, S2. split_and!; [exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
+      simpl. rewrite ?difference_empty_L. eapply ac_EP; [done|apply sth_upd; [done|done|by eapply elem_of_dom_2]|exact HA].
     - (* Q-Link *)
       intros q i os q' Hq Hst. destruct (istep_single_sess _ _ _ _ _ _ Hq Hst) as (e' & Hs' & Hsub & ->).
       destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & Hos & Hne & L1 & L2 & Hd & HA).
@@ -1127,7 +1128,7 @@ Section core.
       assert (ech p1 ∉ C ∧ ech p2 ∉ C) as [Hc1 Hc2] by (clear -Hsub; set_solver).
       exists p1, p2, S1, S2, x. split_and!; [done|done|exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc1 L1)
         |exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc2 L2)|done|].
-      simpl. rewrite difference_empty_L. eapply ac_EP; [done|apply sth_del; [by apply sth_del|done]|exact HA].
+      simpl. rewrite ?difference_empty_L. eapply ac_EP; [done|apply sth_del; [by apply sth_del|done]|exact HA].
   Qed.
 End core.
 
@@ -1189,7 +1190,7 @@ Section node.
       TUnit TUnit UTop LBot W ΘM v →
     sth ΘM ΣM ΘBM CM → ∀ m, ole m n → Prel κ m W ΣM TUnit (CM, {[+ App v EUnit +]}).
   Proof.
-    intros (e1 & -> & _ & _ & Hv0) Hs m Hm.
+    intros (e1 & -> & _ & Hv0) Hs m Hm.
     pose proof (λ W' j Θ' w HW Hj Hd, Hv0 W' j Θ' w ∅ HW Hj Hd eq_refl) as Hv. simpl in Hv. clear Hv0.
     assert (tstep (App (Lam e1) EUnit) LBeta (subst1 EUnit e1)) as Hβ by (by apply tstep_head, t_act_app).
     assert (∀ W', W ⊑ W' → ¬ irred (App (Lam e1) EUnit) ∧ ready _ W'(ΘM ∣ ∅, App (Lam e1) EUnit)) as Hrd.

@@ -556,7 +556,7 @@ Proof.
   intros [= <-]. apply andb_true_iff in Hb as [Hb Hc2]. apply andb_true_iff in Hb as [Hb Hc1].
   apply andb_true_iff in Hb as [Hi Hj]. apply Nat.eqb_eq in Hi as ->. apply Nat.eqb_eq in Hj as ->.
   apply hnext_of. cbn [hstep].
-  exists (pty k), x, a, m, (pty k'), x', a', m',
+  exists (fends v), (pty k), x, a, m, (pty k'), x', a', m',
     (Ξl (hdl i (o :: []) L)), (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))),
     (Ξl (hdl j (edual o :: []) (hdl i (o :: []) L))).
   split_and!.

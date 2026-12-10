@@ -220,7 +220,14 @@ Qed.
 
     Q-Send. Θe holds the ends of restricted channels that leave with the
     message, and Σe the dual ends of those of them whose dual end stays.
-    Those dual ends join the interface, at the dual type and point. *)
+    Those dual ends join the interface, at the dual type and point. The
+    offer extrudes every restricted channel the message mentions
+    (P-Act-Session). The continuation reads the threads after the step
+    under the restricted channels before it minus those of Θe, the mirror
+    of the channels K that Q-Recv hides. *)
+Definition sscope {A} (q : gset chan * A) (Θe : senv) : gset chan * A :=
+  (q.1 ∖ set_map ech (dom Θe), q.2).
+
 Definition ifc_send (Σ Σe Θe : senv) : Prop :=
   (∀ o, o ∈ dom Θe → (o ∉ dom Σ) ∧ (edual o ∉ dom Σ)) ∧
   (∀ o, o ∈ dom Σe ↔ edual o ∈ dom Θe ∧ (o ∉ dom Θe)) ∧
@@ -281,11 +288,12 @@ Section bodies.
       j with j + κ(β) ≤ n, below n through [Vl] and [El], and, when β
       is free, at every j ≤ n through [VNa j] and [ENb j], which
       unfold the relation at j from the readers below n. The
-      environment holds exactly the ends the λ mentions (decision Q14). *)
+      environment is any split the caller chooses, and the relation reads no
+      end of the body. *)
   Definition Varr (n : Ix) (Vl : Ix → vrel) (El : Ix → erel)
       (VNa : Ix → world → senv → expr → Prop) (ENb : Ix → world → senv → gset point → expr → Prop)
       (T1 U : ty) (ub : ubound) (lb : lbound) (W : world) (Θ : senv) (v : expr) : Prop :=
-    ∃ e, v = Lam e ∧ dom Θ = fends e ∧ lbx_le W lb (senv_heads Θ) ∧
+    ∃ e, v = Lam e ∧ lbx_le W lb (senv_heads Θ) ∧
       ∀ W' j Θ' w F, W ⊑ W' → ole (oadd j (c_beta κ)) n → Θ ##ₘ Θ' → ub_ltu W' ub F →
         (olt j n → Vl j W' Θ' T1 w → El j W' (Θ ∪ Θ') U F (subst1 w e)) ∧
         (c_beta κ = 0 → VNa j W' Θ' w → ENb j W' (Θ ∪ Θ') F (subst1 w e)).
@@ -406,10 +414,10 @@ Section bodies.
       ∃ S0 x m U S Σv Σr Θe Σe, Σ !! o = Some (S0, x) ∧
         unfoldS S0 = SSeq (SSnd m U) S ∧
         Σv ##ₘ Σr ∧ delete o Σ = Σv ∪ Σr ∧
-        (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ p.1) ∧
+        (∀ o', o' ∈ dom Θe → ech o' ∈ p.1) ∧
         ifc_send Σ Σe Θe ∧
         at_cost_V n (c_give κ) Vl VN W (Σv ∪ Θe) (payload_at m U x) w ∧
-        at_cost_P n (c_give κ) Pl X W (<[o := (S, x⁺)]> (Σr ∪ Σe)) T p'.
+        at_cost_P n (c_give κ) Pl X W (<[o := (S, x⁺)]> (Σr ∪ Σe)) T (sscope (p.1, p'.2) Θe).
 
     Definition q_recv (o : cend) (w : expr) (p' : proc) : Prop :=
       ∃ S0 x m U S, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
@@ -505,7 +513,7 @@ Section maps.
       (f : ∀ j W Θ F e, B1 j W Θ F e → B2 j W Θ F e) T1 U ub lb W Θ v :
     Varr κ n Vl El VNa B1 T1 U ub lb W Θ v → Varr κ n Vl El VNa B2 T1 U ub lb W Θ v.
   Proof.
-    intros (e & Hv & Hfe & Hlb & H). exists e. split; [exact Hv|]. split; [exact Hfe|].
+    intros (e & Hv & Hlb & H). exists e. split; [exact Hv|].
     split; [exact Hlb|].
     intros W' j Θ' w F HW Hj Hd Hub. destruct (H W' j Θ' w F HW Hj Hd Hub) as [H1 H2].
     split; [exact H1|]. intros Hjn Hw. exact (f _ _ _ _ _ (H2 Hjn Hw)).
@@ -649,7 +657,7 @@ Section mono.
     (c_beta κ = 0 → ∀ j, ole j n → ∀ W Θ F e, B1 j W Θ F e → B2 j W Θ F e) →
     Varr κ n Vl1 El1 VNa1 B1 T1 U ub lb W Θ v → Varr κ n Vl2 El2 VNa2 B2 T1 U ub lb W Θ v.
   Proof.
-    intros HVl HEl HVa HB (e & -> & Hfe & Hlb & H). exists e. split_and!; [done|done|done|].
+    intros HVl HEl HVa HB (e & -> & Hlb & H). exists e. split_and!; [done|done|].
     intros W' j Θ' w F HW Hj Hd Hub. destruct (H W' j Θ' w F HW Hj Hd Hub) as [H1 H2].
     split.
     - intros Hjn Hw. apply HEl; [done|]. apply H1; [done|]. by apply HVl.
@@ -663,7 +671,7 @@ Section mono.
   Lemma Varr_top n Vl El VNa ENb T1 U ub lb W Θ v :
     Varr κ n Vl El VNa ENb T1 U ub lb W Θ v → Varr κ n Vl El VNa ENb T1 U UTop LBot W Θ v.
   Proof.
-    intros (e & -> & Hfe & _ & H). exists e. split_and!; [done|done|done|].
+    intros (e & -> & _ & H). exists e. split_and!; [done|done|].
     intros W' j Θ' w F HW Hj Hd Hub. simpl in Hub. subst F.
     apply H; [done|done|done|apply ub_ltu_empty].
   Qed.
@@ -889,7 +897,7 @@ Section mbodies.
       (ENb : Ix → world → menv → gset point → expr → Prop)
       (T1 U : ty) (ub : ubound) (lb : lbound) (c a : fuel)
       (W : world) (Ψ : menv) (v : expr) : Prop :=
-    ∃ e, v = Lam e ∧ dom Ψ = fends e ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
+    ∃ e, v = Lam e ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
       cnt cm (λ _, cabove a (mpen Ψ) (mctr Ψ)) ∧
       ∀ W' j Ψ0 Ψ' w F, W ⊑ W' → ole (oadd j (c_beta κ)) n → Ψ0 ##ₘ Ψ' → ub_ltu W' ub F →
         mproj Ψ0 = mproj Ψ → cnt cm (λ _, ccall a (mctr Ψ) (mctr Ψ0)) →
@@ -1027,7 +1035,7 @@ Section mbodies.
           (∃ v', v = Inj false v' ∧ MVbody n Vl El k' W Ψ T1 v') ∨
           (∃ v', v = Inj true v' ∧ MVbody n Vl El k' W Ψ U v')
       | TBox m kk C ub c U =>
-          Ψ = ∅ ∧ ∃ e, v = EBox e ∧ fends e = ∅ ∧
+          Ψ = ∅ ∧ ∃ e, v = EBox e ∧
             ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk →
               Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
               wholds W' C xs → ole (oadd j (c_force κ)) n →
@@ -1253,11 +1261,39 @@ Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
     is acquired again with that end idle, at a chosen holder, point,
     credit and tickets. P-Held at the result bounds the credit and the
     tickets ([hk_cap]). *)
-Definition hopen (C : gset chan) (w : expr) (Ξ Ξ' : held) : Prop :=
+(** The channels of a set of ends. *)
+Definition mchans (M : gset cend) : gset chan := set_map ech M.
+
+Lemma elem_of_mchans c M : c ∈ mchans M ↔ ∃ o, o ∈ M ∧ ech o = c.
+Proof. unfold mchans. rewrite elem_of_map. naive_solver. Qed.
+
+Lemma ech_mchans k M : ech k ∈ mchans M ↔ k ∈ M ∨ edual k ∈ M.
+Proof.
+  rewrite elem_of_mchans. split.
+  - intros (o' & Ho' & E). apply ech_eq in E as [<-| ->]; [by left|]. right. by rewrite edual_edual.
+  - intros [H|H]; [by exists k|]. exists (edual k). by rewrite ech_edual.
+Qed.
+
+Lemma mchans_out k M : ech k ∈ mchans M → k ∉ M → edual k ∈ M.
+Proof. rewrite ech_mchans. tauto. Qed.
+
+Lemma mchans_fends w : mchans (fends w) = fchans w.
+Proof. done. Qed.
+
+Definition hopen (C : gset chan) (M : gset cend) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → ∃ S, Ξ' !! o = Some (he.1, ((S, he.2.1.2), he.2.2)) ∧
-     ((ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w) ∨ S = he.2.1.1)) ∧
+     ((ech o ∈ C ∧ edual o ∈ M ∧ o ∉ M) ∨ S = he.2.1.1)) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ C ∧ ech o ∈ fchans w ∧ o ∉ fends w ∧ idle he'.2.1.1).
+     ech o ∈ C ∧ edual o ∈ M ∧ o ∉ M ∧ idle he'.2.1.1).
+
+(** An offered send on o by i that moves the ends M: the ends of M held
+    by i leave with the value, the others of M are released restricted
+    ends, and the restricted channels of M whose other end stays open. *)
+Definition hsnd (C : gset chan) (M : gset cend) (i : nat) (o : cend) (Ξ Ξ' : held) : Prop :=
+  ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
+    (∀ e, e ∈ M → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ M) Ξ Ξ1 ∧
+    hopen C M Ξ1 Ξ2 ∧
+    Ξ' = <[o := (i, ((S, x⁺), (m.1, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ M) Ξ2).
 
 (** The ghost acquires released channels of K again: Ξ' adds both ends
     of channels of K with neither end in Ξ, at chosen entries. P-Held at
@@ -1299,11 +1335,11 @@ Definition hstep (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   | EvSolo i (LSpawn _) (PickChild j) => ∃ M, (∀ e, e ∈ M → holds Ξ i e) ∧ Ξ' = hown M j Ξ
   | EvSolo i (LSess (SLink _)) (PickLink o1 o2) => hlink C i o1 o2 Ξ Ξ'
   | EvSolo _ _ _ => Ξ' = Ξ
-  | EvSync i j (SSend o w) =>
-      ∃ S0 x a m S0' x' a' m' Ξa Ξb Ξc,
+  | EvSync i j (SSend o _) =>
+      ∃ M S0 x a m S0' x' a' m' Ξa Ξb Ξc,
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
-        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
-        hlow i ({[o]} ∪ fends w) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j (fends w) Ξb Ξc ∧
+        (∀ e, e ∈ M → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
+        hlow i ({[o]} ∪ M) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j M Ξb Ξc ∧
         Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]> Ξc)
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
@@ -1314,11 +1350,7 @@ Definition hstep (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
         Ξ' = <[o := (i, ((sres, sel_pt x b), (m.1, m)))]> (<[edual o := (j, ((sres, bra_pt x' b), (m'.1, m')))]> Ξb)
   | EvSync _ _ _ => False
-  | EvOffer i (SSend o w) =>
-      ∃ S0 x a m ξ U S Ξ1 Ξ2, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ unfoldS S0 = SSeq (SSnd ξ U) S ∧
-        (∀ e, e ∈ fends w → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧ hlow i ({[o]} ∪ fends w) Ξ Ξ1 ∧
-        hopen C w Ξ1 Ξ2 ∧
-        Ξ' = <[o := (i, ((S, x⁺), (m.1, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ fends w) Ξ2)
+  | EvOffer i (SSend o _) => ∃ M, hsnd C M i o Ξ Ξ'
   | EvOffer _ (SRecv _ _) => False
   | EvOffer i (SClose o) => ∃ Ξ1, holds Ξ i o ∧ hlow i {[o]} Ξ Ξ1 ∧ Ξ' = delete o Ξ1
   | EvOffer i (SSel o b) =>
@@ -1382,9 +1414,8 @@ Definition hrecv (K : gset chan) (i : nat) (o : cend) (Ψin : menv) (Ξ Ξ' : he
     non-idle one at a lower credit, an idle one within its tickets. An
     interface end keeps its protocol, a restricted one takes a chosen
     protocol. A released end of the value is not held and is not read. *)
-Definition hsend_out (C : gset chan) (i : nat) (w : expr) (Ξ : held) (Ψout : menv) : Prop :=
-  dom Ψout = fends w ∧
-  ∀ e en, Ξ !! e = Some (i, en) → e ∈ fends w →
+Definition hsend_out (C : gset chan) (i : nat) (Ξ : held) (Ψout : menv) : Prop :=
+  ∀ e en, Ξ !! e = Some (i, en) → e ∈ dom Ψout →
     ∃ S a', Ψout !! e = Some ((S, en.1.2), (a', en.2.2)) ∧
       (ech e ∉ C → S = en.1.1) ∧
       (idle en.1.1 ∧ fle a' en.2.2.1 ∨ flt a' en.2.1).
@@ -1440,11 +1471,11 @@ Section mpbodies.
       ∃ S0 x fm m U S Ψv Ψr Θe Σe Ψout Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧
         unfoldS S0 = SSeq (SSnd m U) S ∧
         Ψv ##ₘ Ψr ∧ delete o (hifc q.1 Ξ) = Ψv ∪ Ψr ∧
-        (∀ o', o' ∈ dom Θe ↔ o' ∈ fends w ∧ ech o' ∈ q.1) ∧
+        (∀ o', o' ∈ dom Θe → ech o' ∈ q.1) ∧
         ifc_send (mproj (hifc q.1 Ξ)) Σe Θe ∧
         mproj Ψout = (mproj Ψv) ∪ Θe ∧
-        mproj (hifc q'.1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
-        cnt cm (λ _, hsend_out q.1 i w Ξ Ψout ∧ hnext q.1 (EvOffer i (SSend o w)) Ξ Ξ' ∧
+        mproj (hifc (sscope (q.1, q'.2) Θe).1 Ξ') = <[o := (S, x⁺)]> (mproj Ψr ∪ Σe) ∧
+        cnt cm (λ _, hsend_out q.1 i Ξ Ψout ∧ hsnd q.1 (dom Ψout) i o Ξ Ξ' ∧
           (∀ e S y S' y', Θe !! e = Some (S, y) → (Σe ∪ Θe) !! edual e = Some (S', y') → ssub (dual S) S') ∧
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tpair en.2.2 en'.2.2) ∧
@@ -1452,7 +1483,7 @@ Section mpbodies.
           ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
             mpairi en en') ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
-        mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
+        mat_cost_P n (c_give κ) Pl X W Ξ' T (sscope (q.1, q'.2) Θe).
 
     Definition mq_recv (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
       ∃ S0 x fm m U S, hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
@@ -1805,7 +1836,7 @@ Section mmaps.
       (f : ∀ j W Ψ F e, B1 j W Ψ F e → B2 j W Ψ F e) T1 U ub lb c a W Ψ v :
     MVarr κ cm n Vl El VNa B1 T1 U ub lb c a W Ψ v → MVarr κ cm n Vl El VNa B2 T1 U ub lb c a W Ψ v.
   Proof.
-    intros (e & Hv & Hfe & Hlb & Hc & H). exists e. split; [exact Hv|]. split; [exact Hfe|].
+    intros (e & Hv & Hlb & Hc & H). exists e. split; [exact Hv|].
     split; [exact Hlb|]. split; [exact Hc|].
     intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc'. destruct (H W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc') as [H1 H2].
     split; [exact H1|]. intros Hjn Hw. exact (f _ _ _ _ _ (H2 Hjn Hw)).
@@ -1911,7 +1942,7 @@ Section mmono.
     (c_beta κ = 0 → ∀ j, ole j n → ∀ W Ψ F e, B1 j W Ψ F e → B2 j W Ψ F e) →
     MVarr κ cm n Vl1 El1 VNa1 B1 T1 U ub lb c a W Ψ v → MVarr κ cm n Vl2 El2 VNa2 B2 T1 U ub lb c a W Ψ v.
   Proof.
-    intros HVl HEl HVa HB (e & -> & Hfe & Hlb & Hc & H). exists e. split_and!; [done..|].
+    intros HVl HEl HVa HB (e & -> & Hlb & Hc & H). exists e. split_and!; [done..|].
     intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc'. destruct (H W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc') as [H1 H2].
     split.
     - intros Hjn Hw. apply HEl; [done|]. apply H1; [done|]. by apply HVl.
@@ -2032,7 +2063,7 @@ Section mmono.
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - pose proof (c_force_pos κ) as Hc. apply and_iff_compat_l.
-      split; intros (e & -> & Hfe & H); exists e; split_and!; try done;
+      split; intros (e & -> & H); exists e; split_and!; try done;
         intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub;
         (apply HEl; [exact (oadd_lt j (c_force κ) n ltac:(lia) Hj)|]); by apply H.
     - done.
@@ -2305,7 +2336,7 @@ Section mequations.
   (** The arrow reads its body at every level j with j + κ(β) ≤ n. *)
   Definition MVarr_rel (n : Ix) (T1 U : ty) (ub : ubound) (lb : lbound) (c a : fuel)
       (W : world) (Ψ : menv) (v : expr) : Prop :=
-    ∃ e, v = Lam e ∧ dom Ψ = fends e ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
+    ∃ e, v = Lam e ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
       cnt cm (λ _, cabove a (mpen Ψ) (mctr Ψ)) ∧
       ∀ W' j Ψ0 Ψ' w F, W ⊑ W' → ole (oadd j (c_beta κ)) n → Ψ0 ##ₘ Ψ' → ub_ltu W' ub F →
         mproj Ψ0 = mproj Ψ → cnt cm (λ _, ccall a (mctr Ψ) (mctr Ψ0)) →
@@ -2315,8 +2346,8 @@ Section mequations.
     MVarr κ cm n (Vm κ cm) (Em κ cm) (λ j W Ψ w, Vm κ cm j W Ψ T1 w)
       (λ j W Ψ F e, Em κ cm j W Ψ U F c e) T1 U ub lb c a W Ψ v ↔ MVarr_rel n T1 U ub lb c a W Ψ v.
   Proof.
-    split; intros (e & -> & Hfe & Hlb & Hc & H); exists e;
-      (split; [done|]); (split; [done|]); (split; [done|]); (split; [done|]).
+    split; intros (e & -> & Hlb & Hc & H); exists e;
+      (split; [done|]); (split; [done|]); (split; [done|]).
     - intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw. destruct (H W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc') as [H1 H2].
       destruct (decide (c_beta κ = 0)) as [Hb|Hb]; [by apply H2|].
       apply H1; [exact (oadd_lt _ _ _ Hb Hj)|done].
@@ -2350,7 +2381,7 @@ Section mequations.
 
   Lemma Vm_box_iff n W Ψ m kk C ub c U v :
     Vm κ cm n W Ψ (TBox m kk C ub c U) v ↔
-    Ψ = ∅ ∧ ∃ e, v = EBox e ∧ fends e = ∅ ∧
+    Ψ = ∅ ∧ ∃ e, v = EBox e ∧
       ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk →
         Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
         wholds W' C xs → ole (oadd j (c_force κ)) n →
@@ -2523,7 +2554,7 @@ Section none.
       T1 U ub lb W (mproj Ψ) v.
   Proof.
     intros HVl HEl HVa HB. unfold pV, pE. split.
-    - intros (e & -> & Hfe & Hlb & _ & H). exists e. split_and!; [done|by rewrite dom_mproj|done|].
+    - intros (e & -> & Hlb & _ & H). exists e. split_and!; [done|done|].
       intros W' j Θ' w F HW Hj Hd Hub.
       destruct (H W' j Ψ (mlift Θ') w F HW Hj ltac:(by apply mdisj_lift) Hub eq_refl I) as [H1 H2].
       assert (mproj (Ψ ∪ mlift Θ') = mproj (mlift (mproj Ψ ∪ Θ'))) as Hp
@@ -2532,7 +2563,7 @@ Section none.
       + intros Hjn Hw. eapply (einv_l _ _ HEl j Hjn _ (Ψ ∪ mlift Θ') _ _ _ c None); [done|]. by apply H1.
       + intros Hb Hw. assert (ole j n) as Hjn by (rewrite Hb, oadd_0 in Hj; done).
         apply (proj1 (HB j Hjn _ (Ψ ∪ mlift Θ') _ _ _ Hp)). by apply H2.
-    - intros (e & -> & Hfe & Hlb & H). exists e. split_and!; [done|by rewrite <-Hfe, dom_mproj|done|done|].
+    - intros (e & -> & Hlb & H). exists e. split_and!; [done|done|done|].
       intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp _.
       assert (mproj Ψ ##ₘ mproj Ψ') as Hd' by (rewrite <-Hp; by apply mdisj).
       destruct (H W' j (mproj Ψ') w F HW Hj Hd' Hub) as [H1 H2].
@@ -2824,7 +2855,7 @@ Section equations.
   (** The arrow reads its body at every level j with j + κ(β) ≤ n. *)
   Definition Varr_rel (n : Ix) (T1 U : ty) (ub : ubound) (lb : lbound) (W : world) (Θ : senv)
       (v : expr) : Prop :=
-    ∃ e, v = Lam e ∧ dom Θ = fends e ∧ lbx_le W lb (senv_heads Θ) ∧
+    ∃ e, v = Lam e ∧ lbx_le W lb (senv_heads Θ) ∧
       ∀ W' j Θ' w F, W ⊑ W' → ole (oadd j (c_beta κ)) n → Θ ##ₘ Θ' → ub_ltu W' ub F →
         Vrel κ j W' Θ' T1 w → Erel κ j W' (Θ ∪ Θ') U F (subst1 w e).
 
@@ -2832,7 +2863,7 @@ Section equations.
     Varr κ n (Vrel κ) (Erel κ) (λ j W Θ w, Vrel κ j W Θ T1 w) (λ j W Θ F e, Erel κ j W Θ U F e)
       T1 U ub lb W Θ v ↔ Varr_rel n T1 U ub lb W Θ v.
   Proof.
-    split; intros (e & -> & Hfe & Hlb & H); exists e; (split; [done|]); (split; [done|]); (split; [done|]).
+    split; intros (e & -> & Hlb & H); exists e; (split; [done|]); (split; [done|]).
     - intros W' j Θ' w F HW Hj Hd Hub Hw. destruct (H W' j Θ' w F HW Hj Hd Hub) as [H1 H2].
       destruct (decide (c_beta κ = 0)) as [Hb|Hb]; [by apply H2|].
       apply H1; [exact (oadd_lt _ _ _ Hb Hj)|done].
@@ -2843,15 +2874,15 @@ Section equations.
     Vrel κ n W Θ (TLolli ub lb c T1 U a) v ↔ Varr_rel n T1 U ub lb W Θ v.
   Proof.
     unfold Vrel. rewrite Vm_lolli_iff. split.
-    - intros (e & -> & Hfe & Hlb & _ & H). exists e.
-      rewrite dom_mlift, mproj_mlift in *. split_and!; [done|done|done|].
+    - intros (e & -> & Hlb & _ & H). exists e.
+      rewrite ?mproj_mlift in *. split_and!; [done|done|].
       intros W' j Θ' w F HW Hj Hd Hub Hw.
       pose proof (H W' j (mlift Θ) (mlift Θ') w F HW Hj ltac:(by apply mdisj; rewrite !mproj_mlift)
                     Hub (mproj_mlift Θ) I Hw) as HE.
       unfold Erel. refine (proj1 (Em_none κ j W' (mlift Θ ∪ mlift Θ') (mlift (Θ ∪ Θ')) U F c None
         (subst1 w e) _) HE). by rewrite mproj_union, !mproj_mlift.
-    - intros (e & -> & Hfe & Hlb & H). exists e.
-      split_and!; [done|by rewrite dom_mlift|by rewrite mproj_mlift|done|].
+    - intros (e & -> & Hlb & H). exists e.
+      split_and!; [done|by rewrite mproj_mlift|done|].
       intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp _ Hw.
       rewrite mproj_mlift in Hp.
       assert (Θ ##ₘ mproj Ψ') as Hd' by (rewrite <-Hp; by apply mdisj).
@@ -2861,14 +2892,14 @@ Section equations.
 
   Lemma Vrel_box_iff n W Θ m kk C ub c U v :
     Vrel κ n W Θ (TBox m kk C ub c U) v ↔
-    Θ = ∅ ∧ ∃ e, v = EBox e ∧ fends e = ∅ ∧
+    Θ = ∅ ∧ ∃ e, v = EBox e ∧
       ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
         wholds W' C xs → ole (oadd j (c_force κ)) n →
         ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
         Erel κ j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F (subst1 (EBox e) e).
   Proof.
     unfold Vrel. rewrite Vm_box_iff, mlift_empty_iff. unfold Erel. rewrite mlift_empty.
-    split; intros [-> (e & -> & Hfe & H)]; (split; [done|]); exists e; (split; [done|]); (split; [done|]).
+    split; intros [-> (e & -> & H)]; (split; [done|]); exists e; (split; [done|]).
     - intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub.
       refine (proj1 (Em_none κ j _ ∅ ∅ _ _ c None _ eq_refl) _). by apply H.
     - intros W' xs ss j F HW Hxs Hss Hsc _ HC Hj Hub.
@@ -3055,6 +3086,42 @@ Proof. destruct ev; simpl; try discriminate. intros [= ->]. eauto. Qed.
 Lemma istep_offer_chans q i σ q' : istep q (EvOffer i σ) q' → q'.1 = q.1 ∖ sentc σ.
 Proof. inversion 1; subst. done. Qed.
 
+(** The scope after an offered send, from the choice of Θe in Q-Send,
+    when Θe holds exactly the restricted ends of a set Mw. *)
+Lemma sscope_set {A} (C : gset chan) (M : A) (Θe : senv) (Mw : gset cend) :
+  (∀ o', o' ∈ dom Θe ↔ o' ∈ Mw ∧ ech o' ∈ C) →
+  sscope (C, M) Θe = (C ∖ mchans Mw, M).
+Proof.
+  intros H. unfold sscope. simpl. f_equal. apply set_eq. intros c.
+  rewrite !elem_of_difference. unfold mchans. rewrite !elem_of_map. split.
+  - intros [Hc Hn]. split; [done|]. intros (o' & -> & Ho'). apply Hn. exists o'. split; [done|].
+    by apply H.
+  - intros [Hc Hn]. split; [done|]. intros (o' & -> & Ho'). apply Hn. exists o'. split; [done|].
+    by apply H.
+Qed.
+
+Lemma send_scope_set (Θe : senv) (Mw : gset cend) (C : gset chan) :
+  (∀ o', o' ∈ dom Θe ↔ o' ∈ Mw ∧ ech o' ∈ C) →
+  C ∖ set_map ech (dom Θe) = C ∖ mchans Mw.
+Proof. intros H. exact (f_equal fst (sscope_set C () Θe Mw H)). Qed.
+
+(** The restricted ends of a payload environment are those of Θe. *)
+Lemma send_exact (C : gset chan) (Σv Θe Σout : senv) :
+  Σout = Σv ∪ Θe → (∀ o', o' ∈ dom Θe → ech o' ∈ C) → (∀ o', o' ∈ dom Σv → ech o' ∉ C) →
+  ∀ o', o' ∈ dom Θe ↔ o' ∈ dom Σout ∧ ech o' ∈ C.
+Proof. intros -> H1 H2 o'. rewrite dom_union_L, elem_of_union. naive_solver. Qed.
+
+(** The same, read off the clauses of Q-Send at mode [Some μ]. *)
+Lemma send_exact_hifc (C : gset chan) (Ξ : held) o (Ψv Ψr Ψout : menv) (Θe : senv) :
+  delete o (hifc C Ξ) = Ψv ∪ Ψr → mproj Ψout = mproj Ψv ∪ Θe → (∀ o', o' ∈ dom Θe → ech o' ∈ C) →
+  ∀ o', o' ∈ dom Θe ↔ o' ∈ dom Ψout ∧ ech o' ∈ C.
+Proof.
+  intros Hd HΨ HΘ o'. rewrite <-dom_mproj. revert o'. apply (send_exact C (mproj Ψv)); [done|done|].
+  intros o' Ho'. rewrite dom_mproj in Ho'.
+  assert (o' ∈ dom (delete o (hifc C Ξ))) as H by (rewrite Hd, dom_union_L; set_solver).
+  rewrite dom_delete_L, elem_of_difference, dom_hifc in H. tauto.
+Qed.
+
 (** The channels that a receive restricts and those of the interface
     after it are apart. *)
 Lemma recv_env_chans Σ Θ2 C : ifc_matches Σ Θ2 → C ## chans_of Σ → C ## set_map ech (dom Θ2) →
@@ -3154,7 +3221,9 @@ Section bridge.
       + done.
       + done.
       + rewrite <-A7. exact (proj1 (mcost_V _ _ _ _ _ _) A10).
-      + by eapply Hac.
+      + assert (erase (sscope (q.1, q'.2) Θe) = erase (sscope (q.1, q0'.2) Θe)) as Hqs.
+        { revert Hq'. unfold erase, sscope. simpl. intros [= E1 E2]. by rewrite E2. }
+        change (sscope ((erase q).1, (erase q0').2) Θe) with (erase (sscope (q.1, q0'.2) Θe)). by eapply Hac.
     - intros q0 i o w q0' Hq0 Hs0.
       destruct (istep_relift q0 _ q0' q Hq0 Hs0) as (ev & q' & Hs & Hq' & Hl & _).
       destruct (ev_plabel_offer ev _ Hl) as [i' ->].
@@ -3232,8 +3301,8 @@ Section bridge.
       destruct (msplit (delete o (hifc q.1 Ξ)) Σv Σr A3 ltac:(by rewrite mproj_delete))
         as (Ψv & Ψr & HΨ & Hd & <- & <-).
       set (Σ' := <[o := (S, x⁺)]> (mproj Ψr ∪ Σe)).
-      assert (q'.1 ## chans_of Σ') as Hcons.
-      { rewrite (istep_offer_chans _ _ _ _ Hs). simpl.
+      assert ((sscope (q.1, q'.2) Θe).1 ## chans_of Σ') as Hcons.
+      { unfold sscope. simpl.
         intros c Hc Hc'. apply elem_of_difference in Hc as [Hc Hc2].
         unfold chans_of, Σ' in Hc'. apply elem_of_map in Hc' as (o' & -> & Ho').
         rewrite dom_insert_L, elem_of_union, elem_of_singleton, dom_union_L, elem_of_union in Ho'.
@@ -3243,8 +3312,8 @@ Section bridge.
             by (rewrite HΨ, dom_union_L; set_solver).
           apply elem_of_dom in Ho2 as [en Hen]. apply lookup_delete_Some in Hen as [_ Hen].
           apply lookup_hifc_Some in Hen as [Hen _]. done.
-        - destruct A6 as (_ & A6 & _). apply A6 in Ho' as [Ho' _]. apply A5 in Ho' as [Ho' _].
-          apply Hc2. unfold fchans. rewrite <-(ech_edual o'). by apply elem_of_map_2. }
+        - destruct A6 as (_ & A6 & _). apply A6 in Ho' as [Ho' _].
+          apply Hc2. rewrite <-(ech_edual o'). by apply elem_of_map_2. }
       exists S0, x, fm, m, U, S, Ψv, Ψr, Θe, Σe, (mlift (mproj Ψv ∪ Θe)), (hlift Σ').
       split_and!; [done..|by rewrite mproj_mlift|by rewrite hlift_ok|exact I| |].
       + apply (proj2 (mcost_V _ _ _ _ _ _)). by rewrite mproj_mlift.

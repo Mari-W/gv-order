@@ -97,8 +97,8 @@ Print Assumptions adequacy.
 Print Assumptions adequacy_ifc_gen.
 Print Assumptions live_adequacy.
 (** examples/Forwarder.v *)
-Print Assumptions dead_thunk_rejected.
 Print Assumptions fw_ptyped.
+Print Assumptions dead_branch_value.
 (** relation/MFund.v: the fundamental theorem of the one relation at mode Some N *)
 Print Assumptions typed_msem.
 Print Assumptions lf_thread.

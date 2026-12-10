@@ -156,8 +156,8 @@ Section counters.
     revert W Ψ Ψ' v. induction T as [T IH] using tsize_ind. intros W Ψ Ψ' v Hc.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
     - rewrite !Vm_unit_iff. intros [-> ->]. by rewrite (mcle_empty _ Hc).
-    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hca & H). exists e.
-      split_and!; [done|by rewrite <-(mcle_dom _ _ Hc)|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hca & H). exists e.
+      split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
       intros W' j Ψ0 Ψ1 w F HW Hj Hd Hub Hp Hcc Hw.
       apply H; [done|done|done|done|by rewrite (proj1 Hc)|by eapply ccall_mcle|done].
     - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
@@ -364,35 +364,6 @@ Section ground.
       + destruct (Vm_heads κ _ _ _ _ _ _ HV Hb1 o S x Hx) as (h & ? & ?). exists h. set_solver.
       + destruct (IH _ _ HG Hb2 o S x Hx) as (h & ? & ?). exists h. set_solver.
     - intros HG Hb. by apply (IH _ _ HG Hb).
-  Qed.
-
-  Lemma GrelM_ends n W Ψ Δ γ : G n W Ψ Δ γ →
-    (∀ x σ, Δ !! x = Some (Some σ) → fends (γ x) ⊆ dom Ψ) ∧
-    (∀ o, o ∈ dom Ψ → ∃ x T, Δ !! x = Some (Some T) ∧ ¬ unlimited T ∧ o ∈ fends (γ x)).
-  Proof.
-    revert Ψ γ. induction Δ as [|[T|] Δ IH]; intros Ψ γ; simpl.
-    - intros ->. split; [intros x σ; by rewrite lookup_nil|intros o; rewrite dom_empty_L; set_solver].
-    - intros (Ψ1 & Ψ2 & Hd & -> & HV & HG).
-      destruct (IH _ _ HG) as [A B]. pose proof (Vm_exact κ _ _ _ _ _ _ HV) as Hx. split.
-      + intros [|x] σ Hx'; simpl in Hx'; rewrite dom_union_L; [rewrite <-Hx; set_solver|].
-        specialize (A x σ Hx'). set_solver.
-      + intros o. rewrite dom_union_L. intros [Ho|Ho]%elem_of_union.
-        { exists 0, T. split_and!; [done| |by rewrite <-Hx].
-          intros Hu. rewrite (Vm_unl_empty κ _ _ _ _ _ _ Hu HV) in Ho. set_solver. }
-        destruct (B o Ho) as (x & T' & ? & ? & ?). by exists (S x), T'.
-    - intros HG. destruct (IH _ _ HG) as [A B]. split.
-      + intros [|x] σ Hx'; simpl in Hx'; [done|]. by apply (A x σ).
-      + intros o Ho. destruct (B o Ho) as (x & T' & ? & ? & ?). by exists (S x), T'.
-  Qed.
-
-  Lemma GrelM_fends n W Θ0 Ψ Δ γ e :
-    tfacts Θ0 Δ e → G n W Ψ Δ γ → fends (subst γ e) = dom Θ0 ∪ dom Ψ.
-  Proof.
-    intros (Hf & Hv1 & Hv2) HG. destruct (GrelM_ends _ _ _ _ _ HG) as [A B].
-    rewrite <-Hf. apply fends_subst_eq.
-    - intros x Hx. destruct (Hv1 x Hx) as [σ Hσ]. exact (A x σ Hσ).
-    - intros o Ho. destruct (B o Ho) as (x & T & Hx & Hu & Ho'). exists x. split; [|done].
-      by apply (Hv2 x T).
   Qed.
 
   Lemma GrelM_only n W Ψ Δ γ x T :
@@ -704,8 +675,6 @@ Section rules.
     assert (dom ΨΘ = dom Θ) as HdΘ by (by rewrite <-dom_mproj, (proj1 HT), dom_tenv_erase).
     exists (subst (up γ) e). split_and!.
     - done.
-    - pose proof (GrelM_fends κ N _ _ _ _ _ _ _ Htf HG) as Hx. simpl in Hx.
-      by rewrite Hx, dom_union_L, HdΘ.
     - destruct Hlb0 as [->|[Hb Hlb]]; [done|].
       rewrite mproj_union, (proj1 HT).
       destruct lb as [| |l]; simpl in Hlb |- *; [| done |].
@@ -745,14 +714,13 @@ Section rules.
     msem κ N W ∅ Δ F (EBox e) (TBox m kk C ub c U) c'.
   Proof.
     intros Htf Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
-    pose proof (GrelM_fends κ N _ _ _ _ _ _ _ Htf HG) as Hx.
     pose proof (GrelM_unl κ N _ _ _ _ _ Hu HG) as ->.
-    rewrite (threal_empty _ HT), map_union_empty. simpl in Hx. rewrite !dom_empty_L, union_empty_r_L in Hx.
-    set (eb := subst (up γ) e). fold eb in Hx.
+    rewrite (threal_empty _ HT), map_union_empty.
+    set (eb := subst (up γ) e).
     apply Vm_Em.
     assert (∀ j W2, ole j n → W' ⊑ W2 → V j W2 ∅ (TBox m kk C ub c U) (EBox eb)) as Hlob.
     { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vm_box_iff.
-      split; [done|]. exists eb. split_and!; [done|done|].
+      split; [done|]. exists eb. split_and!; [done|].
       intros W3 xs ss j' F' HW3 Hxs Hss Hsc Hsi HC Hj' Hub. simpl in Hsi.
       assert (W ⊑ W3) as HW03.
       { eapply wext_trans; [exact HW|]. by eapply wext_trans. }
@@ -786,7 +754,7 @@ Section rules.
               (TLolli ub lb c T U a1) U c1); [done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     pose proof (Vm_val κ _ _ _ _ _ _ HV) as Hvv.
-    pose proof HV as (eb & -> & _ & Hlbv & _)%Vm_lolli_iff.
+    pose proof HV as (eb & -> & Hlbv & _)%Vm_lolli_iff.
     rewrite (map_union_comm Ψv) by done.
     change (App (Lam eb) (subst γ e2)) with (fill_frame (FAppR (Lam eb)) (subst γ e2)).
     apply (Em_bind κ N j _ W' _ _ T U F c2); [done|by symmetry| |by apply mf_mid| |].

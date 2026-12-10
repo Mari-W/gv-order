@@ -396,7 +396,7 @@ Section ostep.
     intros He Hst Hc HcΣ. pose proof (o_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE.
     unfold mo_new in HE.
     destruct (HE (o_cfresh i c Hc HcΣ)) as (S & π & Wn & m1 & m2 & HWn & Hm & HS).
-    exists (TChoice m1 m2 π Wn). eexists _. split; [done|]. split; [done|].
+    exists (TChoice m1 m2 π Wn ∅). eexists _. split; [done|]. split; [done|].
     unfold lf_next. cbn [own_next world_next s_K s_q s_W tc_m1 tc_m2 tc_pt tc_W].
     apply (ostep_create Wn i e' c _ S m1 m2); [done|by rewrite He|done|done|done|].
     eapply mat_cost_E_live; [|exact HS|exact Hlv]. cbn; lia.
@@ -405,21 +405,21 @@ Section ostep.
   (** P-Act-Spawn. *)
   Lemma ostep_spawn tc i j e v e' :
     Mq !! i = Some e → tstep e (LSpawn v) e' → Mq !! j = None →
-    soup_invk η lv W Σ T
-      (lf_next tc (LFState (C, Mq) K Ws) (EvSolo i (LSpawn v) (PickChild j)) (C, <[j := App v EUnit]> (<[i := e']> Mq)))
+    ∃ Mv, soup_invk η lv W Σ T
+      (lf_next (tc_mv tc Mv) (LFState (C, Mq) K Ws) (EvSolo i (LSpawn v) (PickChild j)) (C, <[j := App v EUnit]> (<[i := e']> Mq)))
       A (λ t, if decide (t = j) then TUnit else U t).
   Proof.
     intros He Hst Hj. assert (i ≠ j) as Hij by (intros ->; congruence).
     pose proof (o_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE. unfold mo_spawn in HE.
     destruct HE as (ΨM & Ψr & Hd & HΨ & Hth & Hpar).
-    assert (HM : dom ΨM = fends v) by (destruct Hth as (e1 & -> & Hfe & _); exact Hfe).
+    assert (∃ Mv, dom ΨM = Mv) as [Mv HM] by eauto.
     destruct (msplit_parts _ _ _ Hd HΨ) as [[HM1 HM2] [Hr1 Hr2]].
     rewrite HM, o_proj, o_ctr in *.
     assert (Hnj : ∀ o h, K !! o = Some h → h.(h_th) ≠ j).
     { intros o h Ho Heq. destruct (o_threads o h Ho) as [? Hx]. congruence. }
-    assert (HMi : (fends v) ⊆ dom (kth K i)).
+    assert (HMi : Mv ⊆ dom (kth K i)).
     { rewrite <-HM, <-dom_mproj, HM1, dom_mres, dom_kres. set_solver. }
-    destruct Hth as (e0 & -> & _ & _ & _ & Hb).
+    destruct Hth as (e0 & -> & _ & _ & Hb).
     destruct (Hb W lv ΨM ∅ EUnit ∅ (wext_refl W) ltac:(cbn; by apply olt_ole) (map_disjoint_empty_r _) eq_refl
                 eq_refl (ccall_refl _ _)) as [Hb1 _].
     pose proof (Hb1 Hlv (proj2 (Vm_unit_iff _ _ _ _ _ _) (conj eq_refl eq_refl))) as Hbody.
@@ -430,8 +430,9 @@ Section ostep.
         inversion Hh; by subst.
       - by apply tstep_head, t_act_app.
       - cbn. intros jb Hjb. eapply Em_down; [exact Hjb|exact Hbody]. }
-    assert (HdK : dom A = dom (kspawn (fends (Lam e0)) j K)) by (unfold kspawn; rewrite dom_kmod; exact o_dA).
-    unfold lf_next. cbn [own_next s_K s_q].
+    assert (HdK : dom A = dom (kspawn (Mv) j K)) by (unfold kspawn; rewrite dom_kmod; exact o_dA).
+    exists Mv. unfold lf_next. cbn [own_next s_K s_q tc_M tc_mv].
+    rewrite (kmine_all K i Mv) by (intros m Hm; by apply elem_of_dom_kth, HMi).
     apply osoup_build.
     - intros t e1 He1. apply lookup_insert_Some in He1 as [[<- <-]|[Htj He1]].
       + rewrite decide_True by done. split; [|by right].
@@ -445,12 +446,12 @@ Section ostep.
           -- eapply mat_cost_E_live; [|exact Hpar|exact Hlv]. cbn; lia.
           -- rewrite Hr1. by rewrite kres_kspawn_from.
           -- rewrite Hr2. by rewrite ctrs_kspawn_from.
-        * assert (∀ {Y} (m : gmap cend Y), mrem (fends (Lam e0)) (kres K t m) = kres K t m) as Hm.
+        * assert (∀ {Y} (m : gmap cend Y), mrem (Mv) (kres K t m) = kres K t m) as Hm.
           { intros Y m. apply map_eq_some. intros o w. rewrite lookup_mrem_Some. split; [tauto|].
             intros Hw. split; [done|]. intros Ho. pose proof (HMi o Ho) as Hi.
             apply elem_of_dom_kth in Hi as (h & Hh & Hhi). apply lookup_kres in Hw as [_ (h' & Hh' & Ht)].
             simplify_eq. }
-          assert (mrem (fends (Lam e0)) (ctrs K t) = ctrs K t) as Hc.
+          assert (mrem (Mv) (ctrs K t) = ctrs K t) as Hc.
           { apply map_eq_some. intros o f. rewrite lookup_mrem_Some. split; [tauto|].
             intros Hf. split; [done|]. intros Ho. pose proof (HMi o Ho) as Hi.
             apply elem_of_dom_kth in Hi as (h & Hh & Hhi). apply lookup_ctrs in Hf as (h' & Hh' & Ht & _).

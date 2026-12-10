@@ -19,10 +19,16 @@ Abbreviation own := (gmap cend hold).
     grow it, and no step shrinks it. *)
 Record lfstate := LFState { s_q : config; s_K : own; s_W : world }.
 
-(** The choice of a creation: the tickets of its two ends, the point of
-    its positive end and the grown world (O-New, F-New). Every other
-    event ignores it. *)
-Record tchoice := TChoice { tc_m1 : tix; tc_m2 : tix; tc_pt : point; tc_W : world }.
+(** The choice of a step: the tickets of the two ends, the point of the
+    positive end and the grown world of a creation (O-New, F-New), and
+    the ends a spawn or a message moves. The moved ends are the domain of
+    the environment the moved value is related at, which the syntax of
+    the value does not fix. *)
+Record tchoice := TChoice { tc_m1 : tix; tc_m2 : tix; tc_pt : point; tc_W : world; tc_M : gset cend }.
+
+(** The choice tc with the moved ends M. *)
+Definition tc_mv (tc : tchoice) (M : gset cend) : tchoice :=
+  TChoice (tc_m1 tc) (tc_m2 tc) (tc_pt tc) (tc_W tc) M.
 
 (** The entries of thread t, its counters with their tickets, and the
     part of a map on its ends. *)

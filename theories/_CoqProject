@@ -81,6 +81,7 @@ compat/Redex.v
 compat/LiveDF.v
 compat/Rename.v
 compat/Occ.v
+compat/CrelRename.v
 compat/Conv.v
 compat/Connect.v
 compat/Fusion.v

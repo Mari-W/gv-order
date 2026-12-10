@@ -390,11 +390,11 @@ Section run.
         rewrite !lookup_insert_ne; [done|intros Hx; rewrite <-Hx in Hd; done|intros Hx; rewrite <-Hx in Hd; done].
       + intros Hsu. exact (istep_free_actor _ _ _ s (proj1 Hst) ltac:(cbn; discriminate) Hsu).
     - destruct (istep_spawn_inv _ _ _ _ _ (proj1 Hst)) as (eu & e' & Heu & Hsu & Hj & Hj' & Hdom).
-      destruct (decide (edual o ∈ fends v)) as [HM|HM].
+      destruct (decide (edual o ∈ kmine (s_K (ak k)) u (tc_M (tcs k)))) as [HM|HM].
       + (* the dual end goes to the child at its counter: the holder
            changes to a child of the old one *)
         right. assert (s = u) as ->.
-        { simpl in Hen. exact (owns_unique _ _ _ _ (ex_intro _ h' (conj Kh' Eh')) (Hen _ HM)). }
+        { apply elem_of_kmine in HM as [_ HM]. exact (owns_unique _ _ _ _ (ex_intro _ h' (conj Kh' Eh')) HM). }
         assert (HK' : own_next (tcs k) (EvSolo u (LSpawn v) (PickChild j)) (s_K (ak k)) !! edual o =
                       Some (Hold j h'.(h_pt) h'.(h_ctr) h'.(h_cap))).
         { cbn [own_next]. rewrite lookup_kspawn, Kh'. simpl. by rewrite decide_True. }
@@ -415,7 +415,7 @@ Section run.
       + right. apply Hconv, Hright; [(apply Hnl; intros ?????; discriminate)| |].
         * cbn [own_next]. rewrite lookup_kspawn, Kh'. simpl. by rewrite decide_False.
         * intros Hsu'. exact (istep_free_actor _ _ _ s (proj1 Hst) ltac:(cbn; discriminate) Hsu').
-    - simpl in Hen. destruct Hen as (H1 & H2 & H3).
+    - simpl in Hen. destruct Hen as (H1 & H2).
       destruct (decide (s = i ∨ s = j)) as [Hsij|Hsij].
       + left. apply Hdrop; [(apply Hnl; intros ?????; discriminate)|].
         assert (edual o ≠ o') as Hn1.
@@ -435,7 +435,7 @@ Section run.
         { eapply (fspare_one _ _ _ (edual o) _ _ Htick); [|exact Hφs|done]. apply elem_of_difference.
           split; [by apply elem_of_dom_2 in Hφs|by rewrite elem_of_singleton]. }
         cbn [own_next]. destruct (ksync i j o' (pt_shift 1 (kpt (s_K (ak k)) o'))
-          (pt_shift 1 (kpt (s_K (ak k)) (edual o'))) (fends w) (s_K (ak k)) !! edual o) as [h1|] eqn:Eh1.
+          (pt_shift 1 (kpt (s_K (ak k)) (edual o'))) (kmine (s_K (ak k)) i (tc_M (tcs k)) ∖ {[o']}) (s_K (ak k)) !! edual o) as [h1|] eqn:Eh1.
         * apply (kval_tick _ _ _ h' m h1 Kh' Hm Hm1 Eh1). rewrite lookup_ksync, !decide_False, Kh' in Eh1 by done.
           simpl in Eh1. injection Eh1 as <-. case_decide; [done|]. rewrite decide_True; [done|]. by rewrite Eh'.
         * rewrite lookup_ksync, !decide_False, Kh' in Eh1 by done. done.

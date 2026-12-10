@@ -439,18 +439,19 @@ Section rel.
       (∀ o, o ∈ dom Θ0 → edual (h' o) ∈ dom Θw → edual o ∈ dom Θ0).
   Proof.
     intros HV Hk HX Hd Hw.
-    pose proof (Vrel_exact κ _ _ _ _ _ Hw) as Hex.
-    destruct (fresh_pull h (set_map ech (dom Θw)) X) as (kc & h' & K1 & K2 & K3 & K4 & K5).
-    assert (kinj (cmap kc) Θw) as Hkk by (eapply kinj_cmap; [reflexivity|done]).
+    destruct (fresh_pull h (set_map ech (dom Θw) ∪ fchans w) X) as (kc & h' & K1 & K2 & K3 & K4 & K5).
+    assert (kinj (cmap kc) Θw) as Hkk by (eapply kinj_cmap; [apply union_subseteq_l|done]).
     assert (∀ o, o ∈ dom Θw → h' (cmap kc o) = o) as Hback.
-    { intros o Ho. apply K3. apply elem_of_map. by exists o. }
+    { intros o Ho. apply K3. apply elem_of_union_l, elem_of_map. by exists o. }
+    assert (∀ o, o ∈ fends w → h' (cmap kc o) = o) as Hbackw.
+    { intros o Ho. apply K3. apply elem_of_union_r. unfold fchans. apply elem_of_map. by exists o. }
     assert (∀ o, o ∈ dom Θ → h' o = h o) as Hext.
     { intros o Ho. apply K4, HX, elem_of_map. by exists o. }
     assert (Θ ##ₘ kren (cmap kc) Θw) as Hd0.
     { apply map_disjoint_spec. intros o v1 v2 H1 H2.
       apply elem_of_dom_2 in H2. rewrite kren_dom in H2 by done.
       apply elem_of_map in H2 as (o1 & -> & Ho1).
-      apply (K1 (ech o1)); [apply elem_of_map; by exists o1|].
+      apply (K1 (ech o1)); [apply elem_of_union_l, elem_of_map; by exists o1|].
       rewrite <-ech_cmap. apply HX, elem_of_map. eexists; split; [reflexivity|by eapply elem_of_dom_2]. }
     assert (kinj h' (Θ ∪ kren (cmap kc) Θw)) as Hk'.
     { apply kinj_union.
@@ -470,7 +471,7 @@ Section rel.
     - by apply HV.
     - done.
     - rewrite emap_emap. rewrite <-(emap_id w) at 2. apply emap_ext_on.
-      intros o Ho. apply Hback. by rewrite Hex.
+      intros o Ho. by apply Hbackw.
     - done.
     - done.
     - rewrite kren_union by done. rewrite (kren_ext h' h Θ Hext).
@@ -479,7 +480,7 @@ Section rel.
       + eapply kinj_sub; [|exact Hk']. rewrite dom_union_L. set_solver.
     - done.
     - intros o Ho. rewrite kren_dom in Ho by done. apply elem_of_map in Ho as (o1 & -> & Ho1).
-      rewrite ech_cmap. apply K1. apply elem_of_map. by exists o1.
+      rewrite ech_cmap. apply K1. apply elem_of_union_l, elem_of_map. by exists o1.
     - intros o Ho Hd'. rewrite kren_dom in Ho |- * by done. apply elem_of_map in Ho as (o1 & -> & Ho1).
       rewrite Hback in Hd' by done. apply elem_of_map. exists (edual o1). split; [by rewrite cmap_edual|done].
   Qed.
@@ -494,8 +495,8 @@ Section rel.
     intros IHl IHt IHe W Θ v h Hk.
     destruct T as [|ub lb c T1 U a0|T1 U|T1 U|m kk C ub c U|s x a0 mt0|lb m C T1].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite kren_empty.
-    - intros (e & -> & Hfe & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
-      exists (emap h e). split_and!; [done|by rewrite kren_dom, fends_emap, Hfe|by rewrite kren_heads|].
+    - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
+      exists (emap h e). split_and!; [done|by rewrite kren_heads|].
       intros W' j Θw w F HW Hj Hd Hub Hw.
       assert (VR j T1) as HV1.
       { apply IHt; [simpl; lia|exact (oadd_le_l _ _ _ Hj)]. }
@@ -514,8 +515,8 @@ Section rel.
       + apply IHt; [simpl; lia|apply ole_refl| |done]. eapply kinj_sub; [|exact Hk]. rewrite dom_union_L. set_solver.
     - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff; apply Vrel_sum_iff; [left|right]; exists (emap h v');
         (split; [done|]); (apply IHt; [simpl; lia|apply ole_refl|done|done]).
-    - intros (-> & e & -> & Hfe & H)%Vrel_box_iff. apply Vrel_box_iff. rewrite kren_empty.
-      split; [done|]. exists (emap h e). split_and!; [done|by rewrite fends_emap, Hfe, set_map_empty|].
+    - intros (-> & e & -> & H)%Vrel_box_iff. apply Vrel_box_iff. rewrite kren_empty.
+      split; [done|]. exists (emap h e). split_and!; [done|].
       intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub.
       assert (olt j n) as Hjn.
       { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj]. }
@@ -614,8 +615,8 @@ Section rel.
       exists (kren h ΘM), (kren h Θr). split_and!.
       + by apply kren_disjoint.
       + by apply kren_union.
-      + destruct A4 as (e1 & -> & Hfe & _ & HA). exists (emap h e1).
-        split_and!; [done|by rewrite kren_dom, fends_emap, Hfe|done|].
+      + destruct A4 as (e1 & -> & _ & HA). exists (emap h e1).
+        split_and!; [done|done|].
         intros W' j Θ' w' F0 HW Hj Hd Hub. simpl in Hub. subst F0. split.
         * intros Hjn Hu. apply Vrel_unit_iff in Hu as [-> ->]. rewrite map_union_empty.
           destruct (HA W' j ∅ EUnit ∅ HW Hj (map_disjoint_empty_r _) eq_refl) as [B1 _].

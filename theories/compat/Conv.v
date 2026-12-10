@@ -223,8 +223,8 @@ Section rel.
     intros IHl IHt IHe W Θ Θ' v HΘ.
     destruct T as [|ub lb c T1 U a0|T1 U|T1 U|m kk C ub c U|s x a0 mt0|lb m C T1].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite (senv_eqv_empty _ HΘ).
-    - intros (e & -> & Hfe & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
-      exists e. split_and!; [done|by rewrite <-(senv_eqv_dom _ _ HΘ)|by rewrite <-(senv_eqv_heads _ _ HΘ)|].
+    - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
+      exists e. split_and!; [done|by rewrite <-(senv_eqv_heads _ _ HΘ)|].
       intros W' j Θw w F HW Hj Hd Hub Hw.
       assert (EC j U) as HEU.
       { destruct (decide (c_beta κ = 0)) as [Hb|Hb]; [apply IHe; [done|simpl; lia|exact (oadd_le_l _ _ _ Hj)]|].
@@ -238,8 +238,8 @@ Section rel.
       + apply (IHt U ltac:(simpl; lia) n (ole_refl n) W Θ2); done.
     - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff; apply Vrel_sum_iff; [left|right]; exists v';
         (split; [done|]); (eapply IHt; [simpl; lia|apply ole_refl|exact HΘ|exact H]).
-    - intros (-> & e & -> & Hfe & H)%Vrel_box_iff. apply Vrel_box_iff. rewrite (senv_eqv_empty _ HΘ).
-      split; [done|]. exists e. split_and!; [done|done|]. exact H.
+    - intros (-> & e & -> & H)%Vrel_box_iff. apply Vrel_box_iff. rewrite (senv_eqv_empty _ HΘ).
+      split; [done|]. exists e. split_and!; [done|]. exact H.
     - intros (o & s' & -> & -> & Hs)%Vrel_sess_iff. apply Vrel_sess_iff.
       destruct (senv_eqv_singleton _ _ _ _ HΘ) as (s'' & -> & Hs'). exists o, s''. split_and!; [done|done|].
       eapply seqv_trans; [apply seqv_sym, Hs'|exact Hs].
@@ -283,8 +283,8 @@ Section rel.
     - intros v e' Hst. destruct (H4 v e' Hst) as (ΘM & Θr & A1 & -> & A4 & A5).
       destruct (senv_eqv_split _ _ _ HΘ A1) as (ΘM' & Θr' & -> & Hd' & EM & Er).
       exists ΘM', Θr'. split_and!; [done|done| |by eapply Hac].
-      destruct A4 as (e1 & -> & Hfe & _ & HA). exists e1.
-      split_and!; [done|by rewrite <-(senv_eqv_dom _ _ EM)|done|].
+      destruct A4 as (e1 & -> & _ & HA). exists e1.
+      split_and!; [done|done|].
       intros W' j Θ0 w F0 HW Hj Hd Hub.
       assert (ΘM ##ₘ Θ0) as Hd0 by (rewrite map_disjoint_dom in Hd |- *; by rewrite (senv_eqv_dom _ _ EM)).
       destruct (HA W' j Θ0 w F0 HW Hj Hd0 Hub) as [B1 B2]. split.

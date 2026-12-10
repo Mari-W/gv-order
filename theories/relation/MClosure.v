@@ -1,7 +1,7 @@
 (** * Downward closure and monotonicity of the one relation, at every mode
 
     The lemmas of relation/Closure.v for V[κ,cm] and E[κ,cm]: values
-    are values ([Vm_val]) and exact ([Vm_exact]), values are terms
+    are values ([Vm_val]), values are terms
     ([Vm_Em]), both are monotone in the world ([Vm_mono], [Em_mono]),
     downward closed in the index ([Vm_down], [Em_down]), and E is
     antitone in the future ([Em_future]). *)
@@ -27,30 +27,13 @@ Section mclosure.
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
   Qed.
 
-  (** A value holds exactly the ends it mentions. *)
-  Lemma Vm_exact n W Ψ T v : Vm κ cm n W Ψ T v → dom Ψ = fends v.
-  Proof.
-    revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
-    - intros [-> ->]%Vm_unit_iff. by rewrite dom_empty_L.
-    - by intros (e & -> & Hfe & _)%Vm_lolli_iff.
-    - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & -> & H1 & H2)%Vm_prod_iff. simpl.
-      rewrite dom_union_L, (IH T1 ltac:(simpl; lia) _ _ _ H1), (IH U ltac:(simpl; lia) _ _ _ H2). done.
-    - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; simpl;
-        [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - intros (-> & e & -> & Hfe & _)%Vm_box_iff. simpl. by rewrite Hfe, dom_empty_L.
-    - intros (o & s' & fm & -> & -> & _)%Vm_sess_iff. simpl. by rewrite dom_singleton_L.
-    - intros (_ & xs & _ & _ & H)%Vm_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
-      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-  Qed.
-
   Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
   Proof.
     intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
     - by rewrite !Vm_unit_iff.
-    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hc & H). exists e.
-      split_and!; [done|done|by eapply lbx_le_mono|done|].
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
+      split_and!; [done|by eapply lbx_le_mono|done|].
       intros W'' j Ψ0 Ψ' w F HW'' Hj Hd Hub Hp Hc' Hw.
       apply H; [by eapply wext_trans|done..].
     - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
@@ -58,8 +41,8 @@ Section mclosure.
         [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - rewrite !Vm_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
-      split; [done|]. intros W'' xs ss j F HW'' Hxs Hss Hsc Hsi HC Hj Hub.
+    - rewrite !Vm_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
+      intros W'' xs ss j F HW'' Hxs Hss Hsc Hsi HC Hj Hub.
       apply H; [by eapply wext_trans|done..].
     - by rewrite !Vm_sess_iff.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
@@ -88,16 +71,16 @@ Section mclosure.
     intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
     destruct T as [|ub lb c T1 U a|T1 U|T1 U|m' kk C ub c U|s x a mt|lb m' C T1].
     - by rewrite !Vm_unit_iff.
-    - rewrite !Vm_lolli_iff. intros (e & -> & Hfe & Hlb & Hc & H). exists e.
-      split_and!; [done|done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
+    - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
+      split_and!; [done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
       apply H; [done|exact (ole_trans _ _ _ Hj Hmn)|done..].
     - rewrite !Vm_prod_iff. intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
       exists v1, v2, Ψ1, Ψ2. split_and!; [done|done|done| |];
         [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
-    - rewrite !Vm_box_iff. intros (-> & e & -> & Hfe & H). split; [done|]. exists e. split; [done|].
-      split; [done|]. intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub.
+    - rewrite !Vm_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
+      intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub.
       apply H; [done..|exact (ole_trans _ _ _ Hj Hmn)|done].
     - by rewrite !Vm_sess_iff.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
@@ -140,7 +123,7 @@ Section mclosure.
       exists S, π, Wn, m1, m2. split_and!; [done|done|]. eapply Hac; [done|exact HS].
     - intros v e' Hst. destruct (H4 v e' Hst) as (ΨM & Ψr & A1 & A2 & A4 & A5).
       exists ΨM, Ψr. split_and!; [done|done| |eapply Hac; [done|exact A5]].
-      destruct A4 as (eb & -> & Hfe & Hlb & Hc & A4). exists eb. split_and!; [done|done|done|done|].
+      destruct A4 as (eb & -> & Hlb & Hc & A4). exists eb. split_and!; [done|done|done|].
       intros W' j Ψ0 Ψ' w F0 HW Hj Hd Hub Hp Hc'.
       destruct (A4 W' j Ψ0 Ψ' w F0 HW (ole_trans _ _ _ Hj Hmn) Hd Hub Hp Hc') as [B1 B2].
       split; [intros Hjm; apply B1; exact (olt_trans_le _ _ _ Hjm Hmn)|].
