@@ -79,3 +79,49 @@ end not offered" coincide.
 2. Task 1 in Ebody and MEbody, all users adapted, build.
 3. Task 2: `below_end`, obligations, ready case removed, readiness and
    equivalence lemmas, all users adapted, build -B, Print Assumptions.
+
+## 5. Result for terms (built, commit 041185dd)
+
+Full build EXIT=0, 416 `Closed under the global context`, the count of
+main. CheckAll.v is unchanged.
+
+- `Ebody`, `MEbody`: value case at W, step case in every W1 ⊒ W, no
+  ready case.
+- `below_end W Θ o x F` (relation/Readiness.v) in O-Send, O-Recv,
+  O-Close, O-Select, O-Branch, next to the lookup Θ(o) = S0@x. In the
+  counting body it reads `mproj Ψ`. O-Link and τ steps ask nothing.
+- Readiness is derived: `ready_of_steps`, `Esteps_ready`,
+  `MEsteps_ready`, and `Erel_ready` and `Em_ready` keep their
+  statements.
+- Equivalence, both directions: `ready_below_end` (readiness gives the
+  condition), `Esteps_fold`, `Esteps_unfold` and `MEsteps_fold`,
+  `MEsteps_unfold` at the step level. `Ebody_intro` and `Ebody_elim`
+  (with their M versions) at the body level, and `Erel_iff_ready` and
+  `Em_iff_ready` for the relations. The old obligations stay as
+  `o_send_r` … and `Esteps_r` (`mo_*_r`, `MEsteps_r`), which the proofs
+  use through these lemmas.
+- One-redex facts: `offers_subj`, `sess_step_one` (lang/Safety.v `act`).
+  `ssubj` moved from compat/Connect.v to relation/Readiness.v.
+
+## 6. Processes
+
+P is in two cases (`Pbody`, `MPbody`): P-Stop at W, and for a reducible
+process P-Ready and P-Step in every W1 ⊒ W. P-Held (`hok`) reads no
+world and stays a separate conjunct of `MPbody`. `Pclauses` and
+`MPclauses` stay the clauses at one world. `Pbody_intro` and
+`Pbody_elim` (M versions as well, `Prel_body_elim`, `Pm_body_elim`)
+relate the two forms by `Vrel_mono` and `Vm_mono`.
+
+ready_p does not fold into the Q conditions. RP-Above asks, for every
+live interface end e that is not offered, some offered end below e‾.
+That is an existential over the offers of the whole process. A step
+condition is universal over the steps, so the only per-step form is
+"the offered end o lies below e‾ for every live end e that is not
+offered", and that is strictly stronger than RP-Above. Two independent
+threads in parallel, each offering one end and holding one more live
+end, satisfy RP-Above with each offer below its own thread's end. The
+offer of one thread has no order relation to the end of the other in
+W. So the stronger condition fails for compositions that sem_p_connect
+and P-Term must accept. Of RP-Above only "some end is offered" would
+follow from the Q conditions. RP-Link has no condition to fold. P
+keeps P-Ready, now inside the step case.
