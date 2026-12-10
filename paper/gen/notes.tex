@@ -32,7 +32,6 @@ $\mathsf{acyc}_{\bar\iota}({\cPhi}),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\
 Body after opening & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, {\cPhi}(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
 Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists^{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
-Lower bound of a pack & $\displaystyle l \preccurlyeq {\color{cTy}T}[\bar x]$ \\
 Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
@@ -103,7 +102,7 @@ $\kw{recv}$ & $\displaystyle \kw{recv} : \mathsf{Env} \to {\mathsf{Env}} \to \ma
 Q-Send & $\displaystyle \mathsf{Step}_{\kw{send}\,o\,{\color{cTm}v}}(P')$ \\
 ${\senv}_e$ joins the interface & $\displaystyle {\senv}_e \in \mathsf{Env}$ \\
 $\kw{send}$ & $\displaystyle \kw{send} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}} \to \mathsf{Prop}$ \\
-Extruded ends ${\cTheta}_e$ & $\displaystyle \mathrm{dom}\,{\cTheta}_e = \{o' \in \mathsf{fends}({\color{cTm}v}) \mid \mathsf{chan}(o') \in C\}$ \\
+Extruded ends ${\cTheta}_e$ & $\displaystyle \mathsf{chan}[\mathrm{dom}\,{\cTheta}_e] \subseteq C$ \\
 Q-Tau & $\displaystyle \mathsf{Step}_{\tau}(P')$ \\
 T-Act-App & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -120,7 +119,6 @@ T-Act-Send & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Ex
 T-Act-Spawn & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 Body in $\mathcal{E}$ & $\displaystyle {\color{cTm}e}[{\color{cTm}v}] \in \mathcal{E}^{R'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
 ${\cTheta}_c \geq {\cTheta} - a$ & $\displaystyle {\cTheta}_c \geq {\cTheta}\lfadd{ - a}$ \\
-$\mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e})$ & $\displaystyle \mathrm{dom}\,{\cTheta} = \mathsf{fends}({\color{cTm}e}) : \mathsf{Prop}$ \\
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
@@ -131,7 +129,6 @@ ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Pro
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $R' \vdash {\cPhi}[\bar x]$ & $\displaystyle R' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
-$\mathsf{fends}({\color{cTm}e}) = \varnothing$ & $\displaystyle \mathsf{fends}({\color{cTm}e}) = \varnothing : \mathsf{Prop}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 A witness in $R$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ R \vdash {\cPhi}[\bar x] \land {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
 $\mathcal{V}$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
@@ -260,9 +257,7 @@ Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{
 $\kw{link}\,{\color{cTm}e}$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{offered}\,{\color{cTm}e}$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\
 $\mathsf{stable}\,P$ & $\displaystyle \mathsf{stable} : \mathsf{Proc} \to \mathsf{Prop}$ \\
-$\mathsf{terminated}\,P \land {\senv}^{\mathsf{live}} = \varnothing$ & $\displaystyle \mathsf{terminated}\,P \land {\senv}^{\mathsf{live}} = \varnothing$ \\
 $\mathsf{stable}\,{\color{cTm}e}$ & $\displaystyle \mathsf{stable} : \mathsf{Expr} \to \mathsf{Prop}$ \\
-${\color{cTm}e} \in \mathsf{Val}$ & $\displaystyle {\color{cTm}e} \in \mathsf{Val}$ \\
 ${\color{cTm}e}'$ at ${\cTheta}'$ & $\displaystyle {\color{cTm}e}' \mathsf{at}\ {\cTheta}' : \mathsf{Prop}$ \\
 The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 An entry $o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ \\

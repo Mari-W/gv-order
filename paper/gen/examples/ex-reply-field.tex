@@ -1,0 +1,13 @@
+% Generated from map example ex-reply-field (A request with its reply end at the payload field). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+main   = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in}
+         \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} server a′) \lstkw{in} client a
+client = \lstkw{let} ⟨a, ⟨r, r′⟩⟩ = ⟨a, \lstkw{new}⟩ \lstkw{in} \lstkw{let} a = \lstkw{send} ⟨r, a⟩ \lstkw{in}
+         \lstkw{let} ⟨u, r′⟩ = \lstkw{recv} r′ \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} \lstkw{let} ∗ = \lstkw{close} r′ \lstkw{in} \lstkw{close} a
+server = \lstkw{let} ⟨r, a′⟩ = \lstkw{recv} a′ \lstkw{in} \lstkw{let} r = \lstkw{send} ⟨∗, r⟩ \lstkw{in}
+         \lstkw{let} ∗ = \lstkw{close} r \lstkw{in} \lstkw{close} a′
+\lstcmt{-- a at ρ, r at ρ·0, r′ at (ρ·0)‾}
+\end{maplisting}
+\end{minipage}

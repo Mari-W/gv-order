@@ -4,6 +4,6 @@
 \begin{maplisting}
 fw o = \lstkw{let} ⟨w, c⟩ = \lstkw{recv} o \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{spawn} w
 o : ?((∗ ⊸ ∗)^2).Close
-dead_thunk q = λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{let} ∗ = Ω \lstkw{in} \lstkw{close} q
+dead_branch q = λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{case} (\lstkw{inj₁} ∗) (w. ∗) (w. \lstkw{close} q)
 \end{maplisting}
 \end{minipage}
