@@ -100,7 +100,7 @@ Lemma k_close_df W Γ Δ F x S0 aS mS c a :
   dftyped W ∅ Γ Δ F (Lam (EClose (Var 0))) (TLolli (UPt x) LNone c (TSess S0 x aS mS) TUnit a).
 Proof.
   intros HΔ Hu HA. apply eta_df; [done|exact HA|].
-  eapply d_close; [done|apply (ub_fvar _ _ (Some x))|var_df HΔ].
+  eapply d_close; [by left|apply (ub_fvar _ _ (Some x))|var_df HΔ].
 Qed.
 
 (** select_i : S₀@x ⊸^x S_i@(x·κ_i)‾. *)
@@ -191,7 +191,7 @@ Lemma k_close W N Γ Δ F x S0 aS mS a :
     (TLolli (UPt x) LNone (Some 1) (TSess S0 x aS mS) TUnit a) (Some 0).
 Proof.
   intros HΔ Hu HA. apply eta; [done|exact HA|].
-  change (Some 1) with (fadd (Some 0) (Some 1)). eapply e_close; [done|apply (ub_fvar _ _ (Some x))|var HΔ].
+  change (Some 1) with (fadd (Some 0) (Some 1)). eapply e_close; [by left|apply (ub_fvar _ _ (Some x))|var HΔ].
 Qed.
 
 Lemma k_select W N (i : bool) Γ Δ F x S0 S1 S2 aS mS a :

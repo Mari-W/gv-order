@@ -725,7 +725,7 @@ Section later.
   Qed.
 
   Lemma later_close aq1 W Θ Δ L F e S0 x mt :
-    unfoldS S0 = SEnd → (∀ y, y ∈ F → W ⊢ x ≺ y) →
+    close_ok None S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) → sem_later κ W Θ Δ L F (EClose e) TUnit.
   Proof.
     intros Hu HF. apply later_op. intros W' j Θv v HW Hv.

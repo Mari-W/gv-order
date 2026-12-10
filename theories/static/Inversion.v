@@ -36,7 +36,7 @@ Section inversion.
   Lemma inv_close Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EClose e) T c →
     ∃ Θ' Γ' Δ' F' S0 x a mS c0, opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
-      unfoldS S0 = SEnd ∧ ub_below_s W Γ' (Some x) F' ∧
+      close_ok N S0 ∧ ub_below_s W Γ' (Some x) F' ∧
       typed W N Θ' Γ' Δ' F' e (TSess S0 x a mS) c0.
   Proof.
     remember (EClose e) as e0 eqn:He. induction 1; try discriminate.

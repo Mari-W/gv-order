@@ -62,7 +62,7 @@ Proof.
   eapply (d_letu _ _ ∅ ∅ _ _ (Some TUnit :: None :: Δ) (None :: Some (TSess (dual pS) (px·0)‾ None tinf) :: Δ));
     [apply tsplit_empty|apply lsplit_l, lsplit_r, lsplit_spare, H| |].
   { eapply d_var'; [reflexivity|]. intros [|[|z]] o Hz Ho; [done|by injection Ho as <-|exact (H z o Ho)]. }
-  eapply (d_close _ _ _ _ _ _ (if i then SEnd else SEnd) (sel_pt (px·0)‾ i)); [by destruct i|apply ub_below_empty|].
+  eapply (d_close _ _ _ _ _ _ (if i then SEnd else SEnd) (sel_pt (px·0)‾ i)); [left; by destruct i|apply ub_below_empty|].
   eapply (d_select _ i _ _ _ _ _ (dual pS) (px·0)‾ SEnd SEnd); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. intros [|[|z]] o Hz Ho; [by injection Ho as <-|done|exact (H z o Ho)].
 Unshelve. all: try first [exact None|exact tinf].
@@ -94,10 +94,10 @@ Proof.
   - eapply (d_branch _ _ _ _ _ _ pS (px·0) SEnd SEnd); [reflexivity| |].
     + rewrite !(pr_sf _ _ H2). apply ub_below_empty.
     + eapply d_var'; [reflexivity|]. intros [|[|z]] o Hz Ho; [by injection Ho as <-|done|exact (H z o Ho)].
-  - eapply d_close with (S0 := SEnd); [done| |].
+  - eapply d_close with (S0 := SEnd); [by left| |].
     + rewrite !(pr_sf _ _ H2). apply ub_below_empty.
     + eapply d_var'; [reflexivity|]. intros [|z] o Hz Ho; [done|exact (H2 z o Ho)].
-  - eapply d_close with (S0 := SEnd); [done| |].
+  - eapply d_close with (S0 := SEnd); [by left| |].
     + rewrite !(pr_sf _ _ H2). apply ub_below_empty.
     + eapply d_var'; [reflexivity|]. intros [|z] o Hz Ho; [done|exact (H2 z o Ho)].
 Unshelve. all: try first [exact None|exact tinf].

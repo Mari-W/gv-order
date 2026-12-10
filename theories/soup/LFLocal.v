@@ -163,7 +163,8 @@ Section local.
       exists S0, x. split; [done|]. simpl. eauto.
     - destruct (act_offer e (AClose o) (LSess (SClose o)) Ha eq_refl) as [e' He'].
       pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
-      destruct H as (S0 & x & fm & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _]. exists S0, x. done.
+      destruct H as (S0 & x & fm & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _]. exists S0, x.
+      split; [done|]. exact (close_ok_lf _ Hu).
     - destruct (act_offer e (ASel o b) (LSess (SSel o b)) Ha (conj eq_refl eq_refl)) as [e' He'].
       pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
       destruct H as (S0 & x & fm & S1 & S2 & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
@@ -210,7 +211,7 @@ Section local.
     assert (offered_t (kres K t A) e o) as Hoff.
     { split; [by apply elem_of_dom_2 in Hx|]. destruct (aend_step e a1 o Ha Ho) as (σ & e' & Hs' & Hσ).
       exists σ, e'. split; [done|]. rewrite Hσ. set_solver. }
-    destruct (Hbr o S0 x Hoff Hx) as [Hrest _]. apply (Hrest o' S' x' Hx'); [|exact Hlv].
+    destruct (Hbr o S0 x Hoff Hx) as [Hrest _]. apply (Hrest o' S' x' Hx').
     intros [_ (σ & e' & Hs' & Hin)]. rewrite (Hsends σ e' Hs') in Hin. apply elem_of_singleton in Hin. done.
   Qed.
 

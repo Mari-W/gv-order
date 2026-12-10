@@ -144,6 +144,9 @@ examples/RxChain.v
 examples/BitProgram.v
 examples/MilnerSched.v
 examples/MilnerBases.v
+examples/SessPoly.v
+examples/ChoiceLoop.v
+examples/TreeSer.v
 test/CompatNotations.v
 soup/Idle.v
 soup/State.v

@@ -107,7 +107,8 @@ Section ren.
       + rewrite <-ty_ren_payload. by apply (tsub_ren π).
     - rewrite pt_ren_shift, ty_ren_payload. eapply e_recv; [by rewrite unfoldS_ren, H|by apply pscoped_ren_mut
         |by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
-    - eapply e_close; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
+    - eapply e_close; [|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
+      destruct H as [H|[Hm H]]; [left; by rewrite unfoldS_ren, H|right; split; [done|by apply idle_ren]].
     - rewrite sty_ren_if, pt_ren_sel. eapply e_select; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))
         |exact IHtyped].
     - rewrite !pt_ren_bra. eapply e_branch; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].

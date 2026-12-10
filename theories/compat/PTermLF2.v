@@ -178,7 +178,7 @@ Section lf.
       apply elem_of_singleton in Ho as ->.
     - destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
     - destruct Hob as (S0 & x & fm & m & U & S & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
-    - destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. by injection Hen as <-.
+    - destruct Hob as (S0 & x & fm & L & Hu & _). rewrite L in Hen. injection Hen as <-. exact (close_ok_lf _ Hu).
     - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
     - destruct Hob as (S0 & x & fm & S1 & S2 & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
   Qed.
@@ -261,7 +261,7 @@ Section lf.
       exfalso. apply Hnl. exists e, os, e'. split; [simpl; by rewrite lookup_singleton_eq|done]. }
     destruct (ftag_live C i Θ o _ Lo (λ _, HlS)) as (en2 & Lf & Pt & _).
     unfold hpt. rewrite Lf. simpl. rewrite Pt, P1. simpl.
-    apply (B e1 en1.1.1 en1.1.2); [rewrite lookup_mproj, He1'; by destruct en1 as [[? ?] ?]| |exact Hid1].
+    apply (B e1 en1.1.1 en1.1.2); [rewrite lookup_mproj, He1'; by destruct en1 as [[? ?] ?]|].
     intros Hot'. apply Hne. symmetry. exact (offered_one _ _ _ _ Hot Hot' Hl).
   Qed.
 

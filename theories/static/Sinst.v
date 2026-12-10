@@ -611,7 +611,8 @@ Proof.
       unfold payload_at. rewrite tcontr_ty_inst. by apply tcontr_sinst.
   - (* E-Close *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HS0. cbn [tcontr] in HS0.
-    eapply e_close; [by apply unfoldS_sinst_end|exact Hub|exact (IH σ Hok HΘ HΔc)].
+    eapply e_close; [|exact Hub|exact (IH σ Hok HΘ HΔc)].
+    destruct Hu as [Hu|[Hm Hu]]; [left; by apply unfoldS_sinst_end|right; split; [done|by apply idle_sinst]].
   - (* E-Select *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HS0. cbn [tcontr] in HS0.
     destruct (unfoldS_choice_contr S0 S1 S2 HS0 (or_introl Hu)) as [HS1 HS2].

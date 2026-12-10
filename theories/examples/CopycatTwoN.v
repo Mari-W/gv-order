@@ -31,11 +31,11 @@ Lemma fb_typed W Γ N p : ∀ n x y (a1 a2 k : nat), ffp W Γ p x y → 1 ≤ a1
 Proof.
   induction p as [|p IH|p IH]; intros n x y a1 a2 k Hf H1 H2 Hk; cbn [fb pS pdual ffp] in *.
   - eexists. eapply e_letu_; [lsplit_tac (EClose (Var 1)) EUnit| | |].
-    { eapply e_close with (S0 := SEnd) (x := x); [reflexivity| |eapply e_var'; [reflexivity|spare_tac]].
+    { eapply e_close with (S0 := SEnd) (x := x); [by left| |eapply e_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done. }
     { lage_tac. }
-    eapply e_close with (S0 := SEnd) (x := y); [reflexivity|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := y); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|spare_tac].
   - destruct Hf as (H0 & H1' & Hq).
     destruct (IH (3 + n) (x⁺) (y⁺) (k - 1) k k Hq ltac:(lia) ltac:(lia) Hk) as [cq Hcq].

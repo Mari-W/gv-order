@@ -130,7 +130,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := (pvar 0)·0); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := (pvar 0)·0); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   (* link ⟨c, w⟩ *)
@@ -201,7 +201,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   (* let a′ = send ⟨c, a′⟩ *)

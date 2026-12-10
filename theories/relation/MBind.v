@@ -164,9 +164,9 @@ Section bind.
       { destruct Hoff1 as [Hin _]. apply elem_of_dom in Hin as [[S1 x1] H1].
         rewrite (lookup_union_Some_l _ _ _ _ H1) in Hx. by simplify_eq. }
       destruct (Hab o S x Hoff1 Hx1) as [H1 H2]. split.
-      + intros o' S' x' Hx' Hno Hlv. rewrite mproj_union in Hx'.
+      + intros o' S' x' Hx' Hno. rewrite mproj_union in Hx'.
         apply lookup_union_Some_raw in Hx' as [Hx'|[_ Hx']].
-        * apply (H1 o' S' x' Hx'); [|exact Hlv]. intros Ho'. by apply Hno, mbind_offered_up.
+        * apply (H1 o' S' x' Hx'). intros Ho'. by apply Hno, mbind_offered_up.
         * apply H2, HF, elem_of_union_r, elem_of_senv_heads. eauto.
       + intros y Hy. apply H2, HF. set_solver.
     Qed.
@@ -242,12 +242,12 @@ Section bind.
               senv_heads (mproj (mtick Ψ2)) = senv_heads (mproj Ψ2)) as Htick.
     { intros H1c. split_and!; [by apply kabove_tick|by apply fle_ftick'|by apply kont_tick|by rewrite mproj_mtick]. }
     (* an action of the hole is an action of the composite *)
-    assert (∀ o, o ∈ dom Ψ1 → cact c1 (mpen Ψ1) (mctr Ψ1) o →
-              cact d (mpen (Ψ1 ∪ Ψ2)) (mctr (Ψ1 ∪ Ψ2)) o) as Hact.
+    assert (∀ o, o ∈ dom Ψ1 → cact N c1 (mpen Ψ1) (mctr Ψ1) o →
+              cact N d (mpen (Ψ1 ∪ Ψ2)) (mctr (Ψ1 ∪ Ψ2)) o) as Hact.
     { intros o Ho1 (Hi & Ho & Hsp & H1c).
       assert (o ∉ dom Ψ2) as Ho2 by (apply map_disjoint_dom in Hd; set_solver).
       split_and!.
-      - by rewrite idle_at_union_l'.
+      - destruct Hi as [Hi|Hi]; [by left|right]. by rewrite idle_at_union_l'.
       - rewrite dom_mctr, dom_union_L. set_solver.
       - intros o' fo Ho' Hfo Hi'. rewrite mctr_union in Hfo.
         apply lookup_union_Some_raw in Hfo as [Hfo|[Hn Hfo]].

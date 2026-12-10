@@ -158,6 +158,13 @@ Proof.
   unfold unfoldS. rewrite sfuel_df, unrN_df. by destruct (unrN (sfuel s) s).
 Qed.
 
+(** E-Close at the instance N = ∞ in the deadlock-free mode. *)
+Lemma close_ok_df μ S0 : close_ok μ S0 → close_ok None (sty_df S0).
+Proof.
+  unfold close_ok, idle. rewrite unfoldS_df.
+  intros [Hu|[_ Hu]]; rewrite Hu; [by left|by right].
+Qed.
+
 Definition hview_df (h : hview) : hview :=
   match h with
   | HRcv m T s => HRcv m (ty_df T) (sty_df s)
