@@ -14,7 +14,7 @@ Section mclosure.
   Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
   Proof.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1].
     - by intros [_ ->]%Vm_unit_iff.
     - by intros (e & -> & _)%Vm_lolli_iff.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & _ & H1 & H2)%Vm_prod_iff. simpl.
@@ -25,12 +25,13 @@ Section mclosure.
     - by intros (o & s' & fm & -> & _)%Vm_sess_iff.
     - intros (_ & xs & _ & _ & H)%Vm_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - by intros (Hv & _)%Vm_all_iff.
   Qed.
 
   Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
   Proof.
     intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|done|].
@@ -42,12 +43,14 @@ Section mclosure.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vm_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
-      intros W'' xs ss j F HW'' Hxs Hss Hsc Hsi HC Hj Hub.
+      intros W'' j F HW'' Hj Hub.
       apply H; [by eapply wext_trans|done..].
     - by rewrite !Vm_sess_iff.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
       exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - rewrite !Vm_all_iff. intros (Hv & Hlb & H). split_and!; [done|by eapply lbx_le_mono|].
+      intros W'' xs ss HW'' Hxs Hss Hsc Hsi HC. apply H; [by eapply wext_trans|done..].
   Qed.
 
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
@@ -69,7 +72,7 @@ Section mclosure.
   Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
   Proof.
     intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m' kk C ub c U|s x a mt|lb m' C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|lb m' kk C T1].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
@@ -80,12 +83,15 @@ Section mclosure.
     - rewrite !Vm_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; exists v';
         (split; [done|]); [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - rewrite !Vm_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
-      intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub.
-      apply H; [done..|exact (ole_trans _ _ _ Hj Hmn)|done].
+      intros W' j F HW Hj Hub.
+      apply H; [done|exact (ole_trans _ _ _ Hj Hmn)|done].
     - by rewrite !Vm_sess_iff.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
       exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - rewrite !Vm_all_iff. intros (Hv & Hlb & H). split_and!; [done|done|].
+      intros W' xs ss HW Hxs Hss Hsc Hsi HC. eapply (IH (sinst_ty (slist ss) (ty_inst xs T1))); [|by apply H].
+      unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
   Qed.
 
   Lemma mat_cost_V_down n m c W Ψ T v :

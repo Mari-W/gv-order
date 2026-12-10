@@ -354,10 +354,8 @@ Lemma d_force_at W Θ Γ Δ F e m k C ub c U xs ss :
   dftyped W Θ Γ Δ F e (tbox m k C ub c U) →
   dftyped W Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)).
 Proof.
-  intros Hxs HC Hk H2 Hub H. eapply d_force; [exact Hub|].
-  change (TBox (pt_inst (plist xs) <$> ub) c (sinst_ty (slist ss) (ty_inst xs U)))
-    with (sinst_ty (slist ss) (ty_inst xs (TBox ub c U))).
-  eapply d_inst; [exact Hxs|exact HC|exact Hk|exact H2|exact H].
+  intros Hxs HC Hk H2 Hub H. apply (d_force W Θ Γ Δ F e (pt_inst (plist xs) <$> ub) c); [exact Hub|].
+  exact (d_inst W Θ Γ Δ F e LNone m k C (TBox ub c U) xs ss Hxs HC Hk H2 H).
 Qed.
 
 Lemma d_gen W Θ Γ Δ F e lb m k C T :

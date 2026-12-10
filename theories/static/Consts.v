@@ -670,7 +670,7 @@ Lemma tage_ren f c T T' : tage c T T' → tage c (ty_ren f T) (ty_ren f T').
 Proof.
   induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_ex|apply age_all];
     auto using tfree_ren, idle_ren.
-  match goal with H : _ = 0 ∨ _ = _ |- _ => destruct H as [?|->]; auto end.
+  match goal with H : _ = 0 ∨ _ = _ |- _ => destruct H as [Hk0| ->]; auto end.
 Qed.
 
 Lemma lage_ren f c Δ Δ' : lage c Δ Δ' → lage c (lenv_ren f Δ) (lenv_ren f Δ').

@@ -245,7 +245,7 @@ Lemma tage_skle c T T' : tage c T T' → skle T T'.
 Proof.
   induction 1; try solve [constructor; auto using fsub_le, fle_refl, ssub_refl, skle_refl, teq_refl];
     try apply skle_refl.
-  apply skl_all; [done|]. destruct H0 as [->|->]; [by left|apply allsub_ok_refl].
+  apply skl_all; [done|]. destruct H0 as [->| ->]; [by left|apply allsub_ok_refl].
 Qed.
 
 Lemma tage_skel c T T' : tage c T T' → tage c (skel T) (skel T').
@@ -258,7 +258,7 @@ Proof.
   - by apply age_prod.
   - by apply age_sum.
   - done.
-  - apply age_all; [done|]. destruct H0 as [->|->]; auto.
+  - apply age_all; [done|]. destruct H0 as [->| ->]; auto.
 Qed.
 
 (** *** Views of [skle] *)

@@ -157,7 +157,7 @@ Proof.
   - by apply sub_prod.
   - by apply sub_sum.
   - apply sub_ex; [apply hold_open_self|by left|auto].
-  - destruct H0 as [->|->]; [by apply sub_all|apply tsub_refl].
+  - destruct H0 as [->| ->]; [by apply sub_all|apply tsub_refl].
 Qed.
 
 (** ** The use of x and ∗

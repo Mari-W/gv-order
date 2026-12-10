@@ -67,8 +67,7 @@ Section inversion.
     - by apply IHtyped.
     - destruct (IHtyped He) as (Θ' & Γ' & Δ' & F' & S0 & x & a & mS & c0 & Ho & Hrest).
       exists Θ', Γ', Δ', F', S0, x, a, mS, c0. split; [|done]. by eapply op_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_case Θ Γ Δ F e e1 e2 T c :
@@ -90,8 +89,7 @@ Section inversion.
         & c1 & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, T', c0, c1, c2.
       split; [|done]. by eapply op_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_letu Θ Γ Δ F e1 e2 T c :
@@ -110,8 +108,7 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ', Γ', Δ', F', Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T', c1, c2.
       split; [|done]. by eapply op_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_letp Θ Γ Δ F e1 e2 T c :
@@ -131,8 +128,7 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, T', c1, c2.
       split; [|done]. by eapply op_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_pair Θ Γ Δ F e1 e2 T c :
@@ -152,8 +148,7 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, c1, c2.
       split; [|done]. by eapply op_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   (** E-Let is the derived form [ELet] of lang/Syntax.v: a pair with the
@@ -209,8 +204,7 @@ Section inversion.
       rewrite <-(pshift_back (replicate m (pvar 0)) m (te_pt e0)), <-(pshift_back (replicate m (pvar 0)) m x')
         by apply length_replicate.
       by rewrite Hx.
-    - intros S' x' a' m' HT. exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
-    - gen_absurd.
+    all: first [gen_absurd|intros S' x' a' m' HT; exfalso; eapply typed_nall; [exact H3|by rewrite He|done]].
   Qed.
 
   (** A channel typed at an end type has, in Θ, a session type
@@ -230,8 +224,7 @@ Section inversion.
       unfold tenv_pinst in Hl. rewrite lookup_fmap in Hl.
       destruct (Θ !! o) as [e0|] eqn:E; [|discriminate]. injection Hl as <-.
       by exists e0.
-    - intros S' x' a' m' HT. exfalso. eapply typed_nall; [exact H3|by rewrite He|done].
-    - gen_absurd.
+    all: first [gen_absurd|intros S' x' a' m' HT; exfalso; eapply typed_nall; [exact H3|by rewrite He|done]].
   Qed.
 End inversion.
 
@@ -390,8 +383,7 @@ Section inversion_var.
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j); [done|].
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_unit_ctx Θ Γ Δ F T c :
@@ -410,8 +402,7 @@ Section inversion_var.
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j).
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma fle_fadd_mono a a' b b' : fle a a' → fle b b' → fle (fadd a b) (fadd a' b').
@@ -430,8 +421,7 @@ Section inversion_var.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
     - eapply e_pack; [exact H|exact H0|exact H1|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H I).
-    - eapply e_inst; [exact H|exact H0|exact H1|exact H2|by eapply IHtyped].
-    - gen_absurd.
+    all: first [gen_absurd|eapply e_inst; [exact H|exact H0|exact H1|exact H2|by eapply IHtyped]].
   Qed.
 End inversion_var.
 
@@ -496,8 +486,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_spawn Θ Γ Δ F e T c :
@@ -510,8 +499,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_link Θ Γ Δ F e T c :
@@ -526,8 +514,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_force Θ Γ Δ F e T c :
@@ -540,8 +527,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 
   Lemma inv_box Θ Γ Δ F e T c :
@@ -576,7 +562,6 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
-    - by apply IHtyped.
-    - gen_absurd.
+    all: first [gen_absurd|by apply IHtyped].
   Qed.
 End inversion_rules.

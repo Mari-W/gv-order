@@ -305,7 +305,7 @@ Proof.
   - apply age_prod; auto.
   - apply age_sum; auto.
   - apply age_ex; auto.
-  - apply age_all; [auto|]. destruct H0 as [?|->]; auto.
+  - apply age_all; [auto|]. destruct H0 as [Hk0| ->]; auto.
 Qed.
 
 Lemma lage_pinst σ c Δ Δ' : lage c Δ Δ' → lage c (lenv_pinst σ Δ) (lenv_pinst σ Δ').

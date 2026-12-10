@@ -364,7 +364,7 @@ Section bd.
     - by apply age_prod.
     - by apply age_sum.
     - by apply age_ex.
-    - apply age_all; [done|]. destruct H0 as [?|->]; auto.
+    - apply age_all; [done|]. destruct H0 as [Hk0| ->]; auto.
   Qed.
 
   Lemma lage_bd c Δ Δ' : lage c Δ Δ' → lage c (lenv_bd Δ) (lenv_bd Δ').

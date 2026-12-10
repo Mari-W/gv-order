@@ -266,7 +266,7 @@ Proof.
   - apply age_prod; auto.
   - apply age_sum; auto.
   - apply age_ex; auto.
-  - apply age_all; [apply IHtage; [by apply scontr_iter_sty_up|done]|]. destruct H0 as [?|->]; auto.
+  - apply age_all; [apply IHtage; [by apply scontr_iter_sty_up|done]|]. destruct H0 as [Hk0| ->]; auto.
 Qed.
 
 Section with_σ.

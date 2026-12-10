@@ -18,7 +18,8 @@ Proof.
   induction Δ as [|o Δ IH]; intros HΔ; [done|].
   assert (lenv_unl Δ) as HΔ' by (intros o' Ho'; apply HΔ; by right).
   destruct (HΔ o (list_elem_of_here _ _)) as [->|(U & -> & HU)]; simpl; [by apply IH|].
-  destruct U; try done. simpl. destruct (IH HΔ') as [-> ->]. split; [set_solver|done].
+  assert (heads U = ∅ ∧ hbot U = false) as [-> ->] by (destruct U as [| | | | | | |[| |] ? ? ? []]; done).
+  destruct (IH HΔ') as [-> ->]. split; [set_solver|done].
 Qed.
 
 Lemma lenv_only_unl Δ σ : lenv_unl Δ → lenv_only (Some σ :: Δ) 0 σ.

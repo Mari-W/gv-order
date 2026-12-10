@@ -51,8 +51,8 @@ Fixpoint tsize (T : ty) : nat :=
   match T with
   | TUnit | TSess _ _ _ _ => 1
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => S (tsize T1 + tsize U)
-  | TBox _ _ _ _ _ U => 3 + tsize U
-  | TEx _ _ _ T1 => S (tsize T1)
+  | TBox _ _ U => 3 + tsize U
+  | TEx _ _ _ T1 | TAll _ _ _ _ T1 => S (tsize T1)
   end.
 
 Lemma tsize_pos T : 1 ≤ tsize T.
@@ -1035,13 +1035,15 @@ Section mbodies.
       | TSum T1 U =>
           (∃ v', v = Inj false v' ∧ MVbody n Vl El k' W Ψ T1 v') ∨
           (∃ v', v = Inj true v' ∧ MVbody n Vl El k' W Ψ U v')
-      | TBox m kk C ub c U =>
+      | TBox ub c U =>
           Ψ = ∅ ∧ ∃ e, v = EBox e ∧
-            ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk →
+            ∀ W' j F, W ⊑ W' → ole (oadd j (c_force κ)) n → ub_ltu W' (ubound_of ub) F →
+              El j W' ∅ U F c (subst1 (EBox e) e)
+      | TAll lb m kk C T1 =>
+          is_val v ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
+            ∀ W' xs ss, W ⊑ W' → length xs = m → length ss = kk →
               Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
-              wholds W' C xs → ole (oadd j (c_force κ)) n →
-              ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
-              El j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F c (subst1 (EBox e) e)
+              wholds W' C xs → MVbody n Vl El k' W' Ψ (sinst_ty (slist ss) (ty_inst xs T1)) v
       | TEx lb m C T1 =>
           lbx_le W lb (senv_heads (mproj Ψ)) ∧
           ∃ xs, length xs = m ∧ wholds W C xs ∧ MVbody n Vl El k' W Ψ (ty_inst xs T1) v
@@ -2038,7 +2040,7 @@ Section mmono.
     induction k as [|k IH]; intros n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl; [done|].
     assert (∀ j, ole j n → ∀ i, olt i j → olt i n) as Hb.
     { intros j Hj i Hi. exact (olt_trans_le _ _ _ Hi Hj). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1];
       cbn [MVbody].
     - done.
     - assert (∀ j, ole j n → ∀ W Ψ T v,
@@ -2065,9 +2067,10 @@ Section mmono.
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - pose proof (c_force_pos κ) as Hc. apply and_iff_compat_l.
       split; intros (e & -> & H); exists e; split_and!; try done;
-        intros W' xs ss j F HW Hxs Hss Hsc Hsi HC Hj Hub;
+        intros W' j F HW Hj Hub;
         (apply HEl; [exact (oadd_lt j (c_force κ) n ltac:(lia) Hj)|]); by apply H.
     - done.
+    - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
   Qed.
 
@@ -2076,7 +2079,7 @@ Section mmono.
   Proof.
     induction k1 as [|k1 IH]; intros n Vl El k2 W Ψ T v H1 H2; [lia|].
     destruct k2 as [|k2]; [lia|].
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1];
       cbn [MVbody tsize] in *.
     - done.
     - pose proof (tsize_pos T1). pose proof (tsize_pos U).
@@ -2103,6 +2106,10 @@ Section mmono.
       { intros xs. unfold ty_inst. by rewrite tsize_pinst. }
       apply and_iff_compat_l. split; intros (xs & ? & ? & Hv); (exists xs); split_and!; try done;
         (eapply IH; [..|exact Hv]); rewrite Hts; lia.
+    - assert (∀ xs ss, tsize (sinst_ty (slist ss) (ty_inst xs T1)) = tsize T1) as Hts.
+      { intros xs ss. unfold ty_inst. by rewrite tsize_sinst, tsize_pinst. }
+      apply and_iff_compat_l, and_iff_compat_l.
+      split; intros H W' xs ss HW Hxs Hss Hsc Hsi HC; (eapply IH; [..|by apply H]); rewrite Hts; lia.
   Qed.
 End mmono.
 
@@ -2380,15 +2387,61 @@ Section mequations.
     all: intros Hb j _ ? ? ? ?; by apply HE.
   Qed.
 
-  Lemma Vm_box_iff n W Ψ m kk C ub c U v :
-    Vm κ cm n W Ψ (TBox m kk C ub c U) v ↔
+  Lemma Vm_box_iff n W Ψ ub c U v :
+    Vm κ cm n W Ψ (TBox ub c U) v ↔
     Ψ = ∅ ∧ ∃ e, v = EBox e ∧
-      ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk →
-        Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
-        wholds W' C xs → ole (oadd j (c_force κ)) n →
-        ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
-        Em κ cm j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F c (subst1 (EBox e) e).
+      ∀ W' j F, W ⊑ W' → ole (oadd j (c_force κ)) n → ub_ltu W' (ubound_of ub) F →
+        Em κ cm j W' ∅ U F c (subst1 (EBox e) e).
   Proof. rewrite Vm_unfold. by cbn [MVbody tsize]. Qed.
+
+  (** V at ∀ (2026-12-10): a value, the lower bound outside, and the
+      intersection over the extensions and the instances. *)
+  Lemma Vm_all_iff n W Ψ lb m kk C T1 v :
+    Vm κ cm n W Ψ (TAll lb m kk C T1) v ↔
+    is_val v ∧ lbx_le W lb (senv_heads (mproj Ψ)) ∧
+      ∀ W' xs ss, W ⊑ W' → length xs = m → length ss = kk →
+        Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
+        wholds W' C xs → Vm κ cm n W' Ψ (sinst_ty (slist ss) (ty_inst xs T1)) v.
+  Proof.
+    rewrite Vm_unfold. cbn [MVbody tsize].
+    assert (∀ W' xs ss, MVbody κ cm n (Vm κ cm) (Em κ cm) (S (tsize T1)) W' Ψ (sinst_ty (slist ss) (ty_inst xs T1)) v ↔
+              Vm κ cm n W' Ψ (sinst_ty (slist ss) (ty_inst xs T1)) v) as HF.
+    { intros. symmetry. apply Vm_fuel. unfold ty_inst. rewrite tsize_sinst, tsize_pinst. lia. }
+    by setoid_rewrite HF.
+  Qed.
+
+  Lemma senv_heads_mproj_empty (Ψ : menv) : senv_heads (mproj Ψ) = ∅ → Ψ = ∅.
+  Proof.
+    intros H. apply map_eq. intros o. rewrite lookup_empty.
+    destruct (Ψ !! o) as [[[S x] fm]|] eqn:E; [exfalso|done].
+    assert (x‾ ∈ senv_heads (mproj Ψ)) as Hin.
+    { apply elem_of_senv_heads. exists o, S, x. split; [|done]. unfold mproj. by rewrite lookup_fmap, E. }
+    rewrite H in Hin. set_solver.
+  Qed.
+
+  (** The box of the earlier development, ∀ over a box that holds no end. *)
+  Lemma Vm_tbox_iff n W Ψ m kk C ub c U v :
+    Vm κ cm n W Ψ (tbox m kk C ub c U) v ↔
+    Ψ = ∅ ∧ is_val v ∧
+      ∀ W' xs ss, W ⊑ W' → length xs = m → length ss = kk →
+        Forall contractive ss ∧ Forall sscoped ss → cnt cm (λ N, sinsts N ss) →
+        wholds W' C xs → ∃ e, v = EBox e ∧ ∀ j F, ole (oadd j (c_force κ)) n →
+          ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
+          Em κ cm j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F c (subst1 (EBox e) e).
+  Proof.
+    rewrite Vm_all_iff. setoid_rewrite Vm_box_iff. cbn [lbx_le].
+    split.
+    - intros (Hv & Hl & H). split; [by apply senv_heads_mproj_empty|split; [done|]].
+      intros W' xs ss HW Hxs Hss Hsc Hsi HC.
+      destruct (H W' xs ss HW Hxs Hss Hsc Hsi HC) as (_ & e & -> & He).
+      exists e. split; [done|]. intros j F Hj Hub. apply He; [apply wext_refl|done|done].
+    - intros (-> & Hv & H). split_and!; [done|by rewrite mproj_empty, senv_heads_empty|].
+      intros W' xs ss HW Hxs Hss Hsc Hsi HC. split; [done|].
+      destruct (H W' xs ss HW Hxs Hss Hsc Hsi HC) as (e & -> & _). exists e. split; [done|].
+      intros W'' j F HW' Hj Hub.
+      destruct (H W'' xs ss ltac:(by eapply wext_trans) Hxs Hss Hsc Hsi ltac:(by eapply wholds_mono))
+        as (e' & [= <-] & He). by apply He.
+  Qed.
 
   Lemma Vm_ex_iff n W Ψ lb m C T1 v :
     Vm κ cm n W Ψ (TEx lb m C T1) v ↔
@@ -2743,7 +2796,7 @@ Section none.
     assert (∀ j, ole j n → vinv0 (MVbody κ None j Vl El k)) as HIk.
     { intros j Hj W0 Ψa Ψb T0 v0 Hab. destruct (Hb j Hj) as [Hb1 Hb2].
       split; intros H; [exact (IH _ _ _ _ _ _ _ _ Hb1 Hb2 Hab H)|exact (IH _ _ _ _ _ _ _ _ Hb1 Hb2 (eq_sym Hab) H)]. }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|m kk C ub c U|s x a mt|lb m C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1];
       cbn [MVbody].
     - intros [-> ->]. split; [|done]. apply mproj_empty_iff. by rewrite <-Hp, mproj_empty.
     - intros H.
@@ -2768,6 +2821,8 @@ Section none.
       exists o, s', fm'. by split_and!.
     - intros (Hlb & xs & Hxs & HC & H). split; [by rewrite <-Hp|].
       exists xs. split_and!; [done|done|]. eapply IH; [done|done|exact Hp|exact H].
+    - intros (Hv & Hlb & H). split_and!; [done|by rewrite <-Hp|].
+      intros W' xs ss HW Hxs Hss Hsc Hsi HC. eapply IH; [done|done|exact Hp|by apply H].
   Qed.
 
   (** V and E at mode None read neither counters, tickets nor the frame. *)
@@ -2891,20 +2946,46 @@ Section equations.
       apply (proj2 (Em_none_rel κ j W' (Ψ0 ∪ Ψ') U F c (subst1 w e))). by rewrite mproj_union, Hp.
   Qed.
 
-  Lemma Vrel_box_iff n W Θ m kk C ub c U v :
-    Vrel κ n W Θ (TBox m kk C ub c U) v ↔
+  Lemma Vrel_box_iff n W Θ ub c U v :
+    Vrel κ n W Θ (TBox ub c U) v ↔
     Θ = ∅ ∧ ∃ e, v = EBox e ∧
-      ∀ W' xs ss j F, W ⊑ W' → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-        wholds W' C xs → ole (oadd j (c_force κ)) n →
-        ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
-        Erel κ j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F (subst1 (EBox e) e).
+      ∀ W' j F, W ⊑ W' → ole (oadd j (c_force κ)) n → ub_ltu W' (ubound_of ub) F →
+        Erel κ j W' ∅ U F (subst1 (EBox e) e).
   Proof.
     unfold Vrel. rewrite Vm_box_iff, mlift_empty_iff. unfold Erel. rewrite mlift_empty.
     split; intros [-> (e & -> & H)]; (split; [done|]); exists e; (split; [done|]).
-    - intros W' xs ss j F HW Hxs Hss Hsc HC Hj Hub.
+    - intros W' j F HW Hj Hub.
       refine (proj1 (Em_none κ j _ ∅ ∅ _ _ c None _ eq_refl) _). by apply H.
-    - intros W' xs ss j F HW Hxs Hss Hsc _ HC Hj Hub.
+    - intros W' j F HW Hj Hub.
       refine (proj1 (Em_none κ j _ ∅ ∅ _ _ None c _ eq_refl) _). by apply H.
+  Qed.
+
+  Lemma Vrel_all_iff n W Θ lb m kk C T1 v :
+    Vrel κ n W Θ (TAll lb m kk C T1) v ↔
+    is_val v ∧ lbx_le W lb (senv_heads Θ) ∧
+      ∀ W' xs ss, W ⊑ W' → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
+        wholds W' C xs → Vrel κ n W' Θ (sinst_ty (slist ss) (ty_inst xs T1)) v.
+  Proof.
+    unfold Vrel. rewrite Vm_all_iff, mproj_mlift.
+    split; intros (Hv & Hl & H); (split; [done|]); (split; [done|]); intros; apply H; done.
+  Qed.
+
+  Lemma Vrel_tbox_iff n W Θ m kk C ub c U v :
+    Vrel κ n W Θ (tbox m kk C ub c U) v ↔
+    Θ = ∅ ∧ is_val v ∧
+      ∀ W' xs ss, W ⊑ W' → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
+        wholds W' C xs → ∃ e, v = EBox e ∧ ∀ j F, ole (oadd j (c_force κ)) n →
+          ub_ltu W' (ubound_of (pt_inst (plist xs) <$> ub)) F →
+          Erel κ j W' ∅ (sinst_ty (slist ss) (ty_inst xs U)) F (subst1 (EBox e) e).
+  Proof.
+    unfold Vrel. rewrite Vm_tbox_iff, mlift_empty_iff. unfold Erel. rewrite mlift_empty.
+    split; intros [-> [Hv H]]; (split; [done|]); (split; [done|]).
+    - intros W' xs ss HW Hxs Hss Hsc HC.
+      destruct (H W' xs ss HW Hxs Hss Hsc I HC) as (e & -> & He). exists e. split; [done|].
+      intros j F Hj Hub. refine (proj1 (Em_none κ j _ ∅ ∅ _ _ c None _ eq_refl) _). by apply He.
+    - intros W' xs ss HW Hxs Hss Hsc _ HC.
+      destruct (H W' xs ss HW Hxs Hss Hsc HC) as (e & -> & He). exists e. split; [done|].
+      intros j F Hj Hub. refine (proj1 (Em_none κ j _ ∅ ∅ _ _ None c _ eq_refl) _). by apply He.
   Qed.
 
   Lemma Vrel_ex_iff n W Θ lb m C T1 v :
