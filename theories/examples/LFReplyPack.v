@@ -120,12 +120,10 @@ Proof.
     - eapply e_pair_; [lsplit_tac (Var 1) (Var 4)| | | | ].
       { (* pack[σ] r *)
         eapply e_pack with (lb := LPt ((pvar 1)·0)) (m := 1) (C := BCs [(pvar 1)·0] p1_P)
-          (T := TSess Sd (pvar 0) (Some 1) (Some 1, Some 2)) (xs := pvar 0 :: []); [done| | | |].
+          (T := TSess Sd (pvar 0) (Some 1) (Some 1, Some 2)) (xs := pvar 0 :: []); [done| | |].
         - apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
           + new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
           + new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)⁺).
-        - split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
-          new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
         - split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
           new_fact (FLt (pvar 1) (pvar 0)‾).
         - eapply e_var'; [reflexivity|]. spare_tac. }
