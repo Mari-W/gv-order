@@ -39,10 +39,10 @@
     \and
     \infer*[lab=P]
       {\ix > 0 \\\\
-       \forall R' \sqsupseteq R.\ \ \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R'}{\ix}{\senv}{\ty} \\\\
-       \forall R' \sqsupseteq R.\ \ \neg\irred\,\proc \Rightarrow \ready_{R'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{R'}(\proc)} \\\\
-       \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
-       \forall R' \sqsupseteq R,\ ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{R'}_{ev}(\proc')}
+       \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R}{\ix}{\senv}{\ty} \\\\
+       \neg\irred\,\proc \Rightarrow \forall R' \sqsupseteq R.\ \ \ready_{R'}(\senv, \proc)\lf{{} \land \ready^{\senv,\Psi}_{R'}(\proc)} \\\\
+       \qquad {} \land \forall ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{R'}_{ev}(\proc') \\\\
+       \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)}}
       {\proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}}
     \label{rule:P}
   \end{rules}

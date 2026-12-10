@@ -2384,8 +2384,8 @@
     {
      "id": "e-rel",
      "title": "The term relation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\quad \\sym{E.ready}{(\\mathsf{ready})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{sr.ready}{\\mathsf{ready}_{R'}(\\Theta \\mid F, e)}} \\\\ \\quad \\sym{E.step}{(\\mathsf{step})\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & n = 0 \\\\ \\forall \\gamma.\\ \\gamma + n \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & n > 0 \\end{cases} \\qquad n = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
-     "caption": "A term in $\\mathcal{E}$ is a [[syn-values|value]] in [[v-rel|$V$]] when it is irreducible and [[rd|ready]] when it is reducible, and each of its steps meets its [[e-obl|step condition]]. These clauses hold at each index, $0$ included, and in each larger world of [[w-ext]]. After a step of cost $n > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + n \\leq \\beta$, which at a limit index is each smaller index. After a free step it is read at $\\beta$ itself. At a fixed index the rule is read inductively, so $\\mathcal{E}_\\beta$ is the least relation closed under the rule, which matters only for the free steps.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. The lowering $\\Theta - 1$ applies the lowering $S_x^{a,m,u} - 1$ of [[t-agecap]] to each end of $\\Theta$. It is therefore defined only when each end with $S \\not\\doteq \\mathsf{Skip}$ has at least one unit of fuel, and $\\varepsilon - 1$ is defined only when $1 \\leq \\varepsilon$. A rule of [[e-obl]] that writes them asks that they are defined, as the typing rules do.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{l}\\sym{E.stop}{(\\mathsf{stop})\\ \\sym{sr.irred}{\\mathsf{irred}}\\,e \\Rightarrow e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}} \\\\ \\sym{E.step}{(\\mathsf{step})\\ \\neg\\mathsf{irred}\\,e \\Rightarrow \\sym{E.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}.\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\sym{sr.obl}{\\mathsf{Step}^{R'}_\\ell(e')}}\\end{array}}{e \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta \\vdash T\\inmode{lf}{\\ !\\ \\sym{rel.cost}{\\varepsilon}} \\rrbracket^{F}}}\\;\\textsf{E}\\\\[3ex]\\sym{sr.obl}{\\mathsf{Step}_\\ell}\\colon\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta'\\inmode{lf}{\\ !\\ \\varepsilon'} \\iff \\begin{cases} \\sym{rel.lfp}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\beta}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}}} & n = 0 \\\\ \\forall \\gamma.\\ \\gamma + n \\leq \\beta \\Rightarrow e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket \\Theta' \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon'} \\rrbracket^{F}} & n > 0 \\end{cases} \\qquad n = \\sym{ct.table}{\\chi}(\\ell)\\inmodeplain{lf}{\\\\[2ex]}\\inmode{lf}{\\sym{rel.lower}{\\Theta - 1 = \\{o \\mapsto S_x^{a,m,u} - 1 \\mid \\Theta(o) = S_x^{a,m,u}\\} \\qquad 1 \\leq \\varepsilon \\Rightarrow \\varepsilon - 1 \\in \\mathbb{N} \\cup \\{\\infty\\}}}\\end{array}",
+     "caption": "A term in $\\mathcal{E}$ is a [[syn-values|value]] in [[v-rel|$V$]] at $R$ when it is irreducible. When it is reducible, each of its steps meets its [[e-obl|step condition]] in each larger world of [[w-ext]]. These clauses hold at each index, $0$ included. The value clause needs no larger worlds, because $\\mathcal{V}$ is monotone in the world. A reducible term in $\\mathcal{E}$ is [[rd|ready]] in each larger world, a consequence of the order conditions of the session steps in [[e-obl]], and $\\mathcal{E}$ with readiness as a third clause is the same relation. After a step of cost $n > 0$ from [[ct-costs]] at the ordinal index $\\beta$ the successor is read at each $\\gamma$ with $\\gamma + n \\leq \\beta$, which at a limit index is each smaller index. After a free step it is read at $\\beta$ itself. At a fixed index the rule is read inductively, so $\\mathcal{E}_\\beta$ is the least relation closed under the rule, which matters only for the free steps.\\inmode{lf}{ In the lock-free instance the term has a cost bound $\\varepsilon$, the actions and forces left before it returns, and its successor is read at one index with one premise. The lowering $\\Theta - 1$ applies the lowering $S_x^{a,m,u} - 1$ of [[t-agecap]] to each end of $\\Theta$. It is therefore defined only when each end with $S \\not\\doteq \\mathsf{Skip}$ has at least one unit of fuel, and $\\varepsilon - 1$ is defined only when $1 \\leq \\varepsilon$. A rule of [[e-obl]] that writes them asks that they are defined, as the typing rules do.}",
      "why": "A free step is read inside the least fixpoint at the same level, so a term takes only finitely many free steps in a row before a step of positive cost.",
      "source": [
       {
@@ -2404,7 +2404,9 @@
         "Ebody",
         "at_cost_E",
         "at_cost_V",
-        "at_cost_P"
+        "at_cost_P",
+        "Esteps_ready",
+        "MEsteps_ready"
        ]
       },
       {
@@ -2413,6 +2415,27 @@
         "fspare",
         "cact",
         "idle_at"
+       ]
+      },
+      {
+       "file": "relation/Readiness.v",
+       "names": [
+        "ready_of_steps",
+        "below_end"
+       ]
+      },
+      {
+       "file": "relation/Closure.v",
+       "names": [
+        "Erel_iff_ready",
+        "Vrel_mono"
+       ]
+      },
+      {
+       "file": "relation/MClosure.v",
+       "names": [
+        "Em_iff_ready",
+        "Vm_mono"
        ]
       }
      ],
@@ -2458,8 +2481,8 @@
     {
      "id": "e-obl",
      "title": "Conditions on term steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, y, R'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ R \\sym{w.ext}{\\sqsubseteq} R'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{R'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{y}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}\\inmodeplain{df}{\\ \\mathsf{or}\\ \\sym{sty.skip}{\\mathsf{Skip}}_{x}}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_b\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
-     "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\mathsf{beta}$ step and a force keep the ends. A [[r-threads|spawn]] gives the child a part $\\Theta_M$ of the ends that the relation chooses. A [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $y$, a fresh base or a field, and $c^{-}$ at $\\overline{y}$. A send gives away a part $\\Theta_M$ of the ends that the relation chooses, at the payload type instantiated as in [[ty-payload]] and at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the fuel of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as fuel. A creation picks the finite tickets and the bounds of its two ends with the session type. A link asks the fuel of each linked end to exceed the bound minus the tickets of the other end.}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Beta}{\\sym{sr.obl}{\\mathsf{Step}_{\\beta}(e')}}}\\;\\textsf{O-Beta} \\qquad \\dfrac{\\begin{array}{c}\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Force}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{force}}(e')}}}\\;\\textsf{O-Force} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Spawn.split}{\\Theta = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r}\\quad \\sym{O-Spawn.thunk}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_M \\vdash (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{\\sym{ty.ubound}{\\top}}_{\\bot}\\inmode{lf}{[\\infty]}\\, \\ast)\\inmode{lf}{^{0}} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta_r\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Spawn}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{spawn}\\,v}(e')}}}\\;\\textsf{O-Spawn} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{O-New.cfresh}{c^{\\pm} \\notin \\mathrm{dom}\\,\\Theta} \\ \\Longrightarrow \\\\ \\sym{O-New.grow}{\\exists S, y, R'\\inmode{lf}{, m_1, u_1, m_2, u_2}.\\ R \\sym{w.ext}{\\sqsubseteq} R'}\\inmode{lf}{,\\ \\sym{O-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2),\\ m_1, m_2 < \\infty}},\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}_{R'}\\ \\sym{O-New.dual}{\\Theta[c^{+} \\mapsto S_{y}\\inmode{lf}{^{m_1,m_1,u_1}},\\ c^{-} \\mapsto \\overline{S}_{\\overline{y}}\\inmode{lf}{^{m_2,m_2,u_2}}]}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-New}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{new}\\,c}(e')}}}\\;\\textsf{O-New}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.send}{!(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O.below}{x \\prec_R \\overline{\\Theta \\setminus o} \\cup F}\\quad \\sym{O-Send.split}{\\Theta \\setminus o = \\Theta_M \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_r} \\\\ \\sym{O-Send.payload}{\\forall \\gamma.\\ \\gamma + \\chi(\\mathsf{send}) \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M\\inmode{lf}{\\sym{rel.lower}{-1}} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}}\\quad \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\sym{O-Send.shift}{\\Theta_r\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}}\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Send}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')}}}\\;\\textsf{O-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.recv}{?(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O.below}{x \\prec_R \\overline{\\Theta \\setminus o} \\cup F} \\\\ \\sym{O-Recv.forall}{\\forall \\gamma, \\Theta_{in}.\\ \\gamma + \\chi(\\mathsf{recv}) \\leq \\beta,\\ \\Theta_{in} \\mathbin{\\#} \\Theta,\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_{in} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}} \\ \\Longrightarrow\\ \\sym{O-Recv.level}{e' \\in \\sym{th.Erel}{\\mathcal{E}^{R}_{\\gamma}\\llbracket (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : \\sym{ty.sess}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}},\\ \\Theta_{in} \\vdash T\\inmode{lf}{\\ !\\ \\varepsilon \\sym{rel.lower}{-1}} \\rrbracket^{F}}}\\end{array}}{\\sym{O-Recv}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')}}}\\;\\textsf{O-Recv}\n\\end{array}\\\\[3ex]\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq \\sym{sty.close}{\\mathsf{Close}}_{x}\\inmode{lf}{^{a,m,u}}\\inmodeplain{df}{\\ \\mathsf{or}\\ \\sym{sty.skip}{\\mathsf{Skip}}_{x}}}\\quad \\sym{O.below}{x \\prec_R \\overline{\\Theta \\setminus o} \\cup F} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Close}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{close}\\,o}(e')}}}\\;\\textsf{O-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{O-Link.distinct}{o_1 \\neq o_2}\\quad \\sym{O-Link.dual}{\\Theta(o_1) = \\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Theta(o_2) = \\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}},\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{,\\ S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}}} \\\\ \\inmode{lf}{\\sym{O-Link.ticket}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}\\quad }\\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ \\Theta \\setminus \\{o_1, o_2\\}\\inmode{lf}{\\ !\\ \\varepsilon}\\end{array}}{\\sym{O-Link}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')}}}\\;\\textsf{O-Link} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O.below}{x \\prec_R \\overline{\\Theta \\setminus o} \\cup F} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Select}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{select}_b\\,o}(e')}}}\\;\\textsf{O-Select} \\qquad \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Theta(o) \\doteq (\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\sym{O.below}{x \\prec_R \\overline{\\Theta \\setminus o} \\cup F} \\\\ \\sym{rel.atcost}{e'\\ \\mathsf{at}}\\ (\\Theta \\setminus o)\\inmode{lf}{\\sym{rel.lower}{-1}},\\ o : (S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}\\ !\\ \\varepsilon \\sym{rel.lower}{-1}}\\end{array}}{\\sym{O-Branch}{\\sym{sr.obl}{\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(e')}}}\\;\\textsf{O-Branch}\n\\end{array}\\end{array}",
+     "caption": "Each step $e \\xrightarrow{\\ell} e'$ of a term holding $\\Theta$ must meet $\\mathsf{Step}_\\ell(e')$, and the successor is read at the indices the cost of [[ct-costs]] allows, as [[e-rel]] states. A $\\mathsf{beta}$ step and a force keep the ends. A [[r-threads|spawn]] gives the child a part $\\Theta_M$ of the ends that the relation chooses. A [[r-new|creation]] adds two dual ends, $c^{+}$ at a position $y$, a fresh base or a field, and $c^{-}$ at $\\overline{y}$. A send gives away a part $\\Theta_M$ of the ends that the relation chooses, at the payload type instantiated as in [[ty-payload]] and at the cost of the send. A receive is safe for each environment of the value it receives. A close removes the end, a choice moves it to the field of the branch, and a link removes two ends at dual protocols\\inmode{lf}{, dual with their annotations too}. Each session step on an end $o$ at $x$ asks the order condition $x \\prec_R \\overline{\\Theta \\setminus o} \\cup F$, so $x$ lies below the dual point of each other end of $\\Theta$ and below each point of $F$. An end at $\\mathsf{Skip}$ counts. A link and the steps on no end ask no order condition. These are the semantic counterparts of the [[r-act|action rules]].\\inmode{lf}{ In the lock-free instance each step of cost $1$ lowers the fuel of the ends it does not act on and the cost bound by one, written $\\Theta - 1$ and $\\varepsilon - 1$. Each rule asks that the [[e-rel|lowering]] is defined. The end it acts on gets its tickets back as fuel. A creation picks the finite tickets and the bounds of its two ends with the session type. A link asks the fuel of each linked end to exceed the bound minus the tickets of the other end.}",
      "why": "The relation reads step labels only in these conditions. O-New quantifies existentially over the position and the facts of the new channel, so the semantics never reads a type, and the fundamental theorem supplies the choice of E-New.",
      "source": [
       {
@@ -2497,6 +2520,12 @@
         "lok",
         "fspare",
         "cact"
+       ]
+      },
+      {
+       "file": "relation/Readiness.v",
+       "names": [
+        "below_end"
        ]
       }
      ],
@@ -2562,7 +2591,7 @@
      "id": "rd",
      "title": "Readiness",
      "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,e}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_R \\sym{rd.below-owned}{\\overline{\\Theta \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_R(\\Theta \\mid F, e)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ R \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_R(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "$O = \\mathsf{offered}\\,e$ is the set of ends of $\\Theta$ on which $e$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end at $\\mathsf{Skip}$ counts too, because the deadlock-free mode closes an end at $\\mathsf{Skip}$. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $X \\prec_R Y$ holds when $R \\vdash x \\prec y$ for each $x \\in X$ and $y \\in Y$. A term that can take an internal step is ready. A stable term is ready in two cases. In the first it is at a link. In the second it offers an end, and each offered point lies below the dual point of each end it keeps and below each point of $F$, in the order $\\prec_R$ of [[w-order]]. A process is ready at its interface in three cases. It can take an internal step, or it is at a link. In the third case it offers an interface end, and each interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness only of a reducible term or process, so a value and a terminated process need no rule.",
+     "caption": "$O = \\mathsf{offered}\\,e$ is the set of ends of $\\Theta$ on which $e$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. An end at $\\mathsf{Skip}$ counts too, because the deadlock-free mode closes an end at $\\mathsf{Skip}$. $\\Theta|_{A}$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends, and the bar takes dual points. $X \\prec_R Y$ holds when $R \\vdash x \\prec y$ for each $x \\in X$ and $y \\in Y$. A term that can take an internal step is ready. A stable term is ready in two cases. In the first it is at a link. In the second it offers an end, and each offered point lies below the dual point of each end it keeps and below each point of $F$, in the order $\\prec_R$ of [[w-order]]. A process is ready at its interface in three cases. It can take an internal step, or it is at a link. In the third case it offers an interface end, and each interface end it keeps has an offered end below its dual point. The ends of restricted channels are not in $\\Sigma$, so they play no part in interface readiness. The [[p-rel|process relation]] asks interface readiness only of a reducible process, so a terminated process needs no rule. The [[e-rel|term relation]] asks no readiness. Readiness of a reducible term in $\\mathcal{E}$ is a lemma. A stable reducible term has a session step, and it acts on one end or is at a link, so the [[e-obl|order condition]] of that step is RT-Below at $O = \\{o\\}$.",
      "why": "Readiness is the semantic form of the [[t-side|side conditions]] of typing, and adequacy derives deadlock freedom from readiness. In a strict order some stuck thread waits at a minimal point, and the thread with the dual end can act with that thread.",
      "source": [
       {
@@ -2577,12 +2606,20 @@
         "above_offered",
         "stable_p",
         "link_p",
-        "offered_p"
+        "offered_p",
+        "ready_of_steps",
+        "ready_below_end"
+       ]
+      },
+      {
+       "file": "relation/Relation.v",
+       "names": [
+        "Esteps_ready",
+        "MEsteps_ready"
        ]
       }
      ],
      "usedIn": [
-      "e-rel",
       "p-rel",
       "th-adeq"
      ],
@@ -2604,8 +2641,8 @@
     {
      "id": "p-rel",
      "title": "The process relation",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{0}\\llbracket \\sym{p.ifc}{\\Sigma}\\inmode{lf}{; \\sym{p.xi}{\\Psi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\qquad \\sym{P.strict}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\neg\\mathsf{pirred}\\,P \\Rightarrow \\sym{sr.readyp}{\\mathsf{ready}_{R'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}}}\\inmodeplain{lf}{ \\\\ \\quad }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}_{ev}(P')}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
-     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ satisfies the three clauses of a term, stop, [[rd|ready]] and step with the [[p-obls|step conditions of processes]], in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. A terminated process has a [[v-rel|value]] in its main thread. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance each entry of $\\Sigma$ is an [[p-held|obligation]], which also names the owner of the end. The relation also reads the obligations $\\Psi$ on the ends of the channels of $C$, each with its owner, its point and its counters. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)$ over the points of the ends each thread owns. Each step updates $\\Sigma$ and $\\Psi$ as the [[p-obls|step conditions]] say, and $\\mathcal{V}$ reads $\\Sigma$ without the owners.}",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{0}\\llbracket \\sym{p.ifc}{\\Sigma}\\inmode{lf}{; \\sym{p.xi}{\\Psi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\\\ \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\neg\\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow \\sym{P.strict}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\sym{sr.readyp}{\\mathsf{ready}_{R'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ \\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}^{R'}_{ev}(P')}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)}}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
+     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ that is irreducible has terminated, with a [[v-rel|value]] at $R$ in its main thread. A reducible process is [[rd|ready]] at its interface and meets the [[p-obls|step conditions of processes]] in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance each entry of $\\Sigma$ is an [[p-held|obligation]], which also names the owner of the end. The relation also reads the obligations $\\Psi$ on the ends of the channels of $C$, each with its owner, its point and its counters. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)$ over the points of the ends each thread owns. Each step updates $\\Sigma$ and $\\Psi$ as the [[p-obls|step conditions]] say, and $\\mathcal{V}$ reads $\\Sigma$ without the owners.}",
      "why": "The relation reads a process only at its interface. The semantic P-Connect is proved by an induction over the steps of both components.",
      "source": [
       {
@@ -12901,8 +12938,8 @@
   },
   "E.kripke": {
    "title": "$\\forall R' \\sqsupseteq R$",
-   "meaning": "Each unfolding of $\\mathcal{E}$ holds in each extension $R'$ of $R$.",
-   "why": "$\\mathcal{E}$ is monotone in $R$ by definition, so no clause needs its own world quantifier.",
+   "meaning": "The step clause holds in each extension $R'$ of $R$. The stop clause reads $\\mathcal{V}$ at $R$ alone.",
+   "why": "$\\mathcal{V}$ is monotone in the world, so a value at $R$ is a value at each $R' \\sqsupseteq R$, and $\\mathcal{E}$ is monotone in $R$ as well.",
    "example": "$e \\in \\mathcal{E}^{R}_{\\beta} \\Rightarrow e \\in \\mathcal{E}^{R \\sqcup R'}_{\\beta}$.",
    "signature": "\\forall R' \\sqsupseteq R",
    "args": [
@@ -12912,33 +12949,48 @@
     },
     {
      "name": "R'",
-     "meaning": "an extension of $R$, the world at which the clauses are read"
+     "meaning": "an extension of $R$, the world at which the step conditions are read"
     }
    ],
    "source": [
     {
      "file": "relation/Relation.v",
      "names": [
-      "Ebody"
+      "Ebody",
+      "MEbody"
+     ]
+    },
+    {
+     "file": "relation/Closure.v",
+     "names": [
+      "Vrel_mono",
+      "Erel_mono"
+     ]
+    },
+    {
+     "file": "relation/MClosure.v",
+     "names": [
+      "Vm_mono",
+      "Em_mono"
      ]
     }
    ]
   },
   "E.stop": {
    "title": "(stop)",
-   "meaning": "$\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R'}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket$.",
+   "meaning": "$\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R}_{\\beta}\\llbracket\\Theta \\vdash T\\rrbracket$.",
    "why": "A term that takes no step must be a value in $\\mathcal{V}$, so a stuck non-value is in no $\\mathcal{E}_\\beta$, and adequacy reads termination off $\\mathcal{V}$.",
    "breaks": "A stuck non-value would count as well typed, and adequacy would fail.",
    "example": "$\\ast \\in E_1\\llbracket\\varnothing \\vdash \\ast\\rrbracket^{\\varnothing}$.",
-   "signature": "\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
+   "signature": "\\mathsf{irred}\\,e \\Rightarrow e \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket",
    "args": [
     {
      "name": "e",
      "meaning": "the term"
     },
     {
-     "name": "R'",
-     "meaning": "the extension of $R$"
+     "name": "R",
+     "meaning": "the world"
     },
     {
      "name": "\\beta",
@@ -12963,48 +13015,57 @@
     }
    ]
   },
-  "E.ready": {
-   "title": "(ready)",
-   "meaning": "$\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{R'}(\\Theta \\mid F, e)$.",
-   "why": "Readiness excludes circular waiting between threads.",
+  "O.below": {
+   "title": "Order condition $x \\prec_R \\overline{\\Theta \\setminus o} \\cup F$",
+   "meaning": "The point $x$ of the end $o$ lies below the dual point of each other end of $\\Theta$ and below each point of the future $F$. An end at $\\mathsf{Skip}$ counts.",
+   "why": "It excludes circular waiting. Each session step asks it of the end it acts on, so a reducible term in $\\mathcal{E}$ is [[rd|ready]] in each larger world.",
    "breaks": "Two threads each waiting on the dual end of the other's second end deadlock.",
-   "example": "$\\mathsf{close}\\,o$ with $\\Theta = \\{o : \\mathsf{Close}_x,\\ o' : S_y\\}$, $S \\not\\doteq \\mathsf{Skip}$ and $F = \\varnothing$ is ready when $R \\vdash x \\prec \\overline{y}$.",
-   "signature": "\\neg\\mathsf{irred}\\,e \\Rightarrow \\mathsf{ready}_{R'}(\\Theta \\mid F, e)",
+   "example": "$\\mathsf{close}\\,o$ with $\\Theta = \\{o : \\mathsf{Close}_x,\\ o' : S_y\\}$ and $F = \\varnothing$ asks $R \\vdash x \\prec \\overline{y}$.",
+   "signature": "x \\prec_R \\overline{\\Theta \\setminus o} \\cup F \\iff (\\forall o' \\neq o.\\ \\Theta(o') = {S'}_{x'} \\Rightarrow R \\vdash x \\prec \\overline{x'}) \\land \\forall y \\in F.\\ R \\vdash x \\prec y",
    "args": [
     {
-     "name": "e",
-     "meaning": "the term"
+     "name": "o, x",
+     "meaning": "the end the step acts on and its point"
     },
     {
-     "name": "R'",
-     "meaning": "the extension of $R$"
+     "name": "o', x'",
+     "meaning": "another end of $\\Theta$ and its point"
+    },
+    {
+     "name": "F",
+     "meaning": "the future, a finite set of points"
     }
    ],
    "source": [
     {
-     "file": "relation/Relation.v",
+     "file": "relation/Readiness.v",
      "names": [
-      "Ebody"
+      "below_end"
      ]
     }
    ],
    "deviations": [
     {
-     "kind": "renamed",
-     "reason": "$(\\mathsf{ready})$ labels the second clause of `Ebody`, and $\\mathsf{irred}$ is the Rocq predicate `irred`.",
+     "kind": "notation",
+     "reason": "The map writes `below_end` with sets of points in place of its two quantified clauses. The counting body reads it at `mproj Ψ`, the end types of the entries without their counters.",
      "names": [
-      "Ebody"
+      "below_end",
+      "mproj"
      ]
     }
    ]
   },
   "E.step": {
    "title": "(step)",
-   "meaning": "$\\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}_\\ell(e')$.",
-   "why": "One conjunct per kind of label keeps the definition of $\\mathcal{E}_\\beta$ strictly positive.",
+   "meaning": "$\\neg\\mathsf{irred}\\,e \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}^{R'}_\\ell(e')$.",
+   "why": "One conjunct per kind of label keeps the definition of $\\mathcal{E}_\\beta$ strictly positive. The order conditions of the session steps make a reducible term [[rd|ready]], so $\\mathcal{E}$ needs no readiness clause.",
    "example": "A send step meets O-Send.",
-   "signature": "\\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}_\\ell(e')",
+   "signature": "\\neg\\mathsf{irred}\\,e \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\forall \\ell, e'.\\ e \\xrightarrow{\\ell} e' \\Rightarrow \\mathsf{Step}^{R'}_\\ell(e')",
    "args": [
+    {
+     "name": "R'",
+     "meaning": "the extension of $R$"
+    },
     {
      "name": "\\ell",
      "meaning": "a step label"
@@ -13018,16 +13079,19 @@
     {
      "file": "relation/Relation.v",
      "names": [
+      "Ebody",
       "Esteps",
-      "Eobl"
+      "Eobl",
+      "Esteps_ready"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{step})$ labels the clause that `Esteps` and `Eobl` state.",
+     "reason": "$(\\mathsf{step})$ labels the second clause of `Ebody`, which reads `Esteps` in each larger world. `Esteps` and `Eobl` state the conditions per label.",
      "names": [
+      "Ebody",
       "Esteps",
       "Eobl"
      ]
@@ -13263,7 +13327,7 @@
   },
   "O-Send": {
    "title": "O-Send",
-   "meaning": "The subject is at a send head, $\\Theta \\setminus o$ splits into the payload part $\\Theta_M$ and the rest, the payload is in $\\mathcal{V}$, and the continuation runs at the rest with $o$ at $S_{x^{+}}$.",
+   "meaning": "The subject is at a send head with its point $x$ below the dual point of each other end of $\\Theta$ and below each point of $F$. Then $\\Theta \\setminus o$ splits into the payload part $\\Theta_M$ and the rest, the payload is in $\\mathcal{V}$, and the continuation runs at the rest with $o$ at $S_{x^{+}}$.",
    "why": "The relation chooses the split once, and the payload and the continuation read its two parts at each level the cost of the send allows.",
    "example": "$\\mathsf{send}\\,\\langle a, y\\rangle$ in the [[ex-ring|growing ring]].",
    "signature": "\\mathsf{Step}_{\\mathsf{send}\\,o\\,v}(e')",
@@ -13405,7 +13469,7 @@
   },
   "O-Recv": {
    "title": "O-Recv",
-   "meaning": "For each $\\gamma < \\beta$ and each incoming $v \\in \\mathcal{V}_{\\gamma}$ with ends disjoint from $\\Theta$, the continuation is in $\\mathcal{E}_{\\gamma}$ with those ends added.",
+   "meaning": "The subject is at a receive head with its point $x$ below the dual point of each other end of $\\Theta$ and below each point of $F$. For each $\\gamma < \\beta$ and each incoming $v \\in \\mathcal{V}_{\\gamma}$ with ends disjoint from $\\Theta$, the continuation is in $\\mathcal{E}_{\\gamma}$ with those ends added.",
    "why": "The arriving value is unknown when the receiver is typed, so the receiver continues for each value its type admits. The compatibility lemma of E-Recv pairs this condition with the O-Send of the sender.",
    "example": "$\\mathsf{let}\\ \\langle u, b\\rangle = \\mathsf{recv}\\,b\\ \\mathsf{in}\\ \\ldots$",
    "signature": "\\mathsf{Step}_{\\mathsf{recv}\\,o\\,v}(e')",
@@ -13492,7 +13556,7 @@
   },
   "O-Close": {
    "title": "O-Close",
-   "meaning": "At a $\\mathsf{Close}$ head\\inmodeplain{df}{ or a $\\mathsf{Skip}$ head}, $e'$ at $\\Theta \\setminus o$.",
+   "meaning": "At a $\\mathsf{Close}$ head\\inmodeplain{df}{ or a $\\mathsf{Skip}$ head}, $e'$ at $\\Theta \\setminus o$. Its point $x$ lies below the dual point of each other end of $\\Theta$ and below each point of $F$.",
    "why": "After the close nobody holds $o$, which matches the restriction removed by the process rule.",
    "example": "$\\mathsf{close}\\,c^{+}$.",
    "signature": "\\mathsf{Step}_{\\mathsf{close}\\,o}(e')",
@@ -13513,7 +13577,7 @@
   },
   "O-Select": {
    "title": "O-Select",
-   "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{\\overline{x\\cdot\\kappa_b}}]$ for the selected choice $b$.",
+   "meaning": "At a head $\\oplus(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{\\overline{x\\cdot\\kappa_b}}]$ for the selected choice $b$. Its point $x$ lies below the dual point of each other end of $\\Theta$ and below each point of $F$.",
    "why": "The selecting end keeps its name and moves to the dual side of the field of choice $b$, where E-Select places the end.",
    "example": "$\\mathsf{select}_2\\,o$.",
    "signature": "\\mathsf{Step}_{\\mathsf{select}_b\\,o}(e')",
@@ -13538,7 +13602,7 @@
   },
   "O-Branch": {
    "title": "O-Branch",
-   "meaning": "At a head $\\&(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{x\\cdot\\kappa_b}]$ for the received choice $b$.",
+   "meaning": "At a head $\\&(S_1, S_2)$, $e'$ at $\\Theta[o \\mapsto (S_b)_{x\\cdot\\kappa_b}]$ for the received choice $b$. Its point $x$ lies below the dual point of each other end of $\\Theta$ and below each point of $F$.",
    "why": "The branching end moves to the field of choice $b$, the dual point of the selecting side.",
    "example": "$\\mathsf{branch}\\,o$.",
    "signature": "\\mathsf{Step}_{\\mathsf{branch}_b\\,o}(e')",
@@ -13563,7 +13627,7 @@
   },
   "O-Link": {
    "title": "O-Link",
-   "meaning": "Two distinct ends at $x$ and $\\overline{x}$ with dual types leave $\\Theta$.",
+   "meaning": "Two distinct ends at $x$ and $\\overline{x}$ with dual types leave $\\Theta$. A link asks no order condition.",
    "why": "After the link $\\overline{o_1}$ and $\\overline{o_2}$ form one channel, which is well typed only if $o_1$ and $o_2$ were dual.",
    "example": "$\\mathsf{link}\\,\\langle c^{+}, d^{-}\\rangle$.",
    "signature": "\\mathsf{Step}_{\\mathsf{link}\\,o_1\\,o_2}(e')",
@@ -13724,7 +13788,7 @@
   "rd.below-rest": {
    "title": "Offered points below the rest",
    "meaning": "Each offered end lies below the dual point of each end kept but not offered and below each point of $F$.",
-   "why": "It excludes circular waiting, because a waiting thread's offer is minimal among what it holds and what its context still does.",
+   "why": "It excludes circular waiting, because a waiting thread's offer is minimal among what it holds and what its context still does. For a term in $\\mathcal{E}$ it follows from the [[e-obl|order condition]] of the session step on the one end the term offers.",
    "breaks": "A client and a server that each block on their second channel while they hold the first, under a cyclic order.",
    "example": "Closing $c$ at $\\rho$ while $d$ is held at $\\rho\\cdot 0$ needs $\\rho \\prec \\overline{\\rho\\cdot 0}$.",
    "signature": "\\Theta|_{O} \\prec_R \\overline{\\Theta \\setminus O} \\cup F",
@@ -13742,7 +13806,8 @@
     {
      "file": "relation/Readiness.v",
      "names": [
-      "below_rest"
+      "below_rest",
+      "ready_of_steps"
      ]
     }
    ],
@@ -13759,7 +13824,7 @@
   "rd.below-owned": {
    "title": "$\\overline{\\Theta \\setminus \\mathsf{offered}\\,e}$",
    "meaning": "The dual points of the ends held but not offered. An end at $\\mathsf{Skip}$ counts, because a thread may wait to close its dual end.",
-   "why": "The dual end of a held end acts at $\\overline{x'}$, so the offered end is served before a thread waits on the held ends.",
+   "why": "The dual end of a held end acts at $\\overline{x'}$, so the offered end is served before a thread waits on the held ends. The order condition of a session step on $o$ compares with the same set at $\\mathsf{offered}\\,e = \\{o\\}$.",
    "example": "$\\rho \\prec \\overline{\\rho\\cdot 0}$.",
    "signature": "\\overline{\\Theta \\setminus \\mathsf{offered}\\,e} = \\{\\overline{x'} \\mid \\Theta(o') = {S'}_{x'},\\ o' \\notin \\mathsf{offered}\\,e\\}",
    "args": [
@@ -13784,7 +13849,7 @@
   "rd.below-future": {
    "title": "The future $F$",
    "meaning": "The points at which the context acts after the term returns. Each offered end lies below each point of $F$.",
-   "why": "The context acts at the points of $F$ after the term returns.",
+   "why": "The context acts at the points of $F$ after the term returns. The order condition of each session step asks the same of the end it acts on.",
    "example": "$\\iota_2 \\prec y$ for each $y$ above the upper point in $\\mathsf{between}$ of [[ex-between]].",
    "signature": "F \\subseteq \\mathsf{Point}",
    "args": [
@@ -13867,9 +13932,9 @@
   },
   "P.strict": {
    "title": "Larger worlds",
-   "meaning": "Each unfolding of $\\mathcal{P}$ holds in each world $R' \\sqsupseteq R$.",
-   "why": "Composition places a process into a larger world.",
-   "example": "$\\forall R' \\sqsupseteq R.\\ \\ldots$",
+   "meaning": "For a reducible process, P-Ready and P-Step hold in each world $R' \\sqsupseteq R$. P-Stop reads $\\mathcal{V}$ at $R$.",
+   "why": "Composition places a process into a larger world. $\\mathcal{V}$ is monotone in the world, so P-Stop needs no larger worlds.",
+   "example": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\ldots$",
    "signature": "\\forall R' \\sqsupseteq R.\\ \\ldots",
    "args": [
     {
@@ -13885,14 +13950,27 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "Pbody"
+      "Pbody",
+      "MPbody"
+     ]
+    },
+    {
+     "file": "relation/Closure.v",
+     "names": [
+      "Vrel_mono"
+     ]
+    },
+    {
+     "file": "relation/MClosure.v",
+     "names": [
+      "Vm_mono"
      ]
     }
    ]
   },
   "P-Stop": {
    "title": "P-Stop",
-   "meaning": "$\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\mathcal{V}\\llbracket\\Sigma \\vdash T\\rrbracket \\land \\forall j \\neq i.\\ E(j) = \\ast$.",
+   "meaning": "$\\mathsf{pirred}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\mathcal{V}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket \\land \\forall j \\neq i.\\ E(j) = \\ast$.",
    "why": "An irreducible process in $\\mathcal{P}$ has no restricted channel left, its main thread returned a value in $\\mathcal{V}$ and each other thread returned $\\ast$, which is the definition of terminated. $\\mathcal{V}$ reads the value at the interface $\\Sigma$\\inmode{lf}{, without the owners}.",
    "breaks": "Without it, a process stuck with restricted channels would be in $\\mathcal{P}$, and adequacy would fail.",
    "example": "$(\\varnothing, \\{\\ast, \\ast\\})$ at $T = \\ast$.",
@@ -13915,6 +13993,8 @@
     {
      "file": "relation/Relation.v",
      "names": [
+      "Pbody",
+      "MPbody",
       "Pclauses"
      ]
     }
@@ -13922,9 +14002,11 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{stop})$ labels the first clause of `Pclauses`.",
+     "reason": "$(\\mathsf{stop})$ labels the first clause of `Pbody` and `Pclauses`, and the second of `MPbody`.",
      "names": [
-      "Pclauses"
+      "Pbody",
+      "Pclauses",
+      "MPbody"
      ]
     },
     {
@@ -13941,10 +14023,10 @@
   },
   "P-Ready": {
    "title": "P-Ready",
-   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{R'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}$.",
+   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\mathsf{ready}_{R'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}$.",
    "why": "The interface readiness excludes circular waiting across the interface.\\inmode{lf}{ The thread readiness asks each thread to act below each other live end it owns.}",
    "example": "$\\mathsf{ready}_{R'}(\\Sigma, P)$.",
-   "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\mathsf{ready}_{R'}(\\Sigma, P)",
+   "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\mathsf{ready}_{R'}(\\Sigma, P)",
    "args": [
     {
      "name": "\\Sigma, P",
@@ -13959,6 +14041,8 @@
     {
      "file": "relation/Relation.v",
      "names": [
+      "Pbody",
+      "MPbody",
       "Pclauses"
      ]
     }
@@ -13966,19 +14050,20 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{ready})$ labels the second clause of `Pclauses`, and $\\mathsf{pirred}$ is the Rocq predicate `pirred`.",
+     "reason": "$(\\mathsf{ready})$ labels the first conjunct of the step case of `Pbody` and `MPbody`, and $\\mathsf{pirred}$ is the Rocq predicate `pirred`.",
      "names": [
-      "Pclauses"
+      "Pbody",
+      "MPbody"
      ]
     }
    ]
   },
   "P-Step": {
    "title": "P-Step",
-   "meaning": "Each step $P \\xrightarrow{ev} P'$ meets $\\mathsf{Step}_{ev}$.",
+   "meaning": "Each step $P \\xrightarrow{ev} P'$ of a reducible process meets $\\mathsf{Step}^{R'}_{ev}$ in each $R' \\sqsupseteq R$.",
    "why": "The step conditions read the event and the result. \\inmode{lf}{Thread names matter only to the lock-free instance, whose obligations record the owner of each end.}",
    "example": "A message between two threads meets Q-Tau.",
-   "signature": "\\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\mathsf{Step}_{ev}(P')",
+   "signature": "\\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\mathsf{Step}^{R'}_{ev}(P')",
    "args": [
     {
      "name": "P'",
@@ -13993,16 +14078,18 @@
     {
      "file": "relation/Relation.v",
      "names": [
-      "Psteps"
+      "Psteps",
+      "Pbody"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\mathsf{step})$ labels the clause that `Psteps` states.",
+     "reason": "$(\\mathsf{step})$ labels the clause that `Psteps` states, the second conjunct of the step case of `Pbody`.",
      "names": [
-      "Psteps"
+      "Psteps",
+      "Pbody"
      ]
     }
    ]
@@ -14690,7 +14777,7 @@
   },
   "sr.ready": {
    "title": "$\\mathsf{ready}_R(\\Theta \\mid F, e)$",
-   "meaning": "Readiness of a term with environment $\\Theta$ and future $F$ in world $R$.",
+   "meaning": "Readiness of a term with environment $\\Theta$ and future $F$ in world $R$. It is no clause of $\\mathcal{E}$. Each reducible term in $\\mathcal{E}$ is ready in each larger world, a lemma that follows from the order conditions of [[e-obl]].",
    "why": "It excludes circular waiting.",
    "example": "$\\mathsf{ready}_R(\\{c^{+} \\mapsto \\mathsf{Close}_{\\rho}\\} \\mid \\varnothing, \\mathsf{close}\\,c^{+})$.",
    "signature": "\\mathsf{ready} : \\sym{type.World}{\\mathsf{World}} \\to \\sym{type.Env}{\\mathsf{Env}} \\to \\mathcal{P}(\\sym{type.Point}{\\mathsf{Point}}) \\to \\sym{type.Expr}{\\mathsf{Expr}} \\to \\mathsf{Prop}",
@@ -14716,7 +14803,27 @@
     {
      "file": "relation/Readiness.v",
      "names": [
-      "ready_t"
+      "ready_t",
+      "ready_of_steps"
+     ]
+    },
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "Esteps_ready",
+      "MEsteps_ready"
+     ]
+    },
+    {
+     "file": "relation/Closure.v",
+     "names": [
+      "Erel_iff_ready"
+     ]
+    },
+    {
+     "file": "relation/MClosure.v",
+     "names": [
+      "Em_iff_ready"
      ]
     }
    ]
