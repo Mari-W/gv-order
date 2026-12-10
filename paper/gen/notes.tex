@@ -124,7 +124,7 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 Level of the body & $\displaystyle \gamma + \chi_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $R' \vdash h \prec F$ & $\displaystyle R' \vdash h \prec F : \mathsf{Prop}$ \\
-The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
+The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar x][\bar s] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $R' \vdash {\cPhi}[\bar x]$ & $\displaystyle R' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
@@ -223,7 +223,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
-$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
+$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar x][\bar s]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
