@@ -474,7 +474,7 @@ Section infer.
           (fadd c0 (Some 1)) (qor Q (e_ubs (Some x) F)) P
     | i_close d Θ Δ F s t S0 x a mS c0 Q P :
         isyn d Θ Δ F s t (TSess S0 x a mS) c0 Q P →
-        unfoldS S0 = SEnd →
+        close_ok N S0 →
         s_ubs (Some x) F →
         isyn d Θ Δ F (SOp PClose s) (AOp PClose t) TUnit (fadd c0 (Some 1)) (qor Q (e_ubs (Some x) F)) P
     | i_select (i : bool) d Θ Δ F s t S0 x S1 S2 a mS c0 Q P :

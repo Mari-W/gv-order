@@ -270,7 +270,7 @@
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\trecv\,\tm}{\ty\gvnew{[x/\mathsf{self}]} \tyotimes \sty'_{\gvnew{\pplus{x}}}}}}
     \and
     \gvold{\infer*[lab=E-Close]
-      {\unfold(\sty) = \Close \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}}}
+      {\unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tclose\,\tm}{\tyunit}}}
   \end{rules}
   \vspace{0.4em}
@@ -662,7 +662,7 @@
   \small
   \begin{rules}
     \infer*[lab=O-Close]
-      {\cTheta(\eo{}) \doteq \Close_{\gvnew{x}} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{} \vdash \ty \rrbracket^{F}}
+      {\cTheta(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{} \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \cTheta, \ty, F](\tm')}
     \and
     \infer*[lab=O-Link]
@@ -719,7 +719,7 @@
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} &
     \pi & ::= \tau \mid \sigma
   \end{array}
   \]
@@ -733,8 +733,8 @@
 \begin{frame}{Semantic typing: process steps}
   \hidelf
   \vspace{-1em}
-  % TEXT: an internal step keeps the interface and may grow the world; an action on the interface moves its end
   \small
+  % TEXT: an internal step keeps the interface and may grow the world; an action on the interface moves its end
   \begin{rules}
     \infer*[lab=Q-Tau]
       {\gvnew{\exists W' \sqsupseteq W}.\ 
@@ -744,7 +744,7 @@
   \[ \tau ::= i{:}\,\ell \mid i \to j{:}\,\sigma \qquad \chi(i{:}\,\ell) = 1 \qquad \chi(i \to j{:}\,\sigma) = 2 \]
   \begin{rules}
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) \doteq \Close_{\gvnew{x}} \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{} \vdash \ty \rrbracket}
+      {\senv(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{} \vdash \ty \rrbracket}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \senv, \ty](\proc')}
     \and
     \infer*[lab=Q-Link]
@@ -752,6 +752,13 @@
        \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \{\eo{}_1, \eo{}_2\} \vdash \ty \rrbracket}
       {\Step^{W}_{\tlink\,\eo{}_1\,\eo{}_2}[\ix, \senv, \ty](\proc')}
   \end{rules}
+\end{frame}
+
+% Source: q_select, q_branch (relation/Relation.v:434-440), every step at cost 1.
+\begin{frame}{Semantic typing: process choice}
+  \hidelf
+  % TEXT: a choice on an interface end moves the end to the field of its branch
+  \small
   \begin{rules}
     \infer*[lab=\gvnew{Q-Select}]
       {\senv(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv[\eo{} \mapsto (\sty_b)_{\dual{\fld{x}{\kappa_b}}}] \vdash \ty \rrbracket}
@@ -1122,7 +1129,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\trecv\,\tm}{\ty\gvnew{[x/\mathsf{self}]} \tyotimes \sty'_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}}
     \and
     \gvold{\infer*[lab=E-Close]
-      {\unfold(\sty) = \Close \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}}
   \end{rules}
   \vspace{0.4em}
@@ -1659,7 +1666,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} & &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} & &
   \end{array}
   \]
 \end{frame}
