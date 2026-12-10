@@ -873,6 +873,42 @@
   \]
 \end{frame}
 
+% ---------------------------------------------------------------------- LF 4
+% Source: paper/figures/types.tex (grammar with the shaded annotations, the
+% table of lock-free annotations), 3-typing.tex conv:lf, 4-relation.tex
+% def:lf-ann (counters, cost), map blocks ty-ann and t-lf-counters. The
+% counter updates are the three sentences of def:lf-ann as formulas; the
+% Rocq lowers by exactly one in the term relation (mtick) and by at least
+% one in the process relation (hdec). The cost counts force and the
+% session actions other than link, the labels of cost 1 in kappa_L
+% (relation/CostTable.v).
+\begin{frame}{Lock freedom: types}
+  % TEXT: fuel and tickets bound the counter of an end, the bound caps the tickets of a channel, the cost bounds the actions of a term
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
+      \mid \tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[3pt]
+    a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
+  \end{array}
+  \]
+  \vspace{0.4em}
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \eo{} : \sty_x^{a,m,\bnd} & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \leq m = \tk(\eo{}) \qquad \bnd = \bd(\eo{}) \\[4pt]
+    & & \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \\[4pt]
+    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \\[4pt]
+    \tm : \ty\ !\ \varepsilon,\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & |\{j \mid \ell_j \in A\}| \leq \varepsilon \\[4pt]
+    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} & \Longrightarrow & \val\,\valB : \tyB\ !\ \varepsilon \\[4pt]
+    \val : \tyBox^{h}[\varepsilon](\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) & \Longrightarrow & \tforce\,\val : \tyB[\bar x][\bar s]\ !\ 1 + \varepsilon
+  \end{array}
+  \]
+  \vspace{0.3em}
+  \[ \ell \text{ a step of the holder of } \eo{}: \quad \mathsf{ct}'(\eo{}) = \begin{cases} \tk(\eo{}) & \mathsf{subj}\,\ell = \eo{} \\ \mathsf{ct}(\eo{}) - 1 & \ell \in A,\ \mathsf{subj}\,\ell \neq \eo{} \end{cases} \]
+
+  \[ A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} \]
+\end{frame}
+
 % ---------------------------------------------------------------------- LF 1b
 % Source: examples/LFLinkServer.v: ls_Ts / ls_Tg (fuel 1, tickets 2, bound 4
 % at the loop parameter), ls_Tc (the sent c at 1, 2, 2), the two e_new_fld
@@ -1023,38 +1059,6 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 
-% ---------------------------------------------------------------------- LF 4
-% Source: paper/figures/types.tex (grammar with the shaded annotations, the
-% table of lock-free annotations), 3-typing.tex conv:lf, 4-relation.tex
-% def:lf-ann (counters, cost), map blocks ty-ann and t-lf-counters. The
-% counter updates are the three sentences of def:lf-ann as formulas; the
-% Rocq lowers by exactly one in the term relation (mtick) and by at least
-% one in the process relation (hdec). The cost counts force and the
-% session actions other than link, the labels of cost 1 in kappa_L
-% (relation/CostTable.v).
-\begin{frame}{Lock freedom: annotations}
-  % TEXT: fuel and tickets bound the counter of an end, the bound caps the tickets of a channel, the cost bounds the actions of a term
-  \small
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-      \mid \tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[3pt]
-    a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
-  \end{array}
-  \]
-  \vspace{0.4em}
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \eo{} : \sty_x^{a,m,\bnd} & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \leq m = \tk(\eo{}) \qquad \bnd = \bd(\eo{}) \\[4pt]
-    & & \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \\[4pt]
-    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \\[4pt]
-    \tm : \ty\ !\ \varepsilon,\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & |\{j \mid \ell_j \in A\}| \leq \varepsilon \\[4pt]
-    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} & \Longrightarrow & \val\,\valB : \tyB\ !\ \varepsilon \\[4pt]
-    \val : \tyBox^{h}[\varepsilon](\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) & \Longrightarrow & \tforce\,\val : \tyB[\bar x][\bar s]\ !\ 1 + \varepsilon
-  \end{array}
-  \]
-  \[ A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} \]
-\end{frame}
 
 % ---------------------------------------------------------------------- LF T1
 % Source: as "Typing: judgment", with the cost of paper/3-typing.tex
