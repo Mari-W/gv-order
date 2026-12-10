@@ -1,0 +1,2 @@
+# The talk reads the paper's macro files, figures and listings from ../paper.
+ensure_path('TEXINPUTS', '../paper/');

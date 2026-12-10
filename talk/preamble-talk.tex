@@ -1,0 +1,38 @@
+% Shims so that the paper's macro files (../paper, via TEXINPUTS) compile under beamer.
+% enumitem (required by myproofs.sty) breaks beamer's lists; mark it loaded, nothing uses it.
+\expandafter\def\csname ver@enumitem.sty\endcsname{}
+% T1 encoding as in acmart, so the listings' braces exist in typewriter type.
+\usepackage[T1]{fontenc}
+% acmart's theorem style, used by preamble.tex in \AtEndPreamble.
+\newtheoremstyle{acmdefinition}{}{}{}{}{\bfseries}{.}{ }{}
+% acmart's figure description, and natbib's \citep, both gobbled.
+\providecommand{\Description}[2][]{}
+\providecommand{\citep}[1]{}
+% beamer has no proposition environment.
+\newtheorem{proposition}[theorem]{Proposition}
+% A paper figure on a slide: the figure environment as a plain centred group, subfigures as minipages, captions dropped, scaled to fit.
+\newcommand{\talkfig}[2][0.8\textheight]{{%
+  \renewenvironment{figure}[1][]{\centering}{}%
+  \let\subfigure\relax\let\endsubfigure\relax\newenvironment{subfigure}[2][]{\begin{minipage}{##2}}{\end{minipage}}%
+  \renewcommand{\caption}[2][]{}%
+  \begin{adjustbox}{max width=\linewidth,max totalheight=#1,center}%
+  \begin{minipage}{\linewidth}\input{#2}\end{minipage}%
+  \end{adjustbox}}}
+% The deadlock-free reading of a formula (conv:lf): shaded lock-free parts dropped.
+\newcommand{\hidelf}{\renewcommand{\lf}[1]{}}
+% Listings at \small instead of the paper's \footnotesize (mapmacros.tex), for projection; set after mapmacros is read.
+\AtBeginDocument{\RecustomVerbatimEnvironment{maplisting}{Verbatim}{fontsize=\small,xleftmargin=0.5em,samepage=true,commandchars=\\\{\}}}
+
+% GV♯ parts in blue, new GV≺ parts in green (frame Syntax and semantics).
+% Both override the paper's term, type and process colours inside their argument.
+\newcommand{\gvpaint}[2]{{\colorlet{cTm}{#1}\colorlet{cTy}{#1}\colorlet{cPr}{#1}\colorlet{kwcolor}{#1}\color{#1}#2}}
+\newcommand{\gvold}[1]{\gvpaint{uniblau}{#1}}
+\newcommand{\gvnew}[1]{\gvpaint{unigruen}{#1}}
+% The three agents of the scheduler and the facts each one needs (frame Milner).
+\AtBeginDocument{\tikzset{ag0/.style={color=uniblau}, ag1/.style={color=unigruen}, ag2/.style={color=unibraun}}}
+% Which facts the reply world shows: the client's, the server's (frame Connecting).
+\newif\ifreplyc \replyctrue
+\newif\ifreplys \replystrue
+% The paper's colour roles (lrlight.sty, notation.tex) in CD colours: terms and
+% keywords braun, types blau, processes black, the lock-free shading rosa40.
+\AtBeginDocument{\colorlet{cTm}{unibraun}\colorlet{cTy}{uniblau}\colorlet{cPr}{unischwarz}\colorlet{kwcolor}{unibraun}\colorlet{factcolor}{uniblau}\colorlet{lfbg}{unirosa40}}

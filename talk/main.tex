@@ -1,0 +1,510 @@
+\documentclass[aspectratio=169,10pt,xcolor={dvipsnames,rgb}]{beamer}
+\usetheme{proglang}
+\usefonttheme[onlymath]{serif}
+
+\let\Bbbk\relax
+\input{preamble-talk}
+
+% The paper's macro files, found in ../paper through TEXINPUTS (Makefile).
+\input{preamble}
+\input{mapmacros}
+\input{notation}
+\input{figures/tikzstyle}
+
+\def\OurLang{\texorpdfstring{GV\ensuremath{^{\prec}}}{GV-prec}\xspace}
+
+% TEXT: title
+\title{\OurLang intro :)}
+\author{Marius Weidner}
+% TEXT: date, venue
+\date{\today}
+
+\begin{document}
+
+% ====================================================================== 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ====================================================================== Part 1
+\section{Language and typing}
+
+% ---------------------------------------------------------------------- 2
+% Source: paper/figures/syntax.tex; GV♯ as submitted
+% (gvsharp-lr-df/paper 2-calculus.tex and the extensions sums, recursion, link)
+\begin{frame}{Syntax}
+  % TEXT: blue is GV♯ as in paper 1, green is new in GV≺
+  \large
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \eo{} & ::= & \gvnew{\ch{}^{+} \mid \ch{}^{-}} \\[4pt]
+    \cst{} & ::= & \gvold{\tsend \mid \trecv \mid \tclose \mid \tlink \mid \tforce} \mid \gvnew{\tselect_b \mid \tbranch \mid \tspawn} \\[4pt]
+    \tm & ::= & \gvold{\vr{} \mid \tunit \mid \eo{} \mid \tlam{\vr{}}{\tm} \mid \tm_1\,\tm_2 \mid \tpair{\tm_1}{\tm_2}
+              \mid \tletu{\tm_1}{\tm_2} \mid \tletp{\vr{}}{\vrB{}}{\tm_1}{\tm_2}} \\
+      & \mid & \gvold{\tinj_b\,\tm \mid \tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \tbox{\tmB{}}{\tm} \mid \cst{}\,\tm} \mid \gvnew{\tnew} \\[4pt]
+    \proc & ::= & \gvold{(C, E)}
+  \end{array}
+  \]
+\end{frame}
+
+% Source: paper/figures/reduction.tex (fig:reduction); GV♯ rules as submitted
+% (2-calculus.tex P-Act-Fork, -Beta, -Msg, -Close, -Session; extension link).
+\begin{frame}{Semantics}
+  % TEXT: the GV♯ rules stay, fork becomes new and spawn, choice is new
+  \small
+  \[
+    \ell \ ::= \ \gvold{\mathsf{beta} \mid \tforce \mid \sigma} \mid \gvnew{\tnew\,\ch{} \mid \tspawn\,\val}
+    \qquad
+    \sigma \ ::= \ \gvold{\eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \mid \gvnew{\eo{} \lhd b \mid \eo{} \rhd b}
+  \]
+  \[
+  \gvnew{
+  \begin{array}{@{}l@{\qquad}l@{}}
+    \tnew \xrightarrow{\tnew\,\ch{}} \tpair{\ch{}^{+}}{\ch{}^{-}} & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\[2pt]
+    \tselect_b\,\eo{} \xrightarrow{\eo{} \lhd b} \eo{} & \tbranch\,\eo{} \xrightarrow{\eo{} \rhd b} \tinj_b\,\eo{}
+  \end{array}}
+  \]
+  \[
+  \begin{array}{@{}l@{\ \ }l@{\ \ \Longrightarrow\ \ }l@{}}
+    \gvnew{\textsf{P-Act-New}} & \gvnew{E(i) \xrightarrow{\tnew\,\ch{}} \tm',\ \ch{} \notin C \cup \chans(E)} & \gvnew{(C \cup \{\ch{}\}, E[i \mapsto \tm'])} \\
+    \gvnew{\textsf{P-Act-Spawn}} & \gvnew{E(i) \xrightarrow{\tspawn\,\val} \tm',\ j \notin \mathrm{dom}\,E} & \gvnew{(C, E[i \mapsto \tm'][j \mapsto \val\,\tunit])} \\
+    \gvnew{\textsf{P-Act-Choice}} & \gvnew{E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j} & \gvnew{(C, E[i \mapsto \tm'][j \mapsto \tm''])}
+  \end{array}
+  \]
+  \[
+    \gvold{\textsf{P-Act-Beta} \quad \textsf{P-Act-Msg} \quad \textsf{P-Act-Close} \quad \textsf{P-Act-Link} \quad \textsf{P-Act-Session}}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- 2b
+% Source: paper/figures/types.tex (fig:types), figures/worlds.tex (points),
+% deadlock-free reading (no lock-free annotations); GV♯ as submitted
+% (2-calculus.tex types, extensions sums, recursion, recursive types).
+% Deviation: payload types name their points through self (self.0, ...)
+% instead of the paper's binders !(xi-bar. T); a payload sent at x reads
+% self as x, so self.0 becomes x.0.
+\begin{frame}{Types}
+  % TEXT: blue is GV♯ as in paper 1, green is new in GV≺
+  \large
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\gvold{(}\gvnew{\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ }\gvold{\tyB)} \mid \gvnew{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty} \\[4pt]
+    \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
+           \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
+    x, y & ::= & \gvnew{\rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self}} \qquad \gvnew{\kappa \in \mathbb{N}} \\[4pt]
+    \cPhi & \subseteq & \gvnew{\{x \prec y \mid x, y \in \Point\}} \qquad\quad \gvnew{l, h \in \Point \cup \{\bot, \top\}}
+  \end{array}
+  \]
+  % The split of the box under way on branch split-forall (not yet in the Rocq):
+  % the box loses its binders, the quantifier stands on values.
+  \vspace{0.3em}
+  {\normalsize\[
+    \gvpaint{gray}{\ty, \tyB \ ::= \ \cdots \mid \tyBox^{h}\,\ty \mid \tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \ty \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty}
+  \]}
+\end{frame}
+
+% ---------------------------------------------------------------------- 3
+% Source: paper/1-intro.tex ex:milner, gen/examples/ex-milner.tex
+\begin{frame}{Milner's cyclic scheduler}
+  % TEXT: the scheduler, three agents pass a token around a ring
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \input{figures/milner-code}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{adjustbox}{max width=\linewidth,max totalheight=0.4\textheight,center}\input{figures/milner-proc}\end{adjustbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{adjustbox}{max width=\linewidth,max totalheight=0.45\textheight,center}\input{figures/milner-world}\end{adjustbox}
+\end{frame}
+
+% ---------------------------------------------------------------------- 3b
+% Source: map example ex-reply-field (theories/examples/ReplyField.v,
+% rf_L, rf_dftyped, rf_deadlock_free)
+\begin{frame}{Request and reply}
+  % TEXT: the client creates the reply channel at the payload field and sends one end
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \begin{adjustbox}{max width=\linewidth}\begin{minipage}{15cm}\input{figures/reply-code}\end{minipage}\end{adjustbox}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{adjustbox}{max width=\linewidth,max totalheight=0.3\textheight,center}\input{figures/reply-proc}\end{adjustbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{adjustbox}{max width=0.85\linewidth,max totalheight=0.42\textheight,center}\input{figures/reply-world}\end{adjustbox}
+\end{frame}
+
+% ---------------------------------------------------------------------- 3c
+% Source: P-Connect (paper/figures/process-typing.tex) instantiated by hand
+% at the process of ex-reply-field after the spawn; the facts of rf_L split
+% by the thread that needs them. Rocq types this program as one term
+% (rf_dftyped); this instance is not stated there.
+\begin{frame}{Connecting client and server}
+  % TEXT: each thread is typed alone at its own world, P-Connect cuts on a and checks the overlap
+  \small
+  \[
+  \infer*[lab=P-Connect]{
+    a^{+} : S_{\rho} \vdash_{\gvpaint{uniblau}{W_c}} (\varnothing, \{\texttt{client}\,a^{+}\}) : \ast \\
+    a^{-} : \overline{S}_{\dual{\rho}} \vdash_{\gvpaint{unigruen}{W_s}} (\varnothing, \{\texttt{server}\,a^{-}\}) : \ast \\\\
+    \mathsf{ok}(\gvpaint{uniblau}{W_c}|_{\{\rho\}} \sqcup \gvpaint{unigruen}{W_s}|_{\{\rho\}})
+  }{
+    \varnothing \vdash_{\gvpaint{uniblau}{W_c} \sqcup \gvpaint{unigruen}{W_s}} (\{a\}, \{\texttt{client}\,a^{+}, \texttt{server}\,a^{-}\}) : \ast
+  }
+  \qquad
+  \begin{array}{@{}l@{}}
+    S = {!}\big(({!}\ast.\mathsf{Close})_{\fld{\mathsf{self}}{0}}\big).\mathsf{Close} \\[3pt]
+    S_{\rho} = {!}\big(({!}\ast.\mathsf{Close})_{\fld{\rho}{0}}\big).\mathsf{Close}
+  \end{array}
+  \]
+  \vspace{0.3em}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \centering $\gvpaint{uniblau}{W_c}$\par
+      {\replycfalse\replysfalse\replyctrue
+       \begin{adjustbox}{max width=\linewidth,max totalheight=0.4\textheight,center}\input{figures/reply-world}\end{adjustbox}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering $\gvpaint{unigruen}{W_s}$\par
+      {\replycfalse\replystrue
+       \begin{adjustbox}{max width=\linewidth,max totalheight=0.4\textheight,center}\input{figures/reply-world}\end{adjustbox}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------- 3d
+% Source: map example ex-link-server (theories/examples/LFLinkServer.v,
+% ls_L, ls_srv_typed, ls_gen_typed, ls_typed, ls_lock_free)
+\begin{frame}{A link server}
+  % TEXT: both loops run forever, one constraint orders every round, link joins client and worker
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{adjustbox}{max width=\linewidth}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{adjustbox}{max width=\linewidth,max totalheight=0.36\textheight,center}\input{figures/linksrv-proc}\end{adjustbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{adjustbox}{max width=\linewidth,max totalheight=0.36\textheight,center}\input{figures/linksrv-world}\end{adjustbox}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \[
+      \begin{array}{@{}l@{}}
+        S = \tymu\tvar{}.\,{?}(\Close_{\fld{\mathsf{self}}{0}}).\tvar{} \qquad a : S_{\rho} \quad a' : \dual{S}_{\dual{\rho}} \\[4pt]
+        \texttt{srv} : \tyBox(\tyforall \iota.\ \varnothing.\ S_{\iota} \multimap \tyunit) \\[2pt]
+        \texttt{gen} : \tyBox(\tyforall \iota.\ \cPhi(\iota).\ \dual{S}_{\iota} \multimap \tyunit) \\[4pt]
+        \cPhi(\iota) = \{\, \iota{+}k \prec \dual{(\iota{+}k)\cdot 0} \mid k \in \mathbb{N} \,\} \\[4pt]
+        c : \Close_{\fld{\iota}{0}} \quad \bar c : \dual{\Close}_{\dual{\fld{\iota}{0}}} \quad \text{at gen's } \iota
+      \end{array}
+      \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------- 4
+% Source: paper/2-language.tex, figures/points-example.tex (fig:points-example)
+\begin{frame}{Points}
+  % TEXT: each end has a point, where it acts next
+  \talkfig[0.82\textheight]{figures/points-example}
+\end{frame}
+
+% Source: paper/2-language.tex, figures/world-example.tex (fig:world-example),
+% and the world definitions of figures/worlds.tex (fig:worlds)
+\begin{frame}{Worlds}
+  % TEXT: a world orders points, the scheduler's world
+  \talkfig[0.4\textheight]{figures/world-example}
+  \vspace{0.6em}
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    W & = & (A, {\prec_A}) \qquad {\prec_A} \subseteq \Point_A \times \Point_A \\[3pt]
+    {\ordW} & = & \mathsf{tc}\big({\prec_A} \cup \{(x, \pplus{x})\} \cup \{(x, \pplus{\dual{x}})\}\big) \\[3pt]
+    \cons\,W & \iff & \forall x.\ x \not\ordW x
+  \end{array}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- 5
+% Source: paper/3-typing.tex def:judgment; figures/typing-orders.tex (E-New),
+% figures/typing-core.tex (E-Case), deadlock-free reading (\hidelf, the
+% lock-free-only premises of E-New dropped as conv:lf allows)
+\begin{frame}{Creation and case}
+  \hidelf
+  % TEXT: the judgment, future F, world W
+  \[ \cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \]
+  \small
+  \begin{rules}
+    \infer*[lab=E-New]
+      {(y, \bar\iota, \cPhi) \in \{(\iota, \iota, \cPhi)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
+       \acyc_{\bar\iota}(\cPhi) \\ \conserv_{\cGamma}(\bar\iota, \cPhi)}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\bar\iota.\ \cPhi.\ \sty_{y} \tyotimes \dual{\sty}_{\dual{y}}}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Case]
+      {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm}{\ty_1 \tyoplus \ty_2} \\
+       \tyj{\cGamma}{\lenv_2, \vr{} : \ty_b}{F}{\tm_b}{\ty}\ \ (b \in \{1, 2\})}
+      {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2}}{\ty}}
+  \end{rules}
+\end{frame}
+
+% Source: paper/figures/typing-core.tex (E-Send, E-Close, E-Link),
+% figures/typing-rest.tex (E-Recv, E-Select, E-Branch), deadlock-free reading
+\begin{frame}{Session actions}
+  \hidelf
+  % TEXT: an action at x below the future
+  \footnotesize
+  \begin{rules}
+    \infer*[lab=E-Send]
+      {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x} \\ \ty' \leq \payload{\ty}{x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}}}
+    \and
+    \infer*[lab=E-Recv]
+      {\unfold(\sty) = \sRecvT{\bar\xi}{\ty}.\sty' \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x}}
+      {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}}}
+    \and
+    \infer*[lab=E-Close]
+      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Select]
+      {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tselect_b\,\tm}{(\sty_b)_{\dual{\fld{x}{\kappa_b}}}}}
+    \and
+    \infer*[lab=E-Branch]
+      {\unfold(\sty) = \&(\sty_1, \sty_2) \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tbranch\,\tm}{(\sty_1)_{\fld{x}{\kappa_1}} \tyoplus (\sty_2)_{\fld{x}{\kappa_2}}}}
+    \and
+    \infer*[lab=E-Link]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x \tyotimes \dual{\sty}_{\dual{x}}}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}}
+  \end{rules}
+\end{frame}
+
+% ---------------------------------------------------------------------- 6
+% Source: paper/figures/process-typing.tex (P-Term, P-Connect, restriction),
+% deadlock-free reading
+\begin{frame}{Processes}
+  \hidelf
+  % TEXT: one thread, or two components cut on channels, only the shared constants checked
+  \small
+  \[ \senv \vdash_{W} \proc : \ty \]
+  \begin{rules}
+    \infer*[lab=P-Term]
+      {\tfree\,\ty \\ \pfree\,\senv \\ \wok\,W \\ \pairs(\cTheta_B, C_0) \\\\
+       \tyj{\varnothing}{\senv, \cTheta_B}{\varnothing}{\tm}{\ty}}
+      {\senv \vdash_{W} (C_0, \{\tm\}) : \ty}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=P-Connect]
+      {\senv_1 \cup \senv_C \vdash_{W_1} \proc_1 : \ty \\
+       \senv_2 \cup \dual{\senv_C} \vdash_{W_2} \proc_2 : \tyunit \\\\
+       \wok(W_1|_{A_0} \wjoin W_2|_{A_0})}
+      {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
+  \end{rules}
+  \[
+    W|_{A_0} = (A \cap A_0,\ \{(x, y) \mid x \ordW y,\ \base(x), \base(y) \in A \cap A_0\}) \qquad A_0 = A_1 \cap A_2
+  \]
+\end{frame}
+
+% ====================================================================== Part 2
+\section{The relation}
+
+% ---------------------------------------------------------------------- 7
+% Source: paper/4-relation.tex def:rel-anatomy, def:sem-judgments,
+% figures/term-rel.tex (rule E), deadlock-free reading
+\begin{frame}{Semantic typing}
+  \hidelf
+  % TEXT: one relation per sort, read in a world R
+  \small
+  \[
+    v \in \Vrel{R}{\ix}{\cTheta}{\ty} \qquad
+    \tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F} \qquad
+    \proc \in \Prel{R}{\ix}{\senv\lf{; \Psi}}{\ty}
+  \]
+  \footnotesize
+  \begin{proofrule}
+    \infer*[lab=E]
+      {\forall R' \sqsupseteq R.\ \ \irred\,\tm \Rightarrow \tm \in \Vrel{R'}{\ix}{\cTheta}{\ty} \\\\
+       \forall R' \sqsupseteq R.\ \ \neg\irred\,\tm \Rightarrow \ready_{R'}(\cTheta \mid F, \tm) \\\\
+       \forall R' \sqsupseteq R,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Step^{R'}_{\ell}(\tm')}
+      {\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
+  \end{proofrule}
+  \footnotesize
+  \begin{adjustbox}{max width=0.97\linewidth,center}$\displaystyle
+  \begin{aligned}
+    \lenv \semt^{F}_{R} \tm : \ty &\iff \forall Y.\ R \vdash h \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{R} \tm : \ty \\
+    \lenv \semt^{X}_{R} \tm : \ty &\iff \forall \ix, R' \sqsupseteq R, \cTheta' \mathbin{\#} |\lenv|, \delta.\ \delta \in \mathcal{G}^{R'}_{\ix}\llbracket \cTheta' \vdash \lenv \rrbracket \Rightarrow \delta(\tm) \in \Erel{R'}{\ix}{|\lenv| \cup \cTheta'}{\ty}{X} \\
+    \senv \semt_{W} \proc : \ty &\iff \forall R \sqsupseteq W.\ \cons\,R \Rightarrow \forall \ix.\ \proc \in \Prel{R}{\ix}{\senv}{\ty}
+  \end{aligned}$\end{adjustbox}
+\end{frame}
+
+% ---------------------------------------------------------------------- 8
+% Source: paper/4-relation.tex def:readiness
+\begin{frame}{Readiness}
+  % TEXT: a stuck term waits on the ends it offers, they come first in R
+  \small
+  \judghead{Readiness of a term}{\ready_R(\cTheta \mid F, \tm)}
+  \begin{rules}
+    \infer*[lab=RT-Step]{\neg\stable\,\tm}{\ready_R(\cTheta \mid F, \tm)}
+    \and
+    \infer*[lab=RT-Link]{O \neq \varnothing \\ \atlink\,\tm}{\ready_R(\cTheta \mid F, \tm)}
+    \and
+    \infer*[lab=RT-Below]{O \neq \varnothing \\ \cTheta|_{O} \ordW[R] \dual{\cTheta^{\live} \setminus O} \cup F}{\ready_R(\cTheta \mid F, \tm)}
+  \end{rules}
+  \judghead{Interface readiness of a process}{\ready_R(\senv, \proc)}
+  \begin{rules}
+    \infer*[lab=RP-Step]{\neg\stable\,\proc}{\ready_R(\senv, \proc)}
+    \and
+    \infer*[lab=RP-Link]{\atlink\,\proc}{\ready_R(\senv, \proc)}
+    \and
+    \infer*[lab=RP-Above]{O \neq \varnothing \\ \forall y \in \dual{\senv^{\live} \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW[R] y}{\ready_R(\senv, \proc)}
+  \end{rules}
+\end{frame}
+
+% ---------------------------------------------------------------------- 9
+% Source: paper/4-relation.tex thm:compose (2), thm:fundamental-proc,
+% thm:adequacy, thm:df (the formal sentence of each)
+\begin{frame}{Composition and deadlock freedom}
+  % TEXT: components proved at their own worlds, joined
+  \small
+  \begin{theorem}[Semantic P-Connect]
+    If $\pfree\,\senv_1$, $\pfree\,\senv_2$, $\pfree\,\senv_C$, $\senv_1 \cup \senv_C \semt_{W_1} \proc_1 : \ty$ and $\senv_2 \cup \dual{\senv_C} \semt_{W_2} \proc_2 : \tyunit$, then $\senv_1 \cup \senv_2 \semt_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
+  \end{theorem}
+  \begin{theorem}[Fundamental theorem for processes]
+    If $\senv \vdash_{W} \proc : \ty$, then $\senv \semt_{W} \proc : \ty$.
+  \end{theorem}
+  \begin{theorem}[Adequacy]
+    If $\cons\,W$ and $\varnothing \semt_{W} \proc : \ty$, then $\proc$ is deadlock free.
+  \end{theorem}
+  \begin{theorem}[Deadlock freedom]
+    If $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is deadlock free.
+  \end{theorem}
+\end{frame}
+
+% ---------------------------------------------------------------------- 10
+% Source: paper/4-relation.tex ex:flag (gen/examples/ex-flag.tex),
+% prop:flag-rejected, prop:flag-semantic
+\begin{frame}{A self-computed flag}
+  % TEXT: the arm that never runs, untypable, but in the relation
+  \input{gen/examples/ex-flag}
+  \small
+  \begin{proposition}[The flag is untypable]
+    $\neg\ \varnothing \vdash_{W} (\{c, d\}, \{\mathit{thread}, \mathit{other}\}) : \tyunit$ for all $W$.
+  \end{proposition}
+  \begin{proposition}[The flag thread is safe]
+    Let $W_a = (\{x, y\}, \{x \prec \dual{y}\})$ and $W_b = (\{x, y\}, \{\dual{x} \prec y\})$. For each consistent $R \sqsupseteq W_a \wjoin W_b$ and each $\ix$,
+    $\mathit{thread} \in \Erel{R}{\ix}{\{c \mapsto \Close_x,\ d \mapsto \Close_y\}}{\ast}{\varnothing}$.
+  \end{proposition}
+\end{frame}
+
+% ====================================================================== Part 3
+\section{Lock freedom}
+
+% ---------------------------------------------------------------------- 11
+% Source: paper/2-language.tex def:df
+\begin{frame}{Lock freedom}
+  % TEXT: deadlock freedom lets a thread wait forever while others step
+  \begin{align*}
+    \terminated\,\proc &\iff \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \\
+    \dfree\,\proc &\iff \forall \proc'.\ \proc \to^{*} \proc' \Rightarrow \terminated\,\proc' \lor \exists \procB.\ \proc' \to \procB \\
+    \lfree\,\proc &\iff \text{each maximal weakly fair run } \proc_0 \proc_1 \ldots \text{ of } \proc \text{ has} \\
+    &\qquad \forall n, i.\ i \text{ pending in } \proc_n \Rightarrow \exists n' \geq n.\ i \in \mathsf{parts}(ev_{n'})
+  \end{align*}
+\end{frame}
+
+% ---------------------------------------------------------------------- 12
+% Source: paper/figures/types.tex (grammar of T), 4-relation.tex def:lf-ann
+% (a <= ct(o) <= m), figures/typing-core.tex (E-Send, E-Link),
+% figures/typing-orders.tex (E-New), with the shaded parts as the paper renders them
+\begin{frame}{Fuel, tickets, bounds}
+  % TEXT: fuel a, tickets m, bound u, counters at run time
+  \small
+  \[
+    \ty, \tyB ::= \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
+           \mid \cdots
+    \qquad\qquad
+    a \leq \mathsf{ct}(o) \leq m
+  \]
+  \footnotesize
+  \begin{rules}
+    \infer*[lab=E-Send]
+      {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
+    \and
+    \infer*[lab=E-Link]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{x}}\lf{^{a_2,m_2,\bnd_2}}}\eff{\varepsilon} \\\\
+       \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-New]
+      {(y, \bar\iota, \cPhi) \in \{(\iota, \iota, \cPhi)\} \cup \{(\fld{x}{\kappa}, \cdot, \varnothing)\} \\ \unl\,\lenv \\\\
+       \acyc_{\bar\iota}(\cPhi) \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\
+       \lf{\rankable_{\cGamma}(\bar\iota, \cPhi)} \\\\
+       \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\bar\iota.\ \cPhi.\ \sty_{y}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{y}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+  \end{rules}
+\end{frame}
+
+% Source: paper/figures/process-typing.tex (P-Connect, capped, fits)
+\begin{frame}{Capped and fits}
+  % TEXT: finite tickets at the interface, a cut within both bounds
+  \small
+  \begin{rules}
+    \infer*[lab=P-Connect]
+      {\senv_1 \cup \senv_C \vdash_{W_1} \proc_1 : \ty \\
+       \senv_2 \cup \dual{\senv_C} \vdash_{W_2} \proc_2 : \tyunit \\\\
+       \lf{\fits(\senv_C)} \\
+       \wok(W_1|_{A_0} \wjoin W_2|_{A_0})}
+      {\senv_1 \cup \senv_2 \vdash_{W_1 \wjoin W_2} \proc_1 \cpar{\senv_C} \proc_2 : \ty}
+  \end{rules}
+  \[
+    \begin{array}{@{}c@{}}
+    \lf{\capped(\senv) \iff \forall \eo{} \in \mathrm{dom}\,\senv.\ \tk(\eo{}) < \infty} \\[4pt]
+    \lf{\fits(\senv_C) \iff \forall \eo{} \in \mathrm{dom}\,\senv_C.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}}))}
+    \end{array}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- 13
+% Source: paper/figures/worlds.tex (ranked, ok), 4-relation.tex
+% def:lf-judgment, thm:lf (formal sentence)
+\begin{frame}{Ranked worlds}
+  % TEXT: ordinal ranks that grow along the order, the measure of a wait
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \lf{\ranked\,W} & \lf{\iff} & \lf{\exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)} \\[3pt]
+    \wok\,W & \iff & \cons\,W \lf{{} \land \ranked\,W}
+  \end{array}
+  \]
+  \mapfit{
+    \senv \semlf_{W} \proc : \ty \iff \forall R \sqsupseteq W.\ \ranked\,R \Rightarrow \forall \ix.\ \exists \senv', \Psi.\ \erasethr{\senv'} = \senv^{\top} \land \proc \in \Prel{R}{\ix}{\senv'; \Psi}{\ty}}
+  \begin{theorem}[Lock freedom]
+    Assume excluded middle and functional choice. If $\varnothing \vdash_{W} \proc : \ty$ in the lock-free instance, then $\proc$ is lock free.
+  \end{theorem}
+\end{frame}
+
+% ---------------------------------------------------------------------- 14
+\begin{frame}{Mechanization}
+  % TEXT: Rocq development, no axioms for deadlock freedom, EM and FC for lock freedom
+\end{frame}
+
+% ---------------------------------------------------------------------- 15
+\begin{frame}{Open questions}
+  % TEXT: open questions
+\end{frame}
+
+\end{document}

@@ -1,0 +1,12 @@
+% The listing of map example ex-link-server (paper/gen/examples/ex-link-server.tex)
+% without its comments; the talk draws the process (figures/linksrv-proc.tex).
+\begin{maplisting}
+srv  = !(f = λa. \lstkw{let} ⟨c, a⟩ = \lstkw{recv} a \lstkw{in}
+                 \lstkw{let} ⟨w′, w⟩ = \lstkw{new} \lstkw{in}
+                 \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} w′) \lstkw{in}
+                 \lstkw{let} ∗ = \lstkw{link} ⟨c, w⟩ \lstkw{in} (\lstkw{force} f) a)
+gen  = !(g = λa′. \lstkw{let} ⟨c, \ensuremath{\bar{c}}⟩ = \lstkw{new} \lstkw{in}
+                  \lstkw{let} ∗ = \lstkw{spawn} (λ_. \lstkw{close} \ensuremath{\bar{c}}) \lstkw{in}
+                  \lstkw{let} a′ = \lstkw{send} ⟨c, a′⟩ \lstkw{in} (\lstkw{force} g) a′)
+main = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λ_. (\lstkw{force} gen) a′) \lstkw{in} (\lstkw{force} srv) a
+\end{maplisting}

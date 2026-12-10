@@ -1,0 +1,12 @@
+% The process of ex-reply-field: client and server share a; the client
+% creates r, keeps r' and sends r on a, so r ends up at the server (dashed).
+% Arrows point from the sending end to the receiving end.
+\begin{tikzpicture}[
+    thr/.style={draw, rounded corners=3pt, minimum width=1.3cm, minimum height=0.6cm, font=\small, fill=white, very thick},
+    ch/.style={draw=uniblau80, thick, -{Stealth[length=5pt]}},
+    en/.style={font=\scriptsize, inner sep=1pt}]
+  \node[thr, ag0, fill=white] (C) at (0, 0) {client};
+  \node[thr, ag1, fill=white] (S) at (4, 0) {server};
+  \draw[ch] (C.north east) to[bend left=20] node[en, pos=0.12, above] {$a$} node[en, pos=0.88, above] {$a'$} (S.north west);
+  \draw[ch, dashed, {Stealth[length=5pt]}-] (C.south east) to[bend right=20] node[en, pos=0.12, below] {$r'$} node[en, pos=0.88, below] {$r$} node[en, pos=0.5, below=1pt] {$r$ sent on $a$} (S.south west);
+\end{tikzpicture}
