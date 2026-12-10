@@ -182,4 +182,6 @@ algorithmic/Complete.v
 algorithmic/Oracles.v
 algorithmic/Decide.v
 algorithmic/Surface.v
+algorithmic/Infer.v
+examples/InferEx.v
 CheckAll.v
