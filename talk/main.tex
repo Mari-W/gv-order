@@ -685,10 +685,12 @@
 % Source: Pclauses, Pbody, Ptop (relation/Relation.v:478-501), paper
 % figures/proc-obl.tex (rule P), 4-relation.tex def:readiness (RP rules);
 % deadlock-free reading, relation world W, P-Stop / P-Step as two rules.
+% O, stable, atlink from offered_p, stable_p, link_p (relation/Readiness.v:90-103).
 \begin{frame}{Semantic typing: processes}
   \hidelf
+  \vspace{-0.8em}
   % TEXT: a finished process returns a good value, a running one is ready on its interface and every step stays in P
-  {\large\[ \proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv \vdash \ty \rrbracket \]}
+  {\[ \proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv \vdash \ty \rrbracket \]}
   \small
   \begin{rules}
     \infer*[lab=P-Zero]{ }{\proc \in \mathcal{P}^{\gvnew{W}}_{0}\llbracket \senv \vdash \ty \rrbracket}
@@ -700,7 +702,7 @@
   \begin{rules}
     \infer*[lab=P-Step]
       {\ix > 0 \\ \neg\irred\,\proc \\\\
-       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)} \land \forall ev, \proc'.\ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{\gvnew{W'}}_{ev}[\ix, \senv, \ty](\proc')}
+       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)} \land \forall \pi, \proc'.\ \proc \xrightarrow{\pi} \proc' \Rightarrow \Step^{\gvnew{W'}}_{\pi}[\ix, \senv, \ty](\proc')}
       {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv \vdash \ty \rrbracket}
   \end{rules}
   \begin{rules}
@@ -710,6 +712,17 @@
     \and
     \infer*[lab=\gvnew{RP-Above}]{O \neq \varnothing \\ \forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
   \end{rules}
+  \scriptsize
+  \[
+  \begin{array}{@{}r@{\ \ }l@{\qquad}r@{\ \ }l@{}}
+    O & = \{\eo{} \in \mathrm{dom}\,\senv \mid \exists \sigma, \proc'.\ \proc \xrightarrow{\sigma} \proc',\ \eo{} \in \mathsf{subj}\,\sigma\} &
+    \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
+    \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
+    \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} &
+    \pi & ::= \tau \mid \sigma
+  \end{array}
+  \]
 \end{frame}
 
 % Source: q_tau, q_close, q_select, q_branch, q_link (relation/Relation.v:411-445);
@@ -725,7 +738,7 @@
     \infer*[lab=Q-Tau]
       {\gvnew{\exists W' \sqsupseteq W}.\ 
        \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv \vdash \ty \rrbracket}
-      {\Step^{W}_{ev}[\ix, \senv, \ty](\proc')}
+      {\Step^{W}_{\pi}[\ix, \senv, \ty](\proc')}
   \end{rules}
   \begin{rules}
     \infer*[lab=Q-Close]
@@ -837,10 +850,10 @@
     \begin{column}{0.52\textwidth}
       \[
       \begin{array}{@{}l@{}}
-        \lfree\,\proc \iff \forall r, ev.\ r_0 = \proc \land {} \\
-        \qquad \mathsf{maximal}(r, ev) \land \mathsf{fair}(r, ev) \Rightarrow {} \\
+        \lfree\,\proc \iff \forall r, \pi.\ r_0 = \proc \land {} \\
+        \qquad \mathsf{maximal}(r, \pi) \land \mathsf{fair}(r, \pi) \Rightarrow {} \\
         \qquad \forall n, i.\ \mathsf{pending}(r_n, i) \Rightarrow {} \\
-        \qquad\qquad \exists n' \geq n.\ i \in \mathsf{parts}(ev_{n'})
+        \qquad\qquad \exists n' \geq n.\ i \in \mathsf{parts}(\pi_{n'})
       \end{array}
       \]
     \end{column}
@@ -848,11 +861,11 @@
   \vspace{1em}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \mathsf{maximal}(r, ev) & \iff & \forall n.\ r_n \xrightarrow{ev_n} r_{n+1} \lor (\mathsf{stuck}\,r_n \land r_{n+1} = r_n \land ev_n = \bot) \\[3pt]
-    \mathsf{fair}(r, ev) & \iff & \forall i, n.\ \exists n' \geq n.\ i \in \mathsf{parts}(ev_{n'}) \lor \neg\,\mathsf{enabled}(r_{n'}, i) \\[3pt]
+    \mathsf{maximal}(r, \pi) & \iff & \forall n.\ r_n \xrightarrow{\pi_n} r_{n+1} \lor (\mathsf{stuck}\,r_n \land r_{n+1} = r_n \land \pi_n = \bot) \\[3pt]
+    \mathsf{fair}(r, \pi) & \iff & \forall i, n.\ \exists n' \geq n.\ i \in \mathsf{parts}(\pi_{n'}) \lor \neg\,\mathsf{enabled}(r_{n'}, i) \\[3pt]
     \mathsf{pending}((C, E), i) & \iff & \exists \sigma, \tm'.\ E(i) \xrightarrow{\sigma} \tm' \\[3pt]
-    \mathsf{enabled}(\procB, i) & \iff & \exists ev, \procB'.\ \procB \xrightarrow{ev} \procB' \land i \in \mathsf{parts}(ev) \\[3pt]
-    \mathsf{stuck}\,\procB & \iff & \neg\exists ev, \procB'.\ \procB \xrightarrow{ev} \procB' \\[3pt]
+    \mathsf{enabled}(\procB, i) & \iff & \exists \pi, \procB'.\ \procB \xrightarrow{\pi} \procB' \land i \in \mathsf{parts}(\pi) \\[3pt]
+    \mathsf{stuck}\,\procB & \iff & \neg\exists \pi, \procB'.\ \procB \xrightarrow{\pi} \procB' \\[3pt]
     \mathsf{parts}(i{:}\,\ell) & = & \{i\} \qquad \mathsf{parts}(i \to j{:}\,\sigma) = \{i, j\} \qquad \mathsf{parts}(\bot) = \varnothing
   \end{array}
   \]
@@ -860,79 +873,156 @@
 
 % ---------------------------------------------------------------------- LF 2
 % Source: map example rx-postpone (paper/gen/examples/rx-postpone.tex,
-% 4-relation.tex ex:postpone; examples/Rejects.v rx_postpone_rejected,
-% rx_postpone_proc_rejected). The map argues deadlock freedom, there is no
-% Rocq proof of it ("argued, no Rocq proof"). The argument below is the
-% map's meaning text written with the rules of the lock-free typing frames
-% (E-LetP lowers b by the cost of recv a, the recursive call asks the old
-% fuel by Sub-Sess, E-New and E-Chan give a <= m < infinity). j is the
-% thread of close b'; the run is the one in which chat and loop exchange
-% forever (fair, because j is never enabled), stated here from the map's
-% text, not proved in the Rocq. a_b is the fuel of b (a is the channel).
-\begin{frame}{Lock freedom: postponement}
-  % TEXT: deadlock free, not lock free; main holds b across a loop that never acts on b, close b' waits forever while the others step
-  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{15.5cm}\input{gen/examples/rx-postpone}\end{minipage}\end{adjustbox}
-  \vspace{0.6em}
+% 4-relation.tex ex:postpone), examples/Rejects.v rx_postpone_rejected
+% (no lock-free typing, any W, Theta, Gamma, Delta, F, T, cost). Deadlock
+% freedom is argued in the map, no Rocq proof. The listing is the map's
+% code without its comment, main joined to fewer lines. The failing
+% premise is the map's meaning text: E-LetP lowers the held b by the cost
+% of recv a, the recursive call asks the old fuel (Sub-Sess), and b comes
+% from E-New with finite tickets (E-Chan a <= m). a_b is the fuel of b.
+\begin{frame}[fragile]{Lock freedom: fuel against postponement}
+  % TEXT: main holds b across a loop that never acts on b, close b' waits forever; holding b across recv a costs fuel, the loop cannot pay it back
+  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{17cm}
+\begin{maplisting}
+chat = !(f = λa. \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} (\lstkw{force} f) a)
+loop = !(f = λp. \lstkw{let} ⟨a, b⟩ = p \lstkw{in} \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) ⟨a, b⟩)
+main = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨b, b′⟩ = \lstkw{new} \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} chat) a′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} b′) \lstkw{in} (\lstkw{force} loop) ⟨a, b⟩
+\end{maplisting}
+  \end{minipage}\end{adjustbox}
+  \vspace{0.5em}
   \small
   \[
-  \begin{array}{@{}l@{}}
-    \exists r, ev.\ r_0 = (\varnothing, \{\texttt{main}\}) \land \mathsf{maximal}(r, ev) \land \mathsf{fair}(r, ev) \land \forall n.\ \mathsf{pending}(r_n, j) \land \neg\,\mathsf{enabled}(r_n, j) \land j \notin \mathsf{parts}(ev_n) \\[4pt]
-    \forall W, \cGamma, \lenv, F, \ty, \varepsilon.\ \neg\,(\tyj{\cGamma}{\lenv}{F}{\texttt{main}}{\ty}\eff{\varepsilon})
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{E-LetP} & b : \Close_{y}^{a_b,m,\bnd} \in \lenv_2 \quad \trecv\,a : \ldots \eff{\varepsilon} \quad \varepsilon \geq 1
+      \ \Longrightarrow\ \Close_{y}^{a_b,m,\bnd} - \varepsilon = \Close_{y}^{a_b - \varepsilon,m,\bnd} \\[4pt]
+    \text{Sub-Sess} & (\tforce\,f)\,\tpair{a}{b} : \ \Close_{y}^{a_b - \varepsilon,m,\bnd} \leq \Close_{y}^{a_b,m,\bnd}
+      \iff a_b \leq a_b - \varepsilon \iff a_b = \infty \\[4pt]
+    \text{E-New, E-Chan} & a_b \leq m < \infty
   \end{array}
   \]
+\end{frame}
+
+% ---------------------------------------------------------------------- LF 2b
+% Source: map example rx-delegate (paper/gen/examples/rx-delegate.tex,
+% 4-relation.tex ex:delegate), examples/Rejects.v rx_delegate_rejected.
+% Deadlock freedom argued in the map, no Rocq proof. The map names the
+% failing part "payload fuel": the payload premise T' - 1 <= T[x/self] of
+% E-Send, with the fuel b finite because e comes from a channel with finite
+% tickets (E-New). p_x, p_y are the payload fuels on x and y; the two ends
+% of a channel have the same payload type. The listing is the map's code
+% without its comments, main joined to fewer lines.
+\begin{frame}[fragile]{Lock freedom: payload fuel against delegation}
+  % TEXT: e travels back and forth forever while close e' waits; every send takes one unit off the sent end, the loop needs it back
+  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{19cm}
+\begin{maplisting}
+pass = !(f = λp. \lstkw{let} ⟨e, r⟩ = p \lstkw{in} \lstkw{let} ⟨x, y⟩ = r \lstkw{in} \lstkw{let} x = \lstkw{send} ⟨e, x⟩ \lstkw{in}
+               \lstkw{let} ⟨e, y⟩ = \lstkw{recv} y \lstkw{in} (\lstkw{force} f) ⟨e, ⟨x, y⟩⟩)
+back = !(f = λp. \lstkw{let} ⟨x, y⟩ = p \lstkw{in} \lstkw{let} ⟨e, x⟩ = \lstkw{recv} x \lstkw{in} \lstkw{let} y = \lstkw{send} ⟨e, y⟩ \lstkw{in} (\lstkw{force} f) ⟨x, y⟩)
+main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨y, y′⟩ = \lstkw{new} \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} e′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} back) ⟨x′, y′⟩) \lstkw{in} (\lstkw{force} pass) ⟨e, ⟨x, y⟩⟩
+\end{maplisting}
+  \end{minipage}\end{adjustbox}
+  \vspace{0.5em}
+  \small
   \[
-  \begin{array}{@{}r@{\ \ }l@{}}
-    \texttt{loop}: & b : \Close_{y}^{a_b,m,\bnd} \vdash \trecv\,a : \ldots \eff{\varepsilon} \quad \varepsilon \geq 1
-      \ \ \Longrightarrow\ \ b : \Close_{y}^{a_b,m,\bnd} - \varepsilon = \Close_{y}^{a_b - \varepsilon,m,\bnd} \\[4pt]
-    & (\tforce\,f)\,\tpair{a}{b} : \ \Close_{y}^{a_b - \varepsilon,m,\bnd} \leq \Close_{y}^{a_b,m,\bnd}
-      \iff a_b \leq a_b - \varepsilon \iff a_b = \infty \\[4pt]
-    \texttt{main}: & a_b \leq m < \infty
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{E-Send } (\texttt{pass}) & \sty^{b,m,\bnd} - 1 \leq \sty^{p_x,m,\bnd} \iff p_x < b \\[4pt]
+    \text{E-Send } (\texttt{back}) & \sty^{p_x,m,\bnd} - 1 \leq \sty^{p_y,m,\bnd} \iff p_y < p_x \\[4pt]
+    \text{Sub-Sess } (\texttt{pass}) & (\tforce\,f)\,\tpair{e}{\ldots} : \ \sty^{p_y,m,\bnd} \leq \sty^{b,m,\bnd} \iff b \leq p_y \\[4pt]
+    & b \leq p_y < p_x < b \qquad b \leq m < \infty
+  \end{array}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- LF 2c
+% Source: map example rx-relink (paper/gen/examples/rx-relink.tex, in the
+% supplement), examples/Rejects.v rl_refresh_untyped, rx_relink_rejected,
+% rx_relink_box_rejected. Deadlock freedom argued in the map, no Rocq
+% proof. The failing premise is the map's meaning text: E-Link at w (fuel
+% a) against the new end c (tickets m_2, bound u_2), E-New's bound on the
+% new channel, and the recursive call passing c' with fuel at most m_2'
+% where the parameter asks a. The send on k plays no part. The listing is
+% the map's code without its comments, main joined to fewer lines.
+\begin{frame}[fragile]{Lock freedom: bounds against link refresh}
+  % TEXT: each round links the waiting end's partner to a fresh channel, so close w' always faces a fresh end; the bound makes the fresh end poorer than the old one
+  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{18cm}
+\begin{maplisting}
+refresh = !(f = λ⟨w, k⟩. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{link} ⟨w, c⟩ \lstkw{in}
+                     \lstkw{let} k = \lstkw{send} ⟨∗, k⟩ \lstkw{in} (\lstkw{force} f) ⟨c′, k⟩)
+sink    = !(f = λk. \lstkw{let} ⟨u, k⟩ = \lstkw{recv} k \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) k)
+main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} w′) \lstkw{in}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} sink) k′) \lstkw{in} (\lstkw{force} refresh) ⟨w, k⟩
+\end{maplisting}
+  \end{minipage}\end{adjustbox}
+  \vspace{0.5em}
+  \small
+  \[
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{E-New} & c : \dual{\sty}^{m_2,m_2,\bnd_2} \quad c' : \sty^{m_2',m_2',\bnd_2'} \qquad m_2 + m_2' \leq \min(\bnd_2, \bnd_2') \\[4pt]
+    \text{E-Link} & w : \sty^{a,m,\bnd} \quad a + m_2 > \bnd_2 \ \Longrightarrow\ a > m_2' \\[4pt]
+    \text{Sub-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \leq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
+  \end{array}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- LF 2d
+% Source: map example rx-chain (paper/gen/examples/rx-chain.tex, in the
+% supplement); examples/Descent.v rx_chain_rejected, rx_chain_proc_rejected
+% (with excluded middle as a hypothesis, gen_new_ext); examples/RxChain.v
+% rc_dftyped, rc_deadlock_free (deadlock freedom proved). The argument is
+% the map's meaning text: closing c while holding w asks the point q of c
+% below sbar, the child forces the box at qbar, so each call leads to a call
+% at a strictly lower dual point, and ranks admit no infinite descent. The
+% deadlock-free typing creates w with the facts H(rho) (rcH_desc), which
+% satisfy acyc and conserv and hold in no ranked world, so rankable fails
+% at that creation (rankable creations extend ranked worlds,
+% gen_new_ext). The listing is the map's code without its comments.
+\begin{frame}[fragile]{Lock freedom: ranks against a growing chain}
+  % TEXT: every thread waits on the child it spawned, the chain never ends; each round asks a strictly lower point, ranks forbid an infinite descent
+  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{18cm}
+\begin{maplisting}
+grow = !(f = λw. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}
+                 \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{wait} d′) \lstkw{in} \lstkw{let} ∗ = \lstkw{close} (\lstkw{send} ⟨∗, d⟩) \lstkw{in}
+                 \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) c′) \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c \lstkw{in} \lstkw{close} w)
+main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} w′) \lstkw{in} (\lstkw{force} grow) w
+\end{maplisting}
+  \end{minipage}\end{adjustbox}
+  \vspace{0.5em}
+  \small
+  \[
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{E-Close} & w : \Close_{s},\ c : \Close_{q} \quad q \prec F \ni \dual{s} \ \Longrightarrow\ q \prec \dual{s} \\[4pt]
+    \text{E-Force} & c' : \Close_{\dual{q}} \ \Longrightarrow\ \dual{s} \succ q_1 \succ q_2 \succ \cdots \\[4pt]
+    \ranked\,W & \varrho : \Point \to \mathsf{Ord} \quad \varrho(\dual{s}) > \varrho(q_1) > \varrho(q_2) > \cdots \\[4pt]
+    \text{E-New } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \neg\,\rankable_{\varnothing}(\iota, H)
   \end{array}
   \]
 \end{frame}
 
 % ---------------------------------------------------------------------- LF 3
 % Source: map example ex-link-server (theories/examples/LFLinkServer.v,
-% ls_Tc, ls_Sacc, ls_Ts, ls_Tg, ubox, ls_srv_body, ls_gen_body, ls_typedN,
-% ls_tlink_c, ls_tlink_w, ls_typed, ls_lock_free). Annotations read off
-% the Rocq: the accept channel by e_new at (2,4) and (2,4); the payload
-% ls_Tc = Close at self.0, fuel 1, tickets 2, bound 2; the loops take their
-% end at ls_Ts / ls_Tg = fuel 1, tickets 2, bound 4; c, cbar by e_new_fld at
-% (2,2) and (0,2); w', w by e_new_fld at (0,1) and (1,1). ubox: the box has
-% latent cost 0 and the arrow latent cost and fuel infinity; the upper and
-% lower points of box and arrow are left out as on the frame "Example: a
-% link server". The sent c: E-Send's T' - 1 with c at fuel 2. In srv,
-% new, spawn and link cost 0 and force f costs 1, so E-App lowers a by 1.
+% ls_Tc, ls_Ts, ls_Tg, the e_new / e_new_fld calls, ls_tlink_c,
+% ls_tlink_w, ls_lock_free). Annotations read off the Rocq: accept channel
+% at (2,4) and (2,4), the loops take it at fuel 1 (ls_Ts, ls_Tg), the
+% payload Close at self.0 with (1,2,2), c, cbar at (2,2) and (0,2), w', w at
+% (0,1) and (1,1). force f costs 1, so each round passes a at fuel 1 again.
 \begin{frame}{Lock freedom: the link server}
-  % TEXT: the same server is lock free, its tickets and bounds per end make every link pass E-Link
-  \begin{adjustbox}{max width=0.82\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
-  \vspace{0.3em}
+  % TEXT: the link server is lock free, each link passes E-Link and each loop returns its end at the fuel it took
+  \begin{adjustbox}{max width=0.8\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
+  \vspace{0.4em}
   \small
-  \begin{columns}[t]
-    \begin{column}{0.42\textwidth}
-      \[
-      \begin{array}{@{}l@{}}
-        S = \tymu\tvar{}.\,{?}(\Close_{\fld{\mathsf{self}}{0}}^{1,2,2}).\tvar{} \\[3pt]
-        a : S_{\rho}^{2,2,4} \quad a' : \dual{S}_{\dual{\rho}}^{2,2,4} \qquad 2 + 2 \leq \min(4, 4) \\[3pt]
-        \texttt{srv} : \tyBox[0](\tyforall \iota.\ \varnothing.\ (S_{\iota}^{1,2,4} \multimap[\infty]\, \tyunit)^{\infty}) \\[3pt]
-        \texttt{gen} : \tyBox[0](\tyforall \iota.\ \cPhi(\iota).\ (\dual{S}_{\iota}^{1,2,4} \multimap[\infty]\, \tyunit)^{\infty}) \\[3pt]
-        \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
-      \end{array}
-      \]
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      \[
-      \begin{array}{@{}r@{\ \ }l@{}}
-        \texttt{gen}: & c : \Close_{\fld{\iota}{0}}^{2,2,2} \quad \bar c : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{0,0,2} \quad 2 + 0 \leq \min(2, 2) \\[3pt]
-          & \Close_{\fld{\iota}{0}}^{2,2,2} - 1 = \Close_{\fld{\iota}{0}}^{1,2,2} \\[3pt]
-        \texttt{srv}: & c : \Close_{\fld{\iota}{0}}^{1,2,2} \quad a : S_{\pplus{\iota}}^{2,2,4} \\[3pt]
-          & w' : \Close_{\fld{\iota}{0}}^{0,0,1} \quad w : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{1,1,1} \quad 0 + 1 \leq \min(1, 1) \\[3pt]
-        \tlink\,\tpair{c}{w}: & 1 + 1 > 1 \qquad 1 + 2 > 2 \\[3pt]
-        (\tforce\,f)\,a: & S_{\pplus{\iota}}^{2,2,4} - 1 = S_{\pplus{\iota}}^{1,2,4}
-      \end{array}
-      \]
-    \end{column}
-  \end{columns}
+  \[
+  \begin{array}{@{}r@{\quad}l@{}}
+    \texttt{main}, \texttt{gen} & a : S_{\rho}^{2,2,4} \quad a' : \dual{S}_{\dual{\rho}}^{2,2,4} \qquad
+      c : \Close_{\fld{\iota}{0}}^{2,2,2} \quad \bar c : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{0,0,2} \qquad S = \tymu\tvar{}.\,{?}(\Close_{\fld{\mathsf{self}}{0}}^{1,2,2}).\tvar{} \\[4pt]
+    \texttt{srv} & c : \Close_{\fld{\iota}{0}}^{1,2,2} \quad w : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{1,1,1} \qquad
+      \text{E-Link}\ \ 1 + 1 > 1 \quad 1 + 2 > 2 \qquad S_{\pplus{\iota}}^{2,2,4} - 1 = S_{\pplus{\iota}}^{1,2,4} \\[4pt]
+    & \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
+  \end{array}
+  \]
 \end{frame}
 
 % ---------------------------------------------------------------------- LF 4
@@ -966,84 +1056,6 @@
   \end{array}
   \]
   \[ A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF 4b
-% Source: paper/4-relation.tex def:lf-ann (counters: an action on o resets
-% ct(o) to its reset value, every action or force of a thread lowers the
-% counters of the other ends it owns by one, a send lowers the counter of
-% each sent end by one), map block t-lf-counters (an end at Skip is not
-% lowered below 0, Lower-Skip); def:lf-rel for owners and live ends. The
-% Rocq lowers exactly by one in the term relation (mtick) and by at least
-% one in the process relation (hdec, flt). A sent end of the sender loses
-% one unit once: the sender's lowering leaves out the sent ends (hlow i
-% ({o} u M)), hmove lowers them, O-Send lowers Theta_M once.
-\begin{frame}{Lock freedom: counters}
-  % TEXT: the counter of an end counts the actions its owner may still take elsewhere before it acts on the end
-  \[
-  \begin{array}{@{}r@{\quad}l@{}}
-    i{:}\,\sigma,\ \eo{} \in \ends(\sigma),\ \sigma \neq {\leftrightarrow}\{\eo{}_1, \eo{}_2\} : & \mathsf{ct}'(\eo{}) = \tk(\eo{}) \\[4pt]
-    & \mathsf{ct}'(\eo{}') = \mathsf{ct}(\eo{}') - 1 \qquad \eo{}' \neq \eo{},\ \eo{}' \in \senv(i) \cup \Psi(i),\ \live\,\eo{}' \\[10pt]
-    i{:}\,\tforce : & \mathsf{ct}'(\eo{}') = \mathsf{ct}(\eo{}') - 1 \qquad \eo{}' \in \senv(i) \cup \Psi(i),\ \live\,\eo{}' \\[10pt]
-    i \to j{:}\,\tsend\,\eo{}\,\valB : & \mathsf{ct}'(\eo{}') = \mathsf{ct}(\eo{}') - 1 \qquad \eo{}' \in \valB \\[10pt]
-    & \live\,\eo{}' \iff \eo{}' \in \mathrm{dom}\,\Psi \lor (\senv(\eo{}') = i{:}\,\sty_x^{a,m,\bnd} \land \sty \not\doteq \Skip)
-  \end{array}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF 5
-% Source: paper/figures/typing-core.tex (E-App, E-Case, E-Send, Lower-*),
-% figures/typing-rest.tex (E-Abs, E-Pair, E-LetP, E-LetU, E-Recv, E-Select,
-% E-Branch), figures/typing-orders.tex (E-Box), figures/typing-boxsub.tex
-% (E-Force), 3-typing.tex conv:lf, map blocks t-lf-counters, t-agecap.
-% Grouped by the invariant of def:lf-ann that the checks keep, the rule
-% names on the left.
-\begin{frame}{Lock freedom: costs and fuel}
-  % TEXT: what is held while a term runs pays the cost of the term, an action resets its end to the tickets, a closure pays for its captured ends, costs add up
-  \small
-  \[
-  \begin{array}{@{}r@{\quad}l@{}}
-    \multicolumn{2}{@{}l@{}}{a \leq \mathsf{ct}(\eo{}) \leq m} \\[4pt]
-    \text{E-Pair, E-Let, E-Case, E-App} & \tyj{\cGamma}{\lenv_1}{F'}{\tm_1}{\ty_1}\eff{\varepsilon_1} \qquad \tyj{\cGamma}{\lenv_2 - \varepsilon_1}{F}{\tm_2}{\ty_2}\eff{\varepsilon_2} \\[3pt]
-    \text{Lower-Fuel, Lower-Skip} & \sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{a - \varepsilon,m,\bnd} \qquad \varepsilon \leq a \lor \sty \doteq \Skip \\[3pt]
-    \text{E-Send, \ldots, E-Branch} & \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x^{a,m,\bnd}}\eff{\varepsilon} \ \leadsto\ \sty'_{x'}{}^{m,m,\bnd} \eff{\varepsilon + 1} \\[3pt]
-    \text{E-Send} & \ty' - 1 \leq \ty[x/\mathsf{self}] \\[3pt]
-    \text{E-Chan} & \eo{} : \sty_x^{a,m,\bnd} \vdash \eo{} : \sty_x^{a,m,\bnd} \qquad a \leq m \\[3pt]
-    \text{E-Abs, E-App} & \tyj{\cGamma}{\lenv - a, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon} \qquad \tm_1 : (\ty \multimap[\varepsilon]\, \tyB)^{a} \eff{\varepsilon_1},\ \ \tm_2 : \ty \eff{\varepsilon_2},\ \ \varepsilon_2 \leq a \\[8pt]
-    \multicolumn{2}{@{}l@{}}{\tm : \ty\ !\ \varepsilon \Rightarrow |\{j \mid \ell_j \in A\}| \leq \varepsilon} \\[4pt]
-    \text{E-Abs, E-Box} & \tlam{\vr{}}{\tm} : (\ty \multimap[\varepsilon]\, \tyB)^{a} \eff{0} \qquad \tbox{\tmB{}}{\tm} : \tyBox^{h}[\varepsilon](\ldots) \eff{0} \qquad \tm : \tyB \eff{\varepsilon} \\[3pt]
-    \text{E-App, E-Force} & \tm_1\,\tm_2 : \tyB \eff{\varepsilon_1 + \varepsilon_2 + \varepsilon} \qquad \tforce\,\tm : \tyB[\bar x][\bar s] \eff{\varepsilon_0 + 1 + \varepsilon} \\[3pt]
-    \text{E-Pair, E-Let, E-Case} & \varepsilon_1 + \varepsilon_2 \qquad \varepsilon_0 + \max(\varepsilon_1, \varepsilon_2) \qquad\quad \text{E-Sub} \ \ \varepsilon \leq \varepsilon'
-  \end{array}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF 6
-% Source: paper/figures/typing-orders.tex (E-New), typing-core.tex (E-Link),
-% process-typing.tex (capped, fits), worlds.tex (ranked, ok),
-% 4-relation.tex sec:lf-ranked and the sentence after thm:lf-fundamental
-% (the adequacy measure: the fuel of the dual end in Psi and the rank of
-% the point); map block t-lf-counters (the link arithmetic: the new dual
-% end of a waiting end has a lower counter). The chain on the second line
-% uses tk(o) + tk(obar) <= bd(o) at o2 and a1 <= ct(o1).
-\begin{frame}{Lock freedom: tickets, bounds and ranks}
-  % TEXT: creation splits the tickets within the bounds, a link hands a waiting end a dual end with a smaller counter, ranks bound a chain of waits
-  \small
-  \[
-  \begin{array}{@{}r@{\quad}l@{}}
-    \multicolumn{2}{@{}l@{}}{\tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \qquad \tk(\eo{}) < \infty} \\[4pt]
-    \text{E-New} & \sty_{y}^{m_1,m_1,\bnd_1} \tyotimes \dual{\sty}_{\dual{y}}^{m_2,m_2,\bnd_2} \qquad m_1 + m_2 \leq \min(\bnd_1, \bnd_2) \qquad m_1, m_2 < \infty \\[3pt]
-    \text{P-Term} & \capped(\senv) \iff \forall \eo{} \in \mathrm{dom}\,\senv.\ \tk(\eo{}) < \infty \\[3pt]
-    \text{P-Connect} & \fits(\senv_C) \iff \forall \eo{} \in \mathrm{dom}\,\senv_C.\ \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \\[8pt]
-    \multicolumn{2}{@{}l@{}}{\tlink\,\tpair{\eo{}_1}{\eo{}_2} \ \Longrightarrow\ \mathsf{ct}(\dual{\eo{}_2}) < \mathsf{ct}(\eo{}_1) \qquad \mathsf{ct}(\dual{\eo{}_1}) < \mathsf{ct}(\eo{}_2)} \\[4pt]
-    \text{E-Link} & \sty_x^{a_1,m_1,\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}^{a_2,m_2,\bnd_2} \qquad a_1 + m_2 > \bnd_2 \qquad a_2 + m_1 > \bnd_1 \\[3pt]
-    & \mathsf{ct}(\dual{\eo{}_2}) \leq \tk(\dual{\eo{}_2}) \leq \bnd_2 - m_2 < a_1 \leq \mathsf{ct}(\eo{}_1) \\[8pt]
-    \multicolumn{2}{@{}l@{}}{\ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)} \\[4pt]
-    \text{P-Term, P-Connect} & \wok\,W = \mathsf{consistent}\,W \land \ranked\,W \\[3pt]
-    \text{E-New} & \rankable_{\cGamma}(\iota, \cPhi)
-  \end{array}
-  \]
-  % TEXT: adequacy measures a thread waiting on o by the rank of the point of o and the fuel of the dual end of o
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T1
@@ -1127,7 +1139,10 @@
 % finite tickets, each end at fuel equal to its tickets, cost 0). Rocq
 % static/Typing.v e_new (new_ok (Some tt): acyc_new and rankable;
 % tpair m1 m2, tfin, tfin) and e_new_fld (tpair, tfin, tfin, no
-% rankable); rankable is defined on the next frame.
+% rankable); rankable is paper 3-typing.tex def:creation, Rocq
+% static/Contexts.v new_ok (well_founded new_step, gen_new_rel), not on a
+% slide (cut as a definition dump); the frame "ranks against a growing
+% chain" shows a creation that fails it.
 \begin{frame}{Lock freedom: new}
   % TEXT: the two new ends share their tickets within both bounds, a fresh base must be rankable
   \small
@@ -1146,28 +1161,6 @@
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \acyc_{\bar\iota}(\cPhi) & \iff & \forall\, \text{new } x.\ (x, x) \notin \mathsf{tc}\big(\cPhi|_{\text{new}} \cup \{(y, \pplus{y}), (y, \pplus{\dual{y}}) \mid y \text{ new}\}\big) \\[2pt]
     \conserv_{\cGamma}(\bar\iota, \cPhi) & \iff & \forall\, \text{old } x, y.\ \cGamma \cup \cPhi \vdash_W x \prec y \implies \cGamma \vdash_W x \prec y
-  \end{array}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF T3b
-% Source: paper/3-typing.tex def:creation (rankable, in words), formalised
-% after the Rocq: static/Contexts.v new_ok (mode Some: well_founded
-% new_step and some gen_new_rel), new_step (both points in the new tree,
-% a fact of Phi or program order), gen_new_rel (partner sets nonempty
-% finite lists of old points; exits, steps below, entries); ctx_pt (the
-% old point of a variable of Phi) is left implicit. The bridge clause of
-% gen_new is conserv on the previous frame (gen_new_iff).
-\begin{frame}{Lock freedom: rankable}
-  % TEXT: the new tree with program order is well founded, and each new point gets a finite set of old points below which it can be ranked
-  \small
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    x \rightsquigarrow y & \iff & x, y \text{ new} \land \big((x \prec y) \in \cPhi \lor y = \pplus{x} \lor y = \pplus{\dual{x}}\big) \\[6pt]
-    \rankable_{\cGamma}(\bar\iota, \cPhi) & \iff & {\rightsquigarrow} \text{ well-founded} \land \exists S \subseteq \text{new} \times \mathcal{P}_{\mathsf{fin}}(\text{old}).\ \forall (s, Y) \in S.\ Y \neq \varnothing \\[3pt]
-    & & \land\ \forall (s \prec y) \in \cPhi.\ s \text{ new} \land y \text{ old} \Rightarrow \exists (s, Y) \in S.\ \forall t \in Y.\ \cGamma \vdash_W t \prec y \\[3pt]
-    & & \land\ \forall (s, Y) \in S,\ s' \rightsquigarrow s.\ \exists (s', Y') \in S.\ \forall t' \in Y'.\ \exists t \in Y.\ \cGamma \vdash_W t' \prec t \\[3pt]
-    & & \land\ \forall (s, Y) \in S,\ (z \prec s) \in \cPhi.\ z \text{ old} \Rightarrow \exists t \in Y.\ \cGamma \vdash_W z \prec t
   \end{array}
   \]
 \end{frame}
@@ -1633,6 +1626,7 @@
 % so it is a premise of both rules. V, send, recv and the RP rules read
 % the interface without owners (paper def:lf-rel, convention).
 \begin{frame}{Lock freedom: process relation}
+  \vspace{-1em}
   % TEXT: P carries the restricted ends with their owners, asks every owner to be consistent and every thread to act below its other live ends
   \small
   \[ \proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket \]
@@ -1646,7 +1640,7 @@
   \begin{rules}
     \infer*[lab=P-Step]
       {\ix > 0 \\ \neg\irred\,\proc \\ \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
-       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)}\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \land \forall ev, \proc'.\ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{\gvnew{W'}}_{ev}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)}\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \land \forall \pi, \proc'.\ \proc \xrightarrow{\pi} \proc' \Rightarrow \Step^{\gvnew{W'}}_{\pi}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
       {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket}
   \end{rules}
   \begin{rules}
@@ -1656,56 +1650,46 @@
     \and
     \infer*[lab=\gvnew{RP-Above}]{O \neq \varnothing \\ \forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW y}{\ready_W(\senv, \proc)}
   \end{rules}
-\end{frame}
-
-% ---------------------------------------------------------------------- LF R8
-% Source: paper/figures/proc-conds.tex (fig:proc-conds, Obligations),
-% 4-relation.tex def:lf-rel; Rocq relation/Relation.v held, hifc, hview,
-% holds, hpt, hdec, hlow (the lowering), hsend_out / hmove (Theta' <=
-% Theta - 1). A restricted entry carries no protocol (sres in the Rocq,
-% hk_shape) and is live. V, send and recv read the interface without
-% owners.
-\begin{frame}{Lock freedom: obligations}
-  % TEXT: an obligation names the owner of an end and bounds the steps of cost one it takes before it acts on the end
   \footnotesize
   \[
-  \begin{array}{@{}l@{}}
-    \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ \ (\ech(\eo{}) \notin C) \qquad \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ \ (\ech(\eo{}) \in C) \\[4pt]
-    \senv(i) = \{\eo{} \mapsto \sty_x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\} \qquad \Psi(i) = \{\eo{} \mapsto x^{a,m,\bnd} \mid \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\} \\[4pt]
-    \erasethr{\senv} = \{\eo{} \mapsto \sty_x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\} \qquad (i{:}\,\cTheta)(\eo{}) = i{:}\,\cTheta(\eo{}) \\[4pt]
-    \hpt(\eo{}) = x \iff \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \qquad
-    \live\,\eo{} \iff \eo{} \in \mathrm{dom}\,\Psi \lor (\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \land \sty \not\doteq \Skip) \\[8pt]
-    \senv' \leq \senv \hdec{i} \iff \mathrm{dom}\,\senv' = \mathrm{dom}\,\senv \land \forall \eo{}.\ \senv(\eo{}) = j{:}\,\sty_x^{a,m,\bnd} \Rightarrow \senv'(\eo{}) = j{:}\,\sty_x^{a',m,\bnd} \land {} \\
-    \qquad (j = i \land \live\,\eo{} \Rightarrow a' < a) \land (j \neq i \lor \neg\live\,\eo{} \Rightarrow a' = a) \\[4pt]
-    \Psi' \leq \Psi \hdec{i} \iff \mathrm{dom}\,\Psi' = \mathrm{dom}\,\Psi \land \forall \eo{}.\ \Psi(\eo{}) = j{:}\,x^{a,m,\bnd} \Rightarrow \Psi'(\eo{}) = j{:}\,x^{a',m,\bnd} \land (j = i \Rightarrow a' < a) \land (j \neq i \Rightarrow a' = a) \\[4pt]
-    (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \iff \senv' \leq \senv \hdec{i} \land \Psi' \leq \Psi \hdec{i} \\[8pt]
-    \cTheta' \leq \cTheta - 1 \iff \mathrm{dom}\,\cTheta' = \mathrm{dom}\,\cTheta \land \forall \eo{}.\ \cTheta(\eo{}) = \sty_x^{a,m,\bnd} \Rightarrow \cTheta'(\eo{}) = \sty_x^{a',m,\bnd} \land a' \leq m \land (\sty \not\doteq \Skip \Rightarrow a' < a) \\[4pt]
-    \cTheta_\Psi' \leq \cTheta_\Psi - 1 \iff \mathrm{dom}\,\cTheta_\Psi' = \mathrm{dom}\,\cTheta_\Psi \land \forall \eo{}.\ \cTheta_\Psi(\eo{}) = x^{a,m,\bnd} \Rightarrow \cTheta_\Psi'(\eo{}) = x^{a',m,\bnd} \land a' < a
+  \begin{array}{@{}r@{\ \ }l@{\qquad}r@{\ \ }l@{}}
+    O & = \{\eo{} \in \mathrm{dom}\,\senv \mid \exists \sigma, \proc'.\ \proc \xrightarrow{\sigma} \proc',\ \eo{} \in \mathsf{subj}\,\sigma\} &
+    \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
+    \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
+    \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} & &
   \end{array}
   \]
 \end{frame}
 
-% ---------------------------------------------------------------------- LF R9
-% Source: paper/figures/proc-conds.tex (P-Own = owned, thread readiness,
-% fit, forget); Rocq relation/Relation.v hok (hk_thread, hk_restr,
-% hk_shape, hk_dual, hk_ifc, hk_cap, hk_tsum, hk_redex, hk_fit, hk_busy),
-% hready, lfit, hforget. Deviation from the paper's figure: forget writes
-% its channel set as K in both lines (the paper writes D in the first and
-% K in the second); the talk calls the closed channels of a receive K as
-% on the deadlock-free frame.
-\begin{frame}{Lock freedom: owned and ready}
-  % TEXT: owners are threads, restricted channels have both obligations within both bounds, a thread acts only on its own ends, and acts below its other live ends
+% ---------------------------------------------------------------------- LF R8
+% Source: paper/figures/proc-conds.tex (Obligations: entries, Sigma(i),
+% live, owned = P-Own, the thread readiness, the lowering -_i 1, fit,
+% forget), 4-relation.tex def:lf-rel; Rocq relation/Relation.v held,
+% hifc, hok (hk_restr, hk_dual, hk_tsum, hk_thread, hk_cap, hk_busy,
+% hk_redex, hk_fit; hk_ifc = pfree, left to the conventions), hready,
+% hdec/hlow, lfit, hforget. Cut for the talk: the lock-free payload and
+% continuation of a send (the shaded relation of Q-Send, paper
+% fig:proc-conds, compat/HeldForms.v mq_send_u) and the update after an
+% internal step (Q-Tau, paper fig:proc-next, hnext).
+% TODO(author): Q-Send's shaded premise and Q-Tau's update are no longer
+% defined on any slide; say them in words or point to the paper.
+\begin{frame}{Lock freedom: obligations}
+  % TEXT: an obligation names the owner of an end and bounds the steps of cost one it takes before it acts on the end; owners act only on their ends and below their other live ends
   \footnotesize
   \[
   \begin{array}{@{}l@{}}
-    \howned(\proc, \senv, \Psi) \iff \pfree\,\erasethr{\senv} \land {} \\
-    \qquad (\forall \eo{}.\ \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \exists j, a', m', \bnd'.\ \Psi(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \land {} \\
-    \qquad (\forall \eo{}.\ \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \lor \Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \land {} \\
-    \qquad (\forall i, \ell, \eo{}.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}\,\senv \cup \mathrm{dom}\,\Psi) \Rightarrow \eo{} \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i)) \land {} \\
-    \qquad \forall i, j, \ell, \ell', \eo{}.\ \ech(\eo{}) \in C \land E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land E(j) \xrightarrow{\ell'} \land \dual{\eo{}} \in \ends(\ell') \Rightarrow \ell \fit \ell' \\[8pt]
-    \ready^{\senv,\Psi}_W(\proc) \iff \forall i, \ell, \eo{}, \eo{}'.\ E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land {} \\
-    \qquad \eo{}, \eo{}' \in \mathrm{dom}\,\senv(i) \cup \mathrm{dom}\,\Psi(i) \land \eo{}' \neq \eo{} \land \live\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')} \\[8pt]
-    \tsend\,\eo{}\,\val \fit \trecv\,\eo{}'\,\valB \qquad \tclose\,\eo{} \fit \tclose\,\eo{}' \qquad \tselect_n\,\eo{} \fit \tbranch_{n'}\,\eo{}' \qquad \tlink\,\eo{}_1\,\eo{}_2 \fit \ell \qquad \ell \fit \ell' \Rightarrow \ell' \fit \ell \\[8pt]
+    \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ \ (\ech(\eo{}) \notin C) \qquad \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ \ (\ech(\eo{}) \in C) \qquad
+    \\[2pt]
+    \live\,\eo{} \iff \eo{} \in \mathrm{dom}\,\Psi \lor (\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \land \sty \not\doteq \Skip) \\[8pt]
+    \howned(\proc, \senv, \Psi) \iff (\Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \Psi(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \\
+    \qquad {} \land ((\senv \cup \Psi)(\eo{}) = i{:}\,\ldots^{a,m,\bnd} \Rightarrow i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \\
+    \qquad {} \land (E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}(\senv \cup \Psi)) \Rightarrow \eo{} \in \mathrm{dom}(\senv(i) \cup \Psi(i))) \\
+    \qquad {} \land (\ech(\eo{}) \in C \land E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land E(j) \xrightarrow{\ell'} \land \dual{\eo{}} \in \ends(\ell') \Rightarrow \ell \fit \ell') \\[8pt]
+    \ready^{\senv,\Psi}_W(\proc) \iff E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land \eo{}' \in \mathrm{dom}(\senv(i) \cup \Psi(i)) \setminus \{\eo{}\} \land \live\,\eo{}' \\
+    \qquad \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')} \\[8pt]
+    (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \iff ((\senv \cup \Psi)(\eo{}) = j{:}\,\ldots^{a,m,\bnd} \Rightarrow (\senv' \cup \Psi')(\eo{}) = j{:}\,\ldots^{a',m,\bnd} \\
+    \qquad {} \land (j = i \land \live\,\eo{} \Rightarrow a' < a) \land (j \neq i \lor \neg\live\,\eo{} \Rightarrow a' = a)) \\[4pt]
     \hforget_K(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin K\};\ \Psi \cup \{\eo{} \mapsto i{:}\,x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \in K,\ \sty \not\doteq \Skip\})
   \end{array}
   \]
@@ -1729,13 +1713,13 @@
   \small
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{(\senv; \Psi) \hnext{ev} (\senv'; \Psi')} \\ \gvnew{\exists W' \sqsupseteq W}.\
-       \forall \ixs\lf{.\ \ixs + c_{ev} \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{ev}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\lf{(\senv; \Psi) \hnext{\pi} (\senv'; \Psi')} \\ \gvnew{\exists W' \sqsupseteq W}.\
+       \forall \ixs\lf{.\ \ixs + \chi(\pi) \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \Psi'} \vdash \ty \rrbracket}
+      {\Step^{W}_{\pi}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
   \end{rules}
   \[
-    c_{i:\mathsf{beta}} = c_{i:\tnew\,\ch} = c_{i:\tspawn\,j} = c_{i:\tlink\,\eo{}_1\,\eo{}_2} = 0 \qquad
-    c_{i:\tforce} = 1 \qquad c_{i \to j:\sigma} = 2
+    \chi(i{:}\,\mathsf{beta}) = \chi(i{:}\,\tnew\,\ch) = \chi(i{:}\,\tspawn\,j) = \chi(i{:}\,\tlink\,\eo{}_1\,\eo{}_2) = 0 \qquad
+    \chi(i{:}\,\tforce) = 1 \qquad \chi(i \to j{:}\,\sigma) = 2
   \]
   \begin{rules}
     \infer*[lab=Q-Close]
@@ -1798,145 +1782,30 @@
   \end{rules}
 \end{frame}
 
-% ---------------------------------------------------------------------- LF R12
-% Source: paper/figures/proc-conds.tex (Messages across the interface:
-% send, recv with its shaded parts, the lock-free payload and continuation
-% of a send), "Semantic typing: messages across the interface" (oplus).
-% Deviation: the paper's lock-free relation binds Theta_e and Sigma_e
-% itself (exists Theta_e, Sigma_e, ... sent(Theta_e, Sigma_e) /\ ...); here
-% Theta_e and Sigma_e are those of the deadlock-free premises of Q-Send
-% and appear as superscripts, the rest of the clauses copied from the
-% paper. The paper maps it to compat/HeldForms.v mq_send_u (hsend_out,
-% hsnd, hopen and the Theta_e / Sigma_e conjuncts of mq_send). recv: the
-% lock-free conjuncts are mwf, the finite tickets and mrecv_ok / mpairi
-% of mq_recv. Both read the interface without owners.
-\begin{frame}{Lock freedom: messages, definitions}
-  % TEXT: what a send hands over and what stays, and when a received end pairs with an end the receiver holds
-  \footnotesize
-  \[
-  \begin{array}{@{}l@{}}
-    \senv_v, \senv_r; \Psi \sendenv{i,\valB}^{\cTheta_e,\senv_e} \cTheta_v, \senv_r'; \Psi' \iff \exists \senv_1, \Psi_1.\ \cTheta_v \setminus C \leq \erasethr{\senv_v} - 1 \land {} \\
-    \qquad (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \Rightarrow \exists a', m', \bnd'.\ \cTheta_v(\eo{}) = \sty_y^{a',m',\bnd'} \land (\eo{} \in \mathrm{dom}\,\Psi \Rightarrow \exists a.\ \Psi(\eo{}) = i{:}\,y^{a,m',\bnd'} \land a' < a)) \land {} \\
-    \qquad (\forall \eo{} \in \mathrm{dom}\,\cTheta_v \setminus \mathrm{dom}\,(\senv_v \cup \Psi).\ \ech(\eo{}) \in C \land \dual{\eo{}} \notin \mathrm{dom}\,\Psi) \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi \setminus \mathrm{dom}\,\cTheta_v) \hdec{i} \land {} \\
-    \qquad \Psi' = \Psi_1 \setminus \mathrm{dom}\,\senv_e \land (\forall \eo{} \notin \mathrm{dom}\,\senv_e.\ \senv_r'(\eo{}) = \senv_1(\eo{})) \land \forall \eo{}.\ \senv_e(\eo{}) = \sty_y \Rightarrow \exists j, a, m, \bnd.\ \senv_r'(\eo{}) = j{:}\,\sty_y^{a,m,\bnd} \land {} \\
-    \qquad \qquad (\eo{} \in \mathrm{dom}\,\Psi_1 \Rightarrow \Psi_1(\eo{}) = j{:}\,y^{a,m,\bnd}) \land (\eo{} \notin \mathrm{dom}\,\Psi_1 \Rightarrow \sty \doteq \Skip) \land {} \\
-    \qquad (\forall \eo{}.\ \cTheta_e(\eo{}) = \sty_y \land (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \sty'_{y'} \Rightarrow \dual{\sty} \ssub \sty') \land {} \\
-    \qquad (\forall \eo{} \in \mathrm{dom}\,\cTheta_e \cap \mathrm{dom}\,\Psi.\ \cTheta_v(\eo{}) = \sty_y^{a,m,\bnd} \land (\cTheta_v \cup \erasethr{\senv_r'})(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{z} \Rightarrow m + m' \leq \min(\bnd, \bnd')) \land {} \\
-    \qquad \forall \eo{} \in \mathrm{dom}\,\cTheta_e \setminus \mathrm{dom}\,\Psi.\ \cTheta_v(\eo{}) = \sty_y^{a,m,\bnd} \Rightarrow a \leq m < \infty \land {} \\
-    \qquad \qquad (\cTheta_v(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{y'} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))
-  \end{array}
-  \]
-\end{frame}
-
-% Source: as above (send and recv of fig:proc-conds with the shaded parts of
-% recv; oplus as on "Semantic typing: messages across the interface").
-\begin{frame}{Lock freedom: send and receive, definitions}
-  % TEXT: a received end must come with finite tickets and pair with the dual end the receiver holds
-  \small
-  \[
-  \begin{array}{@{}l@{}}
-    \mathsf{send}(\senv, \senv_e, \cTheta_e) \iff \mathrm{dom}\,\cTheta_e \mathbin{\#} \mathrm{dom}\,\senv \cup \dual{\mathrm{dom}\,\senv}
-      \ \land\ \mathrm{dom}\,\senv_e = \dual{\mathrm{dom}\,\cTheta_e} \setminus \mathrm{dom}\,\cTheta_e \\
-    \qquad {} \land\ \cTheta_e(\eo{}) = \sty_y \Rightarrow (\senv_e \cup \cTheta_e)(\dual{\eo{}}) = \dual{\sty}_{\dual{y}} \\[8pt]
-    \mathsf{recv}(\senv_0, \cTheta_2, K) \iff \mathrm{dom}\,\cTheta_2 \mathbin{\#} \mathrm{dom}\,\senv_0
-      \ \land\ K = \{\ech\,\eo{} \mid \eo{} \in \mathrm{dom}\,\cTheta_2,\ \dual{\eo{}} \in \mathrm{dom}(\senv_0 \cup \cTheta_2)\} \\
-    \qquad {} \land \forall \eo{}.\ \cTheta_2(\eo{}) = \sty_y^{a,m,\bnd} \Rightarrow a \leq m < \infty \land {} \\
-    \qquad\qquad ((\senv_0 \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{a',m',\bnd'}_{y'} \Rightarrow y' = \dual{y} \land \sty' \approx \dual{\sty} \land {} \\
-    \qquad\qquad\qquad ((\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor (\sty \doteq \Skip \land \sty' \doteq \Skip))) \\[8pt]
-    \senv_0 \oplus \cTheta_2 = \{\eo{} \in \senv_0 \mid \dual{\eo{}} \notin \mathrm{dom}\,\cTheta_2\} \cup \{\eo{} \in \cTheta_2 \mid \dual{\eo{}} \notin \mathrm{dom}\,\senv_0 \cup \mathrm{dom}\,\cTheta_2\}
-  \end{array}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF R13
-% Source: paper/figures/proc-conds.tex fig:proc-next (the update after an
-% internal step, its own part and the creation); Rocq relation/Relation.v
-% hnext (hstep, then hghost over cghost: hacq, then hrel), cghost (empty
-% at a link), cpost (C' otherwise), hstep (beta: no change; force: hlow;
-% spawn: hown; new: both ends at the creator at fuel = tickets). The talk
-% writes the restricted channels after the step as C'.
-\begin{frame}{Lock freedom: obligations after a step}
-  % TEXT: an internal step first updates the obligations of its own threads, then may create obligations on restricted channels and discharge some
-  \small
-  \[
-  \begin{array}{@{}l@{}}
-    (\senv; \Psi) \hnext{ev} (\senv'; \Psi') \iff \exists \Psi_0, \Psi_a, D'.\ (\senv; \Psi) \hself{ev} (\senv'; \Psi_0) \land \hcreate^{D}(\Psi_0, \Psi_a) \land {} \\
-    \qquad D' \subseteq D \land \Psi' = \Psi_a \setminus \{\eo{} \mid \ech(\eo{}) \in D'\} \\
-    \qquad D = \varnothing \ \ (ev = i{:}\,\tlink\,\eo{}_1\,\eo{}_2) \qquad D = C' \ \ (ev \neq i{:}\,\tlink\,\eo{}_1\,\eo{}_2) \\[6pt]
-    \hcreate^{D}(\Psi_0, \Psi_a) \iff \Psi_0 \subseteq \Psi_a \land \forall \eo{} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0.\ \ech(\eo{}) \in D \land \dual{\eo{}} \in \mathrm{dom}\,\Psi_a \setminus \mathrm{dom}\,\Psi_0 \\[8pt]
-    (\senv; \Psi) \hself{i:\mathsf{beta}} (\senv; \Psi) \qquad\qquad (\senv; \Psi) \hself{i:\tforce} (\senv'; \Psi') \iff (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \\[4pt]
-    (\senv \uplus i{:}\,\cTheta; \Psi \uplus i{:}\,\cTheta_\Psi) \hself{i:\tspawn\,j} (\senv \uplus j{:}\,\cTheta; \Psi \uplus j{:}\,\cTheta_\Psi) \\[4pt]
-    (\senv; \Psi) \hself{i:\tnew\,\ch} (\senv; \Psi \uplus i{:}\,\{\ch^{+} : y^{m_1,m_1,\bnd_1},\ \ch^{-} : \dual{y}^{m_2,m_2,\bnd_2}\})
-  \end{array}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF R14
-% Source: paper/figures/proc-conds.tex fig:proc-next (message and link
-% cases); Rocq relation/Relation.v hstep (EvSync send: hlow i, hlow j,
-% hmove i j M, both ends at their tickets; close; select), hlink, equal to
-% the four cases of the figure by hlink_iff4 (relation/MPClosure.v).
-\begin{frame}{Lock freedom: messages and links inside}
-  % TEXT: a message lowers both threads and moves the sent ends to the receiver, a link hands the waiting end the obligation of its new dual end
-  \footnotesize
-  \[
-  \begin{array}{@{}l@{}}
-    \senv = \senv_r \uplus i{:}\,\cTheta \land \Psi = \Psi_r \uplus i{:}\,\cTheta_\Psi \uplus \{\eo{} \mapsto i{:}\,x^{a,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,y^{a',m',\bnd'}\} \land (\senv_1; \Psi_1) \leq (\senv_r; \Psi_r) \hdec{i} \land {} \\
-    \qquad (\senv_2; \Psi_2) \leq (\senv_1; \Psi_1) \hdec{j} \land \cTheta' \leq \cTheta - 1 \land \cTheta_\Psi' \leq \cTheta_\Psi - 1 \\
-    \qquad {} \Rightarrow (\senv; \Psi) \hself{i \to j:\tsend\,\eo{}\,\valB} (\senv_2 \uplus j{:}\,\cTheta'; \Psi_2 \uplus j{:}\,\cTheta_\Psi' \uplus \{\eo{} \mapsto i{:}\,{\pplus{x}}^{m,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,{\pplus{y}}^{m',m',\bnd'}\}) \\[6pt]
-    \Psi = \Psi_r \uplus \{\eo{} \mapsto i{:}\,x^{a,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,y^{a',m',\bnd'}\} \land (\senv_1; \Psi_1) \leq (\senv; \Psi_r) \hdec{i} \land (\senv_2; \Psi_2) \leq (\senv_1; \Psi_1) \hdec{j} \\
-    \qquad {} \Rightarrow (\senv; \Psi) \hself{i \to j:\tclose\,\eo{}} (\senv_2; \Psi_2) \land (\senv; \Psi) \hself{i \to j:\tselect_b\,\eo{}} (\senv_2; \Psi_2 \uplus \{\eo{} \mapsto i{:}\,{\dual{\fld{x}{\kappa_b}}}^{m,m,\bnd},\ \dual{\eo{}} \mapsto j{:}\,{\fld{y}{\kappa_b}}^{m',m',\bnd'}\}) \\[6pt]
-    \Psi(\eo{}_1) = i{:}\,x^{a_1,m_1,\bnd_1} \land \Psi(\dual{\eo{}_1}) = j{:}\,\dual{x}^{a,m,\bnd} \land \senv(\eo{}_2) = i{:}\,\sty_{\dual{x}}^{a_2,m_2,\bnd_2} \land a_1 + m_2 > \bnd_2 \land a_2 + m_1 > \bnd_1 \land \sty \ssub \sty' \\
-    \qquad {} \Rightarrow (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv[\eo{}_2 \mapsto j{:}\,\sty'^{a,m,\bnd}_{\dual{x}}]; \Psi \setminus \{\eo{}_1, \dual{\eo{}_1}\}) \\[4pt]
-    \Psi(\eo{}_1) = i{:}\,x^{a_1,m_1,\bnd_1} \land \Psi(\dual{\eo{}_1}) = j{:}\,\dual{x}^{a,m,\bnd} \land \Psi(\eo{}_2) = i{:}\,\dual{x}^{a_2,m_2,\bnd_2} \land a_1 + m_2 > \bnd_2 \land a_2 + m_1 > \bnd_1 \\
-    \qquad {} \Rightarrow (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv; (\Psi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2\}) \uplus \{\eo{}_2 \mapsto j{:}\,\dual{x}^{a,m,\bnd}\}) \\[4pt]
-    \{\eo{}_1, \eo{}_2\} \not\subseteq \mathrm{dom}\,(\senv \cup \Psi) \land \ech(\eo{}_2) \in C
-      \ \Rightarrow\ (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv; \Psi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2, \dual{\eo{}_2}\}) \\[4pt]
-    \eo{}_1 \notin \mathrm{dom}\,\Psi \land \senv(\eo{}_2) = j{:}\,\sty_y^{a,m,\bnd} \land \sty \doteq \Skip \land \sty \ssub \sty'
-      \ \Rightarrow\ (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv[\eo{}_2 \mapsto j'{:}\,\sty'^{a',m',\bnd'}_y]; \Psi)
-  \end{array}
-  \]
-\end{frame}
-
 % ---------------------------------------------------------------------- LF 9
-% Source: paper/4-relation.tex def:lf-judgment, thm:lf-compose,
-% thm:lf-fundamental, thm:lf; Rocq soup/LFCompose.v lf_semx, lf_sems
-% (every ranked world that models W; the interface at its tickets,
-% tkmenv (tenv_ofk eta Sigma)), lf_p_term (EM; no ranked premise),
-% lf_p_connect (the cut annotations make a pair = fits; no tfree premise),
+% Source: paper/4-relation.tex def:lf-judgment, thm:lf-compose (2),
+% thm:lf-fundamental, thm:lf; Rocq soup/LFCompose.v lf_sems / lf_semx
+% (every ranked world that models W, the interface at its tickets),
+% lf_p_connect (fits = tpair of the cut annotations, no tfree premise),
 % lf_sems_adequacy (EM, FC, swf W); soup/LFTyped.v lf_fundamental (EM),
-% lf_soundness (EM, FC). The relation world W' ranges over extensions of
-% W as on the deadlock-free frame (the Rocq: wmodels R W). Disjointness
-% premises of lf_p_connect and pfree left to the conventions.
+% lf_soundness (EM, FC). Sigma^T puts the fuel of each end at its tickets.
+% Typing is the lock-free instance throughout the section.
 \begin{frame}{Lock freedom: theorems}
-  % TEXT: the judgment over ranked worlds; P-Term and P-Connect hold semantically, P-Term needs excluded middle
+  \vspace{-0.6em}
+  % TEXT: components compose, typing implies semantic typing, and a closed semantically typed process over a ranked world is lock free; excluded middle and functional choice are hypotheses; Sigma^T has each fuel at its tickets
   \small
-  \[
-  \begin{array}{@{}l@{}}
-    \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \senv', \Psi.\ \erasethr{\senv'} = \senv^{\top} \land \proc \in \mathcal{P}^{W'}_{\ix}\llbracket \senv'; \Psi \vdash \ty \rrbracket \\[3pt]
-    \senv^{\top} = \{\eo{} \mapsto \sty_x^{m,m,\bnd} \mid \senv(\eo{}) = \sty_x^{a,m,\bnd}\}
-  \end{array}
-  \]
-  \begin{theorem}[Semantic P-Term]
-    Assume $\mathrm{EM}$. If $\tfree\,\ty$, $\capped(\senv)$ and $\tyj{\varnothing}{\senv, \{\ch{}^{+} : \sty_x^{m,m,\bnd},\ \ch{}^{-} : \dual{\sty}_{\dual{x}}^{m',m',\bnd'} \mid \ch{} \in C_0,\ m + m' \leq \min(\bnd, \bnd'),\ m, m' < \infty\}}{\varnothing}{\tm}{\ty}\eff{\varepsilon}$, then $\senv \semlf_{W} (C_0, \{\tm\}) : \ty$.
-  \end{theorem}
+  \[ \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \senv', \Psi.\ \erasethr{\senv'} = \senv^{\top} \land \proc \in \mathcal{P}^{W'}_{\ix}\llbracket \senv'; \Psi \vdash \ty \rrbracket \]
   \begin{theorem}[Semantic P-Connect]
     If $\fits(\senv_C)$, $\senv_1 \cup \senv_C \semlf_{W_1} (C_1, E_1) : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf_{W_2} (C_2, E_2) : \tyunit$, then $\senv_1 \cup \senv_2 \semlf_{W_1 \wjoin W_2} (C_1 \cup C_2 \cup \chans\,\senv_C,\ E_1 \uplus E_2) : \ty$.
   \end{theorem}
-\end{frame}
-
-% Source: as above (lf_fundamental, lf_sems_adequacy, lf_soundness).
-\begin{frame}{Lock freedom: theorems}
-  % TEXT: typing implies semantic typing, and a closed semantically typed process over a ranked world is lock free
-  \small
   \begin{theorem}[Fundamental theorem for processes]
-    Assume $\mathrm{EM}$. If $\senv \vdash_{W} \proc : \ty$ in the lock-free instance, then $\senv \semlf_{W} \proc : \ty$.
+    Assume EM. If $\senv \vdash_{W} \proc : \ty$, then $\senv \semlf_{W} \proc : \ty$.
   \end{theorem}
   \begin{theorem}[Adequacy]
-    Assume $\mathrm{EM}$ and $\mathrm{FC}$. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\lfree\,\proc$.
+    Assume EM and FC. If $\ranked\,W$ and $\varnothing \semlf_{W} \proc : \ty$, then $\proc$ is lock free.
   \end{theorem}
   \begin{theorem}[Lock freedom]
-    Assume $\mathrm{EM}$ and $\mathrm{FC}$. If $\varnothing \vdash_{W} \proc : \ty$ in the lock-free instance, then $\lfree\,\proc$.
+    Assume EM and FC. If $\varnothing \vdash_{W} \proc : \ty$, then $\proc$ is lock free.
   \end{theorem}
 \end{frame}
 
