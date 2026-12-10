@@ -45,7 +45,7 @@ Section ty_mono.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T' d1 d1'); [|done|by apply A2].
         intros m W2 Ψ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))]. }
     assert (fle (ftick d0) (ftick d0')) as Ht by (unfold ftick; destruct d0, d0'; simpl in *; lia).
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - intros Hirr. apply HV; [done|apply ole_refl|]. by apply Hs.
     - done.
     - intros e' Hst. by eapply HacW; [apply wext_refl|exact Hd0|apply H1].

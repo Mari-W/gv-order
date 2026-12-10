@@ -48,7 +48,7 @@ Section ren_ind.
     { intros M o v HM Ho. eapply kinj_mono; [|exact Hk]. rewrite dom_insert_L. set_solver. }
     assert (∀ (M : menv), dom M ⊆ dom Ψ → kinj h M) as Hksub.
     { intros M HM. by eapply kinj_mono. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply irred_emap in Hi. apply Vm_rename; [done|]. by apply Hs.
     - (* (ready) *)

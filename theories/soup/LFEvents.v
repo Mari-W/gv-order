@@ -49,14 +49,14 @@ Proof.
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
   - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ Hs _ Hd).
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl_r] in H1, H2.
     destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _).
     destruct H2 as (S0' & x' & fm' & m' & U0' & S' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl_r] in H1, H2.
     destruct H1 as (S0 & x & fm & Ho & _). destruct H2 as (S0' & x' & fm' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
-  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
+  - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl_r] in H1, H2.
     destruct H1 as (S0 & x & fm & S1 & S2 & Ho & _). destruct H2 as (S0' & x' & fm' & S1' & S2' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
   - destruct (link_obl _ ozero Hn _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.

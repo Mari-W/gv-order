@@ -139,7 +139,7 @@ Section local.
   Proof. apply (s_rel Hs). Qed.
 
   Lemma l_obl t e α e' : q.2 !! t = Some e → tstep e α e' →
-    MEobl live (Some (Some tt)) n (Vm live (Some (Some tt))) (Em live (Some (Some tt)))
+    MEobl_r live (Some (Some tt)) n (Vm live (Some (Some tt))) (Em live (Some (Some tt)))
       (Vm live (Some (Some tt)) n) (Em live (Some (Some tt)) n) W (kenv A K t) (U t) ∅ None α e'.
   Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (l_E t e He) (wext_refl W) Hst). Qed.
 
@@ -153,23 +153,23 @@ Section local.
   Proof.
     intros He Ha Ho. destruct a1 as [| | | |o'|o' w|o'|o1 o2|o' b|o']; simpl in Ho; simplify_eq.
     - destruct (act_offer e (ARecv o) (LSess (SRecv o EUnit)) Ha (conj eq_refl I)) as [e' He'].
-      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & m & U0 & S & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
       exists S0, x. split; [done|]. simpl. eauto.
     - destruct (act_offer e (ASend o w) (LSess (SSend o w)) Ha (conj eq_refl eq_refl))
         as [e' He'].
-      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & m & U0 & S & ΘM & Θr & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
       exists S0, x. split; [done|]. simpl. eauto.
     - destruct (act_offer e (AClose o) (LSess (SClose o)) Ha eq_refl) as [e' He'].
-      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _]. exists S0, x. done.
     - destruct (act_offer e (ASel o b) (LSess (SSel o b)) Ha (conj eq_refl eq_refl)) as [e' He'].
-      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & S1 & S2 & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
       exists S0, x. split; [done|]. simpl. eauto.
     - destruct (act_offer e (ABra o) (LSess (SBra o false)) Ha eq_refl) as [e' He'].
-      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+      pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & S1 & S2 & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
       exists S0, x. split; [done|]. simpl. eauto.
   Qed.
@@ -284,7 +284,7 @@ Section local.
   Lemma s_link t e o1 o2 : q.2 !! t = Some e → act e = Some (ALink o1 o2) → ech o1 ∈ q.1 ∨ ech o2 ∈ q.1.
   Proof.
     intros He Ha. destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e' He'].
-    pose proof (l_obl t e _ e' He He') as H. cbn [MEobl] in H.
+    pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
     destruct H as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & _ & Hp1 & _). apply lookup_kenv in Hp1 as [Hp1 _].
     destruct (s_owner_of _ _ _ Hp1) as (h & Kh & _).
     assert (ech p1 ∈ q.1) as Hc by (apply (s_closed _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).

@@ -59,7 +59,7 @@ Section efacts.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx Θ0 T0 F F' e'); [done|by apply A2]. }
     pose proof (λ c Θ0 T0 e', HacW W1 c Θ0 T0 e' (wext_refl W1)) as Hac.
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - done.
     - intros Hirr. eapply ready_t_cover; [exact HF1|by apply Hr].
     - intros e' Hst. by apply Hac, H1.
@@ -105,7 +105,7 @@ Section efacts.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T'); [|by apply A2].
         intros m W2 Θ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))]. }
     pose proof (λ c Θ0 F0 e', HacW W1 c Θ0 F0 e' (wext_refl W1)) as Hac.
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hirr. apply HV; [done|apply ole_refl|]. by apply Hs.
     - done.
     - intros e' Hst. by apply Hac, H1.

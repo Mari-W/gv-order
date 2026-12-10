@@ -288,7 +288,7 @@ Section crename.
     { intros M HM. by eapply kinj_mono. }
     assert (∀ (M : menv) f f', dom M ⊆ dom Ψ → crel (hR h Ψ) f f' → crel (hR h M) f f') as Hcm.
     { intros M f f' HM. apply hR_mono. intros o _ Ho. split; [set_solver|done]. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply (HV0 W1 Ψ e e' h Hk Hc). apply Hs. exact (crel_irred (hR h Ψ) e e' Hc Hi).
     - (* (ready) *)

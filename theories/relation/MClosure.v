@@ -55,10 +55,23 @@ Section mclosure.
   Lemma Em_body_elim n X W Ψ T F d e W1 :
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W Ψ T F d e → W ⊑ W1 →
     (irred e → Vm κ cm n W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
-    MEsteps κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W1 Ψ T F d e.
+    MEsteps_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W1 Ψ T F d e.
   Proof.
     intros H HW1. revert W1 HW1. apply MEbody_elim; [|exact H].
     intros W1 HW1. by apply Vm_mono.
+  Qed.
+
+  (** E equals the relation of the earlier definition, with a readiness
+      clause and the step obligations without the order condition, all
+      read in every W1 ⊒ W. *)
+  Lemma Em_iff_ready n W Ψ T F d e :
+    Em κ cm n W Ψ T F d e ↔
+    ∀ W1, W ⊑ W1 →
+      (irred e → Vm κ cm n W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+      MEsteps_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d e.
+  Proof.
+    rewrite Em_iff. split; [intros H W1 HW1; exact (Em_body_elim _ _ _ _ _ _ _ _ _ H HW1)|].
+    apply MEbody_intro.
   Qed.
 
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
@@ -126,7 +139,7 @@ Section mclosure.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHm j (oadd_lt _ _ _ Hc Hj) j W0 Ψ0 T0 F0 F0' d0 e');
           [apply ole_refl|done|]. apply A2; [done|exact (ole_trans _ _ _ Hj Hmn)]. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - intros Hirr. eapply Vm_down; [exact Hmn|by apply Hs].
     - intros Hirr. eapply ready_t_future; [done|by apply Hr].
     - intros e' Hst. eapply Hac; [done|by apply H1].
@@ -170,10 +183,10 @@ Section mclosure.
 
   Lemma Em_step n W W1 Ψ T F d e α e' :
     Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
-    MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e'.
+    MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e'.
   Proof.
     intros HE HW Hst. apply Em_iff in HE. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
-    exact (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
+    exact (proj1 (MEsteps_r_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
   Lemma Em_stop n W Ψ T F d e : Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.

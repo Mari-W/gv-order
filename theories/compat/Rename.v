@@ -571,7 +571,7 @@ Section rel.
       apply elem_of_dom_2 in Ho. set_solver. }
     assert (∀ o, kinj h (delete o Θ)) as Hkdel.
     { intros o. eapply kinj_sub; [|exact Hk]. set_solver. }
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply irred_emap in Hi. apply HV0; [done|]. by apply Hs.
     - (* (ready) *)

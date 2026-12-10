@@ -111,13 +111,13 @@ Section redex.
     ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(Θ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
-       Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
+       Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
     Erel κ n W Θ T F e.
   Proof.
     intros Hni Hr Hs. apply Erel_iff, Ebody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
-    - apply Esteps_iff. intros α e' Hst. by apply Hs.
+    - apply Esteps_r_iff. intros α e' Hst. by apply Hs.
   Qed.
 
   (** A value after a step of cost c. *)

@@ -259,7 +259,7 @@ Section bind.
         + eapply fle_trans; [exact H1c|]. apply (Hab o' fo Hfo). intros Hi2. apply Hi'.
           apply idle_at_union_r'; [|done]. rewrite <-dom_mctr. by apply not_elem_of_dom.
       - by eapply fle_trans. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - (* (stop) *)
       intros Hirr. exfalso. apply Hnv. eapply Vm_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.

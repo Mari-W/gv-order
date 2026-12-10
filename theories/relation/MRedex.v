@@ -16,13 +16,13 @@ Section mredex.
     ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(mproj Ψ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
-       MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
+       MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
     E n W Ψ T F d e.
   Proof.
     intros Hni Hr Hs. apply Em_iff, MEbody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
-    - apply MEsteps_iff. intros α e' Hst. by apply Hs.
+    - apply MEsteps_r_iff. intros α e' Hst. by apply Hs.
   Qed.
 
   (** A value after a step of cost c. *)

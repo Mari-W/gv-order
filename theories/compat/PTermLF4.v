@@ -89,7 +89,7 @@ Section node.
     apply (Pm_down κ cm m n); [exact Hle|].
     refine (node_beta W ΘM TUnit (App (Lam e1) EUnit) eq_refl _ eq_refl eq_refl tfree_unit j CM Hm).
     apply MEbody_intro. intros W' HW'. destruct (Hrd W' HW') as [Hni Hr].
-    split; [intros Hi; by destruct Hni|split; [by intros _|unfold MEsteps; split_and!]].
+    split; [intros Hi; by destruct Hni|split; [by intros _|unfold MEsteps_r; split_and!]].
     all: intros; match goal with H : tstep _ _ _ |- _ => apply app_thunk_step in H as [Hα ->] end; try discriminate.
     split.
     - intros Hc. assert (ole (oadd n (c_beta κ)) n) as Hn by (rewrite Hc; apply ole_refl).

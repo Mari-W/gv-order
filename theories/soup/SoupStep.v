@@ -435,7 +435,7 @@ Section step.
   Proof. intros He. eapply Em_down; [|exact (s_E t e He)]. by apply olt_ole. Qed.
 
   Lemma s_obl t e α e' : Mq !! t = Some e → tstep e α e' →
-    MEobl live (Some (Some tt)) n (Vm live (Some (Some tt))) E (Vm live (Some (Some tt)) n) (E n)
+    MEobl_r live (Some (Some tt)) n (Vm live (Some (Some tt))) E (Vm live (Some (Some tt)) n) (E n)
       W (kenv A K t) (U t) ∅ None α e'.
   Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (s_E t e He) (wext_refl W) Hst). Qed.
 
@@ -474,7 +474,7 @@ Section step.
     Mq !! i = Some e → tstep e LBeta e' →
     soup_inv lv W ∅ T (LFState (C, <[i := e']> Mq) K Ws) A U.
   Proof.
-    intros He Hst. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE. unfold mo_beta in HE.
+    intros He Hst. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl_r] in HE. unfold mo_beta in HE.
     apply soup_keep; [done|intros t Ht; rewrite lookup_insert_is_Some'; by right|].
     intros t e0 He0. apply lookup_insert_Some in He0 as [[<- <-]|[Hne He0]].
     - split; [eapply mat_cost_E_live; [|exact HE|exact Hlv]; cbn; lia|exact (s_ty Hs i e He)].
@@ -525,7 +525,7 @@ Section step.
     Mq !! i = Some e → tstep e LForce e' →
     soup_inv lv W ∅ T (LFState (C, <[i := e']> Mq) (ktick i i ∅ K) Ws) A U.
   Proof.
-    intros He Hst. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE.
+    intros He Hst. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl_r] in HE.
     unfold mo_force in HE. destruct HE as (_ & HE).
     assert (HdK : dom A = dom (ktick i i ∅ K)) by (unfold ktick; rewrite dom_kmod; exact s_dA).
     apply (soup_build W Ws C (<[i := e']> Mq) (ktick i i ∅ K) A U).
@@ -658,7 +658,7 @@ Section step.
     ∃ tn A', tnew (Some tt) (tc_m1 tn) (tc_m2 tn) ∧ W ⊑ tc_W tn ∧ soup_inv lv (tc_W tn) ∅ T
       (lf_next tn (LFState (C, Mq) K Ws) (EvSolo i (LNew c) PickNone) (C ∪ {[c]}, <[i := e']> Mq)) A' U.
   Proof.
-    intros He Hst Hc. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE.
+    intros He Hst Hc. pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl_r] in HE.
     unfold mo_new in HE.
     destruct (HE (s_cfresh i c Hc)) as (S & π & Wn & m1 & m2 & HWn & Hm & HS).
     exists (TChoice m1 m2 π Wn ∅). eexists _. split; [done|]. split; [done|].
@@ -678,7 +678,7 @@ Section step.
       A (λ t, if decide (t = j) then TUnit else U t).
   Proof.
     intros He Hst Hj. assert (i ≠ j) as Hij by (intros ->; congruence).
-    pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl] in HE. unfold mo_spawn in HE.
+    pose proof (s_obl i e _ e' He Hst) as HE. cbn [MEobl_r] in HE. unfold mo_spawn in HE.
     destruct HE as (ΨM & Ψr & Hd & HΨ & Hth & Hpar).
     assert (∃ Mv, dom ΨM = Mv) as [Mv HM] by eauto.
     destruct (msplit_parts _ _ _ Hd HΨ) as [[HM1 HM2] [Hr1 Hr2]].

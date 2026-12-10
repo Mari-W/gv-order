@@ -64,7 +64,7 @@ Section bind_acts.
         + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK; [by eapply wext_trans| |done|done].
           exact (ole_trans_lt _ _ _ Hj' (oadd_lt _ _ _ Hc Hj)). }
     pose proof (λ c Θ1' e', HacW W1 c Θ1' e' HW1) as Hac.
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - (* (stop) *)
       intros Hirr. exfalso. apply Hnv. eapply Vrel_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.

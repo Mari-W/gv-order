@@ -128,7 +128,7 @@ Section cle.
       - intros Hc0 j Hj. apply (IHn j (oadd_lt _ _ _ Hc0 Hj) W0 Ψa Ψb T0 F da db e'); [done|done|].
         by apply A2. }
     assert (Hp := proj1 Hc).
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - intros Hirr. eapply Vm_cle; [exact Hc|by apply Hs].
     - intros Hirr. rewrite <-Hp. by apply Hr.
     - intros e' Hst. eapply Hac; [exact Hc|exact Hd|by apply H1].

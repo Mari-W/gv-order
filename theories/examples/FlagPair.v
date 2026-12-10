@@ -99,7 +99,7 @@ Proof.
   intros HE. unfold fp_case in HE.
   assert (tstep (Case (Inj i EUnit) (cl2 a b) (cl2 b a)) LBeta (if i then cl2 b a else cl2 a b)) as Hs.
   { destruct i; apply tstep_head; constructor; done. }
-  pose proof (Erel_step κ _ W W _ TUnit ∅ _ _ _ HE (wext_refl W) Hs) as H. cbn [Eobl] in H.
+  pose proof (Erel_step κ _ W W _ TUnit ∅ _ _ _ HE (wext_refl W) Hs) as H. cbn [Eobl_r] in H.
   unfold o_beta, at_cost_E in H.
   destruct (decide (c_beta κ = 0)) as [H0|H0].
   - rewrite H0 in H. exact (proj1 H eq_refl).

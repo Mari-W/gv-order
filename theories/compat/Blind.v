@@ -131,7 +131,7 @@ Section blind.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) T T'); [|by apply A2].
         intros m W2 Θ2 v Hm. apply HV. exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj)). }
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hirr. apply HV; [apply ole_refl|]. by apply Hs.
     - done.
     - intros e' Hst. by apply Hac, H1.

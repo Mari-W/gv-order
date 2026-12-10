@@ -470,7 +470,7 @@ Section mcover.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx Ψ0 T0 F F' d0 e'); [done|by apply A2]. }
     pose proof (λ c Ψ0 T0 d0 e', HacW W1 c Ψ0 T0 d0 e' (wext_refl W1)) as Hac.
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - done.
     - intros Hirr. eapply ready_t_cover; [exact HF1|by apply Hr].
     - intros e' Hst. by apply Hac, H1.

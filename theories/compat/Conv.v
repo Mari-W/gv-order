@@ -272,7 +272,7 @@ Section rel.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (proj2 (IHl j (oadd_lt _ _ _ Hc Hj) T0) _ Θa); [done|]. by apply A2. }
     pose proof (HacW W1) as Hac.
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hi. apply (HV0 _ Θ); [done|]. by apply Hs.
     - intros Hni. eapply ready_t_conv; [exact HΘ|]. by apply Hr.
     - intros e' Hst. apply (Hac _ Θ); [done|]. by apply H1.

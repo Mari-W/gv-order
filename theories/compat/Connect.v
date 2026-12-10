@@ -201,12 +201,8 @@ Proof. rewrite pconn_sym. apply stable_pconn_l. Qed.
 
 (** ** External steps of a component *)
 
-(** The end a session label that is no link acts on. *)
-Definition ssubj (σ : slabel) : option cend :=
-  match σ with
-  | SSend o _ | SRecv o _ | SClose o | SSel o _ | SBra o _ => Some o
-  | SLink _ => None
-  end.
+(** The end a session label that is no link acts on is [ssubj]
+    (relation/Readiness.v). *)
 
 (** The head of the session type a label asks. *)
 Definition hd_ok (σ : slabel) (u : sty) : Prop :=

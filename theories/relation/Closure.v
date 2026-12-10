@@ -70,10 +70,22 @@ Section closure.
   Lemma Erel_body_elim n X W Θ T F e W1 :
     Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W Θ T F e → W ⊑ W1 →
     (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
-    Esteps κ n (Vrel κ) (Erel κ) (Vrel κ n) X W1 Θ T F e.
+    Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) X W1 Θ T F e.
   Proof.
     intros H HW1. revert W1 HW1. apply Ebody_elim; [|exact H].
     intros W1 HW1. by apply Vrel_mono.
+  Qed.
+
+  (** E equals the relation of the earlier definition, with a readiness
+      clause and the step obligations without the order condition. *)
+  Lemma Erel_iff_ready n W Θ T F e :
+    Erel κ n W Θ T F e ↔
+    ∀ W1, W ⊑ W1 →
+      (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+      Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F e.
+  Proof.
+    rewrite Erel_iff. split; [intros H W1 HW1; exact (Erel_body_elim _ _ _ _ _ _ _ _ H HW1)|].
+    apply Ebody_intro.
   Qed.
 
   Lemma Vrel_Erel n W Θ T F v : Vrel κ n W Θ T v → Erel κ n W Θ T F v.
@@ -150,7 +162,7 @@ Section closure.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHm j (oadd_lt _ _ _ Hc Hj) j W0 Θ0 T0 F0 F0' e');
           [apply ole_refl|done|]. apply A2; [done|exact (ole_trans _ _ _ Hj Hmn)]. }
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hirr. eapply Vrel_down; [exact Hmn|by apply Hs].
     - intros Hirr. eapply ready_t_future; [done|by apply Hr].
     - intros e' Hst. eapply Hac; [done|by apply H1].
@@ -233,10 +245,10 @@ Section closure.
 
   Lemma Erel_step n W W1 Θ T F e α e' :
     Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
-    Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
+    Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
   Proof.
     intros HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
-    exact (proj1 (Esteps_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
+    exact (proj1 (Esteps_r_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
   (** The thunk of O-Spawn is read at the level of the parent, inside
