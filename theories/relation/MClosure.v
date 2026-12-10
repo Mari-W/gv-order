@@ -146,7 +146,7 @@ Section mclosure.
       split; [intros Hjm; apply B1; exact (olt_trans_le _ _ _ Hjm Hmn)|].
       intros Hb Hw. apply (B2 Hb Hw). done.
     - intros o w e' Hst.
-      destruct (H5 o w e' Hst) as (S0 & x & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
+      destruct (H5 o w e' Hst) as (S0 & x & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
       exists S0, x, fm, m', U, S, ΨM, Ψr. split_and!; [done..| |eapply Hac; [done|exact A7]].
       eapply mat_cost_V_down; [exact Hmn|exact A6].
     - intros o w e' Hst. destruct (H6 o w e' Hst) as (S0 & x & fm & m' & U & S & A1 & A2 & A2' & A3).

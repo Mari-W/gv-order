@@ -35,7 +35,7 @@ From GV Require Export soup.LFEvents soup.LFRunFacts soup.Relabel.
 
 Lemma compat_enabled' q t s e es a1 a2 :
   t ≠ s → q.2 !! t = Some e → q.2 !! s = Some es → act e = Some a1 → act es = Some a2 → compat a1 a2 →
-  (∀ o, a1 = AClose o → ech o ∈ q.1) → tenabled q t.
+  tenabled q t.
 Proof. destruct q as [C M]. apply compat_enabled. Qed.
 
 (** ** The measure *)
@@ -113,11 +113,7 @@ Section run.
     - destruct (decide (o2 = edual o)) as [->|Hne].
       + exists t. split; [done|]. rewrite <-Hq.
         apply (compat_enabled' _ t s e es a1 a2); try done.
-        * exact (s_compat _ _ _ _ _ _ Hs t e a1 o s es a2 He Ha Ho Hes Ha2 Ho2).
-        * intros o' ->. simpl in Ho. injection Ho as ->.
-          destruct (s_held_end _ _ _ _ _ _ Hs t e _ o He Ha eq_refl) as (S0 & x0 & Hx0 & _).
-          destruct (owns_of _ _ _ _ _ Hx0) as (h & Kh & _).
-          exact (s_closed _ _ _ _ _ _ Hs o (elem_of_dom_2 _ _ _ Kh)).
+        exact (s_compat _ _ _ _ _ _ Hs t e a1 o s es a2 He Ha Ho Hes Ha2 Ho2).
       + pose proof (s_rank _ _ _ _ _ _ Hs t e a1 o s es a2 o2 He Ha Ho (ex_intro _ h' (conj Kh' Eh'))
           Hes Ha2 Ho2 Hne) as Hlt.
         rewrite Hq in Hes. destruct (IH (kpt (s_K (ak k)) o2) ltac:(by rewrite <-Hx) s es a2 o2 Hes Ha2 Ho2 eq_refl)
@@ -168,11 +164,7 @@ Section run.
       { intros <-. rewrite He in Hes. injection Hes as <-. rewrite Ha in Ha2. injection Ha2 as <-.
         rewrite Ho1 in Ho2. injection Ho2 as Hx. by apply (edual_ne o). }
       apply (compat_enabled' _ t s e es a1 a2); try done.
-      + exact (s_compat _ _ _ _ _ _ Hs t e a1 o s es a2 He Ha Ho1 Hes Ha2 Ho2).
-      + intros o' ->. simpl in Ho1. injection Ho1 as ->.
-        destruct (s_held_end _ _ _ _ _ _ Hs t e _ o He Ha eq_refl) as (S0 & x0 & Hx0 & _).
-        destruct (owns_of _ _ _ _ _ Hx0) as (h & Kh & _).
-        exact (s_closed _ _ _ _ _ _ Hs o (elem_of_dom_2 _ _ _ Kh)).
+      exact (s_compat _ _ _ _ _ _ Hs t e a1 o s es a2 He Ha Ho1 Hes Ha2 Ho2).
     - right. exists k. exact (s_rank _ _ _ _ _ _ Hs t e a1 o s es a2 o2 He Ha Ho1 Hown Hes Ha2 Ho2 Hne).
   Qed.
 
@@ -249,9 +241,7 @@ Section run.
       rewrite <-(owns_unique _ _ _ _ Ht' Hp') in Hpin. done. }
     destruct ev as [u α [|j|o1 o2]|i j σ|i σ];
       try (apply (compat_enabled' _ t s e es a1 a2); [done|exact (istep_other_eq _ _ _ t e (proj1 Hst) Ht ltac:(intros ?????; discriminate) He)
-        |exact (istep_other_eq _ _ _ s es (proj1 Hst) Hs ltac:(intros ?????; discriminate) Hes)|done|done|done|];
-        intros o'' ->; simpl in Ho; injection Ho as ->; apply (closed_at (S k) o t);
-        apply (held_at (S k) t e (AClose o) o); [exact (istep_other_eq _ _ _ t e (proj1 Hst) Ht ltac:(intros ?????; discriminate) He)|done|done]).
+        |exact (istep_other_eq _ _ _ s es (proj1 Hst) Hs ltac:(intros ?????; discriminate) Hes)|done|done|done]).
     simpl in Ht, Hs. assert (t ≠ u) as Htu by set_solver. assert (s ≠ u) as Hsu by set_solver.
     pose proof (ak_ev_ends k _ Hst) as Hen. simpl in Hen. destruct Hen as (H1 & H2 & _).
     destruct (held_at k t e a1 o He Ha Ho) as (h & Kh & Eh).
@@ -268,10 +258,6 @@ Section run.
     - by rewrite act_emap, Ha.
     - by rewrite act_emap, Ha2.
     - exact (compat_amap _ _ _ _ Hc Ho Hgo Hgo').
-    - intros o'' Hc'. destruct a1; simpl in Hc', Ho; try discriminate. injection Ho as ->. injection Hc' as <-.
-      rewrite Hgo. apply (closed_at (S k) o t). apply (held_at (S k) t _ (AClose (csub o1 o2 o)) o He').
-      + by rewrite act_emap, Ha.
-      + simpl. by rewrite Hgo.
   Qed.
 
   (** ** The measure *)

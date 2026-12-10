@@ -407,15 +407,14 @@ Proof.
     apply elem_of_dom in Ho1 as [v1 V1], Hd2 as [v2 V2].
     assert (o1 = o2) as <- by exact (Hk o1 o2 v1 v2 V1 V2 Heq).
     exists o1. split; [done|]. split; [by eapply elem_of_dom_2|]. eauto. }
-  split.
-  - intros Hno. rewrite is_val_emap. apply H1. intros o Ho. by apply (Hno (h o)), Hoff1.
-  - destruct H2 as [(os & e' & Hl)|Hb]; [left|right].
-    + apply (tstep_emap h e (LSess (SLink os))) in Hl; [|done]. by eexists _, _.
-    + intros o' S x Ho' Hx. destruct (Hoff2 _ Ho') as (o & -> & Ho).
-      apply kren_lookup_held in Hx; [|done|by destruct Ho].
-      destruct (Hb _ _ _ Ho Hx) as [B1 B2]. split; [|done].
-      intros o2' S' x' Hx' Hno. destruct (kren_lookup_inv _ _ _ _ Hx') as (o2 & -> & Ho2).
-      apply (B1 _ _ _ Ho2). intros Hoff. by apply Hno, Hoff1.
+  destruct H1 as [o0 H1]. split; [exists (h o0); by apply Hoff1|].
+  destruct H2 as [(os & e' & Hl)|Hb]; [left|right].
+  - apply (tstep_emap h e (LSess (SLink os))) in Hl; [|done]. by eexists _, _.
+  - intros o' S x Ho' Hx. destruct (Hoff2 _ Ho') as (o & -> & Ho).
+    apply kren_lookup_held in Hx; [|done|by destruct Ho].
+    destruct (Hb _ _ _ Ho Hx) as [B1 B2]. split; [|done].
+    intros o2' S' x' Hx' Hno. destruct (kren_lookup_inv _ _ _ _ Hx') as (o2 & -> & Ho2).
+    apply (B1 _ _ _ Ho2). intros Hoff. by apply Hno, Hoff1.
 Qed.
 
 (** ** V and E under a renaming *)

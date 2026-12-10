@@ -46,7 +46,7 @@ Proof.
   pose proof (l_obl _ _ _ _ _ _ Hs) as Hobl. cbn [s_q s_K] in Hobl.
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hc
     |C0 M0 i j e v e' Hi Hs' Hj
-    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf HC
+    |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
     |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
   - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ Hs _ Hd).
@@ -56,7 +56,7 @@ Proof.
     intros m Hm. rewrite <-HM in Hm. apply elem_of_dom in Hm as [v' Hv'].
     apply (owns_of_k A K i m v'). rewrite HΨ. by apply lookup_union_Some_l.
   - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl] in H1, H2.
-    destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _ & Hd & HΨ & _ & _ & HV & _).
+    destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _ & Hd & HΨ & _ & HV & _).
     assert (HM : dom ΨM = fends v).
     { destruct (decide (c_give live = 0)) as [Hc|Hc].
       - rewrite <-(Vm_exact _ _ _ _ _ _ _ (proj1 HV Hc)). by rewrite dom_mtick.

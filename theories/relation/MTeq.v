@@ -58,11 +58,10 @@ Section ty_mono.
       exists ΨM, Ψr. split_and!; [done|done| |by eapply HacW; [apply wext_refl|exact Hd0|]].
       revert A4. apply MVarr_mono; [by intros|by intros|by intros|]. by intros _ ? ? ? ? ? ? [? _].
     - intros o w e' Hst.
-      destruct (H5 o w e' Hst) as (S0 & x & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
-      exists S0, x, fm, m', U, S, ΨM, Ψr. split_and!; [done..| | |done|by eapply HacW; [apply wext_refl|exact Ht|]].
-      + unfold mact in *. destruct cm; cbn [cnt] in *; [|done]. destruct A5 as (B1 & B2 & B3 & B4).
-        split_and!; [done|done|done|exact (fle_trans _ _ _ B4 Hd0)].
-      + done.
+      destruct (H5 o w e' Hst) as (S0 & x & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
+      exists S0, x, fm, m', U, S, ΨM, Ψr. split_and!; [done..| |done|by eapply HacW; [apply wext_refl|exact Ht|]].
+      unfold mact in *. destruct cm; cbn [cnt] in *; [|done]. destruct A5 as (B1 & B2 & B3 & B4).
+      split_and!; [done|done|done|exact (fle_trans _ _ _ B4 Hd0)].
     - intros o w e' Hst. destruct (H6 o w e' Hst) as (S0 & x & fm & m' & U & S & A1 & A2 & A2' & A3).
       exists S0, x, fm, m', U, S. split_and!; [done|done| |].
       + unfold mact in *. destruct cm; cbn [cnt] in *; [|done]. destruct A2' as (B1 & B2 & B3 & B4).

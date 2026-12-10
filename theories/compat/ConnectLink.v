@@ -1355,9 +1355,9 @@ Section links.
       match goal with H : (_ ∪ _) !! j = Some _ |- _ => destruct (side _ _ H) as [[Hj Dj]|[Hj Dj]] end.
       + destruct (decide (ech o ∈ q1.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same1 i j o)].
         apply L1; try done. split; [by apply parts_sync|done].
-      + destruct (tau_close12 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
+      + destruct (tau_close12 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
-      + destruct (tau_close21 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
+      + destruct (tau_close21 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
       + destruct (decide (ech o ∈ q2.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same2 i j o)].
         apply L2; try done. split; [by apply parts_sync|done].

@@ -272,11 +272,11 @@ Section cross.
   (** A close across the cut, q1 closing o and q2 closing o‾. *)
   Lemma tau_close12 i j o e e' f f' :
     q1.2 !! i = Some e → q2.2 !! j = Some f →
-    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∈ qc.1 →
+    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' →
     ∃ Ξ', htau cm (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)).
   Proof.
-    intros Hi Hj He Hf HoC. simpl in HoC.
+    intros Hi Hj He Hf.
     pose proof Hc as [Hd1 Hd2 Hcut Hf1 Hf2 HfC H12 H1C H2C HCC HC1 HC2]. pose proof KD as HKD.
     pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & S1c & _)).
     pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & S2c & _)).
@@ -284,6 +284,18 @@ Section cross.
     { intros N1. rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hi|exact He|simpl; set_solver]. }
     assert (ech o ∉ q2.1 → istep q2 (EvOffer j (SClose (edual o))) (q2.1 ∖ sentc (SClose (edual o)), <[j := f']> q2.2)) as St2.
     { intros N2. rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hj|exact Hf|simpl; rewrite ech_edual; set_solver]. }
+    (* The two ends lie on the two sides, so the channel is restricted in the composite. *)
+    assert (ech o ∈ qc.1) as HoC.
+    { destruct (decide (ech o ∈ qc.1)) as [|N]; [done|exfalso]. simpl in N.
+      destruct (S1c _ _ _ (St1 ltac:(set_solver))) as (S0 & x & fm & Ξ' & Hl & _).
+      destruct (S2c _ _ _ (St2 ltac:(set_solver))) as (S0' & x' & fm' & Ξ'' & Hl' & _).
+      apply lk1, elem_of_dom_2 in Hl. apply lk2, elem_of_dom_2 in Hl'.
+      rewrite dom_union_L, elem_of_union in Hl, Hl'.
+      destruct Hl as [Hl|Hl]; [|apply N; apply elem_of_union_r; by apply elem_of_chans_of].
+      destruct Hl' as [Hl'|Hl'].
+      - apply (H12 (ech o)); [by apply elem_of_chans_of|rewrite <-ech_edual; by apply elem_of_chans_of].
+      - apply N. apply elem_of_union_r. rewrite <-HKD, <-ech_edual. by apply elem_of_chans_of. }
+    simpl in HoC.
     assert (ech o ∉ q1.1) as Hn1.
     { intros Ho. destruct (S2c _ _ _ (St2 ltac:(set_solver))) as (S0 & x & fm & Ξ' & Hl & _).
       apply lk2, elem_of_dom_2, elem_of_chans_of in Hl. rewrite chans_of_union, HKD, ech_edual in Hl. set_solver. }
@@ -356,14 +368,14 @@ Section cross.
       step with the two closers swapped, the two decrements commute. *)
   Lemma tau_close21 i j o e e' f f' :
     q2.2 !! i = Some e → q1.2 !! j = Some f →
-    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' → ech o ∈ qc.1 →
+    tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' →
     ∃ Ξ', htau cm (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)).
   Proof.
-    intros Hi Hj He Hf HoC.
+    intros Hi Hj He Hf.
     assert (i ≠ j) as Nij by (intros ->; by apply (nd12 j); [eapply elem_of_dom_2|eapply elem_of_dom_2]).
-    rewrite <-(edual_edual o) in He. rewrite <-(ech_edual o) in HoC |- *.
-    destruct (tau_close12 j i (edual o) f f' e e' Hj Hi Hf He HoC) as (Ξ' & Hτ & A).
+    rewrite <-(edual_edual o) in He. rewrite <-(ech_edual o).
+    destruct (tau_close12 j i (edual o) f f' e e' Hj Hi Hf He) as (Ξ' & Hτ & A).
     assert (<[i := e']> (<[j := f']> qc.2) = <[j := f']> (<[i := e']> qc.2)) as Ec by (by apply insert_insert_ne).
     rewrite Ec in Hτ, A. exists Ξ'. split; [|exact A].
     destruct cm as [N|]; simpl in Hτ |- *; [|exact Hτ].

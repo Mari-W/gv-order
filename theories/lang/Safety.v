@@ -341,7 +341,6 @@ Definition partner_need (C : gset chan) (M : gmap nat expr) (t : nat) (a : actio
   match a with
   | ABeta | AForce | ANew | ASpawn _ => True
   | ALink o1 o2 => ech o1 ∈ C ∨ ech o2 ∈ C
-  | AClose o => ech o ∈ C ∧ ∃ j f, j ≠ t ∧ M !! j = Some f ∧ partner_ok a (act f)
   | _ => ∃ j f, j ≠ t ∧ M !! j = Some f ∧ partner_ok a (act f)
   end.
 
@@ -361,7 +360,7 @@ Proof.
   remember (C, M) as q0 eqn:Hq0.
   destruct Hst as [C0 M0 i α0 e0 e0' Hi Hs Hα0|C0 M0 i e0 c e0' Hi Hs HC Hc
     |C0 M0 i j e0 v e0' Hi Hs Hj
-    |C0 M0 i j o v e0 e0' f f' Hij Hi Hj He0 Hf|C0 M0 i j o e0 e0' f f' Hij Hi Hj He0 Hf HC
+    |C0 M0 i j o v e0 e0' f f' Hij Hi Hj He0 Hf|C0 M0 i j o e0 e0' f f' Hij Hi Hj He0 Hf
     |C0 M0 i j o bb e0 e0' f f' Hij Hi Hj He0 Hf|C0 M0 i e0 o1 o2 e0' Hi Hs HC
     |C0 M0 i e0 σ e0' Hi Hs HC];
     injection Hq0 as -> ->; simpl in Ht, Hτ; try discriminate;
@@ -381,11 +380,10 @@ Proof.
     simpl. exists i, e0. split_and!; [done|done|by rewrite Hb, edual_edual].
   - apply Hoff, offers_close in He0 as ->.
     destruct (act_step _ _ _ Hf) as (b & Hb & Hob). apply offers_close in Hob as ->.
-    simpl. split; [done|]. exists j, f. split_and!; [done|done|by rewrite Hb].
+    simpl. exists j, f. split_and!; [done|done|by rewrite Hb].
   - apply Hoff, offers_close in Hf as ->.
     destruct (act_step _ _ _ He0) as (b & Hb & Hob). apply offers_close in Hob as ->.
-    simpl. rewrite ech_edual. split; [done|]. exists i, e0.
-    split_and!; [done|done|by rewrite Hb, edual_edual].
+    simpl. exists i, e0. split_and!; [done|done|by rewrite Hb, edual_edual].
   - apply Hoff, offers_sel in He0 as ->.
     destruct (act_step _ _ _ Hf) as (b' & Hb & Hob). apply offers_bra in Hob as ->.
     simpl. exists j, f. split_and!; [done|done|by rewrite Hb].
@@ -461,9 +459,7 @@ Proof.
       eapply p_act_msg; [by apply not_eq_sym|done..].
     + right. intros Hen. destruct (Hneed Hen He Ha) as (j & f & Hjt & Hj & Hok).
       by apply (Hno j f Hj).
-  - destruct (decide (ech o ∈ C)) as [HC|HC].
-    2:{ right. intros Hen. by destruct (Hneed Hen He Ha) as [? _]. }
-    destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (AClose o) (act f)))
+  - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (AClose o) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
     + left. simpl in *. destruct (act f) as [[| | | | | |o'| | |]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
@@ -472,7 +468,7 @@ Proof.
       exists (EvSync t j (SClose o), (C ∖ {[ech o]}, <[j := f']> (<[t := e']> M))).
       split; [split; [|done]|simpl; set_solver].
       eapply p_act_close; [by apply not_eq_sym|done..].
-    + right. intros Hen. destruct (Hneed Hen He Ha) as (_ & j & f & Hjt & Hj & Hok).
+    + right. intros Hen. destruct (Hneed Hen He Ha) as (j & f & Hjt & Hj & Hok).
       by apply (Hno j f Hj).
   - destruct (act_offer_sig e _ (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e' Hse].
     destruct (decide (ech o1 ∈ C)) as [HC|HC].

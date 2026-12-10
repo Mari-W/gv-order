@@ -286,7 +286,7 @@ Section lf.
           destruct (act e) as [a|] eqn:Ha.
           2: { exfalso. apply Hni. intros π p' Hp'. apply (Hps π p' Hp'). by apply irred_act. }
           destruct (Hoff a ltac:(first [exact Ha|reflexivity]) Hst Hl) as (o & HoΣ & Hop & Hot & Hbr). split.
-          * intros Hno. by destruct (Hno o).
+          * by exists o.
           * intros o' S' x' Ho' Hno' Hlv'. apply elem_of_dom in HoΣ as [[S0 x0] HoS].
             exists o, S0, x0. split_and!; [done|done|].
             apply (proj1 (Hbr o S0 x0 Hot (sth_lookup_S _ _ _ _ _ _ Hs HoS)) o' S' x' (sth_lookup_S _ _ _ _ _ _ Hs Ho')); [|exact Hlv'].
@@ -366,9 +366,9 @@ Section lf.
         + exfalso. unfold ev_tau in Hτ. simpl in Hτ. discriminate.
       - (* Q-Send *)
         intros i' o w q' Hst. destruct (istep_one_offer _ _ _ _ _ _ Hst) as (-> & e' & Hs' & Hsub & ->).
-        destruct (H5 _ _ _ Hs') as (S0 & x & fm & m & U & S & ΘM & Θr & Ho & Hu & Hd & HΘd & Hact & Hsp' & HV & HA).
+        destruct (H5 _ _ _ Hs') as (S0 & x & fm & m & U & S & ΘM & Θr & Ho & Hu & Hd & HΘd & Hact & HV & HA).
         assert (ech o ∉ C) as Hc by (apply (HsubC o (SSend o w)); [done|simpl; set_solver]).
-        unfold mact, cnt, cact in Hact. destruct Hact as (_ & _ & Hfs & _). unfold cnt in Hsp'.
+        unfold mact, cnt, cact in Hact. destruct Hact as (_ & _ & Hfs & _).
         assert (dom ΘM = fends w) as HM.
         { rewrite <-(dom_mtick ΘM). exact (mat_cost_V_exact κ cm _ _ _ _ _ _ Hn0 HV). }
         assert (mproj ΘM ##ₘ mproj Θr) as Hd' by (by apply mdisj).
@@ -417,7 +417,9 @@ Section lf.
             rewrite Fm. destruct (decide (idle en.1.1)) as [Hid|Hid].
             -- left. rewrite (HI Hid) in Hid |- *. split; [done|]. eapply fle_trans; [apply ftick_le|exact (Hw k eM Hk0)].
             -- right. pose proof (HL Hid) as Hid0. assert (fle (Some 1) eM.2.1) as H1'.
-               { apply (Hsp' k eM.2); [by eapply elem_of_dom_2|unfold mctr; by rewrite lookup_fmap, Hk0|].
+               { apply (Hfs k eM.2); [|unfold mctr; by rewrite lookup_fmap, Hk0|].
+                 { assert (k ∈ dom (delete o Θ)) as Hkd by (rewrite HΘd, dom_union_L; apply elem_of_union_l; by eapply elem_of_dom_2).
+                   rewrite dom_delete_L in Hkd. unfold mctr. by rewrite dom_fmap_L. }
                  intros (S' & HS' & Hi'). apply Hid0. unfold mpen in HS'. rewrite lookup_fmap, Hk0 in HS'. by injection HS' as <-. }
                destruct eM as [? [[k'|] ?]]; simpl in *; [unfold flt; simpl; lia|done].
           * apply (hnext_send_forget C i o w (tag i Θ) Ξ' Hc).

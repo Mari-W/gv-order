@@ -145,14 +145,13 @@ Section cle.
       + eapply MVarr_cle; [exact C1|]. refine (MVarr_mapB κ (Some N) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ A4). by intros ? ? ? ? ? [? _].
       + eapply Hac; [exact C2|exact Hd|exact A5].
     - intros o w e' Hst.
-      destruct (H5 o w e' Hst) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A5' & A6 & A7).
-      simpl in A5, A5'.
+      destruct (H5 o w e' Hst) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
+      simpl in A5.
       destruct (mcle_lookup_proj _ _ _ _ _ Hc A1) as (fm' & A1' & Hf1 & Hf2).
       pose proof (mcle_delete o _ _ Hc) as Hcd. rewrite A4 in Hcd.
       destruct (mcle_split _ _ _ A3 Hcd) as (ΨM' & Ψr' & HΨ' & Hd' & C1 & C2).
-      exists S0, x, fm', m, U, S, ΨM', Ψr'. split_and!; [done|done|done|done| | | |].
+      exists S0, x, fm', m, U, S, ΨM', Ψr'. split_and!; [done|done|done|done| | |].
       + simpl. by eapply cact_mcle.
-      + simpl. rewrite <-(mcle_dom _ _ C1). by eapply fspare_mcle.
       + eapply mat_cost_V_cle; [by apply mcle_mtick|exact A6].
       + rewrite Hf2. eapply Hac; [|by apply fle_ftick'|exact A7].
         apply mcle_insert. by apply mcle_mtick.

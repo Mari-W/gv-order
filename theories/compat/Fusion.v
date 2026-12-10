@@ -7431,10 +7431,10 @@ Section mclauses.
 
   Local Lemma tau_close i j y e' e1' g' g1' : i ≠ j →
     M' !! i = Some e' → M' !! j = Some g' →
-    tstep e' (LSess (SClose y)) e1' → tstep g' (LSess (SClose (edual y))) g1' → ech y ∈ Cq →
+    tstep e' (LSess (SClose y)) e1' → tstep g' (LSess (SClose (edual y))) g1' →
     TAUq (EvSync i j (SClose y)) (Cq ∖ {[ech y]}, <[j := g1']> (<[i := e1']> M')).
   Proof.
-    intros Hij Hi Hj Hse Hsg Hy.
+    intros Hij Hi Hj Hse Hsg.
     destruct (mrel_lookup_r R M M' i e' Hr Hi) as (e & He & Hce).
     destruct (mrel_lookup_r R M M' j g' Hr Hj) as (g & Hg & Hcg).
     destruct (thread_back R e e' _ e1' Hce Hse) as (a & a' & Ha & Ha' & Har & Ho').
@@ -7460,9 +7460,10 @@ Section mclauses.
     - assert (b' = edual b) as ->.
       { destruct (hd_inj b' (edual b) (hd_of b' Hb') (proj1 (hd_dual b) (hd_of b Hb))) as [?|HD']; [by rewrite Hd, <-Ey, <-Ey'|done|].
         exfalso. apply ND. by rewrite <-ech_edual, Ey'. }
-      assert (ech y ∈ (set_map (gch h) Cp : gset chan)) as Hg' by (rewrite Eq1 in Hy; set_solver).
-      apply elem_of_map in Hg' as (c0 & Ec0 & Hc0).
-      assert (ech b = c0) as <- by (apply (hd_chan b c0 (hd_of b Hb) Hc0); by rewrite <-Ey).
+      assert (ech b ∈ Cp) as Hc0.
+      { destruct Hb as [|Hb]; [done|]. destruct Hb' as [Hb'|Hb']; [by rewrite ech_edual in Hb'|].
+        exfalso. exact (Hpf b Hb Hb'). }
+      assert (ech y = gch h (ech b)) as Ec0 by (rewrite Ey; apply gch_ech).
       assert (qfuse h D Σ (Cp ∖ {[ech b]}, <[j := g1]> (<[i := e1]> M)) (Cq ∖ {[ech y]}, <[j := g1']> (<[i := e1']> M'))) as Hf'.
       { split_and!.
         * apply fuse_ok_subC. set_solver.
@@ -7595,7 +7596,7 @@ Section mclauses.
       assert (o1 = edual (h o)) as -> by (rewrite <-Hd; apply Hcr, hd_of, Ho').
       destruct (act_offer e' _ (LSess (SClose (h o))) Ha' eq_refl) as [e1' He1'].
       destruct (act_offer g' _ (LSess (SClose (edual (h o)))) Hc' eq_refl) as [g1' Hg1'].
-      eexists _, _. split; [eapply p_act_close; try done|done]. rewrite Eq1. apply elem_of_union_l. by apply HCq'.
+      eexists _, _. split; [by eapply p_act_close|done].
     - pose proof (subj_held i e _ e1 o Hi He0 eq_refl) as Ho.
       pose proof (subj_held j g _ g1 (edual o) Hj Hg0 eq_refl) as Ho'.
       destruct (act_step _ _ _ He0) as (a & Ha & Hoa). apply offers_sel in Hoa as ->.
@@ -7866,7 +7867,7 @@ Section mclauses.
   Proof.
     intros Hst Hτ Hpre. remember (Cq, M') as qc eqn:Eqc.
     destruct Hst as [C0 M0 i α e e' Hi Hs0 Hα|C0 M0 i e c e' Hi Hs0 Hc HcE|C0 M0 i j e v e' Hi Hs0 Hj
-      |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf0|C0 M0 i j o e e' f f' Hij Hi Hj He Hf0 HCC0
+      |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf0|C0 M0 i j o e e' f f' Hij Hi Hj He Hf0
       |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf0|C0 M0 i e o1 o2 e' Hi Hs0 HCC0|C0 M0 i e σ e' Hi Hs0 HCC0];
       try (by unfold ev_tau in Hτ); injection Eqc as -> ->.
     - by eapply tau_beta.
@@ -8816,14 +8817,9 @@ Section mclauses.
       + simpl. rewrite EΣq0. intros Sq. destruct (Hrdy Hnip) as [Hready _].
         destruct (Hready (stable_pq Sq)) as [Hl|[HA HB]]; [left; by apply Hll|right].
         split.
-        * intros Hno. exfalso. apply Hnip.
-          assert (∀ o, ¬ offered_p Σ p o) as Hnop.
-          { intros o Hoff. destruct Hoff as [HoΣ Hex]. apply elem_of_dom in HoΣ as [[S0 y] Lo].
-            destruct (chain' o S0 y HB Sq Lo (conj (elem_of_dom_2 _ _ _ Lo) Hex)) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & _).
-            destruct (Hfo o2 Hoff2 ND2); [by apply (Hno (h o2))|done]. }
-          destruct (HA Hnop) as (v & E & Ep & Hv & HE). apply all_vals_pirred. intros e He. change (erase (Cp, M)) with p in Ep. rewrite Ep in He. simpl in He.
-          apply gmultiset_elem_of_disj_union in He as [He|He]; [by apply gmultiset_elem_of_singleton in He as ->|].
-          by rewrite (HE e He).
+        * destruct HA as [o [HoΣ Hex]]. apply elem_of_dom in HoΣ as [[S0 y] Lo].
+          destruct (chain' o S0 y HB Sq Lo (conj (elem_of_dom_2 _ _ _ Lo) Hex)) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & _).
+          destruct (Hfo o2 Hoff2 ND2) as [Hq|Hq]; [by exists (h o2)|done].
         * intros o' S x Lo' Noff Nid. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
           assert (¬ offered_p Σ p o) as Noffp by (intros Hoff; by destruct (Hfo o Hoff ND')).
           destruct (HB o S x Lo Noffp Nid) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).

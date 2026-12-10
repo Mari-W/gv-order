@@ -119,17 +119,17 @@ Definition above_offered (W : world) (Σ : senv) (off : cend → Prop) : Prop :=
   ∀ o S x, Σ !! o = Some (S, x) → ¬ off o → ¬ idle S →
     ∃ o' S' x', off o' ∧ Σ !! o' = Some (S', x') ∧ W ⊢ x' ≺ x‾.
 
-(** ready_W(Θ ∣ F, t). *)
+(** ready_W(Θ ∣ F, t). E asks it only of a reducible term, so a
+    stable term offers a held end. *)
 Definition ready_t (W : world) (Θ : senv) (F : gset point) (t : expr) : Prop :=
   stable_t t →
-    ((∀ o, ¬ offered_t Θ t o) → is_val t) ∧
-    (link_t t ∨ below_rest W Θ (offered_t Θ t) F).
+    (∃ o, offered_t Θ t o) ∧ (link_t t ∨ below_rest W Θ (offered_t Θ t) F).
 
-(** ready_W(Σ, p). *)
+(** ready_W(Σ, p). P asks it only of a reducible process, so a stable
+    process is at a link or offers an end of Σ. *)
 Definition ready_p (W : world) (Σ : senv) (p : proc) : Prop :=
   stable_p p →
-    link_p p ∨
-    (((∀ o, ¬ offered_p Σ p o) → terminated p) ∧ above_offered W Σ (offered_p Σ p)).
+    link_p p ∨ ((∃ o, offered_p Σ p o) ∧ above_offered W Σ (offered_p Σ p)).
 
 Notation "'ready' '_' W ( Θ ∣ F , t )" := (ready_t W Θ F t)
   (at level 10, W at level 0, format "'ready'  '_'  W ( Θ  ∣  F ,  t )").

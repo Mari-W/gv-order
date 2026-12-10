@@ -572,9 +572,9 @@
     {
      "id": "sem-proc",
      "title": "Process steps (P-Act rules)",
-     "formula": "\\begin{array}{l}\n\\sym{P-Act-Beta}{E(i) \\xrightarrow{\\ell} e',\\ \\ell \\in \\{\\beta, \\mathsf{force}\\}} \\\\ \\qquad \\Rightarrow\\ (C, \\sym{se.upd}{E[i \\mapsto e']}) \\\\[4pt]\n\\sym{P-Act-New}{E(i) \\xrightarrow{\\mathsf{new}\\,c} e',\\ \\sym{sem.fresh-global}{c \\notin C \\cup \\sym{se.echans}{\\mathsf{echans}(E)}}} \\\\ \\qquad \\Rightarrow\\ (C \\cup \\{c\\}, E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Spawn}{E(i) \\xrightarrow{\\mathsf{spawn}\\,v} e',\\ j \\notin \\mathsf{dom}\\,E} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j \\mapsto v\\,\\ast]) \\\\[4pt]\n\\sym{P-Act-Msg}{E(i) \\xrightarrow{o!v} e',\\ E(j) \\xrightarrow{\\overline{o}?v} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Close}{E(i) \\xrightarrow{o\\,\\mathsf{end}} e',\\ E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f',\\ i \\neq j,\\ \\sym{end.ech}{\\mathsf{chan}}\\,o \\in C} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\{\\sym{end.ech}{\\mathsf{chan}}\\,o\\}, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Choice}{E(i) \\xrightarrow{o\\lhd b} e',\\ E(j) \\xrightarrow{\\overline{o}\\rhd b} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Link}{E(i) \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} e',\\ \\sym{end.ech}{\\mathsf{chan}}\\,o_1 \\in C} \\\\ \\qquad \\Rightarrow\\ (C\\setminus\\{\\sym{end.ech}{\\mathsf{chan}}\\,o_1\\}, \\sym{link.csub}{\\mathsf{csub}\\,o_1\\,o_2} \\circ E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Session}{E(i) \\xrightarrow{\\sigma} e',\\ \\sym{se.subj}{\\mathsf{subj}\\,\\sigma} \\cap C = \\varnothing} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\sym{sem.sentc}{\\mathsf{sentc}\\,\\sigma}, E[i\\mapsto e'])\n\\end{array}",
-     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close of a restricted channel removes the channel from $C$, and a link removes the channel of $o_1$ and renames the other threads by [[syn-csub|$\\mathsf{csub}$]]. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
-     "why": "A message pairs a send and a receive on the two ends of one channel. Internal steps involve one thread. Only a close and a link change $C$, so these two rules ask the channel to be restricted. A message or a choice on an interface channel between two threads of the process cannot occur in a typed process, because the interface holds at most one end of a channel.",
+     "formula": "\\begin{array}{l}\n\\sym{P-Act-Beta}{E(i) \\xrightarrow{\\ell} e',\\ \\ell \\in \\{\\beta, \\mathsf{force}\\}} \\\\ \\qquad \\Rightarrow\\ (C, \\sym{se.upd}{E[i \\mapsto e']}) \\\\[4pt]\n\\sym{P-Act-New}{E(i) \\xrightarrow{\\mathsf{new}\\,c} e',\\ \\sym{sem.fresh-global}{c \\notin C \\cup \\sym{se.echans}{\\mathsf{echans}(E)}}} \\\\ \\qquad \\Rightarrow\\ (C \\cup \\{c\\}, E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Spawn}{E(i) \\xrightarrow{\\mathsf{spawn}\\,v} e',\\ j \\notin \\mathsf{dom}\\,E} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j \\mapsto v\\,\\ast]) \\\\[4pt]\n\\sym{P-Act-Msg}{E(i) \\xrightarrow{o!v} e',\\ E(j) \\xrightarrow{\\overline{o}?v} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Close}{E(i) \\xrightarrow{o\\,\\mathsf{end}} e',\\ E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\{\\sym{end.ech}{\\mathsf{chan}}\\,o\\}, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Choice}{E(i) \\xrightarrow{o\\lhd b} e',\\ E(j) \\xrightarrow{\\overline{o}\\rhd b} f',\\ i \\neq j} \\\\ \\qquad \\Rightarrow\\ (C, E[i\\mapsto e'][j\\mapsto f']) \\\\[4pt]\n\\sym{P-Act-Link}{E(i) \\xrightarrow{\\leftrightarrow\\{o_1,o_2\\}} e',\\ \\sym{end.ech}{\\mathsf{chan}}\\,o_1 \\in C} \\\\ \\qquad \\Rightarrow\\ (C\\setminus\\{\\sym{end.ech}{\\mathsf{chan}}\\,o_1\\}, \\sym{link.csub}{\\mathsf{csub}\\,o_1\\,o_2} \\circ E[i\\mapsto e']) \\\\[4pt]\n\\sym{P-Act-Session}{E(i) \\xrightarrow{\\sigma} e',\\ \\sym{se.subj}{\\mathsf{subj}\\,\\sigma} \\cap C = \\varnothing} \\\\ \\qquad \\Rightarrow\\ (C \\setminus \\sym{sem.sentc}{\\mathsf{sentc}\\,\\sigma}, E[i\\mapsto e'])\n\\end{array}",
+     "caption": "Each rule combines the [[sem-head|steps]] of one or two threads into a step of the process $(C, E)$ of [[syn-procs]]. A $\\beta$ step, a force, a creation and a spawn involve one thread. A message, a close and a choice pair a session [[sem-labels|label]] on $o$ with the dual label on $\\overline{o}$ in another thread. A close removes the channel from $C$, and a link removes the channel of $o_1$ and renames the other threads by [[syn-csub|$\\mathsf{csub}$]]. P-Act-Session offers an action on an interface channel to the environment, and a send to the environment moves the channels of its payload out of $C$.",
+     "why": "A message pairs a send and a receive on the two ends of one channel. Internal steps involve one thread. A link is the action of one thread, so it asks the channel of $o_1$ to be restricted, and on an interface channel it is an offer of P-Act-Session. The rules of two threads ask nothing of $C$. A message, a close or a choice on an interface channel between two threads of the process cannot occur in a typed process, because the interface holds at most one end of a channel.",
      "source": [
       {
        "file": "lang/Process.v",
@@ -2490,8 +2490,8 @@
     {
      "id": "rd",
      "title": "Readiness",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.value}{t \\in \\mathsf{Val}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Value} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.p-term}{\\sym{prop.terminated}{\\mathsf{terminated}}\\,P\\quad \\Sigma = \\varnothing}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Done}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
-     "caption": "A term that is not stable is ready. A stable term is ready in three cases. It is a value. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end it offers has its point below each point of $F$ and below the dual point of each live end of $\\Theta$ it does not offer. The interface readiness $\\mathsf{ready}_W(\\Sigma, P)$ of a process holds when the process is not stable, and of a stable one in three cases. It is at a link. It is terminated and $\\Sigma$ is empty. It offers an end of $\\Sigma$, and each live end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends of $\\Theta$. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness of each reducible term and process.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\neg\\sym{rd.stable}{\\mathsf{stable}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.link}{\\mathsf{link}\\,t}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.below-rest}{\\Theta|_{O} \\prec_W \\sym{rd.below-held}{\\overline{\\Theta^{\\mathsf{live}} \\setminus O}} \\cup \\sym{rd.below-future}{F}}\\end{array}}{\\sym{sr.ready}{\\mathsf{ready}_W(\\Theta \\mid F, t)}}\\;\\textsf{RT-Below}\\\\[3ex]\\dfrac{\\begin{array}{c}\\neg\\sym{rd.p-stable}{\\mathsf{stable}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Step} \\qquad \\dfrac{\\begin{array}{c}\\sym{rd.link}{\\mathsf{link}\\,P}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Link}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{rd.offered}{O} \\neq \\varnothing\\quad \\sym{rd.above-offered}{\\forall y \\in \\overline{\\Sigma^{\\mathsf{live}} \\setminus O}.\\ \\exists x \\in \\Sigma|_{O}.\\ W \\vdash x \\prec y}\\end{array}}{\\sym{sr.readyp}{\\mathsf{ready}_W(\\Sigma, P)}}\\;\\textsf{RP-Above}\\end{array}",
+     "caption": "A term that is not stable is ready. A stable term is ready in two cases. It offers an end of $\\Theta$ and is at a link. It offers an end of $\\Theta$, and each end it offers has its point below each point of $F$ and below the dual point of each live end of $\\Theta$ it does not offer. The interface readiness $\\mathsf{ready}_W(\\Sigma, P)$ of a process holds when the process is not stable, and of a stable one in two cases. It is at a link. It offers an end of $\\Sigma$, and each live end of $\\Sigma$ it does not offer has below its dual point the point of an end of $\\Sigma$ it offers. $O = \\mathsf{offered}\\,t$ is the set of ends of $\\Theta$ on which $t$ can take a session step, and $O = \\mathsf{offered}\\,P$ the set of ends of $\\Sigma$ on which $P$ can. Each case is one rule. $\\Theta|_A$ is the set of points of the ends of $\\Theta$ in $A$, $\\Theta \\setminus A$ the set of points of the other ends of $\\Theta$, and the bar takes dual points. An end is live when its protocol does not unfold to $\\mathsf{Skip}$, and $\\Theta^{\\mathsf{live}}$ keeps the live ends of $\\Theta$. $A \\prec_W B$ holds when $W \\vdash x \\prec y$ for each $x \\in A$ and $y \\in B$, in the order of [[w-order]]. Internal channels have no points. The [[e-rel|term relation]] and the [[p-rel|process relation]] ask readiness only of a reducible term or process, so a value and a terminated process need no rule.",
      "why": "In a strict order some stuck thread waits at a minimal point, and the thread holding the dual end can act with that thread. Adequacy uses this argument to derive deadlock freedom from readiness. This is the semantic form of the [[t-side|side conditions]] of typing.",
      "source": [
       {
@@ -2519,7 +2519,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq states term readiness as one implication, $\\mathsf{stable}\\,t \\Rightarrow (O = \\varnothing \\Rightarrow t \\in \\mathsf{Val}) \\land (\\mathsf{link}\\,t \\lor \\mathsf{below})$, and process readiness likewise. The rules RT-Step to RT-Below and RP-Step to RP-Above split each implication into its cases and are equivalent to the implication.",
+       "reason": "The Rocq states term readiness as one implication, $\\mathsf{stable}\\,t \\Rightarrow O \\neq \\varnothing \\land (\\mathsf{link}\\,t \\lor \\mathsf{below})$, and process readiness as $\\mathsf{stable}\\,P \\Rightarrow \\mathsf{link}\\,P \\lor (O \\neq \\varnothing \\land \\mathsf{above})$. The rules RT-Step to RT-Below and RP-Step to RP-Above split each implication into its cases and are equivalent to the implication.",
        "names": [
         "ready_t",
         "ready_p"
@@ -5821,7 +5821,7 @@
   "P-Act-Msg": {
    "title": "P-Act-Msg",
    "meaning": "$E(i) \\xrightarrow{o!v} e'$, $E(j) \\xrightarrow{\\overline{o}?v} f'$, $i \\neq j$ give $E[i \\mapsto e'][j \\mapsto f']$, with no condition on $C$.",
-   "why": "In a typed process both ends of a channel are held inside only when the channel is restricted, so a condition $\\mathsf{chan}\\,o \\in C$ would add nothing for typed processes.",
+   "why": "In a typed process both ends of a channel are held inside only when the channel is restricted, so a condition $\\mathsf{chan}\\,o \\in C$ would add nothing for typed processes. P-Act-Close and P-Act-Choice ask none either.",
    "breaks": "Nothing. It is a definition.",
    "example": "The client sends on $a$ and the server receives on $a'$.",
    "signature": "(C, E) \\xrightarrow{ev} (C', E') \\subseteq \\mathsf{Proc} \\times \\mathsf{Event} \\times \\mathsf{Proc}",
@@ -5866,7 +5866,7 @@
   },
   "P-Act-Close": {
    "title": "P-Act-Close",
-   "meaning": "If $E(i) \\xrightarrow{o\\,\\mathsf{end}} e'$, $E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f'$ and $\\mathsf{chan}\\,o \\in C$, then $C$ becomes $C \\setminus \\{\\mathsf{chan}\\,o\\}$.",
+   "meaning": "If $E(i) \\xrightarrow{o\\,\\mathsf{end}} e'$ and $E(j) \\xrightarrow{\\overline{o}\\,\\mathsf{end}} f'$, then $C$ becomes $C \\setminus \\{\\mathsf{chan}\\,o\\}$.",
    "why": "After both closes no thread holds an end of $\\mathsf{chan}\\,o$, so the channel leaves $C$.",
    "breaks": "Nothing. It is a definition.",
    "example": "$\\mathsf{close}\\,c^{+}$ and $\\mathsf{close}\\,c^{-}$ in two threads remove $c$.",
@@ -5886,7 +5886,7 @@
     },
     {
      "name": "o",
-     "meaning": "The end closed by $i$, with $\\mathsf{chan}\\,o \\in C$."
+     "meaning": "The end closed by $i$."
     },
     {
      "name": "e'",
@@ -14184,37 +14184,6 @@
     }
    ]
   },
-  "rd.value": {
-   "title": "$\\Theta|_{\\mathsf{offered}\\,t} = \\varnothing \\Rightarrow t \\in \\mathsf{Val}$",
-   "meaning": "A stable term that offers no end it holds is a value.",
-   "why": "A stable term offering only ends it does not hold would be stuck.",
-   "breaks": "Nothing. It is a definition.",
-   "example": "$\\mathsf{close}\\,q$ with $q \\notin \\mathrm{dom}\\,\\Theta$ is not ready.",
-   "signature": "(\\forall o.\\ \\neg\\mathsf{offered}_\\Theta(t, o)) \\Rightarrow t \\in \\mathsf{Val}",
-   "args": [
-    {
-     "name": "t",
-     "meaning": "the term"
-    }
-   ],
-   "source": [
-    {
-     "file": "relation/Readiness.v",
-     "names": [
-      "ready_t"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "renamed",
-     "reason": "$\\mathsf{Val}$ is the set of terms that `is_val` accepts, and $\\Theta|_{\\mathsf{offered}\\,t} = \\varnothing$ stands for $\\forall o.\\ \\neg$`offered_t`$\\,\\Theta\\,t\\,o$.",
-     "names": [
-      "ready_t"
-     ]
-    }
-   ]
-  },
   "rd.link": {
    "title": "$\\mathsf{link}\\,t$",
    "meaning": "$\\exists os, t'.\\ t \\xrightarrow{\\leftrightarrow os} t'$, and a term at a link is ready.",
@@ -14369,41 +14338,6 @@
      "file": "relation/Readiness.v",
      "names": [
       "stable_p"
-     ]
-    }
-   ]
-  },
-  "rd.p-term": {
-   "title": "$\\Sigma|_{\\mathsf{offered}\\,P} = \\varnothing \\Rightarrow \\mathsf{terminated}\\,P$",
-   "meaning": "A stable process that offers no interface end has terminated.",
-   "why": "A stable process that offers nothing to its environment must be finished, which is the deadlock-freedom statement at the process level.",
-   "breaks": "Without it, a stable process blocked on internal ends would satisfy P-Ready.",
-   "example": "$(\\varnothing, \\{\\ast\\})$.",
-   "signature": "(\\forall o.\\ \\neg\\mathsf{offered}_\\Sigma(P, o)) \\Rightarrow \\mathsf{terminated}\\,P",
-   "args": [
-    {
-     "name": "\\Sigma",
-     "meaning": "the interface, a finite map $\\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}$"
-    },
-    {
-     "name": "P",
-     "meaning": "the process, $P = (C, E) \\in \\sym{type.Proc}{\\mathsf{Proc}}$"
-    }
-   ],
-   "source": [
-    {
-     "file": "relation/Readiness.v",
-     "names": [
-      "ready_p"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "renamed",
-     "reason": "$\\Sigma|_{\\mathsf{offered}\\,P} = \\varnothing$ stands for $\\forall o.\\ \\neg$`offered_p`$\\,\\Sigma\\,P\\,o$.",
-     "names": [
-      "ready_p"
      ]
     }
    ]
