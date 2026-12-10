@@ -82,3 +82,19 @@ Recommendation: option 1.
 - Aging under session binders leaves the body unchanged (`age_all` asks k = 0 ∨ T′ = T), so that aging stays a subtype step (`tage_tsub`). At N = ∞ aging changes nothing, so DF typing loses nothing.
 - Sub-All compares bodies under Γ, Φ and, under session binders, asks them equal, ≈ and contractive, or two boxes whose results are so (`allsub_ok`). This reproduces the old Sub-Box.
 - Skeleton: instantiation is a skeleton subtype step (`skl_inst`), so the inversions of non-abstractions keep their statements; E-Gen is a skeleton rule `sk_gen`, and `sk_abs_inv` reads a λ at any instance of its type that is no ∀. The right views of `skle` now ask that the left type is no ∀, and the rejection proofs of examples/Rejects.v must supply that (not yet done).
+
+## Second blocker: aging a ∀ that holds ends (open)
+
+Option 1 was approved and is in relation/Relation.v (`Vm_all_iff`, `Vm_tbox_iff`). Porting MSub.v shows a second gap, in the counter modes.
+
+Aging needs the counters of the aged value: `Vm_age_above` gives `cabove c` of Ψ, and `GrelM_age_above`, `msem_app`, `msem_pair` and the other compound rules of relation/MSem.v use it for every entry of the aged context. V at ∀ says nothing about the counters of Ψ when Φ has no instance, so `cabove c` follows only when Ψ = ∅ (lower bound none) or c = 0. `typed_msem` reads every derivation, at every mode N, with counters (`Em κ (Some N)`), so the DF mode is read with counters too.
+
+DF typing needs aging by ∞. The DF rules `d_app`, `d_letp`, … age the second context by the cost of a premise at cost ∞ (`lage_df`), and so do algorithmic/Surface.v (`styped_iff_df` and its neighbours). PolyClosure needs f, a ∀ with lower bound d̄, in such a context.
+
+So aging a ∀ with a lower bound other than none by ∞ is needed by DF and unprovable in `typed_msem`. Ways out, each changes something the author fixed.
+
+A. Mode-aware aging. A ∀ with a lower bound other than none ages by any cost in the DF mode and only by 0 in the lock-free mode. `typed_msem` then holds at the lock-free mode only, which is its one use (`lf_thread`), but its statement loses the instance N = None.
+B. Aging by 0 only, in both modes. `typed_msem` stays. The DF rules as lemmas (`d_app` …, about 400 uses) and the Surface theorems get a side condition that the aged context has no such ∀.
+C. A credit on ∀, as on an arrow, with a semantic clause `cabove a` in V at the counter modes and a call-style intersection over counters Ψ₀ (the arrow's `ccall`). No theorem changes, but V at ∀ is no longer the plain intersection.
+
+Recommendation: A.
