@@ -3,11 +3,12 @@
     Readiness ready_W excludes circular waiting. It is the readiness of
     theories/relation/Readiness.v with one entry per end. A term with
     future F that is stable and reducible offers some held ends, and every
-    offered end lies below the dual point of every live held end it does
-    not offer, and below every point of F. A process offers some
-    interface end, and every live interface end it holds and does not
-    offer has an offered end below its dual point. An end is live when
-    its protocol does not unfold to Skip. A link redex compares nothing.
+    offered end lies below the dual point of every held end it does not
+    offer, and below every point of F. A process offers some interface
+    end, and every interface end it holds and does not offer has an
+    offered end below its dual point. An end at Skip counts, because the
+    deadlock-free mode closes it ([close_ok], types/Types.v). A link
+    redex compares nothing.
 
     The environments of the relation map an end to a session type at a
     point, S@x, with no credit: Θ and Σ share the type [senv] of
@@ -104,19 +105,18 @@ Definition link_p (p : proc) : Prop := ∃ os p', pstep p (PSess (SLink os)) p'.
 
 (** ** ready_W *)
 
-(** Every offered end at u lies below x‾ for every live held end at x
-    it does not offer, and below every point of F. An end at Skip is not
-    live ([idle]). It has no action left, so no partner waits on it, as
-    in the thread readiness [hready] of the lock-free mode. *)
+(** Every offered end at u lies below x‾ for every held end at x it does
+    not offer, and below every point of F. An end at Skip counts. In the
+    deadlock-free mode a partner may wait to close it. *)
 Definition below_rest (W : world) (Θ : senv) (off : cend → Prop) (F : gset point) : Prop :=
   ∀ o S x, off o → Θ !! o = Some (S, x) →
-    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → ¬ idle S' → W ⊢ x ≺ x'‾) ∧
+    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → W ⊢ x ≺ x'‾) ∧
     (∀ y, y ∈ F → W ⊢ x ≺ y).
 
-(** Every live held end at x that is not offered has an offered end
-    below x‾. *)
+(** Every held end at x that is not offered has an offered end below
+    x‾. *)
 Definition above_offered (W : world) (Σ : senv) (off : cend → Prop) : Prop :=
-  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o → ¬ idle S →
+  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o →
     ∃ o' S' x', off o' ∧ Σ !! o' = Some (S', x') ∧ W ⊢ x' ≺ x‾.
 
 (** ready_W(Θ ∣ F, t). E asks it only of a reducible term, so a
@@ -154,13 +154,14 @@ Qed.
 (** ** The order condition of a session step
 
     A session step on o at x asks x below the dual point of every other
-    live held end and below every point of F, the condition RT-Below
+    held end, an end at Skip included as in [below_rest], and below
+    every point of F, the condition RT-Below
     reads for its subject o. A link step asks nothing. E asks it in the
     step obligations O-Send, O-Recv, O-Close, O-Select and O-Branch, so
     readiness is a consequence of E ([ready_of_steps]) and implies the
     condition back ([ready_below_end]). *)
 Definition below_end (W : world) (Θ : senv) (o : cend) (x : point) (F : gset point) : Prop :=
-  (∀ o' S' x', o' ≠ o → Θ !! o' = Some (S', x') → ¬ idle S' → W ⊢ x ≺ x'‾) ∧
+  (∀ o' S' x', o' ≠ o → Θ !! o' = Some (S', x') → W ⊢ x ≺ x'‾) ∧
   (∀ y, y ∈ F → W ⊢ x ≺ y).
 
 Lemma below_end_future W Θ o x F F' : F' ⊆ F → below_end W Θ o x F → below_end W Θ o x F'.
@@ -235,7 +236,7 @@ Proof.
     intros o1 S1 x1 [_ (σ1 & e1 & Hst1 & Hin1)] Hx1.
     rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1. apply elem_of_singleton in Hin1 as ->.
     rewrite Hx in Hx1. injection Hx1 as <- <-. split; [|done].
-    intros o' S' x' Hx' Hno Hlv. apply (Hb o' S' x'); [|done|done].
+    intros o' S' x' Hx' Hno. apply (Hb o' S' x'); [|done].
     intros ->. by apply Hno.
   - destruct σ as [o0 w|o0 w|o0|o0 j|o0 j|os]; simpl in Ho; try discriminate.
     destruct (Hl _ _ Hst) as (o & Hos & Hdom). split.
@@ -254,7 +255,7 @@ Proof.
   { split; [by eapply elem_of_dom_2|]. exists σ, e'. split; [done|].
     rewrite (ssubj_sends _ _ Ho). set_solver. }
   destruct (Hb o S x Hoff Hx) as [H1 H2]. split; [|done].
-  intros o' S' x' Hne Hx' Hlv. apply (H1 o' S' x' Hx'); [|done].
+  intros o' S' x' Hne Hx'. apply (H1 o' S' x' Hx').
   intros [_ (σ1 & e1 & Hst1 & Hin1)]. rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1.
   apply elem_of_singleton in Hin1. by apply Hne.
 Qed.

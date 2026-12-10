@@ -30,10 +30,10 @@ Record ctable := CTable {
 }.
 
 (** κ_DF and κ_L (§2.8). A synchronization costs κ(send) + κ(recv),
-    1 in κ_DF and 2 in κ_L. A force costs one in both tables, so that a
+    2 in both tables. Every step of κ_DF costs one. A force costs one in both tables, so that a
     box may call itself before an action (F3 of
     .claude/notes/redesign/fable-findings.md). *)
-Definition κ_DF : ctable := CTable 1 1 1 1 0 0 1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia).
+Definition κ_DF : ctable := CTable 1 1 1 1 1 1 1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia).
 Definition κ_L : ctable := CTable 0 1 0 0 0 1 1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia).
 Abbreviation live := κ_L.
 

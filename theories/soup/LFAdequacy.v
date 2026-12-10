@@ -281,7 +281,7 @@ Section run.
     assert (act_end σ = Some o) as Hae.
     { destruct (act_step _ _ _ Hst) as (a' & Ha' & Hoff). rewrite Ha in Ha'. injection Ha' as <-.
       exact (act_end_of _ _ _ Ho Hoff). }
-    destruct (m_act _ _ _ _ _ _ Hs t e σ e' o He Hst Hae) as (Hni & Hdom & _).
+    destruct (m_act _ _ _ _ _ _ Hs t e σ e' o He Hst Hae) as ([?|Hni] & Hdom & _); [discriminate|].
     rewrite dom_ctrs in Hdom. apply elem_of_dom_kth in Hdom as (h & Kh & Eh).
     pose proof (s_domA _ _ _ _ _ _ Hs) as Hd.
     assert (o ∈ dom A) as HoA by (rewrite Hd; by apply elem_of_dom_2 in Kh).

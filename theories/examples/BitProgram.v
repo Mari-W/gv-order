@@ -89,7 +89,7 @@ Proof.
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := ρ0‾⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ρ0‾⁺); [by left|apply ub_below_empty|].
     eapply d_send with (x := ρ0‾) (m := 0) (T := TSum TUnit TUnit) (S0 := dual Sbit);
       [done|cbn; tauto|done|cbn; set_solver|apply ub_below_empty|].
     eapply d_pair; [apply tsplit_empty|lsplit_tac (Inj false EUnit) (Var 5)| |].
@@ -100,13 +100,13 @@ Proof.
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (ρ0·0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (ρ0·0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (bit_closer 1)) EUnit| |].
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (ρ0·1)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (ρ0·1)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the receive *)
   eapply d_letp; [apply tsplit_empty|lsplit_tac (ERecv (Var 5)) EUnit| |].
@@ -114,7 +114,7 @@ Proof.
       [done|cbn; tauto| |eapply d_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := ρ0⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+  { eapply d_close with (S0 := SEnd) (x := ρ0⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
   (* the case on the received bit *)
   eapply d_case; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| | |].
@@ -123,17 +123,17 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 6)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := ρ0·0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := ρ0·0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
-    eapply d_close with (S0 := SEnd) (x := ρ0·1); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ρ0·1); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - unfold bit_arm2.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 4)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := ρ0·1); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := ρ0·1); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
-    eapply d_close with (S0 := SEnd) (x := ρ0·0); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ρ0·0); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

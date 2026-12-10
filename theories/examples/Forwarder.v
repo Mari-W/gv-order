@@ -107,7 +107,7 @@ Proof.
   - eapply (e_letu W_fw N ∅ ∅ ∅ ∅ hc_empty _ _ _ _ (∅, None)).
     + split; [apply map_disjoint_empty_l|by rewrite map_union_empty].
     + apply lsplit_l, lsplit_r, lsplit_nil.
-    + eapply (e_close W_fw N _ _ _ _ _ SEnd); [reflexivity| |].
+    + eapply (e_close W_fw N _ _ _ _ _ SEnd); [by left| |].
       * simpl. rewrite tenv_heads_nil. split_and!; [intros y Hy; exfalso; set_solver|done].
       * apply e_var. split; [done|]. intros [|[|y]] σ' Hne Hy; simpl in Hy; [done|done|].
         rewrite lookup_nil in Hy. done.

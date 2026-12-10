@@ -33,7 +33,7 @@ The order condition of a session step on o at point x, in world W, over
 Θ and future F:
 
     below_end W Θ o x F :=
-        (∀ o' ≠ o, Θ(o') = S'@x', S' live → W ⊢ x ≺ x'‾)
+        (∀ o' ≠ o, Θ(o') = S'@x' → W ⊢ x ≺ x'‾)
       ∧ (∀ y ∈ F. W ⊢ x ≺ y)
 
 O-Send, O-Recv, O-Close, O-Select and O-Branch ask it next to the lookup

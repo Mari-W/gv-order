@@ -188,7 +188,7 @@ Section mclauses.
   (** An action on o: o is busy and held, every other busy end and the
       frame have a unit to spare. *)
   Lemma m_act t e σ e' o : (s_q a).2 !! t = Some e → tstep e (LSess σ) e' → act_end σ = Some o →
-    cact None (mpen (kenv A (s_K a) t)) (ctrs (s_K a) t) o.
+    cact (Some tt) None (mpen (kenv A (s_K a) t)) (ctrs (s_K a) t) o.
   Proof.
     intros He Hst Ho. pose proof (l_obl _ _ _ _ _ _ Hs t e _ e' He Hst) as H. rewrite <-m_ctr.
     destruct σ as [o0 w|o0 w|o0|o0 i|o0 i|os]; simpl in Ho; simplify_eq; cbn [MEobl_r] in H.

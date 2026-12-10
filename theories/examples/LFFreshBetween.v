@@ -43,20 +43,20 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_close with (S0 := SEnd) (x := fbd‾); [done|apply ub_below_empty|].
+      eapply e_close with (S0 := SEnd) (x := fbd‾); [by left|apply ub_below_empty|].
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (EClose (Var 3)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := pvar 0); [done| |eapply e_var'; [reflexivity|spare_tac]].
+    { eapply e_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply e_var'; [reflexivity|spare_tac]].
       apply (ub_below_varb _ _ _ (pvar 1) _ _); [bot_false| |right; fbf].
       intros y Hy. heads_cases Hy; fbf. }
     lage_tac.
     eapply e_letu_; [lsplit_tac (EClose (Var 1)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := fbd); [done| |eapply e_var'; [reflexivity|spare_tac]].
+    { eapply e_close with (S0 := SEnd) (x := fbd); [by left| |eapply e_var'; [reflexivity|spare_tac]].
       apply (ub_below_varb _ _ _ (pvar 1) _ _); [bot_false| |right; fbf].
       intros y Hy. heads_cases Hy; fbf. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := pvar 1); [done| |eapply e_var'; [reflexivity|spare_tac]].
+    eapply e_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply e_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left]. }
     Unshelve. all: first [exact None | simpl; lia | simpl; done].
   Qed.
@@ -100,7 +100,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_letu_; [lsplit_tac (ESpawn (Lam (LetU (Var 0) (EClose (Var 1))))) EUnit| | | ].
@@ -108,7 +108,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [done|apply ub_below_empty|].
+    eapply e_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_app_; [lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| | | |shelve].

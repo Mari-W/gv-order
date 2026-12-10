@@ -241,12 +241,12 @@ Proof.
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       apply (sl_trans _ _ _ ((pvar 1)·0)⁺).
       + new_fact (FLt (pvar 0)⁺ (pvar 1)⁺).
       + old_fact (FLt (ρ·0)⁺ ρ⁺). }
-    eapply d_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* the client, a at ρ *)
     unfold client. cbn [Nat.add].
@@ -286,10 +286,10 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       new_fact (FLt (pvar 0)‾⁺ (pvar 1)‾⁺). }
-    eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
@@ -403,12 +403,12 @@ Proof.
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       apply (sl_trans _ _ _ ((pvar 1)·0)).
       + new_fact (FLt (pvar 0)⁺ (pvar 1)).
       + old_fact (FLt (ρ·0) ρ⁺). }
-    eapply d_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - unfold client. cbn [Nat.add].
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
@@ -443,10 +443,10 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       new_fact (FLt (pvar 0)‾⁺ (pvar 1)‾⁺). }
-    eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

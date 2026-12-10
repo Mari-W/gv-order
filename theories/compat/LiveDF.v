@@ -9,9 +9,7 @@
     E, so V at T is the same for both cost tables and every level
     ([Vrel_boxfree]). A closed process takes τ steps only, so
     the proof reads no value from outside. A τ step costs at least as
-    much in κ_DF as in κ_L, except a link, which costs 0 in both and is
-    read inside the level of κ_DF by induction on the size of the soup
-    ([psize_link]).
+    much in κ_DF as in κ_L, and every step of κ_DF costs one.
 
     What does not hold by this argument (.claude/notes/redesign/progress.md,
     S4.7). For an open interface or a higher-order T, V of κ_DF must be
@@ -111,10 +109,7 @@ Qed.
 Lemma live_sub_df_n (EM : excluded_middle) (FC : functional_choice) n :
   ∀ W T p, tfree T → boxfree T → (∀ m, Prel κ_L m W ∅ T p) → Prel κ_DF n W ∅ T p.
 Proof.
-  induction n as [n IHn] using oind. intros W T p HT Hb.
-  revert W.
-  induction p as [p IHp] using (well_founded_induction (well_founded_ltof _ psize)).
-  intros W HL. apply Prel_iff. intros Hn0. apply Pbody_intro. intros W1 HW1.
+  induction n as [n IHn] using oind. intros W T p HT Hb HL. apply Prel_iff. intros Hn0. apply Pbody_intro. intros W1 HW1.
   assert (∀ m, olt ozero m → Pbody κ_L m (Vrel κ_L) (Prel κ_L) (Vrel κ_L m) (Prel κ_L m) W ∅ T p) as HB
     by (intros m Hm; by apply Prel_iff).
   pose proof (λ m Hm, Prel_body_elim _ _ _ _ _ _ _ _ _ _ (HB m Hm) HW1) as HC.
@@ -137,11 +132,9 @@ Proof.
       - exists W'. split; [apply (HW' ozero)|]. intros m. apply HW'. }
     exists W'. split; [done|].
     split.
-    + intros Hc. assert (∃ i o1 o2, ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) as (i & o1 & o2 & ->).
-      { clear -Hst Hc Hτ. destruct Hst as [C0 M0 i0 α0 e0 e0' Hi0 Hs0 [-> | ->]| | | | | | |];
-          simpl in Hc, Hτ; try discriminate; eauto; by unfold ev_tau in Hτ. }
-      apply (IHp (erase q')); [|exact HL'].
-      unfold ltof. rewrite <-Hq. by eapply psize_link.
+    + intros Hc. exfalso. clear -Hst Hc Hτ.
+      destruct Hst as [C0 M0 i0 α0 e0 e0' Hi0 Hs0 [-> | ->]| | | | | | |];
+        simpl in Hc, Hτ; try discriminate; by unfold ev_tau in Hτ.
     + intros Hc j Hj. eapply (IHn j (oadd_lt _ _ _ Hc Hj)); [done|done|]. intros m. apply HL'.
   - intros q i o w q' Hq Hst. exfalso.
     destruct (H2 q i o w q' Hq Hst) as (? & ? & ? & ? & ? & ? & ? & ? & ? & A & _).

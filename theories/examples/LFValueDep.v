@@ -1219,7 +1219,7 @@ Proof.
       { simpl. rewrite Hcl. set_solver. }
       exists (pty KEnd), c.2.1.2, c.2.2, (vd_Ξ (bump i s)). split_and!.
       * rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec, lookup_singleton_eq. unfold decE. simpl. by rewrite Hk.
-      * done.
+      * by left.
       * cbn [fst]. rewrite Ecl, (ifc_eq _ (reach_ifcb _ Hr)). unfold ifc_of. rewrite Hn.
         rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec. unfold mproj.
         by rewrite fmap_empty, map_fmap_singleton, delete_singleton.

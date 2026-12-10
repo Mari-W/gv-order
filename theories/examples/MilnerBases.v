@@ -137,12 +137,12 @@ Ltac mb_recvclose y pp :=
     mb_ub
   | eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |];
     [ eapply d_var'; [reflexivity|]; spare_tac
-    | eapply d_close with (S0 := SEnd) (x := pp⁺); [done| |eapply d_var'; [reflexivity|spare_tac]];
+    | eapply d_close with (S0 := SEnd) (x := pp⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]];
       first [apply ub_below_empty|mb_ub] ] ].
 
 Ltac mb_sendclose y pp :=
   unfold sendclose;
-  eapply d_close with (S0 := SEnd) (x := pp⁺); [done| |];
+  eapply d_close with (S0 := SEnd) (x := pp⁺); [by left| |];
   [ first [apply ub_below_empty|mb_ub]
   | eapply d_send with (x := pp) (m := 0) (T := TUnit) (S0 := Sm);
       [done|exact I|done|cbn; set_solver| |];

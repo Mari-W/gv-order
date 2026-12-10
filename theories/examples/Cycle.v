@@ -64,15 +64,15 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 5)) EUnit| |].
-    + eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    + eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       rewrite pt_dual_dual. apply cy_law2.
-    + eapply d_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [done|apply ub_below_empty|].
+    + eapply d_close with (S0 := SEnd) (x := ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
       eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 3)) EUnit| |].
-    + eapply d_close with (S0 := SEnd) (x := pvar 0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    + eapply d_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. apply cy_law1.
-    + eapply d_close with (S0 := SEnd) (x := (pvar 0)·0); [done|apply ub_below_empty|].
+    + eapply d_close with (S0 := SEnd) (x := (pvar 0)·0); [by left|apply ub_below_empty|].
       eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

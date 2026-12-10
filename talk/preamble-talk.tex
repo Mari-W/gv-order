@@ -23,11 +23,20 @@
 % Listings at \small instead of the paper's \footnotesize (mapmacros.tex), for projection; set after mapmacros is read.
 \AtBeginDocument{\RecustomVerbatimEnvironment{maplisting}{Verbatim}{fontsize=\small,xleftmargin=0.5em,samepage=true,commandchars=\\\{\}}}
 
-% GV♯ parts in blue, new GV≺ parts in green (frame Syntax and semantics).
+% Colour layers: the paper's syntax colours as the base (GV♯ parts keep them,
+% \gvold is a no-op), new GV≺ parts in green (\gvnew), lock-free parts shaded.
 % Both override the paper's term, type and process colours inside their argument.
-\newcommand{\gvpaint}[2]{{\colorlet{cTm}{#1}\colorlet{cTy}{#1}\colorlet{cPr}{#1}\colorlet{kwcolor}{#1}\color{#1}#2}}
-\newcommand{\gvold}[1]{\gvpaint{uniblau}{#1}}
-\newcommand{\gvnew}[1]{\gvpaint{unigruen}{#1}}
+\newcommand{\gvpaint}[2]{{\colorlet{cTm}{#1}\colorlet{cTy}{#1}\colorlet{cPr}{#1}\colorlet{cFunc}{#1}\colorlet{cType}{#1}\colorlet{cProc}{#1}\colorlet{kwcolor}{#1}\colorlet{factcolor}{#1}\color{#1}#2}}
+\newcommand{\gvold}[1]{#1}
+% New in GV≺: a pale green box behind the part, as the paper shades lock-free
+% parts pink (\lfadd in mapmacros.tex); the text keeps its syntax colour.
+\makeatletter
+\newcommand{\gv@box}[2]{{\setlength{\fboxsep}{0.6pt}\colorbox{unigruen20}{$\m@th#1#2$}}}
+\newcommand{\gvnew}[1]{\relax\ifmmode
+    \mathchoice{\gv@box\displaystyle{#1}}{\gv@box\textstyle{#1}}%
+               {\gv@box\scriptstyle{#1}}{\gv@box\scriptscriptstyle{#1}}%
+  \else{\setlength{\fboxsep}{0.6pt}\colorbox{unigruen20}{\vphantom{Ay}#1}}\fi}
+\makeatother
 % The three agents of the scheduler and the facts each one needs (frame Milner).
 \AtBeginDocument{\tikzset{ag0/.style={color=uniblau}, ag1/.style={color=unigruen}, ag2/.style={color=unibraun}}}
 % Which facts the reply world shows: the client's, the server's (frame Connecting).
@@ -36,3 +45,8 @@
 % The paper's colour roles (lrlight.sty, notation.tex) in CD colours: terms and
 % keywords braun, types blau, processes black, the lock-free shading rosa40.
 \AtBeginDocument{\colorlet{cTm}{unibraun}\colorlet{cTy}{uniblau}\colorlet{cPr}{unischwarz}\colorlet{kwcolor}{unibraun}\colorlet{factcolor}{uniblau}\colorlet{lfbg}{unirosa40}}
+% The paper sets every metavariable subscript black (\idx in lrlight.sty); in
+% the talk subscripts take the surrounding colour, so points in green stay green.
+\AtBeginDocument{\renewcommand{\idx}[1]{#1}}
+% Every typing judgment shows its world W, as in the Rocq (typed W ...).
+\AtBeginDocument{\DeclareRobustCommand{\tyj}[5]{#1 ; #2 \vdash^{#3}_{\gvnew{W}} #4 : #5}}

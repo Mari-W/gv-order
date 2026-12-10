@@ -206,6 +206,7 @@ Proof.
   apply sk_spawn_inv in Hsp as (? & ? & ? & Hsp).
   apply sk_abs_inv in Hsp as (Δh0 & Tu & Uu & cu & au & Hah0 & Hsp & _).
   apply sk_close_inv in Hsp as (S0 & a0 & mS0 & c0' & HS0 & Hv0 & _).
+  destruct HS0 as [HS0|[? _]]; [|discriminate].
   apply sk_var_anc in Hv0. climb Hv0. apply anc_top in Hv0.
   (* b is not idle *)
   destruct (skle_sess_inv _ _ _ _ _ _ _ _ (skle_trans _ _ _ HC2 Hv0)) as [HdS1 _].
@@ -364,6 +365,7 @@ Proof.
   apply sk_spawn_inv in Hcl as (? & ? & ? & Hcl).
   apply sk_abs_inv in Hcl as (Dqh0 & ? & ? & ? & ? & Hah0 & Hcl & _).
   apply sk_close_inv in Hcl as (S0 & ? & ? & ? & HS0 & Hv0 & _).
+  destruct HS0 as [HS0|[? _]]; [|discriminate].
   apply sk_var_anc in Hv0. climb Hv0. apply anc_top in Hv0.
   destruct (skle_sess_inv _ _ _ _ _ _ _ _ (skle_trans _ _ _ HE2 Hv0)) as [HdSe _].
   assert (¬ idle Se) as HSe.
@@ -588,6 +590,7 @@ Proof.
   apply sk_spawn_inv in Hsp as (? & ? & ? & Hsp).
   apply sk_abs_inv in Hsp as (Δh0 & Tu & Uu & cu & au & Hah0 & Hsp & _).
   apply sk_close_inv in Hsp as (S0 & a0 & mS0 & c0' & HS0 & Hv0 & _).
+  destruct HS0 as [HS0|[? _]]; [|discriminate].
   apply sk_var_anc in Hv0. climb Hv0. apply anc_top in Hv0.
   (* a is not idle *)
   destruct (skle_sess_inv _ _ _ _ _ _ _ _ (skle_trans _ _ _ HC2 Hv0)) as [HdS1 _].

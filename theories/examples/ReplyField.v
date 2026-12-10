@@ -116,9 +116,9 @@ Proof.
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (ρ·0)⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (ρ·0)⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. law. }
-    eapply d_close with (S0 := SEnd) (x := ρ‾⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ρ‾⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* the client, a at ρ *)
     unfold client.
@@ -144,9 +144,9 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (ρ·0)‾⁺); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (ρ·0)‾⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. law. }
-    eapply d_close with (S0 := SEnd) (x := ρ⁺); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ρ⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

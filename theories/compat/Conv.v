@@ -189,18 +189,17 @@ Proof.
   - destruct H2 as [?|Hb]; [by left|right].
     intros o S x Ho Hx. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx) as (S0 & Hx0 & _).
     destruct (Hb o S0 x (proj2 (offered_t_conv _ _ _ _ H) Ho) Hx0) as [B1 B2]. split; [|done].
-    intros o' S' x' Hx' Hno Hlv. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx') as (S1 & Hx1 & Hq).
-    apply (B1 o' S1 x' Hx1); [|by rewrite (idle_seqv _ _ Hq)]. intros Hoff. by apply Hno, (offered_t_conv _ _ _ _ H).
+    intros o' S' x' Hx' Hno. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx') as (S1 & Hx1 & Hq).
+    apply (B1 o' S1 x' Hx1). intros Hoff. by apply Hno, (offered_t_conv _ _ _ _ H).
 Qed.
 
 Lemma ready_p_conv W Σ Σ' p : senv_eqv Σ Σ' → ready _ W(Σ, p) → ready _ W(Σ', p).
 Proof.
   intros H Hr Hs. destruct (Hr Hs) as [?|[[o0 H1] H2]]; [by left|right]. split.
   - exists o0. by apply (offered_p_conv _ _ _ _ H).
-  - intros o S x Hx Hno Hlv. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx) as (S0 & Hx0 & Hq).
+  - intros o S x Hx Hno. destruct (senv_eqv_lookup_r _ _ _ _ _ H Hx) as (S0 & Hx0 & Hq).
     destruct (H2 o S0 x Hx0) as (o' & S' & x' & Ho' & Hx' & Hlt).
     { intros Hoff. by apply Hno, (offered_p_conv _ _ _ _ H). }
-    { by rewrite (idle_seqv _ _ Hq). }
     destruct (senv_eqv_lookup _ _ _ _ _ H Hx') as (S1 & Hx1 & _).
     exists o', S1, x'. split_and!; [by apply (offered_p_conv _ _ _ _ H)|done|done].
 Qed.
@@ -318,7 +317,7 @@ Section rel.
         * apply (proj1 (Vrel_teq κ _ _ _ _ _ _ (teq_payload m U U' x HU))), Hw.
     - intros o e' Hst. destruct (H7 o e' Hst) as (S0 & x & A1 & A2 & A3).
       destruct (senv_eqv_lookup _ _ _ _ _ HΘ A1) as (S0' & A1' & Hs0).
-      exists S0', x. split_and!; [done|by eapply seqv_unfold_end; [apply seqv_sym|]|].
+      exists S0', x. split_and!; [done|by apply (proj2 (close_ok_seqv _ _ _ (seqv_sym _ _ Hs0)))|].
       eapply Hac; [|exact A3]. by apply senv_eqv_delete.
     - intros o i e' Hst. destruct (H8 o i e' Hst) as (S0 & x & S1 & S2 & A1 & A2 & A3).
       destruct (senv_eqv_lookup _ _ _ _ _ HΘ A1) as (S0' & A1' & Hs0).
@@ -487,7 +486,7 @@ Section prel.
       eapply (IHm j (c_take_lt κ n j Hj)); [exact HP|]. by apply recv_env_conv.
     - intros q i o q' Hq Hst. destruct (H4 q i o q' Hq Hst) as (S0 & x & A1 & A2 & A3).
       destruct (senv_eqv_lookup _ _ _ _ _ HΣ A1) as (S0' & A1' & Hs0).
-      exists S0', x. split_and!; [done|by eapply seqv_unfold_end; [apply seqv_sym|]|].
+      exists S0', x. split_and!; [done|by apply (proj2 (close_ok_seqv _ _ _ (seqv_sym _ _ Hs0)))|].
       eapply Hac; [|exact A3]. by apply senv_eqv_delete.
     - intros q i o b q' Hq Hst. destruct (H5 q i o b q' Hq Hst) as (S0 & x & S1 & S2 & A1 & A2 & A3).
       destruct (senv_eqv_lookup _ _ _ _ _ HΣ A1) as (S0' & A1' & Hs0).
