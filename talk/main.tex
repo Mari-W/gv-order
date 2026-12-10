@@ -873,6 +873,28 @@
   \]
 \end{frame}
 
+% ---------------------------------------------------------------------- LF 1b
+% Source: examples/LFLinkServer.v: ls_Ts / ls_Tg (fuel 1, tickets 2, bound 4
+% at the loop parameter), ls_Tc (the sent c at 1, 2, 2), the two e_new_fld
+% calls (c: tickets 2 bound 2, cbar: 0, 2; w': 0, 1, w: 1, 1; fuel = tickets
+% at a creation), ls_tlink_c / ls_tlink_w (E-Link), ls_lock_free (EM, FC).
+\begin{frame}{Lock freedom: the link server}
+  % TEXT: both loops run forever; each round acts on a, which refills its fuel, and the force pays one back; the fresh pairs fit their bounds and the link passes
+  \begin{adjustbox}{max width=0.8\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
+  \vspace{0.4em}
+  \small
+  \[
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{loop parameter} & a : S_{\iota}^{\lf{1,2,4}} \qquad a' : \dual{S}_{\dual{\iota}}^{\lf{1,2,4}} \\[4pt]
+    \trecv\,a \text{ / } \tsend\,\langle c, a' \rangle & S_{\pplus{\iota}}^{\lf{2,2,4}} \\[4pt]
+    \tforce\,f\ \lf{!\ 1} & S_{\pplus{\iota}}^{\lf{2 - 1,2,4}} = S_{\pplus{\iota}}^{\lf{1,2,4}} \\[4pt]
+    \tnew \text{ in } \texttt{gen}, \texttt{srv} & c^{\lf{2,2,2}},\ \bar c^{\lf{0,0,2}}: \ \lf{2 + 0 \leq 2} \qquad w'^{\lf{0,0,1}},\ w^{\lf{1,1,1}}: \ \lf{0 + 1 \leq 1} \\[4pt]
+    \tlink\,\langle c, w \rangle & c^{\lf{1,2,2}},\ w^{\lf{1,1,1}}: \ \lf{1 + 1 > 1} \quad \lf{1 + 2 > 2} \\[4pt]
+    & \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
+  \end{array}
+  \]
+\end{frame}
+
 % ---------------------------------------------------------------------- LF 2
 % Source: map example rx-postpone (paper/gen/examples/rx-postpone.tex,
 % 4-relation.tex ex:postpone), examples/Rejects.v rx_postpone_rejected
@@ -883,25 +905,21 @@
 % of recv a, the recursive call asks the old fuel (Sub-Sess), and b comes
 % from E-New with finite tickets (E-Chan a <= m). a_b is the fuel of b.
 \begin{frame}[fragile]{Lock freedom: fuel against postponement}
-  % TEXT: main holds b across a loop that never acts on b, close b' waits forever; holding b across recv a costs fuel, the loop cannot pay it back
-  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{17cm}
+  % TEXT: chat sends on a forever, loop receives on a forever while it holds b and never closes it, the third thread waits on close b' forever; something always steps, so deadlock free, but close b' never happens, so not lock free
+  \begin{adjustbox}{max width=\linewidth}\begin{minipage}{15cm}
 \begin{maplisting}
 chat = !(f = λa. \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} (\lstkw{force} f) a)
-loop = !(f = λp. \lstkw{let} ⟨a, b⟩ = p \lstkw{in} \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) ⟨a, b⟩)
-main = \lstkw{let} ⟨a, a′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨b, b′⟩ = \lstkw{new} \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} chat) a′) \lstkw{in}
-       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} b′) \lstkw{in} (\lstkw{force} loop) ⟨a, b⟩
+loop = !(f = λ⟨a, b⟩. \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} (\lstkw{force} f) ⟨a, b⟩)
+main = ⟨a, a′⟩, ⟨b, b′⟩ = \lstkw{new}, \lstkw{new};  \lstkw{spawn} (chat a′);  \lstkw{spawn} (\lstkw{close} b′);  loop ⟨a, b⟩
 \end{maplisting}
   \end{minipage}\end{adjustbox}
-  \vspace{0.5em}
-  \small
+  \vspace{0.6em}
+  % TEXT: b starts with finite fuel; each round of loop holds b across a receive of cost 1; the recursive call needs b at its old fuel, which only infinite fuel gives
   \[
   \begin{array}{@{}r@{\quad}l@{}}
-    \text{E-LetP} & b : \Close_{y}^{a_b,m,\bnd} \in \lenv_2 \quad \trecv\,a : \ldots \eff{\varepsilon} \quad \varepsilon \geq 1
-      \ \Longrightarrow\ \Close_{y}^{a_b,m,\bnd} - \varepsilon = \Close_{y}^{a_b - \varepsilon,m,\bnd} \\[4pt]
-    \text{Sub-Sess} & (\tforce\,f)\,\tpair{a}{b} : \ \Close_{y}^{a_b - \varepsilon,m,\bnd} \leq \Close_{y}^{a_b,m,\bnd}
-      \iff a_b \leq a_b - \varepsilon \iff a_b = \infty \\[4pt]
-    \text{E-New, E-Chan} & a_b \leq m < \infty
+    \mathit{main} & b : \Close_{y}^{\lf{a,m,\bnd}} \qquad \lf{a \leq m < \infty} \\[6pt]
+    \text{round of } \mathit{loop} & b : \Close_{y}^{\lf{a,m,\bnd}} \ \xrightarrow{\ \trecv\,a\ \lf{!\ 1}\ }\ b : \Close_{y}^{\lf{a - 1,m,\bnd}} \\[6pt]
+    \text{recursive call} & \Close_{y}^{\lf{a - 1,m,\bnd}} \leq \Close_{y}^{\lf{a,m,\bnd}} \iff \lf{a \leq a - 1} \iff \lf{a = \infty}
   \end{array}
   \]
 \end{frame}
@@ -1004,28 +1022,6 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \]
 \end{frame}
 
-% ---------------------------------------------------------------------- LF 3
-% Source: map example ex-link-server (theories/examples/LFLinkServer.v,
-% ls_Tc, ls_Ts, ls_Tg, the e_new / e_new_fld calls, ls_tlink_c,
-% ls_tlink_w, ls_lock_free). Annotations read off the Rocq: accept channel
-% at (2,4) and (2,4), the loops take it at fuel 1 (ls_Ts, ls_Tg), the
-% payload Close at self.0 with (1,2,2), c, cbar at (2,2) and (0,2), w', w at
-% (0,1) and (1,1). force f costs 1, so each round passes a at fuel 1 again.
-\begin{frame}{Lock freedom: the link server}
-  % TEXT: the link server is lock free, each link passes E-Link and each loop returns its end at the fuel it took
-  \begin{adjustbox}{max width=0.8\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
-  \vspace{0.4em}
-  \small
-  \[
-  \begin{array}{@{}r@{\quad}l@{}}
-    \texttt{main}, \texttt{gen} & a : S_{\rho}^{2,2,4} \quad a' : \dual{S}_{\dual{\rho}}^{2,2,4} \qquad
-      c : \Close_{\fld{\iota}{0}}^{2,2,2} \quad \bar c : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{0,0,2} \qquad S = \tymu\tvar{}.\,{?}(\Close_{\fld{\mathsf{self}}{0}}^{1,2,2}).\tvar{} \\[4pt]
-    \texttt{srv} & c : \Close_{\fld{\iota}{0}}^{1,2,2} \quad w : \dual{\Close}_{\dual{\fld{\iota}{0}}}^{1,1,1} \qquad
-      \text{E-Link}\ \ 1 + 1 > 1 \quad 1 + 2 > 2 \qquad S_{\pplus{\iota}}^{2,2,4} - 1 = S_{\pplus{\iota}}^{1,2,4} \\[4pt]
-    & \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
-  \end{array}
-  \]
-\end{frame}
 
 % ---------------------------------------------------------------------- LF 4
 % Source: paper/figures/types.tex (grammar with the shaded annotations, the
