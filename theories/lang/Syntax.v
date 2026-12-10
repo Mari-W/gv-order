@@ -225,7 +225,7 @@ Proof. by destruct e. Qed.
 Lemma is_abs_rename r e : is_abs (rename r e) = is_abs e.
 Proof. by destruct e. Qed.
 
-Lemma is_abs_subst σ e : is_abs (subst σ e) = is_abs e.
+Lemma is_abs_subst σ e : is_abs e → is_abs (subst σ e).
 Proof. by destruct e. Qed.
 
 (** β-substitutions: [subst1 v e] is e[v/a] for a Lam-bound a, and
