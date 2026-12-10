@@ -27,7 +27,7 @@
       ([later_bind_acts]). The frame then meets the value strictly below
       n ([Erel_bind_acts], compat/BindActs.v), where every marked value
       is in V ([GrelL_clear]). It needs send, select and close to cost
-      one or more, true of κ_L and false of κ_DF.
+      one or more, true of κ_L and of κ_DF.
     - O-Spawn reads its thunk as a value at ∗ ⊸^⊤_⊥ ∗, whose body runs
       at the empty future, so spawn (λe) needs no rule of its own
       (entry 12). *)
