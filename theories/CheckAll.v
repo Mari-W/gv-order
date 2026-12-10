@@ -21,6 +21,7 @@ From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
 From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched examples.MilnerBases.
+From GV Require Import examples.SessPoly examples.ChoiceLoop examples.TreeSer.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait.
 From GV Require Import examples.NMonoPos.
 From GV Require Import examples.LFLinkServer.
@@ -504,3 +505,12 @@ Print Assumptions styped_iff_df.
 (** examples/LFFlagPair.v *)
 Print Assumptions fp_closed_P.
 Print Assumptions fp_closed_lock_free.
+(** examples/SessPoly.v: one box at two protocols *)
+Print Assumptions po_dftyped.
+Print Assumptions po_deadlock_free.
+(** examples/ChoiceLoop.v: a choice inside a recursive protocol *)
+Print Assumptions ch_dftyped.
+Print Assumptions ch_deadlock_free.
+(** examples/TreeSer.v: tree serialization, closed at Skip *)
+Print Assumptions tr_dftyped.
+Print Assumptions tr_deadlock_free.
