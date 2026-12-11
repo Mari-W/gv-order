@@ -506,12 +506,14 @@ Section inv_recv.
     ∃ Θ' Γ' Δ' F' S0 x a mS c0, opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
       ub_below_s W Γ' (Some x) F' ∧ typed W N Θ' Γ' Δ' F' e (TSess S0 x a mS) c0.
   Proof.
-    remember (ERecv e) as e0 eqn:He. induction 1; try discriminate.
+    remember (ERecv e) as e0 eqn:He. induction 1; try discriminate;
+      try (match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; destruct H end).
     - injection He as ->. eexists _, _, _, _, _, _, _, _, _. split_and!; [constructor|done..].
     - by apply IHtyped.
     - by apply IHtyped.
     - destruct (IHtyped He) as (Θ' & Γ' & Δ' & F' & S0 & x & a & mS & c0 & Ho & Hrest).
       exists Θ', Γ', Δ', F', S0, x, a, mS, c0. split; [|done]. by eapply op_step.
+    - by apply IHtyped.
   Qed.
 End inv_recv.
 

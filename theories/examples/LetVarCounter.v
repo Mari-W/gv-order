@@ -52,7 +52,14 @@ Qed.
 (** *** force f types only at existentials *)
 
 Definition box_or_ex (T : ty) : Prop :=
-  (∃ c U, T = tbox 0 0 Cnil None c U ∧ is_ex U) ∨ is_ex T.
+  (∃ a c U, T = TAll LNone 0 0 Cnil (TBox None c U) a ∧ is_ex U) ∨
+  (∃ c U, T = TBox None c U ∧ is_ex U) ∨ is_ex T.
+
+Lemma is_ex_inst σ xs U : is_ex U → is_ex (sinst_ty σ (ty_inst xs U)).
+Proof. destruct U; simpl; tauto. Qed.
+
+Local Ltac abs_absurd :=
+  match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; destruct H end.
 
 Lemma eqT_is_ex ρ T U : eqT ρ T U → is_ex T → is_ex U.
 Proof. destruct T, U; simpl; tauto. Qed.
@@ -63,28 +70,38 @@ Proof. destruct 1; simpl; tauto. Qed.
 Lemma var_box_types W N Θ Γ F T c :
   typed W N Θ Γ Δcx F (Var 0) T c → box_or_ex T.
 Proof.
-  remember (Var 0) as e0 eqn:He. remember Δcx as Δ0 eqn:HΔ. induction 1; try discriminate.
+  remember (Var 0) as e0 eqn:He. remember Δcx as Δ0 eqn:HΔ.
+  induction 1; try discriminate; try abs_absurd.
   - subst Δ. injection He as ->. destruct H as [Hx _]. simpl in Hx. injection Hx as <-.
-    left. exists (Some 0), Ucx. done.
-  - destruct (IHtyped He HΔ) as [(c0 & U & -> & HU)|Hx].
-    + inversion H0 as [| | | |? ? ? ? ? ? ? U2 c2 Hc2 Heq| |]; subst. left. eexists _, _. split; [done|].
-      eapply eqT_is_ex; [exact Heq|exact HU].
-    + right. by eapply tsub_is_ex.
-  - by right.
+    left. exists None, (Some 0), Ucx. done.
+  - destruct (IHtyped He HΔ) as [(a0 & c0 & U & -> & HU)|[(c0 & U & -> & HU)|Hx]].
+    + inversion H0; subst.
+      match goal with Hs : tsub _ _ (TBox _ _ _) _ |- _ => inversion Hs; subst end.
+      left. eexists _, _, _. split; [done|]. unfold teq in *. eapply eqT_is_ex; [eassumption|exact HU].
+    + inversion H0; subst. right; left. eexists _, _. split; [done|].
+      unfold teq in *. eapply eqT_is_ex; [eassumption|exact HU].
+    + right; right. by eapply tsub_is_ex.
+  - by right; right.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
+  - destruct (IHtyped He HΔ) as [(a0 & c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]];
+      [|discriminate|destruct Hx].
+    injection E as -> -> -> -> -> ->. right; left.
+    exists c0, (sinst_ty (slist ss) (ty_inst xs U)). split; [reflexivity|by apply is_ex_inst].
 Qed.
-
-Lemma is_ex_inst σ xs U : is_ex U → is_ex (sinst_ty σ (ty_inst xs U)).
-Proof. destruct U; simpl; tauto. Qed.
 
 Theorem force_types_ex W N Θ Γ F T c : typed W N Θ Γ Δcx F ecx T c → is_ex T.
 Proof.
-  remember ecx as e0 eqn:He. remember Δcx as Δ0 eqn:HΔ. induction 1; try discriminate.
-  - injection He as ->. subst Δ. destruct (var_box_types _ _ _ _ _ _ _ H4) as [(c1 & U1 & E & HU)|Hx];
-      [|done]. injection E as -> -> -> -> -> ->. by apply is_ex_inst.
+  remember ecx as e0 eqn:He. remember Δcx as Δ0 eqn:HΔ.
+  induction 1; try discriminate; try abs_absurd.
+  - injection He as ->. subst Δ.
+    match goal with Hv : typed _ _ _ _ _ _ (Var 0) _ _ |- _ =>
+      destruct (var_box_types _ _ _ _ _ _ _ Hv) as [(a1 & c1 & U1 & E & HU)|[(c1 & U1 & E & HU)|Hx]] end;
+      [discriminate| |done].
+    injection E as -> -> ->. done.
   - eapply tsub_is_ex; [exact H0|by apply IHtyped].
   - done.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
+  - destruct (IHtyped He HΔ).
 Qed.
 
 (** The converse of [let_intro] fails. *)

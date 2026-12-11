@@ -121,7 +121,7 @@ Qed.
 Theorem spawn_loop_rejected S x a m a' :
   ¬ idle S → a ≠ None → tage (Some 1) (TSess S x a m) (TSess S x a' m) → ¬ fle a a'.
 Proof.
-  intros Hi Ha Hage Hle. inversion Hage as [T HT| S0 x0 a0 m0 H1| S0 x0 a0 m0 HI| | | |]; subst.
+  intros Hi Ha Hage Hle. inversion Hage as [T HT| S0 x0 a0 m0 H1| S0 x0 a0 m0 HI| | | | |]; subst.
   - inversion HT.
   - destruct a as [n|]; [|done]. simpl in H1, Hle. lia.
   - done.

@@ -14,7 +14,7 @@ From GV Require Import examples.LFController soup.SoupRun soup.SoupTau soup.LFAd
 From GV Require Import soup.LFCompose soup.LFTyped lockfree.FairRun lockfree.PAdequacy compat.PTermLF5.
 From GV Require Import compat.HeldForms.
 From GV Require Import examples.SemBranch examples.BranchExt examples.PointReuse static.Inversion relation.Ord relation.ExProp relation.Ranks examples.LFLink compat.Redex static.PointSubst.
-From GV Require Import examples.SinstStuck static.Sinst examples.SharedRoots static.Hiding examples.GenNew.
+From GV Require Import examples.SinstStuck static.Sinst examples.SharedRoots static.Hiding examples.GenNew examples.PolyClosure.
 From GV Require Import soup.LFConnectN examples.Ring.
 From GV Require Import examples.Copycat examples.ForkJoin.
 From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples.LetVarCounter examples.CopycatTwoN.
@@ -343,6 +343,11 @@ Print Assumptions te_not_wf_new.
 Print Assumptions te_dftyped.
 Print Assumptions te_deadlock_free.
 Print Assumptions te_rejected_wf_new.
+(** examples/PolyClosure.v: a closure that holds an end, generalized
+    over the point of its argument and instantiated at a later base *)
+Print Assumptions pc_fn_typed.
+Print Assumptions pc_dftyped.
+Print Assumptions pc_deadlock_free.
 (** examples/ReplyField.v, examples/ReplyPack.v: the request with its reply
     end, and the lock-free mode of the packed variant *)
 Print Assumptions rf_deadlock_free.

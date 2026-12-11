@@ -4,11 +4,11 @@ Branch split-forall, from merge-main 5ebed702. The author decided that the box l
 
 ## Types
 
-    T ::= … | □^h[ε] U | ∀_l ῑ ᾱ. Φ. T
+    T ::= … | □^h[ε] U | (∀_l ῑ ᾱ. Φ. T)^a
 
-`TBox (ub : option point) (c : fuel) (U : ty)` is the box with its upper bound h and the cost ε of one force. `TAll (lb : lbound) (n k : nat) (C : bcs) (T : ty)` binds n point variables and k session variables under the constraint C, with the lower bound l. The old box is the abbreviation
+`TBox (ub : option point) (c : fuel) (U : ty)` is the box with its upper bound h and the cost ε of one force. `TAll (lb : lbound) (n k : nat) (C : bcs) (T : ty) (ac : fuel)` binds n point variables and k session variables under the constraint C, with the lower bound l and the credit a. The credit plays the part of the credit of an arrow. The old box is the abbreviation
 
-    tbox n k C h ε U := ∀_none ῑ ᾱ. Φ. □^h[ε] U        (TAll LNone n k C (TBox ub c U))
+    tbox n k C h ε U := (∀_none ῑ ᾱ. Φ. □^h[ε] U)^∞     (TAll LNone n k C (TBox ub c U) None)
 
 `heads (∀_l …) = heads(l)`, the ⊥ flag of ∀_⊥ is set, `∀_none` over an unlimited body is unlimited and holds no end. The box holds no end and is unlimited as before.
 
@@ -23,20 +23,35 @@ Branch split-forall, from merge-main 5ebed702. The author decided that the box l
              ──────────────────────────────────────────────
              Θ ; Γ ; Δ ⊢^F force e : U ▷ c + 1 + ε
 
-    E-Gen    v a value    Γ ⊢ l ≼ heads(Θ, Δ)    T contractive
-             ∀ ss. Θ ; Γ, Φ(ῑ) ; Δ ⊢^F v : T[ss] ▷ c         (ῑ fresh)
+    E-Gen    v a λ or a box    Γ ⊢ l ≼ heads(Θ, Δ)    T contractive
+             Θh = Θ − a    Δh = Δ − a
+             ∀ ss. Θh ; Γ, Φ(ῑ) ; Δh ⊢^F v : T[ss] ▷ c         (ῑ fresh)
              ──────────────────────────────────────────────
-             Θ ; Γ ; Δ ⊢^F v : ∀_l ῑ ᾱ. Φ. T ▷ c
+             Θ ; Γ ; Δ ⊢^F v : (∀_l ῑ ᾱ. Φ. T)^a ▷ c
 
-    E-Inst   Γ ⊢ Φ[x̄]      Θ ; Γ ; Δ ⊢^F e : ∀_l ῑ ᾱ. Φ. T ▷ c
+    E-Inst   Γ ⊢ Φ[x̄]      Θ ; Γ ; Δ ⊢^F e : (∀_l ῑ ᾱ. Φ. T)^a ▷ c
              ──────────────────────────────────────────────
              Θ ; Γ ; Δ ⊢^F e : T[x̄/ῑ][s̄/ᾱ] ▷ c
+
+    Age-All  l ≠ none    c ≤ a
+             ─────────────────────────────────────────
+             (∀_l ῑ ᾱ. Φ. T)^a − c = (∀_l ῑ ᾱ. Φ. T)^{a−c}
+
+    Sub-Box  ε ≤ ε′    U ≈ U′
+             ─────────────────────
+             □^h[ε] U ≤ □^h[ε′] U′
+
+    Sub-All  Γ, Φ ⊢ T ≤ T′    a′ ≤ a    (k = 0, or T, T′ equal, or ≈ and contractive, or boxes alike)
+             ──────────────────────────────────────────────
+             (∀_l ῑ ᾱ. Φ. T)^a ≤ (∀_l ῑ ᾱ. Φ. T′)^{a′}
+
+A ∀ with lower bound none holds no end and is free, so aging leaves it unchanged. E-Gen captures its context aged by the credit, as E-Abs does. In the DF mode every credit is ∞, so aging by any cost goes through and DF typing loses nothing.
 
 E-Box concludes at the abbreviation, because the self reference f is used polymorphically. The bodies of the recursive examples (ForkJoin, RxChain, GrowRing) force f at a fresh point in every round, which needs f at the ∀ type. A box with no binders is E-Box at n = k = 0 followed by E-Inst at the empty instance. The old force is E-Inst followed by E-Force, and its premise Γ ⊢ h[x̄] ≺ F is the premise of E-Force at the instance.
 
 There is no term former for instantiation. E-Inst changes only the type, as E-Sub does, so the semantics has no step for it and ℰ needs no clause. Its soundness is the monotonicity of ℰ in V, which E-Sub already uses. A term former with a free β-like step would add a label and a step clause to ℰ and 𝒫 for nothing.
 
-The value restriction is the side condition `is_val v` of E-Gen. V at ∀ is an intersection, and an intersection of ℰ at the instances is not ℰ at the intersection, because the step clauses choose their witnesses per instance.
+The value restriction is the side condition `is_abs v` of E-Gen, a λ or a box. V at ∀ is an intersection, and an intersection of ℰ at the instances is not ℰ at the intersection, because the step clauses choose their witnesses per instance.
 
 ## Lower bound
 
@@ -49,8 +64,11 @@ The minimal bound is that of E-Abs. E-Gen asks Γ ⊢ l ≼ heads(Θ, Δ) of the
 
 ## Relation
 
-    V⟦∀_l ῑ ᾱ. Φ. T⟧(W, Ψ, v) = lbx_le W l heads(Ψ) ∧
-        ∀ W′ ⊒ W, x̄, s̄. W′ ⊨ Φ[x̄] → V⟦T[x̄][s̄]⟧(W′, Ψ, v)
+    V⟦(∀_l ῑ ᾱ. Φ. T)^a⟧(W, Ψ, v) = v a value ∧ lbx_le W l heads(Ψ) ∧ cabove a Ψ ∧
+        ∀ W′ ⊒ W, x̄, s̄, Ψ₀. W′ ⊨ Φ[x̄] → proj Ψ₀ = proj Ψ → ccall a Ψ Ψ₀ →
+          V⟦T[x̄][s̄]⟧(W′, Ψ₀, v)
+
+`cabove a` and `ccall a` are the clauses of the arrow and appear only in the counting modes. In the counter free relation (cm = None) the clause is the value condition, the lower bound and the plain intersection at Ψ₀ = Ψ. The value condition and the credit clause are the two clauses the author approved.
     V⟦□^h[ε] U⟧(W, Ψ, v)      = Ψ = ∅ ∧ v = !e ∧
         ∀ W′ ⊒ W, j, F. j + κ(force) ≤ n → h ≺_{W′} F → ℰ_j⟦U⟧(W′, ∅, F, ε, e[!e/f])
 
@@ -64,7 +82,7 @@ V at the abbreviation unfolds to the old V-Box (`Vm_tbox_iff`), so the proofs of
 - algorithmic/. An annotation node for E-Inst, a checking rule for E-Gen, force without instance.
 - examples/. Mechanical adaptation, same programs. New examples/PolyClosure.v.
 
-## Blocker found while porting the relation (open, needs the author)
+## Blocker found while porting the relation (resolved by option 1)
 
 V at ∀ as a pure intersection is not a set of values. When Φ has no instance in any extension of W (worlds are strict orders, so a Φ that orders outer points against W has none), the intersection is indexed by the empty set and V⟦∀ῑ ᾱ. Φ. T⟧(W, Ψ, v) holds of every v, values or not. The development needs V ⊆ values everywhere: `Vm_val` (relation/MClosure.v) and the `vn_ok` interface of compat/Connect.v, and through them every frame lemma of compat/Bind.v, which plugs a value of V into an evaluation context. The old V-Box had no such gap, because its canonical form v = !e stood outside its binders.
 
@@ -74,16 +92,16 @@ Three ways out, none taken yet.
 2. The canonical form of the body, hoisted out of the intersection: v = λe when the body is an arrow, v = !e when it is a box, and ∀ allowed only over arrows and boxes (E-Gen already generalizes only λ and boxes). The old V-Box is exactly this case. Same kind of clause as option 1, fewer types.
 3. No clause. A static premise that Φ has an instance, a semantic clause "Φ has an instance in some extension of W", and a world-extension lemma for m fresh bases under Φ (the generalization of `new_sem_of`). E-Box would need the premise too, and the recursive examples create the points of the first round after the box, so their typings would have to change. Largest change.
 
-Recommendation: option 1.
+Recommendation: option 1. The author took option 1.
 
 ## Other decisions taken so far
 
 - E-Gen generalizes abstractions only (`is_abs`: λ and box). A ∀ over a product, a sum, a unit or a channel adds nothing a program can use, and the restriction keeps the inversions of pairs, units and channels as they were (static/Inversion.v, static/LetVar.v).
-- Aging under session binders leaves the body unchanged (`age_all` asks k = 0 ∨ T′ = T), so that aging stays a subtype step (`tage_tsub`). At N = ∞ aging changes nothing, so DF typing loses nothing.
+- Aging a ∀ lowers its credit and leaves the body unchanged (`age_all`), so aging stays a subtype step (`tage_tsub`). At N = ∞ every credit is ∞, so DF typing loses nothing.
 - Sub-All compares bodies under Γ, Φ and, under session binders, asks them equal, ≈ and contractive, or two boxes whose results are so (`allsub_ok`). This reproduces the old Sub-Box.
 - Skeleton: instantiation is a skeleton subtype step (`skl_inst`), so the inversions of non-abstractions keep their statements; E-Gen is a skeleton rule `sk_gen`, and `sk_abs_inv` reads a λ at any instance of its type that is no ∀. The right views of `skle` now ask that the left type is no ∀, and the rejection proofs of examples/Rejects.v must supply that (not yet done).
 
-## Second blocker: aging a ∀ that holds ends (open)
+## Second blocker: aging a ∀ that holds ends (resolved by C)
 
 Option 1 was approved and is in relation/Relation.v (`Vm_all_iff`, `Vm_tbox_iff`). Porting MSub.v shows a second gap, in the counter modes.
 
@@ -97,4 +115,4 @@ A. Mode-aware aging. A ∀ with a lower bound other than none ages by any cost i
 B. Aging by 0 only, in both modes. `typed_msem` stays. The DF rules as lemmas (`d_app` …, about 400 uses) and the Surface theorems get a side condition that the aged context has no such ∀.
 C. A credit on ∀, as on an arrow, with a semantic clause `cabove a` in V at the counter modes and a call-style intersection over counters Ψ₀ (the arrow's `ccall`). No theorem changes, but V at ∀ is no longer the plain intersection.
 
-Recommendation: A.
+Recommendation: A. The author took C. The type carries the credit a, aging by c asks c ≤ a, and V at ∀ gets `cabove a` and the call style intersection in the counting modes. Every theorem keeps its statement.
