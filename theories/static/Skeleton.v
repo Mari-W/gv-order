@@ -714,6 +714,23 @@ Section sk_inversion.
       pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu. by exists k', cb, U.
   Qed.
 
+  (** A box under E-Gen: read at any instance below its type that is no ∀. *)
+  Lemma sk_box_inv_at Δ e T c : sktyped N Δ (EBox e) T c →
+    (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+    ∀ T', skle T T' → ¬ is_all T' →
+    ∃ k cb U, lenv_unl Δ ∧
+      (∀ ss, length ss = k → sinsts N ss →
+         sktyped N (Some (TAll LNone 0 k bcs0 (TBox None cb U) None) :: Δ) e (sinst_ty (slist ss) U) cb) ∧
+      skle (TAll LNone 0 k bcs0 (TBox None cb U) None) T'.
+  Proof.
+    intros H HN. remember (EBox e) as e0 eqn:He. induction H; try discriminate; intros Tg HT' Hn.
+    - injection He as <-. by exists k, c, U.
+    - apply IHsktyped; [done|by eapply skle_trans|done].
+    - apply skle_all_l in HT' as [(T0' & a' & -> & _)|(ss & Hl & Hs & HT'')]; [by destruct Hn|].
+      destruct (H2 ss Hl (HN ss Hs) He Tg HT'' Hn) as (k' & cb & U & Hu & Hb & Hle).
+      pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu. by exists k', cb, U.
+  Qed.
+
   Lemma sk_force_inv Δ e T c : sktyped N Δ (EForce e) T c →
     ∃ cb U c0, sktyped N Δ e (TBox None cb U) c0 ∧ skle U T.
   Proof.
@@ -953,4 +970,81 @@ Lemma sinst_inv_sess σ U s x a m : sinst_ty σ U = TSess s x a m →
   ∃ s0, U = TSess s0 x a m ∧ s = sinst σ s0.
 Proof. destruct U; simpl; intros H; simplify_eq. eauto. Qed.
 
+(** ** The parameter of an arrow under ∀
 
+    [lcore T] is the parameter of the arrow under the leading ∀ of T.
+    An arrow above T in [skle] has a parameter below an instance of it,
+    and T lies below the arrow at exactly that instance ([skle_lcore]).
+    A recursive box is called at an instance of its result ([callbox]). *)
+Fixpoint lcore (T : ty) : option ty :=
+  match T with
+  | TLolli _ _ _ A _ _ => Some A
+  | TAll _ _ _ _ T0 _ => lcore T0
+  | _ => None
+  end.
+
+Lemma lcore_sinst_inv T : ∀ σ A', lcore (sinst_ty σ T) = Some A' →
+  ∃ A τ, lcore T = Some A ∧ A' = sinst_ty τ A.
+Proof.
+  induction T; intros σ A' H; simpl in H; try discriminate.
+  all: first
+    [ injection H as <-; eexists _, σ; split; reflexivity
+    | destruct (IHT _ _ H) as (A & τ & HA & ->); by exists A, τ ].
+Qed.
+
+Lemma skle_lcore T T' : skle T T' → ∀ ub lb c A' B' a', T' = TLolli ub lb c A' B' a' →
+  ∃ A τ ub2 lb2 c2 B2 a2, lcore T = Some A ∧
+    skle T (TLolli ub2 lb2 c2 (sinst_ty τ A) B2 a2) ∧ skle A' (sinst_ty τ A).
+Proof.
+  induction 1; intros ub0 lb0 c0 A' B' a0 E; try discriminate.
+  - injection E; intros; subst. eexists _, SVar, _, _, _, _, _.
+    rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)). split_and!; [reflexivity|apply skle_refl|done].
+  - destruct (IHskle _ _ _ _ _ _ E) as (A1 & τ1 & ub2 & lb2 & c2 & B2 & a2 & HA1 & Hle & HA').
+    apply lcore_sinst_inv in HA1 as (A & τ0 & HA & ->). rewrite sinst_ty_sinst in Hle, HA'.
+    exists A, (sinst τ1 ∘ τ0), ub2, lb2, c2, B2, a2. split_and!; [exact HA|by eapply skl_inst|exact HA'].
+Qed.
+
+Lemma lcore_sinst_some T : ∀ σ, is_Some (lcore T) → is_Some (lcore (sinst_ty σ T)).
+Proof. induction T; intros σ [A H]; simpl in *; try discriminate; eauto. Qed.
+
+(** T lies below the arrow of its parameter at some instance. *)
+Lemma lcore_inst T : ∀ σ A, lcore T = Some A →
+  ∃ τ ub lb c B a, skle (sinst_ty σ T) (TLolli ub lb c (sinst_ty τ A) B a).
+Proof.
+  induction T; intros σ A0 H; simpl in H; try discriminate.
+  - injection H as <-. eexists σ, _, _, _, _, _. simpl. apply skle_refl.
+  - destruct (IHT (sinst (slist (repeat SEnd k)) ∘ Nat.iter k sty_up σ) A0 H)
+      as (τ & ub & lb' & c & B & a' & Hle).
+    exists τ, ub, lb', c, B, a'. simpl. eapply skl_inst; [apply repeat_length|apply sinsts_repeat_end|].
+    by rewrite sinst_ty_sinst.
+Qed.
+
+Lemma skle_lcore_some T T' : skle T T' → is_Some (lcore T) → is_Some (lcore T').
+Proof.
+  induction 1; intros HS; simpl in *; try done; try (destruct HS; discriminate).
+  - by apply IHskle.
+  - apply IHskle. by apply lcore_sinst_some.
+Qed.
+
+Lemma sk_lam_lcore N Δ e T c : sktyped N Δ (Lam e) T c → is_Some (lcore T).
+Proof.
+  remember (Lam e) as e0 eqn:He. induction 1; try discriminate.
+  - simpl. eauto.
+  - eapply skle_lcore_some; [eassumption|by apply IHsktyped].
+  - destruct (sinsts_exist N k) as (ss & Hl & Hs).
+    destruct (H2 ss Hl Hs He) as [A' HA']. apply lcore_sinst_inv in HA' as (A & τ & HA & _).
+    simpl. by exists A.
+Qed.
+
+Lemma callbox k cb U cb' U' :
+  skle (TAll LNone 0 k bcs0 (TBox None cb U) None) (TBox None cb' U') →
+  ∃ ss, length ss = k ∧ sinsts (Some tt) ss ∧ teq (sinst_ty (slist ss) U) U'.
+Proof.
+  intros H. apply skle_all_l in H as [(T0' & a' & E & _)|(ss & Hl & Hs & H)]; [discriminate|].
+  simpl in H. apply skle_box_l in H as (c' & U'' & E & _ & Hq). injection E as -> ->.
+  by exists ss.
+Qed.
+
+(** The instances of the lock-free modes. *)
+Lemma sinsts_tt_some n ss : sinsts (Some tt) ss → sinsts (Some n) ss.
+Proof. intros [H _]. split; [done|discriminate]. Qed.

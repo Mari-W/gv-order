@@ -116,3 +116,17 @@ B. Aging by 0 only, in both modes. `typed_msem` stays. The DF rules as lemmas (`
 C. A credit on ∀, as on an arrow, with a semantic clause `cabove a` in V at the counter modes and a call-style intersection over counters Ψ₀ (the arrow's `ccall`). No theorem changes, but V at ∀ is no longer the plain intersection.
 
 Recommendation: A. The author took C. The type carries the credit a, aging by c asks c ≤ a, and V at ∀ gets `cabove a` and the call style intersection in the counting modes. Every theorem keeps its statement.
+
+## Status, 2026-12-11
+
+The static layer, the relation, both fundamental theorems, the algorithmic layer (Annot, Algo, Sound, Complete, Decide, Oracles, Surface, Infer) and every example except examples/Rejects.v build on branch split-forall, with main merged in (d879fd2b).
+
+- Algorithmic. `AForce t`, `AInst xs ss t` and `AGen t`. E-Gen is a checking rule that checks the abstraction once at the fresh instance above `gen_base k T Θ Δ` and asks Θh and Δh contractive. Infer.v has `SForce`, `SInst` and `SGen`, with E-Gen's body facts as a post-check under Γ, Φ, as for the box.
+- Descent.v. A box reads as `PBox` at its ∀ type and at every instance of it. V-like reading at ∀ over other bodies is the lower bound and a Kripke intersection. The derivation stack `spo` carries a flag for E-Gen layers. A stack with E-Gen is read forward only, from a parameter that the given type reads (`spo_sem_g`). The parameter of a ∀ is read at some instance where Φ holds, and that instance is the model of the body of E-Gen. Every Descent theorem keeps its statement. `force_step` now returns the box type without instance.
+- PolyClosure.v. Typed, deadlock free. It had a looping `spare_tac` on a goal with an existential index. The first bounded check found it.
+
+## Open: the skeleton rejections of examples/Rejects.v
+
+rl_refresh_untyped, rx_postpone_skel, rx_delegate_skel and gp_main_skel read a skeleton derivation through right views of skeleton subtyping (`skle_prod_r`, `skle_sess_r`, `skle_arr_r`). Skeleton subtyping now has an instance step `skl_inst` from a ∀ to any instance. So a type below a product can be a ∀ whose instance is a product, and the right views hold only for a type that is no ∀. The proofs meet such types in two places. The parameter of an abstraction is any type, a ∀ over a product included. The result of a box can be a ∀ over an arrow, because E-Gen now generalizes an abstraction under a box.
+
+Static/Skeleton.v has the tools for the box results: `lcore` (the parameter under the leading ∀), `skle_lcore`, `lcore_inst`, `sk_lam_lcore`, `callbox`, `sk_box_inv_at`. With them the recursive calls compare their argument with an instance of the box parameter. The parameter positions still need views that follow instance steps, and the four proofs need rewriting around them.

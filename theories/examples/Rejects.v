@@ -50,11 +50,16 @@ Definition rl_main : expr :=
 Theorem rl_refresh_untyped n Δ T c : ¬ sktyped (Some n) Δ rl_refresh T c.
 Proof.
   intros H. unfold rl_refresh in H.
-  apply sk_box_inv in H as (k & cb & U & _ & Hb & _).
+  apply sk_box_inv in H as (k & cb & U & _ & Hb).
   specialize (Hb (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _)).
-  apply sk_abs_inv in Hb as (Δh & P & Ui & ci & a & Hah & Hb & HlU).
+  destruct (sk_lam_lcore _ _ _ _ _ Hb) as [A1 HA1].
+  destruct (lcore_inst _ SVar _ HA1) as (τ1 & ub1 & lb1 & cl1 & B1 & al1 & Hlt).
+  rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)) in Hlt.
+  apply sk_abs_inv in Hb as (Δh & P & Ui & ci & a & a2 & Hah & Hb & HlU);
+    [|apply sinsts_tt_some|exact Hlt|by intros []].
   apply skle_arr_l in HlU as (c1' & P' & U1' & a' & HU & _ & _ & HPP & _).
-  apply sinst_inv_lolli in HU as (A0 & B0 & -> & -> & ->).
+  injection HU as _ _ _ HP'0 _ _. subst P'.
+  apply lcore_sinst_inv in HA1 as (A0 & τ0 & HA0 & ->). rewrite sinst_ty_sinst in HPP.
   (* λ⟨w, k⟩ *)
   apply sk_letp_inv in Hb as (Δ1 & Δ2 & Δ2' & T1 & T2 & T3 & c1 & c2 & Hs1 & Hv & Ha1 & Hb & _).
   apply sk_var_anc in Hv. climb Hv. apply anc_top in Hv.
@@ -76,9 +81,13 @@ Proof.
   apply sk_letp_inv in Hb as (Δ15 & Δ16 & Δ16' & F1 & F2 & T8 & c16 & c17 & Hs15 & _ & Ha15 & Hb & _).
   apply sk_letu_inv in Hb as (Δ17 & Δ18 & Δ18' & T9 & c18 & c19 & Hs17 & _ & Ha17 & Hb & _).
   apply sk_app_inv in Hb as (Δ19 & Δ20 & Δ20' & c0 & Targ & Ur & a1r & c20 & c21 & Hs19 & Hf & Ha19 & Hp & _ & _).
-  apply sk_force_inv in Hf as (k' & cb' & U'' & ss' & c22 & _ & _ & Hfv & HlR).
+  apply sk_force_inv in Hf as (cb' & U'' & c22 & Hfv & HlR).
   apply sk_var_anc in Hfv. climb Hfv. apply anc_top in Hfv.
-  apply skle_box_l in Hfv as (cb2 & U2 & [= -> -> ->] & _ & Hbx).
+  apply callbox in Hfv as (ss2 & _ & _ & Hbx).
+  pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx) HlR) as Hcall.
+  destruct (skle_lcore _ _ Hcall _ _ _ _ _ _ eq_refl) as (A2 & τ2 & _ & _ & _ & _ & _ & HA2 & _ & HTarg).
+  apply lcore_sinst_inv in HA2 as (A0' & τ3 & HA0' & ->). rewrite HA0 in HA0'. injection HA0' as <-.
+  rewrite sinst_ty_sinst in HTarg.
   apply sk_pair_inv in Hp as (Δ21 & Δ22 & Δ22' & E1 & E1' & E2 & c23 & c24 & Hs21 & Hc' & Ha21 & _ & HagE & HlE).
   apply sk_var_anc in Hc'. climb Hc'. apply anc_top in Hc'.
   (* The new channel: c at tickets m1, c′ at credit and tickets m2. *)
@@ -98,11 +107,7 @@ Proof.
   apply sinst_inv_prod in HP' as (A01 & A02 & -> & HA01 & _).
   symmetry in HA01. apply sinst_inv_sess in HA01 as (s0 & -> & _).
   (* The recursive call asks the credit p of c′, which has at most m2. *)
-  apply boxeq_teq, teq_lolli_l in Hbx as (A'' & B'' & -> & HA'' & _).
-  apply teq_prod_l in HA'' as (A1'' & A2'' & -> & HA1'' & _).
-  apply teq_sess_l in HA1'' as (s0' & -> & _).
-  simpl in HlR. apply skle_arr_l in HlR as (? & ? & ? & ? & [= _ <- _ _] & _ & _ & HTarg & _).
-  apply skle_prod_r in HTarg as (Tg1 & Tg2 & -> & HTg1 & _).
+  simpl in HTarg. apply skle_prod_r in HTarg as (Tg1 & Tg2 & -> & HTg1 & _).
   apply skle_prod_inv in HlE as [HlE _].
   pose proof (skle_trans _ _ _ (skle_trans _ _ _ (skle_trans _ _ _ (skle_trans _ _ _ HC2 Hc')
     (tage_skle _ _ _ HagE)) HlE) HTg1) as Hcp.
@@ -125,7 +130,7 @@ Proof.
   apply sk_letu_inv in H as (? & ? & ? & ? & ? & ? & _ & _ & _ & H & _).
   apply sk_letu_inv in H as (? & ? & ? & ? & ? & ? & _ & _ & _ & H & _).
   apply sk_app_inv in H as (? & ? & ? & ? & ? & ? & ? & ? & ? & _ & H & _).
-  apply sk_force_inv in H as (? & ? & ? & ? & ? & _ & _ & H & _).
+  apply sk_force_inv in H as (? & ? & ? & H & _).
   exact (rl_refresh_untyped _ _ _ _ H).
 Qed.
 
