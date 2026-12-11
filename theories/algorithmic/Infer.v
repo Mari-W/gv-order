@@ -311,7 +311,9 @@ Inductive sexpr :=
   | SNewC (C : bcs) (S : sty) (m1 m2 : tix)
   | SNewF (x : point) (κ : field) (S : sty) (m1 m2 : tix)
   | SOp (k : prim) (s : sexpr)
-  | SForce (xs : list point) (ss : list sty) (s : sexpr)
+  | SForce (s : sexpr)
+  | SInst (xs : list point) (ss : list sty) (s : sexpr)
+  | SGen (s : sexpr)
   | SAsc (T : ty) (c : fuel) (s : sexpr)
   | SPack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (s : sexpr)
   | SOpen (i : nat) (U : ty) (s : sexpr)
@@ -339,7 +341,9 @@ Inductive sel : sexpr → aexpr → Prop :=
   | sel_newc C S m1 m2 : sel (SNewC C S m1 m2) (ANew C S m1 m2)
   | sel_newf x κ S m1 m2 : sel (SNewF x κ S m1 m2) (ANewF x κ S m1 m2)
   | sel_op k s t : sel s t → sel (SOp k s) (AOp k t)
-  | sel_force xs ss s t : sel s t → sel (SForce xs ss s) (AForce xs ss t)
+  | sel_force s t : sel s t → sel (SForce s) (AForce t)
+  | sel_inst xs ss s t : sel s t → sel (SInst xs ss s) (AInst xs ss t)
+  | sel_gen s t : sel s t → sel (SGen s) (AGen t)
   | sel_asc T c s t : sel s t → sel (SAsc T c s) (AAsc T c t)
   | sel_pack lb m C T xs s t : sel s t → sel (SPack lb m C T xs s) (APack lb m C T xs t)
   | sel_open i U s t : sel s t → sel (SOpen i U s) (AOpen i U t)
@@ -366,8 +370,8 @@ Fixpoint surf_erase (s : sexpr) : expr :=
   | SBox s => EBox (surf_erase s)
   | SNewC _ _ _ _ | SNewF _ _ _ _ _ => ENew
   | SOp k s => Op k (surf_erase s)
-  | SForce _ _ s => EForce (surf_erase s)
-  | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => surf_erase s
+  | SForce s => EForce (surf_erase s)
+  | SInst _ _ s | SGen s | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => surf_erase s
   | SLetNew _ _ _ _ s => LetP (Pair ENew EUnit) (surf_erase s)
   end.
 
@@ -381,7 +385,7 @@ Proof. intros H H'. by rewrite (sel_surf_erase _ _ H), (sel_surf_erase _ _ H'). 
 Fixpoint anews (t : aexpr) : list bcs :=
   match t with
   | ANew C _ _ _ => C :: nil
-  | ALam t | AInj _ t | ABox t | AOp _ t | AForce _ _ t | AAsc _ _ t
+  | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInst _ _ t | AGen t | AAsc _ _ t
   | APack _ _ _ _ _ t | AOpen _ _ t => anews t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
   | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
@@ -451,13 +455,15 @@ Section infer.
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         isyn d Θ2' (Some T2 :: Some T1 :: Δ2') F s2 t2 T c2 Q2 P2 →
         isyn d Θ Δ F (SLetP s1 s2) (ALetP t1 t2) T (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
-    | i_force d Θ Δ F s t xs ss m k C ub c U c0 Q P :
-        isyn d Θ Δ F s t (TBox m k C ub c U) c0 Q P →
+    | i_force d Θ Δ F s t ub c U c0 Q P :
+        isyn d Θ Δ F s t (TBox ub c U) c0 Q P →
+        s_ubs ub F →
+        isyn d Θ Δ F (SForce s) (AForce t) U (fadd c0 (fadd (Some 1) c)) (qor Q (e_ubs ub F)) P
+    | i_inst d Θ Δ F s t lb m k C T a xs ss c Q P :
+        isyn d Θ Δ F s t (TAll lb m k C T a) c Q P →
         length xs = m → length ss = k → sinsts N ss →
-        s_ubs (pt_inst (plist xs) <$> ub) F →
-        isyn d Θ Δ F (SForce xs ss s) (AForce xs ss t) (sinst_ty (slist ss) (ty_inst xs U))
-          (fadd c0 (fadd (Some 1) c))
-          (qor (qor Q (bcs_at C xs)) (e_ubs (pt_inst (plist xs) <$> ub) F)) P
+        isyn d Θ Δ F (SInst xs ss s) (AInst xs ss t) (sinst_ty (slist ss) (ty_inst xs T)) c
+          (qor Q (bcs_at C xs)) P
     | i_send d Θ Δ F s t S0 x m T S aS mS Tp Tp' c0 Q P :
         isyn d Θ Δ F s t (TProd Tp (TSess S0 x aS mS)) c0 Q P →
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → hbot (payload_at m T x) = false →
@@ -553,10 +559,18 @@ Section infer.
           (qor Q (qor Q1 Q2)) (pand P (pand P1 P2))
     | i_box d Δ F s t m k C ub c U c0 Q P :
         lenv_unl Δ → tcontr U → lenv_contr Δ →
-        ichk (m + d) ∅ (lenv_pinst (pshift m) (Some (TBox m k C ub c U) :: Δ))
+        ichk (m + d) ∅ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
           (∅, Some (rest_of ub)) s t (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c0 Q P →
         fle c0 c →
-        ichk d ∅ Δ F (SBox s) (ABox t) (TBox m k C ub c U) (Some 0) qnil
+        ichk d ∅ Δ F (SBox s) (ABox t) (tbox m k C ub c U) (Some 0) qnil
+          (λ Γ, holds W (hc_open m C Γ) Q ∧ P (hc_open m C Γ))
+    | i_gen d Θ Θh Δ Δh F s t lb m k C T a c Q P :
+        is_abs (surf_erase s) → s_lbx lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh → tcontr T → tenv_contr Θh → lenv_contr Δh →
+        ichk (m + d) (tenv_pinst (pshift m) Θh) (lenv_pinst (pshift m) Δh) (sf_pinst (pshift m) F) s t
+          (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c Q P →
+        ichk d Θ Δ F (SGen s) (AGen t) (TAll lb m k C T a) c
+          (e_lbx lb (tenv_heads Θ ∪ lenv_heads Δ))
           (λ Γ, holds W (hc_open m C Γ) Q ∧ P (hc_open m C Γ))
     | i_letu_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T c1 c2 Q1 Q2 P1 P2 :
         tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
@@ -657,6 +671,7 @@ Section infer.
     - eapply a_letu; eauto.
     - eapply a_letp; eauto.
     - eapply a_force; eauto. apply ub_below_s_iff; split; assumption.
+    - eapply a_inst; eauto.
     - eapply a_send; eauto; [apply below_ty_iff; split; assumption|apply ub_below_s_iff; split; assumption].
     - eapply a_recv; eauto. apply ub_below_s_iff; split; assumption.
     - eapply a_close; eauto. apply ub_below_s_iff; split; assumption.
@@ -680,6 +695,7 @@ Section infer.
     - eapply c_inj; eauto.
     - eapply c_case; eauto.
     - eapply c_box; eauto.
+    - eapply c_gen; eauto. apply lbx_below_h_iff; split; assumption.
     - eapply c_letu; eauto.
     - eapply c_letp; eauto.
     - match goal with Hq : holds _ _ (q_new _ _) |- _ =>
@@ -817,7 +833,7 @@ Section infer.
   Theorem infer_complete s : icomplete_syn s ∧ icomplete_chk s.
   Proof.
     induction s as [x| |o|s IH|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|b s IH
-                   |s IH s1 IH1 s2 IH2|s IH|C S m1 m2|x κ S m1 m2|k s IH|xs ss s IH|T c0 s IH
+                   |s IH s1 IH1 s2 IH2|s IH|C S m1 m2|x κ S m1 m2|k s IH|s IH|xs ss s IH|s IH|T c0 s IH
                    |lb m C T xs s IH|i U s IH|S m1 m2 U s IH].
     - (* SVr *)
       assert (Hsyn : icomplete_syn (SVr x)).
@@ -862,7 +878,7 @@ Section infer.
       ih_syn IH d. ih_chk IH1 d. ih_chk IH2 d. fin.
     - (* SBox *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
-      match goal with |- ∃ _ _ _, _ ∧ ichk _ _ _ _ _ _ (TBox ?m _ _ _ _ _) _ _ _ ∧ _ =>
+      match goal with |- ∃ _ _ _, _ ∧ ichk _ _ _ _ _ _ (TAll _ ?m _ _ (TBox _ _ _) _) _ _ _ ∧ _ =>
         ih_chk IH (m + d) end.
       eexists _, _, _; split_and!; [econstructor; eassumption|econstructor; first [eassumption|reflexivity]|apply holds_nil].
     - (* SNewC *)
@@ -879,10 +895,20 @@ Section infer.
           ih_syn IH d; emis; fin. }
       chk_by_sub Hsyn.
     - (* SForce *)
-      assert (Hsyn : icomplete_syn (SForce xs ss s)).
+      assert (Hsyn : icomplete_syn (SForce s)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
         ih_syn IH d. emis. fin. }
       chk_by_sub Hsyn.
+    - (* SInst *)
+      assert (Hsyn : icomplete_syn (SInst xs ss s)).
+      { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
+        ih_syn IH d. fin. }
+      chk_by_sub Hsyn.
+    - (* SGen *)
+      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
+      match goal with |- ∃ _ _ _, _ ∧ ichk _ _ _ _ _ _ (TAll _ ?m _ _ _ _) _ _ _ ∧ _ =>
+        ih_chk IH (m + d) end.
+      emis. fin.
     - (* SAsc *)
       assert (Hsyn : icomplete_syn (SAsc T c0 s)).
       { intros d ? ? ? ? ? ? ? Hs H. inversion Hs; subst. inversion H; subst.
@@ -994,6 +1020,7 @@ Section infer.
     | H : isyn _ _ _ _ (SInj _ _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SCase _ _ _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SBox _) _ _ _ _ _ |- _ => inversion H
+    | H : isyn _ _ _ _ (SGen _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_sub ?t = true |- _ =>
         lazymatch s with
         | SLetU _ _ => inversion H; subst; clear H

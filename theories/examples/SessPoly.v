@@ -36,7 +36,7 @@ Definition U_snd : ty :=
 
 Definition C_none : bcs := bcs_of (λ _, False).
 
-Definition T_snd : ty := TBox 1 1 C_none None None U_snd.
+Definition T_snd : ty := tbox 1 1 C_none None None U_snd.
 
 Definition po_snd : expr := EBox (Lam (ESend (Pair EUnit (Var 0)))).
 
@@ -79,14 +79,14 @@ Ltac fut0 :=
   unfold_boxes;
   apply ub_below_novar;
   [let y := fresh "y" in let Hy := fresh "Hy" in intros y Hy; exfalso;
-   cbn [sf_unionb lenv_heads lenv_bot heads hbot orb] in Hy;
+   cbn [sf_unionb lenv_heads lenv_bot heads lb_heads hbot orb] in Hy;
    rewrite ?tenv_heads_empty, ?lenv_heads_nones, ?lenv_bot_nones in Hy; cbn [fst] in Hy; set_solver
   |cbn [sf_unionb lenv_bot hbot orb]; rewrite ?lenv_bot_nones; reflexivity].
 
 (** The empty future that a call of an arrow with upper point ⊤ asks. *)
 Ltac futT :=
   unfold_boxes;
-  cbn [ub_below_u sf_unionb lenv_heads lenv_bot heads hbot orb];
+  cbn [ub_below_u sf_unionb lenv_heads lenv_bot heads lb_heads hbot orb];
   rewrite ?tenv_heads_empty, ?lenv_heads_nones, ?lenv_bot_nones; cbn [fst snd]; f_equal; set_solver.
 
 (** E-Sub at an end, up to ≈ of the erased protocols. *)
@@ -139,7 +139,7 @@ Proof.
   assert (sinst_ty (slist [S]) (ty_inst [x] U_snd) =
     TLolli UTop LNone None (TSess (SSeq (SSnd 0 TUnit) S) x None tinf) (TSess S x⁺ None tinf) None) as <-.
   { unfold ty_inst; cbn -[pt_inst]; rewrite ?pt_inst_shift, ?pt_inst_pvar_at; reflexivity. }
-  eapply d_force with (ub := None) (c := None) (C := C_none);
+  eapply d_force_at with (ub := None) (c := None) (C := C_none);
     [done| |done|split; [split; by apply Forall_singleton|intros _; by apply Forall_singleton]|exact I|].
   - apply hold_at_nil. intros f [].
   - eapply d_var'; [exact Hi|exact Hsp].

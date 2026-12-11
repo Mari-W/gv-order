@@ -41,7 +41,7 @@ Proof. reflexivity. Qed.
 
 (** The result of the box: S̄@ι ⊸^⊤ ∗. *)
 Definition U_rcv : ty := TLolli UTop LNone None (TSess Rst (pvar 0) None tinf) TUnit None.
-Definition T_rcv : ty := TBox 1 0 C_none None None U_rcv.
+Definition T_rcv : ty := tbox 1 0 C_none None None U_rcv.
 
 Ltac unfold_boxes ::= try unfold T_snd; try unfold T_rcv.
 
@@ -72,7 +72,7 @@ Proof.
   assert (sinst_ty (slist []) (ty_inst [x] U_rcv) = TLolli UTop LNone None (TSess Rst x None tinf) TUnit None)
     as <-.
   { unfold ty_inst; cbn -[pt_inst]; rewrite ?pt_inst_shift, ?pt_inst_pvar_at; reflexivity. }
-  eapply d_force with (ub := None) (c := None) (C := C_none);
+  eapply d_force_at with (ub := None) (c := None) (C := C_none);
     [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
   - apply hold_at_nil. intros f [].
   - eapply d_var'; [exact Hi|exact Hsp].
@@ -127,7 +127,7 @@ Proof.
     eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce ch_rcv) EUnit|done| |].
     - assert (sinst_ty (slist []) (ty_inst [(pvar 0)‾] U_rcv) =
         TLolli UTop LNone None (TSess Rst (pvar 0)‾ None tinf) TUnit None) as <- by reflexivity.
-      eapply d_force with (ub := None) (c := None) (C := C_none);
+      eapply d_force_at with (ub := None) (c := None) (C := C_none);
         [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
       + apply hold_at_nil. intros f [].
       + apply (ch_rcv_typed _ _ 4).

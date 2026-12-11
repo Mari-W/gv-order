@@ -77,10 +77,10 @@ Proof.
   cbn [lenv_pinst fmap list_fmap option_fmap option_map pinst_ty].
   apply d_abs; [done|contr_tac|].
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 2)) EUnit| |].
-  - eapply d_close with (S0 := SEnd) (x := pvar 1); [done| |].
+  - eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |].
     + apply ub_below_nil; [bot_false|]. intros y Hy. unfold pc_S in Hy. heads_cases Hy. apply pc_hyp.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  - eapply d_close with (S0 := SEnd) (x := pvar 0); [done|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd) (x := pvar 0); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
 Qed.
 
@@ -105,7 +105,7 @@ Proof.
   { eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_let; [apply tsplit_empty|lsplit_tac pc_fn EUnit|apply pc_fn_typed|].
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
@@ -119,7 +119,7 @@ Proof.
   { eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply (d_app _ _ _ _ _ _ _ _ _ _ _ UTop LBot None pc_S TUnit None);
     [apply tsplit_empty|lsplit_tac (Var 3) (Var 1)|done| |].

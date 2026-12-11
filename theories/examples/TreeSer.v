@@ -70,7 +70,7 @@ Proof. reflexivity. Qed.
 Definition U_tr : ty :=
   TLolli UTop LNone None (TSess (SSeq TreeR (SVar 0)) (pvar 0) None tinf)
     (TEx LBot 1 C_none (TSess (SVar 0) (pvar 0) None tinf)) None.
-Definition T_tr : ty := TBox 1 1 C_none None None U_tr.
+Definition T_tr : ty := tbox 1 1 C_none None None U_tr.
 
 Ltac unfold_boxes ::= try unfold T_snd; try unfold T_rcv; try unfold T_tr.
 
@@ -95,7 +95,7 @@ Proof.
   assert (sinst_ty (slist [S]) (ty_inst [x] U_tr) =
     TLolli UTop LNone None (TSess (SSeq TreeR S) x None tinf) (R_tr S) None) as <-.
   { unfold ty_inst; cbn -[pt_inst]; rewrite ?pt_inst_shift, ?pt_inst_pvar_at; reflexivity. }
-  eapply d_force with (ub := None) (c := None) (C := C_none);
+  eapply d_force_at with (ub := None) (c := None) (C := C_none);
     [done| |done|split; [split; by apply Forall_singleton|intros _; by apply Forall_singleton]|exact I|exact He].
   apply hold_at_nil. intros f [].
 Qed.
