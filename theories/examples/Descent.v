@@ -607,7 +607,8 @@ Local Ltac spo_tac IH :=
     | eapply spo_inst; [eassumption|eassumption|by apply IH]
     | match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; simpl in H; contradiction end
     | eapply spo_gen; [eassumption|];
-      apply (IH (repeat SEnd _)); [apply repeat_length|apply sinsts_repeat_end|done] ].
+      match goal with IH' : context [spo] |- _ =>
+        eapply (IH' (repeat SEnd _)); [apply repeat_length|apply sinsts_repeat_end|done] end ].
 
 Section spo_forms.
   Context (W : sworld) (N : mode).
@@ -777,7 +778,7 @@ Section spo_sem.
       (∀ y, pt_inst σ' (pt_inst τ y) = pt_inst σ y) ∧
       (∀ R' v, R ⊑ R' → PV R' σ' T0 v → PV R' σ T v) ∧
       (∀ R' v, R ⊑ R' → PVpar R' σ T v → PVpar R' σ' T0 v).
-  Proof. intros H. by apply (spo_sem_gen Q false). Qed.
+  Proof. intros H. exact (spo_sem_gen Q false Θ Γ Δ F T H eq_refl). Qed.
 
   (** With generalizations in the stack, a parameter that the given type
       reads gives an instance of every generalization on the way, and
@@ -790,7 +791,7 @@ Section spo_sem.
       |g Θ Γ Δ F i lb m C T U Hi _ IH|g Θ Γ Δ F lb m k C T a xs ss Hl HC _ IH
       |Θ Θh Γ Δ Δh F lb m k C T a ss Hla _ IH]; intros R σ γ v HW Hs HΔ Hp.
     - by exists Θ, Γ, Δ, F, T, σ.
-    - apply IH; try done. eapply PVpar_tsub; [exact Hsub|done|done|done].
+    - apply (IH R σ γ v HW Hs HΔ). eapply PVpar_tsub; [exact Hsub|done|done|done].
     - simpl in Hp. destruct Hp.
     - destruct (HΔ i _ Hi) as (xs & Hl & Hw & Hb & Hv).
       assert (hsat R (pclose xs m σ) (hc_open m C Γ)) as Hs1 by (by apply hsat_open).
@@ -804,7 +805,7 @@ Section spo_sem.
     - destruct Hp as (xs & Hl & Hw & Hp).
       assert (hsat R (pclose xs m σ) (hc_open m C Γ)) as Hs1 by (by apply hsat_open).
       assert (PΔ R (pclose xs m σ) (lenv_pinst (pshift m) Δh) γ) as HΔ1.
-      { apply PΔ_pinst. apply (PΔ_ext R σ); [intros a; symmetry; by apply pclose_shift|].
+      { apply PΔ_pinst. apply (PΔ_ext R σ); [intros b; symmetry; by apply pclose_shift|].
         by eapply PΔ_lage. }
       apply (IH R _ γ v HW Hs1 HΔ1).
       exact (proj2 (PVpar_erase R _ _ _ v (erase_sinst _ _)) Hp).
