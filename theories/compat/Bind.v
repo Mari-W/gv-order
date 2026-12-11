@@ -22,11 +22,11 @@ Section bind.
   (** ** The clauses of E at a positive level, in the current world *)
 
   Lemma Erel_stop n W Θ T F e : Erel κ n W Θ T F e → irred e → Vrel κ n W Θ T e.
-  Proof. intros HE. apply Erel_iff in HE. by destruct (HE W (wext_refl W)) as (? & _). Qed.
+  Proof. intros HE. apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (? & _). Qed.
 
   Lemma Erel_ready n W Θ T F e :
     Erel κ n W Θ T F e → ¬ irred e → ready _ W(Θ ∣ F, e).
-  Proof. intros HE. apply Erel_iff in HE. by destruct (HE W (wext_refl W)) as (_ & ? & _). Qed.
+  Proof. intros HE. apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & ? & _). Qed.
 
   (** The ends a step acts on are held. *)
   Lemma Erel_sends n W Θ T F e σ e' :
@@ -78,9 +78,9 @@ Section bind.
       { destruct Hoff1 as [Hin _]. apply elem_of_dom in Hin as [[S1 x1] H1].
         rewrite (lookup_union_Some_l _ _ _ _ H1) in Hx. by simplify_eq. }
       destruct (Hab o S x Hoff1 Hx1) as [H1 H2]. split.
-      + intros o' S' x' Hx' Hno Hlv.
+      + intros o' S' x' Hx' Hno.
         apply lookup_union_Some_raw in Hx' as [Hx'|[_ Hx']].
-        * apply (H1 o' S' x' Hx'); [|exact Hlv]. intros Ho'. by apply Hno, bind_offered_up.
+        * apply (H1 o' S' x' Hx'). intros Ho'. by apply Hno, bind_offered_up.
         * apply H2, HF, elem_of_union_r, elem_of_senv_heads. eauto.
       + intros y Hy. apply H2, HF. set_solver.
     Qed.
@@ -112,12 +112,12 @@ Section bind.
     { apply (HK W n Θ1 e); [apply wext_refl|apply ole_refl|done|].
       apply (Erel_stop _ _ _ _ _ _ HE), val_irred. by rewrite Hv. }
     assert (¬ is_val e) as Hnv by (rewrite Hv; intros []).
-    apply Erel_iff. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (Erel_mono κ _ _ _ _ _ _ _ HW1 HE) as HE1.
     assert (∀ W' j Θv v, W1 ⊑ W' → ole j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) as HK1.
     { intros W' j Θv v HW' Hj Hd' HV. apply HK; [by eapply wext_trans|done..]. }
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ Wx c Θ1' e', W ⊑ Wx → Θ1' ##ₘ Θ2 →
       at_cost_E n c (Erel κ)
@@ -135,7 +135,7 @@ Section bind.
         + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK; [by eapply wext_trans| |done|done].
           exact (ole_trans _ _ _ Hj' (oadd_le_l _ _ _ Hj)). }
     pose proof (λ c Θ1' e', HacW W1 c Θ1' e' HW1) as Hac.
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - (* (stop) *)
       intros Hirr. exfalso. apply Hnv. eapply Vrel_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.

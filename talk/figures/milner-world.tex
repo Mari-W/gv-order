@@ -1,0 +1,33 @@
+% The world of the scheduler with one base per channel: each `new` binds its
+% own point, named after the sending end of its channel (c_i, a_i), with the
+% dual for the receiving end (d_(i+1), b_i, written below). The arrows are
+% the nine facts of ms_base (theories/examples/MilnerSched.v), each stated at
+% the creation of the later of its two channels, drawn as their generators
+% x+ < y (x < y follows by the built-in x < x+, dotted, as does x < dual(x)+).
+% Each arrow has the colour of the agent whose order of actions it
+% records (figures/milner-proc.tex). The Rocq places the six channels at
+% rho and its fields instead.
+\begin{tikzpicture}[x=2.3cm, y=1.9cm]
+  \foreach \k/\pt/\bn in {%
+      0/{c_0}/d_1, 1/{a_1}/b_1, 2/{c_1}/d_2,%
+      3/{a_2}/b_2, 4/{c_2}/d_0, 5/{a_0}/b_0} {
+    \node[ptnode] (t\k) at (\k, 1) {$\pt$};
+    \node[ptnode] (tp\k) at (\k+0.42, 1) {$\pplus{\pt}$};
+    \node[ptnode] (b\k) at (\k, 0) {$\dual{\pt}$};
+    \node[ptnode] (bp\k) at (\k+0.42, 0) {$\pplus{\dual{\pt}}$};
+    \node[endname, below=0pt of b\k] {$\bn$};
+    \draw[worldfact, dotted, gray] (t\k) -- (tp\k);
+    \draw[worldfact, dotted, gray] (b\k) -- (bp\k);
+    \draw[worldfact, dotted, gray!60] (t\k) -- (bp\k);
+    \draw[worldfact, dotted, gray!60] (b\k) -- (tp\k);
+  }
+  \draw[worldfact, ag1] (bp0) -- (b1);
+  \draw[worldfact, ag1] (bp0.south east) to[bend right=28] (b2.south west);
+  \draw[worldfact, ag1] (tp1) -- (b2);
+  \draw[worldfact, ag2] (bp2) -- (b3);
+  \draw[worldfact, ag2] (bp2.south east) to[bend right=28] (b4.south west);
+  \draw[worldfact, ag2] (tp3) -- (b4);
+  \draw[worldfact, ag0] (bp4) -- (b5);
+  \draw[worldfact, ag0] (tp0.north east) .. controls (1.4, 1.6) and (3.4, 1.6) .. (t4.north west);
+  \draw[worldfact, ag0] (tp0.south east) .. controls (1.4, 0.55) and (4.0, 0.55) .. (b5.north west);
+\end{tikzpicture}

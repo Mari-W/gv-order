@@ -16,13 +16,13 @@ Section mredex.
     ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(mproj Ψ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
-       MEobl κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
+       MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
     E n W Ψ T F d e.
   Proof.
-    intros Hni Hr Hs. apply Em_iff. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Em_iff, MEbody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
-    - apply MEsteps_iff. intros α e' Hst. by apply Hs.
+    - apply MEsteps_r_iff. intros α e' Hst. by apply Hs.
   Qed.
 
   (** A value after a step of cost c. *)
@@ -98,12 +98,13 @@ Proof. done. Qed.
 
 (** An action on the end o of a value next to the ends Ψw, all of which
     have a unit to spare. *)
-Lemma cact_union Ψw o sx fm d :
-  Ψw !! o = None → unfoldS sx.1 ≠ SSkip → fle (Some 1) d → cabove (Some 1) (mpen Ψw) (mctr Ψw) →
-  cact d (mpen (Ψw ∪ {[o := (sx, fm)]})) (mctr (Ψw ∪ {[o := (sx, fm)]})) o.
+Lemma cact_union N Ψw o sx fm d :
+  Ψw !! o = None → N = None ∨ unfoldS sx.1 ≠ SSkip → fle (Some 1) d → cabove (Some 1) (mpen Ψw) (mctr Ψw) →
+  cact N d (mpen (Ψw ∪ {[o := (sx, fm)]})) (mctr (Ψw ∪ {[o := (sx, fm)]})) o.
 Proof.
   intros Ho Hs Hd Hab. split_and!.
-  - intros (S' & HS & Hi). rewrite lookup_mpen, lookup_union_r, lookup_singleton_eq in HS by done.
+  - destruct Hs as [Hs|Hs]; [by left|right].
+    intros (S' & HS & Hi). rewrite lookup_mpen, lookup_union_r, lookup_singleton_eq in HS by done.
     injection HS as <-. done.
   - rewrite dom_mctr, dom_union_L, dom_singleton_L. set_solver.
   - intros o' f' Ho' Hf' Hn. rewrite dom_mctr, dom_union_L, dom_singleton_L in Ho'.
@@ -114,9 +115,9 @@ Proof.
   - done.
 Qed.
 
-Lemma cact_single o sx fm d :
-  unfoldS sx.1 ≠ SSkip → fle (Some 1) d →
-  cact d (mpen {[o := (sx, fm)]}) (mctr {[o := (sx, fm)]}) o.
+Lemma cact_single N o sx fm d :
+  N = None ∨ unfoldS sx.1 ≠ SSkip → fle (Some 1) d →
+  cact N d (mpen {[o := (sx, fm)]}) (mctr {[o := (sx, fm)]}) o.
 Proof.
   intros Hs Hd. rewrite <-(left_id_L ∅ (∪) {[o := (sx, fm)]}).
   apply cact_union; [apply lookup_empty|done|done|].
@@ -226,7 +227,7 @@ Section mredex_some.
       + apply map_disjoint_empty_r.
       + rewrite map_union_empty, delete_union, delete_singleton_eq, map_union_empty.
         by apply delete_id.
-      + apply cact_union; [done|simpl; by rewrite Hu'|done|done].
+      + apply cact_union; [done|right; simpl; by rewrite Hu'|done|done].
       + apply mat_cost_payload. eapply Vm_mono; [exact HW1|].
         exact (Vm_payload_crT κ N m U U' x _ _ _ _ HU2 Hw').
       + rewrite mtick_empty, insert_empty. apply mat_cost_val.
@@ -259,7 +260,7 @@ Section mredex_some.
       + intros y Hy. eapply w_lt_mono; [done|by apply HF].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as (w & -> & -> & Hwv). simpl.
       exists s', x, fm, m, U', S'. split_and!; [apply lookup_singleton_eq|done| |].
-      { apply cact_single; [simpl; by rewrite Hu'|done]. }
+      { apply cact_single; [right; simpl; by rewrite Hu'|done]. }
       intros j Ψin Hj Hdin Hw. apply Vm_Em.
       rewrite mtick_singleton, insert_singleton_eq.
       assert (Ψin !! o = None) as Hio
@@ -271,12 +272,12 @@ Section mredex_some.
   Qed.
 
   Lemma Em_close n W Ψ S0 x a mt F d v :
-    unfoldS S0 = SEnd → (∀ y, y ∈ F → W ⊢ x ≺ y) → fle (Some 1) d →
+    close_ok N S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) → fle (Some 1) d →
     V n W Ψ (TSess S0 x a mt) v → E n W Ψ TUnit F d (EClose v).
   Proof.
     intros Hu HF Hd HV.
     apply Vm_sess_iff in HV as (o & s' & fm & -> & -> & Hs' & Hc).
-    pose proof (seqv_unfold_end _ _ Hs' Hu) as Hu'.
+    pose proof (proj2 (close_ok_seqv _ _ _ Hs') Hu) as Hu'.
     assert (tstep (EClose (Chan o)) (LSess (SClose o)) EUnit) as Hst
       by (by apply tstep_head, t_act_close).
     assert (∀ α e', tstep (EClose (Chan o)) α e' → α = LSess (SClose o) ∧ e' = EUnit) as Hdet.
@@ -291,7 +292,7 @@ Section mredex_some.
       + intros y Hy. eapply w_lt_mono; [done|by apply HF].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
       exists s', x, fm. split_and!; [apply lookup_singleton_eq|done| |].
-      + apply cact_single; [simpl; by rewrite Hu'|done].
+      + apply cact_single; [destruct Hu' as [Hu'|[-> _]]; [right; simpl; by rewrite Hu'|by left]|done].
       + rewrite delete_singleton_eq, mtick_empty. apply mat_cost_val. apply Vm_unit.
   Qed.
 
@@ -320,7 +321,7 @@ Section mredex_some.
       + intros y Hy. eapply w_lt_mono; [done|by apply HF].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
       exists s', x, fm, S1', S2'. split_and!; [apply lookup_singleton_eq|done| |].
-      + apply cact_single; [simpl; by rewrite Hu'|done].
+      + apply cact_single; [right; simpl; by rewrite Hu'|done].
       + rewrite mtick_singleton, insert_singleton_eq. apply mat_cost_val.
         apply Vm_sess_intro; [by destruct i|]. simpl. rewrite Hfm.
         split_and!; [done|by destruct i|apply fle_refl].
@@ -352,7 +353,7 @@ Section mredex_some.
       + intros y Hy. eapply w_lt_mono; [done|by apply HF].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as (i & -> & ->). simpl.
       exists s', x, fm, S1', S2'. split_and!; [apply lookup_singleton_eq|done| |].
-      + apply cact_single; [simpl; by rewrite Hu'|done].
+      + apply cact_single; [right; simpl; by rewrite Hu'|done].
       + rewrite mtick_singleton, insert_singleton_eq. apply mat_cost_val.
         apply (Vm_inj κ (Some N) i). destruct i; simpl;
           (apply Vm_sess_intro; [done|]); simpl; rewrite Hfm; split_and!; try done; apply fle_refl.
@@ -521,7 +522,7 @@ Section mredex_some.
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
       intros Hc. rewrite mproj_empty in Hc.
       pose proof (Hold (oadd n (c_new κ)) F) as HO. apply Erel_iff in HO.
-      destruct (HO W1 HW1) as (_ & _ & _ & _ & Hnew & _).
+      destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HO HW1) as (_ & _ & _ & _ & Hnew & _).
       assert (tstep ENew (LNew c) (Pair (Chan c⁺) (Chan c⁻))) as Hstc
         by (by apply tstep_head, t_act_new).
       destruct (Hnew c _ Hstc Hc) as (S' & π & W' & HW' & Hac).

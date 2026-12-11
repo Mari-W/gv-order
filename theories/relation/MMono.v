@@ -54,8 +54,8 @@ Section menv_cle.
     eapply fle_trans; [|exact Hle]. apply (H o en.2); [done|by rewrite lookup_mctr, Hen|done].
   Qed.
 
-  Lemma cact_mcle d d' Ψ Ψ' o : mcle Ψ Ψ' → fle d d' →
-    cact d (mpen Ψ) (mctr Ψ) o → cact d' (mpen Ψ') (mctr Ψ') o.
+  Lemma cact_mcle N d d' Ψ Ψ' o : mcle Ψ Ψ' → fle d d' →
+    cact N d (mpen Ψ) (mctr Ψ) o → cact N d' (mpen Ψ') (mctr Ψ') o.
   Proof.
     intros Hc Hd (Hi & Ho & Hs & H1). split_and!.
     - by rewrite <-(mpen_mproj _ _ (proj1 Hc)).
@@ -116,8 +116,8 @@ Section cle.
     intros W Ψ Ψ' T F d d' e Hc Hd HE. revert W Ψ T F d e HE Ψ' d' Hc Hd.
     refine (Em_ind κ (Some N) n (λ W Ψ T F d e, ∀ Ψ' d', mcle Ψ Ψ' → fle d d' →
                                    E n W Ψ' T F d' e) _).
-    intros W Ψ T F d e H Ψ' d' Hc Hd. apply Em_iff. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Ψ T F d e H Ψ' d' Hc Hd. apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Ψa Ψb T0 da db e', mcle Ψa Ψb → fle da db →
       mat_cost_E n c E (λ W Ψ T F d e, E n W Ψ T F d e ∧
@@ -128,7 +128,7 @@ Section cle.
       - intros Hc0 j Hj. apply (IHn j (oadd_lt _ _ _ Hc0 Hj) W0 Ψa Ψb T0 F da db e'); [done|done|].
         by apply A2. }
     assert (Hp := proj1 Hc).
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - intros Hirr. eapply Vm_cle; [exact Hc|by apply Hs].
     - intros Hirr. rewrite <-Hp. by apply Hr.
     - intros e' Hst. eapply Hac; [exact Hc|exact Hd|by apply H1].

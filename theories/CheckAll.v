@@ -20,11 +20,12 @@ From GV Require Import examples.Copycat examples.ForkJoin.
 From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples.LetVarCounter examples.CopycatTwoN.
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
-From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched.
+From GV Require Import examples.FlagPair examples.RxChain examples.BitProgram examples.MilnerSched examples.MilnerBases.
+From GV Require Import examples.SessPoly examples.ChoiceLoop examples.TreeSer.
 From GV Require Import examples.LFSemSpin examples.LFFlagPair examples.ThunkWait.
 From GV Require Import examples.NMonoPos.
 From GV Require Import examples.LFLinkServer.
-From GV Require Import algorithmic.Decide algorithmic.Surface.
+From GV Require Import algorithmic.Decide algorithmic.Surface algorithmic.Infer examples.InferEx.
 From GV Require Import static.Embed.
 From GV Require Import examples.ReplyField examples.ReplyPack examples.LFReplyPack.
 
@@ -46,6 +47,7 @@ Print Assumptions swrestrict_iff.
 Print Assumptions typed_ren.
 Print Assumptions ptyped_ren.
 Print Assumptions ptyped_apart.
+Print Assumptions p_connect_ren.
 (** static/Conservativity.v *)
 Print Assumptions d_conv.
 Print Assumptions dftyped_typed.
@@ -477,6 +479,10 @@ Print Assumptions bit_deadlock_free.
 Print Assumptions ms_wf_new.
 Print Assumptions ms_dftyped.
 Print Assumptions ms_deadlock_free.
+(** examples/MilnerBases.v: the scheduler with one fresh base per channel *)
+Print Assumptions mb_wf_new.
+Print Assumptions mb_dftyped.
+Print Assumptions mb_deadlock_free.
 (** algorithmic/Sound.v, algorithmic/Complete.v *)
 Print Assumptions algo_sound.
 Print Assumptions algo_complete.
@@ -504,3 +510,25 @@ Print Assumptions styped_iff_df.
 (** examples/LFFlagPair.v *)
 Print Assumptions fp_closed_P.
 Print Assumptions fp_closed_lock_free.
+(** algorithmic/Infer.v *)
+Print Assumptions infer_sound.
+Print Assumptions infer_complete.
+Print Assumptions letnew_principal.
+Print Assumptions infer_typed.
+Print Assumptions infer_acyc_principal.
+Print Assumptions infC_new_ok_df.
+(** examples/InferEx.v *)
+Print Assumptions rf_infer.
+Print Assumptions rf_equiv.
+Print Assumptions mb_infer.
+Print Assumptions mb_equiv.
+Print Assumptions infer_det.
+(** examples/SessPoly.v: one box at two protocols *)
+Print Assumptions po_dftyped.
+Print Assumptions po_deadlock_free.
+(** examples/ChoiceLoop.v: a choice inside a recursive protocol *)
+Print Assumptions ch_dftyped.
+Print Assumptions ch_deadlock_free.
+(** examples/TreeSer.v: tree serialization, closed at Skip *)
+Print Assumptions tr_dftyped.
+Print Assumptions tr_deadlock_free.

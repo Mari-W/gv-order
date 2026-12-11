@@ -15,7 +15,7 @@ ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cT
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
-Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
+Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}\ \mathsf{or}\ \tyc{Skip}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
@@ -42,9 +42,8 @@ Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\xi.\,{\col
 Costs may rise & $\displaystyle \varepsilon \leq \varepsilon'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
-(ready) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \mathsf{ready}_{R'}({\cTheta} \mid F, {\color{cTm}e})$ \\
-(step) & $\displaystyle \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}_\ell({\color{cTm}e}')$ \\
-(stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in \mathcal{V}^{R'}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
+(step) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \forall R' \sqsupseteq R.\ \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}^{R'}_\ell({\color{cTm}e}')$ \\
+(stop) & $\displaystyle \mathsf{irred}\,{\color{cTm}e} \Rightarrow {\color{cTm}e} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T} \rrbracket$ \\
 O-Beta & $\displaystyle \mathsf{Step}_{\beta}({\color{cTm}e}')$ \\
 O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_b\,o}({\color{cTm}e}')$ \\
 O-Close & $\displaystyle \mathsf{Step}_{\kw{close}\,o}({\color{cTm}e}')$ \\
@@ -69,6 +68,7 @@ ${\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle {\cThe
 O-Spawn & $\displaystyle \mathsf{Step}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 ${\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle \exists {\cTheta}_M, {\cTheta}_r.\ {\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ \\
 ${\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ & $\displaystyle {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ \\
+Order condition $x \prec_R \overline{{\cTheta} \setminus o} \cup F$ & $\displaystyle x \prec_R \overline{{\cTheta} \setminus o} \cup F \iff (\forall o' \neq o.\ {\cTheta}(o') = {{\color{cTy}S}'}_{x'} \Rightarrow R \vdash x \prec \overline{x'}) \land \forall y \in F.\ R \vdash x \prec y$ \\
 P-Act-Beta & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Choice & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Close & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
@@ -84,8 +84,8 @@ The n-ary connect, admissible & $\displaystyle \mathsf{ok}(W_1 \sqcup \cdots \sq
 Right component at $\ast$ & $\displaystyle {\senv}_2 \cup \overline{{\senv}_C} \vdash_{W_2} (C_2, E_2) : \ast$ \\
 Tickets at a cut, $\mathsf{fits}({\senv}_C)$ & $\displaystyle \mathsf{fits}({\senv}_C) \iff \forall o \in \mathrm{dom}\,{\senv}_C.\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ \\
 The shared constants are checked & $\displaystyle \mathsf{ok}(W_1|_{A_0} \sqcup W_2|_{A_0})$ \\
-P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \mathsf{ready}_{R'}({\senv}, P)$ \\
-P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Step}_{ev}(P')$ \\
+P-Ready & $\displaystyle \neg\mathsf{pirred}\,P \Rightarrow \forall R' \sqsupseteq R.\ \mathsf{ready}_{R'}({\senv}, P)$ \\
+P-Step & $\displaystyle \forall ev, P'.\ P \xrightarrow{ev} P' \Rightarrow \mathsf{Step}^{R'}_{ev}(P')$ \\
 P-Stop & $\displaystyle \mathsf{pirred}\,P \Rightarrow P = (\varnothing, E) \land \exists i.\ E(i) \in \mathcal{V}\llbracket{\senv} \vdash {\color{cTy}T}\rrbracket \land \ldots$ \\
 $\mathrm{dom}\,{\cTheta}_B = \mathsf{ends}(C_0)$ & $\displaystyle \forall o.\ o \in \mathrm{dom}\,{\cTheta}_B \iff \mathsf{chan}(o) \in C_0$ \\
 Interface tickets, $\mathsf{capped}({\senv})$ & $\displaystyle \mathsf{capped}({\senv}) \iff \forall o \in \mathrm{dom}\,{\senv}.\ \mathsf{tk}(o) < \infty$ \\
@@ -124,7 +124,7 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 Level of the body & $\displaystyle \gamma + \chi_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $R' \vdash h \prec F$ & $\displaystyle R' \vdash h \prec F : \mathsf{Prop}$ \\
-The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar s][\bar x] \rrbracket^{F}$ \\
+The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar x][\bar s] \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $R' \vdash {\cPhi}[\bar x]$ & $\displaystyle R' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
@@ -223,7 +223,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
-$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar s][\bar x]$ \\
+$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar x][\bar s]$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
@@ -250,10 +250,10 @@ Payload fields & $\displaystyle x \;\overset{!}{\mapsto}\; (x\cdot 0, \dots, x\c
 Select continuation & $\displaystyle x \;\overset{\lhd b}{\mapsto}\; \overline{x\cdot\kappa_b}$ \\
 Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}$ \\
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
-An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv}^{\mathsf{live}} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
+An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
 The future $F$ & $\displaystyle F \subseteq \mathsf{Point}$ \\
-$\overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta}^{\mathsf{live}} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e},\ \mathsf{live}\,{{\color{cTy}S}'}_{x'}\}$ \\
-Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{{\cTheta}^{\mathsf{live}} \setminus O} \cup F$ \\
+$\overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e}\}$ \\
+Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{{\cTheta} \setminus O} \cup F$ \\
 $\kw{link}\,{\color{cTm}e}$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{offered}\,{\color{cTm}e}$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\
 $\mathsf{stable}\,P$ & $\displaystyle \mathsf{stable} : \mathsf{Proc} \to \mathsf{Prop}$ \\

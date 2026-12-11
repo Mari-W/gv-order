@@ -55,7 +55,7 @@ Section osync.
     intros Hij He Hf Hst Hst'.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HEi.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs j f _ f' Hf Hst') as HEj.
-    cbn [MEobl] in HEi, HEj. unfold mo_send in HEi. unfold mo_recv in HEj.
+    cbn [MEobl_r] in HEi, HEj. unfold mo_send_r in HEi. unfold mo_recv_r in HEj.
     destruct HEi as (S0 & x & [fi mi] & m & U0 & S & ΨM & Ψr & Ho & Hu & Hd & HΨ & _ & HV & HE').
     destruct HEj as (S0' & x' & [fj mj] & m' & U0' & S' & Ho' & Hu' & _ & HR).
     apply lookup_th in Ho as [Ho Hoc]. apply lookup_th in Ho' as [Ho' Hoc'].
@@ -192,7 +192,7 @@ Section osync.
     intros Hij He Hf Hst Hst'.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HEi.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs j f _ f' Hf Hst') as HEj.
-    cbn [MEobl] in HEi, HEj. unfold mo_close in HEi, HEj.
+    cbn [MEobl_r] in HEi, HEj. unfold mo_close_r in HEi, HEj.
     destruct HEi as (S0 & x & fmi & Ho & _ & _ & HE1). destruct HEj as (S0' & x' & fmj & Ho' & _ & _ & HE2).
     apply lookup_th in Ho as [Ho _]. apply lookup_th in Ho' as [Ho' _].
     destruct (owner_of i o _ Ho) as (hi & Khi & Ehi).
@@ -279,7 +279,7 @@ Section osync.
     intros Hij He Hf Hst Hst'.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HEi.
     pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs j f _ f' Hf Hst') as HEj.
-    cbn [MEobl] in HEi, HEj. unfold mo_select in HEi. unfold mo_branch in HEj.
+    cbn [MEobl_r] in HEi, HEj. unfold mo_select_r in HEi. unfold mo_branch_r in HEj.
     destruct HEi as (S0 & x & [fi mi] & S1 & S2 & Ho & Hu & _ & HE1).
     destruct HEj as (S0' & x' & [fj mj] & S1' & S2' & Ho' & Hu' & _ & HE2).
     apply lookup_th in Ho as [Ho Hoc]. apply lookup_th in Ho' as [Ho' Hoc'].

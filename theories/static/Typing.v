@@ -142,7 +142,7 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
       typed W μ Θ Γ Δ F (ERecv e) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
   | e_close Θ Γ Δ F e S0 x a mS c0 :
-      unfoldS S0 = SEnd →
+      close_ok μ S0 →
       ub_below_s W Γ (Some x) F →
       typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
       typed W μ Θ Γ Δ F (EClose e) TUnit (fadd c0 (Some 1))

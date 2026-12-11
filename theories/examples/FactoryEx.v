@@ -73,7 +73,7 @@ Ltac worker_tac pp j :=
   eapply d_spawn_lam; unfold worker;
   eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit
                  |eapply d_var'; [reflexivity|spare_tac]|];
-  eapply d_close with (S0 := SEnd) (x := pt_shift 1 pp); [done|apply ub_below_empty|];
+  eapply d_close with (S0 := SEnd) (x := pt_shift 1 pp); [by left|apply ub_below_empty|];
   eapply d_send with (x := pp) (m := 0) (T := TUnit) (S0 := Sd);
     [done|exact I|done|cbn; set_solver|apply ub_below_empty|];
   eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var j)
@@ -179,7 +179,7 @@ Proof.
       apply fx_law; [by left|simpl; lia].
     - eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_close with (S0 := SEnd) (x := pt_shift 1 (pvar 0)‾); [done| |].
+      eapply d_close with (S0 := SEnd) (x := pt_shift 1 (pvar 0)‾); [by left| |].
       + apply ub_below_novar; [|reflexivity]. intros y Hy.
         cbn [sf_unionb fst snd lenv_bot hbot orb] in Hy. heads_cases Hy.
         apply fx_law; [by right|simpl; lia].
@@ -191,7 +191,7 @@ Proof.
     cbn [sf_unionb fst snd lenv_bot hbot orb] in Hy. heads_cases Hy.
   - eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := pt_shift 1 ((pvar 0)·0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := pt_shift 1 ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

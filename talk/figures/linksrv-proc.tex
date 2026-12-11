@@ -1,0 +1,17 @@
+% The process of ex-link-server in round k: srv and gen share a; gen spawns
+% K_k holding cbar and sends c on a; srv spawns W_k holding w' and links c
+% with w, after which K_k and W_k share one channel (dashed). Arrows point
+% from the sending end to the receiving end.
+\begin{tikzpicture}[
+    thr/.style={draw, rounded corners=3pt, minimum width=1.1cm, minimum height=0.6cm, font=\small, very thick},
+    ch/.style={draw=uniblau80, thick},
+    en/.style={font=\scriptsize, inner sep=1pt}]
+  \node[thr, ag0, fill=white] (S) at (0, 0) {srv};
+  \node[thr, ag1, fill=white] (G) at (4, 0) {gen};
+  \node[thr, fill=uniblau20, draw=uniblau] (W) at (0, -1.8) {$W_k$};
+  \node[thr, fill=uniblau20, draw=uniblau] (K) at (4, -1.8) {$K_k$};
+  \draw[ch, -{Stealth[length=5pt]}] (G) -- node[en, pos=0.15, above] {$a'$} node[en, pos=0.85, above] {$a$} node[en, pos=0.5, below=1pt] {$c$ sent on $a$} (S);
+  \draw[ch] (S) -- node[en, pos=0.3, left] {$w$} node[en, pos=0.75, left] {$w'$} (W);
+  \draw[ch] (G) -- node[en, pos=0.75, right] {$\bar c$} (K);
+  \draw[ch, dashed] (W) -- node[en, pos=0.5, below=9pt] {one channel after $\mathsf{link}\,\langle c, w\rangle$} (K);
+\end{tikzpicture}

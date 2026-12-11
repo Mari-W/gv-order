@@ -371,7 +371,7 @@ Proof.
   destruct (istep_rl f g C M M0 ev0 q0' (conj Hr1 Hr2) Hst0) as (ev1 & q1' & f' & g' & Hst1 & Eq1 & Hr' & -> & _).
   simpl in Hfr. apply ev_free_rl in Hfr.
   destruct (istep_admin_live _ _ _ Hst1 Hfr) as [Hτ Hcost].
-  destruct (Hb W (wext_refl W)) as (_ & _ & Hh & Htau & _).
+  destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb (wext_refl W)) as (_ & _ & Hh & Htau & _).
   destruct (Htau ev1 q1' Hst1 Hτ) as (W' & Ξ' & _ & Hn & Hm).
   { rewrite (proj2 (hifc_empty _ _) Hc). unfold chans_of, mproj. rewrite fmap_empty, dom_empty_L. set_solver. }
   rewrite Hcost in Hm. destruct (proj1 Hm eq_refl) as [_ HΦ].

@@ -21,7 +21,7 @@ Lemma cl_typed (N : mode) o x a m :
   typed W_cl N {[o := TE SEnd x a m]} hc_empty [] (∅, None) (cl o) TUnit
     (fadd (Some 0) (Some 1)).
 Proof.
-  intros Ham. eapply (e_close W_cl N _ _ _ _ _ SEnd); [reflexivity| |].
+  intros Ham. eapply (e_close W_cl N _ _ _ _ _ SEnd); [by left| |].
   - simpl. split_and!; [intros y Hy; exfalso; set_solver|done].
   - apply e_chan; [intros ? Hin; inversion Hin|solve [done|apply fle_refl|cbn; lia]].
 Qed.

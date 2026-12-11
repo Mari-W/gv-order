@@ -1119,7 +1119,7 @@ Proof.
   apply andb_true_iff in Hok as [Hok Hpr]. apply andb_true_iff in Hok as [Hok Htr].
   apply andb_true_iff in Hok as [Hhok Hrd].
   pose proof (hok_ifcb _ Hhok) as Hifc.
-  apply Pm_iff. intros _ W1 HW1. assert (wext vd_R W1) as HR1 by (by eapply wext_trans).
+  apply Pm_iff. intros _. apply MPbody_intro. intros W1 HW1. assert (wext vd_R W1) as HR1 by (by eapply wext_trans).
   split_and!.
   - (* P-Stop *) intros Hirr. destruct (is_end s) eqn:He.
     + destruct (end_facts s He) as (Hsoup & Hcl & Hxl).
@@ -1219,7 +1219,7 @@ Proof.
       { simpl. rewrite Hcl. set_solver. }
       exists (pty KEnd), c.2.1.2, c.2.2, (vd_Ξ (bump i s)). split_and!.
       * rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec, lookup_singleton_eq. unfold decE. simpl. by rewrite Hk.
-      * done.
+      * by left.
       * cbn [fst]. rewrite Ecl, (ifc_eq _ (reach_ifcb _ Hr)). unfold ifc_of. rewrite Hn.
         rewrite (ifc_eq s Hifc). unfold ifc_of. rewrite Ec. unfold mproj.
         by rewrite fmap_empty, map_fmap_singleton, delete_singleton.

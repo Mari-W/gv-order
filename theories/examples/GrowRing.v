@@ -187,7 +187,7 @@ Section body.
     { eapply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 1)); [done|apply ub_below_empty|].
+      eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 1)); [by left|apply ub_below_empty|].
       eapply d_send with (x := pvar 1) (m := 1) (T := TSess Sch (pvar 0) None tinf) (S0 := dual Sch);
         [exact unfold_dSch|exact pscoped_SchT|done| |apply ub_below_empty|].
       { intros y Hy. cbn in Hy. apply elem_of_singleton in Hy as ->. rgf. }
@@ -204,7 +204,7 @@ Section body.
         [exact unfold_Sch|exact pscoped_SchT|fut (pvar 0)|].
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 0)); [done|fut (sh 1 (pvar 0))|].
+    { eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 0)); [by left|fut (sh 1 (pvar 0))|].
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty
                    |lsplit_tac (ESpawn (Lam (LetU (Var 0) (App (EForce (Var 14)) (Pair (Var 2) (Var 3)))))) EUnit

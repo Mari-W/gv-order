@@ -268,11 +268,11 @@ Section ren_counters.
     apply (Hc o f Ho). intros Hi2. by apply Hi, ren_idle.
   Qed.
 
-  Lemma ren_cact h Ψ d o : kinj h Ψ → cact d (mpen Ψ) (mctr Ψ) o → cact d (mpen (mren h Ψ)) (mctr (mren h Ψ)) (h o).
+  Lemma ren_cact N h Ψ d o : kinj h Ψ → cact N d (mpen Ψ) (mctr Ψ) o → cact N d (mpen (mren h Ψ)) (mctr (mren h Ψ)) (h o).
   Proof.
     intros Hk (Hi & Ho & Hs & H1). assert (o ∈ dom Ψ) as HoΨ by (by rewrite <-mctr_dom).
     split_and!.
-    - intros Hi2. by apply Hi, (ren_idle_held h Ψ o Hk HoΨ).
+    - destruct Hi as [Hi|Hi]; [by left|right]. intros Hi2. by apply Hi, (ren_idle_held h Ψ o Hk HoΨ).
     - rewrite mctr_dom, gren_dom by done. apply elem_of_map. by exists o.
     - intros o' f Ho' Hf Hi'. destruct (ren_ctr_lookup _ _ _ _ Hk Hf) as (o1 & -> & Ho1).
       apply (Hs o1 f); [|done|intros Hi2; by apply Hi', ren_idle].
@@ -588,8 +588,8 @@ Section mrel.
     assert (∀ c, c ∉ X → cfresh c (mproj Ψ)) as Hcf.
     { intros c Hc. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Em_iff. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ e' Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ e' HE Hst). }
     assert (∀ Wx c Ψ' d' e' h', kinj h' Ψ' →
@@ -605,7 +605,7 @@ Section mrel.
     { intros M o v HM Ho. eapply kinj_mono; [|exact Hk]. rewrite dom_insert_L. set_solver. }
     assert (∀ (M : menv), dom M ⊆ dom Ψ → kinj h M) as Hksub.
     { intros M HM. by eapply kinj_mono. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply irred_emap in Hi. apply HV0; [done|]. by apply Hs.
     - (* (ready) *)
@@ -693,7 +693,7 @@ Section mrel.
       + done.
       + by apply gren_disjoint.
       + rewrite <-gren_union by done. rewrite <-A4. rewrite gren_delete; [done|done|done].
-      + unfold mact in *. revert A5. apply cnt_map. intros _. by apply ren_cact.
+      + unfold mact in *. revert A5. apply cnt_map. intros ?. by apply ren_cact.
       + rewrite mtick_mren by done. destruct A6 as [B1 B2].
         assert (kinj h (mtick ΨM)) as KMt by (apply Hksub; rewrite dom_mtick; set_solver).
         split.
@@ -709,7 +709,7 @@ Section mrel.
       destruct (H6 _ _ _ He00) as (S0 & x0 & fm & m' & U & S & A1 & A2 & A2' & _).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       exists S0, x0, fm, m', U, S. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       intros j Ψw Hj Hd HVw. pose proof (c_take_pos κ).
       destruct (mpull_value j W1 (payload_at m' U x0) h Ψ Ψw w X (proj1 (IHl j (c_take_lt κ n j Hj) _)) Hk
         ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & _).
@@ -740,7 +740,7 @@ Section mrel.
       destruct (H7 _ _ He0) as (S0 & x0 & fm & A1 & A2 & A2' & A3).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       exists S0, x0, fm. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite <-(gren_delete h Ψ o Hk HoΨ).
       rewrite (mtick_mren h (delete o Ψ)) by (apply Hksub; rewrite dom_delete_L; set_solver).
       apply Hac; [apply Hksub; rewrite dom_mtick, dom_delete_L; set_solver|exact A3].
@@ -752,7 +752,7 @@ Section mrel.
       destruct (H8 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply Hac; [apply Hkins; [rewrite dom_mtick; set_solver|done]|exact A3].
@@ -764,7 +764,7 @@ Section mrel.
       destruct (H9 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply Hac; [apply Hkins; [rewrite dom_mtick; set_solver|done]|exact A3].

@@ -62,17 +62,17 @@ Section body.
     { eapply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_close with (S0 := SEnd) (x := fbd‾); [done|apply ub_below_empty|].
+      eapply d_close with (S0 := SEnd) (x := fbd‾); [by left|apply ub_below_empty|].
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 3)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := pvar 0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply (ub_below_varb _ _ _ (pvar 1) _ _); [bot_false| |right; fbf].
       intros y Hy. heads_cases Hy; fbf. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 1)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := fbd); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := fbd); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply (ub_below_varb _ _ _ (pvar 1) _ _); [bot_false| |right; fbf].
       intros y Hy. heads_cases Hy; fbf. }
-    eapply d_close with (S0 := SEnd) (x := pvar 1); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left].
     Unshelve. all: first [exact None|exact tinf].
   Qed.
@@ -146,13 +146,13 @@ Proof.
   { eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (Lam (LetU (Var 0) (EClose (Var 1))))) EUnit| |].
   { eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_app; [apply tsplit_empty|lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| |].
   - apply (fb_force 7). by apply fb_box_typed.

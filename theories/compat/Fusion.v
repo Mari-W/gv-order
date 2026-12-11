@@ -66,17 +66,19 @@ From GV Require relation.MRedex.
     protocols are dual up to ⊑ fit ([skind_fit]). *)
 
 Lemma ifc_kind κ cm n Vl Pl VN X W Ξ T C M s e σ e' o en :
+  cm ≠ None →
   MPsteps κ cm n Vl Pl VN X W Ξ T (C, M) → M !! s = Some e → tstep e (LSess σ) e' → o ∈ sends σ → ech o ∉ C →
   hview Ξ !! o = Some en → skind σ en.1.1.
 Proof.
-  intros (_ & H2 & H3 & H4 & H5 & H6 & _) He Hst Ho HoC Hen.
+  intros Hcm (_ & H2 & H3 & H4 & H5 & H6 & _) He Hst Ho HoC Hen.
   assert (∀ S0 x fm, hifc C Ξ !! o = Some ((S0, x), fm) → en.1.1 = S0) as Hv.
   { intros S0 x fm L. apply lookup_hifc_Some in L as [_ [t L]]. rewrite lookup_hview, L in Hen. by injection Hen as <-. }
   destruct σ as [o1 w|o1 w|o1|o1 b|o1 b|os]; [| | | | |done]; simpl in Ho |- *; apply elem_of_singleton in Ho as ->;
     pose proof (p_act_session C M s e _ e' He Hst ltac:(simpl; set_solver)) as St.
   - destruct (H2 _ _ _ _ St) as (S0 & x & fm & m & U & S & _ & _ & _ & _ & _ & _ & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
   - destruct (H3 _ _ _ _ St) as (S0 & x & fm & m & U & S & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
-  - destruct (H4 _ _ _ St) as (S0 & x & fm & Ξ' & L & U0 & _). by rewrite (Hv _ _ _ L).
+  - destruct (H4 _ _ _ St) as (S0 & x & fm & Ξ' & L & U0 & _). rewrite (Hv _ _ _ L).
+    destruct cm as [N|]; [|done]. exact (close_ok_pmode N S0 U0).
   - destruct (H5 _ _ _ _ St) as (S0 & x & fm & S1 & S2 & Ξ' & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
   - destruct (H6 _ _ _ _ St) as (S0 & x & fm & S1 & S2 & Ξ' & L & U0 & _). rewrite (Hv _ _ _ L). eauto.
 Qed.
@@ -3170,8 +3172,8 @@ Section cup.
     set (Φ := λ W Ξ T q, ∀ Ξ', hcup Ξ Ξ' →
       MPbody κ (Some N) n (Vm κ (Some N)) (Pm κ (Some N)) (Vm κ (Some N) n) (Pm κ (Some N) n) W Ξ' T q).
     revert Ξ' Hc. refine (Pm_ind κ (Some N) n Φ Hn0 _ W Ξ T q HP). clear W Ξ T q HP.
-    intros W Ξ T q H Ξ' Hc W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Ξ T q H Ξ' Hc. apply MPbody_intro. intros W1 HW1.
+    destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     simpl in Hh.
     assert (∀ c W' Ξ1 Ξ1' T' q', hcup Ξ1 Ξ1' →
       mat_cost_P n c (Pm κ (Some N)) (λ W Ξ T q, Pm κ (Some N) n W Ξ T q ∧ Φ W Ξ T q) W' Ξ1 T' q' →
@@ -6104,6 +6106,7 @@ Section mclauses.
     - assert (istep (Cp, M) (EvOffer j (SClose b')) (Cp ∖ ∅, <[j := g1]> M)) as St1j.
       { eapply p_act_session; [done|done|]. simpl. set_solver. }
       destruct (H4 _ _ _ St1j) as (S0j & xj & fmj & Ξj & Lbj & U0j & _ & Hcnj & _).
+      rewrite HN in U0, U0j. apply close_ok_pmode in U0, U0j.
       rewrite HN in Hcn1, Hcnj. cbn [cnt] in Hcn1, Hcnj.
       destruct Hcn1 as (? & (Ξa & Hhb & HLa & ->) & EΞ1a%hghost_empty). destruct Hcnj as (? & (Ξw & Hhb' & HLw & _) & _).
       assert (hpay j {[b']} Ξa) as Hpa.
@@ -7732,22 +7735,6 @@ Section mclauses.
       eapply p_act_choice; [done|done|done|done|]. by rewrite edual_edual.
   Qed.
 
-  (** An offered end of p whose image lies on a channel of D is live
-      when q is stable. *)
-  Local Lemma offered_live o S0 y : stable_p q → Σ !! o = Some (S0, y) → offered_p Σ p o →
-    ech (h o) ∈ D → ¬ idle S0.
-  Proof.
-    intros Hstq Lo Hoff HD Hid. destruct (offered_lift o Hoff) as (i & σ1 & pc1 & S1 & Ho1).
-    assert (ech (h o) ∈ Cq) as Hq by (rewrite Eq1; by apply elem_of_union_r).
-    destruct (offer_thread i σ1 pc1 S1) as (e & e1 & Hi & He).
-    destruct (sends_ssubj _ _ Ho1) as [[os ->]|E1].
-    { by apply (link_q i e e1 os o Hi He Ho1 (elem_of_dom_2 _ _ _ Lo) Hq). }
-    destruct (proj2 (proj2 HCs) (Cp, M) i σ1 pc1 o eq_refl S1 E1) as (S0' & x' & L1 & D1).
-    rewrite Lo in L1. injection L1 as <- <-. unfold idle in Hid. rewrite Hid in D1.
-    destruct σ1; simpl in D1, E1; try discriminate;
-      repeat match goal with H : ∃ _, _ |- _ => destruct H end; discriminate.
-  Qed.
-
   Local Lemma chain :
     above_offered W1 Σ (offered_p Σ p) → stable_p q →
     ∀ y, Acc (λ a b, a ∈ pts Σ ∧ W1 ⊢ a ≺ b) y → ∀ o S0, Σ !! o = Some (S0, y) → offered_p Σ p o → ech (h o) ∈ D →
@@ -7762,8 +7749,7 @@ Section mclauses.
       destruct (offered_lift o' Hoff') as (j & σ2 & pc2 & S2 & Ho2).
       apply (fwd_sync i j σ1 σ2 pc1 pc2 o o' S1 S2 Ho1 Ho2); try done;
         [by eapply elem_of_dom_2|by eapply elem_of_dom_2]. }
-    assert (¬ idle T2) as Nid by (rewrite <-(idle_sdual _ _ Hs3); exact (offered_live o S0 y Hstq Lo Hoff HD)).
-    destruct (Hab o' T2 y‾ Lo' Noff Nid) as (o2 & S2 & y2 & Hoff2 & Lo2 & Hlt). rewrite pt_dual_dual in Hlt.
+    destruct (Hab o' T2 y‾ Lo' Noff) as (o2 & S2 & y2 & Hoff2 & Lo2 & Hlt). rewrite pt_dual_dual in Hlt.
     destruct (decide (ech (h o2) ∈ D)) as [HD2|HD2]; [|by exists o2, S2, y2].
     destruct (IH y2 (conj (pts_elem _ _ _ _ Lo2) Hlt) o2 S2 Lo2 Hoff2 HD2) as (o3 & S3 & y3 & Lo3 & Hoff3 & HD3 & Hlt3).
     exists o3, S3, y3. split_and!; [done|done|done|]. by eapply w_lt_trans.
@@ -8601,7 +8587,7 @@ Section mclauses.
       assert (¬ slink σ) as Nl by (intros Hl; apply Hnl; destruct σ; try done; by exists e, os, f).
       assert (ech o ∉ Cp) as Nc by (intros Hp; by apply (notD o Hp)).
       pose proof HC as (_ & _ & _ & HS).
-      apply (skind_live σ); [|done]. apply (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS He Hst Ho Nc).
+      apply (skind_live σ); [|done]. apply (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (ltac:(intros ?; congruence) : cm ≠ None) HS He Hst Ho Nc).
       by rewrite lookup_hview, E. }
     by rewrite decide_False by done.
   Qed.
@@ -8708,8 +8694,8 @@ Section mclauses.
       + assert (ech u ∉ Cp) as Nu by (intros Hp; by apply (notD u Hp)).
         assert (ech u' ∉ Cp) as Nu' by (intros Hp; apply (notD u' Hp); by rewrite <-Eu', ech_edual).
         pose proof HC as (_ & _ & _ & HS).
-        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS Ze Zst0 Zo Nu ltac:(by rewrite lookup_hview, Zh)) as K1.
-        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HS Ze2 Zst2 Zo2 Nu' ltac:(by rewrite lookup_hview, Zh')) as K2.
+        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (ltac:(intros ?; congruence) : cm ≠ None) HS Ze Zst0 Zo Nu ltac:(by rewrite lookup_hview, Zh)) as K1.
+        pose proof (ifc_kind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (ltac:(intros ?; congruence) : cm ≠ None) HS Ze2 Zst2 Zo2 Nu' ltac:(by rewrite lookup_hview, Zh')) as K2.
         destruct (mpairi_live _ _ (HzN N HN u u' _ _ HD (eq_sym Eu') Zh Zh') (skind_live _ _ K1 Nl1)) as [_ Hss].
         exact (skind_fit σ σ1 _ _ K1 K2 Hss).
       + destruct (hpair_restr u u' (elem_of_dom_2 _ _ _ Zh) (elem_of_dom_2 _ _ _ Zh') (eq_sym Eu') ND) as [-> Hc0].
@@ -8797,9 +8783,9 @@ Section mclauses.
         * destruct HA as [o [HoΣ Hex]]. apply elem_of_dom in HoΣ as [[S0 y] Lo].
           destruct (chain' o S0 y HB Sq Lo (conj (elem_of_dom_2 _ _ _ Lo) Hex)) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & _).
           destruct (Hfo o2 Hoff2 ND2) as [Hq|Hq]; [by exists (h o2)|done].
-        * intros o' S x Lo' Noff Nid. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
+        * intros o' S x Lo' Noff. destruct (lookupq_inv o' _ Lo') as (o & -> & Lo & ND').
           assert (¬ offered_p Σ p o) as Noffp by (intros Hoff; by destruct (Hfo o Hoff ND')).
-          destruct (HB o S x Lo Noffp Nid) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).
+          destruct (HB o S x Lo Noffp) as (o1 & S1 & y1 & Hoff1 & Lo1 & Hlt1).
           destruct (chain' o1 S1 y1 HB Sq Lo1 Hoff1) as (o2 & S2 & y2 & Lo2 & Hoff2 & ND2 & Hle).
           destruct (Hfo o2 Hoff2 ND2) as [Hq|Hq]; [|done].
           exists (h o2), S2, y2. split_and!; [done|by apply lookupq|]. destruct Hle as [->|Hle]; [done|by eapply w_lt_trans].
@@ -8838,7 +8824,7 @@ Section theorem.
     refine (Pm_ind κ cm n (λ W Ξ T p, ∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
       MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q) Hn0 _).
-    intros W Ξ T [Cp M] B [Cq M'] h D Hs Hf Hz W1 HW1.
+    intros W Ξ T [Cp M] B [Cq M'] h D Hs Hf Hz. apply MPbody_intro. intros W1 HW1.
     set (X := λ W Ξ T p, Pm κ cm n W Ξ T p ∧ (∀ q h D, fside D (mproj (hifc p.1 Ξ)) T (erase p) →
       qfuse h D (mproj (hifc p.1 Ξ)) p q → hfz cm h D Ξ →
       MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W (hforget D (gren h Ξ)) T q)).
@@ -8847,7 +8833,7 @@ Section theorem.
     { intros W' Ξ0 T0 p0 q0 h0 D0 Ξ0' [_ Hb] Hs0 Hf0 Hz0 HΞ0.
       apply (Pm_hcrel κ cm n W' _ Ξ0' T0 q0 HΞ0). apply Pm_iff. intros _. by apply (Hb q0 h0 D0). }
     assert (∀ W Ξ T p, X W Ξ T p → Pm κ cm n W Ξ T p) as HXP by (by intros ? ? ? ? [? _]).
-    pose proof (B W1 HW1) as HC.
+    pose proof (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B HW1) as HC.
     exact (mclauses_q κ cm n Hn0 X (Pm κ cm n) HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz HC).
   Qed.
 
@@ -9010,9 +8996,9 @@ Section fuse_ind.
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W Ξ T p →
     MPbody κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) X W (hforget D (gren h Ξ)) T q.
   Proof.
-    destruct p as [Cp M], q as [Cq M']. intros Hn HX HXP Hs Hf Hz B W1 HW1.
+    destruct p as [Cp M], q as [Cq M']. intros Hn HX HXP Hs Hf Hz B. apply MPbody_intro. intros W1 HW1.
     assert (mflow κ cm n) as HL by (intros j Hj; apply Pm_gfuse_lvl).
-    exact (mclauses_q κ cm n Hn X X HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz (B W1 HW1)).
+    exact (mclauses_q κ cm n Hn X X HL HX HXP W1 Ξ T Cp Cq M M' h D Hf Hs Hz (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ B HW1)).
   Qed.
 
   Lemma Pm_ind_fuse n (Φ : mprel) : olt ozero n →

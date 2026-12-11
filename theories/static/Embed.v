@@ -748,7 +748,7 @@ Proof.
     eapply e_recv with (T := ty_bd (Some N) T) (S := sty_bd (Some N) S) (mS := (mS.1, Some N));
       [by rewrite unfoldS_bd, Hu|by apply pscoped_bd|exact Hub|exact (IH HΘ HΔc)].
   - (* E-Close *)
-    eapply e_close; [by rewrite unfoldS_bd, Hu|exact Hub|exact (IH HΘ HΔc)].
+    eapply e_close; [left; by rewrite unfoldS_bd, Hu|exact Hub|exact (IH HΘ HΔc)].
   - (* E-Select *)
     destruct i; cbn [ty_bd].
     + eapply (e_select _ _ true) with (S1 := sty_bd (Some N) S1) (S2 := sty_bd (Some N) S2) (mS := (mS.1, Some N));

@@ -27,7 +27,7 @@
       ([later_bind_acts]). The frame then meets the value strictly below
       n ([Erel_bind_acts], compat/BindActs.v), where every marked value
       is in V ([GrelL_clear]). It needs send, select and close to cost
-      one or more, true of κ_L and false of κ_DF.
+      one or more, true of κ_L and of κ_DF.
     - O-Spawn reads its thunk as a value at ∗ ⊸^⊤_⊥ ∗, whose body runs
       at the empty future, so spawn (λe) needs no rule of its own
       (entry 12). *)
@@ -725,7 +725,7 @@ Section later.
   Qed.
 
   Lemma later_close aq1 W Θ Δ L F e S0 x mt :
-    unfoldS S0 = SEnd → (∀ y, y ∈ F → W ⊢ x ≺ y) →
+    close_ok None S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) → sem_later κ W Θ Δ L F (EClose e) TUnit.
   Proof.
     intros Hu HF. apply later_op. intros W' j Θv v HW Hv.

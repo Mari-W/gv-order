@@ -1,0 +1,9 @@
+% The listing of map example ex-milner (paper/gen/examples/ex-milner.tex)
+% without its comments; the talk draws the process (figures/milner-proc.tex).
+\begin{maplisting}
+\lstkw{signal} r = \lstkw{close} (\lstkw{send} ⟨∗, r⟩)
+\lstkw{wait} r = \lstkw{let} ⟨u, r⟩ = \lstkw{recv} r \lstkw{in} \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} r
+A₀ = \lstkw{let} ∗ = \lstkw{signal} c₀ \lstkw{in} \lstkw{let} ∗ = \lstkw{wait} d₀ \lstkw{in} \lstkw{signal} a₀
+Aᵢ = \lstkw{let} ∗ = \lstkw{wait} dᵢ \lstkw{in} \lstkw{let} ∗ = \lstkw{signal} aᵢ \lstkw{in} \lstkw{signal} cᵢ
+Rᵢ = \lstkw{wait} bᵢ
+\end{maplisting}

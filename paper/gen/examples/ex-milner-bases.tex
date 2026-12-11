@@ -1,0 +1,13 @@
+% Generated from map example ex-milner-bases (Milner's cyclic scheduler at six bases). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+\lstcmt{-- signal, wait, A₀, Aᵢ, Rᵢ as in Milner's cyclic scheduler}
+main = \lstkw{let} p₀ = \lstkw{new} \lstkw{in} … \lstkw{let} p₅ = \lstkw{new} \lstkw{in}          \lstcmt{-- pₖ at a fresh base ιₖ with Φₖ, opened}
+       \lstkw{let} ⟨c₀, d₁⟩ = p₀ \lstkw{in} \lstkw{let} ⟨a₁, b₁⟩ = p₁ \lstkw{in} \lstkw{let} ⟨c₁, d₂⟩ = p₂ \lstkw{in}
+       \lstkw{let} ⟨a₂, b₂⟩ = p₃ \lstkw{in} \lstkw{let} ⟨c₂, d₀⟩ = p₄ \lstkw{in} \lstkw{let} ⟨a₀, b₀⟩ = p₅ \lstkw{in}
+       \lstkw{spawn} A₁; \lstkw{spawn} A₂; \lstkw{spawn} R₀; \lstkw{spawn} R₁; \lstkw{spawn} R₂; A₀
+\lstcmt{-- Φ₀ = ∅               Φ₁ = \textbraceleft{}\ensuremath{\bar{ι}}₀⁺ ≺ \ensuremath{\bar{ι}}₁\textbraceright{}          Φ₂ = \textbraceleft{}\ensuremath{\bar{ι}}₀⁺ ≺ \ensuremath{\bar{ι}}₂, ι₁⁺ ≺ \ensuremath{\bar{ι}}₂\textbraceright{}}
+\lstcmt{-- Φ₃ = \textbraceleft{}\ensuremath{\bar{ι}}₂⁺ ≺ \ensuremath{\bar{ι}}₃\textbraceright{}     Φ₄ = \textbraceleft{}\ensuremath{\bar{ι}}₂⁺ ≺ \ensuremath{\bar{ι}}₄, ι₃⁺ ≺ \ensuremath{\bar{ι}}₄, ι₀⁺ ≺ ι₄\textbraceright{}   Φ₅ = \textbraceleft{}ι₀⁺ ≺ \ensuremath{\bar{ι}}₅, \ensuremath{\bar{ι}}₄⁺ ≺ \ensuremath{\bar{ι}}₅\textbraceright{}}
+\end{maplisting}
+\end{minipage}

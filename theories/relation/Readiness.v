@@ -3,11 +3,12 @@
     Readiness ready_W excludes circular waiting. It is the readiness of
     theories/relation/Readiness.v with one entry per end. A term with
     future F that is stable and reducible offers some held ends, and every
-    offered end lies below the dual point of every live held end it does
-    not offer, and below every point of F. A process offers some
-    interface end, and every live interface end it holds and does not
-    offer has an offered end below its dual point. An end is live when
-    its protocol does not unfold to Skip. A link redex compares nothing.
+    offered end lies below the dual point of every held end it does not
+    offer, and below every point of F. A process offers some interface
+    end, and every interface end it holds and does not offer has an
+    offered end below its dual point. An end at Skip counts, because the
+    deadlock-free mode closes it ([close_ok], types/Types.v). A link
+    redex compares nothing.
 
     The environments of the relation map an end to a session type at a
     point, S@x, with no credit: Θ and Σ share the type [senv] of
@@ -104,19 +105,18 @@ Definition link_p (p : proc) : Prop := ∃ os p', pstep p (PSess (SLink os)) p'.
 
 (** ** ready_W *)
 
-(** Every offered end at u lies below x‾ for every live held end at x
-    it does not offer, and below every point of F. An end at Skip is not
-    live ([idle]). It has no action left, so no partner waits on it, as
-    in the thread readiness [hready] of the lock-free mode. *)
+(** Every offered end at u lies below x‾ for every held end at x it does
+    not offer, and below every point of F. An end at Skip counts. In the
+    deadlock-free mode a partner may wait to close it. *)
 Definition below_rest (W : world) (Θ : senv) (off : cend → Prop) (F : gset point) : Prop :=
   ∀ o S x, off o → Θ !! o = Some (S, x) →
-    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → ¬ idle S' → W ⊢ x ≺ x'‾) ∧
+    (∀ o' S' x', Θ !! o' = Some (S', x') → ¬ off o' → W ⊢ x ≺ x'‾) ∧
     (∀ y, y ∈ F → W ⊢ x ≺ y).
 
-(** Every live held end at x that is not offered has an offered end
-    below x‾. *)
+(** Every held end at x that is not offered has an offered end below
+    x‾. *)
 Definition above_offered (W : world) (Σ : senv) (off : cend → Prop) : Prop :=
-  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o → ¬ idle S →
+  ∀ o S x, Σ !! o = Some (S, x) → ¬ off o →
     ∃ o' S' x', off o' ∧ Σ !! o' = Some (S', x') ∧ W ⊢ x' ≺ x‾.
 
 (** ready_W(Θ ∣ F, t). E asks it only of a reducible term, so a
@@ -149,5 +149,114 @@ Lemma ready_t_future W Θ t F F' : F' ⊆ F → ready _ W(Θ ∣ F, t) → ready
 Proof.
   intros HF H Hs. destruct (H Hs) as [? [?|?]]; split; [done|by left|done|].
   right. by eapply below_rest_future.
+Qed.
+
+(** ** The order condition of a session step
+
+    A session step on o at x asks x below the dual point of every other
+    held end, an end at Skip included as in [below_rest], and below
+    every point of F, the condition RT-Below
+    reads for its subject o. A link step asks nothing. E asks it in the
+    step obligations O-Send, O-Recv, O-Close, O-Select and O-Branch, so
+    readiness is a consequence of E ([ready_of_steps]) and implies the
+    condition back ([ready_below_end]). *)
+Definition below_end (W : world) (Θ : senv) (o : cend) (x : point) (F : gset point) : Prop :=
+  (∀ o' S' x', o' ≠ o → Θ !! o' = Some (S', x') → W ⊢ x ≺ x'‾) ∧
+  (∀ y, y ∈ F → W ⊢ x ≺ y).
+
+Lemma below_end_future W Θ o x F F' : F' ⊆ F → below_end W Θ o x F → below_end W Θ o x F'.
+Proof. intros HF [H1 H2]. split; [done|]. intros y Hy. apply H2. set_solver. Qed.
+
+(** The end a session label acts on, none for a link. *)
+Definition ssubj (σ : slabel) : option cend :=
+  match σ with
+  | SSend o _ | SRecv o _ | SClose o | SSel o _ | SBra o _ => Some o
+  | SLink _ => None
+  end.
+
+Lemma ssubj_sends σ o : ssubj σ = Some o → sends σ = {[o]}.
+Proof. destruct σ; simpl; intros H; try discriminate; by injection H as ->. Qed.
+
+(** An action that admits a session label on o admits only session
+    labels on o. *)
+Lemma offers_subj a σ o α :
+  offers a (LSess σ) → ssubj σ = Some o → offers a α → ∃ σ', α = LSess σ' ∧ ssubj σ' = Some o.
+Proof.
+  intros H1 H2 H3.
+  destruct a as [| | |v|o1|o1 v|o1|o1 o2|o1 i|o1];
+    destruct σ as [o0 w|o0 w|o0|o0 j|o0 j|os]; simpl in H1, H2; try contradiction; try discriminate.
+  all: injection H2 as <-.
+  all: destruct α as [| |c|v'|σ']; simpl in H3; try contradiction.
+  all: destruct σ' as [o3 w'|o3 w'|o3|o3 j'|o3 j'|os']; simpl in H3; try contradiction.
+  all: eexists; split; [reflexivity|]; simpl; destruct_and?; by subst.
+Qed.
+
+(** A term has one redex. A session step on o makes it stable, without a
+    link step, and every session step of it acts on o. *)
+Lemma sess_step_one e σ e' o :
+  tstep e (LSess σ) e' → ssubj σ = Some o →
+  stable_t e ∧ ¬ link_t e ∧ (∀ σ' e'', tstep e (LSess σ') e'' → ssubj σ' = Some o).
+Proof.
+  intros Hst Ho. destruct (act_step _ _ _ Hst) as (a & Ha & Hoff).
+  assert (∀ α e'', tstep e α e'' → ∃ σ', α = LSess σ' ∧ ssubj σ' = Some o) as Hall.
+  { intros α e'' Hs. destruct (act_step _ _ _ Hs) as (a' & Ha' & Hoff').
+    rewrite Ha in Ha'. injection Ha' as <-. exact (offers_subj _ _ _ _ Hoff Ho Hoff'). }
+  split_and!.
+  - intros α e'' Hs. destruct (Hall _ _ Hs) as (σ' & -> & _). by exists σ'.
+  - intros (os & e'' & Hs). destruct (Hall _ _ Hs) as (σ' & Heq & Hσ').
+    injection Heq as <-. simpl in Hσ'. discriminate.
+  - intros σ' e'' Hs. destruct (Hall _ _ Hs) as (σ'' & Heq & Hσ). by injection Heq as <-.
+Qed.
+
+Lemma red_step e : ¬ irred e → ∃ α e', tstep e α e'.
+Proof.
+  intros Hni. destruct (act e) as [a|] eqn:Ha.
+  - destruct (act_offer e a (alabel a) Ha (offers_alabel a)) as [e' Hst]. eauto.
+  - exfalso. apply Hni. by apply act_None_irred.
+Qed.
+
+(** Readiness from the step conditions: a link step holds an end, and a
+    session step on o finds o at x with the order condition. *)
+Lemma ready_of_steps W Θ F e :
+  ¬ irred e →
+  (∀ os e', tstep e (LSess (SLink os)) e' → ∃ o, o ∈ os ∧ o ∈ dom Θ) →
+  (∀ σ e' o, tstep e (LSess σ) e' → ssubj σ = Some o →
+     ∃ S x, Θ !! o = Some (S, x) ∧ below_end W Θ o x F) →
+  ready _ W(Θ ∣ F, e).
+Proof.
+  intros Hni Hl Hs Hstab. destruct (red_step e Hni) as (α & e' & Hst).
+  destruct (Hstab _ _ Hst) as [σ ->].
+  destruct (ssubj σ) as [o|] eqn:Ho.
+  - destruct (Hs _ _ _ Hst Ho) as (S & x & Hx & [Hb HF]).
+    destruct (sess_step_one _ _ _ _ Hst Ho) as (_ & _ & Hone).
+    assert (offered_t Θ e o) as Hoff.
+    { split; [by eapply elem_of_dom_2|]. exists σ, e'. split; [done|].
+      rewrite (ssubj_sends _ _ Ho). set_solver. }
+    split; [by exists o|]. right.
+    intros o1 S1 x1 [_ (σ1 & e1 & Hst1 & Hin1)] Hx1.
+    rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1. apply elem_of_singleton in Hin1 as ->.
+    rewrite Hx in Hx1. injection Hx1 as <- <-. split; [|done].
+    intros o' S' x' Hx' Hno. apply (Hb o' S' x'); [|done].
+    intros ->. by apply Hno.
+  - destruct σ as [o0 w|o0 w|o0|o0 j|o0 j|os]; simpl in Ho; try discriminate.
+    destruct (Hl _ _ Hst) as (o & Hos & Hdom). split.
+    + exists o. split; [done|]. by exists (SLink os), e'.
+    + left. by exists os, e'.
+Qed.
+
+(** The order condition from readiness. *)
+Lemma ready_below_end W Θ F e σ e' o S x :
+  ready _ W(Θ ∣ F, e) → tstep e (LSess σ) e' → ssubj σ = Some o → Θ !! o = Some (S, x) →
+  below_end W Θ o x F.
+Proof.
+  intros Hr Hst Ho Hx. destruct (sess_step_one _ _ _ _ Hst Ho) as (Hstab & Hnl & Hone).
+  destruct (Hr Hstab) as [_ [Hl|Hb]]; [done|].
+  assert (offered_t Θ e o) as Hoff.
+  { split; [by eapply elem_of_dom_2|]. exists σ, e'. split; [done|].
+    rewrite (ssubj_sends _ _ Ho). set_solver. }
+  destruct (Hb o S x Hoff Hx) as [H1 H2]. split; [|done].
+  intros o' S' x' Hne Hx'. apply (H1 o' S' x' Hx').
+  intros [_ (σ1 & e1 & Hst1 & Hin1)]. rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1.
+  apply elem_of_singleton in Hin1. by apply Hne.
 Qed.
 

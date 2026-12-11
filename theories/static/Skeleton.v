@@ -403,7 +403,7 @@ Inductive sktyped (N : mode) : lenv → expr → ty → fuel → Prop :=
       sktyped N Δ e (TSess S0 pd a mS) c0 →
       sktyped N Δ (ERecv e) (TProd (skel T) (TSess S pd mS.1 mS)) (fadd c0 (Some 1))
   | sk_close Δ e S0 a mS c0 :
-      unfoldS S0 = SEnd → sktyped N Δ e (TSess S0 pd a mS) c0 →
+      close_ok N S0 → sktyped N Δ e (TSess S0 pd a mS) c0 →
       sktyped N Δ (EClose e) TUnit (fadd c0 (Some 1))
   | sk_select (i : bool) Δ e S0 S1 S2 a mS c0 :
       unfoldS S0 = SPlus S1 S2 → sktyped N Δ e (TSess S0 pd a mS) c0 →
@@ -749,7 +749,7 @@ Section sk_inversion.
   Qed.
 
   Lemma sk_close_inv Δ e T c : sktyped N Δ (EClose e) T c →
-    ∃ S0 a mS c0, unfoldS S0 = SEnd ∧ sktyped N Δ e (TSess S0 pd a mS) c0 ∧ fle (fadd c0 (Some 1)) c.
+    ∃ S0 a mS c0, close_ok N S0 ∧ sktyped N Δ e (TSess S0 pd a mS) c0 ∧ fle (fadd c0 (Some 1)) c.
   Proof.
     remember (EClose e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. do 4 eexists. split_and!; try done. apply fle_refl.

@@ -152,11 +152,12 @@ Definition lok (φ : cenv) (os : gset cend) : Prop :=
     each end, with its annotations. *)
 Definition spen {Y : Type} (Θ : gmap cend (sty * Y)) : penv := fst <$> Θ.
 
-(** An action on o at frame d. F-Wait: o is held and not idle. F-Tick:
-    every other end that is not idle has a unit to spare, and so has the
-    frame. *)
-Definition cact (d : fuel) (Π : penv) (φ : cenv) (o : cend) : Prop :=
-  ¬ idle_at Π o ∧ o ∈ dom φ ∧ fspare Π φ (dom φ ∖ {[o]}) ∧ fle (Some 1) d.
+(** An action on o at frame d, in the mode N. F-Wait: o is held and,
+    in the lock-free mode, not idle. The deadlock-free mode closes an end
+    at Skip ([close_ok], types/Types.v). F-Tick: every other end that is
+    not idle has a unit to spare, and so has the frame. *)
+Definition cact (N : mode) (d : fuel) (Π : penv) (φ : cenv) (o : cend) : Prop :=
+  (N = None ∨ ¬ idle_at Π o) ∧ o ∈ dom φ ∧ fspare Π φ (dom φ ∖ {[o]}) ∧ fle (Some 1) d.
 
 (** Every counter of an end that is not idle is at least a. *)
 Definition cabove (a : fuel) (Π : penv) (φ : cenv) : Prop :=

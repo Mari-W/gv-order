@@ -1,0 +1,16 @@
+% The world of ex-link-server: the constraint ls_L of the creation of a
+% (theories/examples/LFLinkServer.v), one fact per round k, drawn for k = 0,1,2.
+% In round k gen holds a' at dual(rho)+k, creates c at the field (dual(rho)+k).0
+% and sends it; the fact puts that send below the point where the thread
+% holding cbar acts. Dotted: the built-in x < x+ between rounds.
+\begin{tikzpicture}[x=2.6cm, y=1.5cm]
+  \foreach \k/\lbl in {0/{\dual{\rho}}, 1/{\dual{\rho}{+}1}, 2/{\dual{\rho}{+}2}} {
+    \node[ptnode] (x\k) at (\k, 1) {$\lbl$};
+    \node[ptnode] (c\k) at (\k, 0) {$\dual{(\lbl)\cdot 0}$};
+    \draw[worldfact, ag1] (x\k) -- (c\k);
+  }
+  \draw[worldfact, dotted, gray] (x0) -- (x1);
+  \draw[worldfact, dotted, gray] (x1) -- (x2);
+  \node (dots) at (2.75, 1) {$\cdots$};
+  \draw[worldfact, dotted, gray] (x2) -- (dots);
+\end{tikzpicture}

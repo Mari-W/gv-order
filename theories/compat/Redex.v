@@ -104,7 +104,7 @@ Proof.
   - right. intros o1 S1 x1 [_ (σ & e' & Hst & Hs)] Hx1.
     rewrite (Hon _ _ Hst) in Hs. apply elem_of_singleton in Hs as ->.
     rewrite Ho in Hx1. simplify_eq. split; [|done].
-    intros o' S' x' Hx' Hno _. apply (Hrest o' S' x' Hx'). intros ->. apply Hno.
+    intros o' S' x' Hx' Hno. apply (Hrest o' S' x' Hx'). intros ->. apply Hno.
     split; [by apply elem_of_dom_2 in Ho|eauto].
 Qed.
 
@@ -116,13 +116,13 @@ Section redex.
     ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(Θ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
-       Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
+       Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
     Erel κ n W Θ T F e.
   Proof.
-    intros Hni Hr Hs. apply Erel_iff. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Erel_iff, Ebody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
-    - apply Esteps_iff. intros α e' Hst. by apply Hs.
+    - apply Esteps_r_iff. intros α e' Hst. by apply Hs.
   Qed.
 
   (** A value after a step of cost c. *)
@@ -262,11 +262,11 @@ Section redex.
   Qed.
 
   Lemma Erel_close aq1 n W Θ S0 x F v mt :
-    unfoldS S0 = SEnd → (∀ y, y ∈ F → W ⊢ x ≺ y) →
+    close_ok None S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     Vrel κ n W Θ (TSess S0 x aq1 mt) v → Erel κ n W Θ TUnit F (EClose v).
   Proof.
     intros Hu HF HV.    apply Vrel_sess_iff in HV as (o & s' & -> & -> & Hs').
-    pose proof (seqv_unfold_end _ _ Hs' Hu) as Hu'.
+    pose proof (proj2 (close_ok_seqv _ _ _ Hs') Hu) as Hu'.
     assert (tstep (EClose (Chan o)) (LSess (SClose o)) EUnit) as Hst
       by (by apply tstep_head, t_act_close).
     assert (∀ α e', tstep (EClose (Chan o)) α e' → α = LSess (SClose o) ∧ e' = EUnit) as Hdet.

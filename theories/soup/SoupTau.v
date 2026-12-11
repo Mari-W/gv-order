@@ -24,15 +24,15 @@ From GV Require Export soup.SoupRun.
 Lemma Em_tacc cm n : ∀ W Ψ T F d e, Em live cm n W Ψ T F d e → Acc tRs (cerase e).
 Proof.
   apply (Em_ind live cm n (λ W Ψ T F d e, Acc tRs (cerase e))).
-  intros W Ψ T F d e H. destruct (H W (wext_refl W)) as (_ & _ & Hsteps).
-  pose proof (proj1 (MEsteps_iff _ _ _ _ _ _ _ _ _ _ _ _ _) Hsteps) as Hobl. clear H Hsteps.
+  intros W Ψ T F d e H. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H (wext_refl W)) as (_ & _ & Hsteps).
+  pose proof (proj1 (MEsteps_r_iff _ _ _ _ _ _ _ _ _ _ _ _ _) Hsteps) as Hobl. clear H Hsteps.
   constructor. intros y Hy.
   assert (∀ α x', tstep (cerase e) α x' → free_lbl α → Acc tRs (cerase x') ∧
             ∀ v, α = LSpawn v → Acc tRs (cerase (App v EUnit))) as Hall.
   { intros α x' Hst Hα.
     destruct (admin_back e α x' (set_map ech (dom Ψ)) Hst Hα) as (α0 & e0 & Hs0 & Hα0 & -> & Hn1 & Hsp).
     pose proof (Hobl α0 e0 Hs0) as Ho.
-    destruct α0 as [| |c|v0|[| | | | |os]]; simpl in Hα0; try contradiction; cbn [MEobl] in Ho.
+    destruct α0 as [| |c|v0|[| | | | |os]]; simpl in Hα0; try contradiction; cbn [MEobl_r] in Ho.
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. by destruct (proj1 Ho eq_refl).
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_new in Ho.
       assert (cfresh c (mproj Ψ)) as Hcf.

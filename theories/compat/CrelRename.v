@@ -284,8 +284,8 @@ Section crename.
     assert (∀ c, c ∉ X → cfresh c (mproj Ψ)) as Hcf.
     { intros c Hc0. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc0, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Em_iff. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ f, tstep e (LSess σ) f → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ f Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ f HE Hst). }
     assert (∀ Wx c Ψ' d' f f' h', kinj h' Ψ' → crel (hR h' Ψ') f f' →
@@ -303,7 +303,7 @@ Section crename.
     { intros M HM. by eapply kinj_mono. }
     assert (∀ (M : menv) f f', dom M ⊆ dom Ψ → crel (hR h Ψ) f f' → crel (hR h M) f f') as Hcm.
     { intros M f f' HM. apply hR_mono. intros o _ Ho. split; [set_solver|done]. }
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply (HV0 W1 Ψ e e' h Hk Hc). apply Hs. exact (crel_irred (hR h Ψ) e e' Hc Hi).
     - (* (ready) *)
@@ -402,7 +402,7 @@ Section crename.
       + done.
       + by apply gren_disjoint.
       + rewrite <-gren_union by done. rewrite <-A4. rewrite gren_delete; [done|done|done].
-      + unfold mact in *. revert A5. apply cnt_map. intros _. by apply ren_cact.
+      + unfold mact in *. revert A5. apply cnt_map. intros ?. by apply ren_cact.
       + rewrite mtick_mren by done. destruct A6 as [B1 B2].
         assert (kinj h (mtick ΨM)) as KMt by (apply Hksub; rewrite dom_mtick; set_solver).
         assert (crel (hR h (mtick ΨM)) v v') as Hcv by (apply Hcm; [rewrite dom_mtick; set_solver|done]).
@@ -424,7 +424,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm, m', U, S. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       intros j Ψw Hj Hd HVw. pose proof (c_take_pos κ).
       destruct (mpull_value κ cm j W1 (payload_at m' U x0) h Ψ Ψw w X (proj1 (mrename_level κ cm j _)) Hk
         ltac:(set_solver) Hd HVw) as (h' & w0 & Ψ0 & Hw0 & Hd0 & Hww & Hext & Hk' & Hren & Hfr).
@@ -464,7 +464,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite <-(gren_delete h Ψ o Hk HoΨ).
       rewrite (mtick_mren h (delete o Ψ)) by (apply Hksub; rewrite dom_delete_L; set_solver).
       apply (Hac _ _ _ e0); [apply Hksub; rewrite dom_mtick, dom_delete_L; set_solver| |exact A3].
@@ -480,7 +480,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Ro HoΨ).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply (Hac _ _ _ e0); [apply Hkins; [rewrite dom_mtick; set_solver|done]| |exact A3].
@@ -496,7 +496,7 @@ Section crename.
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
       rewrite (Har HoΨ).
       exists S0, x0, fm, S1, S2. split_and!; [by apply gren_lookup|done| |].
-      { unfold mact in *. revert A2'. apply cnt_map. intros _. by apply ren_cact. }
+      { unfold mact in *. revert A2'. apply cnt_map. intros ?. by apply ren_cact. }
       rewrite (mtick_mren h Ψ Hk).
       rewrite <-gren_insert by (apply Hkins; [rewrite dom_mtick; set_solver|done]).
       apply (Hac _ _ _ e0); [apply Hkins; [rewrite dom_mtick; set_solver|done]| |exact A3].

@@ -68,10 +68,47 @@ Section closure.
       intros W'' xs ss HW'' Hxs Hss Hsc HC. apply H; [by eapply wext_trans|done..].
   Qed.
 
+  (** The body of E in the form with a Kripke quantifier over all three
+      clauses, by [Vrel_mono]. *)
+  Lemma Erel_body_elim n X W Θ T F e W1 :
+    Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W Θ T F e → W ⊑ W1 →
+    (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+    Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) X W1 Θ T F e.
+  Proof.
+    intros H HW1. revert W1 HW1. apply Ebody_elim; [|exact H].
+    intros W1 HW1. by apply Vrel_mono.
+  Qed.
+
+  (** E equals the relation of the earlier definition, with a readiness
+      clause and the step obligations without the order condition. *)
+  Lemma Erel_iff_ready n W Θ T F e :
+    Erel κ n W Θ T F e ↔
+    ∀ W1, W ⊑ W1 →
+      (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+      Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F e.
+  Proof.
+    rewrite Erel_iff. split; [intros H W1 HW1; exact (Erel_body_elim _ _ _ _ _ _ _ _ H HW1)|].
+    apply Ebody_intro.
+  Qed.
+
+  (** The body of P as its clauses in every W1 ⊒ W, by [Vrel_mono]. *)
+  Lemma Prel_body_elim n Vl Pl X W Σ T p W1 :
+    Pbody κ n Vl Pl (Vrel κ n) X W Σ T p → W ⊑ W1 →
+    Pclauses κ n Vl Pl (Vrel κ n) X W1 Σ T p.
+  Proof.
+    intros H HW1. revert W1 HW1. apply Pbody_elim; [|exact H].
+    intros W1 v HW1. by apply Vrel_mono.
+  Qed.
+
+  Lemma Prel_clauses n W Σ T p :
+    olt ozero n → Prel κ n W Σ T p → ∀ W1, W ⊑ W1 →
+    Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W1 Σ T p.
+  Proof. intros H0 H W1 HW1. apply (Prel_body_elim _ _ _ _ W); [|done]. by apply Prel_iff. Qed.
+
   Lemma Vrel_Erel n W Θ T F v : Vrel κ n W Θ T v → Erel κ n W Θ T F v.
   Proof.
     intros HV. pose proof (Vrel_val _ _ _ _ _ HV) as Hv.
-    apply Erel_iff. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     split_and!.
     - intros _. by eapply Vrel_mono.
     - intros Hirr. exfalso. by apply Hirr, val_irred.
@@ -81,13 +118,14 @@ Section closure.
   Lemma Erel_mono n W W' Θ T F e : W ⊑ W' → Erel κ n W Θ T F e → Erel κ n W' Θ T F e.
   Proof.
     intros HW. rewrite !Erel_iff.
-    intros H W1 HW1. apply H. by eapply wext_trans.
+    intros H. apply Ebody_intro. intros W1 HW1. apply (Erel_body_elim _ _ _ _ _ _ _ _ H).
+    by eapply wext_trans.
   Qed.
 
   Lemma Prel_mono n W W' Σ T p : W ⊑ W' → Prel κ n W Σ T p → Prel κ n W' Σ T p.
   Proof.
     intros HW. rewrite !Prel_iff.
-    intros H H0 W1 HW1. apply H; [done|]. by eapply wext_trans.
+    intros H H0. apply Pbody_intro. intros W1 HW1. apply (Prel_body_elim _ _ _ _ _ _ _ _ _ (H H0)). by eapply wext_trans.
   Qed.
 
   (** ** Downward closed in the step index *)
@@ -133,8 +171,8 @@ Section closure.
     induction m as [m IHm] using oind. intros n W Θ T F F' e Hmn HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', F' ⊆ F → Erel κ m W Θ T F' e) _).
-    intros W Θ T F e H F' HF. apply Erel_iff. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Θ T0 F0 F0' e', F0' ⊆ F0 →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
@@ -144,7 +182,7 @@ Section closure.
       - intros Hc. by apply A1.
       - intros Hc j Hj. apply (IHm j (oadd_lt _ _ _ Hc Hj) j W0 Θ0 T0 F0 F0' e');
           [apply ole_refl|done|]. apply A2; [done|exact (ole_trans _ _ _ Hj Hmn)]. }
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hirr. eapply Vrel_down; [exact Hmn|by apply Hs].
     - intros Hirr. eapply ready_t_future; [done|by apply Hr].
     - intros e' Hst. eapply Hac; [done|by apply H1].
@@ -189,8 +227,8 @@ Section closure.
     apply Prel_iff. intros Hm0. assert (olt ozero n) as Hn0 by exact (olt_trans_le _ _ _ Hm0 Hmn).
     revert W Σ T p HP.
     refine (Prel_ind κ n (λ W Σ T p, Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p) Hn0 _).
-    intros W Σ T p H. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Σ T p H. apply Pbody_intro. intros W1 HW1.
+    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     assert (∀ c W Σ T0 p', at_cost_P n c (Prel κ)
         (λ W Σ T p, Prel κ n W Σ T p ∧ Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p)
         W Σ T0 p' →
@@ -227,10 +265,10 @@ Section closure.
 
   Lemma Erel_step n W W1 Θ T F e α e' :
     Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
-    Eobl κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
+    Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
   Proof.
-    intros HE HW Hst. apply Erel_iff in HE. destruct (HE W1 HW) as (_ & _ & H).
-    exact (proj1 (Esteps_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
+    intros HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
+    exact (proj1 (Esteps_r_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
   (** The thunk of O-Spawn is read at the level of the parent, inside

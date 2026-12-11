@@ -352,6 +352,7 @@ Section cross.
           rewrite (delete_id (delete (edual o) Ξ2a) o); [done|]. rewrite lookup_delete_ne by (apply edual_ne). by apply not_elem_of_dom. }
         rewrite EU, HK'. pose proof (lk1 _ _ _ L1) as L1s.
         pose proof L1 as L1h. apply lookup_hifc_Some in L1h as [_ [t1 L1h]]. pose proof L2 as L2h. apply lookup_hifc_Some in L2h as [_ [t2 L2h]].
+        try rewrite Hcm in U1; try rewrite Hcm in U2. apply close_ok_pmode in U1, U2.
         apply (hnext_close_forget _ K i j o (Ξ1 ∪ Ξ2) (Ξ1a ∪ Ξ2) (Ξ1a ∪ Ξ2a) HoK).
         * intros he E. rewrite (lookup_union_Some_l _ _ _ _ L1h) in E. injection E as <-. simpl. by apply (idle_unfold_ne _ _ U1).
         * intros he E. rewrite lookup_union_r_held in E by (intros A; apply (Hdis (edual o)); [done|by eapply elem_of_dom_2]).

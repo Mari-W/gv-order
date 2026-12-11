@@ -77,7 +77,7 @@ Section link.
     lok (ctrs K i) ({[o1]} ∪ {[o2]}).
   Proof.
     intros He Hst. pose proof (s_obl _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HE.
-    cbn [MEobl] in HE. unfold mo_link in HE.
+    cbn [MEobl_r] in HE. unfold mo_link in HE.
     destruct HE as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hp12 & Hp1 & Hp2 & Hsd & [Hpl Htk] & HE').
     rewrite (s_ctr _ _ _ _ _ _ _ _ _ Hs) in Htk.
     apply lookup_kenv in Hp1 as [Hp1 _]. apply lookup_kenv in Hp2 as [Hp2 _].

@@ -96,7 +96,7 @@ Section algo.
         syn Θ Γ Δ F (AOp PRecv t) (TProd (payload_at m T x) (TSess S x⁺ mS.1 mS)) (fadd c0 (Some 1))
     | a_close Θ Γ Δ F t S0 x a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
-        unfoldS S0 = SEnd →
+        close_ok N S0 →
         ub_below_s W Γ (Some x) F →
         syn Θ Γ Δ F (AOp PClose t) TUnit (fadd c0 (Some 1))
     | a_select (i : bool) Θ Γ Δ F t S0 x S1 S2 a mS c0 :

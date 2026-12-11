@@ -14,7 +14,7 @@ Section mpclosure.
   Lemma Pm_mono n W W' Ψ T p : W ⊑ W' → Pm κ cm n W Ψ T p → Pm κ cm n W' Ψ T p.
   Proof.
     intros HW. rewrite !Pm_iff.
-    intros H H0 W1 HW1. apply H; [done|]. by eapply wext_trans.
+    intros H H0. apply MPbody_intro. intros W1 HW1. apply (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ (H H0)). by eapply wext_trans.
   Qed.
 
   Lemma Pm_down m : ∀ n W Ξ T q, ole m n → Pm κ cm n W Ξ T q → Pm κ cm m W Ξ T q.
@@ -24,8 +24,8 @@ Section mpclosure.
     revert W Ξ T q HP.
     refine (Pm_ind κ cm n (λ W Ξ T q, MPbody κ cm m (Vm κ cm) (Pm κ cm) (Vm κ cm m) (Pm κ cm m) W Ξ T q)
       Hn0 _).
-    intros W Ξ T q H. intros W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hr & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Ξ T q H. apply MPbody_intro. intros W1 HW1.
+    destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     assert (∀ c W Ξ T0 q', mat_cost_P n c (Pm κ cm)
         (λ W Ξ T q, Pm κ cm n W Ξ T q ∧ MPbody κ cm m (Vm κ cm) (Pm κ cm) (Vm κ cm m) (Pm κ cm m) W Ξ T q)
         W Ξ T0 q' →
@@ -931,8 +931,8 @@ Section relabel.
     cut (Φ W Ξ T (C, M1)); [intros HΦ; exact (HΦ M2 f g Hr)|].
     revert W Ξ T HP. generalize (C, M1) as q0. clear C M1 M2 f g Hr. intros q0 W Ξ T HP.
     refine (Pm_ind κ (Some N) n Φ Hn0 _ W Ξ T q0 HP). clear W Ξ T q0 HP.
-    intros W Ξ T q H M2 f g Hr W1 HW1.
-    destruct (H W1 HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    intros W Ξ T q H M2 f g Hr. apply MPbody_intro. intros W1 HW1.
+    destruct (Pm_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hrd & Hh & H1 & H2 & H3 & H4 & H5 & H6 & H7).
     simpl in Hh. pose proof (hk_thread Hh) as Hth.
     set (A := λ t, is_Some (q.2 !! t)).
     assert (hth Ξ A) as HthA by (intros o t en E; exact (Hth o t en E)).

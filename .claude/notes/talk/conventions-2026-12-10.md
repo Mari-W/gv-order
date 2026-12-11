@@ -1,0 +1,60 @@
+# Talk conventions (agreed with the author, 2026-12-10)
+
+The talk (talk/main.tex) presents GV≺ to colleagues who know GV♯ (paper 1).
+These deviations from the paper are intended. A review must accept them and
+report only inconsistencies with the Rocq, the map or the paper beyond them.
+
+## Structure and text
+- Frame titles "Section: topic": Language, Example, Typing, Semantic typing,
+  Lock freedom.
+- No visible prose on slides. The author writes the text, marked by
+  `% TEXT:` comments. Definitions are formulas, not words.
+- Each frame has a `% Source:` comment.
+
+## Colours
+- Base: the paper's syntax colours, overridden in the talk to CD colours:
+  terms and keywords braun, types blau, processes black (preamble-talk.tex).
+- New in GV≺ against GV♯: pale green box (\gvnew), only inside rules and
+  judgments, never on definitions. A wholly new rule gets only its name boxed.
+- Lock-free additions against the deadlock-free slides: the paper's pink box
+  (\lf, rosa40), with the same discipline.
+- Metavariable subscripts take the surrounding colour (\idx overridden).
+
+## Notation
+- The relation world is written W, like the static world (paper and Rocq: R).
+  "Ranked world" only in the lock-free part.
+- Every typing judgment carries W (\tyj overridden), as in the Rocq (`typed W`).
+- Payload types use self: {!}T.S with T[x/self] (paper: binders !(ξ̄. T)).
+- Existential lower bound as subscript ∃_l; box as □^h[ε](∀ῑ ᾱ. Φ. U)
+  (also changed in paper, map and Rocq comments on main).
+- force instantiates points first: U[x̄][s̄] (as sinst_ty (slist ss) (ty_inst xs U)).
+- Γ is a set of facts, extended by ∪ (Rocq: list of (constraint, instance)).
+- Δ shows only variables w : T (ends o : S_x appear with processes).
+- ▵h = {y | h ≺ y}, with x ≺ ▵h :⟺ x ≼ h (Rocq rest_below).
+- κ ∈ ℕ for field labels; branch fields are 0 and 1 (bfield).
+- "consistent" spelled out.
+
+## Rules and relation
+- E-New and E-New-Field as two rules (Rocq e_new, e_new_fld); acyc and
+  conserv written as formulas from the prose of def:creation.
+- P-Term without pfree (interfaces hold one end per channel by definition),
+  internal channels as a context comprehension instead of pairs(Θ_B, C₀).
+- E-Case and V-Ex shown although not instructive (author asked for all rules).
+- Term relation: two rules E-Stop (value case at W, V is monotone) and E-Step
+  (∀W' ⊒ W). Readiness of terms folded into the session step conditions
+  (branch fold-ready, proved equivalent). Process readiness kept (does not fold).
+- Process relation: P-Zero, P-Stop, P-Step; Q-Tau without the freshness premise.
+- Step conditions with the index reading inlined. Deadlock-free costs: every
+  step costs 1 (branch uniform-cost; main's κ_DF still charges link, send,
+  select, close 0). Lock-free costs: κ_L.
+- Step conditions carry their parameters explicitly: Step^W_ℓ[β, Θ, T, F].
+- Theorems frame defines ⊨ inline; Semantic P-Connect with tfree T.
+- The grey hint for the ∀/box split was removed until split-forall lands.
+
+## Examples
+- Milner's scheduler drawn with six bases (branch milner-bases, merged), facts
+  as generators x⁺ ≺ y, agents coloured.
+- Request and reply: the client writes `let ⟨r, r′⟩ = new` (Rocq uses ⟨a, new⟩
+  only for the helper d_new_at).
+- Connecting client and server: the P-Connect instance is by hand, not a Rocq
+  statement.

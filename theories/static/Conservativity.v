@@ -400,10 +400,10 @@ Proof.
 Qed.
 
 Lemma d_close W Θ Γ Δ F e S0 x a mS :
-  unfoldS S0 = SEnd → ub_below_s W Γ (Some x) F →
+  close_ok None S0 → ub_below_s W Γ (Some x) F →
   dftyped W Θ Γ Δ F e (TSess S0 x a mS) →
   dftyped W Θ Γ Δ F (EClose e) TUnit.
-Proof. intros Hu Hub H. dfr. eapply e_close; [by rewrite unfoldS_df, Hu|done|exact H]. Qed.
+Proof. intros Hu Hub H. dfr. eapply e_close; [exact (close_ok_df None S0 Hu)|done|exact H]. Qed.
 
 Lemma d_select W (i : bool) Θ Γ Δ F e S0 x S1 S2 a a' mS mS' :
   unfoldS S0 = SPlus S1 S2 → ub_below_s W Γ (Some x) F →
@@ -580,7 +580,7 @@ Proof.
       rewrite scontr_df in HC. pose proof (hd_contr _ HC) as Hv. unfold hd in Hv. rewrite H in Hv. apply Hv.
   - rewrite <-payload_at_df.
     eapply d_recv with (T := ty_df T); [by rewrite unfoldS_df, H|by apply pscoped_df|done|exact IHtyped].
-  - eapply d_close; [by rewrite unfoldS_df, H|done|exact IHtyped].
+  - eapply d_close; [|done|exact IHtyped]. exact (close_ok_df _ _ H).
   - rewrite ty_df_if. eapply d_select; [by rewrite unfoldS_df, H|done|exact IHtyped].
   - eapply d_branch; [by rewrite unfoldS_df, H|done|exact IHtyped].
   - assert (dftyped W (tenv_df Θ) Γ (lenv_df Δ) F e

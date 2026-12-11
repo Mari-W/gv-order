@@ -1,0 +1,35 @@
+% The world of ex-reply-field: the four facts of rf_L
+% (theories/examples/ReplyField.v), coloured by the thread that needs them
+% (client red, server green), shown when \ifreplyc / \ifreplys hold.
+% Dotted arrows are the built-in x < x+ and x < dual(x)+.
+% a at rho, r at the payload field rho.0, r' at its dual. Layout as the
+% scheduler: per channel x and x+ on top, their duals below.
+\begin{tikzpicture}[x=1.5cm, y=1.6cm]
+  % channel a: columns 0, 1; channel r: columns 2.6, 3.6
+  \node[ptnode] (a0) at (0, 1) {$\rho$};
+  \node[ptnode] (a1) at (1, 1) {$\pplus{\rho}$};
+  \node[ptnode] (a2) at (0, 0) {$\dual{\rho}$};
+  \node[ptnode] (a3) at (1, 0) {$\pplus{\dual{\rho}}$};
+  \node[ptnode] (r0) at (2.6, 1) {$\fld{\rho}{0}$};
+  \node[ptnode] (r1) at (3.6, 1) {$\pplus{(\fld{\rho}{0})}$};
+  \node[ptnode] (r2) at (2.6, 0) {$\dual{\fld{\rho}{0}}$};
+  \node[ptnode] (r3) at (3.6, 0) {$\pplus{\dual{\fld{\rho}{0}}}$};
+  \node[endname, above=0pt of a0] {$a$};
+  \node[endname, below=0pt of a2] {$a'$};
+  \node[endname, above=0pt of r0] {$r$};
+  \node[endname, below=0pt of r2] {$r'$};
+  \foreach \c in {a, r} {
+    \draw[worldfact, dotted, gray] (\c0) -- (\c1);
+    \draw[worldfact, dotted, gray] (\c2) -- (\c3);
+    \draw[worldfact, dotted, gray!60] (\c0) -- (\c3);
+    \draw[worldfact, dotted, gray!60] (\c2) -- (\c1);
+  }
+  \ifreplyc
+  \draw[worldfact, ag0] (a0) to[bend left=25] (r0);
+  \draw[worldfact, ag0] (a0) -- (r2);
+  \draw[worldfact, ag0] (r3) to[bend left=25] (a3);
+  \fi
+  \ifreplys
+  \draw[worldfact, ag1] (r1) to[bend right=25] (a1);
+  \fi
+\end{tikzpicture}

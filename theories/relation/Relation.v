@@ -12,9 +12,8 @@
     with β + c ≤ α. At a successor that is the level α − c, at a limit
     every level below it. A step of cost 0 is read inductively inside
     the level: E and P are least fixpoints over those steps ([Eind],
-    [Pind]). In κ_DF the steps of cost 0 are send, select, close and
-    link, which shrink the term, and in κ_L they are the τ steps β,
-    new, spawn and link. The arrow reads its body at every level β with
+    [Pind]). κ_DF has no step of cost 0. In κ_L the steps of cost 0
+    are the τ steps β, new, spawn and link. The arrow reads its body at every level β with
     β + κ(β) ≤ α. For κ_L that includes α itself, so V at level α is
     defined together with E at every level β ≤ α, by fuel on the size
     of the type ([Vbody]). The step index itself is one fixpoint by
@@ -104,6 +103,49 @@ Proof.
   rewrite !idle_hd, !hd_df, hd_dual in H. rewrite !idle_hd.
   destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
 Qed.
+
+(** The same for an end at Close, and so for the ends E-Close closes. *)
+Lemma end_hd S : unfoldS S = SEnd ↔ hd S = HEnd.
+Proof.
+  unfold hd. split; [by intros ->|].
+  intros H. rewrite <-(unview_view (unfoldS S)), H. done.
+Qed.
+
+Lemma end_seqv S S' : seqv S S' → unfoldS S = SEnd ↔ unfoldS S' = SEnd.
+Proof.
+  unfold seqv. intros H. specialize (H 1). simpl in H.
+  unfold eq_step in H. rewrite !end_hd. rewrite !hd_df in H.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
+Lemma end_sdual S S' : sdual S S' → unfoldS S = SEnd ↔ unfoldS S' = SEnd.
+Proof.
+  unfold sdual, seqv. intros H. specialize (H 1). simpl in H.
+  unfold eq_step in H. rewrite !end_hd. rewrite !hd_df, hd_dual in H.
+  destruct (hd S), (hd S'); simpl in H |- *; naive_solver.
+Qed.
+
+Lemma close_ok_seqv μ S S' : seqv S S' → close_ok μ S ↔ close_ok μ S'.
+Proof.
+  intros H. unfold close_ok. rewrite (end_seqv _ _ H), (idle_seqv _ _ H). done.
+Qed.
+
+Lemma close_ok_sdual μ S S' : sdual S S' → close_ok μ S ↔ close_ok μ S'.
+Proof.
+  intros H. unfold close_ok. rewrite (end_sdual _ _ H), (idle_sdual _ _ H). done.
+Qed.
+
+(** The mode of E-Close in the one relation: the typing mode μ at
+    [Some μ], the deadlock-free mode at [None] ([cmode]). The process
+    relation closes an end at Skip only at [None] ([pmode]). *)
+Definition cmode (cm : option mode) : mode := match cm with Some N => N | None => None end.
+Definition pmode (cm : option mode) : mode := match cm with Some _ => Some tt | None => None end.
+
+Lemma close_ok_lf S : close_ok (Some tt) S → unfoldS S = SEnd.
+Proof. by intros [H|[? _]]. Qed.
+
+Lemma close_ok_pmode N S : close_ok (pmode (Some N)) S → unfoldS S = SEnd.
+Proof. apply close_ok_lf. Qed.
 
 (** The continuation of branch i. *)
 Definition bsel (i : bool) (S1 S2 : sty) : sty := if i then S2 else S1.
@@ -302,7 +344,9 @@ Section bodies.
   (** ** The obligations of the steps of a term (§2.8)
 
       One per label, at level n, for the step e --α--> e' in Θ with
-      future F. *)
+      future F. A session step on o at x asks the order condition
+      [below_end]: x lies below the dual point of every other live end
+      of Θ and below F. A link step and the τ steps ask none. *)
   Section obligations.
     Context (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
       (W : world) (Θ : senv) (T : ty) (F : gset point).
@@ -324,27 +368,29 @@ Section bodies.
         at_cost_E n (c_spawn κ) El X W Θr T F e'.
 
     Definition o_send (o : cend) (w e' : expr) : Prop :=
-      ∃ S0 x m U S ΘM Θr, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SSnd m U) S ∧
+      ∃ S0 x m U S ΘM Θr, Θ !! o = Some (S0, x) ∧ below_end W Θ o x F ∧
+        unfoldS S0 = SSeq (SSnd m U) S ∧
         ΘM ##ₘ Θr ∧ delete o Θ = ΘM ∪ Θr ∧
         at_cost_V n (c_give κ) Vl VN W ΘM (payload_at m U x) w ∧
         at_cost_E n (c_give κ) El X W (<[o := (S, x⁺)]> Θr) T F e'.
 
     Definition o_recv (o : cend) (w e' : expr) : Prop :=
-      ∃ S0 x m U S, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
+      ∃ S0 x m U S, Θ !! o = Some (S0, x) ∧ below_end W Θ o x F ∧
+        unfoldS S0 = SSeq (SRcv m U) S ∧
         ∀ j Θin, ole (oadd j (c_take κ)) n → Θ ##ₘ Θin →
           Vl j W Θin (payload_at m U x) w →
           El j W (<[o := (S, x⁺)]> Θ ∪ Θin) T F e'.
 
     Definition o_close (o : cend) (e' : expr) : Prop :=
-      ∃ S0 x, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x, Θ !! o = Some (S0, x) ∧ below_end W Θ o x F ∧ close_ok None S0 ∧
         at_cost_E n (c_give κ) El X W (delete o Θ) T F e'.
 
     Definition o_select (o : cend) (i : bool) (e' : expr) : Prop :=
-      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SPlus S1 S2 ∧
+      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ below_end W Θ o x F ∧ unfoldS S0 = SPlus S1 S2 ∧
         at_cost_E n (c_give κ) El X W (<[o := (bsel i S1 S2, sel_pt x i)]> Θ) T F e'.
 
     Definition o_branch (o : cend) (i : bool) (e' : expr) : Prop :=
-      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SWith S1 S2 ∧
+      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ below_end W Θ o x F ∧ unfoldS S0 = SWith S1 S2 ∧
         at_cost_E n (c_take κ) El X W (<[o := (bsel i S1 S2, bra_pt x i)]> Θ) T F e'.
 
     Definition o_link (os : gset cend) (e' : expr) : Prop :=
@@ -388,15 +434,132 @@ Section bodies.
         destruct α as [| |c|v|[o w|o w|o|o i|o i|os]]; simpl; eauto.
       - intros H. split_and!; intros; match goal with Hs : tstep _ ?α ?e' |- _ => exact (H α e' Hs) end.
     Qed.
+
+    (** The obligations without the order condition, the form of E with
+        a separate readiness clause. E is equivalent to it
+        ([Ebody_intro], [Ebody_elim]). *)
+    Definition o_send_r (o : cend) (w e' : expr) : Prop :=
+      ∃ S0 x m U S ΘM Θr, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SSnd m U) S ∧
+        ΘM ##ₘ Θr ∧ delete o Θ = ΘM ∪ Θr ∧
+        at_cost_V n (c_give κ) Vl VN W ΘM (payload_at m U x) w ∧
+        at_cost_E n (c_give κ) El X W (<[o := (S, x⁺)]> Θr) T F e'.
+
+    Definition o_recv_r (o : cend) (w e' : expr) : Prop :=
+      ∃ S0 x m U S, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
+        ∀ j Θin, ole (oadd j (c_take κ)) n → Θ ##ₘ Θin →
+          Vl j W Θin (payload_at m U x) w →
+          El j W (<[o := (S, x⁺)]> Θ ∪ Θin) T F e'.
+
+    Definition o_close_r (o : cend) (e' : expr) : Prop :=
+      ∃ S0 x, Θ !! o = Some (S0, x) ∧ close_ok None S0 ∧
+        at_cost_E n (c_give κ) El X W (delete o Θ) T F e'.
+
+    Definition o_select_r (o : cend) (i : bool) (e' : expr) : Prop :=
+      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SPlus S1 S2 ∧
+        at_cost_E n (c_give κ) El X W (<[o := (bsel i S1 S2, sel_pt x i)]> Θ) T F e'.
+
+    Definition o_branch_r (o : cend) (i : bool) (e' : expr) : Prop :=
+      ∃ S0 x S1 S2, Θ !! o = Some (S0, x) ∧ unfoldS S0 = SWith S1 S2 ∧
+        at_cost_E n (c_take κ) El X W (<[o := (bsel i S1 S2, bra_pt x i)]> Θ) T F e'.
+
+    Definition Eobl_r (α : tlabel) (e' : expr) : Prop :=
+      match α with
+      | LBeta => o_beta e'
+      | LForce => o_force e'
+      | LNew c => o_new c e'
+      | LSpawn v => o_spawn v e'
+      | LSess (SSend o w) => o_send_r o w e'
+      | LSess (SRecv o w) => o_recv_r o w e'
+      | LSess (SClose o) => o_close_r o e'
+      | LSess (SSel o i) => o_select_r o i e'
+      | LSess (SBra o i) => o_branch_r o i e'
+      | LSess (SLink os) => o_link os e'
+      end.
+
+    Definition Esteps_r (e : expr) : Prop :=
+      (∀ e', tstep e LBeta e' → o_beta e') ∧
+      (∀ e', tstep e LForce e' → o_force e') ∧
+      (∀ c e', tstep e (LNew c) e' → o_new c e') ∧
+      (∀ v e', tstep e (LSpawn v) e' → o_spawn v e') ∧
+      (∀ o w e', tstep e (LSess (SSend o w)) e' → o_send_r o w e') ∧
+      (∀ o w e', tstep e (LSess (SRecv o w)) e' → o_recv_r o w e') ∧
+      (∀ o e', tstep e (LSess (SClose o)) e' → o_close_r o e') ∧
+      (∀ o i e', tstep e (LSess (SSel o i)) e' → o_select_r o i e') ∧
+      (∀ o i e', tstep e (LSess (SBra o i)) e' → o_branch_r o i e') ∧
+      (∀ os e', tstep e (LSess (SLink os)) e' → o_link os e').
+
+    Lemma Esteps_r_iff e : Esteps_r e ↔ ∀ α e', tstep e α e' → Eobl_r α e'.
+    Proof.
+      split.
+      - intros (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10) α e' Hst.
+        destruct α as [| |c|v|[o w|o w|o|o i|o i|os]]; simpl; eauto.
+      - intros H. split_and!; intros; match goal with Hs : tstep _ ?α ?e' |- _ => exact (H α e' Hs) end.
+    Qed.
+
+    (** Readiness is a consequence of the step conditions. *)
+    Lemma Esteps_ready e : ¬ irred e → Esteps e → ready _ W(Θ ∣ F, e).
+    Proof.
+      intros Hni (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      apply ready_of_steps; [done| |].
+      - intros os e' Hs. destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & -> & _ & L1 & _).
+        exists o1. split; [set_solver|by eapply elem_of_dom_2].
+      - intros σ e' o Hs Ho. destruct σ as [o0 w|o0 w|o0|o0 i|o0 i|os]; simpl in Ho;
+          try discriminate; injection Ho as <-.
+        + destruct (H5 _ _ _ Hs) as (S0 & x & _ & _ & _ & _ & _ & L & B & _). eauto.
+        + destruct (H6 _ _ _ Hs) as (S0 & x & _ & _ & _ & L & B & _). eauto.
+        + destruct (H7 _ _ Hs) as (S0 & x & L & B & _). eauto.
+        + destruct (H8 _ _ _ Hs) as (S0 & x & _ & _ & L & B & _). eauto.
+        + destruct (H9 _ _ _ Hs) as (S0 & x & _ & _ & L & B & _). eauto.
+    Qed.
+
+    (** The step conditions drop to the obligations without the order
+        condition, and come back from them with readiness. *)
+    Lemma Esteps_unfold e : Esteps e → Esteps_r e.
+    Proof.
+      intros (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      split_and!; [exact H1|exact H3|exact H2|exact H4| | | | | |exact H10].
+      - intros o w e' Hs. destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & _ & A).
+        exists S0, x, m, U, S, ΘM, Θr. split; [exact A1|exact A].
+      - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & _ & A).
+        exists S0, x, m, U, S. split; [exact A1|exact A].
+      - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & _ & A).
+        exists S0, x. split; [exact A1|exact A].
+      - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & _ & A).
+        exists S0, x, S1, S2. split; [exact A1|exact A].
+      - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & _ & A).
+        exists S0, x, S1, S2. split; [exact A1|exact A].
+    Qed.
+
+    Lemma Esteps_fold e : ready _ W(Θ ∣ F, e) → Esteps_r e → Esteps e.
+    Proof.
+      intros Hr (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      split_and!; [exact H1|exact H3|exact H2|exact H4| | | | | |exact H10].
+      - intros o w e' Hs. destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & A).
+        exists S0, x, m, U, S, ΘM, Θr. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W Θ F e (SSend o w) e' o S0 x Hr Hs eq_refl A1).
+      - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & A).
+        exists S0, x, m, U, S. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W Θ F e (SRecv o w) e' o S0 x Hr Hs eq_refl A1).
+      - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & A).
+        exists S0, x. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W Θ F e (SClose o) e' o S0 x Hr Hs eq_refl A1).
+      - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A).
+        exists S0, x, S1, S2. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W Θ F e (SSel o i) e' o S0 x Hr Hs eq_refl A1).
+      - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A).
+        exists S0, x, S1, S2. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W Θ F e (SBra o i) e' o S0 x Hr Hs eq_refl A1).
+    Qed.
   End obligations.
 
-  (** One unfolding of E at level n, in every W1 ⊒ W. *)
+  (** One unfolding of E at level n, in two cases. An irreducible term
+      is a value at W. A reducible term meets its step obligations in
+      every W1 ⊒ W. Readiness is a consequence of the order conditions of
+      the session steps ([Esteps_ready]). *)
   Definition Ebody (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
       (W : world) (Θ : senv) (T : ty) (F : gset point) (e : expr) : Prop :=
-    ∀ W1, W ⊑ W1 →
-      (irred e → VN W1 Θ T e) ∧                                 (* (stop) *)
-      (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧                      (* (ready) *)
-      Esteps n Vl El VN X W1 Θ T F e.                           (* (step) *)
+    (irred e → VN W Θ T e) ∧                                    (* (stop) *)
+    (¬ irred e → ∀ W1, W ⊑ W1 → Esteps n Vl El VN X W1 Θ T F e). (* (step) *)
 
   (** ** The obligations of the steps of a process
 
@@ -428,7 +591,7 @@ Section bodies.
             (p'.1 ∪ K, p'.2).
 
     Definition q_close (o : cend) (p' : proc) : Prop :=
-      ∃ S0 x, Σ !! o = Some (S0, x) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x, Σ !! o = Some (S0, x) ∧ close_ok None S0 ∧
         at_cost_P n (c_give κ) Pl X W (delete o Σ) T p'.
 
     Definition q_select (o : cend) (i : bool) (p' : proc) : Prop :=
@@ -482,14 +645,21 @@ Section bodies.
     (¬ pirred p → ready _ W1(Σ, p)) ∧                           (* P-Ready *)
     Psteps n Vl Pl VN X W1 Σ T p.                               (* P-Step *)
 
-  (** One unfolding of P at level n, in every W1 ⊒ W. Every ranked world
+  (** One unfolding of P at level n, in two cases as E: an irreducible
+      process stops at W, a reducible one is ready and meets its step
+      obligations in every W1 ⊒ W ([Pbody_intro], [Pbody_elim] relate it
+      to [Pclauses] in every W1 ⊒ W). Every ranked world
       is acyclic, so the strictness premise of S4.15 is gone. The clauses
       are read at Σ and p themselves. Renaming the held ends and
       internalizing dual pairs are theorems (compat/Fusion.v), no part of
       the definition. *)
   Definition Pbody (n : Ix) (Vl : Ix → vrel) (Pl : Ix → prel) (VN : vrel) (X : prel)
       (W : world) (Σ : senv) (T : ty) (p : proc) : Prop :=
-    ∀ W1, W ⊑ W1 → Pclauses n Vl Pl VN X W1 Σ T p.
+    (pirred p → ∃ v E, p = (∅, {[+ v +]} ⊎ E) ∧ VN W Σ T v ∧      (* P-Stop *)
+                       ∀ e, e ∈ E → e = EUnit) ∧
+    (¬ pirred p → ∀ W1, W ⊑ W1 →
+       ready _ W1(Σ, p) ∧                                         (* P-Ready *)
+       Psteps n Vl Pl VN X W1 Σ T p).                             (* P-Step *)
 
   Inductive Pind (n : Ix) (Vl : Ix → vrel) (Pl : Ix → prel) (VN : vrel) : prel :=
     | PIntro W Σ T p :
@@ -547,22 +717,22 @@ Section maps.
       exact (at_cost_E_map _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _) A5). }
     split.
     { intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & A2 & A3 & A4 & A6 & A7).
-      exists S0, x, m, U, S, ΘM, Θr. split; [exact A1|]. split; [exact A2|].
+      destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & Hbe & A2 & A3 & A4 & A6 & A7).
+      exists S0, x, m, U, S, ΘM, Θr. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|].
       split; [exact A3|]. split; [exact A4|]. split; [exact A6|].
       exact (at_cost_E_map _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _) A7). }
     split; [exact H6|].
     split.
-    { intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & A2 & A3).
-      exists S0, x. split; [exact A1|]. split; [exact A2|].
+    { intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & Hbe & A2 & A3).
+      exists S0, x. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|].
       exact (at_cost_E_map _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _) A3). }
     split.
-    { intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
-      exists S0, x, S1, S2. split; [exact A1|]. split; [exact A2|].
+    { intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
+      exists S0, x, S1, S2. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|].
       exact (at_cost_E_map _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _) A3). }
     split.
-    { intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
-      exists S0, x, S1, S2. split; [exact A1|]. split; [exact A2|].
+    { intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
+      exists S0, x, S1, S2. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|].
       exact (at_cost_E_map _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _) A3). }
     { intros os e' Hs. destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split; [exact A1|]. split; [exact A2|]. split; [exact A3|].
@@ -574,8 +744,8 @@ Section maps.
       (f : ∀ W Θ T F e, X1 W Θ T F e → X2 W Θ T F e) W Θ T F e :
     Ebody κ n Vl El VN X1 W Θ T F e → Ebody κ n Vl El VN X2 W Θ T F e.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|]. exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW.
+    exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e (B Hni W1 HW)).
   Defined.
 
 
@@ -620,9 +790,8 @@ Section maps.
       (f : ∀ W Σ T p, X1 W Σ T p → X2 W Σ T p) W Σ T p :
     Pbody κ n Vl Pl VN X1 W Σ T p → Pbody κ n Vl Pl VN X2 W Σ T p.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|].
-    exact (Psteps_mapX n Vl Pl VN X1 X2 f W1 Σ T p C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (Psteps_mapX n Vl Pl VN X1 X2 f W1 Σ T p C).
   Defined.
 
   Lemma Pind_ind' n Vl Pl VN (Φ : prel) :
@@ -728,20 +897,20 @@ Section mono.
       + by intros.
       + intros _ j _ W0 Θ0 F0 e0. apply HXu.
     - intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & A2 & A3 & A4 & A6 & A7).
+      destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & Hbe & A2 & A3 & A4 & A6 & A7).
       exists S0, x, m, U, S, ΘM, Θr. split_and!; [done..| |by apply Hac].
       eapply at_cost_V_mono; [|intros; by apply HVN|exact A6].
       intros j Hj. by apply HVl.
-    - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & A2 & A3).
-      exists S0, x, m, U, S. split_and!; [done|done|].
+    - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & Hbe & A2 & A3).
+      exists S0, x, m, U, S. split_and!; [done|done|done|].
       intros j Θin Hj Hd Hw. pose proof (c_take_lt n j Hj) as Hjn. apply HEl; [done|].
       apply A3; [done|done|]. apply HVl; [done|done].
-    - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & A2 & A3).
-      exists S0, x. split_and!; [done|done|by apply Hac].
-    - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
-      exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
-    - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
-      exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
+    - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & Hbe & A2 & A3).
+      exists S0, x. split_and!; [done|done|done|by apply Hac].
+    - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
+      exists S0, x, S1, S2. split_and!; [done|done|done|by apply Hac].
+    - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
+      exists S0, x, S1, S2. split_and!; [done|done|done|by apply Hac].
     - intros os e' Hs. destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
   Qed.
@@ -755,8 +924,49 @@ Section mono.
     (∀ W Θ F e, X1 W Θ TUnit F e → X2 W Θ TUnit F e) →
     Ebody κ n Vl1 El1 VN1 X1 W Θ T F e → Ebody κ n Vl2 El2 VN2 X2 W Θ T F e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [auto|done|]. by eapply Esteps_mono.
+    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
+    intros Hni W1 HW. eapply Esteps_mono; [done..|exact (B Hni W1 HW)].
+  Qed.
+
+  (** ** E in the form with a Kripke quantifier over all three clauses
+
+      An irreducible term has no steps, so the step clause holds
+      unguarded. The value case at every W1 ⊒ W follows from the value
+      case at W when VN is monotone in the world. *)
+  Lemma Esteps_r_red n Vl El VN X W Θ T F e :
+    (¬ irred e → Esteps_r κ n Vl El VN X W Θ T F e) → Esteps_r κ n Vl El VN X W Θ T F e.
+  Proof.
+    intros H. apply Esteps_r_iff. intros α e' Hs.
+    specialize (H (λ Hi, Hi _ _ Hs)). rewrite Esteps_r_iff in H. by apply H.
+  Qed.
+
+  (** E is equivalent to the form with a readiness clause and the
+      obligations without the order condition, both read in every
+      W1 ⊒ W: [Ebody_intro] from that form, [Ebody_elim] back to it when
+      VN is monotone in the world. *)
+  Lemma Ebody_intro n Vl El VN X W Θ T F e :
+    (∀ W1, W ⊑ W1 →
+       (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+       Esteps_r κ n Vl El VN X W1 Θ T F e) →
+    Ebody κ n Vl El VN X W Θ T F e.
+  Proof.
+    intros H. split.
+    - intros Hi. destruct (H W (wext_refl W)) as (A & _). by apply A.
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B).
+      exact (Esteps_fold _ _ _ _ _ _ _ _ _ _ _ (A Hni) B).
+  Qed.
+
+  Lemma Ebody_elim n Vl El VN X W Θ T F e :
+    (∀ W1, W ⊑ W1 → VN W Θ T e → VN W1 Θ T e) →
+    Ebody κ n Vl El VN X W Θ T F e →
+    ∀ W1, W ⊑ W1 →
+      (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
+      Esteps_r κ n Vl El VN X W1 Θ T F e.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. apply HV; [done|by apply A].
+    - intros Hni. exact (Esteps_ready _ _ _ _ _ _ _ _ _ _ _ Hni (B Hni W1 HW1)).
+    - apply Esteps_r_red. intros Hni. exact (Esteps_unfold _ _ _ _ _ _ _ _ _ _ _ (B Hni W1 HW1)).
   Qed.
 
   Lemma Psteps_mono n Vl1 Vl2 Pl1 Pl2 VN1 VN2 X1 X2 W Σ T p :
@@ -800,10 +1010,48 @@ Section mono.
     (∀ W Σ p, X1 W Σ T p → X2 W Σ T p) →
     Pbody κ n Vl1 Pl1 VN1 X1 W Σ T p → Pbody κ n Vl2 Pl2 VN2 X2 W Σ T p.
   Proof.
-    intros HVl HPl HVN HX H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [|done|by eapply Psteps_mono].
-    intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
-    exists v, E. split_and!; [done|by apply HVN|done].
+    intros HVl HPl HVN HX [A B]. split.
+    - intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HVN|done].
+    - intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|by eapply Psteps_mono].
+  Qed.
+
+  (** An irreducible process has no steps. *)
+  Lemma Psteps_red n Vl Pl VN X W Σ T p :
+    (¬ pirred p → Psteps κ n Vl Pl VN X W Σ T p) → Psteps κ n Vl Pl VN X W Σ T p.
+  Proof.
+    intros H.
+    assert (∀ q ev q', erase q = p → istep q ev q' → ¬ pirred p) as Hn.
+    { intros q ev q' <- Hs Hi. exact (Hi _ _ (istep_erase _ _ _ Hs)). }
+    split_and!.
+    - intros q ev q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (A & _). exact (A q ev q' Hq Hs).
+    - intros q i o w q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & A & _). exact (A q i o w q' Hq Hs).
+    - intros q i o w q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & A & _). exact (A q i o w q' Hq Hs).
+    - intros q i o q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & A & _). exact (A q i o q' Hq Hs).
+    - intros q i o b q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & A & _). exact (A q i o b q' Hq Hs).
+    - intros q i o b q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & _ & A & _). exact (A q i o b q' Hq Hs).
+    - intros q i os q' Hq Hs. destruct (H (Hn _ _ _ Hq Hs)) as (_ & _ & _ & _ & _ & _ & A). exact (A q i os q' Hq Hs).
+  Qed.
+
+  (** P is equivalent to its clauses in every W1 ⊒ W, the second
+      direction when VN is monotone in the world. *)
+  Lemma Pbody_intro n Vl Pl VN X W Σ T p :
+    (∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p) → Pbody κ n Vl Pl VN X W Σ T p.
+  Proof.
+    intros H. split.
+    - intros Hi. destruct (H W (wext_refl W)) as (A & _). exact (A Hi).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & B & C). split; [exact (B Hni)|exact C].
+  Qed.
+
+  Lemma Pbody_elim n Vl Pl VN X W Σ T p :
+    (∀ W1 v, W ⊑ W1 → VN W Σ T v → VN W1 Σ T v) →
+    Pbody κ n Vl Pl VN X W Σ T p → ∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. destruct (A Hi) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HV|done].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - apply Psteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
 End mono.
@@ -911,7 +1159,7 @@ Section mbodies.
 
     (** An action on o: o is held and busy, every other busy end and the
         frame have a unit to spare. *)
-    Definition mact (o : cend) : Prop := cnt cm (λ _, cact d (mpen Ψ) (mctr Ψ) o).
+    Definition mact (o : cend) : Prop := cnt cm (λ N, cact N d (mpen Ψ) (mctr Ψ) o).
 
     Definition mo_beta (e' : expr) : Prop :=
       mat_cost_E n (c_beta κ) El X W Ψ T F d e'.
@@ -933,7 +1181,8 @@ Section mbodies.
         mat_cost_E n (c_spawn κ) El X W Ψr T F d e'.
 
     Definition mo_send (o : cend) (w e' : expr) : Prop :=
-      ∃ S0 x fm m U S ΨM Ψr, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SSnd m U) S ∧
+      ∃ S0 x fm m U S ΨM Ψr, Ψ !! o = Some ((S0, x), fm) ∧ below_end W (mproj Ψ) o x F ∧
+        unfoldS S0 = SSeq (SSnd m U) S ∧
         ΨM ##ₘ Ψr ∧ delete o Ψ = ΨM ∪ Ψr ∧
         mact o ∧
         mat_cost_V n (c_give κ) Vl VN W (mtick ΨM) (payload_at m U x) w ∧
@@ -941,23 +1190,27 @@ Section mbodies.
           (ftick d) e'.
 
     Definition mo_recv (o : cend) (w e' : expr) : Prop :=
-      ∃ S0 x fm m U S, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
+      ∃ S0 x fm m U S, Ψ !! o = Some ((S0, x), fm) ∧ below_end W (mproj Ψ) o x F ∧
+        unfoldS S0 = SSeq (SRcv m U) S ∧
         mact o ∧
         ∀ j Ψin, ole (oadd j (c_take κ)) n → Ψ ##ₘ Ψin →
           Vl j W Ψin (payload_at m U x) w →
           El j W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψin) T F (ftick d) e'.
 
     Definition mo_close (o : cend) (e' : expr) : Prop :=
-      ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧ mact o ∧
+      ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ below_end W (mproj Ψ) o x F ∧
+        close_ok (cmode cm) S0 ∧ mact o ∧
         mat_cost_E n (c_give κ) El X W (mtick (delete o Ψ)) T F (ftick d) e'.
 
     Definition mo_select (o : cend) (i : bool) (e' : expr) : Prop :=
-      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧ mact o ∧
+      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ below_end W (mproj Ψ) o x F ∧
+        unfoldS S0 = SPlus S1 S2 ∧ mact o ∧
         mat_cost_E n (c_give κ) El X W (<[o := ((bsel i S1 S2, sel_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
           T F (ftick d) e'.
 
     Definition mo_branch (o : cend) (i : bool) (e' : expr) : Prop :=
-      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧ mact o ∧
+      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ below_end W (mproj Ψ) o x F ∧
+        unfoldS S0 = SWith S1 S2 ∧ mact o ∧
         mat_cost_E n (c_take κ) El X W (<[o := ((bsel i S1 S2, bra_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
           T F (ftick d) e'.
 
@@ -1000,15 +1253,136 @@ Section mbodies.
         destruct α as [| |c|v|[o w|o w|o|o i|o i|os]]; simpl; eauto.
       - intros H. split_and!; intros; match goal with Hs : tstep _ ?α ?e' |- _ => exact (H α e' Hs) end.
     Qed.
+
+    (** The obligations without the order condition ([MEbody_intro],
+        [MEbody_elim]). *)
+    Definition mo_send_r (o : cend) (w e' : expr) : Prop :=
+      ∃ S0 x fm m U S ΨM Ψr, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SSnd m U) S ∧
+        ΨM ##ₘ Ψr ∧ delete o Ψ = ΨM ∪ Ψr ∧
+        mact o ∧
+        mat_cost_V n (c_give κ) Vl VN W (mtick ΨM) (payload_at m U x) w ∧
+        mat_cost_E n (c_give κ) El X W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψr)) T F
+          (ftick d) e'.
+
+    Definition mo_recv_r (o : cend) (w e' : expr) : Prop :=
+      ∃ S0 x fm m U S, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SSeq (SRcv m U) S ∧
+        mact o ∧
+        ∀ j Ψin, ole (oadd j (c_take κ)) n → Ψ ##ₘ Ψin →
+          Vl j W Ψin (payload_at m U x) w →
+          El j W (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ Ψin) T F (ftick d) e'.
+
+    Definition mo_close_r (o : cend) (e' : expr) : Prop :=
+      ∃ S0 x fm, Ψ !! o = Some ((S0, x), fm) ∧ close_ok (cmode cm) S0 ∧ mact o ∧
+        mat_cost_E n (c_give κ) El X W (mtick (delete o Ψ)) T F (ftick d) e'.
+
+    Definition mo_select_r (o : cend) (i : bool) (e' : expr) : Prop :=
+      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SPlus S1 S2 ∧ mact o ∧
+        mat_cost_E n (c_give κ) El X W (<[o := ((bsel i S1 S2, sel_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
+          T F (ftick d) e'.
+
+    Definition mo_branch_r (o : cend) (i : bool) (e' : expr) : Prop :=
+      ∃ S0 x fm S1 S2, Ψ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SWith S1 S2 ∧ mact o ∧
+        mat_cost_E n (c_take κ) El X W (<[o := ((bsel i S1 S2, bra_pt x i), (fm.2.1, fm.2))]> (mtick Ψ))
+          T F (ftick d) e'.
+
+    Definition MEobl_r (α : tlabel) (e' : expr) : Prop :=
+      match α with
+      | LBeta => mo_beta e'
+      | LForce => mo_force e'
+      | LNew c => mo_new c e'
+      | LSpawn v => mo_spawn v e'
+      | LSess (SSend o w) => mo_send_r o w e'
+      | LSess (SRecv o w) => mo_recv_r o w e'
+      | LSess (SClose o) => mo_close_r o e'
+      | LSess (SSel o i) => mo_select_r o i e'
+      | LSess (SBra o i) => mo_branch_r o i e'
+      | LSess (SLink os) => mo_link os e'
+      end.
+
+    Definition MEsteps_r (e : expr) : Prop :=
+      (∀ e', tstep e LBeta e' → mo_beta e') ∧
+      (∀ e', tstep e LForce e' → mo_force e') ∧
+      (∀ c e', tstep e (LNew c) e' → mo_new c e') ∧
+      (∀ v e', tstep e (LSpawn v) e' → mo_spawn v e') ∧
+      (∀ o w e', tstep e (LSess (SSend o w)) e' → mo_send_r o w e') ∧
+      (∀ o w e', tstep e (LSess (SRecv o w)) e' → mo_recv_r o w e') ∧
+      (∀ o e', tstep e (LSess (SClose o)) e' → mo_close_r o e') ∧
+      (∀ o i e', tstep e (LSess (SSel o i)) e' → mo_select_r o i e') ∧
+      (∀ o i e', tstep e (LSess (SBra o i)) e' → mo_branch_r o i e') ∧
+      (∀ os e', tstep e (LSess (SLink os)) e' → mo_link os e').
+
+    Lemma MEsteps_r_iff e : MEsteps_r e ↔ ∀ α e', tstep e α e' → MEobl_r α e'.
+    Proof.
+      split.
+      - intros (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10) α e' Hst.
+        destruct α as [| |c|v|[o w|o w|o|o i|o i|os]]; simpl; eauto.
+      - intros H. split_and!; intros; match goal with Hs : tstep _ ?α ?e' |- _ => exact (H α e' Hs) end.
+    Qed.
+
+    Local Lemma mlookup_proj o S x fm : Ψ !! o = Some ((S, x), fm) → mproj Ψ !! o = Some (S, x).
+    Proof. intros H. unfold mproj. by rewrite lookup_fmap, H. Qed.
+
+    (** Readiness is a consequence of the step conditions. *)
+    Lemma MEsteps_ready e : ¬ irred e → MEsteps e → ready _ W(mproj Ψ ∣ F, e).
+    Proof.
+      intros Hni (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      apply ready_of_steps; [done| |].
+      - intros os e' Hs. destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & -> & _ & L1 & _).
+        exists o1. split; [set_solver|]. apply mlookup_proj in L1. by eapply elem_of_dom_2.
+      - intros σ e' o Hs Ho. destruct σ as [o0 w|o0 w|o0|o0 i|o0 i|os]; simpl in Ho;
+          try discriminate; injection Ho as <-.
+        + destruct (H5 _ _ _ Hs) as (S0 & x & fm & _ & _ & _ & _ & _ & L & B & _).
+          apply mlookup_proj in L. eauto.
+        + destruct (H6 _ _ _ Hs) as (S0 & x & fm & _ & _ & _ & L & B & _).
+          apply mlookup_proj in L. eauto.
+        + destruct (H7 _ _ Hs) as (S0 & x & fm & L & B & _). apply mlookup_proj in L. eauto.
+        + destruct (H8 _ _ _ Hs) as (S0 & x & fm & _ & _ & L & B & _). apply mlookup_proj in L. eauto.
+        + destruct (H9 _ _ _ Hs) as (S0 & x & fm & _ & _ & L & B & _). apply mlookup_proj in L. eauto.
+    Qed.
+
+    Lemma MEsteps_unfold e : MEsteps e → MEsteps_r e.
+    Proof.
+      intros (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      split_and!; [exact H1|exact H3|exact H2|exact H4| | | | | |exact H10].
+      - intros o w e' Hs. destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & _ & A).
+        exists S0, x, fm, m, U, S, ΨM, Ψr. split; [exact A1|exact A].
+      - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & _ & A).
+        exists S0, x, fm, m, U, S. split; [exact A1|exact A].
+      - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & _ & A).
+        exists S0, x, fm. split; [exact A1|exact A].
+      - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & _ & A).
+        exists S0, x, fm, S1, S2. split; [exact A1|exact A].
+      - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & _ & A).
+        exists S0, x, fm, S1, S2. split; [exact A1|exact A].
+    Qed.
+
+    Lemma MEsteps_fold e : ready _ W(mproj Ψ ∣ F, e) → MEsteps_r e → MEsteps e.
+    Proof.
+      intros Hr (H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      split_and!; [exact H1|exact H3|exact H2|exact H4| | | | | |exact H10].
+      - intros o w e' Hs. destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A).
+        exists S0, x, fm, m, U, S, ΨM, Ψr. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W _ F e (SSend o w) e' o S0 x Hr Hs eq_refl (mlookup_proj _ _ _ _ A1)).
+      - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & A).
+        exists S0, x, fm, m, U, S. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W _ F e (SRecv o w) e' o S0 x Hr Hs eq_refl (mlookup_proj _ _ _ _ A1)).
+      - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & A).
+        exists S0, x, fm. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W _ F e (SClose o) e' o S0 x Hr Hs eq_refl (mlookup_proj _ _ _ _ A1)).
+      - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A).
+        exists S0, x, fm, S1, S2. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W _ F e (SSel o i) e' o S0 x Hr Hs eq_refl (mlookup_proj _ _ _ _ A1)).
+      - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A).
+        exists S0, x, fm, S1, S2. split; [exact A1|]. split; [|exact A].
+        exact (ready_below_end W _ F e (SBra o i) e' o S0 x Hr Hs eq_refl (mlookup_proj _ _ _ _ A1)).
+    Qed.
   End mobligations.
 
-  (** One unfolding of E at level n, in every W1 ⊒ W. *)
+  (** One unfolding of E at level n, in two cases as [Ebody]. *)
   Definition MEbody (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) (X : merel)
       (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr) : Prop :=
-    ∀ W1, W ⊑ W1 →
-      (irred e → VN W1 Ψ T e) ∧                                 (* (stop) *)
-      (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧                (* (ready) *)
-      MEsteps n Vl El VN X W1 Ψ T F d e.                        (* (step) *)
+    (irred e → VN W Ψ T e) ∧                                    (* (stop) *)
+    (¬ irred e → ∀ W1, W ⊑ W1 → MEsteps n Vl El VN X W1 Ψ T F d e). (* (step) *)
 
   Inductive MEind (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) : merel :=
     | MEIntro W Ψ T F d e :
@@ -1503,7 +1877,7 @@ Section mpbodies.
           Pl j W Ξ' T (q'.1 ∪ K, q'.2).
 
     Definition mq_close (i : nat) (o : cend) (q' : config) : Prop :=
-      ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ unfoldS S0 = SEnd ∧
+      ∃ S0 x fm Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ close_ok (pmode cm) S0 ∧
         mproj (hifc q'.1 Ξ') = delete o (mproj (hifc q.1 Ξ)) ∧
         cnt cm (λ _, hnext q.1 (EvOffer i (SClose o)) Ξ Ξ') ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T q'.
@@ -1546,9 +1920,16 @@ Section mpbodies.
     cnt cm (λ _, hok T q Ξ) ∧                                                (* P-Held *)
     MPsteps n Vl Pl VN X W1 Ξ T q.                                             (* P-Step *)
 
+  (** One unfolding of P at level n, in two cases next to P-Held, which
+      reads no world. *)
   Definition MPbody (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) (X : mprel)
       (W : world) (Ξ : held) (T : ty) (q : config) : Prop :=
-    ∀ W1, W ⊑ W1 → MPclauses n Vl Pl VN X W1 Ξ T q.
+    cnt cm (λ _, hok T q Ξ) ∧                                                (* P-Held *)
+    (pirred (erase q) → ∃ v E, erase q = (∅, {[+ v +]} ⊎ E) ∧ VN W (hifc q.1 Ξ) T v ∧  (* P-Stop *)
+                             ∀ e, e ∈ E → e = EUnit) ∧
+    (¬ pirred (erase q) → ∀ W1, W ⊑ W1 →
+       (ready _ W1(mproj (hifc q.1 Ξ), erase q) ∧ cnt cm (λ _, hready W1 q Ξ)) ∧  (* P-Ready *)
+       MPsteps n Vl Pl VN X W1 Ξ T q).                                         (* P-Step *)
 
   Inductive MPind (n : Ix) (Vl : Ix → mvrel) (Pl : Ix → mprel) (VN : mvrel) : mprel :=
     | MPIntro W Ξ T q :
@@ -1871,22 +2252,22 @@ Section mmaps.
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A5). }
     split.
     { intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
-      exists S0, x, fm, m, U, S, ΨM, Ψr. split; [exact A1|]. split; [exact A2|].
+      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & Hbe & A2 & A3 & A4 & A5 & A6 & A7).
+      exists S0, x, fm, m, U, S, ΨM, Ψr. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|].
       split; [exact A3|]. split; [exact A4|]. split; [exact A5|]. split; [exact A6|].
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A7). }
     split; [exact H6|].
     split.
-    { intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & A2 & A2' & A3).
-      exists S0, x, fm. split; [exact A1|]. split; [exact A2|]. split; [exact A2'|].
+    { intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|]. split; [exact A2'|].
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A3). }
     split.
-    { intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
-      exists S0, x, fm, S1, S2. split; [exact A1|]. split; [exact A2|]. split; [exact A2'|].
+    { intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|]. split; [exact A2'|].
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A3). }
     split.
-    { intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
-      exists S0, x, fm, S1, S2. split; [exact A1|]. split; [exact A2|]. split; [exact A2'|].
+    { intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split; [exact A1|]. split; [exact Hbe|]. split; [exact A2|]. split; [exact A2'|].
       exact (mat_cost_E_map _ _ _ _ _ _ _ _ _ _ _ (f _ _ _ _ _ _) A3). }
     { intros os e' Hs.
       destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
@@ -1899,8 +2280,8 @@ Section mmaps.
       (f : ∀ W Ψ T F d e, X1 W Ψ T F d e → X2 W Ψ T F d e) W Ψ T F d e :
     MEbody κ cm n Vl El VN X1 W Ψ T F d e → MEbody κ cm n Vl El VN X2 W Ψ T F d e.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split; [exact A|]. split; [exact B|]. exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e C).
+    intros [A B]. split; [exact A|]. intros Hni W1 HW.
+    exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e (B Hni W1 HW)).
   Defined.
 
   Lemma MEind_ind' n Vl El VN (Φ : merel) :
@@ -1978,20 +2359,20 @@ Section mmono.
       + by intros.
       + intros _ j _ W0 Ψ0 F0 e0. apply HXu.
     - intros o w e' Hs.
-      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
+      destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & Hbe & A2 & A3 & A4 & A5 & A6 & A7).
       exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done..| |by apply Hac].
       eapply mat_cost_V_mono; [|intros; by apply HVN|exact A6].
       intros j Hj. by apply HVl.
-    - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & A2 & A2' & A3).
-      exists S0, x, fm, m, U, S. split_and!; [done|done|done|].
+    - intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm, m, U, S. split_and!; [done|done|done|done|].
       intros j Ψin Hj Hd Hw. pose proof (c_take_lt κ n j Hj) as Hjn. apply HEl; [done|].
       apply A3; [done|done|]. apply HVl; [done|done].
-    - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & A2 & A2' & A3).
-      exists S0, x, fm. split_and!; [done|done|done|by apply Hac].
-    - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
-      exists S0, x, fm, S1, S2. split_and!; [done|done|done|by apply Hac].
-    - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & A2' & A3).
-      exists S0, x, fm, S1, S2. split_and!; [done|done|done|by apply Hac].
+    - intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm. split_and!; [done|done|done|done|by apply Hac].
+    - intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split_and!; [done|done|done|done|by apply Hac].
+    - intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & A2' & A3).
+      exists S0, x, fm, S1, S2. split_and!; [done|done|done|done|by apply Hac].
     - intros os e' Hs.
       destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
       exists o1, o2, S1, S2, x, fm1, fm2. split_and!; [done..|by apply Hac].
@@ -2006,8 +2387,44 @@ Section mmono.
     (∀ W Ψ F e, X1 W Ψ TUnit F None e → X2 W Ψ TUnit F None e) →
     MEbody κ cm n Vl1 El1 VN1 X1 W Ψ T F d e → MEbody κ cm n Vl2 El2 VN2 X2 W Ψ T F d e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu H W1 HW. destruct (H W1 HW) as (A & B & C).
-    split_and!; [auto|done|]. by eapply MEsteps_mono.
+    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
+    intros Hni W1 HW. eapply MEsteps_mono; [done..|exact (B Hni W1 HW)].
+  Qed.
+
+  (** ** E in the form with a Kripke quantifier over all three clauses *)
+  Lemma MEsteps_r_red n Vl El VN X W Ψ T F d e :
+    (¬ irred e → MEsteps_r κ cm n Vl El VN X W Ψ T F d e) → MEsteps_r κ cm n Vl El VN X W Ψ T F d e.
+  Proof.
+    intros H. apply MEsteps_r_iff. intros α e' Hs.
+    specialize (H (λ Hi, Hi _ _ Hs)). rewrite MEsteps_r_iff in H. by apply H.
+  Qed.
+
+  (** E is equivalent to the form with a readiness clause and the
+      obligations without the order condition ([Ebody_intro],
+      [Ebody_elim]). *)
+  Lemma MEbody_intro n Vl El VN X W Ψ T F d e :
+    (∀ W1, W ⊑ W1 →
+       (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+       MEsteps_r κ cm n Vl El VN X W1 Ψ T F d e) →
+    MEbody κ cm n Vl El VN X W Ψ T F d e.
+  Proof.
+    intros H. split.
+    - intros Hi. destruct (H W (wext_refl W)) as (A & _). by apply A.
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B).
+      exact (MEsteps_fold _ _ _ _ _ _ _ _ _ _ _ _ _ (A Hni) B).
+  Qed.
+
+  Lemma MEbody_elim n Vl El VN X W Ψ T F d e :
+    (∀ W1, W ⊑ W1 → VN W Ψ T e → VN W1 Ψ T e) →
+    MEbody κ cm n Vl El VN X W Ψ T F d e →
+    ∀ W1, W ⊑ W1 →
+      (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
+      MEsteps_r κ cm n Vl El VN X W1 Ψ T F d e.
+  Proof.
+    intros HV [A B] W1 HW1. split_and!.
+    - intros Hi. apply HV; [done|by apply A].
+    - intros Hni. exact (MEsteps_ready _ _ _ _ _ _ _ _ _ _ _ _ _ Hni (B Hni W1 HW1)).
+    - apply MEsteps_r_red. intros Hni. exact (MEsteps_unfold _ _ _ _ _ _ _ _ _ _ _ _ _ (B Hni W1 HW1)).
   Qed.
 
   (** E at level n depends on V at level n only at its type, at ∗ and,
@@ -2166,9 +2583,9 @@ Section mpmaps.
       (f : ∀ W Ξ T q, X1 W Ξ T q → X2 W Ξ T q) W Ξ T q :
     MPbody κ cm n Vl Pl VN X1 W Ξ T q → MPbody κ cm n Vl Pl VN X2 W Ξ T q.
   Proof.
-    intros H W1 HW. destruct (H W1 HW) as (A & B & C & D).
-    split; [exact A|]. split; [exact B|]. split; [exact C|].
-    exact (MPsteps_mapX n Vl Pl VN X1 X2 f W1 Ξ T q D).
+    intros (Hh & A & B). split; [exact Hh|]. split; [exact A|].
+    intros Hni W1 HW. destruct (B Hni W1 HW) as [R C].
+    split; [exact R|]. exact (MPsteps_mapX n Vl Pl VN X1 X2 f W1 Ξ T q C).
   Defined.
 
   Lemma MPind_ind' n Vl Pl VN (Φ : mprel) :
@@ -2236,10 +2653,46 @@ Section mpmono.
     (∀ W Ξ q, X1 W Ξ T q → X2 W Ξ T q) →
     MPbody κ cm n Vl1 Pl1 VN1 X1 W Ξ T q → MPbody κ cm n Vl2 Pl2 VN2 X2 W Ξ T q.
   Proof.
-    intros HVl HPl HVN HX H W1 HW. destruct (H W1 HW) as (A & B & C & D).
-    split_and!; [|done|done|by eapply MPsteps_mono].
-    intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
-    exists v, E. split_and!; [done|by apply HVN|done].
+    intros HVl HPl HVN HX (Hh & A & B). split; [done|]. split.
+    - intros Hirr. destruct (A Hirr) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HVN|done].
+    - intros Hni W1 HW. destruct (B Hni W1 HW) as [R C]. split; [done|by eapply MPsteps_mono].
+  Qed.
+
+  Lemma MPsteps_red n Vl Pl VN X W Ξ T q :
+    (¬ pirred (erase q) → MPsteps κ cm n Vl Pl VN X W Ξ T q) → MPsteps κ cm n Vl Pl VN X W Ξ T q.
+  Proof.
+    intros H.
+    assert (∀ ev q', istep q ev q' → ¬ pirred (erase q)) as Hn.
+    { intros ev q' Hs Hi. exact (Hi _ _ (istep_erase _ _ _ Hs)). }
+    split_and!.
+    - intros ev q' Hs. destruct (H (Hn _ _ Hs)) as (A & _). exact (A ev q' Hs).
+    - intros i o w q' Hs. destruct (H (Hn _ _ Hs)) as (_ & A & _). exact (A i o w q' Hs).
+    - intros i o w q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & A & _). exact (A i o w q' Hs).
+    - intros i o q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & A & _). exact (A i o q' Hs).
+    - intros i o b q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & A & _). exact (A i o b q' Hs).
+    - intros i o b q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & _ & A & _). exact (A i o b q' Hs).
+    - intros i os q' Hs. destruct (H (Hn _ _ Hs)) as (_ & _ & _ & _ & _ & _ & A). exact (A i os q' Hs).
+  Qed.
+
+  Lemma MPbody_intro n Vl Pl VN X W Ξ T q :
+    (∀ W1, W ⊑ W1 → MPclauses κ cm n Vl Pl VN X W1 Ξ T q) → MPbody κ cm n Vl Pl VN X W Ξ T q.
+  Proof.
+    intros H. destruct (H W (wext_refl W)) as (A & _ & Hh & _). split; [exact Hh|]. split.
+    - intros Hi. exact (A Hi).
+    - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & B & _ & C). split; [exact (B Hni)|exact C].
+  Qed.
+
+  Lemma MPbody_elim n Vl Pl VN X W Ξ T q :
+    (∀ W1 v, W ⊑ W1 → VN W (hifc q.1 Ξ) T v → VN W1 (hifc q.1 Ξ) T v) →
+    MPbody κ cm n Vl Pl VN X W Ξ T q → ∀ W1, W ⊑ W1 → MPclauses κ cm n Vl Pl VN X W1 Ξ T q.
+  Proof.
+    intros HV (Hh & A & B) W1 HW1. split_and!.
+    - intros Hi. destruct (A Hi) as (v & E & Hp & Hv & HE).
+      exists v, E. split_and!; [done|by apply HV|done].
+    - intros Hni. by destruct (B Hni W1 HW1).
+    - exact Hh.
+    - apply MPsteps_red. intros Hni. by destruct (B Hni W1 HW1).
   Qed.
 
   Lemma MPtop_mono n Vl1 Vl2 Pl1 Pl2 VN1 VN2 W Ξ T q :
@@ -2536,11 +2989,6 @@ Section mequations.
     intros ? ? ? [H1 H2]; split; [apply (proj2 (Pm_unfold n _ _ _ _)); intros _; exact H1|exact H2].
   Qed.
 
-  Lemma Pm_clauses n W Ψ T p :
-    olt ozero n → Pm κ cm n W Ψ T p → ∀ W1, W ⊑ W1 →
-    MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 Ψ T p.
-  Proof. intros H0 H. by apply Pm_iff. Qed.
-
   Lemma Pm_0 n W Ψ T p : ¬ olt ozero n → Pm κ cm n W Ψ T p.
   Proof. intros H. apply Pm_iff. by intros H0. Qed.
 End mequations.
@@ -2680,28 +3128,29 @@ Section none.
           * intros j _ W0 Ψ1 Ψ2 w Hp. rewrite <-!mproj_empty_iff, Hp. done.
           * intros j _ W0 Ψ1 Ψ2 F0 e0 Hp. by apply HX.
         + intros o w e' Hs.
-          destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & _ & A6 & A7).
+          destruct (H5 o w e' Hs) as (S0 & x & fm & m & U & S & ΨM & Ψr & A1 & Hbe & A2 & A3 & A4 & _ & A6 & A7).
           exists S0, x, m, U, S, (mproj ΨM), (mproj Ψr). split_and!.
           * apply lookup_mproj_Some. eauto.
+          * done.
           * done.
           * by apply mdisj.
           * by rewrite <-mproj_delete, A4, mproj_union.
           * pose proof (proj1 (HacV _ _ _ _ _) A6) as A6'. by rewrite mproj_mtick in A6'.
           * eapply Hac'_l; [|exact A7]. by rewrite mproj_insert, mproj_mtick.
-        + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & A2 & _ & A3).
-          exists S0, x, m, U, S. split_and!; [apply lookup_mproj_Some; eauto|done|].
+        + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & fm & m & U & S & A1 & Hbe & A2 & _ & A3).
+          exists S0, x, m, U, S. split_and!; [apply lookup_mproj_Some; eauto|done|done|].
           intros j Θin Hj Hd Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
           unfold pE. eapply (einv_l _ _ HEl j Hjn _ (<[o := ((S, x⁺), (fm.2.1, fm.2))]> (mtick Ψ) ∪ mlift Θin) _ _ _ (ftick d)).
           { by rewrite mproj_union, mproj_insert, mproj_mtick, !mproj_mlift. }
           apply A3; [done|by apply mdisj_lift|exact Hw].
-        + intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & A2 & _ & A3).
-          exists S0, x. split_and!; [apply lookup_mproj_Some; eauto|done|].
+        + intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & fm & A1 & Hbe & A2 & _ & A3).
+          exists S0, x. split_and!; [apply lookup_mproj_Some; eauto|done|done|].
           eapply Hac'_l; [|exact A3]. by rewrite mproj_mtick, mproj_delete.
-        + intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & _ & A3).
-          exists S0, x, S1, S2. split_and!; [apply lookup_mproj_Some; eauto|done|].
+        + intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & _ & A3).
+          exists S0, x, S1, S2. split_and!; [apply lookup_mproj_Some; eauto|done|done|].
           eapply Hac'_l; [|exact A3]. by rewrite mproj_insert, mproj_mtick.
-        + intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & A2 & _ & A3).
-          exists S0, x, S1, S2. split_and!; [apply lookup_mproj_Some; eauto|done|].
+        + intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & fm & S1 & S2 & A1 & Hbe & A2 & _ & A3).
+          exists S0, x, S1, S2. split_and!; [apply lookup_mproj_Some; eauto|done|done|].
           eapply Hac'_l; [|exact A3]. by rewrite mproj_insert, mproj_mtick.
         + intros os e' Hs.
           destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & _ & A6).
@@ -2723,30 +3172,30 @@ Section none.
           * revert A4. apply Varr_mono; [by intros|by intros| |by intros].
             intros _ j _ W0 Θ0 w [H0 ->]. split; [by apply mlift_empty_iff|done].
         + intros o w e' Hs.
-          destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & A2 & A3 & A4 & A6 & A7).
+          destruct (H5 o w e' Hs) as (S0 & x & m & U & S & ΘM & Θr & A1 & Hbe & A2 & A3 & A4 & A6 & A7).
           apply lookup_mproj_Some in A1 as [fm A1].
           destruct (msplit (delete o Ψ) ΘM Θr A3 ltac:(by rewrite mproj_delete)) as (ΨM & Ψr & HΨ & Hd & <- & <-).
-          exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done|done|done|done|done| |].
+          exists S0, x, fm, m, U, S, ΨM, Ψr. split_and!; [done|done|done|done|done|done| |].
           * apply (proj2 (HacV _ _ _ _ _)). by rewrite mproj_mtick.
           * eapply Hac'_r; [|exact A7]. by rewrite mproj_insert, mproj_mtick.
-        + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & A2 & A3).
+        + intros o w e' Hs. destruct (H6 o w e' Hs) as (S0 & x & m & U & S & A1 & Hbe & A2 & A3).
           apply lookup_mproj_Some in A1 as [fm A1].
-          exists S0, x, fm, m, U, S. split_and!; [done|done|done|].
+          exists S0, x, fm, m, U, S. split_and!; [done|done|done|done|].
           intros j Ψin Hj Hd Hw. pose proof (c_take_lt κ n j Hj) as Hjn.
           eapply (einv_l _ _ HEl j Hjn _ (mlift (<[o := (S, x⁺)]> (mproj Ψ) ∪ mproj Ψin)) _ _ _ None).
           { by rewrite mproj_union, mproj_insert, mproj_mtick, mproj_mlift. }
           apply A3; [done|by apply mdisj|]. unfold pV. apply (vinv_l _ _ HVl j Hjn _ Ψin); [by rewrite mproj_mlift|done].
-        + intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & A2 & A3).
+        + intros o e' Hs. destruct (H7 o e' Hs) as (S0 & x & A1 & Hbe & A2 & A3).
           apply lookup_mproj_Some in A1 as [fm A1].
-          exists S0, x, fm. split_and!; [done|done|done|].
+          exists S0, x, fm. split_and!; [done|done|done|done|].
           eapply Hac'_r; [|exact A3]. by rewrite mproj_mtick, mproj_delete.
-        + intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
+        + intros o i e' Hs. destruct (H8 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
           apply lookup_mproj_Some in A1 as [fm A1].
-          exists S0, x, fm, S1, S2. split_and!; [done|done|done|].
+          exists S0, x, fm, S1, S2. split_and!; [done|done|done|done|].
           eapply Hac'_r; [|exact A3]. by rewrite mproj_insert, mproj_mtick.
-        + intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & A2 & A3).
+        + intros o i e' Hs. destruct (H9 o i e' Hs) as (S0 & x & S1 & S2 & A1 & Hbe & A2 & A3).
           apply lookup_mproj_Some in A1 as [fm A1].
-          exists S0, x, fm, S1, S2. split_and!; [done|done|done|].
+          exists S0, x, fm, S1, S2. split_and!; [done|done|done|done|].
           eapply Hac'_r; [|exact A3]. by rewrite mproj_insert, mproj_mtick.
         + intros os e' Hs.
           destruct (H10 os e' Hs) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
@@ -2759,13 +3208,11 @@ Section none.
       MEbody κ None n Vl El VN X W Ψ T F d e ↔
       Ebody κ n (pV Vl) (pE El) (pV0 VN) (pE0 X) W (mproj Ψ) T F e.
     Proof.
-      split; intros H W1 HW1; destruct (H W1 HW1) as (A & B & C); (split; [|split]).
+      split; intros [A B]; split.
       - intros Hi. unfold pV0. apply (vinv0_l _ HVN _ Ψ); [by rewrite mproj_mlift|by apply A].
-      - done.
-      - exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) C).
+      - intros Hni W1 HW1. exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) (B Hni W1 HW1)).
       - intros Hi. apply (vinv0_l _ HVN _ (mlift (mproj Ψ))); [by rewrite mproj_mlift|by apply A].
-      - done.
-      - exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) C).
+      - intros Hni W1 HW1. exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) (B Hni W1 HW1)).
     Qed.
   End steps.
 
@@ -3088,16 +3535,6 @@ Section equations.
     intros ? ? ? [H1 H2]; split; [apply (proj2 (Prel_unfold n _ _ _ _)); intros _; exact H1|exact H2].
   Qed.
 
-  (** The clauses in a later world. *)
-  Lemma Pbody_id n Vl Pl VN X W Σ T p :
-    Pbody κ n Vl Pl VN X W Σ T p → ∀ W1, W ⊑ W1 → Pclauses κ n Vl Pl VN X W1 Σ T p.
-  Proof. done. Qed.
-
-  Lemma Prel_clauses n W Σ T p :
-    olt ozero n → Prel κ n W Σ T p → ∀ W1, W ⊑ W1 →
-    Pclauses κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W1 Σ T p.
-  Proof. intros H0 H. apply Pbody_id. by apply Prel_iff. Qed.
-
   Lemma Prel_0 n W Σ T p : ¬ olt ozero n → Prel κ n W Σ T p.
   Proof. intros H. apply Prel_iff. by intros H0. Qed.
 End equations.
@@ -3284,11 +3721,11 @@ Section bridge.
     Pind κ n (Vrel κ) (Prel κ) (Vrel κ n) W (mproj (hifc q.1 Ξ)) T (erase q).
   Proof.
     intros IH. refine (MPind_ind' κ None n _ _ _ _ _). intros W Ξ T q H.
-    constructor. intros W1 HW1. destruct (H W1 HW1) as (Hst & Hr & _ & H1 & H2 & H3 & H4 & H5 & H6 & H7).
-    split; [|split].
+    constructor. destruct H as (_ & Hst & HB). split.
     { intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
       exact (proj1 (Vm_none_rel κ _ _ _ _ _) Hv). }
-    { intros Hirr. by destruct (Hr Hirr). }
+    intros Hni W1 HW1. destruct (HB Hni W1 HW1) as ([Hr _] & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    split; [exact Hr|].
     assert (∀ c W' Ξ' q' q0' Σ', erase q' = erase q0' → mproj (hifc q'.1 Ξ') = Σ' →
       mat_cost_P n c (Pm κ None)
         (λ W Ξ T q, MPind κ None n (Vm κ None) (Pm κ None) (Vm κ None n) W Ξ T q ∧
@@ -3372,8 +3809,12 @@ Section bridge.
     MPind κ None n (Vm κ None) (Pm κ None) (Vm κ None n) W Ξ T q.
   Proof.
     intros IH. refine (Pind_ind' κ n _ _ _ _ _). intros W Σ T p H q Ξ Hq HΣ.
-    constructor. intros W1 HW1. destruct (H W1 HW1) as (Hst & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
-    subst p Σ.
+    constructor. destruct H as [Hst HB]. subst p Σ.
+    split; [exact I|]. split.
+    { intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
+      exact (proj2 (Vm_none_rel κ _ _ _ _ _) Hv). }
+    intros Hni W1 HW1. destruct (HB Hni W1 HW1) as (Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    split; [split; [exact Hr|exact I]|].
     assert (∀ c W' Ξ' q' Σ', mproj (hifc q'.1 Ξ') = Σ' →
       at_cost_P n c (Prel κ) (λ W Σ T p, Pind κ n (Vrel κ) (Prel κ) (Vrel κ n) W Σ T p ∧
           ∀ q Ξ, erase q = p → mproj (hifc q.1 Ξ) = Σ →
@@ -3382,11 +3823,7 @@ Section bridge.
       as Hac.
     { intros c W' Ξ' q' Σ' HΣ A. eapply mcost_new; [exact IH|done|exact HΣ| |exact A].
       intros [_ HΦ]. by apply HΦ. }
-    unfold MPclauses, MPsteps. split_and!.
-    - intros Hirr. destruct (Hst Hirr) as (v & E & Hp & Hv & HE). exists v, E. split_and!; [done| |done].
-      exact (proj2 (Vm_none_rel κ _ _ _ _ _) Hv).
-    - intros Hirr. split; [by apply Hr|exact I].
-    - exact I.
+    unfold MPsteps. split_and!.
     - intros ev q' Hs Hτ Hd. destruct (H1 q ev q' eq_refl Hs Hτ Hd) as (W' & HW' & A).
       exists W', (hlift (mproj (hifc q.1 Ξ))). split_and!; [done|simpl; by rewrite hlift_ok|].
       eapply Hac; [by rewrite hlift_ok|exact A].

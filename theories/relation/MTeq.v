@@ -33,9 +33,9 @@ Section ty_mono.
     cut (∀ W Ψ T0 F d0 e, Em κ cm n W Ψ T0 F d0 e → W0 ⊑ W → T0 = T →
            ∀ d0', fle d0 d0' → Em κ cm n W Ψ T' F d0' e).
     { intros H Ψ F e HE. eapply H; [exact HE|apply wext_refl|done|done]. }
-    refine (Em_ind κ cm n _ _). intros W Ψ T0 F d0 e H HW -> d0' Hd0. apply Em_iff. intros W1 HW1.
+    refine (Em_ind κ cm n _ _). intros W Ψ T0 F d0 e H HW -> d0' Hd0. apply Em_iff, MEbody_intro. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (H W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Ψ0 F0 d1 d1' e', W1 ⊑ Wx → fle d1 d1' →
       mat_cost_E n c (Em κ cm) (λ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e ∧
           (W0 ⊑ W → T0 = T → ∀ d', fle d d' → Em κ cm n W Ψ T' F d' e)) Wx Ψ0 T F0 d1 e' →
@@ -45,7 +45,7 @@ Section ty_mono.
       - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T' d1 d1'); [|done|by apply A2].
         intros m W2 Ψ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))]. }
     assert (fle (ftick d0) (ftick d0')) as Ht by (unfold ftick; destruct d0, d0'; simpl in *; lia).
-    split; [|split; [|unfold MEsteps; split_and!]].
+    split; [|split; [|unfold MEsteps_r; split_and!]].
     - intros Hirr. apply HV; [done|apply ole_refl|]. by apply Hs.
     - done.
     - intros e' Hst. by eapply HacW; [apply wext_refl|exact Hd0|apply H1].

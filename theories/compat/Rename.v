@@ -557,8 +557,8 @@ Section rel.
       apply elem_of_union_r, elem_of_fchans. by exists o. }
     assert (∀ c, c ∉ X → cfresh c Θ) as Hcf.
     { intros c Hc. split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Erel_iff. intros W1 HW1.
-    destruct (Hb W1 HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Θ) as Hsends.
     { intros σ e' Hst. exact (Erel_sends κ n W Θ T0 F e σ e' HE Hst). }
     assert (∀ Wx c Θ' e' h', kinj h' Θ' →
@@ -575,7 +575,7 @@ Section rel.
       apply elem_of_dom_2 in Ho. set_solver. }
     assert (∀ o, kinj h (delete o Θ)) as Hkdel.
     { intros o. eapply kinj_sub; [|exact Hk]. set_solver. }
-    split; [|split; [|unfold Esteps; split_and!]].
+    split; [|split; [|unfold Esteps_r; split_and!]].
     - (* (stop) *)
       intros Hi. apply irred_emap in Hi. apply HV0; [done|]. by apply Hs.
     - (* (ready) *)

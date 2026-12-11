@@ -49,7 +49,7 @@ Section mrules.
   Qed.
 
   Lemma msem_close W Θ Δ F e S0 x a mS c0 :
-    unfoldS S0 = SEnd → (∀ y, y ∈ F → W ⊢ x ≺ y) →
+    close_ok N S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     msem κ N W Θ Δ F e (TSess S0 x a mS) c0 →
     msem κ N W Θ Δ F (EClose e) TUnit (fadd c0 (Some 1)).
   Proof.

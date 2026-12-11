@@ -485,6 +485,8 @@ UNICODE = {
     'ζ': r'\ensuremath{\zeta}', 'η': r'\ensuremath{\eta}', 'ι': r'\ensuremath{\iota}',
     'κ': r'\ensuremath{\kappa}', 'λ': r'\ensuremath{\lambda}', 'π': r'\ensuremath{\pi}',
     'ρ': r'\ensuremath{\rho}', 'σ': r'\ensuremath{\sigma}', '…': r'\ensuremath{\ldots}',
+    'ᾱ': r'\ensuremath{\bar\alpha}', '⊕': r'\ensuremath{\oplus}', '⊤': r'\ensuremath{\top}',
+    'Φ': r'\ensuremath{\Phi}', '∅': r'\ensuremath{\varnothing}', '₄': r'\ensuremath{_4}', '₅': r'\ensuremath{_5}', 'ₖ': r'\ensuremath{_k}',
     'ᵢ': r'\ensuremath{_i}', 'ḡ': r'\ensuremath{\bar g}',
     '′': r'\ensuremath{{}^{\prime}}', '‾': r'\ensuremath{^{-}}', '⁺': r'\ensuremath{^{+}}',
     '⁻': r'\ensuremath{^{-}}', '₀': r'\ensuremath{_0}', '₁': r'\ensuremath{_1}',

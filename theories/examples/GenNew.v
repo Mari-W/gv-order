@@ -181,10 +181,10 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 5)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := ρ0‾); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := ρ0‾); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       apply law_slt'; [right; right; reflexivity|cbn; lia]. }
-    eapply d_close with (S0 := SEnd) (x := (ρ0·0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (ρ0·0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new_gen _ _ _ _ tu_C SEnd None None); [spare_tac|apply tu_gen|contr_tac]. }
@@ -196,16 +196,16 @@ Proof.
   { eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 1)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := pvar 0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+  { eapply d_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy.
     heads_cases Hy; first [new_fact (FLt (pvar 0) (pvar 1)‾) | new_fact (FLt (pvar 0) ((pvar 1)·0)‾)]. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 6)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := pvar 1); [done| |eapply d_var'; [reflexivity|spare_tac]].
+  { eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. old_fact (FLt ρ0 (ρ0·0)‾). }
-  eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [done|apply ub_below_empty|].
+  eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
@@ -294,7 +294,7 @@ Ltac spawn_close i p :=
   eapply d_spawn_lam;
   eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |];
   [eapply d_var'; [reflexivity|spare_tac]|];
-  eapply d_close with (S0 := SEnd) (x := p); [done|apply ub_below_empty|];
+  eapply d_close with (S0 := SEnd) (x := p); [by left|apply ub_below_empty|];
   eapply d_var'; [reflexivity|spare_tac].
 
 Theorem te_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) te_main TUnit.
@@ -333,18 +333,18 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 9)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy.
       heads_cases Hy; first [new_fact (FLt ((pvar 1)·0) (pvar 0)) | old_fact (FLt (ρ0·0) (ρ0·1)‾)]. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 5)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 1)·1); [done| |eapply d_var'; [reflexivity|spare_tac]].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 1)·1); [by left| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. new_fact (FLt ((pvar 1)·1) (pvar 0)). }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [done|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 1)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := pvar 0); [done| |eapply d_var'; [reflexivity|spare_tac]].
+  { eapply d_close with (S0 := SEnd) (x := pvar 0); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. new_fact (FLt (pvar 0) (pvar 1)‾). }
-  eapply d_close with (S0 := SEnd) (x := pvar 1); [done|apply ub_below_empty|].
+  eapply d_close with (S0 := SEnd) (x := pvar 1); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
