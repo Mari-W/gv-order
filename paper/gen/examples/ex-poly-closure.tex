@@ -1,0 +1,12 @@
+% Generated from map example ex-poly-closure (A closure generalized over the point of its argument). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+main = \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}                      \lstcmt{-- d at ρ, d′ at ρ‾}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} d′) \lstkw{in}
+       \lstkw{let} f = λc. \lstkw{let} ∗ = \lstkw{close} d \lstkw{in} \lstkw{close} c \lstkw{in}    \lstcmt{-- f : ∀_⊥ ι. \textbraceleft{}ρ ≺ ι‾\textbraceright{}. Close_ι ⊸^⊤ ∗}
+       \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in}                      \lstcmt{-- c at σ, c′ at σ‾, ρ ≺ σ‾}
+       \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} c′) \lstkw{in}
+       f c                                       \lstcmt{-- ι := σ}
+\end{maplisting}
+\end{minipage}

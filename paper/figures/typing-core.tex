@@ -46,6 +46,8 @@
     \infer*[lab=Lower-Skip]{\sty \doteq \Skip}{\lf{\sty_x^{a,m,\bnd} - \varepsilon = \sty_x^{\max(a - \varepsilon, 0),m,\bnd}}}
     \and
     \infer*[lab=Lower-Arr]{\varepsilon \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - \varepsilon = (\ty \tymultimap \tyB)^{a - \varepsilon}}}
+    \and
+    \infer*[lab=Lower-Forall]{l \neq \top \\ \varepsilon \leq a}{\lf{(\tyforall_{l}\bar\iota\,\bar\tvar{}.\,\cPhi.\,\ty)^{a} - \varepsilon = (\tyforall_{l}\bar\iota\,\bar\tvar{}.\,\cPhi.\,\ty)^{a - \varepsilon}}}
   \end{rules}
   \[
     \lf{(\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon)} \quad

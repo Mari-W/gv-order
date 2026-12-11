@@ -10,7 +10,7 @@ Body of a box & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}, f \vdash
 $\bar\iota$ fresh & $\displaystyle \bar\iota \cap \mathsf{pvars}({\cGamma}, {\lenv}, F, {\color{cTy}U}) = \varnothing$ \\
 One instance & $\displaystyle {\color{cTm}e} : {\color{cTy}U}$ \\
 Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
-The self & $\displaystyle f : \tyBox^{h}\lfadd{[\varepsilon]}(\tyforall  \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U})$ \\
+The self & $\displaystyle f : (\forall_{\top}\bar\iota\,\bar {\tvar}.\ {\cPhi}.\ \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})^{\lfadd{\infty}}$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
@@ -18,7 +18,8 @@ Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}\ \mathsf{or}\ \tyc{Skip}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
-$h[\bar x] \prec F$ & $\displaystyle h[\bar x] \prec F$ \\
+$h \prec F$ & $\displaystyle h \prec F$ \\
+A ${\color{cTm}\lambda}$ or a box & $\displaystyle {\color{cTm}v} = {\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e} \lor {\color{cTm}v} = !(f = {\color{cTm}e})$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 Lower bound $\bot$ & $\displaystyle \tyexists_{\bot}$ \\
@@ -117,6 +118,7 @@ T-Act-Recv & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Ex
 T-Act-Select & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Send & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Spawn & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
+${\color{cTm}v}$ a value & $\displaystyle {\color{cTm}v} \in \mathsf{Val}$ \\
 Body in $\mathcal{E}$ & $\displaystyle {\color{cTm}e}[{\color{cTm}v}] \in \mathcal{E}^{R'}_{\gamma}\llbracket {\cTheta}_c \cup {\cTheta}' \vdash {\color{cTy}U} \rrbracket^{F}$ \\
 ${\cTheta}_c \geq {\cTheta} - a$ & $\displaystyle {\cTheta}_c \geq {\cTheta}\lfadd{ - a}$ \\
 Fuel of the captured ends & $\displaystyle \forall (o : {\color{cTy}S}_y^{a',m,u}) \in {\cTheta}.\ {\color{cTy}S} \not\doteq \tyc{Skip} \Rightarrow a \leq a'$ \\
@@ -124,7 +126,7 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 Level of the body & $\displaystyle \gamma + \chi_{\mathrm{beta}} \leq \beta : \mathsf{Prop}$ \\
 $R' \vdash h \prec F$ & $\displaystyle R' \vdash h \prec F : \mathsf{Prop}$ \\
-The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h[\bar x] \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U}[\bar x][\bar s] \rrbracket^{F}$ \\
+The body one force below & $\displaystyle \forall \gamma, F.\ \gamma + \chi_{\mathrm{force}} \leq \beta \land h \prec F \Rightarrow {\color{cTm}e}[!{\color{cTm}e}] \in \mathcal{E}^{R'}_{\gamma}\llbracket \varnothing \vdash {\color{cTy}U} \rrbracket^{F}$ \\
 ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Prop}$ \\
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $R' \vdash {\cPhi}[\bar x]$ & $\displaystyle R' \vdash {\cPhi}[\bar x] : \mathsf{Prop}$ \\
@@ -223,7 +225,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
-$\kw{force}$ & $\displaystyle \kw{force} : \tyBox^{h}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \tymultimap ^{h[\bar x]} {\color{cTy}U}[\bar x][\bar s]$ \\
+$\kw{force}$ & $\displaystyle \kw{force} : \Box^{h} {\color{cTy}U} \tymultimap ^{h} {\color{cTy}U}$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
 $\kw{select}_b$ & $\displaystyle \kw{select}_b : {\color{cTy}S}_x \tymultimap ^{x} ({\color{cTy}S}_b)_{\overline{x\cdot\kappa_b}}$ \\
@@ -387,6 +389,8 @@ ${\senv} \vdash_{W} P : {\color{cTy}T}$ & $\displaystyle {\senv} \vdash_{W} P : 
 Session instance ${\color{cTy}U}[\bar s]$ & $\displaystyle {\color{cTy}U}[\bar s]$ \\
 Allowed session instances $\mathsf{sinsts}\,\bar s$ & $\displaystyle \mathsf{sinsts} : \mathsf{STy}^{*} \to \mathsf{Prop}$ \\
 Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land {\color{cTy}T}_2 \leq {\color{cTy}T}_2'$ \\
+Bodies of two $\forall$ types & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
+Bodies under session variables & $\displaystyle \bar{\tvar} \neq \cdot \Rightarrow {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Fuel may fall & $\displaystyle a' \leq a$ \\
 An existential may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\cPhi}'(\bar\iota)$ \\
 Bodies under the opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
@@ -396,13 +400,14 @@ Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
 \lfw{$\mathsf{tk}(o)$} \lfw{and} \lfw{$\mathsf{bd}(o)$} & $\displaystyle \mathsf{tk}(o) = m \land \mathsf{bd}(o) = u \iff {\senv}(o) = {\color{cTy}S}_x^{a,m,u}$ \\
 The term turnstile $\vdash$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
+$\forall$ type & $\displaystyle (\forall_{l}\bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}T})^{\lfadd{a}} \in \mathsf{Ty}$ \\
 Arrow & $\displaystyle ({\color{cTy}T} \tymultimap ^{h}_{l}\lfadd{[\varepsilon]}\,{\color{cTy}U})^{\lfadd{a}} \in \mathsf{Ty}$ \\
 Arrow cost $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Upper point $h$ & $\displaystyle h \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 Bound $u$ & $\displaystyle u \in \mathbb{N} \cup \{\infty\}$ \\
-Box type & $\displaystyle \tyBox^{h}\lfadd{[\varepsilon]}(\tyforall \bar\iota\,\bar {\tvar}.\ {\cPhi}.\ {\color{cTy}U}) \in \mathsf{Ty}$ \\
-Box constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
+Box type & $\displaystyle \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U} \in \mathsf{Ty}$ \\
+Constraint ${\cPhi}$ of a $\forall$ & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 Session variables $\bar {\tvar}$ & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
 Existential & $\displaystyle \tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\

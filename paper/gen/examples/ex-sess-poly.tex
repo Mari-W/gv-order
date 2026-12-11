@@ -2,7 +2,7 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-snd  = !(λc. \lstkw{send} ⟨∗, c⟩)               \lstcmt{-- □∀ι ᾱ. (!∗;ᾱ)@ι ⊸^⊤ ᾱ@ι⁺}
+snd  = !(λc. \lstkw{send} ⟨∗, c⟩)               \lstcmt{-- ∀ι ᾱ. □((!∗;ᾱ)@ι ⊸^⊤ ᾱ@ι⁺)}
 main = \lstkw{let} ⟨a, b⟩ = \lstkw{new} \lstkw{in}              \lstcmt{-- a : !∗;!∗;Close at ρ, b at ρ‾}
        \lstkw{let} s = snd \lstkw{in}
        \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{let} ⟨u, b⟩ = \lstkw{recv} b \lstkw{in} \lstkw{let} ∗ = u \lstkw{in}

@@ -5,10 +5,22 @@
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-Force]
-      {\cGamma \vdash \cPhi[\bar x] \\ h[\bar x] \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyB)}\eff{\varepsilon_0}}
-      {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB[\bar x][\bar s]}\eff{\varepsilon_0 + 1 + \varepsilon}}
+      {h \prec F \\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyBox^{h}\lf{[\varepsilon]}\,\tyB}\eff{\varepsilon_0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB}\eff{\varepsilon_0 + 1 + \varepsilon}}
     \label{rule:E-Force}
+    \and
+    \infer*[lab=E-Inst]
+      {\cGamma \vdash \cPhi[\bar x] \\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{(\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x][\bar s]}\eff{\varepsilon}}
+    \label{rule:E-Inst}
+    \and
+    \infer*[lab=E-Gen]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ l \preccurlyeq \lenv \\\\
+       \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv\lf{-a}}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{(\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}}}\eff{\varepsilon}}
+    \label{rule:E-Gen}
     \and
     \infer*[lab=E-Pack]
       {\cGamma \vdash \cPhi[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
@@ -68,8 +80,13 @@
     \and
     \infer*[lab=Sub-Box]
       {\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}
-      {\tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyB) \leq \tyBox^{h}\lf{[\varepsilon']}(\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ \tyB')}
+      {\tyBox^{h}\lf{[\varepsilon]}\,\tyB \leq \tyBox^{h}\lf{[\varepsilon']}\,\tyB'}
     \label{rule:Sub-Box}
+    \and
+    \infer*[lab=Sub-Forall]
+      {\cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \\ \lf{a' \leq a}}
+      {\cGamma \vdash (\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}} \leq (\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty')\lf{^{a'}}}
+    \label{rule:Sub-Forall}
     \and
     \infer*[lab=Sub-Ex]
       {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\

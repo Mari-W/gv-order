@@ -36,11 +36,18 @@
     \label{rule:V-Arrow}
     \and
     \infer*[lab=V-Box]
-      {\forall R' \sqsupseteq R,\ \bar x,\ \bar s,\ \ixs < \ix,\ F. \\\\
-       R' \vdash \cPhi[\bar x] \land R' \vdash h[\bar x] \prec F
-       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{R'}{\ixs}{\varnothing}{\tyB[\bar x][\bar s]\eff{\varepsilon}}{F}}
-      {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox^{h}\lf{[\varepsilon]}(\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.\ \tyB)}}
+      {\forall R' \sqsupseteq R,\ \ixs < \ix,\ F. \\\\
+       R' \vdash h \prec F
+       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \Erel{R'}{\ixs}{\varnothing}{\tyB\eff{\varepsilon}}{F}}
+      {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox^{h}\lf{[\varepsilon]}\,\tyB}}
     \label{rule:V-Box}
+    \and
+    \infer*[lab=V-Forall]
+      {\val \in \mathsf{Val} \\ l \preccurlyeq_R \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
+       \forall R' \sqsupseteq R,\ \bar x,\ \bar s,\ \cTheta_c \geq \cTheta \lf{- a}.\ 
+       R' \vdash \cPhi[\bar x] \ \Rightarrow\ \val \in \Vrel{R'}{\ix}{\cTheta_c}{\ty[\bar x][\bar s]}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{(\tyforall_{l}\bar\iota\,\bar \tvar{}.\,\cPhi.\ \ty)\lf{^{a}}}}
+    \label{rule:V-Forall}
     \and
     \infer*[lab=V-Ex]
       {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi[\bar x] \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}

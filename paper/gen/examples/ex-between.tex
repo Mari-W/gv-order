@@ -2,7 +2,7 @@
 \leavevmode\par\nobreak\noindent
 \begin{minipage}{\linewidth}
 \begin{maplisting}
-between : □(∀ι₁ ι₂. C. Close_ι₁ ⊗ Close_ι₂ ⊸^ι₂ ∗)
+between : ∀ι₁ ι₂. C. □(Close_ι₁ ⊗ Close_ι₂ ⊸^ι₂ ∗)
 between = !(f = λp. \lstkw{let} ⟨c, e⟩ = p \lstkw{in}
                     \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}        \lstcmt{-- d at ι₁·0}
                     \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} d′) \lstkw{in}
