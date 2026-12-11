@@ -671,11 +671,11 @@
     {
      "id": "ty-grammar",
      "title": "Types",
-     "formula": "\\begin{array}{rl}\nT, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{(T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}}\\inmode{lf}{[\\sym{ty.arrow.cost}{\\varepsilon}]}\\, U)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x\\inmode{lf}{^{\\sym{ty.credit}{a},\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}} \\\\\n\\mid & \\sym{ty.box}{\\Box^{h}\\inmode{lf}{[\\varepsilon]}\\, U} \\mid \\sym{ty.all}{(\\forall_{\\sym{ty.ex.lb}{l}} \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{\\Phi}.\\ T)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.ex}{\\exists_{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T}\n\\end{array}",
+     "formula": "\\begin{array}{rl}\nT, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{(T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}}\\inmode{lf}{[\\sym{ty.arrow.cost}{\\varepsilon}]}\\, U)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x\\inmode{lf}{^{\\sym{ty.credit}{a},\\sym{ty.tickets}{m},\\sym{ty.bound}{u}}}} \\\\\n\\mid & \\sym{ty.box}{\\Box^{h}\\inmode{lf}{[\\varepsilon]}\\, U} \\mid \\sym{ty.all}{\\forall \\sym{pt.var}{\\bar\\iota}.\\ T} \\mid \\sym{ty.alls}{\\forall \\sym{ty.box.svars}{\\bar \\alpha}.\\ T} \\mid \\sym{ty.imp}{(\\sym{ty.box.constraint}{\\Phi} \\Rightarrow_{\\sym{ty.ex.lb}{l}} T)\\inmode{lf}{^{\\sym{ty.credit}{a}}}} \\mid \\sym{ty.ex}{\\exists_{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T}\n\\end{array}",
      "variants": {
-      "df": "\\begin{array}{rl} T, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}} U} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x} \\\\ \\mid & \\sym{ty.box}{\\Box^{h} U} \\mid \\sym{ty.all}{\\forall_{\\sym{ty.ex.lb}{l}} \\sym{pt.var}{\\bar\\iota}\\, \\sym{ty.box.svars}{\\bar \\alpha}.\\ \\sym{ty.box.constraint}{\\Phi}.\\ T} \\mid \\sym{ty.ex}{\\exists_{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T} \\end{array}"
+      "df": "\\begin{array}{rl} T, U ::= & \\sym{ty.unit}{\\ast} \\mid \\sym{ty.arrow}{T \\multimap^{\\sym{ty.arrow.ub}{h}}_{\\sym{ty.arrow.lb}{l}} U} \\mid \\sym{ty.prod}{T \\otimes U} \\mid \\sym{ty.sum}{T \\oplus U} \\mid \\sym{ty.sess}{S_x} \\\\ \\mid & \\sym{ty.box}{\\Box^{h} U} \\mid \\sym{ty.all}{\\forall \\sym{pt.var}{\\bar\\iota}.\\ T} \\mid \\sym{ty.alls}{\\forall \\sym{ty.box.svars}{\\bar \\alpha}.\\ T} \\mid \\sym{ty.imp}{\\sym{ty.box.constraint}{\\Phi} \\Rightarrow_{\\sym{ty.ex.lb}{l}} T} \\mid \\sym{ty.ex}{\\exists_{\\sym{ty.ex.lb}{l}} \\bar\\iota.\\ \\Phi.\\ T} \\end{array}"
      },
-     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $h$ and a lower point $l$, both defined in [[ty-heads]]. $h$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $h$ has $h = \\bot$, and without $l$ has $l = \\top$. A box is a thunk that may be copied. $\\mathsf{force}$ returns $U$, and the upper point $h$ of the box bounds the points where the forced body blocks. A $\\forall$ quantifies over points $\\bar\\iota$ and session types $\\bar\\alpha$ under a constraint $\\Phi$, a set of facts $x \\prec y$, and its lower bound $l$ is read as that of a closure. A recursive box has the type $\\forall_{\\top}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ \\Box^{h} U$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $\\varepsilon$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Fuel $a$ appears on ends, on closures and on $\\forall$ types, the types whose values hold ends themselves. The fuel of an end is a lower bound on its counter. The fuel of a closure or of a $\\forall$ is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
+     "caption": "$S_x$ is an end with [[ty-session|session type]] $S$ at the [[syn-points|point]] $x$, the point at which the end acts next. An arrow has an upper point $h$ and a lower point $l$, both defined in [[ty-heads]]. $h$ bounds from above where a call may wait, and $l$ bounds from below the dual points of the ends the closure captured. An arrow written without $h$ has $h = \\bot$, and without $l$ has $l = \\top$. A box is a thunk that may be copied. $\\mathsf{force}$ returns $U$, and the upper point $h$ of the box bounds the points where the forced body blocks. $\\forall\\bar\\iota.\\ T$ quantifies over points and $\\forall\\bar\\alpha.\\ T$ over session types. $\\Phi \\Rightarrow_{l} T$ asks the constraint $\\Phi$, a set of facts $x \\prec y$, before its value is used, and its lower bound $l$ is read as that of a closure. A recursive box has the type $\\forall\\bar\\iota.\\ \\Phi \\Rightarrow_{\\top} \\forall\\bar\\alpha.\\ \\Box^{h} U$. An existential abstracts the points of its witness. \\inmode{lf}{An arrow and a box have a cost $\\varepsilon$, and an end has tickets $m$ and a bound $u$ on its tickets and those of its dual end together. Fuel $a$ appears on ends, on closures and on constraint types $\\Phi \\Rightarrow_{l} T$, the types whose values hold ends themselves. The fuel of an end is a lower bound on its counter. The fuel of a closure or of a constraint type is a lower bound on its captured counters and bounds what they lose before a call. The numbers are defined in [[ty-ann]].}",
      "why": "A type says what a value is and, for an end, at which point it waits. The [[t-judgment|typing judgment]] assigns these types, and the [[v-rel|value relation]] gives each type its meaning. \\inmode{lf}{Fuel bounds how long the owner of an end may postpone it.}",
      "source": [
       {
@@ -796,8 +796,8 @@
     {
      "id": "ty-heads",
      "title": "Bounds and active points",
-     "formula": "\\begin{array}{l}\n\\sym{ty.ubound}{\\sym{ty.lbound}{l}, h, h' \\in \\mathsf{Point} \\cup \\{\\bot, \\top\\}} \\qquad \\sym{side.top}{\\bot \\prec h \\qquad h \\prec \\top} \\qquad \\sym{ty.up}{h \\prec {\\vartriangle}h' \\iff h \\preccurlyeq h'} \\\\\n\\sym{ty.heads}{\\mathsf{ap}(S_x) = \\{\\overline{x}\\}} \\qquad \\sym{ty.heads}{\\mathsf{ap}(T \\multimap^{h}_{l} U) = \\mathsf{ap}(\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T) = \\mathsf{ap}(\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T) = \\{l\\}} \\\\\n\\sym{ty.heads}{\\mathsf{ap}(T \\otimes U) = \\mathsf{ap}(T \\oplus U) = \\mathsf{ap}(T) \\cup \\mathsf{ap}(U)} \\qquad \\sym{ty.heads}{\\mathsf{ap}(\\ast) = \\mathsf{ap}(\\Box^{h} U) = \\varnothing}\n\\end{array}",
-     "caption": "A bound is a point, $\\bot$ or $\\top$. $\\bot$ lies below each bound and $\\top$ above each bound, so a comparison with a bound needs no case split. Between two points the order is that of the [[w-order|world]] or of the typing judgment, and $h \\preccurlyeq h'$ stays $h = h' \\lor h \\prec h'$. The conditions on worlds and readiness compare points only.\\n\\n$\\mathsf{ap}(T)$ is the set of points at which the ends in a value of $T$ are awaited by their dual ends. For an end at $x$ it is $\\{\\overline{x}\\}$. A closure, an existential or a $\\forall$ does not list its ends, so its type records one lower point $l$ at or below their dual points, and $\\mathsf{ap}$ returns $\\{l\\}$. A thread that waits while it holds a value of $T$ must wait below $\\mathsf{ap}(T)$, which the [[t-side|side conditions]] check. At $l = \\bot$ no point lies below, so the thread cannot wait. At $l = \\top$ the value holds no end and obstructs nothing. The future ${\\vartriangle}h'$ of a closure body is defined in [[t-contexts]].",
+     "formula": "\\begin{array}{l}\n\\sym{ty.ubound}{\\sym{ty.lbound}{l}, h, h' \\in \\mathsf{Point} \\cup \\{\\bot, \\top\\}} \\qquad \\sym{side.top}{\\bot \\prec h \\qquad h \\prec \\top} \\qquad \\sym{ty.up}{h \\prec {\\vartriangle}h' \\iff h \\preccurlyeq h'} \\\\\n\\sym{ty.heads}{\\mathsf{ap}(S_x) = \\{\\overline{x}\\}} \\qquad \\sym{ty.heads}{\\mathsf{ap}(T \\multimap^{h}_{l} U) = \\mathsf{ap}(\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T) = \\mathsf{ap}(\\Phi \\Rightarrow_{l} T) = \\{l\\}} \\\\\n\\sym{ty.heads}{\\mathsf{ap}(\\forall\\bar\\iota.\\ T) = \\{y \\in \\mathsf{ap}(T) \\mid \\bar\\iota \\notin y\\} \\cup \\{\\bot \\mid \\exists y \\in \\mathsf{ap}(T).\\ \\bar\\iota \\in y\\}} \\qquad \\sym{ty.heads}{\\mathsf{ap}(\\forall\\bar\\alpha.\\ T) = \\mathsf{ap}(T)} \\\\\n\\sym{ty.heads}{\\mathsf{ap}(T \\otimes U) = \\mathsf{ap}(T \\oplus U) = \\mathsf{ap}(T) \\cup \\mathsf{ap}(U)} \\qquad \\sym{ty.heads}{\\mathsf{ap}(\\ast) = \\mathsf{ap}(\\Box^{h} U) = \\varnothing}\n\\end{array}",
+     "caption": "A bound is a point, $\\bot$ or $\\top$. $\\bot$ lies below each bound and $\\top$ above each bound, so a comparison with a bound needs no case split. Between two points the order is that of the [[w-order|world]] or of the typing judgment, and $h \\preccurlyeq h'$ stays $h = h' \\lor h \\prec h'$. The conditions on worlds and readiness compare points only.\\n\\n$\\mathsf{ap}(T)$ is the set of points at which the ends in a value of $T$ are awaited by their dual ends. For an end at $x$ it is $\\{\\overline{x}\\}$. A closure, an existential or a constraint type $\\Phi \\Rightarrow_{l} T$ does not list its ends, so its type records one lower point $l$ at or below their dual points, and $\\mathsf{ap}$ returns $\\{l\\}$. $\\forall\\bar\\iota.\\ T$ keeps the points of $\\mathsf{ap}(T)$ that do not mention $\\bar\\iota$ and adds $\\bot$ when one does, because no point in scope lies below a point that each use chooses later. $\\forall\\bar\\alpha.\\ T$ has the points of $T$. A thread that waits while it holds a value of $T$ must wait below $\\mathsf{ap}(T)$, which the [[t-side|side conditions]] check. At $l = \\bot$ no point lies below, so the thread cannot wait. At $l = \\top$ the value holds no end and obstructs nothing. The future ${\\vartriangle}h'$ of a closure body is defined in [[t-contexts]].",
      "why": "A thread that waits while it holds a value must wait below the dual points of the ends in that value, and $\\mathsf{ap}$ reads these points off the type. With $\\bot$ and $\\top$ ordered against each bound, one comparison covers a point, a missing bound and a value without ends.",
      "source": [
       {
@@ -826,7 +826,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq has `heads T`, a finite set of points, and `hbot T`, a flag set when $T$ holds a closure, an existential or a $\\forall$ at the lower bound `LBot`. The bounds are `lbound` with `LNone`, `LBot`, `LPt x` and `ubound` with `UNone`, `UPt x`, `UTop`. The map writes $l = \\top$ for `LNone`, $l = \\bot$ for `LBot`, $h = \\bot$ for `UNone` and $h = \\top$ for `UTop`. It writes $\\mathsf{ap}(T)$ for `heads T` with $\\bot$ added when `hbot T` holds and $\\top$ added for each closure, existential or $\\forall$ at `LNone`. $\\bot$ lies below each bound and $\\top$ above each bound. Each check that reads a bound is then one comparison with a set, as [[t-side]] states, and it agrees with the Rocq case by case.",
+       "reason": "The Rocq has `heads T`, a finite set of points, and `hbot T`, a flag set when $T$ holds a closure, an existential or a constraint type at the lower bound `LBot`. The flag is also set for a $\\forall\\bar\\iota$ whose body has a head at a bound variable (`hbnd`). Under $\\forall\\bar\\iota$ the Rocq lowers the de Bruijn indices of the other heads (`heads_down`), which the map leaves to its named variables. The bounds are `lbound` with `LNone`, `LBot`, `LPt x` and `ubound` with `UNone`, `UPt x`, `UTop`. The map writes $l = \\top$ for `LNone`, $l = \\bot$ for `LBot`, $h = \\bot$ for `UNone` and $h = \\top$ for `UTop`. It writes $\\mathsf{ap}(T)$ for `heads T` with $\\bot$ added when `hbot T` holds and $\\top$ added for each closure, existential or constraint type at `LNone`. $\\bot$ lies below each bound and $\\top$ above each bound. Each check that reads a bound is then one comparison with a set, as [[t-side]] states, and it agrees with the Rocq case by case.",
        "names": [
         "heads",
         "hbot",
@@ -914,9 +914,9 @@
     {
      "id": "ty-kinds",
      "title": "Kinds of types",
-     "formula": "\\begin{array}{l}\n\\sym{ty.tfree}{\\mathsf{tfree}\\,T \\iff T \\in \\mathcal{T}_{0}, \\qquad \\mathcal{T}_{0} ::= \\ast \\mid \\Box^{h} U \\mid \\forall_{\\top}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ U \\mid \\mathcal{T}_{0} \\otimes \\mathcal{T}_{0} \\mid \\mathcal{T}_{0} \\oplus \\mathcal{T}_{0}} \\\\\n\\sym{ty.unlimited}{\\mathsf{unlimited}\\,T \\iff T = \\Box^{h} U \\lor T = \\forall_{\\top}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\Box^{h} U}\n\\end{array}",
-     "caption": "$\\mathsf{tfree}\\,T$ holds for the types whose values hold no end, and [[p-typing|P-Term]] asks it of the result type of a process. $\\mathsf{unlimited}\\,T$ holds for the types that may be copied and dropped, the box types and the $\\forall$ at $l = \\top$ of a box type, which [[t-subs|weakening and contraction]] and the leaves of a derivation read.\\inmode{lf}{ A [[t-agecap|cost]] leaves a $\\mathsf{tfree}$ type unchanged.}",
-     "why": "Process results hold no end, and only unlimited types may be copied or dropped.\\inmode{lf}{ A cost leaves a value without ends unchanged.} A box holds no end by the [[v-rel|value relation]], and a $\\forall$ at $l = \\top$ holds none by its lower bound, so copying them duplicates no end.",
+     "formula": "\\begin{array}{l}\n\\sym{ty.tfree}{\\mathsf{tfree}\\,T \\iff T \\in \\mathcal{T}_{0}, \\qquad \\mathcal{T}_{0} ::= \\ast \\mid \\Box^{h} U \\mid \\Phi \\Rightarrow_{\\top} U \\mid \\forall\\bar\\iota.\\ \\mathcal{T}_{0} \\mid \\forall\\bar\\alpha.\\ \\mathcal{T}_{0} \\mid \\mathcal{T}_{0} \\otimes \\mathcal{T}_{0} \\mid \\mathcal{T}_{0} \\oplus \\mathcal{T}_{0}} \\\\\n\\sym{ty.unlimited}{\\mathsf{unlimited}\\,T \\iff T \\in \\mathcal{U}, \\qquad \\mathcal{U} ::= \\Box^{h} U \\mid \\forall\\bar\\iota.\\ \\mathcal{U} \\mid \\forall\\bar\\alpha.\\ \\mathcal{U} \\mid \\Phi \\Rightarrow_{\\top} \\mathcal{U}}\n\\end{array}",
+     "caption": "$\\mathsf{tfree}\\,T$ holds for the types whose values hold no end, and [[p-typing|P-Term]] asks it of the result type of a process. $\\mathsf{unlimited}\\,T$ holds for the types that may be copied and dropped, the box types under quantifiers and under constraints at $l = \\top$, which [[t-subs|weakening and contraction]] and the leaves of a derivation read.\\inmode{lf}{ A [[t-agecap|cost]] leaves a $\\mathsf{tfree}$ type unchanged.}",
+     "why": "Process results hold no end, and only unlimited types may be copied or dropped.\\inmode{lf}{ A cost leaves a value without ends unchanged.} A box holds no end by the [[v-rel|value relation]], and a constraint type at $l = \\top$ holds none by its lower bound, so copying them duplicates no end.",
      "source": [
       {
        "file": "types/Types.v",
@@ -1480,8 +1480,8 @@
     {
      "id": "t-agecap",
      "title": "Fuel after a cost",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - \\varepsilon = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x^{a - \\varepsilon,m,u}}\\;\\textsf{Lower-Fuel} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.skip}{S \\doteq \\mathsf{Skip}}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x\\inmode{lf}{^{\\max(a - \\varepsilon, 0),m,u}}}\\;\\textsf{Lower-Skip} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - \\varepsilon}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}l \\neq \\top\\quad \\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{(\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}} - \\varepsilon = (\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)^{a - \\varepsilon}}\\;\\textsf{Lower-Forall} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - \\varepsilon = (T_1 - \\varepsilon) \\otimes (T_2 - \\varepsilon) \\qquad (T_1 \\oplus T_2) - \\varepsilon = (T_1 - \\varepsilon) \\oplus (T_2 - \\varepsilon) \\qquad (\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T) - \\varepsilon = \\exists_{l}\\bar\\iota.\\,\\Phi.\\,(T - \\varepsilon)}\\end{array}\\end{array}",
-     "caption": "$T - \\varepsilon$ lowers the fuel of [[ty-ann]] on the ends and closures in $T$ by the cost $\\varepsilon$. It requires $\\varepsilon \\leq a$ for ends with $S \\not\\doteq \\mathsf{Skip}$, for closures and for $\\forall$ types at $l \\neq \\top$, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Skip applies to an end type held by a variable and to an entry $o : S_x^{a,m,u}$ of $\\Delta$ for an end the term names directly. A closure at fuel $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own fuel minus $a$. The [[t-judgment|judgment]] lowers the fuel of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{age.free}{\\sym{ty.tfree}{\\mathsf{tfree}}\\,T}\\end{array}}{T - \\varepsilon = T}\\;\\textsf{Lower-Free} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x^{a - \\varepsilon,m,u}}\\;\\textsf{Lower-Fuel} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{age.skip}{S \\doteq \\mathsf{Skip}}\\end{array}}{S_x\\inmode{lf}{^{a,m,u}} - \\varepsilon = S_x\\inmode{lf}{^{\\max(a - \\varepsilon, 0),m,u}}}\\;\\textsf{Lower-Skip} \\qquad \\dfrac{\\begin{array}{c}\\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)^{a - \\varepsilon}}\\;\\textsf{Lower-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}l \\neq \\top\\quad \\sym{age.credit}{\\varepsilon \\leq a}\\end{array}}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} - \\varepsilon = (\\Phi \\Rightarrow_{l} T)^{a - \\varepsilon}}\\;\\textsf{Lower-Imp} \\qquad \\dfrac{\\begin{array}{c}\\bar\\alpha = \\cdot \\lor T - \\varepsilon = T\\end{array}}{(\\forall\\bar\\alpha.\\ T) - \\varepsilon = \\forall\\bar\\alpha.\\ (T - \\varepsilon)}\\;\\textsf{Lower-Forall-Sess} \\\\[2ex] \\sym{age.agg}{(T_1 \\otimes T_2) - \\varepsilon = (T_1 - \\varepsilon) \\otimes (T_2 - \\varepsilon) \\qquad (T_1 \\oplus T_2) - \\varepsilon = (T_1 - \\varepsilon) \\oplus (T_2 - \\varepsilon) \\qquad (\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T) - \\varepsilon = \\exists_{l}\\bar\\iota.\\,\\Phi.\\,(T - \\varepsilon) \\qquad (\\forall\\bar\\iota.\\ T) - \\varepsilon = \\forall\\bar\\iota.\\ (T - \\varepsilon)}\\end{array}\\end{array}",
+     "caption": "$T - \\varepsilon$ lowers the fuel of [[ty-ann]] on the ends and closures in $T$ by the cost $\\varepsilon$. It requires $\\varepsilon \\leq a$ for ends with $S \\not\\doteq \\mathsf{Skip}$, for closures and for constraint types $\\Phi \\Rightarrow_{l} T$ at $l \\neq \\top$, and leaves $\\mathsf{tfree}$ types of [[ty-kinds]] unchanged. Lower-Skip applies to an end type held by a variable and to an entry $o : S_x^{a,m,u}$ of $\\Delta$ for an end the term names directly. A quantifier passes the cost to its body. Under session variables the body must keep its type, so that lowering stays a subtype step. A closure at fuel $a$ captures its context lowered by $a$, so its body is typed with each captured end at its own fuel minus $a$. The [[t-judgment|judgment]] lowers the fuel of what is held by the cost of the term that runs, and [[r-fun|E-Abs]] and [[r-data|E-Pair]] show the two uses. Lowering a context of ends also asks $a \\leq m$ of each end, which together with [[r-base|E-Chan]] keeps $a \\leq m$ on each end of a context that types a term.",
      "why": "An action of the thread postpones the ends the thread holds by one step. $T - \\varepsilon$ records this on the types of held values, and capture records it for the ends a closure takes along. No thread acts on an end with $S \\doteq \\mathsf{Skip}$, so its fuel may fall to $0$ without a check, and a loop that holds such an end types at finite tickets ([[t-lf-counters]]).",
      "modes": [
       "lf"
@@ -1510,8 +1510,8 @@
      "deviations": [
       {
        "kind": "renamed",
-       "part": "T - \\varepsilon, Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr, Lower-Forall",
-       "reason": "The Rocq calls $T - \\varepsilon$ aging (`tage`, `lage`, `thage`). The map says that the fuel drops by the cost and names the rules Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr and Lower-Forall.",
+       "part": "T - \\varepsilon, Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr, Lower-Imp, Lower-Forall-Sess",
+       "reason": "The Rocq calls $T - \\varepsilon$ aging (`tage`, `lage`, `thage`). The map says that the fuel drops by the cost and names the rules Lower-Free, Lower-Fuel, Lower-Skip, Lower-Arr, Lower-Imp and Lower-Forall-Sess. The Rocq states the premise of Lower-Forall-Sess as `k = 0 ∨ T' = T` for the lowered body $T'$.",
        "names": [
         "tage",
         "lage",
@@ -1677,8 +1677,8 @@
       "s"
      ],
      "title": "Boxes, generalization and instantiation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{T = (\\forall_{\\top} \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : \\sym{E-Box.inst}{U}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.ub}{h \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{E-Force} \\qquad \\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.all}{(\\forall_{l}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{tp.pinst}{T[\\bar x]}\\sym{tp.sinst}{[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inst}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{v = \\lambda w.\\,e \\lor v = !(f = e)}\\quad \\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : \\sym{ty.all}{(\\forall_{l}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Gen}\\end{array}",
-     "caption": "E-Box types the body of a [[syn-terms|box]] once, at the session variables $\\bar\\alpha$ of its type. Its premise has fresh point variables $\\bar\\iota$, the hypothesis $\\Phi(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}h$ of the points above the upper point $h$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of its type $T$, a $\\forall$ at the lower bound $\\top$ around the box, so each recursive call picks its own instance. The context is unlimited, because a box may be copied. E-Force runs a box and asks $h \\prec F$ by [[t-side]]. Its result is the result type of the box, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. E-Inst picks points $\\bar x$ and session types $\\bar s$, asks $\\Phi[\\bar x]$, and changes only the type. E-Gen generalizes a $\\lambda$ or a box over fresh point and session variables under $\\Phi$. Its lower bound $l$ lies at or below the ends the value captures, as in [[r-fun|E-Abs]]\\inmode{lf}{, and the captured context is lowered by the fuel $a$ of the $\\forall$}. The [[v-rel|value relation]] reads a box at the empty environment and a $\\forall$ at each instance. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the fuel of what the thread holds across it by one.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{T = \\forall\\bar\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\forall\\bar\\alpha.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta} \\\\ \\sym{E-Box.body}{\\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} e : \\sym{E-Box.inst}{U}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ !(f = e) : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.ub}{h \\prec F}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.force}{\\mathsf{force}}\\,e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{E-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.all}{\\forall\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inst-Pt} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.alls}{\\forall\\bar\\alpha.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{tp.sinst}{T[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inst-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.imp}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Inst-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{v = \\lambda w.\\,e \\lor v = !(f = e)}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : \\sym{ty.all}{\\forall\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Gen-Pt} \\qquad \\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{v = \\lambda w.\\,e \\lor v = !(f = e)} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : \\sym{ty.alls}{\\forall\\bar\\alpha.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Gen-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{v = \\lambda w.\\,e \\lor v = !(f = e)}\\quad \\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi} ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} v : \\sym{ty.imp}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Gen-Imp}\\end{array}",
+     "caption": "E-Box types the body of a [[syn-terms|box]] once, at the session variables $\\bar\\alpha$ of its type. Its premise has fresh point variables $\\bar\\iota$, the hypothesis $\\Phi(\\bar\\iota)$ added to $\\Gamma$ of [[t-contexts]], and the future ${\\vartriangle}h$ of the points above the upper point $h$. Under ${\\vartriangle}\\bot$ no action types. The body refers to the box itself through a variable $f$ of its type $T$. In $T$ the box lies under $\\forall\\bar\\iota$, the constraint $\\Phi$ at the lower bound $\\top$ and $\\forall\\bar\\alpha$, so each recursive call picks its own instance. The context is unlimited, because a box may be copied. E-Force runs a box and asks $h \\prec F$ by [[t-side]]. Its result is the result type of the box, which is the [[t-consts|type of the constant]] $\\mathsf{force}$. E-Inst-Pt picks points $\\bar x$ and E-Inst-Sess session types $\\bar s$. E-Inst-Imp asks $\\Phi$, so a box is called at points $\\bar x$ once $\\Phi[\\bar x]$ holds. The three rules change only the type. E-Gen-Pt and E-Gen-Sess generalize a $\\lambda$ or a box over fresh point or session variables. E-Gen-Imp types it under $\\Phi$. Its lower bound $l$ lies at or below the ends the value captures, as in [[r-fun|E-Abs]]\\inmode{lf}{, and the captured context is lowered by the fuel $a$ of the constraint type}. The [[v-rel|value relation]] reads a box at the empty environment, a quantifier at each instance and a constraint type at each extension where $\\Phi$ holds. \\inmode{lf}{A force costs $1$, so the enclosing rules lower the fuel of what the thread holds across it by one.}",
      "why": "A box gives recursion, and a $\\forall$ gives polymorphism over points and session types. Each instance chooses points, so a loop can order the points of its rounds by one constraint that mentions the round through $\\bar\\iota$. A closure that holds an end can take an argument at a point created after the closure.",
      "source": [
       {
@@ -1686,8 +1686,14 @@
        "names": [
         "e_box",
         "e_force",
-        "e_inst",
-        "e_gen"
+        "e_instp",
+        "e_insts",
+        "e_instc",
+        "e_genp",
+        "e_gens",
+        "e_genc",
+        "e_inst_all",
+        "e_force_at"
        ]
       },
       {
@@ -1695,8 +1701,13 @@
        "names": [
         "d_box",
         "d_force",
+        "d_instp",
+        "d_insts",
+        "d_instc",
+        "d_genp",
+        "d_gens",
+        "d_genc",
         "d_inst",
-        "d_gen",
         "d_force_at"
        ]
       },
@@ -1720,7 +1731,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The upper point of a box is an optional point in the Rocq, and the map writes $\\bot$ for none. The body runs under `(∅, Some (rest_of ub))`, which is ${\\vartriangle}h$. The arrow of $\\mathsf{force}$ has the upper point `ubound_of ub`, which is $h$ itself, and E-Force asks `ub_below_s`, which is $h \\prec F$. The type of a recursive box is `tbox n k C ub c U`, a notation for `TAll LNone n k C (TBox ub c U) None`, which the map writes $(\\forall_{\\top}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ \\Box^{h}[\\varepsilon]\\,U)^{\\infty}$. `e_gen` asks a derivation of the value at each list $\\bar s$ with `sinsts`, as `e_box` does, and the map shows the one at the session variables. `e_gen` lowers the context of ends by $a$ as well, written $\\Delta - a$ with the ends in $\\Delta$.",
+       "reason": "The upper point of a box is an optional point in the Rocq, and the map writes $\\bot$ for none. The body runs under `(∅, Some (rest_of ub))`, which is ${\\vartriangle}h$. The arrow of $\\mathsf{force}$ has the upper point `ubound_of ub`, which is $h$ itself, and E-Force asks `ub_below_s`, which is $h \\prec F$. The type of a recursive box is `tbox n k C ub c U`, a notation for `TAllP n (TImp LNone (bcs_bind n C) (TAllS k (TBox ub c U)) None)`, which the map writes $\\forall\\bar\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\forall\\bar\\alpha.\\ \\Box^{h}[\\varepsilon]\\,U)^{\\infty}$. `bcs_bind` lets the constraint of `TImp` name the variables of the enclosing `TAllP`. `e_gens` asks a derivation of the value at each list $\\bar s$ with `sinsts`, as `e_box` does, and the map shows the one at the session variables. `e_genc` lowers the context of ends by $a$ as well, written $\\Delta - a$ with the ends in $\\Delta$. `e_genp` and `e_genc` open the context with `hc_open`, `e_genp` with the constraint `bcs_true` that states nothing.",
        "names": [
         "e_box",
         "e_force",
@@ -1995,11 +2006,11 @@
     {
      "id": "t-subs",
      "title": "Subtyping and structural rules",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\mathrel{\\sym{sty.seqv}{\\approx}} S'\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} S'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{\\sym{sub.tsub}{S_x\\inmode{lf}{^{a,m,u}} \\leq {S'}_x\\inmode{lf}{^{a',m,u}}}}\\;\\textsf{Sub-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}} \\\\ \\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{(T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{a}} \\leq (T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon']}\\,U')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\leq \\Box^{h}\\inmode{lf}{[\\varepsilon']}\\,U'}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\quad \\sym{tp.sub-allsame}{\\bar\\alpha \\neq \\cdot \\Rightarrow T \\equiv T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{(\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}} \\leq (\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Forall} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists_{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\mathrel{\\sym{sty.seqv}{\\approx}} S'\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} S'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{\\sym{sub.tsub}{S_x\\inmode{lf}{^{a,m,u}} \\leq {S'}_x\\inmode{lf}{^{a',m,u}}}}\\;\\textsf{Sub-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}} \\\\ \\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{(T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{a}} \\leq (T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon']}\\,U')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\quad \\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\leq \\Box^{h}\\inmode{lf}{[\\varepsilon']}\\,U'}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\forall\\bar\\iota.\\ T \\leq \\forall\\bar\\iota.\\ T'}\\;\\textsf{Sub-Forall-Pt} \\qquad \\dfrac{\\begin{array}{c}\\sym{sub.tsub}{T \\leq T'}\\quad \\sym{tp.sub-allsame}{\\bar\\alpha \\neq \\cdot \\Rightarrow T \\equiv T'}\\end{array}}{\\forall\\bar\\alpha.\\ T \\leq \\forall\\bar\\alpha.\\ T'}\\;\\textsf{Sub-Forall-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma, \\Phi \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{tp.sub-credit}{a' \\leq a}}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} (\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} \\leq (\\Phi \\Rightarrow_{l} T')\\inmode{lf}{^{a'}}}\\;\\textsf{Sub-Imp} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists_{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{tp.sub-teq}{T' \\equiv T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.asc}{(e : T)} : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Asc}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}",
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\sym{sty.seqv}{\\approx} S'}\\end{array}}{\\sym{sub.tsub}{S_x \\leq {S'}_x}}\\;\\textsf{Sub-Sess} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists_{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U \\leq T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U'}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box^{h} U \\leq \\Box^{h} U'}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\quad \\sym{tp.sub-allsame}{\\bar\\alpha \\neq \\cdot \\Rightarrow T \\equiv T'}\\end{array}}{\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T \\leq \\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T'}\\;\\textsf{Sub-Forall}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{tp.sub-sess}{S \\sym{sty.seqv}{\\approx} S'}\\end{array}}{\\sym{sub.tsub}{S_x \\leq {S'}_x}}\\;\\textsf{Sub-Sess} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-ex}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi'(\\bar\\iota)}\\quad \\sym{tp.sub-exlb}{l' = l \\lor \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l' \\preccurlyeq T} \\\\ \\sym{tp.sub-exbody}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\sym{sub.tsub}{\\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\leq \\exists_{l'}\\bar\\iota.\\,\\Phi'.\\,T'}}\\;\\textsf{Sub-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-agg}{\\sym{sub.tsub}{T_1 \\leq T_1'} \\quad \\sym{sub.tsub}{T_2 \\leq T_2'}}\\end{array}}{T_1 \\otimes T_2 \\leq T_1' \\otimes T_2' \\qquad T_1 \\oplus T_2 \\leq T_1' \\oplus T_2'}\\;\\textsf{Sub-Prod, Sub-Sum} \\qquad \\sym{sub.tsub}{\\ast \\leq \\ast}\\;\\textsf{Sub-Unit} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-var}{\\sym{sub.tsub}{T_1' \\leq T_1} \\quad \\sym{sub.tsub}{U \\leq U'}}\\end{array}}{T_1 \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U \\leq T_1' \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l} U'}\\;\\textsf{Sub-Arr} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-teq}{U \\equiv U'}\\end{array}}{\\Box^{h} U \\leq \\Box^{h} U'}\\;\\textsf{Sub-Box} \\qquad \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\forall\\bar\\iota.\\ T \\leq \\forall\\bar\\iota.\\ T'}\\;\\textsf{Sub-Forall-Pt} \\qquad \\dfrac{\\begin{array}{c}\\sym{sub.tsub}{T \\leq T'}\\quad \\sym{tp.sub-allsame}{\\bar\\alpha \\neq \\cdot \\Rightarrow T \\equiv T'}\\end{array}}{\\forall\\bar\\alpha.\\ T \\leq \\forall\\bar\\alpha.\\ T'}\\;\\textsf{Sub-Forall-Sess} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{tp.sub-all}{\\Gamma, \\Phi \\mathrel{\\sym{tp.vdash}{\\vdash}} T \\leq T'}\\end{array}}{\\Gamma \\mathrel{\\sym{tp.vdash}{\\vdash}} \\Phi \\Rightarrow_{l} T \\leq \\Phi \\Rightarrow_{l} T'}\\;\\textsf{Sub-Imp}\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{sub.tsub}{T \\leq T'}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{E-Sub} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{tp.sub-teq}{T' \\equiv T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.asc}{(e : T)} : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Asc}\\\\[3ex]\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Weak.drop}{\\Delta' \\preceq_{\\mathsf{wk}} \\Delta}\\quad \\Gamma ; \\Delta' \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Weak} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{ty.unlimited}{\\mathsf{unlimited}\\,U}\\quad \\Gamma ; \\Delta, w : U, w' : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta, w : U \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e[w/w'] : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Contract}\\end{array}\\end{array}"
      },
-     "caption": "Subtyping compares [[ty-equiv|session types]] by $\\approx$\\inmode{lf}{, and with annotations by $\\lesssim$, which is $\\simeq$ except that a received payload may lose fuel and a sent payload may gain fuel}. An existential may weaken its constraint to facts that $\\Gamma$ and the constraint entail, and may lower its lower bound $l$ to a bound $l'$ that each head of the body lies at or above. \\inmode{lf}{Fuel may decrease, and costs may increase.} A $\\forall$ compares its bodies under $\\Phi$, and under session variables up to $\\equiv$. Subtyping is read under the $\\Gamma$ and $W$ of the rule, and Sub-Ex and Sub-Forall show $\\Gamma$ because they extend the context. E-Weak and E-Contract are derived rules. Weakening and contraction of [[ty-kinds|unlimited]] entries are admissible, because a leaf rule drops unlimited entries and a split gives them to both sides. Sub-Ex is proved against the clause for existentials of [[v-rel]].",
+     "caption": "Subtyping compares [[ty-equiv|session types]] by $\\approx$\\inmode{lf}{, and with annotations by $\\lesssim$, which is $\\simeq$ except that a received payload may lose fuel and a sent payload may gain fuel}. An existential may weaken its constraint to facts that $\\Gamma$ and the constraint entail, and may lower its lower bound $l$ to a bound $l'$ that each head of the body lies at or above. \\inmode{lf}{Fuel may decrease, and costs may increase.} Two $\\forall\\bar\\iota$ compare their bodies at fresh points, two $\\forall\\bar\\alpha$ their bodies up to $\\equiv$, and two constraint types their bodies under $\\Phi$. Subtyping is read under the $\\Gamma$ and $W$ of the rule, and Sub-Ex and Sub-Imp show $\\Gamma$ because they extend the context. E-Asc, E-Weak and E-Contract are derived rules. The ascription $(e : T)$ is the term $e$ itself, and E-Asc is E-Sub at the subtype step that $T' \\equiv T$ gives. Weakening and contraction of [[ty-kinds|unlimited]] entries are admissible, because a leaf rule drops unlimited entries and a split gives them to both sides. Sub-Ex is proved against the clause for existentials of [[v-rel]].",
      "why": "A value may forget facts it does not need. With weakening and contraction admissible, the rule set has no structural rules. Subtyping exists because two branches of a case, or two creations that serve one parameter, state different facts, and E-Sub brings them to one type.",
      "source": [
       {
@@ -2037,7 +2048,7 @@
      "deviations": [
       {
        "kind": "omitted",
-       "reason": "The Rocq states contractivity of session types, the scope of payloads, the well-formedness of instances and the freshness of point variables as premises (`contr`). The paper leaves them to the convention of implicit premises, and the map follows. Sub-Forall asks, under session variables, the two bodies equal, or $\\equiv$ and both contractive, or two boxes whose results are so (`allsub_ok`), and E-Sub asks the concluded type contractive when the derived type is. Over contractive types both premises hold. The [[ex-sinst|example on contractivity]] shows a box that gets stuck at a non-contractive instance.",
+       "reason": "The Rocq states contractivity of session types, the scope of payloads, the well-formedness of instances and the freshness of point variables as premises (`contr`). The paper leaves them to the convention of implicit premises, and the map follows. Sub-Forall-Sess asks the two bodies equal, or $\\equiv$ and both contractive, or two boxes whose results are so (`allsub_ok`), and E-Sub and E-Asc ask the concluded type contractive when the derived type is. Over contractive types both premises hold. The [[ex-sinst|example on contractivity]] shows a box that gets stuck at a non-contractive instance.",
        "names": [
         "contr"
        ]
@@ -2286,9 +2297,9 @@
     {
      "id": "v-rel",
      "title": "The value relation",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_b \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_b}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-All.val}{v \\in \\mathsf{Val}}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{\\bar x,\\ R' \\vdash \\Phi[\\bar x]},\\ \\sym{V-Box.hc}{\\bar s},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta_c \\vdash T[\\bar x][\\bar s] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (\\forall_{l}\\bar\\iota\\,\\bar \\alpha.\\,\\Phi.\\ T)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Forall}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{R \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
-     "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ is the environment the [[syn-values|value]] receives, and $\\mathcal{V}$ never compares it with the ends of [[syn-fends]] that the value mentions. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each level a force below and at each future above $h$, as [[r-boxes|E-Force]] asks. A value of a $\\forall$ is a value of the body at each instance that E-Inst may pick, in each larger world, with its ends read as those of a closure. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
-     "why": "The clauses for closures, boxes and $\\forall$ types quantify over larger worlds, and those for closures and boxes over lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_b \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_b}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\forall \\bar x.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\forall\\bar\\iota.\\ T \\rrbracket}}\\;\\textsf{V-Forall-Pt} \\qquad \\dfrac{\\begin{array}{c}\\sym{V-Box.hc}{\\forall \\bar s}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar s] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\forall\\bar\\alpha.\\ T \\rrbracket}}\\;\\textsf{V-Forall-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-All.val}{v \\in \\mathsf{Val}}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{R' \\vdash \\Phi},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta_c \\vdash T \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Ex.witness}{R \\vdash \\Phi[\\bar x]}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T \\rrbracket}}\\;\\textsf{V-Ex}\\end{array}",
+     "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ is the environment the [[syn-values|value]] receives, and $\\mathcal{V}$ never compares it with the ends of [[syn-fends]] that the value mentions. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each level a force below and at each future above $h$, as [[r-boxes|E-Force]] asks. A value of a quantifier is a value of the body at each instance that E-Inst-Pt or E-Inst-Sess may pick. A value of a constraint type is a value of the body in each larger world where $\\Phi$ holds, with its ends read as those of a closure. Only V-Imp asks that the value is a value of the language, and the quantifiers inherit it from their bodies. An existential value is a value of the body at witness points whose facts hold, as [[r-ex|E-Pack]] states.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
+     "why": "The clauses for closures, boxes and constraint types quantify over larger worlds, and those for closures and boxes over lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
      "source": [
       {
        "file": "relation/Relation.v",
@@ -2301,12 +2312,16 @@
         "Vm_lolli_iff",
         "Vm_box_iff",
         "Vm_tbox_iff",
-        "Vm_all_iff",
+        "Vm_allp_iff",
+        "Vm_alls_iff",
+        "Vm_imp_iff",
         "Vm_ex_iff",
         "Vrel",
         "Vrel_box_iff",
         "Vrel_tbox_iff",
-        "Vrel_all_iff",
+        "Vrel_allp_iff",
+        "Vrel_alls_iff",
+        "Vrel_imp_iff",
         "Vrel_ex_iff",
         "tsize"
        ]
@@ -2383,7 +2398,7 @@
       {
        "kind": "omitted",
        "part": "\\bar s",
-       "reason": "V-Forall asks of each instance $\\bar s$ `Forall contractive` and `Forall sscoped`, which the note on $\\bar s$ states, and in the lock-free instance `sinsts μ`, which the map leaves to the convention on implicit premises.",
+       "reason": "V-Forall-Sess asks of each instance $\\bar s$ `Forall contractive` and `Forall sscoped`, which the note on $\\bar s$ states, and in the lock-free instance `sinsts μ`, which the map leaves to the convention on implicit premises.",
        "names": [
         "sinsts",
         "contractive",
@@ -3447,8 +3462,8 @@
     {
      "id": "alg-annot",
      "title": "Annotated terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\mid \\sym{alg.inst}{t[\\bar x, \\bar s]} \\mid \\sym{alg.gen}{\\mathsf{gen}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T} \\mid \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{force}\\,t| = \\mathsf{force}\\,|t| \\qquad |t[\\bar x, \\bar s]| = |\\mathsf{gen}\\,t| = |(t : T)| = |\\mathsf{pack}[\\bar x]\\,t : T| = |\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
-     "caption": "An annotated term $t$ is a [[syn-terms|term]] with seven more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[\\Phi, S]$ creates at a fresh base with the constraint $\\Phi$ of [[r-new|E-New]], and $\\mathsf{new}[x\\cdot\\kappa, S]$ creates at a field. $t[\\bar x, \\bar s]$ fixes the instance of one use of [[r-boxes|E-Inst]], and $\\mathsf{gen}\\,t$ marks one use of E-Gen. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]], $\\mathsf{pack}$ one use of E-Pack and $\\mathsf{open}$ one use of E-Open of [[r-ex]]. Inside $\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\mid \\sym{alg.inst}{t[\\bar x]} \\mid \\sym{alg.inst}{t[\\bar s]} \\mid \\sym{alg.inst}{t[\\Phi]} \\\\\\mid & \\sym{alg.gen}{\\mathsf{gen}_{\\iota}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\alpha}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\Phi}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T} \\mid \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{force}\\,t| = \\mathsf{force}\\,|t| \\qquad |t[\\ldots]| = |\\mathsf{gen}_{\\ldots}\\,t| = |t|} \\qquad \\sym{alg.erase}{|(t : T)| = (|t| : T)} \\qquad \\sym{alg.erase}{|\\mathsf{pack}[\\bar x]\\,t : T| = |\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
+     "caption": "An annotated term $t$ is a [[syn-terms|term]] with more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[\\Phi, S]$ creates at a fresh base with the constraint $\\Phi$ of [[r-new|E-New]], and $\\mathsf{new}[x\\cdot\\kappa, S]$ creates at a field. $t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ mark one use of [[r-boxes|E-Inst-Pt, E-Inst-Sess and E-Inst-Imp]], and $\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ one use of E-Gen-Pt, E-Gen-Sess and E-Gen-Imp. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]] and erases to the ascription $(|t| : T)$ of E-Asc, $\\mathsf{pack}$ one use of E-Pack and $\\mathsf{open}$ one use of E-Open of [[r-ex]]. Inside $\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
      "why": "No program mentions a point, so the term alone does not fix where E-Open applies, which points it introduces, or at which position and constraint $\\mathsf{new}$ creates. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
      "source": [
       {
@@ -3478,7 +3493,7 @@
       },
       {
        "kind": "notation",
-       "reason": "The Rocq has two layers. The terms `aexpr` of the rules hold the tickets and bounds of `ANew` and `ANewF` and both lists of `AInst`. The surface terms `sexpr` of [[alg-thms]] may leave the tickets out (`INew C S None`), and `elabs N u` lists the terms `aexpr` a surface term stands for. At the enumeration bound `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way, and so does an instantiation at two empty lists (`IInst None`). The surface forms of force, instantiation and generalization are `IForce`, `IInst` and `IGen`.",
+       "reason": "The Rocq has two layers. The terms `aexpr` of the rules hold the tickets and bounds of `ANew` and `ANewF` and the lists of `AInstP` and `AInstS`. The surface terms `sexpr` of [[alg-thms]] may leave the tickets out (`INew C S None`), and `elabs N u` lists the terms `aexpr` a surface term stands for. At the enumeration bound `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way, and so does an instantiation at an empty list (`IInstP None`, `IInstS None`). The surface forms of force, instantiation and generalization are `IForce`, `IInstP`, `IInstS`, `IInstC`, `IGenP`, `IGenS` and `IGenC`.",
        "names": [
         "sexpr",
         "elabs",
@@ -3582,11 +3597,11 @@
     {
      "id": "alg-intro",
      "title": "Checked forms",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_b\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{T = (\\forall_{\\top} \\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, T} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{|t| = \\lambda w.\\,e \\lor |t| = !(f = e)}\\quad \\sym{E-Abs.lb}{l \\preccurlyeq \\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, T} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{T[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.gen}{\\mathsf{gen}\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Gen}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_b\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{gen}\\,t', \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\Gamma ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}}, w : T \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\lambda w.\\,t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Lam}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_b\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Inj}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\sym{alg.split}{\\Delta{\\restriction}t} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F \\sym{tj.held}{\\triangleleft} \\sym{alg.split}{\\Delta{\\setminus}t}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_1 \\oplus T_2\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0} \\\\ \\Gamma ; \\sym{alg.split}{\\Delta{\\setminus}t}\\inmode{lf}{ \\sym{age.ctx}{- \\varepsilon_0}}, w : T_j \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t_j \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_j}\\quad (j = 1, 2)\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{tp.max}{\\max(\\varepsilon_1, \\varepsilon_2)}}}\\;\\textsf{Chk-Case}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.self}{T = \\forall\\bar\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\forall\\bar\\alpha.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}}\\quad \\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, T} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi(\\bar\\iota)} ; \\sym{E-Box.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{\\sym{ty.up}{{\\vartriangle}h}} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{U[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\varepsilon_0 \\leq \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} !(f = t) \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Chk-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{|t| = \\lambda w.\\,e \\lor |t| = !(f = e)}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.gen}{\\mathsf{gen}_{\\iota}\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\forall\\bar\\iota.\\ T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Gen-Pt}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{|t| = \\lambda w.\\,e \\lor |t| = !(f = e)}\\quad \\sym{alg.boxfresh}{\\bar\\alpha' \\mathrel{\\#} \\Delta, T} \\\\ \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\sym{alg.boxinst}{T[\\bar \\alpha \\mapsto \\bar\\alpha']}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.gen}{\\mathsf{gen}_{\\alpha}\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} \\forall\\bar\\alpha.\\ T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Gen-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Gen.abs}{|t| = \\lambda w.\\,e \\lor |t| = !(f = e)}\\quad \\sym{E-Abs.lb}{l \\preccurlyeq \\Delta} \\\\ \\sym{E-Box.open}{\\Gamma, \\Phi} ; \\Delta\\inmode{lf}{ \\sym{E-Abs.cap}{- a}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.gen}{\\mathsf{gen}_{\\Phi}\\,t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} (\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Gen-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{alg.bysub}{t \\neq \\lambda w.\\,t', \\mathsf{inj}_b\\,t', \\mathsf{case}\\ldots, !(f = t'), \\mathsf{gen}_{\\ldots}\\,t', \\mathsf{let}\\ldots}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{sub.tsub}{\\Gamma \\vdash T_0 \\leq T}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Sub}\\end{array}",
      "introduces": [
       "\\alpha'"
      ],
-     "caption": "A $\\lambda$, an injection, a case, a box and a generalization are only checked, against an expected type that fixes their points\\inmode{lf}{, fuel and cost}. Chk-Box checks the body once, at fresh session variables $\\bar\\alpha'$ for the $\\bar \\alpha$ of the box, and Chk-Gen checks its value the same way. The other forms are checked by synthesis followed by [[t-subs|subtyping]].",
+     "caption": "A $\\lambda$, an injection, a case, a box and a generalization are only checked, against an expected type that fixes their points\\inmode{lf}{, fuel and cost}. Chk-Box checks the body once, at fresh session variables $\\bar\\alpha'$ for the $\\bar \\alpha$ of the box, and Chk-Gen-Sess checks its value the same way. The other forms are checked by synthesis followed by [[t-subs|subtyping]].",
      "why": "E-Box and E-Gen quantify over the session instances. A derivation over contractive contexts at fresh variables gives one at each contractive instance, so one check suffices. A $\\lambda$ has no best upper point, so it needs its arrow from outside.",
      "source": [
       {
@@ -3596,7 +3611,9 @@
         "c_inj",
         "c_case",
         "c_box",
-        "c_gen",
+        "c_genp",
+        "c_gens",
+        "c_genc",
         "c_sub",
         "by_sub"
        ]
@@ -3626,7 +3643,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The fresh variables $\\bar\\alpha'$ are `box_inst M k` with `M = box_base k U Δ`, the session variables $M, \\ldots, M + n' - 1$ above the free session variables of the box context. For Chk-Gen, `M = gen_base k T Θ Δ` also lies above the session variables of the ends. Checking returns the cost of the body, and Chk-Lam and Chk-Box ask it at most the cost in the type, which E-Sub then raises.",
+       "reason": "The fresh variables $\\bar\\alpha'$ are `box_inst M k` with `M = box_base k U Δ`, the session variables $M, \\ldots, M + n' - 1$ above the free session variables of the box context. For Chk-Gen-Sess, `M = gen_base k T Θ Δ` also lies above the session variables of the ends. Checking returns the cost of the body, and Chk-Lam and Chk-Box ask it at most the cost in the type, which E-Sub then raises.",
        "names": [
         "box_inst",
         "box_base"
@@ -3644,8 +3661,8 @@
     {
      "id": "alg-struct",
      "title": "Constants, force, instantiation and the annotation rules",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\quad \\sym{E-Force.ub}{h \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.all}{(\\forall_{l}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\ \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar x, \\bar s]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.pinst}{T[\\bar x]}\\sym{tp.sinst}{[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Pack.wf}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
-     "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Inst, Syn-Asc, Syn-Pack and Syn-Open are E-Inst, E-Sub, E-Pack and E-Open at the place that the annotation marks.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\quad \\sym{E-Force.ub}{h \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.all}{\\forall\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar x]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Pt} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.alls}{\\forall\\bar\\alpha.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar s]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{T[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.imp}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\Phi]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi[\\bar x]}\\quad \\sym{E-Pack.wf}{\\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T[\\bar x]\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t : \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Pack}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\exists_{l}\\bar\\iota.\\,\\Phi.\\,T,\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\end{array}",
+     "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Inst-Pt, Syn-Inst-Sess and Syn-Inst-Imp are the three rules E-Inst at the place that the annotation marks. Syn-Asc, Syn-Pack and Syn-Open are E-Sub, E-Pack and E-Open there.",
      "why": "A constant reads the session type of its argument, so the argument synthesizes. The four annotation rules are the only places, besides Chk-Sub, where a type changes without a change of term.",
      "source": [
       {
@@ -3659,7 +3676,9 @@
         "a_link",
         "a_spawn",
         "a_force",
-        "a_inst",
+        "a_instp",
+        "a_insts",
+        "a_instc",
         "a_asc",
         "a_pack",
         "a_open"
@@ -4741,14 +4760,14 @@
   },
   "pt.var": {
    "title": "Point variable $\\iota$",
-   "meaning": "A point variable, bound by a $\\forall$, by a payload $!(\\bar\\xi.\\,T)$ or $?(\\bar\\xi.\\,T)$, or by an existential $\\exists_{l}\\bar\\iota$, and absent from terms.",
+   "meaning": "A point variable, bound by a $\\forall\\bar\\iota$, by a payload $!(\\bar\\xi.\\,T)$ or $?(\\bar\\xi.\\,T)$, or by an existential $\\exists_{l}\\bar\\iota$, and absent from terms.",
    "why": "No term mentions a point. Types quantify over points instead.",
-   "example": "$\\forall_{\\top}\\iota_1\\,\\iota_2\\,\\iota_3.\\ \\Phi.\\ \\Box\\,U$ binds three point variables.",
+   "example": "$\\forall\\iota_1\\,\\iota_2\\,\\iota_3.\\ (\\Phi \\Rightarrow_{\\top} \\Box\\,U)$ binds three point variables.",
    "signature": "\\iota \\in \\mathsf{Base}",
    "args": [
     {
      "name": "\\iota",
-     "meaning": "A point variable, bound by a $\\forall$, by a payload $!(\\bar\\xi.\\,T)$ or $?(\\bar\\xi.\\,T)$, or by an existential $\\exists_{l}\\bar\\iota$."
+     "meaning": "A point variable, bound by a $\\forall\\bar\\iota$, by a payload $!(\\bar\\xi.\\,T)$ or $?(\\bar\\xi.\\,T)$, or by an existential $\\exists_{l}\\bar\\iota$."
     }
    ],
    "source": [
@@ -6882,8 +6901,8 @@
   "ty.box": {
    "title": "Box type",
    "meaning": "$\\Box^{h}U$ is a thunk that may be copied. $\\mathsf{force}$ returns $U$, and the upper point $h$ of the box bounds the points where the forced body blocks.",
-   "why": "A box holds no end, so it may be copied, and its self variable gives recursion. The points and session types a loop uses in each round are bound by a [[ty-grammar|$\\forall$]] around the box.",
-   "example": "A client loop has type $\\forall_{\\top}\\iota_1\\,\\iota_2\\,\\iota_3.\\ \\Phi.\\ \\Box(S_{\\iota_1} \\otimes {S'}_{\\iota_2} \\multimap^{\\iota_3} \\ast)$, and each instance is a box without binders.",
+   "why": "A box holds no end, so it may be copied, and its self variable gives recursion. The points and session types a loop uses in each round are bound by [[ty-grammar|quantifiers]] around the box, and a constraint type between the quantifiers orders the points.",
+   "example": "A client loop has type $\\forall\\iota_1\\,\\iota_2\\,\\iota_3.\\ (\\Phi \\Rightarrow_{\\top} \\Box(S_{\\iota_1} \\otimes {S'}_{\\iota_2} \\multimap^{\\iota_3} \\ast))$, and each instance that meets $\\Phi$ is a box without binders.",
    "signature": "\\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\in \\mathsf{Ty}",
    "args": [
     {
@@ -6912,27 +6931,69 @@
    ]
   },
   "ty.all": {
-   "title": "$\\forall$ type",
-   "meaning": "$(\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}}$ has its values at $T[\\bar x][\\bar s]$ for each point instance $\\bar x$ with $\\Phi[\\bar x]$ and each session instance $\\bar s$. Its lower bound $l$ lies at or below the dual points of the ends its value holds, as for a closure.",
-   "why": "A recursive box needs fresh points in each round, and a closure that holds an end may take an argument at a point created after the closure. A $\\forall$ gives each use its own instance.",
-   "example": "A closure that holds the end $d$ at $\\rho$ has the type $\\forall_{\\bot}\\iota.\\ \\{\\rho \\prec \\overline{\\iota}\\}.\\ \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast$ in [[ex-poly-closure]].",
-   "signature": "(\\forall_{l}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}} \\in \\mathsf{Ty}",
+   "title": "$\\forall$ over points",
+   "meaning": "$\\forall\\bar\\iota.\\ T$ has its values at $T[\\bar x]$ for each list of points $\\bar x$ of length $n$. It holds the ends of its body, so its active points are those of $T$ that do not mention $\\bar\\iota$, and $\\bot$ when one does.",
+   "why": "A recursive box needs fresh points in each round, and a closure that holds an end may take an argument at a point created after the closure. $\\forall\\bar\\iota$ gives each use its own points, and a constraint type below it states what the points must satisfy.",
+   "example": "A closure that holds the end $d$ at $\\rho$ has the type $\\forall\\iota.\\ (\\{\\rho \\prec \\overline{\\iota}\\} \\Rightarrow_{\\bot} \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast)$ in [[ex-poly-closure]].",
+   "signature": "\\forall\\bar\\iota.\\ T \\in \\mathsf{Ty}",
    "args": [
+    {
+     "name": "\\bar\\iota",
+     "meaning": "$n$ point variables, instantiated by points $\\bar x$."
+    },
+    {
+     "name": "T",
+     "meaning": "The body type."
+    }
+   ],
+   "source": [
+    {
+     "file": "types/Types.v",
+     "names": [
+      "TAllP"
+     ]
+    }
+   ]
+  },
+  "ty.alls": {
+   "title": "$\\forall$ over session types",
+   "meaning": "$\\forall\\bar\\alpha.\\ T$ has its values at $T[\\bar s]$ for each contractive session instance $\\bar s$, and the active points of $T$.",
+   "why": "One value serves each protocol the caller substitutes for $\\bar\\alpha$, so a recursive box may leave the rest of its protocol open.",
+   "example": "The box of [[ex-sess-poly]] is forced at $\\bar\\alpha := !\\ast;\\mathsf{Close}$ and at $\\bar\\alpha := \\mathsf{Close}$.",
+   "signature": "\\forall\\bar\\alpha.\\ T \\in \\mathsf{Ty}",
+   "args": [
+    {
+     "name": "\\bar\\alpha",
+     "meaning": "$n'$ session variables."
+    },
+    {
+     "name": "T",
+     "meaning": "The body type."
+    }
+   ],
+   "source": [
+    {
+     "file": "types/Types.v",
+     "names": [
+      "TAllS"
+     ]
+    }
+   ]
+  },
+  "ty.imp": {
+   "title": "Constraint type",
+   "meaning": "$(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}$ has its values at $T$ in each larger world where $\\Phi$ holds. Its lower bound $l$ lies at or below the dual points of the ends its value holds, as for a closure.",
+   "why": "A value that relies on facts about points it does not create states them here, and each use discharges them by E-Inst-Imp. Under $\\forall\\bar\\iota$ the facts may mention the bound points.",
+   "example": "$\\forall\\iota.\\ (\\{\\rho \\prec \\overline{\\iota}\\} \\Rightarrow_{\\bot} \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast)$ in [[ex-poly-closure]].",
+   "signature": "(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} \\in \\mathsf{Ty}",
+   "args": [
+    {
+     "name": "\\Phi",
+     "meaning": "The constraint, a set of facts $x \\prec y$."
+    },
     {
      "name": "l",
      "meaning": "The lower bound, a point, $\\bot$ or $\\top$."
-    },
-    {
-     "name": "\\bar\\iota",
-     "meaning": "$n$ point variables, instantiated by points $\\bar x$ with $\\Phi[\\bar x]$."
-    },
-    {
-     "name": "\\bar \\alpha",
-     "meaning": "$n'$ session variables, instantiated by contractive session types."
-    },
-    {
-     "name": "\\Phi",
-     "meaning": "The constraint over $\\bar\\iota$ and outer points."
     },
     {
      "name": "a",
@@ -6950,15 +7011,63 @@
     {
      "file": "types/Types.v",
      "names": [
-      "TAll"
+      "TImp"
+     ]
+    }
+   ]
+  },
+  "syn.asc": {
+   "title": "Ascription $(e : T)$",
+   "meaning": "The term $e$ with a stated type $T$. The term is $e$ itself, with no step of its own.",
+   "why": "A program may state the type it expects of a subterm, and E-Asc checks it up to $\\equiv$.",
+   "example": "$(\\lambda c.\\,\\mathsf{close}\\,c : \\mathsf{Close}_{x} \\multimap \\ast)$.",
+   "signature": "(e : T) = e",
+   "args": [
+    {
+     "name": "e",
+     "meaning": "the ascribed term"
+    },
+    {
+     "name": "T",
+     "meaning": "the stated type"
+    }
+   ],
+   "source": [
+    {
+     "file": "static/Conservativity.v",
+     "names": [
+      "EAsc",
+      "e_asc",
+      "teq_tsub"
+     ]
+    },
+    {
+     "file": "algorithmic/Annot.v",
+     "names": [
+      "erase_asc"
+     ]
+    },
+    {
+     "file": "algorithmic/Sound.v",
+     "names": [
+      "algo_sound_asc"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "The Rocq defines `EAsc e T` as `e`, so the ascription needs no constructor of `expr` and no step.",
+     "names": [
+      "EAsc"
      ]
     }
    ]
   },
   "ty.box.svars": {
-   "title": "Session variables $\\bar \\alpha$",
-   "meaning": "$n'$ session variables of a $\\forall$, instantiated at each use by contractive session types.",
-   "why": "One $\\forall$ serves each protocol the caller substitutes for $\\bar \\alpha$.",
+   "title": "$\\forall$ over session types",
+   "meaning": "$\\forall\\bar\\alpha.\\ T$ binds $n'$ session variables, instantiated at each use by contractive session types. Its values are those of $T[\\bar s]$ for each such $\\bar s$.",
+   "why": "One value serves each protocol the caller substitutes for $\\bar \\alpha$.",
    "example": "A forwarder box for each protocol $\\alpha$.",
    "signature": "\\bar \\alpha = \\alpha_1, \\ldots, \\alpha_{n'}",
    "args": [
@@ -6971,17 +7080,17 @@
     {
      "file": "types/Types.v",
      "names": [
-      "TAll"
+      "TAllS"
      ],
      "qualifier": "k"
     }
    ]
   },
   "ty.box.constraint": {
-   "title": "Constraint $\\Phi$ of a $\\forall$",
+   "title": "Constraint $\\Phi$ of a constraint type",
    "meaning": "A set of facts $x \\prec y$ over $\\bar\\iota$ and outer points, which may be infinite.",
    "why": "A loop orders the points of its rounds at once, and an infinite $\\Phi$ states the facts of each round.",
-   "breaks": "Without $\\Phi$ a $\\forall$ over a box cannot type a loop that waits on one end while it holds another across rounds.",
+   "breaks": "Without $\\Phi$ a box under $\\forall\\bar\\iota$ cannot type a loop that waits on one end while it holds another across rounds.",
    "example": "$\\Phi$ states $\\iota_1 \\prec \\overline{\\iota_2}$ for the points of each round of a client loop.",
    "signature": "\\Phi \\subseteq \\{x \\prec y \\mid x, y \\in \\mathsf{Point}\\}",
    "args": [
@@ -7748,7 +7857,7 @@
   },
   "ty.unlimited": {
    "title": "$\\mathsf{unlimited}$",
-   "meaning": "$\\mathsf{unlimited}\\,T$ iff $T$ is a box type or a $\\forall$ at $l = \\top$ of a box type, so its variables admit weakening and contraction.",
+   "meaning": "$\\mathsf{unlimited}\\,T$ iff $T$ is a box type under quantifiers and constraint types at $l = \\top$, so its variables admit weakening and contraction.",
    "why": "A box holds no end ([[v-rel|V-Box]]), and neither does a $\\forall$ at $l = \\top$, so copying or dropping the value duplicates or loses no end.",
    "example": "The variable of a box is unlimited.",
    "signature": "\\mathsf{unlimited} : \\sym{type.Ty}{\\mathsf{Ty}} \\to \\mathsf{Prop}",
@@ -9638,7 +9747,7 @@
   "side.hold": {
    "title": "$\\Gamma \\vdash \\Phi[\\bar x]$",
    "meaning": "For each fact $y \\prec z$ of $\\Phi$ instantiated at $\\bar x$, $\\Gamma \\vdash_W y \\prec z$.",
-   "why": "E-Inst and E-Pack choose an instance $\\bar x$, and the generalized value or the packed value relies on $\\Phi[\\bar x]$.",
+   "why": "E-Pack chooses an instance $\\bar x$ and E-Inst-Imp uses a value at the instance that E-Inst-Pt chose, and the packed or generalized value relies on $\\Phi[\\bar x]$.",
    "example": "The recursive call of the client loop instantiates $\\Phi$ at $(\\iota_1^{+}, \\iota_2^{+}, \\iota_3)$.",
    "signature": "\\Gamma \\vdash_W \\Phi[\\bar x] \\iff \\forall (y \\prec z) \\in \\Phi[\\bar x].\\ \\Gamma \\vdash_W y \\prec z",
    "args": [
@@ -9690,8 +9799,8 @@
    ]
   },
   "age.credit": {
-   "title": "Lowering an end or a closure",
-   "meaning": "$S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x^{a - \\varepsilon}$, $(T \\multimap U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\multimap U)^{a - \\varepsilon}$ and $(\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)\\inmode{lf}{^{a}} - \\varepsilon = (\\forall_{l}\\bar\\iota\\,\\bar\\alpha.\\ \\Phi.\\ T)^{a - \\varepsilon}$ for $l \\neq \\top$, defined when $\\varepsilon \\leq a$.",
+   "title": "Lowering an end, a closure or a constraint type",
+   "meaning": "$S_x\\inmode{lf}{^{a}} - \\varepsilon = S_x^{a - \\varepsilon}$, $(T \\multimap U)\\inmode{lf}{^{a}} - \\varepsilon = (T \\multimap U)^{a - \\varepsilon}$ and $(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} - \\varepsilon = (\\Phi \\Rightarrow_{l} T)^{a - \\varepsilon}$ for $l \\neq \\top$, defined when $\\varepsilon \\leq a$.",
    "why": "While a term of cost $\\varepsilon$ runs, the thread holding the ends performs up to $\\varepsilon$ actions on other ends, and each lowers the counter of each held end by $1$. The premise $\\varepsilon \\leq a$ keeps the fuel a lower bound on the counter.",
    "breaks": "Without $\\varepsilon \\leq a$ a server holds its client end while it runs a callback of cost $\\infty$ under lock-free typing, and the client waits without bound.",
    "example": "$S_x^{3} - 1 = S_x^{2}$.",
@@ -9715,7 +9824,9 @@
      "names": [
       "age_sess",
       "age_arr",
-      "age_all"
+      "age_imp",
+      "age_allp",
+      "age_alls"
      ]
     }
    ]
@@ -10060,11 +10171,11 @@
    ]
   },
   "tp.sub-all": {
-   "title": "Bodies of two $\\forall$ types",
-   "meaning": "$\\Gamma, \\Phi(\\bar\\iota) \\vdash T \\leq T'$, the bodies compared under the constraint at fresh point variables.",
-   "why": "Each instance of the smaller $\\forall$ meets $\\Phi$, so its body may rely on $\\Phi$.",
-   "example": "$\\forall_{\\top}\\iota.\\ \\Phi.\\ \\Box^{h}[1]\\,U \\leq \\forall_{\\top}\\iota.\\ \\Phi.\\ \\Box^{h}[2]\\,U$.",
-   "signature": "\\Gamma, \\Phi(\\bar\\iota) \\vdash T \\leq T'",
+   "title": "Bodies of two quantified or constraint types",
+   "meaning": "$\\Gamma \\vdash T \\leq T'$ at fresh point variables for two $\\forall\\bar\\iota$, and $\\Gamma, \\Phi \\vdash T \\leq T'$ for two constraint types.",
+   "why": "Each use of the smaller type picks fresh points or meets $\\Phi$, so its body may rely on the fresh points or on $\\Phi$.",
+   "example": "$\\forall\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\Box^{h}[1]\\,U) \\leq \\forall\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\Box^{h}[2]\\,U)$.",
+   "signature": "\\Gamma, \\Phi \\vdash T \\leq T'",
    "args": [
     {
      "name": "T, T'",
@@ -10075,7 +10186,9 @@
     {
      "file": "static/Contexts.v",
      "names": [
-      "sub_all"
+      "sub_allp",
+      "sub_alls",
+      "sub_imp"
      ]
     }
    ]
@@ -10539,7 +10652,7 @@
   "E-Box.open": {
    "title": "Opened constraint",
    "meaning": "$\\Gamma$ extended by the instance $\\Phi(\\bar\\iota)$ at the fresh variables.",
-   "why": "The value relies on $\\Phi$ at its own point variables, and E-Inst checks $\\Phi$ at the chosen instance.",
+   "why": "The value relies on $\\Phi$ at its own point variables, and E-Inst-Imp checks $\\Phi$ at the instance that E-Inst-Pt chose.",
    "breaks": "Without $\\Phi$ the [[ex-cs|client loop]] cannot order the points of two consecutive rounds.",
    "example": "$\\Gamma, \\Phi(\\iota_1, \\iota_2, \\iota_3)$.",
    "signature": "\\Gamma, \\Phi(\\bar\\iota)",
@@ -10560,10 +10673,10 @@
   },
   "E-Box.self": {
    "title": "The self",
-   "meaning": "The body binds the box as $f$, at its own type, the $\\forall$ at $l = \\top$ around the box.",
-   "why": "The self variable gives recursion, and each recursive call picks its own instance by E-Inst. \\inmode{lf}{A box holds no end, so its $\\forall$ has fuel $\\infty$.}",
+   "meaning": "The body binds the box as $f$, at its own type, the box under $\\forall\\bar\\iota$, the constraint $\\Phi$ at $l = \\top$ and $\\forall\\bar\\alpha$.",
+   "why": "The self variable gives recursion, and each recursive call picks its own instance by E-Inst-Pt, E-Inst-Imp and E-Inst-Sess. \\inmode{lf}{A box holds no end, so its constraint type has fuel $\\infty$.}",
    "example": "$(\\mathsf{force}\\,f)\\,\\langle a, b\\rangle$ calls the box variable $f$.",
-   "signature": "f : (\\forall_{\\top}\\bar\\iota\\,\\bar \\alpha.\\ \\Phi.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}",
+   "signature": "f : \\forall\\bar\\iota.\\ (\\Phi \\Rightarrow_{\\top} \\forall\\bar \\alpha.\\ \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U)\\inmode{lf}{^{\\infty}}",
    "args": [
     {
      "name": "f",
@@ -10581,9 +10694,9 @@
   },
   "E-Gen.abs": {
    "title": "A $\\lambda$ or a box",
-   "meaning": "E-Gen generalizes a $\\lambda$ or a box and no other term.",
-   "why": "The [[v-rel|value relation]] at a $\\forall$ reads the same value at each instance. A $\\lambda$ and a box are values, and a term that steps would have to step the same way at each instance.",
-   "breaks": "A $\\forall$ over a term that steps would ask the term relation at an intersection of instances, which is not the intersection of the term relations.",
+   "meaning": "E-Gen-Pt, E-Gen-Sess and E-Gen-Imp generalize a $\\lambda$ or a box and no other term.",
+   "why": "The [[v-rel|value relation]] at a quantifier or a constraint type reads the same value at each instance. A $\\lambda$ and a box are values, and a term that steps would have to step the same way at each instance.",
+   "breaks": "A quantifier over a term that steps would ask the term relation at an intersection of instances, which is not the intersection of the term relations.",
    "example": "$\\lambda c.\\,\\mathsf{close}\\,d;\\,\\mathsf{close}\\,c$ in [[ex-poly-closure]].",
    "signature": "v = \\lambda w.\\,e \\lor v = !(f = e)",
    "args": [
@@ -10602,15 +10715,17 @@
     {
      "file": "static/Typing.v",
      "names": [
-      "e_gen"
+      "e_genp",
+      "e_gens",
+      "e_genc"
      ]
     }
    ]
   },
   "E-Force.hold": {
    "title": "The instance meets $\\Phi$",
-   "meaning": "$\\Gamma \\vdash \\Phi[\\bar x]$, for points $\\bar x$, one per variable of $\\bar\\iota$.",
-   "why": "E-Box and E-Gen typed the value under $\\Phi(\\bar\\iota)$, so it may be used at $\\bar x$ only when $\\Phi[\\bar x]$ holds.",
+   "meaning": "$\\Gamma \\vdash \\Phi[\\bar x]$, for points $\\bar x$, one per variable of $\\bar\\iota$. E-Inst-Imp asks $\\Gamma \\vdash \\Phi$ of a constraint whose variables E-Inst-Pt already replaced by points.",
+   "why": "E-Gen-Imp and E-Box typed the value under $\\Phi$, and E-Pack the body at $\\Phi[\\bar x]$, so the value may be used only where $\\Phi$ holds.",
    "example": "In [[ex-between]] main instantiates $\\mathsf{between}$ at $(\\rho, \\rho\\cdot 1)$, where the creation of $\\rho$ in main states $\\Phi$.",
    "signature": "\\Gamma \\vdash \\Phi[\\bar x]",
    "args": [
@@ -10623,7 +10738,7 @@
     {
      "file": "static/Typing.v",
      "names": [
-      "e_inst",
+      "e_instc",
       "e_pack"
      ]
     }
@@ -11800,7 +11915,7 @@
      "file": "static/Typing.v",
      "names": [
       "e_box",
-      "e_gen",
+      "e_genp",
       "e_open"
      ]
     }
@@ -12883,19 +12998,19 @@
    ]
   },
   "V-Box.inst": {
-   "title": "$R' \\vdash \\Phi[\\bar x]$",
-   "meaning": "The value is in $\\mathcal{V}$ at each instance $\\bar x \\in \\mathsf{Point}^n$ with $\\forall (y \\prec z) \\in \\Phi.\\ R' \\vdash y[\\bar x] \\prec z[\\bar x]$.",
-   "why": "E-Inst asks $\\Gamma \\vdash \\Phi[\\bar x]$ at its instance, so the value must work at each instance meeting $\\Phi$ and at no other.",
+   "title": "$R' \\vdash \\Phi$",
+   "meaning": "The constraint holds in the larger world, $\\forall (y \\prec z) \\in \\Phi.\\ R' \\vdash y \\prec z$. Its point variables are already instances, chosen by V-Forall-Pt.",
+   "why": "E-Inst-Imp asks $\\Gamma \\vdash \\Phi$, so the value must work in each world where $\\Phi$ holds and in no other.",
    "example": "The recursive call of $\\mathsf{cli}$ in [[ex-cs]] at $(\\iota_1^{+}, \\iota_2^{+}, \\iota_3)$.",
-   "signature": "R' \\vdash \\Phi[\\bar x] : \\mathsf{Prop}",
+   "signature": "R' \\vdash \\Phi : \\mathsf{Prop}",
    "args": [
     {
      "name": "\\Phi",
-     "meaning": "the box constraint over $n$ point variables"
+     "meaning": "the constraint, with its point variables instantiated"
     },
     {
      "name": "\\bar x",
-     "meaning": "the point instance, $\\bar x \\in \\sym{type.Point}{\\mathsf{Point}}^n$"
+     "meaning": "the point instance that V-Forall-Pt chose, $\\bar x \\in \\sym{type.Point}{\\mathsf{Point}}^n$"
     }
    ],
    "source": [
@@ -16101,8 +16216,8 @@
   },
   "V-All.val": {
    "title": "$v$ a value",
-   "meaning": "A value of a $\\forall$ type is a value of the language.",
-   "why": "When no extension of $R$ has an instance of $\\Phi$, the instances are empty and the clause alone would relate each term. Each element of $\\mathcal{V}$ is a value, because the bind lemma places it in an evaluation context.",
+   "meaning": "A value of a constraint type is a value of the language.",
+   "why": "When no extension of $R$ satisfies $\\Phi$, the clause alone would relate each term. Each element of $\\mathcal{V}$ is a value, because the bind lemma places it in an evaluation context. A quantifier reads its values at instances of its body, so it inherits the clause.",
    "example": "$\\lambda c.\\,\\mathsf{close}\\,d;\\,\\mathsf{close}\\,c$ in [[ex-poly-closure]].",
    "signature": "v \\in \\mathsf{Val}",
    "args": [
@@ -16117,7 +16232,7 @@
      "names": [
       "MVbody"
      ],
-     "qualifier": "TAll"
+     "qualifier": "TImp"
     },
     {
      "file": "lang/Syntax.v",
@@ -16742,10 +16857,10 @@
    ]
   },
   "alg.inst": {
-   "title": "$t[\\bar x, \\bar s]$",
-   "meaning": "An instantiation of $t$ at the point instance $\\bar x$ and the session instance $\\bar s$.",
-   "why": "E-Inst picks both instances and changes no term, and matching against the expected type does not always find the session instance.",
-   "example": "$f[\\rho^{+}, \\cdot]$.",
+   "title": "$t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$",
+   "meaning": "An instantiation of $t$ at the points $\\bar x$, at the session types $\\bar s$, or at its constraint $\\Phi$.",
+   "why": "The three rules E-Inst change no term, and matching against the expected type does not always find the instance.",
+   "example": "$f[\\rho^{+}][\\Phi]$.",
    "source": [
     {
      "file": "algorithmic/Annot.v",
@@ -16757,19 +16872,21 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "$t[\\bar x, \\bar s]$ is the constructor `AInst xs ss t` of `aexpr`.",
+     "reason": "$t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ are the constructors `AInstP xs t`, `AInstS ss t` and `AInstC t` of `aexpr`.",
      "names": [
       "aexpr",
-      "AInst"
+      "AInstP",
+      "AInstS",
+      "AInstC"
      ]
     }
    ]
   },
   "alg.gen": {
-   "title": "$\\mathsf{gen}\\,t$",
-   "meaning": "A generalization of the $\\lambda$ or box $t$, checked against a $\\forall$.",
-   "why": "E-Gen changes no term, so the annotation marks the place where it applies.",
-   "example": "$\\mathsf{gen}\\,(\\lambda c.\\,\\ldots)$ in [[ex-poly-closure]].",
+   "title": "$\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$",
+   "meaning": "A generalization of the $\\lambda$ or box $t$ over points, over session types or under a constraint, checked against the matching type.",
+   "why": "The three rules E-Gen change no term, so the annotation marks the place where each applies.",
+   "example": "$\\mathsf{gen}_{\\iota}\\,(\\mathsf{gen}_{\\Phi}\\,(\\lambda c.\\,\\ldots))$ in [[ex-poly-closure]].",
    "source": [
     {
      "file": "algorithmic/Annot.v",
@@ -16781,10 +16898,12 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "$\\mathsf{gen}\\,t$ is the constructor `AGen t` of `aexpr`.",
+     "reason": "$\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ are the constructors `AGenP t`, `AGenS t` and `AGenC t` of `aexpr`.",
      "names": [
       "aexpr",
-      "AGen"
+      "AGenP",
+      "AGenS",
+      "AGenC"
      ]
     }
    ]
@@ -16877,7 +16996,7 @@
   "alg.boxinst": {
    "title": "$U[\\bar \\alpha \\mapsto \\bar\\alpha']$",
    "meaning": "The result of the box with its session variables replaced by the fresh ones.",
-   "why": "It is one instance of E-Box or E-Gen, and the other instances follow from this one by instantiating the fresh session variables.",
+   "why": "It is one instance of E-Box or E-Gen-Sess, and the other instances follow from this one by instantiating the fresh session variables.",
    "example": "$\\mathsf{Close}_{x}[\\cdot] = \\mathsf{Close}_{x}$.",
    "source": [
     {
@@ -17894,7 +18013,7 @@
   {
    "id": "ex-cs",
    "title": "Client and server cycle",
-   "lead": "Two loops that call themselves forever over the same two channels are deadlock free, because one box constraint orders the points of their infinitely many rounds at once. It shows [[r-boxes|E-Box, E-Inst and E-Force]] with an infinite constraint, [[r-new|E-New]] at a field, and [[th-sound|soundness]].",
+   "lead": "Two loops that call themselves forever over the same two channels are deadlock free, because one box constraint orders the points of their infinitely many rounds at once. It shows [[r-boxes|E-Box, the rules E-Inst and E-Force]] with an infinite constraint, [[r-new|E-New]] at a field, and [[th-sound|soundness]].",
    "code": "main = let ⟨a, a′⟩ = new in                    -- a at ρ, facts C at (ρ, ρ·0, ρ·1)\n       let ⟨b, b′⟩ = new in                    -- b at ρ·0\n       let ∗ = spawn (λu. let ∗ = u in (force srv) ⟨a′, b′⟩) in\n       (force cli) ⟨a, b⟩\ncli  = !(f = λp. let ⟨a, b⟩ = p in let a = send ⟨∗, a⟩ in\n                let ⟨u, b⟩ = recv b in let ∗ = u in (force f) ⟨a, b⟩)\nsrv  = !(g = λp. let ⟨a, b⟩ = p in let ⟨u, a⟩ = recv a in let ∗ = u in\n                let b = send ⟨∗, b⟩ in (force g) ⟨a, b⟩)\n-- both boxes : ∀ι₁ ι₂ ι₃. C. □(S_ι₁ ⊗ S′_ι₂ ⊸^ι₃ ∗)\n-- C = {ι₁+k ≺ (ι₂+k)‾, ι₂+k ≺ (ι₁+k+1)‾, ι₁+k ≺ ι₃, ι₂+k ≺ ι₃ | k}",
    "meaning": "A client sends on $a$ and then receives on $b$, and a server receives on $a$ and then sends on $b$, both forever. The first $\\mathsf{new}$ states the facts $\\Phi$ at $(\\rho, \\rho\\cdot 0, \\rho\\cdot 1)$ and at $(\\overline{\\rho}, \\overline{\\rho\\cdot 0}, \\rho\\cdot 1)$, and the second places $b$ at the field $\\rho\\cdot 0$ of the base of $a$. In $\\Phi$, $\\iota_1{+}n \\prec \\overline{\\iota_2{+}n}$ lets the client send on $a$ while it holds $b$ in round $n$. $\\iota_2{+}n \\prec \\overline{\\iota_1{+}n{+}1}$ lets the server send on $b$ while it holds $a$ for the next round. The two facts with $\\iota_3$ place each action below the upper point of the recursive call. Each recursive call is at the next points $(\\iota_1^{+}, \\iota_2^{+}, \\iota_3)$, where $\\Phi$ states the same facts again. \\inmode{lf}{It also types in the lock-free instance and is lock free under excluded middle and functional choice.}",
    "source": [
@@ -18735,9 +18854,9 @@
   {
    "id": "ex-sess-poly",
    "title": "One box at two protocols",
-   "lead": "A $\\forall$ over a box quantifies a session variable $\\bar\\alpha$, and one program forces it at two different protocols.",
+   "lead": "A box under $\\forall\\bar\\alpha$ quantifies a session variable, and one program forces it at two different protocols.",
    "code": "snd  = !(λc. send ⟨∗, c⟩)               -- ∀ι ᾱ. □((!∗;ᾱ)@ι ⊸^⊤ ᾱ@ι⁺)\nmain = let ⟨a, b⟩ = new in              -- a : !∗;!∗;Close at ρ, b at ρ‾\n       let s = snd in\n       let ∗ = spawn (λu. let ∗ = u in let ⟨u, b⟩ = recv b in let ∗ = u in\n                          let ⟨u, b⟩ = recv b in let ∗ = u in close b) in\n       let a = (force s) a in            -- ᾱ := !∗;Close, ι := ρ\n       let a = (force s) a in            -- ᾱ := Close, ι := ρ⁺\n       close a",
-   "meaning": "The box has the type $\\forall_{\\top}\\iota\\,\\bar\\alpha.\\,\\square((!\\ast;\\bar\\alpha)_{\\iota} \\multimap^{\\top} \\bar\\alpha_{\\iota^{+}})$. Main binds it once and forces it twice. The first force sets $\\bar\\alpha := !\\ast;\\mathsf{Close}$ and $\\iota := \\rho$, and the second sets $\\bar\\alpha := \\mathsf{Close}$ and $\\iota := \\rho^{+}$. The send in the box acts at $\\iota$ and the rest $\\bar\\alpha$ continues at $\\iota^{+}$. The sequential composition $!\\ast;\\bar\\alpha$ moves the point by one action and leaves the rest of the protocol to the instance. The arrow has the upper point $\\top$, so each call asks the empty future, and main holds no other end at a call. The program types in the deadlock-free mode and is deadlock free by [[th-sound]].",
+   "meaning": "The box has the type $\\forall\\iota.\\ (\\varnothing \\Rightarrow_{\\top} \\forall\\bar\\alpha.\\,\\square((!\\ast;\\bar\\alpha)_{\\iota} \\multimap^{\\top} \\bar\\alpha_{\\iota^{+}}))$. Main binds it once and forces it twice. The first force sets $\\bar\\alpha := !\\ast;\\mathsf{Close}$ and $\\iota := \\rho$, and the second sets $\\bar\\alpha := \\mathsf{Close}$ and $\\iota := \\rho^{+}$. The send in the box acts at $\\iota$ and the rest $\\bar\\alpha$ continues at $\\iota^{+}$. The sequential composition $!\\ast;\\bar\\alpha$ moves the point by one action and leaves the rest of the protocol to the instance. The arrow has the upper point $\\top$, so each call asks the empty future, and main holds no other end at a call. The program types in the deadlock-free mode and is deadlock free by [[th-sound]].",
    "source": [
     {
      "file": "examples/SessPoly.v",
@@ -18761,7 +18880,7 @@
    "title": "A choice inside a recursive protocol",
    "lead": "A receiver loops over $\\mu\\alpha.\\&(\\mathsf{Close}, ?\\ast;\\alpha)$ with a recursive box, and the program types.",
    "code": "rcv  = !(λc. case branch c of inl c ⇒ close c                     -- at ι·0\n                            | inr c ⇒ let ⟨u, c⟩ = recv c in       -- at ι·1\n                                      let ∗ = u in (force rcv) c)   -- at (ι·1)⁺\nmain = let ⟨a, b⟩ = new in                    -- a : µα.⊕(Close, !∗;α) at ρ\n       let ∗ = spawn (λu. let ∗ = u in (force rcv) b) in\n       let a = select₂ a in let a = send ⟨∗, a⟩ in\n       let a = select₂ a in let a = send ⟨∗, a⟩ in\n       let a = select₁ a in close a",
-   "meaning": "The receiver box has the type $\\forall_{\\top}\\iota.\\,\\square(\\overline{S}_{\\iota} \\multimap^{\\top} \\ast)$ with $\\overline{S} = \\mu\\alpha.\\&(\\mathsf{Close}, ?\\ast;\\alpha)$. A branch at $\\iota$ moves the end to $\\iota\\cdot 0$ or $\\iota\\cdot 1$. The arm $\\mathsf{inl}$ closes at $\\iota\\cdot 0$. The arm $\\mathsf{inr}$ receives at $\\iota\\cdot 1$ and calls the box at $(\\iota\\cdot 1)^{+}$. The sender selects at $\\rho$, which moves its end to $\\overline{\\rho\\cdot 1}$, the dual of the point of the receiver, and sends there. Each round nests one more field below $\\rho$. The box needs no constraint, because each thread holds one end. [[ex-branch-ext]] rejects a program with choice, and this one types in the deadlock-free mode and is deadlock free by [[th-sound]].",
+   "meaning": "The receiver box has the type $\\forall\\iota.\\ (\\varnothing \\Rightarrow_{\\top} \\square(\\overline{S}_{\\iota} \\multimap^{\\top} \\ast))$ with $\\overline{S} = \\mu\\alpha.\\&(\\mathsf{Close}, ?\\ast;\\alpha)$. A branch at $\\iota$ moves the end to $\\iota\\cdot 0$ or $\\iota\\cdot 1$. The arm $\\mathsf{inl}$ closes at $\\iota\\cdot 0$. The arm $\\mathsf{inr}$ receives at $\\iota\\cdot 1$ and calls the box at $(\\iota\\cdot 1)^{+}$. The sender selects at $\\rho$, which moves its end to $\\overline{\\rho\\cdot 1}$, the dual of the point of the receiver, and sends there. Each round nests one more field below $\\rho$. The box needs no constraint, because each thread holds one end. [[ex-branch-ext]] rejects a program with choice, and this one types in the deadlock-free mode and is deadlock free by [[th-sound]].",
    "source": [
     {
      "file": "examples/ChoiceLoop.v",
@@ -18805,9 +18924,9 @@
   {
    "id": "ex-poly-closure",
    "title": "A closure generalized over the point of its argument",
-   "lead": "A closure that holds an end takes its argument at a point that is created after the closure. E-Gen gives the closure a $\\forall$ type, and E-Inst picks the new point.",
+   "lead": "A closure that holds an end takes its argument at a point that is created after the closure. E-Gen-Pt and E-Gen-Imp give the closure a type over a point under a constraint, and E-Inst-Pt and E-Inst-Imp pick the new point and discharge the constraint.",
    "code": "main = let ⟨d, d′⟩ = new in                      -- d at ρ, d′ at ρ‾\n       let ∗ = spawn (λu. let ∗ = u in close d′) in\n       let f = λc. let ∗ = close d in close c in    -- f : ∀_⊥ ι. {ρ ≺ ι‾}. Close_ι ⊸^⊤ ∗\n       let ⟨c, c′⟩ = new in                      -- c at σ, c′ at σ‾, ρ ≺ σ‾\n       let ∗ = spawn (λu. let ∗ = u in close c′) in\n       f c                                       -- ι := σ",
-   "meaning": "The closure $f$ holds the end $d$ at $\\rho$ and closes it while it holds its argument $c$, so its body needs $\\rho \\prec \\overline{\\iota}$ for the point $\\iota$ of $c$. The channel $c$ is created after $f$, at a fresh base $\\sigma$, so no point in scope where $f$ is formed names $\\sigma$. [[r-boxes|E-Gen]] gives $f$ the type $\\forall_{\\bot}\\iota.\\ \\{\\rho \\prec \\overline{\\iota}\\}.\\ \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast$, and E-Inst instantiates it at $\\sigma$, where the constraint of the second creation gives $\\rho \\prec \\overline{\\sigma}$. A box asks an unlimited context, so a point binder on a box alone cannot type a closure that holds $d$. The program types in the deadlock-free mode and is deadlock free by [[th-sound]].",
+   "meaning": "The closure $f$ holds the end $d$ at $\\rho$ and closes it while it holds its argument $c$, so its body needs $\\rho \\prec \\overline{\\iota}$ for the point $\\iota$ of $c$. The channel $c$ is created after $f$, at a fresh base $\\sigma$, so no point in scope where $f$ is formed names $\\sigma$. [[r-boxes|E-Gen-Pt and E-Gen-Imp]] give $f$ the type $\\forall\\iota.\\ (\\{\\rho \\prec \\overline{\\iota}\\} \\Rightarrow_{\\bot} \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast)$. E-Inst-Pt instantiates it at $\\sigma$, and E-Inst-Imp discharges $\\rho \\prec \\overline{\\sigma}$, which the constraint of the second creation gives. A box asks an unlimited context, so a point binder on a box alone cannot type a closure that holds $d$. The program types in the deadlock-free mode and is deadlock free by [[th-sound]].",
    "source": [
     {
      "file": "examples/PolyClosure.v",
@@ -19055,7 +19174,7 @@
    "title": "A waiting chain that grows forever",
    "lead": "A deadlock-free program in which a chain of waiting threads grows forever. The box cannot call itself one level lower in the lock-free instance under the creations of [[r-new|E-New]], and the rejection is proved.",
    "code": "grow = !(f = λw. let ⟨c, c′⟩ = new in                 -- c below the point of w\n                 let ⟨d, d′⟩ = new in let ∗ = spawn (λu. let ∗ = u in wait d′) in\n                 let ∗ = close (send ⟨∗, d⟩) in              -- one session action\n                 let ∗ = spawn (λu. let ∗ = u in (force f) c′) in\n                 let ∗ = close c in close w)                 -- waits on its child\nmain = let ⟨w, w′⟩ = new in let ∗ = spawn (λu. let ∗ = u in close w′) in (force grow) w\n-- every thread waits on the one it spawned, close w′ never proceeds",
-   "meaning": "Each thread spawns a child, waits on it, and the child does the same. Closing $c$ while the thread holds $w$ asks the point $q$ of $c$ below $\\overline{s}$, where $s$ is the point of $w$. The child holds $c'$ at $\\overline{q}$ and forces the box there, so the box must hold its constraint at an instance whose dual point lies below $\\overline{s}$. The proof reads each derivation at each ranked world in which the facts of its context hold. It reads a value through its points, the witnesses of its existentials and the constraint and parameter of a $\\forall$ over a box, and E-Sub, E-Pack, E-Open and E-Inst keep this reading. A use of E-Gen is read at an instance that the parameter of the call fixes. A creation at a fresh base under the premise of E-New in the lock-free instance extends each such world, with excluded middle as a hypothesis, and a creation at a field keeps the world. So each call of the box at such a world leads to a call at an extension with a strictly lower dual point, and ranks admit no infinite descent. No context whose facts hold in a ranked world types the program in the lock-free instance, and the process of its one thread is not in the lock-free judgment. The argument uses only that each creation extends each ranked world of its context. So each premise of E-New with this property rejects the program as well, which is argued. In the deadlock-free instance the program types and is deadlock free. The box hypothesis at the point $s$ of $w$ is $H(s) = \\{ t\\cdot 0 \\prec \\overline{t} \\mid t = s \\text{ or } t = \\overline{s\\cdot\\kappa_1\\cdots\\kappa_n},\\ n \\geq 1 \\}$, so $H(\\overline{s\\cdot 0}) \\subseteq H(s)$ and the child forces the box where its hypothesis holds. The thread creates $d$ at a fresh base $y$. Its constraint puts $y$ and $y^{+}$ below each head the thread holds. These heads are $\\overline{s}$, $s\\cdot 0$ and $\\overline{s\\cdot 0}$. main creates $w$ at a fresh base $\\rho$ with the facts $H(\\rho)$, which hold in no ranked world and satisfy $\\mathsf{acyc}_{\\bar\\iota}(\\Phi)$ and $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$.",
+   "meaning": "Each thread spawns a child, waits on it, and the child does the same. Closing $c$ while the thread holds $w$ asks the point $q$ of $c$ below $\\overline{s}$, where $s$ is the point of $w$. The child holds $c'$ at $\\overline{q}$ and forces the box there, so the box must hold its constraint at an instance whose dual point lies below $\\overline{s}$. The proof reads each derivation at each ranked world in which the facts of its context hold. It reads a value through its points, the witnesses of its existentials and the type of a box with its constraints and parameter, and E-Sub, E-Pack, E-Open and the rules E-Inst keep this reading. A use of a rule E-Gen is read at an instance that the parameter of the call fixes. A creation at a fresh base under the premise of E-New in the lock-free instance extends each such world, with excluded middle as a hypothesis, and a creation at a field keeps the world. So each call of the box at such a world leads to a call at an extension with a strictly lower dual point, and ranks admit no infinite descent. No context whose facts hold in a ranked world types the program in the lock-free instance, and the process of its one thread is not in the lock-free judgment. The argument uses only that each creation extends each ranked world of its context. So each premise of E-New with this property rejects the program as well, which is argued. In the deadlock-free instance the program types and is deadlock free. The box hypothesis at the point $s$ of $w$ is $H(s) = \\{ t\\cdot 0 \\prec \\overline{t} \\mid t = s \\text{ or } t = \\overline{s\\cdot\\kappa_1\\cdots\\kappa_n},\\ n \\geq 1 \\}$, so $H(\\overline{s\\cdot 0}) \\subseteq H(s)$ and the child forces the box where its hypothesis holds. The thread creates $d$ at a fresh base $y$. Its constraint puts $y$ and $y^{+}$ below each head the thread holds. These heads are $\\overline{s}$, $s\\cdot 0$ and $\\overline{s\\cdot 0}$. main creates $w$ at a fresh base $\\rho$ with the facts $H(\\rho)$, which hold in no ranked world and satisfy $\\mathsf{acyc}_{\\bar\\iota}(\\Phi)$ and $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$.",
    "modes": [
     "lf"
    ],

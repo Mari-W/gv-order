@@ -10,17 +10,39 @@
       {\tyj{\cGamma}{\lenv}{F}{\tforce\,\tm}{\tyB}\eff{\varepsilon_0 + 1 + \varepsilon}}
     \label{rule:E-Force}
     \and
-    \infer*[lab=E-Inst]
-      {\cGamma \vdash \cPhi[\bar x] \\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{(\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}}}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x][\bar s]}\eff{\varepsilon}}
-    \label{rule:E-Inst}
+    \infer*[lab=E-Inst-Pt]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+    \label{rule:E-Inst-Pt}
     \and
-    \infer*[lab=E-Gen]
+    \infer*[lab=E-Inst-Sess]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar \tvar{}.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar s]}\eff{\varepsilon}}
+    \label{rule:E-Inst-Sess}
+    \and
+    \infer*[lab=E-Inst-Imp]
+      {\cGamma \vdash \cPhi \\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+    \label{rule:E-Inst-Imp}
+    \and
+    \infer*[lab=E-Gen-Pt]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ \bar\iota \mathrel{\#} \cGamma, \lenv, F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
+    \label{rule:E-Gen-Pt}
+    \and
+    \infer*[lab=E-Gen-Sess]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar \tvar{}.\ \ty}\eff{\varepsilon}}
+    \label{rule:E-Gen-Sess}
+    \and
+    \infer*[lab=E-Gen-Imp]
       {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ l \preccurlyeq \lenv \\\\
-       \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv\lf{-a}}{F}{\val}{\ty}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\val}{(\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}}}\eff{\varepsilon}}
-    \label{rule:E-Gen}
+       \tyj{\cGamma, \cPhi}{\lenv\lf{-a}}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}\eff{\varepsilon}}
+    \label{rule:E-Gen-Imp}
     \and
     \infer*[lab=E-Pack]
       {\cGamma \vdash \cPhi[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
@@ -40,6 +62,11 @@
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon'}}
     \label{rule:E-Sub}
+    \and
+    \infer*[lab=E-Asc]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon} \\ \ty' \equiv \ty}
+      {\tyj{\cGamma}{\lenv}{F}{(\tm : \ty)}{\ty}\eff{\varepsilon}}
+    \label{rule:E-Asc}
     \and
     \infer*[lab=E-Weak]
       {\lenv' \preceq_{\mathsf{wk}} \lenv \\ \tyj{\cGamma}{\lenv'}{F}{\tm}{\ty}\eff{\varepsilon}}
@@ -83,10 +110,20 @@
       {\tyBox^{h}\lf{[\varepsilon]}\,\tyB \leq \tyBox^{h}\lf{[\varepsilon']}\,\tyB'}
     \label{rule:Sub-Box}
     \and
-    \infer*[lab=Sub-Forall]
-      {\cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \\ \lf{a' \leq a}}
-      {\cGamma \vdash (\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty)\lf{^{a}} \leq (\tyforall_{l} \bar\iota\,\bar \tvar{}.\ \cPhi.\ \ty')\lf{^{a'}}}
-    \label{rule:Sub-Forall}
+    \infer*[lab=Sub-Forall-Pt]
+      {\cGamma \vdash \ty \leq \ty'}
+      {\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
+    \label{rule:Sub-Forall-Pt}
+    \and
+    \infer*[lab=Sub-Forall-Sess]
+      {\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}
+      {\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
+    \label{rule:Sub-Forall-Sess}
+    \and
+    \infer*[lab=Sub-Imp]
+      {\cGamma, \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}
+      {\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
+    \label{rule:Sub-Imp}
     \and
     \infer*[lab=Sub-Ex]
       {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\

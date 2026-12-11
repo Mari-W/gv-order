@@ -42,12 +42,22 @@
       {\tbox{\tmB{}}{\tm} \in \Vrel{R}{\ix}{\varnothing}{\tyBox^{h}\lf{[\varepsilon]}\,\tyB}}
     \label{rule:V-Box}
     \and
-    \infer*[lab=V-Forall]
+    \infer*[lab=V-Forall-Pt]
+      {\forall \bar x.\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\tyforall\bar\iota.\ \ty}}
+    \label{rule:V-Forall-Pt}
+    \and
+    \infer*[lab=V-Forall-Sess]
+      {\forall \bar s.\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar s]}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\tyforall\bar \tvar{}.\ \ty}}
+    \label{rule:V-Forall-Sess}
+    \and
+    \infer*[lab=V-Imp]
       {\val \in \mathsf{Val} \\ l \preccurlyeq_R \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
-       \forall R' \sqsupseteq R,\ \bar x,\ \bar s,\ \cTheta_c \geq \cTheta \lf{- a}.\ 
-       R' \vdash \cPhi[\bar x] \ \Rightarrow\ \val \in \Vrel{R'}{\ix}{\cTheta_c}{\ty[\bar x][\bar s]}}
-      {\val \in \Vrel{R}{\ix}{\cTheta}{(\tyforall_{l}\bar\iota\,\bar \tvar{}.\,\cPhi.\ \ty)\lf{^{a}}}}
-    \label{rule:V-Forall}
+       \forall R' \sqsupseteq R,\ \cTheta_c \geq \cTheta \lf{- a}.\
+       R' \vdash \cPhi \ \Rightarrow\ \val \in \Vrel{R'}{\ix}{\cTheta_c}{\ty}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}}
+    \label{rule:V-Imp}
     \and
     \infer*[lab=V-Ex]
       {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi[\bar x] \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}

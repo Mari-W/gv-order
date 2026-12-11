@@ -47,12 +47,15 @@
     \and
     \infer*[lab=Lower-Arr]{\varepsilon \leq a}{\lf{(\ty \tymultimap \tyB)^{a} - \varepsilon = (\ty \tymultimap \tyB)^{a - \varepsilon}}}
     \and
-    \infer*[lab=Lower-Forall]{l \neq \top \\ \varepsilon \leq a}{\lf{(\tyforall_{l}\bar\iota\,\bar\tvar{}.\,\cPhi.\,\ty)^{a} - \varepsilon = (\tyforall_{l}\bar\iota\,\bar\tvar{}.\,\cPhi.\,\ty)^{a - \varepsilon}}}
+    \infer*[lab=Lower-Imp]{l \neq \top \\ \varepsilon \leq a}{\lf{(\cPhi \Rightarrow_{l} \ty)^{a} - \varepsilon = (\cPhi \Rightarrow_{l} \ty)^{a - \varepsilon}}}
+    \and
+    \infer*[lab=Lower-Forall-Sess]{\bar\tvar{} = \cdot \lor \ty - \varepsilon = \ty}{\lf{(\tyforall\bar\tvar{}.\,\ty) - \varepsilon = \tyforall\bar\tvar{}.\,(\ty - \varepsilon)}}
   \end{rules}
   \[
     \lf{(\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon)} \quad
     \lf{(\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon)} \quad
-    \lf{(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists_{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon)}
+    \lf{(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists_{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon)} \quad
+    \lf{(\tyforall\bar\iota.\,\ty) - \varepsilon = \tyforall\bar\iota.\,(\ty - \varepsilon)}
   \]
   \figrule
   \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}
