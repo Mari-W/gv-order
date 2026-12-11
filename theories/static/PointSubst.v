@@ -47,44 +47,6 @@ Proof. unfold sel_pt. by rewrite pt_inst_dual, pt_inst_field. Qed.
 Lemma pt_inst_bra σ x i : pt_inst σ (bra_pt x i) = bra_pt (pt_inst σ x) i.
 Proof. unfold bra_pt. by rewrite pt_inst_field. Qed.
 
-Lemma fact_map_ext_scoped k σ τ g :
-  fact_scoped k g → (∀ a, a < k → σ a = τ a) → fact_map (pt_inst σ) g = fact_map (pt_inst τ) g.
-Proof.
-  destruct g as [x y]. intros [Hx Hy] H. simpl. f_equal; apply pt_inst_ext_root; intros a Ha.
-  - apply H. apply pn_vb_root in Hx as (b & Hb & ?). unfold pt_root in Ha. congruence.
-  - apply H. apply pn_vb_root in Hy as (b & Hb & ?). unfold pt_root in Ha. congruence.
-Qed.
-
-Lemma plist_open xs env a :
-  a < length xs + length env →
-  pt_inst (plist xs) (pup (length xs) (plist env) a) = plist (xs ++ env) a.
-Proof.
-  intros Ha. unfold pup. case_decide.
-  - rewrite pt_inst_pvar_at. unfold plist. rewrite lookup_app_l by lia.
-    destruct (xs !! a) eqn:E; [done|]. apply lookup_ge_None in E. lia.
-  - rewrite pt_inst_comp. rewrite (pt_inst_ext _ pvar), pt_inst_pvar.
-    + unfold plist. rewrite lookup_app_r by lia.
-      destruct (env !! (a - length xs)) eqn:E; [done|]. apply lookup_ge_None in E. lia.
-    + intros b. unfold compose. rewrite pt_inst_pvar_at. by apply plist_shift.
-Qed.
-
-Lemma bcs_at_iff C xs g :
-  bcs_at C xs g ↔ ∃ f0, bc_facts C f0 ∧ fact_scoped (length xs + length (bc_env C)) f0 ∧
-    g = fact_map (pt_inst (plist (xs ++ bc_env C))) f0.
-Proof.
-  split.
-  - intros (g0 & (f0 & Hf & Hs & ->) & ->). exists f0. split_and!; [done|done|].
-    rewrite fact_map_comp, (fact_map_ext _ (pt_inst (pt_inst (plist xs) ∘ pup (length xs) (plist (bc_env C)))))
-      by (intros; apply pt_inst_comp).
-    apply fact_map_ext_scoped with (k := length xs + length (bc_env C)); [done|].
-    intros a Ha. unfold compose. by apply plist_open.
-  - intros (f0 & Hf & Hs & ->). eexists. split; [exists f0; split_and!; [done|done|done]|].
-    symmetry. rewrite fact_map_comp, (fact_map_ext _ (pt_inst (pt_inst (plist xs) ∘ pup (length xs) (plist (bc_env C)))))
-      by (intros; apply pt_inst_comp).
-    apply fact_map_ext_scoped with (k := length xs + length (bc_env C)); [done|].
-    intros a Ha. unfold compose. by apply plist_open.
-Qed.
-
 Lemma plist_inst_lookup σ l a :
   a < length l → plist (pt_inst σ <$> l) a = pt_inst σ (plist l a).
 Proof.
@@ -134,12 +96,14 @@ Proof.
       apply list_fmap_ext. intros i x Hi. eapply Hpt; [|done].
       by eapply Forall_lookup_1.
     + eapply IHT; [done|]. by apply Hup.
+  - f_equal. eapply IHT; [done|]. by apply Hup.
+  - f_equal. eauto.
   - f_equal.
     + destruct lb; simpl; try done. f_equal. eauto.
     + destruct C as [env P]. unfold bcs_inst. simpl in *. f_equal.
       apply list_fmap_ext. intros i x Hi. eapply Hpt; [|done].
       by eapply Forall_lookup_1.
-    + eapply IHT; [done|]. by apply Hup.
+    + by eapply IHT.
 Qed.
 
 Lemma pinst_payload_at σ m T x :

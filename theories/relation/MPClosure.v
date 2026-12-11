@@ -71,14 +71,22 @@ Section mpclosure.
       payload, at a positive level. *)
   Lemma Vm_tfree_nil n W Ψ T v : tfree T → Vm κ cm n W Ψ T v → Ψ = ∅.
   Proof.
-    intros Hp. revert Ψ v. induction Hp as [|ub c U|n0 k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
-      intros Ψ v.
+    revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v Hp.
+    inversion Hp as [|ub c U|m T0 Hf0|k T0 Hf0|C T0 a0|U V HU HV|U V HU HV]; subst.
     - by intros [-> _]%Vm_unit_iff.
     - by intros [-> _]%Vm_box_iff.
-    - intros (_ & Hl & _)%Vm_all_iff. by apply senv_heads_mproj_empty.
+    - intros H. rewrite Vm_allp_iff in H.
+      eapply (IH (ty_inst (repeat (pvar 0) m) T0)); [unfold ty_inst; rewrite tsize_pinst; simpl; lia
+        |by apply tfree_pinst|apply H, repeat_length].
+    - intros H. rewrite Vm_alls_iff in H.
+      eapply (IH (sinst_ty (slist (repeat SEnd k)) T0)); [rewrite tsize_sinst; simpl; lia|by apply tfree_sinst|].
+      apply H; [apply repeat_length|apply (proj1 (sinsts_repeat_end None k))|apply cnt_sinsts_end].
+    - intros (_ & Hl & _)%Vm_imp_iff. by apply senv_heads_mproj_empty.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & -> & H1 & H2)%Vm_prod_iff.
-      rewrite (IHU _ _ H1), (IHV _ _ H2). by rewrite (left_id_L ∅ (∪)).
-    - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff; eauto.
+      rewrite (IH U ltac:(simpl; lia) _ _ _ HU H1), (IH V ltac:(simpl; lia) _ _ _ HV H2).
+      by rewrite (left_id_L ∅ (∪)).
+    - intros [(v' & -> & H)|(v' & -> & H)]%Vm_sum_iff;
+        [exact (IH U ltac:(simpl; lia) _ _ _ HU H)|exact (IH V ltac:(simpl; lia) _ _ _ HV H)].
   Qed.
 
 End mpclosure.

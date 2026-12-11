@@ -52,11 +52,27 @@ Qed.
 (** *** force f types only at existentials *)
 
 Definition box_or_ex (T : ty) : Prop :=
-  (∃ a c U, T = TAll LNone 0 0 Cnil (TBox None c U) a ∧ is_ex U) ∨
+  (∃ Cb a c U, T = TAllP 0 (TImp LNone Cb (TAllS 0 (TBox None c U)) a) ∧ is_ex U) ∨
+  (∃ Cb a c U, T = TImp LNone Cb (TAllS 0 (TBox None c U)) a ∧ is_ex U) ∨
+  (∃ c U, T = TAllS 0 (TBox None c U) ∧ is_ex U) ∨
   (∃ c U, T = TBox None c U ∧ is_ex U) ∨ is_ex T.
 
-Lemma is_ex_inst σ xs U : is_ex U → is_ex (sinst_ty σ (ty_inst xs U)).
+Lemma is_ex_pinst σ U : is_ex U → is_ex (pinst_ty σ U).
 Proof. destruct U; simpl; tauto. Qed.
+
+Lemma is_ex_sinst σ U : is_ex U → is_ex (sinst_ty σ U).
+Proof. destruct U; simpl; tauto. Qed.
+
+Local Lemma tsub_box_l W Γ ub c U T : tsub W Γ (TBox ub c U) T → ∃ c' U', T = TBox ub c' U' ∧ teq U U'.
+Proof. inversion 1; subst. eauto. Qed.
+Local Lemma tsub_alls_l W Γ k U T : tsub W Γ (TAllS k U) T → ∃ U', T = TAllS k U' ∧ tsub W Γ U U'.
+Proof. inversion 1; subst. eauto. Qed.
+Local Lemma tsub_imp_l W Γ lb C U a T :
+  tsub W Γ (TImp lb C U a) T → ∃ U' a', T = TImp lb C U' a' ∧ tsub W (hc_open 0 C Γ) U U'.
+Proof. inversion 1; subst. eauto. Qed.
+Local Lemma tsub_allp_l W Γ m U T :
+  tsub W Γ (TAllP m U) T → ∃ U', T = TAllP m U' ∧ tsub W (hc_open m bcs_true Γ) U U'.
+Proof. inversion 1; subst. eauto. Qed.
 
 Local Ltac abs_absurd :=
   match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; destruct H end.
@@ -67,26 +83,46 @@ Proof. destruct T, U; simpl; tauto. Qed.
 Lemma tsub_is_ex W Γ T U : tsub W Γ T U → is_ex T → is_ex U.
 Proof. destruct 1; simpl; tauto. Qed.
 
+Local Lemma tsub_boxish W Γ c U T : tsub W Γ (TBox None c U) T → is_ex U →
+  ∃ c' U', T = TBox None c' U' ∧ is_ex U'.
+Proof.
+  intros (c' & U' & -> & Hq)%tsub_box_l HU. exists c', U'. split; [done|].
+  unfold teq in Hq. by eapply eqT_is_ex.
+Qed.
+
 Lemma var_box_types W N Θ Γ F T c :
   typed W N Θ Γ Δcx F (Var 0) T c → box_or_ex T.
 Proof.
   remember (Var 0) as e0 eqn:He. remember Δcx as Δ0 eqn:HΔ.
   induction 1; try discriminate; try abs_absurd.
   - subst Δ. injection He as ->. destruct H as [Hx _]. simpl in Hx. injection Hx as <-.
-    left. exists None, (Some 0), Ucx. done.
-  - destruct (IHtyped He HΔ) as [(a0 & c0 & U & -> & HU)|[(c0 & U & -> & HU)|Hx]].
-    + inversion H0; subst.
-      match goal with Hs : tsub _ _ (TBox _ _ _) _ |- _ => inversion Hs; subst end.
-      left. eexists _, _, _. split; [done|]. unfold teq in *. eapply eqT_is_ex; [eassumption|exact HU].
-    + inversion H0; subst. right; left. eexists _, _. split; [done|].
-      unfold teq in *. eapply eqT_is_ex; [eassumption|exact HU].
-    + right; right. by eapply tsub_is_ex.
-  - by right; right.
+    left. eexists _, None, (Some 0), Ucx. done.
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & -> & HU)|[(Cb & a0 & c0 & U & -> & HU)
+      |[(c0 & U & -> & HU)|[(c0 & U & -> & HU)|Hx]]]].
+    + apply tsub_allp_l in H0 as (U1 & -> & G1). apply tsub_imp_l in G1 as (U2 & a1 & -> & G2).
+      apply tsub_alls_l in G2 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+      left. by eexists _, _, _, _.
+    + apply tsub_imp_l in H0 as (U2 & a1 & -> & G2).
+      apply tsub_alls_l in G2 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+      right; left. by eexists _, _, _, _.
+    + apply tsub_alls_l in H0 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+      right; right; left. by eexists _, _.
+    + destruct (tsub_boxish _ _ _ _ _ H0 HU) as (c1 & U4 & -> & HU4).
+      right; right; right; left. by eexists _, _.
+    + right; right; right; right. by eapply tsub_is_ex.
+  - by right; right; right; right.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
-  - destruct (IHtyped He HΔ) as [(a0 & c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]];
-      [|discriminate|destruct Hx].
-    injection E as -> -> -> -> -> ->. right; left.
-    exists c0, (sinst_ty (slist ss) (ty_inst xs U)). split; [reflexivity|by apply is_ex_inst].
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
+      |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
+    injection E as -> ->. right; left. unfold ty_inst. cbn [pinst_ty lb_map].
+    eexists _, _, _, _. split; [reflexivity|by apply is_ex_pinst].
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
+      |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
+    injection E as -> ->. right; right; right; left. cbn [sinst_ty].
+    eexists _, _. split; [reflexivity|by apply is_ex_sinst].
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
+      |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
+    injection E as -> -> -> ->. right; right; left. by eexists _, _.
 Qed.
 
 Theorem force_types_ex W N Θ Γ F T c : typed W N Θ Γ Δcx F ecx T c → is_ex T.
@@ -95,12 +131,15 @@ Proof.
   induction 1; try discriminate; try abs_absurd.
   - injection He as ->. subst Δ.
     match goal with Hv : typed _ _ _ _ _ _ (Var 0) _ _ |- _ =>
-      destruct (var_box_types _ _ _ _ _ _ _ Hv) as [(a1 & c1 & U1 & E & HU)|[(c1 & U1 & E & HU)|Hx]] end;
-      [discriminate| |done].
+      destruct (var_box_types _ _ _ _ _ _ _ Hv) as [(Cb & a1 & c1 & U1 & E & HU)|[(Cb & a1 & c1 & U1 & E & HU)
+        |[(c1 & U1 & E & HU)|[(c1 & U1 & E & HU)|Hx]]]] end;
+      try discriminate; [|done].
     injection E as -> -> ->. done.
   - eapply tsub_is_ex; [exact H0|by apply IHtyped].
   - done.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
+  - destruct (IHtyped He HΔ).
+  - destruct (IHtyped He HΔ).
   - destruct (IHtyped He HΔ).
 Qed.
 

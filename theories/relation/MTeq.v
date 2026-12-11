@@ -12,11 +12,13 @@ From GV Require Export relation.MPClosure compat.Blind.
 Lemma crT_pinst T : ∀ σ U, crT T U → crT (pinst_ty σ T) (pinst_ty σ U).
 Proof.
   induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2
-                 |ub c U IHU|s x a mt|lb m C T1 IHT|lb m k C T1 IHT ac];
-    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1 ac'] H;
+                 |ub c U IHU|s x a mt|lb m C T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac];
+    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|m' U1|k' U1|lb' C' U1 ac'] H;
     simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
   - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
-  - by apply (teq_pinst σ (TAll lb m k C T1 ac) (TAll lb' m' k' C' U1 ac')).
+  - by apply (teq_pinst σ (TAllP m T1) (TAllP m' U1)).
+  - by apply (teq_pinst σ (TAllS k T1) (TAllS k' U1)).
+  - by apply (teq_pinst σ (TImp lb C T1 ac) (TImp lb' C' U1 ac')).
 Qed.
 
 (** ** E reads its result type only through V *)
@@ -104,8 +106,8 @@ Section some.
     assert (∀ U U', tsize U < tsize T → teq U U' → ∀ j W Ψ F c e, E j W Ψ U F c e ↔ E j W Ψ U' F c e) as IHE.
     { intros U U' H1 H2 j W0 Ψ0 F0 c0 e0. split; apply Em_ty_mono; try apply fle_refl;
         intros m W2 Ψ2 v2 _ _; apply (IH U U' H1 H2). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|lb' m' kk' C' T1' ac'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|m' T1'|kk' T1'|lb' C' T1' ac'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vm_lolli_iff. unfold MVarr_rel.
       assert (∀ j W Ψ w, V j W Ψ T1 w ↔ V j W Ψ T1' w) as E1.
@@ -141,19 +143,24 @@ Section some.
       { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
         unfold ty_inst. by apply teq_pinst. }
       by setoid_rewrite HE.
-    - rewrite !Vm_all_iff.
+    - rewrite !Vm_allp_iff.
+      assert (∀ xs W Ψ w, V n W Ψ (ty_inst xs T1) w ↔ V n W Ψ (ty_inst xs T1') w) as HE.
+      { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
+        unfold ty_inst. by apply teq_pinst. }
+      by setoid_rewrite HE.
+    - rewrite !Vm_alls_iff.
       match goal with Hm : match ?k with 0 => eqT sequiv ?A ?B | S _ => ?A = ?B end |- _ =>
-        assert (∀ xs ss, length ss = k →
-          teq (sinst_ty (slist ss) (ty_inst xs A)) (sinst_ty (slist ss) (ty_inst xs B))) as Ht;
-        [intros xs ss Hss; destruct k;
-          [destruct ss; [|done]; rewrite !sinst_ty_slist_nil; unfold ty_inst; by apply teq_pinst
+        assert (∀ ss, length ss = k → teq (sinst_ty (slist ss) A) (sinst_ty (slist ss) B)) as Ht;
+        [intros ss Hss; destruct k;
+          [destruct ss; [|done]; by rewrite !sinst_ty_slist_nil
           |rewrite Hm; apply teq_refl]|] end.
-      split; intros (Hv & Hl & Hc & H); split_and!; try done; intros W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc;
-        specialize (H W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc).
-      + refine (proj1 (IH _ _ _ (Ht xs ss Hss) _ _ _ _) H).
-        unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
-      + refine (proj2 (IH _ _ _ (Ht xs ss Hss) _ _ _ _) H).
-        unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
+      split; intros H ss Hss Hsc Hsi; specialize (H ss Hss Hsc Hsi).
+      + refine (proj1 (IH _ _ _ (Ht ss Hss) _ _ _ _) H). rewrite tsize_sinst. simpl. lia.
+      + refine (proj2 (IH _ _ _ (Ht ss Hss) _ _ _ _) H). rewrite tsize_sinst. simpl. lia.
+    - rewrite !Vm_imp_iff.
+      assert (∀ W Ψ w, V n W Ψ T1 w ↔ V n W Ψ T1' w) as HE.
+      { intros. apply IH; [simpl; lia|done]. }
+      by setoid_rewrite HE.
   Qed.
 
   Lemma Vm_teq n W Ψ T T' v : teq T T' → V n W Ψ T v ↔ V n W Ψ T' v.
@@ -179,8 +186,8 @@ Section some.
   Proof.
     induction T as [T IH] using tsize_ind.
     intros U n W Ψ v Hc.
-    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|lb m C T1|lb m k C T1 ac],
-      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|lb' m' C' U1|lb' m' k' C' U1 ac'];
+    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|lb m C T1|m T1|k T1|lb C T1 ac],
+      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|lb' m' C' U1|m' U1|k' U1|lb' C' U1 ac'];
       simpl in Hc; try done.
     - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].
@@ -200,6 +207,8 @@ Section some.
       split; [done|]. exists xs. split_and!; [done|done|].
       apply (IH (ty_inst xs T1)); [unfold ty_inst; rewrite tsize_pinst; simpl; lia| |done].
       by apply crT_pinst.
+    - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
+    - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
     - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
   Qed.
 

@@ -69,9 +69,15 @@ Proof.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
     do 12 eexists. split_and!; [by eapply op_step|done|done|]. by rewrite skel_pinst in Hs.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. rewrite skel_ty_inst. exact Hs.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
     do 12 eexists. split_and!; [done|done|done|]. eapply skle_trans; [exact Hs|].
-    rewrite skel_sinst, skel_ty_inst. eapply skl_inst; [done| |apply skle_refl].
+    rewrite skel_sinst. eapply skl_insts; [done| |apply skle_refl].
     match goal with H : sinsts _ ss |- _ => split; [exact (proj1 H)|done] end.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. eapply skle_trans; [exact Hs|]. apply skl_instc, skle_refl.
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
@@ -88,6 +94,7 @@ Proof.
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & ? & ? & ? & Hsx & Hx1 & Hcx).
     do 8 eexists. split_and!; [done|done|by eapply fle_trans].
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 Lemma tw_letu_cost N Δ e1 e2 T c : sktyped N Δ (LetU e1 e2) T c →
@@ -97,6 +104,7 @@ Proof.
   - injection He as <- <-. do 5 eexists. split_and!; [done|done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & Hx1 & Hx2 & Hcx).
     do 5 eexists. split_and!; [done|done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
@@ -145,7 +153,7 @@ Proof.
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
     destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
     change (unfoldS (te_sty et) = SSeq (SRcv m0 T0') S'') in Hu'. rewrite Hu in Hu'. injection Hu' as <- <- <-.
-    destruct T0 as [| ub' lb' c' A' B' a''| | | | | |]; simpl in Hcr; try done.
+    destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | |]; simpl in Hcr; try done.
     destruct Hcr as (<- & <- & <- & _). simpl in Hsk.
     apply skle_prod_l in Hsk as (X1 & X2 & HX & Hle & _).
     apply skle_arr_l in Hle as (cx & A0 & B0 & ax & -> & Hc & _).

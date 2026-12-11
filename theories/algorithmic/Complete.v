@@ -3,9 +3,9 @@
     [algo_complete]: every declarative derivation over contractive
     contexts has an annotation of its term that synthesizes the same
     type and cost. The annotation puts [AAsc] at every E-Sub, [APack] at
-    every E-Pack, [AOpen] at every E-Open and [AInst] at every E-Inst,
-    and an [AAsc] above every λ, injection, case, box and
-    generalization. new carries its constraint or field and its
+    every E-Pack, [AOpen] at every E-Open, [AInstP], [AInstS] and
+    [AInstC] at every instantiation, and an [AAsc] above every λ,
+    injection, case, box and generalization. new carries its constraint or field and its
     tickets.
 
     The statement quantifies over every weakening Δ' of Δ by unlimited
@@ -98,8 +98,12 @@ Section complete.
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
       |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
-      |Θ Γ Δ F e lb m k C T a xs ss c Hxs HC Hss Hsi H IH
-      |Θ Θh Γ Δ Δh F e lb m k C T a c Habs Hlb Hth Hlc HTc Hb IH];
+      |Θ Γ Δ F e m T xs c Hxs H IH
+      |Θ Γ Δ F e k T ss c Hss Hsi H IH
+      |Θ Γ Δ F e lb C T a c HC H IH
+      |Θ Γ Δ F e m T c Habs Hb IH
+      |Θ Γ Δ F e k T c Habs HTc Hb IH
+      |Θ Θh Γ Δ Δh F e lb C T a c Habs Hlb Hth Hlc Hb IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
     - exists (AVar x). split; [done|]. apply a_var. by eapply lenv_wk_only.
@@ -204,18 +208,36 @@ Section complete.
       { eapply lenv_wk_insert; [by apply lenv_wk_pinst|]. by rewrite lenv_pinst_lookup, Hi. }
       { apply lenv_contr_insert; [done|by apply lenv_contr_pinst]. }
       exists (AOpen i U t). split; [done|]. eapply a_open; [exact Hi'|done|done|by apply syn_chk].
-    - (* E-Inst *)
+    - (* E-Inst-Pt *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (AInst xs ss t). split; [done|]. by eapply a_inst.
-    - (* E-Gen *)
-      destruct (age_setup _ _ _ _ Hw Hlc HΔ') as (Δ'h & Hla' & Hwh & HΔh).
-      destruct (IH (box_inst (gen_base k T Θ Δ') k) (box_inst_length _ _) (sinsts_box_inst _ _ _)
-                  (tenv_contr_pinst _ _ (thage_contr _ _ _ Hth HΘ)) (lenv_pinst (pshift m) Δ'h)) as (t & Et & Ht).
+      exists (AInstP xs t). split; [done|]. by eapply a_instp.
+    - (* E-Inst-Sess *)
+      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AInstS ss t). split; [done|]. by eapply a_insts.
+    - (* E-Inst-Imp *)
+      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AInstC t). split; [done|]. by eapply a_instc.
+    - (* E-Gen-Pt *)
+      destruct (IH (tenv_contr_pinst _ _ HΘ) (lenv_pinst (pshift m) Δ')) as (t & Et & Ht).
       { by apply lenv_wk_pinst. }
       { by apply lenv_contr_pinst. }
-      exists (AAsc (TAll lb m k C T a) c (AGen t)). split; [done|].
+      exists (AAsc (TAllP m T) c (AGenP t)). split; [done|].
       apply a_asc with (c := c); [|apply fle_refl].
-      eapply c_gen; [by rewrite Et| |exact Hth|exact Hla'|done|by eapply thage_contr|done|by apply syn_chk].
+      eapply c_genp; [by rewrite Et|by apply syn_chk].
+    - (* E-Gen-Sess *)
+      destruct (IH (box_inst (gen_base k T Θ Δ') k) (box_inst_length _ _) (sinsts_box_inst _ _ _)
+                  HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AAsc (TAllS k T) c (AGenS t)). split; [done|].
+      apply a_asc with (c := c); [|apply fle_refl].
+      eapply c_gens; [by rewrite Et|done|done|done|by apply syn_chk].
+    - (* E-Gen-Imp *)
+      destruct (age_setup _ _ _ _ Hw Hlc HΔ') as (Δ'h & Hla' & Hwh & HΔh).
+      destruct (IH (tenv_contr_pinst _ _ (thage_contr _ _ _ Hth HΘ)) (lenv_pinst (pshift 0) Δ'h)) as (t & Et & Ht).
+      { by apply lenv_wk_pinst. }
+      { by apply lenv_contr_pinst. }
+      exists (AAsc (TImp lb C T a) c (AGenC t)). split; [done|].
+      apply a_asc with (c := c); [|apply fle_refl].
+      eapply c_genc; [by rewrite Et| |exact Hth|exact Hla'|by apply syn_chk].
       by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
   Qed.
 

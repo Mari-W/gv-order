@@ -183,12 +183,19 @@ Proof.
     split; [unfold tenv_pinst in *; by rewrite <-dom_fmap_L with (f := tentry_pinst (pshift m))|].
     eapply vfacts_lsame; [by eapply lsame_pinst_insert|done].
   - split; done.
-  - (* e_gen *)
+  - split; done.
+  - split; done.
+  - (* e_genp *)
+    split; [unfold tenv_pinst in *; rewrite dom_fmap_L in *; congruence|].
+    eapply vfacts_lsame; [apply lsame_pinst|eassumption].
+  - (* e_gens *)
     match goal with H : ∀ ss, length ss = ?k → _ → _ |- _ =>
       destruct (H (repeat SEnd k) (repeat_length _ _) (sinsts_end _ _)) as [Hf Hv] end.
-    assert (dom Θh = dom Θ) as HdΘ by exact (thage_dom _ _ _ H1).
-    split; [unfold tenv_pinst in Hf; rewrite dom_fmap_L in Hf; congruence|].
-    eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|exact Hv].
+    split; done.
+  - (* e_genc *)
+    assert (dom Θh = dom Θ) as HdΘ by (by eapply thage_dom).
+    split; [unfold tenv_pinst in *; rewrite dom_fmap_L in *; congruence|].
+    eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|eassumption].
 Qed.
 
 (** ** The ends of a grounded instance *)

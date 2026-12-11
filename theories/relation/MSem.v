@@ -154,7 +154,7 @@ Section counters.
   Lemma Vm_cle n W Ψ Ψ' T v : mcle Ψ Ψ' → V n W Ψ T v → V n W Ψ' T v.
   Proof.
     revert W Ψ Ψ' v. induction T as [T IH] using tsize_ind. intros W Ψ Ψ' v Hc.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
     - rewrite !Vm_unit_iff. intros [-> ->]. by rewrite (mcle_empty _ Hc).
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hca & H). exists e.
       split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
@@ -176,10 +176,14 @@ Section counters.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by rewrite <-(proj1 Hc)|].
       exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - rewrite !Vm_all_iff. intros (Hv & Hlb & Hca & H).
+    - rewrite !Vm_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|done|by apply H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - rewrite !Vm_alls_iff. intros H ss Hss Hsc Hsi. eapply (IH (sinst_ty (slist ss) T1)); [|done|by apply H].
+      rewrite tsize_sinst. simpl. lia.
+    - rewrite !Vm_imp_iff. intros (Hv & Hlb & Hca & H).
       split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
-      intros W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc.
-      apply H; [done..|by rewrite (proj1 Hc)|by eapply ccall_mcle].
+      intros W' Ψ0 HW HC Hp Hcc.
+      apply H; [done|done|by rewrite (proj1 Hc)|by eapply ccall_mcle].
   Qed.
 End counters.
 
@@ -556,31 +560,71 @@ Section rules.
     intros m W2 Ψ v HW2 _. apply Hs. by eapply wext_trans.
   Qed.
 
-  (** E-Inst: V at ∀ is V at every instance, with the counters it holds. *)
-  Lemma msem_inst W Θ Δ F e lb m kk C T a xs ss c :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
-    wholds W C xs →
-    msem κ N W Θ Δ F e (TAll lb m kk C T a) c →
-    msem κ N W Θ Δ F e (sinst_ty (slist ss) (ty_inst xs T)) c.
+  (** E-Inst-Pt, E-Inst-Sess, E-Inst-Imp: V at ∀ is V at every
+      instance, V at C ⇒ T is V at T where C holds, with the counters it
+      holds. *)
+  Lemma msem_instp W Θ Δ F e m T xs c :
+    length xs = m → msem κ N W Θ Δ F e (TAllP m T) c → msem κ N W Θ Δ F e (ty_inst xs T) c.
   Proof.
-    intros Hxs Hss Hsc Hsi HC. apply msem_conv; [|apply fle_refl].
-    intros m0 W2 Ψ v HW2 (_ & _ & _ & H)%Vm_all_iff.
-    apply (H W2 xs ss Ψ); [apply wext_refl|done|done|done|done|by eapply wholds_mono|done|apply ccall_refl].
+    intros Hxs. apply msem_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 H. rewrite Vm_allp_iff in H. by apply H.
   Qed.
 
-  (** E-Gen: the abstraction captures its context aged by the credit a of
-      the ∀, as a closure does (msem_abs). *)
-  Lemma msem_gen W Θ Θh Δ Δh F e lb m kk C T a c c' :
+  Lemma msem_insts W Θ Δ F e k T ss c :
+    length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
+    msem κ N W Θ Δ F e (TAllS k T) c → msem κ N W Θ Δ F e (sinst_ty (slist ss) T) c.
+  Proof.
+    intros Hss Hsc Hsi. apply msem_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 H. rewrite Vm_alls_iff in H. by apply H.
+  Qed.
+
+  Lemma msem_instc W Θ Δ F e lb C T a c :
+    wholds W C [] → msem κ N W Θ Δ F e (TImp lb C T a) c → msem κ N W Θ Δ F e T c.
+  Proof.
+    intros HC. apply msem_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 (_ & _ & _ & H)%Vm_imp_iff.
+    apply (H W2 Ψ); [apply wext_refl|by eapply wholds_mono|done|apply ccall_refl].
+  Qed.
+
+  (** E-Gen-Pt, E-Gen-Sess: an abstraction is a value, read at every
+      instance in the same world and with the same counters. *)
+  Lemma msem_genp W Θ Δ F e m T c c' :
+    is_abs e →
+    (∀ xs, length xs = m → msem κ N W Θ Δ F e (ty_inst xs T) c) →
+    msem κ N W Θ Δ F e (TAllP m T) c'.
+  Proof.
+    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vm_Em. rewrite Vm_allp_iff. intros xs Hxs.
+    pose proof (Hbody xs Hxs n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
+    eapply Em_stop; [exact HE|by apply val_irred].
+  Qed.
+
+  Lemma msem_gens W Θ Δ F e k T c c' :
+    is_abs e →
+    (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
+       msem κ N W Θ Δ F e (sinst_ty (slist ss) T) c) →
+    msem κ N W Θ Δ F e (TAllS k T) c'.
+  Proof.
+    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vm_Em. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi. simpl in Hsi.
+    pose proof (Hbody ss Hss Hsc Hsi n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
+    eapply Em_stop; [exact HE|by apply val_irred].
+  Qed.
+
+  (** E-Gen-Imp: the abstraction captures its context aged by the credit
+      a of C ⇒ T, as a closure does (msem_abs). *)
+  Lemma msem_genc W Θ Θh Δ Δh F e lb C T a c c' :
     is_abs e →
     (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
     thage a Θ Θh → lage a Δ Δh →
-    (∀ W1 xs ss, W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-       sinsts N ss → wholds W1 C xs → msem κ N W1 Θh Δh F e (sinst_ty (slist ss) (ty_inst xs T)) c) →
-    msem κ N W Θ Δ F e (TAll lb m kk C T a) c'.
+    (∀ W1, W ⊑ W1 → wholds W1 C [] → msem κ N W1 Θh Δh F e T c) →
+    msem κ N W Θ Δ F e (TImp lb C T a) c'.
   Proof.
     intros Hab Hlb0 HaT HaD Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
-    apply Vm_Em, Vm_all_iff. split_and!.
+    apply Vm_Em, Vm_imp_iff. split_and!.
     - done.
     - destruct Hlb0 as [->|[Hb Hlb]]; [done|].
       rewrite mproj_union, (proj1 HT).
@@ -597,10 +641,10 @@ Section rules.
           destruct (GrelM_heads κ N _ _ _ _ _ HG Hb o S x Ho) as (h0 & Hh & Hle).
           eapply w_le_trans; [|exact Hle]. eapply w_le_mono; [exact HW|]. apply Hlb. set_solver.
     - simpl. apply kabove_union; [done|by eapply threal_age_above|by eapply GrelM_age_above].
-    - intros W'' xs ss Ψ0 HW' Hxs Hss Hsc Hsi HC Hp Hcc. simpl in Hcc, Hsi.
+    - intros W'' Ψ0 HW' HC Hp Hcc. simpl in Hcc.
       pose proof (ccall_mfsub a _ _ Hp Hcc) as Hc0. rewrite mfsub_union in Hc0.
       destruct (mcle_split _ _ _ (proj2 (mdisj_mfsub a _ _) Hd) Hc0) as (Ψ1' & Ψ2' & -> & Hd12 & C1 & C2).
-      pose proof (Hbody W'' xs ss (wext_trans _ _ _ HW HW') Hxs Hss Hsc Hsi HC n W'' Ψ1' Ψ2' γ (wext_refl _)) as HE.
+      pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' Ψ1' Ψ2' γ (wext_refl _)) as HE.
       eapply Em_stop; [apply HE|by apply val_irred].
       + eapply threal_mcle; [eapply threal_age; [exact HaT|exact HT]|exact C1].
       + done.

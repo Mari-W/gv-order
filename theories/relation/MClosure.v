@@ -8,13 +8,16 @@
 
 From GV Require Export relation.Closure.
 
+Lemma cnt_sinsts_end cm k : cnt cm (λ N, sinsts N (repeat SEnd k)).
+Proof. destruct cm; simpl; [apply sinsts_repeat_end|done]. Qed.
+
 Section mclosure.
   Context (κ : ctable) (cm : option mode).
 
   Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
   Proof.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
     - by intros [_ ->]%Vm_unit_iff.
     - by intros (e & -> & _)%Vm_lolli_iff.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & _ & H1 & H2)%Vm_prod_iff. simpl.
@@ -25,13 +28,20 @@ Section mclosure.
     - by intros (o & s' & fm & -> & _)%Vm_sess_iff.
     - intros (_ & xs & _ & _ & H)%Vm_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - by intros (Hv & _)%Vm_all_iff.
+    - intros H. rewrite Vm_allp_iff in H.
+      eapply (IH (ty_inst (repeat (pvar 0) m) T1)); [|apply H, repeat_length].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - intros H. rewrite Vm_alls_iff in H.
+      eapply (IH (sinst_ty (slist (repeat SEnd kk)) T1));
+        [|apply H; [apply repeat_length|apply (proj1 (sinsts_repeat_end None kk))|apply cnt_sinsts_end]].
+      rewrite tsize_sinst. simpl. lia.
+    - by intros (Hv & _)%Vm_imp_iff.
   Qed.
 
   Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
   Proof.
     intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|done|].
@@ -49,8 +59,12 @@ Section mclosure.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
       exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - rewrite !Vm_all_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|by eapply lbx_le_mono|done|].
-      intros W'' xs ss Ψ0 HW'' Hxs Hss Hsc Hsi HC Hp Hcc. apply H; [by eapply wext_trans|done..].
+    - rewrite !Vm_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|done|by apply H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - rewrite !Vm_alls_iff. intros H ss Hss Hsc Hsi. eapply (IH (sinst_ty (slist ss) T1)); [|done|by apply H].
+      rewrite tsize_sinst. simpl. lia.
+    - rewrite !Vm_imp_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|by eapply lbx_le_mono|done|].
+      intros W'' Ψ0 HW'' HC Hp Hcc. apply H; [by eapply wext_trans|done..].
   Qed.
 
   (** The body of E in the form with a Kripke quantifier over all three
@@ -111,7 +125,7 @@ Section mclosure.
   Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
   Proof.
     intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|lb m' kk C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|m' T1|kk T1|lb C T1 ac].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
@@ -128,9 +142,12 @@ Section mclosure.
     - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
       exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - rewrite !Vm_all_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|done|done|].
-      intros W' xs ss Ψ0 HW Hxs Hss Hsc Hsi HC Hp Hcc. eapply (IH (sinst_ty (slist ss) (ty_inst xs T1))); [|by apply H].
-      unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
+    - rewrite !Vm_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|by apply H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - rewrite !Vm_alls_iff. intros H ss Hss Hsc Hsi. eapply (IH (sinst_ty (slist ss) T1)); [|by apply H].
+      rewrite tsize_sinst. simpl. lia.
+    - rewrite !Vm_imp_iff. intros (Hv & Hlb & Hab & H). split_and!; [done|done|done|].
+      intros W' Ψ0 HW HC Hp Hcc. eapply (IH T1); [simpl; lia|by apply H].
   Qed.
 
   Lemma mat_cost_V_down n m c W Ψ T v :

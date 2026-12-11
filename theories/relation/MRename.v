@@ -499,7 +499,7 @@ Section mrel.
     VRm n T.
   Proof.
     intros IHl IHt IHe W Ψ v h Hk.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|m T1|kk T1|lb C T1 ac].
     - intros [-> ->]%Vm_unit_iff. apply Vm_unit_iff. by rewrite gren_empty.
     - intros (e & -> & Hlb & Hc & H)%Vm_lolli_iff. apply Vm_lolli_iff.
       exists (emap h e). split_and!.
@@ -548,19 +548,24 @@ Section mrel.
       rewrite mproj_mren, kren_heads; [|by apply kinj_mproj|done].
       split; [done|]. exists xs. split_and!; [done|done|]. apply IHt; [|apply ole_refl|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - intros (Hv & Hlb & Hc & H)%Vm_all_iff. apply Vm_all_iff.
+    - intros H. rewrite Vm_allp_iff in H. rewrite Vm_allp_iff. intros xs Hxs.
+      apply IHt; [|apply ole_refl|done|by apply H].
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - intros H. rewrite Vm_alls_iff in H. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi.
+      apply IHt; [|apply ole_refl|done|by apply H].
+      rewrite tsize_sinst. simpl. lia.
+    - intros (Hv & Hlb & Hc & H)%Vm_imp_iff. apply Vm_imp_iff.
       split_and!.
       + by rewrite is_val_emap.
       + rewrite mproj_mren, kren_heads; [done|by apply kinj_mproj|done].
       + revert Hc. apply cnt_map. intros _. by apply ren_cabove.
-      + intros W' xs ss Ψ0' HW Hxs Hss Hsc Hsi HC Hp Hc'.
+      + intros W' Ψ0' HW HC Hp Hc'.
         destruct (gpull_facts h Ψ Ψ0' Hk Hp) as (Hdom & Hren0 & Hp0 & _).
         assert (kinj h (gpull h Ψ Ψ0')) as Hkc by (apply (kinj_mono _ Ψ); [by rewrite Hdom|done]).
         assert (cnt cm (λ _, ccall ac (mctr Ψ) (mctr (gpull h Ψ Ψ0')))) as Hcc.
         { revert Hc'. apply cnt_map. intros _. by apply gpull_ccall. }
-        pose proof (H W' xs ss (gpull h Ψ Ψ0') HW Hxs Hss Hsc Hsi HC Hp0 Hcc) as HV0.
-        rewrite <-Hren0. apply IHt; [|apply ole_refl|done|done].
-        unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
+        pose proof (H W' (gpull h Ψ Ψ0') HW HC Hp0 Hcc) as HV0.
+        rewrite <-Hren0. apply IHt; [|apply ole_refl|done|done]. simpl. lia.
   Qed.
 
   (** One level of E at T, given V at T and at the payloads of free sends. *)

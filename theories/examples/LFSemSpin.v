@@ -180,6 +180,7 @@ Proof.
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & ? & Hr & Hc).
     do 6 eexists. split; [done|by eapply fle_trans].
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 (** The box of spin costs ∞: its body forces the box once more, at cost
@@ -205,6 +206,7 @@ Proof.
   - injection He as <- <-. do 4 eexists. split; [done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & Hr & Hc).
     do 4 eexists. split; [done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 

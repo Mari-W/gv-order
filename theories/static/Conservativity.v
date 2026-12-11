@@ -114,7 +114,9 @@ Proof.
   - apply age_free. constructor.
   - exact (age_sess c _ _ None tinf (fle_inf c)).
   - by apply age_ex.
-  - destruct lb; [apply age_free, tfree_all|apply age_all; [done|apply fle_inf]|apply age_all; [done|apply fle_inf]].
+  - by apply age_allp.
+  - apply age_alls; [done|by right].
+  - destruct lb; [apply age_free, tfree_imp|apply age_imp; [done|apply fle_inf]|apply age_imp; [done|apply fle_inf]].
 Qed.
 
 Lemma lage_df c Δ : lage c (lenv_df Δ) (lenv_df Δ).
@@ -144,8 +146,56 @@ Proof.
   - apply sub_box; [apply fle_refl|apply teq_refl].
   - apply sub_sess; [apply ssub_refl|apply fle_refl].
   - apply sub_ex; [apply hold_open_self|by left|auto].
-  - apply sub_all; [auto|apply allsub_ok_refl|apply fle_refl].
+  - apply sub_allp; auto.
+  - apply sub_alls; [auto|apply allsub_ok_refl].
+  - apply sub_imp; [auto|apply fle_refl].
 Qed.
+
+(** ≈ ([teq]) is a subtype step in both directions. *)
+Lemma teq_tsub_both W T : ∀ Γ U, teq T U → tsub W Γ T U ∧ tsub W Γ U T.
+Proof.
+  induction T; intros Γ [] H; unfold teq in H; simpl in H; try contradiction.
+  - split; apply sub_unit.
+  - destruct H as (-> & -> & -> & -> & H1 & H2).
+    destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_arr; auto using fle_refl.
+  - destruct H as [H1 H2]. destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_prod; auto.
+  - destruct H as [H1 H2]. destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_sum; auto.
+  - destruct H as (-> & -> & H).
+    split; apply sub_box; [apply fle_refl|exact H|apply fle_refl|by apply teq_sym].
+  - destruct H as (-> & -> & -> & H).
+    split; apply sub_sess; [by apply sequiv_ssub|apply fle_refl|by apply sequiv_ssub, sequiv_sym|apply fle_refl].
+  - destruct H as (-> & -> & -> & H). match goal with |- context [TEx _ ?n ?C _] => destruct (IHT (hc_open n C Γ) _ H) end.
+    split; apply sub_ex; [apply hold_open_self|by left|done|apply hold_open_self|by left|done].
+  - destruct H as (-> & H). match goal with |- context [TAllP ?n _] => destruct (IHT (hc_open n bcs_true Γ) _ H) end.
+    split; by apply sub_allp.
+  - destruct H as (-> & H). match type of H with match ?k with _ => _ end => destruct k end.
+    + destruct (IHT Γ _ H). split; apply sub_alls; try done; by left.
+    + subst. split; apply sub_alls; [apply tsub_refl|apply allsub_ok_refl|apply tsub_refl|apply allsub_ok_refl].
+  - destruct H as (E1 & E2 & E3 & H). subst.
+    match goal with
+    | IH : ∀ _ _, teq ?A _ → _, H : eqT _ ?A ?B |- context [TImp _ ?C _ _] =>
+        destruct (IH (hc_open 0 C Γ) B H)
+    end.
+    split; apply sub_imp; auto using fle_refl.
+Qed.
+
+Lemma teq_tsub W Γ T U : teq T U → tsub W Γ T U.
+Proof. intros H. exact (proj1 (teq_tsub_both W T Γ U H)). Qed.
+
+(** ** Ascription
+
+    (e : T) states the type of e. It has no step of its own: the term
+    is e itself, and the type is read only by the typing rule. *)
+Definition EAsc (e : expr) (T : ty) : expr := e.
+Global Arguments EAsc : simpl never.
+
+(** E-Asc: from e : T′ with T′ ≈ T, (e : T) : T at the same cost. The
+    rule is E-Sub at a subtype step that ≈ gives ([teq_tsub]); the side
+    condition on contractivity is the one of E-Sub. *)
+Lemma e_asc W μ Θ Γ Δ F e T T' c :
+  typed W μ Θ Γ Δ F e T' c → teq T' T → (tcontr T' → tcontr T) →
+  typed W μ Θ Γ Δ F (EAsc e T) T c.
+Proof. intros He Hq Hc. eapply e_sub; [exact He|by apply teq_tsub|apply fle_refl|exact Hc]. Qed.
 
 (** Opening x : ∃_l ιs. C. T and packing it at ιs with a constraint C'
     and a lower bound l′ that Γ and C entail is one step of Sub-Ex, so
@@ -173,7 +223,9 @@ Proof.
   - apply sub_sess; [by apply sequiv_ssub, ssub_df|apply fle_refl].
   - apply sub_ex; [done| |done]. destruct H0 as [->|H0]; [by left|right].
     by rewrite heads_df, hbot_df.
-  - apply sub_all; [done|by apply allsub_ok_df|apply fle_refl].
+  - by apply sub_allp.
+  - apply sub_alls; [done|by apply allsub_ok_df].
+  - apply sub_imp; [done|apply fle_refl].
 Qed.
 
 (** ** Instances of session variables *)
@@ -338,14 +390,31 @@ Lemma d_force W Θ Γ Δ F e ub c U :
   dftyped W Θ Γ Δ F (EForce e) U.
 Proof. intros Hub H. dfr. eapply e_force; [done|exact H]. Qed.
 
+Lemma d_instp W Θ Γ Δ F e m T xs :
+  length xs = m → dftyped W Θ Γ Δ F e (TAllP m T) → dftyped W Θ Γ Δ F e (ty_inst xs T).
+Proof. intros Hxs H. dfr. rewrite <-ty_inst_df. eapply e_instp; [done|exact H]. Qed.
+
+Lemma d_insts W Θ Γ Δ F e k T ss :
+  length ss = k → sinsts None ss →
+  dftyped W Θ Γ Δ F e (TAllS k T) → dftyped W Θ Γ Δ F e (sinst_ty (slist ss) T).
+Proof.
+  intros Hk H2 H. dfr. rewrite (ty_df_sinst_slist ss) by (by apply (proj2 H2 eq_refl)).
+  eapply e_insts; [done|exact H2|exact H].
+Qed.
+
+Lemma d_instc W Θ Γ Δ F e lb C T a :
+  hold_at W Γ C [] → dftyped W Θ Γ Δ F e (TImp lb C T a) → dftyped W Θ Γ Δ F e T.
+Proof. intros HC H. dfr. eapply e_instc; [done|exact H]. Qed.
+
 Lemma d_inst W Θ Γ Δ F e lb m k C T a xs ss :
   length xs = m → hold_at W Γ C xs → length ss = k → sinsts None ss →
-  dftyped W Θ Γ Δ F e (TAll lb m k C T a) →
+  dftyped W Θ Γ Δ F e (TAllP m (TImp lb (bcs_bind m C) (TAllS k T) a)) →
   dftyped W Θ Γ Δ F e (sinst_ty (slist ss) (ty_inst xs T)).
 Proof.
-  intros Hxs HC Hk H2 H. dfr.
-  rewrite (ty_df_sinst_slist ss), <-ty_inst_df by (by apply (proj2 H2 eq_refl)).
-  eapply e_inst; [done|done|done|exact H2|exact H].
+  intros Hxs HC Hk H2 H.
+  pose proof (d_instp W Θ Γ Δ F e m _ xs Hxs H) as H1. unfold ty_inst in H1. cbn [pinst_ty] in H1.
+  pose proof (d_instc W Θ Γ Δ F e _ _ _ _ (hold_at_bind W Γ m C xs Hxs HC) H1) as H3.
+  exact (d_insts W Θ Γ Δ F e k _ ss Hk H2 H3).
 Qed.
 
 Lemma d_force_at W Θ Γ Δ F e m k C ub c U xs ss :
@@ -358,18 +427,35 @@ Proof.
   exact (d_inst W Θ Γ Δ F e LNone m k C (TBox ub c U) None xs ss Hxs HC Hk H2 H).
 Qed.
 
-Lemma d_gen W Θ Γ Δ F e lb m k C T a :
-  is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) → tcontr T →
-  (∀ ss, length ss = k → sinsts None ss →
-     dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ) (lenv_pinst (pshift m) Δ)
-       (sf_pinst (pshift m) F) e (sinst_ty (slist ss) T)) →
-  dftyped W Θ Γ Δ F e (TAll lb m k C T a).
+Lemma d_genp W Θ Γ Δ F e m T :
+  is_abs e →
+  dftyped W (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+    (sf_pinst (pshift m) F) e T →
+  dftyped W Θ Γ Δ F e (TAllP m T).
 Proof.
-  intros Hv Hlb HT H. dfr.
-  eapply e_gen; [done|by heads_df|apply thage_df|apply lage_df|by rewrite tcontr_df|].
+  intros Hv H. dfr. apply e_genp; [done|].
+  rewrite tenv_df_pinst, lenv_df_pinst in H. exact H.
+Qed.
+
+Lemma d_gens W Θ Γ Δ F e k T :
+  is_abs e → tcontr T →
+  (∀ ss, length ss = k → sinsts None ss → dftyped W Θ Γ Δ F e (sinst_ty (slist ss) T)) →
+  dftyped W Θ Γ Δ F e (TAllS k T).
+Proof.
+  intros Hv HT H. dfr. apply e_gens; [done|by rewrite tcontr_df|].
   intros ss Hk Hss. specialize (H ss Hk Hss).
-  rewrite (ty_df_sinst_slist ss), tenv_df_pinst, lenv_df_pinst in H by apply (proj2 Hss eq_refl).
-  exact H.
+  rewrite (ty_df_sinst_slist ss) in H by apply (proj2 Hss eq_refl). exact H.
+Qed.
+
+Lemma d_genc W Θ Γ Δ F e lb C T a :
+  is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+  dftyped W (tenv_pinst (pshift 0) Θ) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δ)
+    (sf_pinst (pshift 0) F) e T →
+  dftyped W Θ Γ Δ F e (TImp lb C T a).
+Proof.
+  intros Hv Hlb H. dfr.
+  eapply e_genc; [done|by heads_df|apply thage_df|apply lage_df|].
+  rewrite tenv_df_pinst, lenv_df_pinst in H. exact H.
 Qed.
 
 Lemma d_send W Θ Γ Δ F e S0 x m T S aS mS mS' :
@@ -596,13 +682,17 @@ Proof.
     + rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
     eapply d_open; [by rewrite lenv_df_lookup, H|by rewrite unlimited_df|done|exact IHtyped].
-  - rewrite ty_df_sinst_map, <-ty_inst_df.
-    eapply d_inst; [done|done|by rewrite length_fmap|by eapply sinsts_df|exact IHtyped].
-  - eapply d_gen; [done|by heads_df|by rewrite tcontr_df|].
-    intros ss Hk Hss. specialize (H5 ss Hk (sinsts_inf N ss Hss)).
-    rewrite (ty_df_sinst_slist ss), tenv_df_pinst, lenv_df_pinst, (thage_df_eq _ _ _ H1),
-      (lage_df_eq _ _ _ H2) in H5 by apply (proj2 Hss eq_refl).
-    exact H5.
+  - rewrite <-ty_inst_df. eapply d_instp; [done|exact IHtyped].
+  - rewrite ty_df_sinst_map. eapply d_insts; [by rewrite length_fmap|by eapply sinsts_df|exact IHtyped].
+  - eapply d_instc; [done|exact IHtyped].
+  - eapply d_genp; [done|]. rewrite tenv_df_pinst, lenv_df_pinst in IHtyped. exact IHtyped.
+  - eapply d_gens; [done|by rewrite tcontr_df|]. intros ss Hk Hss.
+    match goal with IH : ∀ ss, length ss = _ → sinsts _ ss → dftyped _ _ _ _ _ _ _ |- _ =>
+      specialize (IH ss Hk (sinsts_inf N ss Hss));
+      rewrite (ty_df_sinst_slist ss) in IH by apply (proj2 Hss eq_refl); exact IH end.
+  - eapply d_genc; [done|by heads_df|].
+    rewrite tenv_df_pinst, lenv_df_pinst, (thage_df_eq _ _ _ H1), (lage_df_eq _ _ _ H2) in IHtyped.
+    exact IHtyped.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 

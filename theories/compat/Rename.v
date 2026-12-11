@@ -493,7 +493,7 @@ Section rel.
     VR n T.
   Proof.
     intros IHl IHt IHe W Θ v h Hk.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|m T1|kk T1|lb C T1 ac].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite kren_empty.
     - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
       exists (emap h e). split_and!; [done|by rewrite kren_heads|].
@@ -528,10 +528,15 @@ Section rel.
     - intros (Hlb & xs & Hxs & HC & H)%Vrel_ex_iff. apply Vrel_ex_iff. rewrite kren_heads by done.
       split; [done|]. exists xs. split_and!; [done|done|]. apply IHt; [|apply ole_refl|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
-    - intros (Hv & Hlb & H)%Vrel_all_iff. apply Vrel_all_iff. rewrite kren_heads by done.
-      split_and!; [by rewrite is_val_emap|done|]. intros W' xs ss HW Hxs Hss Hsc HC.
+    - intros H. rewrite Vrel_allp_iff in H. rewrite Vrel_allp_iff. intros xs Hxs.
       apply IHt; [|apply ole_refl|done|by apply H].
-      unfold ty_inst. rewrite tsize_sinst, tsize_pinst. simpl. lia.
+      unfold ty_inst. rewrite tsize_pinst. simpl. lia.
+    - intros H. rewrite Vrel_alls_iff in H. rewrite Vrel_alls_iff. intros ss Hss Hsc.
+      apply IHt; [|apply ole_refl|done|by apply H].
+      rewrite tsize_sinst. simpl. lia.
+    - intros (Hv & Hlb & H)%Vrel_imp_iff. apply Vrel_imp_iff. rewrite kren_heads by done.
+      split_and!; [by rewrite is_val_emap|done|]. intros W' HW HC.
+      apply IHt; [|apply ole_refl|done|by apply H]. simpl. lia.
   Qed.
   (** One level of E at T, given V at T and at the payloads of free sends. *)
   Lemma E_step n T :

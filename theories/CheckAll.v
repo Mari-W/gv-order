@@ -350,6 +350,9 @@ Print Assumptions te_rejected_wf_new.
 Print Assumptions pc_fn_typed.
 Print Assumptions pc_dftyped.
 Print Assumptions pc_deadlock_free.
+(** static/Conservativity.v: the ascription (e : T) *)
+Print Assumptions teq_tsub.
+Print Assumptions e_asc.
 (** examples/ReplyField.v, examples/ReplyPack.v: the request with its reply
     end, and the lock-free mode of the packed variant *)
 Print Assumptions rf_deadlock_free.
@@ -485,6 +488,7 @@ Print Assumptions mb_dftyped.
 Print Assumptions mb_deadlock_free.
 (** algorithmic/Sound.v, algorithmic/Complete.v *)
 Print Assumptions algo_sound.
+Print Assumptions algo_sound_asc.
 Print Assumptions algo_complete.
 Print Assumptions algo_iff.
 Print Assumptions algo_iff_df.

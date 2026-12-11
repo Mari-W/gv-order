@@ -69,7 +69,7 @@ Proof.
   eapply e_abs with (a := None) (Θh := ∅).
   { apply lb_below_none. spare_tac. }
   { intros o. by rewrite !lookup_empty. }
-  { apply lage_some; [apply age_free; constructor|apply lage_nones]. }
+  { apply lage_some; [apply age_free; repeat constructor|apply lage_nones]. }
   { exact HT. }
   eapply e_sub; [exact He|apply tsub_refl|apply fle_inf|by intros].
 Qed.

@@ -16,14 +16,18 @@
     lock freedom. Deadlock-freedom typing is
     the mode None ([conservative] in static/Conservativity.v).
 
-    ∀ is its own type former (2026-12-10, split-forall). E-Box types a
-    box at ∀ιs αs. C. □^u[c] U, its self reference at the same type,
-    E-Force forces a box with no binders, E-Inst instantiates a ∀ at
-    points and session types, and E-Gen types a value at a ∀ from its
-    typings at the fresh points ιs under C and at every instance of αs.
-    E-Gen asks of its lower bound and its credit what E-Abs asks of the
-    lower point and the credit of a closure: the value captures its
-    context aged by the credit a of (∀ιs αs. C. T)^a.
+    ∀ιs, ∀αs and the constraint C ⇒ T are three type formers
+    (2026-12-11, split-quant). E-Box types a box at ∀ιs. C ⇒ ∀αs.
+    □^u[c] U, its self reference at the same type, and E-Force forces a
+    box with no binders. Each former has an introduction on an
+    abstraction and an elimination that changes only the type.
+    E-Gen-Pt types an abstraction at ∀ιs. T from its typing at fresh
+    points, E-Gen-Sess at ∀αs. T from its typings at every instance of
+    αs, and E-Gen-Imp at (C ⇒_l T)^a from its typing under Γ extended
+    by C. E-Gen-Imp asks of its lower bound and its credit what E-Abs
+    asks of the lower point and the credit of a closure: the value
+    captures its context aged by a. E-Inst-Pt and E-Inst-Sess
+    instantiate, and E-Inst-Imp eliminates C ⇒ T where Γ proves C.
 
     No program mentions a point. Plain [new] creates at a fresh base ρ
     with a constraint C under (wf-new) and returns the pair under ∃ρ. C
@@ -186,22 +190,56 @@ Inductive typed (W : sworld) (μ : mode) :
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
       typed W μ Θ Γ Δ F e U c
-  | e_inst Θ Γ Δ F e lb m k C T a xs ss c :
-      length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
-      typed W μ Θ Γ Δ F e (TAll lb m k C T a) c →
-      typed W μ Θ Γ Δ F e (sinst_ty (slist ss) (ty_inst xs T)) c
-  | e_gen Θ Θh Γ Δ Δh F e lb m k C T a c :
+  | e_instp Θ Γ Δ F e m T xs c :
+      length xs = m →
+      typed W μ Θ Γ Δ F e (TAllP m T) c →
+      typed W μ Θ Γ Δ F e (ty_inst xs T) c
+  | e_insts Θ Γ Δ F e k T ss c :
+      length ss = k → sinsts μ ss →
+      typed W μ Θ Γ Δ F e (TAllS k T) c →
+      typed W μ Θ Γ Δ F e (sinst_ty (slist ss) T) c
+  | e_instc Θ Γ Δ F e lb C T a c :
+      hold_at W Γ C [] →
+      typed W μ Θ Γ Δ F e (TImp lb C T a) c →
+      typed W μ Θ Γ Δ F e T c
+  | e_genp Θ Γ Δ F e m T c :
+      is_abs e →
+      typed W μ (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+        (sf_pinst (pshift m) F) e T c →
+      typed W μ Θ Γ Δ F e (TAllP m T) c
+  | e_gens Θ Γ Δ F e k T c :
+      is_abs e → tcontr T →
+      (∀ ss, length ss = k → sinsts μ ss → typed W μ Θ Γ Δ F e (sinst_ty (slist ss) T) c) →
+      typed W μ Θ Γ Δ F e (TAllS k T) c
+  | e_genc Θ Θh Γ Δ Δh F e lb C T a c :
       is_abs e → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
-      thage a Θ Θh → lage a Δ Δh → tcontr T →
-      (∀ ss, length ss = k → sinsts μ ss →
-         typed W μ (tenv_pinst (pshift m) Θh) (hc_open m C Γ) (lenv_pinst (pshift m) Δh)
-           (sf_pinst (pshift m) F) e (sinst_ty (slist ss) T) c) →
-      typed W μ Θ Γ Δ F e (TAll lb m k C T a) c.
+      thage a Θ Θh → lage a Δ Δh →
+      typed W μ (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+        (sf_pinst (pshift 0) F) e T c →
+      typed W μ Θ Γ Δ F e (TImp lb C T a) c.
+
+(** C ⇒ T at an instance of a ∀ιs states C at the instance. *)
+Lemma hold_at_bind W Γ m C xs :
+  length xs = m → hold_at W Γ C xs → hold_at W Γ (bcs_inst (plist xs) (bcs_bind m C)) [].
+Proof. intros Hm H x y Hb. apply H. by apply (bcs_at_bind m xs C). Qed.
+
+(** The three instantiations of the earlier E-Inst in one step. *)
+Lemma e_inst_all W μ Θ Γ Δ F e lb m k C T a xs ss c :
+  length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
+  typed W μ Θ Γ Δ F e (TAllP m (TImp lb (bcs_bind m C) (TAllS k T) a)) c →
+  typed W μ Θ Γ Δ F e (sinst_ty (slist ss) (ty_inst xs T)) c.
+Proof.
+  intros Hxs HC Hss Hsi H.
+  pose proof (e_instp W μ _ _ _ _ _ _ _ xs _ Hxs H) as H1. unfold ty_inst in H1. cbn [pinst_ty] in H1.
+  pose proof (e_instc W μ _ _ _ _ _ _ _ _ _ _ (hold_at_bind W Γ m C xs Hxs HC) H1) as H2.
+  exact (e_insts W μ _ _ _ _ _ _ _ ss _ Hss Hsi H2).
+Qed.
 
 (** ** The force of the earlier development
 
-    force e at an instance xs, ss of a box under ∀ is E-Inst followed by
-    E-Force, with the upper point of the box at the instance. *)
+    force e at an instance xs, ss of a box under ∀ is E-Inst-Pt,
+    E-Inst-Imp and E-Inst-Sess followed by E-Force, with the upper point
+    of the box at the instance. *)
 Lemma e_force_at W μ Θ Γ Δ F e m k C ub c U xs ss c0 :
   length xs = m → hold_at W Γ C xs → length ss = k → sinsts μ ss →
   ub_below_s W Γ (pt_inst (plist xs) <$> ub) F →
@@ -209,7 +247,7 @@ Lemma e_force_at W μ Θ Γ Δ F e m k C ub c U xs ss c0 :
   typed W μ Θ Γ Δ F (EForce e) (sinst_ty (slist ss) (ty_inst xs U)) (fadd c0 (fadd (Some 1) c)).
 Proof.
   intros Hxs HC Hss Hsi Hub H. eapply e_force; [exact Hub|].
-  exact (e_inst W μ Θ Γ Δ F e LNone m k C (TBox ub c U) None xs ss c0 Hxs HC Hss Hsi H).
+  exact (e_inst_all W μ Θ Γ Δ F e LNone m k C (TBox ub c U) None xs ss c0 Hxs HC Hss Hsi H).
 Qed.
 
 (** ** The deadlock-freedom projection
@@ -551,5 +589,8 @@ Proof.
   induction 1; try apply cr_tk_empty; try done;
     try (eapply cr_tk_tsplit; [done|done|by eapply cr_tk_thage]);
     try (by eapply cr_tk_thage); try (by eapply cr_tk_pinst).
-  intros o' te Hte. apply lookup_singleton_Some in Hte as [<- <-]. simpl. done.
+  all: first
+    [ intros o' te Hte; apply lookup_singleton_Some in Hte as [<- <-]; simpl; done
+    | match goal with H : ∀ ss, length ss = ?k → sinsts ?μ ss → cr_tk ?Θ |- cr_tk ?Θ =>
+        destruct (sinsts_exist μ k) as (ss & Hss & Hsi); exact (H ss Hss Hsi) end ].
 Qed.

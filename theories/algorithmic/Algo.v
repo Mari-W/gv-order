@@ -15,19 +15,22 @@
     open, and the premises are the premises of the declarative rules,
     which the oracles of algorithmic/Decide.v decide.
 
-    E-Sub, E-Pack, E-Open and E-Inst are the annotation nodes [AAsc],
-    [APack], [AOpen] and [AInst]. E-Box checks its body once, at the
-    fresh instance [box_inst] of algorithmic/Annot.v, and asks the box
-    context contractive, which makes the check sound for every instance
-    ([typed_sinst], static/Sinst.v). E-Gen, the node [AGen], checks its
-    abstraction once in the same way, above [gen_base]. *)
+    E-Sub, E-Pack, E-Open and the three instantiations are the
+    annotation nodes [AAsc], [APack], [AOpen], [AInstP], [AInstS] and
+    [AInstC]. E-Box checks its body once, at the fresh instance
+    [box_inst] of algorithmic/Annot.v, and asks the box context
+    contractive, which makes the check sound for every instance
+    ([typed_sinst], static/Sinst.v). E-Gen-Sess, the node [AGenS],
+    checks its abstraction once in the same way, above [gen_base].
+    E-Gen-Pt and E-Gen-Imp, the nodes [AGenP] and [AGenC], check their
+    abstraction once under the fresh points or the constraint. *)
 
 From GV Require Export algorithmic.Annot.
 
 (** The forms checked by synthesis and subtyping. *)
 Definition by_sub (t : aexpr) : bool :=
   match t with
-  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGen _ | ALetU _ _ | ALetP _ _ => false
+  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | ALetU _ _ | ALetP _ _ => false
   | _ => true
   end.
 
@@ -79,10 +82,15 @@ Section algo.
         syn Θ Γ Δ F t (TBox ub c U) c0 →
         ub_below_s W Γ ub F →
         syn Θ Γ Δ F (AForce t) U (fadd c0 (fadd (Some 1) c))
-    | a_inst Θ Γ Δ F t lb m k C T a xs ss c :
-        syn Θ Γ Δ F t (TAll lb m k C T a) c →
-        length xs = m → hold_at W Γ C xs → length ss = k → sinsts N ss →
-        syn Θ Γ Δ F (AInst xs ss t) (sinst_ty (slist ss) (ty_inst xs T)) c
+    | a_instp Θ Γ Δ F t m T xs c :
+        syn Θ Γ Δ F t (TAllP m T) c → length xs = m →
+        syn Θ Γ Δ F (AInstP xs t) (ty_inst xs T) c
+    | a_insts Θ Γ Δ F t k T ss c :
+        syn Θ Γ Δ F t (TAllS k T) c → length ss = k → sinsts N ss →
+        syn Θ Γ Δ F (AInstS ss t) (sinst_ty (slist ss) T) c
+    | a_instc Θ Γ Δ F t lb C T a c :
+        syn Θ Γ Δ F t (TImp lb C T a) c → hold_at W Γ C [] →
+        syn Θ Γ Δ F (AInstC t) T c
     | a_send Θ Γ Δ F t S0 x m T S aS mS Tp Tp' c0 :
         syn Θ Γ Δ F t (TProd Tp (TSess S0 x aS mS)) c0 →
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
@@ -163,13 +171,21 @@ Section algo.
           (∅, Some (rest_of ub)) t (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c0 →
         fle c0 c →
         chk ∅ Γ Δ F (ABox t) (tbox m k C ub c U) (Some 0)
-    | c_gen Θ Θh Γ Δ Δh F t lb m k C T a c :
+    | c_genp Θ Γ Δ F t m T c :
+        is_abs (erase t) →
+        chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+          (sf_pinst (pshift m) F) t T c →
+        chk Θ Γ Δ F (AGenP t) (TAllP m T) c
+    | c_gens Θ Γ Δ F t k T c :
+        is_abs (erase t) → tcontr T → tenv_contr Θ → lenv_contr Δ →
+        chk Θ Γ Δ F t (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (AGenS t) (TAllS k T) c
+    | c_genc Θ Θh Γ Δ Δh F t lb C T a c :
         is_abs (erase t) → lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
-        thage a Θ Θh → lage a Δ Δh → tcontr T → tenv_contr Θh → lenv_contr Δh →
-        chk (tenv_pinst (pshift m) Θh) (hc_open m C Γ) (lenv_pinst (pshift m) Δh)
-          (sf_pinst (pshift m) F) t
-          (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
-        chk Θ Γ Δ F (AGen t) (TAll lb m k C T a) c
+        thage a Θ Θh → lage a Δ Δh →
+        chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+          (sf_pinst (pshift 0) F) t T c →
+        chk Θ Γ Δ F (AGenC t) (TImp lb C T a) c
     | c_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         chk Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 TUnit c1 →

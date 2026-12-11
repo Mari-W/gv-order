@@ -87,10 +87,11 @@ Section ren.
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       eapply e_case; [by apply tsplit_ren|by apply lenv_split_ren|exact IHtyped1|by apply thage_ren
         |by apply lage_ren|exact IHtyped2|exact IHtyped3].
-    - rewrite tenv_ren_empty. apply e_box; [by apply lenv_unl_ren|by rewrite tcontr_ren|]. intros ss Hl Hs.
+    - rewrite tenv_ren_empty, bcs_ren_bind. cbn [lb_map].
+      apply e_box; [by apply lenv_unl_ren|by rewrite tcontr_ren|]. intros ss Hl Hs.
       pose proof (H2 (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb.
       rewrite tenv_ren_empty, hc_open_ren, lenv_pinst_pshift_ren, lenv_ren_cons, ty_ren_sinst_slist in Hb.
-      cbn [ty_ren fmap option_fmap option_map] in Hb.
+      cbn [ty_ren fmap option_fmap option_map] in Hb. rewrite bcs_ren_bind in Hb. cbn [lb_map] in Hb.
       rewrite <-list_fmap_compose, (list_fmap_fix (sty_ren f ∘ sty_ren (cb_g π))) in Hb
         by (intros; apply sty_ren_inv, cb_fg).
       unfold sf_ren in Hb. simpl in Hb. rewrite set_map_empty in Hb. simpl in Hb.
@@ -120,15 +121,22 @@ Section ren.
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by rewrite unlimited_ren
         |by apply cons_open_ren|exact IHtyped].
-    - rewrite ty_ren_sinst_slist, ty_ren_inst. eapply e_inst; [by rewrite length_fmap|by apply hold_at_ren
-        |by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
-    - eapply e_gen; [done| |by apply thage_ren|by apply lage_ren|by rewrite tcontr_ren|].
+    - rewrite ty_ren_inst. eapply e_instp; [by rewrite length_fmap|exact IHtyped].
+    - rewrite ty_ren_sinst_slist. eapply e_insts; [by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
+    - eapply e_instc; [|exact IHtyped]. by apply (hold_at_ren π W Γ C []).
+    - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_pinst_pshift_ren, sf_pinst_pshift_ren in IHtyped.
+      change (bcs_ren f bcs_true) with bcs_true in IHtyped. by apply e_genp.
+    - apply e_gens; [done|by rewrite tcontr_ren|]. intros ss Hl Hs.
+      match goal with IH : ∀ ss, length ss = _ → sinsts _ ss → typed (sw_ren _ _) _ _ _ _ _ _ _ _ |- _ =>
+        pose proof (IH (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb end.
+      rewrite ty_ren_sinst_slist in Hb.
+      rewrite <-list_fmap_compose, (list_fmap_fix (sty_ren f ∘ sty_ren (cb_g π))) in Hb
+        by (intros; apply sty_ren_inv, cb_fg).
+      exact Hb.
+    - eapply e_genc; [done| |by apply thage_ren|by apply lage_ren|].
       + rewrite tenv_heads_ren, lenv_heads_ren, lenv_bot_ren, <-set_map_union_L. by apply lbx_below_h_ren.
-      + intros ss Hl Hs. pose proof (H5 (sty_ren (cb_g π) <$> ss) ltac:(by rewrite length_fmap) (sinsts_ren _ _ _ Hs)) as Hb.
-        rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_pinst_pshift_ren, sf_pinst_pshift_ren, ty_ren_sinst_slist in Hb.
-        rewrite <-list_fmap_compose, (list_fmap_fix (sty_ren f ∘ sty_ren (cb_g π))) in Hb
-          by (intros; apply sty_ren_inv, cb_fg).
-        exact Hb.
+      + rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_pinst_pshift_ren, sf_pinst_pshift_ren in IHtyped.
+        exact IHtyped.
   Qed.
 End ren.
 

@@ -328,6 +328,173 @@ Proof.
   rewrite <-(list_fmap_id env) at 2. apply list_fmap_ext. intros _ x _. apply pt_inst_pvar.
 Qed.
 
+(** ** Constraints without binders (2026-12-11, split-quant)
+
+    The constraint Φ of Φ ⇒ T binds no variable. It is a [bcs] read at
+    the empty instance, its facts speak of the points of [bc_env] alone.
+    [bcs_bind n C] reads a constraint C under a binder of n variables
+    inside that binder: the bound variables become the first points of
+    the environment and the outer ones are shifted past them. *)
+Definition bcs_bind (n : nat) (C : bcs) : bcs :=
+  BCs ((pvar <$> seq 0 n) ++ (pt_inst (pshift n) <$> bc_env C)) (bc_facts C).
+
+Lemma pt_inst_pshift_pup n σ x :
+  pt_inst (pup n σ) (pt_inst (pshift n) x) = pt_inst (pshift n) (pt_inst σ x).
+Proof.
+  rewrite !pt_inst_comp. apply pt_inst_ext. intros a. unfold compose.
+  change (pshift n a) with (pvar (a + n)). rewrite pt_inst_pvar_at. apply pup_pshift.
+Qed.
+
+Lemma pup_0 σ a : pup 0 σ a = σ a.
+Proof.
+  unfold pup. rewrite decide_False by lia. rewrite Nat.sub_0_r.
+  rewrite (pt_inst_ext _ pvar) by (intros b; f_equal; lia). apply pt_inst_pvar.
+Qed.
+
+Lemma bcs_inst_bind n σ C : bcs_inst (pup n σ) (bcs_bind n C) = bcs_bind n (bcs_inst σ C).
+Proof.
+  destruct C as [env P]. unfold bcs_inst, bcs_bind. simpl. f_equal.
+  rewrite fmap_app. f_equal.
+  - rewrite <-list_fmap_compose. apply list_fmap_ext. intros i a Ha. simpl.
+    rewrite pt_inst_pvar_at. apply lookup_seq in Ha as [-> Ha]. unfold pup.
+    by rewrite decide_True by lia.
+  - rewrite <-!list_fmap_compose. apply list_fmap_ext. intros _ x _. simpl.
+    apply pt_inst_pshift_pup.
+Qed.
+
+(** The constraint of a binder back from its form inside the binder. *)
+Definition bcs_unbind (n : nat) (C : bcs) : bcs :=
+  BCs (pt_inst (λ a, pvar (a - n)) <$> drop n (bc_env C)) (bc_facts C).
+
+Lemma bcs_unbind_bind n C : bcs_unbind n (bcs_bind n C) = C.
+Proof.
+  destruct C as [env P]. unfold bcs_unbind, bcs_bind. cbn [bc_env bc_facts]. f_equal.
+  rewrite drop_app_length' by (by rewrite length_fmap, length_seq).
+  rewrite <-list_fmap_compose. rewrite <-(list_fmap_id env) at 2. apply list_fmap_ext.
+  intros _ x _. simpl. rewrite pt_inst_comp. rewrite (pt_inst_ext _ pvar); [apply pt_inst_pvar|].
+  intros a. simpl. unfold pshift. rewrite pt_inst_pvar_at. f_equal. lia.
+Qed.
+
+Lemma bcs_bind_length n C : length (bc_env (bcs_bind n C)) = n + length (bc_env C).
+Proof. unfold bcs_bind. simpl. by rewrite length_app, length_fmap, length_seq, length_fmap. Qed.
+
+(** At an instance xs of the n variables, [bcs_bind n C] lists xs
+    before the environment of C. *)
+Lemma bcs_inst_bind_close n xs C :
+  length xs = n → bcs_inst (plist xs) (bcs_bind n C) = BCs (xs ++ bc_env C) (bc_facts C).
+Proof.
+  intros Hn. destruct C as [env P]. unfold bcs_inst, bcs_bind. simpl. f_equal.
+  rewrite fmap_app. f_equal.
+  - rewrite <-list_fmap_compose. apply list_eq. intros i.
+    rewrite list_lookup_fmap. destruct (decide (i < n)).
+    + rewrite lookup_seq_lt by done. simpl. rewrite pt_inst_pvar_at. unfold plist.
+      destruct (xs !! i) eqn:E; [done|]. apply lookup_ge_None in E. lia.
+    + rewrite lookup_seq_ge by lia. symmetry. apply lookup_ge_None. lia.
+  - rewrite <-list_fmap_compose. rewrite <-(list_fmap_id env) at 2. apply list_fmap_ext.
+    intros _ x _. simpl. rewrite pt_inst_comp. rewrite (pt_inst_ext _ pvar); [apply pt_inst_pvar|].
+    intros a. simpl. unfold pshift. rewrite pt_inst_pvar_at. by apply plist_shift.
+Qed.
+
+
+Lemma fact_map_ext_scoped k σ τ g :
+  fact_scoped k g → (∀ a, a < k → σ a = τ a) → fact_map (pt_inst σ) g = fact_map (pt_inst τ) g.
+Proof.
+  destruct g as [x y]. intros [Hx Hy] H. simpl. f_equal; apply pt_inst_ext_root; intros a Ha.
+  - apply H. apply pn_vb_root in Hx as (b & Hb & ?). unfold pt_root in Ha. congruence.
+  - apply H. apply pn_vb_root in Hy as (b & Hb & ?). unfold pt_root in Ha. congruence.
+Qed.
+
+Lemma plist_open xs env a :
+  a < length xs + length env →
+  pt_inst (plist xs) (pup (length xs) (plist env) a) = plist (xs ++ env) a.
+Proof.
+  intros Ha. unfold pup. case_decide.
+  - rewrite pt_inst_pvar_at. unfold plist. rewrite lookup_app_l by lia.
+    destruct (xs !! a) eqn:E; [done|]. apply lookup_ge_None in E. lia.
+  - rewrite pt_inst_comp. rewrite (pt_inst_ext _ pvar), pt_inst_pvar.
+    + unfold plist. rewrite lookup_app_r by lia.
+      destruct (env !! (a - length xs)) eqn:E; [done|]. apply lookup_ge_None in E. lia.
+    + intros b. unfold compose. rewrite pt_inst_pvar_at. by apply plist_shift.
+Qed.
+
+Lemma bcs_at_iff C xs g :
+  bcs_at C xs g ↔ ∃ f0, bc_facts C f0 ∧ fact_scoped (length xs + length (bc_env C)) f0 ∧
+    g = fact_map (pt_inst (plist (xs ++ bc_env C))) f0.
+Proof.
+  split.
+  - intros (g0 & (f0 & Hf & Hs & ->) & ->). exists f0. split_and!; [done|done|].
+    rewrite fact_map_comp, (fact_map_ext _ (pt_inst (pt_inst (plist xs) ∘ pup (length xs) (plist (bc_env C)))))
+      by (intros; apply pt_inst_comp).
+    apply fact_map_ext_scoped with (k := length xs + length (bc_env C)); [done|].
+    intros a Ha. unfold compose. by apply plist_open.
+  - intros (f0 & Hf & Hs & ->). eexists. split; [exists f0; split_and!; [done|done|done]|].
+    symmetry. rewrite fact_map_comp, (fact_map_ext _ (pt_inst (pt_inst (plist xs) ∘ pup (length xs) (plist (bc_env C)))))
+      by (intros; apply pt_inst_comp).
+    apply fact_map_ext_scoped with (k := length xs + length (bc_env C)); [done|].
+    intros a Ha. unfold compose. by apply plist_open.
+Qed.
+
+Lemma bcs_at_app_nil xs env P g : bcs_at (BCs (xs ++ env) P) [] g ↔ bcs_at (BCs env P) xs g.
+Proof. rewrite !bcs_at_iff. simpl. by rewrite length_app. Qed.
+
+(** C at the instance xs is the constraint of [bcs_bind] instantiated at xs. *)
+Lemma bcs_at_bind n xs C g :
+  length xs = n → bcs_at (bcs_inst (plist xs) (bcs_bind n C)) [] g ↔ bcs_at C xs g.
+Proof. intros Hn. rewrite bcs_inst_bind_close by done. destruct C. apply bcs_at_app_nil. Qed.
+
+(** Inside its binder, [bcs_bind n C] states C at the n variables. *)
+Lemma bcs_at_bind_open n C g :
+  bcs_at (bcs_bind n C) [] g ↔ bcs_at (bcs_inst (pshift n) C) (pvar <$> seq 0 n) g.
+Proof.
+  rewrite !bcs_at_iff. unfold bcs_bind, bcs_inst. simpl.
+  by rewrite !length_app, !length_fmap.
+Qed.
+
+(** ** Bound points and the points outside a binder
+
+    [pt_bnd n x]: the base of x is one of the n variables of a binder.
+    [pdown n] reads the variables outside the binder outside it. *)
+Definition pt_bnd (n : nat) (x : point) : bool :=
+  match pt_root x with NVar a => bool_decide (a < n) | _ => false end.
+
+Definition pdown (n : nat) : nat → point := λ a, pvar (a - n).
+
+Lemma pn_root_cases p : (∃ a, pn_root p = NConst a) ∨ (∃ a, pn_root p = NVar a).
+Proof. induction p; simpl; eauto. Qed.
+
+Lemma pt_root_inst σ x :
+  pt_root (pt_inst σ x) = match pt_root x with NVar a => pt_root (σ a) | r => r end.
+Proof.
+  rewrite pt_root_inst_var. unfold pt_root.
+  destruct (pn_root_cases (pt_name x)) as [[a Ha]|[a Ha]]; rewrite Ha; done.
+Qed.
+
+Lemma pt_bnd_pup n σ x : pt_bnd n (pt_inst (pup n σ) x) = pt_bnd n x.
+Proof.
+  unfold pt_bnd. rewrite pt_root_inst. destruct (pt_root x) as [a|a|p b κ]; [done| |done].
+  unfold pup. destruct (decide (a < n)); [done|].
+  rewrite pt_root_inst. destruct (pt_root (σ (a - n))); simpl;
+    rewrite ?bool_decide_false by lia; done.
+Qed.
+
+Lemma pdown_pup n σ x : pt_bnd n x = false →
+  pt_inst (pdown n) (pt_inst (pup n σ) x) = pt_inst σ (pt_inst (pdown n) x).
+Proof.
+  intros Hb. rewrite !pt_inst_comp. apply pt_inst_ext_root. intros a Ha.
+  unfold pt_bnd in Hb. rewrite Ha in Hb. apply bool_decide_eq_false in Hb.
+  simpl. unfold pup. rewrite decide_False by done. unfold pdown at 2. rewrite pt_inst_pvar_at.
+  rewrite pt_inst_comp, (pt_inst_ext _ pvar), pt_inst_pvar; [done|].
+  intros b. simpl. rewrite pt_inst_pvar_at. unfold pdown. f_equal. lia.
+Qed.
+
+Lemma plist_pdown xs n x : length xs = n → pt_bnd n x = false →
+  pt_inst (plist xs) x = pt_inst (pdown n) x.
+Proof.
+  intros Hn Hb. apply pt_inst_ext_root. intros a Ha.
+  unfold pt_bnd in Hb. rewrite Ha in Hb. apply bool_decide_eq_false in Hb.
+  unfold plist, pdown. rewrite lookup_ge_None_2 by lia. by rewrite Hn.
+Qed.
+
 (** ** Lower bounds of existentials
 
     [LNone]: the value holds no end. [LBot]: its ends sit at points not

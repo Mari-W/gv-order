@@ -771,30 +771,72 @@ Section later.
     eapply Erel_force; [|exact Hv]. by eapply ub_lt_mono.
   Qed.
 
-  (** E-Inst: ℰ follows V, and V at ∀ is V at every instance. *)
-  Lemma later_inst W Θ Δ L F e lb m kk C T a xs ss :
-    length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss → wholds W C xs →
-    sem_later κ W Θ Δ L F e (TAll lb m kk C T a) →
-    sem_later κ W Θ Δ L F e (sinst_ty (slist ss) (ty_inst xs T)).
+  (** E-Inst-Pt, E-Inst-Sess, E-Inst-Imp: ℰ follows V, and V at a ∀ is
+      V at every instance, V at C ⇒ T is V at T where C holds. *)
+  Lemma later_instp W Θ Δ L F e m T xs :
+    length xs = m → sem_later κ W Θ Δ L F e (TAllP m T) → sem_later κ W Θ Δ L F e (ty_inst xs T).
   Proof.
-    intros Hxs Hss Hsc HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    intros Hxs He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
     eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
-    apply Vrel_all_iff in Hv as (_ & _ & H). apply H; [apply wext_refl|done|done|done|].
+    rewrite Vrel_allp_iff in Hv. by apply Hv.
+  Qed.
+
+  Lemma later_insts W Θ Δ L F e k T ss :
+    length ss = k → Forall contractive ss ∧ Forall sscoped ss →
+    sem_later κ W Θ Δ L F e (TAllS k T) → sem_later κ W Θ Δ L F e (sinst_ty (slist ss) T).
+  Proof.
+    intros Hss Hsc He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    rewrite Vrel_alls_iff in Hv. by apply Hv.
+  Qed.
+
+  Lemma later_instc W Θ Δ L F e lb C T a :
+    wholds W C [] → sem_later κ W Θ Δ L F e (TImp lb C T a) → sem_later κ W Θ Δ L F e T.
+  Proof.
+    intros HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    apply Vrel_imp_iff in Hv as (_ & _ & H). apply H; [apply wext_refl|].
     eapply wholds_mono; [|exact HC]. by eapply wext_trans.
   Qed.
 
-  (** E-Gen: an abstraction is a value, and its typings at the instances
-      give V at every instance. *)
-  Lemma later_gen W Θ Δ L F e lb m kk C T a :
+  (** E-Gen-Pt, E-Gen-Sess: an abstraction is a value, and its typings
+      at the instances give V at every instance. *)
+  Lemma later_genp W Θ Δ L F e m T :
+    is_abs e →
+    (∀ xs, length xs = m → sem_later κ W Θ Δ L F e (ty_inst xs T)) →
+    sem_later κ W Θ Δ L F e (TAllP m T).
+  Proof.
+    intros Hab Hbody n W' Θ' γ HW Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vrel_Erel. rewrite Vrel_allp_iff. intros xs Hxs.
+    pose proof (Hbody xs Hxs n W' Θ' γ HW Hd HG) as HE.
+    apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+  Qed.
+
+  Lemma later_gens W Θ Δ L F e k T :
+    is_abs e →
+    (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss →
+       sem_later κ W Θ Δ L F e (sinst_ty (slist ss) T)) →
+    sem_later κ W Θ Δ L F e (TAllS k T).
+  Proof.
+    intros Hab Hbody n W' Θ' γ HW Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vrel_Erel. rewrite Vrel_alls_iff. intros ss Hss Hsc.
+    pose proof (Hbody ss Hss Hsc n W' Θ' γ HW Hd HG) as HE.
+    apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+  Qed.
+
+  (** E-Gen-Imp: the abstraction captures its context, and its typing
+      under C gives V at T in every extension where C holds. *)
+  Lemma later_genc W Θ Δ L F e lb C T a :
     is_abs e →
     (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
-    (∀ W1 xs ss, W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-       wholds W1 C xs → sem_later κ W1 Θ Δ L F e (sinst_ty (slist ss) (ty_inst xs T))) →
-    sem_later κ W Θ Δ L F e (TAll lb m kk C T a).
+    (∀ W1, W ⊑ W1 → wholds W1 C [] → sem_later κ W1 Θ Δ L F e T) →
+    sem_later κ W Θ Δ L F e (TImp lb C T a).
   Proof.
     intros Hab Hlb0 Hbody n W' Θ' γ HW Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
-    apply Vrel_Erel, Vrel_all_iff. split_and!.
+    apply Vrel_Erel, Vrel_imp_iff. split_and!.
     - done.
     - destruct Hlb0 as [->|[Hb Hlb]]; [done|].
       destruct lb as [| |l]; simpl in Hlb |- *; [| done |].
@@ -809,8 +851,8 @@ Section later.
         * apply elem_of_senv_heads in Hy as (o & S & x & Ho & ->).
           destruct (GrelL_heads κ _ _ _ _ _ _ HG Hb o S x Ho) as (h0 & Hh & Hle).
           eapply w_le_trans; [|exact Hle]. eapply w_le_mono; [exact HW|]. apply Hlb. set_solver.
-    - intros W'' xs ss HW' Hxs Hss Hsc HC.
-      pose proof (Hbody W'' xs ss (wext_trans _ _ _ HW HW') Hxs Hss Hsc HC n W'' Θ' γ (wext_refl _) Hd
+    - intros W'' HW' HC.
+      pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' Θ' γ (wext_refl _) Hd
                     (GrelL_mono _ _ _ _ _ _ _ _ HW' HG)) as HE.
       apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
   Qed.

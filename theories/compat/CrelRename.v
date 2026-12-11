@@ -181,7 +181,7 @@ Section crename.
     VRc n T.
   Proof.
     intros IHl IHt IHe W Ψ v v' h Hk Hc. unfold VRc in IHt.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|m T1|kk T1|lb C T1 ac].
     - intros [-> ->]%Vm_unit_iff. rewrite (crel_unit_inv _ _ Hc). apply Vm_unit_iff. by rewrite gren_empty.
     - intros (e & -> & Hlb & Hcb & H)%Vm_lolli_iff. destruct (crel_lam_inv _ _ _ Hc) as (e' & -> & He').
       apply Vm_lolli_iff. exists e'. split_and!.
@@ -244,19 +244,24 @@ Section crename.
       split; [done|]. exists xs. split_and!; [done|done|].
       assert (tsize (ty_inst xs T1) < tsize (TEx lb m C T1)) as Hsz by (unfold ty_inst; rewrite tsize_pinst; simpl; lia).
       apply (IHt (ty_inst xs T1) Hsz n (ole_refl _) W Ψ v v' h); done.
-    - intros (Hv & Hlb & Hcb & H)%Vm_all_iff. apply Vm_all_iff. split_and!.
+    - intros H. rewrite Vm_allp_iff in H. rewrite Vm_allp_iff. intros xs Hxs.
+      assert (tsize (ty_inst xs T1) < tsize (TAllP m T1)) as Hsz by (unfold ty_inst; rewrite tsize_pinst; simpl; lia).
+      apply (IHt (ty_inst xs T1) Hsz n (ole_refl _) W Ψ v v' h); [done|done|by apply H].
+    - intros H. rewrite Vm_alls_iff in H. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi.
+      assert (tsize (sinst_ty (slist ss) T1) < tsize (TAllS kk T1)) as Hsz by (rewrite tsize_sinst; simpl; lia).
+      apply (IHt (sinst_ty (slist ss) T1) Hsz n (ole_refl _) W Ψ v v' h); [done|done|by apply H].
+    - intros (Hv & Hlb & Hcb & H)%Vm_imp_iff. apply Vm_imp_iff. split_and!.
       + by rewrite <-(crel_val _ _ _ Hc).
       + rewrite mproj_mren, kren_heads; [done|by apply kinj_mproj|done].
       + revert Hcb. apply cnt_map. intros _. by apply ren_cabove.
-      + intros W' xs ss Ψ0' HW Hxs Hss Hsc Hsi HC Hp Hc'.
+      + intros W' Ψ0' HW HC Hp Hc'.
         destruct (gpull_facts h Ψ Ψ0' Hk Hp) as (Hdom & Hren0 & Hp0 & _).
         assert (kinj h (gpull h Ψ Ψ0')) as Hkc by (apply (kinj_mono _ Ψ); [by rewrite Hdom|done]).
         assert (cnt cm (λ _, ccall ac (mctr Ψ) (mctr (gpull h Ψ Ψ0')))) as Hcc.
         { revert Hc'. apply cnt_map. intros _. by apply gpull_ccall. }
-        pose proof (H W' xs ss (gpull h Ψ Ψ0') HW Hxs Hss Hsc Hsi HC Hp0 Hcc) as HV0.
+        pose proof (H W' (gpull h Ψ Ψ0') HW HC Hp0 Hcc) as HV0.
         rewrite <-Hren0.
-        assert (tsize (sinst_ty (slist ss) (ty_inst xs T1)) < tsize (TAll lb m kk C T1 ac)) as Hsz
-          by (unfold ty_inst; rewrite tsize_sinst, tsize_pinst; simpl; lia).
+        assert (tsize T1 < tsize (TImp lb C T1 ac)) as Hsz by (simpl; lia).
         apply (IHt _ Hsz n (ole_refl _) W' (gpull h Ψ Ψ0') v v' h Hkc); [|done].
         revert Hc. apply hR_mono. intros o _ Ho. split; [by rewrite Hdom in Ho|done].
   Qed.

@@ -180,8 +180,8 @@ Section blind.
               ∀ n W Θ v, Vrel κ n W Θ T1 v ↔ Vrel κ n W Θ T1' v) as IH.
     { intros T1 T1' H1 H2. apply (IHk (tsize T1)); [lia|lia|done]. }
     clear IHk.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|lb m kk C T1 ac],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|lb' m' kk' C' T1' ac'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|m' T1'|kk' T1'|lb' C' T1' ac'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vrel_lolli_iff. unfold Varr_rel.
       assert (∀ j W Θ w, Vrel κ j W Θ T1 w ↔ Vrel κ j W Θ T1' w) as E1.
@@ -213,18 +213,25 @@ Section blind.
       { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
         rewrite <-!ty_inst_df. by apply teq_pinst. }
       by setoid_rewrite E.
-    - rewrite !Vrel_all_iff.
+    - rewrite !Vrel_allp_iff.
+      assert (∀ xs W Θ w, Vrel κ n W Θ (ty_inst xs T1) w ↔ Vrel κ n W Θ (ty_inst xs T1') w) as E.
+      { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
+        rewrite <-!ty_inst_df. by apply teq_pinst. }
+      by setoid_rewrite E.
+    - rewrite !Vrel_alls_iff.
       match goal with Hm : match ?k with 0 => _ | S _ => _ end |- _ =>
-        assert (∀ xs ss, length ss = k → ∀ W Θ w,
-          Vrel κ n W Θ (sinst_ty (slist ss) (ty_inst xs T1)) w ↔
-          Vrel κ n W Θ (sinst_ty (slist ss) (ty_inst xs T1')) w) as E;
-        [intros xs ss Hss; apply IH;
-          [unfold ty_inst; rewrite tsize_sinst, tsize_pinst; simpl; lia|];
+        assert (∀ ss, length ss = k → ∀ W Θ w,
+          Vrel κ n W Θ (sinst_ty (slist ss) T1) w ↔ Vrel κ n W Θ (sinst_ty (slist ss) T1') w) as E;
+        [intros ss Hss; apply IH; [rewrite tsize_sinst; simpl; lia|];
           destruct k as [|k];
-          [destruct ss; [|done]; rewrite !sinst_ty_slist_nil, <-!ty_inst_df; by apply teq_pinst
-          |rewrite !ty_df_sinst, <-!ty_inst_df, Hm; apply teq_refl]|] end.
-      split; intros (Hv & Hl & H); split_and!; try done; intros W' xs ss HW Hxs Hss Hsc HC;
-        specialize (H W' xs ss HW Hxs Hss Hsc HC); by apply E.
+          [destruct ss; [|done]; by rewrite !sinst_ty_slist_nil
+          |rewrite !ty_df_sinst, Hm; apply teq_refl]|] end.
+      split; intros H ss Hss Hsc; specialize (H ss Hss Hsc); by apply E.
+    - rewrite !Vrel_imp_iff.
+      assert (∀ W Θ w, Vrel κ n W Θ T1 w ↔ Vrel κ n W Θ T1' w) as E.
+      { intros. apply IH; [simpl; lia|done]. }
+      split; intros (Hv & Hl & H); split_and!; try done; intros W' HW HC;
+        specialize (H W' HW HC); by apply E.
   Qed.
 
   Lemma Vrel_teq n W Θ T T' v :
@@ -321,14 +328,22 @@ Proof. by destruct i. Qed.
 (** A value of a [tfree] type holds no end. *)
 Lemma Vrel_tfree_empty κ n W Θ T v : tfree T → Vrel κ n W Θ T v → Θ = ∅.
 Proof.
-  intros Hp. revert Θ v. induction Hp as [|ub c U|n0 k C T0 a0|U V HU IHU HV IHV|U V HU IHU HV IHV];
-    intros Θ v.
+  revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v Hp.
+  inversion Hp as [|ub c U|m T0 Hf0|k T0 Hf0|C T0 a0|U V HU HV|U V HU HV]; subst.
   - by intros [-> _]%Vrel_unit_iff.
   - by intros [-> _]%Vrel_box_iff.
-  - intros (_ & Hl & _)%Vrel_all_iff. simpl in Hl. apply map_eq. intros o. rewrite lookup_empty.
+  - intros H. rewrite Vrel_allp_iff in H.
+    eapply (IH (ty_inst (repeat (pvar 0) m) T0)); [unfold ty_inst; rewrite tsize_pinst; simpl; lia
+      |by apply tfree_pinst|apply H, repeat_length].
+  - intros H. rewrite Vrel_alls_iff in H.
+    eapply (IH (sinst_ty (slist (repeat SEnd k)) T0)); [rewrite tsize_sinst; simpl; lia|by apply tfree_sinst|].
+    apply H; [apply repeat_length|apply (proj1 (sinsts_repeat_end None k))].
+  - intros (_ & Hl & _)%Vrel_imp_iff. simpl in Hl. apply map_eq. intros o. rewrite lookup_empty.
     destruct (Θ !! o) as [[S x]|] eqn:E; [exfalso|done].
     assert (x‾ ∈ senv_heads Θ) as Hin by (apply elem_of_senv_heads; eauto). rewrite Hl in Hin. set_solver.
   - intros (v1 & v2 & Θ1 & Θ2 & -> & _ & -> & H1 & H2)%Vrel_prod_iff.
-    rewrite (IHU _ _ H1), (IHV _ _ H2). by rewrite (left_id_L ∅ (∪)).
-  - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff; eauto.
+    rewrite (IH U ltac:(simpl; lia) _ _ _ HU H1), (IH V ltac:(simpl; lia) _ _ _ HV H2).
+    by rewrite (left_id_L ∅ (∪)).
+  - intros [(v' & -> & H)|(v' & -> & H)]%Vrel_sum_iff;
+      [exact (IH U ltac:(simpl; lia) _ _ _ HU H)|exact (IH V ltac:(simpl; lia) _ _ _ HV H)].
 Qed.

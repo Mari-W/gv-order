@@ -350,8 +350,8 @@ Proof. intros H. apply teq_skle_both. by apply eqT_skel. Qed.
 Lemma crT_skel_skle A : ∀ B, crT A B → skle (skel A) (skel B).
 Proof.
   induction A as [|ub lb c A1 IH1 A2 IH2 a|A1 IH1 A2 IH2|A1 IH1 A2 IH2|ub c A1 IH1|s x a m|lb n C A1 IH1
-                 |lb n k C A1 IH1 a];
-    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|lb' n' C' B1|lb' n' k' C' B1 a'] H;
+                 |n A1 IH1|k A1 IH1|lb C A1 IH1 a];
+    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|lb' n' C' B1|n' B1|k' B1|lb' C' B1 a'] H;
     try (by simpl; constructor); try (exact (proj1 (teq_skel_skle _ _ H))); simpl in H; try done.
   - destruct H as (-> & -> & -> & Ha & H1 & H2). simpl. constructor; [apply fle_refl|done| |].
     + exact (proj2 (teq_skel_skle _ _ H1)).
@@ -586,7 +586,8 @@ Proof.
   - injection He as <-. do 3 eexists. split_and!; [done|apply skle_refl|apply fle_refl].
   - destruct (IHsktyped He) as (cb & U & cz & Hr). do 3 eexists. destruct_and! Hr.
     split_and!; [done|by eapply skle_trans|by eapply fle_trans].
-  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
+  - exfalso; subst; match goal with H : Is_true (is_abs _) |- _ => exact H end.
+  - exfalso; subst; match goal with H : Is_true (is_abs _) |- _ => exact H end.
 Qed.
 
 Theorem gp_main_skel n Δ T c : ¬ sktyped (Some n) Δ gp_main T c.

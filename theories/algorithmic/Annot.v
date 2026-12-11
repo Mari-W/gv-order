@@ -10,9 +10,12 @@
     - [ANew C S m1 m2] is plain [new] at a fresh base with constraint C,
       protocol S and tickets m1, m2 (E-New).
     - [ANewF x κ S m1 m2] is plain [new] at the field x·κ (E-New-Field).
-    - [AInst xs ss t] is t at the point instance xs and the session
-      instance ss (E-Inst).
-    - [AGen t] generalizes the abstraction t (E-Gen).
+    - [AInstP xs t] is t at the point instance xs (E-Inst-Pt),
+      [AInstS ss t] at the session instance ss (E-Inst-Sess), and
+      [AInstC t] is t with its constraint discharged (E-Inst-Imp).
+    - [AGenP t], [AGenS t] and [AGenC t] generalize the abstraction t
+      over points, over session types and under a constraint (E-Gen-Pt,
+      E-Gen-Sess, E-Gen-Imp).
     - [AAsc T c t] is t at the type T and the cost c (E-Sub).
     - [APack lb m C T xs t] packs t at the witness xs (E-Pack).
     - [AOpen i U t] opens the existential of the variable i around t,
@@ -48,8 +51,12 @@ Inductive aexpr :=
   | ANewF (x : point) (κ : field) (S : sty) (m1 m2 : tix)
   | AOp (k : prim) (t : aexpr)
   | AForce (t : aexpr)
-  | AInst (xs : list point) (ss : list sty) (t : aexpr)
-  | AGen (t : aexpr)
+  | AInstP (xs : list point) (t : aexpr)
+  | AInstS (ss : list sty) (t : aexpr)
+  | AInstC (t : aexpr)
+  | AGenP (t : aexpr)
+  | AGenS (t : aexpr)
+  | AGenC (t : aexpr)
   | AAsc (T : ty) (c : fuel) (t : aexpr)
   | APack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (t : aexpr)
   | AOpen (i : nat) (U : ty) (t : aexpr).
@@ -70,8 +77,14 @@ Fixpoint erase (t : aexpr) : expr :=
   | ANew _ _ _ _ | ANewF _ _ _ _ _ => ENew
   | AOp k t => Op k (erase t)
   | AForce t => EForce (erase t)
-  | AInst _ _ t | AGen t | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
+  | AInstP _ t | AInstS _ t | AInstC t | AGenP t | AGenS t | AGenC t
+  | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
   end.
+
+(** [AAsc T c t] erases to the ascription (erase t : T) of
+    static/Conservativity.v, which is erase t itself. *)
+Lemma erase_asc T c t : erase (AAsc T c t) = EAsc (erase t) T.
+Proof. done. Qed.
 
 (** ** Free variables, decided *)
 
@@ -100,15 +113,15 @@ Definition tpart (e : expr) (Θ : tenv) : tenv * tenv :=
   (filter (λ oe : cend * tentry, oe.1 ∈ fends e) Θ,
    filter (λ oe : cend * tentry, oe.1 ∉ fends e) Θ).
 
-Definition unlb (T : ty) : bool :=
+Fixpoint unlb (T : ty) : bool :=
   match T with
   | TBox _ _ _ => true
-  | TAll LNone _ _ _ (TBox _ _ _) _ => true
+  | TAllP _ T1 | TAllS _ T1 | TImp LNone _ T1 _ => unlb T1
   | _ => false
   end.
 
 Lemma unlb_spec T : unlb T = true ↔ unlimited T.
-Proof. destruct T as [| | | | | | |[| |] ? ? ? [] ?]; simpl; done. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; done. Qed.
 
 Fixpoint lpart_at (e : expr) (n : nat) (Δ : lenv) : lenv * lenv :=
   match Δ with

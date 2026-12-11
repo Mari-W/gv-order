@@ -514,6 +514,8 @@ Section inv_recv.
     - destruct (IHtyped He) as (Θ' & Γ' & Δ' & F' & S0 & x & a & mS & c0 & Ho & Hrest).
       exists Θ', Γ', Δ', F', S0, x, a, mS, c0. split; [|done]. by eapply op_step.
     - by apply IHtyped.
+    - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 End inv_recv.
 

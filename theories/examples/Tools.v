@@ -294,7 +294,10 @@ Proof. induction n; simpl; done. Qed.
 (** Unfold the heads of a concrete context into point equations. *)
 Ltac heads_simpl H :=
   rewrite ?tenv_heads_empty in H; cbn [lenv_heads heads opt_heads lb_heads] in H;
-  rewrite ?lenv_heads_nones in H; set_unfold in H.
+  repeat match type of H with
+  | context [heads ?T] => rewrite (unlimited_heads T) in H by exact I
+  end;
+  rewrite ?heads_down_empty, ?lenv_heads_nones in H; set_unfold in H.
 
 (** A future (X, everything above u) for an upper point u. *)
 Lemma ub_below_var W Γ x u X :
@@ -310,4 +313,6 @@ Proof.
   intros y Hy. apply HX. set_solver.
 Qed.
 
-Ltac bot_false := cbn [lenv_bot hbot orb]; rewrite ?lenv_bot_nones; reflexivity.
+Ltac bot_false := cbn [lenv_bot hbot orb heads lb_heads];
+  repeat match goal with |- context [hbot ?T] => rewrite (unlimited_hbot T) by exact I end;
+  rewrite ?lenv_bot_nones, ?heads_down_empty, ?hbnd_empty; cbn [orb]; reflexivity.

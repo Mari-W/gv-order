@@ -28,7 +28,7 @@ Section values.
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|lb m C T1|lb m kk C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
@@ -57,7 +57,18 @@ Section values.
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
       + exists l. split; [set_solver|by apply Hlb].
-    - intros (_ & Hlb & _)%Vrel_all_iff Hb o S x Hx.
+    - intros H Hb o S x Hx. rewrite Vrel_allp_iff in H. simpl in Hb. apply orb_false_iff in Hb as [Hb1 Hb2].
+      destruct (IH (ty_inst (repeat (pvar 0) m) T1) ltac:(unfold ty_inst; rewrite tsize_pinst; simpl; lia)
+                  _ _ _ (H _ (repeat_length _ _)) ltac:(by unfold ty_inst; rewrite hbot_pinst) o S x Hx)
+        as (h & Hh & Hle).
+      exists h. split; [|done]. simpl. unfold ty_inst in Hh. rewrite heads_pinst in Hh.
+      by rewrite <-(heads_down_plist m (repeat (pvar 0) m)) by (done || apply repeat_length).
+    - intros H Hb o S x Hx. rewrite Vrel_alls_iff in H. simpl in Hb.
+      destruct (IH (sinst_ty (slist (repeat SEnd kk)) T1) ltac:(rewrite tsize_sinst; simpl; lia) _ _ _
+                  (H _ (repeat_length _ _) (proj1 (sinsts_repeat_end None kk)))
+                  ltac:(by rewrite hbot_sinst) o S x Hx) as (h & Hh & Hle).
+      exists h. split; [|done]. simpl. by rewrite heads_sinst in Hh.
+    - intros (_ & Hlb & _)%Vrel_imp_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.

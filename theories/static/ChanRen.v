@@ -96,9 +96,13 @@ Section cren.
     - by eapply e_sub.
     - by eapply e_pack.
     - rewrite <-tenv_pinst_cren in IHtyped. by eapply e_open.
-    - by eapply e_inst.
-    - eapply e_gen; [by rewrite is_abs_emap|by rewrite tenv_heads_cren|by apply thage_cren|done|done|].
-      intros ss Hl Hs. rewrite tenv_pinst_cren. auto.
+    - by eapply e_instp.
+    - by eapply e_insts.
+    - by eapply e_instc.
+    - apply e_genp; [by rewrite is_abs_emap|]. rewrite tenv_pinst_cren. auto.
+    - apply e_gens; [by rewrite is_abs_emap|done|]. intros ss Hl Hs. auto.
+    - eapply e_genc; [by rewrite is_abs_emap|by rewrite tenv_heads_cren|by apply thage_cren|done|].
+      rewrite tenv_pinst_cren. auto.
   Qed.
 
   (** ** Interfaces *)

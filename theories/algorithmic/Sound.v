@@ -120,7 +120,9 @@ Section sound.
     - (* LetP *)
       eapply e_letp; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - by eapply e_force.
-    - by eapply e_inst.
+    - by eapply e_instp.
+    - by eapply e_insts.
+    - by eapply e_instc.
     - by eapply e_send.
     - by eapply e_recv.
     - by eapply e_close.
@@ -143,18 +145,27 @@ Section sound.
     - (* Box *)
       apply e_box; [done|done|]. apply box_body_all; [done|done|].
       eapply e_sub; [exact H|apply tsub_refl|done|done].
-    - (* Gen *)
-      eapply e_gen; [done|done|done|done|done|].
-      eapply gen_body_all; [by apply tenv_contr_pinst|by apply lenv_contr_pinst| | | |done];
-        unfold gen_base.
-      + match goal with Ht : thage _ _ _ |- tefv (tenv_pinst ?σ _) ≤ _ =>
-          pose proof (tefv_gen σ _ _ _ Ht) end. lia.
-      + match goal with Hl : lage _ _ _ |- _ => rewrite lfv_pinst, (lfv_lage _ _ _ Hl) end. lia.
-      + lia.
+    - (* Gen-Pt *)
+      by apply e_genp.
+    - (* Gen-Sess *)
+      apply e_gens; [done|done|].
+      eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
+    - (* Gen-Imp *)
+      by eapply e_genc.
     - (* LetU, checked *)
       eapply e_letu; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* LetP, checked *)
       eapply e_letp; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - eapply e_sub; [exact H|done|apply fle_refl|done].
+  Qed.
+
+  (** An ascription node types its erasure as the ascription (e : T)
+      at T, through E-Asc with ≈ at T itself. *)
+  Corollary algo_sound_asc Θ Γ Δ F t T c :
+    syn W N Θ Γ Δ F (AAsc T c t) T c → typed W N Θ Γ Δ F (EAsc (erase t) T) T c.
+  Proof.
+    intros H. inversion H; subst.
+    eapply e_asc; [|apply teq_refl|done].
+    eapply e_sub; [by apply (proj2 algo_sound)|apply tsub_refl|done|done].
   Qed.
 End sound.
