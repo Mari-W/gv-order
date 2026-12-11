@@ -625,6 +625,33 @@ Proof.
     rewrite (IH Hu'). f_equal. f_equal. eapply tage_unl; [exact Ht|]. by eapply tage_unl_r.
 Qed.
 
+(** The cost of the box and of the arrow under the leading ∀. *)
+Fixpoint boxcost (T : ty) : option fuel :=
+  match T with TBox _ c _ => Some c | TAll _ _ _ _ T0 _ => boxcost T0 | _ => None end.
+Fixpoint lcost (T : ty) : option fuel :=
+  match T with TLolli _ _ c _ _ _ => Some c | TAll _ _ _ _ T0 _ => lcost T0 | _ => None end.
+
+Lemma boxcost_sinst σ T : boxcost (sinst_ty σ T) = boxcost T.
+Proof. revert σ. induction T; intros σ; simpl; auto. Qed.
+Lemma lcost_sinst σ T : lcost (sinst_ty σ T) = lcost T.
+Proof. revert σ. induction T; intros σ; simpl; auto. Qed.
+
+Lemma skle_boxcost T T' : skle T T' → ∀ c, boxcost T = Some c → ∃ c', boxcost T' = Some c' ∧ fle c c'.
+Proof.
+  induction 1; intros c0 Hc; simpl in *; try discriminate.
+  - injection Hc as <-. eauto.
+  - by apply IHskle.
+  - apply IHskle. by rewrite boxcost_sinst.
+Qed.
+
+Lemma skle_lcost T T' : skle T T' → ∀ c, lcost T = Some c → ∃ c', lcost T' = Some c' ∧ fle c c'.
+Proof.
+  induction 1; intros c0 Hc; simpl in *; try discriminate.
+  - injection Hc as <-. eauto.
+  - by apply IHskle.
+  - apply IHskle. by rewrite lcost_sinst.
+Qed.
+
 Section sk_inversion.
   Context (N : mode).
 
@@ -729,6 +756,40 @@ Section sk_inversion.
     - apply skle_all_l in HT' as [(T0' & a' & -> & _)|(ss & Hl & Hs & HT'')]; [by destruct Hn|].
       destruct (H2 ss Hl (HN ss Hs) He Tg HT'' Hn) as (k' & cb & U & Hu & Hb & Hle).
       pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu. by exists k', cb, U.
+  Qed.
+
+  (** Costs read through instances: the cost of a box and of an arrow
+      under the leading ∀ ([boxcost], [lcost] below). *)
+  Lemma sk_box_cost Δ e T c : sktyped N Δ (EBox e) T c →
+    ∃ k cb U, lenv_unl Δ ∧
+      (∀ ss, length ss = k → sinsts N ss →
+         sktyped N (Some (TAll LNone 0 k bcs0 (TBox None cb U) None) :: Δ) e (sinst_ty (slist ss) U) cb) ∧
+      ∃ c', boxcost T = Some c' ∧ fle cb c'.
+  Proof.
+    remember (EBox e) as e0 eqn:He. induction 1; try discriminate.
+    - injection He as <-. exists k, c, U. split_and!; [done|done|]. exists c. split; [done|apply fle_refl].
+    - destruct (IHsktyped He) as (k & cb & U & Hu & Hb & c'' & Hc & Hle).
+      destruct (skle_boxcost _ _ H0 _ Hc) as (c3 & Hc3 & Hle3).
+      exists k, cb, U. split_and!; [done|done|]. exists c3. split; [done|by eapply fle_trans].
+    - destruct (sinsts_exist N k) as (ss & Hl & Hs).
+      destruct (H2 ss Hl Hs He) as (k' & cb & U & Hu & Hb & c'' & Hc & Hle).
+      pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu.
+      exists k', cb, U. split_and!; [done|done|]. exists c''. split; [|done].
+      simpl. by rewrite boxcost_sinst in Hc.
+  Qed.
+
+  Lemma sk_abs_cost Δ e T c : sktyped N Δ (Lam e) T c →
+    ∃ Δh T1 U c1, sktyped N (Some T1 :: Δh) e U c1 ∧ ∃ c', lcost T = Some c' ∧ fle c1 c'.
+  Proof.
+    remember (Lam e) as e0 eqn:He. induction 1; try discriminate.
+    - injection He as <-. exists Δh, T, U, c. split; [done|]. exists c. split; [done|apply fle_refl].
+    - destruct (IHsktyped He) as (Δh & T1 & U & c1 & Hb & c'' & Hc & Hle).
+      destruct (skle_lcost _ _ H0 _ Hc) as (c3 & Hc3 & Hle3).
+      exists Δh, T1, U, c1. split; [done|]. exists c3. split; [done|by eapply fle_trans].
+    - destruct (sinsts_exist N k) as (ss & Hl & Hs).
+      destruct (H2 ss Hl Hs He) as (Δh' & T1 & U & c1 & Hb & c'' & Hc & Hle).
+      exists Δh', T1, U, c1. split; [done|]. exists c''. split; [|done].
+      simpl. by rewrite lcost_sinst in Hc.
   Qed.
 
   Lemma sk_force_inv Δ e T c : sktyped N Δ (EForce e) T c →

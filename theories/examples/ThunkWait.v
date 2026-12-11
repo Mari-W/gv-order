@@ -68,6 +68,11 @@ Proof.
     do 12 eexists. split_and!; [done|done|done|]. simpl. by rewrite skel_ty_inst in Hs.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
     do 12 eexists. split_and!; [by eapply op_step|done|done|]. by rewrite skel_pinst in Hs.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. eapply skle_trans; [exact Hs|].
+    rewrite skel_sinst, skel_ty_inst. eapply skl_inst; [done| |apply skle_refl].
+    match goal with H : sinsts _ ss |- _ => split; [exact (proj1 H)|done] end.
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 (** Openings leave the skeleton of Δ alone. *)
@@ -82,6 +87,7 @@ Proof.
   - injection He as <- <-. do 8 eexists. split_and!; [done|done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & ? & ? & ? & Hsx & Hx1 & Hcx).
     do 8 eexists. split_and!; [done|done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 Lemma tw_letu_cost N Δ e1 e2 T c : sktyped N Δ (LetU e1 e2) T c →
@@ -91,6 +97,7 @@ Proof.
   - injection He as <- <-. do 5 eexists. split_and!; [done|done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & Hx1 & Hx2 & Hcx).
     do 5 eexists. split_and!; [done|done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 (** One let: an end that the first operand does not mention passes to
@@ -138,7 +145,7 @@ Proof.
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
     destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
     change (unfoldS (te_sty et) = SSeq (SRcv m0 T0') S'') in Hu'. rewrite Hu in Hu'. injection Hu' as <- <- <-.
-    destruct T0 as [| ub' lb' c' A' B' a''| | | | |]; simpl in Hcr; try done.
+    destruct T0 as [| ub' lb' c' A' B' a''| | | | | |]; simpl in Hcr; try done.
     destruct Hcr as (<- & <- & <- & _). simpl in Hsk.
     apply skle_prod_l in Hsk as (X1 & X2 & HX & Hle & _).
     apply skle_arr_l in Hle as (cx & A0 & B0 & ax & -> & Hc & _).
@@ -202,7 +209,7 @@ Proof.
   revert Δ T c. induction k as [|k IH]; intros Δ T c H; simpl in H.
   - destruct c; simpl; lia.
   - apply tw_letu_cost in H as (Δ1 & Δ2' & T' & c1 & c2 & H1 & H2 & Hc).
-    apply sk_force_cost in H1 as (k' & cb & U & ss & c0 & _ & _ & _ & _ & Hc1).
+    apply sk_force_cost in H1 as (cb & U & c0 & _ & _ & Hc1).
     apply IH in H2. destruct c0, cb, c1, c2, c; simpl in *; lia.
 Qed.
 
@@ -211,8 +218,7 @@ Theorem tw_thunk_cost W N Θ Γ Δ F k ub lb n T U a c :
   typed W N Θ Γ Δ F (tw_thunk k) (TLolli ub lb (Some n) T U a) c → k ≤ n.
 Proof.
   intros H. apply typed_skel in H. simpl in H.
-  apply sk_abs_inv in H as (Δh & T1 & U1 & c1 & a1 & _ & Hb & Hle).
-  apply skle_arr_l in Hle as (c' & Ay & By & ay & Heq & Hc & _). injection Heq as E1 _ _ _. subst c'.
+  apply sk_abs_cost in H as (Δh & T1 & U1 & c1 & Hb & c' & Hc' & Hc). simpl in Hc'. injection Hc' as <-.
   apply tw_letu_cost in Hb as (Δ1 & Δ2' & T' & k1 & k2 & _ & H2 & Hc2).
   apply tw_body_cost in H2. destruct k1, k2, c1; simpl in *; lia.
 Qed.

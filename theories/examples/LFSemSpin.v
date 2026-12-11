@@ -179,6 +179,7 @@ Proof.
   - injection He as <- <- <-. do 6 eexists. split; [done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & ? & ? & Hr & Hc).
     do 6 eexists. split; [done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 (** The box of spin costs ∞: its body forces the box once more, at cost
@@ -186,13 +187,13 @@ Qed.
 Lemma sk_spin_cost N Δ T c : sktyped N Δ sp_spin T c → c = None.
 Proof.
   intros H. unfold sp_spin in H.
-  apply sk_force_cost in H as (k & cb & U & ss & c0 & _ & _ & Hbox & _ & Hc).
-  apply sk_box_inv in Hbox as (k' & cb' & U' & _ & Hbody & Hbl).
-  apply skle_box_l in Hbl as (cb2 & U2 & Heq & Hcb & _). simplify_eq.
+  apply sk_force_cost in H as (cb & U & c0 & Hbox & _ & Hc).
+  apply sk_box_cost in Hbox as (k' & cb' & U' & _ & Hbody & cb2 & Hbc & Hcb).
+  simpl in Hbc. injection Hbc as <-.
   specialize (Hbody (repeat SEnd _) (repeat_length _ _) (sinsts_repeat_end _ _)).
-  apply sk_force_cost in Hbody as (k2 & cb3 & U3 & ss2 & c0' & _ & _ & Hv & _ & Hc').
+  apply sk_force_cost in Hbody as (cb3 & U3 & c0' & Hv & _ & Hc').
   apply sk_var_inv in Hv as (T0 & HT0 & Hl). simpl in HT0. simplify_eq.
-  apply skle_box_l in Hl as (cb4 & U4 & Heq & Hcb' & _). simplify_eq.
+  destruct (skle_boxcost _ _ Hl cb' eq_refl) as (cb4 & Hb4 & Hcb'). simpl in Hb4. injection Hb4 as <-.
   clear - Hc Hcb Hc' Hcb'.
   repeat match goal with x : fuel |- _ => destruct x end; simpl in *; try done; lia.
 Qed.
@@ -204,6 +205,7 @@ Proof.
   - injection He as <- <-. do 4 eexists. split; [done|apply fle_refl].
   - destruct (IHsktyped He) as (? & ? & ? & ? & Hr & Hc).
     do 4 eexists. split; [done|by eapply fle_trans].
+  - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
 (** The dead arm, let ∗ = w in spin, costs ∞, and so does the case. *)
