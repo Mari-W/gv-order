@@ -12,7 +12,7 @@
       itself in the hole of a let ([cx_box], #15). None of them holds an
       end, so their loops are harmless for lock freedom, and the box
       relation reads the body one force below the level
-      ([Vrel_box_iff], [gen_e_box]).
+      ([Vrel_box_iff], [later_box]).
     - Rejected still. A recursion that spawns the forced self with an
       end ([spawn_loop], #12, #40). The child calls the box at cost ∞,
       and the end it holds must have credit at least that cost, which no

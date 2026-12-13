@@ -1092,7 +1092,7 @@ Proof. destruct U; simpl; intros H; simplify_eq. eauto. Qed.
     [lcore T] is the parameter of the arrow under the leading ∀ of T.
     An arrow above T in [skle] has a parameter below an instance of it,
     and T lies below the arrow at exactly that instance ([skle_lcore]).
-    A recursive box is called at an instance of its result ([callbox]). *)
+    A recursive box is called at an instance of its result ([callbox_gen]). *)
 Fixpoint lcore (T : ty) : option ty :=
   match T with
   | TLolli _ _ _ A _ _ => Some A
