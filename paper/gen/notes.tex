@@ -6,11 +6,9 @@ Lower point of a closure & $\displaystyle l \preccurlyeq {\lenv} \iff l \preccur
 The first subterm runs while the rest is held & $\displaystyle {\cGamma} ; {\lenv}_1 \vdash^{F \triangleleft {\lenv}_2} {\color{cTm}e}_1 : \ldots$ \\
 The argument runs while the closure is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft ({\color{cTy}T} \tymultimap ^{h}_{l} {\color{cTy}U})^{\lfadd{a}}} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
 $h \prec F$ at a call & $\displaystyle h \prec F$ \\
-Body of a box & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}, f \vdash^{{\vartriangle}h} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
+Body of a box & $\displaystyle {\cGamma} ; {\lenv} \vdash^{{\vartriangle}h} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 $\bar\iota$ fresh & $\displaystyle \bar\iota \cap \mathsf{pvars}({\cGamma}, {\lenv}, F, {\color{cTy}U}) = \varnothing$ \\
-One instance & $\displaystyle {\color{cTm}e} : {\color{cTy}U}$ \\
 Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
-The self & $\displaystyle f : \forall\bar\iota.\ ({\cPhi} \Rightarrow_{\top} \forall\bar {\tvar}.\ \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U})^{\lfadd{\infty}}$ \\
 ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cTm}w}) = {\color{cTy}T} \Rightarrow \mathsf{unlimited}\,{\color{cTy}T}$ \\
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
@@ -35,6 +33,7 @@ Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaysty
 Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists_{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
 Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
+The self & $\displaystyle {\lenv}, f : {\color{cTy}T}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\xi]$ \\
@@ -149,6 +148,8 @@ Lowering an end with ${\color{cTy}S} \doteq \tyc{Skip}$ & $\displaystyle {\color
 Fresh session variables $\bar{\tvar}'$ & $\displaystyle \bar{\tvar}' \mathrel{\#} {\lenv}, {\color{cTy}T}$ \\
 \lfw{Candidate} \lfw{tickets} \lfw{$\mathsf{cand}_n(t)$} & $\displaystyle \mathsf{cand}_n : \mathsf{Term} \to \mathsf{Prop}$ \\
 Checking $\Leftarrow$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} t \Leftarrow {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
+Recursion annotation & $\displaystyle \mathsf{rec}_{T}\,t$ \\
+A box without self & $\displaystyle |t| = !{\color{cTm}e}$ \\
 Synthesis $\Rightarrow$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} t \Rightarrow {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
 Numbers with $\infty$ & $\displaystyle \mathbb{N} \cup \{\infty\}$ \\
 $\mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ & $\displaystyle \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o})) : \mathsf{Prop}$ \\
