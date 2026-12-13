@@ -438,6 +438,14 @@ Print Assumptions inv_link.
 Print Assumptions inv_force.
 Print Assumptions inv_box.
 Print Assumptions inv_new.
+(** split-box (2026-12-13): E-Rec reads its self below the level, the bundled box is derived *)
+Print Assumptions later_rec.
+Print Assumptions msemL_rec.
+Print Assumptions typed_msemL.
+Print Assumptions Vm_box_eq.
+Print Assumptions e_box_tbox.
+Print Assumptions typed_box_unl.
+Print Assumptions sk_box_at.
 (** static/Skeleton.v *)
 Print Assumptions typed_skel.
 Print Assumptions sk_occ.
