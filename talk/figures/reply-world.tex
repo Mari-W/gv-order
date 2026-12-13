@@ -2,34 +2,40 @@
 % (theories/examples/ReplyField.v), coloured by the thread that needs them
 % (client red, server green), shown when \ifreplyc / \ifreplys hold.
 % Dotted arrows are the built-in x < x+ and x < dual(x)+.
-% a at rho, r at the payload field rho.0, r' at its dual. Layout as the
-% scheduler: per channel x and x+ on top, their duals below.
+% a at rho, r at the payload field rho.0, r' at its dual. Every arrow points
+% right: the block of r (rho.0 and its successor) sits between rho and
+% rho+, the place the facts of the client and the server plug it in. Per
+% channel x on top, its dual below; the built-in facts of a arc around the
+% block (the crossing ones come down on its right).
 \begin{tikzpicture}[x=1.5cm, y=1.6cm]
-  % channel a: columns 0, 1; channel r: columns 2.6, 3.6
+  % channel a: columns 0 and 3.4; channel r: columns 1.2 and 2.2
   \node[ptnode] (a0) at (0, 1) {$\rho$};
-  \node[ptnode] (a1) at (1, 1) {$\pplus{\rho}$};
+  \node[ptnode] (a1) at (3.4, 1) {$\pplus{\rho}$};
   \node[ptnode] (a2) at (0, 0) {$\dual{\rho}$};
-  \node[ptnode] (a3) at (1, 0) {$\pplus{\dual{\rho}}$};
-  \node[ptnode] (r0) at (2.6, 1) {$\fld{\rho}{0}$};
-  \node[ptnode] (r1) at (3.6, 1) {$\pplus{(\fld{\rho}{0})}$};
-  \node[ptnode] (r2) at (2.6, 0) {$\dual{\fld{\rho}{0}}$};
-  \node[ptnode] (r3) at (3.6, 0) {$\pplus{\dual{\fld{\rho}{0}}}$};
+  \node[ptnode] (a3) at (3.4, 0) {$\pplus{\dual{\rho}}$};
+  \node[ptnode] (r0) at (1.2, 1) {$\fld{\rho}{0}$};
+  \node[ptnode] (r1) at (2.2, 1) {$\pplus{(\fld{\rho}{0})}$};
+  \node[ptnode] (r2) at (1.2, 0) {$\dual{\fld{\rho}{0}}$};
+  \node[ptnode] (r3) at (2.2, 0) {$\pplus{\dual{\fld{\rho}{0}}}$};
   \node[endname, above=0pt of a0] {$a$};
   \node[endname, below=0pt of a2] {$a'$};
   \node[endname, above=0pt of r0] {$r$};
   \node[endname, below=0pt of r2] {$r'$};
-  \foreach \c in {a, r} {
-    \draw[worldfact, dotted, gray] (\c0) -- (\c1);
-    \draw[worldfact, dotted, gray] (\c2) -- (\c3);
-    \draw[worldfact, dotted, gray!60] (\c0) -- (\c3);
-    \draw[worldfact, dotted, gray!60] (\c2) -- (\c1);
-  }
+  \draw[rounded corners, dashed, gray!50] (0.72, -0.42) rectangle (2.72, 1.42);
+  \draw[worldfact, dotted, gray] (r0) -- (r1);
+  \draw[worldfact, dotted, gray] (r2) -- (r3);
+  \draw[worldfact, dotted, gray!60] (r0) -- (r3);
+  \draw[worldfact, dotted, gray!60] (r2) -- (r1);
+  \draw[worldfact, dotted, gray] (a0.north east) .. controls (1.0, 1.75) and (2.4, 1.75) .. (a1.north west);
+  \draw[worldfact, dotted, gray] (a2.south east) .. controls (1.0, -0.75) and (2.4, -0.75) .. (a3.south west);
+  \draw[worldfact, dotted, gray!60] (a0.north) .. controls (0.3, 1.95) and (3.0, 1.95) .. (3.0, 0.5) .. controls (3.0, 0.2) and (3.1, 0.05) .. (a3.west);
+  \draw[worldfact, dotted, gray!60] (a2.south) .. controls (0.3, -0.95) and (3.0, -0.95) .. (3.0, 0.5) .. controls (3.0, 0.8) and (3.1, 0.95) .. (a1.west);
   \ifreplyc
-  \draw[worldfact, ag0] (a0) to[bend left=25] (r0);
+  \draw[worldfact, ag0] (a0) -- (r0);
   \draw[worldfact, ag0] (a0) -- (r2);
-  \draw[worldfact, ag0] (r3) to[bend left=25] (a3);
+  \draw[worldfact, ag0] (r3) -- (a3);
   \fi
   \ifreplys
-  \draw[worldfact, ag1] (r1) to[bend right=25] (a1);
+  \draw[worldfact, ag1] (r1) -- (a1);
   \fi
 \end{tikzpicture}
