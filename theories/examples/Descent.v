@@ -26,16 +26,23 @@
     it ([gen_new_ext]). They read every derivation. A value of a
     variable is read through its points only ([pval], [PV]): the point
     of an end, the witnesses of an existential with its lower bound,
-    and the constraint and parameter of a box. E-Sub, E-Pack and E-Open
-    keep [PV] ([PV_tsub], [PV_pack], [spo_sem]), so the argument holds
-    whatever existentials the derivation packs or opens, at a fresh
-    base or at a field. One round of the box body, read at a model of
-    its context ([box_enter]), creates c at a point q, closes c while
-    it holds w at s, which asks q ≺ s̄ ([close_PV]), and spawns a child
-    that forces the box at an instance where its constraint holds and
-    its parameter is the end c′ at q̄ ([child_step]). So the dual of the
-    point of the parameter falls in every round ([rc_step], [fj_step]),
-    and [descent] applies ([box_P_never]). *)
+    and for a box the type T it was read at. Every instance of T whose
+    constraints hold and that turns T into a box □U gives a result of
+    the box ([reach]), and a parameter of T is a parameter of such a U
+    ([PVpar]). E-Sub, E-Pack and E-Open keep [PV] ([PV_tsub], [PV_pack],
+    [spo_sem]), so the argument holds whatever existentials the
+    derivation packs or opens, at a fresh base or at a field. The box
+    of the program is typed by E-Rec at a type T1, whose self the body
+    names. Called at a parameter of T1, it reaches its body through the
+    rules between E-Rec and E-Box ([box_walk]) with the self at the box
+    read at T1. One round of the body creates c at a point q, closes c
+    while it holds w at s, which asks q ≺ s̄ ([close_PV]), and spawns a
+    child that forces the self with the end c′ at q̄, which T1 then has
+    as a parameter ([child_step]). So the dual of the point of the
+    parameter falls in every round ([rc_round], [fj_round]), and
+    [descent] applies ([box_Pr_never]). [rc_grow_no_model] and
+    [wkr_no_model] state the same for a body typed under the bundled
+    box of the earlier E-Box ([box_P_never]). *)
 
 From GV Require Export static.Inversion examples.Tools static.FundamentalProc.
 From GV Require Import static.Skeleton examples.ForkJoin.
@@ -262,6 +269,17 @@ Proof.
   refine (proj1 (PVpar_ext_all U' R _ τ v _) H1). intros a. by rewrite pt_inst_pvar.
 Qed.
 
+(** A box read at T that reaches the result of a box □U, whose
+    parameter holds v, has v as a parameter of T. *)
+Lemma reach_PVpar R T : ∀ σ τ U v, reach R σ T (erase (pinst_ty τ U)) → PVpar R τ U v → PVpar R σ T v.
+Proof.
+  induction T; intros σ τ U0 v Hr Hp; simpl in Hr |- *; try contradiction.
+  - eapply PVpar_erase_pinst; [symmetry; exact Hr|exact Hp].
+  - destruct Hr as (xs & Hl & Hr). exists xs. split; [done|]. by eapply IHT.
+  - by eapply IHT.
+  - destruct Hr as [Hw Hr]. split; [done|]. by eapply IHT.
+Qed.
+
 Section pv.
   Context (R : world).
 
@@ -428,6 +446,19 @@ Qed.
 
 Lemma PΔ_nil R σ γ : PΔ R σ [] γ.
 Proof. intros i T Hi. by rewrite lookup_nil in Hi. Qed.
+
+(** An opening reads the opened variable at the witnesses its value
+    carries. *)
+Lemma PΔ_open R σ Δ γ i m T xs : length xs = m → PV R (pclose xs m σ) T (γ i) → PΔ R σ Δ γ →
+  PΔ R (pclose xs m σ) (<[i := Some T]> (lenv_pinst (pshift m) Δ)) γ.
+Proof.
+  intros Hl Hv HΔ j T' Hj. apply list_lookup_insert_Some in Hj as [(<- & [= <-] & _)|(Hne & Hj)]; [done|].
+  rewrite lenv_pinst_lookup in Hj. destruct (Δ !! j) as [[T0|]|] eqn:E; simplify_eq/=.
+  apply PV_pinst. apply (PV_ext R T0 σ); [intros a; symmetry; by apply pclose_shift|by apply HΔ].
+Qed.
+
+Lemma rename_add0 e : rename (Nat.add 0) e = e.
+Proof. transitivity (rename id e); [apply rename_ext; by intros x|apply rename_id]. Qed.
 
 (** ** Instances *)
 
@@ -733,14 +764,16 @@ Section spo_forms.
     injection He as <-. apply spo_base. do 4 eexists. split; eauto.
   Qed.
 
+  (** A box is E-Box, whose body sees no self, or E-Rec, which binds
+      the self at the type of the box. *)
   Lemma spo_box Θ Γ Δ F e T c : typed W N Θ Γ Δ F (EBox e) T c →
-    spo W (λ Θ Γ Δ F T, ∃ m k C ub cb U, Θ = ∅ ∧ lenv_unl Δ ∧ T = tbox m k C ub cb U ∧
-      ∀ ss, length ss = k → sinsts N ss →
-        typed W N ∅ (hc_open m C Γ) (lenv_pinst (pshift m) (Some (tbox m k C ub cb U) :: Δ))
-          (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) cb) true Θ Γ Δ F T.
+    spo W (λ Θ Γ Δ F T, Θ = ∅ ∧ lenv_unl Δ ∧
+      ((∃ ub cb U, T = TBox ub cb U ∧ typed W N ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) e U cb) ∨
+       (∃ c1, typed W N ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T c1))) true Θ Γ Δ F T.
   Proof.
     remember (EBox e) as e0 eqn:He. induction 1; try discriminate; try spo_tac IHtyped.
-    injection He as <-. apply spo_base. do 6 eexists. split_and!; eauto.
+    - injection He as <-. apply spo_base. split_and!; [done|done|]. left. do 3 eexists. split; [reflexivity|eassumption].
+    - injection He as <-. apply spo_base. split_and!; [done|done|]. right. eexists. eassumption.
   Qed.
 
   Lemma spo_close Θ Γ Δ F e T c : typed W N Θ Γ Δ F (EClose e) T c →
@@ -857,6 +890,85 @@ Section spo_sem.
       { apply PΔ_pinst. apply (PΔ_ext R σ); [intros b; symmetry; by apply pclose_shift|].
         by eapply PΔ_lage. }
       apply (IH R _ γ v HW Hs1 HΔ1). apply (PVpar_ext R T σ); [intros b; symmetry; apply pclose_nil|exact Hp].
+  Qed.
+
+  (** A box at a type T that has v as a parameter reaches its body.
+      Each E-Rec on the way binds its self to the box read at its type,
+      so the body sees the given context behind n selves, and the
+      parameter of its box holds v. *)
+  Lemma box_walk N Θ Γ Δ F b T c : typed W N Θ Γ Δ F (EBox b) T c →
+    ∀ R σ γ v, wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → PVpar R σ T v →
+    ∃ Γ' Δb ub cb U σ' γb n,
+      typed W N ∅ Γ' Δb (∅, Some (rest_of ub)) (rename (Nat.add n) b) U cb ∧
+      hsat R σ' Γ' ∧ PΔ R σ' Δb γb ∧ PVpar R σ' U v ∧ ∀ x, γb (n + S x) = γ x.
+  Proof.
+    intros Ht. remember (EBox b) as e0 eqn:He. revert b He.
+    induction Ht; intros b0 He R σ γ v HW Hs HΔ Hp; try discriminate.
+    - (* E-Box *)
+      injection He as <-.
+      match goal with
+      | Hb : typed _ _ _ ?Γ0 (None :: ?Δ0) _ _ _ _, Hp : PVpar _ _ (TBox ?ub ?cb ?U0) _ |- _ =>
+          exists Γ0, (None :: Δ0), ub, cb, U0, σ, (PU .: γ), 0; rewrite rename_add0;
+          split_and!; [exact Hb|exact Hs| |exact Hp|intros x; reflexivity]
+      end.
+      intros [|i] T' Hi; [simpl in Hi; discriminate|by apply HΔ].
+    - (* E-Sub *)
+      match goal with IH : ∀ b, _ = EBox b → _, Hsub : tsub _ _ _ _ |- _ =>
+        apply (IH b0 He R σ γ v HW Hs HΔ); eapply PVpar_tsub; [exact Hsub|exact HW|exact Hs|exact Hp] end.
+    - (* E-Pack *)
+      simpl in Hp. destruct Hp.
+    - (* E-Open *)
+      match goal with
+      | Hi : _ !! ?i = Some (Some (TEx _ ?m ?C _)), IH : ∀ b, _ = EBox b → _,
+        Hs : hsat _ _ ?Γ0, Hp : PVpar _ _ ?U0 _ |- _ =>
+          destruct (HΔ i _ Hi) as (xs & Hl & Hw & _ & Hv);
+          apply (IH b0 He R (pclose xs m σ) γ v HW);
+          [by apply hsat_open
+          |by apply PΔ_open
+          |apply (proj2 (PVpar_pinst R U0 (pclose xs m σ) (pshift m) v));
+           refine (proj1 (PVpar_ext R U0 _ _ v _) Hp); intros a; cbn beta; symmetry; by apply pclose_shift]
+      end.
+    - (* E-Inst-Pt *)
+      match goal with IH : ∀ b, _ = EBox b → _ |- _ =>
+        apply (IH b0 He R σ γ v HW Hs HΔ); eapply PVpar_instp; [eassumption|exact Hp] end.
+    - (* E-Inst-Sess *)
+      match goal with IH : ∀ b, _ = EBox b → _ |- _ =>
+        apply (IH b0 He R σ γ v HW Hs HΔ); exact (proj1 (PVpar_sinst R σ _ _ _ v) Hp) end.
+    - (* E-Inst-Imp *)
+      match goal with IH : ∀ b, _ = EBox b → _, HC : hold_at _ _ _ [] |- _ =>
+        apply (IH b0 He R σ γ v HW Hs HΔ); eapply (PVpar_instc W R σ); [exact HW|exact Hs|exact HC|exact Hp] end.
+    - (* E-Gen-Pt *)
+      match goal with Hp : PVpar _ _ (TAllP ?m _) _, IH : ∀ b, _ = EBox b → _ |- _ =>
+        destruct Hp as (xs & Hl & Hp);
+        apply (IH b0 He R (pclose xs m σ) γ v HW);
+        [apply hsat_open; [done|done|apply wholds_true]
+        |apply PΔ_pinst; apply (PΔ_ext R σ); [intros a; symmetry; by apply pclose_shift|done]
+        |exact Hp]
+      end.
+    - (* E-Gen-Sess *)
+      match goal with IH : ∀ ss, length ss = ?k → _ → ∀ b, _ = EBox b → _ |- _ =>
+        apply (IH (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _) b0 He R σ γ v HW Hs HΔ);
+        apply (proj2 (PVpar_sinst R σ k _ _ v)); exact Hp end.
+    - (* E-Gen-Imp *)
+      destruct Hp as (Hw & Hp).
+      match goal with IH : ∀ b, _ = EBox b → _ |- _ => apply (IH b0 He R (pclose [] 0 σ) γ v HW) end.
+      + by apply hsat_open.
+      + apply PΔ_pinst. apply (PΔ_ext R σ); [intros y; symmetry; by apply pclose_shift|by eapply PΔ_lage].
+      + match goal with |- PVpar _ _ ?T0 _ =>
+          apply (PVpar_ext R T0 σ); [intros y; symmetry; apply pclose_nil|exact Hp] end.
+    - (* E-Rec *)
+      injection He as <-.
+      match goal with
+      | Ht : typed _ _ _ _ (Some ?T1 :: _) _ (EBox _) _ _, IH : ∀ b, EBox _ = EBox b → _ |- _ =>
+          assert (unlimited T1) as Hu
+            by (destruct (typed_box_unl _ _ _ _ _ _ _ _ _ Ht (Some T1) (list_elem_of_here _ _))
+                  as [?|(U0 & [= <-] & HU0)]; done);
+          destruct (IH _ eq_refl R σ (PBox σ T1 .: γ) v HW Hs (PΔ_cons _ _ _ _ _ _ (PV_bden R σ T1 Hu) HΔ) Hp)
+            as (Γ' & Δb & ub & cb & U & σ' & γb & n & Hb & Hs' & HΔ' & Hp' & Hγ)
+      end.
+      exists Γ', Δb, ub, cb, U, σ', γb, (S n). split_and!; [|done|done|done|].
+      + rewrite rename_rename in Hb. erewrite rename_ext; [exact Hb|]. intros x. simpl. lia.
+      + intros x. transitivity (γb (n + S (S x))); [f_equal; lia|exact (Hγ (S x))].
   Qed.
 End spo_sem.
 
@@ -1178,14 +1290,13 @@ Section values.
     eapply PΔ_lage; [exact Hla|]. eapply PΔ_mono; [exact HR1|]. by eapply PΔ_split_r.
   Qed.
 
-  (** spawn (λ_. (force f) c): f is a box, and its constraint holds at
-      an instance where its parameter holds the value of c. *)
-  Lemma child_step N Θ Γ Δ F f i T c R σ γ σ0 m k C ub cb U :
+  (** spawn (λ_. (force f) c): f is a box read at T0, and T0 has the
+      value of c as a parameter. *)
+  Lemma child_step N Θ Γ Δ F f i T c R σ γ :
     typed W N Θ Γ Δ F (ESpawn (Lam (LetU (Var 0) (App (EForce (Var (S f))) (Var (S i)))))) T c →
-    wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → γ f = PBox σ0 (tbox m k C ub cb U) →
-    ∃ xs, length xs = m ∧ wholds R (bcs_inst σ0 C) xs ∧ PVpar R (pclose xs m σ0) U (γ i).
+    wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → ∀ σ0 T0, γ f = PBox σ0 T0 → PVpar R σ0 T0 (γ i).
   Proof.
-    intros Ht HW Hs HΔ Hf.
+    intros Ht HW Hs HΔ σ0 T0 Hf.
     destruct (spawn_lam_step _ _ _ _ _ _ _ _ _ _ _ Ht HW Hs HΔ)
       as (Θ8 & Γ8 & Δ8 & F8 & U8 & c8 & σ8 & Hc8 & Hs8 & HΔ8).
     destruct (letu_split _ _ _ _ _ _ _ _ _ _ _ _ Hc8 HW Hs8 HΔ8)
@@ -1201,25 +1312,19 @@ Section values.
     pose proof (var_PV _ _ _ _ _ _ _ _ _ _ _ Hfv HW Hsb HΔb) as Hbox. simpl in Hbox.
     rewrite Hf in Hbox. destruct Hbox as (σ' & T' & Heq & Hr).
     apply pbox_inj in Heq as (<- & <-).
-    destruct Hr as (xs & Hl & Hw & He). simpl in He.
-    exists xs. split; [done|split; [exact (proj1 (wholds_pclose_bind R xs m σ0 C Hl) Hw)|]].
-    eapply PVpar_erase_pinst; [symmetry; exact He|exact Hp].
+    eapply reach_PVpar; [exact Hr|exact Hp].
   Qed.
 
-  (** (force !b) w: the box !b is typed by E-Box in a context with a
-      model, and its constraint holds at an instance where its parameter
-      holds the value of w. *)
+  (** (force !b) w, where the body b names its self: the box !b is
+      typed by E-Rec at a type T1 in a context with a model, and T1 has
+      the value of w as a parameter. *)
   Lemma main_force_step N Θ Γ Δ F b j T c R σ γ :
     typed W N Θ Γ Δ F (App (EForce (EBox b)) (Var j)) T c →
-    wmodels R W → hsat R σ Γ → PΔ R σ Δ γ →
-    ∃ Γ0 Δ0 m k C ub cb U σ0 xs, lenv_unl Δ0 ∧
-      (∀ ss, length ss = k → sinsts N ss →
-         typed W N ∅ (hc_open m C Γ0) (lenv_pinst (pshift m) (Some (tbox m k C ub cb U) :: Δ0))
-           (∅, Some (rest_of ub)) b (sinst_ty (slist ss) U) cb) ∧
-      hsat R σ0 Γ0 ∧ length xs = m ∧ wholds R (bcs_inst σ0 C) xs ∧
-      PVpar R (pclose xs m σ0) U (γ j).
+    wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → freevar 0 b →
+    ∃ Γr Δr Fr T1 c1 σr, typed W N ∅ Γr (Some T1 :: Δr) Fr (EBox (rename S b)) T1 c1 ∧
+      hsat R σr Γr ∧ PΔ R σr Δr γ ∧ PVpar R σr T1 (γ j).
   Proof.
-    intros Ht HW Hs HΔ. apply spo_app in Ht.
+    intros Ht HW Hs HΔ Hfree. apply spo_app in Ht.
     destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θa & Γa & Δa & Fa & Ta & σa & τa & (Θa1 & Θa2' & Δa1 & Δa2 & Δa2' & Fa1 & Fa2 & uba & lba & ca0
         & Targ & aa1 & ca1 & ca2 & Hlsa & Hlaa & Hf & Hv) & Hsa & HΔa & _).
@@ -1229,12 +1334,11 @@ Section values.
       as (Θb & Γb & Δb & Fb & ub' & cb' & U' & cb'' & σb & Hg & Hsb & HΔb & Hp).
     apply spo_box in Hg.
     destruct (spo_sem_g W _ _ _ _ _ _ _ Hg R σb _ (γ j) HW Hsb HΔb Hp)
-      as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & (m & k & C & ub & cb & U & _ & Hunl0 & -> & Hbody)
-        & Hs0 & _ & Hp0).
-    destruct Hp0 as (xs & Hl & Hw & Hpx).
-    exists Γ0, Δ0, m, k, C, ub, cb, U, σ0, xs.
-    pose proof (proj1 (wholds_pclose_bind R xs m σ0 C Hl) Hw) as Hw'.
-    split_and!; done.
+      as (Θ0 & Γ0 & Δ0 & F0 & T0 & σ0 & (_ & _ & [(ub & cb & U & _ & Hbody)|(c1 & Hrec)])
+        & Hs0 & HΔ0 & Hp0).
+    - exfalso. destruct (typed_tfacts _ _ _ _ _ _ _ _ _ Hbody) as [_ [Hfv _]].
+      destruct (Hfv 0 Hfree) as [T' HT']. simpl in HT'. discriminate.
+    - exists Γ0, Δ0, F0, T0, c1, σ0. split_and!; done.
   Qed.
 End values.
 
@@ -1397,6 +1501,19 @@ Proof.
   exists R2, s2‾. rewrite !pt_dual_dual in Hlt |- *. split_and!; done.
 Qed.
 
+(** A body λw. b read at a model of its context with the parameter at
+    s gives b typed at a model of a context that holds s at w. *)
+Lemma body_enter W N Θ Γ Δ F b U c R σ γ s :
+  typed W N Θ Γ Δ F (Lam b) U c → wmodels R W → hsat R σ Γ → PΔ R σ Δ γ → PVpar R σ U (PE s) →
+  ∃ Θ' Γ' Δ' F' T' c' σ', typed W N Θ' Γ' Δ' F' b T' c' ∧ hsat R σ' Γ' ∧ PΔ R σ' Δ' (PE s .: γ).
+Proof.
+  intros Hb HW Hs HΔ Hp. apply spo_abs in Hb.
+  destruct (spo_sem_g W _ _ _ _ _ _ _ Hb R σ γ (PE s) HW Hs HΔ Hp)
+    as (Θ1 & Γ1 & Δ1 & F1 & T1 & σ1 & (Θh & Δh & Tw & U1 & ub1 & lb1 & c1 & a1 & Hla & -> & He)
+      & Hs1 & HΔ1 & Hw1). simpl in Hw1.
+  do 7 eexists. split_and!; [exact He|exact Hs1|]. apply PΔ_cons; [done|by eapply PΔ_lage].
+Qed.
+
 (** The body of a box called at a model is typed at a model of its
     context, with the parameter at s and the box variable at the value
     of the box. *)
@@ -1418,11 +1535,7 @@ Proof.
     apply PΔ_cons; [apply PV_bden; simpl; done|]. by apply PΔ_lden. }
   assert (PVpar R (pclose xs m σ0) (sinst_ty (slist (repeat SEnd k)) U) (PE s)) as Hpar.
   { apply (PVpar_erase R _ U _ _ (erase_sinst _ _)). exact Hp. }
-  apply spo_abs in Hb.
-  destruct (spo_sem_g W _ _ _ _ _ _ _ Hb R _ _ (PE s) HW Hsb HΔb Hpar)
-    as (Θ1 & Γ1 & Δ1 & F1 & T1 & σ1 & (Θh & Δh & Tw & U1 & ub1 & lb1 & c1 & a1 & Hla & -> & He)
-      & Hs1 & HΔ1 & Hw1). simpl in Hw1.
-  do 7 eexists. split_and!; [exact He|exact Hs1|]. apply PΔ_cons; [done|by eapply PΔ_lage].
+  exact (body_enter W N _ _ _ _ _ _ _ R _ _ s Hb HW Hsb HΔb Hpar).
 Qed.
 
 (** A closed term has only unlimited entries in its context. *)
@@ -1434,9 +1547,107 @@ Proof.
   destruct (decide (unlimited U)) as [?|Hu]; [done|]. exfalso. exact (Hcl j (Hfv j U Hj Hu)).
 Qed.
 
+(** ** One round of a body
+
+    [round_ok W b] states that one round of the body λw. b gives a call
+    of its self at a lower end. The body reads w at s. Under a renaming
+    r its self is the variable r 0, which holds a box read at T0. The
+    round extends the world, closes an end at q below
+    s̄, and passes the end at q̄ to its self, so T0 has q̄ as a
+    parameter. A box at the old shape gives the round at the identity
+    ([box_step_old]), a box by E-Rec at the renaming that [box_walk]
+    finds ([box_step_rec]). *)
+Definition round_ok (W : sworld) (b : expr) : Prop :=
+  ∀ r Θ Γ Δ F T c R σ γ s σ0 T0,
+    typed W (Some tt) Θ Γ Δ F (rename (upren r) b) T c →
+    wranked R → wmodels R W → hsat R σ Γ → PΔ R σ Δ (PE s .: γ) → γ (r 0) = PBox σ0 T0 →
+    ∃ R' q, R ⊑ R' ∧ PVpar R' σ0 T0 (PE q‾) ∧ R' ⊢ q ≺ s‾.
+
+Lemma box_step_old W b (Hr : round_ok W b) Γb0 Δ0 m k C ub cb U :
+  lenv_unl Δ0 →
+  (∀ ss, length ss = k → sinsts (Some tt) ss →
+     typed W (Some tt) ∅ (hc_open m C Γb0) (lenv_pinst (pshift m) (Some (tbox m k C ub cb U) :: Δ0))
+       (∅, Some (rest_of ub)) (Lam b) (sinst_ty (slist ss) U) cb) →
+  ∀ R s, box_P W Γb0 m C U R s → ∃ R' s', R ⊑ R' ∧ box_P W Γb0 m C U R' s' ∧ R' ⊢ s'‾ ≺ s‾.
+Proof.
+  intros Hunl Hbody R s (σ0 & xs & HR & HW & Hs & Hl & Hw & Hp).
+  destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U b R σ0 xs s Hunl Hbody HW Hs Hl Hw Hp)
+    as (Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & He & Hs1 & HΔ1).
+  assert (rename (upren id) b = b) as Eb.
+  { transitivity (rename id b); [apply rename_ext; by intros [|x]|apply rename_id]. }
+  rewrite <-Eb in He.
+  destruct (Hr id _ _ _ _ _ _ R σ1 _ s σ0 (tbox m k C ub cb U) He HR HW Hs1 HΔ1 eq_refl)
+    as (R' & q & HRR & Hc & Hqs).
+  destruct Hc as (xs' & Hl' & Hw' & Hp').
+  exists R', q‾. split_and!; [done| |by rewrite pt_dual_dual].
+  exists σ0, xs'. split_and!; [by apply (wext_ranked R R' HRR)|by eapply wmodels_mono|by eapply hsat_mono
+    |done|exact (proj1 (wholds_pclose_bind R' xs' m σ0 C Hl') Hw')|exact Hp'].
+Qed.
+
+(** A box typed by E-Rec at T1 under Γr and Δr can be called at R when
+    R models W, Γr and Δr, and T1 has an end at s as a parameter. *)
+Definition box_Pr (W : sworld) (Γr : hctx) (Δr : lenv) (T1 : ty) (R : world) (s : point) : Prop :=
+  ∃ σr γr, wranked R ∧ wmodels R W ∧ hsat R σr Γr ∧ PΔ R σr Δr γr ∧ PVpar R σr T1 (PE s).
+
+Lemma box_Pr_never W Γr Δr T1 :
+  (∀ R s, box_Pr W Γr Δr T1 R s → ∃ R' s', R ⊑ R' ∧ box_Pr W Γr Δr T1 R' s' ∧ R' ⊢ s'‾ ≺ s‾) →
+  ∀ R s, ¬ box_Pr W Γr Δr T1 R s.
+Proof.
+  intros Hstep R s HP. refine (descent (λ R t, box_Pr W Γr Δr T1 R t‾) _ R s‾ _); [|by rewrite pt_dual_dual].
+  intros R1 t HP1. split; [by destruct HP1 as (? & ? & ? & _)|].
+  destruct (Hstep R1 t‾ HP1) as (R2 & s2 & H12 & HP2 & Hlt).
+  exists R2, s2‾. rewrite !pt_dual_dual in Hlt |- *. split_and!; done.
+Qed.
+
+(** The self of E-Rec holds the box read at T1, so a round of the body
+    calls T1 again. *)
+Lemma box_step_rec W b (Hr : round_ok W b) Γr Δr Fr T1 c1 :
+  typed W (Some tt) ∅ Γr (Some T1 :: Δr) Fr (EBox (rename S (Lam b))) T1 c1 →
+  ∀ R s, box_Pr W Γr Δr T1 R s → ∃ R' s', R ⊑ R' ∧ box_Pr W Γr Δr T1 R' s' ∧ R' ⊢ s'‾ ≺ s‾.
+Proof.
+  intros Hrec R s (σr & γr & HR & HW & Hs & HΔ & Hp).
+  assert (unlimited T1) as Hu.
+  { destruct (typed_box_unl _ _ _ _ _ _ _ _ _ Hrec (Some T1) (list_elem_of_here _ _))
+      as [?|(U0 & [= <-] & HU0)]; done. }
+  destruct (box_walk W _ _ _ _ _ _ _ _ Hrec R σr (PBox σr T1 .: γr) (PE s) HW Hs
+    (PΔ_cons _ _ _ _ _ _ (PV_bden R σr T1 Hu) HΔ) Hp)
+    as (Γ' & Δb & ub & cb & U & σ' & γb & n & Hb & Hs' & HΔ' & Hp' & Hγ).
+  rewrite rename_rename in Hb. cbn [rename] in Hb.
+  destruct (body_enter W _ _ _ _ _ _ _ _ R σ' γb s Hb HW Hs' HΔ' Hp')
+    as (Θ1 & Γ1 & Δ1 & F1 & T2 & c2 & σ1 & He & Hs1 & HΔ1).
+  destruct (Hr (λ x, n + S x) _ _ _ _ _ _ R σ1 γb s σr T1 He HR HW Hs1 HΔ1 (Hγ 0))
+    as (R' & q & HRR & Hc & Hqs).
+  exists R', q‾. split_and!; [done| |by rewrite pt_dual_dual].
+  exists σr, γr. split_and!; [by apply (wext_ranked R R' HRR)|by eapply wmodels_mono|by eapply hsat_mono
+    |by eapply PΔ_mono|exact Hc].
+Qed.
+
 (** One round of grow. The body creates c at q and closes c while it
     holds w, which asks q ≺ s̄ ([close_PV]). Its child calls the box with
     c′ at q̄ ([child_step]). *)
+Lemma rc_round W (EM : excluded_middle) : round_ok W rc_body.
+Proof.
+  intros r Θ Γ Δ F T c R σ γ s σ0 T0 He HR HW Hs1 HΔ1 Hf.
+  unfold rc_body, let_new, ELet in He. simpl in He.
+  destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
+    as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
+  assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
+  assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
+  destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
+    as (R2 & q2 & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
+  assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
+    as (_ & Γ4 & _ & _ & _ & Θ4 & Δ4 & F4 & T4 & c4 & σ4 & _ & He4 & Hs4 & _ & HΔ4).
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ4)
+    as (_ & Γ5 & _ & _ & _ & Θ5 & Δ5 & F5 & T5 & c5 & σ5 & _ & He5 & Hs5 & _ & HΔ5).
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He5 HW2 Hs5 HΔ5)
+    as (Θ6 & Γ6 & Δ6 & F6 & c6 & Θ7 & Δ7 & F7 & T7 & c7 & σ6 & Hch & Hrd & Hs6 & HΔ6 & HΔ7).
+  destruct (close_PV W _ _ _ _ _ 5 8 _ _ _ _ _ _ s Hrd ltac:(simpl; done) eq_refl HW2 Hs6 HΔ7)
+    as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
+  pose proof (child_step W _ _ _ _ _ _ _ _ _ _ _ _ Hch HW2 Hs6 HΔ6 σ0 T0) as Hc.
+  exists R2, q. split_and!; [by eapply wext_trans|exact (Hc Hf)|exact Hqs].
+Qed.
+
 Section rc.
   Context (W : sworld) (EM : excluded_middle).
   Context (Γb0 : hctx) (Δ0 : lenv) (m k : nat) (C : bcs) (ub : option point) (cb : fuel) (U : ty).
@@ -1447,31 +1658,7 @@ Section rc.
 
   Lemma rc_step R s : box_P W Γb0 m C U R s →
     ∃ R' s', R ⊑ R' ∧ box_P W Γb0 m C U R' s' ∧ R' ⊢ s'‾ ≺ s‾.
-  Proof.
-    intros (σ0 & xs & HR & HW & Hs & Hl & Hw & Hp).
-    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hunl Hbody HW Hs Hl Hw Hp)
-      as (Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & He & Hs1 & HΔ1).
-    unfold rc_body, let_new, ELet in He. simpl in He.
-    destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
-      as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
-    assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
-    assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-    destruct (letnew_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
-      as (R2 & r & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
-    assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
-    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
-      as (_ & Γ4 & _ & _ & _ & Θ4 & Δ4 & F4 & T4 & c4 & σ4 & _ & He4 & Hs4 & _ & HΔ4).
-    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ4)
-      as (_ & Γ5 & _ & _ & _ & Θ5 & Δ5 & F5 & T5 & c5 & σ5 & _ & He5 & Hs5 & _ & HΔ5).
-    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He5 HW2 Hs5 HΔ5)
-      as (Θ6 & Γ6 & Δ6 & F6 & c6 & Θ7 & Δ7 & F7 & T7 & c7 & σ6 & Hch & Hrd & Hs6 & HΔ6 & HΔ7).
-    destruct (close_PV W _ _ _ _ _ 5 8 _ _ _ _ _ _ s Hrd ltac:(simpl; done) eq_refl HW2 Hs6 HΔ7)
-      as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
-    destruct (child_step W _ _ _ _ _ 9 4 _ _ _ _ _ _ _ _ _ _ _ _ Hch HW2 Hs6 HΔ6 eq_refl) as (xs' & Hl' & Hw' & Hp').
-    assert (R ⊑ R2) as HRR2 by (by eapply wext_trans).
-    exists R2, q‾. split_and!; [done| |by rewrite pt_dual_dual].
-    exists σ0, xs'. split_and!; [by apply (wext_ranked R R2 HRR2)|done|by eapply hsat_mono|done|done|done].
-  Qed.
+  Proof. exact (box_step_old W rc_body (rc_round W EM) Γb0 Δ0 m k C ub cb U Hunl Hbody R s). Qed.
 
   (** The box can be called nowhere. *)
   Theorem rc_grow_no_model R s : ¬ box_P W Γb0 m C U R s.
@@ -1482,9 +1669,9 @@ Lemma rc_main_closed x : ¬ freevar x rc_main.
 Proof. unfold rc_main, rc_grow, rc_body, let_new, ELet. simpl. lia. Qed.
 
 (** rx-chain has no typing at any finite N, in any context that has a
-    ranked model. Its main forces the box at the end w of a creation,
-    which gives [box_P] at the point of w, and [rc_grow_no_model]
-    refutes it. *)
+    ranked model. Its main forces the box at the end w of a creation.
+    The box is E-Rec at a type T1 that has w as a parameter, which
+    gives [box_Pr] at the point of w, and [rc_round] refutes it. *)
 Theorem rx_chain_rejected (EM : excluded_middle) W Θ Γ Δ F T c :
   (∃ R σ, wranked R ∧ wmodels R W ∧ hsat R σ Γ) →
   ¬ typed W (Some tt) Θ Γ Δ F rc_main T c.
@@ -1498,10 +1685,10 @@ Proof.
   assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
   destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He1 HW1 Hs1 HΔ1)
     as (_ & Γ2 & _ & _ & _ & Θ2 & Δ2 & F2 & T2 & c2 & σ2 & _ & Hap & Hs2 & _ & HΔ2).
-  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs2 HΔ2)
-    as (Γ0 & Δ0 & m & k & C & ub & cb & U & σ0 & xs & Hunl0 & Hbody & Hs0 & Hl & Hw & Hp).
-  apply (rc_grow_no_model W EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q).
-  by exists σ0, xs.
+  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs2 HΔ2 ltac:(simpl; lia))
+    as (Γr & Δr & Fr & T1' & c1' & σr & Hrec & Hsr & HΔr & Hp).
+  apply (box_Pr_never W Γr Δr T1' (box_step_rec W rc_body (rc_round W EM) Γr Δr Fr T1' c1' Hrec) R1 q).
+  exists σr. eexists. split_and!; [exact HR1'|exact HW1|exact Hsr|exact HΔr|exact Hp].
 Qed.
 
 (** The process of the one thread of rx-chain is not in the lock-free
@@ -1523,6 +1710,27 @@ Qed.
     calls the box with the end at q̄. So the same descent rejects the
     program at every finite N, whereas [fjr_dftyped] types it at
     N = ∞. *)
+Lemma fj_round W (EM : excluded_middle) : round_ok W wkr_body.
+Proof.
+  intros r Θ Γ Δ F T c R σ γ s σ0 T0 He HR HW Hs1 HΔ1 Hf.
+  unfold wkr_body in He. simpl in He.
+  destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
+    as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
+  assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
+  assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
+  destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
+    as (R2 & q2 & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
+  assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
+    as (Θ4 & Γ4 & Δ4 & F4 & c4 & Θ5 & Δ5 & F5 & T5 & c5 & σ4 & Hch & He4 & Hs4 & HΔ4 & HΔ5).
+  destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ5)
+    as (_ & Γ6 & _ & _ & _ & Θ6 & Δ6 & F6 & T6 & c6 & σ6 & _ & Hrd & Hs6 & _ & HΔ6).
+  destruct (close_PV W _ _ _ _ _ 3 4 _ _ _ _ _ _ s Hrd ltac:(simpl; auto) eq_refl HW2 Hs6 HΔ6)
+    as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
+  pose proof (child_step W _ _ _ _ _ _ _ _ _ _ _ _ Hch HW2 Hs4 HΔ4 σ0 T0) as Hc.
+  exists R2, q. split_and!; [by eapply wext_trans|exact (Hc Hf)|exact Hqs].
+Qed.
+
 Section fj.
   Context (W : sworld) (EM : excluded_middle).
   Context (Γb0 : hctx) (Δ0 : lenv) (m k : nat) (C : bcs) (ub : option point) (cb : fuel) (U : ty).
@@ -1533,29 +1741,7 @@ Section fj.
 
   Lemma fj_step R s : box_P W Γb0 m C U R s →
     ∃ R' s', R ⊑ R' ∧ box_P W Γb0 m C U R' s' ∧ R' ⊢ s'‾ ≺ s‾.
-  Proof.
-    intros (σ0 & xs & HR & HW & Hs & Hl & Hw & Hp).
-    destruct (box_enter W (Some tt) Γb0 Δ0 m k C ub cb U _ R σ0 xs s Hunl Hbody HW Hs Hl Hw Hp)
-      as (Θ1 & Γ1 & Δ1 & F1 & T1 & c1 & σ1 & He & Hs1 & HΔ1).
-    unfold wkr_body in He.
-    destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He HR HW Hs1 HΔ1)
-      as (R1 & q & Θ2 & Γ2 & Δ2 & F2 & T2 & c2 & σ2 & HR1 & He2 & Hs2 & HΔ2).
-    assert (wranked R1) as HR1' by (by apply (wext_ranked R R1)).
-    assert (wmodels R1 W) as HW1 by (by eapply wmodels_mono).
-    destruct (letp_new_step W EM _ _ _ _ _ _ _ _ _ _ He2 HR1' HW1 Hs2 HΔ2)
-      as (R2 & r & Θ3 & Γ3 & Δ3 & F3 & T3 & c3 & σ3 & HR2 & He3 & Hs3 & HΔ3).
-    assert (wmodels R2 W) as HW2 by (by eapply wmodels_mono).
-    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He3 HW2 Hs3 HΔ3)
-      as (Θ4 & Γ4 & Δ4 & F4 & c4 & Θ5 & Δ5 & F5 & T5 & c5 & σ4 & Hch & He4 & Hs4 & HΔ4 & HΔ5).
-    destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ He4 HW2 Hs4 HΔ5)
-      as (_ & Γ6 & _ & _ & _ & Θ6 & Δ6 & F6 & T6 & c6 & σ6 & _ & Hrd & Hs6 & _ & HΔ6).
-    destruct (close_PV W _ _ _ _ _ 3 4 _ _ _ _ _ _ s Hrd ltac:(simpl; auto) eq_refl HW2 Hs6 HΔ6)
-      as (q' & Eq & Hqs). simpl in Eq. injection Eq as <-.
-    destruct (child_step W _ _ _ _ _ 5 2 _ _ _ _ _ _ _ _ _ _ _ _ Hch HW2 Hs4 HΔ4 eq_refl) as (xs' & Hl' & Hw' & Hp').
-    assert (R ⊑ R2) as HRR2 by (by eapply wext_trans).
-    exists R2, q‾. split_and!; [done| |by rewrite pt_dual_dual].
-    exists σ0, xs'. split_and!; [by apply (wext_ranked R R2 HRR2)|done|by eapply hsat_mono|done|done|done].
-  Qed.
+  Proof. exact (box_step_old W wkr_body (fj_round W EM) Γb0 Δ0 m k C ub cb U Hunl Hbody R s). Qed.
 
   Theorem wkr_no_model R s : ¬ box_P W Γb0 m C U R s.
   Proof. apply box_P_never, fj_step. Qed.
@@ -1582,10 +1768,10 @@ Proof.
     as (Θ3 & Γ3 & Δ3 & F3 & U3 & c3 & σ3 & Hc3 & Hs3 & HΔ3).
   destruct (letu_split W _ _ _ _ _ _ _ _ _ _ _ _ Hc3 HW1 Hs3 HΔ3)
     as (_ & Γ4 & _ & _ & _ & Θ4 & Δ4 & F4 & T4 & c4 & σ4 & _ & Hap & Hs4 & _ & HΔ4).
-  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs4 HΔ4)
-    as (Γ0 & Δ0 & m & k & C & ub & cb & U & σ0 & xs & Hunl0 & Hbody & Hs0 & Hl & Hw & Hp).
-  apply (wkr_no_model W EM Γ0 Δ0 m k C ub cb U Hunl0 Hbody R1 q‾).
-  exists σ0, xs. split_and!; [by apply (wext_ranked R R1)|done|done|done|done|done].
+  destruct (main_force_step W _ _ _ _ _ _ _ _ _ _ _ _ Hap HW1 Hs4 HΔ4 ltac:(simpl; lia))
+    as (Γr & Δr & Fr & T1' & c1' & σr & Hrec & Hsr & HΔr & Hp).
+  apply (box_Pr_never W Γr Δr T1' (box_step_rec W wkr_body (fj_round W EM) Γr Δr Fr T1' c1' Hrec) R1 q‾).
+  exists σr. eexists. split_and!; [by apply (wext_ranked R R1)|exact HW1|exact Hsr|exact HΔr|exact Hp].
 Qed.
 
 Corollary fjr_lf_proc_rejected (EM : excluded_middle) η W Σ C0 T :
