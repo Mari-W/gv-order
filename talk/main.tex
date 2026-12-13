@@ -41,7 +41,7 @@
     \cst{} & ::= & \gvold{\tsend \mid \trecv \mid \tclose \mid \tlink \mid \tforce} \mid \gvnew{\tselect_b \mid \tbranch \mid \tspawn} \\[4pt]
     \tm & ::= & \gvold{\vr{} \mid \tunit \mid \eo{} \mid \tlam{\vr{}}{\tm} \mid \tm_1\,\tm_2 \mid \tpair{\tm_1}{\tm_2}
               \mid \tletu{\tm_1}{\tm_2} \mid \tletp{\vr{}}{\vrB{}}{\tm_1}{\tm_2}} \\
-      & \mid & \gvold{\tinj_b\,\tm \mid \tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \tbox{\tmB{}}{\tm} \mid \cst{}\,\tm} \mid \gvnew{\tnew} \\[4pt]
+      & \mid & \gvold{\tinj_b\,\tm \mid \tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \tbox{\tmB{}}{\tm} \mid \cst{}\,\tm} \mid \gvnew{\tnew \mid (\tm : \ty)} \\[4pt]
     \proc & ::= & \gvold{(C, E)}
   \end{array}
   \]
@@ -88,7 +88,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
-      & \mid & \gvold{\tyBox}\gvnew{^{h}}\gvold{(}\gvnew{\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ }\gvold{\tyB)} \mid \gvnew{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty} \\[4pt]
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty} \\[4pt]
     \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
            \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
     x, y & ::= & \rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self} \qquad \kappa \in \mathbb{N} \\[4pt]
@@ -192,8 +192,8 @@
       \[
       \begin{array}{@{}l@{}}
         S = \tymu\tvar{}.\,{?}(\Close_{\fld{\mathsf{self}}{0}}).\tvar{} \qquad a : S_{\rho} \quad a' : \dual{S}_{\dual{\rho}} \\[4pt]
-        \texttt{srv} : \tyBox(\tyforall \iota.\ \varnothing.\ S_{\iota} \multimap \tyunit) \\[2pt]
-        \texttt{gen} : \tyBox(\tyforall \iota.\ \cPhi(\iota).\ \dual{S}_{\iota} \multimap \tyunit) \\[4pt]
+        \texttt{srv} : \tyforall \iota.\ (\varnothing \Rightarrow_{\top} \tyBox(S_{\iota} \multimap \tyunit)) \\[2pt]
+        \texttt{gen} : \tyforall \iota.\ (\cPhi(\iota) \Rightarrow_{\top} \tyBox(\dual{S}_{\iota} \multimap \tyunit)) \\[4pt]
         \cPhi(\iota) = \{\, \iota{+}k \prec \dual{(\iota{+}k)\cdot 0} \mid k \in \mathbb{N} \,\} \\[4pt]
         c : \Close_{\fld{\iota}{0}} \quad \bar c : \dual{\Close}_{\dual{\fld{\iota}{0}}} \quad \text{at gen's } \iota
       \end{array}
@@ -340,26 +340,65 @@
 
 % ---------------------------------------------------------------------- 5f
 % Source: paper/figures/typing-orders.tex (E-Box), figures/typing-boxsub.tex
-% (E-Force), deadlock-free reading (\hidelf). The box written
-% []^h(forall iota-bar alpha-bar. Phi. U) as on the Types frame.
+% (E-Force), deadlock-free reading (\hidelf). Rocq static/Typing.v e_box at
+% tbox n k C ub c U = forall iota. (C =>_top forall alpha. []^ub U), e_force
+% (ub below F, no instantiation; instances by E-Inst).
 \begin{frame}{Typing: recursion}
   \hidelf
-  % TEXT: the body is typed once, at the box's own variables, f at the box's own type; each force instantiates
+  % TEXT: the body is typed once, at the box's own variables, f at the box's own type; a force only checks h against the future
   \large
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\ty = \tyBox\gvnew{^{h}}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ }\tyB) \\ \unl\,\lenv \\\\
+      {\ty = \gvnew{\tyforall \bar\iota.\ (\cPhi \Rightarrow_{\top} \tyforall \bar \tvar{}.\ }\tyBox\gvnew{^{h}}\,\tyB\gvnew{)} \\ \unl\,\lenv \\\\
        \tyj{\gvnew{\cGamma \cup \cPhi}}{\lenv, \tmB{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tbox{\tmB{}}{\tm}}{\ty}}}
-  \end{rules}
-  \begin{rules}
+    \and
     \gvold{\infer*[lab=E-Force]
-      {\gvnew{|\bar x| = |\bar\iota|} \\ \gvnew{|\bar s| = |\bar\tvar{}|} \\ \gvnew{\cGamma \vdash \cPhi[\bar x]} \\ \gvnew{h[\bar x] \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ }\tyB)}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tforce\,\tm}{\tyB\gvnew{[\bar x][\bar s]}}}}
+      {\gvnew{h \prec F} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}\,\tyB}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tforce\,\tm}{\tyB}}}
   \end{rules}
   \vspace{0.4em}
   \[ \up{h} = \{\, y \mid h \prec y \,\} \qquad x \prec \up{h} \ :\iff\ \cGamma \vdash_W x \preccurlyeq h \]
+\end{frame}
+
+% Source: paper/figures/typing-boxsub.tex (E-Inst-Pt, E-Inst-Sess,
+% E-Inst-Imp, E-Gen-Pt, E-Gen-Sess, E-Gen-Imp), deadlock-free reading.
+% Rocq static/Typing.v e_instp, e_insts, e_instc, e_genp, e_gens, e_genc.
+% All six rules are new, so only their names are boxed.
+\begin{frame}{Typing: quantifiers}
+  \hidelf
+  % TEXT: three binders, each with its own introduction at a lambda or a box and its own elimination at any term
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Inst-Pt}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar\iota.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
+    \and
+    \infer*[lab=\gvnew{E-Inst-Sess}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar \tvar{}.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar s]}}
+    \and
+    \infer*[lab=\gvnew{E-Inst-Imp}]
+      {\cGamma \vdash \cPhi \\ \tyj{\cGamma}{\lenv}{F}{\tm}{(\cPhi \Rightarrow_{l} \ty)}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Gen-Pt}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ \bar\iota \mathrel{\#} \cGamma, \lenv, F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar\iota.\ \ty}}
+    \and
+    \infer*[lab=\gvnew{E-Gen-Sess}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar \tvar{}.\ \ty}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Gen-Imp}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ l \preccurlyeq \lenv \\\\
+       \tyj{\cGamma \cup \cPhi}{\lenv}{F}{\val}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{(\cPhi \Rightarrow_{l} \ty)}}
+  \end{rules}
 \end{frame}
 
 % ---------------------------------------------------------------------- 6
@@ -487,6 +526,10 @@
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty} \\ \ty \leq \ty'}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}}
     \and
+    \infer*[lab=\gvnew{E-Asc}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'} \\ \ty' \equiv \ty}
+      {\tyj{\cGamma}{\lenv}{F}{(\tm : \ty)}{\ty}}
+    \and
     \infer*[lab=E-Weak]
       {\lenv' \preceq_{\mathsf{wk}} \lenv \\ \tyj{\gvnew{\cGamma}}{\lenv'}{\gvnew{F}}{\tm}{\ty}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}}
@@ -512,7 +555,14 @@
   \begin{rules}
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
     \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.}\ \tyB) \leq \tyBox\gvnew{^{h}}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.}\ \tyB')}
+    \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Ex}]
@@ -555,7 +605,8 @@
 \end{frame}
 
 % Source: paper/figures/value-rel.tex (V-Arrow, V-Box), deadlock-free reading,
-% relation world W (paper: R), box instantiation order U[x][s] as in the Rocq.
+% relation world W (paper: R). The box binds nothing; its instances are
+% those of the quantifiers around it (frame "Semantic typing: quantifiers").
 \begin{frame}{Semantic typing: closures}
   \hidelf
   % TEXT: a closure is safe when its body is safe for every argument, in every larger world, below every future above h
@@ -570,10 +621,35 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=V-Box]
-      {\forall \gvnew{W' \sqsupseteq W},\ \gvnew{\bar x,\ \bar s},\ \ixs < \ix,\ \gvnew{F}.\ \
-       \gvnew{W' \vdash \cPhi[\bar x]} \land \gvnew{W' \vdash h[\bar x] \prec F}
-       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \mathcal{E}^{\gvnew{W'}}_{\ixs}\llbracket \varnothing \vdash \tyB\gvnew{[\bar x][\bar s]} \rrbracket^{\gvnew{F}}}
-      {\tbox{\tmB{}}{\tm} \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \varnothing \vdash \tyBox\gvnew{^{h}}(\gvnew{\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.}\ \tyB) \rrbracket}
+      {\forall \gvnew{W' \sqsupseteq W},\ \ixs < \ix,\ \gvnew{F}.\ \
+       \gvnew{W' \vdash h \prec F}
+       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \mathcal{E}^{\gvnew{W'}}_{\ixs}\llbracket \varnothing \vdash \tyB \rrbracket^{\gvnew{F}}}
+      {\tbox{\tmB{}}{\tm} \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \varnothing \vdash \tyBox\gvnew{^{h}}\,\tyB \rrbracket}
+  \end{rules}
+\end{frame}
+
+% Source: paper/figures/value-rel.tex (V-Forall-Pt, V-Forall-Sess, V-Imp),
+% deadlock-free reading, relation world W (paper: R). Rocq
+% relation/Relation.v MVbody at TAllP, TAllS, TImp; the value clause sits
+% only on TImp (agreed exception to no syntax in the relation, 2026-12-10).
+\begin{frame}{Semantic typing: quantifiers}
+  \hidelf
+  % TEXT: a quantifier is an intersection over its instances, the constraint binder holds in every larger world that proves the constraint
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Forall-Pt}]
+      {\forall \bar x.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyforall\bar\iota.\ \ty \rrbracket}
+    \and
+    \infer*[lab=\gvnew{V-Forall-Sess}]
+      {\forall \bar s.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar s] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyforall\bar \tvar{}.\ \ty \rrbracket}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Imp}]
+      {\val \in \mathsf{Val} \\ l \preccurlyeq_W \ap(\cTheta) \\\\
+       \forall W' \sqsupseteq W.\ W' \vdash \cPhi \ \Rightarrow\ \val \in \mathcal{V}^{W'}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash (\cPhi \Rightarrow_{l} \ty) \rrbracket}
   \end{rules}
 \end{frame}
 
@@ -895,7 +971,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-      \mid \tyBox^{h}\lf{[\varepsilon]}(\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[3pt]
+      \mid \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[3pt]
     a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
   \end{array}
   \]
@@ -904,10 +980,10 @@
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \eo{} : \sty_x^{a,m,\bnd} & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \leq m = \tk(\eo{}) \qquad \bnd = \bd(\eo{}) \\[4pt]
     & & \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \\[4pt]
-    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \\[4pt]
+    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} \text{ or } (\cPhi \Rightarrow_{l} \ty)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \\[4pt]
     \tm : \ty\ !\ \varepsilon,\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & |\{j \mid \ell_j \in A\}| \leq \varepsilon \\[4pt]
     \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} & \Longrightarrow & \val\,\valB : \tyB\ !\ \varepsilon \\[4pt]
-    \val : \tyBox^{h}[\varepsilon](\tyforall \bar\iota\,\bar\tvar{}.\ \cPhi.\ \tyB) & \Longrightarrow & \tforce\,\val : \tyB[\bar x][\bar s]\ !\ 1 + \varepsilon
+    \val : \tyBox^{h}[\varepsilon]\,\tyB & \Longrightarrow & \tforce\,\val : \tyB\ !\ 1 + \varepsilon
   \end{array}
   \]
   \vspace{0.3em}
@@ -1206,18 +1282,54 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   % TEXT: a box records the cost of its body, each force costs one more
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\ty = \tyBox\gvnew{^{h}}\lf{[\varepsilon]}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ }\tyB) \\ \unl\,\lenv \\\\
+      {\ty = \gvnew{\tyforall \bar\iota.\ (\cPhi \Rightarrow_{\top} \tyforall \bar \tvar{}.\ }\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB\gvnew{)}\lf{^{\infty}} \\ \unl\,\lenv \\\\
        \tyj{\gvnew{\cGamma \cup \cPhi}}{\lenv, \tmB{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tbox{\tmB{}}{\tm}}{\ty}\eff{0}}}
-  \end{rules}
-  \begin{rules}
+    \and
     \gvold{\infer*[lab=E-Force]
-      {\gvnew{|\bar x| = |\bar\iota|} \\ \gvnew{|\bar s| = |\bar\tvar{}|} \\ \gvnew{\cGamma \vdash \cPhi[\bar x]} \\ \gvnew{h[\bar x] \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.\ }\tyB)}\eff{\varepsilon_0}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tforce\,\tm}{\tyB\gvnew{[\bar x][\bar s]}}\eff{\varepsilon_0 + 1 + \varepsilon}}}
+      {\gvnew{h \prec F} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB}\eff{\varepsilon_0}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tforce\,\tm}{\tyB}\eff{\varepsilon_0 + 1 + \varepsilon}}}
   \end{rules}
   \vspace{0.4em}
   \[ \up{h} = \{\, y \mid h \prec y \,\} \qquad x \prec \up{h} \ :\iff\ \cGamma \vdash_W x \preccurlyeq h \]
+\end{frame}
+
+% Source: as "Typing: quantifiers", with the shaded parts of
+% paper/figures/typing-boxsub.tex (the credit a of =>, E-Gen-Imp lowers the
+% context by a). Rocq static/Typing.v e_instc, e_genc (thage a, lage a).
+\begin{frame}{Lock freedom: quantifiers}
+  % TEXT: the constraint binder carries the credit of a closure, its introduction lowers the context by it
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Inst-Pt}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Inst-Sess}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar \tvar{}.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar s]}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Inst-Imp}]
+      {\cGamma \vdash \cPhi \\ \tyj{\cGamma}{\lenv}{F}{\tm}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Gen-Pt}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ \bar\iota \mathrel{\#} \cGamma, \lenv, F \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Gen-Sess}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\\\
+       \tyj{\cGamma}{\lenv}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar \tvar{}.\ \ty}\eff{\varepsilon}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Gen-Imp}]
+      {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ l \preccurlyeq \lenv \\\\
+       \tyj{\cGamma \cup \cPhi}{\lenv\lf{-a}}{F}{\val}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\val}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}\eff{\varepsilon}}
+  \end{rules}
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T6
@@ -1365,6 +1477,10 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}\eff{\varepsilon'}}
     \and
+    \infer*[lab=\gvnew{E-Asc}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon} \\ \ty' \equiv \ty}
+      {\tyj{\cGamma}{\lenv}{F}{(\tm : \ty)}{\ty}\eff{\varepsilon}}
+    \and
     \infer*[lab=E-Weak]
       {\lenv' \preceq_{\mathsf{wk}} \lenv \\ \tyj{\gvnew{\cGamma}}{\lenv'}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon}}
@@ -1396,7 +1512,14 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
     \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.}\ \tyB) \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}(\gvnew{\tyforall \bar\iota\,\bar \tvar{}.\ \cPhi.}\ \tyB')}
+    \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB'}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}{\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Ex}]
@@ -1407,14 +1530,16 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % ---------------------------------------------------------------------- LF T13
 % Source: paper/figures/typing-core.tex (Lower-Free, Lower-Fuel,
-% Lower-Skip, Lower-Arr and the equations for products, sums and
-% existentials), 3-typing.tex conv:lf (Delta - eps lowers each entry and
+% Lower-Skip, Lower-Arr, Lower-Imp, Lower-Forall-Sess and the equations for
+% products, sums, existentials and point quantifiers), 3-typing.tex conv:lf (Delta - eps lowers each entry and
 % asks a <= m of each end). Rocq static/Contexts.v tage (age_free,
-% age_sess, age_idle, age_arr, age_prod, age_sum, age_ex; fsub truncates
+% age_sess, age_idle, age_arr, age_prod, age_sum, age_ex, age_imp, age_allp,
+% age_alls; fsub truncates
 % at 0), lage, thage (te_cr e <= tickets). The rules exist only in the
 % lock-free instance: names shaded, no inner shading.
 \begin{frame}{Lock freedom: lowering}
   % TEXT: lowering takes the cost off every fuel, a live end or a closure must cover it, an end at Skip is cut off at zero
+  \small
   \begin{rules}
     \infer*[lab=\lf{Lower-Free}]{\tfree\,\ty}{\ty - \varepsilon = \ty}
     \and
@@ -1425,12 +1550,18 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \and
     \infer*[lab=\lf{Lower-Arr}]{\varepsilon \leq a}{(\ty \multimap^{h}_{l}[\varepsilon']\, \tyB)^{a} - \varepsilon = (\ty \multimap^{h}_{l}[\varepsilon']\, \tyB)^{a - \varepsilon}}
   \end{rules}
+  \begin{rules}
+    \infer*[lab=\lf{Lower-Imp}]{l \neq \top \\ \varepsilon \leq a}{(\cPhi \Rightarrow_{l} \ty)^{a} - \varepsilon = (\cPhi \Rightarrow_{l} \ty)^{a - \varepsilon}}
+    \and
+    \infer*[lab=\lf{Lower-Forall-Sess}]{\bar\tvar{} = \cdot \lor \ty - \varepsilon = \ty}{(\tyforall\bar\tvar{}.\,\ty) - \varepsilon = \tyforall\bar\tvar{}.\,(\ty - \varepsilon)}
+  \end{rules}
   \vspace{0.3em}
   \[
   \begin{array}{@{}c@{}}
     (\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon) \qquad
     (\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon) \\[4pt]
     (\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists_{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon) \qquad
+    (\tyforall\bar\iota.\,\ty) - \varepsilon = \tyforall\bar\iota.\,(\ty - \varepsilon) \\[4pt]
     \cdot - \varepsilon = \cdot \qquad
     (\lenv, \vr{} : \ty) - \varepsilon = (\lenv - \varepsilon), \vr{} : (\ty - \varepsilon) \\[4pt]
     (\lenv, \eo{} : \sty_x^{a,m,\bnd}) - \varepsilon = (\lenv - \varepsilon), \eo{} : (\sty_x^{a,m,\bnd} - \varepsilon) \quad (a \leq m)
@@ -1492,14 +1623,37 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=V-Box]
-      {\forall \gvnew{W' \sqsupseteq W},\ \gvnew{\bar x,\ \bar s},\ \ixs < \ix,\ \gvnew{F}.\ \
-       \gvnew{W' \vdash \cPhi[\bar x]} \land \gvnew{W' \vdash h[\bar x] \prec F}
-       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \mathcal{E}^{\gvnew{W'}}_{\ixs}\llbracket \varnothing \vdash \tyB\gvnew{[\bar x][\bar s]}\eff{\varepsilon} \rrbracket^{\gvnew{F}}}
-      {\tbox{\tmB{}}{\tm} \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \varnothing \vdash \tyBox\gvnew{^{h}}\lf{[\varepsilon]}(\gvnew{\tyforall\bar\iota\,\bar \tvar{}.\,\cPhi.}\ \tyB) \rrbracket}
+      {\forall \gvnew{W' \sqsupseteq W},\ \ixs < \ix,\ \gvnew{F}.\ \
+       \gvnew{W' \vdash h \prec F}
+       \ \Rightarrow\ \tm[\tbox{\tmB{}}{\tm}/\tmB{}] \in \mathcal{E}^{\gvnew{W'}}_{\ixs}\llbracket \varnothing \vdash \tyB\eff{\varepsilon} \rrbracket^{\gvnew{F}}}
+      {\tbox{\tmB{}}{\tm} \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \varnothing \vdash \tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \rrbracket}
   \end{rules}
   \[
     \cTheta_c \geq \cTheta - a \iff \mathrm{dom}\,\cTheta_c = \mathrm{dom}\,\cTheta \land \forall \eo{}.\ \cTheta(\eo{}) = \sty_y^{a',m,\bnd} \Rightarrow \exists a''.\ \cTheta_c(\eo{}) = \sty_y^{a'',m,\bnd} \land a'' \geq a' - a
   \]
+\end{frame}
+
+% Source: as "Semantic typing: quantifiers", with the shaded parts of
+% paper/figures/value-rel.tex (V-Imp: the fuel clause and Theta_c >= Theta -
+% a, as V-Arrow). Rocq relation/Relation.v MVbody TImp (cabove, ccall).
+\begin{frame}{Lock freedom: quantifiers in the relation}
+  % TEXT: the constraint binder keeps its credit like a closure
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Forall-Pt}]
+      {\forall \bar x.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyforall\bar\iota.\ \ty \rrbracket}
+    \and
+    \infer*[lab=\gvnew{V-Forall-Sess}]
+      {\forall \bar s.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar s] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyforall\bar \tvar{}.\ \ty \rrbracket}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Imp}]
+      {\val \in \mathsf{Val} \\ l \preccurlyeq_W \ap(\cTheta) \\ \lf{\forall (\eo{} : \sty_y^{a',m,\bnd}) \in \cTheta.\ \sty \not\doteq \Skip \Rightarrow a \leq a'} \\\\
+       \forall W' \sqsupseteq W,\ \lf{\cTheta_c \geq \cTheta - a}.\ W' \vdash \cPhi \ \Rightarrow\ \val \in \mathcal{V}^{W'}_{\ix}\llbracket \lf{\cTheta_c} \vdash \ty \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \rrbracket}
+  \end{rules}
 \end{frame}
 
 % ---------------------------------------------------------------------- LF R3

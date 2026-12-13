@@ -25,9 +25,12 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
   "Ranked world" only in the lock-free part.
 - Every typing judgment carries W (\tyj overridden), as in the Rocq (`typed W`).
 - Payload types use self: {!}T.S with T[x/self] (paper: binders !(ξ̄. T)).
-- Existential lower bound as subscript ∃_l; box as □^h[ε](∀ῑ ᾱ. Φ. U)
-  (also changed in paper, map and Rocq comments on main).
-- force instantiates points first: U[x̄][s̄] (as sinst_ty (slist ss) (ty_inst xs U)).
+- Existential lower bound as subscript ∃_l. Since split-quant (2026-12-11)
+  the box □^h[ε] U binds nothing; ∀ῑ.T, ∀ᾱ.T and (Φ ⇒_l T)^a are three
+  formers, and E-Box concludes at ∀ῑ. (Φ ⇒_⊤ ∀ᾱ. □^h U)^∞ as in the paper.
+- force does not instantiate; instances come from E-Inst-Pt/Sess/Imp
+  (frame "Typing: quantifiers"). Ascription (e : T) in the syntax, E-Asc on
+  the subsumption frame.
 - Γ is a set of facts, extended by ∪ (Rocq: list of (constraint, instance)).
 - Δ shows only variables w : T (ends o : S_x appear with processes).
 - ▵h = {y | h ≺ y}, with x ≺ ▵h :⟺ x ≼ h (Rocq rest_below).
@@ -49,7 +52,8 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
   select, close 0). Lock-free costs: κ_L.
 - Step conditions carry their parameters explicitly: Step^W_ℓ[β, Θ, T, F].
 - Theorems frame defines ⊨ inline; Semantic P-Connect with tfree T.
-- The grey hint for the ∀/box split was removed until split-forall lands.
+- Quantifier frames (typing and relation, deadlock-free and lock-free) added
+  2026-12-13 after split-quant; only the rule names are boxed.
 
 ## Examples
 - Milner's scheduler drawn with six bases (branch milner-bases, merged), facts
