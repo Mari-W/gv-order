@@ -17,11 +17,15 @@
 
     E-Sub, E-Pack, E-Open and the three instantiations are the
     annotation nodes [AAsc], [APack], [AOpen], [AInstP], [AInstS] and
-    [AInstC]. E-Box checks its body once, at the fresh instance
-    [box_inst] of algorithmic/Annot.v, and asks the box context
-    contractive, which makes the check sound for every instance
-    ([typed_sinst], static/Sinst.v). E-Gen-Sess, the node [AGenS],
-    checks its abstraction once in the same way, above [gen_base].
+    [AInstC]. E-Box checks its body with the box binder untyped. E-Rec
+    is the node [ARec T t]. It synthesizes T and checks t at T with the
+    box as the outer variable 0. Its side condition [recable] asks that
+    the erasure of t is a box whose body leaves its own binder unused,
+    and [recable_dec] of algorithmic/Annot.v decides it by comparing
+    terms. E-Gen-Sess, the node [AGenS], checks its abstraction once, at
+    the fresh instance [box_inst] above [gen_base] of
+    algorithmic/Annot.v, and asks its contexts contractive, which makes
+    the check sound for every instance ([typed_sinst], static/Sinst.v).
     E-Gen-Pt and E-Gen-Imp, the nodes [AGenP] and [AGenC], check their
     abstraction once under the fresh points or the constraint. *)
 
@@ -146,6 +150,10 @@ Section algo.
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
         syn Θ Γ Δ F (AOpen i U t) U c
+    | a_rec Γ Δ F t T c :
+        lenv_unl Δ → tcontr T → recable (erase t) →
+        chk ∅ Γ (Some T :: Δ) F t T c →
+        syn ∅ Γ Δ F (ARec T t) T c
 
   with chk : tenv → hctx → lenv → sfuture → aexpr → ty → fuel → Prop :=
     | c_lam Θ Θh Γ Δ Δh F t T U ub lb c a c0 :
@@ -164,13 +172,11 @@ Section algo.
         chk Θ2' Γ (Some T1 :: Δ2') F t1 T c1 →
         chk Θ2' Γ (Some T2 :: Δ2') F t2 T c2 →
         chk Θ Γ Δ F (ACase t t1 t2) T (fadd c0 (fmax c1 c2))
-    | c_box Γ Δ F t m k C ub c U c0 :
-        lenv_unl Δ → tcontr U → lenv_contr Δ →
-        chk ∅ (hc_open m C Γ)
-          (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
-          (∅, Some (rest_of ub)) t (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c0 →
+    | c_box Γ Δ F t ub c U c0 :
+        lenv_unl Δ → tcontr U →
+        chk ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) t U c0 →
         fle c0 c →
-        chk ∅ Γ Δ F (ABox t) (tbox m k C ub c U) (Some 0)
+        chk ∅ Γ Δ F (ABox t) (TBox ub c U) (Some 0)
     | c_genp Θ Γ Δ F t m T c :
         is_abs (erase t) →
         chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)

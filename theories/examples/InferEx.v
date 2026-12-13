@@ -86,6 +86,7 @@ Ltac inf_syn :=
       | SPack _ _ _ _ _ _ => eapply i_pack
       | SOpen _ _ _ => eapply i_open
       | SLetNew _ _ _ _ _ => eapply i_letnew
+      | SRec _ _ => eapply i_rec
       end
   end.
 

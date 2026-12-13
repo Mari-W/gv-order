@@ -4,15 +4,15 @@
     contexts has an annotation of its term that synthesizes the same
     type and cost. The annotation puts [AAsc] at every E-Sub, [APack] at
     every E-Pack, [AOpen] at every E-Open, [AInstP], [AInstS] and
-    [AInstC] at every instantiation, and an [AAsc] above every λ,
-    injection, case, box and generalization. new carries its constraint or field and its
-    tickets.
+    [AInstC] at every instantiation, [ARec] at every E-Rec, and an
+    [AAsc] above every λ, injection, case, box and generalization. new
+    carries its constraint or field and its tickets.
 
     The statement quantifies over every weakening Δ' of Δ by unlimited
     entries. The algorithm gives an unlimited entry to both premises of a
     binary rule, where the declarative split may give it to one, and the
     weakening absorbs the difference ([lpart_wk]). Contractive contexts
-    are what the E-Box check at one instance needs, and every program
+    are what the E-Gen-Sess check at one instance needs, and every program
     typed by P-Term starts from them. *)
 
 From GV Require Export algorithmic.Sound.
@@ -84,7 +84,7 @@ Section complete.
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-      |Γ Δ F e m k C ub c U HΔ HUc Hb IH
+      |Γ Δ F e ub c U HΔ HUc Hb IH
       |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc Hbt Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -103,7 +103,8 @@ Section complete.
       |Θ Γ Δ F e lb C T a c HC H IH
       |Θ Γ Δ F e m T c Habs Hb IH
       |Θ Γ Δ F e k T c Habs HTc Hb IH
-      |Θ Θh Γ Δ Δh F e lb C T a c Habs Hlb Hth Hlc Hb IH];
+      |Θ Θh Γ Δ Δh F e lb C T a c Habs Hlb Hth Hlc Hb IH
+      |Γ Δ F e T c HΔ HTc Hb IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
     - exists (AVar x). split; [done|]. apply a_var. by eapply lenv_wk_only.
@@ -169,13 +170,11 @@ Section complete.
       apply a_asc with (c := fadd c0 (fmax c1 c2)); [|apply fle_refl].
       eapply c_case; [by rewrite Et0|by rewrite Et0|rewrite Hf; exact Ht0|done|exact Hla'|by apply syn_chk|by apply syn_chk].
     - (* E-Box *)
-      set (ss := box_inst (box_base k U Δ') k).
-      destruct (IH ss (box_inst_length _ _) (sinsts_box_inst _ _ _) tenv_contr_empty
-                  (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ'))) as (t & Et & Ht).
-      { apply lenv_wk_pinst. by constructor. }
-      { apply lenv_contr_pinst, lenv_contr_some; done. }
-      exists (AAsc (tbox m k C ub c U) (Some 0) (ABox t)). split; [simpl; congruence|].
-      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_box; [by eapply lenv_wk_unl|done|done|by apply syn_chk|apply fle_refl].
+      destruct (IH tenv_contr_empty (None :: Δ')) as (t & Et & Ht).
+      { by constructor. }
+      { intros [|i] T0 Hi; simpl in Hi; [done|by apply (HΔ' i)]. }
+      exists (AAsc (TBox ub c U) (Some 0) (ABox t)). split; [simpl; congruence|].
+      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_box; [by eapply lenv_wk_unl|done|by apply syn_chk|apply fle_refl].
     - (* E-Force *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AForce t). split; [simpl; congruence|]. by eapply a_force.
@@ -239,6 +238,12 @@ Section complete.
       apply a_asc with (c := c); [|apply fle_refl].
       eapply c_genc; [by rewrite Et| |exact Hth|exact Hla'|by apply syn_chk].
       by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
+    - (* E-Rec *)
+      destruct (IH tenv_contr_empty (Some T :: Δ')) as (t & Et & Ht).
+      { by constructor. }
+      { by apply lenv_contr_some. }
+      exists (ARec T t). split; [simpl; rewrite Et; apply derec_rename|].
+      apply a_rec; [by eapply lenv_wk_unl|done|rewrite Et; by exists e|by apply syn_chk].
   Qed.
 
   (** The theorem at the context itself. *)

@@ -23,6 +23,10 @@
       variables are 0, …, m − 1 and every other point variable is
       shifted by m, as in the premise of E-Open, so annotations in t can
       name the opened points.
+    - [ARec T t] is the box t whose binder is the box itself, at the
+      type T (E-Rec). t types with the box as the outer variable 0, so
+      the box of t leaves its own binder unused, and [derec] turns the
+      outer variable 0 into that binder.
 
     The other forms are those of [expr]. A λ, an injection, a case, a
     box and a generalization carry no annotation and are typed against
@@ -59,7 +63,32 @@ Inductive aexpr :=
   | AGenC (t : aexpr)
   | AAsc (T : ty) (c : fuel) (t : aexpr)
   | APack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (t : aexpr)
-  | AOpen (i : nat) (U : ty) (t : aexpr).
+  | AOpen (i : nat) (U : ty) (t : aexpr)
+  | ARec (T : ty) (t : aexpr).
+
+(** E-Rec reads the box [EBox (rename S e)], whose own binder is unused,
+    with the box itself as the outer variable 0, and concludes [EBox e].
+    [derec] goes back from the premise term to the conclusion term, and
+    [recable e] states that e has the form of the premise term. *)
+Definition derec (e : expr) : expr :=
+  match e with EBox b => EBox (subst (Var 0 .: Var) b) | _ => e end.
+
+Definition recable (e : expr) : Prop := ∃ b, e = EBox (rename S b).
+
+Lemma derec_subst_rename b : subst (Var 0 .: Var) (rename S b) = b.
+Proof. rewrite subst_rename. rewrite <-(subst_ids b) at 2. by apply subst_ext. Qed.
+
+Lemma derec_rename b : derec (EBox (rename S b)) = EBox b.
+Proof. simpl. by rewrite derec_subst_rename. Qed.
+
+Global Instance recable_dec e : Decision (recable e).
+Proof.
+  destruct e as [| | | | | | | | | |b| |];
+    try (right; intros [b' Hb]; discriminate Hb).
+  destruct (decide (b = rename S (subst (Var 0 .: Var) b))) as [E|E].
+  - left. exists (subst (Var 0 .: Var) b). by rewrite <-E.
+  - right. intros [b' Hb]. injection Hb as ->. apply E. by rewrite derec_subst_rename.
+Defined.
 
 Fixpoint erase (t : aexpr) : expr :=
   match t with
@@ -79,6 +108,7 @@ Fixpoint erase (t : aexpr) : expr :=
   | AForce t => EForce (erase t)
   | AInstP _ t | AInstS _ t | AInstC t | AGenP t | AGenS t | AGenC t
   | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
+  | ARec _ t => derec (erase t)
   end.
 
 (** [AAsc T c t] erases to the ascription (erase t : T) of
@@ -289,17 +319,15 @@ Lemma lpart_wk e Δ Δ' Δ1 Δ2 :
   lenv_wk Δ1 (lpart e Δ').1 ∧ lenv_wk Δ2 (lpart e Δ').2.
 Proof. intros Hw Hs [Hf Hl]. apply lpart_at_wk with (Δ := Δ); [done|done|exact Hl|exact Hf]. Qed.
 
-(** ** Session variables of a box body
+(** ** Session variables of a generalization
 
-    A box body is checked at one instance, the k box variables at the
-    fresh variables M, …, M + k − 1 above every free session variable of
-    the box context. *)
+    A generalization over k session variables is checked at one
+    instance, the k variables at the fresh variables M, …, M + k − 1
+    above every free session variable of its contexts. *)
 Definition box_inst (M k : nat) : list sty := (λ i, SVar (M + i)) <$> seq 0 k.
 
-Definition box_base (k : nat) (U : ty) (Δ : lenv) : nat := (tfv U - k) `max` lfv Δ.
-
-(** The base of a generalization also clears the ends of Θ. It reads
-    the contexts of the conclusion, before aging and shifting. *)
+(** The base clears the type, Δ and the ends of Θ. It reads the
+    contexts of the conclusion, before aging and shifting. *)
 Definition gen_base (k : nat) (T : ty) (Θ : tenv) (Δ : lenv) : nat :=
   ((tfv T - k) `max` lfv Δ) `max` tefv Θ.
 

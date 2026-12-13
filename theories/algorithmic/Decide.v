@@ -396,11 +396,9 @@ Section alg.
     | ABox t =>
         (no_syn, λ Θ Γ Δ F T,
           match T with
-          | TAllP m (TImp LNone Cb (TAllS k (TBox ub c U)) None) =>
-              let C := bcs_unbind m Cb in
-              if decide (Cb = bcs_bind m C ∧ dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr U ∧ lenv_contr Δ) then
-                match (alg t).2 ∅ (hc_open m C Γ) (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
-                        (∅, Some (rest_of ub)) (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) with
+          | TBox ub c U =>
+              if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr U) then
+                match (alg t).2 ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) U with
                 | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
                 | None => None
                 end
@@ -584,6 +582,12 @@ Section alg.
           | _ => None
           end in
         (s, chk_of s)
+    | ARec T t =>
+        let s : SynF := λ Θ Γ Δ F,
+          if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr T ∧ recable (erase t)) then
+            match (alg t).2 ∅ Γ (Some T :: Δ) F T with Some c => Some (T, c) | None => None end
+          else None in
+        (s, chk_of s)
     end.
 
   Lemma alg_by_sub t Θ Γ Δ F T :
@@ -649,17 +653,14 @@ Section alg.
   Proof.
     induction t as [x| |o|t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|i t IH|t IH t1 IH1 t2 IH2
                    |t IH|C Ss m1 m2|x κ Ss m1 m2|k t IH|t IH|xs t IH|ss t IH|t IH|t IH|t IH|t IH
-                   |T c' t IH|lb m C T xs t IH|i U t IH].
+                   |T c' t IH|lb m C T xs t IH|i U t IH|T t IH].
     all: match goal with |- (∀ _ _ _ _ _ _, (alg ?t).1 _ _ _ _ = _ → _) ∧ _ =>
       assert (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) as Hsyn end;
       [intros Θ Γ Δ F T0 c0 Hs; opt_inv Hs; prep; try subst; try (econstructor; discharge; fail)|].
     all: split; [exact Hsyn|].
     all: intros Θ Γ Δ F T0 c0 Hs.
     all: first [ by eapply chk_of_sound; [reflexivity|exact Hsyn|exact Hs]
-               | opt_inv Hs; prep; econstructor; discharge; fail
-               | opt_inv Hs; prep;
-                 match goal with HC : ?Cb = bcs_bind _ _ |- _ => rewrite HC end;
-                 econstructor; discharge; fail ].
+               | opt_inv Hs; prep; econstructor; discharge; fail ].
   Qed.
 
   Local Ltac solve_side :=
@@ -680,7 +681,6 @@ Section alg.
         | H : _ !! _ = Some _ |- _ => rewrite H
         end
       | rewrite lookup_singleton_eq
-      | rewrite bcs_unbind_bind
       | rewrite decide_True by solve_side ]).
 
   Theorem alg_complete :

@@ -321,7 +321,8 @@ Inductive sexpr :=
   | SAsc (T : ty) (c : fuel) (s : sexpr)
   | SPack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (s : sexpr)
   | SOpen (i : nat) (U : ty) (s : sexpr)
-  | SLetNew (S : sty) (m1 m2 : tix) (U : ty) (s : sexpr).
+  | SLetNew (S : sty) (m1 m2 : tix) (U : ty) (s : sexpr)
+  | SRec (T : ty) (s : sexpr).
 
 Definition newopen (C : bcs) (S : sty) (m1 m2 : tix) (U : ty) (t : aexpr) : aexpr :=
   ALetP (APair (ANew C S m1 m2) AUnit) (AOpen 1 U t).
@@ -355,7 +356,8 @@ Inductive sel : sexpr → aexpr → Prop :=
   | sel_asc T c s t : sel s t → sel (SAsc T c s) (AAsc T c t)
   | sel_pack lb m C T xs s t : sel s t → sel (SPack lb m C T xs s) (APack lb m C T xs t)
   | sel_open i U s t : sel s t → sel (SOpen i U s) (AOpen i U t)
-  | sel_letnew C S m1 m2 U s t : sel s t → sel (SLetNew S m1 m2 U s) (newopen C S m1 m2 U t).
+  | sel_letnew C S m1 m2 U s t : sel s t → sel (SLetNew S m1 m2 U s) (newopen C S m1 m2 U t)
+  | sel_rec T s t : sel s t → sel (SRec T s) (ARec T t).
 
 
 
@@ -382,6 +384,7 @@ Fixpoint surf_erase (s : sexpr) : expr :=
   | SInstP _ s | SInstS _ s | SInstC s | SGenP s | SGenS s | SGenC s
   | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => surf_erase s
   | SLetNew _ _ _ _ s => LetP (Pair ENew EUnit) (surf_erase s)
+  | SRec _ s => derec (surf_erase s)
   end.
 
 Lemma sel_surf_erase s t : sel s t → erase t = surf_erase s.
@@ -396,7 +399,7 @@ Fixpoint anews (t : aexpr) : list bcs :=
   | ANew C _ _ _ => C :: nil
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t
-  | APack _ _ _ _ _ t | AOpen _ _ t => anews t
+  | APack _ _ _ _ _ t | AOpen _ _ t | ARec _ t => anews t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
   | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
   | _ => []
@@ -550,6 +553,10 @@ Section infer.
           (sf_pinst (pshift 1) F) s t (pinst_ty (pshift 1) U) c2 Q P →
         isyn d Θ Δ F (SLetNew S m1 m2 U s) (newopen (infC d Q) S m1 m2 U t) U
           (fadd (fadd (Some 0) (Some 0)) c2) (q_new d Q) (p_new d Q P)
+    | i_rec d Δ F s t T c Q P :
+        lenv_unl Δ → tcontr T → recable (surf_erase s) →
+        ichk d ∅ (Some T :: Δ) F s t T c Q P →
+        isyn d ∅ Δ F (SRec T s) (ARec T t) T c Q P
 
   with ichk : nat → tenv → lenv → sfuture → sexpr → aexpr → ty → fuel →
               (fact → Prop) → (hctx → Prop) → Prop :=
@@ -571,13 +578,11 @@ Section infer.
         ichk d Θ2' (Some T2 :: Δ2') F s2 t2 T c2 Q2 P2 →
         ichk d Θ Δ F (SCase s s1 s2) (ACase t t1 t2) T (fadd c0 (fmax c1 c2))
           (qor Q (qor Q1 Q2)) (pand P (pand P1 P2))
-    | i_box d Δ F s t m k C ub c U c0 Q P :
-        lenv_unl Δ → tcontr U → lenv_contr Δ →
-        ichk (m + d) ∅ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
-          (∅, Some (rest_of ub)) s t (sinst_ty (slist (box_inst (box_base k U Δ) k)) U) c0 Q P →
+    | i_box d Δ F s t ub c U c0 Q P :
+        lenv_unl Δ → tcontr U →
+        ichk d ∅ (None :: Δ) (∅, Some (rest_of ub)) s t U c0 Q P →
         fle c0 c →
-        ichk d ∅ Δ F (SBox s) (ABox t) (tbox m k C ub c U) (Some 0) qnil
-          (λ Γ, holds W (hc_open m C Γ) Q ∧ P (hc_open m C Γ))
+        ichk d ∅ Δ F (SBox s) (ABox t) (TBox ub c U) (Some 0) Q P
     | i_genp d Θ Δ F s t m T c Q P :
         is_abs (surf_erase s) →
         ichk (m + d) (tenv_pinst (pshift m) Θ) (lenv_pinst (pshift m) Δ) (sf_pinst (pshift m) F) s t T c Q P →
@@ -715,6 +720,7 @@ Section infer.
       eapply letnew_syn; eauto.
       match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
         apply IH; [by apply holds_letnew_body|done] end.
+    - eapply a_rec; eauto.
     - eapply c_lam; eauto. apply lbx_below_h_iff; split; assumption.
     - eapply c_inj; eauto.
     - eapply c_case; eauto.
@@ -861,7 +867,7 @@ Section infer.
     induction s as [x| |o|s IH|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|b s IH
                    |s IH s1 IH1 s2 IH2|s IH|C S m1 m2|x κ S m1 m2|k s IH|s IH|xs s IH|ss s IH|s IH
                    |s IH|s IH|s IH|T c0 s IH
-                   |lb m C T xs s IH|i U s IH|S m1 m2 U s IH].
+                   |lb m C T xs s IH|i U s IH|S m1 m2 U s IH|T s IH].
     - (* SVr *)
       assert (Hsyn : icomplete_syn (SVr x)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst. fin. }
@@ -905,9 +911,7 @@ Section infer.
       ih_syn IH d. ih_chk IH1 d. ih_chk IH2 d. fin.
     - (* SBox *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
-      match goal with |- ∃ _ _ _, _ ∧ ichk _ _ _ _ _ _ (TAllP ?m _) _ _ _ ∧ _ =>
-        ih_chk IH (m + d) end.
-      eexists _, _, _; split_and!; [econstructor; eassumption|econstructor; first [eassumption|reflexivity]|apply holds_nil].
+      ih_chk IH d. fin.
     - (* SNewC *)
       assert (Hsyn : icomplete_syn (SNewC C S m1 m2)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst. fin. }
@@ -992,6 +996,11 @@ Section infer.
         * by constructor.
         * eapply i_letnew_c; eassumption.
         * by eapply letnew_holds.
+    - (* SRec *)
+      assert (Hsyn : icomplete_syn (SRec T s)).
+      { intros d Θ Γ Δ F t' T' c Hs H. inversion Hs; subst. inversion H; subst.
+        ih_chk IH d. fin. }
+      chk_by_sub Hsyn.
   Qed.
 
   (** ** Principality at a creation

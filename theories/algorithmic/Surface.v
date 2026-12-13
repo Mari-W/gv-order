@@ -60,7 +60,8 @@ Inductive sexpr :=
   | IGenC (u : sexpr)
   | IAsc (T : ty) (c : fuel) (u : sexpr)
   | IPack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : option (list point)) (u : sexpr)
-  | IOpen (i : nat) (U : ty) (u : sexpr).
+  | IOpen (i : nat) (U : ty) (u : sexpr)
+  | IRec (T : ty) (u : sexpr).
 
 Fixpoint serase (u : sexpr) : expr :=
   match u with
@@ -80,6 +81,7 @@ Fixpoint serase (u : sexpr) : expr :=
   | IForce u => EForce (serase u)
   | IInstP _ u | IInstS _ u | IInstC u | IGenP u | IGenS u | IGenC u
   | IAsc _ _ u | IPack _ _ _ _ _ u | IOpen _ _ u => serase u
+  | IRec _ u => derec (serase u)
   end.
 
 (** ** Elaboration *)
@@ -182,6 +184,7 @@ Fixpoint elabs (N : fuel) (u : sexpr) : list aexpr :=
   | IPack lb m C T None u => APack lb m C T [] <$> elabs N u
   | IPack lb m C T (Some xs) u => APack lb m C T xs <$> elabs N u
   | IOpen i U u => AOpen i U <$> elabs N u
+  | IRec T u => ARec T <$> elabs N u
   end.
 
 Lemma elabs_erase N u t : t ∈ elabs N u → erase t = serase u.
@@ -189,7 +192,7 @@ Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
                            |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|u IH|[xs|] u IH|[ss|] u IH
                            |u IH|u IH|u IH|u IH|T c u IH
-                           |lb m C T [xs|] u IH|i U u IH]; intros t Ht; simpl in Ht;
+                           |lb m C T [xs|] u IH|i U u IH|T u IH]; intros t Ht; simpl in Ht;
     repeat match goal with
     | H : _ ∈ [_] |- _ => apply list_elem_of_singleton in H; subst
     | H : _ ∈ _ <$> _ |- _ => apply list_elem_of_fmap in H as (? & -> & ?)
@@ -330,6 +333,7 @@ Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   | AAsc T c t => IAsc T c (strip N t)
   | APack lb m C T xs t => IPack lb m C T (match xs with [] => None | _ => Some xs end) (strip N t)
   | AOpen i U t => IOpen i U (strip N t)
+  | ARec T t => IRec T (strip N t)
   end.
 
 Lemma serase_strip N t : serase (strip N t) = erase t.
@@ -343,7 +347,7 @@ Fixpoint tk_ok (N : mode) (t : aexpr) : Prop :=
   | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t | APack _ _ _ _ _ t
-  | AOpen _ _ t =>
+  | AOpen _ _ t | ARec _ t =>
       tk_ok N t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_ok N t1 ∧ tk_ok N t2
   | ACase t t1 t2 => tk_ok N t ∧ tk_ok N t1 ∧ tk_ok N t2
@@ -362,7 +366,7 @@ Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
                  |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|t IH|xs t IH|ss t IH
                  |t IH|t IH|t IH|t IH|T c t IH
-                 |lb m C T xs t IH|i U t IH]; simpl; intros Hok; destruct_and?;
+                 |lb m C T xs t IH|i U t IH|T t IH]; simpl; intros Hok; destruct_and?;
     try apply list_elem_of_here;
     try (apply list_elem_of_fmap; eexists; split; [reflexivity|by auto]);
     try (apply elem_of_lmap2; do 2 eexists; split; [reflexivity|split; by auto]).
@@ -394,7 +398,7 @@ Fixpoint tk_free (u : sexpr) : Prop :=
   | INew _ _ tk | INewF _ _ _ tk => tk = None
   | ILam u | IInj _ u | IBox u | IOp _ u | IForce u | IInstP _ u | IInstS _ u | IInstC u
   | IGenP u | IGenS u | IGenC u | IAsc _ _ u | IPack _ _ _ _ _ u
-  | IOpen _ _ u =>
+  | IOpen _ _ u | IRec _ u =>
       tk_free u
   | IApp u1 u2 | IPair u1 u2 | ILetU u1 u2 | ILetP u1 u2 => tk_free u1 ∧ tk_free u2
   | ICase u u1 u2 => tk_free u ∧ tk_free u1 ∧ tk_free u2
@@ -407,7 +411,7 @@ Fixpoint tk_in (N : fuel) (t : aexpr) : Prop :=
   | ANew _ _ m1 m2 | ANewF _ _ _ m1 m2 => (m1, m2) ∈ tk_cands N None
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t | APack _ _ _ _ _ t
-  | AOpen _ _ t =>
+  | AOpen _ _ t | ARec _ t =>
       tk_in N t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => tk_in N t1 ∧ tk_in N t2
   | ACase t t1 t2 => tk_in N t ∧ tk_in N t1 ∧ tk_in N t2
@@ -424,7 +428,7 @@ Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
                            |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|k u IH|u IH|[xs|] u IH|[ss|] u IH
                            |u IH|u IH|u IH|u IH|T c u IH
-                           |lb m C T [xs|] u IH|i U u IH]; intros t Hf Ht; simpl in Hf, Ht; destruct_and?;
+                           |lb m C T [xs|] u IH|i U u IH|T u IH]; intros t Hf Ht; simpl in Hf, Ht; destruct_and?;
     repeat match goal with
     | H : _ ∈ [_] |- _ => apply list_elem_of_singleton in H; subst
     | H : _ ∈ _ <$> _ |- _ => apply list_elem_of_fmap in H as (? & -> & ?)
@@ -488,6 +492,7 @@ Fixpoint t_df (t : aexpr) : aexpr :=
   | AAsc T _ t => AAsc (ty_df T) None (t_df t)
   | APack lb m C T xs t => APack lb m C (ty_df T) xs (t_df t)
   | AOpen i U t => AOpen i (ty_df U) (t_df t)
+  | ARec T t => ARec (ty_df T) (t_df t)
   end.
 
 Lemma erase_t_df t : erase (t_df t) = erase t.
@@ -666,6 +671,9 @@ Proof.
     eapply a_open; [by rewrite lenv_df_lookup, e|by rewrite unlimited_df|done|].
     rewrite <-tenv_df_pinst, <-lenv_df_pinst, <-ty_df_pinst.
     rewrite lenv_df_insert in *. eassumption.
+  - (* rec *)
+    eexists. split; [eassumption|].
+    apply a_rec; [by apply lenv_unl_df|by rewrite tcontr_df|by rewrite erase_t_df|eassumption].
   - (* lam *)
     eexists. split; [apply fle_refl|].
     eapply c_lam; [hdf; done|apply thage_df|apply lage_df|by rewrite tcontr_df|eassumption|apply fle_inf].
@@ -678,11 +686,7 @@ Proof.
     rewrite fut1_df. eassumption.
   - (* box *)
     eexists. split; [apply fle_refl|].
-    eapply c_box; [by apply lenv_unl_df|by rewrite tcontr_df|by apply lenv_contr_df| |apply fle_inf].
-    unfold box_base in *. rewrite (proj1 tfv_df_mut), lfv_df.
-    match goal with H : chk _ _ _ _ _ _ (t_df t) _ _ |- _ =>
-      rewrite ty_df_sinst_map, box_inst_df, lenv_df_pinst, ?lenv_df_cons, ?tenv_df_empty in H;
-      cbn [ty_df fmap option_fmap option_map] in H; exact H end.
+    eapply c_box; [by apply lenv_unl_df|by rewrite tcontr_df|eassumption|apply fle_inf].
   - (* genp *)
     eexists. split; [eassumption|].
     match goal with Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
@@ -721,7 +725,7 @@ Fixpoint df_annot (u : sexpr) : Prop :=
   | IForce u | IGenP u | IGenS u | IGenC u | IInstP _ u | IInstC u => df_annot u
   | IInstS ann u => match ann with Some ss => sty_df <$> ss = ss | None => True end ∧ df_annot u
   | IAsc T c u => ty_df T = T ∧ c = None ∧ df_annot u
-  | IPack _ _ _ T _ u => ty_df T = T ∧ df_annot u
+  | IPack _ _ _ T _ u | IRec T u => ty_df T = T ∧ df_annot u
   | IApp u1 u2 | IPair u1 u2 | ILetU u1 u2 | ILetP u1 u2 => df_annot u1 ∧ df_annot u2
   | ICase u u1 u2 => df_annot u ∧ df_annot u1 ∧ df_annot u2
   end.
@@ -734,7 +738,7 @@ Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
                  |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|x κ Sp m1 m2|k t IH|t IH|xs t IH|ss t IH
                  |t IH|t IH|t IH|t IH|T c t IH
-                 |lb m C T xs t IH|i U t IH]; simpl; split_and?; try done; try apply sty_df_idem;
+                 |lb m C T xs t IH|i U t IH|T t IH]; simpl; split_and?; try done; try apply sty_df_idem;
     try apply ty_df_idem; try apply strip_tk_inf.
   - destruct ss; cbn [fmap list_fmap]; try done; try (f_equal; [apply sty_df_idem|apply sty_df_list_idem]).
 Qed.
