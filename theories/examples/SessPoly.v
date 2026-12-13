@@ -107,7 +107,7 @@ Proof. right. split; [done|]. unfold idle. reflexivity. Qed.
 
 Lemma po_snd_typed W Γ n F : dftyped W ∅ Γ (nones n) F po_snd T_snd.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { apply spare_unl. intros y o Hy. by apply nones_spare in Hy. }
   { cbn [tcontr scontr]. exact I. }
   intros ss Hk Hss. destruct ss as [|s [|]]; try discriminate.

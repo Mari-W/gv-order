@@ -66,7 +66,7 @@ Lemma box1_typed W Γ n F m C u T e :
     (∅, Some (RAbove u)) e TUnit →
   dftyped W ∅ Γ (nones n) F (EBox (Lam e)) (box1 m C u T).
 Proof.
-  intros HT HB He. unfold box1 at 1. eapply d_box.
+  intros HT HB He. unfold box1 at 1. eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. by apply Is_true_andb. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
@@ -105,7 +105,7 @@ Lemma boxg_typed W Γ n F m C ub T U e :
     (Some T :: Some (boxg m C ub T U) :: nones n) (∅, Some (rest_of ub)) e U →
   dftyped W ∅ Γ (nones n) F (EBox (Lam e)) (boxg m C ub T U).
 Proof.
-  intros HT HU HB He. unfold boxg at 1. eapply d_box.
+  intros HT HU HB He. unfold boxg at 1. eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. by apply Is_true_andb. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.

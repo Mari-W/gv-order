@@ -6,7 +6,7 @@
     [new], so Θ is empty throughout. A creation at a field reads
     ⟨y, new⟩ for the end y it extends ([d_new_at]). *)
 
-From GV Require Export static.Conservativity static.Weakening static.PointSubst.
+From GV Require Export static.Conservativity static.Weakening static.PointSubst static.PointSubstTyped.
 
 (** let (a, b) = new in e, the ∃ of new bound at index 2 and opened. *)
 Definition let_new (e : expr) : expr := ELet ENew (LetP (Var 0) e).

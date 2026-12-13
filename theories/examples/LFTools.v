@@ -185,7 +185,7 @@ Lemma lbox_typed W N Γ n F m C ub T U e c :
   typed W N ∅ (hc_open m C Γ) (Some T :: Some (lbox m C ub T U) :: nones n) (∅, Some (rest_of ub)) e U c →
   typed W N ∅ Γ (nones n) F (EBox (Lam e)) (lbox m C ub T U) (Some 0).
 Proof.
-  intros HT HU HB He. unfold lbox at 1. eapply e_box.
+  intros HT HU HB He. unfold lbox at 1. eapply e_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. by apply Is_true_andb. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.

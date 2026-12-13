@@ -412,11 +412,9 @@ Inductive sktyped (N : mode) : lenv → expr → ty → fuel → Prop :=
       lenv_split Δ Δ1 Δ2 → sktyped N Δ1 e (TSum T1 T2) c0 → lage c0 Δ2 Δ2' →
       sktyped N (Some T1 :: Δ2') e1 T c1 → sktyped N (Some T2 :: Δ2') e2 T c2 →
       sktyped N Δ (Case e e1 e2) T (fadd c0 (fmax c1 c2))
-  | sk_box Δ e k c U :
-      lenv_unl Δ →
-      (∀ ss, length ss = k → sinsts N ss →
-         sktyped N (Some (sktbox k c U) :: Δ) e (sinst_ty (slist ss) U) c) →
-      sktyped N Δ (EBox e) (sktbox k c U) (Some 0)
+  | sk_box Δ e c U :
+      lenv_unl Δ → sktyped N (None :: Δ) e U c →
+      sktyped N Δ (EBox e) (TBox None c U) (Some 0)
   | sk_force Δ e c U c0 :
       sktyped N Δ e (TBox None c U) c0 →
       sktyped N Δ (EForce e) U (fadd c0 (fadd (Some 1) c))
@@ -453,7 +451,10 @@ Inductive sktyped (N : mode) : lenv → expr → ty → fuel → Prop :=
       (∀ ss, length ss = k → sinsts N ss → sktyped N Δ e (sinst_ty (slist ss) T) c) →
       sktyped N Δ e (TAllS k T) c
   | sk_genc Δ Δh e lb T a c :
-      is_abs e → lage a Δ Δh → sktyped N Δh e T c → sktyped N Δ e (TImp lb bcs0 T a) c.
+      is_abs e → lage a Δ Δh → sktyped N Δh e T c → sktyped N Δ e (TImp lb bcs0 T a) c
+  | sk_rec Δ e T c :
+      lenv_unl Δ → sktyped N (Some T :: Δ) (EBox (rename S e)) T c →
+      sktyped N Δ (EBox e) T c.
 
 (** ** Erasure *)
 
@@ -471,8 +472,7 @@ Proof.
   - eapply sk_letp; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2].
   - apply sk_inj. by destruct i.
   - eapply sk_case; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2|exact IHtyped3].
-  - apply sk_box; [by apply lenv_unl_skel|]. intros ss Hl Hs.
-    specialize (H2 ss Hl Hs). rewrite lskel_pinst, skel_sinst in H2. exact H2.
+  - apply sk_box; [by apply lenv_unl_skel|exact IHtyped].
   - by eapply sk_force.
   - eapply sk_send; [done|exact IHtyped|by apply tage_skel|].
     rewrite <-(skel_payload m T x). by eapply tsub_skle.
@@ -495,6 +495,7 @@ Proof.
   - apply sk_gens; [done|]. intros ss Hl Hs. specialize (H2 ss Hl Hs).
     rewrite skel_sinst in H2. exact H2.
   - eapply sk_genc; [done|by apply lage_skel|]. rewrite lskel_pinst in IHtyped. exact IHtyped.
+  - apply sk_rec; [by apply lenv_unl_skel|exact IHtyped].
 Qed.
 
 (** ** Linearity: an entry that is not unlimited occurs *)
@@ -576,6 +577,7 @@ Proof.
   - by eapply IHsktyped.
   - destruct (sinsts_exist N k) as (ss & Hl & Hs). by apply (H1 ss Hl Hs j T0).
   - destruct (lage_lin _ _ _ _ _ H0 Hi) as (T' & Hi' & Ha). apply (IHsktyped j T'); [done|by eapply tage_lin].
+  - exfalso. by eapply lenv_unl_lin.
 Qed.
 
 (** An entry that is not unlimited and does not occur in the first
@@ -775,58 +777,51 @@ Section sk_inversion.
     - sk_gen_absurd.
   Qed.
 
-  Lemma sk_box_inv Δ e T c : sktyped N Δ (EBox e) T c →
-    ∃ k cb U, lenv_unl Δ ∧
-      (∀ ss, length ss = k → sinsts N ss →
-         sktyped N (Some (sktbox k cb U) :: Δ) e (sinst_ty (slist ss) U) cb).
-  Proof.
-    remember (EBox e) as e0 eqn:He. induction 1; try discriminate.
-    - injection He as <-. by do 3 eexists.
-    - by apply IHsktyped.
-    - destruct (sinsts_exist N k) as (ss & Hl & Hs). exact (H1 ss Hl Hs He).
-    - destruct (IHsktyped He) as (k' & cb & U & Hu & Hb).
-      pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu. by exists k', cb, U.
-  Qed.
-
-  (** A box under E-Gen: read at any instance below its type that is no ∀. *)
-  Lemma sk_box_inv_at Δ e T c : sktyped N Δ (EBox e) T c →
+  (** A box at a type that some instance turns into a box: E-Box at the
+      end of a stack of E-Sub, the generalizations and E-Rec (2026-12-13,
+      split-box). Without E-Rec on the way the body sees no self. The
+      first E-Rec on the way fixes the type T1 of the self, the instance
+      reaches T1 too, and the body sees the self at T1 behind the selves
+      Ts of the later E-Rec, which the body never names. *)
+  Lemma sk_box_at Δ e T c : sktyped N Δ (EBox e) T c →
     (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
-    ∀ T', skle T T' → ¬ is_all T' →
-    ∃ k cb U, lenv_unl Δ ∧
-      (∀ ss, length ss = k → sinsts N ss →
-         sktyped N (Some (sktbox k cb U) :: Δ) e (sinst_ty (slist ss) U) cb) ∧
-      skle (sktbox k cb U) T'.
+    ∀ cb' U', skle T (TBox None cb' U') →
+    lenv_unl Δ ∧
+    ((∃ cb U, sktyped N (None :: Δ) e U cb ∧ fle cb cb' ∧ teq U U') ∨
+     (∃ T1 c1 Ts cb U, unlimited T1 ∧ skle T1 (TBox None cb' U') ∧
+        sktyped N (Some T1 :: Δ) (EBox (rename S e)) T1 c1 ∧ lenv_unl Ts ∧
+        sktyped N (None :: Ts ++ Some T1 :: Δ) (rename (Nat.add (S (length Ts))) e) U cb ∧
+        fle cb cb' ∧ teq U U')).
   Proof.
-    intros H HN. remember (EBox e) as e0 eqn:He. induction H; try discriminate; intros Tg HT' Hn.
-    - injection He as <-. by exists k, c, U.
-    - apply IHsktyped; [done|by eapply skle_trans|done].
-    - apply skle_alls_l in HT' as [(T0' & -> & _)|(ss & Hl & Hs & HT'')]; [by destruct Hn|].
-      exact (H1 ss Hl (HN ss Hs) He Tg HT'' Hn).
-    - apply skle_imp_l in HT' as [(T0' & a' & -> & _)|HT'']; [by destruct Hn|].
-      destruct (IHsktyped He Tg HT'' Hn) as (k' & cb & U & Hu & Hb & Hle).
-      pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu. by exists k', cb, U.
-  Qed.
-
-  (** Costs read through instances: the cost of a box and of an arrow
-      under the leading ∀ ([boxcost], [lcost] below). *)
-  Lemma sk_box_cost Δ e T c : sktyped N Δ (EBox e) T c →
-    ∃ k cb U, lenv_unl Δ ∧
-      (∀ ss, length ss = k → sinsts N ss →
-         sktyped N (Some (sktbox k cb U) :: Δ) e (sinst_ty (slist ss) U) cb) ∧
-      ∃ c', boxcost T = Some c' ∧ fle cb c'.
-  Proof.
-    remember (EBox e) as e0 eqn:He. induction 1; try discriminate.
-    - injection He as <-. exists k, c, U. split_and!; [done|done|]. exists c. split; [done|apply fle_refl].
-    - destruct (IHsktyped He) as (k & cb & U & Hu & Hb & c'' & Hc & Hle).
-      destruct (skle_boxcost _ _ H0 _ Hc) as (c3 & Hc3 & Hle3).
-      exists k, cb, U. split_and!; [done|done|]. exists c3. split; [done|by eapply fle_trans].
-    - destruct (sinsts_exist N k) as (ss & Hl & Hs).
-      destruct (H1 ss Hl Hs He) as (k' & cb & U & Hu & Hb & c'' & Hc & Hle).
-      exists k', cb, U. split_and!; [done|done|]. exists c''. split; [|done].
-      simpl. by rewrite boxcost_sinst in Hc.
-    - destruct (IHsktyped He) as (k' & cb & U & Hu & Hb & c'' & Hc & Hle).
-      pose proof (lage_unl_eq _ _ _ H0 Hu) as E. rewrite E in Hb, Hu.
-      exists k', cb, U. split_and!; [done|done|]. exists c''. by split.
+    intros H HN. remember (EBox e) as e0 eqn:He. revert e He.
+    induction H; intros e0' He cb' U' Hle; try discriminate.
+    - injection He as <-. apply skle_box_l in Hle as (? & ? & [= <- <-] & ? & ?).
+      split; [done|]. left. eexists _, _. split_and!; eassumption.
+    - apply (IHsktyped _ He). eapply skle_trans; eassumption.
+    - apply skle_alls_l in Hle as [(? & ? & _)|(ss & Hl & Hs & Hle')]; [discriminate|].
+      match goal with IH : ∀ ss, length ss = _ → sinsts N ss → ∀ e, _ = _ → _ |- _ =>
+        exact (IH ss Hl (HN ss Hs) _ He _ _ Hle') end.
+    - apply skle_imp_l in Hle as [(? & ? & ? & _)|Hle']; [discriminate|].
+      destruct (IHsktyped _ He _ _ Hle') as [Hu Hr].
+      match goal with Ha : lage _ _ _ |- _ => pose proof (lage_unl_eq _ _ _ Ha Hu) as E end.
+      subst. split; [done|exact Hr].
+    - injection He as <-.
+      destruct (IHsktyped (rename S e) eq_refl _ _ Hle) as [Hu [(cb & U & Hb & Hc & Hq)|
+        (T1 & c1 & Ts & cb & U & Hu1 & Hle1 & Hr1 & HTs & Hb & Hc & Hq)]].
+      + assert (unlimited T) as HuT.
+        { destruct (Hu (Some T) (list_elem_of_here _ _)) as [?|(U0 & [= <-] & HU0)]; done. }
+        split; [done|]. right. exists T, c, [], cb, U.
+        split; [exact HuT|]. split; [exact Hle|]. split; [assumption|].
+        split; [intros o Ho; by apply elem_of_nil in Ho|]. split; [|split; [exact Hc|exact Hq]].
+        erewrite rename_ext; [exact Hb|]. intros x. reflexivity.
+      + assert (unlimited T) as HuT.
+        { destruct (Hu (Some T) (list_elem_of_here _ _)) as [?|(U0 & [= <-] & HU0)]; done. }
+        split; [done|]. right. exists T, c, (Ts ++ [Some T1]), cb, U.
+        split; [exact HuT|]. split; [exact Hle|]. split; [assumption|].
+        split; [intros o [Ho|Ho%list_elem_of_singleton]%elem_of_app; [by apply HTs|subst o; right; by exists T1]|].
+        split; [|split; [exact Hc|exact Hq]].
+        rewrite <-app_assoc. simpl. rewrite rename_rename in Hb. rewrite length_app. simpl.
+        erewrite rename_ext; [exact Hb|]. intros x. simpl. lia.
   Qed.
 
   Lemma sk_abs_cost Δ e T c : sktyped N Δ (Lam e) T c →
@@ -1162,14 +1157,37 @@ Proof.
   - simpl. by apply IHsktyped.
 Qed.
 
-Lemma callbox k cb U cb' U' :
-  skle (sktbox k cb U) (TBox None cb' U') →
-  ∃ ss, length ss = k ∧ sinsts (Some tt) ss ∧ teq (sinst_ty (slist ss) U) U'.
+(** The box under the leading ∀ᾱ and constraints of a skeleton. *)
+Fixpoint bcore (T : ty) : option (fuel * ty) :=
+  match T with
+  | TBox _ c U => Some (c, U)
+  | TAllS _ T0 | TImp _ _ T0 _ => bcore T0
+  | _ => None
+  end.
+
+Lemma bcore_sinst_inv σ T p : bcore (sinst_ty σ T) = Some p →
+  ∃ c U τ, bcore T = Some (c, U) ∧ p = (c, sinst_ty τ U).
 Proof.
-  intros H. apply skle_imp_l in H as [(T0' & a' & E & _)|H]; [discriminate|].
-  apply skle_alls_l in H as [(T0' & E & _)|(ss & Hl & Hs & H)]; [discriminate|].
-  simpl in H. apply skle_box_l in H as (c' & U'' & E & _ & Hq). injection E as -> ->.
-  by exists ss.
+  revert σ. induction T; intros σ Hb; simpl in Hb; try discriminate.
+  all: first
+    [ injection Hb as <-; do 3 eexists; split; reflexivity
+    | destruct (IHT _ Hb) as (c0 & U0 & τ & HT & ->); do 3 eexists; split; [exact HT|reflexivity] ].
+Qed.
+
+(** An instance of a skeleton that turns it into a box reads the box
+    under its leading ∀ᾱ and constraints at an instance τ. *)
+Lemma callbox_gen T cb' U' :
+  skle T (TBox None cb' U') → ∃ c U τ, bcore T = Some (c, U) ∧ fle c cb' ∧ teq (sinst_ty τ U) U'.
+Proof.
+  remember (TBox None cb' U') as Tb eqn:E. intros H. revert cb' U' E.
+  induction H; intros cb0 U0 E; try discriminate.
+  - injection E as -> -> ->. eexists _, _, SVar. split_and!; [reflexivity|done|].
+    by rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)).
+  - destruct (IHskle _ _ E) as (c & U & τ & Hb & Hc & Hq).
+    destruct (bcore_sinst_inv _ _ _ Hb) as (c1 & U1 & τ1 & Hb1 & [= -> ->]).
+    exists c1, U1, (sinst τ ∘ τ1). split_and!; [exact Hb1|exact Hc|].
+    by rewrite <-sinst_ty_sinst.
+  - destruct (IHskle _ _ E) as (c & U & τ & Hb & Hc & Hq). exists c, U, τ. by split_and!.
 Qed.
 
 (** The instances of the lock-free modes. *)

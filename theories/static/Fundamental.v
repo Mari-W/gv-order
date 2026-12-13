@@ -14,11 +14,10 @@
     induction carries into a term. Each case is a rule with marks
     [later_*] of compat/LiveRules.v.
 
-    - The DF instance ([typed_sem_df]) carries no marks. A box leaves
-      its self unmarked and pays β ([gen_e_box]).
-    - The live instance ([typed_sem_live]) carries the marks of the
-      guard. A box marks its self ([later_box]), a frame keeps the marks
-      or clears them after an acting hole ([cmarks], [kmarks]).
+    - Both instances carry marks only on a box ([boxmarks]). E-Rec marks
+      the self of its premise ([later_rec]), and E-Box reads its body
+      below the level, where every marked value is in V ([later_box])
+      (2026-12-13, split-box).
     - E-Abs and E-Box extend ρ by the future of the body, any set above
       the upper point u of the arrow or the box. E-Box aod E-Open lift σ
       under the m point variables and close them with the instance xs of
@@ -540,20 +539,6 @@ Proof. intros H. by rewrite !lenv_df_pinst, H. Qed.
 Lemma lenv_df_cons_eq o Δ Δ' : lenv_df Δ' = lenv_df Δ → lenv_df (o :: Δ') = lenv_df (o :: Δ).
 Proof. intros H. by rewrite !lenv_df_cons, H. Qed.
 
-(** ** The box rule at a mark
-
-    A box marks its self with m. The live table marks it ([later_box]),
-    the DF table leaves it unmarked and pays β ([gen_e_box]). *)
-
-Definition box_rule (κ : ctable) (L : nat → bool) (mk : bool) : Prop :=
-  ∀ W Δ F e m kk C ub c U,
-    tfacts ∅ Δ (EBox e) → lenv_unl Δ →
-    (∀ W1 xs ss F', W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-       wholds W1 C xs → ub_lt W1 (pt_inst (plist xs) <$> ub) F' →
-       sem_later κ W1 ∅ (Some (tbox m kk C ub c U) :: Δ) (mk .: L) F' e
-         (sinst_ty (slist ss) (ty_inst xs U))) →
-    sem_later κ W ∅ Δ L F (EBox e) (tbox m kk C ub c U).
-
 (** ** The induction, generic over the cost table and the marks
 
     G L e says which marks L the induction may carry into e. Each
@@ -564,7 +549,8 @@ Section fund.
   Context (κ : ctable) (G : (nat → bool) → expr → Prop).
   Context (HGvar : ∀ L y, G L (Var y) → L y = false).
   Context (HGlam : ∀ L b, G L (Lam b) → G (false .: L) b).
-  Context (HGbox : ∀ L b, G L (EBox b) → ∃ mk, G (mk .: L) b ∧ box_rule κ L mk).
+  Context (HGbox : ∀ L b, G L (EBox b) → G ∅ b).
+  Context (HGrec : ∀ L b, G L (EBox b) → G (true .: L) (EBox (rename S b))).
   Context (HGop : ∀ L k e, G L (Op k e) → G L e).
   Context (HGapp : ∀ L e1 e2, G L (App e1 e2) → ∃ L', cmarks L L' e1 ∧ G L e1 ∧ G L' e2).
   Context (HGpair : ∀ L e1 e2, G L (Pair e1 e2) → ∃ L', cmarks L L' e1 ∧ G L e1 ∧ G L' e2).
@@ -599,7 +585,7 @@ Section fund.
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-      |Γ Δ F e m k C ub c U HΔ HUc Hb IH
+      |Γ Δ F e ub c U HΔ HUc Hb IH
       |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -618,7 +604,8 @@ Section fund.
       |Θ Γ Δ F e lb C T acr c HC H IH
       |Θ Γ Δ F e m T c Hab H IH
       |Θ Γ Δ F e k T c Hab HTc H IH
-      |Θ Θh Γ Δ Δh F e lb C T acr c Hab Hlb Hth Hlc H IH];
+      |Θ Θh Γ Δ Δh F e lb C T acr c Hab Hlb Hth Hlc H IH
+      |Γ Δ F e T c HΔ HTc Hb IH];
       intros L Hgl W1 σ ρ HW HK Hs Hr; cbn [pinst_ty]; rewrite ?tenv_pinst_empty, ?tenv_pinst_singleton.
     - (* E-Unit *)
       by apply later_unit, lenv_unl_pinst.
@@ -695,27 +682,14 @@ Section fund.
         apply (lenv_df_pinst_eq σ (Some T2 :: Δ2) (Some T2 :: Δ2')), lenv_df_cons_eq.
         exact (lage_df_eq _ _ _ Hla).
     - (* E-Box *)
-      destruct (HGbox _ _ Hgl) as (mk & Hgb & Hbox).
-      assert (tfacts ∅ Δ (EBox e)) as Htf by (eapply (typed_tfacts W N _ _ _ F), e_box; eassumption).
-      apply (tfacts_pinst σ) in Htf. rewrite tenv_pinst_empty in Htf.
-      cbn [lb_map]. rewrite bcs_inst_bind.
-      apply (Hbox _ _ _ _ _ _ _ _ _ _); [exact Htf|by apply lenv_unl_pinst|].
-      intros W2 xs ss F' HW2 Hxs Hss Hsc HC Hub'. rewrite <-bcs_inst_bind.
-      assert (∀ a, pt_inst (pclose xs m σ) (pshift m a) = σ a) as Hτ by (by apply pclose_shift).
-      assert (sinsts N (sty_df <$> ss)) as Hss'
-        by (apply sinsts_inf, (sinsts_df (Some tt)); split; [done|discriminate]).
-      assert (hsat W2 (pclose xs m σ) (hc_open m C Γ)) as Hs'.
-      { apply hsat_open; [exact Hxs|exact (hsat_mono _ _ _ _ HW2 Hs)|exact HC]. }
-      assert (rest_ok W2 (sf_pinst (pclose xs m σ) (∅, Some (rest_of ub))) F') as Hr'.
+      apply later_box; [by apply lenv_unl_pinst|].
+      intros W2 F' HW2 Hub'.
+      assert (rest_ok W2 (sf_pinst σ (∅, Some (rest_of ub))) F') as Hr'.
       { intros u Hu y Hy. destruct ub as [u0|]; simpl in Hu; [|done]. injection Hu as <-.
-        simpl in Hub'. rewrite pclose_pt. by apply Hub'. }
-      pose proof (IH (sty_df <$> ss) ltac:(by rewrite length_fmap) Hss' _ Hgb W2 (pclose xs m σ) F'
-                    (wmodels_mono _ _ _ HW2 HW) (wfit_mono _ _ _ HW2 HK) Hs' Hr') as Hb'.
-      rewrite tenv_pinst_empty, den_rest_pinst, (lenv_unshift _ σ m Hτ) in Hb'.
-      rewrite pinst_sinst, pclose_ty in Hb'.
-      eapply sem_later_blind; [|exact Hb'].
-      rewrite !ty_df_sinst_map, <-list_fmap_compose.
-      f_equal. f_equal. apply list_fmap_ext. intros _ s _. apply sty_df_idem.
+        simpl in Hub'. by apply Hub'. }
+      pose proof (IH ∅ (HGbox _ _ Hgl) W2 σ F' (wmodels_mono _ _ _ HW2 HW) (wfit_mono _ _ _ HW2 HK)
+                    (hsat_mono _ _ _ _ HW2 Hs) Hr') as Hb'.
+      rewrite tenv_pinst_empty, den_rest_pinst in Hb'. by apply sem_later_empty.
     - (* E-Force *)
       eapply later_force; [exact (ub_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Send *)
@@ -812,6 +786,15 @@ Section fund.
         rewrite (pinst_ty_ext T (pclose [] 0 σ) σ) in Hb' by (intros; apply pclose_nil).
         eapply sem_later_ctx; [exact (thage_erase _ _ _ _ Hth)|exact (lenv_df_pinst_eq _ _ _ (lage_df_eq _ _ _ Hlc))|].
         exact Hb'.
+    - (* E-Rec *)
+      assert (unlimited T) as HuT.
+      { destruct (typed_box_unl _ _ _ _ _ _ _ _ _ Hb (Some T) (list_elem_of_here _ _))
+          as [?|(U0 & [= <-] & HU0)]; done. }
+      apply later_rec; [by apply lenv_unl_pinst|by apply unlimited_pinst_iff|].
+      intros W2 HW2.
+      pose proof (IH (true .: L) (HGrec _ _ Hgl) W2 σ ρ (wmodels_mono _ _ _ HW2 HW) (wfit_mono _ _ _ HW2 HK)
+                    (hsat_mono _ _ _ _ HW2 Hs) (rest_ok_mono _ _ _ _ HW2 Hr)) as Hb'.
+      rewrite tenv_pinst_empty in Hb'. exact Hb'.
     Unshelve. all: exact None.
   Qed.
 End fund.
@@ -824,29 +807,30 @@ End fund.
 
 Definition nomarks (L : nat → bool) (_ : expr) : Prop := ∀ x, L x = false.
 
+(** Marks sit only on a box, the term of E-Rec and of its premise. *)
+Definition is_box (e : expr) : Prop := match e with EBox _ => True | _ => False end.
+Definition boxmarks (L : nat → bool) (e : expr) : Prop := nomarks L e ∨ is_box e.
+
 Lemma typed_sem_nm κ W N Θ Γ Δ F e T c :
   typed W N Θ Γ Δ F e T c →
   ∀ W1 σ ρ, wmodels W1 W → wfit N W1 → hsat W1 σ Γ → rest_ok W1 (sf_pinst σ F) ρ →
   sem_typed_at κ W1 (tenv_pinst σ Θ) (lenv_pinst σ Δ) (sf_den ρ (sf_pinst σ F)) e (pinst_ty σ T).
 Proof.
   intros Ht W1 σ ρ HW HK Hs Hr. apply sem_later_empty.
-  refine (typed_sem κ nomarks _ _ _ _ _ _ _ _ _ _ W N Θ Γ Δ F e T c Ht ∅ _ W1 σ ρ HW HK Hs Hr);
-    [..|done]; unfold nomarks.
-  - intros L y H. apply H.
-  - intros L b H [|x]; [done|apply H].
-  - intros L b H. exists false. split; [intros [|x]; [done|apply H]|].
-    intros W0 Δ0 F0 e0 m kk C ub c0 U Htf Hu Hb.
-    apply (proj2 (sem_later_unmarked _ _ _ _ _ _ _ _ H)).
-    apply (gen_e_box _ _ _ _ _ _ _ _ _ _ _); [done|done|]. intros W2 xs ss F2 HW2 Hxs Hss Hsc HC Hub.
-    assert (∀ x, (false .: L) x = false) as HL by (intros [|x]; [done|apply H]).
-    apply (proj1 (sem_later_unmarked _ _ _ _ _ _ _ _ HL)). by apply Hb.
-  - done.
-  - intros L e1 e2 H. exists L. split_and!; [done|done|done].
-  - intros L e1 e2 H. exists L. split_and!; [done|done|done].
-  - intros L e1 e2 H. exists L. split_and!; [done|done|done].
-  - intros L e1 e2 H. exists L. split_and!; [done|done|intros [|[|x]]; [done|done|apply H]].
-  - done.
-  - intros L e0 e1 e2 H. exists L. split_and!; [done|done|intros [|x]; [done|apply H]|intros [|x]; [done|apply H]].
+  refine (typed_sem κ boxmarks _ _ _ _ _ _ _ _ _ _ _ W N Θ Γ Δ F e T c Ht ∅ _ W1 σ ρ HW HK Hs Hr);
+    [..|by left]; unfold boxmarks, nomarks.
+  - intros L y [H|[]]. apply H.
+  - intros L b [H|[]]. left. intros [|x]; [done|apply H].
+  - intros L b _. by left.
+  - intros L b _. by right.
+  - intros L k e0 [H|[]]. by left.
+  - intros L e1 e2 [H|[]]. exists L. split_and!; [done|by left|by left].
+  - intros L e1 e2 [H|[]]. exists L. split_and!; [done|by left|by left].
+  - intros L e1 e2 [H|[]]. exists L. split_and!; [done|by left|by left].
+  - intros L e1 e2 [H|[]]. exists L. split_and!; [done|by left|left; intros [|[|x]]; [done|done|apply H]].
+  - intros L b e0 [H|[]]. by left.
+  - intros L e0 e1 e2 [H|[]]. exists L.
+    split_and!; [done|by left|left; intros [|x]; [done|apply H]|left; intros [|x]; [done|apply H]].
 Qed.
 
 Lemma typed_sem_df W N Θ Γ Δ F e T c :

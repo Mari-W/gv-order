@@ -591,16 +591,17 @@ Section inversion_rules.
     - by apply IHtyped.
   Qed.
 
+  (** A box types by E-Box or by E-Rec, under a stack of E-Sub, E-Pack,
+      E-Open, the instantiations and the generalizations. *)
   Lemma inv_box Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EBox e) T c →
-    ∃ Θ' Γ' Δ' F', gopened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
-      ∃ m k C ub cb U, Θ' = ∅ ∧ lenv_unl Δ' ∧ tcontr U ∧
-        (∀ ss, length ss = k → sinsts N ss →
-           typed W N ∅ (hc_open m C Γ') (lenv_pinst (pshift m) (Some (tbox m k C ub cb U) :: Δ'))
-             (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) cb).
+    ∃ Θ' Γ' Δ' F', gopened W Θ Γ Δ F Θ' Γ' Δ' F' ∧ Θ' = ∅ ∧ lenv_unl Δ' ∧
+      ((∃ ub cb U, tcontr U ∧ typed W N ∅ Γ' (None :: Δ') (∅, Some (rest_of ub)) e U cb) ∨
+       (∃ T1 c1, tcontr T1 ∧ typed W N ∅ Γ' (Some T1 :: Δ') F' (EBox (rename S e)) T1 c1)).
   Proof.
     remember (EBox e) as e0 eqn:He. induction 1; try discriminate; try gen_absurd.
-    - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|]. do 6 eexists. split_and!; done.
+    - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|].
+      split_and!; [done|done|]. left. do 3 eexists. split; done.
     - by apply IHtyped.
     - by apply IHtyped.
     - ginv_open_step.
@@ -610,6 +611,8 @@ Section inversion_rules.
     - ginv_genp_step.
     - ginv_gens_step N.
     - ginv_gen_step.
+    - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|].
+      split_and!; [done|done|]. right. do 2 eexists. split; done.
   Qed.
 
   (** new types by E-New at a fresh base, under (wf-new) at N = ∞ and

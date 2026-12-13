@@ -2962,6 +2962,36 @@ Section mequations.
     by setoid_rewrite HF.
   Qed.
 
+  (** V reads a box only through the term its force runs: two boxes
+      whose unrollings agree are in V at the same types (2026-12-13,
+      split-box). E-Rec compares the box it types with the box of its
+      premise, which binds its self outside. *)
+  Lemma Vm_box_eq n b1 b2 : subst1 (EBox b1) b1 = subst1 (EBox b2) b2 →
+    ∀ T W Ψ, Vm κ cm n W Ψ T (EBox b1) → Vm κ cm n W Ψ T (EBox b2).
+  Proof.
+    intros Hb T. remember (tsize T) as k eqn:Hk. revert T Hk.
+    induction k as [k IH] using lt_wf_ind. intros T Hk W Ψ HV.
+    destruct T as [| | | |ub c U| |lb m C T1|m T1|kk T1|lb C T1 a].
+    - apply Vm_unit_iff in HV as [_ ?]. discriminate.
+    - apply Vm_lolli_iff in HV as (? & ? & _). discriminate.
+    - apply Vm_prod_iff in HV as (? & ? & ? & ? & ? & _). discriminate.
+    - apply Vm_sum_iff in HV as [(? & ? & _)|(? & ? & _)]; discriminate.
+    - apply Vm_box_iff in HV as [-> (e & [= <-] & H)]. apply Vm_box_iff. split; [done|].
+      exists b2. split; [done|]. rewrite <-Hb. exact H.
+    - apply Vm_sess_iff in HV as (? & ? & ? & ? & _). discriminate.
+    - apply Vm_ex_iff in HV as (Hl & xs & Hxs & HC & HV). apply Vm_ex_iff. split; [done|].
+      exists xs. split_and!; [done|done|]. eapply (IH (tsize (ty_inst xs T1))); [|done|exact HV].
+      unfold ty_inst. rewrite tsize_pinst. simpl in Hk. lia.
+    - rewrite Vm_allp_iff in HV |- *. intros xs Hxs.
+      eapply (IH (tsize (ty_inst xs T1))); [|done|by apply HV].
+      unfold ty_inst. rewrite tsize_pinst. simpl in Hk. lia.
+    - rewrite Vm_alls_iff in HV |- *. intros ss Hss Hsc Hsi.
+      eapply (IH (tsize (sinst_ty (slist ss) T1))); [|done|by apply HV].
+      rewrite tsize_sinst. simpl in Hk. lia.
+    - apply Vm_imp_iff in HV as (_ & Hl & Hc & HV). apply Vm_imp_iff. split_and!; [done|done|done|].
+      intros W' Ψ0 HW HC Hp Hcc. eapply (IH (tsize T1)); [simpl in Hk; lia|done|by apply HV].
+  Qed.
+
   Lemma Em_iff n W Ψ T F d e :
     Em κ cm n W Ψ T F d e ↔
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W Ψ T F d e.
@@ -3507,6 +3537,10 @@ Section equations.
       destruct (H W' xs ss HW Hxs Hss Hsc HC) as (e & -> & He). exists e. split; [done|].
       intros j F Hj Hub. refine (proj1 (Em_none κ j _ ∅ ∅ _ _ None c _ eq_refl) _). by apply He.
   Qed.
+
+  Lemma Vrel_box_eq n W Θ T b1 b2 : subst1 (EBox b1) b1 = subst1 (EBox b2) b2 →
+    Vrel κ n W Θ T (EBox b1) → Vrel κ n W Θ T (EBox b2).
+  Proof. intros Hb. unfold Vrel. by apply Vm_box_eq. Qed.
 
   Lemma Vrel_ex_iff n W Θ lb m C T1 v :
     Vrel κ n W Θ (TEx lb m C T1) v ↔

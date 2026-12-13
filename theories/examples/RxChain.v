@@ -275,7 +275,7 @@ End rbody.
 
 Lemma rc_typed W Γ n F : dftyped W ∅ Γ (nones n) F rc_grow rc_box.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, rc_box_shift.

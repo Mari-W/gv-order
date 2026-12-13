@@ -803,41 +803,6 @@ Section rules.
         eapply GrelM_mono; [exact HW'|]. by eapply GrelM_age.
   Qed.
 
-  (** E-Box. A force costs κ(force) ≥ 1, so the box reads its body below
-      the level, where its self is in V by induction. *)
-  Lemma msem_box W Δ F e m kk C ub c U c' :
-    tfacts ∅ Δ (EBox e) → lenv_unl Δ →
-    (∀ W1 xs ss F', W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-       sinsts N ss → wholds W1 C xs → ub_lt W1 (pt_inst (plist xs) <$> ub) F' →
-       msem κ N W1 ∅ (Some (tbox m kk C ub c U) :: Δ) F' e (sinst_ty (slist ss) (ty_inst xs U)) c) →
-    msem κ N W ∅ Δ F (EBox e) (tbox m kk C ub c U) c'.
-  Proof.
-    intros Htf Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
-    pose proof (GrelM_unl κ N _ _ _ _ _ Hu HG) as ->.
-    rewrite (threal_empty _ HT), map_union_empty.
-    set (eb := subst (up γ) e).
-    apply Vm_Em.
-    assert (∀ j W2, ole j n → W' ⊑ W2 → V j W2 ∅ (tbox m kk C ub c U) (EBox eb)) as Hlob.
-    { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vm_tbox_iff.
-      split; [done|]. split; [done|].
-      intros W3 xs ss HW3 Hxs Hss Hsc Hsi HC. exists eb. split; [done|]. intros j' F' Hj' Hub. simpl in Hsi.
-      assert (W ⊑ W3) as HW03.
-      { eapply wext_trans; [exact HW|]. by eapply wext_trans. }
-      assert (W' ⊑ W3) as HW'3 by (by eapply wext_trans).
-      assert (olt j' j) as Hjj.
-      { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj']. }
-      assert (GrelM κ N j' W3 ∅ (Some (tbox m kk C ub c U) :: Δ) (EBox eb .: γ)) as HG'.
-      { exists ∅, ∅. split_and!; [apply map_disjoint_empty_l|by rewrite map_union_empty| |].
-        - apply IH; [exact Hjj|exact (ole_trans _ _ _ (olt_ole _ _ Hjj) Hj)|done].
-        - eapply GrelM_down; [|eapply GrelM_mono; [exact HW'3|exact HG]].
-          exact (ole_trans _ _ _ (olt_ole _ _ Hjj) Hj). }
-      pose proof (Hbody W3 xs ss F' HW03 Hxs Hss Hsc Hsi HC (proj1 (ub_ltu_of _ _ _) Hub)
-                    j' W3 ∅ ∅ (EBox eb .: γ) (wext_refl _) threal_nil (map_disjoint_empty_l _) HG') as Hb.
-      rewrite map_union_empty in Hb.
-      unfold eb. rewrite subst1_subst. exact Hb. }
-    apply Hlob; [apply ole_refl|apply wext_refl].
-  Qed.
-
   (** *** Compound terms *)
 
   Lemma msem_app W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
@@ -1003,3 +968,241 @@ Section rules.
           { eapply GrelM_down; [|exact HG]. exact (oadd_le_l _ _ _ Hjb). }
   Qed.
 End rules.
+
+(** ** Groundings with marks (2026-12-13, split-box)
+
+    A marked variable of Δ holds, at level n, a value in V at every level
+    below n with no ends, as [GrelL] of compat/LiveRules.v. E-Rec marks
+    its self, and only a box carries marks, so the rules with marks are
+    the rules a box can end with. *)
+
+Fixpoint GrelML (κ : ctable) (N : mode) (n : Ix) (W : world) (Ψ : menv) (Δ : lenv) (L : nat → bool)
+    (γ : nat → expr) : Prop :=
+  match Δ with
+  | [] => Ψ = ∅
+  | None :: Δ' => GrelML κ N n W Ψ Δ' (λ x, L (S x)) (λ x, γ (S x))
+  | Some T :: Δ' =>
+      if L 0 then
+        (unlimited T ∧ ∀ j, olt j n → Vm κ (Some N) j W ∅ T (γ 0)) ∧
+        GrelML κ N n W Ψ Δ' (λ x, L (S x)) (λ x, γ (S x))
+      else
+        ∃ Ψ1 Ψ2, Ψ1 ##ₘ Ψ2 ∧ Ψ = Ψ1 ∪ Ψ2 ∧
+          Vm κ (Some N) n W Ψ1 T (γ 0) ∧ GrelML κ N n W Ψ2 Δ' (λ x, L (S x)) (λ x, γ (S x))
+  end.
+
+Definition msemL (κ : ctable) (N : mode) (W : world) (Θ : tenv) (Δ : lenv) (L : nat → bool)
+    (F : gset point) (t : expr) (T : ty) (c : fuel) : Prop :=
+  ∀ n W' ΨΘ Ψγ γ, W ⊑ W' → threal Θ ΨΘ → ΨΘ ##ₘ Ψγ → GrelML κ N n W' Ψγ Δ L γ →
+    Em κ (Some N) n W' (ΨΘ ∪ Ψγ) T F c (subst γ t).
+
+Section marks.
+  Context (κ : ctable) (N : mode).
+  Local Abbreviation V := (Vm κ (Some N)).
+  Local Abbreviation E := (Em κ (Some N)).
+  Local Abbreviation G := (GrelML κ N).
+
+  Lemma GrelML_nomarks n W Ψ Δ : ∀ L γ, (∀ x, L x = false) → G n W Ψ Δ L γ ↔ GrelM κ N n W Ψ Δ γ.
+  Proof.
+    revert Ψ. induction Δ as [|[T|] Δ IH]; intros Ψ L γ HL; simpl; [done| |].
+    - rewrite HL. setoid_rewrite (IH _ (λ x, L (S x))); [done|intros x; apply HL].
+    - apply IH. intros x. apply HL.
+  Qed.
+
+  Lemma msemL_nomarks W Θ Δ L F t T c :
+    (∀ x, L x = false) → msemL κ N W Θ Δ L F t T c ↔ msem κ N W Θ Δ F t T c.
+  Proof.
+    intros HL. split; intros H n W' ΨΘ Ψγ γ HW HT Hd HG; apply H; try done.
+    - by apply (GrelML_nomarks _ _ _ _ L).
+    - by apply (GrelML_nomarks _ _ _ _ L).
+  Qed.
+
+  Lemma msemL_false W Θ Δ F t T c : msemL κ N W Θ Δ (λ _, false) F t T c ↔ msem κ N W Θ Δ F t T c.
+  Proof. by apply msemL_nomarks. Qed.
+
+  Lemma GrelML_mono n W W' Ψ Δ L γ : W ⊑ W' → G n W Ψ Δ L γ → G n W' Ψ Δ L γ.
+  Proof.
+    intros HW. revert Ψ L γ. induction Δ as [|[T|] Δ IH]; intros Ψ L γ; simpl; [done| |auto].
+    destruct (L 0).
+    - intros [(Hu & HV) HG]. split; [|auto]. split; [done|]. intros j Hj. eapply Vm_mono; [done|auto].
+    - intros (Ψ1 & Ψ2 & Hd & -> & HV & HG). exists Ψ1, Ψ2. split_and!; try done; [|auto].
+      by eapply Vm_mono.
+  Qed.
+
+  Lemma GrelML_down n m W Ψ Δ L γ : ole m n → G n W Ψ Δ L γ → G m W Ψ Δ L γ.
+  Proof.
+    intros Hm. revert Ψ L γ. induction Δ as [|[T|] Δ IH]; intros Ψ L γ; simpl; [done| |auto].
+    destruct (L 0).
+    - intros [(Hu & HV) HG]. split; [|auto]. split; [done|]. intros j Hj. apply HV.
+      exact (olt_trans_le _ _ _ Hj Hm).
+    - intros (Ψ1 & Ψ2 & Hd & -> & HV & HG). exists Ψ1, Ψ2. split_and!; try done; [|auto].
+      by eapply Vm_down.
+  Qed.
+
+  (** Below the level, a marked value is in V. *)
+  Lemma GrelML_clear n j W Ψ Δ L γ : olt j n → G n W Ψ Δ L γ → GrelM κ N j W Ψ Δ γ.
+  Proof.
+    intros Hj. revert Ψ L γ. induction Δ as [|[T|] Δ IH]; intros Ψ L γ; simpl; [done| |].
+    - destruct (L 0).
+      + intros [(Hu & HV) HG]. exists ∅, Ψ. split_and!; [apply map_disjoint_empty_l
+          |by rewrite map_empty_union|by apply HV|]. eapply IH, HG.
+      + intros (Ψ1 & Ψ2 & Hd & -> & HV & HG). exists Ψ1, Ψ2. split_and!; try done.
+        * eapply Vm_down; [|exact HV]. by apply olt_ole.
+        * eapply IH, HG.
+    - intros HG. eapply IH, HG.
+  Qed.
+
+  Lemma GrelML_unl n W Ψ Δ L γ : lenv_unl Δ → G n W Ψ Δ L γ → Ψ = ∅.
+  Proof.
+    revert Ψ L γ. induction Δ as [|o Δ IH]; intros Ψ L γ HΔ; simpl; [done|].
+    assert (lenv_unl Δ) as HΔ' by (intros o' Ho'; apply HΔ; by right).
+    destruct (HΔ o ltac:(left)) as [->|(U & -> & HU)]; simpl.
+    - apply IH, HΔ'.
+    - destruct (L 0).
+      + intros [_ HG]. exact (IH _ _ _ HΔ' HG).
+      + intros (Ψ1 & Ψ2 & _ & -> & HV & HG).
+        rewrite (Vm_unl_empty κ _ _ _ _ _ _ HU HV), (IH _ _ _ HΔ' HG). apply map_empty_union.
+  Qed.
+
+  (** The rules a box ends with, at any marks. *)
+  Lemma msemL_conv W Θ Δ L F e T T' c c' :
+    (∀ m W2 Ψ v, W ⊑ W2 → V m W2 Ψ T v → V m W2 Ψ T' v) → fle c c' →
+    msemL κ N W Θ Δ L F e T c → msemL κ N W Θ Δ L F e T' c'.
+  Proof.
+    intros Hs Hc He n W' ΨΘ Ψγ γ HW HT Hd HG.
+    eapply (Em_ty_mono κ (Some N) n W' T T' c c'); [|done|by apply He].
+    intros m W2 Ψ v HW2 _. apply Hs. by eapply wext_trans.
+  Qed.
+
+  Lemma msemL_instp W Θ Δ L F e m T xs c :
+    length xs = m → msemL κ N W Θ Δ L F e (TAllP m T) c → msemL κ N W Θ Δ L F e (ty_inst xs T) c.
+  Proof.
+    intros Hxs. apply msemL_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 H. rewrite Vm_allp_iff in H. by apply H.
+  Qed.
+
+  Lemma msemL_insts W Θ Δ L F e k T ss c :
+    length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
+    msemL κ N W Θ Δ L F e (TAllS k T) c → msemL κ N W Θ Δ L F e (sinst_ty (slist ss) T) c.
+  Proof.
+    intros Hss Hsc Hsi. apply msemL_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 H. rewrite Vm_alls_iff in H. by apply H.
+  Qed.
+
+  Lemma msemL_instc W Θ Δ L F e lb C T a c :
+    wholds W C [] → msemL κ N W Θ Δ L F e (TImp lb C T a) c → msemL κ N W Θ Δ L F e T c.
+  Proof.
+    intros HC. apply msemL_conv; [|apply fle_refl].
+    intros m0 W2 Ψ v HW2 (_ & _ & _ & H)%Vm_imp_iff.
+    apply (H W2 Ψ); [apply wext_refl|by eapply wholds_mono|done|apply ccall_refl].
+  Qed.
+
+  Lemma msemL_pack W Θ Δ L F e lb m C T xs c :
+    length xs = m → wholds W C xs → lbx_ok W lb (ty_inst xs T) →
+    msemL κ N W Θ Δ L F e (ty_inst xs T) c → msemL κ N W Θ Δ L F e (TEx lb m C T) c.
+  Proof.
+    intros Hxs HC Hlb. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    apply Vm_ex_iff. split; [|exists xs; split_and!; [done|by eapply wholds_mono|done]].
+    pose proof (lbx_ok_mono _ _ _ _ HW2 Hlb) as Hlb2.
+    destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
+    - destruct Hlb2 as [Hh Hb]. apply senv_heads_empty_iff. apply map_empty. intros o.
+      destruct (mproj Ψ !! o) as [[S x]|] eqn:E; [|done].
+      destruct (Vm_heads κ _ _ _ _ _ _ HV Hb o S x E) as (h0 & Hh0 & _). set_solver.
+    - destruct Hlb2 as [Hh Hb]. intros y Hy. apply elem_of_senv_heads in Hy as (o & S & x & Ho & ->).
+      destruct (Vm_heads κ _ _ _ _ _ _ HV Hb o S x Ho) as (h0 & Hh0 & Hle).
+      eapply w_le_trans; [by apply Hh|exact Hle].
+  Qed.
+
+  Lemma msemL_genp W Θ Δ L F e m T c c' :
+    is_abs e →
+    (∀ xs, length xs = m → msemL κ N W Θ Δ L F e (ty_inst xs T) c) →
+    msemL κ N W Θ Δ L F e (TAllP m T) c'.
+  Proof.
+    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vm_Em. rewrite Vm_allp_iff. intros xs Hxs.
+    pose proof (Hbody xs Hxs n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
+    eapply Em_stop; [exact HE|by apply val_irred].
+  Qed.
+
+  Lemma msemL_gens W Θ Δ L F e k T c c' :
+    is_abs e →
+    (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
+       msemL κ N W Θ Δ L F e (sinst_ty (slist ss) T) c) →
+    msemL κ N W Θ Δ L F e (TAllS k T) c'.
+  Proof.
+    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vm_Em. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi. simpl in Hsi.
+    pose proof (Hbody ss Hss Hsc Hsi n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
+    eapply Em_stop; [exact HE|by apply val_irred].
+  Qed.
+
+  (** E-Gen-Imp over a context with no end: the value holds no counter. *)
+  Lemma msemL_genc_unl W Δ L F e lb C T a c c' :
+    is_abs e → lenv_unl Δ →
+    (∀ W1, W ⊑ W1 → wholds W1 C [] → msemL κ N W1 ∅ Δ L F e T c) →
+    msemL κ N W ∅ Δ L F e (TImp lb C T a) c'.
+  Proof.
+    intros Hab Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    pose proof (threal_empty _ HT) as ->. pose proof (GrelML_unl _ _ _ _ _ _ Hu HG) as ->.
+    rewrite map_union_empty.
+    assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
+    apply Vm_Em, Vm_imp_iff. split_and!.
+    - done.
+    - rewrite mproj_empty, senv_heads_empty. destruct lb; simpl; [done|done|set_solver].
+    - simpl. apply kabove_empty.
+    - intros W'' Ψ0 HW' HC Hp Hcc. rewrite mproj_empty in Hp. apply mproj_empty_iff in Hp as ->.
+      pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' ∅ ∅ γ (wext_refl _) threal_nil
+                    (map_disjoint_empty_l _) (GrelML_mono _ _ _ _ _ _ _ HW' HG)) as HE.
+      rewrite map_union_empty in HE.
+      eapply Em_stop; [exact HE|by apply val_irred].
+  Qed.
+
+  (** E-Box at any marks. A force costs κ(force) ≥ 1, so the box reads
+      its body below the level, where every marked value is in V. *)
+  Lemma msemL_box W Δ L F e ub c U c' :
+    lenv_unl Δ →
+    (∀ W1 F', W ⊑ W1 → ub_lt W1 ub F' → msem κ N W1 ∅ (None :: Δ) F' e U c) →
+    msemL κ N W ∅ Δ L F (EBox e) (TBox ub c U) c'.
+  Proof.
+    intros Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    pose proof (threal_empty _ HT) as ->. pose proof (GrelML_unl _ _ _ _ _ _ Hu HG) as ->.
+    rewrite map_union_empty.
+    apply Vm_Em, Vm_box_iff. split; [done|].
+    exists (subst (up γ) e). split; [done|]. intros W2 j F' HW2 Hj Hub.
+    assert (olt j n) as Hjn.
+    { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj]. }
+    assert (GrelM κ N j W2 ∅ (None :: Δ) (EBox (subst (up γ) e) .: γ)) as HG'.
+    { cbn [GrelM]. eapply GrelM_mono; [exact HW2|]. exact (GrelML_clear _ _ _ _ _ _ _ Hjn HG). }
+    pose proof (Hbody W2 F' (wext_trans _ _ _ HW HW2) (proj1 (ub_ltu_of _ _ _) Hub)
+                  j W2 ∅ ∅ (EBox (subst (up γ) e) .: γ) (wext_refl _) threal_nil
+                  (map_disjoint_empty_l _) HG') as Hb.
+    rewrite map_union_empty in Hb. rewrite subst1_subst. exact Hb.
+  Qed.
+
+  (** E-Rec. The premise reads its self marked, below the level only, and
+      its box unrolls to the term of the box itself ([Vm_box_eq]). *)
+  Lemma msemL_rec W Δ L F e T c :
+    lenv_unl Δ → unlimited T →
+    (∀ W1, W ⊑ W1 → msemL κ N W1 ∅ (Some T :: Δ) (true .: L) F (EBox (rename S e)) T c) →
+    msemL κ N W ∅ Δ L F (EBox e) T c.
+  Proof.
+    intros Hu HT Hp n W' ΨΘ Ψγ γ HW HΘ Hd HG.
+    pose proof (threal_empty _ HΘ) as ->. pose proof (GrelML_unl _ _ _ _ _ _ Hu HG) as ->.
+    rewrite map_union_empty.
+    assert (∀ j W2, ole j n → W' ⊑ W2 → V j W2 ∅ T (EBox (subst (up γ) e))) as Hlob.
+    { induction j as [j IH] using oind. intros W2 Hj HW2.
+      set (v := EBox (subst (up γ) e)).
+      assert (G j W2 ∅ (Some T :: Δ) (true .: L) (v .: γ)) as HG'.
+      { simpl. split; [split; [done|]|].
+        - intros j' Hj'. apply IH; [exact Hj'|exact (ole_trans _ _ _ (olt_ole _ _ Hj') Hj)|done].
+        - eapply GrelML_down; [exact Hj|]. eapply GrelML_mono; [exact HW2|exact HG]. }
+      pose proof (Hp W2 (wext_trans _ _ _ HW HW2) j W2 ∅ ∅ (v .: γ) (wext_refl _) threal_nil
+                    (map_disjoint_empty_l _) HG') as He.
+      rewrite map_union_empty in He. cbn [subst] in He.
+      pose proof (Em_stop κ _ _ _ _ _ _ _ _ He ltac:(by apply val_irred)) as HV.
+      eapply Vm_box_eq; [|exact HV].
+      unfold v. rewrite !subst1_subst, subst_rename. apply subst_ext. intros x. reflexivity. }
+    apply Vm_Em. cbn [subst]. apply Hlob; [apply ole_refl|apply wext_refl].
+  Qed.
+End marks.

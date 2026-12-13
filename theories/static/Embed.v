@@ -29,7 +29,7 @@
     P-Term gives contractive contexts, and [nptyped_ptyped] asks
     nothing more. *)
 
-From GV Require Export static.Sinst static.Conservativity.
+From GV Require Export static.Sinst static.Conservativity static.PointSubstTyped.
 
 (** ** The translation *)
 
@@ -715,7 +715,7 @@ Proof.
     + exact (IH2 (thage_contr _ _ _ Hta HΘ2) (lenv_contr_some _ _ HT2 (lage_contr _ _ _ Hla HΔ2))).
   - (* E-Box: the body at fresh variables α_M, …, α_{M+k−1}, instantiated by ss' *)
     rewrite tenv_bd_empty. cbn [ty_bd].
-    apply e_box; [by apply lenv_unl_bd|by rewrite tcontr_bd|].
+    apply e_box_tbox; [by apply lenv_unl_bd|by rewrite tcontr_bd|].
     intros ss' Hk Hss'.
     remember ((tfv U - k) `max` lfv Δ) as M eqn:HM.
     assert (lenv_contr (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as Hctx

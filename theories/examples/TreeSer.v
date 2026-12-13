@@ -108,7 +108,7 @@ Proof. reflexivity. Qed.
 
 Lemma tr_rcv_typed Γ n F : dftyped sw_empty ∅ Γ (nones n) F tr_rcv T_tr.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { apply spare_unl. intros y o Hy. by apply nones_spare in Hy. }
   { contr_tac. }
   intros ss Hk Hss. destruct ss as [|s [|]]; try discriminate.

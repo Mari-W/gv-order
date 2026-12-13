@@ -509,8 +509,7 @@ Proof.
     + by apply IHtyped2, lren_up.
     + by apply IHtyped3, lren_up.
   - (* E-Box *)
-    eapply e_box; [by eapply lren_unl|done|].
-    intros ss Hk Hss. apply H2; [done|done|]. by apply lren_pinst, lren_up.
+    eapply e_box; [by eapply lren_unl|done|]. by apply IHtyped, lren_up.
   - eapply e_force; eauto.
   - eapply e_send; eauto.
   - eapply e_recv; eauto.
@@ -538,6 +537,13 @@ Proof.
   - destruct (lren_lage _ _ _ _ _ H2 Hr) as (Δhr & Hc & Hr').
     eapply e_genc; [by rewrite is_abs_rename|by rewrite (lren_heads _ _ _ Hr), (lren_bot _ _ _ Hr)|done|exact Hc|].
     apply IHtyped. by apply lren_pinst.
+  - (* E-Rec *)
+    eapply e_rec; [by eapply lren_unl|done|].
+    pose proof (IHtyped (upren r) (Some T :: Δr) (lren_up _ _ _ _ Hr)) as H'. cbn [rename] in H'.
+    rewrite rename_rename in H'.
+    match goal with |- typed _ _ _ _ _ _ (EBox ?b) _ _ =>
+      assert (b = rename (λ x, upren (upren r) (S x)) e) as -> end; [|exact H'].
+    rewrite rename_rename. apply rename_ext. by intros x.
 Qed.
 
 Corollary typed_weaken_head W N Θ Γ Δ F e T c :

@@ -60,7 +60,7 @@ Lemma ubox_typed W N Γ n F C T e c :
   typed W N ∅ (hc_open 1 C Γ) (Some T :: Some (ubox C T) :: nones n) (∅, None) e TUnit c →
   typed W N ∅ Γ (nones n) F (EBox (Lam e)) (ubox C T) (Some 0).
 Proof.
-  intros HL HT HB He. unfold ubox at 1. eapply e_box.
+  intros HL HT HB He. unfold ubox at 1. eapply e_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { exact HL. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.

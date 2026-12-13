@@ -108,7 +108,7 @@ Lemma cs_box_typed W Γ n F (S1 S2 : sty) e :
     (∅, Some (RAbove (pvar 2))) e TUnit →
   dftyped W ∅ Γ (nones n) F (EBox (Lam (LetP (Var 0) e))) (cs_box S1 S2).
 Proof.
-  intros HS1 HS2 He. eapply d_box.
+  intros HS1 HS2 He. eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, cs_box_shift, lenv_pinst_nones.

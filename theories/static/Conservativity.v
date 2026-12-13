@@ -369,19 +369,23 @@ Proof.
   heads_df. exact H0.
 Qed.
 
-Lemma d_box W Γ Δ F e m k C ub c U :
+Lemma d_box W Γ Δ F e ub c U :
   lenv_unl Δ → tcontr U →
-  (∀ ss, length ss = k → sinsts None ss →
-     dftyped W ∅ (hc_open m C Γ)
-       (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
-       (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U)) →
-  dftyped W ∅ Γ Δ F (EBox e) (tbox m k C ub c U).
+  dftyped W ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) e U →
+  dftyped W ∅ Γ Δ F (EBox e) (TBox ub c U).
 Proof.
   intros HΔ HU H2. dfr.
   eapply e_box; [by apply lenv_unl_df|by rewrite tcontr_df|].
-  intros ss Hk Hss. specialize (H2 ss Hk Hss).
-  rewrite (ty_df_sinst_slist ss) in H2 by apply (proj2 Hss eq_refl).
-  rewrite lenv_df_pinst, tenv_df_empty in H2. exact H2.
+  rewrite tenv_df_empty in H2. exact H2.
+Qed.
+
+Lemma d_rec W Γ Δ F e T :
+  lenv_unl Δ → tcontr T →
+  dftyped W ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T →
+  dftyped W ∅ Γ Δ F (EBox e) T.
+Proof.
+  intros HΔ HT H. unfold dftyped in *. rewrite tenv_df_empty in *.
+  apply e_rec; [by apply lenv_unl_df|by rewrite tcontr_df|exact H].
 Qed.
 
 Lemma d_force W Θ Γ Δ F e ub c U :
@@ -650,9 +654,7 @@ Proof.
     eapply d_case; [by apply tsplit_df|by apply lenv_split_df| |exact IHtyped2|exact IHtyped3].
     heads_df. exact IHtyped1.
   - eapply d_box; [by apply lenv_unl_df|by rewrite tcontr_df|].
-    intros ss Hk Hss. specialize (H2 ss Hk (sinsts_inf N ss Hss)).
-    rewrite (ty_df_sinst_slist ss), lenv_df_pinst, tenv_df_empty in H2 by apply (proj2 Hss eq_refl).
-    exact H2.
+    rewrite tenv_df_empty in IHtyped. exact IHtyped.
   - eapply d_force; [done|exact IHtyped].
   - destruct H1 as [Hb1 Hh1]. eapply d_send with (T := ty_df T) (S := sty_df S);
       [by rewrite unfoldS_df, H|by apply pscoped_df|by rewrite hbot_df, <-(hbot_payload_at m T x)
@@ -693,6 +695,8 @@ Proof.
   - eapply d_genc; [done|by heads_df|].
     rewrite tenv_df_pinst, lenv_df_pinst, (thage_df_eq _ _ _ H1), (lage_df_eq _ _ _ H2) in IHtyped.
     exact IHtyped.
+  - rewrite tenv_df_empty in IHtyped.
+    apply d_rec; [by apply lenv_unl_df|by rewrite tcontr_df|exact IHtyped].
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 

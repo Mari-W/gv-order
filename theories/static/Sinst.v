@@ -120,7 +120,7 @@ Proof.
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-    |Γ Δ F e m k C ub c U HΔ HUc Hb IH
+    |Γ Δ F e ub c U HΔ HUc Hb IH
     |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -139,7 +139,8 @@ Proof.
     |Θ Γ Δ F e lb C T acr c HC H IH
     |Θ Γ Δ F e m T c Hv H IH
     |Θ Γ Δ F e k T c Hv HTc H IH
-    |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH]; intros HΘ HΔc.
+    |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH
+    |Γ Δ F e T c HΔ HTc Hb IH]; intros HΘ HΔc.
   - done.
   - by eapply lenv_only_contr.
   - exact (HΘ o _ (lookup_singleton_eq _ _)).
@@ -189,6 +190,7 @@ Proof.
   - cbn [tcontr]. apply IH; [by apply tenv_contr_pinst|by apply lenv_contr_pinst].
   - exact HTc.
   - cbn [tcontr]. apply IH; [by apply tenv_contr_pinst; eapply thage_contr|by apply lenv_contr_pinst; eapply lage_contr].
+  - exact HTc.
 Qed.
 
 (** ** Instantiation of contexts *)
@@ -538,7 +540,7 @@ Proof.
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-    |Γ Δ F e m k C ub c U HΔ HUc Hb IH
+    |Γ Δ F e ub c U HΔ HUc Hb IH
     |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -557,7 +559,8 @@ Proof.
     |Θ Γ Δ F e lb C T acr c HC H IH
     |Θ Γ Δ F e m T c Hv H IH
     |Θ Γ Δ F e k T c Hv HTc H IH
-    |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH]; intros σ Hok HΘ HΔc;
+    |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH
+    |Γ Δ F e T c HΔ HTc Hb IH]; intros σ Hok HΘ HΔc;
     pose proof (proj1 Hok) as Hσ.
   - rewrite tenv_sinst_empty. by apply e_unit, lenv_unl_sinst.
   - rewrite tenv_sinst_empty. by apply e_var, lenv_only_sinst.
@@ -604,35 +607,10 @@ Proof.
     + apply (IH2 σ Hok); [by eapply thage_contr|]. apply lenv_contr_some; [done|]. by eapply lage_contr.
   - (* E-Box *)
     rewrite tenv_sinst_empty. cbn [sinst_ty].
-    apply e_box; [by apply lenv_unl_sinst|apply tcontr_sinst; [by apply scontr_iter_sty_up|done]|].
-    intros ss'' Hk Hss''.
-    set (M := (tfv U - k) `max` lfv Δ).
-    set (φ := sinst_above σ M).
-    set (ss' := sren (Nat.add M) <$> ss'').
-    assert (length ss' = k) as Hk' by (unfold ss'; by rewrite length_fmap).
-    assert (lenv_contr (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))) as Hctx
-      by (apply lenv_contr_pinst, lenv_contr_some; done).
-    pose proof (IH ss' Hk' (sinsts_shift N M ss'' Hss'') φ (sinst_ok_above N σ M Hok) tenv_contr_empty Hctx) as Hb'.
-    rewrite tenv_sinst_empty in Hb'.
-    assert (lenv_sinst φ (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ)) =
-            lenv_pinst (pshift m) (Some (tbox m k C ub c (sinst_ty (Nat.iter k sty_up σ) U)) :: lenv_sinst σ Δ)) as E1.
-    { rewrite lenv_sinst_pinst. f_equal.
-      transitivity (lenv_sinst σ (Some (tbox m k C ub c U) :: Δ)); [|done].
-      apply lenv_sinst_fv. intros a Ha. unfold φ, sinst_above. case_decide; [done|].
-      exfalso. simpl in Ha. lia. }
-    assert (sinst_ty φ (sinst_ty (slist ss') U) = sinst_ty (slist ss'') (sinst_ty (Nat.iter k sty_up σ) U)) as E2.
-    { rewrite !sinst_ty_sinst. apply sinst_fv_mut. intros a Ha. unfold compose.
-      destruct (decide (a < k)) as [Hak|Hak].
-      - rewrite iter_sty_up_lt by done. cbn [sinst]. unfold slist at 1 2. unfold ss'.
-        rewrite list_lookup_fmap. destruct (ss'' !! a) as [s|] eqn:E; [|apply lookup_ge_None in E; lia].
-        simpl. rewrite sinst_sren. transitivity (sinst SVar s); [|apply sinst_ids].
-        apply sinst_ext. intros b. unfold compose, φ, sinst_above. case_decide; [lia|]. f_equal. lia.
-      - assert (slist ss' a = SVar (a - k)) as ->.
-        { unfold slist. rewrite lookup_ge_None_2 by lia. f_equal. lia. }
-        cbn [sinst]. unfold φ, sinst_above. case_decide; [|lia].
-        replace a with (k + (a - k)) at 2 by lia. rewrite iter_sty_up_ge, <-Hk.
-        symmetry. apply sinst_slist_shift. }
-    rewrite E1, E2 in Hb'. exact Hb'.
+    apply e_box; [by apply lenv_unl_sinst|by apply tcontr_sinst|].
+    assert (lenv_contr (None :: Δ)) as Hc0 by (intros [|x] T' Hx; [done|exact (HΔc x T' Hx)]).
+    pose proof (IH σ Hok tenv_contr_empty Hc0) as Hb'.
+    rewrite tenv_sinst_empty in Hb'. exact Hb'.
   - (* E-Force *)
     pose proof (IH σ Hok HΘ HΔc) as IH'. cbn [sinst_ty] in IH'.
     eapply e_force; [exact Hub|exact IH'].
@@ -745,6 +723,11 @@ Proof.
     pose proof (IH σ Hok (tenv_contr_pinst _ _ (thage_contr _ _ _ Hth HΘ))
                   (lenv_contr_pinst _ _ (lage_contr _ _ _ Hlc HΔc))) as Hb'.
     rewrite tenv_sinst_pinst, lenv_sinst_pinst in Hb'. exact Hb'.
+  - (* E-Rec *)
+    rewrite tenv_sinst_empty.
+    pose proof (IH σ Hok tenv_contr_empty (lenv_contr_some _ _ HTc HΔc)) as Hb'.
+    rewrite tenv_sinst_empty in Hb'.
+    apply e_rec; [by apply lenv_unl_sinst|by apply tcontr_sinst|exact Hb'].
 Qed.
 
 (** Typing a box body at the identity instance types it at every

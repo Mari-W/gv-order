@@ -80,7 +80,7 @@ Qed.
 
 Lemma ch_rcv_typed W Γ n F : dftyped W ∅ Γ (nones n) F ch_rcv T_rcv.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { apply spare_unl. intros y o Hy. by apply nones_spare in Hy. }
   { contr_tac. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, lenv_pinst_cons', lenv_pinst_nones.

@@ -253,7 +253,7 @@ Lemma spin_typed_lf W Γ F n : typed W (Some tt) ∅ Γ (nones n) F sp_spin TUni
 Proof.
   unfold sp_spin.
   apply (force_unit W (Some tt) Γ (nones n) F _ bcs0 None (Some 0)); [apply hold_bcs0'|].
-  apply e_box; [apply spare_unl, nones_spare|done|].
+  apply e_box_tbox; [apply spare_unl, nones_spare|done|].
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
   rewrite lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map pinst_ty].
   apply (force_unit W (Some tt) _ _ _ (Var 0) (bcs_inst (pshift 0) bcs0) None (Some 0)); [apply hold_bcs0|].

@@ -19,10 +19,10 @@
       not read (clean scope).
     - A marked variable is not a term of the judgment ([later_var] asks
       the mark off).
-    - A box marks its self ([later_box]). The thunk of the box at level
-      n reads the body at levels ole j n − κ(β), where the self is in V
-      below j by induction on the level. A box that leaves its self
-      unmarked needs a positive cost of β ([gen_e_box]), true of κ_DF.
+    - E-Box reads its body below the level, where every marked value is
+      in V ([later_box]). E-Rec marks the self of its premise
+      ([later_rec]). The self is in V below every level by induction on
+      the level (2026-12-13, split-box).
     - A hole that acts before it returns clears the marks of its frame
       ([later_bind_acts]). The frame then meets the value strictly below
       n ([Erel_bind_acts], compat/BindActs.v), where every marked value
@@ -325,42 +325,59 @@ Proof.
   split; intros H n W' Θ' γ HW Hd HG; apply H; try done; by apply GrelL_unmarked.
 Qed.
 
-(** A box, unmarked. A force costs κ(force) ≥ 1, so the box reads its
-    body below the level, where its self is in V by induction (F3 of
-    .claude/notes/redesign/fable-findings.md). *)
-Lemma gen_e_box κ W Δ F e m kk C ub c U :
-  tfacts ∅ Δ (EBox e) → lenv_unl Δ →
-  (∀ W1 xs ss F', W ⊑ W1 → length xs = m → length ss = kk → Forall contractive ss ∧ Forall sscoped ss →
-     wholds W1 C xs → ub_lt W1 (pt_inst (plist xs) <$> ub) F' →
-     sem_typed_at κ W1 ∅ (Some (tbox m kk C ub c U) :: Δ) F' e
-       (sinst_ty (slist ss) (ty_inst xs U))) →
-  sem_typed_at κ W ∅ Δ F (EBox e) (tbox m kk C ub c U).
+(** E-Box at any marks. A force costs κ(force) ≥ 1, so the box reads its
+    body below the level, where every marked value is in V (F3 of
+    .claude/notes/redesign/fable-findings.md). The body sees no self
+    (2026-12-13, split-box). *)
+Lemma later_box κ W Δ L F e ub c U :
+  lenv_unl Δ →
+  (∀ W1 F', W ⊑ W1 → ub_lt W1 ub F' → sem_typed_at κ W1 ∅ (None :: Δ) F' e U) →
+  sem_later κ W ∅ Δ L F (EBox e) (TBox ub c U).
 Proof.
-  intros Htf Hu Hbody n W' Θ' γ HW Hd HG.
-  pose proof (GrelL_unl κ _ _ _ _ _ _ Hu (proj2 (GrelL_unmarked κ _ _ _ _ _) HG)) as ->.
+  intros Hu Hbody n W' Θ' γ HW Hd HG.
+  pose proof (GrelL_unl κ _ _ _ _ _ _ Hu HG) as ->.
   rewrite tenv_erase_empty, map_union_empty.
-  set (eb := subst (up γ) e).
-  apply Vrel_Erel.
-  assert (∀ j W2, ole j n → W' ⊑ W2 → Vrel κ j W2 ∅ (tbox m kk C ub c U) (EBox eb)) as Hlob.
-  { induction j as [j IH] using oind. intros W2 Hj HW2. apply Vrel_tbox_iff.
-    split; [done|]. split; [done|].
-    intros W3 xs ss HW3 Hxs Hss Hsc HC. exists eb. split; [done|]. intros j' F' Hj' Hub.
-    assert (W ⊑ W3) as HW03.
-    { eapply wext_trans; [exact HW|]. by eapply wext_trans. }
-    assert (W' ⊑ W3) as HW'3 by (by eapply wext_trans).
-    assert (olt j' j) as Hjj.
-    { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj']. }
-    assert (Grel κ j' W3 ∅ (Some (tbox m kk C ub c U) :: Δ) (EBox eb .: γ)) as HG'.
-    { exists ∅, ∅. split_and!; [apply map_disjoint_empty_l|by rewrite map_union_empty| |].
-      - apply IH; [exact Hjj|exact (ole_trans _ _ _ (olt_ole _ _ Hjj) Hj)|done].
-      - eapply Grel_down; [|eapply Grel_mono; [exact HW'3|exact HG]].
-        exact (ole_trans _ _ _ (olt_ole _ _ Hjj) Hj). }
-    pose proof (Hbody W3 xs ss F' HW03 Hxs Hss Hsc HC (proj1 (ub_ltu_of _ _ _) Hub)
-                  j' W3 ∅ (EBox eb .: γ) (wext_refl _)
-                  ltac:(rewrite tenv_erase_empty; apply map_disjoint_empty_l) HG') as Hb.
-    rewrite tenv_erase_empty, map_union_empty in Hb.
-    unfold eb. rewrite subst1_subst. exact Hb. }
-  apply Hlob; [apply ole_refl|apply wext_refl].
+  apply Vrel_Erel, Vrel_box_iff. split; [done|].
+  exists (subst (up γ) e). split; [done|]. intros W2 j F' HW2 Hj Hub.
+  assert (olt j n) as Hjn.
+  { pose proof (c_force_pos κ) as Hcf. apply (oadd_lt _ (c_force κ)); [lia|exact Hj]. }
+  assert (Grel κ j W2 ∅ (None :: Δ) (EBox (subst (up γ) e) .: γ)) as HG'.
+  { cbn [Grel]. apply (GrelL_unmarked κ). eapply GrelL_mono; [exact HW2|].
+    exact (GrelL_clear κ _ _ _ _ _ _ _ Hjn HG). }
+  pose proof (Hbody W2 F' (wext_trans _ _ _ HW HW2) (proj1 (ub_ltu_of _ _ _) Hub)
+                j W2 ∅ (EBox (subst (up γ) e) .: γ) (wext_refl _)
+                ltac:(rewrite tenv_erase_empty; apply map_disjoint_empty_l) HG') as Hb.
+  rewrite tenv_erase_empty, map_union_empty in Hb.
+  rewrite subst1_subst. exact Hb.
+Qed.
+
+(** E-Rec. The premise types the box with its self marked, so it reads
+    the self below the level only. The box of the premise binds the self
+    outside and unrolls to the same term as the box itself
+    ([Vrel_box_eq]), so the self is the box, in V below every level by
+    induction on the level (2026-12-13, split-box). *)
+Lemma later_rec κ W Δ L F e T :
+  lenv_unl Δ → unlimited T →
+  (∀ W1, W ⊑ W1 → sem_later κ W1 ∅ (Some T :: Δ) (true .: L) F (EBox (rename S e)) T) →
+  sem_later κ W ∅ Δ L F (EBox e) T.
+Proof.
+  intros Hu HT Hp n W' Θ' γ HW Hd HG.
+  pose proof (GrelL_unl κ _ _ _ _ _ _ Hu HG) as ->.
+  rewrite tenv_erase_empty, map_union_empty.
+  assert (∀ j W2, ole j n → W' ⊑ W2 → Vrel κ j W2 ∅ T (EBox (subst (up γ) e))) as Hlob.
+  { induction j as [j IH] using oind. intros W2 Hj HW2.
+    set (v := EBox (subst (up γ) e)).
+    assert (GrelL κ j W2 ∅ (Some T :: Δ) (true .: L) (v .: γ)) as HG'.
+    { simpl. split; [split; [done|]|].
+      - intros j' Hj'. apply IH; [exact Hj'|exact (ole_trans _ _ _ (olt_ole _ _ Hj') Hj)|done].
+      - eapply GrelL_down; [exact Hj|]. eapply GrelL_mono; [exact HW2|exact HG]. }
+    pose proof (Hp W2 (wext_trans _ _ _ HW HW2) j W2 ∅ (v .: γ) (wext_refl _)
+                  ltac:(rewrite tenv_erase_empty; apply map_disjoint_empty_l) HG') as He.
+    rewrite tenv_erase_empty, map_union_empty in He. cbn [subst] in He.
+    pose proof (Erel_stop κ _ _ _ _ _ _ He ltac:(by apply val_irred)) as HV.
+    eapply (Vrel_box_eq κ); [|exact HV].
+    unfold v. rewrite !subst1_subst, subst_rename. apply subst_ext. intros x. reflexivity. }
+  apply Vrel_Erel. cbn [subst]. apply Hlob; [apply ole_refl|apply wext_refl].
 Qed.
 
 

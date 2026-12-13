@@ -99,6 +99,73 @@ Proof.
   - rewrite list_lookup_insert_ne by done. apply lsame_pinst.
 Qed.
 
+(** A box types over a context with no end: E-Box asks it, and the rules
+    between E-Rec and E-Box keep it ([typed_box_unl]). *)
+Lemma lenv_unl_pinst_inv σ Δ : lenv_unl (lenv_pinst σ Δ) → lenv_unl Δ.
+Proof.
+  intros H o Ho. destruct o as [T|]; [|by left]. right. exists T. split; [done|].
+  apply (unlimited_pinst_iff σ).
+  destruct (H (Some (pinst_ty σ T))) as [?|(U & [= <-] & HU)]; [|done|done].
+  unfold lenv_pinst. apply list_elem_of_fmap. by exists (Some T).
+Qed.
+
+Lemma lage_unl_inv c Δ Δ' : lage c Δ Δ' → lenv_unl Δ' → lenv_unl Δ.
+Proof.
+  induction 1 as [|Δ Δ' _ IH|T T' Δ Δ' Ht _ IH]; intros Hu; [done| |].
+  - intros o [->|Ho]%elem_of_cons; [by left|]. apply IH; [|done]. intros o' Ho'. apply Hu. by right.
+  - intros o [->|Ho]%elem_of_cons.
+    + right. exists T. split; [done|].
+      destruct (Hu (Some T') (list_elem_of_here _ _)) as [?|(U & [= <-] & HU)]; [done|].
+      by apply (tage_unl_r _ _ _ Ht).
+    + apply IH; [|done]. intros o' Ho'. apply Hu. by right.
+Qed.
+
+Lemma typed_box_unl W μ Θ Γ Δ F b T c : typed W μ Θ Γ Δ F (EBox b) T c → lenv_unl Δ.
+Proof.
+  remember (EBox b) as e0 eqn:He. induction 1; try discriminate; try by apply IHtyped.
+  - done.
+  - (* E-Open *)
+    exfalso. match goal with
+    | IH : _ → lenv_unl (<[?i := Some ?T]> ?Δ'), Hn : ¬ unlimited ?T, Hi : _ !! ?i = Some (Some _) |- _ =>
+        pose proof (IH He) as Hu;
+        assert (Some T ∈ <[i := Some T]> Δ') as Hin
+          by (apply list_elem_of_lookup; exists i; apply list_lookup_insert_eq;
+              unfold lenv_pinst; rewrite length_fmap; by eapply lookup_lt_Some);
+        destruct (Hu _ Hin) as [?|(U0 & [= <-] & HU)]; [done|by apply Hn]
+    end.
+  - eapply lenv_unl_pinst_inv. by apply IHtyped.
+  - match goal with IH : ∀ ss, length ss = ?k → sinsts _ ss → _ → lenv_unl _ |- _ =>
+      exact (IH (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _) He) end.
+  - match goal with Ha : lage _ _ _ |- _ => apply (lage_unl_inv _ _ _ Ha) end.
+    eapply lenv_unl_pinst_inv. by apply IHtyped.
+  - done.
+Qed.
+
+Lemma typed_box_empty W μ Θ Γ Δ F b T c : typed W μ Θ Γ Δ F (EBox b) T c → Θ = ∅.
+Proof.
+  remember (EBox b) as e0 eqn:He. induction 1; try discriminate; try by apply IHtyped.
+  - done.
+  - pose proof (IHtyped He) as Hz. unfold tenv_pinst in Hz. by apply fmap_empty_inv in Hz.
+  - pose proof (IHtyped He) as Hz. unfold tenv_pinst in Hz. by apply fmap_empty_inv in Hz.
+  - match goal with IH : ∀ ss, length ss = ?k → sinsts _ ss → _ → _ = ∅ |- _ =>
+      exact (IH (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _) He) end.
+  - pose proof (IHtyped He) as Hz. unfold tenv_pinst in Hz. apply fmap_empty_inv in Hz. subst.
+    match goal with Ha : thage _ ?Θ1 ∅ |- _ =>
+      apply map_empty; intros o; specialize (Ha o); rewrite lookup_empty in Ha;
+      destruct (Θ1 !! o); done end.
+  - done.
+Qed.
+
+(** Aging leaves a context with no end. *)
+Lemma lage_unl_same a Δ Δh : lage a Δ Δh → lenv_unl Δh → Δh = Δ.
+Proof.
+  induction 1 as [|Δ Δ' _ IH|T T' Δ Δ' Ht _ IH]; intros Hu; [done| |].
+  - f_equal. apply IH. intros o Ho. apply Hu. by right.
+  - assert (lenv_unl Δ') as Hu' by (intros o Ho; apply Hu; by right).
+    destruct (Hu (Some T') (list_elem_of_here _ _)) as [?|(U & [= <-] & HU)]; [done|].
+    rewrite (IH Hu'). f_equal. f_equal. apply (Weakening.tage_unl _ _ _ Ht). by eapply tage_unl_r.
+Qed.
+
 (** ** Renaming of variables *)
 
 (** ** The facts of a derivation *)
@@ -135,6 +202,30 @@ Proof.
   split; [split|intros _]; induction k; simpl; constructor; auto; first [apply contractive_end|done].
 Qed.
 
+Local Ltac fv_go r :=
+  match goal with
+  | IH : ∀ r y, freevar y ?e → _, H : freevar ?z ?e |- _ =>
+      first [exact (IH r z H) | exact (IH (upren r) z H) | exact (IH (upren (upren r)) z H)]
+  end.
+
+(** A free variable of e stays free under a renaming. *)
+Lemma freevar_rename_fwd e : ∀ r y, freevar y e → freevar (r y) (rename r e).
+Proof.
+  induction e; intros r y H; simpl in *; try done;
+    repeat match goal with H : _ ∨ _ |- _ => destruct H end; try (subst; done).
+  all: first [fv_go r | left; fv_go r | right; fv_go r | right; left; fv_go r | right; right; fv_go r].
+Qed.
+
+(** The facts of E-Rec: the self is bound by the box. *)
+Lemma tfacts_rec Δ T e : lenv_unl Δ → fends (rename S e) = dom (∅ : tenv) →
+  vfacts (Some T :: Δ) (λ x, freevar (S x) (rename S e)) →
+  fends e = dom (∅ : tenv) ∧ vfacts Δ (λ x, freevar (S x) e).
+Proof.
+  intros Hu Hf [Ha _]. rewrite fends_rename in Hf. split; [exact Hf|]. split.
+  - intros x Hx. destruct (Ha (S x) (freevar_rename_fwd _ S (S x) Hx)) as [σ Hσ]. exists σ. exact Hσ.
+  - intros x U Hx Hun. destruct (Hu _ (list_elem_of_lookup_2 _ _ _ Hx)) as [?|(U' & [= <-] & ?)]; done.
+Qed.
+
 Theorem typed_tfacts W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c → tfacts Θ Δ e.
 Proof.
   induction 1; unfold tfacts in *; simpl; destruct_and?.
@@ -164,9 +255,7 @@ Proof.
     eapply vfacts_lsame; [by eapply lage_lsame|].
     apply vfacts_or; by eapply (vfacts_under _ _ (λ x, freevar x _)).
   - (* e_box *)
-    match goal with H : ∀ ss, length ss = ?k → _ → _ |- _ =>
-      destruct (H (repeat SEnd k) (repeat_length _ _) (sinsts_end _ _)) as [Hf Hv] end.
-    split; [done|]. eapply (vfacts_under _ _ (λ x, freevar x _)). eapply vfacts_lsame; [apply lsame_pinst|exact Hv].
+    split; [done|]. eapply (vfacts_under _ _ (λ x, freevar x _)). eassumption.
   - split; done.
   - split; done.
   - split; done.
@@ -196,6 +285,8 @@ Proof.
     assert (dom Θh = dom Θ) as HdΘ by (by eapply thage_dom).
     split; [unfold tenv_pinst in *; rewrite dom_fmap_L in *; congruence|].
     eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|eassumption].
+  - (* e_rec *)
+    eapply tfacts_rec; eassumption.
 Qed.
 
 (** ** The ends of a grounded instance *)

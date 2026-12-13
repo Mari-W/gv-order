@@ -141,7 +141,7 @@ End worker.
 
 Lemma wk_typed W Γ n F : dftyped W ∅ Γ (nones n) F wk wk_box.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, wk_box_shift.
@@ -484,7 +484,7 @@ End rworker.
 
 Lemma wkr_typed W Γ n F : dftyped W ∅ Γ (nones n) F wkr wkr_box.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, wkr_box_shift.
@@ -760,7 +760,7 @@ End fworker.
 
 Lemma fct_typed W Γ n F : dftyped W ∅ Γ (nones n) F fct fct_box.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, fct_box_shift.
@@ -1062,7 +1062,7 @@ End bworker.
 
 Lemma fib_typed W Γ n F : dftyped W ∅ Γ (nones n) F fib fib_box.
 Proof.
-  eapply d_box.
+  eapply d_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, fib_box_shift.

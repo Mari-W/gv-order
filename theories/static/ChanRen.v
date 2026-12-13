@@ -80,9 +80,7 @@ Section cren.
     - eapply e_letp; eauto using tsplit_cren, thage_cren.
     - by apply e_inj.
     - eapply e_case; eauto using tsplit_cren, thage_cren.
-    - apply e_box; [done|done|]. intros ss Hl Hs.
-      match goal with Hb : ∀ ss, _ → _ → typed _ _ (kmap _ ∅) _ _ _ _ _ _ |- _ =>
-        pose proof (Hb ss Hl Hs) as Hb'; rewrite kmap_empty in Hb'; exact Hb' end.
+    - apply e_box; [done|done|]. rewrite kmap_empty in IHtyped. exact IHtyped.
     - by eapply e_force.
     - by eapply e_send.
     - by eapply e_recv.
@@ -103,6 +101,8 @@ Section cren.
     - apply e_gens; [by rewrite is_abs_emap|done|]. intros ss Hl Hs. auto.
     - eapply e_genc; [by rewrite is_abs_emap|by rewrite tenv_heads_cren|by apply thage_cren|done|].
       rewrite tenv_pinst_cren. auto.
+    - apply e_rec; [done|done|]. rewrite kmap_empty in IHtyped. cbn [emap] in IHtyped.
+      rewrite emap_rename in IHtyped. exact IHtyped.
   Qed.
 
   (** ** Interfaces *)

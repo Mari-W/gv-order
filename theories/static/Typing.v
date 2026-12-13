@@ -123,13 +123,10 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ2' Γ (Some T1 :: Δ2') F e1 T c1 →
       typed W μ Θ2' Γ (Some T2 :: Δ2') F e2 T c2 →
       typed W μ Θ Γ Δ F (Case e e1 e2) T (fadd c0 (fmax c1 c2))
-  | e_box Γ Δ F e m k C ub c U :
+  | e_box Γ Δ F e ub c U :
       lenv_unl Δ → tcontr U →
-      (∀ ss, length ss = k → sinsts μ ss →
-         typed W μ ∅ (hc_open m C Γ)
-           (lenv_pinst (pshift m) (Some (tbox m k C ub c U) :: Δ))
-           (∅, Some (rest_of ub)) e (sinst_ty (slist ss) U) c) →
-      typed W μ ∅ Γ Δ F (EBox e) (tbox m k C ub c U) (Some 0)
+      typed W μ ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) e U c →
+      typed W μ ∅ Γ Δ F (EBox e) (TBox ub c U) (Some 0)
   | e_force Θ Γ Δ F e ub c U c0 :
       ub_below_s W Γ ub F →
       typed W μ Θ Γ Δ F e (TBox ub c U) c0 →
@@ -216,7 +213,11 @@ Inductive typed (W : sworld) (μ : mode) :
       thage a Θ Θh → lage a Δ Δh →
       typed W μ (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
         (sf_pinst (pshift 0) F) e T c →
-      typed W μ Θ Γ Δ F e (TImp lb C T a) c.
+      typed W μ Θ Γ Δ F e (TImp lb C T a) c
+  | e_rec Γ Δ F e T c :
+      lenv_unl Δ → tcontr T →
+      typed W μ ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T c →
+      typed W μ ∅ Γ Δ F (EBox e) T c.
 
 (** C ⇒ T at an instance of a ∀ιs states C at the instance. *)
 Lemma hold_at_bind W Γ m C xs :
