@@ -183,19 +183,28 @@ Proof.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
 Qed.
 
-(** The box of spin costs ∞: its body forces the box once more, at cost
-    1 plus the cost of the box. *)
-Lemma sk_spin_cost N Δ T c : sktyped N Δ sp_spin T c → c = None.
+(** The box of spin costs ∞. Its body forces the box once more through
+    the self of an E-Rec, at cost 1 plus the cost of the box. At the
+    instance at the cost of [bcore] the body costs at most that cost. *)
+Lemma sk_spin_cost N Δ T c : (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+  sktyped N Δ sp_spin T c → c = None.
 Proof.
-  intros H. unfold sp_spin in H.
+  intros HN H. unfold sp_spin in H.
   apply sk_force_cost in H as (cb & U & c0 & Hbox & _ & Hc).
-  apply sk_box_cost in Hbox as (k' & cb' & U' & _ & Hbody & cb2 & Hbc & Hcb).
-  simpl in Hbc. injection Hbc as <-.
-  specialize (Hbody (repeat SEnd _) (repeat_length _ _) (sinsts_repeat_end _ _)).
-  apply sk_force_cost in Hbody as (cb3 & U3 & c0' & Hv & _ & Hc').
-  apply sk_var_inv in Hv as (T0 & HT0 & Hl). simpl in HT0. simplify_eq.
-  destruct (skle_boxcost _ _ Hl cb' eq_refl) as (cb4 & Hb4 & Hcb'). simpl in Hb4. injection Hb4 as <-.
-  clear - Hc Hcb Hc' Hcb'.
+  destruct (sk_box_body _ _ _ _ _ HN Hbox _ _ (skle_refl _))
+    as (_ & Γb & ρ & cb1 & UB1 & τ1 & Hb & _ & _ & _ & Hself).
+  simpl in Hb. apply sk_force_cost in Hb as (cb2 & U2 & c2 & Hv & _ & _).
+  apply sk_var_anc, Hself in Hv as (T1 & c1 & cS & _ & _ & Hle1 & Hrec & _).
+  destruct (sk_box_inst _ _ _ _ _ HN Hrec) as (cB & UB & τ & HB & HleB).
+  destruct (sk_box_body _ _ _ _ _ HN Hrec _ _ HleB)
+    as (_ & Γb' & ρ' & cb3 & UB3 & τ3 & Hb' & Hc3 & _ & Hout & _).
+  simpl in Hb'. apply sk_force_cost in Hb' as (cb4 & U4 & c4 & Hv' & _ & Hc4).
+  apply sk_var_anc, Hout, anc_top in Hv'.
+  destruct (callbox_gen _ _ _ Hv') as (cB' & UB' & τ' & HB' & HcB & _).
+  rewrite HB in HB'. injection HB' as <- <-.
+  destruct (callbox_gen _ _ _ Hle1) as (cB' & UB' & τ'' & HB' & HcB' & _).
+  rewrite HB in HB'. injection HB' as <- <-.
+  clear - Hc Hc3 Hc4 HcB HcB'.
   repeat match goal with x : fuel |- _ => destruct x end; simpl in *; try done; lia.
 Qed.
 
@@ -211,11 +220,12 @@ Proof.
 Qed.
 
 (** The dead arm, let ∗ = w in spin, costs ∞, and so does the case. *)
-Lemma sk_case_cost N Δ e T c : sktyped N Δ (Case e (Var 0) (LetU (Var 0) sp_spin)) T c → c = None.
+Lemma sk_case_cost N Δ e T c : (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+  sktyped N Δ (Case e (Var 0) (LetU (Var 0) sp_spin)) T c → c = None.
 Proof.
-  intros H. apply sk_case_inv in H as (Δ2' & T2 & T' & c0 & c1 & c2 & Hs & Hc).
+  intros HN H. apply sk_case_inv in H as (Δ2' & T2 & T' & c0 & c1 & c2 & Hs & Hc).
   apply sk_letu_cost in Hs as (Δ3 & T3 & c3 & c4 & Hs & Hc').
-  apply sk_spin_cost in Hs as ->. destruct c0, c1, c2, c3, c; simpl in *; done.
+  apply (sk_spin_cost _ _ _ _ HN) in Hs as ->. destruct c0, c1, c2, c3, c; simpl in *; done.
 Qed.
 
 Lemma te_cr_pinst σ e : te_cr (tentry_pinst σ e) = te_cr e.
@@ -242,7 +252,7 @@ Proof.
   unfold sb_flag, sb_not, sp_spin in Hd1. simpl in Hd1.
   assert (Θ2 !! dp = Some (tentry_pinst σ e0)) as Hd2.
   { eapply tsplit_lookup_r; [done| |by apply Hσl]. rewrite <-Hd1. set_solver. }
-  apply typed_skel in H1. apply sk_case_cost in H1 as ->.
+  apply typed_skel in H1. apply (sk_case_cost _ _ _ _ _ (λ ss Hs, Hs)) in H1 as ->.
   specialize (Hage dp). rewrite Hd2 in Hage. destruct (Θ2' !! dp) as [e2|] eqn:He2; [|done].
   destruct Hage as (Hsty & _ & _ & [Hc|Hidle] & _ & Hcrtk).
   - rewrite te_cr_pinst in Hc. rewrite te_cr_pinst, te_tk_pinst in Hcrtk.

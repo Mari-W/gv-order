@@ -1193,3 +1193,112 @@ Qed.
 (** The instances of the lock-free modes. *)
 Lemma sinsts_tt_some n ss : sinsts (Some tt) ss → sinsts (Some n) ss.
 Proof. intros [H _]. split; [done|discriminate]. Qed.
+
+(** ** The body of a box at an instance
+
+    [sk_box_body] reads the body of a box at an instance U' of its type
+    in one form for both cases of [sk_box_at]. The body is typed at a
+    context Γb, at the term renamed by ρ, and at an instance of a core
+    UB that agrees with U'. The outer entry i of the box sits at ρ (S i)
+    in Γb and the self at ρ 0. The self has a type T1 only behind an
+    E-Rec, the first E-Rec on the way fixes it, and UB is the core of T1.
+    A box has an instance at the cost of its [bcore] ([sk_box_inst]). *)
+
+Lemma anc_app Ts Γ i X : anc (Ts ++ Γ) (length Ts + i) X ↔ anc Γ i X.
+Proof. induction Ts as [|o Ts IH]; simpl; [done|exact IH]. Qed.
+
+Lemma sk_box_body N Δ e T c :
+  (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+  sktyped N Δ (EBox e) T c → ∀ cb' U', skle T (TBox None cb' U') →
+  lenv_unl Δ ∧ ∃ Γb ρ cb UB τ, sktyped N Γb (rename ρ e) (sinst_ty τ UB) cb ∧ fle cb cb' ∧
+    teq (sinst_ty τ UB) U' ∧
+    (∀ i X, anc Γb (ρ (S i)) X → anc Δ i X) ∧
+    (∀ X, anc Γb (ρ 0) X → ∃ T1 c1 cS, unlimited T1 ∧ bcore T1 = Some (cS, UB) ∧
+       skle T1 (TBox None cb' U') ∧ sktyped N (Some T1 :: Δ) (EBox (rename S e)) T1 c1 ∧
+       skle T1 X).
+Proof.
+  intros HN H cb' U' Hle.
+  destruct (sk_box_at _ _ _ _ _ H HN _ _ Hle) as [Hu [(cb & U & Hb & Hc & Hq)|
+    (T1 & c1 & Ts & cb & U & Hu1 & Hle1 & Hr1 & HTs & Hb & Hc & Hq)]]; (split; [done|]).
+  - exists (None :: Δ), id, cb, U', SVar.
+    rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)).
+    assert (rename id e = e) as ->.
+    { rewrite <-(subst_ids (rename id e)), subst_rename. apply subst_ids. }
+    split_and!; [|done|apply teq_refl| |].
+    + eapply sk_sub; [exact Hb|by apply teq_skle|apply fle_refl].
+    + intros i X HX. exact HX.
+    + intros X (X0 & HX0 & _). discriminate.
+  - destruct (callbox_gen _ _ _ Hle1) as (cS & UB & τ & HB & _ & HqB).
+    exists (None :: Ts ++ Some T1 :: Δ), (Nat.add (S (length Ts))), cb, UB, τ.
+    split_and!; [|done|done| |].
+    + eapply sk_sub; [exact Hb| |apply fle_refl].
+      eapply skle_trans; [by apply teq_skle|]. exact (proj2 (teq_skle_both _ _ HqB)).
+    + intros i X HX. assert (anc (Ts ++ Some T1 :: Δ) (length Ts + S i) X) as HX' by exact HX.
+      apply (proj1 (anc_app Ts _ _ _)) in HX'. exact HX'.
+    + intros X HX. assert (anc (Ts ++ Some T1 :: Δ) (length Ts + 0) X) as HX' by exact HX.
+      apply (proj1 (anc_app Ts _ _ _)) in HX'. exists T1, c1, cS.
+      split_and!; [done|done|done|done|exact (anc_top _ _ _ HX')].
+Qed.
+
+(** A box sits at a box type without a bound. *)
+Lemma sk_box_ub N Δ e T c :
+  (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+  sktyped N Δ (EBox e) T c → ∀ ub cb' U', skle T (TBox ub cb' U') → ub = None.
+Proof.
+  intros HN H. remember (EBox e) as e0 eqn:He. revert e He.
+  induction H; intros e0' He ub' cb' U' Hle; try discriminate.
+  - apply skle_box_l in Hle as (? & ? & E & _). by injection E.
+  - eapply IHsktyped; [exact He|]. eapply skle_trans; eassumption.
+  - apply skle_alls_l in Hle as [(? & ? & _)|(ss & Hl & Hs & Hle')]; [discriminate|].
+    match goal with IH : ∀ ss, length ss = _ → sinsts N ss → ∀ e, _ = _ → _ |- _ =>
+      exact (IH ss Hl (HN ss Hs) _ He _ _ _ Hle') end.
+  - apply skle_imp_l in Hle as [(? & ? & ? & _)|Hle']; [discriminate|].
+    exact (IHsktyped _ He _ _ _ Hle').
+  - injection He as <-. exact (IHsktyped _ eq_refl _ _ _ Hle).
+Qed.
+
+Lemma bcore_sinst_some T : ∀ σ, is_Some (bcore T) → is_Some (bcore (sinst_ty σ T)).
+Proof. induction T; intros σ [p H]; simpl in *; try discriminate; eauto. Qed.
+
+Lemma skle_bcore_some T T' : skle T T' → is_Some (bcore T) → is_Some (bcore T').
+Proof.
+  induction 1; intros HS; simpl in *; try done; try (destruct HS; discriminate).
+  all: first [by apply IHskle | apply IHskle; by apply bcore_sinst_some].
+Qed.
+
+Lemma sk_box_bcore N Δ e T c : sktyped N Δ (EBox e) T c → is_Some (bcore T).
+Proof.
+  intros H. remember (EBox e) as e0 eqn:He. revert e He.
+  induction H; intros e0' He; try discriminate.
+  - simpl. eauto.
+  - eapply skle_bcore_some; [eassumption|by eapply IHsktyped].
+  - destruct (sinsts_exist N k) as (ss & Hl & Hs).
+    match goal with IH : ∀ ss, length ss = _ → sinsts N ss → ∀ e, _ = _ → _ |- _ =>
+      destruct (IH ss Hl Hs _ He) as [p Hp] end.
+    apply bcore_sinst_inv in Hp as (c0 & U0 & τ & HT & _). simpl. by exists (c0, U0).
+  - simpl. by eapply IHsktyped.
+  - injection He as <-. by eapply IHsktyped.
+Qed.
+
+Lemma bcore_inst T : ∀ σ c U, bcore T = Some (c, U) →
+  ∃ τ ub, skle (sinst_ty σ T) (TBox ub c (sinst_ty τ U)).
+Proof.
+  induction T; intros σ c0 U0 H; simpl in H; try discriminate.
+  all: first
+    [ injection H as <- <-; eexists σ, _; simpl; apply skle_refl
+    | destruct (IHT (sinst (slist (repeat SEnd k)) ∘ Nat.iter k sty_up σ) _ _ H) as (τ & ub & Hle);
+      exists τ, ub; simpl; eapply skl_insts; [apply repeat_length|apply sinsts_repeat_end|];
+      by rewrite sinst_ty_sinst
+    | destruct (IHT σ _ _ H) as (τ & ub & Hle); exists τ, ub; simpl; by apply skl_instc ].
+Qed.
+
+Lemma sk_box_inst N Δ e T c :
+  (∀ ss, sinsts (Some tt) ss → sinsts N ss) →
+  sktyped N Δ (EBox e) T c →
+  ∃ cb U τ, bcore T = Some (cb, U) ∧ skle T (TBox None cb (sinst_ty τ U)).
+Proof.
+  intros HN H. destruct (sk_box_bcore _ _ _ _ _ H) as [[cb U] HT].
+  destruct (bcore_inst T SVar _ _ HT) as (τ & ub & Hle).
+  rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)) in Hle.
+  pose proof (sk_box_ub _ _ _ _ _ HN H _ _ _ Hle) as ->. by exists cb, U, τ.
+Qed.

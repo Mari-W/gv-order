@@ -58,9 +58,11 @@ Definition rl_main : expr :=
 
 Theorem rl_refresh_untyped n Δ T c : ¬ sktyped (Some n) Δ rl_refresh T c.
 Proof.
-  intros H. unfold rl_refresh in H.
-  apply sk_box_inv in H as (k & cb & U & _ & Hb).
-  specialize (Hb (repeat SEnd k) (repeat_length _ _) (sinsts_repeat_end _ _)).
+  intros H. unfold rl_refresh, let_new, ELet in H.
+  destruct (sk_box_inst _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) H) as (cB0 & UB0 & τb & _ & HleB).
+  destruct (sk_box_body _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) H _ _ HleB)
+    as (_ & Γb & ρ & cb & U & τu & Hb & _ & _ & _ & Hslf).
+  simpl in Hb.
   destruct (sk_lam_lcore _ _ _ _ _ Hb) as [Ab HA1].
   destruct (lcore_inst _ SVar _ HA1) as (τ1 & ub1 & lb1 & cl1 & Bb & al1 & Hlt).
   rewrite (proj1 sinst_id_mut _ SVar (λ _, eq_refl)) in Hlt.
@@ -73,7 +75,6 @@ Proof.
   apply sk_letp_inv in Hb as (Δ1 & Δ2 & Δ2' & T1 & T2 & T3 & c1 & c2 & Hs1 & Hv & Ha1 & Hb & _).
   apply sk_var_anc in Hv. climb Hv. apply anc_top in Hv.
   (* let ⟨c, c′⟩ = new *)
-  unfold let_new, ELet in Hb. simpl in Hb.
   apply sk_letp_inv in Hb as (Δ3 & Δ4 & Δ4' & A1 & A2 & T4 & c3 & c4 & Hs3 & Hn & Ha3 & Hb & _).
   apply sk_pair_inv in Hn as (Δ5 & Δ6 & Δ6' & B1 & B1' & B2 & c5 & c6 & _ & Hn & _ & _ & Hag & HlA).
   apply sk_new_inv in Hn as (S1 & m1 & m2 & _ & Htk & Hf1 & Hf2 & HlB).
@@ -91,8 +92,9 @@ Proof.
   apply sk_letu_inv in Hb as (Δ17 & Δ18 & Δ18' & T9 & c18 & c19 & Hs17 & _ & Ha17 & Hb & _).
   apply sk_app_inv in Hb as (Δ19 & Δ20 & Δ20' & c0 & Targ & Ur & a1r & c20 & c21 & Hs19 & Hf & Ha19 & Hp & _ & _).
   apply sk_force_inv in Hf as (cb' & U'' & c22 & Hfv & HlR).
-  apply sk_var_anc in Hfv. climb Hfv. apply anc_top in Hfv.
-  apply callbox in Hfv as (ss2 & _ & _ & Hbx).
+  apply sk_var_anc in Hfv. climb Hfv. apply Hslf in Hfv as (?Tf & ?cf & ?cS & _ & HBf & _ & _ & Hfv).
+  destruct (callbox_gen _ _ _ Hfv) as (?cS & ?UB & ss2 & HBf' & _ & Hbx).
+  rewrite HBf in HBf'. injection HBf' as <- <-.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx) HlR) as Hcall.
   destruct (skle_lcore _ _ Hcall _ _ _ _ _ _ eq_refl) as (Ac & τ2 & _ & _ & _ & _ & _ & HAc & _ & HTarg).
   apply lcore_sinst_inv in HAc as (A0' & τ3 & HA0' & ->). rewrite HA0 in HA0'. injection HA0' as <-.
@@ -231,9 +233,9 @@ Proof.
   (* (force loop) ⟨a, b⟩ *)
   apply sk_app_inv in H as (Δc1 & Δc2 & Δc2' & cf & Targ & Ur & ar & cc1 & cc2 & Hsc & Hf & Hac & Hp & _ & _).
   apply sk_force_inv in Hf as (cb' & U' & cfo & Hbox & HlR).
-  destruct (sk_box_inv_at _ _ _ _ _ Hbox (λ ss, sinsts_tt_some _ ss) _ (skle_refl _) ltac:(by intros []))
-    as (k & cb & U & _ & Hbody & Hbl).
-  apply callbox in Hbl as (ss & Hlen & Hss & Hbx).
+  destruct (sk_box_body _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) Hbox _ _ (skle_refl _))
+    as (_ & Γb & ρ & cb & U & ss & Hbody & _ & Hbx & _ & Hslf).
+  simpl in Hbody.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx) HlR) as Hcall.
   destruct (skle_lcore _ _ Hcall _ _ _ _ _ _ eq_refl) as (Am & τm & ubm & lbm & cm & Bm & am & HAm & Hlt & HTA).
   apply lcore_sinst_inv in HAm as (A0 & τ0 & HA0 & ->). rewrite sinst_ty_sinst in Hlt, HTA.
@@ -247,7 +249,6 @@ Proof.
   apply skle_sess_l in HmR as (sR & β & HS & HsR & Hβm).
   apply sinst_inv_sess in HS as (s0 & -> & ->).
   (* the body of loop at the instance of main *)
-  specialize (Hbody ss Hlen (sinsts_tt_some _ _ Hss)).
   destruct (sk_abs_inv _ _ _ _ _ Hbody (λ ss, sinsts_tt_some _ ss) _ Hlt ltac:(by intros []))
     as (Δh & P & Ui & ci & a & ah & Hah & Hb & HlU).
   apply skle_arr_l in HlU as (c' & P' & U1' & a' & HU & _ & _ & HPP & _).
@@ -270,8 +271,9 @@ Proof.
   apply sk_letu_inv in Hb as (Δu1 & Δu2 & Δu2' & T5' & cu1 & cu2 & Hsu & _ & Hau & Hb & _).
   apply sk_app_inv in Hb as (Δe1 & Δe2 & Δe2' & cs & Targ2 & Ur2 & a2 & ce1 & ce2 & Hse & Hf2 & Hae & Hp2 & _ & _).
   apply sk_force_inv in Hf2 as (cb3 & U3 & cf2 & Hfv & HlR2).
-  apply sk_var_anc in Hfv. climb Hfv. apply anc_top in Hfv.
-  apply callbox in Hfv as (ss2 & _ & _ & Hbx2).
+  apply sk_var_anc in Hfv. climb Hfv. apply Hslf in Hfv as (?Tf & ?cf & ?cS & _ & HBf & _ & _ & Hfv).
+  destruct (callbox_gen _ _ _ Hfv) as (?cS & ?UB & ss2 & HBf' & _ & Hbx2).
+  rewrite HBf in HBf'. injection HBf' as <- <-.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx2) HlR2) as Hcall2.
   destruct (skle_lcore _ _ Hcall2 _ _ _ _ _ _ eq_refl) as (Ac & τc & _ & _ & _ & _ & _ & HAc & _ & HTc).
   apply lcore_sinst_inv in HAc as (A0' & τ3 & HA0' & ->). rewrite HA0 in HA0'. injection HA0' as <-.
@@ -395,15 +397,14 @@ Proof.
   apply sk_force_inv in HfB as (cbB' & UB' & cfB & HboxB & HlRB).
   assert (sktyped (Some n) Dqg1 dl_back (TBox None cbB' UB') cfB) as HboxB' by exact HboxB.
   clear HboxB. unfold dl_back, ELet in HboxB'. simpl in HboxB'.
-  destruct (sk_box_inv_at _ _ _ _ _ HboxB' (λ ss, sinsts_tt_some _ ss) _ (skle_refl _) ltac:(by intros []))
-    as (kB0 & cbB & UB & _ & HbodyB & HblB). clear HboxB'.
-  apply callbox in HblB as (ssB & HlenB & HssB & HbxB).
+  destruct (sk_box_body _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) HboxB' _ _ (skle_refl _))
+    as (_ & ΓbB & ρB & cbB & UB & ssB & HbodyB & _ & HbxB & _ & _). clear HboxB'.
+  simpl in HbodyB.
   pose proof (skle_trans _ _ _ (teq_skle _ _ HbxB) HlRB) as HcallB.
   destruct (skle_lcore _ _ HcallB _ _ _ _ _ _ eq_refl) as (AB & τB & ? & ? & ? & ? & ? & _ & HltB & HTAB).
   apply sk_pair_inv in HpB as (Dqh1 & Dqh2 & Dqh2' & Q1 & Q1' & Q2 & ch1 & ch2 & Hsh & Hvx & Hah & Hvy & HagQ & HlQ).
   apply sk_var_anc in Hvx. climb Hvx. apply anc_top in Hvx.
   apply sk_var_anc in Hvy. climb Hvy. apply anc_top in Hvy.
-  specialize (HbodyB ssB HlenB (sinsts_tt_some _ _ HssB)).
   destruct (sk_abs_inv _ _ _ _ _ HbodyB (λ ss, sinsts_tt_some _ ss) _ HltB ltac:(by intros []))
     as (ΔhB & PB & ? & ? & ? & ? & HahB & Hbb & HlUB). clear HbodyB.
   apply skle_arr_l in HlUB as (? & PB' & ? & ? & HUB & _ & _ & HPB & _).
@@ -440,9 +441,9 @@ Proof.
   apply sk_force_inv in Hf as (cb' & U' & cfo & Hbox & HlR).
   assert (sktyped (Some n) Dqc1 dl_pass (TBox None cb' U') cfo) as Hbox' by exact Hbox.
   clear Hbox. unfold dl_pass, ELet in Hbox'. simpl in Hbox'.
-  destruct (sk_box_inv_at _ _ _ _ _ Hbox' (λ ss, sinsts_tt_some _ ss) _ (skle_refl _) ltac:(by intros []))
-    as (k0 & cb & U & _ & Hbody & Hbl). clear Hbox'.
-  apply callbox in Hbl as (ss & Hlen & Hss & Hbx).
+  destruct (sk_box_body _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) Hbox' _ _ (skle_refl _))
+    as (_ & Γb & ρ & cb & U & ss & Hbody & _ & Hbx & _ & Hslf). clear Hbox'.
+  simpl in Hbody.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx) HlR) as Hcall.
   destruct (skle_lcore _ _ Hcall _ _ _ _ _ _ eq_refl) as (Am & τm & ? & ? & ? & ? & ? & HAm & Hlt & HTA).
   apply lcore_sinst_inv in HAm as (A0 & τ0 & HA0 & ->). rewrite sinst_ty_sinst in Hlt, HTA.
@@ -451,7 +452,6 @@ Proof.
   apply sk_pair_inv in Hp as (Dqe1 & Dqe2 & Dqe2' & Gx & Gx' & Gy & ? & ? & Hse & Hvx2 & Hae & Hvy2 & HagGx & HlG2).
   apply sk_var_anc in Hvx2. climb Hvx2. apply anc_top in Hvx2.
   apply sk_var_anc in Hvy2. climb Hvy2. apply anc_top in Hvy2.
-  specialize (Hbody ss Hlen (sinsts_tt_some _ _ Hss)).
   destruct (sk_abs_inv _ _ _ _ _ Hbody (λ ss, sinsts_tt_some _ ss) _ Hlt ltac:(by intros []))
     as (Δh & P & ? & ? & ? & ? & Hah' & Hb & HlU). clear Hbody.
   apply skle_arr_l in HlU as (c' & P' & U1' & a' & HU & _ & _ & HPP & _).
@@ -503,8 +503,9 @@ Proof.
   (* (force f) ⟨e, x, y⟩ *)
   apply sk_app_inv in Hb as (Dq15 & Dq16 & Dq16' & ? & Targ3 & ? & ? & ? & ? & Hs15 & Hf3 & Ha15 & Hp3 & _ & _).
   apply sk_force_inv in Hf3 as (cb3 & U3 & ? & Hfv & HlR3).
-  apply sk_var_anc in Hfv. climb Hfv. apply anc_top in Hfv.
-  apply callbox in Hfv as (ss3 & _ & _ & Hbx3).
+  apply sk_var_anc in Hfv. climb Hfv. apply Hslf in Hfv as (?Tf & ?cf & ?cS & _ & HBf & _ & _ & Hfv).
+  destruct (callbox_gen _ _ _ Hfv) as (?cS & ?UB & ss3 & HBf' & _ & Hbx3).
+  rewrite HBf in HBf'. injection HBf' as <- <-.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx3) HlR3) as Hcall3.
   destruct (skle_lcore _ _ Hcall3 _ _ _ _ _ _ eq_refl) as (Ac & τc & _ & _ & _ & _ & _ & HAc & _ & HTc).
   apply lcore_sinst_inv in HAc as (A0' & τ3 & HA0' & ->). rewrite HA0 in HA0'. injection HA0' as <-.
@@ -617,9 +618,9 @@ Proof.
   (* (force spawn_loop) a *)
   apply sk_app_inv in H as (Δc1 & Δc2 & Δc2' & cf & Targ & Ur & ar & cc1 & cc2 & Hsc & Hf & Hac & Hp & _ & _).
   apply sk_force_inv in Hf as (cb' & U' & cfo & Hbox & HlR).
-  destruct (sk_box_inv_at _ _ _ _ _ Hbox (λ ss, sinsts_tt_some _ ss) _ (skle_refl _) ltac:(by intros []))
-    as (k & cb & U & _ & Hbody & Hbl).
-  apply callbox in Hbl as (ss & Hlen & Hss & Hbx).
+  destruct (sk_box_body _ _ _ _ _ (λ ss, sinsts_tt_some _ ss) Hbox _ _ (skle_refl _))
+    as (_ & Γb & ρ & cb & U & ss & Hbody & _ & Hbx & _ & Hslf).
+  simpl in Hbody.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx) HlR) as Hcall.
   destruct (skle_lcore _ _ Hcall _ _ _ _ _ _ eq_refl) as (Am & τm & ? & ? & ? & ? & ? & HAm & Hlt & HTA).
   apply lcore_sinst_inv in HAm as (A0 & τ0 & HA0 & ->). rewrite sinst_ty_sinst in Hlt, HTA.
@@ -628,7 +629,6 @@ Proof.
   apply skle_sess_l in HmR as (sR & β & HS & HsR & Hβm).
   apply sinst_inv_sess in HS as (s0 & -> & ->).
   (* the body of spawn_loop at the instance of main *)
-  specialize (Hbody ss Hlen (sinsts_tt_some _ _ Hss)).
   destruct (sk_abs_inv _ _ _ _ _ Hbody (λ ss, sinsts_tt_some _ ss) _ Hlt ltac:(by intros []))
     as (Δh & P & Ui & ci & a & ah & Hah & Hb & HlU). clear Hbody.
   apply skle_arr_l in HlU as (c' & P' & U1' & a' & HU & _ & _ & HPP & _).
@@ -646,8 +646,9 @@ Proof.
     as (X' & HX' & HagX).
   apply tage_sess_nonidle in HagX as [Hce ->]; [|done].
   apply sk_force_cost in Hf2 as (cb3 & U3 & cf2 & Hfv & HlR2 & Hcf).
-  apply sk_var_anc in Hfv. climb Hfv. apply anc_top in Hfv.
-  apply callbox in Hfv as (ss2 & _ & _ & Hbx2).
+  apply sk_var_anc in Hfv. climb Hfv. apply Hslf in Hfv as (?Tf & ?cf & ?cS & _ & HBf & _ & _ & Hfv).
+  destruct (callbox_gen _ _ _ Hfv) as (?cS & ?UB & ss2 & HBf' & _ & Hbx2).
+  rewrite HBf in HBf'. injection HBf' as <- <-.
   pose proof (skle_trans _ _ _ (teq_skle _ _ Hbx2) HlR2) as Hcall2.
   destruct (skle_lcore _ _ Hcall2 _ _ _ _ _ _ eq_refl) as (Ac & τc & _ & _ & _ & _ & _ & HAc & _ & HTc).
   apply lcore_sinst_inv in HAc as (A0' & τ3 & HA0' & ->). rewrite HA0 in HA0'. injection HA0' as <-.
