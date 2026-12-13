@@ -339,19 +339,23 @@
 
 
 % ---------------------------------------------------------------------- 5f
-% Source: paper/figures/typing-orders.tex (E-Box), figures/typing-boxsub.tex
-% (E-Force), deadlock-free reading (\hidelf). Rocq static/Typing.v e_box at
-% tbox n k C ub c U = forall iota. (C =>_top forall alpha. []^ub U), e_force
-% (ub below F, no instantiation; instances by E-Inst).
+% Source: paper/figures/typing-orders.tex (E-Box, E-Rec), figures/typing-boxsub.tex
+% (E-Force), deadlock-free reading (\hidelf). Rocq static/Typing.v e_box
+% (body with an untyped binder, at TBox ub c U), e_rec (premise EBox (rename S e)
+% under Some T :: Δ, any T), e_force (ub below F, no instantiation; instances
+% by E-Inst). Since split-box (2026-12-13).
 \begin{frame}{Typing: recursion}
   \hidelf
-  % TEXT: the body is typed once, at the box's own variables, f at the box's own type; a force only checks h against the future
+  % TEXT: a box suspends its body, recursion binds the box itself at any type of the box; a force only checks h against the future
   \large
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\ty = \gvnew{\tyforall \bar\iota.\ (\cPhi \Rightarrow_{\top} \tyforall \bar \tvar{}.\ }\tyBox\gvnew{^{h}}\,\tyB\gvnew{)} \\ \unl\,\lenv \\\\
-       \tyj{\gvnew{\cGamma \cup \cPhi}}{\lenv, \tmB{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tbox{\tmB{}}{\tm}}{\ty}}}
+      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\,\tyB}}}
+    \and
+    \infer*[lab=\gvnew{E-Rec}]
+      {\unl\,\lenv \\ \tyj{\cGamma}{\lenv, \tmB{} : \ty}{F}{\tboxn{\tm}}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{\ty}}
     \and
     \gvold{\infer*[lab=E-Force]
       {\gvnew{h \prec F} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}\,\tyB}}
@@ -1275,16 +1279,19 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % ---------------------------------------------------------------------- LF T5
 % Source: as "Typing: recursion", with the shaded parts of paper/figures/
-% typing-orders.tex (E-Box) and typing-boxsub.tex (E-Force). Rocq
+% typing-orders.tex (E-Box, E-Rec) and typing-boxsub.tex (E-Force). Rocq
 % static/Typing.v e_box (body at cost c, box latent c, cost Some 0),
-% e_force (cost c0 + 1 + c).
+% e_rec (cost of the premise), e_force (cost c0 + 1 + c).
 \begin{frame}{Lock freedom: recursion}
-  % TEXT: a box records the cost of its body, each force costs one more
+  % TEXT: a box records the cost of its body, recursion keeps the cost of the box, each force costs one more
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\ty = \gvnew{\tyforall \bar\iota.\ (\cPhi \Rightarrow_{\top} \tyforall \bar \tvar{}.\ }\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB\gvnew{)}\lf{^{\infty}} \\ \unl\,\lenv \\\\
-       \tyj{\gvnew{\cGamma \cup \cPhi}}{\lenv, \tmB{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tbox{\tmB{}}{\tm}}{\ty}\eff{0}}}
+      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB}\eff{0}}}
+    \and
+    \infer*[lab=\gvnew{E-Rec}]
+      {\unl\,\lenv \\ \tyj{\cGamma}{\lenv, \tmB{} : \ty}{F}{\tboxn{\tm}}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{\ty}\eff{\varepsilon}}
     \and
     \gvold{\infer*[lab=E-Force]
       {\gvnew{h \prec F} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB}\eff{\varepsilon_0}}

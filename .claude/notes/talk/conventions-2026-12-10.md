@@ -27,7 +27,8 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
 - Payload types use self: {!}T.S with T[x/self] (paper: binders !(ξ̄. T)).
 - Existential lower bound as subscript ∃_l. Since split-quant (2026-12-11)
   the box □^h[ε] U binds nothing; ∀ῑ.T, ∀ᾱ.T and (Φ ⇒_l T)^a are three
-  formers, and E-Box concludes at ∀ῑ. (Φ ⇒_⊤ ∀ᾱ. □^h U)^∞ as in the paper.
+  formers. Since split-box (2026-12-13) E-Box types !e at □^h U with no self,
+  and E-Rec (name boxed) binds f at any type of the box, as in the paper.
 - force does not instantiate; instances come from E-Inst-Pt/Sess/Imp
   (frame "Typing: quantifiers"). Ascription (e : T) in the syntax, E-Asc on
   the subsumption frame.
