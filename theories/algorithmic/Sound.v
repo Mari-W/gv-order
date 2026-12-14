@@ -71,9 +71,9 @@ Section sound.
     - by apply e_var.
     - by apply e_chan.
     - (* App *)
-      eapply e_app; [by eapply tpart_tsplit|by eapply lpart_lsplit|done|exact H|done|done|exact H0|done].
+      eapply e_app; [by eapply tpart_tsplit|by eapply lpart_lsplit|done| |exact H|done|done|exact H0|done]; done.
     - (* Pair *)
-      eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0|done].
+      eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit| | |exact H|done|done|exact H0|done]; done.
     - (* LetU *)
       eapply e_letu; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* LetP *)
@@ -90,7 +90,8 @@ Section sound.
     - by eapply e_link.
     - by eapply e_spawn.
     - by apply e_new.
-    - by apply e_new_fld.
+    - by apply e_at.
+    - by apply e_fresh.
     - (* Asc *)
       eapply e_sub; [exact H|apply tsub_refl|done|done].
     - eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
@@ -98,7 +99,7 @@ Section sound.
       match goal with Hr : recable _ |- _ => destruct Hr as [b Eb] end.
       rewrite Eb in *. rewrite derec_rename. by apply e_rec.
     - (* Lam *)
-      eapply e_abs; [done|done|done|done|].
+      eapply e_abs; [done|done|done|done|done|].
       eapply e_sub; [exact H|apply tsub_refl|done|done].
     - by apply e_inj.
     - (* Case *)

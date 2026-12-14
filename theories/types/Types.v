@@ -946,6 +946,9 @@ Proof. by destruct T. Qed.
 Lemma plain_or_fresh T : plain T ∨ ∃ T0, T = TFresh T0.
 Proof. destruct T; try (by left). right. by eexists. Qed.
 
+Global Instance plain_dec T : Decision (plain T).
+Proof. destruct T; first [left; exact I | right; exact (λ H, H)]. Defined.
+
 Lemma tfree_plain T : tfree T → plain T.
 Proof. by destruct 1. Qed.
 

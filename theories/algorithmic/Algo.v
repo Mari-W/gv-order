@@ -29,9 +29,23 @@
     algorithmic/Annot.v, and asks its contexts contractive, which makes
     the check sound for every instance ([typed_sinst], static/Sinst.v).
     E-Gen-Pt and E-Gen-Imp, the nodes [AGenP] and [AGenC], check their
-    abstraction once under the fresh points or the constraint. *)
+    abstraction once under the fresh points or the constraint. E-New,
+    E-At and E-Fresh are the nodes [ANew], [AAt p] and [AFresh C]. A
+    creation synthesizes Иι. [newpair], and the two placements read the
+    И off the synthesized type. The [plain] premises of E-Abs, E-App,
+    E-Pair, E-Inj, E-Pack and E-Conj are premises of [c_lam], [a_app],
+    [a_pair], [c_inj], [c_pack] and [c_conj]. *)
 
 From GV Require Export algorithmic.Annot.
+
+(** The pair a creation synthesizes under Иι, the point ι being the
+    variable 0. *)
+Definition newpair (S : sty) (m1 m2 : tix) : ty :=
+  TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2).
+
+Lemma newpair_at y S m1 m2 :
+  ty_inst [y] (newpair S m1 m2) = TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2).
+Proof. apply ty_inst_newpair. Qed.
 
 (** The forms checked by synthesis and subtyping. *)
 Definition by_sub (t : aexpr) : bool :=
@@ -71,7 +85,7 @@ Proof. destruct 1; simpl; done. Qed.
 
 Lemma aopen_at_aopen b T0 m C T : aopen_at b T0 m C T → aopen b T0 m C T.
 Proof.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1|]; simpl; try done.
   - destruct T1; try done. intros (-> & -> & ->). constructor.
   - intros (-> & -> & ->). constructor.
   - intros (-> & -> & ->). constructor.
@@ -81,7 +95,7 @@ Lemma aopen_det b T0 m C T m' C' T' :
   aopen b T0 m C T → aopen b T0 m' C' T' → m = m' ∧ C = C' ∧ T = T'.
 Proof.
   intros H1 H2. apply aopen_inv in H1, H2.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1|]; simpl in *; try done.
   - destruct T1; try done. destruct H1 as (-> & E1 & ->), H2 as (-> & E2 & ->).
     split_and!; [done| |done]. rewrite E1 in E2.
     apply (f_equal (bcs_unbind m0)) in E2. by rewrite !bcs_unbind_bind in E2.
@@ -109,7 +123,7 @@ Section algo.
     | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 (TLolli ub lb c T U a1) c1 →
-        ub_below_u W Γ ub F →
+        ub_below_u W Γ ub F → plain T →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         chk Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) t2 T c2 →
         fle c2 a1 →
@@ -119,7 +133,7 @@ Section algo.
         syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 T1 c1 →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         syn Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) t2 T2 c2 →
-        tage c2 T1 T1' →
+        tage c2 T1 T1' → plain T1 → plain T2 →
         syn Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
     | a_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
@@ -180,14 +194,15 @@ Section algo.
     | a_spawn Θ Γ Δ F t ub lb c' a c0 :
         syn Θ Γ Δ F t (TLolli ub lb c' TUnit TUnit a) c0 →
         syn Θ Γ Δ F (AOp PSpawn t) TUnit c0
-    | a_new Γ Δ F C S m1 m2 :
-        lenv_unl Δ → new_ok N W Γ C → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
-        syn ∅ Γ Δ F (ANew C S m1 m2)
-          (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0)
-    | a_new_fld Γ Δ F x κ S m1 m2 :
+    | a_new Γ Δ F S m1 m2 :
         lenv_unl Δ → tpair m1 m2 → tfin N m1 → tfin N m2 → scontr S →
-        syn ∅ Γ Δ F (ANewF x κ S m1 m2)
-          (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0)
+        syn ∅ Γ Δ F (ANew S m1 m2) (TFresh (newpair S m1 m2)) (Some 0)
+    | a_at Θ Γ Δ F t T p c :
+        syn Θ Γ Δ F t (TFresh T) c →
+        syn Θ Γ Δ F (AAt p t) (ty_inst [p] T) c
+    | a_fresh Θ Γ Δ F t T C c :
+        new_ok N W Γ C → syn Θ Γ Δ F t (TFresh T) c →
+        syn Θ Γ Δ F (AFresh C t) (TEx LBot 1 C T) c
     | a_asc Θ Γ Δ F t T c c' :
         chk Θ Γ Δ F t T c → fle c c' →
         syn Θ Γ Δ F (AAsc T c' t) T c'
@@ -205,11 +220,11 @@ Section algo.
   with chk : tenv → hctx → lenv → sfuture → aexpr → ty → fuel → Prop :=
     | c_lam Θ Θh Γ Δ Δh F t T U ub lb c a c0 :
         lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
-        thage a Θ Θh → lage a Δ Δh → tcontr T →
+        thage a Θ Θh → lage a Δ Δh → tcontr T → plain T →
         chk Θh Γ (Some T :: Δh) (abs_fut ub) t U c0 → fle c0 c →
         chk Θ Γ Δ F (ALam t) (TLolli ub lb c T U a) (Some 0)
     | c_inj (i : bool) Θ Γ Δ F t T U c :
-        tcontr (TSum T U) →
+        tcontr (TSum T U) → plain T → plain U →
         chk Θ Γ Δ F t (if i then U else T) c →
         chk Θ Γ Δ F (AInj i t) (TSum T U) c
     | c_case Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t t1 t2 T1 T2 T c0 c1 c2 :
@@ -240,11 +255,11 @@ Section algo.
           (sf_pinst (pshift 0) F) t T c →
         chk Θ Γ Δ F (AGenC t) (TImp lb C T a) c
     | c_pack Θ Γ Δ F t m T xs c :
-        length xs = m →
+        length xs = m → plain T →
         chk Θ Γ Δ F t (ty_inst xs T) c →
         chk Θ Γ Δ F (APack xs t) (TExP m T) c
     | c_conj Θ Γ Δ F t lb C T c :
-        hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
+        hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) → plain T →
         chk Θ Γ Δ F t T c →
         chk Θ Γ Δ F (AConj t) (TAnd lb C T) c
     | c_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T c1 c2 :

@@ -58,7 +58,7 @@ Proof.
 Defined.
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; apply _. Defined.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; apply _. Defined.
 
 Global Instance pt_pscoped_dec k x : Decision (pt_pscoped k x).
 Proof.
@@ -71,7 +71,7 @@ Defined.
 Fixpoint pscoped_dec k T {struct T} : Decision (pscoped k T)
 with sscoped_dec s {struct s} : Decision (sscoped s).
 Proof.
-  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|n T1|n T1|kk T1|lb C T1 a|lb C T1]; simpl.
+  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|n T1|n T1|kk T1|lb C T1 a|lb C T1|T1]; simpl.
     + left. done.
     + assert (Decision (∀ x, ub = UPt x → pt_pscoped k x)).
       { destruct ub as [|x|]; [left; by intros ? ?| |left; by intros ? ?].
@@ -98,6 +98,7 @@ Proof.
       { destruct lb as [| |x]; [left; by intros ? ?|left; by intros ? ?|].
         destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
       pose proof (pscoped_dec k T1). apply _.
+    + pose proof (pscoped_dec (S k) T1). apply _.
   - destruct s as [m T|m T| |s'|a|a| |s1 s2|s1 s2|s1 s2]; simpl.
     + apply pscoped_dec.
     + apply pscoped_dec.
@@ -137,6 +138,7 @@ Section oracles.
         | TExP n T1, TExP n' T1' => cast_if_and (decide (n = n')) (ty_eq_dec T1 T1')
         | TAnd lb C T1, TAnd lb' C' T1' =>
             cast_if_and3 (decide (lb = lb')) (decide (C = C')) (ty_eq_dec T1 T1')
+        | TFresh T1, TFresh T1' => cast_if (ty_eq_dec T1 T1')
         | _, _ => right _
         end); clear ty_eq_dec sty_eq_dec; abstract (try congruence; intros [=]; congruence).
     - refine (match s, r with
@@ -208,8 +210,8 @@ Section oracles.
 
   Global Instance teq_dec : RelDecision teq.
   Proof.
-    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH];
-      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1']; simpl;
+    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH|T1 IH];
+      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1'|T1']; simpl;
       try (right; tauto); try (left; done).
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
@@ -221,6 +223,7 @@ Section oracles.
     - assert (Decision (match k with 0 => eqT sequiv T1 T1' | S _ => T1 = T1' end)).
       { destruct k; [apply IH|apply _]. }
       apply _.
+    - pose proof (IH T1'). apply _.
     - pose proof (IH T1'). apply _.
     - pose proof (IH T1'). apply _.
   Defined.
@@ -240,8 +243,8 @@ Section oracles.
       contravariant, so the recursion decides both orientations. *)
   Lemma tsub_dec_both W T : (∀ Γ T', Decision (tsub W Γ T T')) * (∀ Γ T', Decision (tsub W Γ T' T)).
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH] using ty_rect;
-      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1'];
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH|T1 IH] using ty_rect;
+      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1'|T1'];
       try (right; inversion 1; fail).
     - left. constructor.
     - left. constructor.
@@ -285,6 +288,8 @@ Section oracles.
     - destruct (decide (hold_at W (hc_open 0 C' Γ) (bcs_inst (pshift 0) C) (ids 0) ∧
         lb_lower W Γ 0 C' lb' lb T1')) as [(?&?)|?]; [|no].
       destruct (snd IH (hc_open 0 C' Γ) T1'); [|no]. left. by constructor.
+    - destruct (fst IH (hc_open 1 bcs_true Γ) T1'); [|no]. left. by constructor.
+    - destruct (snd IH (hc_open 1 bcs_true Γ) T1'); [|no]. left. by constructor.
   Defined.
 
   Global Instance tsub_dec W Γ T T' : Decision (tsub W Γ T T').
