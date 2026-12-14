@@ -56,6 +56,7 @@ Ltac side :=
   | |- s_lbx LBot _ _ => exact I
   | |- by_sub _ = true => reflexivity
   | |- length _ = _ => reflexivity
+  | |- aopen _ _ _ _ _ => econstructor
   | |- ¬ unlimited _ => cbn; tauto
   | |- (Is_true (tcontr _) → Is_true (tcontr _)) => intros _; dec
   | |- ?G => first [dec | idtac "SIDE" G; fail]
@@ -83,8 +84,7 @@ Ltac inf_syn :=
       | SNewC _ _ _ _ => eapply i_new
       | SNewF _ _ _ _ _ => eapply i_new_fld
       | SAsc _ _ _ => eapply i_asc
-      | SPack _ _ _ _ _ _ => eapply i_pack
-      | SOpen _ _ _ => eapply i_open
+      | SOpen _ _ _ _ => eapply i_open
       | SLetNew _ _ _ _ _ => eapply i_letnew
       | SRec _ _ => eapply i_rec
       end
@@ -98,6 +98,8 @@ Ltac inf_chk :=
       | SInj _ _ => eapply i_inj
       | SCase _ _ _ => eapply i_case
       | SBox _ => eapply i_box
+      | SPack _ _ => eapply i_pack
+      | SConj _ => eapply i_conj
       | SLetU _ _ => eapply i_letu_c
       | SLetP _ _ => eapply i_letp_c
       | SLetNew _ _ _ _ _ => eapply i_letnew_c

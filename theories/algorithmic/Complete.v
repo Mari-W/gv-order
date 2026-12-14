@@ -2,11 +2,12 @@
 
     [algo_complete]: every declarative derivation over contractive
     contexts has an annotation of its term that synthesizes the same
-    type and cost. The annotation puts [AAsc] at every E-Sub, [APack] at
-    every E-Pack, [AOpen] at every E-Open, [AInstP], [AInstS] and
+    type and cost. The annotation puts [AAsc] at every E-Sub, [AOpen]
+    at every E-Open with the flag of its view, [AInstP], [AInstS] and
     [AInstC] at every instantiation, [ARec] at every E-Rec, and an
-    [AAsc] above every λ, injection, case, box and generalization. new
-    carries its constraint or field and its tickets.
+    [AAsc] above every λ, injection, case, box, generalization, pack
+    ([APack]) and conjunction ([AConj]). new carries its constraint or
+    field and its tickets.
 
     The statement quantifies over every weakening Δ' of Δ by unlimited
     entries. The algorithm gives an unlimited entry to both premises of a
@@ -96,15 +97,16 @@ Section complete.
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F x κf S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-      |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-      |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+      |Θ Γ Δ F e m T xs c Hxs H IH
+      |Θ Γ Δ F e i T0 m C T U c Hi Hex Hun Hcons H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e k T ss c Hss Hsi H IH
       |Θ Γ Δ F e lb C T a c HC H IH
       |Θ Γ Δ F e m T c Habs Hb IH
       |Θ Γ Δ F e k T c Habs HTc Hb IH
       |Θ Θh Γ Δ Δh F e lb C T a c Habs Hlb Hth Hlc Hb IH
-      |Γ Δ F e T c HΔ HTc Hb IH];
+      |Γ Δ F e T c HΔ HTc Hb IH
+      |Θ Γ Δ F e lb C T c HC Hlb H IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
     - exists (AVar x). split; [done|]. apply a_var. by eapply lenv_wk_only.
@@ -199,14 +201,17 @@ Section complete.
       exists (AAsc T' c' t). split; [done|]. apply a_asc with (c := c); [|done]. by eapply syn_chk_sub.
     - (* E-Pack *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (APack lb m C T xs t). split; [done|]. eapply a_pack; [done|done|done|by apply syn_chk].
+      exists (AAsc (TExP m T) c (APack xs t)). split; [done|].
+      apply a_asc with (c := c); [|apply fle_refl]. eapply c_pack; [done|by apply syn_chk].
     - (* E-Open *)
       pose proof (lenv_wk_sub _ _ _ _ Hw Hi) as Hi'.
-      assert (tcontr T) as HT by (by apply (HΔ' i (TEx lb m C T))).
+      assert (tcontr T) as HT.
+      { rewrite <-(tcontr_ex_open _ _ _ _ Hex). by apply (HΔ' i T0). }
+      destruct (ex_open_aopen _ _ _ _ Hex) as [b Hb].
       destruct (IH (tenv_contr_pinst _ _ HΘ) (<[i := Some T]> (lenv_pinst (pshift m) Δ'))) as (t & Et & Ht).
       { eapply lenv_wk_insert; [by apply lenv_wk_pinst|]. by rewrite lenv_pinst_lookup, Hi. }
       { apply lenv_contr_insert; [done|by apply lenv_contr_pinst]. }
-      exists (AOpen i U t). split; [done|]. eapply a_open; [exact Hi'|done|done|by apply syn_chk].
+      exists (AOpen b i U t). split; [done|]. eapply a_open; [exact Hi'|exact Hb|done|done|by apply syn_chk].
     - (* E-Inst-Pt *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AInstP xs t). split; [done|]. by eapply a_instp.
@@ -244,6 +249,10 @@ Section complete.
       { by apply lenv_contr_some. }
       exists (ARec T t). split; [simpl; rewrite Et; apply derec_rename|].
       apply a_rec; [by eapply lenv_wk_unl|done|rewrite Et; by exists e|by apply syn_chk].
+    - (* E-Conj *)
+      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AAsc (TAnd lb C T) c (AConj t)). split; [done|].
+      apply a_asc with (c := c); [|apply fle_refl]. apply c_conj; [done|done|by apply syn_chk].
   Qed.
 
   (** The theorem at the context itself. *)

@@ -7,7 +7,7 @@
 
     - [o_slt] decides entailment Γ ⊢_W x ≺ y ([slt]).
     - [o_hold] decides that a constraint holds at an instance
-      ([hold_at]), the premise of E-Force, E-Pack and Sub-Ex.
+      ([hold_at]), the premise of E-Inst-Imp, E-Conj and Sub-Conj.
     - [o_cons] decides the bridge condition of E-Open ([cons_open]).
     - [o_new] decides the creation premise of E-New ([new_ok]).
     - [o_bcs] decides equality of constraints. A constraint is a
@@ -58,7 +58,7 @@ Proof.
 Defined.
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; apply _. Defined.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; apply _. Defined.
 
 Global Instance pt_pscoped_dec k x : Decision (pt_pscoped k x).
 Proof.
@@ -71,7 +71,7 @@ Defined.
 Fixpoint pscoped_dec k T {struct T} : Decision (pscoped k T)
 with sscoped_dec s {struct s} : Decision (sscoped s).
 Proof.
-  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb n C T1|n T1|kk T1|lb C T1 a]; simpl.
+  - destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|n T1|n T1|kk T1|lb C T1 a|lb C T1]; simpl.
     + left. done.
     + assert (Decision (∀ x, ub = UPt x → pt_pscoped k x)).
       { destruct ub as [|x|]; [left; by intros ? ?| |left; by intros ? ?].
@@ -87,12 +87,13 @@ Proof.
         destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
       pose proof (pscoped_dec k U). apply _.
     + pose proof (sscoped_dec s). apply _.
+    + pose proof (pscoped_dec (n + k) T1). apply _.
+    + pose proof (pscoped_dec (n + k) T1). apply _.
+    + pose proof (pscoped_dec k T1). apply _.
     + assert (Decision (∀ x, lb = LPt x → pt_pscoped k x)).
       { destruct lb as [| |x]; [left; by intros ? ?|left; by intros ? ?|].
         destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
-      pose proof (pscoped_dec (n + k) T1). apply _.
-    + pose proof (pscoped_dec (n + k) T1). apply _.
-    + pose proof (pscoped_dec k T1). apply _.
+      pose proof (pscoped_dec k T1). apply _.
     + assert (Decision (∀ x, lb = LPt x → pt_pscoped k x)).
       { destruct lb as [| |x]; [left; by intros ? ?|left; by intros ? ?|].
         destruct (decide (pt_pscoped k x)); [left; by intros ? [= <-]|right; intros Hc; auto]. }
@@ -133,8 +134,9 @@ Section oracles.
             cast_if_and4 (decide (lb = lb')) (decide (C = C')) (ty_eq_dec T1 T1') (decide (a = a'))
         | TSess s x a m, TSess s' x' a' m' =>
             cast_if_and4 (sty_eq_dec s s') (decide (x = x')) (decide (a = a')) (decide (m = m'))
-        | TEx lb n C T1, TEx lb' n' C' T1' =>
-            cast_if_and4 (decide (lb = lb')) (decide (n = n')) (decide (C = C')) (ty_eq_dec T1 T1')
+        | TExP n T1, TExP n' T1' => cast_if_and (decide (n = n')) (ty_eq_dec T1 T1')
+        | TAnd lb C T1, TAnd lb' C' T1' =>
+            cast_if_and3 (decide (lb = lb')) (decide (C = C')) (ty_eq_dec T1 T1')
         | _, _ => right _
         end); clear ty_eq_dec sty_eq_dec; abstract (try congruence; intros [=]; congruence).
     - refine (match s, r with
@@ -206,8 +208,8 @@ Section oracles.
 
   Global Instance teq_dec : RelDecision teq.
   Proof.
-    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|lb n C T1 IH|n T1 IH|k T1 IH|lb C T1 IH a];
-      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' n' C' T1'|n' T1'|k' T1'|lb' C' T1' a']; simpl;
+    intros T. unfold teq. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH];
+      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1']; simpl;
       try (right; tauto); try (left; done).
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
     - pose proof (IH1 T1'). pose proof (IH2 U'). apply _.
@@ -219,6 +221,7 @@ Section oracles.
     - assert (Decision (match k with 0 => eqT sequiv T1 T1' | S _ => T1 = T1' end)).
       { destruct k; [apply IH|apply _]. }
       apply _.
+    - pose proof (IH T1'). apply _.
     - pose proof (IH T1'). apply _.
   Defined.
 
@@ -237,8 +240,8 @@ Section oracles.
       contravariant, so the recursion decides both orientations. *)
   Lemma tsub_dec_both W T : (∀ Γ T', Decision (tsub W Γ T T')) * (∀ Γ T', Decision (tsub W Γ T' T)).
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|lb n C T1 IH|n T1 IH|k T1 IH|lb C T1 IH a] using ty_rect;
-      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' n' C' T1'|n' T1'|k' T1'|lb' C' T1' a'];
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH] using ty_rect;
+      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1'];
       try (right; inversion 1; fail).
     - left. constructor.
     - left. constructor.
@@ -260,12 +263,10 @@ Section oracles.
       left. by constructor.
     - destruct (decide (ssub s' s ∧ fle a a' ∧ x' = x ∧ mt' = mt)) as [(?&?&<-&<-)|?]; [|no].
       left. by constructor.
-    - destruct (decide (n = n' ∧ hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) ∧
-        lb_lower W Γ n C lb lb' T1)) as [(<-&?&?)|?]; [|no].
-      destruct (fst IH (hc_open n C Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (n' = n ∧ hold_at W (hc_open n' C' Γ) (bcs_inst (pshift n') C) (ids n') ∧
-        lb_lower W Γ n' C' lb' lb T1')) as [(<-&?&?)|?]; [|no].
-      destruct (snd IH (hc_open n' C' Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (n = n')) as [<-|?]; [|no].
+      destruct (fst IH (hc_open n bcs_true Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (n' = n)) as [<-|?]; [|no].
+      destruct (snd IH (hc_open n' bcs_true Γ) T1'); [|no]. left. by constructor.
     - destruct (decide (n = n')) as [<-|?]; [|no].
       destruct (fst IH (hc_open n bcs_true Γ) T1'); [|no]. left. by constructor.
     - destruct (decide (n' = n)) as [<-|?]; [|no].
@@ -277,6 +278,12 @@ Section oracles.
     - destruct (decide (lb = lb' ∧ C = C' ∧ fle a' a)) as [(<-&<-&?)|?]; [|no].
       destruct (fst IH (hc_open 0 C Γ) T1'); [|no]. left. by constructor.
     - destruct (decide (lb' = lb ∧ C' = C ∧ fle a a')) as [(<-&<-&?)|?]; [|no].
+      destruct (snd IH (hc_open 0 C' Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) ∧
+        lb_lower W Γ 0 C lb lb' T1)) as [(?&?)|?]; [|no].
+      destruct (fst IH (hc_open 0 C Γ) T1'); [|no]. left. by constructor.
+    - destruct (decide (hold_at W (hc_open 0 C' Γ) (bcs_inst (pshift 0) C) (ids 0) ∧
+        lb_lower W Γ 0 C' lb' lb T1')) as [(?&?)|?]; [|no].
       destruct (snd IH (hc_open 0 C' Γ) T1'); [|no]. left. by constructor.
   Defined.
 

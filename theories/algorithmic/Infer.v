@@ -319,13 +319,14 @@ Inductive sexpr :=
   | SGenS (s : sexpr)
   | SGenC (s : sexpr)
   | SAsc (T : ty) (c : fuel) (s : sexpr)
-  | SPack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (s : sexpr)
-  | SOpen (i : nat) (U : ty) (s : sexpr)
+  | SPack (xs : list point) (s : sexpr)
+  | SConj (s : sexpr)
+  | SOpen (b : bool) (i : nat) (U : ty) (s : sexpr)
   | SLetNew (S : sty) (m1 m2 : tix) (U : ty) (s : sexpr)
   | SRec (T : ty) (s : sexpr).
 
 Definition newopen (C : bcs) (S : sty) (m1 m2 : tix) (U : ty) (t : aexpr) : aexpr :=
-  ALetP (APair (ANew C S m1 m2) AUnit) (AOpen 1 U t).
+  ALetP (APair (ANew C S m1 m2) AUnit) (AOpen true 1 U t).
 
 Definition newpair (S : sty) (m1 m2 : tix) : ty :=
   TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2).
@@ -354,8 +355,9 @@ Inductive sel : sexpr → aexpr → Prop :=
   | sel_gens s t : sel s t → sel (SGenS s) (AGenS t)
   | sel_genc s t : sel s t → sel (SGenC s) (AGenC t)
   | sel_asc T c s t : sel s t → sel (SAsc T c s) (AAsc T c t)
-  | sel_pack lb m C T xs s t : sel s t → sel (SPack lb m C T xs s) (APack lb m C T xs t)
-  | sel_open i U s t : sel s t → sel (SOpen i U s) (AOpen i U t)
+  | sel_pack xs s t : sel s t → sel (SPack xs s) (APack xs t)
+  | sel_conj s t : sel s t → sel (SConj s) (AConj t)
+  | sel_open b i U s t : sel s t → sel (SOpen b i U s) (AOpen b i U t)
   | sel_letnew C S m1 m2 U s t : sel s t → sel (SLetNew S m1 m2 U s) (newopen C S m1 m2 U t)
   | sel_rec T s t : sel s t → sel (SRec T s) (ARec T t).
 
@@ -382,7 +384,7 @@ Fixpoint surf_erase (s : sexpr) : expr :=
   | SOp k s => Op k (surf_erase s)
   | SForce s => EForce (surf_erase s)
   | SInstP _ s | SInstS _ s | SInstC s | SGenP s | SGenS s | SGenC s
-  | SAsc _ _ s | SPack _ _ _ _ _ s | SOpen _ _ s => surf_erase s
+  | SAsc _ _ s | SPack _ s | SConj s | SOpen _ _ _ s => surf_erase s
   | SLetNew _ _ _ _ s => LetP (Pair ENew EUnit) (surf_erase s)
   | SRec _ s => derec (surf_erase s)
   end.
@@ -399,7 +401,7 @@ Fixpoint anews (t : aexpr) : list bcs :=
   | ANew C _ _ _ => C :: nil
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t
-  | APack _ _ _ _ _ t | AOpen _ _ t | ARec _ t => anews t
+  | APack _ t | AConj t | AOpen _ _ _ t | ARec _ t => anews t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
   | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
   | _ => []
@@ -531,16 +533,11 @@ Section infer.
     | i_asc d Θ Δ F s t T c c' Q P :
         ichk d Θ Δ F s t T c Q P → fle c c' →
         isyn d Θ Δ F (SAsc T c' s) (AAsc T c' t) T c' Q P
-    | i_pack d Θ Δ F s t lb m C T xs c Q P :
-        length xs = m →
-        ichk d Θ Δ F s t (ty_inst xs T) c Q P →
-        isyn d Θ Δ F (SPack lb m C T xs s) (APack lb m C T xs t) (TEx lb m C T) c
-          (qor Q (bcs_at C xs)) (pand P (λ Γ, ex_wf W Γ lb m C T))
-    | i_open d Θ Δ F s t i lb m C T U c Q P :
-        Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T →
+    | i_open d Θ Δ F s t b i T0 m C T U c Q P :
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         ichk (m + d) (tenv_pinst (pshift m) Θ) (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) s t (pinst_ty (pshift m) U) c Q P →
-        isyn d Θ Δ F (SOpen i U s) (AOpen i U t) U c (pass m Q)
+        isyn d Θ Δ F (SOpen b i U s) (AOpen b i U t) U c (pass m Q)
           (λ Γ, cons_open W Γ m C ∧ holds W (hc_open m C Γ) (treeq m Q) ∧ P (hc_open m C Γ))
     | i_letnew d Θ Θ1 Θ2 Θ12 Θ2' Δ Δ1 Δ2 Δ11 Δ12 Δ12' Δ2' F S m1 m2 U s t Pr c2 Q P :
         tpart (Pair ENew EUnit) Θ = (Θ1, Θ2) → lpart (Pair ENew EUnit) Δ = (Δ1, Δ2) →
@@ -599,6 +596,15 @@ Section infer.
         ichk d Θ Δ F (SGenC s) (AGenC t) (TImp lb C T a) c
           (e_lbx lb (tenv_heads Θ ∪ lenv_heads Δ))
           (λ Γ, holds W (hc_open 0 C Γ) Q ∧ P (hc_open 0 C Γ))
+    | i_pack d Θ Δ F s t m T xs c Q P :
+        length xs = m →
+        ichk d Θ Δ F s t (ty_inst xs T) c Q P →
+        ichk d Θ Δ F (SPack xs s) (APack xs t) (TExP m T) c Q P
+    | i_conj d Θ Δ F s t lb C T c Q P :
+        s_lbx lb (heads T) (hbot T) →
+        ichk d Θ Δ F s t T c Q P →
+        ichk d Θ Δ F (SConj s) (AConj t) (TAnd lb C T) c
+          (qor (qor Q (bcs_at C [])) (e_lbx lb (heads T))) P
     | i_letu_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T c1 c2 Q1 Q2 P1 P2 :
         tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         ichk d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 TUnit c1 Q1 P1 →
@@ -678,7 +684,7 @@ Section infer.
       + apply a_new; done.
       + by apply a_unit.
       + apply age_ex. exact Hage.
-    - eapply a_open; [reflexivity|exact Hun| |].
+    - eapply a_open; [reflexivity|apply aop_exand|exact Hun| |].
       + apply infC_cons_open. apply holds_or in Hq as [_ Hq]. exact Hq.
       + rewrite lenv_open1. exact Hb.
   Qed.
@@ -711,7 +717,6 @@ Section infer.
     - by apply a_new.
     - by apply a_new_fld.
     - eapply a_asc; eauto.
-    - eapply a_pack; eauto.
     - eapply a_open; eauto.
       match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
         apply IH; [by apply holds_open_split|done] end.
@@ -728,6 +733,8 @@ Section infer.
     - eapply c_genp; eauto.
     - eapply c_gens; eauto.
     - eapply c_genc; eauto. apply lbx_below_h_iff; split; assumption.
+    - eapply c_pack; eauto.
+    - eapply c_conj; [eassumption|apply lbx_below_h_iff; split; assumption|eauto].
     - eapply c_letu; eauto.
     - eapply c_letp; eauto.
     - match goal with Hq : holds _ _ (q_new _ _) |- _ =>
@@ -740,7 +747,7 @@ Section infer.
       + eassumption.
       + eassumption.
       + eapply c_sub; [reflexivity| |done|done].
-        eapply a_open; [reflexivity|done| |].
+        eapply a_open; [reflexivity|apply aop_exand|done| |].
         * by apply infC_cons_open.
         * rewrite lenv_open1.
           match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
@@ -749,6 +756,21 @@ Section infer.
   Qed.
 
   (** ** Inversion of an elaborated creation *)
+
+  (** The aging of ∃ι. (C ∧ T) ages T, and the open of the creation
+      reads back its constraint. *)
+  Local Ltac inv_ex_age :=
+    match goal with Ha : tage _ (TExP _ _) _ |- _ => inversion Ha; subst; clear Ha end;
+      try (match goal with Hf : tfree (TExP _ _) |- _ => inversion Hf end);
+    match goal with Ha : tage _ (TAnd _ _ _) _ |- _ => inversion Ha; subst; clear Ha end;
+      try (match goal with Hf : tfree (TAnd _ _ _) |- _ => inversion Hf end).
+
+  Local Ltac inv_open1 :=
+    match goal with Hl : _ !! 1 = Some (Some _) |- _ => cbn in Hl; injection Hl; intros; subst end;
+    match goal with Ho : aopen _ _ _ _ _ |- _ =>
+      apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & Eb & ->);
+      apply (f_equal (bcs_unbind 1)) in Eb; rewrite !bcs_unbind_bind in Eb; subst
+    end.
 
   Lemma letnew_inv Θ Γ Δ F C' S m1 m2 U t' T c :
     syn W N Θ Γ Δ F (newopen C' S m1 m2 U t') T c →
@@ -768,10 +790,9 @@ Section infer.
     match goal with Hp : syn _ _ _ _ _ _ (APair _ _) _ _ |- _ => inversion Hp; subst; clear Hp end.
     match goal with Hn : syn _ _ _ _ _ _ (ANew _ _ _ _) _ _ |- _ => inversion Hn; subst; clear Hn end.
     match goal with Hn : syn _ _ _ _ _ _ AUnit _ _ |- _ => inversion Hn; subst; clear Hn end.
-    match goal with Ha : tage _ (TEx _ _ _ _) _ |- _ => inversion Ha; subst; clear Ha end;
-      try (match goal with Hf : tfree (TEx _ _ _ _) |- _ => inversion Hf end).
-    match goal with Ho : syn _ _ _ _ _ _ (AOpen _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
-    match goal with Hl : _ !! 1 = Some (Some (TEx _ _ _ _)) |- _ => cbn in Hl; injection Hl; intros; subst end.
+    inv_ex_age.
+    match goal with Ho : syn _ _ _ _ _ _ (AOpen _ _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
+    inv_open1.
     match goal with Hb : chk _ _ _ _ _ _ _ _ _ |- _ => rewrite lenv_open1 in Hb end.
     do 12 eexists. split_and!; try eassumption; reflexivity.
   Qed.
@@ -795,11 +816,10 @@ Section infer.
     match goal with Hp : syn _ _ _ _ _ _ (APair _ _) _ _ |- _ => inversion Hp; subst; clear Hp end.
     match goal with Hn : syn _ _ _ _ _ _ (ANew _ _ _ _) _ _ |- _ => inversion Hn; subst; clear Hn end.
     match goal with Hn : syn _ _ _ _ _ _ AUnit _ _ |- _ => inversion Hn; subst; clear Hn end.
-    match goal with Ha : tage _ (TEx _ _ _ _) _ |- _ => inversion Ha; subst; clear Ha end;
-      try (match goal with Hf : tfree (TEx _ _ _ _) |- _ => inversion Hf end).
-    match goal with Ho : chk _ _ _ _ _ _ (AOpen _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
-    match goal with Ho : syn _ _ _ _ _ _ (AOpen _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
-    match goal with Hl : _ !! 1 = Some (Some (TEx _ _ _ _)) |- _ => cbn in Hl; injection Hl; intros; subst end.
+    inv_ex_age.
+    match goal with Ho : chk _ _ _ _ _ _ (AOpen _ _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
+    match goal with Ho : syn _ _ _ _ _ _ (AOpen _ _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end.
+    inv_open1.
     match goal with Hb : chk _ _ _ _ _ _ _ _ _ |- _ => rewrite lenv_open1 in Hb end.
     do 12 eexists. split_and!; try eassumption; reflexivity.
   Qed.
@@ -867,7 +887,7 @@ Section infer.
     induction s as [x| |o|s IH|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|b s IH
                    |s IH s1 IH1 s2 IH2|s IH|C S m1 m2|x κ S m1 m2|k s IH|s IH|xs s IH|ss s IH|s IH
                    |s IH|s IH|s IH|T c0 s IH
-                   |lb m C T xs s IH|i U s IH|S m1 m2 U s IH|T s IH].
+                   |xs s IH|s IH|b i U s IH|S m1 m2 U s IH|T s IH].
     - (* SVr *)
       assert (Hsyn : icomplete_syn (SVr x)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst. fin. }
@@ -962,14 +982,15 @@ Section infer.
         ih_chk IH d. fin. }
       chk_by_sub Hsyn.
     - (* SPack *)
-      assert (Hsyn : icomplete_syn (SPack lb m C T xs s)).
-      { intros d ? ? ? ? ? ? ? Hs H. inversion Hs; subst. inversion H; subst.
-        ih_chk IH d. fin. }
-      chk_by_sub Hsyn.
+      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
+      ih_chk IH d. fin.
+    - (* SConj *)
+      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
+      ih_chk IH d. emis. fin.
     - (* SOpen *)
-      assert (Hsyn : icomplete_syn (SOpen i U s)).
+      assert (Hsyn : icomplete_syn (SOpen b i U s)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
-        match goal with Hl : _ !! _ = Some (Some (TEx _ ?m _ _)) |- _ => ih_chk IH (m + d) end.
+        match goal with Ha : aopen _ _ ?m _ _ |- _ => ih_chk IH (m + d) end.
         eexists _, _, _; split_and!; [econstructor; eassumption|econstructor; first [eassumption|reflexivity]|].
         by eapply pass_holds. }
       chk_by_sub Hsyn.
@@ -1047,6 +1068,8 @@ Section infer.
         injection H2; intros; subst; clear H2
     | H1 : ?Δ !! ?i = Some _, H2 : ?Δ !! ?i = Some _ |- _ =>
         rewrite H1 in H2; injection H2; intros; subst; clear H2
+    | H1 : aopen ?b ?T0 _ _ _, H2 : aopen ?b ?T0 _ _ _ |- _ =>
+        destruct (aopen_det _ _ _ _ _ _ _ _ H1 H2) as (? & ? & ?); clear H2; subst
     | H : {[?o := _]} = {[?o := _]} |- _ =>
         apply (f_equal (lookup o)) in H; rewrite !lookup_singleton_eq in H; simplify_eq
     | H1 : unfoldS ?S0 = _, H2 : unfoldS ?S0 = _ |- _ =>
@@ -1082,6 +1105,8 @@ Section infer.
     | H : isyn _ _ _ _ (SGenP _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SGenS _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SGenC _) _ _ _ _ _ |- _ => inversion H
+    | H : isyn _ _ _ _ (SPack _ _) _ _ _ _ _ |- _ => inversion H
+    | H : isyn _ _ _ _ (SConj _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_sub ?t = true |- _ =>
         lazymatch s with
         | SLetU _ _ => inversion H; subst; clear H
