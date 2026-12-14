@@ -52,10 +52,13 @@
     \infer*[lab=Lower-Forall-Sess]{\bar\tvar{} = \cdot \lor \ty - \varepsilon = \ty}{\lf{(\tyforall\bar\tvar{}.\,\ty) - \varepsilon = \tyforall\bar\tvar{}.\,(\ty - \varepsilon)}}
   \end{rules}
   \[
+    \begin{gathered}
     \lf{(\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon)} \quad
-    \lf{(\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon)} \quad
-    \lf{(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists_{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon)} \quad
+    \lf{(\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon)} \\
+    \lf{(\tyexists\bar\iota.\,\ty) - \varepsilon = \tyexists\bar\iota.\,(\ty - \varepsilon)} \quad
+    \lf{(\cPhi \tyand_{l} \ty) - \varepsilon = \cPhi \tyand_{l} (\ty - \varepsilon)} \quad
     \lf{(\tyforall\bar\iota.\,\ty) - \varepsilon = \tyforall\bar\iota.\,(\ty - \varepsilon)}
+    \end{gathered}
   \]
   \figrule
   \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}

@@ -14,6 +14,7 @@ Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
 Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}\ \mathsf{or}\ \tyc{Skip}$ \\
+Lower bound of a conjunction & $\displaystyle {\cGamma} \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h \prec F$ & $\displaystyle h \prec F$ \\
@@ -30,8 +31,8 @@ An empty existential & $\displaystyle \tyexists_{\bot}\cdot.\ \varnothing.\ {\co
 $\mathsf{acyc}_{\bar\iota}({\cPhi}),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{,\ \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{ \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})} : \mathsf{Prop}$ \\
 Body after opening & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, {\cPhi}(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
-Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = \tyexists_{l}\bar\iota.\,{\cPhi}.\,{\color{cTy}T} \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
-Well-formed existential & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
+Opened entry & $\displaystyle {\lenv}({\color{cTm}w}) = {\color{cTy}T}_0 \land {\color{cTy}T}_0 \rightsquigarrow (\bar\iota, {\cPhi}, {\color{cTy}T}) \land \neg\mathsf{unlimited}\,{\color{cTy}T}$ \\
+Opening ${\color{cTy}T}_0 \rightsquigarrow (\bar\iota, {\cPhi}, {\color{cTy}T})$ & $\displaystyle {\color{cTy}T}_0 \rightsquigarrow (\bar\iota, {\cPhi}, {\color{cTy}T})$ \\
 The second component runs while the first is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft {\color{cTy}T}_1} {\color{cTm}e}_2 : {\color{cTy}T}_2\lfadd{\ !\ \varepsilon_2}$ \\
 The self & $\displaystyle {\lenv}, f : {\color{cTy}T}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
@@ -130,8 +131,9 @@ ${\cTheta} = \varnothing$ & $\displaystyle {\cTheta} = \varnothing : \mathsf{Pro
 Contractive and scoped instances & $\displaystyle \forall s \in \bar s.\ \mathsf{contr}\,s \land \mathsf{pscoped}\,s$ \\
 $R' \vdash {\cPhi}$ & $\displaystyle R' \vdash {\cPhi} : \mathsf{Prop}$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
+${\cPhi}$ holds in $R$ & $\displaystyle R \vdash {\cPhi}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
-A witness in $R$ & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ R \vdash {\cPhi}[\bar x] \land {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
+A witness & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
 $\mathcal{V}$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
 $\mathcal{V}$ at ${\color{cTy}S}_x$ & $\displaystyle o \in \mathcal{V}^{R}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
@@ -140,11 +142,12 @@ ${\cTheta} = \{o \mapsto {{\color{cTy}S}'}_x\}$ & $\displaystyle {\cTheta} = \{o
 $\mathcal{V}$ at $\tyoplus $ & $\displaystyle \kw{inj}_b\,{\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}_1 \tyoplus  {\color{cTy}T}_2 \rrbracket$ \\
 $\mathcal{V}$ at $\ast$ & $\displaystyle \ast \in \mathcal{V}^{R}_{\beta}\llbracket \varnothing \vdash \ast \rrbracket$ \\
 Fuel $m$ after an action & $\displaystyle {\color{cTy}S}_x^{\lfadd{m,m,u}}$ \\
-Lowering a product, sum or existential & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - \varepsilon = ({\color{cTy}T}_1 - \varepsilon) \tyotimes  ({\color{cTy}T}_2 - \varepsilon)$ \\
+Lowering a product, sum, quantifier or conjunction & $\displaystyle ({\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2) - \varepsilon = ({\color{cTy}T}_1 - \varepsilon) \tyotimes  ({\color{cTy}T}_2 - \varepsilon)$ \\
 Lowering an end, a closure or a constraint type & $\displaystyle \varepsilon \leq a \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - \varepsilon = {\color{cTy}S}_x^{a - \varepsilon}$ \\
 The fuel of what is held after a cost & $\displaystyle {\lenv} - \varepsilon$ \\
 Lowering a type without ends & $\displaystyle \mathsf{tfree}\,{\color{cTy}T} \Rightarrow {\color{cTy}T} - \varepsilon = {\color{cTy}T}$ \\
 Lowering an end with ${\color{cTy}S} \doteq \tyc{Skip}$ & $\displaystyle {\color{cTy}S} \doteq \tyc{Skip} \Rightarrow {\color{cTy}S}_x^{\lfadd{a}} - \varepsilon = {\color{cTy}S}_x^{\lfadd{\max(a - \varepsilon, 0)}}$ \\
+Opening by mark ${\color{cTy}T}_0 \rightsquigarrow_{o} (\bar\iota, {\cPhi}, {\color{cTy}T})$ & $\displaystyle {\color{cTy}T}_0 \rightsquigarrow_{o} (\bar\iota, {\cPhi}, {\color{cTy}T}) \Rightarrow {\color{cTy}T}_0 \rightsquigarrow (\bar\iota, {\cPhi}, {\color{cTy}T})$ \\
 Fresh session variables $\bar{\tvar}'$ & $\displaystyle \bar{\tvar}' \mathrel{\#} {\lenv}, {\color{cTy}T}$ \\
 \lfw{Candidate} \lfw{tickets} \lfw{$\mathsf{cand}_n(t)$} & $\displaystyle \mathsf{cand}_n : \mathsf{Term} \to \mathsf{Prop}$ \\
 Checking $\Leftarrow$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} t \Leftarrow {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
@@ -394,9 +397,9 @@ Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land
 Bodies of two quantified or constraint types & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
 Bodies under session variables & $\displaystyle \bar{\tvar} \neq \cdot \Rightarrow {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Fuel may fall & $\displaystyle a' \leq a$ \\
-An existential may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\cPhi}'(\bar\iota)$ \\
-Bodies under the opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
-The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, {\cPhi}(\bar\iota) \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
+A conjunction may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\cPhi}'$ \\
+Bodies under the constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
+The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, {\cPhi} \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
 Session types up to subtyping & $\displaystyle {\color{cTy}S} \approx {\color{cTy}S}'\lfadd{\quad {\color{cTy}S} \lesssim {\color{cTy}S}'}$ \\
 Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
@@ -404,6 +407,7 @@ Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{
 The term turnstile $\vdash$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
 $\forall$ over points & $\displaystyle \forall\bar\iota.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 $\forall$ over session types & $\displaystyle \forall\bar{\tvar}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
+Conjunction & $\displaystyle {\cPhi} \wedge_{l} {\color{cTy}T} \in \mathsf{Ty}$ \\
 Arrow & $\displaystyle ({\color{cTy}T} \tymultimap ^{h}_{l}\lfadd{[\varepsilon]}\,{\color{cTy}U})^{\lfadd{a}} \in \mathsf{Ty}$ \\
 Arrow cost $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{\infty\}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
@@ -413,8 +417,9 @@ Box type & $\displaystyle \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U} \in \mat
 Constraint ${\cPhi}$ of a constraint type & $\displaystyle {\cPhi} \subseteq \{x \prec y \mid x, y \in \mathsf{Point}\}$ \\
 $\forall$ over session types & $\displaystyle \bar {\tvar} = {\tvar}_1, \ldots, {\tvar}_{n'}$ \\
 Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
-Existential & $\displaystyle \tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
+Existential & $\displaystyle \exists\bar\iota.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
+The abbreviation $\tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T}$ & $\displaystyle \tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \triangleq \exists\bar\iota.\ ({\cPhi} \wedge_{l} {\color{cTy}T})$ \\
 $\mathsf{ap}$ & $\displaystyle \mathsf{ap} : \mathsf{Ty} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\})$ \\
 Constraint type & $\displaystyle ({\cPhi} \Rightarrow_{l} {\color{cTy}T})^{\lfadd{a}} \in \mathsf{Ty}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\

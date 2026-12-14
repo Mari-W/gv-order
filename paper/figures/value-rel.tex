@@ -60,9 +60,14 @@
     \label{rule:V-Imp}
     \and
     \infer*[lab=V-Ex]
-      {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi[\bar x] \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}
-      {\val \in \Vrel{R}{\ix}{\cTheta}{\tyexists_{l}\bar\iota.\,\cPhi.\,\ty}}
+      {\exists \bar x.\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty[\bar x]}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\tyexists\bar\iota.\ \ty}}
     \label{rule:V-Ex}
+    \and
+    \infer*[lab=V-Conj]
+      {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
+      {\val \in \Vrel{R}{\ix}{\cTheta}{\cPhi \tyand_{l} \ty}}
+    \label{rule:V-Conj}
   \end{rules}
   \figrule
   \Description{Inference rules for the value relation, one per type constructor.}

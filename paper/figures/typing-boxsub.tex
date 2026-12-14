@@ -45,16 +45,25 @@
     \label{rule:E-Gen-Imp}
     \and
     \infer*[lab=E-Pack]
-      {\cGamma \vdash \cPhi[\bar x] \\ \cGamma, \cPhi(\bar\iota) \vdash l \preccurlyeq \ty \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}
     \and
+    \infer*[lab=E-Conj]
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
+    \label{rule:E-Conj}
+    \and
     \infer*[lab=E-Open]
-      {\lenv(\vr{}) = \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
        \tyj{\cGamma, \cPhi(\bar\iota)}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
     \label{rule:E-Open}
+    \and
+    \tyexists\bar\iota.\ \ty \opens (\bar\iota, \varnothing, \ty) \qquad
+    \cPhi \tyand_{l} \ty \opens (\cdot, \cPhi, \ty) \qquad
+    \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \opens (\bar\iota, \cPhi, \ty)
   \end{rules}
   \judghead{Subsumption and structure}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
@@ -126,10 +135,14 @@
     \label{rule:Sub-Imp}
     \and
     \infer*[lab=Sub-Ex]
-      {\cGamma, \cPhi(\bar\iota) \vdash \cPhi'(\bar\iota) \\ l' = l \lor \cGamma, \cPhi(\bar\iota) \vdash l' \preccurlyeq \ty \\\\
-       \cGamma, \cPhi(\bar\iota) \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists_{l'}\bar\iota.\ \cPhi'.\ \ty'}
+      {\cGamma \vdash \ty \leq \ty'}
+      {\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
     \label{rule:Sub-Ex}
+    \and
+    \infer*[lab=Sub-Conj]
+      {\cGamma, \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma, \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma, \cPhi \vdash \ty \leq \ty'}
+      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
+    \label{rule:Sub-Conj}
   \end{rules}
   \figrule
   \Description{Typing rules for boxes, existentials, subtyping and structure.}
