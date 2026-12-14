@@ -51,7 +51,7 @@ Fixpoint tsize (T : ty) : nat :=
   | TUnit | TSess _ _ _ _ => 1
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => S (tsize T1 + tsize U)
   | TBox _ _ U => 3 + tsize U
-  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 => S (tsize T1)
+  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 | TFresh T1 => S (tsize T1)
   end.
 
 Lemma tsize_pos T : 1 ≤ tsize T.
@@ -62,6 +62,20 @@ Proof. induction T in σ |- *; simpl; auto. Qed.
 
 Lemma tsize_sinst σ T : tsize (sinst_ty σ T) = tsize T.
 Proof. induction T in σ |- *; simpl; auto. Qed.
+
+(** A placement adds at most one constructor to the size of a type, and
+    a И descendant is no larger than the type. *)
+Lemma fdesc_tsize T T' : fdesc T T' → tsize T' ≤ S (tsize T) ∧ (¬ plain T' → tsize T' ≤ tsize T).
+Proof.
+  induction 1 as [|T1 T0 ρ H [IH1 IH2]]; [split; [lia|intros _; lia]|].
+  specialize (IH2 (λ H, H)). simpl in IH2.
+  destruct ρ as [p|C]; simpl.
+  - unfold ty_inst. rewrite tsize_pinst. split; [lia|intros _; lia].
+  - split; [lia|intros Hn; exfalso; exact (Hn I)].
+Qed.
+
+Lemma fdesc_tsize_le T T' : fdesc T T' → tsize T' ≤ S (tsize T).
+Proof. intros H. exact (proj1 (fdesc_tsize _ _ H)). Qed.
 
 (** The type of a thunk ∗ ⊸^u U, with the annotations of N = ∞, which
     the relation does not read. *)
@@ -556,10 +570,32 @@ Section bodies.
       is a value at W. A reducible term meets its step obligations in
       every W1 ⊒ W. Readiness is a consequence of the order conditions of
       the session steps ([Esteps_ready]). *)
-  Definition Ebody (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
+  Definition Eplain (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
       (W : world) (Θ : senv) (T : ty) (F : gset point) (e : expr) : Prop :=
     (irred e → VN W Θ T e) ∧                                    (* (stop) *)
     (¬ irred e → ∀ W1, W ⊑ W1 → Esteps n Vl El VN X W1 Θ T F e). (* (step) *)
+
+  (** E at Иι. T reads E at every placement of ι in every later world
+      (2026-12-14, split-fresh): at every existing point, and at a
+      fresh base under every constraint the world admits. No value has
+      a И type, and no step obligation concludes at one. *)
+  Definition Efresh (X : erel) (W : world) (Θ : senv) (T0 : ty) (F : gset point) (e : expr) : Prop :=
+    ∀ W1 ρ, W ⊑ W1 → place_sem W1 ρ → X W1 Θ (placed T0 ρ) F e.
+
+  Definition Ebody (n : Ix) (Vl : Ix → vrel) (El : Ix → erel) (VN : vrel) (X : erel)
+      (W : world) (Θ : senv) (T : ty) (F : gset point) (e : expr) : Prop :=
+    (plain T → Eplain n Vl El VN X W Θ T F e) ∧
+    (∀ T0, T = TFresh T0 → Efresh X W Θ T0 F e).
+
+  Lemma Ebody_plain n Vl El VN X W Θ T F e :
+    plain T → Ebody n Vl El VN X W Θ T F e ↔ Eplain n Vl El VN X W Θ T F e.
+  Proof.
+    intros Hp. split; [intros [A _]; by apply A|intros A]. split; [done|]. intros T0 ->. done.
+  Qed.
+
+  Lemma Ebody_fresh n Vl El VN X W Θ T0 F e :
+    Ebody n Vl El VN X W Θ (TFresh T0) F e ↔ Efresh X W Θ T0 F e.
+  Proof. split; [intros [_ B]; by apply B|intros B]. split; [done|]. intros T1 [= <-]. done. Qed.
 
   (** ** The obligations of the steps of a process
 
@@ -744,8 +780,10 @@ Section maps.
       (f : ∀ W Θ T F e, X1 W Θ T F e → X2 W Θ T F e) W Θ T F e :
     Ebody κ n Vl El VN X1 W Θ T F e → Ebody κ n Vl El VN X2 W Θ T F e.
   Proof.
-    intros [A B]. split; [exact A|]. intros Hni W1 HW.
-    exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e (B Hni W1 HW)).
+    intros [A B]. split.
+    - intros Hp. destruct (A Hp) as [A1 A2]. split; [exact A1|]. intros Hni W1 HW.
+      exact (Esteps_mapX n Vl El VN X1 X2 f W1 Θ T F e (A2 Hni W1 HW)).
+    - intros T0 HT W1 ρ HW Hρ. exact (f _ _ _ _ _ (B T0 HT W1 ρ HW Hρ)).
   Defined.
 
 
@@ -920,12 +958,14 @@ Section mono.
     (∀ j, olt j n → ∀ W Θ T F e, El1 j W Θ T F e → El2 j W Θ T F e) →
     (∀ W Θ v, VN1 W Θ T v → VN2 W Θ T v) →
     (c_give κ = 0 → ∀ W Θ T v, VN1 W Θ T v → VN2 W Θ T v) →
-    (∀ W Θ F e, X1 W Θ T F e → X2 W Θ T F e) →
+    (∀ T', fdesc T T' → ∀ W Θ F e, X1 W Θ T' F e → X2 W Θ T' F e) →
     (∀ W Θ F e, X1 W Θ TUnit F e → X2 W Θ TUnit F e) →
     Ebody κ n Vl1 El1 VN1 X1 W Θ T F e → Ebody κ n Vl2 El2 VN2 X2 W Θ T F e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
-    intros Hni W1 HW. eapply Esteps_mono; [done..|exact (B Hni W1 HW)].
+    intros HVl HEl HVT HVN HX HXu [A B]. split.
+    - intros Hp. destruct (A Hp) as [A1 A2]. split; [auto|]. intros Hni W1 HW.
+      eapply Esteps_mono; [done..|by apply HX, fdesc_refl|done|exact (A2 Hni W1 HW)].
+    - intros T0 HT W1 ρ HW Hρ. apply HX; [|exact (B T0 HT W1 ρ HW Hρ)]. subst T. by apply fdesc_place, fdesc_refl.
   Qed.
 
   (** ** E in the form with a Kripke quantifier over all three clauses
@@ -945,25 +985,27 @@ Section mono.
       W1 ⊒ W: [Ebody_intro] from that form, [Ebody_elim] back to it when
       VN is monotone in the world. *)
   Lemma Ebody_intro n Vl El VN X W Θ T F e :
+    plain T →
     (∀ W1, W ⊑ W1 →
        (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
        Esteps_r κ n Vl El VN X W1 Θ T F e) →
     Ebody κ n Vl El VN X W Θ T F e.
   Proof.
-    intros H. split.
+    intros Hp H. apply Ebody_plain; [done|]. split.
     - intros Hi. destruct (H W (wext_refl W)) as (A & _). by apply A.
     - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B).
       exact (Esteps_fold _ _ _ _ _ _ _ _ _ _ _ (A Hni) B).
   Qed.
 
   Lemma Ebody_elim n Vl El VN X W Θ T F e :
+    plain T →
     (∀ W1, W ⊑ W1 → VN W Θ T e → VN W1 Θ T e) →
     Ebody κ n Vl El VN X W Θ T F e →
     ∀ W1, W ⊑ W1 →
       (irred e → VN W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
       Esteps_r κ n Vl El VN X W1 Θ T F e.
   Proof.
-    intros HV [A B] W1 HW1. split_and!.
+    intros Hp HV H W1 HW1. apply Ebody_plain in H as [A B]; [|done]. split_and!.
     - intros Hi. apply HV; [done|by apply A].
     - intros Hni. exact (Esteps_ready _ _ _ _ _ _ _ _ _ _ _ Hni (B Hni W1 HW1)).
     - apply Esteps_r_red. intros Hni. exact (Esteps_unfold _ _ _ _ _ _ _ _ _ _ _ (B Hni W1 HW1)).
@@ -1379,10 +1421,29 @@ Section mbodies.
   End mobligations.
 
   (** One unfolding of E at level n, in two cases as [Ebody]. *)
-  Definition MEbody (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) (X : merel)
+  Definition MEplain (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) (X : merel)
       (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr) : Prop :=
     (irred e → VN W Ψ T e) ∧                                    (* (stop) *)
     (¬ irred e → ∀ W1, W ⊑ W1 → MEsteps n Vl El VN X W1 Ψ T F d e). (* (step) *)
+
+  (** E at Иι. T: E at every placement in every later world ([Efresh]). *)
+  Definition MEfresh (X : merel) (W : world) (Ψ : menv) (T0 : ty) (F : gset point) (d : fuel) (e : expr) : Prop :=
+    ∀ W1 ρ, W ⊑ W1 → place_sem W1 ρ → X W1 Ψ (placed T0 ρ) F d e.
+
+  Definition MEbody (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) (X : merel)
+      (W : world) (Ψ : menv) (T : ty) (F : gset point) (d : fuel) (e : expr) : Prop :=
+    (plain T → MEplain n Vl El VN X W Ψ T F d e) ∧
+    (∀ T0, T = TFresh T0 → MEfresh X W Ψ T0 F d e).
+
+  Lemma MEbody_plain n Vl El VN X W Ψ T F d e :
+    plain T → MEbody n Vl El VN X W Ψ T F d e ↔ MEplain n Vl El VN X W Ψ T F d e.
+  Proof.
+    intros Hp. split; [intros [A _]; by apply A|intros A]. split; [done|]. intros T0 ->. done.
+  Qed.
+
+  Lemma MEbody_fresh n Vl El VN X W Ψ T0 F d e :
+    MEbody n Vl El VN X W Ψ (TFresh T0) F d e ↔ MEfresh X W Ψ T0 F d e.
+  Proof. split; [intros [_ B]; by apply B|intros B]. split; [done|]. intros T1 [= <-]. done. Qed.
 
   Inductive MEind (n : Ix) (Vl : Ix → mvrel) (El : Ix → merel) (VN : mvrel) : merel :=
     | MEIntro W Ψ T F d e :
@@ -1426,6 +1487,7 @@ Section mbodies.
           ∃ xs, length xs = m ∧ MVbody n Vl El k' W Ψ (ty_inst xs T1) v
       | TAnd lb C T1 =>
           lbx_le W lb (senv_heads (mproj Ψ)) ∧ wholds W C [] ∧ MVbody n Vl El k' W Ψ T1 v
+      | TFresh _ => False
       end
     end.
 
@@ -2284,8 +2346,10 @@ Section mmaps.
       (f : ∀ W Ψ T F d e, X1 W Ψ T F d e → X2 W Ψ T F d e) W Ψ T F d e :
     MEbody κ cm n Vl El VN X1 W Ψ T F d e → MEbody κ cm n Vl El VN X2 W Ψ T F d e.
   Proof.
-    intros [A B]. split; [exact A|]. intros Hni W1 HW.
-    exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e (B Hni W1 HW)).
+    intros [A B]. split.
+    - intros Hp. destruct (A Hp) as [A1 A2]. split; [exact A1|]. intros Hni W1 HW.
+      exact (MEsteps_mapX n Vl El VN X1 X2 f W1 Ψ T F d e (A2 Hni W1 HW)).
+    - intros T0 HT W1 ρ HW Hρ. exact (f _ _ _ _ _ _ (B T0 HT W1 ρ HW Hρ)).
   Defined.
 
   Lemma MEind_ind' n Vl El VN (Φ : merel) :
@@ -2387,12 +2451,14 @@ Section mmono.
     (∀ j, olt j n → ∀ W Ψ T F d e, El1 j W Ψ T F d e → El2 j W Ψ T F d e) →
     (∀ W Ψ v, VN1 W Ψ T v → VN2 W Ψ T v) →
     (c_give κ = 0 → ∀ W Ψ T v, VN1 W Ψ T v → VN2 W Ψ T v) →
-    (∀ W Ψ F d e, X1 W Ψ T F d e → X2 W Ψ T F d e) →
+    (∀ T', fdesc T T' → ∀ W Ψ F d e, X1 W Ψ T' F d e → X2 W Ψ T' F d e) →
     (∀ W Ψ F e, X1 W Ψ TUnit F None e → X2 W Ψ TUnit F None e) →
     MEbody κ cm n Vl1 El1 VN1 X1 W Ψ T F d e → MEbody κ cm n Vl2 El2 VN2 X2 W Ψ T F d e.
   Proof.
-    intros HVl HEl HVT HVN HX HXu [A B]. split; [auto|].
-    intros Hni W1 HW. eapply MEsteps_mono; [done..|exact (B Hni W1 HW)].
+    intros HVl HEl HVT HVN HX HXu [A B]. split.
+    - intros Hp. destruct (A Hp) as [A1 A2]. split; [auto|]. intros Hni W1 HW.
+      eapply MEsteps_mono; [done..|by apply HX, fdesc_refl|done|exact (A2 Hni W1 HW)].
+    - intros T0 HT W1 ρ HW Hρ. apply HX; [|exact (B T0 HT W1 ρ HW Hρ)]. subst T. by apply fdesc_place, fdesc_refl.
   Qed.
 
   (** ** E in the form with a Kripke quantifier over all three clauses *)
@@ -2407,25 +2473,27 @@ Section mmono.
       obligations without the order condition ([Ebody_intro],
       [Ebody_elim]). *)
   Lemma MEbody_intro n Vl El VN X W Ψ T F d e :
+    plain T →
     (∀ W1, W ⊑ W1 →
        (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
        MEsteps_r κ cm n Vl El VN X W1 Ψ T F d e) →
     MEbody κ cm n Vl El VN X W Ψ T F d e.
   Proof.
-    intros H. split.
+    intros Hp H. apply MEbody_plain; [done|]. split.
     - intros Hi. destruct (H W (wext_refl W)) as (A & _). by apply A.
     - intros Hni W1 HW1. destruct (H W1 HW1) as (_ & A & B).
       exact (MEsteps_fold _ _ _ _ _ _ _ _ _ _ _ _ _ (A Hni) B).
   Qed.
 
   Lemma MEbody_elim n Vl El VN X W Ψ T F d e :
+    plain T →
     (∀ W1, W ⊑ W1 → VN W Ψ T e → VN W1 Ψ T e) →
     MEbody κ cm n Vl El VN X W Ψ T F d e →
     ∀ W1, W ⊑ W1 →
       (irred e → VN W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
       MEsteps_r κ cm n Vl El VN X W1 Ψ T F d e.
   Proof.
-    intros HV [A B] W1 HW1. split_and!.
+    intros Hp HV H W1 HW1. apply MEbody_plain in H as [A B]; [|done]. split_and!.
     - intros Hi. apply HV; [done|by apply A].
     - intros Hni. exact (MEsteps_ready _ _ _ _ _ _ _ _ _ _ _ _ _ Hni (B Hni W1 HW1)).
     - apply MEsteps_r_red. intros Hni. exact (MEsteps_unfold _ _ _ _ _ _ _ _ _ _ _ _ _ (B Hni W1 HW1)).
@@ -2436,21 +2504,23 @@ Section mmono.
   Lemma MEtop_mono n Vl1 Vl2 El1 El2 VN1 VN2 W Ψ T F d e :
     (∀ j, olt j n → ∀ W Ψ T v, Vl1 j W Ψ T v ↔ Vl2 j W Ψ T v) →
     (∀ j, olt j n → ∀ W Ψ T F d e, El1 j W Ψ T F d e → El2 j W Ψ T F d e) →
-    (∀ W Ψ v, VN1 W Ψ T v → VN2 W Ψ T v) →
+    (∀ T', fdesc T T' → ∀ W Ψ v, VN1 W Ψ T' v → VN2 W Ψ T' v) →
     (∀ W Ψ v, VN1 W Ψ TUnit v → VN2 W Ψ TUnit v) →
     (c_give κ = 0 → ∀ W Ψ T v, VN1 W Ψ T v → VN2 W Ψ T v) →
     MEind κ cm n Vl1 El1 VN1 W Ψ T F d e → MEind κ cm n Vl2 El2 VN2 W Ψ T F d e.
   Proof.
     intros HVl HEl HVT HVu HVN H.
     assert (∀ W Ψ T' F d e, MEind κ cm n Vl1 El1 VN1 W Ψ T' F d e →
-              (T' = T ∨ T' = TUnit) → MEind κ cm n Vl2 El2 VN2 W Ψ T' F d e) as Hgen.
-    2: { by apply Hgen; [|left]. }
+              (fdesc T T' ∨ T' = TUnit) → MEind κ cm n Vl2 El2 VN2 W Ψ T' F d e) as Hgen.
+    2: { by apply Hgen; [|left; apply fdesc_refl]. }
     refine (MEind_ind' κ cm n Vl1 El1 VN1
-      (λ W Ψ T' F d e, (T' = T ∨ T' = TUnit) → MEind κ cm n Vl2 El2 VN2 W Ψ T' F d e) _).
+      (λ W Ψ T' F d e, (fdesc T T' ∨ T' = TUnit) → MEind κ cm n Vl2 El2 VN2 W Ψ T' F d e) _).
     intros W0 Ψ0 T' F0 d0 e0 H0 HT'. constructor.
     revert H0. apply MEbody_mono; [done|done| |done| |].
-    - intros W1 Ψ1 v1. destruct HT' as [->| ->]; auto.
-    - intros W1 Ψ1 F1 d1 e1 [_ HΦ]. by apply HΦ.
+    - intros W1 Ψ1 v1. destruct HT' as [Hd| ->]; auto.
+    - intros T'' Hd W1 Ψ1 F1 d1 e1 [_ HΦ]. apply HΦ. destruct HT' as [Hd'| ->].
+      + left. by eapply fdesc_trans.
+      + right. exact (fdesc_plain TUnit _ I Hd).
     - intros W1 Ψ1 F1 e1 [_ HΦ]. by apply HΦ; right.
   Qed.
 
@@ -2462,7 +2532,7 @@ Section mmono.
     induction k as [|k IH]; intros n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl; [done|].
     assert (∀ j, ole j n → ∀ i, olt i j → olt i n) as Hb.
     { intros j Hj i Hi. exact (olt_trans_le _ _ _ Hi Hj). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1];
       cbn [MVbody].
     - done.
     - assert (∀ j, ole j n → ∀ W Ψ T v,
@@ -2497,6 +2567,7 @@ Section mmono.
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
     - by setoid_rewrite (λ W Ψ T v, IH n Vl1 Vl2 El1 El2 W Ψ T v HVl HEl).
+      - done.
   Qed.
 
   Lemma MVbody_fuel k1 : ∀ n Vl El k2 W Ψ T v, tsize T < k1 → tsize T < k2 →
@@ -2504,7 +2575,7 @@ Section mmono.
   Proof.
     induction k1 as [|k1 IH]; intros n Vl El k2 W Ψ T v H1 H2; [lia|].
     destruct k2 as [|k2]; [lia|].
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1];
       cbn [MVbody tsize] in *.
     - done.
     - pose proof (tsize_pos T1). pose proof (tsize_pos U).
@@ -2518,7 +2589,7 @@ Section mmono.
       all: intros Hb j _ W0 Ψ0 F0 e0; apply MEtop_mono.
       1,6: intros i _ ? ? ? ?; reflexivity.
       1,5: intros; assumption.
-      1,4: intros ? ? ?; apply IH'; lia.
+      1,4: intros T' Hd ? ? ?; apply IH'; apply (Nat.le_trans _ _ _ (fdesc_tsize_le _ _ Hd)); lia.
       1,3: intros ? ? ?; apply IH'; simpl; lia.
       all: intros Hg; pose proof (c_give_pos κ Hb) as Hgp; lia.
     - split; intros (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & Hv1 & Hv2);
@@ -2540,6 +2611,7 @@ Section mmono.
     - apply and_iff_compat_l, and_iff_compat_l, and_iff_compat_l.
       split; intros H W' Ψ0 HW HC Hp Hcc; (eapply IH; [..|by apply H]); lia.
     - apply and_iff_compat_l, and_iff_compat_l. split; intros Hv; (eapply IH; [..|exact Hv]); lia.
+      - done.
   Qed.
 End mmono.
 
@@ -2844,7 +2916,8 @@ Section mequations.
       split; apply MEtop_mono.
       1,6: intros; reflexivity.
       1,5: intros; assumption.
-      1,2,4,5: intros W1 Ψ1 v1 Hv; apply (HF j W1 Ψ1 _ v1); [simpl; lia|exact Hv].
+      1,4: intros T' Hd W1 Ψ1 v1 Hv; apply (HF j W1 Ψ1 _ v1); [apply (Nat.le_lt_trans _ _ _ (fdesc_tsize_le _ _ Hd)); simpl; lia|exact Hv].
+      1,3: intros W1 Ψ1 v1 Hv; apply (HF j W1 Ψ1 _ v1); [simpl; lia|exact Hv].
       all: intros; lia. }
     split; apply MVarr_mono.
     1,5: intros; assumption.
@@ -2975,6 +3048,10 @@ Section mequations.
     by rewrite HF.
   Qed.
 
+  (** No value has a И type (2026-12-14, split-fresh). *)
+  Lemma Vm_fresh_iff n W Ψ T1 v : Vm κ cm n W Ψ (TFresh T1) v ↔ False.
+  Proof. by rewrite Vm_unfold. Qed.
+
   Local Lemma rel_pshift_back xs m x : length xs = m → pt_inst (plist xs) (pt_inst (pshift m) x) = x.
   Proof.
     intros Hl. rewrite pt_inst_comp, (pt_inst_ext _ pvar); [apply pt_inst_pvar|].
@@ -3022,7 +3099,7 @@ Section mequations.
   Proof.
     intros Hb T. remember (tsize T) as k eqn:Hk. revert T Hk.
     induction k as [k IH] using lt_wf_ind. intros T Hk W Ψ HV.
-    destruct T as [| | | |ub c U| |m T1|m T1|kk T1|lb C T1 a|lb C T1].
+    destruct T as [| | | |ub c U| |m T1|m T1|kk T1|lb C T1 a|lb C T1|T1].
     - apply Vm_unit_iff in HV as [_ ?]. discriminate.
     - apply Vm_lolli_iff in HV as (? & ? & _). discriminate.
     - apply Vm_prod_iff in HV as (? & ? & ? & ? & ? & _). discriminate.
@@ -3053,12 +3130,25 @@ Section mequations.
     - intros H. destruct H as [W Ψ T F d e H]. revert H.
       apply MEbody_mono; [intros; reflexivity|intros ? ? ? ? ? ? ? ? H; exact H
         |intros ? ? ? H; exact H|intros _ ? ? ? ? H; exact H|..].
-      all: (first [intros ? ? ? ? ? H|intros ? ? ? ? H]); exact (proj2 (Em_unfold n _ _ _ _ _ _) H).
+      all: (first [intros ? ? ? ? ? ? ? H|intros ? ? ? ? H]); exact (proj2 (Em_unfold n _ _ _ _ _ _) H).
     - intros H. constructor. revert H.
       apply MEbody_mono; [intros; reflexivity|intros ? ? ? ? ? ? ? ? H; exact H
         |intros ? ? ? H; exact H|intros _ ? ? ? ? H; exact H|..].
-      all: (first [intros ? ? ? ? ? H|intros ? ? ? ? H]); exact (proj1 (Em_unfold n _ _ _ _ _ _) H).
+      all: (first [intros ? ? ? ? ? ? ? H|intros ? ? ? ? H]); exact (proj1 (Em_unfold n _ _ _ _ _ _) H).
   Qed.
+
+  (** E at a plain type is its stop and step clauses; E at Иι. T is E at
+      every placement in every later world (2026-12-14, split-fresh). *)
+  Lemma Em_plain_iff n W Ψ T F d e :
+    plain T →
+    Em κ cm n W Ψ T F d e ↔
+    MEplain κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W Ψ T F d e.
+  Proof. intros Hp. rewrite Em_iff. by apply MEbody_plain. Qed.
+
+  Lemma Em_fresh_iff n W Ψ T F d e :
+    Em κ cm n W Ψ (TFresh T) F d e ↔
+    ∀ W1 ρ, W ⊑ W1 → place_sem W1 ρ → Em κ cm n W1 Ψ (placed T ρ) F d e.
+  Proof. rewrite Em_iff. apply MEbody_fresh. Qed.
 
   (** Induction over the steps of cost 0 at one level. *)
   Lemma Em_ind n (Φ : merel) :
@@ -3073,7 +3163,7 @@ Section mequations.
     apply MEind_ind'. intros W Ψ T F d e H. apply Hind. revert H.
     apply MEbody_mono; [intros; reflexivity|intros ? ? ? ? ? ? ? ? H; exact H
       |intros ? ? ? H; exact H|intros _ ? ? ? ? H; exact H|..].
-    all: (first [intros ? ? ? ? ? [H1 H2]|intros ? ? ? ? [H1 H2]]); split; [exact (proj2 (Em_unfold n _ _ _ _ _ _) H1)|exact H2].
+    all: (first [intros ? ? ? ? ? ? ? [H1 H2]|intros ? ? ? ? [H1 H2]]); split; [exact (proj2 (Em_unfold n _ _ _ _ _ _) H1)|exact H2].
   Qed.
 
   Lemma Pm_unfold n W Ψ T p :
@@ -3337,10 +3427,16 @@ Section none.
       Ebody κ n (pV Vl) (pE El) (pV0 VN) (pE0 X) W (mproj Ψ) T F e.
     Proof.
       split; intros [A B]; split.
-      - intros Hi. unfold pV0. apply (vinv0_l _ HVN _ Ψ); [by rewrite mproj_mlift|by apply A].
-      - intros Hni W1 HW1. exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) (B Hni W1 HW1)).
-      - intros Hi. apply (vinv0_l _ HVN _ (mlift (mproj Ψ))); [by rewrite mproj_mlift|by apply A].
-      - intros Hni W1 HW1. exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) (B Hni W1 HW1)).
+      - intros Hp. destruct (A Hp) as [A1 A2]. split.
+        + intros Hi. unfold pV0. apply (vinv0_l _ HVN _ Ψ); [by rewrite mproj_mlift|by apply A1].
+        + intros Hni W1 HW1. exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) (A2 Hni W1 HW1)).
+      - intros T0 HT W1 ρ HW Hρ. unfold pE0. apply (proj1 (HX _ _ _ _ _ _ _ _ _)); [by rewrite mproj_mlift|].
+        exact (B T0 HT W1 ρ HW Hρ).
+      - intros Hp. destruct (A Hp) as [A1 A2]. split.
+        + intros Hi. apply (vinv0_l _ HVN _ (mlift (mproj Ψ))); [by rewrite mproj_mlift|by apply A1].
+        + intros Hni W1 HW1. exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) (A2 Hni W1 HW1)).
+      - intros T0 HT W1 ρ HW Hρ. specialize (B T0 HT W1 ρ HW Hρ). unfold pE0 in B.
+        apply (proj1 (HX _ _ _ _ _ _ _ _ _)); [by rewrite mproj_mlift|exact B].
     Qed.
   End steps.
 
@@ -3359,12 +3455,12 @@ Section none.
         split; intros (Ψa & da & Ha & Hc); exists Ψa, da; (split; [|done]); congruence. }
       assert (MEbody κ None n Vl El VN X' W Ψ T F d e) as H1.
       { revert H0. apply MEbody_mono; [intros; reflexivity|by intros|by intros|by intros|..].
-        - intros W0 Ψ0 F0 d0 e0 [_ HΦ]. exists Ψ0, d0. split; [done|exact HΦ].
+        - intros T0 _ W0 Ψ0 F0 d0 e0 [_ HΦ]. exists Ψ0, d0. split; [done|exact HΦ].
         - intros W0 Ψ0 F0 e0 [_ HΦ]. exists Ψ0, None. split; [done|exact HΦ]. }
       apply (proj1 (MEbody_none_iff n Vl El VN X' HVl HEl HVN HX' W Ψ T F d e)) in H1. rewrite Hp in H1.
       apply (proj2 (MEbody_none_iff n Vl El VN X' HVl HEl HVN HX' W Ψb T F db e)) in H1.
       constructor. revert H1. apply MEbody_mono; [intros; reflexivity|by intros|by intros|by intros|..].
-      - intros W0 Ψ0 F0 d0 e0 (Ψa & da & Ha & Hc). by apply Hc.
+      - intros T0 _ W0 Ψ0 F0 d0 e0 (Ψa & da & Ha & Hc). by apply Hc.
       - intros W0 Ψ0 F0 e0 (Ψa & da & Ha & Hc). by apply Hc. }
     intros W Ψ1 Ψ2 T F d1 d2 e Hp.
     split; intros H; [exact (Hgen _ _ _ _ _ _ H _ _ Hp)|exact (Hgen _ _ _ _ _ _ H _ _ (eq_sym Hp))].
@@ -3380,7 +3476,7 @@ Section none.
     assert (∀ j, ole j n → vinv0 (MVbody κ None j Vl El k)) as HIk.
     { intros j Hj W0 Ψa Ψb T0 v0 Hab. destruct (Hb j Hj) as [Hb1 Hb2].
       split; intros H; [exact (IH _ _ _ _ _ _ _ _ Hb1 Hb2 Hab H)|exact (IH _ _ _ _ _ _ _ _ Hb1 Hb2 (eq_sym Hab) H)]. }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1];
       cbn [MVbody].
     - intros [-> ->]. split; [|done]. apply mproj_empty_iff. by rewrite <-Hp, mproj_empty.
     - intros H.
@@ -3409,6 +3505,7 @@ Section none.
     - intros (Hv & Hlb & _ & H). split_and!; [done|by rewrite <-Hp|done|].
       intros W' Ψ0 HW HC Hp0 _. apply (H W' Ψ0); [done|done|by rewrite Hp|done].
     - intros (Hlb & HC & H). split_and!; [by rewrite <-Hp|done|]. eapply IH; [done|done|exact Hp|exact H].
+      - done.
   Qed.
 
   (** V and E at mode None read neither counters, tickets nor the frame. *)
@@ -3604,6 +3701,9 @@ Section equations.
     lbx_le W lb (senv_heads Θ) ∧ wholds W C [] ∧ Vrel κ n W Θ T1 v.
   Proof. unfold Vrel. by rewrite Vm_and_iff, mproj_mlift. Qed.
 
+  Lemma Vrel_fresh_iff n W Θ T1 v : Vrel κ n W Θ (TFresh T1) v ↔ False.
+  Proof. unfold Vrel. by rewrite Vm_fresh_iff. Qed.
+
   Lemma Vrel_ex_iff n W Θ lb m C T1 v :
     Vrel κ n W Θ (TEx lb m C T1) v ↔
     lbx_le W lb (senv_heads Θ) ∧ ∃ xs, length xs = m ∧ wholds W C xs ∧ Vrel κ n W Θ (ty_inst xs T1) v.
@@ -3650,6 +3750,16 @@ Section equations.
     - intros W' Ψ1 Ψ2 T' F' d1 d2 e' Hp. by apply Em_none.
   Qed.
 
+  Lemma Erel_plain_iff n W Θ T F e :
+    plain T →
+    Erel κ n W Θ T F e ↔ Eplain κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W Θ T F e.
+  Proof. intros Hp. rewrite Erel_iff. by apply Ebody_plain. Qed.
+
+  Lemma Erel_fresh_iff n W Θ T F e :
+    Erel κ n W Θ (TFresh T) F e ↔
+    ∀ W1 ρ, W ⊑ W1 → place_sem W1 ρ → Erel κ n W1 Θ (placed T ρ) F e.
+  Proof. rewrite Erel_iff. apply Ebody_fresh. Qed.
+
   (** Induction over the steps of cost 0 at one level. *)
   Lemma Erel_ind n (Φ : erel) :
     (∀ W Θ T F e,
@@ -3666,7 +3776,7 @@ Section equations.
     { intros W' Ψ1 Ψ2 T' F' d1 d2 e' Hp. rewrite Hp. by rewrite (Em_none κ n W' Ψ1 Ψ2 T' F' d1 d2 e' Hp). }
     apply (MEbody_none_iff κ n _ _ _ _ (Vm_none_vinv n) (Em_none_einv n)) in H.
     - revert H. apply Ebody_mono; [intros; reflexivity|by intros|by intros|by intros|..].
-      + intros W' Θ' F' e' [H1 H2]. split; [done|]. by rewrite mproj_mlift in H2.
+      + intros T' _ W' Θ' F' e' [H1 H2]. split; [done|]. by rewrite mproj_mlift in H2.
       + intros W' Θ' F' e' [H1 H2]. split; [done|]. by rewrite mproj_mlift in H2.
     - intros W' Ψ1 Ψ2 T' v Hp. by apply Vm_none.
     - exact HX.

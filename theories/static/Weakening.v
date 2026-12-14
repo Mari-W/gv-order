@@ -25,7 +25,7 @@ End wext.
 (** ** Renaming of term variables *)
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; apply _. Defined.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; apply _. Defined.
 
 
 (** [lren r Δ Δ']: the renaming r moves every entry of Δ to an entry of
@@ -374,7 +374,7 @@ Lemma lenv_pinst_lookup σ Δ x :
 Proof. unfold lenv_pinst. by rewrite list_lookup_fmap. Qed.
 
 Lemma unlimited_pinst_iff σ T : unlimited (pinst_ty σ T) ↔ unlimited T.
-Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; intros σ; simpl; try tauto; apply IH. Qed.
+Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; intros σ; simpl; try tauto; apply IH. Qed.
 
 Lemma lren_pinst σ r Δ Δ' : lren r Δ Δ' → lren r (lenv_pinst σ Δ) (lenv_pinst σ Δ').
 Proof.
@@ -482,16 +482,16 @@ Proof.
   - apply e_chan; [exact (lren_unl _ _ _ H Hr)|done].
   - (* E-Abs *)
     destruct (lren_lage _ _ _ _ _ H1 Hr) as (Δhr & Hc & Hr').
-    eapply e_abs; [|done|exact Hc|done|].
+    eapply e_abs; [|done|exact Hc|done|done|].
     + by rewrite (lren_heads _ _ _ Hr), (lren_bot _ _ _ Hr).
     + by apply IHtyped, lren_up.
   - (* E-App *)
     ren_split Hr.
-    eapply e_app; [done|exact Hs|done| |done|exact Ha| |done].
+    eapply e_app; [done|exact Hs|done|exact H2| |done|exact Ha| |done].
     + rewrite (lren_heads _ _ _ Hr2), (lren_bot _ _ _ Hr2). by apply IHtyped1.
     + by apply IHtyped2.
   - ren_split Hr.
-    eapply e_pair; [done|exact Hs| |done|exact Ha| |done].
+    eapply e_pair; [done|exact Hs|exact H1|exact H2| |done|exact Ha| |done].
     + rewrite (lren_heads _ _ _ Hr2), (lren_bot _ _ _ Hr2). by apply IHtyped1.
     + by apply IHtyped2.
   - ren_split Hr.
@@ -518,8 +518,7 @@ Proof.
   - eapply e_branch; eauto.
   - eapply e_link; eauto.
   - eapply e_spawn; eauto.
-  - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done|done|done].
-  - apply e_new_fld; [exact (lren_unl _ _ _ H Hr)|done|done|done|done].
+  - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done|done].
   - eapply e_sub; eauto.
   - eapply e_pack; eauto.
   - (* E-Open *)
@@ -545,6 +544,8 @@ Proof.
       assert (b = rename (λ x, upren (upren r) (S x)) e) as -> end; [|exact H'].
     rewrite rename_rename. apply rename_ext. by intros x.
   - eapply e_conj; eauto.
+  - eapply e_at; eauto.
+  - eapply e_fresh; eauto.
 Qed.
 
 Corollary typed_weaken_head W N Θ Γ Δ F e T c :
@@ -653,7 +654,7 @@ Section let_admissible.
   Proof. destruct a; simpl; lia. Qed.
   Lemma tage_0 T : tage (Some 0) T T.
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH ac|lb C T1 IH];
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH ac|lb C T1 IH|T1 IH];
       try solve [apply age_free; constructor]; try by constructor.
     - rewrite <-(fsub_0 a) at 2. apply age_arr, fle_0.
     - rewrite <-(fsub_0 a) at 2. apply age_sess, fle_0.
@@ -685,18 +686,18 @@ Section let_admissible.
 
   (** E-Let *)
   Lemma e_let W N Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T c1 c2 :
-    tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
+    plain T1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
     typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
     thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
     typed W N Θ2' Γ (Some T1 :: Δ2') F e2 T c2 →
     typed W N Θ Γ Δ F (ELet e1 e2) T (fadd c1 c2).
   Proof.
-    intros Hs Hl H1 Ht Ha H2. unfold ELet.
+    intros Hp Hs Hl H1 Ht Ha H2. unfold ELet.
     enough (typed W N Θ Γ Δ F (LetP (Pair e1 EUnit) (LetU (Var 0) (rename S e2))) T
               (fadd (fadd c1 (Some 0)) (fadd (Some 0) c2))) as H.
     { by rewrite fadd_0_r, fadd_0_l in H. }
     eapply e_letp; [exact Hs|exact Hl| |by rewrite fadd_0_r|by rewrite fadd_0_r|].
-    - eapply e_pair; [apply tsplit_l|apply lsplit_all| |apply thage_nil|apply lage_lnone| |apply tage_0].
+    - eapply (e_pair _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ TUnit); [apply tsplit_l|apply lsplit_all|exact Hp|exact I| |apply thage_nil|apply lage_lnone| |apply tage_0].
       + by rewrite lheads_lnone, lbot_lnone, sf_union_nil.
       + apply e_unit, lempty_lnone.
     - eapply e_letu; [apply tsplit_r|apply lsplit_l, lsplit_allr| |apply thage_0, (typed_cr_tk _ _ _ _ _ _ _ _ _ H2)|apply lage_0|].
@@ -715,20 +716,20 @@ Section let_admissible.
   Proof.
     intros Ht Ha H.
     eapply (e_spawn _ _ _ _ _ _ _ UTop LBot c' (Some 0)).
-    eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ UTop LBot c' (Some 0)); [done|exact Ht|exact Ha|done|exact H].
+    eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ UTop LBot c' (Some 0)); [done|exact Ht|exact Ha|done|exact I|exact H].
   Qed.
 
   (** D-Let *)
   Lemma d_let W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 T1 T :
-    tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
+    plain T1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
     dftyped W Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 →
     dftyped W Θ2 Γ (Some T1 :: Δ2) F e2 T →
     dftyped W Θ Γ Δ F (ELet e1 e2) T.
   Proof.
-    intros Hs Hl H1 H2. unfold ELet.
+    intros Hp Hs Hl H1 H2. unfold ELet.
     eapply (d_letp _ _ _ _ _ _ _ _ _ _ _ T1 TUnit);
       [exact Hs|exact Hl| |].
-    - eapply d_pair; [apply tsplit_l|apply lsplit_all| |].
+    - eapply d_pair; [exact Hp|exact I|apply tsplit_l|apply lsplit_all| |].
       + by rewrite lheads_lnone, lbot_lnone, sf_union_nil.
       + apply d_unit, lempty_lnone.
     - eapply d_letu; [apply tsplit_r|apply lsplit_l, lsplit_allr| |].

@@ -176,7 +176,7 @@ Section some.
   Proof.
     induction 1 as [T Hf|S x a mt Hle|S x a mt Hi|ub lb c0 T U a Hca
                    |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|m T T' H1 IH1
-                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hca|lb C T T' H1 IH1];
+                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hca|lb C T T' H1 IH1|T T' H1 IH1];
       intros σ τ n W Ψ v; simpl.
     - intros Hv. pose proof (Vm_tfree_empty κ (Some N) _ _ _ _ _ (tfree_sinst τ _ (tfree_pinst σ T Hf)) Hv) as ->.
       by rewrite mfsub_empty.
@@ -222,6 +222,7 @@ Section some.
           { done. }
           split; [done|]. eapply fle_trans; [by apply fsub_age|exact Hle].
     - rewrite !Vm_and_iff. intros (Hlb & HC & Hv). rewrite mproj_mfsub. split_and!; [done|done|by apply IH1].
+      - intros H. by apply Vm_fresh_iff in H.
   Qed.
 
   Lemma Vm_age_pinst c T T' : tage c T T' → ∀ σ n W Ψ v,
@@ -243,7 +244,7 @@ Section some.
   Proof.
     induction 1 as [T Hf|S x a mt Hle|S x a mt Hi|ub lb c0 T U a Hle
                    |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|m T T' H1 IH1
-                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hle|lb C T T' H1 IH1];
+                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hle|lb C T T' H1 IH1|T T' H1 IH1];
       intros σ τ n W Ψ v; simpl.
     - intros Hv. pose proof (Vm_tfree_empty κ (Some N) _ _ _ _ _ (tfree_sinst τ _ (tfree_pinst σ T Hf)) Hv) as ->.
       intros o f. unfold mctr. by rewrite fmap_empty, lookup_empty.
@@ -279,6 +280,7 @@ Section some.
     - rewrite Vm_imp_iff. intros (_ & _ & Hab & _) o f Ho Hn. simpl in Hab.
       eapply fle_trans; [exact Hle|exact (Hab o f Ho Hn)].
     - rewrite Vm_and_iff. intros (_ & _ & Hv). exact (IH1 _ _ _ _ _ _ Hv).
+      - intros H. by apply Vm_fresh_iff in H.
   Qed.
 
   Lemma Vm_age_above_pinst c T T' : tage c T T' → ∀ σ n W Ψ v,
@@ -307,7 +309,7 @@ Section some.
       |Γ ub c U U' c' Hc HU
       |Γ s s' x a a' mt Hss Ha
       |Γ m T T' Hsub0 IH0
-      |Γ m T T' Hsub IH|Γ kk T T' Hsub IH Hok|Γ lb C T T' ac ac' Hsub IH Hac|Γ lb lb' C C' T T' Hhold Hlo _ IH1]; intros σ n W Ψ v HW Hs; simpl.
+      |Γ m T T' Hsub IH|Γ kk T T' Hsub IH Hok|Γ lb C T T' ac ac' Hsub IH Hac|Γ lb lb' C C' T T' Hhold Hlo _ IH1|Γ T T' _ IHf]; intros σ n W Ψ v HW Hs; simpl.
     - done.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].
@@ -378,6 +380,7 @@ Section some.
         by rewrite (bcs_unshift _ σ 0 (pclose_shift [] 0 σ eq_refl)), (pclose_ids [] 0 σ eq_refl) in H2.
       + rewrite (pinst_ty_ext T' σ (pclose [] 0 σ)) by (intros; symmetry; apply pclose_nil).
         exact (IH1 (pclose [] 0 σ) n W Ψ v HW Hs' H).
+      - intros H. by apply Vm_fresh_iff in H.
   Qed.
 
   (** E follows subtyping in its result type and a rise of its frame. *)

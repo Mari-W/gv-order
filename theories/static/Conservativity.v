@@ -118,6 +118,7 @@ Proof.
   - apply age_alls; [done|by right].
   - destruct lb; [apply age_free, tfree_imp|apply age_imp; [done|apply fle_inf]|apply age_imp; [done|apply fle_inf]].
   - by apply age_and.
+  - by apply age_fresh.
 Qed.
 
 Lemma lage_df c Δ : lage c (lenv_df Δ) (lenv_df Δ).
@@ -151,6 +152,7 @@ Proof.
   - apply sub_alls; [auto|apply allsub_ok_refl].
   - apply sub_imp; [auto|apply fle_refl].
   - apply sub_and; [apply hold_open_self|by left|auto].
+  - apply sub_fresh; auto.
 Qed.
 
 (** ≈ ([teq]) is a subtype step in both directions. *)
@@ -181,6 +183,7 @@ Proof.
     split; apply sub_imp; auto using fle_refl.
   - destruct H as (-> & -> & H). match goal with |- context [TAnd _ ?C _] => destruct (IHT (hc_open 0 C Γ) _ H) end.
     split; apply sub_and; [apply hold_open_self|by left|done|apply hold_open_self|by left|done].
+  - destruct (IHT (hc_open 1 bcs_true Γ) _ H). split; by apply sub_fresh.
 Qed.
 
 Lemma teq_tsub W Γ T U : teq T U → tsub W Γ T U.
@@ -222,6 +225,7 @@ Proof.
   - apply sub_imp; [done|apply fle_refl].
   - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
     by rewrite heads_df, hbot_df.
+  - by apply sub_fresh.
 Qed.
 
 (** ** Instances of session variables *)
@@ -285,26 +289,28 @@ Lemma d_chan W Γ Δ F o S x a a' m m' : lenv_unl Δ → dftyped W {[o := TE S x
 Proof. intros HΔ. dfr. eapply e_chan; [by apply lenv_unl_df|done]. Qed.
 
 Lemma d_abs W Θ Γ Δ F e T U ub lb c a :
+  plain T →
   lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) → tcontr T →
   dftyped W Θ Γ (Some T :: Δ) (abs_fut ub) e U →
   dftyped W Θ Γ Δ F (Lam e) (TLolli ub lb c T U a).
 Proof.
-  intros Hlb HT Hb. dfr.
-  eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ _ _ _ None); [|apply thage_df|apply lage_df| |].
+  intros Hp Hlb HT Hb. dfr.
+  eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ _ _ _ None); [|apply thage_df|apply lage_df| |by apply plain_df|].
   - by heads_df.
   - by rewrite tcontr_df.
   - exact Hb.
 Qed.
 
 Lemma d_app W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 ub lb c T U a :
+  plain T →
   tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
   dftyped W Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
     (TLolli ub lb c T U a) →
   dftyped W Θ2 Γ Δ2 (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T →
   dftyped W Θ Γ Δ F (App e1 e2) U.
 Proof.
-  intros Hs Hl Hub H1 H2. dfr.
-  eapply e_app; [by apply tsplit_df|by apply lenv_split_df|done| | | |exact H2
+  intros Hp Hs Hl Hub H1 H2. dfr.
+  eapply e_app; [by apply tsplit_df|by apply lenv_split_df|done|by apply plain_df| | | |exact H2
                 |apply fle_inf].
   - heads_df. exact H1.
   - apply thage_df.
@@ -312,13 +318,14 @@ Proof.
 Qed.
 
 Lemma d_pair W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 T1 T2 :
+  plain T1 → plain T2 →
   tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
   dftyped W Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 →
   dftyped W Θ2 Γ Δ2 (sf_unionb F (heads T1) (hbot T1)) e2 T2 →
   dftyped W Θ Γ Δ F (Pair e1 e2) (TProd T1 T2).
 Proof.
-  intros Hs Hl H1 H2. dfr.
-  eapply e_pair; [by apply tsplit_df|by apply lenv_split_df| |apply thage_df|apply lage_df| |apply tage_df].
+  intros Hp1 Hp2 Hs Hl H1 H2. dfr.
+  eapply e_pair; [by apply tsplit_df|by apply lenv_split_df|by apply (plain_df T1)|by apply (plain_df T2)| |apply thage_df|apply lage_df| |apply tage_df].
   - heads_df. exact H1.
   - heads_df. exact H2.
 Qed.
@@ -346,11 +353,11 @@ Proof.
 Qed.
 
 Lemma d_inj W (i : bool) Θ Γ Δ F e T U :
-  tcontr (TSum T U) →
+  plain T → plain U → tcontr (TSum T U) →
   dftyped W Θ Γ Δ F e (if i then U else T) → dftyped W Θ Γ Δ F (Inj i e) (TSum T U).
 Proof.
-  intros HT H. dfr. assert (tcontr (TSum (ty_df T) (ty_df U))) by (change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df).
-  destruct i; [apply (e_inj _ _ true)|apply (e_inj _ _ false)]; done.
+  intros Hp1 Hp2 HT H. dfr. assert (tcontr (TSum (ty_df T) (ty_df U))) by (change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df).
+  destruct i; [apply (e_inj _ _ true)|apply (e_inj _ _ false)]; first [done|by apply plain_df].
 Qed.
 
 Lemma d_case W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e e1 e2 T1 T2 T :
@@ -532,7 +539,7 @@ Lemma d_spawn_lam W Θ Γ Δ F e :
 Proof.
   intros H.
   apply (d_spawn _ _ _ _ _ _ UTop LBot None None).
-  apply (d_abs _ _ _ _ _ _ _ _ _ _ _ _); [done|done|exact H].
+  apply (d_abs _ _ _ _ _ _ _ _ _ _ _ _); [exact I|done|done|exact H].
 Qed.
 
 (** E-New of the DF judgment asks (acyc-new). *)
@@ -540,7 +547,7 @@ Lemma d_new_acyc W Γ Δ F C S a1 a2 m1 m2 :
   lenv_unl Δ → acyc_new W Γ C → scontr S →
   dftyped W ∅ Γ Δ F ENew
     (TEx LBot 1 C (TProd (TSess S (pvar 0) a1 m1) (TSess (dual S) (pvar 0)‾ a2 m2))).
-Proof. intros HΔ HC HS. dfr. rewrite sty_df_dual. eapply e_new with (m1 := tinf) (m2 := tinf); [by apply lenv_unl_df|done|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
+Proof. intros HΔ HC HS. dfr. rewrite sty_df_dual. eapply e_new_ex with (m1 := tinf) (m2 := tinf); [by apply lenv_unl_df|done|done|apply tfin_none|apply tfin_none|by rewrite scontr_df]. Qed.
 
 (** (gen-new) suffices, through Lemma C ([gen_new_acyc]). *)
 Lemma d_new W Γ Δ F C S a1 a2 m1 m2 :
@@ -563,19 +570,40 @@ Proof.
 Qed.
 
 Lemma d_pack W Θ Γ Δ F e m T xs :
-  length xs = m →
+  plain T → length xs = m →
   dftyped W Θ Γ Δ F e (ty_inst xs T) →
   dftyped W Θ Γ Δ F e (TExP m T).
 Proof.
-  intros Hxs H. dfr. eapply e_pack; [done|].
+  intros Hp Hxs H. dfr. eapply e_pack; [done|by apply plain_df|].
   rewrite ty_inst_df. exact H.
 Qed.
 
 Lemma d_conj W Θ Γ Δ F e lb C T :
-  hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
+  plain T → hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
   dftyped W Θ Γ Δ F e T →
   dftyped W Θ Γ Δ F e (TAnd lb C T).
-Proof. intros HC Hlb H. dfr. eapply e_conj; [done|by heads_df|exact H]. Qed.
+Proof. intros Hp HC Hlb H. dfr. eapply e_conj; [done|by heads_df|by apply plain_df|exact H]. Qed.
+
+(** E-New, E-At and E-Fresh (2026-12-14, split-fresh). [d_new] and
+    [d_new_fld] below are the creation rules of the earlier
+    development, derived from these. *)
+Lemma d_new_fresh W Γ Δ F S a1 a2 m1 m2 :
+  lenv_unl Δ → scontr S →
+  dftyped W ∅ Γ Δ F ENew
+    (TFresh (TProd (TSess S (pvar 0) a1 m1) (TSess (dual S) (pvar 0)‾ a2 m2))).
+Proof.
+  intros HΔ HS. dfr. rewrite sty_df_dual.
+  eapply e_new with (m1 := tinf) (m2 := tinf); [by apply lenv_unl_df|done|apply tfin_none|apply tfin_none|by rewrite scontr_df].
+Qed.
+
+Lemma d_at W Θ Γ Δ F e T p :
+  dftyped W Θ Γ Δ F e (TFresh T) → dftyped W Θ Γ Δ F e (ty_inst [p] T).
+Proof. intros H. dfr. rewrite <-ty_inst_df. by apply e_at. Qed.
+
+Lemma d_fresh W Θ Γ Δ F e T C :
+  acyc_new W Γ C →
+  dftyped W Θ Γ Δ F e (TFresh T) → dftyped W Θ Γ Δ F e (TEx LBot 1 C T).
+Proof. intros HC H. dfr. apply e_fresh; [by apply acyc_new_ok|exact H]. Qed.
 
 Lemma ex_open_df T0 m C T : ex_open T0 m C T → ex_open (ty_df T0) m C (ty_df T).
 Proof. destruct 1; simpl; constructor. Qed.
@@ -645,14 +673,14 @@ Proof.
   - eapply d_var. by eapply lenv_only_df.
   - eapply d_chan. by apply lenv_unl_df.
   - df_ctx.
-    eapply d_abs; [|by rewrite tcontr_df|exact IHtyped]. by heads_df.
+    eapply d_abs; [by apply plain_df| |by rewrite tcontr_df|exact IHtyped]. by heads_df.
   - df_ctx.
-    eapply d_app; [by apply tsplit_df|by apply lenv_split_df|done| |exact IHtyped2].
+    eapply d_app; [by apply plain_df|by apply tsplit_df|by apply lenv_split_df|done| |exact IHtyped2].
     heads_df. exact IHtyped1.
   - df_ctx.
     match goal with Ha : tage _ _ _ |- _ => apply tage_df_eq in Ha; rename Ha into Hg end.
     rewrite Hg.
-    eapply d_pair; [by apply tsplit_df|by apply lenv_split_df| |].
+    eapply d_pair; [by apply plain_df|by apply plain_df|by apply tsplit_df|by apply lenv_split_df| |].
     + heads_df. exact IHtyped1.
     + heads_df. exact IHtyped2.
   - df_ctx.
@@ -662,7 +690,7 @@ Proof.
     eapply d_letp; [by apply tsplit_df|by apply lenv_split_df| |exact IHtyped2].
     heads_df. exact IHtyped1.
   - destruct i; [apply (d_inj _ true)|apply (d_inj _ false)];
-      first [exact IHtyped|change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df].
+      first [exact IHtyped|by apply plain_df|change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df].
   - df_ctx.
     eapply d_case; [by apply tsplit_df|by apply lenv_split_df| |exact IHtyped2|exact IHtyped3].
     heads_df. exact IHtyped1.
@@ -689,10 +717,9 @@ Proof.
       by (rewrite <-sty_df_dual; exact IHtyped).
     eapply d_link, I.
   - eapply d_spawn, IHtyped.
-  - rewrite sty_df_dual. eapply d_new_acyc; [by apply lenv_unl_df|by eapply new_ok_acyc|by rewrite scontr_df].
-  - rewrite sty_df_dual. eapply d_new_fld; [by apply lenv_unl_df|by rewrite scontr_df].
+  - rewrite sty_df_dual. eapply d_new_fresh; [by apply lenv_unl_df|by rewrite scontr_df].
   - eapply d_conv; [| |exact IHtyped]; rewrite ?tcontr_df; [|done]. rewrite !ty_df_idem. by eapply tsub_df.
-  - eapply d_pack; [done|].
+  - eapply d_pack; [by apply plain_df|done|].
     rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
     eapply d_open; [by rewrite lenv_df_lookup, H|by apply ex_open_df|by rewrite unlimited_df|done|exact IHtyped].
@@ -709,7 +736,9 @@ Proof.
     exact IHtyped.
   - rewrite tenv_df_empty in IHtyped.
     apply d_rec; [by apply lenv_unl_df|by rewrite tcontr_df|exact IHtyped].
-  - eapply d_conj; [done|by heads_df|exact IHtyped].
+  - eapply d_conj; [by apply plain_df|done|by heads_df|exact IHtyped].
+  - rewrite <-ty_inst_df. apply d_at. exact IHtyped.
+  - eapply d_fresh; [by eapply new_ok_acyc|exact IHtyped].
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 

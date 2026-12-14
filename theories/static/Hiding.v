@@ -67,15 +67,15 @@ Section ren.
     - rewrite tenv_ren_empty. apply e_unit. by apply lenv_unl_ren.
     - rewrite tenv_ren_empty. apply e_var. by apply lenv_only_ren.
     - unfold tenv_ren. rewrite map_fmap_singleton. apply e_chan; [by apply lenv_unl_ren|done].
-    - rewrite abs_fut_ren in IHtyped. eapply e_abs; [|by apply thage_ren|by apply lage_ren|by rewrite tcontr_ren|exact IHtyped].
+    - rewrite abs_fut_ren in IHtyped. eapply e_abs; [|by apply thage_ren|by apply lage_ren|by rewrite tcontr_ren|by apply plain_ren|exact IHtyped].
       rewrite tenv_heads_ren, lenv_heads_ren, lenv_bot_ren, <-set_map_union_L. by apply lbx_below_h_ren.
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       rewrite sf_unionb_ren, <-lb_heads_ren, <-(lb_bot_map (pt_ren f) lb) in IHtyped2.
-      eapply e_app; [by apply tsplit_ren|by apply lenv_split_ren|by apply ub_below_u_ren
+      eapply e_app; [by apply tsplit_ren|by apply lenv_split_ren|by apply ub_below_u_ren|by apply plain_ren
         |exact IHtyped1|by apply thage_ren|by apply lage_ren|exact IHtyped2|done].
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       rewrite sf_unionb_ren, <-heads_ren, <-(hbot_ren f T1) in IHtyped2.
-      eapply e_pair; [by apply tsplit_ren|by apply lenv_split_ren|exact IHtyped1|by apply thage_ren
+      eapply e_pair; [by apply tsplit_ren|by apply lenv_split_ren|by apply (plain_ren f T1)|by apply (plain_ren f T2)|exact IHtyped1|by apply thage_ren
         |by apply lage_ren|exact IHtyped2|by apply tage_ren].
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       eapply e_letu; [by apply tsplit_ren|by apply lenv_split_ren|exact IHtyped1|by apply thage_ren
@@ -83,7 +83,7 @@ Section ren.
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       eapply e_letp; [by apply tsplit_ren|by apply lenv_split_ren|exact IHtyped1|by apply thage_ren
         |by apply lage_ren|exact IHtyped2].
-    - apply e_inj; [change (tcontr (ty_ren f (TSum T U))); by rewrite tcontr_ren|]. by rewrite <-ty_ren_if.
+    - apply e_inj; [change (tcontr (ty_ren f (TSum T U))); by rewrite tcontr_ren|by apply plain_ren|by apply plain_ren|]. by rewrite <-ty_ren_if.
     - rewrite sf_unionb_ren, set_map_union_L, <-tenv_heads_ren, <-lenv_heads_ren, <-(lenv_bot_ren f Δ2) in IHtyped1.
       eapply e_case; [by apply tsplit_ren|by apply lenv_split_ren|exact IHtyped1|by apply thage_ren
         |by apply lage_ren|exact IHtyped2|exact IHtyped3].
@@ -108,11 +108,10 @@ Section ren.
     - rewrite !pt_ren_bra. eapply e_branch; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
     - rewrite dual_ren, pt_ren_dual in IHtyped. eapply e_link; [exact IHtyped|done|done].
     - by eapply e_spawn.
-    - rewrite tenv_ren_empty, dual_ren, bcs_ren_bind. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
-    - rewrite tenv_ren_empty, dual_ren, pt_ren_dual, pt_ren_field. apply e_new_fld; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].
+    - rewrite tenv_ren_empty, dual_ren. apply e_new; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].
     - eapply e_sub; [exact IHtyped|by apply (tsub_ren π)|done|by rewrite !tcontr_ren].
     - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap
-        |exact IHtyped].
+        |by apply plain_ren|exact IHtyped].
     - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_ren_insert, lenv_pinst_pshift_ren, sf_pinst_pshift_ren,
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by apply ex_open_ren|by rewrite unlimited_ren
@@ -135,8 +134,10 @@ Section ren.
         exact IHtyped.
     - rewrite tenv_ren_empty. rewrite tenv_ren_empty in IHtyped.
       apply e_rec; [by apply lenv_unl_ren|by rewrite tcontr_ren|exact IHtyped].
-    - eapply e_conj; [by apply (hold_at_ren π W Γ C [])| |exact IHtyped].
+    - eapply e_conj; [by apply (hold_at_ren π W Γ C [])| |by apply plain_ren|exact IHtyped].
       rewrite heads_ren, hbot_ren. by apply lbx_below_h_ren.
+    - rewrite ty_ren_inst. apply (e_at _ _ _ _ _ _ _ (ty_ren f T) (pt_ren f p)). exact IHtyped.
+    - rewrite bcs_ren_bind. apply e_fresh; [by apply new_ok_ren|exact IHtyped].
   Qed.
 End ren.
 

@@ -1,6 +1,26 @@
-# Creation decoupled, settle-first results, 2026-12-14
+# Creation decoupled, 2026-12-14
 
-Branch split-fresh, from split-ex 05658fc2. The brief asked to settle (a) and (b) before porting and to stop if either fails. (a) fails for arbitrary e. Nothing is ported. This note records the obstruction, the weakest side condition that removes it, and the answers to the follow-up questions.
+Branch split-fresh, from split-ex 05658fc2. The first run (below, "Settle-first results") settled that E-Fresh as a context rule over an arbitrary term is unsound, and that creation at any point is sound. The author then decided: freshness is a binder on the type of a computation, and there is one creation rule. The second run implements that. Its design is the first section, the settle-first results follow unchanged.
+
+## Design of the second run
+
+### Notation
+
+The binder is written Иι. T, the "new quantifier" of Gabbay and Pitts (anonndnew, anonndnominal). Reasons.
+
+- The type says what `new` does: it creates a point ι that the program has not seen. Gabbay and Pitts write И a. φ for "φ holds of a fresh a", and prove the some/any property (Prop 4.10 of anonndnew): a fresh name satisfies φ for some name iff for every name outside the support. E-Fresh below is exactly the "any" half read on placements: a fresh point can be placed under every consistent constraint Φ, so `e : Иι. T` gives `e : ∃ι. (Φ ∧_⊥ T)` for every Φ that (wf-new) accepts.
+- ν of the π-calculus restricts the scope of a name inside a process. Nothing is restricted here. The scope of ι is the body T, as for ∃ι and ∀ι, and the point escapes through the existential that E-Fresh produces. ν would also collide with the reduction `new → ⟨c⁺, c⁻⟩`, which creates a channel, not a point, and with (νc) in the process syntax.
+- Next to the other formers the glyph reads as one more quantifier over points: ∀ι. T chooses a point per use, ∃ι. T hides one, Иι. T has one that does not exist yet. Φ ⇒_l T and Φ ∧_l T keep their place as the constraint formers under the quantifiers.
+- Where the design departs from Gabbay and Pitts: E-At places the new point at an existing point p (`e : Иι. T ⟹ e : T[p]`). For a name quantifier this is false (a fresh name differs from every name in the support). Here it is sound because creation at an existing point is sound in both modes (settle-first results, part (b)), and it is what makes field creation a derived form. The note says so where the rule is introduced.
+
+Macro: `\tyfresh` in paper/notation.tex, the Cyrillic И in the colour of types, like `\tyand` and `\tyexists`.
+
+Rule names: E-New (the one creation rule), E-Fresh (placement at a fresh base under Φ), E-At (placement at an existing point). The pair E-Fresh/E-At are the two placements of one principle, and the relation states them as one clause over placements. They are two rules because their side conditions differ (E-Fresh asks (wf-new), E-At asks nothing) and because a single rule would need a syntactic category of placements in the paper.
+ ## Settle-first results (first run)
+
+## Settle-first results (first run)
+
+The first brief asked to settle (a) and (b) before porting and to stop if either fails. (a) fails for arbitrary e. This section records the obstruction, the weakest side condition that removes it, and the answers to the follow-up questions.
 
 ## Rules under discussion
 

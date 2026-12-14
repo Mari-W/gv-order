@@ -31,7 +31,7 @@ Inductive opened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → 
 (** Contexts reached by E-Open and by E-Gen, which opens no entry and
     adds its constraint. The rules of an abstraction read through them. *)
 Definition is_all (T : ty) : Prop :=
-  match T with TAllP _ _ | TAllS _ _ | TImp _ _ _ _ => True | _ => False end.
+  match T with TAllP _ _ | TAllS _ _ | TImp _ _ _ _ | TFresh _ => True | _ => False end.
 Definition nall_form (e : expr) : Prop :=
   match e with EUnit | Chan _ | Pair _ _ | Inj _ _ => True | _ => False end.
 
@@ -77,6 +77,8 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_case Θ Γ Δ F e e1 e2 T c :
@@ -102,6 +104,8 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_letu Θ Γ Δ F e1 e2 T c :
@@ -123,6 +127,8 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
+      - by apply IHtyped.
     - by apply IHtyped.
   Qed.
 
@@ -147,6 +153,8 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_pair Θ Γ Δ F e1 e2 T c :
@@ -169,6 +177,8 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
+      - by apply IHtyped.
     - by apply IHtyped.
   Qed.
 
@@ -208,6 +218,25 @@ Section inversion.
       | destruct e; simpl in *; done ].
   Qed.
 
+  (** An abstraction never types at a И, at the top or under the
+      quantifier, constraint and existential layers (2026-12-14,
+      split-fresh). E-New is the only rule that concludes at a И, and
+      E-Sub, the instantiations and the generalizations keep the
+      layers. *)
+  Lemma typed_abs_nofr Θ Γ Δ F e T c :
+    typed W N Θ Γ Δ F e T c → is_abs e → nofr T.
+  Proof.
+    induction 1; intros Hf; simpl in *; try done.
+    all: first
+      [ by eapply tsub_nofr; [|apply IHtyped]
+      | by apply (nofr_pinst (plist xs)), IHtyped
+      | by apply (nofr_pinst (pshift m)), IHtyped
+      | by apply nofr_sinst, IHtyped
+      | by apply IHtyped
+      | match goal with IH : ∀ ss, length ss = ?k → _ → _ → nofr _ |- _ =>
+          by apply (nofr_sinst (slist (repeat SEnd k))), IH; [apply repeat_length|apply sinsts_repeat_end|] end ].
+  Qed.
+
   (** A channel typed at an end type sits at the point of that type in Θ.
       E-Sub keeps the point of a session type, E-Pack yields no session
       type, and E-Open shifts Θ and the type alike. *)
@@ -226,6 +255,9 @@ Section inversion.
       rewrite <-(pshift_back (replicate m (pvar 0)) m (te_pt e0)), <-(pshift_back (replicate m (pvar 0)) m x')
         by apply length_replicate.
       by rewrite Hx.
+    - intros S' x' a' m' HT; exfalso;
+      match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ =>
+        eapply typed_nall; [exact Ht|by rewrite He|done] end.
     - intros S' x' a' m' HT; exfalso;
       match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ =>
         eapply typed_nall; [exact Ht|by rewrite He|done] end.
@@ -254,6 +286,9 @@ Section inversion.
       unfold tenv_pinst in Hl. rewrite lookup_fmap in Hl.
       destruct (Θ !! o) as [e0|] eqn:E; [|discriminate]. injection Hl as <-.
       by exists e0.
+    - intros S' x' a' m' HT; exfalso;
+      match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ =>
+        eapply typed_nall; [exact Ht|by rewrite He|done] end.
     - intros S' x' a' m' HT; exfalso;
       match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ =>
         eapply typed_nall; [exact Ht|by rewrite He|done] end.
@@ -428,6 +463,8 @@ Section inversion_var.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_unit_ctx Θ Γ Δ F T c :
@@ -450,6 +487,8 @@ Section inversion_var.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma fle_fadd_mono a a' b b' : fle a a' → fle b b' → fle (fadd a b) (fadd a' b').
@@ -466,12 +505,14 @@ Section inversion_var.
     - injection He as <-. destruct H as [Hx _]. rewrite Hx in Hi. injection Hi as ->.
       by rewrite fadd_0_r'.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
-    - eapply e_pack; [exact H|by eapply IHtyped].
+    - eapply e_pack; [exact H|exact H0|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
     - eapply e_instp; [exact H|by eapply IHtyped].
     - eapply e_insts; [exact H|exact H0|by eapply IHtyped].
     - eapply e_instc; [exact H|by eapply IHtyped].
-    - eapply e_conj; [exact H|exact H0|by eapply IHtyped].
+    - eapply e_conj; [exact H|exact H0|exact H1|by eapply IHtyped].
+      - eapply e_at. by eapply IHtyped.
+    - eapply e_fresh; [exact H|by eapply IHtyped].
   Qed.
 End inversion_var.
 
@@ -534,6 +575,8 @@ Section inversion_rules.
     - ginv_gens_step N.
     - ginv_gen_step.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_app Θ Γ Δ F e1 e2 T c :
@@ -555,6 +598,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_spawn Θ Γ Δ F e T c :
@@ -570,6 +615,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
+      - by apply IHtyped.
     - by apply IHtyped.
   Qed.
 
@@ -589,6 +636,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_force Θ Γ Δ F e T c :
@@ -604,6 +653,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
+      - by apply IHtyped.
     - by apply IHtyped.
   Qed.
 
@@ -630,6 +681,8 @@ Section inversion_rules.
     - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|].
       split_and!; [done|done|]. right. do 2 eexists. split; done.
     - by apply IHtyped.
+      - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   (** new types by E-New at a fresh base, under (wf-new) at N = ∞ and
@@ -642,7 +695,6 @@ Section inversion_rules.
        (∃ S m1 m2, tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr S)).
   Proof.
     remember ENew as e0 eqn:He. induction 1; try discriminate; try gen_absurd.
-    - eexists _, _, _, _. split; [constructor|]. split_and!; [done|done|]. left. by do 4 eexists.
     - eexists _, _, _, _. split; [constructor|]. split_and!; [done|done|]. right. by do 3 eexists.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -650,6 +702,8 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
+      - by apply IHtyped.
     - by apply IHtyped.
   Qed.
 End inversion_rules.

@@ -572,7 +572,7 @@ Lemma allsub_ok_map (f : ty → ty) (g : option point → option point) (h : fue
   allsub_ok k T T' → allsub_ok k (f T) (f T').
 Proof.
   intros Hq Hc Hb [->|[->|[(He & H1 & H2)|Hs]]]; [by left|right; by left|right; right; left; auto|].
-  right. right. right. destruct T as [| | | |ub c U| | | | | |], T' as [| | | |ub' c' U'| | | | | |]; try done.
+  right. right. right. destruct T as [| | | |ub c U| | | | | | |], T' as [| | | |ub' c' U'| | | | | | |]; try done.
   destruct Hs as [<- HU]. rewrite !Hb. simpl. split; [done|].
   destruct HU as [->|(HU & HcU & HcU')]; [by left|right; auto].
 Qed.
@@ -599,7 +599,8 @@ Inductive tage (c : fuel) : ty → ty → Prop :=
   | age_allp n T T' : tage c T T' → tage c (TAllP n T) (TAllP n T')
   | age_alls k T T' : tage c T T' → k = 0 ∨ T' = T → tage c (TAllS k T) (TAllS k T')
   | age_imp lb C T a : lb ≠ LNone → fle c a → tage c (TImp lb C T a) (TImp lb C T (fsub a c))
-  | age_and lb C T T' : tage c T T' → tage c (TAnd lb C T) (TAnd lb C T').
+  | age_and lb C T T' : tage c T T' → tage c (TAnd lb C T) (TAnd lb C T')
+  | age_fresh T T' : tage c T T' → tage c (TFresh T) (TFresh T').
 
 (** Aging of the existential of the earlier development. *)
 Lemma age_ex c lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T').
@@ -681,7 +682,12 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
   | sub_and Γ lb lb' C C' T T' :
       hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) →
       lb_lower W Γ 0 C lb lb' T →
-      tsub W (hc_open 0 C Γ) T T' → tsub W Γ (TAnd lb C T) (TAnd lb' C' T').
+      tsub W (hc_open 0 C Γ) T T' → tsub W Γ (TAnd lb C T) (TAnd lb' C' T')
+  | sub_fresh Γ T T' :
+      tsub W (hc_open 1 bcs_true Γ) T T' → tsub W Γ (TFresh T) (TFresh T').
+
+Lemma tsub_nofr W Γ T T' : tsub W Γ T T' → nofr T → nofr T'.
+Proof. induction 1; simpl; auto. Qed.
 
 (** ** Instances of session variables
 

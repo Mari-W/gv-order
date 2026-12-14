@@ -233,6 +233,7 @@ Fixpoint ty_ren (f : nat → nat) (T : ty) : ty :=
   | TAllS k T1 => TAllS k (ty_ren f T1)
   | TImp lb C T1 a => TImp (lb_map (pt_ren f) lb) (bcs_ren f C) (ty_ren f T1) a
   | TAnd lb C T1 => TAnd (lb_map (pt_ren f) lb) (bcs_ren f C) (ty_ren f T1)
+  | TFresh T1 => TFresh (ty_ren f T1)
   end
 with sty_ren (f : nat → nat) (s : sty) : sty :=
   match s with
@@ -284,6 +285,8 @@ Proof.
   - rewrite IHT, bcs_inst_ren, !lb_map_comp.
     rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
     done.
+  - rewrite IHT.
+    by rewrite (pinst_ty_ext _ (pt_ren f ∘ pup 1 σ) (pup 1 (pt_ren f ∘ σ))) by (intros; apply pup_ren).
 Qed.
 
 Lemma ty_ren_inst f xs T : ty_ren f (ty_inst xs T) = ty_inst (pt_ren f <$> xs) (ty_ren f T).
@@ -322,6 +325,7 @@ Proof.
   - apply heads_down_map; [apply pt_bnd_ren|intros; apply pdown_ren].
   - apply lb_heads_ren.
   - apply lb_heads_ren.
+  - apply heads_down_map; [apply pt_bnd_ren|intros; apply pdown_ren].
 Qed.
 
 Lemma hbot_ren f T : hbot (ty_ren f T) = hbot T.
@@ -331,7 +335,10 @@ Proof.
 Qed.
 
 Lemma unlimited_ren f T : unlimited (ty_ren f T) ↔ unlimited T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; tauto. Qed.
+
+Lemma plain_ren f T : plain (ty_ren f T) ↔ plain T.
+Proof. by destruct T. Qed.
 
 Lemma tfree_ren f T : tfree T → tfree (ty_ren f T).
 Proof. induction 1; simpl; constructor; auto. Qed.
@@ -551,7 +558,7 @@ Fixpoint ty_consts (T : ty) : gset nat :=
   | TBox ub _ U => opt_consts ub ∪ ty_consts U
   | TSess s x _ _ => sty_consts s ∪ pt_consts x
   | TAnd lb C T1 | TImp lb C T1 _ => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
-  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 => ty_consts T1
+  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TFresh T1 => ty_consts T1
   end
 with sty_consts (s : sty) : gset nat :=
   match s with
@@ -707,7 +714,7 @@ Qed.
 Lemma tage_ren f c T T' : tage c T T' → tage c (ty_ren f T) (ty_ren f T').
 Proof.
   induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_exp
-    |apply age_allp|apply age_alls|apply age_imp|apply age_and];
+    |apply age_allp|apply age_alls|apply age_imp|apply age_and|apply age_fresh];
     auto using tfree_ren, idle_ren.
   all: first [by destruct lb | match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end].
 Qed.
@@ -953,6 +960,7 @@ Proof.
   - apply sub_and; [| |by rewrite <-hc_open_ren].
     + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
     + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' 0 C T H0).
+  - apply sub_fresh. change bcs_true with (bcs_ren (cb_f π) bcs_true). by rewrite <-hc_open_ren.
 Qed.
 
 (** The constraint of a creation renames with its environment. Its facts

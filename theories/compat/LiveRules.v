@@ -99,7 +99,7 @@ Section rules0.
     intros Hv HT.    assert (tstep (ESpawn v) (LSpawn v) EUnit) as Hst by (by apply tstep_head, t_act_spawn).
     assert (∀ α e', tstep (ESpawn v) α e' → α = LSpawn v ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Erel_S_intro.
+    apply Erel_S_intro; [done|..].
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
@@ -395,7 +395,7 @@ Section later.
   Proof. intros H He n W' Θ' γ HW Hd HG. eapply (Erel_blind κ); [|by apply He]. done. Qed.
 
   Lemma later_bind (mk : (nat → expr) → frame) W Θ Θ1 Θ2 Δ Δ1 Δ2 L F e t T U :
-    tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
+    plain T → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
     (∀ γ, subst γ t = fill_frame (mk γ) (subst γ e)) → (∀ γ, frame_val (mk γ)) →
     (∀ B, sem_later κ W Θ1 Δ1 L (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e T) →
     (∀ W' j Θv v Θ2' γ, W ⊑ W' → tenv_erase Θ2 ##ₘ Θ2' → GrelL κ j W' Θ2' Δ2 L γ →
@@ -403,10 +403,10 @@ Section later.
        fill_frame (mk γ) v ∈ E[κ]^W' _ j⟦Θv ∪ (tenv_erase Θ2 ∪ Θ2') ⊢ U⟧^F) →
     sem_later κ W Θ Δ L F t U.
   Proof.
-    intros Hs Hl Ht Hf He Hk n W' Θ' γ HW Hd HG.
+    intros HpT Hs Hl Ht Hf He Hk n W' Θ' γ HW Hd HG.
     destruct (GrelL_split κ _ _ _ _ _ _ _ _ Hl HG) as (Θ1' & Θ2' & Hd' & -> & HG1 & HG2).
     destruct (env_split _ _ _ _ _ _ Hs Hd' eq_refl Hd) as (Hd1 & Hd2 & Hd12 & ->).
-    rewrite Ht. apply (Erel_bind κ n (mk γ) W' _ _ T); [done|done| |].
+    rewrite Ht. apply (Erel_bind κ n (mk γ) W' _ _ T); [exact HpT|done|done| |].
     - eapply Erel_cover; [|exact (He (senv_heads (tenv_erase Θ2 ∪ Θ2')) n W' Θ1' γ HW Hd1 HG1)].
       intros y [Hy|Hy]%elem_of_union.
       { exists y. split; [set_solver|by left]. }
@@ -422,13 +422,13 @@ Section later.
   Qed.
 
   Lemma later_frame0 (f : frame) W Θ Δ L F e t Targ Tres :
-    frame_val f → (∀ γ, subst γ t = fill_frame f (subst γ e)) →
+    plain Targ → frame_val f → (∀ γ, subst γ t = fill_frame f (subst γ e)) →
     (∀ W' j Θv v, W ⊑ W' → Vrel κ j W' Θv Targ v → Erel κ j W' Θv Tres F (fill_frame f v)) →
     sem_later κ W Θ Δ L F e Targ → sem_later κ W Θ Δ L F t Tres.
   Proof.
-    intros Hf Ht Hred He n W' Θ' γ HW Hd HG. rewrite Ht.
+    intros Hp Hf Ht Hred He n W' Θ' γ HW Hd HG. rewrite Ht.
     rewrite <-(map_union_empty (tenv_erase Θ ∪ Θ')).
-    apply (Erel_bind κ n f W' _ ∅ Targ Tres F (subst γ e)); [done|apply map_disjoint_empty_r| |].
+    apply (Erel_bind κ n f W' _ ∅ Targ Tres F (subst γ e)); [done|done|apply map_disjoint_empty_r| |].
     - rewrite senv_heads_empty, union_empty_r_L. by apply He.
     - intros W'' j Θv v HW' _ _ Hv. rewrite map_union_empty. apply Hred; [by eapply wext_trans|done].
   Qed.
@@ -477,6 +477,33 @@ Section later.
     apply Erel_new_fld.
   Qed.
 
+  (** E-New at Иι. S_ι × S̄_ι̅, and its two placements E-At and E-Fresh
+      (2026-12-14, split-fresh). *)
+  Lemma later_new_fresh W Δ L F S a1 a2 mt mt2 :
+    (∀ W', W ⊑ W' → wranked W' → excluded_middle) → lenv_unl Δ →
+    sem_later κ W ∅ Δ L F ENew (TFresh (TProd (TSess S (pvar 0) a1 mt) (TSess (dual S) (pvar 0)‾ a2 mt2))).
+  Proof.
+    intros HEM HΔ n W' Θ' γ HW Hd HG. simpl.
+    rewrite (GrelL_unl κ _ _ _ _ _ _ HΔ HG), tenv_erase_empty, map_union_empty.
+    apply Erel_fresh_iff. intros W1 [p|C] HW1 Hρ; simpl.
+    - rewrite ty_inst_newpair. apply Erel_new_fld.
+    - apply Erel_new_any; [|done]. intros Hr. apply HEM; [by do 2 (eapply wext_trans; [|eassumption]); apply wext_refl|done].
+  Qed.
+
+  Lemma later_at W Θ Δ L F e T p :
+    sem_later κ W Θ Δ L F e (TFresh T) → sem_later κ W Θ Δ L F e (ty_inst [p] T).
+  Proof.
+    intros He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    apply Erel_fresh_iff in He. exact (He W' (PAt p) (wext_refl W') I).
+  Qed.
+
+  Lemma later_fresh W Θ Δ L F e T C :
+    new_sem W C → sem_later κ W Θ Δ L F e (TFresh T) → sem_later κ W Θ Δ L F e (TEx LBot 1 C T).
+  Proof.
+    intros HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    apply Erel_fresh_iff in He. exact (He W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+  Qed.
+
   Lemma later_abs W Θ Δ L F e T U aU ub lb c :
     tfacts Θ Δ (Lam e) →
     (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
@@ -514,7 +541,7 @@ Section later.
   Definition cmarks (L L' : nat → bool) (e : expr) : Prop := L' = L.
 
   Lemma later_bind_gen (mk : (nat → expr) → frame) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e t T U :
-    cmarks L L' e →
+    plain T → cmarks L L' e →
     tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
     (∀ γ, subst γ t = fill_frame (mk γ) (subst γ e)) → (∀ γ, frame_val (mk γ)) →
     (∀ B, sem_later κ W Θ1 Δ1 L (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e T) →
@@ -522,24 +549,24 @@ Section later.
        Θv ##ₘ tenv_erase Θ2 ∪ Θ2' → Vrel κ j W' Θv T v →
        fill_frame (mk γ) v ∈ E[κ]^W' _ j⟦Θv ∪ (tenv_erase Θ2 ∪ Θ2') ⊢ U⟧^F) →
     sem_later κ W Θ Δ L F t U.
-  Proof. intros ->. apply later_bind. Qed.
+  Proof. intros HpT ->. apply later_bind. exact HpT. Qed.
 
   Lemma later_app W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 e2 ub lb c T U aU :
-    cmarks L L' e1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_ltu W ub F →
+    plain T → cmarks L L' e1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_ltu W ub F →
     (∀ B, sem_later κ W Θ1 Δ1 L (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e1
             (TLolli ub lb c T U aU)) →
     (∀ B, sem_later κ W Θ2 Δ2 L' (F ∪ lb_heads lb ∪ (if lb_bot lb then B else ∅)) e2 T) →
     sem_later κ W Θ Δ L F (App e1 e2) U.
   Proof.
-    intros Hk Hs Hl Hub He1 He2.
+    intros HpT Hk Hs Hl Hub He1 He2.
     eapply (later_bind_gen (λ γ, FAppL (subst γ e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _
-              (TLolli ub lb c T U aU) U Hk Hs Hl); [done|done|exact He1|].
+              (TLolli ub lb c T U aU) U I Hk Hs Hl); [done|done|exact He1|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     pose proof (Vrel_val κ _ _ _ _ _ HV) as Hvv.
     pose proof HV as (eb & -> & Hlbv & _)%Vrel_lolli_iff.
     rewrite (map_union_comm Θv) by done.
     change (App (Lam eb) (subst γ e2)) with (fill_frame (FAppR (Lam eb)) (subst γ e2)).
-    apply (Erel_bind κ j _ W' _ _ T); [done|by symmetry| |].
+    apply (Erel_bind κ j _ W' _ _ T); [exact HpT|done|by symmetry| |].
     - eapply Erel_cover; [|exact (He2 (senv_heads Θv) j W' Θ2' γ HW Hd2 HG2)].
       intros y [Hy|Hy]%elem_of_union; [exists y; split; [set_solver|by left]|].
       destruct lb as [| |l]; simpl in Hlbv.
@@ -553,19 +580,19 @@ Section later.
   Qed.
 
   Lemma later_pair W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 e2 T1 T2 :
-    cmarks L L' e1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
+    plain T1 → plain T2 → cmarks L L' e1 → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
     (∀ B, sem_later κ W Θ1 Δ1 L (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e1 T1) →
     (∀ B, sem_later κ W Θ2 Δ2 L' (F ∪ heads T1 ∪ (if hbot T1 then B else ∅)) e2 T2) →
     sem_later κ W Θ Δ L F (Pair e1 e2) (TProd T1 T2).
   Proof.
-    intros Hk Hs Hl He1 He2.
-    eapply (later_bind_gen (λ γ, FPairL (subst γ e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _ T1 _ Hk Hs Hl);
+    intros Hp1 Hp2 Hk Hs Hl He1 He2.
+    eapply (later_bind_gen (λ γ, FPairL (subst γ e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _ T1 _ Hp1 Hk Hs Hl);
       [done|done|exact He1|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     pose proof (Vrel_val κ _ _ _ _ _ HV) as Hvv.
     rewrite (map_union_comm Θv) by done.
     change (Pair v (subst γ e2)) with (fill_frame (FPairR v) (subst γ e2)).
-    apply (Erel_bind κ j _ W' _ _ T2); [done|by symmetry| |].
+    apply (Erel_bind κ j _ W' _ _ T2); [exact Hp2|done|by symmetry| |].
     - eapply Erel_cover; [|exact (He2 (senv_heads Θv) j W' Θ2' γ HW Hd2 HG2)].
       intros y [Hy|Hy]%elem_of_union; [exists y; split; [set_solver|by left]|].
       destruct (hbot T1) eqn:Hb; [exists y; split; [set_solver|by left]|].
@@ -584,7 +611,7 @@ Section later.
     sem_later κ W Θ Δ L F (LetU e1 e2) T.
   Proof.
     intros Hk Hs Hl He1 He2.
-    eapply (later_bind_gen (λ γ, FLetU (subst γ e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _ TUnit _ Hk Hs Hl);
+    eapply (later_bind_gen (λ γ, FLetU (subst γ e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _ TUnit _ I Hk Hs Hl);
       [done|done|exact He1|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     apply Vrel_unit_iff in HV as [-> ->]. rewrite map_empty_union.
@@ -605,7 +632,7 @@ Section later.
   Proof.
     intros Hk Hs Hl He1 He2.
     eapply (later_bind_gen (λ γ, FLetP (subst (up (up γ)) e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e1 _
-              (TProd T1 T2) _ Hk Hs Hl); [done|done|exact He1|].
+              (TProd T1 T2) _ I Hk Hs Hl); [done|done|exact He1|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     apply Vrel_prod_iff in HV as (v1 & v2 & Θa & Θb & -> & Hdab & -> & H1 & H2).
     pose proof (Vrel_val κ _ _ _ _ _ H1) as Hv1. pose proof (Vrel_val κ _ _ _ _ _ H2) as Hv2.
@@ -646,7 +673,7 @@ Section later.
   Proof.
     intros Hk Hs Hl He He1 He2.
     eapply (later_bind_gen (λ γ, FCase (subst (up γ) e1) (subst (up γ) e2)) W Θ Θ1 Θ2 Δ Δ1 Δ2 L L' F e _
-              (TSum T1 T2) _ Hk Hs Hl); [done|done|exact He|].
+              (TSum T1 T2) _ I Hk Hs Hl); [done|done|exact He|].
     intros W' j Θv v Θ2' γ HW Hd2 HG2 Hdv HV. simpl.
     apply map_disjoint_union_r in Hdv as [Hdv1 Hdv2].
     rewrite map_union_assoc, (map_union_comm Θv (tenv_erase Θ2)), <-map_union_assoc by done.
@@ -675,9 +702,10 @@ Section later.
   Qed.
 
   Lemma later_inj (i : bool) W Θ Δ L F e T U :
+    plain T → plain U →
     sem_later κ W Θ Δ L F e (if i then U else T) → sem_later κ W Θ Δ L F (Inj i e) (TSum T U).
   Proof.
-    apply (later_frame0 (FInj i)); [done|done|]. intros W' j Θv v _ HV.
+    intros Hp1 Hp2. apply (later_frame0 (FInj i)); [by destruct i|done|done|]. intros W' j Θv v _ HV.
     apply Vrel_Erel, Vrel_sum_iff. destruct i; [right|left]; eauto.
   Qed.
 
@@ -686,30 +714,31 @@ Section later.
   (** A conversion of values in the worlds above W. Subtyping gives one
       under the facts of the context ([Vrel_tsub] in static/Fundamental.v). *)
   Lemma later_conv W Θ Δ L F e T T' :
+    plain T →
     (∀ m W2 Θ2 v, W ⊑ W2 → Vrel κ m W2 Θ2 (ty_df T) v → Vrel κ m W2 Θ2 (ty_df T') v) →
     sem_later κ W Θ Δ L F e T → sem_later κ W Θ Δ L F e T'.
   Proof.
-    intros Hsub He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    intros Hp Hsub He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
     rewrite (Erel_blind κ _ _ _ T' (ty_df T')) by (by rewrite ty_df_idem).
     rewrite (Erel_blind κ _ _ _ T (ty_df T)) in He by (by rewrite ty_df_idem).
-    eapply Erel_ty_mono; [|exact He]. intros m W2 Θ2 v HW2 _. apply Hsub. by eapply wext_trans.
+    eapply Erel_ty_mono; [by apply plain_df| |exact He]. intros m W2 Θ2 v HW2 _. apply Hsub. by eapply wext_trans.
   Qed.
 
   Lemma later_pack W Θ Δ L F e m T xs :
-    length xs = m →
+    length xs = m → plain T →
     sem_later κ W Θ Δ L F e (ty_inst xs T) → sem_later κ W Θ Δ L F e (TExP m T).
   Proof.
-    intros Hxs He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [|exact He]. intros m' W2 Θ2 v HW2 _ HV.
+    intros Hxs Hp He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [by apply plain_pinst| |exact He]. intros m' W2 Θ2 v HW2 _ HV.
     apply Vrel_exp_iff. by exists xs.
   Qed.
 
   Lemma later_conj W Θ Δ L F e lb C T :
-    wholds W C [] → lbx_ok W lb T →
+    plain T → wholds W C [] → lbx_ok W lb T →
     sem_later κ W Θ Δ L F e T → sem_later κ W Θ Δ L F e (TAnd lb C T).
   Proof.
-    intros HC Hlb He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [|exact He]. intros m' W2 Θ2 v HW2 _ HV.
+    intros Hp HC Hlb He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [done| |exact He]. intros m' W2 Θ2 v HW2 _ HV.
     assert (W ⊑ W2) as HW02 by by eapply wext_trans.
     apply Vrel_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW02 Hlb) as Hlb2.
@@ -803,7 +832,7 @@ Section later.
     length xs = m → sem_later κ W Θ Δ L F e (TAllP m T) → sem_later κ W Θ Δ L F e (ty_inst xs T).
   Proof.
     intros Hxs He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
     rewrite Vrel_allp_iff in Hv. by apply Hv.
   Qed.
 
@@ -812,7 +841,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TAllS k T) → sem_later κ W Θ Δ L F e (sinst_ty (slist ss) T).
   Proof.
     intros Hss Hsc He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
     rewrite Vrel_alls_iff in Hv. by apply Hv.
   Qed.
 
@@ -820,7 +849,7 @@ Section later.
     wholds W C [] → sem_later κ W Θ Δ L F e (TImp lb C T a) → sem_later κ W Θ Δ L F e T.
   Proof.
     intros HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [|exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
     apply Vrel_imp_iff in Hv as (_ & _ & H). apply H; [apply wext_refl|].
     eapply wholds_mono; [|exact HC]. by eapply wext_trans.
   Qed.
@@ -828,39 +857,39 @@ Section later.
   (** E-Gen-Pt, E-Gen-Sess: an abstraction is a value, and its typings
       at the instances give V at every instance. *)
   Lemma later_genp W Θ Δ L F e m T :
-    is_abs e →
+    is_abs e → plain T →
     (∀ xs, length xs = m → sem_later κ W Θ Δ L F e (ty_inst xs T)) →
     sem_later κ W Θ Δ L F e (TAllP m T).
   Proof.
-    intros Hab Hbody n W' Θ' γ HW Hd HG.
+    intros Hab Hp Hbody n W' Θ' γ HW Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vrel_Erel. rewrite Vrel_allp_iff. intros xs Hxs.
     pose proof (Hbody xs Hxs n W' Θ' γ HW Hd HG) as HE.
-    apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+    apply (Erel_stop κ _ _ _ _ _ _ (proj2 (plain_pinst _ _) Hp) HE). by apply val_irred.
   Qed.
 
   Lemma later_gens W Θ Δ L F e k T :
-    is_abs e →
+    is_abs e → plain T →
     (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss →
        sem_later κ W Θ Δ L F e (sinst_ty (slist ss) T)) →
     sem_later κ W Θ Δ L F e (TAllS k T).
   Proof.
-    intros Hab Hbody n W' Θ' γ HW Hd HG.
+    intros Hab Hp Hbody n W' Θ' γ HW Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vrel_Erel. rewrite Vrel_alls_iff. intros ss Hss Hsc.
     pose proof (Hbody ss Hss Hsc n W' Θ' γ HW Hd HG) as HE.
-    apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+    apply (Erel_stop κ _ _ _ _ _ _ (proj2 (plain_sinst _ _) Hp) HE). by apply val_irred.
   Qed.
 
   (** E-Gen-Imp: the abstraction captures its context, and its typing
       under C gives V at T in every extension where C holds. *)
   Lemma later_genc W Θ Δ L F e lb C T a :
-    is_abs e →
+    is_abs e → plain T →
     (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
     (∀ W1, W ⊑ W1 → wholds W1 C [] → sem_later κ W1 Θ Δ L F e T) →
     sem_later κ W Θ Δ L F e (TImp lb C T a).
   Proof.
-    intros Hab Hlb0 Hbody n W' Θ' γ HW Hd HG.
+    intros Hab Hp Hlb0 Hbody n W' Θ' γ HW Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vrel_Erel, Vrel_imp_iff. split_and!.
     - done.
@@ -880,7 +909,7 @@ Section later.
     - intros W'' HW' HC.
       pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' Θ' γ (wext_refl _) Hd
                     (GrelL_mono _ _ _ _ _ _ _ _ HW' HG)) as HE.
-      apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+      apply (Erel_stop κ _ _ _ _ _ _ Hp HE). by apply val_irred.
   Qed.
 
 End later.

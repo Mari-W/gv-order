@@ -469,9 +469,13 @@ Section mcover.
     induction n as [n IHn] using oind. intros W Ψ T F F' d e HF HE.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) _).
-    intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
+    intros W Ψ T F d e H F' HF.
+    assert (plain T ∨ ∃ T0, T = TFresh T0) as [Hp|(T0 & ->)] by (destruct T; eauto).
+    2: { apply Em_fresh_iff. intros W1 ρ HW1 Hρ. destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ.
+         by eapply fcover_mono. }
+    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Ψ0 T0 d0 e', W1 ⊑ Wx →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) Wx Ψ0 T0 F d0 e' →
@@ -554,11 +558,12 @@ Section rules.
   (** A conversion of values in the worlds above W, and a frame that
       rises. Subtyping gives one ([Vm_tsub], relation/MSub.v). *)
   Lemma msem_conv W Θ Δ F e T T' c c' :
+    plain T →
     (∀ m W2 Ψ v, W ⊑ W2 → V m W2 Ψ T v → V m W2 Ψ T' v) → fle c c' →
     msem κ N W Θ Δ F e T c → msem κ N W Θ Δ F e T' c'.
   Proof.
-    intros Hs Hc He n W' ΨΘ Ψγ γ HW HT Hd HG.
-    eapply (Em_ty_mono κ (Some N) n W' T T' c c'); [|done|by apply He].
+    intros Hp Hs Hc He n W' ΨΘ Ψγ γ HW HT Hd HG.
+    eapply (Em_ty_mono κ (Some N) n W' T T' c c'); [done| |done|by apply He].
     intros m W2 Ψ v HW2 _. apply Hs. by eapply wext_trans.
   Qed.
 
@@ -568,7 +573,7 @@ Section rules.
   Lemma msem_instp W Θ Δ F e m T xs c :
     length xs = m → msem κ N W Θ Δ F e (TAllP m T) c → msem κ N W Θ Δ F e (ty_inst xs T) c.
   Proof.
-    intros Hxs. apply msem_conv; [|apply fle_refl].
+    intros Hxs. apply msem_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 H. rewrite Vm_allp_iff in H. by apply H.
   Qed.
 
@@ -576,14 +581,14 @@ Section rules.
     length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
     msem κ N W Θ Δ F e (TAllS k T) c → msem κ N W Θ Δ F e (sinst_ty (slist ss) T) c.
   Proof.
-    intros Hss Hsc Hsi. apply msem_conv; [|apply fle_refl].
+    intros Hss Hsc Hsi. apply msem_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 H. rewrite Vm_alls_iff in H. by apply H.
   Qed.
 
   Lemma msem_instc W Θ Δ F e lb C T a c :
     wholds W C [] → msem κ N W Θ Δ F e (TImp lb C T a) c → msem κ N W Θ Δ F e T c.
   Proof.
-    intros HC. apply msem_conv; [|apply fle_refl].
+    intros HC. apply msem_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 (_ & _ & _ & H)%Vm_imp_iff.
     apply (H W2 Ψ); [apply wext_refl|by eapply wholds_mono|done|apply ccall_refl].
   Qed.
@@ -591,40 +596,40 @@ Section rules.
   (** E-Gen-Pt, E-Gen-Sess: an abstraction is a value, read at every
       instance in the same world and with the same counters. *)
   Lemma msem_genp W Θ Δ F e m T c c' :
-    is_abs e →
+    is_abs e → plain T →
     (∀ xs, length xs = m → msem κ N W Θ Δ F e (ty_inst xs T) c) →
     msem κ N W Θ Δ F e (TAllP m T) c'.
   Proof.
-    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vm_Em. rewrite Vm_allp_iff. intros xs Hxs.
     pose proof (Hbody xs Hxs n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
-    eapply Em_stop; [exact HE|by apply val_irred].
+    eapply Em_stop; [by apply plain_pinst|exact HE|by apply val_irred].
   Qed.
 
   Lemma msem_gens W Θ Δ F e k T c c' :
-    is_abs e →
+    is_abs e → plain T →
     (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
        msem κ N W Θ Δ F e (sinst_ty (slist ss) T) c) →
     msem κ N W Θ Δ F e (TAllS k T) c'.
   Proof.
-    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vm_Em. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi. simpl in Hsi.
     pose proof (Hbody ss Hss Hsc Hsi n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
-    eapply Em_stop; [exact HE|by apply val_irred].
+    eapply Em_stop; [by apply plain_sinst|exact HE|by apply val_irred].
   Qed.
 
   (** E-Gen-Imp: the abstraction captures its context aged by the credit
       a of C ⇒ T, as a closure does (msem_abs). *)
   Lemma msem_genc W Θ Θh Δ Δh F e lb C T a c c' :
-    is_abs e →
+    is_abs e → plain T →
     (lb = LBot ∨ (lenv_bot Δ = false ∧ lbx_le W lb (tenv_heads Θ ∪ lenv_heads Δ))) →
     thage a Θ Θh → lage a Δ Δh →
     (∀ W1, W ⊑ W1 → wholds W1 C [] → msem κ N W1 Θh Δh F e T c) →
     msem κ N W Θ Δ F e (TImp lb C T a) c'.
   Proof.
-    intros Hab Hlb0 HaT HaD Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hlb0 HaT HaD Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vm_Em, Vm_imp_iff. split_and!.
     - done.
@@ -647,7 +652,7 @@ Section rules.
       pose proof (ccall_mfsub a _ _ Hp Hcc) as Hc0. rewrite mfsub_union in Hc0.
       destruct (mcle_split _ _ _ (proj2 (mdisj_mfsub a _ _) Hd) Hc0) as (Ψ1' & Ψ2' & -> & Hd12 & C1 & C2).
       pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' Ψ1' Ψ2' γ (wext_refl _)) as HE.
-      eapply Em_stop; [apply HE|by apply val_irred].
+      eapply Em_stop; [done|apply HE|by apply val_irred].
       + eapply threal_mcle; [eapply threal_age; [exact HaT|exact HT]|exact C1].
       + done.
       + eapply GrelM_mcle; [exact C2|]. eapply GrelM_mono; [exact HW'|]. by eapply GrelM_age.
@@ -656,7 +661,7 @@ Section rules.
   (** A rule that splits its context binds its first premise e in a frame
       that holds the other part. That part ages by the cost c1 of e. *)
   Lemma msem_bind (mk : (nat → expr) → frame) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e t T U c1 d :
-    tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' → fle c1 d →
+    plain T → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' → fle c1 d →
     (∀ γ, subst γ t = fill_frame (mk γ) (subst γ e)) → (∀ γ, frame_val (mk γ)) →
     (∀ B, msem κ N W Θ1 Δ1 (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e T c1) →
     (∀ W' j Ψv v ΨΘ Ψγ γ i, W ⊑ W' → fle (Some i) c1 → threal Θ2' ΨΘ → ΨΘ ##ₘ Ψγ →
@@ -664,13 +669,14 @@ Section rules.
        E j W' (Ψv ∪ (ΨΘ ∪ Ψγ)) U F (fsub d (Some i)) (fill_frame (mk γ) v)) →
     msem κ N W Θ Δ F t U d.
   Proof.
-    intros Hs Hl HaT HaD Hcd Ht Hf He Hk n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros HpT Hs Hl HaT HaD Hcd Ht Hf He Hk n W' ΨΘ Ψγ γ HW HT Hd HG.
     destruct (threal_split _ _ _ _ Hs HT) as (ΨΘ1 & ΨΘ2 & -> & HdΘ & HT1 & HT2).
     destruct (GrelM_split κ N _ _ _ _ _ _ _ Hl HG) as (Ψγ1 & Ψγ2 & Hdγ & -> & HG1 & HG2).
     apply map_disjoint_union_l in Hd as [Hd1 Hd2].
     apply map_disjoint_union_r in Hd1 as [Hd11 Hd12]. apply map_disjoint_union_r in Hd2 as [Hd21 Hd22].
     rewrite union4 by done. rewrite Ht.
     apply (Em_bind κ N n (mk γ) W' (ΨΘ1 ∪ Ψγ1) (ΨΘ2 ∪ Ψγ2) T U F c1 d).
+    - exact HpT.
     - apply Hf.
     - apply map_disjoint_union_l. split; apply map_disjoint_union_r; split; try done; by symmetry.
     - unfold kabove. apply kabove_union; [done|by eapply threal_age_above|by eapply GrelM_age_above].
@@ -695,14 +701,14 @@ Section rules.
 
   (** A frame that holds no end of its own: an operator or an injection. *)
   Lemma msem_frame0 (f : frame) W Θ Δ F e t Targ Tres c0 c :
-    frame_val f → (∀ γ, subst γ t = fill_frame f (subst γ e)) → fle c0 c →
+    plain Targ → frame_val f → (∀ γ, subst γ t = fill_frame f (subst γ e)) → fle c0 c →
     (∀ W' j Ψv v i, W ⊑ W' → fle (Some i) c0 → V j W' Ψv Targ v →
        E j W' Ψv Tres F (fsub c (Some i)) (fill_frame f v)) →
     msem κ N W Θ Δ F e Targ c0 → msem κ N W Θ Δ F t Tres c.
   Proof.
-    intros Hf Ht Hc Hred He n W' ΨΘ Ψγ γ HW HT Hd HG. rewrite Ht.
+    intros Hp Hf Ht Hc Hred He n W' ΨΘ Ψγ γ HW HT Hd HG. rewrite Ht.
     rewrite <-(map_union_empty (ΨΘ ∪ Ψγ)).
-    apply (Em_bind κ N n f W' _ ∅ Targ Tres F c0 c); [done|apply map_disjoint_empty_r|apply kabove_empty|done| |].
+    apply (Em_bind κ N n f W' _ ∅ Targ Tres F c0 c); [done|done|apply map_disjoint_empty_r|apply kabove_empty|done| |].
     - rewrite mproj_empty, senv_heads_empty, union_empty_r_L. by apply He.
     - intros W'' j Ψv v i HW' _ _ Hi Hv. rewrite mminus_empty, map_union_empty.
       apply Hred; [by eapply wext_trans|done|done].
@@ -747,18 +753,34 @@ Section rules.
     apply Vm_Em, Vm_sum_iff. destruct i; [right|left]; eauto.
   Qed.
 
-  Lemma msem_packp W Θ Δ F e m T xs c :
-    length xs = m → msem κ N W Θ Δ F e (ty_inst xs T) c → msem κ N W Θ Δ F e (TExP m T) c.
+  (** E-At and E-Fresh (2026-12-14, split-fresh): E at Иι. T is E at
+      every placement, so each placement is a projection. *)
+  Lemma msem_at W Θ Δ F e T p c :
+    msem κ N W Θ Δ F e (TFresh T) c → msem κ N W Θ Δ F e (ty_inst [p] T) c.
   Proof.
-    intros Hxs. apply msem_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    intros H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
+    apply Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
+  Qed.
+
+  Lemma msem_fresh W Θ Δ F e T C c :
+    new_sem W C → msem κ N W Θ Δ F e (TFresh T) c → msem κ N W Θ Δ F e (TEx LBot 1 C T) c.
+  Proof.
+    intros HC H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
+    apply Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+  Qed.
+
+  Lemma msem_packp W Θ Δ F e m T xs c :
+    length xs = m → plain T → msem κ N W Θ Δ F e (ty_inst xs T) c → msem κ N W Θ Δ F e (TExP m T) c.
+  Proof.
+    intros Hxs Hp. apply msem_conv; [by apply plain_pinst| |apply fle_refl]. intros m' W2 Ψ v HW2 HV.
     apply Vm_exp_iff. by exists xs.
   Qed.
 
   Lemma msem_conj W Θ Δ F e lb C T c :
-    wholds W C [] → lbx_ok W lb T →
+    plain T → wholds W C [] → lbx_ok W lb T →
     msem κ N W Θ Δ F e T c → msem κ N W Θ Δ F e (TAnd lb C T) c.
   Proof.
-    intros HC Hlb. apply msem_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    intros Hp HC Hlb. apply msem_conv; [done| |apply fle_refl]. intros m' W2 Ψ v HW2 HV.
     apply Vm_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW2 Hlb) as Hlb2.
     destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
@@ -815,22 +837,22 @@ Section rules.
   (** *** Compound terms *)
 
   Lemma msem_app W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
-    tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_ltu W ub F →
+    plain T → tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_ltu W ub F →
     thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' → fle c2 a1 →
     (∀ B, msem κ N W Θ1 Δ1 (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e1
             (TLolli ub lb c T U a1) c1) →
     (∀ B, msem κ N W Θ2' Δ2' (F ∪ lb_heads lb ∪ (if lb_bot lb then B else ∅)) e2 T c2) →
     msem κ N W Θ Δ F (App e1 e2) U (fadd c1 (fadd c2 c)).
   Proof.
-    intros Hs Hl Hub HaT HaD Hc2a He1 He2.
+    intros HpT Hs Hl Hub HaT HaD Hc2a He1 He2.
     eapply (msem_bind (λ γ, FAppL (subst γ e2)) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 _
-              (TLolli ub lb c T U a1) U c1); [done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
+              (TLolli ub lb c T U a1) U c1); [exact I|done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     pose proof (Vm_val κ _ _ _ _ _ _ HV) as Hvv.
     pose proof HV as (eb & -> & Hlbv & _)%Vm_lolli_iff.
     rewrite (map_union_comm Ψv) by done.
     change (App (Lam eb) (subst γ e2)) with (fill_frame (FAppR (Lam eb)) (subst γ e2)).
-    apply (Em_bind κ N j _ W' _ _ T U F c2); [done|by symmetry| |by apply mf_mid| |].
+    apply (Em_bind κ N j _ W' _ _ T U F c2); [exact HpT|done|by symmetry| |by apply mf_mid| |].
     - unfold kabove. by eapply (Vm_age_above κ N c2 _ (TLolli ub lb c T U (fsub a1 c2))); [apply age_arr|].
     - eapply Em_cover; [|exact (He2 (senv_heads (mproj Ψv)) j W' ΨΘ Ψγ γ HW HT Hd HG)].
       intros y [Hy|Hy]%elem_of_union; [exists y; split; [set_solver|by left]|].
@@ -848,19 +870,20 @@ Section rules.
   Qed.
 
   Lemma msem_pair W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
+    plain T1 → plain T2 →
     tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' → tage c2 T1 T1' →
     (∀ B, msem κ N W Θ1 Δ1 (F ∪ tenv_heads Θ2 ∪ lenv_heads Δ2 ∪ (if lenv_bot Δ2 then B else ∅)) e1 T1 c1) →
     (∀ B, msem κ N W Θ2' Δ2' (F ∪ heads T1 ∪ (if hbot T1 then B else ∅)) e2 T2 c2) →
     msem κ N W Θ Δ F (Pair e1 e2) (TProd T1' T2) (fadd c1 c2).
   Proof.
-    intros Hs Hl HaT HaD Hag He1 He2.
+    intros Hp1 Hp2 Hs Hl HaT HaD Hag He1 He2.
     eapply (msem_bind (λ γ, FPairL (subst γ e2)) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 _ T1 _ c1);
-      [done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
+      [exact Hp1|done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     pose proof (Vm_val κ _ _ _ _ _ _ HV) as Hvv.
     rewrite (map_union_comm Ψv) by done.
     change (Pair v (subst γ e2)) with (fill_frame (FPairR v) (subst γ e2)).
-    apply (Em_bind κ N j _ W' _ _ T2 _ F c2); [done|by symmetry| |by apply mf_seq| |].
+    apply (Em_bind κ N j _ W' _ _ T2 _ F c2); [exact Hp2|done|by symmetry| |by apply mf_seq| |].
     - unfold kabove. by eapply Vm_age_above.
     - eapply Em_cover; [|exact (He2 (senv_heads (mproj Ψv)) j W' ΨΘ Ψγ γ HW HT Hd HG)].
       intros y [Hy|Hy]%elem_of_union; [exists y; split; [set_solver|by left]|].
@@ -884,14 +907,14 @@ Section rules.
   Proof.
     intros Hs Hl HaT HaD He1 He2.
     eapply (msem_bind (λ γ, FLetU (subst γ e2)) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 _ TUnit _ c1);
-      [done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
+      [exact I|done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     apply Vm_unit_iff in HV as [-> ->]. rewrite map_empty_union.
     apply (Em_beta κ (Some N) _ _ _ _ _ _ _ (subst γ e2)).
     - intros α e'' Hst. assert (head_step (LetU EUnit (subst γ e2)) α e'') as Hh by head_only.
       inversion Hh; by subst.
     - apply tstep_head, t_act_let_unit.
-    - intros jb Hjb. eapply (Em_ty_mono κ (Some N) jb W' T T c2); [by intros|by apply mf_seq|].
+    - intros jb Hjb. eapply (Em_fle κ (Some N) jb W' _ T _ c2); [by apply mf_seq|].
       apply He2; [done|done|done|]. eapply GrelM_down; [|exact HG]. exact (oadd_le_l _ _ _ Hjb).
   Qed.
 
@@ -904,7 +927,7 @@ Section rules.
   Proof.
     intros Hs Hl HaT HaD He1 He2.
     eapply (msem_bind (λ γ, FLetP (subst (up (up γ)) e2)) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e1 _
-              (TProd T1 T2) _ c1); [done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
+              (TProd T1 T2) _ c1); [exact I|done|done|done|done|apply mf_fadd_l|done|done|exact He1|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     apply Vm_prod_iff in HV as (v1 & v2 & Ψa & Ψb & -> & Hdab & -> & H1 & H2).
     pose proof (Vm_val κ _ _ _ _ _ _ H1) as Hv1. pose proof (Vm_val κ _ _ _ _ _ _ H2) as Hv2.
@@ -923,7 +946,7 @@ Section rules.
         rewrite <-(map_union_assoc ΨΘ Ψa Ψγ), (map_union_assoc Ψb ΨΘ).
         rewrite (map_union_comm Ψb ΨΘ) by done.
         by rewrite <-(map_union_assoc ΨΘ Ψb). }
-      eapply (Em_ty_mono κ (Some N) jb W' T T c2); [by intros|by apply mf_seq|].
+      eapply (Em_fle κ (Some N) jb W' _ T _ c2); [by apply mf_seq|].
       apply He2; [done|done| |].
       + apply map_disjoint_union_r. split; [by symmetry|].
         apply map_disjoint_union_r. split; [by symmetry|done].
@@ -946,7 +969,7 @@ Section rules.
   Proof.
     intros Hs Hl HaT HaD He He1 He2.
     eapply (msem_bind (λ γ, FCase (subst (up γ) e1) (subst (up γ) e2)) W Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F e _
-              (TSum T1 T2) _ c0); [done|done|done|done|apply mf_fadd_l|done|done|exact He|].
+              (TSum T1 T2) _ c0); [exact I|done|done|done|done|apply mf_fadd_l|done|done|exact He|].
     intros W' j Ψv v ΨΘ Ψγ γ i HW Hi HT Hd HG Hdv HV. simpl.
     destruct (mf_case i c0 c1 c2 Hi) as [F1 F2].
     apply map_disjoint_union_r in Hdv as [Hdv1 Hdv2].
@@ -958,7 +981,7 @@ Section rules.
           as Hh by head_only.
         inversion Hh; subst. split; [done|]. by rewrite subst1_subst.
       + rewrite <-(subst1_subst v' γ e1). by apply tstep_head, t_act_case_inl.
-      + intros jb Hjb. eapply (Em_ty_mono κ (Some N) jb W' T T c1); [by intros|exact F1|].
+      + intros jb Hjb. eapply (Em_fle κ (Some N) jb W' _ T _ c1); [exact F1|].
         apply He1; [done|done| |].
         * apply map_disjoint_union_r. split; [by symmetry|done].
         * simpl. exists Ψv, Ψγ. split_and!; [done|done| |].
@@ -969,7 +992,7 @@ Section rules.
           as Hh by head_only.
         inversion Hh; subst. split; [done|]. by rewrite subst1_subst.
       + rewrite <-(subst1_subst v' γ e2). by apply tstep_head, t_act_case_inr.
-      + intros jb Hjb. eapply (Em_ty_mono κ (Some N) jb W' T T c2); [by intros|exact F2|].
+      + intros jb Hjb. eapply (Em_fle κ (Some N) jb W' _ T _ c2); [exact F2|].
         apply He2; [done|done| |].
         * apply map_disjoint_union_r. split; [by symmetry|done].
         * simpl. exists Ψv, Ψγ. split_and!; [done|done| |].
@@ -1074,18 +1097,19 @@ Section marks.
 
   (** The rules a box ends with, at any marks. *)
   Lemma msemL_conv W Θ Δ L F e T T' c c' :
+    plain T →
     (∀ m W2 Ψ v, W ⊑ W2 → V m W2 Ψ T v → V m W2 Ψ T' v) → fle c c' →
     msemL κ N W Θ Δ L F e T c → msemL κ N W Θ Δ L F e T' c'.
   Proof.
-    intros Hs Hc He n W' ΨΘ Ψγ γ HW HT Hd HG.
-    eapply (Em_ty_mono κ (Some N) n W' T T' c c'); [|done|by apply He].
+    intros Hp Hs Hc He n W' ΨΘ Ψγ γ HW HT Hd HG.
+    eapply (Em_ty_mono κ (Some N) n W' T T' c c'); [done| |done|by apply He].
     intros m W2 Ψ v HW2 _. apply Hs. by eapply wext_trans.
   Qed.
 
   Lemma msemL_instp W Θ Δ L F e m T xs c :
     length xs = m → msemL κ N W Θ Δ L F e (TAllP m T) c → msemL κ N W Θ Δ L F e (ty_inst xs T) c.
   Proof.
-    intros Hxs. apply msemL_conv; [|apply fle_refl].
+    intros Hxs. apply msemL_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 H. rewrite Vm_allp_iff in H. by apply H.
   Qed.
 
@@ -1093,30 +1117,89 @@ Section marks.
     length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
     msemL κ N W Θ Δ L F e (TAllS k T) c → msemL κ N W Θ Δ L F e (sinst_ty (slist ss) T) c.
   Proof.
-    intros Hss Hsc Hsi. apply msemL_conv; [|apply fle_refl].
+    intros Hss Hsc Hsi. apply msemL_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 H. rewrite Vm_alls_iff in H. by apply H.
   Qed.
 
   Lemma msemL_instc W Θ Δ L F e lb C T a c :
     wholds W C [] → msemL κ N W Θ Δ L F e (TImp lb C T a) c → msemL κ N W Θ Δ L F e T c.
   Proof.
-    intros HC. apply msemL_conv; [|apply fle_refl].
+    intros HC. apply msemL_conv; [done| |apply fle_refl].
     intros m0 W2 Ψ v HW2 (_ & _ & _ & H)%Vm_imp_iff.
     apply (H W2 Ψ); [apply wext_refl|by eapply wholds_mono|done|apply ccall_refl].
   Qed.
 
-  Lemma msemL_packp W Θ Δ L F e m T xs c :
-    length xs = m → msemL κ N W Θ Δ L F e (ty_inst xs T) c → msemL κ N W Θ Δ L F e (TExP m T) c.
+  (** E-Sub at every type (2026-12-14, split-fresh): at a plain type by
+      the inclusion of values ([Vm_tsub]), at Иι. T placement by
+      placement, by induction on the number of leading И. At a fresh
+      base the inclusion is read at the witness of the existential. *)
+  Lemma Em_tsub W0 Γ : ∀ T T', tsub W0 Γ T T' → ∀ σ n W Ψ F d d' e,
+    wmodels W W0 → hsat W σ Γ → fle d d' →
+    E n W Ψ (pinst_ty σ T) F d e → E n W Ψ (pinst_ty σ T') F d' e.
   Proof.
-    intros Hxs. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    intros T. remember (fdepth T) as k eqn:Hk. revert T Hk.
+    induction k as [k IHk] using lt_wf_ind; intros T Hk T' Hsub σ n W Ψ F d d' e HW Hs Hdd HE.
+    destruct T as [| | | | | | | | | | |T0]; try (
+      eapply (Em_ty_mono κ (Some N) n W _ _ d d'); [by apply plain_pinst| |exact Hdd|exact HE];
+      intros m W2 Ψ2 v HW2 _; apply (Vm_tsub κ N W0 Γ _ _ Hsub σ m W2 Ψ2 v);
+      [by apply (wmodels_mono W)|by apply (hsat_mono W)]).
+    inversion Hsub as [| | | | | | | | | | |Γ0 T0a T0' Hsub0]; subst.
+    cbn [pinst_ty] in HE |- *. apply Em_fresh_iff in HE. apply Em_fresh_iff.
+    intros W1 ρ HW1 Hρ. specialize (HE W1 ρ HW1 Hρ).
+    assert (wmodels W1 W0) as HW1' by (by apply (wmodels_mono W)).
+    destruct ρ as [p|C]; simpl in HE |- *.
+    - rewrite <-!pclose_ty in HE |- *.
+      eapply (IHk (fdepth T0)); [simpl in Hk; lia|done|exact Hsub0|exact HW1'| |exact Hdd|exact HE].
+      exact (hsat_open W1 σ Γ 1 bcs_true [p] eq_refl (hsat_mono _ _ _ _ HW1 Hs) (wholds_true W1 [p])).
+    - eapply (Em_ty_mono κ (Some N) n W1 _ _ d d'); [done| |exact Hdd|exact HE]. intros m W2 Ψ2 v HW2 _ Hv.
+      apply Vm_exp_iff in Hv as (xs & Hxs & Hv). apply Vm_exp_iff. exists xs. split; [done|].
+      destruct xs as [|π [|]]; simpl in Hxs; try lia.
+      unfold ty_inst in Hv |- *. cbn [pinst_ty] in Hv |- *.
+      apply Vm_and_iff in Hv as (Hlb & HC & Hv). apply Vm_and_iff. split_and!; [done|done|].
+      change (pinst_ty (plist [π]) (pinst_ty (pup 1 σ) T0)) with (ty_inst [π] (pinst_ty (pup 1 σ) T0)) in Hv.
+      change (pinst_ty (plist [π]) (pinst_ty (pup 1 σ) T0')) with (ty_inst [π] (pinst_ty (pup 1 σ) T0')).
+      rewrite <-!pclose_ty in Hv |- *.
+      apply (Vm_tsub κ N W0 (hc_open 1 bcs_true Γ) T0 T0' Hsub0 (pclose [π] 1 σ) m W2 Ψ2 v).
+      + apply (wmodels_mono W1); [|done]. by eapply wext_trans.
+      + apply (hsat_open W2 σ Γ 1 bcs_true [π] eq_refl); [|apply wholds_true].
+        apply (hsat_mono W); [by eapply wext_trans|done].
+      + exact Hv.
+  Qed.
+
+  Lemma msemL_tsub W0 Γ σ W1 Θ Δ L F e T T' c c' :
+    tsub W0 Γ T T' → wmodels W1 W0 → hsat W1 σ Γ → fle c c' →
+    msemL κ N W1 Θ Δ L F e (pinst_ty σ T) c → msemL κ N W1 Θ Δ L F e (pinst_ty σ T') c'.
+  Proof.
+    intros Hsub HW Hs Hc He n W' ΨΘ Ψγ γ HW' HT Hd HG. specialize (He n W' ΨΘ Ψγ γ HW' HT Hd HG).
+    eapply (Em_tsub W0 Γ T T' Hsub σ); [by apply (wmodels_mono W1)|by apply (hsat_mono W1)|exact Hc|exact He].
+  Qed.
+
+  Lemma msemL_at W Θ Δ L F e T p c :
+    msemL κ N W Θ Δ L F e (TFresh T) c → msemL κ N W Θ Δ L F e (ty_inst [p] T) c.
+  Proof.
+    intros H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
+    apply Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
+  Qed.
+
+  Lemma msemL_fresh W Θ Δ L F e T C c :
+    new_sem W C → msemL κ N W Θ Δ L F e (TFresh T) c → msemL κ N W Θ Δ L F e (TEx LBot 1 C T) c.
+  Proof.
+    intros HC H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
+    apply Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+  Qed.
+
+  Lemma msemL_packp W Θ Δ L F e m T xs c :
+    length xs = m → plain T → msemL κ N W Θ Δ L F e (ty_inst xs T) c → msemL κ N W Θ Δ L F e (TExP m T) c.
+  Proof.
+    intros Hxs Hp. apply msemL_conv; [by apply plain_pinst| |apply fle_refl]. intros m' W2 Ψ v HW2 HV.
     apply Vm_exp_iff. by exists xs.
   Qed.
 
   Lemma msemL_conj W Θ Δ L F e lb C T c :
-    wholds W C [] → lbx_ok W lb T →
+    plain T → wholds W C [] → lbx_ok W lb T →
     msemL κ N W Θ Δ L F e T c → msemL κ N W Θ Δ L F e (TAnd lb C T) c.
   Proof.
-    intros HC Hlb. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    intros Hp HC Hlb. apply msemL_conv; [done| |apply fle_refl]. intros m' W2 Ψ v HW2 HV.
     apply Vm_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW2 Hlb) as Hlb2.
     destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
@@ -1129,37 +1212,37 @@ Section marks.
   Qed.
 
   Lemma msemL_genp W Θ Δ L F e m T c c' :
-    is_abs e →
+    is_abs e → plain T →
     (∀ xs, length xs = m → msemL κ N W Θ Δ L F e (ty_inst xs T) c) →
     msemL κ N W Θ Δ L F e (TAllP m T) c'.
   Proof.
-    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vm_Em. rewrite Vm_allp_iff. intros xs Hxs.
     pose proof (Hbody xs Hxs n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
-    eapply Em_stop; [exact HE|by apply val_irred].
+    eapply Em_stop; [by apply plain_pinst|exact HE|by apply val_irred].
   Qed.
 
   Lemma msemL_gens W Θ Δ L F e k T c c' :
-    is_abs e →
+    is_abs e → plain T →
     (∀ ss, length ss = k → Forall contractive ss ∧ Forall sscoped ss → sinsts N ss →
        msemL κ N W Θ Δ L F e (sinst_ty (slist ss) T) c) →
     msemL κ N W Θ Δ L F e (TAllS k T) c'.
   Proof.
-    intros Hab Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
     apply Vm_Em. rewrite Vm_alls_iff. intros ss Hss Hsc Hsi. simpl in Hsi.
     pose proof (Hbody ss Hss Hsc Hsi n W' ΨΘ Ψγ γ HW HT Hd HG) as HE.
-    eapply Em_stop; [exact HE|by apply val_irred].
+    eapply Em_stop; [by apply plain_sinst|exact HE|by apply val_irred].
   Qed.
 
   (** E-Gen-Imp over a context with no end: the value holds no counter. *)
   Lemma msemL_genc_unl W Δ L F e lb C T a c c' :
-    is_abs e → lenv_unl Δ →
+    is_abs e → plain T → lenv_unl Δ →
     (∀ W1, W ⊑ W1 → wholds W1 C [] → msemL κ N W1 ∅ Δ L F e T c) →
     msemL κ N W ∅ Δ L F e (TImp lb C T a) c'.
   Proof.
-    intros Hab Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
+    intros Hab Hp Hu Hbody n W' ΨΘ Ψγ γ HW HT Hd HG.
     pose proof (threal_empty _ HT) as ->. pose proof (GrelML_unl _ _ _ _ _ _ Hu HG) as ->.
     rewrite map_union_empty.
     assert (is_val (subst γ e)) as Hv by (apply is_abs_val, is_abs_subst, Hab).
@@ -1171,7 +1254,7 @@ Section marks.
       pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' ∅ ∅ γ (wext_refl _) threal_nil
                     (map_disjoint_empty_l _) (GrelML_mono _ _ _ _ _ _ _ HW' HG)) as HE.
       rewrite map_union_empty in HE.
-      eapply Em_stop; [exact HE|by apply val_irred].
+      eapply Em_stop; [done|exact HE|by apply val_irred].
   Qed.
 
   (** E-Box at any marks. A force costs κ(force) ≥ 1, so the box reads
@@ -1216,7 +1299,7 @@ Section marks.
       pose proof (Hp W2 (wext_trans _ _ _ HW HW2) j W2 ∅ ∅ (v .: γ) (wext_refl _) threal_nil
                     (map_disjoint_empty_l _) HG') as He.
       rewrite map_union_empty in He. cbn [subst] in He.
-      pose proof (Em_stop κ _ _ _ _ _ _ _ _ He ltac:(by apply val_irred)) as HV.
+      pose proof (Em_stop κ _ _ _ _ _ _ _ _ (unlimited_plain _ HT) He ltac:(by apply val_irred)) as HV.
       eapply Vm_box_eq; [|exact HV].
       unfold v. rewrite !subst1_subst, subst_rename. apply subst_ext. intros x. reflexivity. }
     apply Vm_Em. cbn [subst]. apply Hlob; [apply ole_refl|apply wext_refl].

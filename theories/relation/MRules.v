@@ -119,4 +119,14 @@ Section mrules.
     rewrite (GrelM_unl κ N _ _ _ _ _ HΔ HG), (threal_empty _ HT), map_union_empty. simpl.
     by apply Em_new_fld.
   Qed.
+
+  (** E-New at Иι. S_ι × S̄_ι̅ (2026-12-14, split-fresh). *)
+  Lemma msem_new_fresh W Δ F S m1 m2 c :
+    lenv_unl Δ → (∀ W', W ⊑ W' → wranked W' → excluded_middle) → tnew N m1 m2 →
+    msem κ N W ∅ Δ F ENew (TFresh (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) c.
+  Proof.
+    intros HΔ HEM Htk n W' ΨΘ Ψγ γ HW HT Hd HG.
+    rewrite (GrelM_unl κ N _ _ _ _ _ HΔ HG), (threal_empty _ HT), map_union_empty. simpl.
+    apply Em_new_fresh; [|done]. intros W'' HW'' Hr. apply HEM; [by eapply wext_trans|done].
+  Qed.
 End mrules.

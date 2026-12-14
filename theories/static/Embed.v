@@ -48,6 +48,7 @@ Section bd.
     | TAllP n T1 => TAllP n (ty_bd T1)
     | TAllS k T1 => TAllS k (ty_bd T1)
     | TImp lb C T1 a => TImp lb C (ty_bd T1) a
+    | TFresh T1 => TFresh (ty_bd T1)
     | TAnd lb C T1 => TAnd lb C (ty_bd T1)
     end
   with sty_bd (s : sty) : sty :=
@@ -68,7 +69,10 @@ Section bd.
   Proof. induction T; simpl; rewrite ?heads_bd; try congruence; by destruct lb. Qed.
 
   Lemma unlimited_bd T : unlimited (ty_bd T) ↔ unlimited T.
-  Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
+  Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; tauto. Qed.
+
+  Lemma plain_bd T : plain (ty_bd T) ↔ plain T.
+  Proof. by destruct T. Qed.
 
   Lemma tfree_bd T : tfree T → tfree (ty_bd T).
   Proof. induction 1; simpl; by constructor. Qed.
@@ -379,6 +383,7 @@ Section bd.
     - apply age_alls; [done|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
     - by apply age_imp.
     - by apply age_and.
+      - by apply age_fresh.
   Qed.
 
   Lemma lage_bd c Δ Δ' : lage c Δ Δ' → lage c (lenv_bd Δ) (lenv_bd Δ').
@@ -407,6 +412,7 @@ Section bd.
     - by apply sub_imp.
     - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
       by rewrite heads_bd, hbot_bd.
+    - by apply sub_fresh.
   Qed.
 
   Lemma tenv_ofk_bd η Σ : tenv_ofk (iann_bd η) (senv_bd Σ) = tenv_bd (tenv_ofk η Σ).
@@ -680,15 +686,16 @@ Proof.
     + by apply thage_bd.
     + by apply lage_bd.
     + by rewrite tcontr_bd.
+    + by apply plain_bd.
     + exact (IH (thage_contr _ _ _ Hth HΘ) (lenv_contr_some _ _ HTc (lage_contr _ _ _ Hlc HΔc))).
   - (* E-App *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
-    eapply e_app; [by apply tsplit_bd|by apply lenv_split_bd|exact Hub| |by apply thage_bd|by apply lage_bd| |exact Hc].
+    eapply e_app; [by apply tsplit_bd|by apply lenv_split_bd|exact Hub|by apply plain_bd| |by apply thage_bd|by apply lage_bd| |exact Hc].
     + rewrite tenv_heads_bd, lenv_heads_bd, lenv_bot_bd. exact (IH1 HΘ1 HΔ1).
     + exact (IH2 (thage_contr _ _ _ Hta HΘ2) (lage_contr _ _ _ Hla HΔ2)).
   - (* E-Pair *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
-    cbn [ty_bd]. eapply e_pair; [by apply tsplit_bd|by apply lenv_split_bd| |by apply thage_bd|by apply lage_bd| |by apply tage_bd].
+    cbn [ty_bd]. eapply e_pair; [by apply tsplit_bd|by apply lenv_split_bd|by apply (plain_bd T1)|by apply (plain_bd T2)| |by apply thage_bd|by apply lage_bd| |by apply tage_bd].
     + rewrite tenv_heads_bd, lenv_heads_bd, lenv_bot_bd. exact (IH1 HΘ1 HΔ1).
     + rewrite heads_bd, hbot_bd. exact (IH2 (thage_contr _ _ _ Hta HΘ2) (lage_contr _ _ _ Hla HΔ2)).
   - (* E-LetU *)
@@ -707,7 +714,7 @@ Proof.
   - (* E-Inj *)
     assert (tcontr (TSum (ty_bd (Some N) T) (ty_bd (Some N) U))) as HTc'
       by (change (tcontr (ty_bd (Some N) (TSum T U))); by rewrite tcontr_bd).
-    destruct i; cbn [ty_bd]; apply e_inj; first [exact HTc'|exact (IH HΘ HΔc)].
+    destruct i; cbn [ty_bd]; apply e_inj; first [exact HTc'|by apply plain_bd|exact (IH HΘ HΔc)].
   - (* E-Case *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ (IH0 HΘ1 HΔ1) (tenv_contr_bd _ _ HΘ1) (lenv_contr_bd _ _ HΔ1)) as HS.
@@ -777,7 +784,7 @@ Proof.
     eapply e_spawn. exact (IH HΘ HΔc).
   - (* E-New *)
     rewrite tenv_bd_empty. cbn [ty_bd]. rewrite sty_bd_dual.
-    eapply e_new with (m1 := (m1.1, Some N)) (m2 := (m2.1, Some N));
+    eapply e_new_ex with (m1 := (m1.1, Some N)) (m2 := (m2.1, Some N));
       [by apply lenv_unl_bd|exact HC|by apply tpair_at
       |apply tfin_fin; exact (tsum_ok_fin_l _ _ _ Hm)|apply tfin_fin; exact (tsum_ok_fin_r _ _ _ Hm)
       |by rewrite scontr_bd].

@@ -15,7 +15,7 @@ Lemma hbot_df T : hbot (ty_df T) = hbot T.
 Proof. induction T; simpl; rewrite ?heads_df; try congruence; by destruct lb. Qed.
 
 Lemma unlimited_df T : unlimited (ty_df T) ↔ unlimited T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; tauto. Qed.
 
 Lemma tfree_df T : tfree T → tfree (ty_df T).
 Proof. induction 1; simpl; constructor; auto. Qed.

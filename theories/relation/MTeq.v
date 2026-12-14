@@ -26,25 +26,25 @@ Qed.
 Section ty_mono.
   Context (κ : ctable) (cm : option mode).
 
-  Lemma Em_ty_mono n : ∀ W0 T T' d d',
+  Lemma Em_ty_mono_plain n : ∀ W0 T T' d d', plain T → plain T' →
     (∀ m W Ψ v, W0 ⊑ W → ole m n → Vm κ cm m W Ψ T v → Vm κ cm m W Ψ T' v) → fle d d' →
     ∀ Ψ F e, Em κ cm n W0 Ψ T F d e → Em κ cm n W0 Ψ T' F d' e.
   Proof.
-    induction n as [n IHn] using oind. intros W0 T T' d d' HV Hdd Ψ F e HE.
+    induction n as [n IHn] using oind. intros W0 T T' d d' HpT HpT' HV Hdd Ψ F e HE.
     revert Ψ F e HE.
     cut (∀ W Ψ T0 F d0 e, Em κ cm n W Ψ T0 F d0 e → W0 ⊑ W → T0 = T →
            ∀ d0', fle d0 d0' → Em κ cm n W Ψ T' F d0' e).
     { intros H Ψ F e HE. eapply H; [exact HE|apply wext_refl|done|done]. }
-    refine (Em_ind κ cm n _ _). intros W Ψ T0 F d0 e H HW -> d0' Hd0. apply Em_iff, MEbody_intro. intros W1 HW1.
+    refine (Em_ind κ cm n _ _). intros W Ψ T0 F d0 e H HW -> d0' Hd0. apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Ψ0 F0 d1 d1' e', W1 ⊑ Wx → fle d1 d1' →
       mat_cost_E n c (Em κ cm) (λ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e ∧
           (W0 ⊑ W → T0 = T → ∀ d', fle d d' → Em κ cm n W Ψ T' F d' e)) Wx Ψ0 T F0 d1 e' →
       mat_cost_E n c (Em κ cm) (Em κ cm n) Wx Ψ0 T' F0 d1' e') as HacW.
     { intros Wx c Ψ0 F0 d1 d1' e' HWx Hd1 [A1 A2]. assert (W0 ⊑ Wx) as HW0x by (by eapply wext_trans). split.
       - intros Hc. apply A1; done.
-      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T' d1 d1'); [|done|by apply A2].
+      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T' d1 d1'); [done|done| |done|by apply A2].
         intros m W2 Ψ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))]. }
     assert (fle (ftick d0) (ftick d0')) as Ht by (unfold ftick; destruct d0, d0'; simpl in *; lia).
     split; [|split; [|unfold MEsteps_r; split_and!]].
@@ -69,7 +69,7 @@ Section ty_mono.
       + unfold mact in *. destruct cm; cbn [cnt] in *; [|done]. destruct A2' as (B1 & B2 & B3 & B4).
         split_and!; [done|done|done|exact (fle_trans _ _ _ B4 Hd0)].
       + intros j Ψin Hj Hd Hw. pose proof (c_take_pos κ).
-        apply (IHn j (c_take_lt κ n j Hj) W1 T T' (ftick d0) (ftick d0')); [|done|by apply A3].
+        apply (IHn j (c_take_lt κ n j Hj) W1 T T' (ftick d0) (ftick d0')); [done|done| |done|by apply A3].
         intros m W2 Ψ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))].
     - intros o e' Hst. destruct (H7 o e' Hst) as (S0 & x & fm & A1 & A2 & A2' & A3).
       exists S0, x, fm. split_and!; [done|done| |by eapply HacW; [apply wext_refl|exact Ht|]].
@@ -86,6 +86,34 @@ Section ty_mono.
     - intros os e' Hst.
       destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
       exists o1, o2, S1, S2, x, fm1, fm2. split_and!; [done..|by eapply HacW; [apply wext_refl|exact Hd0|]].
+  Qed.
+
+  (** At a И target the inclusion of values is vacuous, and E at the
+      target is E at every placement, by induction on the number of
+      leading И (2026-12-14, split-fresh). *)
+  Lemma Em_ty_mono n : ∀ W0 T T' d d', plain T →
+    (∀ m W Ψ v, W0 ⊑ W → ole m n → Vm κ cm m W Ψ T v → Vm κ cm m W Ψ T' v) → fle d d' →
+    ∀ Ψ F e, Em κ cm n W0 Ψ T F d e → Em κ cm n W0 Ψ T' F d' e.
+  Proof.
+    intros W0 T T' d d' HpT. remember (fdepth T') as k eqn:Hk. revert W0 T' d d' Hk.
+    induction k as [k IHk] using lt_wf_ind. intros W0 T' d d' Hk HV Hdd Ψ F e HE.
+    destruct T' as [| | | | | | | | | | |T0']; try (by eapply Em_ty_mono_plain; [done|done|exact HV|done|exact HE]).
+    apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
+    eapply (IHk (fdepth (placed T0' ρ))); [|done| |exact Hdd|by eapply Em_mono].
+    - destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia.
+    - intros m W2 Ψ2 v HW2 Hm Hv. exfalso. eapply (Vm_fresh_iff κ cm m W2 Ψ2 T0' v), HV; [|done|done].
+      by eapply wext_trans.
+  Qed.
+
+  (** Fuel monotonicity at every type. *)
+  Lemma Em_fle n W Ψ T F d d' e : fle d d' → Em κ cm n W Ψ T F d e → Em κ cm n W Ψ T F d' e.
+  Proof.
+    intros Hdd. remember (fdepth T) as k eqn:Hk. revert W T Hk.
+    induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
+    destruct T as [| | | | | | | | | | |T0];
+      try (by eapply Em_ty_mono_plain; [done|done|intros ? ? ? ? ? ? Hv; exact Hv|exact Hdd|exact HE]).
+    apply Em_fresh_iff in HE. apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|by apply HE].
   Qed.
 End ty_mono.
 
