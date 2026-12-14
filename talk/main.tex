@@ -88,11 +88,12 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
-      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty} \\[4pt]
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty} \\[4pt]
     \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
            \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
     x, y & ::= & \rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self} \qquad \kappa \in \mathbb{N} \\[4pt]
-    \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\} \qquad\quad l, h \in \Point \cup \{\bot, \top\}
+    \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\} \qquad\quad l, h \in \Point \cup \{\bot, \top\} \\[4pt]
+    \tyexists_{l}\bar\iota.\ \cPhi.\ \ty & \triangleq & \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty)
   \end{array}
   \]
 \end{frame}
@@ -277,7 +278,7 @@
   {\small\[
   \begin{array}{@{}c@{}}
   x \prec \ty \iff x \prec \ap(\ty) \qquad
-  \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[3pt]
+  \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\cPhi \tyand_{l} \ty) = \ap(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[3pt]
   \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \qquad \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing
   \end{array}
   \]}
@@ -507,20 +508,31 @@
   \end{rules}
 \end{frame}
 
-\begin{frame}{Typing: existentials}
+% Source: paper/figures/typing-boxsub.tex (E-Pack, E-Conj, E-Open and the
+% opening T0 ~> (iota-bar, Phi, T)), map block r-ex; static/Typing.v e_pack,
+% e_conj, e_open, static/Contexts.v ex_open (exo_ex, exo_and, exo_exand).
+\begin{frame}{Typing: existentials and conjunctions}
   \hidelf
   \begin{rules}
     \infer*[lab=\gvnew{E-Pack}]
-      {\cGamma \vdash \cPhi[\bar x] \\ \cGamma \cup \cPhi \vdash l \preccurlyeq \ty \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}}
+    \and
+    \infer*[lab=\gvnew{E-Conj}]
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{E-Open}]
-      {\lenv(\vr{}) = \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
        \tyj{\cGamma \cup \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}}
   \end{rules}
+  \[
+    \tyexists\bar\iota.\ \ty \opens (\bar\iota, \varnothing, \ty) \qquad
+    \cPhi \tyand_{l} \ty \opens (\cdot, \cPhi, \ty) \qquad
+    \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \opens (\bar\iota, \cPhi, \ty)
+  \]
 \end{frame}
 
 \begin{frame}{Typing: subsumption and structure}
@@ -569,9 +581,11 @@
     \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Ex}]
+    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Conj}]
       {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists_{l'}\bar\iota.\ \cPhi'.\ \ty'}
+      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
   \end{rules}
 \end{frame}
 
@@ -603,8 +617,12 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{V-Ex}]
-      {l \preccurlyeq_W \ap(\cTheta) \\ W \vdash \cPhi[\bar x] \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
-      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyexists_{l}\bar\iota.\,\cPhi.\,\ty \rrbracket}
+      {\exists \bar x.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyexists\bar\iota.\ \ty \rrbracket}
+    \and
+    \infer*[lab=\gvnew{V-Conj}]
+      {l \preccurlyeq_W \ap(\cTheta) \\ W \vdash \cPhi \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \cPhi \tyand_{l} \ty \rrbracket}
   \end{rules}
 \end{frame}
 
@@ -975,7 +993,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-      \mid \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\[3pt]
+      \\ & \mid & \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \\[3pt]
     a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
   \end{array}
   \]
@@ -1216,7 +1234,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   {\small\[
   \begin{array}{@{}c@{}}
   x \prec \ty \iff x \prec \ap(\ty) \qquad
-  \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[3pt]
+  \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\cPhi \tyand_{l} \ty) = \ap(\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) = \{l\} \\[3pt]
   \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \qquad \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing
   \end{array}
   \]}
@@ -1455,19 +1473,22 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T10
-% Source: as "Typing: existentials", with the cost of paper/figures/
-% typing-boxsub.tex (E-Pack, E-Open; no other lock-free part).
-\begin{frame}{Lock freedom: existentials}
-  % TEXT: packing and opening keep the cost
+% Source: as "Typing: existentials and conjunctions", with the cost of paper/figures/
+% typing-boxsub.tex (E-Pack, E-Conj, E-Open; no other lock-free part).
+\begin{frame}{Lock freedom: existentials and conjunctions}
+  % TEXT: packing, conjunction and opening keep the cost
   \begin{rules}
     \infer*[lab=\gvnew{E-Pack}]
-      {\cGamma \vdash \cPhi[\bar x] \\ \cGamma \cup \cPhi \vdash l \preccurlyeq \ty \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{l}\bar\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Conj}]
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{E-Open}]
-      {\lenv(\vr{}) = \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
        \tyj{\cGamma \cup \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
   \end{rules}
@@ -1529,18 +1550,20 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}{\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Ex}]
+    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Conj}]
       {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \leq \tyexists_{l'}\bar\iota.\ \cPhi'.\ \ty'}
+      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
   \end{rules}
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T13
 % Source: paper/figures/typing-core.tex (Lower-Free, Lower-Fuel,
 % Lower-Skip, Lower-Arr, Lower-Imp, Lower-Forall-Sess and the equations for
-% products, sums, existentials and point quantifiers), 3-typing.tex conv:lf (Delta - eps lowers each entry and
+% products, sums, existentials, conjunctions and point quantifiers), 3-typing.tex conv:lf (Delta - eps lowers each entry and
 % asks a <= m of each end). Rocq static/Contexts.v tage (age_free,
-% age_sess, age_idle, age_arr, age_prod, age_sum, age_ex, age_imp, age_allp,
+% age_sess, age_idle, age_arr, age_prod, age_sum, age_exp, age_and, age_imp, age_allp,
 % age_alls; fsub truncates
 % at 0), lage, thage (te_cr e <= tickets). The rules exist only in the
 % lock-free instance: names shaded, no inner shading.
@@ -1567,7 +1590,8 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{array}{@{}c@{}}
     (\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon) \qquad
     (\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon) \\[4pt]
-    (\tyexists_{l}\bar\iota.\,\cPhi.\,\ty) - \varepsilon = \tyexists_{l}\bar\iota.\,\cPhi.\,(\ty - \varepsilon) \qquad
+    (\tyexists\bar\iota.\,\ty) - \varepsilon = \tyexists\bar\iota.\,(\ty - \varepsilon) \qquad
+    (\cPhi \tyand_{l} \ty) - \varepsilon = \cPhi \tyand_{l} (\ty - \varepsilon) \qquad
     (\tyforall\bar\iota.\,\ty) - \varepsilon = \tyforall\bar\iota.\,(\ty - \varepsilon) \\[4pt]
     \cdot - \varepsilon = \cdot \qquad
     (\lenv, \vr{} : \ty) - \varepsilon = (\lenv - \varepsilon), \vr{} : (\ty - \varepsilon) \\[4pt]
@@ -1602,8 +1626,12 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{V-Ex}]
-      {l \preccurlyeq_W \ap(\cTheta) \\ W \vdash \cPhi[\bar x] \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
-      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyexists_{l}\bar\iota.\,\cPhi.\,\ty \rrbracket}
+      {\exists \bar x.\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty[\bar x] \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyexists\bar\iota.\ \ty \rrbracket}
+    \and
+    \infer*[lab=\gvnew{V-Conj}]
+      {l \preccurlyeq_W \ap(\cTheta) \\ W \vdash \cPhi \\ \val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket}
+      {\val \in \mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \cPhi \tyand_{l} \ty \rrbracket}
   \end{rules}
 \end{frame}
 
