@@ -516,6 +516,7 @@ Section inv_recv.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 End inv_recv.
 

@@ -391,7 +391,7 @@ Lemma lskel_insert_ex Δ i T0 m C T :
   lskel (<[i := Some T]> (lenv_pinst (pshift m) Δ)) = lskel Δ.
 Proof.
   intros Hi Ho. unfold lskel at 1. rewrite list_fmap_insert. fold (lskel (lenv_pinst (pshift m) Δ)).
-  rewrite lskel_pinst. apply list_insert_id. by rewrite lskel_lookup, Hi, (skel_ex_open _ _ _ _ Ho).
+  rewrite lskel_pinst. apply list_insert_id. rewrite lskel_lookup, Hi. simpl. by rewrite (skel_ex_open _ _ _ _ Ho).
 Qed.
 
 (** ** The skeleton judgment *)
