@@ -25,7 +25,7 @@ Lemma Tpk_scoped k : pscoped 1 (Tpk k).
 Proof.
   cbn. split_and!.
   - intros x [= <-] a Ha. cbn in Ha. injection Ha as <-. lia.
-  - constructor; [|constructor]. intros a Ha. cbn in Ha. injection Ha as <-. lia.
+  - constructor; [|constructor; [|constructor]]; intros a Ha; cbn in Ha; injection Ha as <-; lia.
   - done.
   - done.
   - intros a Ha. cbn in Ha. injection Ha as <-. lia.
@@ -114,7 +114,7 @@ Proof.
   { eapply e_send with (x := pvar 1) (m := 1) (T := Tpk 0) (S0 := SaL)
       (Tp := TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) (Some 1) (Some 1, Some 2)));
       [done|apply Tpk_scoped| | | |age_tac|first [apply tsub_refl|cbn; apply tsub_refl]].
-    - split; [done|]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. old_fact (FLt ρ (ρ·0)).
+    - split; [rewrite hbot_payload_at; by unfold Tpk; rewrite hbot_tex|]. intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)).
     - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       new_fact (FLt (pvar 1) (pvar 0)).
     - eapply e_pair_; [lsplit_tac (Var 1) (Var 4)| | | | ].

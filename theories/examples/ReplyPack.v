@@ -147,7 +147,7 @@ Lemma Tpk1_scoped : pscoped 1 Tpk1.
 Proof.
   cbn. split_and!.
   - intros x [= <-] a Ha. cbn in Ha. injection Ha as <-. lia.
-  - constructor; [|constructor]. intros a Ha. cbn in Ha. injection Ha as <-. lia.
+  - constructor; [|constructor; [|constructor]]; intros a Ha; cbn in Ha; injection Ha as <-; lia.
   - done.
   - done.
   - intros a Ha. cbn in Ha. injection Ha as <-. lia.
@@ -262,12 +262,13 @@ Proof.
     (* r at σ, r′ at σ‾, a at ρ *)
     eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 1) (T := Tpk1) (S0 := Sa1);
-        [done|apply Tpk1_scoped|done| | |].
-      - intros y Hy. cbn in Hy. set_unfold in Hy. subst. old_fact (FLt ρ (ρ·0)).
+        [done|apply Tpk1_scoped|by unfold Tpk1; rewrite hbot_tex| | |].
+      - intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)).
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         new_fact (FLt (pvar 1) (pvar 0)).
       - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + (* pack[σ] r *)
+          change (payload_at 1 Tpk1 (pvar 1)) with (TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) None tinf)).
           eapply d_pack_ex with (xs := pvar 0 :: []); [done| | |].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
@@ -313,7 +314,7 @@ Lemma Tpk2_scoped : pscoped 1 Tpk2.
 Proof.
   cbn. split_and!.
   - intros x [= <-] a Ha. cbn in Ha. injection Ha as <-. lia.
-  - constructor; [|constructor]. intros a Ha. cbn in Ha. injection Ha as <-. lia.
+  - constructor; [|constructor; [|constructor]]; intros a Ha; cbn in Ha; injection Ha as <-; lia.
   - done.
   - done.
   - intros a Ha. cbn in Ha. injection Ha as <-. lia.
@@ -421,12 +422,13 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 1) (T := Tpk2) (S0 := Sa2);
-        [done|apply Tpk2_scoped|done| | |].
-      - intros y Hy. cbn in Hy. set_unfold in Hy. subst. old_fact (FLt ρ (ρ·0)‾).
+        [done|apply Tpk2_scoped|by unfold Tpk2; rewrite hbot_tex| | |].
+      - intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)‾).
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         new_fact (FLt (pvar 1) (pvar 0)).
       - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
-        + eapply d_pack_ex with (xs := pvar 0 :: []); [done| | |].
+        + change (payload_at 1 Tpk2 (pvar 1)) with (TEx (LPt ((pvar 1)·0)‾) 1 (BCs [(pvar 1)·0] p2_P) (TSess Sd (pvar 0) None tinf)).
+          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | |].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0)‾ (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)).

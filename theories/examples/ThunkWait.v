@@ -79,11 +79,13 @@ Proof.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. exact Hs.
 Qed.
 
 (** Openings leave the skeleton of Δ alone. *)
 Lemma opened_lskel W Θ Γ Δ F Θ' Γ' Δ' F' : opened W Θ Γ Δ F Θ' Γ' Δ' F' → lskel Δ' = lskel Δ.
-Proof. induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T Hi _ _ _ IH]; [done|]. rewrite IH. exact (lskel_insert_ex _ _ _ _ _ _ Hi). Qed.
+Proof. induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hex _ _ _ IH]; [done|]. rewrite IH. exact (lskel_insert_ex _ _ _ _ _ _ Hi Hex). Qed.
 
 Lemma sk_app_cost N Δ e1 e2 T c : sktyped N Δ (App e1 e2) T c →
   ∃ Δ1 Δ2 c0 T1 U a1 c1 c2, lenv_split Δ Δ1 Δ2 ∧
@@ -153,7 +155,7 @@ Proof.
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
     destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
     change (unfoldS (te_sty et) = SSeq (SRcv m0 T0') S'') in Hu'. rewrite Hu in Hu'. injection Hu' as <- <- <-.
-    destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | |]; simpl in Hcr; try done.
+    destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | | |]; simpl in Hcr; try done.
     destruct Hcr as (<- & <- & <- & _). simpl in Hsk.
     apply skle_prod_l in Hsk as (X1 & X2 & HX & Hle & _).
     apply skle_arr_l in Hle as (cx & A0 & B0 & ax & -> & Hc & _).
