@@ -60,6 +60,8 @@ Proof.
       {[ld := TE (dual SEnd) x‾ (Some 1) (Some 1, Some 1)]} hc_empty [] [] [] [] _ _ _ _ _ _ (Some 0) (Some 0)).
     + split; [exact (np_disj x)|done].
     + constructor.
+    + shelve.
+    + shelve.
     + apply e_chan; [apply spare_unl; intros y o Hy; by rewrite lookup_nil in Hy|solve [done|apply fle_refl|cbn; lia]].
     + intros o. destruct (decide (o = ld)) as [->|Hne].
       * rewrite lookup_singleton_eq. simpl. split_and!; [done|done|done|lia|done|lia].
@@ -69,6 +71,7 @@ Proof.
     + apply age_sess. simpl. lia.
   - unfold tlink. simpl. lia.
   - unfold tlink. simpl. lia.
+Unshelve. all: exact I.
 Qed.
 
 Lemma np_link_tenv u x : tenv_ofk (np_eta u) (Σl x) ∪ ∅ = np_Θ x.

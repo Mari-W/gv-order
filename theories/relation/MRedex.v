@@ -107,7 +107,7 @@ Section mredex.
     - intros α e'' Hs. assert (head_step (App (Lam e) w) α e'') as Hh by head_only.
       inversion Hh; by subst.
     - by apply tstep_head, t_act_app.
-    - intros j Hj. eapply (Em_ty_mono κ cm j W U U c d); [by intros|done|].
+    - intros j Hj. eapply (Em_fle κ cm j W _ U _ c d); [done|].
       apply H; [apply wext_refl|exact Hj|done|done|done| |].
       + destruct cm; [exact (ccall_refl _ _)|exact I].
       + eapply Vm_down; [|exact Hw]. exact (oadd_le_l _ _ _ Hj).
@@ -476,9 +476,9 @@ Section mredex_some.
         assert (cnt (Some N) (λ _, ccall a (mctr Ψ) (mctr Ψ0))) as Hc'.
         { simpl in Hc |- *. eapply ccall_anti; [|exact Hc]. destruct a; simpl; [lia|done]. }
         split.
-        * intros Hjn Hw. eapply (Em_ty_mono κ (Some N) j W' TUnit TUnit c' None); [by intros|apply fle_inf|].
+        * intros Hjn Hw. eapply (Em_fle κ (Some N) j W' _ TUnit _ c' None); [apply fle_inf|].
           apply H; [done|done|done|apply ub_ltu_empty|done|done|done].
-        * intros Hb [-> ->]. eapply (Em_ty_mono κ (Some N) n W' TUnit TUnit c' None); [by intros|apply fle_inf|].
+        * intros Hb [-> ->]. eapply (Em_fle κ (Some N) n W' _ TUnit _ c' None); [apply fle_inf|].
           apply H; [done|rewrite Hb, oadd_0; apply ole_refl|done|apply ub_ltu_empty|done|done|apply Vm_unit].
       + apply mat_cost_val. apply Vm_unit.
   Qed.
@@ -494,7 +494,7 @@ Section mredex_some.
     - by apply tstep_head, t_act_force.
     - simpl. split; [intros o f Ho; set_solver|]. destruct c, d; simpl in *; try done; lia.
     - intros j Hj. rewrite mtick_empty.
-      eapply (Em_ty_mono κ (Some N) j W _ _ c (ftick d)); [by intros| |].
+      eapply (Em_fle κ (Some N) j W _ _ _ c (ftick d)).
       + destruct c as [c|], d as [d|]; unfold ftick, fsub, fadd, fle in *; simpl in *; try done; lia.
       + apply (H W j F (wext_refl W) Hj). by apply ub_ltu_of.
   Qed.
@@ -546,7 +546,7 @@ Section mredex_some.
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
       intros Hc. rewrite mproj_empty in Hc.
       pose proof (Hold (oadd n (c_new κ)) F) as HO. apply Erel_iff in HO.
-      destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HO HW1) as (_ & _ & _ & _ & Hnew & _).
+      eapply Erel_body_elim in HO; [|done|exact HW1]. destruct HO as (_ & _ & _ & _ & Hnew & _).
       assert (tstep ENew (LNew c) (Pair (Chan c⁺) (Chan c⁻))) as Hstc
         by (by apply tstep_head, t_act_new).
       destruct (Hnew c _ Hstc Hc) as (S' & π & W' & HW' & Hac).
@@ -555,9 +555,9 @@ Section mredex_some.
                 (Pair (Chan c⁺) (Chan c⁻))) as HV.
       { destruct (decide (c_new κ = 0)) as [H0|H0].
         - pose proof (proj1 Hac H0) as HE. rewrite H0, oadd_0 in HE.
-          apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
+          eapply (Erel_stop κ); [|exact HE|by apply val_irred]. exact I.
         - pose proof (proj2 Hac H0 n (ole_refl _)) as HE.
-          apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred. }
+          eapply (Erel_stop κ); [|exact HE|by apply val_irred]. exact I. }
       apply (Vrel_ex_iff _ _ _ _ LBot) in HV as (_ & xs & Hxs & HC & _).
       destruct xs as [|y [|]]; simpl in Hxs; try lia.
       exists S, y, W', m1, m2. split_and!; [done|done|].

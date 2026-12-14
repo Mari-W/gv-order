@@ -233,8 +233,7 @@ Section some.
 
   Lemma Em_teq n W Ψ T T' F d e : teq T T' → E n W Ψ T F d e ↔ E n W Ψ T' F d e.
   Proof.
-    intros H. split; apply Em_ty_mono; try apply fle_refl; intros m W2 Ψ2 v _ _ Hv;
-      [exact (proj1 (Vm_teq _ _ _ _ _ _ H) Hv)|exact (proj2 (Vm_teq _ _ _ _ _ _ H) Hv)].
+    intros H. apply Em_teq_desc; [done|]. intros U U' _ HU m W2 Ψ2 v _. by apply Vm_teq.
   Qed.
 
   Lemma ccall_anti a a' φ φ0 : fle a' a → ccall a' φ φ0 → ccall a φ φ0.
@@ -251,8 +250,8 @@ Section some.
   Proof.
     induction T as [T IH] using tsize_ind.
     intros U n W Ψ v Hc.
-    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|m T1|m T1|k T1|lb C T1 ac|lb C T1],
-      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1];
+    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|m T1|m T1|k T1|lb C T1 ac|lb C T1|T1],
+      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1];
       simpl in Hc; try done.
     - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].
@@ -277,6 +276,7 @@ Section some.
     - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
     - destruct_and!; subst. rewrite !Vm_and_iff. intros (Hlb & HC & Hv).
       split_and!; [done|done|]. apply (IH T1); [simpl; lia|done|done].
+    - rewrite !Vm_fresh_iff. done.
   Qed.
 
   (** A payload moves from the sender's type to the receiver's, whose

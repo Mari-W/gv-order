@@ -272,11 +272,11 @@ Section rel.
     clear W Θ Θ' F e HΘ HE.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 Θ' HΘ.
     assert (VC n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
-    destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
+    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
     2: { apply (proj2 (Erel_fresh_iff _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply Ebody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
          destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
     apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θa Θb e', senv_eqv Θa Θb →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
           (fdesc T T0 ∨ T0 = TUnit → ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e))
@@ -365,8 +365,8 @@ Section rel.
       - intros T' HT j' Hj'. apply IH; [done|exact (ole_trans _ _ _ Hj' Hj)].
       - intros Hb U HU j' Hj'. assert (ole j' n) as Hj'n by exact (ole_trans _ _ _ Hj' Hj).
         apply Econv_step; [by apply IHj| |by apply HVU|].
-        2: { intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia. }
-        intros Hg. pose proof (c_give_pos κ Hb). lia. }
+        + intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia.
+        + intros Hg. pose proof (c_give_pos κ Hb). lia. }
     intros T. split; [by apply HV, ole_refl|].
     apply Econv_step; [done|intros T' _; by apply HV, ole_refl|by apply HVU, ole_refl|].
     intros _ T'. by apply HV, ole_refl.

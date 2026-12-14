@@ -67,7 +67,7 @@ Lemma e_new' W N Γ Δ F (L : fact → Prop) S :
   typed W (fmode N) ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
     (TProd (TSess S (pvar 0) (fhalf N) (fhalf N, N)) (TSess (dual S) (pvar 0)‾ (ncap N (fhalf N)) (ncap N (fhalf N), N)))) (Some 0).
 Proof.
-  intros H HL HS. apply (e_new W (fmode N) Γ Δ F _ S (fhalf N, N) (ncap N (fhalf N), N));
+  intros H HL HS. apply (e_new_ex W (fmode N) Γ Δ F _ S (fhalf N, N) (ncap N (fhalf N), N));
     [by apply spare_unl|by apply gen_new_ok, wf_new_gen|apply tpair_ncap, fhalf_le
     |apply tfin_le, fhalf_le|apply tfin_ncap|done].
 Qed.
@@ -81,9 +81,10 @@ Lemma e_new_at' W N (Θ : tenv) Γ Δ F (y : nat) κ S0 x a m S :
     (TProd (TSess S0 x a m) (TProd (TSess S (x·κ) m.1 (m.1, N)) (TSess (dual S) (x·κ)‾ (ncap N m.1) (ncap N m.1, N)))) (Some 0).
 Proof.
   intros -> Hm Hy Hs HS. rewrite <-(fadd_0_r (Some 0)).
-  eapply (e_pair _ _ ∅ ∅ ∅ ∅); [apply tsplit_empty|apply (lsplit_only y), Hs| |intros o; by rewrite lookup_empty|apply lage_0| |apply tage_0].
+  eapply (e_pair _ _ ∅ ∅ ∅ ∅); [apply tsplit_empty|apply (lsplit_only y), Hs|shelve|exact I| |intros o; by rewrite lookup_empty|apply lage_0| |apply tage_0].
   - eapply e_var'; [exact Hy|exact Hs].
   - apply (e_new_fld W (fmode N) Γ _ _ x κ S (m.1, N) (ncap N m.1, N)); [by apply lenv_unl_only|by apply tpair_ncap|by apply tfin_le|apply tfin_ncap|done].
+Unshelve. all: exact I.
 Qed.
 
 (** E-New at any tickets and bounds m1, m2 with m1 + m2 within both
@@ -92,7 +93,7 @@ Lemma e_new_tk W N Γ Δ F (L : fact → Prop) S m1 m2 :
   (∀ y o, Δ !! y = Some o → spare o) → wf_new (bcs_of L) → tnew N m1 m2 → scontr S →
   typed W N ∅ Γ Δ F ENew (TEx LBot 1 (bcs_of L)
     (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) (Some 0).
-Proof. intros H HL (Hm & H1 & H2) HS. apply e_new; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|done..]. Qed.
+Proof. intros H HL (Hm & H1 & H2) HS. apply e_new_ex; [by apply spare_unl|by apply gen_new_ok, wf_new_gen|done..]. Qed.
 
 Lemma thage_empty c : thage c ∅ ∅.
 Proof. intros o. by rewrite lookup_empty. Qed.
@@ -102,7 +103,7 @@ Proof. intros o. by rewrite lookup_empty. Qed.
     the context of the second. *)
 
 Lemma e_let_ W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T c1 c2 :
-  lenv_split Δ Δ1 Δ2 →
+  plain T1 → lenv_split Δ Δ1 Δ2 →
   typed W N ∅ Γ Δ1 (sf_unionb F (tenv_heads ∅ ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
   lage c1 Δ2 Δ2' →
   typed W N ∅ Γ (Some T1 :: Δ2') F e2 T c2 →
@@ -126,22 +127,28 @@ Lemma e_letp_ W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 :
 Proof. intros. eapply e_letp; eauto using tsplit_empty, thage_empty. Qed.
 
 Lemma e_pair_ W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
-  lenv_split Δ Δ1 Δ2 →
+  plain T1 → plain T2 → lenv_split Δ Δ1 Δ2 →
   typed W N ∅ Γ Δ1 (sf_unionb F (tenv_heads ∅ ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
   lage c1 Δ2 Δ2' →
   typed W N ∅ Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) e2 T2 c2 →
   tage c2 T1 T1' →
   typed W N ∅ Γ Δ F (Pair e1 e2) (TProd T1' T2) (fadd c1 c2).
-Proof. intros. eapply e_pair; eauto using tsplit_empty, thage_empty. Qed.
+Proof.
+  intros Hp1 Hp2 Hs H1 Ha H2 Hag.
+  eapply e_pair; [apply tsplit_empty|exact Hs|exact Hp1|exact Hp2|exact H1|apply thage_empty|exact Ha|exact H2|exact Hag].
+Qed.
 
 Lemma e_app_ W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
-  lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
+  plain T → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
   typed W N ∅ Γ Δ1 (sf_unionb F (tenv_heads ∅ ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 (TLolli ub lb c T U a1) c1 →
   lage c1 Δ2 Δ2' →
   typed W N ∅ Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
   fle c2 a1 →
   typed W N ∅ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c)).
-Proof. intros. eapply e_app; eauto using tsplit_empty, thage_empty. Qed.
+Proof.
+  intros Hp Hs Hub H1 Ha H2 Hc.
+  eapply e_app; [apply tsplit_empty|exact Hs|exact Hub|exact Hp|exact H1|apply thage_empty|exact Ha|exact H2|exact Hc].
+Qed.
 
 (** A pair of ends whose credits fall. *)
 Lemma e_sub_sess2 W N Γ Δ F e S1 x S2 y a1 a2 b1 b2 c m1 m2 :
@@ -182,12 +189,12 @@ Definition lbox (m : nat) (C : bcs) (ub : option point) (T U : ty) : ty :=
   tbox m 0 C None (Some 0) (TLolli (ubound_of ub) LNone None T U None).
 
 Lemma lbox_typed W N Γ n F m C ub T U e c :
-  tcontr T → tcontr U →
+  tcontr T → tcontr U → plain T →
   pinst_ty (pshift m) (lbox m C ub T U) = lbox m C ub T U →
   typed W N ∅ (hc_open m C Γ) (Some T :: Some (lbox m C ub T U) :: nones n) (∅, Some (rest_of ub)) e U c →
   typed W N ∅ Γ (nones n) F (EBox (Lam e)) (lbox m C ub T U) (Some 0).
 Proof.
-  intros HT HU HB He. unfold lbox at 1. eapply e_box_tbox.
+  intros HT HU Hp HB He. unfold lbox at 1. eapply e_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. by apply Is_true_andb. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
@@ -198,6 +205,7 @@ Proof.
   { intros o. by rewrite !lookup_empty. }
   { apply lage_some; [apply age_free; repeat constructor|apply lage_nones]. }
   { done. }
+  { exact Hp. }
   eapply e_sub; [exact He|apply tsub_refl|apply fle_inf|by intros].
 Qed.
 

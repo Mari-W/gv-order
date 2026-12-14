@@ -75,6 +75,10 @@ E-New's own statement changed (constructor `e_new`, now at Иι. (S_ι × S̄_ι
 - examples/Descent.v: `PV R σ (Иι. T) v = False`; `spo_new` takes `plain T` and descends to `Qnew` (a placement of a И derivation of new, `fspo`); `spo_pair` records `plain T1`; `new_PV` takes `plain T` (its callers have it from E-Pair, E-App and E-LetP). New: `fspo`, `fspo_sem`, `typed_new_desc`, `typed_new_shape`.
 - The algorithmic layer: `ANew C S m1 m2` and `ANewF x κ S m1 m2` are replaced by `ANew S m1 m2`, `AAt p t`, `AFresh C t` (the old forms are the notations `ANewC`, `ANewF`); rules `a_new`, `a_at`, `a_fresh`; surface forms `INewB`, `IAt`, `IFresh` with `strip_at`, `strip_fresh`. Statements of `algo_sound`, `algo_complete`, `alg_sound`, `alg_complete`, `syn_det`, `chk_det`, `syn_dec`, `chk_dec`, `ssyn_*`, `schk_*`, `styped_iff*`, `syn_df`, `infer_sound`, `infer_complete`, `letnew_principal`, `infC_principal`, `infer_acyc_principal` unchanged.
 
+### Build
+
+Full remote build of theories/ (every file and CheckAll.v) passes. 451 `Print Assumptions` lines, all "Closed under the global context", no axiom. The lemmas added to CheckAll.v for this change: `e_new_ex`, `e_new_at`, `e_new_fld`, `typed_abs_nofr`, `d_new_fresh`, `d_at`, `d_fresh`, `d_new`, `d_new_fld`, `Em_fresh_iff`, `Vm_fresh_iff`, `Em_step_desc`, `Em_teq_desc`, `msem_new_fresh`, `msem_at`, `msem_fresh`, `msemL_at`, `msemL_fresh`, `Erel_step_desc`, `Erel_teq_desc`, `later_new_fresh`, `later_at`, `later_fresh`, `Em_new_fresh`, `Em_new_fld`, `typed_new_desc`, `fspo_sem`, `new_PV`.
+
 ### Newly typable programs
 
 A channel factory `λ_. new : Unit ⊸ Иι. (S_ι × S̄_ι̅)` and a boxed one `□ new : □ (Иι. …)`, placed at each call or force by E-At or E-Fresh (E-Abs and E-Box leave the result type free). Under the old rules a factory fixes the constraint or the field at its definition. Nothing in the examples needs this yet; no new example file.

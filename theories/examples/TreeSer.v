@@ -126,7 +126,7 @@ Proof.
       [apply unfold_TreeR_seq|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* leaf: the end at ι·0, packed *)
-    eapply d_pack_ex with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f [|shelve]|exact I|].
+    eapply d_pack_ex with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f []|exact I| |shelve].
     assert (ty_inst [bra_pt (pvar 0) false] (TSess s (pvar 0) None tinf) = TSess s (bra_pt (pvar 0) false) None tinf)
       as -> by reflexivity.
     apply (d_conv_sess _ _ _ _ _ _ (SSeq SSkip s)); [|exact Hs|].

@@ -80,12 +80,12 @@ Section body.
     { eapply e_close with (S0 := SEnd) (x := pt_shift 1 (pt_shift 1 (fmd 0))); [by left|fut (fmd 2)|].
       eapply e_send with (x := pt_shift 1 (fmd 0)) (m := 0) (T := TUnit) (Tp := TUnit) (S0 := Sd1);
         [done|exact I|split; [done|cbn; set_solver]|fut (fmd 1)| |age_tac|shelve].
-      eapply e_pair_; [lsplit_tac EUnit (ESend (Pair EUnit (Var 1)))| | | | ].
+      eapply e_pair_; [shelve|shelve|lsplit_tac EUnit (ESend (Pair EUnit (Var 1)))| | | | ].
       { apply e_unit'. spare_tac. }
       lage_tac.
       { eapply e_send with (x := fmd 0) (m := 0) (T := TUnit) (Tp := TUnit) (S0 := Sdd);
           [done|exact I|split; [done|cbn; set_solver]|fut (fmd 0)| |age_tac|shelve].
-        eapply e_pair_; [lsplit_tac EUnit (Var 1)| | | | ].
+        eapply e_pair_; [shelve|shelve|lsplit_tac EUnit (Var 1)| | | | ].
         { apply e_unit'. spare_tac. }
         lage_tac.
         { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -94,14 +94,14 @@ Section body.
     lage_tac.
     eapply e_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply e_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left]. }
-    Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+    Unshelve. all: first [exact I | apply tsub_refl | exact None | simpl; lia].
   Qed.
 End body.
 
 Lemma fml_box_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F fm_box fml_ty (Some 0).
 Proof.
   destruct (fml_body W Γ n) as (c & Hb).
-  eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply lbox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 Lemma fml_hold : hold_at W_fm (Γnew fm_L) fm_C fm_xs.
@@ -116,7 +116,7 @@ Lemma fml_typedN : ∃ c, typed W_fm (Some tt) ∅ hc_empty [] (∅, None) fm_ma
 Proof.
   eexists _.
   { unfold fm_main, let_new.
-  eapply e_let_; [apply lsplit_nil| | | ].
+  eapply e_let_; [shelve|apply lsplit_nil| | | ].
   { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 5, Some 8) (Some 3, Some 8)); [spare_tac|apply fm_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
   eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
@@ -147,17 +147,17 @@ Proof.
     eapply e_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [by left|apply ub_below_empty|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
-  eapply e_app_; [lsplit_tac (EForce fm_box) EUnit|apply ubu_below_empty| | | |shelve].
+  eapply e_app_; [shelve|lsplit_tac (EForce fm_box) EUnit|apply ubu_below_empty| | | |shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 2 fm_C (Some (pvar 1)) fml_T TUnit fm_xs _ (UPt ((pvar 0)·1)) (TProd (TSess SEnd (pvar 0) (Some 4) (Some 5, Some 8)) (TSess SEnd ((pvar 0)·1) (Some 4) (Some 5, Some 8))));
       [done|apply fml_hold|done|done|done|].
     apply (fml_box_typed _ _ 7). }
   lage_tac.
-  eapply e_pair_; [lsplit_tac (Var 3) EUnit| | | | ].
+  eapply e_pair_; [shelve|shelve|lsplit_tac (Var 3) EUnit| | | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact I | apply tsub_refl | exact None | simpl; lia | simpl; done].
 Qed.
 
 Theorem fm_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fm (∅, {[+ fm_main +]}) : TUnit.

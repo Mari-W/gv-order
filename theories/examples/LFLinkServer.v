@@ -55,12 +55,12 @@ Definition ubox (C : bcs) (T : ty) : ty :=
   tbox 1 0 C None (Some 0) (TLolli UTop LNone None T TUnit None).
 
 Lemma ubox_typed W N Γ n F C T e c :
-  tcontr (TLolli UTop LNone None T TUnit None) → tcontr T →
+  tcontr (TLolli UTop LNone None T TUnit None) → tcontr T → plain T →
   pinst_ty (pshift 1) (ubox C T) = ubox C T →
   typed W N ∅ (hc_open 1 C Γ) (Some T :: Some (ubox C T) :: nones n) (∅, None) e TUnit c →
   typed W N ∅ Γ (nones n) F (EBox (Lam e)) (ubox C T) (Some 0).
 Proof.
-  intros HL HT HB He. unfold ubox at 1. eapply e_box_tbox.
+  intros HL HT Hp HB He. unfold ubox at 1. eapply e_box_tbox.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { exact HL. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
@@ -71,6 +71,7 @@ Proof.
   { intros o. by rewrite !lookup_empty. }
   { apply lage_some; [apply age_free; repeat constructor|apply lage_nones]. }
   { exact HT. }
+  { exact Hp. }
   eapply e_sub; [exact He|apply tsub_refl|apply fle_inf|by intros].
 Qed.
 
@@ -137,25 +138,25 @@ Proof.
   eapply e_letu_; [lsplit_tac (ELink (Pair (Var 3) (Var 0))) EUnit| | | ].
   { eapply e_link with (S := SEnd) (x := (pvar 0)·0) (a1 := Some 1) (m1 := (Some 2, Some 2))
       (a2 := Some 1) (m2 := (Some 1, Some 1)); [|exact ls_tlink_c|exact ls_tlink_w].
-    eapply e_pair_; [lsplit_tac (Var 3) (Var 0)| | | | ].
+    eapply e_pair_; [shelve|shelve|lsplit_tac (Var 3) (Var 0)| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
   lage_tac.
   (* (force f) a *)
-  eapply e_app_; [lsplit_tac (EForce (Var 5)) (Var 2)|apply ubu_below_empty| | | |shelve].
+  eapply e_app_; [shelve|lsplit_tac (EForce (Var 5)) (Var 2)|apply ubu_below_empty| | | |shelve].
   { apply (ubox_force _ _ _ _ _ _ ls_Cs ls_Ts (sh 1 (pvar 0))); [apply hold_at_nil; intros f []|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [exact I | done].
+  Unshelve. all: first [exact I | exact I | done].
 Qed.
 
 Lemma ls_srv_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F ls_srv (ubox ls_Cs ls_Ts) (Some 0).
 Proof.
   destruct (ls_srv_body W Γ n) as (c & Hb).
-  eapply ubox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply ubox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 (** ** The generator *)
@@ -205,13 +206,13 @@ Proof.
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   (* let a′ = send ⟨c, a′⟩ *)
-  eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| | | ].
+  eapply e_let_; [shelve|lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| | | ].
   { eapply e_send with (x := pvar 0) (m := 1) (T := ls_Tc) (S0 := dual ls_Sacc);
       [exact unfold_dSacc|exact pscoped_Tc|split; [done|]| | | |].
     - intros y Hy. cbn in Hy. apply elem_of_singleton in Hy as ->.
       apply ls_fact; [apply ls_in|exists 0; fact_eq].
     - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
-    - eapply e_pair_; [lsplit_tac (Var 1) (Var 2)| | | | ].
+    - eapply e_pair_; [shelve|shelve|lsplit_tac (Var 1) (Var 2)| | | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
       { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -220,20 +221,20 @@ Proof.
     - apply sub_sess; [apply ssub_refl|simpl; lia]. }
   lage_tac.
   (* (force g) a′ *)
-  eapply e_app_; [lsplit_tac (EForce (Var 4)) (Var 0)|apply ubu_below_empty| | | |shelve].
+  eapply e_app_; [shelve|lsplit_tac (EForce (Var 4)) (Var 0)|apply ubu_below_empty| | | |shelve].
   { apply (ubox_force _ _ _ _ _ _ ls_Cg ls_Tg (sh 1 (pvar 0))).
     - apply hold_at_nil. intros f (k & ->) _. simpl.
       apply ls_fact; [apply ls_in|exists (S k); fact_eq].
     - eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [exact I | done].
+  Unshelve. all: first [exact I | exact I | done].
 Qed.
 
 Lemma ls_gen_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F ls_gen (ubox ls_Cg ls_Tg) (Some 0).
 Proof.
   destruct (ls_gen_body W Γ n) as (c & Hb).
-  eapply ubox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply ubox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 (** ** main *)
@@ -271,8 +272,8 @@ Lemma ls_typedN : ∃ c, typed sw_empty (Some tt) ∅ hc_empty [] (∅, None) ls
 Proof.
   eexists _.
   { unfold ls_main, let_new.
-  eapply e_let_; [apply lsplit_nil| | | ].
-  { apply (e_new sw_empty (Some tt) hc_empty [] _ (bcs_of ls_L) ls_Sacc (Some 2, Some 4) (Some 2, Some 4));
+  eapply e_let_; [shelve|apply lsplit_nil| | | ].
+  { apply (e_new_ex sw_empty (Some tt) hc_empty [] _ (bcs_of ls_L) ls_Sacc (Some 2, Some 4) (Some 2, Some 4));
       [apply spare_unl; spare_tac|by apply gen_new_ok, wf_new_gen, ls_wf_new|split; simpl; lia
       |apply tfin_fin; by eexists|apply tfin_fin; by eexists|contr_tac]. }
   lage_tac.
@@ -288,7 +289,7 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce ls_gen) (Var 1)|apply ubu_below_empty| | | |shelve].
+    eapply e_app_; [shelve|lsplit_tac (EForce ls_gen) (Var 1)|apply ubu_below_empty| | | |shelve].
     { apply (ubox_force _ _ _ _ _ _ ls_Cg ls_Tg (pvar 0)‾).
       - apply hold_at_nil. intros f (k & ->) _. simpl. apply ls_law. exists k. fact_eq.
       - apply (ls_gen_typed _ _ 4). }
@@ -296,13 +297,13 @@ Proof.
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   (* the server on a at ρ *)
-  eapply e_app_; [lsplit_tac (EForce ls_srv) (Var 1)|apply ubu_below_empty| | | |shelve].
+  eapply e_app_; [shelve|lsplit_tac (EForce ls_srv) (Var 1)|apply ubu_below_empty| | | |shelve].
   { apply (ubox_force _ _ _ _ _ _ ls_Cs ls_Ts (pvar 0)).
     - apply hold_at_nil. intros f [].
     - apply (ls_srv_typed _ _ 3). }
   lage_tac.
   eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [exact I | done].
+  Unshelve. all: first [exact I | exact I | done].
 Qed.
 
 Theorem ls_typed : ∅ ⊩^(khalf (Some 4)) _ sw_empty (∅, {[+ ls_main +]}) : TUnit.

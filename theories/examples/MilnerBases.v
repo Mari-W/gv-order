@@ -208,7 +208,7 @@ Proof.
   eapply d_letu; [apply tsplit_empty|lsplit_tac (recvclose (Var 2)) EUnit| |].
   { mb_recvclose 2 ((mbp 4)‾). }
   mb_sendclose 1 (mbp 5).
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem mb_deadlock_free : deadlock_free (∅, {[+ mb_main +]}).

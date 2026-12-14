@@ -586,7 +586,7 @@ Section mrel.
     clear W Ψ F d e h Hk HE.
     refine (Em_ind κ cm n _ _). intros W Ψ T0 F d e Hb HT0 h Hk.
     assert (VRm n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
-    destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
+    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
     2: { apply (proj2 (Em_fresh_iff _ _ _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply MEbody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
          destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
     assert (Em κ cm n W Ψ T0 F d e) as HE.
@@ -601,7 +601,7 @@ Section mrel.
     { intros c Hc. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
     apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hp Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ e' Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ e' HE Hst). }
     assert (∀ Wx c Ψ' d' e' h', kinj h' Ψ' →
@@ -818,8 +818,8 @@ Section mrel.
       - intros T' HT j' Hj'. apply IH; [done|exact (ole_trans _ _ _ Hj' Hj)].
       - intros Hb U HU j' Hj'. assert (ole j' n) as Hj'n by exact (ole_trans _ _ _ Hj' Hj).
         apply ME_step; [by apply IHj| |by apply HVU|].
-        2: { intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia. }
-        intros Hg. pose proof (c_give_pos κ Hb). lia. }
+        + intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia.
+        + intros Hg. pose proof (c_give_pos κ Hb). lia. }
     intros T. split; [by apply HV, ole_refl|].
     apply ME_step; [done|intros T' _; by apply HV, ole_refl|by apply HVU, ole_refl|].
     intros _ T'. by apply HV, ole_refl.

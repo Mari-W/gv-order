@@ -129,6 +129,7 @@ Fixpoint PVpar (R : world) (σ : nat → point) (T : ty) (v : pval) : Prop :=
   | TAllP n T1 => ∃ xs, length xs = n ∧ PVpar R (pclose xs n σ) T1 v
   | TAllS _ T1 => PVpar R σ T1 v
   | TImp _ C T1 _ => wholds R (bcs_inst σ C) [] ∧ PVpar R σ T1 v
+  | TFresh T1 => ∃ xs, length xs = 1 ∧ PVpar R (pclose xs 1 σ) T1 v
   | _ => False
   end.
 
@@ -169,6 +170,7 @@ Proof.
     match type of H with match ?k with _ => _ end => destruct k end; [by rewrite (IHT _ H)|by subst].
   - destruct H as (-> & -> & -> & H). by rewrite (IHT _ H).
   - destruct H as (-> & -> & H). by rewrite (IHT _ H).
+  - by rewrite (IHT _ H).
 Qed.
 
 Lemma tage_erase c T T' : tage c T T' → erase T = erase T'.
@@ -222,7 +224,7 @@ Qed.
 
 Lemma PV_erase_all T : ∀ U R σ v, erase T = erase U → PV R σ T v ↔ PV R σ U v.
 Proof.
-  induction T; intros [|? ? ? ? ? ?|? ?|? ?|? ? ?|? ? ? ?|n0 T0'|n' T'|k' T'|lb' C' T' a'|lb0 C0 T0'] R σ v H;
+  induction T; intros [|? ? ? ? ? ?|? ?|? ?|? ? ?|? ? ? ?|n0 T0'|n' T'|k' T'|lb' C' T' a'|lb0 C0 T0'|T0''] R σ v H;
     simpl in *; try done; try discriminate.
   - injection H as H1 H2. setoid_rewrite (IHT1 _ R σ _ H1). by setoid_rewrite (IHT2 _ R σ _ H2).
   - injection H as H1 H2. setoid_rewrite (IHT1 _ R σ _ H1). by setoid_rewrite (IHT2 _ R σ _ H2).
@@ -244,6 +246,8 @@ Proof.
   - split; intros (xs & Hl & Hv); exists xs; split; try done;
       (eapply IHT; [|exact Hv]); intros a; unfold pclose; f_equal; apply pup_ext; done.
   - rewrite (bcs_inst_ext σ τ C H). by rewrite (IHT R σ τ v H).
+  - split; intros (xs & Hl & Hv); exists xs; split; try done;
+      (eapply IHT; [|exact Hv]); intros a; unfold pclose; f_equal; apply pup_ext; done.
 Qed.
 
 Lemma PVpar_pinst_all T : ∀ R σ τ v, PVpar R σ (pinst_ty τ T) v ↔ PVpar R (λ a, pt_inst σ (τ a)) T v.
@@ -255,6 +259,11 @@ Proof.
     + apply IHT. refine (proj1 (PVpar_ext_all T _ _ _ v _) Hv). intros a. cbn beta.
       rewrite pclose_pt. unfold pclose. f_equal. rewrite pup_comp. apply pup_ext. done.
   - rewrite bcs_inst_comp. by rewrite IHT.
+  - split; intros (xs & Hl & Hv); exists xs; split; try done.
+    + apply IHT in Hv. refine (proj1 (PVpar_ext_all T _ _ _ v _) Hv). intros a. cbn beta.
+      rewrite pclose_pt. unfold pclose. f_equal. rewrite pup_comp. apply pup_ext. done.
+    + apply IHT. refine (proj1 (PVpar_ext_all T _ _ _ v _) Hv). intros a. cbn beta.
+      rewrite pclose_pt. unfold pclose. f_equal. rewrite pup_comp. apply pup_ext. done.
 Qed.
 
 Lemma PVpar_erase_all T : ∀ U R σ v, erase T = erase U → PVpar R σ T v ↔ PVpar R σ U v.
@@ -264,6 +273,7 @@ Proof.
     [ injection H as _ _ H1 _; by apply PV_erase_all
     | injection H as _ HU; by apply IHT
     | injection H as -> HT; split; intros (xs & Hl & Hv); exists xs; split; try done; by apply (IHT _ _ _ v HT)
+    | injection H as HT; split; intros (xs & Hl & Hv); exists xs; split; try done; by apply (IHT _ _ _ v HT)
     | injection H as _ -> HT; by rewrite (IHT _ R σ v HT) ].
 Qed.
 
@@ -369,6 +379,7 @@ Section pv.
       + rewrite Hlb in Hy. set_solver.
       + done.
       + exists l. split; [set_solver|]. by apply Hlb.
+    - destruct Hv.
   Qed.
 
   Lemma vheads_empty T σ v : PV R σ T v → hbot T = false → heads T = ∅ → vheads v = ∅.
@@ -616,7 +627,7 @@ Section sem.
     induction 1 as [Γ|Γ ub lb c T1 U a c' T1' U' a' _ _ H1 _ _ _|Γ T1 U T1' U' _ _ _ _
       |Γ T1 U T1' U' _ _ _ _|Γ ub c U U' c' _ HU|Γ s s' x a a' mt _ _
       |Γ n T T' _ _|Γ n T T' _ IH|Γ k T T' _ IH _|Γ lb C T T' a a' _ IH _
-      |Γ lb lb' C C' T T' _ _ _ _|Γ T T' _ _];
+      |Γ lb lb' C C' T T' _ _ _ _|Γ T T' _ IHf];
       intros R σ v HW Hs; simpl; try done.
     - intros Hv. eapply PV_tsub; [exact H1|done|done|done].
     - unfold teq in HU. apply PVpar_erase_all. first [by eapply eqT_erase|symmetry; by eapply eqT_erase].
@@ -627,6 +638,8 @@ Section sem.
       apply (PVpar_ext_all T R (pclose [] 0 σ) σ v (pclose_nil σ)).
       eapply IH; [done|apply hsat_open; [done|done|done]|].
       apply (PVpar_ext_all T' R (pclose [] 0 σ) σ v (pclose_nil σ)). exact Hv.
+    - intros (xs & Hl & Hv). exists xs. split; [done|].
+      eapply IHf; [done|apply hsat_open; [done|done|apply wholds_true]|exact Hv].
   Qed.
 
   Lemma PVpar_tsub Γ T T' R σ v : tsub W Γ T T' → wmodels R W → hsat R σ Γ →
@@ -691,6 +704,10 @@ Inductive spo (W : sworld) (Q : tenv → hctx → lenv → sfuture → ty → Pr
       spo W Q g Θ Γ Δ F (TAllS k T) → spo W Q g Θ Γ Δ F (sinst_ty (slist ss) T)
   | spo_instc g Θ Γ Δ F lb C T a :
       hold_at W Γ C [] → spo W Q g Θ Γ Δ F (TImp lb C T a) → spo W Q g Θ Γ Δ F T
+  | spo_at g Θ Γ Δ F T p :
+      spo W Q g Θ Γ Δ F (TFresh T) → spo W Q g Θ Γ Δ F (ty_inst [p] T)
+  | spo_fresh g Θ Γ Δ F T C :
+      spo W Q g Θ Γ Δ F (TFresh T) → spo W Q g Θ Γ Δ F (TEx LBot 1 C T)
   | spo_genp Θ Γ Δ F m T :
       spo W Q true (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
         (sf_pinst (pshift m) F) T →
@@ -712,6 +729,8 @@ Local Ltac spo_tac IH :=
     | eapply spo_instp; [eassumption|by apply IH]
     | eapply spo_insts; by apply IH
     | eapply spo_instc; [eassumption|by apply IH]
+    | eapply spo_at; by apply IH
+    | eapply spo_fresh; by apply IH
     | match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; simpl in H; contradiction end
     | eapply spo_genp; by apply IH
     | eapply spo_genc; [eassumption|by apply IH]
@@ -763,7 +782,7 @@ Lemma nshape_pinst σ T : nshape (pinst_ty σ T) ↔ nshape T.
 Proof. induction T in σ |- *; simpl; try reflexivity. apply IHT. Qed.
 
 Lemma tsub_nshape W Γ T T' : tsub W Γ T T' → nshape T → nshape T'.
-Proof. induction 1; simpl; try done. exact IHtsub. Qed.
+Proof. induction 1; simpl; done. Qed.
 
 Lemma typed_new_shape W N Θ Γ Δ F T c : typed W N Θ Γ Δ F ENew T c → nshape T.
 Proof.
@@ -773,8 +792,9 @@ Proof.
   all: specialize (IHtyped He); simpl in IHtyped;
     first [ exfalso; exact IHtyped
           | by eapply tsub_nshape; [eassumption|exact IHtyped]
-          | by apply (proj1 (nshape_pinst _ _)), IHtyped
-          | by (unfold ty_inst; apply (proj1 (nshape_pinst _ _)), IHtyped) ].
+          | by eapply (proj1 (nshape_pinst _ _)), IHtyped
+          | by eapply (proj2 (nshape_pinst _ _)), IHtyped
+          | by (unfold ty_inst; eapply (proj2 (nshape_pinst _ _)), IHtyped) ].
 Qed.
 
 Definition Qnew (W : sworld) (N : mode) (Θ : tenv) (Γ : hctx) (Δ : lenv) (F : sfuture) (T : ty) : Prop :=
@@ -839,8 +859,8 @@ Section spo_forms.
 
   Lemma spo_pair Θ Γ Δ F e1 e2 T c : typed W N Θ Γ Δ F (Pair e1 e2) T c →
     spo W (λ Θ Γ Δ F T, ∃ Θ1 Θ2 Θ2' Δ1 Δ2 Δ2' T1 T1' T2 c1 c2,
-      lenv_split Δ Δ1 Δ2 ∧ plain T1 ∧
-      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 ∧
+      lenv_split Δ Δ1 Δ2 ∧
+      typed W N Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 ∧ plain T1 ∧
       lage c1 Δ2 Δ2' ∧ typed W N Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) e2 T2 c2 ∧
       tage c2 T1 T1' ∧ T = TProd T1' T2) false Θ Γ Δ F T.
   Proof.
@@ -937,8 +957,9 @@ Section spo_sem.
   Proof.
     induction 1 as [g Θ Γ Δ F T HQ|g Θ Γ Δ F T T' _ IH Hsub|g Θ Γ Δ F m T xs Hl _ IH
       |g Θ Γ Δ F lb C T HC Hlb _ IH|g Θ Γ Δ F i Te m C T U Hi Hex _ IH|g Θ Γ Δ F m T xs Hl _ IH
-      |g Θ Γ Δ F k T ss _ IH|g Θ Γ Δ F lb C T a HC _ IH|Θ Γ Δ F m T _ IH|Θ Γ Δ F k T ss _ IH
-      |Θ Θh Γ Δ Δh F lb C T a Hla _ IH]; intros Hg R σ γ HW Hs HΔ; [| | | | | | | |discriminate..].
+      |g Θ Γ Δ F k T ss _ IH|g Θ Γ Δ F lb C T a HC _ IH|g Θ Γ Δ F T p _ IH|g Θ Γ Δ F T C _ IH
+      |Θ Γ Δ F m T _ IH|Θ Γ Δ F k T ss _ IH
+      |Θ Θh Γ Δ Δh F lb C T a Hla _ IH]; intros Hg R σ γ HW Hs HΔ; [| | | | | | | | | |discriminate..].
     - exists Θ, Γ, Δ, F, T, σ, pvar. split_and!; try done.
       + intros y Hy. by rewrite pt_inst_pvar.
       + intros y. by rewrite pt_inst_pvar.
@@ -984,6 +1005,14 @@ Section spo_sem.
         eapply (PV_instc W R' σ Γ); [by eapply wmodels_mono|by eapply hsat_mono|exact HC|by apply Hc].
       + intros R' v HR Hv. apply Hp; [done|].
         eapply (PVpar_instc W R' σ Γ); [by eapply wmodels_mono|by eapply hsat_mono|exact HC|exact Hv].
+    - destruct (IH Hg R σ γ HW Hs HΔ) as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & HQ & Hs' & HΔ' & HF1 & HF2 & Hag & Hc & Hp).
+      exists Θ', Γ', Δ', F', T0, σ', τ. split_and!; try done.
+      + intros R' v HR Hv. destruct (Hc R' v HR Hv).
+      + intros R' v HR Hv. apply Hp; [done|]. apply PVpar_ty_inst in Hv. simpl in Hv.
+        exists [pt_inst σ p]. by split.
+    - destruct (IH Hg R σ γ HW Hs HΔ) as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & HQ & Hs' & HΔ' & HF1 & HF2 & Hag & Hc & Hp).
+      exists Θ', Γ', Δ', F', T0, σ', τ. split_and!; try done.
+      intros R' v HR Hv. destruct (Hc R' v HR Hv).
   Qed.
 
   Lemma spo_sem Q Θ Γ Δ F T : spo W Q false Θ Γ Δ F T →
@@ -1037,7 +1066,8 @@ Section spo_sem.
   Proof.
     induction 1 as [g Θ Γ Δ F T HQ|g Θ Γ Δ F T T' _ IH Hsub|g Θ Γ Δ F m T xs Hl _ IH
       |g Θ Γ Δ F lb C T HC Hlb _ IH|g Θ Γ Δ F i Te m C T U Hi Hex _ IH|g Θ Γ Δ F m T xs Hl _ IH
-      |g Θ Γ Δ F k T ss _ IH|g Θ Γ Δ F lb C T a HC _ IH|Θ Γ Δ F m T _ IH|Θ Γ Δ F k T ss _ IH
+      |g Θ Γ Δ F k T ss _ IH|g Θ Γ Δ F lb C T a HC _ IH|g Θ Γ Δ F T p _ IH|g Θ Γ Δ F T C _ IH
+      |Θ Γ Δ F m T _ IH|Θ Γ Δ F k T ss _ IH
       |Θ Θh Γ Δ Δh F lb C T a Hla _ IH]; intros R σ γ v HW Hs HΔ Hp.
     - by exists Θ, Γ, Δ, F, T, σ.
     - apply (IH R σ γ v HW Hs HΔ). eapply PVpar_tsub; [exact Hsub|done|done|done].
@@ -1054,6 +1084,8 @@ Section spo_sem.
     - apply (IH R σ γ v HW Hs HΔ). by eapply PVpar_instp.
     - apply (IH R σ γ v HW Hs HΔ). by apply (PVpar_sinst R σ k T ss v).
     - apply (IH R σ γ v HW Hs HΔ). eapply (PVpar_instc W R σ Γ); [done|done|exact HC|exact Hp].
+    - apply (IH R σ γ v HW Hs HΔ). apply PVpar_ty_inst in Hp. simpl in Hp. exists [pt_inst σ p]. by split.
+    - destruct Hp.
     - destruct Hp as (xs & Hl & Hp).
       assert (hsat R (pclose xs m σ) (hc_open m bcs_true Γ)) as Hs1
         by (apply hsat_open; [done|done|apply wholds_true]).
@@ -1147,6 +1179,12 @@ Section spo_sem.
       + rewrite rename_rename in Hb. erewrite rename_ext; [exact Hb|]. intros x. simpl. lia.
       + intros x. transitivity (γb (n + S (S x))); [f_equal; lia|exact (Hγ (S x))].
     - (* E-Conj *)
+      simpl in Hp. destruct Hp.
+    - (* E-At *)
+      match goal with IH : ∀ b, _ = EBox b → _ |- _ =>
+        apply (IH b0 He R σ γ v HW Hs HΔ); apply PVpar_ty_inst in Hp; simpl in Hp;
+        exists [pt_inst σ p]; by split end.
+    - (* E-Fresh *)
       simpl in Hp. destruct Hp.
   Qed.
 End spo_sem.
@@ -1335,7 +1373,7 @@ Section values.
     intros Ht HR HW Hs HΔ. apply spo_pair in Ht.
     destruct (spo_sem W _ _ _ _ _ _ Ht R σ γ HW Hs HΔ)
       as (Θ' & Γ' & Δ' & F' & T0 & σ' & τ & (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T1' & T2 & c1 & c2
-        & Hls & Hp1 & H1 & Hla & H2 & Hag & ->) & Hs' & HΔ' & _ & _ & _ & Hc & _).
+        & Hls & H1 & Hp1 & Hla & H2 & Hag & ->) & Hs' & HΔ' & _ & _ & _ & Hc & _).
     destruct (new_PV EM _ _ _ _ _ _ _ _ _ H1 Hp1 HR HW Hs' (PΔ_split_l _ _ _ _ _ _ Hls HΔ'))
       as (R' & q & HRR & Hv1).
     assert (PV R' σ' T2 PU) as Hv2.

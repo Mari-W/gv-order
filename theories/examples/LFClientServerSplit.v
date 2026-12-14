@@ -125,6 +125,7 @@ Proof.
   - split; [apply map_disjoint_empty_l|by rewrite map_empty_union].
   - apply lsplit_nil.
   - apply ubu_below_empty.
+  - shelve.
   - eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T S1 S2) TUnit
       (pt_polar b ρ :: pt_polar b (ρ·0) :: ρ·1 :: []) _ (UPt (ρ·1))
       (TProd (TSess S1 (pt_polar b ρ) (Some 1) (Some 3, Some 6)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6))));
@@ -141,24 +142,27 @@ Proof.
               hc_empty [] [] [] []).
     + split; [by apply map_disjoint_singleton_l, lookup_singleton_ne|unfold Θ'; by rewrite insert_union_singleton_l].
     + apply lsplit_nil.
+    + shelve.
+    + shelve.
     + apply e_chan; [intros ? Hin; inversion Hin|solve [done|apply fle_refl|cbn; lia]].
     + apply thage_zero. crtk_tac.
     + apply lage_nil.
     + apply e_chan; [intros ? Hin; inversion Hin|solve [done|apply fle_refl|cbn; lia]].
     + apply tage_0.
   - apply fle_inf.
+Unshelve. all: exact I.
 Qed.
 
 Lemma cli_box F : typed W_cli (Some tt) ∅ hc_empty [] F cli (csl_box Sa Sb) (Some 0).
 Proof.
   destruct (csl_cli W_cli hc_empty 0) as (c & Hb). change [] with (nones 0).
-  eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply lbox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 Lemma srv_box F : typed W_srv (Some tt) ∅ hc_empty [] F srv (csl_box Sb Sa) (Some 0).
 Proof.
   destruct (csl_srv W_srv hc_empty 0) as (c & Hb). change [] with (nones 0).
-  eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply lbox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 (** ** Each component at its own static world *)

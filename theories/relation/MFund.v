@@ -242,7 +242,7 @@ Section mfund.
     - (* E-Gen-Imp *)
       destruct Hgl as [HL|Hbx].
       + nmL HL.
-        eapply msem_genc; [done| |by apply thage_pinst|by apply lage_pinst|].
+        eapply msem_genc; [done|by apply plain_pinst, nofr_plain, (typed_abs_nofr _ _ _ _ _ _ _ _ _ H Hab)| |by apply thage_pinst|by apply lage_pinst|].
         * destruct (lbu_sem W W1 HW σ Γ _ _ _ Hs Hlb) as [Hl|[Hbot Hlb']]; [by left|right].
           split; [by rewrite lenv_bot_pinst|]. heads_p. rewrite <-set_map_union_L. exact Hlb'.
         * intros W2 HW2 HC.
@@ -331,5 +331,5 @@ Proof.
   pose proof (H n R (tkm Θ) ∅ Var (wext_refl R) (threal_tkm Θ (typed_cr_tk _ _ _ _ _ _ _ _ _ Ht))
                 (map_disjoint_empty_r _) eq_refl) as He.
   rewrite map_union_empty, subst_ids, den_none in He.
-  eapply (Em_ty_mono live (Some (Some tt)) n R T T c None); [by intros|apply fle_inf|exact He].
+  eapply (Em_fle live (Some (Some tt)) n R _ T _ c None); [apply fle_inf|exact He].
 Qed.

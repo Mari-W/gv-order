@@ -81,6 +81,10 @@ Proof.
   - exfalso. match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; exact H end.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
     do 12 eexists. split_and!; [done|done|done|]. exact Hs.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. rewrite skel_ty_inst. exact Hs.
+  - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
+    do 12 eexists. split_and!; [done|done|done|]. exact Hs.
 Qed.
 
 (** Openings leave the skeleton of Δ alone. *)
@@ -155,7 +159,7 @@ Proof.
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
     destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
     change (unfoldS (te_sty et) = SSeq (SRcv m0 T0') S'') in Hu'. rewrite Hu in Hu'. injection Hu' as <- <- <-.
-    destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | | |]; simpl in Hcr; try done.
+    destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | | | |]; simpl in Hcr; try done.
     destruct Hcr as (<- & <- & <- & _). simpl in Hsk.
     apply skle_prod_l in Hsk as (X1 & X2 & HX & Hle & _).
     apply skle_arr_l in Hle as (cx & A0 & B0 & ax & -> & Hc & _).
@@ -269,6 +273,7 @@ Proof.
   - apply thage_nil'.
   - constructor.
   - done.
+  - exact I.
   - eapply e_letu with (Θ1 := ∅) (Θ2 := ∅) (Θ2' := ∅) (Δ1 := [Some TUnit]) (Δ2 := [None]) (Δ2' := [None])
       (c1 := Some 0) (c2 := None).
     + apply tsplit_empty.
@@ -285,7 +290,7 @@ Proof.
   { split; [intros a Ha; simpl in Ha; set_solver|intros ? ? []]. }
   pose proof (lf_thread EM W_cl R ∅ tw_spin_thunk tw_pay (Some 0) tw_spin_thunk_typed HR n) as H.
   unfold tkm in H. rewrite fmap_empty in H.
-  apply (Em_stop live LF) in H; [done|]. by apply val_irred.
+  apply (Em_stop live LF _ _ _ tw_pay _ _ _ I) in H; [done|]. by apply val_irred.
 Qed.
 
 (** One step of the thread alone. A β step keeps Ξ and the level, a force

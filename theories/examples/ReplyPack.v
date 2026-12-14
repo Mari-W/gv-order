@@ -269,7 +269,7 @@ Proof.
       - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + (* pack[σ] r *)
           change (payload_at 1 Tpk1 (pvar 1)) with (TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) None tinf)).
-          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | ||shelve].
+          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | | |shelve].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)⁺).
@@ -428,7 +428,7 @@ Proof.
         new_fact (FLt (pvar 1) (pvar 0)).
       - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + change (payload_at 1 Tpk2 (pvar 1)) with (TEx (LPt ((pvar 1)·0)‾) 1 (BCs [(pvar 1)·0] p2_P) (TSess Sd (pvar 0) None tinf)).
-          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | ||shelve].
+          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | | |shelve].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0)‾ (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)).

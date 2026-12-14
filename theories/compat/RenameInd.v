@@ -24,7 +24,7 @@ Section ren_ind.
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) Xr W (mren h Ψ) T0 F d (emap h e).
   Proof.
     intros HX Hk HE Hb.
-    destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
+    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
     2: { apply MEbody_fresh. intros W1 ρ HW1 Hρ. apply MEbody_fresh in Hb. apply HX; [done|]. by apply Hb. }
     set (X := set_map (D:=gset chan) ech (dom Ψ) ∪ fchans e).
     assert (∀ o, o ∈ dom Ψ → ech o ∈ X) as HXd.
@@ -36,7 +36,7 @@ Section ren_ind.
     { intros c Hc. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
     apply MEbody_intro; [done|]. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hp Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ e' Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ e' HE Hst). }
     assert (∀ Wx c Ψ' d' e' h', kinj h' Ψ' →

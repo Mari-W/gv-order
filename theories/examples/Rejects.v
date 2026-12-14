@@ -352,8 +352,8 @@ Proof. intros H. apply teq_skle_both. by apply eqT_skel. Qed.
 Lemma crT_skel_skle A : ∀ B, crT A B → skle (skel A) (skel B).
 Proof.
   induction A as [|ub lb c A1 IH1 A2 IH2 a|A1 IH1 A2 IH2|A1 IH1 A2 IH2|ub c A1 IH1|s x a m|n A1 IH1
-                 |n A1 IH1|k A1 IH1|lb C A1 IH1 a|lb C A1 IH1];
-    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|n' B1|n' B1|k' B1|lb' C' B1 a'|lb' C' B1] H;
+                 |n A1 IH1|k A1 IH1|lb C A1 IH1 a|lb C A1 IH1|A1 IH1];
+    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|n' B1|n' B1|k' B1|lb' C' B1 a'|lb' C' B1|B1] H;
     try (by simpl; constructor); try (exact (proj1 (teq_skel_skle _ _ H))); simpl in H; try done.
   - destruct H as (-> & -> & -> & Ha & H1 & H2). simpl. constructor; [apply fle_refl|done| |].
     + exact (proj2 (teq_skel_skle _ _ H1)).
@@ -363,6 +363,7 @@ Proof.
   - destruct H as (-> & Ha & -> & Hs). simpl. constructor; [by apply sequiv_ssub|done].
   - destruct H as (-> & H). simpl. auto.
   - destruct H as (-> & -> & H). simpl. auto.
+  - simpl. auto.
 Qed.
 
 Lemma dual_seq_snd S m T R : unfoldS S = SSeq (SSnd m T) R → unfoldS (dual S) = SSeq (SRcv m T) (dual R).

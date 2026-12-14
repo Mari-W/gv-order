@@ -374,7 +374,7 @@ Proof.
     pose proof (Hp W2 (wext_trans _ _ _ HW HW2) j W2 ∅ (v .: γ) (wext_refl _)
                   ltac:(rewrite tenv_erase_empty; apply map_disjoint_empty_l) HG') as He.
     rewrite tenv_erase_empty, map_union_empty in He. cbn [subst] in He.
-    pose proof (Erel_stop κ _ _ _ _ _ _ He ltac:(by apply val_irred)) as HV.
+    pose proof (Erel_stop κ _ _ _ _ _ _ (unlimited_plain _ HT) He ltac:(by apply val_irred)) as HV.
     eapply (Vrel_box_eq κ); [|exact HV].
     unfold v. rewrite !subst1_subst, subst_rename. apply subst_ext. intros x. reflexivity. }
   apply Vrel_Erel. cbn [subst]. apply Hlob; [apply ole_refl|apply wext_refl].
@@ -485,9 +485,9 @@ Section later.
   Proof.
     intros HEM HΔ n W' Θ' γ HW Hd HG. simpl.
     rewrite (GrelL_unl κ _ _ _ _ _ _ HΔ HG), tenv_erase_empty, map_union_empty.
-    apply Erel_fresh_iff. intros W1 [p|C] HW1 Hρ; simpl.
-    - rewrite ty_inst_newpair. apply Erel_new_fld.
-    - apply Erel_new_any; [|done]. intros Hr. apply HEM; [by do 2 (eapply wext_trans; [|eassumption]); apply wext_refl|done].
+    apply Erel_fresh_iff. intros W1 [p|C] HW1 Hρ; simpl in Hρ; unfold placed.
+    - unfold ty_inst. simpl. rewrite pt_inst_dual, !pt_inst_pvar_at. apply Erel_new_fld.
+    - apply Erel_new_any; [|done]. intros Hr. apply (HEM W1); [by eapply wext_trans|done].
   Qed.
 
   Lemma later_at W Θ Δ L F e T p :
@@ -738,7 +738,7 @@ Section later.
     sem_later κ W Θ Δ L F e T → sem_later κ W Θ Δ L F e (TAnd lb C T).
   Proof.
     intros Hp HC Hlb He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [done| |exact He]. intros m' W2 Θ2 v HW2 _ HV.
+    eapply Erel_ty_mono; [| |exact He]; [done|]. intros m' W2 Θ2 v HW2 _ HV.
     assert (W ⊑ W2) as HW02 by by eapply wext_trans.
     apply Vrel_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW02 Hlb) as Hlb2.
@@ -754,9 +754,10 @@ Section later.
   (** *** Operators *)
 
   Lemma later_op k W Θ Δ L F e Targ Tres :
+    plain Targ →
     (∀ W' j Θv v, W ⊑ W' → Vrel κ j W' Θv Targ v → Erel κ j W' Θv Tres F (Op k v)) →
     sem_later κ W Θ Δ L F e Targ → sem_later κ W Θ Δ L F (Op k e) Tres.
-  Proof. intros H. by apply (later_frame0 (FOp k)). Qed.
+  Proof. intros Hp H. by apply (later_frame0 (FOp k)). Qed.
 
   Local Ltac lt_mono := intros; eapply w_lt_mono; [eassumption|]; auto.
 
@@ -766,7 +767,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TProd (payload_at m U x) (TSess S0 x aS mt)) →
     sem_later κ W Θ Δ L F (ESend e) (TSess S x⁺ aq1 mt').
   Proof.
-    intros Hu Hb Hh HF. apply later_op. intros W' j Θv v HW Hv.
+    intros Hu Hb Hh HF. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     eapply Erel_send; [done|done| | |exact Hv]; lt_mono.
   Qed.
 
@@ -775,7 +776,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) →
     sem_later κ W Θ Δ L F (ERecv e) (TProd (payload_at m U x) (TSess S x⁺ a' mt')).
   Proof.
-    intros Hu HF. apply later_op. intros W' j Θv v HW Hv.
+    intros Hu HF. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     eapply Erel_recv; [done| |exact Hv]; lt_mono.
   Qed.
 
@@ -783,7 +784,7 @@ Section later.
     close_ok None S0 → (∀ y, y ∈ F → W ⊢ x ≺ y) →
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) → sem_later κ W Θ Δ L F (EClose e) TUnit.
   Proof.
-    intros Hu HF. apply later_op. intros W' j Θv v HW Hv.
+    intros Hu HF. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     eapply Erel_close; [done| |exact Hv]; lt_mono.
   Qed.
 
@@ -792,7 +793,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) →
     sem_later κ W Θ Δ L F (ESel i e) (TSess (if i then S2 else S1) (sel_pt x i) aq2 mt').
   Proof.
-    intros Hu HF. apply later_op. intros W' j Θv v HW Hv.
+    intros Hu HF. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     eapply Erel_select; [done| |exact Hv]; lt_mono.
   Qed.
 
@@ -801,19 +802,19 @@ Section later.
     sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) →
     sem_later κ W Θ Δ L F (EBra e) (TSum (TSess S1 (bra_pt x false) a1 m1) (TSess S2 (bra_pt x true) a2 m2)).
   Proof.
-    intros Hu HF. apply later_op. intros W' j Θv v HW Hv.
+    intros Hu HF. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     eapply Erel_branch; [done| |exact Hv]; lt_mono.
   Qed.
 
   Lemma later_link W Θ Δ L F e S x a1 a2 mt mt2 :
     sem_later κ W Θ Δ L F e (TProd (TSess S x a1 mt) (TSess (dual S) x‾ a2 mt2)) →
     sem_later κ W Θ Δ L F (ELink e) TUnit.
-  Proof. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_link. Qed.
+  Proof. apply later_op; [exact I|]. intros W' j Θv v HW Hv. by eapply Erel_link. Qed.
 
   Lemma later_spawn W Θ Δ L F e ub lb c aU :
     sem_later κ W Θ Δ L F e (TLolli ub lb c TUnit TUnit aU) →
     sem_later κ W Θ Δ L F (ESpawn e) TUnit.
-  Proof. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_spawn. Qed.
+  Proof. apply later_op; [exact I|]. intros W' j Θv v HW Hv. by eapply Erel_spawn. Qed.
 
 
   Lemma later_force W Θ Δ L F e ub c U :
@@ -821,7 +822,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TBox ub c U) →
     sem_later κ W Θ Δ L F (EForce e) U.
   Proof.
-    intros Hub. apply later_op. intros W' j Θv v HW Hv.
+    intros Hub. apply later_op; [exact I|]. intros W' j Θv v HW Hv.
     pose proof Hv as Hv'. apply Vrel_box_iff in Hv' as [-> _].
     eapply Erel_force; [|exact Hv]. by eapply ub_lt_mono.
   Qed.
@@ -832,7 +833,7 @@ Section later.
     length xs = m → sem_later κ W Θ Δ L F e (TAllP m T) → sem_later κ W Θ Δ L F e (ty_inst xs T).
   Proof.
     intros Hxs He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [| |exact He]; [done|]. intros m0 W2 Θ2 v HW2 _ Hv.
     rewrite Vrel_allp_iff in Hv. by apply Hv.
   Qed.
 
@@ -841,7 +842,7 @@ Section later.
     sem_later κ W Θ Δ L F e (TAllS k T) → sem_later κ W Θ Δ L F e (sinst_ty (slist ss) T).
   Proof.
     intros Hss Hsc He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [| |exact He]; [done|]. intros m0 W2 Θ2 v HW2 _ Hv.
     rewrite Vrel_alls_iff in Hv. by apply Hv.
   Qed.
 
@@ -849,7 +850,7 @@ Section later.
     wholds W C [] → sem_later κ W Θ Δ L F e (TImp lb C T a) → sem_later κ W Θ Δ L F e T.
   Proof.
     intros HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    eapply Erel_ty_mono; [done| |exact He]. intros m0 W2 Θ2 v HW2 _ Hv.
+    eapply Erel_ty_mono; [| |exact He]; [done|]. intros m0 W2 Θ2 v HW2 _ Hv.
     apply Vrel_imp_iff in Hv as (_ & _ & H). apply H; [apply wext_refl|].
     eapply wholds_mono; [|exact HC]. by eapply wext_trans.
   Qed.

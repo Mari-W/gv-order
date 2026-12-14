@@ -93,7 +93,7 @@ Section body.
       eapply e_send with (x := pvar 1) (m := 1) (T := TSess Schl (pvar 0) (Some 2) (Some 4, Some 8)) (S0 := dual Schl);
         [exact unfold_dSchl|exact pscoped_SchlT|split; [done|]|apply ub_below_empty| | |].
       { intros y Hy. cbn in Hy. apply elem_of_singleton in Hy as ->. rgf. }
-      { eapply e_pair_; [lsplit_tac (Var 2) (Var 4)| | | | ].
+      { eapply e_pair_; [shelve|shelve|lsplit_tac (Var 2) (Var 4)| | | | ].
         { eapply e_var'; [reflexivity|]. spare_tac. }
         lage_tac.
         { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -123,11 +123,11 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve].
+      eapply e_app_; [shelve|lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve].
       { eapply rgl_call; [eapply rr_l, rr_root|]. eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
       eapply e_sub_sess2; [|shelve|shelve].
-      eapply e_pair_; [lsplit_tac (Var 2) (Var 3)| | | | ].
+      eapply e_pair_; [shelve|shelve|lsplit_tac (Var 2) (Var 3)| | | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
       { eapply e_var'; [reflexivity|]. spare_tac. }
@@ -137,23 +137,23 @@ Section body.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve].
+    eapply e_app_; [shelve|lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve].
     { eapply rgl_call; [eapply rr_r, rr_root|]. eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     eapply e_sub_sess2; [|shelve|shelve].
-    eapply e_pair_; [lsplit_tac (Var 4) (Var 7)| | | | ].
+    eapply e_pair_; [shelve|shelve|lsplit_tac (Var 4) (Var 7)| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
-    Unshelve. all: first [age_tac | tsub_tac | exact None | simpl; lia | simpl; done].
+    Unshelve. all: first [exact I | age_tac | tsub_tac | exact None | simpl; lia | simpl; done].
   Qed.
 End body.
 
 Lemma ringl_typed W Γ n F : typed W (Some tt) ∅ Γ (nones n) F ring rgl_ty (Some 0).
 Proof.
   destruct (rgl_body W Γ n) as (c & Hb).
-  eapply lbox_typed; [contr_tac|contr_tac|reflexivity|exact Hb].
+  eapply lbox_typed; [contr_tac|contr_tac|exact I|reflexivity|exact Hb].
 Qed.
 
 (** ** main *)
@@ -172,7 +172,7 @@ Lemma rgl_typedN : ∃ c, typed W_rg (Some tt) ∅ hc_empty [] (∅, None) rg_ma
 Proof.
   eexists _.
   { unfold rg_main, let_new.
-  eapply e_let_; [apply lsplit_nil| | | ].
+  eapply e_let_; [shelve|apply lsplit_nil| | | ].
   { eapply (e_new' _ (Some 8) _ _ _ _ Schl); [spare_tac|apply rg_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
@@ -181,18 +181,18 @@ Proof.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
-  eapply e_app_; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve].
+  eapply e_app_; [shelve|lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit rg_xs _ (UPt (sh 1 (pvar 0))) (TProd (TSess Schl (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schl) (pvar 0)‾ (Some 1) (Some 4, Some 8))));
       [done|apply rgl_hold|done|done|done|].
     apply (ringl_typed _ _ 3). }
   lage_tac.
   eapply e_sub_sess2; [|shelve|shelve].
-  eapply e_pair_; [lsplit_tac (Var 1) EUnit| | | | ].
+  eapply e_pair_; [shelve|shelve|lsplit_tac (Var 1) EUnit| | | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact I | exact None | simpl; lia | simpl; done].
 Qed.
 
 Theorem rg_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_rg (∅, {[+ rg_main +]}) : TUnit.

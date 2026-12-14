@@ -154,7 +154,7 @@ Section counters.
   Lemma Vm_cle n W Ψ Ψ' T v : mcle Ψ Ψ' → V n W Ψ T v → V n W Ψ' T v.
   Proof.
     revert W Ψ Ψ' v. induction T as [T IH] using tsize_ind. intros W Ψ Ψ' v Hc.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
     - rewrite !Vm_unit_iff. intros [-> ->]. by rewrite (mcle_empty _ Hc).
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hca & H). exists e.
       split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
@@ -186,6 +186,7 @@ Section counters.
       apply H; [done|done|by rewrite (proj1 Hc)|by eapply ccall_mcle].
     - rewrite !Vm_and_iff. intros (Hlb & HC & H). split_and!; [by rewrite <-(proj1 Hc)|done|].
       eapply (IH T1); [simpl; lia|done|done].
+    - intros H. by apply Vm_fresh_iff in H.
   Qed.
 End counters.
 
@@ -470,12 +471,12 @@ Section mcover.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) _).
     intros W Ψ T F d e H F' HF.
-    assert (plain T ∨ ∃ T0, T = TFresh T0) as [Hp|(T0 & ->)] by (destruct T; eauto).
-    2: { apply Em_fresh_iff. intros W1 ρ HW1 Hρ. destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ.
-         by eapply fcover_mono. }
+    destruct (plain_or_fresh T) as [HpT|(T0 & ->)].
+    2: { apply (proj2 (Em_fresh_iff _ _ _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply MEbody_fresh in H.
+         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ. by eapply fcover_mono. }
     apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Ψ0 T0 d0 e', W1 ⊑ Wx →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) Wx Ψ0 T0 F d0 e' →
@@ -648,8 +649,8 @@ Section rules.
           destruct (GrelM_heads κ N _ _ _ _ _ HG Hb o S x Ho) as (h0 & Hh & Hle).
           eapply w_le_trans; [|exact Hle]. eapply w_le_mono; [exact HW|]. apply Hlb. set_solver.
     - simpl. apply kabove_union; [done|by eapply threal_age_above|by eapply GrelM_age_above].
-    - intros W'' Ψ0 HW' HC Hp Hcc. simpl in Hcc.
-      pose proof (ccall_mfsub a _ _ Hp Hcc) as Hc0. rewrite mfsub_union in Hc0.
+    - intros W'' Ψ0 HW' HC Hpm Hcc. simpl in Hcc.
+      pose proof (ccall_mfsub a _ _ Hpm Hcc) as Hc0. rewrite mfsub_union in Hc0.
       destruct (mcle_split _ _ _ (proj2 (mdisj_mfsub a _ _) Hd) Hc0) as (Ψ1' & Ψ2' & -> & Hd12 & C1 & C2).
       pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' Ψ1' Ψ2' γ (wext_refl _)) as HE.
       eapply Em_stop; [done|apply HE|by apply val_irred].
@@ -716,11 +717,11 @@ Section rules.
 
   (** The rule of an operator, for a redex lemma at the value. *)
   Lemma msem_op k W Θ Δ F e Targ Tres c0 c :
-    fle c0 c →
+    plain Targ → fle c0 c →
     (∀ W' j Ψv v i, W ⊑ W' → fle (Some i) c0 → V j W' Ψv Targ v →
        E j W' Ψv Tres F (fsub c (Some i)) (Op k v)) →
     msem κ N W Θ Δ F e Targ c0 → msem κ N W Θ Δ F (Op k e) Tres c.
-  Proof. intros Hc H. by apply (msem_frame0 (FOp k)). Qed.
+  Proof. intros Hp Hc H. by apply (msem_frame0 (FOp k)). Qed.
 
   (** *** Values *)
 
@@ -747,9 +748,10 @@ Section rules.
   Qed.
 
   Lemma msem_inj (i : bool) W Θ Δ F e T U c :
+    plain T → plain U →
     msem κ N W Θ Δ F e (if i then U else T) c → msem κ N W Θ Δ F (Inj i e) (TSum T U) c.
   Proof.
-    apply (msem_frame0 (FInj i)); [done|done|apply fle_refl|]. intros W' j Ψv v i' _ _ HV.
+    intros HpT HpU. apply (msem_frame0 (FInj i)); [by destruct i|done|done|apply fle_refl|]. intros W' j Ψv v i' _ _ HV.
     apply Vm_Em, Vm_sum_iff. destruct i; [right|left]; eauto.
   Qed.
 
@@ -1137,33 +1139,8 @@ Section marks.
     wmodels W W0 → hsat W σ Γ → fle d d' →
     E n W Ψ (pinst_ty σ T) F d e → E n W Ψ (pinst_ty σ T') F d' e.
   Proof.
-    intros T. remember (fdepth T) as k eqn:Hk. revert T Hk.
-    induction k as [k IHk] using lt_wf_ind; intros T Hk T' Hsub σ n W Ψ F d d' e HW Hs Hdd HE.
-    destruct T as [| | | | | | | | | | |T0]; try (
-      eapply (Em_ty_mono κ (Some N) n W _ _ d d'); [by apply plain_pinst| |exact Hdd|exact HE];
-      intros m W2 Ψ2 v HW2 _; apply (Vm_tsub κ N W0 Γ _ _ Hsub σ m W2 Ψ2 v);
-      [by apply (wmodels_mono W)|by apply (hsat_mono W)]).
-    inversion Hsub as [| | | | | | | | | | |Γ0 T0a T0' Hsub0]; subst.
-    cbn [pinst_ty] in HE |- *. rewrite Em_fresh_iff in HE. apply Em_fresh_iff.
-    intros W1 ρ HW1 Hρ. specialize (HE W1 ρ HW1 Hρ).
-    assert (wmodels W1 W0) as HW1' by (by apply (wmodels_mono W)).
-    destruct ρ as [p|C]; simpl in HE |- *.
-    - rewrite <-!pclose_ty in HE |- *.
-      eapply (IHk (fdepth T0)); [simpl in Hk; lia|done|exact Hsub0|exact HW1'| |exact Hdd|exact HE].
-      exact (hsat_open W1 σ Γ 1 bcs_true [p] eq_refl (hsat_mono _ _ _ _ HW1 Hs) (wholds_true W1 [p])).
-    - eapply (Em_ty_mono κ (Some N) n W1 _ _ d d'); [done| |exact Hdd|exact HE]. intros m W2 Ψ2 v HW2 _ Hv.
-      apply Vm_exp_iff in Hv as (xs & Hxs & Hv). apply Vm_exp_iff. exists xs. split; [done|].
-      destruct xs as [|π [|]]; simpl in Hxs; try lia.
-      unfold ty_inst in Hv |- *. cbn [pinst_ty] in Hv |- *.
-      apply Vm_and_iff in Hv as (Hlb & HC & Hv). apply Vm_and_iff. split_and!; [done|done|].
-      change (pinst_ty (plist [π]) (pinst_ty (pup 1 σ) T0)) with (ty_inst [π] (pinst_ty (pup 1 σ) T0)) in Hv.
-      change (pinst_ty (plist [π]) (pinst_ty (pup 1 σ) T0')) with (ty_inst [π] (pinst_ty (pup 1 σ) T0')).
-      rewrite <-!pclose_ty in Hv |- *.
-      apply (Vm_tsub κ N W0 (hc_open 1 bcs_true Γ) T0 T0' Hsub0 (pclose [π] 1 σ) m W2 Ψ2 v).
-      + apply (wmodels_mono W1); [|done]. by eapply wext_trans.
-      + apply (hsat_open W2 σ Γ 1 bcs_true [π] eq_refl); [|apply wholds_true].
-        apply (hsat_mono W); [by eapply wext_trans|done].
-      + exact Hv.
+    intros T T' Hsub σ n W Ψ F d d' e HW Hs Hdd HE.
+    exact (MSub.Em_tsub κ N W0 Γ T T' σ n W Ψ F d d' e Hsub HW Hs Hdd HE).
   Qed.
 
   Lemma msemL_tsub W0 Γ σ W1 Θ Δ L F e T T' c c' :
@@ -1250,7 +1227,7 @@ Section marks.
     - done.
     - rewrite mproj_empty, senv_heads_empty. destruct lb; simpl; [done|done|set_solver].
     - simpl. apply kabove_empty.
-    - intros W'' Ψ0 HW' HC Hp Hcc. rewrite mproj_empty in Hp. apply mproj_empty_iff in Hp as ->.
+    - intros W'' Ψ0 HW' HC Hpm Hcc. rewrite mproj_empty in Hpm. apply mproj_empty_iff in Hpm as ->.
       pose proof (Hbody W'' (wext_trans _ _ _ HW HW') HC n W'' ∅ ∅ γ (wext_refl _) threal_nil
                     (map_disjoint_empty_l _) (GrelML_mono _ _ _ _ _ _ _ HW' HG)) as HE.
       rewrite map_union_empty in HE.
