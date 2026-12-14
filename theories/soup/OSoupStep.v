@@ -146,6 +146,12 @@ Section ostep.
 
   Lemma o_E t e : Mq !! t = Some e → E n W (kenv A K t) (U t) ∅ None e.
   Proof. apply (os_rel _ _ _ _ _ _ _ _ Hs). Qed.
+
+  Lemma o_plain t e : Mq !! t = Some e → plain (U t).
+  Proof.
+    intros He. destruct (os_ty _ _ _ _ _ _ _ _ Hs t e He) as [->| ->]; [|exact I].
+    apply tfree_plain, (sp_tfree _ _ _ _ _ _ _ Hs).
+  Qed.
   Lemma o_ty t e : Mq !! t = Some e → U t = T ∨ U t = TUnit.
   Proof. apply (os_ty _ _ _ _ _ _ _ _ Hs). Qed.
   Lemma o_dA : dom A = dom K.
@@ -155,7 +161,7 @@ Section ostep.
   Lemma o_obl t e α e' : Mq !! t = Some e → tstep e α e' →
     MEobl_r live (Some (Some tt)) n (Vm live (Some (Some tt))) E (Vm live (Some (Some tt)) n) (E n)
       W (kenv A K t) (U t) ∅ None α e'.
-  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (o_E t e He) (wext_refl W) Hst). Qed.
+  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (o_plain t e He) (o_E t e He) (wext_refl W) Hst). Qed.
   Lemma o_proj t : mproj (kenv A K t) = kres K t A.
   Proof. apply mproj_kenv, o_dA. Qed.
   Lemma o_ctr t : mctr (kenv A K t) = ctrs K t.

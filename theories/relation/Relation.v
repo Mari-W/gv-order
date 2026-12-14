@@ -51,7 +51,8 @@ Fixpoint tsize (T : ty) : nat :=
   | TUnit | TSess _ _ _ _ => 1
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => S (tsize T1 + tsize U)
   | TBox _ _ U => 3 + tsize U
-  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 | TFresh T1 => S (tsize T1)
+  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 => S (tsize T1)
+  | TFresh T1 => S (S (tsize T1))
   end.
 
 Lemma tsize_pos T : 1 ≤ tsize T.
@@ -63,19 +64,14 @@ Proof. induction T in σ |- *; simpl; auto. Qed.
 Lemma tsize_sinst σ T : tsize (sinst_ty σ T) = tsize T.
 Proof. induction T in σ |- *; simpl; auto. Qed.
 
-(** A placement adds at most one constructor to the size of a type, and
-    a И descendant is no larger than the type. *)
-Lemma fdesc_tsize T T' : fdesc T T' → tsize T' ≤ S (tsize T) ∧ (¬ plain T' → tsize T' ≤ tsize T).
+(** A И descendant is no larger than the type: the binder counts for
+    the two constructors ∃ and ∧ that a fresh placement puts in its
+    place, and a placement at a point removes it. *)
+Lemma fdesc_tsize_le T T' : fdesc T T' → tsize T' ≤ tsize T.
 Proof.
-  induction 1 as [|T1 T0 ρ H [IH1 IH2]]; [split; [lia|intros _; lia]|].
-  specialize (IH2 (λ H, H)). simpl in IH2.
-  destruct ρ as [p|C]; simpl.
-  - unfold ty_inst. rewrite tsize_pinst. split; [lia|intros _; lia].
-  - split; [lia|intros Hn; exfalso; exact (Hn I)].
+  induction 1 as [|T1 T0 ρ H IH]; [lia|]. simpl in IH.
+  destruct ρ as [p|C]; simpl; [unfold ty_inst; rewrite tsize_pinst|]; lia.
 Qed.
-
-Lemma fdesc_tsize_le T T' : fdesc T T' → tsize T' ≤ S (tsize T).
-Proof. intros H. exact (proj1 (fdesc_tsize _ _ H)). Qed.
 
 (** The type of a thunk ∗ ⊸^u U, with the annotations of N = ∞, which
     the relation does not read. *)
@@ -3120,6 +3116,7 @@ Section mequations.
       intros W' Ψ0 HW HC Hp Hcc. eapply (IH (tsize T1)); [simpl in Hk; lia|done|by apply HV].
     - apply Vm_and_iff in HV as (Hl & HC & HV). apply Vm_and_iff. split_and!; [done|done|].
       eapply (IH (tsize T1)); [simpl in Hk; lia|done|exact HV].
+    - by apply Vm_fresh_iff in HV.
   Qed.
 
   Lemma Em_iff n W Ψ T F d e :
@@ -3430,13 +3427,14 @@ Section none.
       - intros Hp. destruct (A Hp) as [A1 A2]. split.
         + intros Hi. unfold pV0. apply (vinv0_l _ HVN _ Ψ); [by rewrite mproj_mlift|by apply A1].
         + intros Hni W1 HW1. exact (proj1 (MEsteps_none_iff _ _ _ _ _ _) (A2 Hni W1 HW1)).
-      - intros T0 HT W1 ρ HW Hρ. unfold pE0. apply (proj1 (HX _ _ _ _ _ _ _ _ _)); [by rewrite mproj_mlift|].
+      - intros T0 HT W1 ρ HW Hρ. unfold pE0.
+        apply (proj1 (HX W1 Ψ (mlift (mproj Ψ)) _ _ d None _ ltac:(by rewrite mproj_mlift))).
         exact (B T0 HT W1 ρ HW Hρ).
       - intros Hp. destruct (A Hp) as [A1 A2]. split.
         + intros Hi. apply (vinv0_l _ HVN _ (mlift (mproj Ψ))); [by rewrite mproj_mlift|by apply A1].
         + intros Hni W1 HW1. exact (proj2 (MEsteps_none_iff _ _ _ _ _ _) (A2 Hni W1 HW1)).
       - intros T0 HT W1 ρ HW Hρ. specialize (B T0 HT W1 ρ HW Hρ). unfold pE0 in B.
-        apply (proj1 (HX _ _ _ _ _ _ _ _ _)); [by rewrite mproj_mlift|exact B].
+        apply (proj1 (HX W1 (mlift (mproj Ψ)) Ψ _ _ None d _ ltac:(by rewrite mproj_mlift))). exact B.
     Qed.
   End steps.
 

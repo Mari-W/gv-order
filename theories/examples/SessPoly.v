@@ -113,15 +113,15 @@ Proof.
   intros ss Hk Hss. destruct ss as [|s [|]]; try discriminate.
   destruct Hss as [[Hc _] _]. pose proof (Forall_inv Hc) as Hs.
   rewrite sinst_U_snd, lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map].
-  eapply d_abs.
+  eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
-  { cbn [tcontr]. apply sc_seq; [exact I|exact Hs]. }
+  { cbn [tcontr]. apply sc_seq; [shelve|exact I|exact Hs]. }
   eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := SSeq (SSnd 0 TUnit) s);
     [apply unfold_snd_seq|exact I|done|cbn; set_solver|apply ub_below_empty|].
-  eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 0)| |].
+  eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 0)| |].
   - apply d_unit'. spare_tac.
   - eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 (** ** main *)
@@ -148,14 +148,14 @@ Qed.
 Theorem po_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) po_main TUnit.
 Proof.
   unfold po_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ (λ _, False) Spo None None); [spare_tac|apply none_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }
   (* the box *)
-  eapply d_let; [apply tsplit_empty|lsplit_tac po_snd EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac po_snd EUnit| |].
   { apply (po_snd_typed _ _ 3). }
   (* the receiving thread *)
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (Lam (LetU (Var 0) po_rcv))) EUnit| |].
@@ -176,20 +176,20 @@ Proof.
     eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the first force, at ᾱ := !∗;Close *)
-  eapply d_let; [apply tsplit_empty|lsplit_tac (App (EForce (Var 0)) (Var 2)) EUnit| |].
-  { eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 0)) EUnit| | |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (App (EForce (Var 0)) (Var 2)) EUnit| |].
+  { eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 0)) EUnit| | |].
     - futT.
     - apply (po_force_typed _ _ (pvar 0) (SSeq (SSnd 0 TUnit) SEnd)); [contr_tac|reflexivity|cbn; tauto|reflexivity|spare_tac].
     - eapply d_var'; [reflexivity|]. spare_tac. }
   (* the second force, at ᾱ := Close *)
-  eapply d_let; [apply tsplit_empty|lsplit_tac (App (EForce (Var 1)) (Var 0)) EUnit| |].
-  { eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 1)) EUnit| | |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (App (EForce (Var 1)) (Var 0)) EUnit| |].
+  { eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 1)) EUnit| | |].
     - futT.
     - apply (po_force_typed _ _ (pvar 0)⁺ SEnd); [contr_tac|reflexivity|cbn; tauto|reflexivity|spare_tac].
     - eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺⁺); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem po_deadlock_free : deadlock_free (∅, {[+ po_main +]}).

@@ -943,6 +943,12 @@ Definition plain (T : ty) : Prop := match T with TFresh _ => False | _ => True e
 Lemma plain_pinst σ T : plain (pinst_ty σ T) ↔ plain T.
 Proof. by destruct T. Qed.
 
+Lemma plain_or_fresh T : plain T ∨ ∃ T0, T = TFresh T0.
+Proof. destruct T; try (by left). right. by eexists. Qed.
+
+Lemma tfree_plain T : tfree T → plain T.
+Proof. by destruct 1. Qed.
+
 Lemma plain_sinst σ T : plain (sinst_ty σ T) ↔ plain T.
 Proof. by destruct T. Qed.
 

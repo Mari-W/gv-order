@@ -73,7 +73,7 @@ Ltac bit_fact := apply law_slt'; [unfold bit_L; disj_tac|cbn; lia].
 Theorem bit_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) bit_main TUnit.
 Proof.
   unfold bit_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ bit_L Sbit None None); [spare_tac|apply bit_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -92,8 +92,8 @@ Proof.
     eapply d_close with (S0 := SEnd) (x := ρ0‾⁺); [by left|apply ub_below_empty|].
     eapply d_send with (x := ρ0‾) (m := 0) (T := TSum TUnit TUnit) (S0 := dual Sbit);
       [done|cbn; tauto|done|cbn; set_solver|apply ub_below_empty|].
-    eapply d_pair; [apply tsplit_empty|lsplit_tac (Inj false EUnit) (Var 5)| |].
-    - apply d_inj; [contr_tac|]. apply d_unit'. spare_tac.
+    eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Inj false EUnit) (Var 5)| |].
+    - apply d_inj; [shelve|shelve|contr_tac|]. apply d_unit'. spare_tac.
     - eapply d_var'; [reflexivity|]. spare_tac. }
   (* the two closers *)
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (bit_closer 3)) EUnit| |].
@@ -135,7 +135,7 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; bit_fact. }
     eapply d_close with (S0 := SEnd) (x := ρ0·0); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem bit_deadlock_free : deadlock_free (∅, {[+ bit_main +]}).

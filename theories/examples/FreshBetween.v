@@ -131,7 +131,7 @@ Qed.
 Theorem fb_dftyped : dftyped W_fb ∅ hc_empty [] (∅, None) fb_main TUnit.
 Proof.
   unfold fb_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply fb_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -154,12 +154,12 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_app; [apply tsplit_empty|lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| |].
+  eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce fb_box) EUnit|apply ubu_below_empty| |].
   - apply (fb_force 7). by apply fb_box_typed.
-  - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
+  - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
     + eapply d_var'; [reflexivity|]. spare_tac.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem fb_typed : typed W_fb None ∅ hc_empty [] (∅, None) fb_main TUnit None.

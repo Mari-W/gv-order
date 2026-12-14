@@ -72,10 +72,11 @@ Proof.
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
   rewrite lenv_pinst_cons'. cbn [fmap option_fmap option_map]. fold (box1 m C u T).
   rewrite HB, lenv_pinst_nones.
-  eapply d_abs.
+  eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
   { done. }
   exact He.
+Unshelve. all: exact I.
 Qed.
 
 (** {x} ≺ F for any future whose rest is everything above u. *)
@@ -83,7 +84,8 @@ Lemma ub_below_gen W Γ x u (F : sfuture) :
   (∀ y, y ∈ F.1 → slt W Γ x y) → F.2 = Some (RAbove u) →
   sle W Γ x u → ub_below_s W Γ (Some x) F.
 Proof.
-  intros HX Hv Hu. split; [done|]. intros r Hr. rewrite Hv in Hr. by injection Hr as <-.
+  intros HX Hv Hu. split; [shelve|done|]. intros r Hr. rewrite Hv in Hr. by injection Hr as <-.
+Unshelve. all: exact I.
 Qed.
 
 (** {x} ≺ F for a future without variable. *)
@@ -111,8 +113,9 @@ Proof.
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil.
   rewrite lenv_pinst_cons'. cbn [fmap option_fmap option_map]. fold (boxg m C ub T U).
   rewrite HB, lenv_pinst_nones.
-  eapply d_abs; rewrite ?abs_fut_of.
+  eapply d_abs; [shelve|..]; rewrite ?abs_fut_of.
   { apply lb_below_none. spare_tac. }
   { done. }
   exact He.
+Unshelve. all: exact I.
 Qed.

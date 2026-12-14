@@ -173,7 +173,7 @@ Section lf.
   Lemma kind_one n W Θ T e σ e' o en : Em κ cm n W Θ T ∅ None e → tstep e (LSess σ) e' → o ∈ sends σ →
     Θ !! o = Some en → skind σ en.1.1.
   Proof.
-    intros HE Hst Ho Hen. pose proof (Em_step κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as Hob.
+    intros HE Hst Ho Hen. destruct (Em_step_desc κ cm n W W Θ T ∅ None e _ e' HE (wext_refl W) Hst) as (T' & _ & _ & Hob).
     destruct σ as [o' w|o' w|o'|o' b|o' b|os]; simpl in Hob, Ho |- *; [..|done];
       apply elem_of_singleton in Ho as ->.
     - destruct Hob as (S0 & x & fm & m & U & S & ΘM & Θr & L & Hu & _). rewrite L in Hen. injection Hen as <-. eauto.
@@ -235,7 +235,7 @@ Section lf.
     - intros o t en Ho Hid. destruct (ftag_Some _ _ _ _ _ _ Ho) as (-> & en0 & Eo & _). simpl. rewrite lookup_singleton_eq.
       destruct (act e) as [a|] eqn:Ha.
       + destruct (act_offer _ _ (alabel a) Ha (offers_alabel a)) as [e' He']. eauto.
-      + exfalso. apply irred_act in Ha. pose proof (Em_stop κ cm n W Θ T ∅ None e HE Ha) as Hvn.
+      + exfalso. apply irred_act in Ha. pose proof (Em_stop κ cm n W Θ T ∅ None e (tfree_plain _ HT) HE Ha) as Hvn.
         pose proof (Vm_tfree_nil κ cm _ _ _ _ _ HT Hvn) as H0. by rewrite H0 in Eo.
   Qed.
 

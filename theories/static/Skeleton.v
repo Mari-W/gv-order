@@ -81,6 +81,7 @@ Proof.
   - destruct H as (-> & H). split; [done|]. destruct k'; [by apply IH1|by subst].
   - destruct H as (-> & -> & -> & H). split_and!; try done. by apply IH1.
   - destruct H as (-> & -> & H). by apply IH1.
+  - by apply IH1.
 Qed.
 
 (** ** Subtyping on skeletons *)

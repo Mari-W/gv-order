@@ -16,7 +16,46 @@ The binder is written Иι. T, the "new quantifier" of Gabbay and Pitts (anonndn
 Macro: `\tyfresh` in paper/notation.tex, the Cyrillic И in the colour of types, like `\tyand` and `\tyexists`.
 
 Rule names: E-New (the one creation rule), E-Fresh (placement at a fresh base under Φ), E-At (placement at an existing point). The pair E-Fresh/E-At are the two placements of one principle, and the relation states them as one clause over placements. They are two rules because their side conditions differ (E-Fresh asks (wf-new), E-At asks nothing) and because a single rule would need a syntactic category of placements in the paper.
- ## Settle-first results (first run)
+ ### Types and rules
+
+    T ::= … | Иι. T                         | TFresh (T : ty)      one point variable, like ∃ι
+
+    E-New    Δ unlimited   tpair m1 m2   tfin m1   tfin m2   S contractive
+             ──────────────────────────────────────────────────────────────  (e_new)
+             Γ ; Δ ⊢ new : Иι. (S_ι × S̄_ι̅)
+
+    E-At     Γ ; Δ ⊢ e : Иι. T                 ⟹  Γ ; Δ ⊢ e : T[p]            (e_at, any point p)
+    E-Fresh  Γ ; Δ ⊢ e : Иι. T   new_ok Γ Φ    ⟹  Γ ; Δ ⊢ e : ∃ι. (Φ ∧_⊥ T)   (e_fresh)
+
+    Sub-Fresh   Γ, ι ⊢ T ≤ T'  ⟹  Иι. T ≤ Иι. T'     (sub_fresh)
+    Lower-Fresh (Иι. T) − c = Иι. (T − c)              (age_fresh)
+
+The old rules are the lemmas `e_new_ex` (E-Fresh over E-New, the old E-New word for word), `e_new_at` (E-At over E-New, at any point) and `e_new_fld` (its instance at a field, the old E-New-Field word for word), in static/Typing.v, and `d_new`, `d_new_fld` keep their statements in static/Conservativity.v over the DF rules `d_new_fresh`, `d_at`, `d_fresh`. `tcontr (Иι. T) = tcontr T`, `heads (Иι. T) = heads_down 1 (heads T)` as for ∃ι, И is neither unlimited nor tfree, `skel (Иι. T) = skel T` in the credit skeleton. Sub-Fresh exists so that ≈ stays a subtype step both ways (`teq_tsub_both`), Lower-Fresh so that `tage_df` and `tage_0` stay total; no example needs either. (ii), E-At, is taken: it makes field creation a derived form, and it is sound because creation at any point is sound ([Em_new_fld], [Erel_new_fld]).
+
+Decision on (i) and (ii): two rules. Their side conditions differ, and one rule would need a syntactic category of placements in the paper. The relation states them as one clause over placements ρ ::= p | fresh Φ (`place`, `placed T ρ` in types/Types.v, `place_sem W ρ` in relation/Readiness.v, where `new_sem` moved from compat/Redex.v).
+
+### The E clause and the fundamental theorems
+
+    V⟦Иι. T⟧(v)                 = False                         (Vm_fresh_iff: no value has a И type)
+    E⟦Иι. T⟧_W(e)               = ∀ W1 ⊒ W. ∀ ρ. place_sem W1 ρ → E⟦T⟨ρ⟩⟧_{W1}(e)    (Em_fresh_iff)
+    T⟨p⟩ = T[p]        T⟨fresh Φ⟩ = ∃ι. (Φ ∧_⊥ T)     place_sem W p = ⊤    place_sem W (fresh Φ) = new_sem W Φ
+
+The body of one unfolding of E (`MEbody`, `Ebody`) is now a conjunction `(plain T → stop ∧ step) ∧ (∀ T0, T = Иι. T0 → E at every placement)`. A `match` on T was rejected by the strict-positivity check of `MEind`. The continuation of a step keeps its type, so the step clause never sees a И type; the И clause reads the inductive E at the placed types, which have fewer leading И or none, and are at most one constructor larger (`fdesc`, `fdesc_tsize`). The monotonicity lemmas of the fixpoint (`MEbody_mono`, `MEtop_mono`) read their type hypothesis at every `fdesc`-descendant of T instead of at T alone.
+
+E-New in the fundamental theorems is `Em_new_fresh` / `later_new_fresh`: at a placement p the world stays and `Em_new_fld` applies, at a placement fresh Φ the world grows and `Em_new_any` applies, with excluded middle only at a ranked world, as before. E-At and E-Fresh are the two projections (`msemL_at`, `msemL_fresh`, `later_at`, `later_fresh`), with `new_sem_of` for the semantic constraint. The rules whose conclusion type flows from a premise (E-LetU, E-LetP, E-Case, E-App, E-Force, E-Open, E-Inst-*) keep their compat lemmas: the primitives they go through (`Em_bind`, `Erel_bind`, `Em_beta`, `Em_fstep`, `Em_ty_mono`, `Em_cle`, `Em_cover`, `ME_step` of the renaming) are proved at every type by induction on the number of leading И, from a `_plain` version at the plain types. E-Sub at a И type is `Em_tsub` / `Erel_tsub`, placement by placement, by the same induction, with the inclusion of values read at the witness of the existential for a fresh placement. Both theorems keep their statements.
+
+### The placement restriction
+
+No value has a И type, so И stands only in computation positions: the type of a judgment, the result of an arrow and the body of a box, where E reads it. In every value position it is excluded by a premise `plain T` (`plain`, types/Types.v, "T is not a И type"):
+
+    E-Abs   plain T   (the argument, the type of the variable)
+    E-App   plain T   (the argument)
+    E-Pair  plain T1, plain T2
+    E-Inj   plain T1, plain T2
+    E-Pack  plain T   (the body of the existential)
+    E-Conj  plain T
+
+These six are the smallest set. E-App, E-Pair, E-Inj, E-Pack and E-Conj are forced: without them the theorem is false (⟨new, e⟩ at (Иι. T) × U terminates at a value of a type that has no values, and a variable x : (Иι. T) ⊸ U of Δ, which the theorems take as given, could consume `new`). E-Abs is the author's "never as the type of a variable"; soundness does not need it, a variable of a И type is dead, but it keeps И out of Δ by construction. Nothing is asked of E-Var, E-LetU, E-LetP, E-Case, E-Open, E-Sub, E-Inst-* and E-Force, so Иι. T flows through let and case bodies and out of an arrow or a box. An abstraction never has a И type, under any chain of ∀ῑ, ∀ᾱ, ⇒ (`typed_abs_nofr`, static/Inversion.v, with `nofr`), which E-Gen-Pt/Sess/Imp use. The derived E-Let (`e_let`, `d_let`) and `let_intro` gain the premise `plain T1`: a let-bound term of a И type is excluded.
 
 ## Settle-first results (first run)
 

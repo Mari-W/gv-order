@@ -285,7 +285,7 @@ Proof.
   - apply age_alls; [apply IHtage; auto using scontr_iter_sty_up|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
   - by apply age_imp.
   - apply age_and; auto.
-  - by apply age_fresh.
+  - apply age_fresh; auto.
 Qed.
 
 Section with_σ.

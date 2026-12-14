@@ -84,7 +84,7 @@ Section typing.
       apply ub_below_nil; [reflexivity|]. intros z Hz.
       rewrite tenv_heads_one in Hz. cbn in Hz. set_unfold in Hz. destruct Hz as [->|Hz]; [ff_tac|set_solver]. }
     eapply d_let with (Θ1 := {[o2 := TE (dual S1) y None tinf]}) (Θ2 := ∅);
-      [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
+      [shelve|split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
       |lsplit_tac (ESend (Pair (Var 1) (Chan o2))) EUnit| |].
     { eapply d_send with (S0 := dual S1) (x := y) (m := 0) (T := TUnit) (S := SSeq (SRcv 0 TUnit) SEnd);
         [reflexivity|exact I|reflexivity|cbn; set_solver| |].
@@ -92,7 +92,7 @@ Section typing.
         rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
         destruct Hz as [[]|[->|[]]]. ff_tac.
       - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual S1) y None tinf]});
-          [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
+          [shelve|shelve|split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
           |lsplit_tac (Var 1) (Chan o2)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + apply d_chan, spare_unl. spare_tac. }
@@ -102,13 +102,13 @@ Section typing.
       apply ub_below_nil; [reflexivity|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
       destruct Hz as [[]|[->|[]]]. ff_tac. }
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
     { eapply d_send with (S0 := SSeq (SSnd 0 TUnit) SEnd) (x := x⁺) (m := 0) (T := TUnit) (S := SEnd);
         [reflexivity|exact I|reflexivity|cbn; set_solver| |].
       - apply ub_below_nil; [reflexivity|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
         destruct Hz as [[]|[->|[]]]. ff_tac.
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
@@ -118,7 +118,7 @@ Section typing.
       destruct Hz as [[]|[->|[]]]. ff_tac. }
     eapply d_close with (S0 := SEnd) (x := y⁺⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|spare_tac].
-    Unshelve. all: first [exact None|exact tinf].
+    Unshelve. all: first [exact I|exact None|exact tinf].
   Qed.
 End typing.
 
@@ -138,13 +138,13 @@ Lemma p1_dftyped W Γ o z : dftyped W {[o := TE (dual S1) z None tinf]} Γ [] (�
 Proof.
   unfold p1_t.
   eapply d_let with (Θ1 := {[o := TE (dual S1) z None tinf]}) (Θ2 := ∅);
-    [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
+    [shelve|split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
   { eapply d_send with (S0 := dual S1) (x := z) (m := 0) (T := TUnit) (S := SSeq (SRcv 0 TUnit) SEnd);
       [reflexivity|exact I|reflexivity|cbn; set_solver| |].
     - apply ub_below_nil; [reflexivity|]. intros u Hu.
       rewrite tenv_heads_empty in Hu. cbn in Hu. set_solver.
     - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual S1) z None tinf]});
-        [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|apply lsplit_nil| |].
+        [shelve|shelve|split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|apply lsplit_nil| |].
       + apply d_unit'. spare_tac.
       + apply d_chan, spare_unl. spare_tac. }
   eapply d_letp; [apply tsplit_empty|lsplit_tac (ERecv (Var 0)) EUnit| |].
@@ -156,7 +156,7 @@ Proof.
   { eapply d_var'; [reflexivity|spare_tac]. }
   eapply d_close with (S0 := SEnd) (x := z⁺⁺); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Lemma p2_dftyped W Γ o z : dftyped W {[o := TE S1 z None tinf]} Γ [] (∅, None) (p2_t o) TUnit.
@@ -168,17 +168,17 @@ Proof.
       [reflexivity|exact I| |apply d_chan, spare_unl; spare_tac].
     apply ub_below_nil; [reflexivity|]. intros u Hu.
     rewrite tenv_heads_empty in Hu. cbn in Hu. set_solver. }
-  eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 0))) EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 0))) EUnit| |].
   { eapply d_send with (S0 := SSeq (SSnd 0 TUnit) SEnd) (x := z⁺) (m := 0) (T := TUnit) (S := SEnd);
       [reflexivity|exact I|reflexivity|cbn; set_solver| |].
     - apply ub_below_nil; [reflexivity|]. intros u Hu.
       rewrite tenv_heads_empty in Hu. cbn in Hu. set_solver.
-    - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 0)| |].
+    - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 0)| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_close with (S0 := SEnd) (x := z⁺⁺); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 (** ** The forwarder's world
@@ -690,7 +690,7 @@ Section typing_h.
       [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|lsplit_tac ENew EUnit| |].
     { apply (d_new_fld _ _ _ _ y 0 SEnd); [apply spare_unl; spare_tac|contr_tac]. }
     eapply d_let with (Θ1 := {[o2 := TE (dual Sh) y None tinf]}) (Θ2 := ∅);
-      [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
+      [shelve|split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
       |lsplit_tac (ESend (Pair (Var 1) (Chan o2))) EUnit| |].
     { eapply d_send with (S0 := dual Sh) (x := y) (m := 1) (T := Th) (S := SEnd);
         [reflexivity|exact Th_scoped|reflexivity| | |].
@@ -699,7 +699,7 @@ Section typing_h.
         rewrite tenv_heads_empty in Hz. cbn in Hz. set_unfold in Hz.
         hz_tac.
       - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o2 := TE (dual Sh) y None tinf]});
-          [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
+          [shelve|shelve|split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
           |lsplit_tac (Var 1) (Chan o2)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + apply d_chan, spare_unl. spare_tac. }
@@ -720,7 +720,7 @@ Section typing_h.
       hz_tac. }
     eapply d_close with (S0 := SEnd) (x := y⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|spare_tac].
-    Unshelve. all: first [exact None|exact tinf].
+    Unshelve. all: first [exact I|exact None|exact tinf].
   Qed.
 End typing_h.
 
@@ -830,7 +830,7 @@ Proof.
     [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]|apply lsplit_nil| |].
   { apply (d_new_fld _ _ _ _ z 0 SEnd); [apply spare_unl; spare_tac|contr_tac]. }
   eapply d_let with (Θ1 := {[o := TE (dual Sh) z None tinf]}) (Θ2 := ∅);
-    [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
+    [shelve|split; [apply map_disjoint_empty_r|by rewrite map_union_empty]
     |lsplit_tac (ESend (Pair (Var 1) (Chan o))) EUnit| |].
   { eapply d_send with (S0 := dual Sh) (x := z) (m := 1) (T := Th) (S := SEnd);
       [reflexivity|exact Th_scoped|reflexivity| | |].
@@ -839,7 +839,7 @@ Proof.
       rewrite tenv_heads_empty in Hu. cbn in Hu. set_unfold in Hu.
       repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction; done.
     - eapply d_pair with (Θ1 := ∅) (Θ2 := {[o := TE (dual Sh) z None tinf]});
-        [split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
+        [shelve|shelve|split; [apply map_disjoint_empty_l|by rewrite map_empty_union]
         |lsplit_tac (Var 1) (Chan o)| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + apply d_chan, spare_unl. spare_tac. }
@@ -850,7 +850,7 @@ Proof.
     repeat match goal with H : _ ∨ _ |- _ => destruct H end; subst; try contradiction; done. }
   eapply d_close with (S0 := SEnd) (x := z⁺); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|spare_tac].
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Lemma p2h_dftyped W Γ o z :
@@ -1100,12 +1100,12 @@ Proof.
         [reflexivity|exact I| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done. }
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| |].
     { eapply d_send with (S0 := SSeq (SSnd 0 TUnit) (pS (pdual p))) (x := y) (m := 0) (T := TUnit) (S := pS (pdual p));
         [reflexivity|exact I|reflexivity|cbn; set_solver| |].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 2)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 2)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     exact (IH (3 + n) (x⁺) (y⁺) Hq).
@@ -1115,20 +1115,20 @@ Proof.
         [reflexivity|exact I| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [bot_false|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done. }
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
     { eapply d_send with (S0 := SSeq (SSnd 0 TUnit) (pS p)) (x := x) (m := 0) (T := TUnit) (S := pS p);
         [reflexivity|exact I|reflexivity|cbn; set_solver| |].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Pair (Var 0) (Var 1)) EUnit| |].
-    { eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 0) (Var 1)| |].
+    { eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 0) (Var 1)| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac. }
     exact (IH (5 + n) (x⁺) (y⁺) Hq).
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 (** *** The schema as a process
@@ -1148,10 +1148,10 @@ Proof.
   intros Ho Hf. unfold fwdp_t.
   eapply d_letp with (Θ2 := ∅); [split; [apply map_disjoint_empty_r|by rewrite map_union_empty]|apply lsplit_nil| |].
   { eapply d_pair with (Θ1 := {[o1 := TE (pS p) x None tinf]}) (Θ2 := {[o2 := TE (pS (pdual p)) y None tinf]});
-      [split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]
+      [shelve|shelve|split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]
                    |apply lsplit_nil| |]; apply d_chan, spare_unl; spare_tac. }
   exact (fb_dftyped W Γ p 0 x y Hf).
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Fixpoint ffacts (p : proto) (x y : point) (g : fact) : Prop :=

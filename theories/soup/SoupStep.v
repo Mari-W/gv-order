@@ -427,6 +427,12 @@ Section step.
   Lemma s_E t e : Mq !! t = Some e → E n W (kenv A K t) (U t) ∅ None e.
   Proof. apply (s_rel Hs). Qed.
 
+  Lemma s_plain t e : Mq !! t = Some e → plain (U t).
+  Proof.
+    intros He. destruct (s_ty Hs t e He) as [->| ->]; [|exact I].
+    apply tfree_plain, (sp_tfree _ _ _ _ _ _ _ Hs).
+  Qed.
+
   Lemma s_dA : dom A = dom K.
   Proof. exact (s_domA _ _ _ _ _ _ Hs). Qed.
 
@@ -437,7 +443,7 @@ Section step.
   Lemma s_obl t e α e' : Mq !! t = Some e → tstep e α e' →
     MEobl_r live (Some (Some tt)) n (Vm live (Some (Some tt))) E (Vm live (Some (Some tt)) n) (E n)
       W (kenv A K t) (U t) ∅ None α e'.
-  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (s_E t e He) (wext_refl W) Hst). Qed.
+  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (s_plain t e He) (s_E t e He) (wext_refl W) Hst). Qed.
 
   Lemma s_proj t : mproj (kenv A K t) = kres K t A.
   Proof. apply mproj_kenv, s_dA. Qed.

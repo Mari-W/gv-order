@@ -127,7 +127,7 @@ Section mclosure.
   Proof.
     intros HW. destruct T as [| | | | | | | | | | |T0]; try (
       rewrite !Em_iff; intros H; apply MEbody_intro; [done|]; intros W1 HW1;
-      apply (Em_body_elim _ _ _ _ _ _ _ _ _ I H); by eapply wext_trans).
+      eapply Em_body_elim; [done|exact H|by eapply wext_trans]).
     rewrite !Em_fresh_iff. intros H W1 ρ HW1 Hρ. apply H; [by eapply wext_trans|done].
   Qed.
 
@@ -238,6 +238,22 @@ Section mclosure.
     exact (proj1 (MEsteps_r_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
+  (** The step clauses at any type: at a И type they are read at a
+      placement of the type, at any point. *)
+  Lemma Em_step_desc n W W1 Ψ T F d e α e' :
+    Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
+    ∃ T', fdesc T T' ∧ plain T' ∧
+      MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T' F d α e'.
+  Proof.
+    remember (fdepth T) as k eqn:Hk. revert W T Hk. induction k as [k IH] using lt_wf_ind.
+    intros W T -> HE HW Hst. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    - exists T. split_and!; [apply fdesc_refl|done|]. exact (Em_step _ _ _ _ _ _ _ _ _ _ Hp HE HW Hst).
+    - apply Em_fresh_iff in HE. specialize (HE W1 (PAt (pvar 0)) HW I).
+      destruct (IH (fdepth (placed T0 (PAt (pvar 0)))) _ W1 _ eq_refl HE (wext_refl W1) Hst)
+        as (T' & Hd & Hp & Hob); [simpl; rewrite fdepth_pinst; lia|].
+      exists T'. split_and!; [|done|done]. eapply fdesc_trans; [|exact Hd]. by apply fdesc_place, fdesc_refl.
+  Qed.
+
   Lemma Em_stop n W Ψ T F d e : plain T → Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.
   Proof. intros Hp HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ Hp HE (wext_refl W)) as (? & _). Qed.
 
@@ -246,8 +262,8 @@ Section mclosure.
     Em κ cm n W Ψ T F d e → ¬ irred e → ready _ W(mproj Ψ ∣ F, e).
   Proof.
     intros HE. destruct T as [| | | | | | | | | | |T0]; try (
-      apply Em_iff in HE; by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ I HE (wext_refl W)) as (_ & ? & _)).
+      apply Em_iff in HE; eapply Em_body_elim in HE; [|done|apply wext_refl]; by destruct HE as (_ & ? & _)).
     apply Em_fresh_iff in HE. specialize (HE W (PAt (pvar 0)) (wext_refl W) I). simpl in HE.
-    apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ (plain_pinst _ _) HE (wext_refl W)) as (_ & ? & _).
+    apply Em_iff in HE. eapply Em_body_elim in HE; [|by apply plain_pinst|apply wext_refl]. by destruct HE as (_ & ? & _).
   Qed.
 End mclosure.

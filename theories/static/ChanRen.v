@@ -74,8 +74,8 @@ Section cren.
     - by apply e_var.
     - rewrite ksingle. by apply e_chan.
     - eapply e_abs; [|by apply thage_cren|eassumption|done|done|exact IHtyped]. by rewrite tenv_heads_cren.
-    - eapply e_app; eauto using tsplit_cren, thage_cren.
-    - eapply e_pair; eauto using tsplit_cren, thage_cren.
+    - eapply e_app; [by apply tsplit_cren|done|done|exact H2|exact IHtyped1|by apply thage_cren|done|exact IHtyped2|done].
+    - eapply e_pair; [by apply tsplit_cren|done|exact H1|exact H2|exact IHtyped1|by apply thage_cren|done|exact IHtyped2|done].
     - eapply e_letu; eauto using tsplit_cren, thage_cren.
     - eapply e_letp; eauto using tsplit_cren, thage_cren.
     - by apply e_inj.

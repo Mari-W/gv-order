@@ -147,13 +147,13 @@ Ltac mb_sendclose y pp :=
   | eapply d_send with (x := pp) (m := 0) (T := TUnit) (S0 := Sm);
       [done|exact I|done|cbn; set_solver| |];
     [ first [apply ub_below_empty|mb_ub]
-    | eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var y)
+    | eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var y)
                      |apply d_unit'; spare_tac|eapply d_var'; [reflexivity|spare_tac]] ] ].
 
 (** Creation k at a fresh base with Φ_k, and the opening of its
     existential. *)
 Ltac mb_new k :=
-  eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |];
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |];
   [ eapply (d_new_gen _ _ _ _ (mb_C k) Sm None None);
       [spare_tac|apply wf_new_gen, mb_wf_new|contr_tac]
   | eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, mb_wf_new|];

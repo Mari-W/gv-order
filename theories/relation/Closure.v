@@ -138,7 +138,7 @@ Section closure.
   Proof.
     intros HW. destruct T as [| | | | | | | | | | |T0]; try (
       rewrite !Erel_iff; intros H; apply Ebody_intro; [done|]; intros W1 HW1;
-      apply (Erel_body_elim _ _ _ _ _ _ _ _ I H); by eapply wext_trans).
+      eapply Erel_body_elim; [done|exact H|by eapply wext_trans]).
     rewrite !Erel_fresh_iff. intros H W1 ρ HW1 Hρ. apply H; [by eapply wext_trans|done].
   Qed.
 
@@ -197,8 +197,12 @@ Section closure.
     induction m as [m IHm] using oind. intros n W Θ T F F' e Hmn HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', F' ⊆ F → Erel κ m W Θ T F' e) _).
-    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Θ T F e H F' HF.
+    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. apply Ebody_fresh in H.
+         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. by apply HΦ. }
+    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Θ T0 F0 F0' e', F0' ⊆ F0 →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
@@ -290,11 +294,27 @@ Section closure.
   (** ** The step clauses, read off the label *)
 
   Lemma Erel_step n W W1 Θ T F e α e' :
-    Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
+    plain T → Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
     Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
   Proof.
-    intros HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
+    intros Hp HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ Hp HE HW) as (_ & _ & H).
     exact (proj1 (Esteps_r_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
+  Qed.
+
+  (** The step clauses at any type: at a И type they are read at a
+      placement of the type, at any point. *)
+  Lemma Erel_step_desc n W W1 Θ T F e α e' :
+    Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
+    ∃ T', fdesc T T' ∧ plain T' ∧
+      Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T' F α e'.
+  Proof.
+    remember (fdepth T) as k eqn:Hk. revert W T Hk. induction k as [k IH] using lt_wf_ind.
+    intros W T -> HE HW Hst. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    - exists T. split_and!; [apply fdesc_refl|done|]. exact (Erel_step _ _ _ _ _ _ _ _ _ Hp HE HW Hst).
+    - pose proof (proj1 (Erel_fresh_iff _ _ _ _ _ _ _) HE W1 (PAt (pvar 0)) HW I) as HE'.
+      assert (fdepth (placed T0 (PAt (pvar 0))) < fdepth (TFresh T0)) as Hlt by (rewrite fdepth_placed_at; simpl; lia).
+      destruct (IH _ Hlt W1 _ eq_refl HE' (wext_refl W1) Hst) as (T' & Hd & Hp & Hob).
+      exists T'. split_and!; [|done|done]. eapply fdesc_trans; [|exact Hd]. by apply fdesc_place, fdesc_refl.
   Qed.
 
   (** The thunk of O-Spawn is read at the level of the parent, inside

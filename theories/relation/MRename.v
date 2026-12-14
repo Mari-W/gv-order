@@ -410,7 +410,7 @@ Qed.
 Lemma Em_sends_any κ cm n W Ψ T F d e σ e' :
   Em κ cm n W Ψ T F d e → tstep e (LSess σ) e' → sends σ ⊆ dom Ψ.
 Proof.
-  intros HE Hst. pose proof (Em_step κ cm n W W Ψ T F d e _ e' HE (wext_refl W) Hst) as H.
+  intros HE Hst. destruct (Em_step_desc κ cm n W W Ψ T F d e _ e' HE (wext_refl W) Hst) as (T' & _ & _ & H).
   destruct σ as [o w|o w|o|o i|o i|os]; simpl in H |- *.
   - destruct H as (? & ? & ? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
   - destruct H as (? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.

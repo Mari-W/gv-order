@@ -299,6 +299,7 @@ Proof.
       by rewrite (pinst_ty_ext T (pup 0 σ) σ) in K by (intros; apply pup_0).
     + pose proof (IH1 _ _ Ho) as K. rewrite !(pinst_ty_ext _ (pup 0 σ) σ) in K by (intros; apply pup_0).
       exact K.
+  - pose proof (hinst_open W σ Γ Γ' 1 bcs_true Hh) as Ho. apply sub_fresh. by apply IHf.
 Qed.
 
 
@@ -734,27 +735,27 @@ Proof. intros H1 H2. apply sub_ex; [done|by right|apply tsub_refl]. Qed.
     lower bound at the instance follows from [ex_wf] and C at xs. *)
 Lemma e_pack_ex W N Θ Γ Δ F e lb m C T xs c :
   length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
-  typed W N Θ Γ Δ F e (ty_inst xs T) c →
+  typed W N Θ Γ Δ F e (ty_inst xs T) c → plain T →
   typed W N Θ Γ Δ F e (TEx lb m C T) c.
 Proof.
-  pose proof (facts_const_all W) as Hfc. intros Hm HC Hex H.
+  pose proof (facts_const_all W) as Hfc. intros Hm HC Hex H Hp.
   apply (e_pack _ _ _ _ _ _ _ _ _ xs); [done|exact I|].
   unfold ty_inst. cbn [pinst_ty].
   assert (lb_map (pt_inst (plist xs)) (lb_map (pt_inst (pshift m)) lb) = lb) as Elb.
   { rewrite lb_map_comp. apply lb_map_id. intros x. unfold compose. by apply pshift_back. }
   rewrite Elb.
-  apply e_conj; [by apply hold_at_bind| |exact H].
+  apply e_conj; [by apply hold_at_bind| |by apply plain_pinst|exact H].
   pose proof (lbx_below_h_hinst W _ _ _ _ _ _ (hinst_close W Γ m C xs Hm HC) Hex) as K.
   rewrite Elb in K. by rewrite heads_pinst, hbot_pinst.
 Qed.
 
 Lemma d_pack_ex W Θ Γ Δ F e lb m C T xs :
   length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
-  dftyped W Θ Γ Δ F e (ty_inst xs T) →
+  dftyped W Θ Γ Δ F e (ty_inst xs T) → plain T →
   dftyped W Θ Γ Δ F e (TEx lb m C T).
 Proof.
-  intros Hxs HC Hwf H. unfold dftyped in *. cbn [ty_df].
-  apply (e_pack_ex _ _ _ _ _ _ _ _ _ _ _ xs); [done|done| |].
+  intros Hxs HC Hwf H Hp. unfold dftyped in *. cbn [ty_df].
+  apply (e_pack_ex _ _ _ _ _ _ _ _ _ _ _ xs); [done|done| | |by apply plain_df].
   - unfold ex_wf in *. by rewrite heads_df, hbot_df.
   - by rewrite ty_inst_df.
 Qed.

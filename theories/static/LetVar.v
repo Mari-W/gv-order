@@ -255,14 +255,14 @@ Proof.
   intros H. remember (Pair e1 e2) as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn HcΘ HcΔ A B HU.
   - injection He as -> ->. injection HU as <- <-.
     assert (tcontr (TProd T1' T2)) as Hc.
-    { eapply typed_scontr; [|done|done]. eapply e_pair; eauto. }
+    { eapply typed_scontr; [|done|done]. eapply e_pair; [exact H|exact H0|exact H1|exact H2|exact H3|exact H4|exact H5|exact H6|exact H7]. }
     cbn [tcontr] in Hc. apply Is_true_andb in Hc as [HcA HcB].
     exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, (fadd c1 (Some 0)), c2. split_and!; try done.
-    + eapply e_sub; [exact H1|by eapply tage_tsub|rewrite fadd_0_r'; apply fle_refl|by intros _].
+    + eapply e_sub; [exact H3|by eapply tage_tsub|rewrite fadd_0_r'; apply fle_refl|by intros _].
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. apply fle_fadd_l'.
-  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | | |]; subst T.
+  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | | | |]; subst T.
     destruct (IHtyped He Hn HcΘ HcΔ A' B' eq_refl)
       as (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T2 & c1 & c2 & Hs & Hl & Hy1 & Ha & Hla & Hy2 & Hc).
     assert (tcontr (TProd A B)) as Hct.
@@ -274,7 +274,6 @@ Proof.
       intros _. done.
     + by eapply fle_trans.
   - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
-  - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.

@@ -28,16 +28,16 @@ Section bind.
     Erel κ n W Θ T F e → ¬ irred e → ready _ W(Θ ∣ F, e).
   Proof.
     intros HE. destruct T as [| | | | | | | | | | |T0]; try (
-      apply Erel_iff in HE; by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ I HE (wext_refl W)) as (_ & ? & _)).
+      apply Erel_iff in HE; eapply Erel_body_elim in HE; [|done|apply wext_refl]; by destruct HE as (_ & ? & _)).
     apply Erel_fresh_iff in HE. specialize (HE W (PAt (pvar 0)) (wext_refl W) I). simpl in HE.
-    apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ (plain_pinst _ _) HE (wext_refl W)) as (_ & ? & _).
+    apply Erel_iff in HE. eapply Erel_body_elim in HE; [|by apply plain_pinst|apply wext_refl]. by destruct HE as (_ & ? & _).
   Qed.
 
   (** The ends a step acts on are held. *)
   Lemma Erel_sends n W Θ T F e σ e' :
     Erel κ n W Θ T F e → tstep e (LSess σ) e' → sends σ ⊆ dom Θ.
   Proof.
-    intros HE Hst. pose proof (Erel_step κ n W W Θ T F e _ e' HE (wext_refl W) Hst) as H.
+    intros HE Hst. destruct (Erel_step_desc κ n W W Θ T F e _ e' HE (wext_refl W) Hst) as (T' & _ & _ & H).
     destruct σ as [o w|o w|o|o i|o i|os]; simpl in H |- *.
     - destruct H as (? & ? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
     - destruct H as (? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.

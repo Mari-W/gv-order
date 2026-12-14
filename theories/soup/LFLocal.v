@@ -138,10 +138,16 @@ Section local.
   Lemma l_E t e : q.2 !! t = Some e → Em live (Some (Some tt)) n W (kenv A K t) (U t) ∅ None e.
   Proof. apply (s_rel Hs). Qed.
 
+  Lemma l_plain t e : q.2 !! t = Some e → plain (U t).
+  Proof.
+    intros He. destruct (s_ty Hs t e He) as [->| ->]; [|exact I].
+    apply tfree_plain, (sp_tfree _ _ _ _ _ _ _ Hs).
+  Qed.
+
   Lemma l_obl t e α e' : q.2 !! t = Some e → tstep e α e' →
     MEobl_r live (Some (Some tt)) n (Vm live (Some (Some tt))) (Em live (Some (Some tt)))
       (Vm live (Some (Some tt)) n) (Em live (Some (Some tt)) n) W (kenv A K t) (U t) ∅ None α e'.
-  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (l_E t e He) (wext_refl W) Hst). Qed.
+  Proof. intros He Hst. exact (Em_step _ _ n W W _ _ _ _ _ _ _ (l_plain t e He) (l_E t e He) (wext_refl W) Hst). Qed.
 
   Lemma l_proj t : mproj (kenv A K t) = kres K t A.
   Proof. apply mproj_kenv. exact (s_domA _ _ _ _ _ _ Hs). Qed.
@@ -182,7 +188,7 @@ Section local.
   Lemma s_value_empty t e : q.2 !! t = Some e → act e = None → kres K t A = ∅.
   Proof.
     intros He Ha. pose proof (l_E t e He) as HE. apply Em_iff in HE.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (Hstop & _ & _).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ (l_plain t e He) HE (wext_refl W)) as (Hstop & _ & _).
     pose proof (Hstop (proj2 (irred_act e) Ha)) as HV. rewrite <-l_proj.
     destruct (s_ty Hs t e He) as [Ht|Ht]; rewrite Ht in HV.
     - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ Hs) HV), mproj_empty.
@@ -197,7 +203,7 @@ Section local.
     W ⊢ x ≺ pt_dual x'.
   Proof.
     intros He Ha Ho Hx Hx' Hne Hlv. pose proof (l_E t e He) as HE. apply Em_iff in HE.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & Hready & _). rewrite l_proj in Hready.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ (l_plain t e He) HE (wext_refl W)) as (_ & Hready & _). rewrite l_proj in Hready.
     assert (¬ irred e) as Hni by (rewrite irred_act, Ha; done).
     assert (Hsends : ∀ σ e', tstep e (LSess σ) e' → sends σ = {[o]}).
     { intros σ e' Hst. destruct (act_step _ _ _ Hst) as (a2 & Ha2 & Hoff). rewrite Ha in Ha2. simplify_eq.

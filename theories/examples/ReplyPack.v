@@ -207,7 +207,7 @@ Qed.
 Theorem rp1_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) rp_main TUnit.
 Proof.
   unfold rp_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa1 None None); [spare_tac|apply a1_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -229,7 +229,7 @@ Proof.
       (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|apply pk1_cons|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
     { eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := Sd);
         [done|exact I|done|cbn; set_solver| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
@@ -237,7 +237,7 @@ Proof.
         apply (sl_trans _ _ _ ((pvar 1)·0)⁺).
         + new_fact (FLt (pvar 0)⁺ (pvar 1)⁺).
         + old_fact (FLt (ρ·0)⁺ ρ⁺).
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
@@ -250,7 +250,7 @@ Proof.
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* the client, a at ρ *)
     unfold client. cbn [Nat.add].
-    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { eapply d_new_acyc with (S := Sd) (a1 := None) (a2 := None) (m1 := tinf) (m2 := tinf);
         [apply spare_unl; spare_tac|apply r1_acyc|contr_tac]. }
     (* open r's existential: σ = 0, ρ = 1 *)
@@ -260,16 +260,16 @@ Proof.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* r at σ, r′ at σ‾, a at ρ *)
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 1) (T := Tpk1) (S0 := Sa1);
         [done|apply Tpk1_scoped|by unfold Tpk1; rewrite hbot_tex| | |].
       - intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)).
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         new_fact (FLt (pvar 1) (pvar 0)).
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + (* pack[σ] r *)
           change (payload_at 1 Tpk1 (pvar 1)) with (TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) None tinf)).
-          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | |].
+          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | ||shelve].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0) (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)⁺).
@@ -292,7 +292,7 @@ Proof.
       new_fact (FLt (pvar 0)‾⁺ (pvar 1)‾⁺). }
     eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem rp1_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit None.
@@ -372,7 +372,7 @@ Qed.
 Theorem rp2_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) rp_main TUnit.
 Proof.
   unfold rp_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa2 None None); [spare_tac|apply a2_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -392,7 +392,7 @@ Proof.
       (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|apply pk2_cons|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
     { eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := Sd);
         [done|exact I|done|cbn; set_solver| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
@@ -400,7 +400,7 @@ Proof.
         apply (sl_trans _ _ _ ((pvar 1)·0)).
         + new_fact (FLt (pvar 0)⁺ (pvar 1)).
         + old_fact (FLt (ρ·0) ρ⁺).
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
@@ -412,7 +412,7 @@ Proof.
     eapply d_close with (S0 := SEnd) (x := (pvar 1)‾⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - unfold client. cbn [Nat.add].
-    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { eapply d_new_acyc with (S := Sd) (a1 := None) (a2 := None) (m1 := tinf) (m2 := tinf);
         [apply spare_unl; spare_tac|apply r2_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply (proj2 r2_acyc)|].
@@ -420,15 +420,15 @@ Proof.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
+    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 1) (T := Tpk2) (S0 := Sa2);
         [done|apply Tpk2_scoped|by unfold Tpk2; rewrite hbot_tex| | |].
       - intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)‾).
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         new_fact (FLt (pvar 1) (pvar 0)).
-      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
+      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 4)| |].
         + change (payload_at 1 Tpk2 (pvar 1)) with (TEx (LPt ((pvar 1)·0)‾) 1 (BCs [(pvar 1)·0] p2_P) (TSess Sd (pvar 0) None tinf)).
-          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | |].
+          eapply d_pack_ex with (xs := pvar 0 :: []); [done| | ||shelve].
           * apply hold_at_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             -- new_fact (FLt ((pvar 1)·0)‾ (pvar 0)‾).
             -- new_fact (FLt (pvar 0)⁺ ((pvar 1)·0)).
@@ -450,7 +450,7 @@ Proof.
       new_fact (FLt (pvar 0)‾⁺ (pvar 1)‾⁺). }
     eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem rp2_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit None.

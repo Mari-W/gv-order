@@ -76,7 +76,7 @@ Ltac worker_tac pp j :=
   eapply d_close with (S0 := SEnd) (x := pt_shift 1 pp); [by left|apply ub_below_empty|];
   eapply d_send with (x := pp) (m := 0) (T := TUnit) (S0 := Sd);
     [done|exact I|done|cbn; set_solver|apply ub_below_empty|];
-  eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var j)
+  eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var j)
                  |apply d_unit'; spare_tac|eapply d_var'; [reflexivity|spare_tac]].
 
 (** ** mk₀ *)
@@ -88,7 +88,7 @@ Proof.
   unfold mk0_e, let_new.
   eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new' _ _ _ _ _ Sd None None); [spare_tac|apply fx_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
@@ -99,14 +99,14 @@ Proof.
   { worker_tac (pvar 0) 2. }
   (* pack c′ at the fresh base *)
   change (pinst_ty (pshift 1) Tres) with Tres. unfold Tres.
-  eapply d_pack_ex with (xs := pvar 0 :: []); [done| |exact I|].
+  eapply d_pack_ex with (xs := pvar 0 :: []); [done| |exact I||shelve].
   - apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by left|simpl; lia].
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by right|simpl; lia].
   - eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Lemma mk0_typed Γ n F : dftyped W_fx ∅ Γ (nones n) F mk0 mk0_ty.
@@ -125,10 +125,10 @@ Proof.
   { eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (worker 2)) EUnit| |].
   { worker_tac ((pvar 0)·0) 2. }
-  eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 3) (Var 0)| |].
+  eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 3) (Var 0)| |].
   - eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Lemma mk1_typed Γ n F : dftyped W_fx ∅ Γ (nones n) F mk1 mk1_ty.
@@ -144,9 +144,9 @@ Proof. intros Hf Hs. by apply law_slt'. Qed.
 Theorem fx_dftyped : dftyped W_fx ∅ hc_empty [] (∅, None) fx_main TUnit.
 Proof.
   unfold fx_main.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { (* the first call needs no point *)
-    eapply d_app; [apply tsplit_empty|apply lsplit_nil|apply ubu_below_empty| |apply d_unit'; spare_tac].
+    eapply d_app; [shelve|apply tsplit_empty|apply lsplit_nil|apply ubu_below_empty| |apply d_unit'; spare_tac].
     assert (sinst_ty (slist []) (ty_inst [] (TLolli UNone LNone None TUnit Tres None)) =
             TLolli UNone LNone None TUnit Tres None) as <- by (rewrite sinst_nil; reflexivity).
     eapply d_force_at with (ub := None) (c := None) (C := C0) (m := 0);
@@ -157,7 +157,7 @@ Proof.
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (App (EForce mk1) (Var 0)) EUnit| |].
-  { eapply d_app; [apply tsplit_empty|lsplit_tac (EForce mk1) (Var 0)|apply ubu_below_empty| |].
+  { eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce mk1) (Var 0)|apply ubu_below_empty| |].
     - assert (sinst_ty (slist []) (ty_inst ((pvar 0)‾ :: [])
                 (TLolli UNone LNone None (TSess Sr (pvar 0) None tinf) mk1_res None)) =
               TLolli UNone LNone None (TSess Sr (pvar 0)‾ None tinf) (TProd (TSess Sr (pvar 0)‾ None tinf) (TSess Sr ((pvar 0)·0)‾ None tinf)) None) as <-
@@ -193,7 +193,7 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pt_shift 1 ((pvar 0)·0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem fx_typed : typed W_fx None ∅ hc_empty [] (∅, None) fx_main TUnit None.

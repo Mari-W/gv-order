@@ -117,16 +117,16 @@ Proof.
   assert (sinst_ty (slist [s]) U_tr =
     TLolli UTop LNone None (TSess (SSeq TreeR s) (pvar 0) None tinf) (R_tr s) None) as -> by reflexivity.
   rewrite lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map]. rewrite pinst_T_tr.
-  eapply d_abs.
+  eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
-  { cbn [tcontr]. apply sc_seq; [apply TreeR_contr|exact Hs]. }
+  { cbn [tcontr]. apply sc_seq; [shelve|apply TreeR_contr|exact Hs]. }
   eapply d_case; [apply tsplit_empty|lsplit_tac (EBra (Var 0)) EUnit| | |].
   - (* the branch at ι *)
     eapply d_branch with (x := pvar 0) (S0 := SSeq TreeR s) (a1 := None) (m1 := tinf) (a2 := None) (m2 := tinf);
       [apply unfold_TreeR_seq|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* leaf: the end at ι·0, packed *)
-    eapply d_pack_ex with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f []|exact I|].
+    eapply d_pack_ex with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f [|shelve]|exact I|].
     assert (ty_inst [bra_pt (pvar 0) false] (TSess s (pvar 0) None tinf) = TSess s (bra_pt (pvar 0) false) None tinf)
       as -> by reflexivity.
     apply (d_conv_sess _ _ _ _ _ _ (SSeq SSkip s)); [|exact Hs|].
@@ -134,8 +134,8 @@ Proof.
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* node: the left subtree at ι·1 with the rest ?∗;T̄ree;ᾱ *)
     eapply d_let with (T1 := R_tr (SSeq (SSeq (SRcv 0 TUnit) TreeR) s));
-      [apply tsplit_empty|lsplit_tac (App (EForce (Var 2)) (Var 0)) EUnit| |].
-    { eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 2)) EUnit|futT| |].
+      [shelve|apply tsplit_empty|lsplit_tac (App (EForce (Var 2)) (Var 0)) EUnit| |].
+    { eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 2)) EUnit|futT| |].
       - apply (tr_force _ _ _ (bra_pt (pvar 0) true) (SSeq (SSeq (SRcv 0 TUnit) TreeR) s)).
         + apply sc_seq; [apply sc_seq; [exact I|apply TreeR_contr]|exact Hs].
         + split; [split; [exact I|done]|exact Hss].
@@ -157,10 +157,10 @@ Proof.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* the right subtree at the opened point, shifted *)
-    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 5)) EUnit|done| |].
+    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 5)) EUnit|done| |].
     + apply (tr_force _ _ _ (pvar 0)⁺ s); [exact Hs|exact Hss|exact Hdfs|]. eapply d_var'; [reflexivity|]. spare_tac.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 (** ** main *)
@@ -176,7 +176,7 @@ Definition tr_main : expr :=
 Theorem tr_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) tr_main TUnit.
 Proof.
   unfold tr_main, let_new.
-  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ (λ _, False) Tree None None); [spare_tac|apply none_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -188,8 +188,8 @@ Proof.
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_let with (T1 := R_tr SSkip); [apply tsplit_empty|lsplit_tac (App (EForce tr_rcv) (Var 1)) EUnit| |].
-    { eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce tr_rcv) EUnit|futT| |].
+    eapply d_let with (T1 := R_tr SSkip); [shelve|apply tsplit_empty|lsplit_tac (App (EForce tr_rcv) (Var 1)) EUnit| |].
+    { eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce tr_rcv) EUnit|futT| |].
       - apply (tr_force _ _ _ (pvar 0)‾ SSkip); [exact I|exact I|reflexivity|]. apply (tr_rcv_typed _ 4).
       - apply (d_conv_sess _ _ _ _ _ _ (dual Tree)).
         + rewrite dual_Tree. cbn [sty_df]. rewrite ?TreeR_df.
@@ -202,27 +202,27 @@ Proof.
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the sender: node(leaf, leaf) *)
   unfold tr_snd.
-  eapply d_let; [apply tsplit_empty|lsplit_tac (ESel true (Var 1)) EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESel true (Var 1)) EUnit| |].
   { eapply (d_select _ true) with (x := pvar 0) (S0 := Tree); [exact unfold_Tree|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [apply tsplit_empty|lsplit_tac (ESel false (Var 0)) EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESel false (Var 0)) EUnit| |].
   { eapply (d_select _ false) with (x := sel_pt (pvar 0) true) (S0 := SSeq Tree (SSeq (SSnd 0 TUnit) Tree));
       [reflexivity|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 0))) EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 0))) EUnit| |].
   { eapply d_send with (x := sel_pt (sel_pt (pvar 0) true) false) (m := 0) (T := TUnit)
       (S0 := SSeq SSkip (SSeq (SSnd 0 TUnit) Tree)); [reflexivity|exact I|done|cbn; set_solver|fut0|].
-    eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 0)| |].
+    eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 0)| |].
     - apply d_unit'. spare_tac.
     - eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [apply tsplit_empty|lsplit_tac (ESel false (Var 0)) EUnit| |].
+  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESel false (Var 0)) EUnit| |].
   { eapply (d_select _ false) with (x := (sel_pt (sel_pt (pvar 0) true) false)⁺) (S0 := Tree);
       [exact unfold_Tree|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the end is at Skip, and the deadlock-free mode closes it *)
   eapply d_close with (S0 := SSkip); [exact close_ok_skip|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact None|exact tinf].
+  Unshelve. all: first [exact I|exact None|exact tinf].
 Qed.
 
 Theorem tr_deadlock_free : deadlock_free (∅, {[+ tr_main +]}).
