@@ -79,6 +79,11 @@ E-New's own statement changed (constructor `e_new`, now at Иι. (S_ι × S̄_ι
 
 Full remote build of theories/ (every file and CheckAll.v) passes. 451 `Print Assumptions` lines, all "Closed under the global context", no axiom. The lemmas added to CheckAll.v for this change: `e_new_ex`, `e_new_at`, `e_new_fld`, `typed_abs_nofr`, `d_new_fresh`, `d_at`, `d_fresh`, `d_new`, `d_new_fld`, `Em_fresh_iff`, `Vm_fresh_iff`, `Em_step_desc`, `Em_teq_desc`, `msem_new_fresh`, `msem_at`, `msem_fresh`, `msemL_at`, `msemL_fresh`, `Erel_step_desc`, `Erel_teq_desc`, `later_new_fresh`, `later_at`, `later_fresh`, `Em_new_fresh`, `Em_new_fld`, `typed_new_desc`, `fspo_sem`, `new_PV`.
 
+### Open
+
+- `map2tex.py` run against the regenerated `paper/rocqrefs.tex` now emits `\rocq{…}` references in the heads of the `appdef` blocks (events, duality, session equivalence, ordinals, annotated terms, algorithmic judgments), and these break the preamble (`Missing number … \mitGamma` at `\begin{document}`). paper/gen is kept as the docs agent generated it, with the revision stamp set to 4895bd0 by hand; the generator or `\mapblockhead` needs a fix before the next regeneration.
+- The talk's relation frames do not yet show V-Fresh and E-Place (recorded in .claude/notes/talk/conventions-2026-12-10.md).
+
 ### Newly typable programs
 
 A channel factory `λ_. new : Unit ⊸ Иι. (S_ι × S̄_ι̅)` and a boxed one `□ new : □ (Иι. …)`, placed at each call or force by E-At or E-Fresh (E-Abs and E-Box leave the result type free). Under the old rules a factory fixes the constraint or the field at its definition. Nothing in the examples needs this yet; no new example file.

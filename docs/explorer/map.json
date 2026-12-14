@@ -6,7 +6,7 @@
  "source": {
   "root": "../../theories",
   "language": "rocq",
-  "revision": "afffbdd"
+  "revision": "4895bd0"
  },
  "tex": {
   "macros": {
