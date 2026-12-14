@@ -29,6 +29,9 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
   the box □^h[ε] U binds nothing; ∀ῑ.T, ∀ᾱ.T and (Φ ⇒_l T)^a are three
   formers. Since split-box (2026-12-13) E-Box types !e at □^h U with no self,
   and E-Rec (name boxed) binds f at any type of the box, as in the paper.
+  Since split-ex (2026-12-13) ∃ῑ.T and Φ ∧_l T are two formers, and
+  ∃_l ῑ. Φ. T abbreviates ∃ῑ.(Φ ∧_l T). E-Conj, Sub-Conj and V-Conj have
+  boxed names.
 - force does not instantiate; instances come from E-Inst-Pt/Sess/Imp
   (frame "Typing: quantifiers"). Ascription (e : T) in the syntax, E-Asc on
   the subsumption frame.
