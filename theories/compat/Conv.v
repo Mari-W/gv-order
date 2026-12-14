@@ -273,8 +273,8 @@ Section rel.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 Θ' HΘ.
     assert (VC n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
     destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
-    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
-         destruct HT0 as [Hd| ->]; [left; by apply fdesc_place|done]. }
+    2: { apply (proj2 (Erel_fresh_iff _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply Ebody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
+         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
     apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
     destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θa Θb e', senv_eqv Θa Θb →

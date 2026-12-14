@@ -88,7 +88,7 @@ Proof.
   eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
   { contr_tac. }
-  eapply d_case; [shelve|apply tsplit_empty|lsplit_tac (EBra (Var 0)) EUnit| | |].
+  eapply d_case; [apply tsplit_empty|lsplit_tac (EBra (Var 0)) EUnit| | |].
   - eapply d_branch with (x := pvar 0) (S0 := Rst) (a1 := None) (m1 := tinf) (a2 := None) (m2 := tinf);
       [exact unfold_Rst|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac.

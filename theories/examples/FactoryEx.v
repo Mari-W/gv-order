@@ -110,7 +110,7 @@ Proof.
 Qed.
 
 Lemma mk0_typed Γ n F : dftyped W_fx ∅ Γ (nones n) F mk0 mk0_ty.
-Proof. apply boxg_typed; [contr_tac|contr_tac|reflexivity|apply mk0_body]. Qed.
+Proof. apply boxg_typed; [contr_tac|contr_tac|exact I|reflexivity|apply mk0_body]. Qed.
 
 (** ** mk₁ *)
 
@@ -132,7 +132,7 @@ Proof.
 Qed.
 
 Lemma mk1_typed Γ n F : dftyped W_fx ∅ Γ (nones n) F mk1 mk1_ty.
-Proof. apply boxg_typed; [contr_tac|contr_tac|reflexivity|apply mk1_body]. Qed.
+Proof. apply boxg_typed; [contr_tac|contr_tac|exact I|reflexivity|apply mk1_body]. Qed.
 
 (** ** main *)
 

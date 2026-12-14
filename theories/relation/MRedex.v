@@ -57,8 +57,8 @@ Section mredex.
     induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
     destruct T as [| | | | | | | | | | |T0]; try (by eapply Em_beta_plain; [done|exact Hdet|exact Hst|exact HE]).
     apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|].
-    intros j Hj. specialize (HE j Hj). apply Em_fresh_iff in HE. by apply HE.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
+    intros j Hj. specialize (HE j Hj). rewrite Em_fresh_iff in HE. by apply HE.
   Qed.
 
   (** A force step, at cost κ(force). It spends one unit of every busy
@@ -87,8 +87,8 @@ Section mredex.
     induction k as [k IHk] using lt_wf_ind; intros W Ψ T Hk Hc HE.
     destruct T as [| | | | | | | | | | |T0]; try (by eapply Em_fstep_plain; [done|exact Hdet|exact Hst|exact Hc|exact HE]).
     apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|done|].
-    intros j Hj. specialize (HE j Hj). apply Em_fresh_iff in HE. by apply HE.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|done|].
+    intros j Hj. specialize (HE j Hj). rewrite Em_fresh_iff in HE. by apply HE.
   Qed.
 
   (** A call reads the captured ends at their counters, which are at

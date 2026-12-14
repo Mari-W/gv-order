@@ -115,7 +115,7 @@ Proof.
   rewrite sinst_U_snd, lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map].
   eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
-  { cbn [tcontr]. apply sc_seq; [shelve|exact I|exact Hs]. }
+  { cbn [tcontr]. apply sc_seq; [exact I|exact Hs]. }
   eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := SSeq (SSnd 0 TUnit) s);
     [apply unfold_snd_seq|exact I|done|cbn; set_solver|apply ub_below_empty|].
   eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 0)| |].

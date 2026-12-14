@@ -28,7 +28,7 @@ Section values.
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
@@ -78,6 +78,7 @@ Section values.
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
       + exists l. split; [set_solver|by apply Hlb].
+    - intros H. by apply Vrel_fresh_iff in H.
   Qed.
 End values.
 
@@ -181,8 +182,8 @@ Section redex.
     induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
     destruct T as [| | | | | | | | | | |T0]; try (by eapply Erel_beta_plain; [done|exact Hdet|exact Hst|exact HE]).
     apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|].
-    intros j Hj. specialize (HE j Hj). apply Erel_fresh_iff in HE. by apply HE.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
+    intros j Hj. specialize (HE j Hj). rewrite Erel_fresh_iff in HE. by apply HE.
   Qed.
 
   (** A force step, at cost κ(force). *)
@@ -208,8 +209,8 @@ Section redex.
     induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
     destruct T as [| | | | | | | | | | |T0]; try (by eapply Erel_fstep_plain; [done|exact Hdet|exact Hst|exact HE]).
     apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|].
-    intros j Hj. specialize (HE j Hj). apply Erel_fresh_iff in HE. by apply HE.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
+    intros j Hj. specialize (HE j Hj). rewrite Erel_fresh_iff in HE. by apply HE.
   Qed.
 
   Lemma Erel_app n W Θ1 Θ2 ub lb c T1 U a2 F f w :

@@ -12,14 +12,23 @@ From GV Require Export relation.MPClosure compat.Blind.
 Lemma crT_pinst T : ∀ σ U, crT T U → crT (pinst_ty σ T) (pinst_ty σ U).
 Proof.
   induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2
-                 |ub c U IHU|s x a mt|m T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac|lb C T1 IHT];
-    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H;
+                 |ub c U IHU|s x a mt|m T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac|lb C T1 IHT|T1 IHT];
+    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1] H;
     simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
   - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
   - by apply (teq_pinst σ (TAllP m T1) (TAllP m' U1)).
   - by apply (teq_pinst σ (TAllS k T1) (TAllS k' U1)).
   - by apply (teq_pinst σ (TImp lb C T1 ac) (TImp lb' C' U1 ac')).
 Qed.
+
+Lemma teq_placed T T' ρ : teq T T' → teq (placed T ρ) (placed T' ρ).
+Proof.
+  intros H. destruct ρ as [p|C]; simpl; [by apply teq_pinst|].
+  unfold teq in *. cbn. by split_and!.
+Qed.
+
+Lemma teq_plain T T' : teq T T' → plain T → plain T'.
+Proof. intros H Hp. unfold teq in H. destruct T, T'; cbn in *; done. Qed.
 
 (** ** E reads its result type only through V *)
 
@@ -100,7 +109,7 @@ Section ty_mono.
     destruct T' as [| | | | | | | | | | |T0']; try (by eapply Em_ty_mono_plain; [done|done|exact HV|done|exact HE]).
     apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
     eapply (IHk (fdepth (placed T0' ρ))); [|done| |exact Hdd|by eapply Em_mono].
-    - destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia.
+    - destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia.
     - intros m W2 Ψ2 v HW2 Hm Hv. exfalso. eapply (Vm_fresh_iff κ cm m W2 Ψ2 T0' v), HV; [|done|done].
       by eapply wext_trans.
   Qed.
@@ -110,10 +119,10 @@ Section ty_mono.
   Proof.
     intros Hdd. remember (fdepth T) as k eqn:Hk. revert W T Hk.
     induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
-    destruct T as [| | | | | | | | | | |T0];
-      try (by eapply Em_ty_mono_plain; [done|done|intros ? ? ? ? ? ? Hv; exact Hv|exact Hdd|exact HE]).
-    apply Em_fresh_iff in HE. apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|by apply HE].
+    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    { by eapply (Em_ty_mono_plain n W T T d d'); [done|done|intros ? ? ? ? ? ? Hv; exact Hv|exact Hdd|exact HE]. }
+    pose proof (proj1 (Em_fresh_iff _ _ _ _ _ _ _ _ _) HE) as HE'. apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
+    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by apply HE'].
   Qed.
 End ty_mono.
 
@@ -121,6 +130,29 @@ Section some.
   Context (κ : ctable) (N : mode).
   Local Abbreviation V := (Vm κ (Some N)).
   Local Abbreviation E := (Em κ (Some N)).
+
+  (** E at types equal up to ≈, given V at every type of at most the
+      size of T: at a И type, at every placement. *)
+  Lemma Em_teq_desc n : ∀ T T', teq T T' →
+    (∀ U U', tsize U ≤ tsize T → teq U U' → ∀ m W Ψ v, ole m n → V m W Ψ U v ↔ V m W Ψ U' v) →
+    ∀ W Ψ F d e, E n W Ψ T F d e ↔ E n W Ψ T' F d e.
+  Proof.
+    intros T. remember (fdepth T) as k eqn:Hk. revert T Hk.
+    induction k as [k IH] using lt_wf_ind. intros T -> T' Heq HV W Ψ F d e.
+    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    - pose proof (teq_plain _ _ Heq Hp) as Hp'. split.
+      + apply (Em_ty_mono_plain _ _ n W T T' d d); [done|done| |apply fle_refl].
+        intros m W2 Ψ2 v _ Hm. apply (proj1 (HV T T' (Nat.le_refl _) Heq m W2 Ψ2 v Hm)).
+      + apply (Em_ty_mono_plain _ _ n W T' T d d); [done|done| |apply fle_refl].
+        intros m W2 Ψ2 v _ Hm. apply (proj2 (HV T T' (Nat.le_refl _) Heq m W2 Ψ2 v Hm)).
+    - destruct T' as [| | | | | | | | | | |T0']; try (by unfold teq in Heq; cbn in Heq).
+      assert (∀ ρ W1 Ψ1 F1 d1 e1, E n W1 Ψ1 (placed T0 ρ) F1 d1 e1 ↔ E n W1 Ψ1 (placed T0' ρ) F1 d1 e1) as Hpl.
+      { intros ρ. apply (IH (fdepth (placed T0 ρ)));
+          [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by apply teq_placed|].
+        intros U U' HU. apply HV.
+        pose proof (fdesc_tsize_le _ _ (fdesc_place _ _ ρ (fdesc_refl (TFresh T0)))). lia. }
+      rewrite !Em_fresh_iff. split; intros H W1 ρ HW1 Hρ; apply Hpl; by apply H.
+  Qed.
 
   (** Types equal up to ≈ of their session types. *)
   Lemma Vm_teq_k k : ∀ T T', tsize T ≤ k → teq T T' →
@@ -132,10 +164,10 @@ Section some.
     { intros T1 T1' H1 H2. apply (IHk (tsize T1)); [lia|lia|done]. }
     clear IHk.
     assert (∀ U U', tsize U < tsize T → teq U U' → ∀ j W Ψ F c e, E j W Ψ U F c e ↔ E j W Ψ U' F c e) as IHE.
-    { intros U U' H1 H2 j W0 Ψ0 F0 c0 e0. split; apply Em_ty_mono; try apply fle_refl;
-        intros m W2 Ψ2 v2 _ _; apply (IH U U' H1 H2). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'];
+    { intros U U' H1 H2 j W0 Ψ0 F0 c0 e0. apply Em_teq_desc; [done|].
+      intros U0 U0' HU0 Heq0 m W2 Ψ2 v2 _. apply IH; [lia|done]. }
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'|T1'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vm_lolli_iff. unfold MVarr_rel.
       assert (∀ j W Ψ w, V j W Ψ T1 w ↔ V j W Ψ T1' w) as E1.
@@ -193,6 +225,7 @@ Section some.
       assert (∀ W Ψ w, V n W Ψ T1 w ↔ V n W Ψ T1' w) as HE.
       { intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite HE.
+    - rewrite !Vm_fresh_iff. reflexivity.
   Qed.
 
   Lemma Vm_teq n W Ψ T T' v : teq T T' → V n W Ψ T v ↔ V n W Ψ T' v.

@@ -79,7 +79,7 @@ Section body.
 End body.
 
 Lemma fb_box_typed W Γ n F : dftyped W ∅ Γ (nones n) F fb_box fb_ty.
-Proof. apply box1_typed; [contr_tac|reflexivity|apply fb_body]. Qed.
+Proof. apply box1_typed; [contr_tac|exact I|reflexivity|apply fb_body]. Qed.
 
 (** ** main *)
 

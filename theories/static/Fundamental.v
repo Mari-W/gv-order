@@ -390,7 +390,7 @@ Proof.
     intros m W2 Θ2 v HW2 _; apply (Vrel_tsub κ W0 Γ _ _ Hsub σ m W2 Θ2 v);
     [by apply (wmodels_mono W)|by apply (hsat_mono W)]).
   inversion Hsub as [| | | | | | | | | | |Γ0 T0a T0' Hsub0]; subst.
-  cbn [pinst_ty] in HE |- *. apply Erel_fresh_iff in HE. apply Erel_fresh_iff.
+  cbn [pinst_ty] in HE |- *. rewrite Erel_fresh_iff in HE. apply Erel_fresh_iff.
   intros W1 ρ HW1 Hρ. specialize (HE W1 ρ HW1 Hρ).
   assert (wmodels W1 W0) as HW1' by (by apply (wmodels_mono W)).
   destruct ρ as [p|C]; simpl in HE |- *.

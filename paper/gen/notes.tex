@@ -6,6 +6,7 @@ Lower point of a closure & $\displaystyle l \preccurlyeq {\lenv} \iff l \preccur
 The first subterm runs while the rest is held & $\displaystyle {\cGamma} ; {\lenv}_1 \vdash^{F \triangleleft {\lenv}_2} {\color{cTm}e}_1 : \ldots$ \\
 The argument runs while the closure is held & $\displaystyle {\cGamma} ; {\lenv}_2\lfadd{ - \varepsilon_1} \vdash^{F \triangleleft ({\color{cTy}T} \tymultimap ^{h}_{l} {\color{cTy}U})^{\lfadd{a}}} {\color{cTm}e}_2 : {\color{cTy}T}\lfadd{\ !\ \varepsilon_2}$ \\
 $h \prec F$ at a call & $\displaystyle h \prec F$ \\
+Placement at a point $x$ & $\displaystyle {\color{cTy}T}[x]$ \\
 Body of a box & $\displaystyle {\cGamma} ; {\lenv} \vdash^{{\vartriangle}h} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 $\bar\iota$ fresh & $\displaystyle \bar\iota \cap \mathsf{pvars}({\cGamma}, {\lenv}, F, {\color{cTy}U}) = \varnothing$ \\
 Opened constraint & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota)$ \\
@@ -22,12 +23,9 @@ A ${\color{cTm}\lambda}$ or a box & $\displaystyle {\color{cTm}v} = {\color{cTm}
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 Lower bound $\bot$ & $\displaystyle \tyexists_{\bot}$ \\
-Dual pair & $\displaystyle {\color{cTy}S}_{y}^{\lfadd{m_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{y}}^{\lfadd{m_2,m_2,u_2}}$ \\
+Dual pair & $\displaystyle {\color{cTy}S}_{\iota}^{\lfadd{m_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{\iota}}^{\lfadd{m_2,m_2,u_2}}$ \\
 The constraint ${\cPhi}$ & $\displaystyle {\cPhi} \subseteq \mathsf{Point} \times \mathsf{Point}$ \\
-A field $x\cdot\kappa$ & $\displaystyle x\cdot\kappa \in \mathsf{Point}$ \\
-Position of a creation & $\displaystyle (y, \bar\iota, {\cPhi}) \in \{(\iota, \iota, {\cPhi})\} \cup \{(x\cdot\kappa, \cdot, \varnothing)\}$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
-An empty existential & $\displaystyle \tyexists_{\bot}\cdot.\ \varnothing.\ {\color{cTy}T} = {\color{cTy}T}$ \\
 $\mathsf{acyc}_{\bar\iota}({\cPhi}),\ \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{,\ \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})}$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})\lfadd{ \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})} : \mathsf{Prop}$ \\
 Body after opening & $\displaystyle {\cGamma}, {\cPhi}(\bar\iota) ; {\lenv}[{\color{cTm}w} \mapsto {\color{cTy}T}] \vdash^{F} {\color{cTm}e} : {\color{cTy}U}\lfadd{\ !\ \varepsilon}$ \\
 Conservativity $\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi})$ & $\displaystyle \begin{array}{l}\mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff \forall z, y \notin \mathsf{tree}(\bar\iota). \\ \quad {\cGamma}, {\cPhi}(\bar\iota) \vdash_W z \prec y \Rightarrow {\cGamma} \vdash z \prec y\end{array}$ \\
@@ -56,7 +54,7 @@ $a_1 + m_2 > u_2$, $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 
 O-New & $\displaystyle \mathsf{Step}_{\kw{new}\,c}({\color{cTm}e}')$ \\
 $c^{\pm} \notin \mathrm{dom}\,{\cTheta}$ & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cTheta} : \mathsf{Prop}$ \\
 Dual placement & $\displaystyle {\cTheta}[c^{+} \mapsto {\color{cTy}S}_{y},\ c^{-} \mapsto \overline{{\color{cTy}S}}_{\overline{y}}] \in \mathsf{Env}$ \\
-Position and world & $\displaystyle \exists {\color{cTy}S}, y, R'.\ R \sqsubseteq R'$ \\
+Point and world & $\displaystyle \exists {\color{cTy}S}, y, R'.\ R \sqsubseteq R'$ \\
 $m_1 + m_2 \leq \min(u_1, u_2)$, $m_1, m_2 < \infty$ & $\displaystyle m_1 + m_2 \leq \min(u_1, u_2) \land m_1, m_2 < \infty$ \\
 O-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 Each incoming value & $\displaystyle \forall \gamma \in \mathsf{Ord}, {\cTheta}_{in}.\ \gamma + \chi(\kw{recv}) \leq \beta \land {\cTheta}_{in} \mathbin{\#} {\cTheta} \land {\color{cTm}v} \in \mathcal{V}_{\gamma}\llbracket{\cTheta}_{in} \vdash {\color{cTy}U}[x\cdot\bar\imath]\rrbracket$ \\
@@ -134,6 +132,7 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 ${\cPhi}$ holds in $R$ & $\displaystyle R \vdash {\cPhi}$ \\
 $l \preccurlyeq \mathsf{ap}\,{\cTheta}$ & $\displaystyle l \preccurlyeq \mathsf{ap}\,{\cTheta} : \mathsf{Prop}$ \\
 A witness & $\displaystyle \exists \bar x \in \mathsf{Point}^{n}.\ {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash {\color{cTy}T}[\bar x] \rrbracket$ \\
+V-Fresh & $\displaystyle \mathcal{V}^{R}_{\beta}\llbracket {\cTheta} \vdash \tyfresh\iota.\ {\color{cTy}T} \rrbracket = \varnothing$ \\
 $\mathcal{V}$ at $\tyotimes $ & $\displaystyle \mathopen{{\color{cTm}\langle}} {\color{cTm}v}_1, {\color{cTm}v}_2\mathclose{{\color{cTm}\rangle}} \in \mathcal{V}^{R}_{\beta}\llbracket {\cTheta}_1 \uplus {\cTheta}_2 \vdash {\color{cTy}T}_1 \tyotimes  {\color{cTy}T}_2 \rrbracket$ \\
 ${\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2$ & $\displaystyle {\cTheta} = {\cTheta}_1 \uplus {\cTheta}_2 : \mathsf{Prop}$ \\
 $\mathcal{V}$ at ${\color{cTy}S}_x$ & $\displaystyle o \in \mathcal{V}^{R}_{\beta}\llbracket \{o : {{\color{cTy}S}'}_x^{\lfadd{a',m,u}}\} \vdash {\color{cTy}S}_x^{\lfadd{a,m,u}} \rrbracket$ \\
@@ -269,6 +268,9 @@ The cost bound $\varepsilon$ & $\displaystyle \varepsilon \in \mathbb{N} \cup \{
 An entry $o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle o : {\color{cTy}S}_x^{\lfadd{a,m,u}}$ \\
 Least fixpoint at the index $\beta$ & $\displaystyle \mathcal{E}^{R}_{\beta}\llbracket {\cTheta}' \vdash {\color{cTy}T} \rrbracket^{F}$ \\
 ${\cTheta} - 1$ and $\varepsilon - 1$ & $\displaystyle {\cTheta} - 1,\quad \varepsilon - 1$ \\
+Placement $\rho$ & $\displaystyle \rho ::= x \mid \mathsf{fresh}\,{\cPhi}$ \\
+The placed type ${\color{cTy}T}\mathopen{{\color{cTm}\langle}}\rho\mathclose{{\color{cTm}\rangle}}$ & $\displaystyle {\color{cTy}T}\mathopen{{\color{cTm}\langle}}\rho\mathclose{{\color{cTm}\rangle}} \in \mathsf{Ty}$ \\
+$R \vDash \rho$, a placement the world admits & $\displaystyle R \vDash \rho : \mathsf{Prop}$ \\
 Recursion on $(\beta, \mathsf{size}\,{\color{cTy}T})$ & $\displaystyle \mathcal{V} : \mathsf{Ord} \to {\mathsf{World}} \to {\mathsf{Env}} \to {\mathsf{Ty}} \to {\mathsf{Val}} \to \mathsf{Prop}$ \\
 Accessibility $\mathsf{Acc}$ & $\displaystyle \mathsf{Acc} : (X \to X \to \mathsf{Prop}) \to X \to \mathsf{Prop}$ \\
 $\mathsf{echans}(E)$ & $\displaystyle \mathsf{echans} : (\mathbb{N} \rightharpoonup {\mathsf{Expr}}) \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Chan})$ \\
@@ -420,10 +422,12 @@ Fuel $a$ & $\displaystyle a \in \mathbb{N} \cup \{\infty\}$ \\
 Existential & $\displaystyle \exists\bar\iota.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 Lower bound $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 The abbreviation $\tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T}$ & $\displaystyle \tyexists_{l}\bar\iota.\ {\cPhi}.\ {\color{cTy}T} \triangleq \exists\bar\iota.\ ({\cPhi} \wedge_{l} {\color{cTy}T})$ \\
+A new point & $\displaystyle \tyfresh\iota.\ {\color{cTy}T} \in \mathsf{Ty}$ \\
 $\mathsf{ap}$ & $\displaystyle \mathsf{ap} : \mathsf{Ty} \to \mathcal{P}_{\mathrm{fin}}(\mathsf{Point} \cup \{\bot, \top\})$ \\
 Constraint type & $\displaystyle ({\cPhi} \Rightarrow_{l} {\color{cTy}T})^{\lfadd{a}} \in \mathsf{Ty}$ \\
 Lower point $l$ & $\displaystyle l \in \mathsf{Point} \cup \{\bot, \top\}$ \\
 ${\color{cTy}T}[x\cdot\bar\xi]$ & $\displaystyle {\color{cTy}T}[x\cdot\bar\xi] : \mathsf{Ty}$ \\
+$\mathsf{plain}$ & $\displaystyle \mathsf{plain} : \mathsf{Ty} \to \mathsf{Prop}$ \\
 Product & $\displaystyle {\color{cTy}T} \tyotimes  {\color{cTy}U} \in \mathsf{Ty}$ \\
 $\mathsf{pscoped}$ & $\displaystyle \mathsf{pscoped} : \mathsf{PVar}^{*} \to {\mathsf{Ty}} \to \mathsf{Prop}$ \\
 End type ${\color{cTy}S}_x^{\lfadd{a,m,u}}$ & $\displaystyle {\color{cTy}S}_x^{\lfadd{a,m,u}} \in \mathsf{Ty}$ \\

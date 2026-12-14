@@ -178,8 +178,12 @@ Section mclosure.
     induction m as [m IHm] using oind. intros n W Ψ T F F' d e Hmn HF HE.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) _).
-    intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Ψ T F d e H F' HF.
+    destruct (plain_or_fresh T) as [HpT|(T0 & ->)].
+    2: { apply Em_fresh_iff. intros W1 ρ HW1 Hρ. apply MEbody_fresh in H.
+         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. by apply HΦ. }
+    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ c W Ψ T0 F0 F0' d0 e', F0' ⊆ F0 →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) W Ψ T0 F0 d0 e' →
@@ -248,9 +252,9 @@ Section mclosure.
     remember (fdepth T) as k eqn:Hk. revert W T Hk. induction k as [k IH] using lt_wf_ind.
     intros W T -> HE HW Hst. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
     - exists T. split_and!; [apply fdesc_refl|done|]. exact (Em_step _ _ _ _ _ _ _ _ _ _ Hp HE HW Hst).
-    - apply Em_fresh_iff in HE. specialize (HE W1 (PAt (pvar 0)) HW I).
-      destruct (IH (fdepth (placed T0 (PAt (pvar 0)))) _ W1 _ eq_refl HE (wext_refl W1) Hst)
-        as (T' & Hd & Hp & Hob); [simpl; rewrite fdepth_pinst; lia|].
+    - pose proof (proj1 (Em_fresh_iff _ _ _ _ _ _ _ _ _) HE W1 (PAt (pvar 0)) HW I) as HE'.
+      assert (fdepth (placed T0 (PAt (pvar 0))) < fdepth (TFresh T0)) as Hlt by (rewrite fdepth_placed_at; simpl; lia).
+      destruct (IH _ Hlt W1 _ eq_refl HE' (wext_refl W1) Hst) as (T' & Hd & Hp & Hob).
       exists T'. split_and!; [|done|done]. eapply fdesc_trans; [|exact Hd]. by apply fdesc_place, fdesc_refl.
   Qed.
 
@@ -261,9 +265,10 @@ Section mclosure.
   Lemma Em_ready n W Ψ T F d e :
     Em κ cm n W Ψ T F d e → ¬ irred e → ready _ W(mproj Ψ ∣ F, e).
   Proof.
-    intros HE. destruct T as [| | | | | | | | | | |T0]; try (
-      apply Em_iff in HE; eapply Em_body_elim in HE; [|done|apply wext_refl]; by destruct HE as (_ & ? & _)).
-    apply Em_fresh_iff in HE. specialize (HE W (PAt (pvar 0)) (wext_refl W) I). simpl in HE.
-    apply Em_iff in HE. eapply Em_body_elim in HE; [|by apply plain_pinst|apply wext_refl]. by destruct HE as (_ & ? & _).
+    remember (fdepth T) as k eqn:Hk. revert T Hk. induction k as [k IH] using lt_wf_ind.
+    intros T -> HE. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    - apply Em_iff in HE. eapply Em_body_elim in HE; [|done|apply wext_refl]. by destruct HE as (_ & ? & _).
+    - pose proof (proj1 (Em_fresh_iff _ _ _ _ _ _ _ _ _) HE W (PAt (pvar 0)) (wext_refl W) I) as HE'.
+      refine (IH _ _ _ eq_refl HE'). rewrite fdepth_placed_at. simpl. lia.
   Qed.
 End mclosure.

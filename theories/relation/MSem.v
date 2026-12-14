@@ -759,14 +759,14 @@ Section rules.
     msem κ N W Θ Δ F e (TFresh T) c → msem κ N W Θ Δ F e (ty_inst [p] T) c.
   Proof.
     intros H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
-    apply Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
+    rewrite Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
   Qed.
 
   Lemma msem_fresh W Θ Δ F e T C c :
     new_sem W C → msem κ N W Θ Δ F e (TFresh T) c → msem κ N W Θ Δ F e (TEx LBot 1 C T) c.
   Proof.
     intros HC H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
-    apply Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+    rewrite Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
   Qed.
 
   Lemma msem_packp W Θ Δ F e m T xs c :
@@ -1144,7 +1144,7 @@ Section marks.
       intros m W2 Ψ2 v HW2 _; apply (Vm_tsub κ N W0 Γ _ _ Hsub σ m W2 Ψ2 v);
       [by apply (wmodels_mono W)|by apply (hsat_mono W)]).
     inversion Hsub as [| | | | | | | | | | |Γ0 T0a T0' Hsub0]; subst.
-    cbn [pinst_ty] in HE |- *. apply Em_fresh_iff in HE. apply Em_fresh_iff.
+    cbn [pinst_ty] in HE |- *. rewrite Em_fresh_iff in HE. apply Em_fresh_iff.
     intros W1 ρ HW1 Hρ. specialize (HE W1 ρ HW1 Hρ).
     assert (wmodels W1 W0) as HW1' by (by apply (wmodels_mono W)).
     destruct ρ as [p|C]; simpl in HE |- *.
@@ -1178,14 +1178,14 @@ Section marks.
     msemL κ N W Θ Δ L F e (TFresh T) c → msemL κ N W Θ Δ L F e (ty_inst [p] T) c.
   Proof.
     intros H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
-    apply Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
+    rewrite Em_fresh_iff in H. exact (H W' (PAt p) (wext_refl W') I).
   Qed.
 
   Lemma msemL_fresh W Θ Δ L F e T C c :
     new_sem W C → msemL κ N W Θ Δ L F e (TFresh T) c → msemL κ N W Θ Δ L F e (TEx LBot 1 C T) c.
   Proof.
     intros HC H n W' ΨΘ Ψγ γ HW HT Hd HG. specialize (H n W' ΨΘ Ψγ γ HW HT Hd HG).
-    apply Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+    rewrite Em_fresh_iff in H. exact (H W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
   Qed.
 
   Lemma msemL_packp W Θ Δ L F e m T xs c :

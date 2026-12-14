@@ -8,17 +8,38 @@
 % order premise x < dual(Theta \ o) u F of O-Close, O-Send, O-Recv,
 % O-Select and O-Branch is below_end (relation/Readiness.v), at mproj Psi in
 % the counting body. O-Link and the steps on no end ask none.
+% E reads a plain type (types/Types.v plain). E-Place is the clause of
+% Ebody at a fresh type (relation/Relation.v Efresh, Em_fresh_iff,
+% Erel_fresh_iff): E at every placement rho in every larger world.
+% Placements are types/Types.v place (PAt p, PFresh C) and placed;
+% R |= rho is relation/Readiness.v place_sem, with new_sem =
+% acyc_new_sem /\ (wranked -> gen_new_sem) written as the premises of
+% E-Fresh read with R for Gamma.
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
   \judghead{Terms}{\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
   \begin{rules}
     \infer*[lab=E]
-      {\irred\,\tm \Rightarrow \tm \in \Vrel{R}{\ix}{\cTheta}{\ty} \\\\
+      {\plain\,\ty \\ \irred\,\tm \Rightarrow \tm \in \Vrel{R}{\ix}{\cTheta}{\ty} \\\\
        \neg\irred\,\tm \Rightarrow \forall R' \sqsupseteq R,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Step^{R'}_{\ell}(\tm')}
       {\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
     \label{rule:E}
+    \and
+    \infer*[lab=E-Place]
+      {\forall R' \sqsupseteq R,\ \rho.\ \ R' \vDash \rho \Rightarrow \tm \in \Erel{R'}{\ix}{\cTheta}{\ty\langle\rho\rangle\eff{\varepsilon}}{F}}
+      {\tm \in \Erel{R}{\ix}{\cTheta}{\tyfresh\iota.\ \ty\eff{\varepsilon}}{F}}
+    \label{rule:E-Place}
   \end{rules}
+  \judghead{Placements of a new point}{\rho \quad \ty\langle\rho\rangle \quad R \vDash \rho}
+  \[
+  \begin{array}{@{}l@{\qquad}l@{}}
+    \rho ::= x \mid \mathsf{fresh}\,\cPhi &
+    \ty\langle x\rangle = \ty[x] \qquad \ty\langle\mathsf{fresh}\,\cPhi\rangle = \tyexists_{\bot}\iota.\ \cPhi.\ \ty \\[2pt]
+    R \vDash x &
+    R \vDash \mathsf{fresh}\,\cPhi \iff \acyc_{\iota}(\cPhi) \land \conserv_{R}(\iota, \cPhi)\lf{ \land (\ranked\,R \Rightarrow \rankable_{R}(\iota, \cPhi))}
+  \end{array}
+  \]
   \judghead{The successor of a step $\ell$, read in $\Step_\ell$ at the cost of $\ell$}{\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}}
   \[
     \tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'} \iff

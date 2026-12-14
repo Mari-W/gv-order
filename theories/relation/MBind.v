@@ -117,7 +117,7 @@ Section bind.
   Lemma Em_sends n W Ψ T F d e σ e' :
     E n W Ψ T F d e → tstep e (LSess σ) e' → sends σ ⊆ dom Ψ.
   Proof.
-    intros HE Hst. pose proof (Em_step κ (Some N) n W W Ψ T F d e _ e' HE (wext_refl W) Hst) as H.
+    intros HE Hst. destruct (Em_step_desc κ (Some N) n W W Ψ T F d e _ e' HE (wext_refl W) Hst) as (T' & _ & _ & H).
     destruct σ as [o w|o w|o|o i|o i|os]; simpl in H |- *.
     - destruct H as (? & ? & ? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
     - destruct H as (? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
@@ -213,7 +213,7 @@ Section bind.
     intros W Ψ1 T F' c1 e Hb HpT Ψ2 d Hd HF Hab Hcd HK.
     assert (E n W Ψ1 T F' c1 e) as HE.
     { apply Em_iff. revert Hb. apply MEbody_mono; [intros; reflexivity|by intros
-        |by intros|by intros|by intros ? ? ? ? ? []|by intros ? ? ? ? []]. }
+        |by intros|by intros|by intros ? ? ? ? ? ? ? []|by intros ? ? ? ? []]. }
     destruct (is_val e) eqn:Hv.
     { pose proof (HK W n Ψ1 e 0 (wext_refl W) (ole_refl n) Hd ltac:(by destruct c1; simpl; lia)) as HC.
       rewrite mminus_0, fsub_0' in HC. apply HC.
@@ -265,7 +265,7 @@ Section bind.
       intros Hirr. exfalso. apply Hnv. eapply Vm_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.
     - (* (ready) *)
-      intros _. exact (mbind_ready n W1 Ψ1 Ψ2 T F F' c1 f e Hf Hnv Hd HF HE1).
+      intros _. exact (mbind_ready n W1 Ψ1 Ψ2 T F F' c1 f e Hf Hnv Hd HF HpT HE1).
     - (* O-Beta *)
       intros E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
       by eapply Hac; [apply wext_refl|done|done|done|done|done|apply H1].
@@ -413,7 +413,7 @@ Section bind.
     intros HW Hρ H W' j Ψv v i HW' Hj Hd Hi HV.
     assert (W ⊑ W') as HW0 by (by eapply wext_trans).
     specialize (H W' j Ψv v i HW0 Hj Hd Hi HV).
-    apply Em_fresh_iff in H. apply H; [apply wext_refl|by eapply place_sem_mono].
+    rewrite Em_fresh_iff in H. apply H; [apply wext_refl|by eapply (place_sem_mono W1)].
   Qed.
 
   (** Bind at every result type (2026-12-14, split-fresh): at Иι. U the
@@ -430,7 +430,7 @@ Section bind.
     destruct U as [| | | | | | | | | | |U0];
       try (by eapply Em_bind_plain; [done|done|exact Hf|done|done|done|exact HE|exact HK]).
     apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed U0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|by eapply Em_mono|].
+    eapply (IHk (fdepth (placed U0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by eapply Em_mono|].
     by eapply kont_fresh.
   Qed.
 End bind.

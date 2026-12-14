@@ -197,7 +197,7 @@ Section blind.
       assert (∀ ρ W1 Θ1 F1 e1,
         Erel κ n W1 Θ1 (placed T0 ρ) F1 e1 ↔ Erel κ n W1 Θ1 (placed T0' ρ) F1 e1) as Hpl.
       { intros ρ. apply (IH (fdepth (placed T0 ρ)));
-          [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|by apply teq_df_placed|].
+          [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by apply teq_df_placed|].
         intros U U' HU. apply HV.
         pose proof (fdesc_tsize_le _ _ (fdesc_place _ _ ρ (fdesc_refl (TFresh T0)))). lia. }
       rewrite !Erel_fresh_iff. split; intros H W1 ρ HW1 Hρ; apply Hpl; by apply H.
@@ -274,6 +274,7 @@ Section blind.
       assert (∀ W Θ w, Vrel κ n W Θ T1 w ↔ Vrel κ n W Θ T1' w) as E.
       { intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite E.
+    - rewrite !Vrel_fresh_iff. reflexivity.
   Qed.
 
   Lemma Vrel_teq n W Θ T T' v :

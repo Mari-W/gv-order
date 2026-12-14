@@ -284,8 +284,8 @@ Section crename.
     refine (Em_ind κ cm n _ _). intros W Ψ T0 F d e Hb HT0 e' h Hk Hc.
     assert (VRc n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
     destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
-    2: { apply Em_fresh_iff. intros W1 ρ HW1 Hρ. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done|done].
-         destruct HT0 as [Hd| ->]; [left; by apply fdesc_place|done]. }
+    2: { apply (proj2 (Em_fresh_iff _ _ _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply MEbody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done|done].
+         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
     assert (Em κ cm n W Ψ T0 F d e) as HE.
     { apply Em_iff. revert Hb. apply MEbody_mapX. by intros ? ? ? ? ? ? [? _]. }
     set (X := set_map (D:=gset chan) ech (dom Ψ) ∪ fchans e).

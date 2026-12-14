@@ -35,7 +35,7 @@ Qed.
 Theorem let_force_typed N : typed sw_empty N ∅ hc_empty Δcx (∅, None) (ELet ecx (Var 0)) TUnit (Some 1).
 Proof.
   change (Some 1) with (fadd (Some 1) (Some 0)).
-  eapply (e_let _ _ ∅ ∅ ∅ ∅ _ Δcx Δcx [None] [None]).
+  eapply (e_let _ _ ∅ ∅ ∅ ∅ _ Δcx Δcx [None] [None]); [shelve|..].
   - split; [apply map_disjoint_empty_r|by rewrite map_union_empty].
   - repeat constructor.
   - change (tenv_heads ∅ ∪ lenv_heads [None]) with (tenv_heads ∅ ∪ ∅).
@@ -47,6 +47,7 @@ Proof.
     + intros z y (_ & _ & [[Hf _]|(v & u & [Hf _] & _)]); destruct Hf.
     + apply e_var. split; [done|]. intros [|y] σ Hne Hy; [done|]. destruct y as [|y]; [discriminate|].
       destruct y; discriminate.
+  Unshelve. all: exact I.
 Qed.
 
 (** *** force f types only at existentials *)
@@ -125,6 +126,10 @@ Proof.
       |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
     injection E as -> -> -> ->. right; right; left. by eexists _, _.
   - by right; right; right; right.
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
+      |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; destruct Hx.
+  - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
+      |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; destruct Hx.
 Qed.
 
 Theorem force_types_ex W N Θ Γ F T c : typed W N Θ Γ Δcx F ecx T c → is_ex T.
@@ -145,6 +150,8 @@ Proof.
   - destruct (IHtyped He HΔ).
   - destruct (IHtyped He HΔ).
   - done.
+  - destruct (IHtyped He HΔ).
+  - destruct (IHtyped He HΔ).
 Qed.
 
 (** The converse of [let_intro] fails. *)

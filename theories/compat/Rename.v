@@ -556,8 +556,8 @@ Section rel.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 h Hk.
     assert (VR n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
     destruct (plain_or_fresh T0) as [Hp|(T00 & ->)].
-    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
-         destruct HT0 as [Hd| ->]; [left; by apply fdesc_place|done]. }
+    2: { apply (proj2 (Erel_fresh_iff _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply Ebody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
+         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
     assert (Erel κ n W Θ T0 F e) as HE.
     { apply Erel_iff. revert Hb. apply Ebody_mapX. by intros ? ? ? ? ? [? _]. }
     set (X := set_map (D:=gset chan) ech (dom Θ) ∪ fchans e).

@@ -9,7 +9,7 @@
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
            \mid \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar \tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \\
-           & \mid & \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \qquad \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \triangleq \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \\[2pt]
+           & \mid & \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty \qquad \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \triangleq \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \\[2pt]
     \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\xi}{\ty} \mid \sSend{\bar\xi}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')
            \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{} \mid \dual{\tvar{}} \\[2pt]
     \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\}
@@ -22,7 +22,7 @@
     \payload{\ty}{x} = \ty[\fld{x}{0}, \ldots, \fld{x}{(n{-}1)} / \xi_0, \ldots, \xi_{n-1}] \\[2pt]
     \ap(\sty_x) = \{\dual{x}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\cPhi \tyand_{l} \ty) = \ap(\cPhi \Rightarrow_{l} \ty) = \{l\} \\[2pt]
     \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \qquad \ap(\tyunit) = \ap(\tyBox^{h}\,\tyB) = \varnothing \qquad \ap(\tyforall\bar\tvar{}.\,\ty) = \ap(\ty) \\[2pt]
-    \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
+    \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \ap(\tyfresh\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
   \end{array}
   \]
   \judghead{Lock-free annotations}{\lf{\sty_x^{a,m,\bnd} \quad (\ty \arr{h}{l}[\varepsilon]\, \tyB)^{a}}}

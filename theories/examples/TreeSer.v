@@ -119,7 +119,7 @@ Proof.
   rewrite lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map]. rewrite pinst_T_tr.
   eapply d_abs; [shelve|..].
   { apply lb_below_none. spare_tac. }
-  { cbn [tcontr]. apply sc_seq; [shelve|apply TreeR_contr|exact Hs]. }
+  { cbn [tcontr]. apply sc_seq; [apply TreeR_contr|exact Hs]. }
   eapply d_case; [apply tsplit_empty|lsplit_tac (EBra (Var 0)) EUnit| | |].
   - (* the branch at ι *)
     eapply d_branch with (x := pvar 0) (S0 := SSeq TreeR s) (a1 := None) (m1 := tinf) (a2 := None) (m2 := tinf);

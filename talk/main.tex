@@ -88,7 +88,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
-      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty} \\[4pt]
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty} \\[4pt]
     \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
            \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
     x, y & ::= & \rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self} \qquad \kappa \in \mathbb{N} \\[4pt]
@@ -285,25 +285,31 @@
 \end{frame}
 
 % ---------------------------------------------------------------------- 5c
-% Source: paper/figures/typing-orders.tex (E-New), deadlock-free reading
-% (\hidelf, the lock-free-only premises rankable and the ticket bounds
-% dropped as conv:lf allows). acyc and conserv: paper/3-typing.tex
-% def:creation, formalised here from its wording. Two rules as in the Rocq
-% (e_new at a fresh base, e_new_fld at a field), the paper writes them as one. (new points = points with a
-% base in iota-bar, old points = the others). The two instances below the
-% rule are the two members of the triple set, not separate rules of the
-% paper; the existential over no base is its body (def:creation).
+% Source: paper/figures/typing-orders.tex (E-New, E-At, E-Fresh),
+% deadlock-free reading (\hidelf, the lock-free-only premise rankable and
+% the ticket bounds dropped as conv:lf allows). acyc and conserv:
+% paper/3-typing.tex def:creation, formalised here from its wording.
+% Rocq static/Typing.v e_new (the one creation rule, at the point bound
+% by the fresh quantifier), e_at (placement at a point that exists; the
+% field case of the earlier development is its instance e_new_fld) and
+% e_fresh (placement at a fresh base under a constraint; the earlier
+% E-New is e_new_ex). (new points = points with a base in iota, old
+% points = the others.)
 \begin{frame}{Typing: new}
   \hidelf
-  % TEXT: a fresh base with its own facts, or a field of a point the thread already has
+  % TEXT: new creates at a point that does not exist yet; the derivation places it later, at a point the thread already has or at a fresh base with its own facts
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
-      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi)}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}}}}
-    \and
-    \infer*[lab=\gvnew{E-New-Field}]
       {\unl\,\lenv}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{\fld{x}{\kappa}} \tyotimes \dual{\sty}_{\dual{\fld{x}{\kappa}}}}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyfresh\iota.\ \sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}}}}
+    \and
+    \infer*[lab=\gvnew{E-At}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[x]}}
+    \and
+    \infer*[lab=\gvnew{E-Fresh}]
+      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{\bot}\iota.\ \cPhi.\ \ty}}
   \end{rules}
   \small
   \[
@@ -1158,7 +1164,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \text{E-Close} & w : \Close_{s},\ c : \Close_{q} \quad q \prec F \ni \dual{s} \ \Longrightarrow\ q \prec \dual{s} \\[4pt]
     \text{E-Force} & c' : \Close_{\dual{q}} \ \Longrightarrow\ \dual{s} \succ q_1 \succ q_2 \succ \cdots \\[4pt]
     \ranked\,W & \varrho : \Point \to \mathsf{Ord} \quad \varrho(\dual{s}) > \varrho(q_1) > \varrho(q_2) > \cdots \\[4pt]
-    \text{E-New } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \neg\,\rankable_{\varnothing}(\iota, H)
+    \text{E-Fresh } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \neg\,\rankable_{\varnothing}(\iota, H)
   \end{array}
   \]
 \end{frame}
@@ -1242,27 +1248,28 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % ---------------------------------------------------------------------- LF T3
 % Source: as "Typing: new", with the shaded parts of paper/figures/
-% typing-orders.tex (E-New: rankable, the tickets within both bounds,
-% finite tickets, each end at fuel equal to its tickets, cost 0). Rocq
-% static/Typing.v e_new (new_ok (Some tt): acyc_new and rankable;
-% tpair m1 m2, tfin, tfin) and e_new_fld (tpair, tfin, tfin, no
-% rankable); rankable is paper 3-typing.tex def:creation, Rocq
-% static/Contexts.v new_ok (well_founded new_step, gen_new_rel), not on a
-% slide (cut as a definition dump); the frame "ranks against a growing
-% chain" shows a creation that fails it.
+% typing-orders.tex (E-New: the tickets within both bounds, finite
+% tickets, each end at fuel equal to its tickets, cost 0; E-Fresh:
+% rankable). Rocq static/Typing.v e_new (tpair m1 m2, tfin, tfin) and
+% e_fresh (new_ok (Some tt): acyc_new and rankable); E-At is unchanged
+% in the lock-free instance and not repeated. rankable is paper
+% 3-typing.tex def:creation, Rocq static/Contexts.v new_ok
+% (well_founded new_step, gen_new_rel), not on a slide (cut as a
+% definition dump); the frame "ranks against a growing chain" shows a
+% creation that fails it.
 \begin{frame}{Lock freedom: new}
-  % TEXT: the two new ends share their tickets within both bounds, a fresh base must be rankable
+  % TEXT: the two new ends share their tickets within both bounds, a placement at a fresh base must be rankable
   \small
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
-      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
-       \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\iota}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+      {\unl\,\lenv \\ \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyfresh\iota.\ \sty_{\iota}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\iota}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{E-New-Field}]
-      {\unl\,\lenv \\ \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{\fld{x}{\kappa}}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\fld{x}{\kappa}}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+    \infer*[lab=\gvnew{E-Fresh}]
+      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{\bot}\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
   \end{rules}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}

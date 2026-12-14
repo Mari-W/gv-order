@@ -295,7 +295,7 @@ Lemma rc_force W n F :
 Proof.
   rewrite <-rc_arr_inst, <-(sinst_nil (ty_inst [ρ] rc_arr)).
   eapply d_force_at with (C := rc_H) (ub := None) (c := None);
-    [shelve|done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply rc_typed].
+    [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|apply rc_typed].
   apply hold_at_nil. intros f Hf Hs.
   assert (fact_map (pt_inst (plist [ρ])) f = f) as ->.
   { destruct f as [u v]. destruct Hs as [Hu Hv]. cbn [fact_map].

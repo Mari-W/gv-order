@@ -1,0 +1,40 @@
+# Prose made stale by split-fresh, 2026-12-14
+
+Branch split-fresh replaces the two creation rules by one creation rule and two placements. $\mathsf{new}$ has the type $\tyfresh\iota.\ (S_{\iota} \otimes \overline{S}_{\overline{\iota}})$ by E-New, where $\tyfresh\iota.\ T$ (Rocq `TFresh`, macro `\tyfresh`, the freshness quantifier of Gabbay and Pitts) binds a point that does not exist yet. E-At places $\iota$ at a point $x$ that exists and concludes at $T[x]$ (the former field case). E-Fresh places $\iota$ at a fresh base under $\Phi$ with $\acyc$, $\conserv$ and $\lf{\rankable}$ and concludes at $\exists_{\bot}\iota.\ \Phi.\ T$ (the former E-New). Both apply to every term of a $\tyfresh$ type, so a closure or a box that creates is placed per call. No value has a $\tyfresh$ type: V-Fresh is empty, and the term relation reads $\tyfresh\iota.\ T$ by the new rule E-Place, at every placement $\rho$ in every larger world. E-Abs, E-App, E-Pair, E-Inj, E-Pack and E-Conj gain the premise $\plain\,T$, which excludes $\tyfresh$ types from value positions. Subtyping gains Sub-Fresh, lowering gains the equation for $\tyfresh$ (Lower-Fresh). The figures, paper/gen and the map are updated. The prose is not.
+
+Every entry of prose-stale-split-ex.md still applies.
+
+## Paragraphs
+
+- paper/3-typing.tex:13 (def:types). Lists the readings of the type formers and says nothing of $\tyfresh\iota.\ T$. True now: $\tyfresh\iota.\ T$ is the type of a term whose result is a $T$ at a point that does not exist yet, it has no values, and only the term relation reads it.
+- paper/3-typing.tex:17 (PAR). "boxes quantify over points and session variables under a constraint, existentials". The former list of fig:types now ends with $\tyfresh\iota.\ T$.
+- paper/3-typing.tex:21 (PAR). Active points. $\ap(\tyfresh\iota.\ T)$ follows the equation for $\exists\bar\iota$.
+- paper/3-typing.tex:65 (def:contexts). "$\unl\,T$ holds when $T$ is a box type". A $\tyfresh$ type is neither unlimited nor $\tfree$, and the rules never put one into $\Delta$ (E-Abs asks $\plain\,T$ of the binder type).
+- paper/3-typing.tex:99. The display types $\tnew : \tyexists_{\bot}\iota.\ \cPhi_m.\ (\sty_m)_{\iota} \tyotimes (\dual{\sty_m})_{\dual{\iota}}$ by "(\ruleref{E-New})". True now: E-New gives $\tnew : \tyfresh\iota.\ (\sty_m)_{\iota} \tyotimes (\dual{\sty_m})_{\dual{\iota}}$, and E-Fresh with $\cPhi_m$ gives the displayed type.
+- paper/3-typing.tex:108 (PAR). "the remaining five channels are created at the fields rho.1 to rho.5 and add no facts". The field placements are now E-At over E-New, and E-At states nothing because the facts about a field were fixed with its base.
+- paper/3-typing.tex:120 (PAR). "E-New, fresh base with a constraint or a field of a held point". True now: one rule E-New at a $\tyfresh$ type, then E-Fresh (fresh base with a constraint) or E-At (a point the thread has, a field included).
+- paper/3-typing.tex:124 (PAR). "acyc_new, acyclic in the new tree, conservative over the context". These are the premises of E-Fresh, read at the placement and not at the creation.
+- paper/3-typing.tex:127 (def:creation). "A creation (\ruleref{E-New}) takes a fresh point variable $\iota$ as its base with facts $\cPhi$ or a field $\fld{x}{\kappa}$ with no new facts, where the existential over no base is its body." True now: a creation has the type $\tyfresh\iota.\ T$; E-Fresh places $\iota$ at a fresh base with facts $\cPhi$ and abstracts it, E-At places it at a point $x$ that exists with no new facts. There is no existential over no base. The three conditions below belong to E-Fresh.
+- paper/3-typing.tex:134, 135, 137, 139, 144, 148 (PAR). Each names "E-New" for a placement. Exits, point reuse and the fork-join world are E-Fresh (134, 139, 144); the creation at a field of an argument point and the repeated field creation are E-At (135, 137); "one creation, two typings, existential at a fresh base or field of a held end" (148) is E-Fresh against E-At over one E-New.
+- paper/4-relation.tex:40 (def:value-rel). "defines $\mathcal{V}$ by recursion on $\ix$ and then on $\ty$, one rule per clause". V-Fresh is the empty clause, $\mathcal{V}$ at $\tyfresh\iota.\ T$ has no member.
+- paper/4-relation.tex:84 (PAR). "term relation, stop, ready, step, least fixpoint, each extension of the world". The rule E now asks $\plain\,T$, and E-Place reads a $\tyfresh$ type at every placement $\rho$ in every larger world, with $T\langle x\rangle = T[x]$, $T\langle\mathsf{fresh}\,\Phi\rangle = \exists_{\bot}\iota.\ \Phi.\ T$ and $R \vDash \mathsf{fresh}\,\Phi$ the premises of E-Fresh read in $R$.
+- paper/4-relation.tex:88 (def:term-rel). "In O-New the point $y$ is the position of $c^{+}$, a fresh base or a field." True now: $y$ is the point at which the creation was placed, a fresh base (E-Fresh) or a point that exists (E-At); the word "position" is gone from the map. The same definition describes the reading of a step condition and says nothing of E-Place. True now: the placements of fig:term-rel are Rocq `place`, `placed` and `place_sem`; E-At and E-Fresh are the two projections of E-Place, and E-New meets it because a creation step may grow the world (O-New).
+- paper/4-relation.tex:288 (PAR). "creation splits the tickets, m1 + m2 <= N | E-New". Still E-New, the tickets stay on the creation rule. No change needed beyond the figure.
+- paper/4-relation.tex:305. "\ruleref{E-New} asks $\rankable$ (\cref{def:creation})". True now: E-Fresh asks $\rankable$.
+- paper/4-relation.tex:308, 309, 401 (PAR). "new_ok_N, the new tree rankable | E-New", "a waiting chain that grows forever | E-New", "infinite descending chain ... | E-New". The premise named is that of E-Fresh.
+- paper/6-algorithmic.tex:5 (PAR). "annotations record the choices of E-New, E-Force, E-Sub, E-Pack and E-Open". The annotations are now $\mathsf{new}[S]$ for E-New and $\mathsf{at}[x]\,t$, $\mathsf{fresh}[\Phi]\,t$ for E-At and E-Fresh (Rocq `ANew`, `AAt`, `AFresh`); the surface forms `INew C S tk` and `INewF x κ S tk` of the earlier development stand for $\mathsf{fresh}[\Phi]\,\mathsf{new}[S]$ and $\mathsf{at}[x\cdot\kappa]\,\mathsf{new}[S]$.
+- paper/6-algorithmic.tex:40. Table row "$\acyc$, $\conserv$, $\lf{\rankable}$ & creation, for \ruleref{E-New}". True now: for E-Fresh (Syn-Fresh). Syn-New has no oracle, Syn-At none.
+- paper/6-algorithmic.tex:24, 27, 28 (PAR). The checked and synthesized forms Chk-Lam, Syn-App, Syn-Pair, Chk-Inj, Chk-Pack and Chk-Conj gain $\plain\,T$, decided by the shape of the type (Rocq `plain_dec`).
+
+## Figure captions and headings (left for the author)
+
+- paper/figures/typing-orders.tex, caption. Now "Creation, placement and recursion". It names $\acyc$, $\conserv$ and $\rankable$ of def:creation, whose text (3-typing.tex:127) still attributes them to E-New.
+- paper/figures/term-rel.tex, caption "The term relation, under def:rel-anatomy, def:term-rel". def:term-rel says nothing of E-Place or the placements.
+- paper/figures/value-rel.tex, caption. V-Fresh is new and def:value-rel says nothing of a type without values.
+- paper/figures/typing-rest.tex, typing-core.tex, typing-boxsub.tex. The premise $\plain\,T$ appears on six rules and no definition introduces $\plain$ (conv:implicit or def:types would be the place; the Rocq is types/Types.v `plain`).
+
+## New material without prose
+
+- Rules E-New (new form), E-At, E-Fresh (fig:typing-orders), Sub-Fresh (fig:typing-boxsub), the lowering equation for $\tyfresh$ (fig:typing-core), V-Fresh (fig:value-rel), E-Place with the placements $\rho$, $T\langle\rho\rangle$ and $R \vDash \rho$ (fig:term-rel).
+- The notation $\tyfresh$ (И, the freshness quantifier of Gabbay and Pitts) is used in no sentence. The design note .claude/notes/redesign/split-fresh-2026-12-14.md, section "Notation", gives the reasons for И over ν.
+- The derived rules `e_new_ex` (E-Fresh over E-New, the former E-New word for word) and `e_new_fld` (E-At over E-New at a field, the former E-New-Field), and `d_new`, `d_new_fld` in Conservativity.v.

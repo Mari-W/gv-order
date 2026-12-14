@@ -494,14 +494,14 @@ Section later.
     sem_later κ W Θ Δ L F e (TFresh T) → sem_later κ W Θ Δ L F e (ty_inst [p] T).
   Proof.
     intros He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    apply Erel_fresh_iff in He. exact (He W' (PAt p) (wext_refl W') I).
+    rewrite Erel_fresh_iff in He. exact (He W' (PAt p) (wext_refl W') I).
   Qed.
 
   Lemma later_fresh W Θ Δ L F e T C :
     new_sem W C → sem_later κ W Θ Δ L F e (TFresh T) → sem_later κ W Θ Δ L F e (TEx LBot 1 C T).
   Proof.
     intros HC He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
-    apply Erel_fresh_iff in He. exact (He W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
+    rewrite Erel_fresh_iff in He. exact (He W' (PFresh C) (wext_refl W') (new_sem_mono _ _ _ HW HC)).
   Qed.
 
   Lemma later_abs W Θ Δ L F e T U aU ub lb c :

@@ -27,10 +27,11 @@ Section bind.
   Lemma Erel_ready n W Θ T F e :
     Erel κ n W Θ T F e → ¬ irred e → ready _ W(Θ ∣ F, e).
   Proof.
-    intros HE. destruct T as [| | | | | | | | | | |T0]; try (
-      apply Erel_iff in HE; eapply Erel_body_elim in HE; [|done|apply wext_refl]; by destruct HE as (_ & ? & _)).
-    apply Erel_fresh_iff in HE. specialize (HE W (PAt (pvar 0)) (wext_refl W) I). simpl in HE.
-    apply Erel_iff in HE. eapply Erel_body_elim in HE; [|by apply plain_pinst|apply wext_refl]. by destruct HE as (_ & ? & _).
+    remember (fdepth T) as k eqn:Hk. revert T Hk. induction k as [k IH] using lt_wf_ind.
+    intros T -> HE. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    - apply Erel_iff in HE. eapply Erel_body_elim in HE; [|done|apply wext_refl]. by destruct HE as (_ & ? & _).
+    - pose proof (proj1 (Erel_fresh_iff _ _ _ _ _ _ _) HE W (PAt (pvar 0)) (wext_refl W) I) as HE'.
+      refine (IH _ _ _ eq_refl HE'). rewrite fdepth_placed_at. simpl. lia.
   Qed.
 
   (** The ends a step acts on are held. *)
@@ -113,7 +114,7 @@ Section bind.
     intros W Θ1 T F' e Hb HpT Θ2 Hd HF HK.
     assert (Erel κ n W Θ1 T F' e) as HE.
     { apply Erel_iff. revert Hb. apply Ebody_mono; [intros; reflexivity|by intros
-        |by intros|by intros|by intros ? ? ? ? []|by intros ? ? ? ? []]. }
+        |by intros|by intros|by intros ? ? ? ? ? ? []|by intros ? ? ? ? []]. }
     destruct (is_val e) eqn:Hv.
     { apply (HK W n Θ1 e); [apply wext_refl|apply ole_refl|done|].
       apply (Erel_stop _ _ _ _ _ _ HpT HE), val_irred. by rewrite Hv. }
@@ -146,7 +147,7 @@ Section bind.
       intros Hirr. exfalso. apply Hnv. eapply Vrel_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.
     - (* (ready) *)
-      intros _. exact (bind_ready n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF HE1).
+      intros _. exact (bind_ready n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF HpT HE1).
     - (* O-Beta *)
       intros E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
       by apply Hac, H1.
@@ -239,9 +240,9 @@ Section bind.
     destruct U as [| | | | | | | | | | |U0];
       try (by eapply Erel_bind_plain; [done|done|exact Hf|done|exact HE|exact HK]).
     apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed U0 ρ))); [destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia|done|by eapply Erel_mono|].
+    eapply (IHk (fdepth (placed U0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by eapply Erel_mono|].
     intros W' j Θv v HW' Hj Hd' HV. assert (W ⊑ W') as HW0 by (by eapply wext_trans).
-    specialize (HK W' j Θv v HW0 Hj Hd' HV). apply Erel_fresh_iff in HK.
-    apply HK; [apply wext_refl|by eapply place_sem_mono].
+    specialize (HK W' j Θv v HW0 Hj Hd' HV). rewrite Erel_fresh_iff in HK.
+    apply HK; [apply wext_refl|exact (place_sem_mono _ _ _ HW' Hρ)].
   Qed.
 End bind.

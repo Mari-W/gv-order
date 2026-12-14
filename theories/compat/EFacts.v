@@ -48,9 +48,13 @@ Section efacts.
     induction n as [n IHn] using oind. intros W Θ T F F' e HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', fcover W F' F → Erel κ n W Θ T F' e) _).
-    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    intros W Θ T F e H F' HF.
+    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
+    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. apply Ebody_fresh in H.
+         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ. by eapply fcover_mono. }
+    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θ0 T0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
                                      ∀ F', fcover W F' F → Erel κ n W Θ T F' e) Wx Θ0 T0 F e' →
@@ -141,7 +145,7 @@ Section efacts.
     destruct T' as [| | | | | | | | | | |T0']; try (by eapply Erel_ty_mono_plain; [done|done|exact HV|exact HE]).
     apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
     eapply (IHk (fdepth (placed T0' ρ))); [|done| |by eapply Erel_mono].
-    - destruct ρ as [p|C]; simpl; [rewrite fdepth_pinst|]; lia.
+    - destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia.
     - intros m W2 Θ2 v HW2 Hm Hv. exfalso. eapply (Vrel_fresh_iff κ m W2 Θ2 T0' v), HV; [|done|done].
       by eapply wext_trans.
   Qed.

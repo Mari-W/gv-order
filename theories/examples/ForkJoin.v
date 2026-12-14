@@ -158,7 +158,7 @@ Definition Γm : hctx := hc_open 1 (bcs_of fj_L) hc_empty.
 
 Lemma law_fact W x y : fj_L (FLt x y) → slt W Γm x y.
 Proof.
-  intros Hf. eapply (slt_hyp _ _ fj_L (ids 1) (FLt x y)); [shelve|unfold Γm, hc_open; simpl; by left|done| |].
+  intros Hf. eapply (slt_hyp _ _ fj_L (ids 1) (FLt x y)); [unfold Γm, hc_open; simpl; by left|done| |].
   - destruct Hf as [E|[E|E]]; injection E as -> ->; simpl; lia.
   - destruct Hf as [E|[E|E]]; injection E as -> ->; fact_eq.
 Unshelve. all: exact I.
@@ -502,7 +502,7 @@ Qed.
 Definition Γr : hctx := hc_open 1 (bcs_of fjr_L) hc_empty.
 
 Lemma fjr_law W u v : fjr_L (FLt u v) → slt W Γr u v.
-Proof. intros Hf. apply (fjH_slt W Γr ρ‾); [shelve|done|unfold Γr, hc_open; simpl; by left|exact Hf]. Qed.
+Proof. intros Hf. apply (fjH_slt W Γr ρ‾); [done|unfold Γr, hc_open; simpl; by left|exact Hf]. Qed.
 
 (** The force of the worker at ρ‾, where the laws give H. *)
 Lemma wkr_force W n F :
@@ -777,7 +777,7 @@ Qed.
 Definition Γfa : hctx := hc_open 1 (bcs_of fa_L) hc_empty.
 
 Lemma fa_law W u v : fa_L (FLt u v) → slt W Γfa u v.
-Proof. intros Hf. apply (faH_slt W Γfa ρ‾); [shelve|done|unfold Γfa, hc_open; simpl; by left|exact Hf]. Qed.
+Proof. intros Hf. apply (faH_slt W Γfa ρ‾); [done|unfold Γfa, hc_open; simpl; by left|exact Hf]. Qed.
 
 Lemma fct_force W n F :
   dftyped W ∅ Γfa (nones n) F (EForce fct) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).
@@ -1080,7 +1080,7 @@ Qed.
 Definition Γfb : hctx := hc_open 1 (bcs_of fb_L) hc_empty.
 
 Lemma fb_law W u v : fb_L (FLt u v) → slt W Γfb u v.
-Proof. intros Hf. apply (fbH_slt W Γfb ρ‾); [shelve|done|unfold Γfb, hc_open; simpl; by left|exact Hf]. Qed.
+Proof. intros Hf. apply (fbH_slt W Γfb ρ‾); [done|unfold Γfb, hc_open; simpl; by left|exact Hf]. Qed.
 
 Lemma fib_force W n F :
   dftyped W ∅ Γfb (nones n) F (EForce fib) (TLolli UTop LNone None (TSess Sy ρ‾ None tinf) TUnit None).

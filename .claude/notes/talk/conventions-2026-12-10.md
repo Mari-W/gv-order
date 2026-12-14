@@ -42,8 +42,12 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
 - "consistent" spelled out.
 
 ## Rules and relation
-- E-New and E-New-Field as two rules (Rocq e_new, e_new_fld); acyc and
-  conserv written as formulas from the prose of def:creation.
+- Since split-fresh (2026-12-14) one creation rule E-New at Иι. S_ι ⊗ S̄_ῑ
+  and the two placements E-At (at a point that exists, the former field
+  case) and E-Fresh (fresh base under Φ), as in the Rocq (e_new, e_at,
+  e_fresh); E-At and E-Fresh have boxed names, E-New keeps its box as a
+  rule GV♯ lacks. acyc and conserv written as formulas from the prose of
+  def:creation. The relation frames do not yet show V-Fresh and E-Place.
 - P-Term without pfree (interfaces hold one end per channel by definition),
   internal channels as a context comprehension instead of pairs(Θ_B, C₀).
 - E-Case and V-Ex shown although not instructive (author asked for all rules).

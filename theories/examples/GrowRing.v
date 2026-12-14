@@ -230,7 +230,7 @@ Section body.
 End body.
 
 Lemma ring_typed W Γ n F : dftyped W ∅ Γ (nones n) F ring rg_ty.
-Proof. apply box1_typed; [contr_tac|reflexivity|apply rg_body]. Qed.
+Proof. apply box1_typed; [contr_tac|exact I|reflexivity|apply rg_body]. Qed.
 
 (** ** main *)
 
