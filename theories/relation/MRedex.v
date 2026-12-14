@@ -534,10 +534,10 @@ Section mredex_some.
           apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
         - pose proof (proj2 Hac H0 n (ole_refl _)) as HE.
           apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred. }
-      apply Vrel_ex_iff in HV as (_ & xs & Hxs & HC & _).
+      apply (Vrel_ex_iff _ _ _ _ LBot) in HV as (_ & xs & Hxs & HC & _).
       destruct xs as [|y [|]]; simpl in Hxs; try lia.
       exists S, y, W', m1, m2. split_and!; [done|done|].
-      apply mat_cost_val. apply Vm_ex_iff. split; [done|].
+      apply mat_cost_val. apply (Vm_ex_iff _ _ _ _ _ LBot). split; [done|].
       exists [y]. split_and!; [done|done|]. rewrite ty_inst_newpair. apply Vm_newpair.
   Qed.
 

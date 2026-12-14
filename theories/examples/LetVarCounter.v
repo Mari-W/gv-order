@@ -43,7 +43,7 @@ Proof.
     change (lenv_bot [None]) with false. rewrite sf_unionb_nil. apply force_typed.
   - apply thage_nil'.
   - repeat constructor.
-  - eapply (e_open _ _ _ _ _ _ _ 0 LBot 1 Cnil TUnit TUnit); [done|by intros []| |].
+  - eapply (e_open_ex _ _ _ _ _ _ _ 0 LBot 1 Cnil TUnit TUnit); [done|by intros []| |].
     + intros z y (_ & _ & [[Hf _]|(v & u & [Hf _] & _)]); destruct Hf.
     + apply e_var. split; [done|]. intros [|y] σ Hne Hy; [done|]. destruct y as [|y]; [discriminate|].
       destruct y; discriminate.
@@ -111,7 +111,8 @@ Proof.
       right; right; right; left. by eexists _, _.
     + right; right; right; right. by eapply tsub_is_ex.
   - by right; right; right; right.
-  - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
+  - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; try discriminate.
+    injection H as <-. revert H0. unfold Bcx. intros H0. inversion H0.
   - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
       |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
     injection E as -> ->. right; left. unfold ty_inst. cbn [pinst_ty lb_map].
@@ -123,6 +124,7 @@ Proof.
   - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & E & HU)|[(Cb & a0 & c0 & U & E & HU)
       |[(c0 & U & E & HU)|[(c0 & U & E & HU)|Hx]]]]; try discriminate; [|destruct Hx].
     injection E as -> -> -> ->. right; right; left. by eexists _, _.
+  - by right; right; right; right.
 Qed.
 
 Theorem force_types_ex W N Θ Γ F T c : typed W N Θ Γ Δcx F ecx T c → is_ex T.
@@ -137,10 +139,12 @@ Proof.
     injection E as -> -> ->. done.
   - eapply tsub_is_ex; [exact H0|by apply IHtyped].
   - done.
-  - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; discriminate.
+  - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; try discriminate.
+    injection H as <-. revert H0. unfold Bcx. intros H0. inversion H0.
   - destruct (IHtyped He HΔ).
   - destruct (IHtyped He HΔ).
   - destruct (IHtyped He HΔ).
+  - done.
 Qed.
 
 (** The converse of [let_intro] fails. *)

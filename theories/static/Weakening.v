@@ -25,7 +25,7 @@ End wext.
 (** ** Renaming of term variables *)
 
 Global Instance unlimited_dec T : Decision (unlimited T).
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; apply _. Defined.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; apply _. Defined.
 
 
 (** [lren r Δ Δ']: the renaming r moves every entry of Δ to an entry of
@@ -374,7 +374,7 @@ Lemma lenv_pinst_lookup σ Δ x :
 Proof. unfold lenv_pinst. by rewrite list_lookup_fmap. Qed.
 
 Lemma unlimited_pinst_iff σ T : unlimited (pinst_ty σ T) ↔ unlimited T.
-Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; intros σ; simpl; try tauto; apply IH. Qed.
+Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; intros σ; simpl; try tauto; apply IH. Qed.
 
 Lemma lren_pinst σ r Δ Δ' : lren r Δ Δ' → lren r (lenv_pinst σ Δ) (lenv_pinst σ Δ').
 Proof.
@@ -523,10 +523,10 @@ Proof.
   - eapply e_sub; eauto.
   - eapply e_pack; eauto.
   - (* E-Open *)
-    pose proof Hr as (_ & Hl2 & _). pose proof (Hl2 _ _ H ltac:(simpl; tauto)) as Hri.
-    eapply e_open; [exact Hri|done|done|]. apply IHtyped.
-    eapply (lren_insert _ _ _ _ (pinst_ty (pshift m) (TEx lb m C T)));
-      [by apply lren_pinst| |simpl; tauto|done].
+    pose proof Hr as (_ & Hl2 & _). pose proof (Hl2 _ _ H (ex_open_nunl _ _ _ _ H0)) as Hri.
+    eapply e_open; [exact Hri|done|done|done|]. apply IHtyped.
+    eapply (lren_insert _ _ _ _ (pinst_ty (pshift m) T0));
+      [by apply lren_pinst| |rewrite unlimited_pinst_iff; exact (ex_open_nunl _ _ _ _ H0)|done].
     by rewrite lenv_pinst_lookup, H.
   - eapply e_instp; eauto.
   - eapply e_insts; eauto.
@@ -544,6 +544,7 @@ Proof.
     match goal with |- typed _ _ _ _ _ _ (EBox ?b) _ _ =>
       assert (b = rename (λ x, upren (upren r) (S x)) e) as -> end; [|exact H'].
     rewrite rename_rename. apply rename_ext. by intros x.
+  - eapply e_conj; eauto.
 Qed.
 
 Corollary typed_weaken_head W N Θ Γ Δ F e T c :
@@ -652,7 +653,7 @@ Section let_admissible.
   Proof. destruct a; simpl; lia. Qed.
   Lemma tage_0 T : tage (Some 0) T T.
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|lb n C T1 IH|n T1 IH|k T1 IH|lb C T1 IH ac];
+    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|S x a m|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH ac|lb C T1 IH];
       try solve [apply age_free; constructor]; try by constructor.
     - rewrite <-(fsub_0 a) at 2. apply age_arr, fle_0.
     - rewrite <-(fsub_0 a) at 2. apply age_sess, fle_0.

@@ -132,15 +132,16 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+    |Θ Γ Δ F e m T xs c Hxs H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
     |Θ Γ Δ F e m T c Hv H IH
     |Θ Γ Δ F e k T c Hv HTc H IH
     |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH
-    |Γ Δ F e T c HΔ HTc Hb IH]; intros HΘ HΔc.
+    |Γ Δ F e T c HΔ HTc Hb IH
+    |Θ Γ Δ F e lb C T c HC Hlb H IH]; intros HΘ HΔc.
   - done.
   - by eapply lenv_only_contr.
   - exact (HΘ o _ (lookup_singleton_eq _ _)).
@@ -182,7 +183,7 @@ Proof.
   - cbn [tcontr]. rewrite <-(tcontr_ty_inst xs). auto.
   - rewrite <-(tcontr_pinst (pshift m)). apply IH; [by apply tenv_contr_pinst|].
     apply lenv_contr_insert; [|by apply lenv_contr_pinst].
-    assert (tcontr (TEx lb m C T)) as HE by (by apply (HΔc i)). done.
+    assert (tcontr T0) as HE by (by apply (HΔc i)). by rewrite (tcontr_ex_open _ _ _ _ Ho) in HE.
   - assert (tcontr (TAllP m T)) as HB by auto. cbn [tcontr] in HB. by rewrite tcontr_ty_inst.
   - assert (tcontr (TAllS k T)) as HB by auto. cbn [tcontr] in HB.
     apply tcontr_sinst; [apply scontr_slist, Hsi|done].
@@ -191,6 +192,7 @@ Proof.
   - exact HTc.
   - cbn [tcontr]. apply IH; [by apply tenv_contr_pinst; eapply thage_contr|by apply lenv_contr_pinst; eapply lage_contr].
   - exact HTc.
+  - cbn [tcontr]. auto.
 Qed.
 
 (** ** Instantiation of contexts *)
@@ -201,7 +203,7 @@ Definition tenv_sinst (σ : nat → sty) (Θ : tenv) : tenv := tentry_sinst σ <
 Definition lenv_sinst (σ : nat → sty) (Δ : lenv) : lenv := fmap (M:=option) (sinst_ty σ) <$> Δ.
 
 Lemma unlimited_sinst σ T : unlimited (sinst_ty σ T) ↔ unlimited T.
-Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; intros σ; simpl; try tauto; apply IH. Qed.
+Proof. revert σ. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; intros σ; simpl; try tauto; apply IH. Qed.
 
 Lemma tenv_sinst_empty σ : tenv_sinst σ ∅ = ∅.
 Proof. apply fmap_empty. Qed.
@@ -276,10 +278,11 @@ Proof.
   - by apply age_arr.
   - apply age_prod; auto.
   - apply age_sum; auto.
-  - apply age_ex; auto.
+  - apply age_exp; auto.
   - apply age_allp; auto.
   - apply age_alls; [apply IHtage; auto using scontr_iter_sty_up|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
   - by apply age_imp.
+  - apply age_and; auto.
 Qed.
 
 Section with_σ.
@@ -358,13 +361,17 @@ Proof.
   - apply sub_sum; auto.
   - apply sub_box; [done|]. by apply teq_sinst.
   - apply sub_sess; [|done]. by apply ssub_sinst.
-  - apply sub_ex; auto. destruct H0 as [->|H0]; [by left|right].
-    by rewrite heads_sinst, hbot_sinst.
+  - apply sub_exp. auto.
   - apply sub_allp. auto.
   - apply sub_alls; [apply IHtsub; auto using scontr_iter_sty_up|].
     apply allsub_ok_sinst; [by apply scontr_iter_sty_up|done].
   - apply sub_imp; [auto|done].
+  - apply sub_and; auto. destruct H0 as [->|H0]; [by left|right].
+    by rewrite heads_sinst, hbot_sinst.
 Qed.
+
+Lemma ex_open_sinst σ T0 m C T : ex_open T0 m C T → ex_open (sinst_ty σ T0) m C (sinst_ty σ T).
+Proof. destruct 1; simpl; constructor. Qed.
 
 (** ** A bound on the free session variables *)
 
@@ -374,7 +381,7 @@ Fixpoint tfv (T : ty) : nat :=
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => tfv T1 `max` tfv U
   | TBox _ _ U => tfv U
   | TSess s _ _ _ => sfv s
-  | TEx _ _ _ T1 => tfv T1
+  | TExP _ T1 | TAnd _ _ T1 => tfv T1
   | TAllP _ T1 | TImp _ _ T1 _ => tfv T1
   | TAllS k T1 => tfv T1 - k
   end
@@ -552,15 +559,16 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+    |Θ Γ Δ F e m T xs c Hxs H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
     |Θ Γ Δ F e m T c Hv H IH
     |Θ Γ Δ F e k T c Hv HTc H IH
     |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH
-    |Γ Δ F e T c HΔ HTc Hb IH]; intros σ Hok HΘ HΔc;
+    |Γ Δ F e T c HΔ HTc Hb IH
+    |Θ Γ Δ F e lb C T c HC Hlb H IH]; intros σ Hok HΘ HΔc;
     pose proof (proj1 Hok) as Hσ.
   - rewrite tenv_sinst_empty. by apply e_unit, lenv_unl_sinst.
   - rewrite tenv_sinst_empty. by apply e_var, lenv_only_sinst.
@@ -673,12 +681,12 @@ Proof.
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HT.
     eapply e_sub; [exact (IH σ Hok HΘ HΔc)|apply tsub_sinst; auto|done|intros _; apply tcontr_sinst; auto].
   - (* E-Pack *)
-    cbn [sinst_ty]. eapply e_pack; [done|done| |].
-    + unfold ex_wf in *. by rewrite heads_sinst, hbot_sinst.
-    + rewrite <-ty_inst_sinst. exact (IH σ Hok HΘ HΔc).
+    cbn [sinst_ty]. eapply e_pack; [done|].
+    rewrite <-ty_inst_sinst. exact (IH σ Hok HΘ HΔc).
   - (* E-Open *)
-    eapply e_open; [by rewrite lenv_sinst_lookup, Hi|by rewrite unlimited_sinst|exact Hcons|].
-    assert (tcontr T) as HT by (by apply (HΔc i (TEx lb m C T))).
+    eapply e_open; [by rewrite lenv_sinst_lookup, Hi|by apply ex_open_sinst|by rewrite unlimited_sinst|exact Hcons|].
+    assert (tcontr T) as HT.
+    { assert (tcontr T0) as HE by (by apply (HΔc i)). by rewrite (tcontr_ex_open _ _ _ _ Ho) in HE. }
     pose proof (IH σ Hok (tenv_contr_pinst _ _ HΘ) (lenv_contr_insert _ _ _ HT (lenv_contr_pinst _ _ HΔc))) as IH'.
     rewrite tenv_sinst_pinst, lenv_sinst_insert, lenv_sinst_pinst, <-pinst_sinst in IH'. exact IH'.
   - (* E-Inst-Pt *)
@@ -728,6 +736,9 @@ Proof.
     pose proof (IH σ Hok tenv_contr_empty (lenv_contr_some _ _ HTc HΔc)) as Hb'.
     rewrite tenv_sinst_empty in Hb'.
     apply e_rec; [by apply lenv_unl_sinst|by apply tcontr_sinst|exact Hb'].
+  - (* E-Conj *)
+    cbn [sinst_ty]. eapply e_conj; [done| |exact (IH σ Hok HΘ HΔc)].
+    by rewrite heads_sinst, hbot_sinst.
 Qed.
 
 (** Typing a box body at the identity instance types it at every

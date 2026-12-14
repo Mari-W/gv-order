@@ -695,14 +695,23 @@ Section later.
     eapply Erel_ty_mono; [|exact He]. intros m W2 Θ2 v HW2 _. apply Hsub. by eapply wext_trans.
   Qed.
 
-  Lemma later_pack W Θ Δ L F e lb m C T xs :
-    length xs = m → wholds W C xs → lbx_ok W lb (ty_inst xs T) →
-    sem_later κ W Θ Δ L F e (ty_inst xs T) → sem_later κ W Θ Δ L F e (TEx lb m C T).
+  Lemma later_pack W Θ Δ L F e m T xs :
+    length xs = m →
+    sem_later κ W Θ Δ L F e (ty_inst xs T) → sem_later κ W Θ Δ L F e (TExP m T).
   Proof.
-    intros Hxs HC Hlb He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    intros Hxs He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
+    eapply Erel_ty_mono; [|exact He]. intros m' W2 Θ2 v HW2 _ HV.
+    apply Vrel_exp_iff. by exists xs.
+  Qed.
+
+  Lemma later_conj W Θ Δ L F e lb C T :
+    wholds W C [] → lbx_ok W lb T →
+    sem_later κ W Θ Δ L F e T → sem_later κ W Θ Δ L F e (TAnd lb C T).
+  Proof.
+    intros HC Hlb He n W' Θ' γ HW Hd HG. specialize (He n W' Θ' γ HW Hd HG).
     eapply Erel_ty_mono; [|exact He]. intros m' W2 Θ2 v HW2 _ HV.
     assert (W ⊑ W2) as HW02 by by eapply wext_trans.
-    apply Vrel_ex_iff. split; [|exists xs; split_and!; [done|by eapply wholds_mono|done]].
+    apply Vrel_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW02 Hlb) as Hlb2.
     destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
     - destruct Hlb2 as [Hh Hb]. apply senv_heads_empty_iff. apply map_empty. intros o.

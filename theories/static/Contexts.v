@@ -204,16 +204,18 @@ Definition ids (m : nat) : list point := pvar <$> seq 0 m.
 Definition bcs_true : bcs := bcs_of (λ _, False).
 
 (** The context of a body under m new point variables with the
-    constraint C, the box of E-Box and the existential of E-Open. ∀ιs
-    opens with [bcs_true], and C ⇒ T with no variable. *)
+    constraint C, the existential of E-Open. ∀ιs and ∃ιs alone open
+    with [bcs_true], and C ⇒ T and C ∧ T with no variable. *)
 Definition hc_open (m : nat) (C : bcs) (Γ : hctx) : hctx :=
   HCtx (hyps_inst (pshift m) (hc_hyps Γ) ++ [(bcs_inst (pshift m) C, ids m)]).
 
 (** Well-formed existential types (finding 6.3 of
     .claude/notes/redesign/algorithmic-plan.md). The lower bound l of ∃_l ιs. C. T
     lies below the points of T under C: l ≼ ap(T) at the m new point
-    variables. A static condition on the type, read where E-Pack forms
-    it. *)
+    variables. A static condition on the type, read where the E-Pack of
+    the earlier development forms it ([e_pack_ex], static/PointSubstTyped.v).
+    Since the split of ∃ (2026-12-13, split-ex) E-Conj asks it of the
+    conjunction at the instance. *)
 Definition ex_wf (W : sworld) (Γ : hctx) (lb : lbound) (m : nat) (C : bcs) (T : ty) : Prop :=
   lbx_below_h W (hc_open m C Γ) (lb_map (pt_inst (pshift m)) lb) (heads T) (hbot T).
 
@@ -254,6 +256,27 @@ Definition cons_open (W : sworld) (Γ : hctx) (m : nat) (C : bcs) : Prop :=
     equivalent to [cons_open] ([cons_open_iff], static/PointSubst.v). *)
 Definition conserv (W : sworld) (Γ : hctx) (m : nat) (C : bcs) : Prop :=
   ∀ x y, slt W (hc_open m C Γ) (pt_inst (pshift m) x) (pt_inst (pshift m) y) → slt W Γ x y.
+
+(** ** The openings of E-Open (2026-12-13, split-ex)
+
+    [ex_open T0 m C T]: E-Open opens an entry of type T0 to T under m
+    new point variables with the constraint C. An existential ∃ιs. T
+    opens with [bcs_true], a conjunction C ∧ T with no variable, and an
+    existential over a conjunction, ∃ιs. (C ∧ T), opens both at once.
+    The last case is not the composite of the first two. The bridge
+    condition of C is read in the context outside the binder, where the
+    ιs are fresh. After the existential alone is open the ιs are free
+    points, and the conjunction alone asks every fact of C of Γ. *)
+Inductive ex_open : ty → nat → bcs → ty → Prop :=
+  | exo_ex m T : ex_open (TExP m T) m bcs_true T
+  | exo_and lb C T : ex_open (TAnd lb C T) 0 C T
+  | exo_exand m lb C T : ex_open (TExP m (TAnd lb (bcs_bind m C) T)) m C T.
+
+Lemma ex_open_nunl T0 m C T : ex_open T0 m C T → ¬ unlimited T0.
+Proof. destruct 1; simpl; tauto. Qed.
+
+Lemma tcontr_ex_open T0 m C T : ex_open T0 m C T → tcontr T0 = tcontr T.
+Proof. by destruct 1. Qed.
 
 (** ** The constraint of a creation at a fresh base (wf-new)
 
@@ -549,7 +572,7 @@ Lemma allsub_ok_map (f : ty → ty) (g : option point → option point) (h : fue
   allsub_ok k T T' → allsub_ok k (f T) (f T').
 Proof.
   intros Hq Hc Hb [->|[->|[(He & H1 & H2)|Hs]]]; [by left|right; by left|right; right; left; auto|].
-  right. right. right. destruct T as [| | | |ub c U| | | | |], T' as [| | | |ub' c' U'| | | | |]; try done.
+  right. right. right. destruct T as [| | | |ub c U| | | | | |], T' as [| | | |ub' c' U'| | | | | |]; try done.
   destruct Hs as [<- HU]. rewrite !Hb. simpl. split; [done|].
   destruct HU as [->|(HU & HcU & HcU')]; [by left|right; auto].
 Qed.
@@ -562,7 +585,8 @@ Qed.
     parts. ∀αs ages its body when it binds no variable, and otherwise
     only when the body ages to itself, so that aging stays a subtype
     step (Sub-All-Sess, [allsub_ok]). A constraint C ⇒ T covers c by its
-    credit and loses c, as a closure does. *)
+    credit and loses c, as a closure does. A conjunction C ∧ T ages its
+    body, as ∃ιs does. *)
 Inductive tage (c : fuel) : ty → ty → Prop :=
   | age_free T : tfree T → tage c T T
   | age_sess S x a mt : fle c a → tage c (TSess S x a mt) (TSess S x (fsub a c) mt)
@@ -571,10 +595,15 @@ Inductive tage (c : fuel) : ty → ty → Prop :=
       tage c (TLolli ub lb c0 T U a) (TLolli ub lb c0 T U (fsub a c))
   | age_prod T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TProd T1 T2) (TProd T1' T2')
   | age_sum T1 T2 T1' T2' : tage c T1 T1' → tage c T2 T2' → tage c (TSum T1 T2) (TSum T1' T2')
-  | age_ex lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T')
+  | age_exp n T T' : tage c T T' → tage c (TExP n T) (TExP n T')
   | age_allp n T T' : tage c T T' → tage c (TAllP n T) (TAllP n T')
   | age_alls k T T' : tage c T T' → k = 0 ∨ T' = T → tage c (TAllS k T) (TAllS k T')
-  | age_imp lb C T a : lb ≠ LNone → fle c a → tage c (TImp lb C T a) (TImp lb C T (fsub a c)).
+  | age_imp lb C T a : lb ≠ LNone → fle c a → tage c (TImp lb C T a) (TImp lb C T (fsub a c))
+  | age_and lb C T T' : tage c T T' → tage c (TAnd lb C T) (TAnd lb C T').
+
+(** Aging of the existential of the earlier development. *)
+Lemma age_ex c lb n C T T' : tage c T T' → tage c (TEx lb n C T) (TEx lb n C T').
+Proof. intros H. by apply age_exp, age_and. Qed.
 
 Inductive lage (c : fuel) : lenv → lenv → Prop :=
   | lage_nil : lage c [] []
@@ -609,15 +638,17 @@ Definition thage (c : fuel) (Θ Θ' : tenv) : Prop :=
     rise. A credit may fall. At an arrow
     the credit a bounds what the captured counters may lose before a
     call, so it may fall as well (a' ≤ a). A
-    product, a sum and an existential compare their parts. An
-    existential may weaken its constraint to one that Γ and the
-    constraint entail at the bound points (item 2 of 2026-11-21,
+    product, a sum and an existential compare their parts, two ∃ιs
+    under the fresh points. A
+    conjunction may weaken its constraint to one that Γ and the
+    constraint entail (item 2 of 2026-11-21,
     finding 6.7 of .claude/notes/redesign/algorithmic-plan.md). The lower bound
     may stay, or fall to any l′ that Γ and C place below the heads of
-    the body ([lb_lower]), as E-Pack would after an opening (item 1 of
-    2026-11-22). So e : ∃ιs. C. T types at ∃_{l′}ιs. C'. T whenever
-    let x = e in x does by opening x and packing it at ιs. The bodies of
-    the two existentials compare under Γ extended by C. A box compares
+    the body ([lb_lower] at no variable), as E-Conj would after an
+    opening (item 1 of 2026-11-22). The bodies of
+    the two conjunctions compare under Γ extended by C. Under ∃ιs this
+    is the subtyping of the existential of the earlier development
+    ([sub_ex], static/PointSubstTyped.v). A box compares
     its result up to ≈ and its cost covariantly. Two ∀ιs compare their
     bodies under the fresh points, two constraints C ⇒ T with the same
     C and bound under Γ extended by C, the credit falling. Under ∀αs the
@@ -639,16 +670,18 @@ Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
       fle c c' → teq U U' → tsub W Γ (TBox ub c U) (TBox ub c' U')
   | sub_sess Γ s s' x a a' mt :
       ssub s s' → fle a' a → tsub W Γ (TSess s x a mt) (TSess s' x a' mt)
-  | sub_ex Γ lb lb' n C C' T T' :
-      hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
-      lb_lower W Γ n C lb lb' T →
-      tsub W (hc_open n C Γ) T T' → tsub W Γ (TEx lb n C T) (TEx lb' n C' T')
+  | sub_exp Γ n T T' :
+      tsub W (hc_open n bcs_true Γ) T T' → tsub W Γ (TExP n T) (TExP n T')
   | sub_allp Γ n T T' :
       tsub W (hc_open n bcs_true Γ) T T' → tsub W Γ (TAllP n T) (TAllP n T')
   | sub_alls Γ k T T' :
       tsub W Γ T T' → allsub_ok k T T' → tsub W Γ (TAllS k T) (TAllS k T')
   | sub_imp Γ lb C T T' a a' :
-      tsub W (hc_open 0 C Γ) T T' → fle a' a → tsub W Γ (TImp lb C T a) (TImp lb C T' a').
+      tsub W (hc_open 0 C Γ) T T' → fle a' a → tsub W Γ (TImp lb C T a) (TImp lb C T' a')
+  | sub_and Γ lb lb' C C' T T' :
+      hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) →
+      lb_lower W Γ 0 C lb lb' T →
+      tsub W (hc_open 0 C Γ) T T' → tsub W Γ (TAnd lb C T) (TAnd lb' C' T').
 
 (** ** Instances of session variables
 

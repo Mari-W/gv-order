@@ -35,10 +35,11 @@ Fixpoint skel (T : ty) : ty :=
   | TSum T1 U => TSum (skel T1) (skel U)
   | TBox _ c U => TBox None c (skel U)
   | TSess s _ a m => TSess s pd a m
-  | TEx _ _ _ T1 => skel T1
+  | TExP _ T1 => skel T1
   | TAllP _ T1 => skel T1
   | TAllS k T1 => TAllS k (skel T1)
   | TImp lb _ T1 a => TImp (skel_lb lb) bcs0 (skel T1) a
+  | TAnd _ _ T1 => skel T1
   end.
 
 (** The skeleton of a box □^u[c](∀ιs αs. C. U): ∀ιs and C are gone. *)
@@ -60,24 +61,25 @@ Lemma tcontr_skel T : tcontr (skel T) = tcontr T.
 Proof. induction T; simpl; try done; congruence. Qed.
 
 Lemma unlimited_skel T : unlimited T → unlimited (skel T).
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; tauto. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
 
 Lemma tfree_skel T : tfree T → tfree (skel T).
 Proof. induction 1; simpl; try constructor; auto. Qed.
 
 Lemma eqT_skel ρ T : ∀ U, eqT ρ T U → eqT ρ (skel T) (skel U).
 Proof.
-  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a m|lb n C T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac];
-    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' m'|lb' n' C' U1|n' U1|k' U1|lb' C' U1 ac'] H; simpl in *; try done.
-  - naive_solver.
+  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a m|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' m'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H; simpl in *; try done.
   - naive_solver.
   - naive_solver.
   - naive_solver.
   - naive_solver.
   - naive_solver.
   - destruct H as (-> & H). by apply IH1.
+  - destruct H as (-> & H). by apply IH1.
   - destruct H as (-> & H). split; [done|]. destruct k'; [by apply IH1|by subst].
   - destruct H as (-> & -> & -> & H). split_and!; try done. by apply IH1.
+  - destruct H as (-> & -> & H). by apply IH1.
 Qed.
 
 (** ** Subtyping on skeletons *)
@@ -95,13 +97,14 @@ Inductive skle : ty → ty → Prop :=
   | skl_box ub c U U' c' :
       fle c c' → teq U U' → skle (TBox ub c U) (TBox ub c' U')
   | skl_sess s s' x a a' m : ssub s s' → fle a' a → skle (TSess s x a m) (TSess s' x a' m)
-  | skl_ex lb n C T T' : skle T T' → skle (TEx lb n C T) (TEx lb n C T')
+  | skl_exp n T T' : skle T T' → skle (TExP n T) (TExP n T')
   | skl_allp n T T' : skle T T' → skle (TAllP n T) (TAllP n T')
   | skl_alls k T T' : skle T T' → allsub_ok k T T' → skle (TAllS k T) (TAllS k T')
   | skl_imp lb C T T' a a' : skle T T' → fle a' a → skle (TImp lb C T a) (TImp lb C T' a')
   | skl_insts k T ss T' : length ss = k → sinsts (Some tt) ss →
       skle (sinst_ty (slist ss) T) T' → skle (TAllS k T) T'
-  | skl_instc lb C T a T' : skle T T' → skle (TImp lb C T a) T'.
+  | skl_instc lb C T a T' : skle T T' → skle (TImp lb C T a) T'
+  | skl_and lb C T T' : skle T T' → skle (TAnd lb C T) (TAnd lb C T').
 
 Lemma teq_trans T U V : teq T U → teq U V → teq T V.
 Proof. apply eqT_trans, sequiv_trans. Qed.
@@ -129,13 +132,14 @@ Proof.
   - by apply skl_allp.
   - apply skl_alls; [done|apply allsub_ok_refl].
   - apply skl_imp; [done|apply fle_refl].
+  - by apply skl_and.
 Qed.
 
 (** [teq] is [skle] both ways. *)
 Lemma teq_skle_both A : ∀ B, teq A B → skle A B ∧ skle B A.
 Proof.
-  induction A as [|ub lb c A1 IH1 A2 IH2 a|A1 IH1 A2 IH2|A1 IH1 A2 IH2|ub c A1 IH1|s x a m|lb n C A1 IH1|n A1 IH1|k A1 IH1|lb C A1 IH1 ac];
-    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|lb' n' C' B1|n' B1|k' B1|lb' C' B1 ac'] H;
+  induction A as [|ub lb c A1 IH1 A2 IH2 a|A1 IH1 A2 IH2|A1 IH1 A2 IH2|ub c A1 IH1|s x a m|n A1 IH1|n A1 IH1|k A1 IH1|lb C A1 IH1 ac|lb C A1 IH1];
+    intros [|ub' lb' c' B1 B2 a'|B1 B2|B1 B2|ub' c' B1|s' x' a' m'|n' B1|n' B1|k' B1|lb' C' B1 ac'|lb' C' B1] H;
     unfold teq in H; simpl in H; try done.
   - split; constructor.
   - destruct H as (-> & -> & -> & -> & H1 & H2).
@@ -144,12 +148,13 @@ Proof.
   - destruct H as [H1 H2]. destruct (IH1 _ H1), (IH2 _ H2). split; constructor; auto.
   - destruct H as (-> & -> & H). split; constructor; try apply fle_refl; [done|by apply teq_sym].
   - destruct H as (-> & -> & -> & H). split; constructor; auto using fle_refl, sequiv_ssub, sequiv_sym.
-  - destruct H as (-> & -> & -> & H). destruct (IH1 _ H). split; constructor; auto.
+  - destruct H as (-> & H). destruct (IH1 _ H). split; by apply skl_exp.
   - destruct H as (-> & H). destruct (IH1 _ H). split; by apply skl_allp.
   - destruct H as (-> & H). destruct k'.
     + destruct (IH1 _ H). split; apply skl_alls; auto; by left.
     + subst. split; apply skle_refl.
   - destruct H as (-> & -> & -> & H). destruct (IH1 _ H). split; apply skl_imp; auto using fle_refl.
+  - destruct H as (-> & -> & H). destruct (IH1 _ H). split; by apply skl_and.
 Qed.
 
 Lemma teq_skle A B : teq A B → skle A B.
@@ -160,7 +165,7 @@ Fixpoint tsz (T : ty) : nat :=
   match T with
   | TUnit | TSess _ _ _ _ => 1
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => S (tsz T1 + tsz U)
-  | TBox _ _ U | TEx _ _ _ U | TAllP _ U | TAllS _ U | TImp _ _ U _ => S (tsz U)
+  | TBox _ _ U | TExP _ U | TAllP _ U | TAllS _ U | TImp _ _ U _ | TAnd _ _ U => S (tsz U)
   end.
 
 Lemma tsz_sinst σ T : tsz (sinst_ty σ T) = tsz T.
@@ -174,20 +179,20 @@ Proof.
   intros [->|[->|[(H1 & HT & HU)|H1]]] H2; [by left|done| |].
   - destruct H2 as [->|[->|[(H2 & _ & HV)|H2]]]; [by left|right; right; left; done| |].
     + right. right. left. split_and!; [by eapply teq_trans|done|done].
-    + right. right. right. destruct U as [| | | |ub c U0| | | | |]; try done.
+    + right. right. right. destruct U as [| | | |ub c U0| | | | | |]; try done.
       destruct (teq_box_l _ _ _ _ (teq_sym _ _ H1)) as (U1 & -> & HU1).
-      destruct V as [| | | |ub' c' U2| | | | |]; try done. destruct H2 as [<- H2]. simpl. split; [done|].
+      destruct V as [| | | |ub' c' U2| | | | | |]; try done. destruct H2 as [<- H2]. simpl. split; [done|].
       simpl in HT, HU. right. split_and!; [|done|].
       * destruct H2 as [<-|(H2 & _ & _)]; [by apply teq_sym|]. eapply teq_trans; [apply teq_sym; exact HU1|done].
       * by destruct H2 as [<-|(_ & _ & ?)].
   - destruct H2 as [->|[->|[(H2 & HU & HV)|H2]]]; [by left|right; right; right; done| |].
-    + right. right. right. destruct T as [| | | |ub c U0| | | | |]; try done.
-      destruct U as [| | | |ub1 c1 U1| | | | |]; try done.
+    + right. right. right. destruct T as [| | | |ub c U0| | | | | |]; try done.
+      destruct U as [| | | |ub1 c1 U1| | | | | |]; try done.
       destruct (teq_box_l _ _ _ _ H2) as (U2 & -> & HU2). destruct H1 as [<- H1]. simpl. split; [done|].
       simpl in HU, HV. right. split_and!; [|by destruct H1 as [<-|(_ & ? & _)]|done].
       destruct H1 as [<-|(H1 & _ & _)]; [done|by eapply teq_trans].
-    + right. right. right. destruct T as [| | | |ub c U0| | | | |]; try done.
-      destruct U as [| | | |ub1 c1 U1| | | | |]; try done. destruct V as [| | | |ub2 c2 U2| | | | |]; try done.
+    + right. right. right. destruct T as [| | | |ub c U0| | | | | |]; try done.
+      destruct U as [| | | |ub1 c1 U1| | | | | |]; try done. destruct V as [| | | |ub2 c2 U2| | | | | |]; try done.
       destruct H1 as [<- H1], H2 as [<- H2]. simpl. split; [done|].
       destruct H1 as [<-|(H1 & HcA & HcB)]; [done|].
       destruct H2 as [<-|(H2 & HcC & HcD)]; [right; auto|]. right. split_and!; [by eapply teq_trans|done|done].
@@ -203,7 +208,7 @@ Proof.
       intros a; unfold slist; simpl; by rewrite Nat.sub_0_r.
   - apply skle_refl.
   - apply teq_skle. apply teq_sinst; [|done|done|done]. apply scontr_slist, Hc.
-  - destruct T as [| | | |ub c U| | | | |], T' as [| | | |ub' c' U'| | | | |]; try done.
+  - destruct T as [| | | |ub c U| | | | | |], T' as [| | | |ub' c' U'| | | | | |]; try done.
     destruct Hb as [<- HU]. inversion H; subst. simpl. constructor; [done|].
     destruct HU as [<-|(HU0 & HcA & HcB)]; [apply teq_refl|]. apply teq_sinst; [apply scontr_slist, Hc|done|done|done].
 Qed.
@@ -226,9 +231,9 @@ Lemma skle_trans_n n : ∀ U, tsz U < n → ∀ T V, skle T U → skle U V → s
 Proof.
   induction n as [|n IHn]; intros U HU T V H1; [lia|]. revert V HU.
   induction H1 as [|ub lb c T1 U1 a c' T1' U1' a' Hc Ha H11 _ H12 _|T1 U1 T1' U1' H11 _ H12 _
-    |T1 U1 T1' U1' H11 _ H12 _|ub c U1 U1' c' Hc Hq|s s' x a a' m Hs Ha|lb n0 C T1 T1' H1 _
+    |T1 U1 T1' U1' H11 _ H12 _|ub c U1 U1' c' Hc Hq|s s' x a a' m Hs Ha|n0 T1 T1' H1 _
     |n0 T1 T1' H1 _|k T1 T1' H1 _ Hok|lb C T1 T1' a a' H1 _ Ha
-    |k T1 ss T' Hl Hs H1 IH|lb C T1 a T' H1 IH]; intros V HU H2; simpl in HU.
+    |k T1 ss T' Hl Hs H1 IH|lb C T1 a T' H1 IH|lb C T1 T1' H1 _]; intros V HU H2; simpl in HU.
   - inversion H2; subst. constructor.
   - inversion H2; subst. constructor; [by eapply fle_trans|by eapply fle_trans| |].
     + eapply (IHn T1'); [lia|done|done].
@@ -249,6 +254,7 @@ Proof.
     + apply skl_instc. eapply (IHn T1'); [lia|done|done].
   - eapply skl_insts; [done|done|]. by apply IH.
   - apply skl_instc. by apply IH.
+  - inversion H2; subst. constructor. eapply (IHn T1'); [lia|done|done].
 Qed.
 
 Lemma skle_trans T U V : skle T U → skle U V → skle T V.
@@ -263,8 +269,8 @@ Qed.
 Lemma tsub_skle W Γ T T' : tsub W Γ T T' → skle (skel T) (skel T').
 Proof.
   induction 1 as [|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2|Γ T1 U T1' U' _ IH1 _ IH2
-    |Γ T1 U T1' U' _ IH1 _ IH2|Γ ub c U U' c' Hc HU|Γ s s' x a a' mt Hs Ha|Γ lb lb' n C C' T T' _ _ _ IH
-    |Γ n T T' _ IH|Γ k T T' _ IH Hok|Γ lb C T T' a a' _ IH Ha];
+    |Γ T1 U T1' U' _ IH1 _ IH2|Γ ub c U U' c' Hc HU|Γ s s' x a a' mt Hs Ha|Γ n T T' _ IH
+    |Γ n T T' _ IH|Γ k T T' _ IH Hok|Γ lb C T T' a a' _ IH Ha|Γ lb lb' C C' T T' _ _ _ IH];
     simpl.
   - constructor.
   - by constructor.
@@ -276,6 +282,7 @@ Proof.
   - exact IH.
   - apply skl_alls; [done|by apply allsub_ok_skel].
   - by apply skl_imp.
+  - exact IH.
 Qed.
 
 Lemma tage_skle c T T' : tage c T T' → skle T T'.
@@ -300,6 +307,7 @@ Proof.
   - done.
   - apply age_alls; [done|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
   - apply age_imp; [by destruct lb|done].
+  - done.
 Qed.
 
 (** *** Views of [skle] *)
@@ -375,12 +383,15 @@ Qed.
 Lemma lage_skel c Δ Δ' : lage c Δ Δ' → lage c (lskel Δ) (lskel Δ').
 Proof. induction 1; simpl; constructor; auto using tage_skel. Qed.
 
-Lemma lskel_insert_ex Δ i lb m C T :
-  Δ !! i = Some (Some (TEx lb m C T)) →
+Lemma skel_ex_open T0 m C T : ex_open T0 m C T → skel T0 = skel T.
+Proof. by destruct 1. Qed.
+
+Lemma lskel_insert_ex Δ i T0 m C T :
+  Δ !! i = Some (Some T0) → ex_open T0 m C T →
   lskel (<[i := Some T]> (lenv_pinst (pshift m) Δ)) = lskel Δ.
 Proof.
-  intros Hi. unfold lskel at 1. rewrite list_fmap_insert. fold (lskel (lenv_pinst (pshift m) Δ)).
-  rewrite lskel_pinst. apply list_insert_id. by rewrite lskel_lookup, Hi.
+  intros Hi Ho. unfold lskel at 1. rewrite list_fmap_insert. fold (lskel (lenv_pinst (pshift m) Δ)).
+  rewrite lskel_pinst. apply list_insert_id. by rewrite lskel_lookup, Hi, (skel_ex_open _ _ _ _ Ho).
 Qed.
 
 (** ** The skeleton judgment *)
@@ -486,7 +497,7 @@ Proof.
   - apply sk_new; [by apply lenv_unl_skel|done..].
   - eapply sk_sub; [exact IHtyped|by eapply tsub_skle|done].
   - rewrite skel_ty_inst in IHtyped. exact IHtyped.
-  - rewrite (lskel_insert_ex _ _ _ _ _ _ H), skel_pinst in IHtyped. exact IHtyped.
+  - rewrite (lskel_insert_ex _ _ _ _ _ _ H H0), skel_pinst in IHtyped. exact IHtyped.
   - rewrite skel_ty_inst. exact IHtyped.
   - rewrite skel_sinst. eapply sk_sub; [exact IHtyped| |apply fle_refl].
     eapply skl_insts; [done| |apply skle_refl]. split; [exact (proj1 H0)|done].
@@ -496,6 +507,7 @@ Proof.
     rewrite skel_sinst in H2. exact H2.
   - eapply sk_genc; [done|by apply lage_skel|]. rewrite lskel_pinst in IHtyped. exact IHtyped.
   - apply sk_rec; [by apply lenv_unl_skel|exact IHtyped].
+  - exact IHtyped.
 Qed.
 
 (** ** Linearity: an entry that is not unlimited occurs *)
@@ -628,8 +640,8 @@ Proof. destruct a, b, x; simpl; try done; f_equal; lia. Qed.
 Lemma tage_comp a b T T1 T2 : tage a T T1 → tage b T1 T2 → tage (fadd a b) T T2.
 Proof.
   intros H1. revert T2. induction H1 as [T Hf|S x c0 mt Hle|S x c0 mt Hi|ub lb c1 T U c0 Hle
-    |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|lb n C T T' H IH
-    |n T T' H IH|k T T' H IH Hok|lb C T c0 Hlb Hle];
+    |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|n T T' H IH
+    |n T T' H IH|k T T' H IH Hok|lb C T c0 Hlb Hle|lb C T T' H IH];
     intros T3 H3.
   - rewrite (tage_tfree _ _ _ Hf H3). by apply age_free.
   - inversion H3; subst.
@@ -644,7 +656,7 @@ Proof.
   - inversion H3; subst.
     + inversion H; subst. apply age_sum; [apply IH1|apply IH2]; apply age_free; assumption.
     + apply age_sum; auto.
-  - inversion H3; subst; [inversion H0|]. apply age_ex. auto.
+  - inversion H3; subst; [inversion H0|]. apply age_exp. auto.
   - inversion H3; subst.
     + match goal with Hf : tfree (TAllP _ _) |- _ => inversion Hf; subst end.
       apply age_allp, IH, age_free. assumption.
@@ -655,6 +667,7 @@ Proof.
     + apply age_alls; [auto|naive_solver].
   - inversion H3; subst; [inversion H; subst; done|]. rewrite fsub_fsub_fadd.
     apply age_imp; [done|by apply fle_fadd_fsub].
+  - inversion H3; subst; [inversion H0|]. apply age_and. auto.
 Qed.
 
 Lemma lage_comp a b Δ Δ1 Δ2 : lage a Δ Δ1 → lage b Δ1 Δ2 → lage (fadd a b) Δ Δ2.

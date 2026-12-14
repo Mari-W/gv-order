@@ -163,7 +163,9 @@ Ltac age_tac :=
         | apply age_arr; simpl; lia
         | apply age_idle; reflexivity
         | apply age_prod; age_tac
-        | apply age_ex; age_tac ].
+        | apply age_ex; age_tac
+        | apply age_exp; age_tac
+        | apply age_and; age_tac ].
 
 Ltac lage_tac :=
   solve [repeat first [ apply lage_nones | apply lage_nil | apply lage_none

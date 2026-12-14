@@ -103,6 +103,7 @@ Section cren.
       rewrite tenv_pinst_cren. auto.
     - apply e_rec; [done|done|]. rewrite kmap_empty in IHtyped. cbn [emap] in IHtyped.
       rewrite emap_rename in IHtyped. exact IHtyped.
+    - by eapply e_conj.
   Qed.
 
   (** ** Interfaces *)

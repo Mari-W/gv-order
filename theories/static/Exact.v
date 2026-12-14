@@ -89,8 +89,8 @@ Proof.
     by rewrite unlimited_pinst_iff.
 Qed.
 
-Lemma lsame_pinst_insert σ Δ i T lb m C T0 :
-  Δ !! i = Some (Some (TEx lb m C T0)) → ¬ unlimited T →
+Lemma lsame_pinst_insert σ Δ i T T0 :
+  Δ !! i = Some (Some T0) → ¬ unlimited T →
   lsame Δ (<[i := Some T]> (lenv_pinst σ Δ)).
 Proof.
   intros Hi Hu x. destruct (decide (x = i)) as [->|Hne].
@@ -287,6 +287,7 @@ Proof.
     eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|eassumption].
   - (* e_rec *)
     eapply tfacts_rec; eassumption.
+  - split; done.
 Qed.
 
 (** ** The ends of a grounded instance *)

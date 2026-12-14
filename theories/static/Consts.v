@@ -228,10 +228,11 @@ Fixpoint ty_ren (f : nat → nat) (T : ty) : ty :=
   | TSum T1 U => TSum (ty_ren f T1) (ty_ren f U)
   | TBox ub c U => TBox (pt_ren f <$> ub) c (ty_ren f U)
   | TSess s x a mt => TSess (sty_ren f s) (pt_ren f x) a mt
-  | TEx lb n C T1 => TEx (lb_map (pt_ren f) lb) n (bcs_ren f C) (ty_ren f T1)
+  | TExP n T1 => TExP n (ty_ren f T1)
   | TAllP n T1 => TAllP n (ty_ren f T1)
   | TAllS k T1 => TAllS k (ty_ren f T1)
   | TImp lb C T1 a => TImp (lb_map (pt_ren f) lb) (bcs_ren f C) (ty_ren f T1) a
+  | TAnd lb C T1 => TAnd (lb_map (pt_ren f) lb) (bcs_ren f C) (ty_ren f T1)
   end
 with sty_ren (f : nat → nat) (s : sty) : sty :=
   match s with
@@ -272,13 +273,14 @@ Proof.
   - rewrite IHT, <-!option_fmap_compose.
     f_equal. apply option_fmap_ext. intros x. simpl. apply pt_inst_ren.
   - by rewrite pt_inst_ren.
-  - rewrite IHT, bcs_inst_ren, !lb_map_comp.
-    rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
-    rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
-    done.
+  - rewrite IHT.
+    by rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
   - rewrite IHT.
     by rewrite (pinst_ty_ext _ (pt_ren f ∘ pup n σ) (pup n (pt_ren f ∘ σ))) by (intros; apply pup_ren).
   - by rewrite IHT.
+  - rewrite IHT, bcs_inst_ren, !lb_map_comp.
+    rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
+    done.
   - rewrite IHT, bcs_inst_ren, !lb_map_comp.
     rewrite (lb_map_ext (pt_ren f ∘ pt_inst σ) (pt_inst (pt_ren f ∘ σ) ∘ pt_ren f)) by (intros; apply pt_inst_ren).
     done.
@@ -316,19 +318,20 @@ Proof.
   induction T; simpl; rewrite ?set_map_union_L, ?IHT1, ?IHT2, ?IHT; try set_solver.
   - apply lb_heads_ren.
   - rewrite set_map_singleton_L. done.
-  - apply lb_heads_ren.
   - apply heads_down_map; [apply pt_bnd_ren|intros; apply pdown_ren].
+  - apply heads_down_map; [apply pt_bnd_ren|intros; apply pdown_ren].
+  - apply lb_heads_ren.
   - apply lb_heads_ren.
 Qed.
 
 Lemma hbot_ren f T : hbot (ty_ren f T) = hbot T.
 Proof.
   induction T; simpl; rewrite ?IHT1, ?IHT2, ?IHT; try done; try by destruct lb.
-  rewrite heads_ren, hbnd_map; [done|apply pt_bnd_ren].
+  all: rewrite heads_ren, hbnd_map; [done|apply pt_bnd_ren].
 Qed.
 
 Lemma unlimited_ren f T : unlimited (ty_ren f T) ↔ unlimited T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; tauto. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
 
 Lemma tfree_ren f T : tfree T → tfree (ty_ren f T).
 Proof. induction 1; simpl; constructor; auto. Qed.
@@ -547,8 +550,8 @@ Fixpoint ty_consts (T : ty) : gset nat :=
   | TProd T1 U | TSum T1 U => ty_consts T1 ∪ ty_consts U
   | TBox ub _ U => opt_consts ub ∪ ty_consts U
   | TSess s x _ _ => sty_consts s ∪ pt_consts x
-  | TEx lb _ C T1 | TImp lb C T1 _ => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
-  | TAllP _ T1 | TAllS _ T1 => ty_consts T1
+  | TAnd lb C T1 | TImp lb C T1 _ => lb_consts lb ∪ env_consts (bc_env C) ∪ ty_consts T1
+  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 => ty_consts T1
   end
 with sty_consts (s : sty) : gset nat :=
   match s with
@@ -703,8 +706,8 @@ Qed.
 
 Lemma tage_ren f c T T' : tage c T T' → tage c (ty_ren f T) (ty_ren f T').
 Proof.
-  induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_ex
-    |apply age_allp|apply age_alls|apply age_imp];
+  induction 1; simpl; [apply age_free|apply age_sess|apply age_idle|apply age_arr|apply age_prod|apply age_sum|apply age_exp
+    |apply age_allp|apply age_alls|apply age_imp|apply age_and];
     auto using tfree_ren, idle_ren.
   all: first [by destruct lb | match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end].
 Qed.
@@ -925,6 +928,14 @@ Proof.
   rewrite !outer_pt_ren by done. by apply slt_ren, H.
 Qed.
 
+Lemma ex_open_ren f T0 m C T : ex_open T0 m C T → ex_open (ty_ren f T0) m (bcs_ren f C) (ty_ren f T).
+Proof.
+  destruct 1; simpl.
+  - change (bcs_ren f bcs_true) with bcs_true. constructor.
+  - constructor.
+  - rewrite bcs_ren_bind. constructor.
+Qed.
+
 Lemma tsub_ren π W Γ T T' :
   tsub W Γ T T' → tsub (sw_ren π W) (hctx_ren (cb_f π) Γ) (ty_ren (cb_f π) T) (ty_ren (cb_f π) T').
 Proof.
@@ -935,12 +946,13 @@ Proof.
   - by apply sub_sum.
   - apply sub_box; [done|by apply teq_ren].
   - apply sub_sess; [by apply ssub_ren|done].
-  - apply sub_ex; [| |by rewrite <-hc_open_ren].
-    + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
-    + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' n C T H0).
+  - apply sub_exp. change bcs_true with (bcs_ren (cb_f π) bcs_true). by rewrite <-hc_open_ren.
   - apply sub_allp. change bcs_true with (bcs_ren (cb_f π) bcs_true). by rewrite <-hc_open_ren.
   - apply sub_alls; [done|by apply allsub_ok_ren].
   - apply sub_imp; [by rewrite <-hc_open_ren|done].
+  - apply sub_and; [| |by rewrite <-hc_open_ren].
+    + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
+    + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' 0 C T H0).
 Qed.
 
 (** The constraint of a creation renames with its environment. Its facts

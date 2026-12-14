@@ -29,7 +29,7 @@ Section closure.
   Lemma Vrel_val n W Θ T v : Vrel κ n W Θ T v → is_val v.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by intros [_ ->]%Vrel_unit_iff.
     - by intros (e & -> & _)%Vrel_lolli_iff.
     - intros (v1 & v2 & Θ1 & Θ2 & -> & _ & _ & H1 & H2)%Vrel_prod_iff. simpl.
@@ -38,7 +38,7 @@ Section closure.
         [eapply (IH T1)|eapply (IH U)]; eauto; simpl; lia.
     - by intros (_ & e & -> & _)%Vrel_box_iff.
     - by intros (o & s' & -> & _)%Vrel_sess_iff.
-    - intros (_ & xs & _ & _ & H)%Vrel_ex_iff. eapply (IH (ty_inst xs T1)); [|exact H].
+    - intros (xs & _ & H)%Vrel_exp_iff. eapply (IH (ty_inst xs T1)); [|exact H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
     - intros H. rewrite Vrel_allp_iff in H.
       eapply (IH (ty_inst (repeat (pvar 0) m) T1)); [|apply H, repeat_length].
@@ -48,6 +48,7 @@ Section closure.
         [|apply H; [apply repeat_length|apply (proj1 (sinsts_repeat_end None kk))]].
       rewrite tsize_sinst. simpl. lia.
     - by intros (Hv & _)%Vrel_imp_iff.
+    - intros (_ & _ & H)%Vrel_and_iff. eapply (IH T1); [simpl; lia|exact H].
   Qed.
 
   (** ** Monotone in the world *)
@@ -55,7 +56,7 @@ Section closure.
   Lemma Vrel_mono n W W' Θ T v : W ⊑ W' → Vrel κ n W Θ T v → Vrel κ n W' Θ T v.
   Proof.
     intros HW. revert W W' HW Θ v. induction T as [T IH] using tsize_ind. intros W W' HW Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vrel_unit_iff.
     - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|]. intros W'' j Θ' w F HW'' Hj Hd Hub Hw.
@@ -68,8 +69,8 @@ Section closure.
     - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split; [done|].
       intros W'' j F HW'' Hj Hub. apply H; [by eapply wext_trans|done..].
     - by rewrite !Vrel_sess_iff.
-    - rewrite !Vrel_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by eapply lbx_le_mono|].
-      exists xs. split_and!; [done|by eapply wholds_mono|]. eapply (IH (ty_inst xs T1)); [|done|done].
+    - rewrite !Vrel_exp_iff. intros (xs & Hxs & H).
+      exists xs. split; [done|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
     - rewrite !Vrel_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|done|by apply H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
@@ -77,6 +78,8 @@ Section closure.
       rewrite tsize_sinst. simpl. lia.
     - rewrite !Vrel_imp_iff. intros (Hv & Hlb & H). split_and!; [done|by eapply lbx_le_mono|].
       intros W'' HW'' HC. apply H; [by eapply wext_trans|done].
+    - rewrite !Vrel_and_iff. intros (Hlb & HC & H). split_and!; [by eapply lbx_le_mono|by eapply wholds_mono|].
+      eapply (IH T1); [simpl; lia|done|done].
   Qed.
 
   (** The body of E in the form with a Kripke quantifier over all three
@@ -144,7 +147,7 @@ Section closure.
   Lemma Vrel_down n m W Θ T v : ole m n → Vrel κ n W Θ T v → Vrel κ m W Θ T v.
   Proof.
     intros Hmn. revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m' C T1|m' T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m' T1|m' T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vrel_unit_iff.
     - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
       split_and!; [done|done|]. intros W' j Θ' w F HW Hj Hd Hub Hw.
@@ -158,8 +161,8 @@ Section closure.
       intros W' j F HW Hj Hub.
       apply H; [done|exact (ole_trans _ _ _ Hj Hmn)|done].
     - by rewrite !Vrel_sess_iff.
-    - rewrite !Vrel_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [done|].
-      exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done].
+    - rewrite !Vrel_exp_iff. intros (xs & Hxs & H).
+      exists xs. split; [done|]. eapply (IH (ty_inst xs T1)); [|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
     - rewrite !Vrel_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|by apply H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
@@ -167,6 +170,8 @@ Section closure.
       rewrite tsize_sinst. simpl. lia.
     - rewrite !Vrel_imp_iff. intros (Hv & Hlb & H). split_and!; [done|done|].
       intros W' HW HC. eapply (IH T1); [simpl; lia|by apply H].
+    - rewrite !Vrel_and_iff. intros (Hlb & HC & H). split_and!; [done|done|].
+      eapply (IH T1); [simpl; lia|done].
   Qed.
 
   Lemma at_cost_V_down n m c W Θ T v :

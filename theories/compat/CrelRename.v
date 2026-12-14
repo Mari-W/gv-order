@@ -181,7 +181,7 @@ Section crename.
     VRc n T.
   Proof.
     intros IHl IHt IHe W Ψ v v' h Hk Hc. unfold VRc in IHt.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vm_unit_iff. rewrite (crel_unit_inv _ _ Hc). apply Vm_unit_iff. by rewrite gren_empty.
     - intros (e & -> & Hlb & Hcb & H)%Vm_lolli_iff. destruct (crel_lam_inv _ _ _ Hc) as (e' & -> & He').
       apply Vm_lolli_iff. exists e'. split_and!.
@@ -239,10 +239,8 @@ Section crename.
     - intros (o & s' & fm & -> & -> & Hs & Hcs)%Vm_sess_iff. destruct (crel_chan_inv _ _ _ Hc) as (o' & -> & Ho).
       apply Vm_sess_iff. exists (h o), s', fm. rewrite gren_singleton. rewrite (Ho ltac:(rewrite dom_singleton_L; set_solver)).
       done.
-    - intros (Hlb & xs & Hxs & HC & H)%Vm_ex_iff. apply Vm_ex_iff.
-      rewrite mproj_mren, kren_heads; [|by apply kinj_mproj|done].
-      split; [done|]. exists xs. split_and!; [done|done|].
-      assert (tsize (ty_inst xs T1) < tsize (TEx lb m C T1)) as Hsz by (unfold ty_inst; rewrite tsize_pinst; simpl; lia).
+    - intros (xs & Hxs & H)%Vm_exp_iff. apply Vm_exp_iff. exists xs. split; [done|].
+      assert (tsize (ty_inst xs T1) < tsize (TExP m T1)) as Hsz by (unfold ty_inst; rewrite tsize_pinst; simpl; lia).
       apply (IHt (ty_inst xs T1) Hsz n (ole_refl _) W Ψ v v' h); done.
     - intros H. rewrite Vm_allp_iff in H. rewrite Vm_allp_iff. intros xs Hxs.
       assert (tsize (ty_inst xs T1) < tsize (TAllP m T1)) as Hsz by (unfold ty_inst; rewrite tsize_pinst; simpl; lia).
@@ -264,6 +262,11 @@ Section crename.
         assert (tsize T1 < tsize (TImp lb C T1 ac)) as Hsz by (simpl; lia).
         apply (IHt _ Hsz n (ole_refl _) W' (gpull h Ψ Ψ0') v v' h Hkc); [|done].
         revert Hc. apply hR_mono. intros o _ Ho. split; [by rewrite Hdom in Ho|done].
+    - intros (Hlb & HC & H)%Vm_and_iff. apply Vm_and_iff.
+      rewrite mproj_mren, kren_heads; [|by apply kinj_mproj|done].
+      split_and!; [done|done|].
+      assert (tsize T1 < tsize (TAnd lb C T1)) as Hsz by (simpl; lia).
+      apply (IHt T1 Hsz n (ole_refl _) W Ψ v v' h); done.
   Qed.
   (** One level of E at T, given V at T and at the payloads of free sends. *)
   Lemma CE_step n T :

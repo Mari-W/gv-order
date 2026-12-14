@@ -28,7 +28,7 @@ Section values.
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
@@ -52,11 +52,11 @@ Section values.
     - intros (o' & s' & -> & -> & _)%Vrel_sess_iff _ o S x Hx.
       apply lookup_singleton_Some in Hx as [-> Heq]. injection Heq as -> ->. exists x‾.
       split; [simpl; set_solver|by left].
-    - intros (Hlb & _)%Vrel_ex_iff Hb o S x Hx.
-      assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
-      destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
-      + rewrite Hlb in Hh. set_solver.
-      + exists l. split; [set_solver|by apply Hlb].
+    - intros (xs & Hxs & H)%Vrel_exp_iff Hb o S x Hx. simpl in Hb. apply orb_false_iff in Hb as [Hb1 Hb2].
+      destruct (IH (ty_inst xs T1) ltac:(unfold ty_inst; rewrite tsize_pinst; simpl; lia)
+                  _ _ _ H ltac:(by unfold ty_inst; rewrite hbot_pinst) o S x Hx) as (h & Hh & Hle).
+      exists h. split; [|done]. simpl. unfold ty_inst in Hh. rewrite heads_pinst in Hh.
+      by rewrite <-(heads_down_plist m xs).
     - intros H Hb o S x Hx. rewrite Vrel_allp_iff in H. simpl in Hb. apply orb_false_iff in Hb as [Hb1 Hb2].
       destruct (IH (ty_inst (repeat (pvar 0) m) T1) ltac:(unfold ty_inst; rewrite tsize_pinst; simpl; lia)
                   _ _ _ (H _ (repeat_length _ _)) ltac:(by unfold ty_inst; rewrite hbot_pinst) o S x Hx)
@@ -69,6 +69,11 @@ Section values.
                   ltac:(by rewrite hbot_sinst) o S x Hx) as (h & Hh & Hle).
       exists h. split; [|done]. simpl. by rewrite heads_sinst in Hh.
     - intros (_ & Hlb & _)%Vrel_imp_iff Hb o S x Hx.
+      assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
+      destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
+      + rewrite Hlb in Hh. set_solver.
+      + exists l. split; [set_solver|by apply Hlb].
+    - intros (Hlb & _)%Vrel_and_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
@@ -602,7 +607,7 @@ Section redex.
           destruct (Hlt t' Ht') as (t & Ht & Hlt').
           eapply ole_trans_lt; [exact Hle|]. eapply olt_trans_le; [apply Hrk0, Hlt'|apply Hmax, Ht]. }
       exists S, π, W'. split; [apply wgrow_ext|].
-      apply at_cost_val. apply Vrel_ex_iff. split; [done|]. exists [π]. split_and!; [done| |].
+      apply at_cost_val. apply (Vrel_ex_iff _ _ _ _ LBot). split; [done|]. exists [π]. split_and!; [done| |].
       + intros x y Hf. pose proof Hf as Hf0.
         apply bcs_at_iff in Hf as ([x0 y0] & Hf & Hsc & Heq). simpl in Heq. injection Heq as -> ->.
         try change (plist ([π] ++ bc_env C)) with σ in Hf0 |- *. try change (plist (π :: bc_env C)) with σ in Hf0 |- *.
@@ -886,7 +891,7 @@ Section redex.
       destruct (fresh_const W1 (bc_env C)) as (a & Ha1 & Ha2).
       destruct (aw_exists W1 C a Ha1 Ha2 Hcyc Hbr HS1) as (W' & Hext & Hh).
       exists S, (aw_pt a), W'. split; [done|].
-      apply at_cost_val. apply Vrel_ex_iff. split; [done|]. exists [aw_pt a]. split_and!; [done|done|].
+      apply at_cost_val. apply (Vrel_ex_iff _ _ _ _ LBot). split; [done|]. exists [aw_pt a]. split_and!; [done|done|].
       + unfold ty_inst. simpl. rewrite pt_inst_dual, !pt_inst_pvar_at. simpl. apply Vrel_newpair.
   Qed.
 

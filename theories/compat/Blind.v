@@ -180,8 +180,8 @@ Section blind.
               ∀ n W Θ v, Vrel κ n W Θ T1 v ↔ Vrel κ n W Θ T1' v) as IH.
     { intros T1 T1' H1 H2. apply (IHk (tsize T1)); [lia|lia|done]. }
     clear IHk.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|m' T1'|kk' T1'|lb' C' T1' ac'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vrel_lolli_iff. unfold Varr_rel.
       assert (∀ j W Θ w, Vrel κ j W Θ T1 w ↔ Vrel κ j W Θ T1' w) as E1.
@@ -208,7 +208,7 @@ Section blind.
         intros W' j F HW Hj Hub; specialize (H W' j F HW Hj Hub); by apply E.
     - rewrite !Vrel_sess_iff. split; intros (o & s0 & -> & -> & Hs); exists o, s0;
         split_and!; try done; unfold seqv in *; eapply sequiv_trans; eauto using sequiv_sym.
-    - rewrite !Vrel_ex_iff.
+    - rewrite !Vrel_exp_iff.
       assert (∀ xs W Θ w, Vrel κ n W Θ (ty_inst xs T1) w ↔ Vrel κ n W Θ (ty_inst xs T1') w) as E.
       { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
         rewrite <-!ty_inst_df. by apply teq_pinst. }
@@ -232,6 +232,10 @@ Section blind.
       { intros. apply IH; [simpl; lia|done]. }
       split; intros (Hv & Hl & H); split_and!; try done; intros W' HW HC;
         specialize (H W' HW HC); by apply E.
+    - rewrite !Vrel_and_iff.
+      assert (∀ W Θ w, Vrel κ n W Θ T1 w ↔ Vrel κ n W Θ T1' w) as E.
+      { intros. apply IH; [simpl; lia|done]. }
+      by setoid_rewrite E.
   Qed.
 
   Lemma Vrel_teq n W Θ T T' v :

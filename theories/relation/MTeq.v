@@ -12,8 +12,8 @@ From GV Require Export relation.MPClosure compat.Blind.
 Lemma crT_pinst T : ∀ σ U, crT T U → crT (pinst_ty σ T) (pinst_ty σ U).
 Proof.
   induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2
-                 |ub c U IHU|s x a mt|lb m C T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac];
-    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|lb' m' C' U1|m' U1|k' U1|lb' C' U1 ac'] H;
+                 |ub c U IHU|s x a mt|m T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac|lb C T1 IHT];
+    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H;
     simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
   - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
   - by apply (teq_pinst σ (TAllP m T1) (TAllP m' U1)).
@@ -106,8 +106,8 @@ Section some.
     assert (∀ U U', tsize U < tsize T → teq U U' → ∀ j W Ψ F c e, E j W Ψ U F c e ↔ E j W Ψ U' F c e) as IHE.
     { intros U U' H1 H2 j W0 Ψ0 F0 c0 e0. split; apply Em_ty_mono; try apply fle_refl;
         intros m W2 Ψ2 v2 _ _; apply (IH U U' H1 H2). }
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|lb' m' C' T1'|m' T1'|kk' T1'|lb' C' T1' ac'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vm_lolli_iff. unfold MVarr_rel.
       assert (∀ j W Ψ w, V j W Ψ T1 w ↔ V j W Ψ T1' w) as E1.
@@ -138,7 +138,7 @@ Section some.
       + destruct Hc as (? & ? & ?). split_and!; [done|by eapply ssub_sequiv_r|done].
       + unfold seqv in *. eapply sequiv_trans; [exact Hs|]. by apply sequiv_df, sequiv_sym.
       + destruct Hc as (? & ? & ?). split_and!; [done|eapply ssub_sequiv_r; [eassumption|by apply sequiv_sym]|done].
-    - rewrite !Vm_ex_iff.
+    - rewrite !Vm_exp_iff.
       assert (∀ xs W Ψ w, V n W Ψ (ty_inst xs T1) w ↔ V n W Ψ (ty_inst xs T1') w) as HE.
       { intros xs. apply IH; [unfold ty_inst; rewrite tsize_pinst; simpl; lia|].
         unfold ty_inst. by apply teq_pinst. }
@@ -158,6 +158,10 @@ Section some.
       + refine (proj1 (IH _ _ _ (Ht ss Hss) _ _ _ _) H). rewrite tsize_sinst. simpl. lia.
       + refine (proj2 (IH _ _ _ (Ht ss Hss) _ _ _ _) H). rewrite tsize_sinst. simpl. lia.
     - rewrite !Vm_imp_iff.
+      assert (∀ W Ψ w, V n W Ψ T1 w ↔ V n W Ψ T1' w) as HE.
+      { intros. apply IH; [simpl; lia|done]. }
+      by setoid_rewrite HE.
+    - rewrite !Vm_and_iff.
       assert (∀ W Ψ w, V n W Ψ T1 w ↔ V n W Ψ T1' w) as HE.
       { intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite HE.
@@ -186,8 +190,8 @@ Section some.
   Proof.
     induction T as [T IH] using tsize_ind.
     intros U n W Ψ v Hc.
-    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|lb m C T1|m T1|k T1|lb C T1 ac],
-      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|lb' m' C' U1|m' U1|k' U1|lb' C' U1 ac'];
+    destruct T as [|ub lb c T1 T2 a|T1 T2|T1 T2|ub c U0|s x a mt|m T1|m T1|k T1|lb C T1 ac|lb C T1],
+      U as [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U0'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1];
       simpl in Hc; try done.
     - destruct_and!; subst. rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].
@@ -203,13 +207,15 @@ Section some.
       exists o, s0, fm. split_and!; [done|done| |].
       + unfold seqv in *. eapply sequiv_trans; [exact Hs|]. by apply sequiv_df.
       + simpl in *. destruct Hcc as (? & ? & ?). split_and!; [done|by eapply ssub_sequiv_r|by eapply fle_trans].
-    - destruct_and!; subst. rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & Hv).
-      split; [done|]. exists xs. split_and!; [done|done|].
+    - destruct_and!; subst. rewrite !Vm_exp_iff. intros (xs & Hxs & Hv).
+      exists xs. split; [done|].
       apply (IH (ty_inst xs T1)); [unfold ty_inst; rewrite tsize_pinst; simpl; lia| |done].
       by apply crT_pinst.
     - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
     - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
     - intros Hv. by apply (Vm_teq _ _ _ _ _ _ Hc).
+    - destruct_and!; subst. rewrite !Vm_and_iff. intros (Hlb & HC & Hv).
+      split_and!; [done|done|]. apply (IH T1); [simpl; lia|done|done].
   Qed.
 
   (** A payload moves from the sender's type to the receiver's, whose

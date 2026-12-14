@@ -22,8 +22,8 @@ From GV Require Export static.PointSubst.
 
 Inductive opened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → hctx → lenv → sfuture → Prop :=
   | op_refl Θ Γ Δ F : opened W Θ Γ Δ F Θ Γ Δ F
-  | op_step Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T :
-      Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+  | op_step Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T :
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
       opened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
       opened W Θ Γ Δ F Θ' Γ' Δ' F'.
@@ -37,8 +37,8 @@ Definition nall_form (e : expr) : Prop :=
 
 Inductive gopened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → hctx → lenv → sfuture → Prop :=
   | gop_refl Θ Γ Δ F : gopened W Θ Γ Δ F Θ Γ Δ F
-  | gop_open Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T :
-      Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+  | gop_open Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T :
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
       gopened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
       gopened W Θ Γ Δ F Θ' Γ' Δ' F'
@@ -76,6 +76,7 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_case Θ Γ Δ F e e1 e2 T c :
@@ -100,6 +101,7 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_letu Θ Γ Δ F e1 e2 T c :
@@ -118,6 +120,7 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ', Γ', Δ', F', Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T', c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -143,6 +146,7 @@ Section inversion.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_pair Θ Γ Δ F e1 e2 T c :
@@ -162,6 +166,7 @@ Section inversion.
         & c2 & Ho & Hr).
       exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, T2, c1, c2.
       split; [|done]. by eapply op_step.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -278,7 +283,7 @@ Lemma opened_cons W Θ Γ Δ F Θ' Γ' Δ' F' : opened W Θ Γ Δ F Θ' Γ' Δ' 
        (∀ y, y ∈ F.1 → pt_inst σ y ∈ F'.1) ∧
        (∀ x y, slt W Γ' (pt_inst σ x) (pt_inst σ y) → slt W Γ x y).
 Proof.
-  pose proof (facts_const_all W) as Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T Hi Hu Hc _ (σ & Hl & Hf & Hs)].
+  pose proof (facts_const_all W) as Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hop Hu Hc _ (σ & Hl & Hf & Hs)].
   - exists pvar. split_and!.
     + intros o e ->. by rewrite tentry_pinst_pvar.
     + intros y Hy. by rewrite pt_inst_pvar.
@@ -370,7 +375,10 @@ Qed.
     Its steps then apply to any term of the type of x
     ([inv_var_transfer]). *)
 
-Definition is_ex (T : ty) : Prop := match T with TEx _ _ _ _ => True | _ => False end.
+Definition is_ex (T : ty) : Prop := match T with TExP _ _ | TAnd _ _ _ => True | _ => False end.
+
+Lemma ex_open_is_ex T0 m C T : ex_open T0 m C T → is_ex T0.
+Proof. destruct 1; exact I. Qed.
 
 (** No entry of Δ is an existential. *)
 Definition lenv_noex (Δ : lenv) : Prop := ∀ i T, Δ !! i = Some (Some T) → ¬ is_ex T.
@@ -378,7 +386,7 @@ Definition lenv_noex (Δ : lenv) : Prop := ∀ i T, Δ !! i = Some (Some T) → 
 Lemma opened_tenv_empty W Θ Γ Δ F Θ' Γ' Δ' F' :
   opened W Θ Γ Δ F Θ' Γ' Δ' F' → Θ' = ∅ → Θ = ∅.
 Proof.
-  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T _ _ _ _ IH]; [done|].
+  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T _ _ _ _ _ IH]; [done|].
   intros H. specialize (IH H). unfold tenv_pinst in IH. by apply fmap_empty_iff in IH.
 Qed.
 
@@ -386,7 +394,7 @@ Lemma opened_unl_back W Θ Γ Δ F Θ' Γ' Δ' F' :
   opened W Θ Γ Δ F Θ' Γ' Δ' F' → ∀ j,
   (∀ σ, Δ' !! j = Some (Some σ) → unlimited σ) → ∀ σ, Δ !! j = Some (Some σ) → unlimited σ.
 Proof.
-  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i lb m C T Hi Hu _ _ IH]; [done|].
+  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi _ Hu _ _ IH]; [done|].
   intros j Hj σ Hσ. specialize (IH j Hj).
   destruct (decide (j = i)) as [->|Hne].
   - exfalso. apply Hu, IH. rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
@@ -406,16 +414,17 @@ Section inversion_var.
     - injection He as <-. destruct H as [Hx Hu]. split_and!; eauto.
     - by apply IHtyped.
     - by apply IHtyped.
-    - destruct (IHtyped He) as (HΘ & (T0 & Hi0) & Hu). split_and!.
+    - destruct (IHtyped He) as (HΘ & (T00 & Hi0) & Hu). split_and!.
       + unfold tenv_pinst in HΘ. by apply fmap_empty_iff in HΘ.
       + destruct (decide (i = i0)) as [->|Hne]; [eauto|].
         rewrite list_lookup_insert_ne in Hi0 by congruence. rewrite lenv_pinst_lookup in Hi0.
         destruct (Δ !! i) as [[σ|]|]; simpl in Hi0; [eauto|discriminate|discriminate].
       + intros j σ Hj Hσ. destruct (decide (j = i0)) as [->|Hne].
-        * exfalso. apply H0. apply (Hu i0 T Hj).
+        * exfalso. apply H1. apply (Hu i0 T Hj).
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j); [done|].
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -433,10 +442,11 @@ Section inversion_var.
     - destruct (IHtyped He) as (HΘ & Hu). split.
       + unfold tenv_pinst in HΘ. by apply fmap_empty_iff in HΘ.
       + intros j σ Hσ. destruct (decide (j = i)) as [->|Hne].
-        * exfalso. apply H0. apply (Hu i T).
+        * exfalso. apply H1. apply (Hu i T).
           rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.
         * apply (unlimited_pinst_iff (pshift m)). apply (Hu j).
           rewrite list_lookup_insert_ne by congruence. by rewrite lenv_pinst_lookup, Hσ.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -456,11 +466,12 @@ Section inversion_var.
     - injection He as <-. destruct H as [Hx _]. rewrite Hx in Hi. injection Hi as ->.
       by rewrite fadd_0_r'.
     - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
-    - eapply e_pack; [exact H|exact H0|exact H1|by eapply IHtyped].
-    - exfalso. exact (Hn _ _ H I).
+    - eapply e_pack; [exact H|by eapply IHtyped].
+    - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
     - eapply e_instp; [exact H|by eapply IHtyped].
     - eapply e_insts; [exact H|exact H0|by eapply IHtyped].
     - eapply e_instc; [exact H|by eapply IHtyped].
+    - eapply e_conj; [exact H|exact H0|by eapply IHtyped].
   Qed.
 End inversion_var.
 
@@ -522,6 +533,7 @@ Section inversion_rules.
     - ginv_genp_step.
     - ginv_gens_step N.
     - ginv_gen_step.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_app Θ Γ Δ F e1 e2 T c :
@@ -542,6 +554,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_spawn Θ Γ Δ F e T c :
@@ -554,6 +567,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -574,6 +588,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
+    - by apply IHtyped.
   Qed.
 
   Lemma inv_force Θ Γ Δ F e T c :
@@ -586,6 +601,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
@@ -613,6 +629,7 @@ Section inversion_rules.
     - ginv_gen_step.
     - injection He as <-. eexists _, _, _, _. split; [apply gop_refl|].
       split_and!; [done|done|]. right. do 2 eexists. split; done.
+    - by apply IHtyped.
   Qed.
 
   (** new types by E-New at a fresh base, under (wf-new) at N = ∞ and
@@ -630,6 +647,7 @@ Section inversion_rules.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
+    - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.
     - by apply IHtyped.

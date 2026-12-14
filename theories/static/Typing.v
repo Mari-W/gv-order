@@ -29,12 +29,22 @@
     captures its context aged by a. E-Inst-Pt and E-Inst-Sess
     instantiate, and E-Inst-Imp eliminates C ⇒ T where Γ proves C.
 
+    ∃ιs and the conjunction C ∧_l T are two type formers (2026-12-13,
+    split-ex). E-Pack types e at ∃ιs. T from its typing at an instance,
+    E-Conj at C ∧_l T from its typing at T where Γ proves C and l lies
+    below the heads of T. E-Open opens an entry of Δ ([ex_open]): an
+    existential under fresh points, a conjunction by adding C to Γ, or
+    an existential over a conjunction by both at once under the bridge
+    condition of C. The existential of the earlier development is the
+    notation [TEx] = ∃ιs. (C ∧_l T), and its rules are the lemmas
+    [e_pack_ex] (static/PointSubstTyped.v) and [e_open_ex].
+
     No program mentions a point. Plain [new] creates at a fresh base ρ
     with a constraint C under (wf-new) and returns the pair under ∃ρ. C
     (E-New), or at a field x·κ of any point x (E-New-Field). A field
     creation picks no constraint, because the facts about x·κ were fixed
     with the base of x, so its existential would bind nothing and assume
-    only what Γ entails. Every
+    only what Γ entails. E-New concludes at the notation [TEx]. Every
     primitive has its own rule (E-Send, …, E-Force). A constant k passed as
     a function is its eta-expansion λy. k y, which types by E-Abs over the
     rule of k (static/Constants.v).
@@ -177,12 +187,12 @@ Inductive typed (W : sworld) (μ : mode) :
   | e_sub Θ Γ Δ F e T T' c c' :
       typed W μ Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
       typed W μ Θ Γ Δ F e T' c'
-  | e_pack Θ Γ Δ F e lb m C T xs c :
-      length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
+  | e_pack Θ Γ Δ F e m T xs c :
+      length xs = m →
       typed W μ Θ Γ Δ F e (ty_inst xs T) c →
-      typed W μ Θ Γ Δ F e (TEx lb m C T) c
-  | e_open Θ Γ Δ F e i lb m C T U c :
-      Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+      typed W μ Θ Γ Δ F e (TExP m T) c
+  | e_open Θ Γ Δ F e i T0 m C T U c :
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
       typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
@@ -217,7 +227,21 @@ Inductive typed (W : sworld) (μ : mode) :
   | e_rec Γ Δ F e T c :
       lenv_unl Δ → tcontr T →
       typed W μ ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T c →
-      typed W μ ∅ Γ Δ F (EBox e) T c.
+      typed W μ ∅ Γ Δ F (EBox e) T c
+  | e_conj Θ Γ Δ F e lb C T c :
+      hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
+      typed W μ Θ Γ Δ F e T c →
+      typed W μ Θ Γ Δ F e (TAnd lb C T) c.
+
+(** E-Open of the earlier development: an existential ∃_l ιs. C. T
+    opens to T under the fresh ιs and C (2026-12-13, split-ex). *)
+Lemma e_open_ex W μ Θ Γ Δ F e i lb m C T U c :
+  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+  typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+    (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
+  typed W μ Θ Γ Δ F e U c.
+Proof. intros Hi Hu Hc H. eapply e_open; [exact Hi|apply exo_exand|exact Hu|exact Hc|exact H]. Qed.
 
 (** C ⇒ T at an instance of a ∀ιs states C at the instance. *)
 Lemma hold_at_bind W Γ m C xs :

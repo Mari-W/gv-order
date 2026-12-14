@@ -113,10 +113,11 @@ Proof.
   - by apply age_sum.
   - apply age_free. constructor.
   - exact (age_sess c _ _ None tinf (fle_inf c)).
-  - by apply age_ex.
+  - by apply age_exp.
   - by apply age_allp.
   - apply age_alls; [done|by right].
   - destruct lb; [apply age_free, tfree_imp|apply age_imp; [done|apply fle_inf]|apply age_imp; [done|apply fle_inf]].
+  - by apply age_and.
 Qed.
 
 Lemma lage_df c Δ : lage c (lenv_df Δ) (lenv_df Δ).
@@ -145,10 +146,11 @@ Proof.
   - apply sub_sum; auto.
   - apply sub_box; [apply fle_refl|apply teq_refl].
   - apply sub_sess; [apply ssub_refl|apply fle_refl].
-  - apply sub_ex; [apply hold_open_self|by left|auto].
+  - apply sub_exp; auto.
   - apply sub_allp; auto.
   - apply sub_alls; [auto|apply allsub_ok_refl].
   - apply sub_imp; [auto|apply fle_refl].
+  - apply sub_and; [apply hold_open_self|by left|auto].
 Qed.
 
 (** ≈ ([teq]) is a subtype step in both directions. *)
@@ -164,8 +166,8 @@ Proof.
     split; apply sub_box; [apply fle_refl|exact H|apply fle_refl|by apply teq_sym].
   - destruct H as (-> & -> & -> & H).
     split; apply sub_sess; [by apply sequiv_ssub|apply fle_refl|by apply sequiv_ssub, sequiv_sym|apply fle_refl].
-  - destruct H as (-> & -> & -> & H). match goal with |- context [TEx _ ?n ?C _] => destruct (IHT (hc_open n C Γ) _ H) end.
-    split; apply sub_ex; [apply hold_open_self|by left|done|apply hold_open_self|by left|done].
+  - destruct H as (-> & H). match goal with |- context [TExP ?n _] => destruct (IHT (hc_open n bcs_true Γ) _ H) end.
+    split; by apply sub_exp.
   - destruct H as (-> & H). match goal with |- context [TAllP ?n _] => destruct (IHT (hc_open n bcs_true Γ) _ H) end.
     split; by apply sub_allp.
   - destruct H as (-> & H). match type of H with match ?k with _ => _ end => destruct k end.
@@ -177,6 +179,8 @@ Proof.
         destruct (IH (hc_open 0 C Γ) B H)
     end.
     split; apply sub_imp; auto using fle_refl.
+  - destruct H as (-> & -> & H). match goal with |- context [TAnd _ ?C _] => destruct (IHT (hc_open 0 C Γ) _ H) end.
+    split; apply sub_and; [apply hold_open_self|by left|done|apply hold_open_self|by left|done].
 Qed.
 
 Lemma teq_tsub W Γ T U : teq T U → tsub W Γ T U.
@@ -197,15 +201,6 @@ Lemma e_asc W μ Θ Γ Δ F e T T' c :
   typed W μ Θ Γ Δ F (EAsc e T) T c.
 Proof. intros He Hq Hc. eapply e_sub; [exact He|by apply teq_tsub|apply fle_refl|exact Hc]. Qed.
 
-(** Opening x : ∃_l ιs. C. T and packing it at ιs with a constraint C'
-    and a lower bound l′ that Γ and C entail is one step of Sub-Ex, so
-    e and let x = e in x type alike for this pattern. *)
-Lemma tsub_open_pack W Γ lb lb' n C C' T :
-  hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
-  lbx_below_h W (hc_open n C Γ) (lb_map (pt_inst (pshift n)) lb') (heads T) (hbot T) →
-  tsub W Γ (TEx lb n C T) (TEx lb' n C' T).
-Proof. intros H1 H2. apply sub_ex; [done|by right|apply tsub_refl]. Qed.
-
 Lemma allsub_ok_df k T T' : allsub_ok k T T' → allsub_ok k (ty_df T) (ty_df T').
 Proof.
   apply (allsub_ok_map ty_df id (λ _, None));
@@ -221,11 +216,12 @@ Proof.
   - by apply sub_sum.
   - apply sub_box; [apply fle_refl|by apply teq_df].
   - apply sub_sess; [by apply sequiv_ssub, ssub_df|apply fle_refl].
-  - apply sub_ex; [done| |done]. destruct H0 as [->|H0]; [by left|right].
-    by rewrite heads_df, hbot_df.
+  - by apply sub_exp.
   - by apply sub_allp.
   - apply sub_alls; [done|by apply allsub_ok_df].
   - apply sub_imp; [done|apply fle_refl].
+  - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
+    by rewrite heads_df, hbot_df.
 Qed.
 
 (** ** Instances of session variables *)
@@ -566,28 +562,45 @@ Proof.
   apply tsub_df in Hs. by rewrite !ty_df_idem in Hs.
 Qed.
 
-Lemma d_pack W Θ Γ Δ F e lb m C T xs :
-  length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
+Lemma d_pack W Θ Γ Δ F e m T xs :
+  length xs = m →
   dftyped W Θ Γ Δ F e (ty_inst xs T) →
-  dftyped W Θ Γ Δ F e (TEx lb m C T).
+  dftyped W Θ Γ Δ F e (TExP m T).
 Proof.
-  intros Hxs HC Hwf H. dfr. eapply e_pack; [done|done| |].
-  - unfold ex_wf. by heads_df.
-  - rewrite ty_inst_df. exact H.
+  intros Hxs H. dfr. eapply e_pack; [done|].
+  rewrite ty_inst_df. exact H.
 Qed.
 
-Lemma d_open W Θ Γ Δ F e i lb m C T U :
-  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+Lemma d_conj W Θ Γ Δ F e lb C T :
+  hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
+  dftyped W Θ Γ Δ F e T →
+  dftyped W Θ Γ Δ F e (TAnd lb C T).
+Proof. intros HC Hlb H. dfr. eapply e_conj; [done|by heads_df|exact H]. Qed.
+
+Lemma ex_open_df T0 m C T : ex_open T0 m C T → ex_open (ty_df T0) m C (ty_df T).
+Proof. destruct 1; simpl; constructor. Qed.
+
+Lemma d_open W Θ Γ Δ F e i T0 m C T U :
+  Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
   dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
     (<[i := Some T]> (lenv_pinst (pshift m) Δ))
     (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) →
   dftyped W Θ Γ Δ F e U.
 Proof.
-  intros Hi Hu Hc H. dfr.
-  eapply e_open; [by rewrite lenv_df_lookup, Hi|by rewrite unlimited_df|exact Hc|].
+  intros Hi Ho Hu Hc H. dfr.
+  eapply e_open; [by rewrite lenv_df_lookup, Hi|by apply ex_open_df|by rewrite unlimited_df|exact Hc|].
   rewrite <-tenv_df_pinst, <-lenv_df_pinst.
   rewrite lenv_df_insert in H. rewrite <-ty_df_pinst. exact H.
 Qed.
+
+(** E-Open of the earlier development (2026-12-13, split-ex). *)
+Lemma d_open_ex W Θ Γ Δ F e i lb m C T U :
+  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+  dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+    (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) →
+  dftyped W Θ Γ Δ F e U.
+Proof. intros Hi Hu Hc H. eapply d_open; [exact Hi|apply exo_exand|exact Hu|exact Hc|exact H]. Qed.
 
 (** By definition. *)
 Theorem dftyped_typed W Θ Γ Δ F e T :
@@ -679,11 +692,10 @@ Proof.
   - rewrite sty_df_dual. eapply d_new_acyc; [by apply lenv_unl_df|by eapply new_ok_acyc|by rewrite scontr_df].
   - rewrite sty_df_dual. eapply d_new_fld; [by apply lenv_unl_df|by rewrite scontr_df].
   - eapply d_conv; [| |exact IHtyped]; rewrite ?tcontr_df; [|done]. rewrite !ty_df_idem. by eapply tsub_df.
-  - eapply d_pack; [done|done| |].
-    + unfold ex_wf in *. by heads_df.
-    + rewrite ty_inst_df. exact IHtyped.
+  - eapply d_pack; [done|].
+    rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
-    eapply d_open; [by rewrite lenv_df_lookup, H|by rewrite unlimited_df|done|exact IHtyped].
+    eapply d_open; [by rewrite lenv_df_lookup, H|by apply ex_open_df|by rewrite unlimited_df|done|exact IHtyped].
   - rewrite <-ty_inst_df. eapply d_instp; [done|exact IHtyped].
   - rewrite ty_df_sinst_map. eapply d_insts; [by rewrite length_fmap|by eapply sinsts_df|exact IHtyped].
   - eapply d_instc; [done|exact IHtyped].
@@ -697,6 +709,7 @@ Proof.
     exact IHtyped.
   - rewrite tenv_df_empty in IHtyped.
     apply d_rec; [by apply lenv_unl_df|by rewrite tcontr_df|exact IHtyped].
+  - eapply d_conj; [done|by heads_df|exact IHtyped].
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 

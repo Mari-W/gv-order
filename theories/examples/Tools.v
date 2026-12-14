@@ -293,7 +293,7 @@ Proof. induction n; simpl; done. Qed.
 
 (** Unfold the heads of a concrete context into point equations. *)
 Ltac heads_simpl H :=
-  rewrite ?tenv_heads_empty in H; cbn [lenv_heads heads opt_heads lb_heads] in H;
+  rewrite ?tenv_heads_empty in H; cbn [lenv_heads heads opt_heads lb_heads lb_map] in H;
   repeat match type of H with
   | context [heads ?T] => rewrite (unlimited_heads T) in H by exact I
   end;
@@ -313,6 +313,6 @@ Proof.
   intros y Hy. apply HX. set_solver.
 Qed.
 
-Ltac bot_false := cbn [lenv_bot hbot orb heads lb_heads];
+Ltac bot_false := cbn [lenv_bot hbot orb heads lb_heads lb_map];
   repeat match goal with |- context [hbot ?T] => rewrite (unlimited_hbot T) by exact I end;
   rewrite ?lenv_bot_nones, ?heads_down_empty, ?hbnd_empty; cbn [orb]; reflexivity.

@@ -86,7 +86,7 @@ Section ty_mono.
     ∀ o S x, mproj Ψ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vm_unit_iff _ o S x Hx. by rewrite mproj_empty, lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vm_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads (mproj Ψ)) as Hh by (apply elem_of_senv_heads; eauto).
@@ -111,11 +111,11 @@ Section ty_mono.
       rewrite mproj_singleton in Hx.
       apply lookup_singleton_Some in Hx as [-> Heq]. injection Heq as -> ->. exists x‾.
       split; [simpl; set_solver|by left].
-    - intros (Hlb & _)%Vm_ex_iff Hb o S x Hx.
-      assert (x‾ ∈ senv_heads (mproj Ψ)) as Hh by (apply elem_of_senv_heads; eauto).
-      destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
-      + rewrite Hlb in Hh. set_solver.
-      + exists l. split; [set_solver|by apply Hlb].
+    - intros (xs & Hxs & H)%Vm_exp_iff Hb o S x Hx. simpl in Hb. apply orb_false_iff in Hb as [Hb1 Hb2].
+      destruct (IH (ty_inst xs T1) ltac:(unfold ty_inst; rewrite tsize_pinst; simpl; lia)
+                  _ _ _ H ltac:(by unfold ty_inst; rewrite hbot_pinst) o S x Hx) as (h & Hh & Hle).
+      exists h. split; [|done]. simpl. unfold ty_inst in Hh. rewrite heads_pinst in Hh.
+      by rewrite <-(heads_down_plist m xs).
     - intros H Hb o S x Hx. rewrite Vm_allp_iff in H. simpl in Hb. apply orb_false_iff in Hb as [Hb1 Hb2].
       destruct (IH (ty_inst (repeat (pvar 0) m) T1) ltac:(unfold ty_inst; rewrite tsize_pinst; simpl; lia)
                   _ _ _ (H _ (repeat_length _ _)) ltac:(by unfold ty_inst; rewrite hbot_pinst) o S x Hx)
@@ -128,6 +128,11 @@ Section ty_mono.
                   ltac:(by rewrite hbot_sinst) o S x Hx) as (h & Hh & Hle).
       exists h. split; [|done]. simpl. by rewrite heads_sinst in Hh.
     - intros (_ & Hlb & _)%Vm_imp_iff Hb o S x Hx.
+      assert (x‾ ∈ senv_heads (mproj Ψ)) as Hh by (apply elem_of_senv_heads; eauto).
+      destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
+      + rewrite Hlb in Hh. set_solver.
+      + exists l. split; [set_solver|by apply Hlb].
+    - intros (Hlb & _)%Vm_and_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads (mproj Ψ)) as Hh by (apply elem_of_senv_heads; eauto).
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
@@ -170,8 +175,8 @@ Section some.
     V n W Ψ (sinst_ty τ (pinst_ty σ T)) v → V n W (mfsub c Ψ) (sinst_ty τ (pinst_ty σ T')) v.
   Proof.
     induction 1 as [T Hf|S x a mt Hle|S x a mt Hi|ub lb c0 T U a Hca
-                   |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|lb m C T T' H1 IH1
-                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hca];
+                   |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|m T T' H1 IH1
+                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hca|lb C T T' H1 IH1];
       intros σ τ n W Ψ v; simpl.
     - intros Hv. pose proof (Vm_tfree_empty κ (Some N) _ _ _ _ _ (tfree_sinst τ _ (tfree_pinst σ T Hf)) Hv) as ->.
       by rewrite mfsub_empty.
@@ -199,8 +204,7 @@ Section some.
         by rewrite mfsub_union|by apply IH1|by apply IH2].
     - rewrite !Vm_sum_iff. intros [(v' & -> & Hv)|(v' & -> & Hv)]; [left|right]; exists v';
         (split; [done|]); [by apply IH1|by apply IH2].
-    - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & Hv). rewrite mproj_mfsub.
-      split; [done|]. exists xs. split_and!; [done|done|].
+    - rewrite !Vm_exp_iff. intros (xs & Hxs & Hv). exists xs. split; [done|].
       rewrite <-ty_inst_sinst, <-pclose_ty in Hv |- *. by apply IH1.
     - rewrite !Vm_allp_iff. intros H xs Hxs. specialize (H xs Hxs).
       rewrite <-ty_inst_sinst, <-pclose_ty in H |- *. by apply IH1.
@@ -217,6 +221,7 @@ Section some.
           { by rewrite lookup_mctr_mfsub, Ho. }
           { done. }
           split; [done|]. eapply fle_trans; [by apply fsub_age|exact Hle].
+    - rewrite !Vm_and_iff. intros (Hlb & HC & Hv). rewrite mproj_mfsub. split_and!; [done|done|by apply IH1].
   Qed.
 
   Lemma Vm_age_pinst c T T' : tage c T T' → ∀ σ n W Ψ v,
@@ -237,8 +242,8 @@ Section some.
     V n W Ψ (sinst_ty τ (pinst_ty σ T)) v → cabove c (mpen Ψ) (mctr Ψ).
   Proof.
     induction 1 as [T Hf|S x a mt Hle|S x a mt Hi|ub lb c0 T U a Hle
-                   |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|lb m C T T' H1 IH1
-                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hle];
+                   |T1 T2 T1' T2' H1 IH1 H2 IH2|T1 T2 T1' T2' H1 IH1 H2 IH2|m T T' H1 IH1
+                   |m T T' H1 IH1|kk T T' H1 IH1 Hok|lb C T ac Hlb0 Hle|lb C T T' H1 IH1];
       intros σ τ n W Ψ v; simpl.
     - intros Hv. pose proof (Vm_tfree_empty κ (Some N) _ _ _ _ _ (tfree_sinst τ _ (tfree_pinst σ T Hf)) Hv) as ->.
       intros o f. unfold mctr. by rewrite fmap_empty, lookup_empty.
@@ -264,7 +269,7 @@ Section some.
         apply lookup_union_Some_raw. right. split; [|done].
         rewrite lookup_fmap. rewrite lookup_fmap in Ho'. by destruct (Ψ1 !! o).
     - rewrite Vm_sum_iff. intros [(v' & _ & Hv)|(v' & _ & Hv)]; [exact (IH1 _ _ _ _ _ _ Hv)|exact (IH2 _ _ _ _ _ _ Hv)].
-    - rewrite Vm_ex_iff. intros (_ & xs & _ & _ & Hv). rewrite <-ty_inst_sinst, <-pclose_ty in Hv.
+    - rewrite Vm_exp_iff. intros (xs & _ & Hv). rewrite <-ty_inst_sinst, <-pclose_ty in Hv.
       exact (IH1 _ _ _ _ _ _ Hv).
     - rewrite Vm_allp_iff. intros H. specialize (H (repeat (pvar 0) m) (repeat_length _ _)).
       rewrite <-ty_inst_sinst, <-pclose_ty in H. exact (IH1 _ _ _ _ _ _ H).
@@ -273,6 +278,7 @@ Section some.
       rewrite sinst_ty_sinst in H. exact (IH1 _ _ _ _ _ _ H).
     - rewrite Vm_imp_iff. intros (_ & _ & Hab & _) o f Ho Hn. simpl in Hab.
       eapply fle_trans; [exact Hle|exact (Hab o f Ho Hn)].
+    - rewrite Vm_and_iff. intros (_ & _ & Hv). exact (IH1 _ _ _ _ _ _ Hv).
   Qed.
 
   Lemma Vm_age_above_pinst c T T' : tage c T T' → ∀ σ n W Ψ v,
@@ -300,8 +306,8 @@ Section some.
       |Γ T1 U T1' U' _ IH1 _ IH2
       |Γ ub c U U' c' Hc HU
       |Γ s s' x a a' mt Hss Ha
-      |Γ lb lb' m C C' T T' Hhold Hlo _ IH
-      |Γ m T T' Hsub IH|Γ kk T T' Hsub IH Hok|Γ lb C T T' ac ac' Hsub IH Hac]; intros σ n W Ψ v HW Hs; simpl.
+      |Γ m T T' Hsub0 IH0
+      |Γ m T T' Hsub IH|Γ kk T T' Hsub IH Hok|Γ lb C T T' ac ac' Hsub IH Hac|Γ lb lb' C C' T T' Hhold Hlo _ IH1]; intros σ n W Ψ v HW Hs; simpl.
     - done.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hab & H).
       exists e. split_and!; [done|done|by eapply cabove_anti|].
@@ -321,26 +327,9 @@ Section some.
     - rewrite !Vm_sess_iff. intros (o & s0 & fm & -> & -> & Hs0 & Hcc). exists o, s0, fm. split_and!; [done|done| |].
       + unfold seqv in *. eapply sequiv_trans; [exact Hs0|]. by apply ssub_df.
       + cbn [cnt] in *. destruct Hcc as (? & ? & ?). split_and!; [done|by eapply ssub_trans|by eapply fle_trans].
-    - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H).
-      pose proof (hsat_open W σ Γ m C xs Hxs Hs HC) as Hs'.
-      split.
-      { destruct Hlo as [->|Hlo]; [done|].
-        rewrite <-pclose_ty in H. pose proof (Vm_heads κ (Some N) n W Ψ _ v H) as Hh.
-        rewrite hbot_pinst, heads_pinst in Hh.
-        pose proof (pt_unshift _ σ m (pclose_shift xs m σ Hxs)) as Hu.
-        destruct lb' as [| |x']; simpl in Hlo |- *; [|done|].
-        - destruct Hlo as [Hht Hhb]. apply set_eq. intros y. split; [|set_solver].
-          intros (o & S & x & Ho & ->)%elem_of_senv_heads. destruct (Hh Hhb o S x Ho) as (h & Hin & _).
-          rewrite Hht in Hin. set_solver.
-        - destruct Hlo as [Hle Hhb]. intros y (o & S & x & Ho & ->)%elem_of_senv_heads.
-          destruct (Hh Hhb o S x Ho) as (h & Hin & Hhy).
-          apply elem_of_map in Hin as (h0 & -> & Hh0).
-          eapply w_le_trans; [|exact Hhy]. rewrite <-Hu.
-          exact (sle_sem W0 W HW _ _ _ _ Hs' (Hle h0 Hh0)). }
-      exists xs. split_and!; [done| |].
-      + pose proof (hold_sem W0 W HW (pclose xs m σ) _ _ _ Hs' Hhold) as H2.
-        by rewrite (bcs_unshift _ σ m (pclose_shift xs m σ Hxs)), (pclose_ids xs m σ Hxs) in H2.
-      + rewrite <-!pclose_ty in H |- *. exact (IH (pclose xs m σ) n W Ψ v HW Hs' H).
+    - rewrite !Vm_exp_iff. intros (xs & Hxs & H). exists xs. split; [done|].
+      rewrite <-!pclose_ty in H |- *.
+      exact (IH0 (pclose xs m σ) n W Ψ v HW (hsat_open W σ Γ m bcs_true xs Hxs Hs (wholds_true W xs)) H).
     - rewrite !Vm_allp_iff. intros H xs Hxs. specialize (H xs Hxs).
       rewrite <-!pclose_ty in H |- *.
       exact (IH (pclose xs m σ) n W Ψ v HW (hsat_open W σ Γ m bcs_true xs Hxs Hs (wholds_true W xs)) H).
@@ -352,7 +341,7 @@ Section some.
       + refine (proj1 (Vm_teq κ N _ _ _ _ _ _ _) H).
         apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
         by apply teq_pinst.
-      + destruct T as [| | | |ub0 c0 U0| | | | | ], T' as [| | | |ub1 c1 U1| | | | | ]; try done.
+      + destruct T as [| | | |ub0 c0 U0| | | | | | ], T' as [| | | |ub1 c1 U1| | | | | | ]; try done.
         destruct Hb as [<- HU]. assert (fle c0 c1) as Hc01 by (by inversion Hsub).
         revert H. cbn [pinst_ty sinst_ty]. rewrite !Vm_box_iff.
         intros (-> & e & -> & He). split; [done|]. exists e. split; [done|].
@@ -368,6 +357,27 @@ Section some.
       rewrite (pinst_ty_ext T σ (pclose [] 0 σ)) in H by (intros; symmetry; apply pclose_nil).
       rewrite (pinst_ty_ext T' σ (pclose [] 0 σ)) by (intros; symmetry; apply pclose_nil).
       exact (IH _ n W' Ψ0 v (wmodels_mono _ _ _ HW' HW) Hs' H).
+    - rewrite !Vm_and_iff. intros (Hlb & HC & H).
+      pose proof (hsat_open W σ Γ 0 C [] eq_refl Hs HC) as Hs'.
+      rewrite (pinst_ty_ext T σ (pclose [] 0 σ)) in H by (intros; symmetry; apply pclose_nil).
+      split_and!.
+      + destruct Hlo as [->|Hlo]; [done|].
+        pose proof (Vm_heads κ (Some N) n W Ψ _ v H) as Hh.
+        rewrite hbot_pinst, heads_pinst in Hh.
+        pose proof (pt_unshift _ σ 0 (pclose_shift [] 0 σ eq_refl)) as Hu.
+        destruct lb' as [| |x']; simpl in Hlo |- *; [|done|].
+        * destruct Hlo as [Hht Hhb]. apply set_eq. intros y. split; [|set_solver].
+          intros (o & S & x & Ho & ->)%elem_of_senv_heads. destruct (Hh Hhb o S x Ho) as (h & Hin & _).
+          rewrite Hht in Hin. set_solver.
+        * destruct Hlo as [Hle Hhb]. intros y (o & S & x & Ho & ->)%elem_of_senv_heads.
+          destruct (Hh Hhb o S x Ho) as (h & Hin & Hhy).
+          apply elem_of_map in Hin as (h0 & -> & Hh0).
+          eapply w_le_trans; [|exact Hhy]. rewrite <-Hu.
+          exact (sle_sem W0 W HW _ _ _ _ Hs' (Hle h0 Hh0)).
+      + pose proof (hold_sem W0 W HW (pclose [] 0 σ) _ _ _ Hs' Hhold) as H2.
+        by rewrite (bcs_unshift _ σ 0 (pclose_shift [] 0 σ eq_refl)), (pclose_ids [] 0 σ eq_refl) in H2.
+      + rewrite (pinst_ty_ext T' σ (pclose [] 0 σ)) by (intros; symmetry; apply pclose_nil).
+        exact (IH1 (pclose [] 0 σ) n W Ψ v HW Hs' H).
   Qed.
 
   (** E follows subtyping in its result type and a rise of its frame. *)

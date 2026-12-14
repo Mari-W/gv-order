@@ -154,7 +154,7 @@ Section counters.
   Lemma Vm_cle n W Ψ Ψ' T v : mcle Ψ Ψ' → V n W Ψ T v → V n W Ψ' T v.
   Proof.
     revert W Ψ Ψ' v. induction T as [T IH] using tsize_ind. intros W Ψ Ψ' v Hc.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|lb m C T1|m T1|kk T1|lb C T1 ac].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - rewrite !Vm_unit_iff. intros [-> ->]. by rewrite (mcle_empty _ Hc).
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hca & H). exists e.
       split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
@@ -173,8 +173,8 @@ Section counters.
       destruct (proj2 Hc o ((s', x), fm) ((s', x), fm')) as [Hle Ht]; [by rewrite lookup_singleton_eq|by rewrite lookup_singleton_eq|].
       simpl in Hle, Ht. destruct Hcn as (Hm & Hss & Ha).
       exists o, s', fm'. split_and!; [done|done|done|]. simpl. split_and!; [congruence|done|by eapply fle_trans].
-    - rewrite !Vm_ex_iff. intros (Hlb & xs & Hxs & HC & H). split; [by rewrite <-(proj1 Hc)|].
-      exists xs. split_and!; [done|done|]. eapply (IH (ty_inst xs T1)); [|done|done].
+    - rewrite !Vm_exp_iff. intros (xs & Hxs & H).
+      exists xs. split; [done|]. eapply (IH (ty_inst xs T1)); [|done|done].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
     - rewrite !Vm_allp_iff. intros H xs Hxs. eapply (IH (ty_inst xs T1)); [|done|by apply H].
       unfold ty_inst. rewrite tsize_pinst. simpl. lia.
@@ -184,6 +184,8 @@ Section counters.
       split_and!; [done|by rewrite <-(proj1 Hc)|by eapply cabove_mcle|].
       intros W' Ψ0 HW HC Hp Hcc.
       apply H; [done|done|by rewrite (proj1 Hc)|by eapply ccall_mcle].
+    - rewrite !Vm_and_iff. intros (Hlb & HC & H). split_and!; [by rewrite <-(proj1 Hc)|done|].
+      eapply (IH T1); [simpl; lia|done|done].
   Qed.
 End counters.
 
@@ -745,12 +747,19 @@ Section rules.
     apply Vm_Em, Vm_sum_iff. destruct i; [right|left]; eauto.
   Qed.
 
-  Lemma msem_pack W Θ Δ F e lb m C T xs c :
-    length xs = m → wholds W C xs → lbx_ok W lb (ty_inst xs T) →
-    msem κ N W Θ Δ F e (ty_inst xs T) c → msem κ N W Θ Δ F e (TEx lb m C T) c.
+  Lemma msem_packp W Θ Δ F e m T xs c :
+    length xs = m → msem κ N W Θ Δ F e (ty_inst xs T) c → msem κ N W Θ Δ F e (TExP m T) c.
   Proof.
-    intros Hxs HC Hlb. apply msem_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
-    apply Vm_ex_iff. split; [|exists xs; split_and!; [done|by eapply wholds_mono|done]].
+    intros Hxs. apply msem_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    apply Vm_exp_iff. by exists xs.
+  Qed.
+
+  Lemma msem_conj W Θ Δ F e lb C T c :
+    wholds W C [] → lbx_ok W lb T →
+    msem κ N W Θ Δ F e T c → msem κ N W Θ Δ F e (TAnd lb C T) c.
+  Proof.
+    intros HC Hlb. apply msem_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    apply Vm_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW2 Hlb) as Hlb2.
     destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
     - destruct Hlb2 as [Hh Hb]. apply senv_heads_empty_iff. apply map_empty. intros o.
@@ -1096,12 +1105,19 @@ Section marks.
     apply (H W2 Ψ); [apply wext_refl|by eapply wholds_mono|done|apply ccall_refl].
   Qed.
 
-  Lemma msemL_pack W Θ Δ L F e lb m C T xs c :
-    length xs = m → wholds W C xs → lbx_ok W lb (ty_inst xs T) →
-    msemL κ N W Θ Δ L F e (ty_inst xs T) c → msemL κ N W Θ Δ L F e (TEx lb m C T) c.
+  Lemma msemL_packp W Θ Δ L F e m T xs c :
+    length xs = m → msemL κ N W Θ Δ L F e (ty_inst xs T) c → msemL κ N W Θ Δ L F e (TExP m T) c.
   Proof.
-    intros Hxs HC Hlb. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
-    apply Vm_ex_iff. split; [|exists xs; split_and!; [done|by eapply wholds_mono|done]].
+    intros Hxs. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    apply Vm_exp_iff. by exists xs.
+  Qed.
+
+  Lemma msemL_conj W Θ Δ L F e lb C T c :
+    wholds W C [] → lbx_ok W lb T →
+    msemL κ N W Θ Δ L F e T c → msemL κ N W Θ Δ L F e (TAnd lb C T) c.
+  Proof.
+    intros HC Hlb. apply msemL_conv; [|apply fle_refl]. intros m' W2 Ψ v HW2 HV.
+    apply Vm_and_iff. split_and!; [|by eapply wholds_mono|done].
     pose proof (lbx_ok_mono _ _ _ _ HW2 Hlb) as Hlb2.
     destruct lb as [| |l]; simpl in Hlb2 |- *; [|done|].
     - destruct Hlb2 as [Hh Hb]. apply senv_heads_empty_iff. apply map_empty. intros o.

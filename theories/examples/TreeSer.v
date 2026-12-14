@@ -126,7 +126,7 @@ Proof.
       [apply unfold_TreeR_seq|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* leaf: the end at ι·0, packed *)
-    eapply d_pack with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f []|exact I|].
+    eapply d_pack_ex with (xs := [bra_pt (pvar 0) false]); [done|apply hold_at_nil; intros f []|exact I|].
     assert (ty_inst [bra_pt (pvar 0) false] (TSess s (pvar 0) None tinf) = TSess s (bra_pt (pvar 0) false) None tinf)
       as -> by reflexivity.
     apply (d_conv_sess _ _ _ _ _ _ (SSeq SSkip s)); [|exact Hs|].
@@ -146,7 +146,7 @@ Proof.
         + apply sc_seq; [apply TreeR_contr|apply sc_seq; [apply sc_seq; [exact I|apply TreeR_contr]|exact Hs]].
         + eapply d_var'; [reflexivity|]. spare_tac. }
     (* open the end returned by the left subtree *)
-    eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_new, none_wf_new|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, none_wf_new|].
     rewrite tenv_pinst_empty, sf_pinst_empty, pinst_R_tr.
     rewrite !lenv_pinst_cons', lenv_pinst_nones. cbn [fmap option_fmap option_map insert list_insert].
     rewrite pinst_T_tr.
@@ -178,7 +178,7 @@ Proof.
   unfold tr_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ (λ _, False) Tree None None); [spare_tac|apply none_wf_new|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }
@@ -196,7 +196,7 @@ Proof.
           apply sequiv_sym, seq_skip_r, TreeR_contr.
         + apply sc_seq; [apply TreeR_contr|exact I].
         + eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_new, none_wf_new|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, none_wf_new|].
     rewrite tenv_pinst_empty, sf_pinst_empty. cbn [pinst_ty lenv_pinst fmap list_fmap option_fmap option_map insert list_insert].
     eapply d_close with (S0 := SSkip) (x := pvar 0); [exact close_ok_skip|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }

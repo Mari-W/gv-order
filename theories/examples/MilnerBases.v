@@ -156,7 +156,7 @@ Ltac mb_new k :=
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |];
   [ eapply (d_new_gen _ _ _ _ (mb_C k) Sm None None);
       [spare_tac|apply wf_new_gen, mb_wf_new|contr_tac]
-  | eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_new, mb_wf_new|];
+  | eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, mb_wf_new|];
     rewrite tenv_pinst_empty, sf_pinst_empty;
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty] ].
 

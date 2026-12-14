@@ -90,14 +90,15 @@ Proof.
     + destruct ub; simpl; [|done]. f_equal. eauto.
     + eauto.
   - f_equal. eauto.
+  - f_equal. eapply IHT; [done|]. by apply Hup.
+  - f_equal. eapply IHT; [done|]. by apply Hup.
+  - f_equal. eauto.
   - f_equal.
     + destruct lb; simpl; try done. f_equal. eauto.
     + destruct C as [env P]. unfold bcs_inst. simpl in *. f_equal.
       apply list_fmap_ext. intros i x Hi. eapply Hpt; [|done].
       by eapply Forall_lookup_1.
-    + eapply IHT; [done|]. by apply Hup.
-  - f_equal. eapply IHT; [done|]. by apply Hup.
-  - f_equal. eauto.
+    + by eapply IHT.
   - f_equal.
     + destruct lb; simpl; try done. f_equal. eauto.
     + destruct C as [env P]. unfold bcs_inst. simpl in *. f_equal.

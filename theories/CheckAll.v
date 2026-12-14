@@ -544,3 +544,13 @@ Print Assumptions ch_deadlock_free.
 (** examples/TreeSer.v: tree serialization, closed at Skip *)
 Print Assumptions tr_dftyped.
 Print Assumptions tr_deadlock_free.
+(** split-ex: ∃ιs and the conjunction C ∧ T, and the existential of the
+    earlier development as derived rules *)
+Print Assumptions e_pack_ex.
+Print Assumptions e_open_ex.
+Print Assumptions d_pack_ex.
+Print Assumptions d_open_ex.
+Print Assumptions sub_ex.
+Print Assumptions Vm_ex_iff.
+Print Assumptions Vrel_ex_open.
+Print Assumptions Vm_ex_open.

@@ -90,7 +90,7 @@ Proof.
   { eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new' _ _ _ _ _ Sd None None); [spare_tac|apply fx_wf_new|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
   cbn [fmap option_fmap option_map insert list_insert].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -99,7 +99,7 @@ Proof.
   { worker_tac (pvar 0) 2. }
   (* pack c′ at the fresh base *)
   change (pinst_ty (pshift 1) Tres) with Tres. unfold Tres.
-  eapply d_pack with (xs := pvar 0 :: []); [done| |exact I|].
+  eapply d_pack_ex with (xs := pvar 0 :: []); [done| |exact I|].
   - apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by left|simpl; lia].
@@ -153,7 +153,7 @@ Proof.
       [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
     - intros x y (g0 & (f & Hf & _) & _). done.
     - by apply (mk0_typed _ 0). }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (App (EForce mk1) (Var 0)) EUnit| |].

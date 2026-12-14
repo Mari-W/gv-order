@@ -41,7 +41,7 @@ Proof.
   eapply e_let_; [lsplit_tac ENew EUnit| | | ].
   { eapply (e_new' _ (Some 4) _ _ _ _ Sd); [spare_tac|apply fx_wf_new|contr_tac]. }
   lage_tac.
-  eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
   cbn [fmap option_fmap option_map insert list_insert].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -52,7 +52,7 @@ Proof.
   lage_tac.
   (* pack c′ at the fresh base *)
   change (pinst_ty (pshift 1) Tresl) with Tresl. unfold Tresl.
-  eapply e_pack with (xs := pvar 0 :: []); [done| |exact I|].
+  eapply e_pack_ex with (xs := pvar 0 :: []); [done| |exact I|].
   - apply hold_at_nil. intros f Hf _. destruct Hf as [->| ->]; simpl.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by left|simpl; lia].
@@ -114,7 +114,7 @@ Proof.
     lage_tac.
     apply e_unit'. spare_tac. }
   lage_tac.
-  eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply e_letp_; [lsplit_tac (App (EForce mk1) (Var 0)) EUnit| | | ].

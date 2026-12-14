@@ -279,23 +279,26 @@ Lemma tsub_hinst W Γ T U : tsub W Γ T U →
 Proof.
   pose proof (facts_const_all W) as Hfc. induction 1 as [Γ|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2
     |Γ T1 U T1' U' _ IH1 _ IH2|Γ T1 U T1' U' _ IH1 _ IH2|Γ ub c U U' c' Hc HU
-    |Γ s s' x a a' mt Hs Ha|Γ lb lb' n C C' T T' HC Hlb _ IH
-    |Γ n T T' _ IH|Γ k T T' _ IH Hok|Γ lb C T T' a a' _ IH Ha]; intros σ Γ' Hh; simpl.
+    |Γ s s' x a a' mt Hs Ha|Γ n T T' _ IH0
+    |Γ n T T' _ IH|Γ k T T' _ IH Hok|Γ lb C T T' a a' _ IH Ha|Γ lb lb' C C' T T' HC Hlb _ IH1]; intros σ Γ' Hh; simpl.
   - apply sub_unit.
   - apply sub_arr; [done|done|by apply IH1|by apply IH2].
   - apply sub_prod; [by apply IH1|by apply IH2].
   - apply sub_sum; [by apply IH1|by apply IH2].
   - apply sub_box; [done|by apply teq_pinst].
   - by apply sub_sess.
-  - pose proof (hinst_open W σ Γ Γ' n C Hh) as Ho. apply sub_ex.
-    + rewrite <-pup_shift_bcs, <-(pup_ids n σ). by eapply hold_at_hinst.
-    + by eapply lb_lower_hinst.
-    + by apply IH.
+  - pose proof (hinst_open W σ Γ Γ' n bcs_true Hh) as Ho. apply sub_exp. by apply IH0.
   - pose proof (hinst_open W σ Γ Γ' n bcs_true Hh) as Ho. apply sub_allp. by apply IH.
   - apply sub_alls; [by apply IH|by apply allsub_ok_pinst].
   - pose proof (hinst_open W σ Γ Γ' 0 C Hh) as Ho. apply sub_imp; [|done].
     pose proof (IH _ _ Ho) as K. rewrite !(pinst_ty_ext _ (pup 0 σ) σ) in K by (intros; apply pup_0).
     exact K.
+  - pose proof (hinst_open W σ Γ Γ' 0 C Hh) as Ho. apply sub_and.
+    + rewrite <-pup_shift_bcs, <-(pup_ids 0 σ). by eapply hold_at_hinst.
+    + pose proof (lb_lower_hinst W σ Γ Γ' 0 C lb lb' T Ho Hlb) as K.
+      by rewrite (pinst_ty_ext T (pup 0 σ) σ) in K by (intros; apply pup_0).
+    + pose proof (IH1 _ _ Ho) as K. rewrite !(pinst_ty_ext _ (pup 0 σ) σ) in K by (intros; apply pup_0).
+      exact K.
 Qed.
 
 
@@ -308,10 +311,11 @@ Proof.
   - by apply age_arr.
   - apply age_prod; auto.
   - apply age_sum; auto.
-  - apply age_ex; auto.
+  - apply age_exp; auto.
   - apply age_allp. auto.
   - apply age_alls; [auto|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
   - apply age_imp; [by destruct lb|done].
+  - apply age_and; auto.
 Qed.
 
 Lemma lage_pinst σ c Δ Δ' : lage c Δ Δ' → lage c (lenv_pinst σ Δ) (lenv_pinst σ Δ').
@@ -405,6 +409,15 @@ Qed.
 
 (** ** The substitution lemma *)
 
+Lemma ex_open_pinst σ T0 m C T : ex_open T0 m C T →
+  ex_open (pinst_ty σ T0) m (bcs_inst σ C) (pinst_ty (pup m σ) T).
+Proof.
+  destruct 1 as [m T|lb C T|m lb C T]; cbn [pinst_ty].
+  - change (bcs_inst σ bcs_true) with bcs_true. apply exo_ex.
+  - rewrite (pinst_ty_ext T (pup 0 σ) σ) by (intros; apply pup_0). apply exo_and.
+  - rewrite bcs_inst_bind. apply exo_exand.
+Qed.
+
 Lemma lb_heads_pinst σ lb : lb_heads (lb_map (pt_inst σ) lb) = set_map (pt_inst σ) (lb_heads lb).
 Proof. destruct lb; simpl; set_solver. Qed.
 
@@ -438,15 +451,16 @@ Proof.
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F x κf S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-    |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
-    |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH
+    |Θ Γ Δ F e m T xs c Hxs H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
     |Θ Γ Δ F e m T c Hv H IH
     |Θ Γ Δ F e k T c Hv HTc H IH
     |Θ Θh Γ Δ Δh F e lb C T acr c Hv Hlb Hth Hlc H IH
-    |Γ Δ F e T c HΔ HTc Hb IH]; intros σ Γ' Hh; cbn [pinst_ty].
+    |Γ Δ F e T c HΔ HTc Hb IH
+    |Θ Γ Δ F e lb C T c HC Hlb H IH]; intros σ Γ' Hh; cbn [pinst_ty].
   - rewrite tenv_pinst_empty. by apply e_unit, lenv_unl_pinst.
   - rewrite tenv_pinst_empty. by apply e_var, lenv_only_pinst.
   - rewrite tenv_pinst_singleton. by apply e_chan; [apply lenv_unl_pinst|].
@@ -519,7 +533,7 @@ Proof.
   - (* E-Spawn *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. by eapply e_spawn.
   - (* E-New *)
-    rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_pup1_0.
+    rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_pup1_0, bcs_inst_bind.
     apply e_new; [by apply lenv_unl_pinst|eapply new_ok_hinst; [exact Hh|exact HC]|done|done|done|done].
   - (* E-New-Field *)
     rewrite tenv_pinst_empty, pt_inst_dual, pt_inst_field.
@@ -528,14 +542,11 @@ Proof.
     eapply e_sub; [exact (IH σ Γ' Hh)|eapply tsub_hinst; [exact Hsub|exact Hh]|done|by rewrite !tcontr_pinst].
   - (* E-Pack *)
     pose proof (IH σ Γ' Hh) as K. subst m. rewrite pinst_ty_inst in K.
-    eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|eapply hold_at_hinst; [exact Hh|exact HC]
-      | |exact K].
-    unfold ex_wf. rewrite <-pup_shift_lb, heads_pinst, hbot_pinst.
-      eapply lbx_below_h_hinst; [by apply hinst_open|exact Hwf].
+    eapply (e_pack _ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|exact K].
   - (* E-Open *)
     pose proof (IH (pup m σ) _ (hinst_open W σ Γ Γ' m C Hh)) as K.
     rewrite pup_shift_tenv, lenv_pinst_insert, pup_shift_lenv, pup_shift_sf, pup_shift_ty in K.
-    eapply e_open; [rewrite lenv_pinst_lookup, Hi; done|by rewrite unlimited_pinst_iff
+    eapply e_open; [rewrite lenv_pinst_lookup, Hi; done|by apply ex_open_pinst|by rewrite unlimited_pinst_iff
       |eapply cons_open_hinst; [exact Hh|exact Hcons]|exact K].
   - (* E-Inst-Pt *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. subst m. rewrite pinst_ty_inst.
@@ -562,6 +573,9 @@ Proof.
   - (* E-Rec *)
     pose proof (IH σ Γ' Hh) as K. rewrite tenv_pinst_empty in K |- *.
     apply e_rec; [by apply lenv_unl_pinst|by rewrite tcontr_pinst|exact K].
+  - (* E-Conj *)
+    eapply e_conj; [exact (hold_at_hinst W σ Γ Γ' C [] Hh HC)| |exact (IH σ Γ' Hh)].
+    rewrite heads_pinst, hbot_pinst. eapply lbx_below_h_hinst; [exact Hh|exact Hlb].
 Qed.
 
 (** ** Closing an opening
@@ -675,4 +689,67 @@ Proof.
   intros ss Hk Hss. specialize (H2 ss Hk Hss).
   rewrite (ty_df_sinst_slist ss) in H2 by apply (proj2 Hss eq_refl).
   rewrite lenv_df_pinst, tenv_df_empty in H2. exact H2.
+Qed.
+
+(** ** The existential of the earlier development (2026-12-13, split-ex)
+
+    ∃_l ιs. C. T is the notation [TEx] = ∃ιs. (C ∧_l T). Its subtyping
+    is Sub-Ex over Sub-Conj, its packing E-Pack over E-Conj at the
+    instance, and its opening is E-Open at [exo_exand] ([e_open_ex],
+    static/Typing.v). The context that ∃ιs and C ∧ T open proves the
+    facts of [hc_open n C Γ] ([hinst_gen_box]). *)
+
+Lemma sub_ex W Γ lb lb' n C C' T T' :
+  hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
+  lb_lower W Γ n C lb lb' T →
+  tsub W (hc_open n C Γ) T T' → tsub W Γ (TEx lb n C T) (TEx lb' n C' T').
+Proof.
+  pose proof (facts_const_all W) as Hfc. intros HC Hlb Hs.
+  pose proof (hinst_gen_box W Γ n C) as Hh.
+  apply sub_exp, sub_and.
+  - intros x y Hf. change (ids 0) with (@nil point) in Hf.
+    rewrite bcs_inst_pshift0 in Hf. apply bcs_at_bind_open in Hf.
+    rewrite <-(pt_inst_pshift0 x), <-(pt_inst_pshift0 y). eapply slt_hinst; [exact Hh|by apply HC].
+  - destruct Hlb as [->|Hlb]; [by left|right].
+    pose proof (lbx_below_h_hinst W _ _ _ _ _ _ Hh Hlb) as K.
+    rewrite <-heads_pinst, pinst_ty_pshift0 in K. exact K.
+  - pose proof (tsub_hinst W _ _ _ Hs (pshift 0) _ Hh) as K. by rewrite !pinst_ty_pshift0 in K.
+Qed.
+
+(** Opening x : ∃_l ιs. C. T and packing it at ιs with a constraint C'
+    and a lower bound l′ that Γ and C entail is one step of Sub-Ex, so
+    e and let x = e in x type alike for this pattern. *)
+Lemma tsub_open_pack W Γ lb lb' n C C' T :
+  hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →
+  lbx_below_h W (hc_open n C Γ) (lb_map (pt_inst (pshift n)) lb') (heads T) (hbot T) →
+  tsub W Γ (TEx lb n C T) (TEx lb' n C' T).
+Proof. intros H1 H2. apply sub_ex; [done|by right|apply tsub_refl]. Qed.
+
+(** E-Pack of the earlier development: E-Pack at xs over E-Conj, whose
+    lower bound at the instance follows from [ex_wf] and C at xs. *)
+Lemma e_pack_ex W N Θ Γ Δ F e lb m C T xs c :
+  length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
+  typed W N Θ Γ Δ F e (ty_inst xs T) c →
+  typed W N Θ Γ Δ F e (TEx lb m C T) c.
+Proof.
+  pose proof (facts_const_all W) as Hfc. intros Hm HC Hex H.
+  apply (e_pack _ _ _ _ _ _ _ _ _ xs); [done|].
+  unfold ty_inst. cbn [pinst_ty].
+  assert (lb_map (pt_inst (plist xs)) (lb_map (pt_inst (pshift m)) lb) = lb) as Elb.
+  { rewrite lb_map_comp. apply lb_map_id. intros x. unfold compose. by apply pshift_back. }
+  rewrite Elb.
+  apply e_conj; [by apply hold_at_bind| |exact H].
+  pose proof (lbx_below_h_hinst W _ _ _ _ _ _ (hinst_close W Γ m C xs Hm HC) Hex) as K.
+  rewrite Elb in K. by rewrite heads_pinst, hbot_pinst.
+Qed.
+
+Lemma d_pack_ex W Θ Γ Δ F e lb m C T xs :
+  length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
+  dftyped W Θ Γ Δ F e (ty_inst xs T) →
+  dftyped W Θ Γ Δ F e (TEx lb m C T).
+Proof.
+  intros Hxs HC Hwf H. unfold dftyped in *. cbn [ty_df].
+  apply (e_pack_ex _ _ _ _ _ _ _ _ _ _ _ xs); [done|done| |].
+  - unfold ex_wf in *. by rewrite heads_df, hbot_df.
+  - by rewrite ty_inst_df.
 Qed.

@@ -276,7 +276,7 @@ Proof.
       [apply spare_unl; spare_tac|by apply gen_new_ok, wf_new_gen, ls_wf_new|split; simpl; lia
       |apply tfin_fin; by eexists|apply tfin_fin; by eexists|contr_tac]. }
   lage_tac.
-  eapply e_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γls.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].

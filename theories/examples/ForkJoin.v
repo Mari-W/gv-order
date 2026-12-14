@@ -181,7 +181,7 @@ Proof.
   unfold fj_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply fj_wf_new|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γm.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -520,7 +520,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply fjr_acyc|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γr.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -793,7 +793,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fa_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fa_acyc|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fa_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fa_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γfa.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -1095,7 +1095,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fb_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fb_acyc|contr_tac]. }
-  eapply d_open with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fb_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fb_tree_ends|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γfb.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

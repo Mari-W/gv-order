@@ -108,14 +108,14 @@ Section ren.
     - rewrite !pt_ren_bra. eapply e_branch; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
     - rewrite dual_ren, pt_ren_dual in IHtyped. eapply e_link; [exact IHtyped|done|done].
     - by eapply e_spawn.
-    - rewrite tenv_ren_empty, dual_ren. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
+    - rewrite tenv_ren_empty, dual_ren, bcs_ren_bind. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
     - rewrite tenv_ren_empty, dual_ren, pt_ren_dual, pt_ren_field. apply e_new_fld; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].
     - eapply e_sub; [exact IHtyped|by apply (tsub_ren π)|done|by rewrite !tcontr_ren].
-    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap|by apply hold_at_ren|by apply ex_wf_ren
+    - rewrite ty_ren_inst in IHtyped. eapply (e_pack _ _ _ _ _ _ _ _ _ (pt_ren f <$> xs)); [by rewrite length_fmap
         |exact IHtyped].
     - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_ren_insert, lenv_pinst_pshift_ren, sf_pinst_pshift_ren,
         ty_ren_pshift in IHtyped.
-      eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by rewrite unlimited_ren
+      eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by apply ex_open_ren|by rewrite unlimited_ren
         |by apply cons_open_ren|exact IHtyped].
     - rewrite ty_ren_inst. eapply e_instp; [by rewrite length_fmap|exact IHtyped].
     - rewrite ty_ren_sinst_slist. eapply e_insts; [by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
@@ -135,6 +135,8 @@ Section ren.
         exact IHtyped.
     - rewrite tenv_ren_empty. rewrite tenv_ren_empty in IHtyped.
       apply e_rec; [by apply lenv_unl_ren|by rewrite tcontr_ren|exact IHtyped].
+    - eapply e_conj; [by apply (hold_at_ren π W Γ C [])| |exact IHtyped].
+      rewrite heads_ren, hbot_ren. by apply lbx_below_h_ren.
   Qed.
 End ren.
 

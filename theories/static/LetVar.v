@@ -156,11 +156,12 @@ Proof.
   - apply sub_arr; [apply fle_refl|apply fsub_le|apply tsub_refl|apply tsub_refl].
   - by apply sub_prod.
   - by apply sub_sum.
-  - apply sub_ex; [apply hold_open_self|by left|auto].
+  - apply sub_exp, IHtage.
   - apply sub_allp, IHtage.
   - apply sub_alls; [apply IHtage|].
     match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|right; by left] end.
   - apply sub_imp; [apply tsub_refl|apply fsub_le].
+  - apply sub_and; [apply hold_open_self|by left|auto].
 Qed.
 
 (** ** The use of x and ∗
@@ -213,8 +214,8 @@ Section cont.
       eapply e_sub; [exact Hv|exact H0|apply fle_refl|exact H2].
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_pack; [exact H|exact H0|exact H1|exact Hv].
-    - exfalso. subst Δ. exact (Hn _ _ H I).
+      eapply e_pack; [exact H|exact Hv].
+    - exfalso. subst Δ. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
       eapply e_instp; [exact H|exact Hv].
@@ -224,6 +225,9 @@ Section cont.
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
       eapply e_instc; [exact H|exact Hv].
+    - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
+      exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
+      eapply e_conj; [exact H|exact H0|exact Hv].
   Qed.
 End cont.
 
@@ -251,7 +255,7 @@ Proof.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. apply fle_fadd_l'.
-  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | |]; subst T.
+  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | | |]; subst T.
     destruct (IHtyped He Hn HcΘ HcΔ A' B' eq_refl)
       as (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T2 & c1 & c2 & Hs & Hl & Hy1 & Ha & Hla & Hy2 & Hc).
     assert (tcontr (TProd A B)) as Hct.
@@ -262,7 +266,7 @@ Proof.
     + eapply e_sub; [exact Hy2|exact HB|apply fle_refl|].
       intros _. done.
     + by eapply fle_trans.
-  - exfalso. exact (Hn _ _ H I).
+  - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
@@ -279,31 +283,73 @@ Qed.
     use of x comes back to Γ, by induction on the existential layers
     of the type of ∗ ([inv_cont_ex]). *)
 
-Fixpoint ex_depth (T : ty) : nat := match T with TEx _ _ _ U => S (ex_depth U) | _ => 0 end.
+Fixpoint ex_depth (T : ty) : nat := match T with TExP _ U | TAnd _ _ U => S (ex_depth U) | _ => 0 end.
+
+Lemma ex_depth_open T0 m C T : ex_open T0 m C T → ex_depth T < ex_depth T0.
+Proof. destruct 1; simpl; lia. Qed.
+
+Lemma ty_inst_nil T : ty_inst [] T = T.
+Proof.
+  unfold ty_inst. rewrite <-(pinst_ty_pvar T) at 2. apply pinst_ty_ext. intros a.
+  unfold plist. simpl. f_equal. lia.
+Qed.
 
 Lemma ex_depth_pinst σ T : ex_depth (pinst_ty σ T) = ex_depth T.
 Proof. revert σ. induction T; intros σ; simpl; auto. Qed.
 
-Lemma tsub_ex_inv W Γ T lb' n C' T' : tsub W Γ T (TEx lb' n C' T') →
-  ∃ lb C T0, T = TEx lb n C T0 ∧ hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) ∧
-    tsub W (hc_open n C Γ) T0 T'.
+Lemma tsub_exp_inv W Γ T n T' : tsub W Γ T (TExP n T') →
+  ∃ T0, T = TExP n T0 ∧ tsub W (hc_open n bcs_true Γ) T0 T'.
+Proof. intros H. inversion H; subst. eauto. Qed.
+
+Lemma tsub_and_inv W Γ T lb' C' T' : tsub W Γ T (TAnd lb' C' T') →
+  ∃ lb C T0, T = TAnd lb C T0 ∧ hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) ∧
+    tsub W (hc_open 0 C Γ) T0 T'.
 Proof. intros H. inversion H; subst. eauto 10. Qed.
 
-Lemma unit_ex_wit W N Θ Γ Δ F T c : typed W N Θ Γ Δ F EUnit T c → lenv_noex Δ →
-  ∀ lb m C U, T = TEx lb m C U →
-  ∃ xs, length xs = m ∧ hold_at W Γ C xs ∧ typed W N Θ Γ Δ F EUnit (ty_inst xs U) c.
+Lemma hold_true W Γ xs : hold_at W Γ bcs_true xs.
+Proof. intros x y Hf. by apply bcs_at_iff in Hf as (? & [] & _). Qed.
+
+(** A unit at ∃ιs. T packs at some witnesses, and a unit at C ∧ T
+    comes with C. *)
+Lemma unit_open_wit W N Θ Γ Δ F T0 c : typed W N Θ Γ Δ F EUnit T0 c → lenv_noex Δ →
+  (∀ m T, T0 = TExP m T → ∃ xs, length xs = m ∧ typed W N Θ Γ Δ F EUnit (ty_inst xs T) c) ∧
+  (∀ lb C T, T0 = TAnd lb C T → hold_at W Γ C [] ∧ typed W N Θ Γ Δ F EUnit T c).
 Proof.
-  pose proof (facts_const_all W) as Hfc. intros H. remember EUnit as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn lb0 m0 C0 U0 HT.
+  pose proof (facts_const_all W) as Hfc. intros H. remember EUnit as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn.
+  - split; intros; discriminate.
   - (* E-Sub *)
-    subst T'. destruct (tsub_ex_inv _ _ _ _ _ _ _ H0) as (lb & C & T0 & -> & Hh & Hs).
-    destruct (IHtyped He Hn lb m0 C T0 eq_refl) as (xs & Hl & HC & Hu).
-    exists xs. split_and!; [done|by eapply hold_close|].
-    eapply e_sub; [exact Hu|by eapply tsub_close|done|]. rewrite !tcontr_ty_inst. exact H2.
-  - (* E-Pack *) injection HT as -> -> -> ->. by exists xs.
-  - exfalso. exact (Hn _ _ H I).
+    destruct (IHtyped He Hn) as [IH1 IH2]. split.
+    + intros m T0 ->. apply tsub_exp_inv in H0 as (T1 & -> & Hs).
+      destruct (IH1 m T1 eq_refl) as (xs & Hl & Hu). exists xs. split; [done|].
+      eapply e_sub; [exact Hu|eapply tsub_close; [exact Hl|apply hold_true|exact Hs]|done|].
+      rewrite !tcontr_ty_inst. exact H2.
+    + intros lb C T0 ->. apply tsub_and_inv in H0 as (lb1 & C1 & T1 & -> & Hh & Hs).
+      destruct (IH2 lb1 C1 T1 eq_refl) as [HC Hu]. split.
+      * exact (hold_close W Γ 0 C1 C [] eq_refl HC Hh).
+      * eapply e_sub; [exact Hu| |done|exact H2].
+        pose proof (tsub_close W Γ 0 C1 [] T1 T0 eq_refl HC Hs) as K. by rewrite !ty_inst_nil in K.
+  - (* E-Pack *) split; [intros m' T' [= -> ->]; by exists xs|intros; discriminate].
+  - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
+  - (* E-Conj *) split; [intros; discriminate|]. intros lb' C' T' [= -> -> ->]. by split.
+Qed.
+
+Lemma unit_ex_wit W N Θ Γ Δ F T0 c m C T : typed W N Θ Γ Δ F EUnit T0 c → lenv_noex Δ →
+  ex_open T0 m C T →
+  ∃ xs, length xs = m ∧ hold_at W Γ C xs ∧ typed W N Θ Γ Δ F EUnit (ty_inst xs T) c.
+Proof.
+  intros H Hn Ho. destruct Ho as [m T|lb C T|m lb C T].
+  - destruct (proj1 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) m T eq_refl) as (xs & Hl & Hu).
+    exists xs. split_and!; [done|apply hold_true|done].
+  - destruct (proj2 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) lb C T eq_refl) as [HC Hu].
+    exists []. split_and!; [done|done|by rewrite ty_inst_nil].
+  - destruct (proj1 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) m _ eq_refl) as (xs & Hl & Hu).
+    unfold ty_inst in Hu. cbn [pinst_ty] in Hu.
+    destruct (proj2 (unit_open_wit _ _ _ _ _ _ _ _ Hu Hn) _ _ _ eq_refl) as [HC Hu'].
+    exists xs. split_and!; [done| |exact Hu'].
+    intros x y Hf. apply HC. apply (bcs_at_bind m xs C (FLt x y) Hl). exact Hf.
 Qed.
 
 Definition unit_ok W N Γ T2 : Prop :=
@@ -348,18 +394,18 @@ Proof.
   - (* E-Pack *)
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_pack; [exact H|exact H0|exact H1|exact Hv].
+    eapply e_pack; [exact H|exact Hv].
   - (* E-Open *)
     subst Δ e. destruct i as [|[|i]]; simpl in H.
     + injection H as ->. destruct Hu as (Θu & Δu & Fu & cu & Hy & Hnu).
-      destruct (unit_ex_wit _ _ _ _ _ _ _ _ Hy Hnu lb m C T eq_refl) as (xs & Hl & HC & Hy').
-      pose proof (typed_open_inst _ _ _ _ _ _ _ _ _ m C xs Hl HC H2) as K.
+      destruct (unit_ex_wit _ _ _ _ _ _ _ _ _ _ _ Hy Hnu H0) as (xs & Hl & HC & Hy').
+      pose proof (typed_open_inst _ _ _ _ _ _ _ _ _ m C xs Hl HC H3) as K.
       rewrite lenv_pinst_insert, pshift_back_lenv in K by done. cbn in K.
       apply (IHn Θ Γ (ty_inst xs T) T1 Δc F U c); [|exact K|done|done|].
-      * unfold ty_inst. rewrite ex_depth_pinst. simpl in Hd. lia.
+      * unfold ty_inst. rewrite ex_depth_pinst. pose proof (ex_depth_open _ _ _ _ H0). lia.
       * exists Θu, Δu, Fu, cu. by split.
-    + injection H as ->. by destruct HT1.
-    + exfalso. exact (Hnc i _ H I).
+    + injection H as ->. exfalso. apply HT1. by eapply ex_open_is_ex.
+    + exfalso. exact (Hnc i _ H (ex_open_is_ex _ _ _ _ H0)).
   - (* E-Inst *)
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
@@ -372,6 +418,10 @@ Proof.
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
     eapply e_instc; [exact H|exact Hv].
+  - (* E-Conj *)
+    destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
+    exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
+    eapply e_conj; [exact H|exact H0|exact Hv].
 Qed.
 
 (** ** The converse, over a Δ with no existential entry *)
@@ -423,10 +473,10 @@ Proof.
       eapply e_sub; [exact He'|exact H0|apply fle_refl|exact H2].
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_pack; [exact H|exact H0|exact H1|exact Hk].
+    + eapply e_pack; [exact H|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_pack; [exact H|exact H0|exact H1|exact He'].
-  - exfalso. exact (Hn _ _ H I).
+      eapply e_pack; [exact H|exact He'].
+  - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
     + eapply e_instp; [exact H|exact Hk].
@@ -442,4 +492,9 @@ Proof.
     + eapply e_instc; [exact H|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
       eapply e_instc; [exact H|exact He'].
+  - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
+    exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
+    + eapply e_conj; [exact H|exact H0|exact Hk].
+    + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
+      eapply e_conj; [exact H|exact H0|exact He'].
 Qed.

@@ -44,10 +44,11 @@ Section bd.
     | TSum T1 U => TSum (ty_bd T1) (ty_bd U)
     | TBox ub c U => TBox ub c (ty_bd U)
     | TSess s x a t => TSess (sty_bd s) x a (t.1, u)
-    | TEx lb n C T1 => TEx lb n C (ty_bd T1)
+    | TExP n T1 => TExP n (ty_bd T1)
     | TAllP n T1 => TAllP n (ty_bd T1)
     | TAllS k T1 => TAllS k (ty_bd T1)
     | TImp lb C T1 a => TImp lb C (ty_bd T1) a
+    | TAnd lb C T1 => TAnd lb C (ty_bd T1)
     end
   with sty_bd (s : sty) : sty :=
     match s with
@@ -67,7 +68,7 @@ Section bd.
   Proof. induction T; simpl; rewrite ?heads_bd; try congruence; by destruct lb. Qed.
 
   Lemma unlimited_bd T : unlimited (ty_bd T) ↔ unlimited T.
-  Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; tauto. Qed.
+  Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; tauto. Qed.
 
   Lemma tfree_bd T : tfree T → tfree (ty_bd T).
   Proof. induction 1; simpl; by constructor. Qed.
@@ -373,10 +374,11 @@ Section bd.
     - by apply age_arr.
     - by apply age_prod.
     - by apply age_sum.
-    - by apply age_ex.
+    - by apply age_exp.
     - by apply age_allp.
     - apply age_alls; [done|]. match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|by right] end.
     - by apply age_imp.
+    - by apply age_and.
   Qed.
 
   Lemma lage_bd c Δ Δ' : lage c Δ Δ' → lage c (lenv_bd Δ) (lenv_bd Δ').
@@ -399,11 +401,12 @@ Section bd.
     - by apply sub_sum.
     - apply sub_box; [done|by apply teq_bd].
     - apply sub_sess; [by apply ssub_bd|done].
-    - apply sub_ex; [done| |done]. destruct H0 as [->|H0]; [by left|right].
-      by rewrite heads_bd, hbot_bd.
+    - by apply sub_exp.
     - by apply sub_allp.
     - apply sub_alls; [done|by apply allsub_ok_bd].
     - by apply sub_imp.
+    - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
+      by rewrite heads_bd, hbot_bd.
   Qed.
 
   Lemma tenv_ofk_bd η Σ : tenv_ofk (iann_bd η) (senv_bd Σ) = tenv_bd (tenv_ofk η Σ).
@@ -787,11 +790,11 @@ Proof.
   - (* E-Sub *)
     eapply e_sub; [exact (IH HΘ HΔc)|by apply tsub_bd|done|by rewrite !tcontr_bd].
   - (* E-Pack *)
-    cbn [ty_bd]. eapply e_pack; [done|done| |].
+    cbn [ty_bd]. eapply e_pack_ex; [done|done| |].
     + unfold ex_wf in *. by rewrite heads_bd, hbot_bd.
     + rewrite ty_inst_bd. exact (IH HΘ HΔc).
   - (* E-Open *)
-    eapply e_open with (i := i) (lb := lb) (m := m) (C := C) (T := ty_bd (Some N) T);
+    eapply e_open_ex with (i := i) (lb := lb) (m := m) (C := C) (T := ty_bd (Some N) T);
       [by rewrite lenv_bd_lookup, Hi|by rewrite unlimited_bd|exact Hcons|].
     assert (tcontr T) as HT by (by apply (HΔc i (TEx lb m C T))).
     pose proof (IH (tenv_contr_pinst _ _ HΘ) (lenv_contr_insert _ _ _ HT (lenv_contr_pinst _ _ HΔc))) as IH'.
