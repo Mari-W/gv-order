@@ -17,20 +17,23 @@
       over points, over session types and under a constraint (E-Gen-Pt,
       E-Gen-Sess, E-Gen-Imp).
     - [AAsc T c t] is t at the type T and the cost c (E-Sub).
-    - [APack lb m C T xs t] packs t at the witness xs (E-Pack).
-    - [AOpen i U t] opens the existential of the variable i around t,
-      with the result type U (E-Open). Inside t the opened point
-      variables are 0, …, m − 1 and every other point variable is
-      shifted by m, as in the premise of E-Open, so annotations in t can
-      name the opened points.
+    - [APack xs t] packs t at the witness xs (E-Pack), and [AConj t]
+      is t under a conjunction (E-Conj).
+    - [AOpen b i U t] opens the entry of the variable i around t, with
+      the result type U (E-Open). The flag b selects the view of
+      [ex_open]. With b false the open takes ∃ιs alone. With b true it
+      eliminates a conjunction, alone or right below ∃ιs. Inside t the
+      opened point variables are 0, …, m − 1 and every other point
+      variable is shifted by m, as in the premise of E-Open, so
+      annotations in t can name the opened points.
     - [ARec T t] is the box t whose binder is the box itself, at the
       type T (E-Rec). t types with the box as the outer variable 0, so
       the box of t leaves its own binder unused, and [derec] turns the
       outer variable 0 into that binder.
 
     The other forms are those of [expr]. A λ, an injection, a case, a
-    box and a generalization carry no annotation and are typed against
-    an expected type.
+    box, a generalization, a pack and a conjunction carry no type and
+    are typed against an expected type.
 
     The split of a binary rule is computed from the first subterm
     ([tpart], [lpart]). An end goes to the first premise when the first
@@ -62,8 +65,9 @@ Inductive aexpr :=
   | AGenS (t : aexpr)
   | AGenC (t : aexpr)
   | AAsc (T : ty) (c : fuel) (t : aexpr)
-  | APack (lb : lbound) (m : nat) (C : bcs) (T : ty) (xs : list point) (t : aexpr)
-  | AOpen (i : nat) (U : ty) (t : aexpr)
+  | APack (xs : list point) (t : aexpr)
+  | AConj (t : aexpr)
+  | AOpen (b : bool) (i : nat) (U : ty) (t : aexpr)
   | ARec (T : ty) (t : aexpr).
 
 (** E-Rec reads the box [EBox (rename S e)], whose own binder is unused,
@@ -107,7 +111,7 @@ Fixpoint erase (t : aexpr) : expr :=
   | AOp k t => Op k (erase t)
   | AForce t => EForce (erase t)
   | AInstP _ t | AInstS _ t | AInstC t | AGenP t | AGenS t | AGenC t
-  | AAsc _ _ t | APack _ _ _ _ _ t | AOpen _ _ t => erase t
+  | AAsc _ _ t | APack _ t | AConj t | AOpen _ _ _ t => erase t
   | ARec _ t => derec (erase t)
   end.
 
@@ -151,7 +155,7 @@ Fixpoint unlb (T : ty) : bool :=
   end.
 
 Lemma unlb_spec T : unlb T = true ↔ unlimited T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a]; simpl; done. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; done. Qed.
 
 Fixpoint lpart_at (e : expr) (n : nat) (Δ : lenv) : lenv * lenv :=
   match Δ with

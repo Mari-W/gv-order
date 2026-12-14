@@ -93,8 +93,7 @@ Section sound.
     - by apply e_new_fld.
     - (* Asc *)
       eapply e_sub; [exact H|apply tsub_refl|done|done].
-    - by eapply e_pack.
-    - by eapply e_open.
+    - eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
     - (* Rec *)
       match goal with Hr : recable _ |- _ => destruct Hr as [b Eb] end.
       rewrite Eb in *. rewrite derec_rename. by apply e_rec.
@@ -114,6 +113,8 @@ Section sound.
       eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
     - (* Gen-Imp *)
       by eapply e_genc.
+    - by eapply e_pack.
+    - by eapply e_conj.
     - (* LetU, checked *)
       eapply e_letu; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* LetP, checked *)

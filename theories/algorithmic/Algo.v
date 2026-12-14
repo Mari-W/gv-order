@@ -15,9 +15,11 @@
     open, and the premises are the premises of the declarative rules,
     which the oracles of algorithmic/Decide.v decide.
 
-    E-Sub, E-Pack, E-Open and the three instantiations are the
-    annotation nodes [AAsc], [APack], [AOpen], [AInstP], [AInstS] and
-    [AInstC]. E-Box checks its body with the box binder untyped. E-Rec
+    E-Sub, E-Open and the three instantiations are the annotation
+    nodes [AAsc], [AOpen], [AInstP], [AInstS] and [AInstC]. E-Pack and
+    E-Conj are the nodes [APack xs] and [AConj], checked against ∃ιs
+    and against a conjunction. [AOpen b] selects the view of
+    [ex_open] by its flag b ([aopen]). E-Box checks its body with the box binder untyped. E-Rec
     is the node [ARec T t]. It synthesizes T and checks t at T with the
     box as the outer variable 0. Its side condition [recable] asks that
     the erasure of t is a box whose body leaves its own binder unused,
@@ -34,9 +36,58 @@ From GV Require Export algorithmic.Annot.
 (** The forms checked by synthesis and subtyping. *)
 Definition by_sub (t : aexpr) : bool :=
   match t with
-  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | ALetU _ _ | ALetP _ _ => false
+  | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
+  | ALetU _ _ | ALetP _ _ => false
   | _ => true
   end.
+
+(** ** The views of E-Open
+
+    The flag of [AOpen b] fixes the view of [ex_open]. With b false
+    the open takes ∃ιs alone. With b true it eliminates a conjunction,
+    alone or right below ∃ιs. Given b and the entry, the view is unique
+    ([aopen_det]). *)
+Inductive aopen : bool → ty → nat → bcs → ty → Prop :=
+  | aop_ex m T : aopen false (TExP m T) m bcs_true T
+  | aop_and lb C T : aopen true (TAnd lb C T) 0 C T
+  | aop_exand m lb C T : aopen true (TExP m (TAnd lb (bcs_bind m C) T)) m C T.
+
+Lemma aopen_ex_open b T0 m C T : aopen b T0 m C T → ex_open T0 m C T.
+Proof. destruct 1; constructor. Qed.
+
+Lemma ex_open_aopen T0 m C T : ex_open T0 m C T → ∃ b, aopen b T0 m C T.
+Proof. destruct 1; eexists; constructor. Qed.
+
+Definition aopen_at (b : bool) (T0 : ty) (m : nat) (C : bcs) (T : ty) : Prop :=
+  match b, T0 with
+  | false, TExP m0 T1 => m = m0 ∧ C = bcs_true ∧ T = T1
+  | true, TAnd _ C0 T1 => m = 0 ∧ C = C0 ∧ T = T1
+  | true, TExP m0 (TAnd _ Cb T1) => m = m0 ∧ Cb = bcs_bind m C ∧ T = T1
+  | _, _ => False
+  end.
+
+Lemma aopen_inv b T0 m C T : aopen b T0 m C T → aopen_at b T0 m C T.
+Proof. destruct 1; simpl; done. Qed.
+
+Lemma aopen_at_aopen b T0 m C T : aopen_at b T0 m C T → aopen b T0 m C T.
+Proof.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done.
+  - destruct T1; try done. intros (-> & -> & ->). constructor.
+  - intros (-> & -> & ->). constructor.
+  - intros (-> & -> & ->). constructor.
+Qed.
+
+Lemma aopen_det b T0 m C T m' C' T' :
+  aopen b T0 m C T → aopen b T0 m' C' T' → m = m' ∧ C = C' ∧ T = T'.
+Proof.
+  intros H1 H2. apply aopen_inv in H1, H2.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
+  - destruct T1; try done. destruct H1 as (-> & E1 & ->), H2 as (-> & E2 & ->).
+    split_and!; [done| |done]. rewrite E1 in E2.
+    apply (f_equal (bcs_unbind m0)) in E2. by rewrite !bcs_unbind_bind in E2.
+  - naive_solver.
+  - naive_solver.
+Qed.
 
 (** The future of the first premise of a binary rule. *)
 Definition fut1 (F : sfuture) (Θ2 : tenv) (Δ2 : lenv) : sfuture :=
@@ -140,16 +191,12 @@ Section algo.
     | a_asc Θ Γ Δ F t T c c' :
         chk Θ Γ Δ F t T c → fle c c' →
         syn Θ Γ Δ F (AAsc T c' t) T c'
-    | a_pack Θ Γ Δ F t lb m C T xs c :
-        length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
-        chk Θ Γ Δ F t (ty_inst xs T) c →
-        syn Θ Γ Δ F (APack lb m C T xs t) (TEx lb m C T) c
-    | a_open Θ Γ Δ F t i lb m C T U c :
-        Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
+    | a_open Θ Γ Δ F t b i T0 m C T U c :
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
-        syn Θ Γ Δ F (AOpen i U t) U c
+        syn Θ Γ Δ F (AOpen b i U t) U c
     | a_rec Γ Δ F t T c :
         lenv_unl Δ → tcontr T → recable (erase t) →
         chk ∅ Γ (Some T :: Δ) F t T c →
@@ -192,6 +239,14 @@ Section algo.
         chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
           (sf_pinst (pshift 0) F) t T c →
         chk Θ Γ Δ F (AGenC t) (TImp lb C T a) c
+    | c_pack Θ Γ Δ F t m T xs c :
+        length xs = m →
+        chk Θ Γ Δ F t (ty_inst xs T) c →
+        chk Θ Γ Δ F (APack xs t) (TExP m T) c
+    | c_conj Θ Γ Δ F t lb C T c :
+        hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
+        chk Θ Γ Δ F t T c →
+        chk Θ Γ Δ F (AConj t) (TAnd lb C T) c
     | c_letu Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T c1 c2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         chk Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 TUnit c1 →
