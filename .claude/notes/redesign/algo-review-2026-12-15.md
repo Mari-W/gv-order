@@ -411,3 +411,28 @@ normalization lemma (a check of t gives one of t with every Gen over a
 λ or box removed) and a restated `elabs_strip`/`ssyn_strip` up to that
 normalization. No example used `IGenP (ILam …)`, so no example was
 rewritten.
+
+### P2, Chk-Pair
+
+`c_pair` (Algo.v) checks `⟨t1, t2⟩` against `T1' ⊗ T2`. The first
+component synthesizes `T1`, the second checks against `T2`, and
+`tage c2 T1 T1'` must give the expected first component. `by_sub
+(APair _ _)` is false, so `c_pair` is the only checking rule of a pair
+and `alg`, `syn_det`, `chk_det` stay as they are. `alg` compares the
+aged type with the expected one by `ty_eq_dec`. Infer.v gains
+`i_pair_c`, its SPair case of `infer_complete` inverts the check
+directly, and `infer_det` inverts a synthesized pair under `i_sub`.
+InferEx's `inf_chk` sends a checked pair to `i_pair_c`.
+
+Changed statement. `syn_chk_sub` of Complete.v (internal, not in
+CheckAll) now gives `∃ t', erase t' = erase t ∧ chk … t' T' c`. A pair
+no longer checks against a strict supertype of its synthesized type, so
+E-Sub on a pair goes through an inner ascription `AAsc T c t`.
+`syn_chk` (the reflexive case) keeps its statement and is proved by its
+own induction. `algo_complete` is unchanged.
+
+Test. `chk_pair_unannotated` (examples/InferEx.v) checks `⟨∗, λw. w⟩`
+against `∗ ⊗ (∗ ⊸ ∗)` with no ascription. The brief asked for
+`⟨λx. x, ∗⟩`. That pair does not check under this rule, because the
+first component synthesizes and a λ does not. It needs the later Chk-Pair
+with both components checked.

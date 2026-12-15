@@ -664,6 +664,13 @@ Section infer.
         (tcontr U → tcontr T) →
         ichk d Θ Δ F (SLetNew S m1 m2 U s) (newopen (infC d Q) S m1 m2 U t) T
           (fadd (fadd (Some 0) (Some 0)) c2) (q_new d Q) (pand (p_new d Q P) (λ Γ, tsub W Γ U T))
+    | i_pair_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T1' T2 c1 c2 Q1 Q2 P1 P2 :
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
+        isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 T1 c1 Q1 P1 →
+        thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
+        ichk d Θ2' Δ2' (sf_unionb F (heads T1) (hbot T1)) s2 t2 T2 c2 Q2 P2 →
+        tage c2 T1 T1' → plain T1 → plain T2 →
+        ichk d Θ Δ F (SPair s1 s2) (APair t1 t2) (TProd T1' T2) (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
     | i_sub d Θ Δ F s t T0 T c Q P :
         isyn d Θ Δ F s t T0 c Q P → by_sub t = true → (tcontr T0 → tcontr T) →
         ichk d Θ Δ F s t T c Q (pand P (λ Γ, tsub W Γ T0 T)).
@@ -797,6 +804,7 @@ Section infer.
         * rewrite lenv_open1.
           match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
             apply IH; [by apply holds_letnew_body|done] end.
+    - eapply c_pair; eauto.
     - eapply c_sub; eauto.
   Qed.
 
@@ -978,10 +986,9 @@ Section infer.
         ih_syn IH1 d. ih_chk IH2 d. emis. fin. }
       chk_by_sub Hsyn.
     - (* SPair *)
-      assert (Hsyn : icomplete_syn (SPair s1 s2)).
-      { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
-        ih_syn IH1 d. ih_syn IH2 d. fin. }
-      chk_by_sub Hsyn.
+      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; try discriminate.
+      + ih_syn IH1 d. ih_syn IH2 d. fin.
+      + ih_syn IH1 d. ih_chk IH2 d. fin.
     - (* SLetU *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; try discriminate.
       + ih_chk IH1 d. ih_syn IH2 d. fin.
@@ -1189,6 +1196,7 @@ Section infer.
     | H : isyn _ _ _ _ (SConj _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_sub ?t = true |- _ =>
         lazymatch s with
+        | SPair _ _ => inversion H; subst; clear H
         | SLetU _ _ => inversion H; subst; clear H
         | SLetP _ _ => inversion H; subst; clear H
         | SLetNew _ _ _ _ _ => inversion H; subst; clear H

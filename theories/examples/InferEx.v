@@ -102,6 +102,7 @@ Ltac inf_chk :=
       | SConj _ => eapply i_conj
       | SLetU _ _ => eapply i_letu_c
       | SLetP _ _ => eapply i_letp_c
+      | SPair _ _ => eapply i_pair_c
       | SLetNew _ _ _ _ _ => eapply i_letnew_c
       | _ => eapply i_sub
       end
@@ -337,4 +338,21 @@ Proof.
     cbn in Hg. destruct Hg as [E|[E|[]]]; injection E as <- <-.
     + right. exists x0, y0. done.
     + left. exists x0, y0. done.
+Qed.
+
+(** ** Chk-Pair
+
+    A pair checks against a product with no ascription. The first
+    component synthesizes, the λ in the second is checked against the
+    second component of the expected type. *)
+Example chk_pair_unannotated W N Γ F ub a :
+  chk W N ∅ Γ [] F (APair AUnit (ALam (AVar 0)))
+    (TProd TUnit (TLolli ub LBot (Some 0) TUnit TUnit a)) (fadd (Some 0) (Some 0)).
+Proof.
+  eapply c_pair; [apply ie_tpart_empty|reflexivity| |apply ie_thage_empty|apply lage_nil| |
+                  apply age_free, tfree_unit|exact I|exact I].
+  - apply a_unit. intros o Ho. set_solver.
+  - eapply c_lam; [exact I|apply ie_thage_empty|apply lage_nil|done|exact I| |apply fle_refl].
+    eapply c_sub; [reflexivity| |apply tsub_refl|done].
+    apply a_var. split; [done|]. intros [|y] σ' Hy Hl; [done|]. simpl in Hl. discriminate Hl.
 Qed.

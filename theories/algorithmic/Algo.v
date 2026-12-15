@@ -8,7 +8,8 @@
 
     Every rule is fixed by the form of t and, in checking, by the form
     of t alone as well: a λ, an injection, a case and a box are checked
-    by their own rules, a let checks its body, and every other form is
+    by their own rules, a pair synthesizes its first component and
+    checks its second ([c_pair]), a let checks its body, and every other form is
     checked by synthesis followed by subtyping ([c_sub]). The split of a
     binary rule is the split by occurrence of algorithmic/Annot.v. No
     rule guesses a type, a split, an instance, a position or a place to
@@ -56,7 +57,7 @@ Proof. apply ty_inst_newpair. Qed.
 Definition by_sub (t : aexpr) : bool :=
   match t with
   | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
-  | ALetU _ _ | ALetP _ _ => false
+  | APair _ _ | ALetU _ _ | ALetP _ _ => false
   | _ => true
   end.
 
@@ -315,6 +316,13 @@ Section algo.
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         chk Θ2' Γ (Some T2 :: Some T1 :: Δ2') F t2 T c2 →
         chk Θ Γ Δ F (ALetP t1 t2) T (fadd c1 c2)
+    | c_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T1 T1' T2 c1 c2 :
+        tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
+        syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 T1 c1 →
+        thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
+        chk Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) t2 T2 c2 →
+        tage c2 T1 T1' → plain T1 → plain T2 →
+        chk Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
     | c_sub Θ Γ Δ F t T0 T c :
         by_sub t = true →
         syn Θ Γ Δ F t T0 c → tsub W Γ T0 T → (tcontr T0 → tcontr T) →

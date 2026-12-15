@@ -411,7 +411,30 @@ Section alg.
               end
           | None => None
           end in
-        (s, chk_of s)
+        (s, λ Θ Γ Δ F T,
+          match T with
+          | TProd X T2 =>
+              let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in
+              match (alg t1).1 Θs.1 Γ Δs.1 (fut1 F Θs.2 Δs.2) with
+              | Some (T1, c1) =>
+                  match thage_f c1 Θs.2, lage_f c1 Δs.2 with
+                  | Some Θ2', Some Δ2' =>
+                      match (alg t2).2 Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) T2 with
+                      | Some c2 =>
+                          if decide (plain T1 ∧ plain T2) then
+                            match tage_f c2 T1 with
+                            | Some T1' => if decide (T1' = X) then Some (fadd c1 c2) else None
+                            | None => None
+                            end
+                          else None
+                      | None => None
+                      end
+                  | _, _ => None
+                  end
+              | None => None
+              end
+          | _ => None
+          end)
     | ALetU t1 t2 =>
         (λ Θ Γ Δ F,
           let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in

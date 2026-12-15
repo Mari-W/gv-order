@@ -845,6 +845,12 @@ Proof.
   - eexists. split; [by apply fadd_mono|].
     eapply c_letp; [eassumption|eassumption| |apply thage_df|apply lage_df|eassumption].
     rewrite fut1_df. eassumption.
+  - (* pair, checked *)
+    match goal with Ha : tage _ _ _ |- _ => rewrite (tage_df_eq _ _ _ Ha) end.
+    eexists. split; [by apply fadd_mono|].
+    eapply c_pair; [eassumption|eassumption| |apply thage_df|apply lage_df| |apply tage_df|by apply plain_df|by apply plain_df].
+    + rewrite fut1_df. eassumption.
+    + hdf. eassumption.
   - (* sub *)
     eexists. split; [eassumption|]. eapply c_sub; [by rewrite by_sub_df|eassumption|by apply tsub_df|].
     rewrite !tcontr_df. done.
