@@ -872,7 +872,7 @@
      "id": "ty-ann",
      "title": "Annotations and tickets",
      "formula": "\\begin{array}{c}\\sym{ann.infty}{a, \\varepsilon, m, u \\in \\mathbb{N} \\cup \\{\\infty\\} \\qquad \\infty - \\varepsilon = \\infty}\\\\[3ex]\\begin{array}{l}\n\\sym{ty.tickets}{S_x^{a,m,\\sym{ty.bound}{u}} \\qquad a \\leq m} \\\\\n\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}\n\\end{array}\\\\[3ex]\\sym{ann.tydf}{\\mathsf{ty\\_df}:\\quad a = \\varepsilon = m = u = \\infty}\\end{array}",
-     "caption": "Fuel $a$, costs $\\varepsilon$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the deadlock-free instance of the judgment with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The fuel is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. [[t-lf-counters]] defines the counters.",
+     "caption": "Fuel $a$, costs $\\varepsilon$, tickets $m$ and bounds $u$ are numbers or $\\infty$. An end $S_x^{a,m,u}$ has $m$ tickets with $a \\leq m$ and the bound $u$, and [[r-base|E-Chan]] and [[t-agecap|a cost]] keep $a \\leq m$ on each end of a context. $\\mathsf{tk}(o)$ and $\\mathsf{bd}(o)$ are the tickets and the bound of an end $o$. The tickets of the two ends of a channel sum to at most the bound of each end, so the dual end of an end with $m$ tickets and bound $u$ has at most $u - m$. Deadlock-free typing is the deadlock-free instance of the judgment with each annotation at $\\infty$, written $\\mathsf{ty\\_df}$, which [[th-conserv|conservativity]] states. The fuel is a static lower bound on the counter of the end, and the tickets are the reset value of the counter. [[t-lf-counters]] defines the counter and shows which of the four ways to wait forever each number excludes.",
      "why": "These are the numbers lock-free typing adds to types and judgments. At $\\infty$ each premise about annotations holds.",
      "modes": [
       "lf"
@@ -1269,68 +1269,76 @@
     },
     {
      "id": "t-lf-counters",
-     "title": "Counters, fuel and tickets",
+     "title": "Counters, the four ways to wait forever",
      "table": {
       "rows": [
        {
         "formula": "\\sym{lfi.counter}{o : S_x\\inmode{lf}{^{a,m,u}} \\Rightarrow a \\leq \\mathsf{ct}(o) \\leq m}",
-        "text": "an end type $S_x\\inmode{lf}{^{a,m,u}}$ has its point in the subscript, its fuel $a$, its tickets $m$ and its bound $u$ in the superscript, and its counter $\\mathsf{ct}$ lies between the fuel and the tickets",
+        "text": "at run time each held end $o$ has a counter $\\mathsf{ct}(o)$, the actions and forces its owner may still take on other ends before it acts on $o$. An action on $o$ resets it to the tickets $m$, each other action or force of the owner lowers it by one, and an action needs $\\mathsf{ct} \\geq 1$ on each other end with $S \\not\\doteq \\mathsf{Skip}$. The fuel $a$ and the tickets $m$ of the type bound it",
         "label": "counter",
         "labelKey": "lfi.counter"
        },
        {
         "formula": "\\sym{ty.credit}{S_x\\inmode{lf}{^{a}},\\ (T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}}}",
-        "text": "a lower bound on the counter of an end, or of the ends a closure captured",
+        "text": "a static lower bound on the counter of an end, or of the ends a closure captured. The owner of $\\overline{o}$ that acts elsewhere forever lowers $\\mathsf{ct}(\\overline{o})$ forever, and [[rx-postpone]] shows how the fuel rejects it",
         "label": "fuel",
         "labelKey": "lfi.credit"
        },
        {
         "formula": "\\sym{tj.eff}{e : T\\ !\\ \\varepsilon}",
-        "text": "the term performs at most $\\varepsilon$ actions before it returns",
+        "text": "the term performs at most $\\varepsilon$ actions and forces before it returns. A force costs one, so a loop that holds an end costs $\\infty$ ([[ex-guard-pos]], [[ex-spin]])",
         "label": "cost",
         "labelKey": "lfi.cost"
        },
        {
         "formula": "\\sym{age.ctx}{\\Delta - \\varepsilon}",
-        "text": "what is held while $e$ runs loses $\\varepsilon$, and its fuel must be at least $\\varepsilon$"
+        "text": "what is held while $e$ runs loses $\\varepsilon$ of fuel, and each end with $S \\not\\doteq \\mathsf{Skip}$ and each closure must have fuel at least $\\varepsilon$ ([[t-agecap]])"
        },
        {
-        "formula": "\\sym{age.skip}{\\mathsf{Skip}_x\\inmode{lf}{^{a}} - \\varepsilon}",
-        "text": "an end with $S \\doteq \\mathsf{Skip}$ loses fuel without the premise $\\varepsilon \\leq a$"
+        "formula": "\\sym{E-Send.floor}{T' - 1 \\leq T[x\\cdot\\bar\\xi]}",
+        "text": "a sent end loses one. The owner of $\\overline{o}$ that sends it on forever lowers $\\mathsf{ct}(\\overline{o})$ forever, and [[rx-delegate]] shows how the payload premise of [[r-act|E-Send]] rejects it",
+        "label": "send of an end",
+        "labelKey": "lfi.transfer"
        },
        {
         "formula": "\\sym{ty.tickets}{S_x\\inmode{lf}{^{a,m,u}},\\ a \\leq m}",
-        "text": "an upper bound on the counter, the value an action resets it to",
+        "text": "the reset value of the counter and hence an upper bound on it, constant along the life of the end. $a \\leq m$ is an invariant, kept by [[r-base|E-Chan]] and by the lowering",
         "label": "tickets",
         "labelKey": "lfi.tickets"
        },
        {
         "formula": "\\sym{act.reset}{S_{x^{+}}\\inmode{lf}{^{m,m,u}}}",
-        "text": "an action returns its end with fuel $m$"
+        "text": "an action on the end returns it with fuel $m$, the value the counter is reset to"
        },
        {
         "formula": "\\sym{ann.tsum}{\\mathsf{tk}(o) + \\mathsf{tk}(\\overline{o}) \\leq \\min(\\mathsf{bd}(o), \\mathsf{bd}(\\overline{o}))}",
-        "text": "the two ends of a channel have together at most as many tickets as the bound of each end"
-       },
-       {
-        "formula": "\\sym{E-Send.floor}{T' - 1 \\leq T[x\\cdot\\bar\\xi]}",
-        "text": "a sent end loses one",
-        "label": "send of an end",
-        "labelKey": "lfi.transfer"
-       },
-       {
-        "formula": "\\sym{E-Abs.cap}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} : \\Delta - a}",
-        "text": "the body of a closure is typed with each captured end at its fuel minus $a$"
+        "text": "the two ends of a channel have together at most as many tickets as the bound of each end. The dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$",
+        "label": "bound"
        },
        {
         "formula": "\\sym{E-Link.tickets}{a_1 + m_2 > u_2,\\ a_2 + m_1 > u_1}",
-        "text": "after a link the new dual end of a waiting end has a lower counter than the old one",
+        "text": "after a link the new dual end of a waiting end has a lower counter than the old one. The owner of $\\overline{o}$ that links it to a fresh end forever would give the waiting thread a full counter each time, and [[rx-relink]] shows how the premise of [[r-act|E-Link]] rejects it",
         "label": "link",
         "labelKey": "lfi.link"
+       },
+       {
+        "formula": "\\sym{lfi.measure}{\\varrho(x)}",
+        "text": "the owner of $\\overline{o}$ may itself wait, one level lower, and the chain of waits may grow forever ([[rx-chain]]). The ranks of [[t-lf-wf]] order the waits and exclude the chain, a fourth bound outside the counters",
+        "label": "ranks"
+       },
+       {
+        "formula": "\\sym{E-Abs.cap}{(T \\mathrel{\\sym{ty.arrow}{\\multimap}} U)\\inmode{lf}{^{a}} : \\Delta - a}",
+        "text": "the body of a closure is typed with each captured end at its fuel minus $a$, and [[r-fun|E-App]] asks the cost of the argument below $a$. The fuel of a closure is read twice, at its creation and at its call, and no program fails on this row alone",
+        "label": "capture"
+       },
+       {
+        "formula": "\\sym{age.skip}{\\mathsf{Skip}_x\\inmode{lf}{^{a}} - \\varepsilon}",
+        "text": "an end with $S \\doteq \\mathsf{Skip}$ loses fuel without the premise $\\varepsilon \\leq a$, because no thread waits on such an end. The [[ex-controller|controller]] holds one across a loop of unbounded cost",
+        "label": "idle end"
        }
       ]
      },
-     "caption": "Each held end $o$ has a counter $\\mathsf{ct}(o)$ at run time, the number of actions the thread holding $o$ may still perform on other ends before it acts on $o$. Each action of the thread on another end lowers $\\mathsf{ct}(o)$ by one. Typing gives each end two numbers from [[ty-ann]]. The fuel $a$ is a static lower bound on $\\mathsf{ct}(o)$, and a cost $\\varepsilon$ lowers it to $a - \\varepsilon$ by [[t-agecap]], so the thread holding $o$ postpones $o$ only finitely often. The tickets $m$ are the value an [[r-act|action]] on $o$ resets the counter to, and hence an upper bound on the counter. Each end also has a bound $u$, and the tickets of the two ends of a channel sum to at most the bound of each end. The dual end of an end with $m$ tickets and bound $u$ therefore has a counter of at most $u - m$. A link acts on no end and gives a waiting end a new dual end. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ of the two linked ends, so the new dual end has a lower counter than the old one, and a wait meets finitely many links. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
+     "caption": "Each held end $o$ has a counter $\\mathsf{ct}(o)$ at run time, the number of actions and forces the thread holding $o$ may still perform on other ends before it acts on $o$. An action on $o$ resets it to the tickets $m$ of [[ty-ann]], each other action or force of the thread lowers it by one, and an action needs $\\mathsf{ct} \\geq 1$ on each other end with $S \\not\\doteq \\mathsf{Skip}$. Typing bounds the counter from both sides, $a \\leq \\mathsf{ct}(o) \\leq m$. A thread waiting on $o$ waits forever in four ways, and the rows follow these four ways. The owner of $\\overline{o}$ acts elsewhere forever ([[rx-postpone]]). The fuel $a$ is a static lower bound on $\\mathsf{ct}(\\overline{o})$, a cost $\\varepsilon$ lowers it to $a - \\varepsilon$ by [[t-agecap]], and a loop costs $\\infty$, so the thread holding $\\overline{o}$ postpones it only finitely often. The owner sends $\\overline{o}$ on forever ([[rx-delegate]]). A sent end loses one, which the payload premise of [[r-act|E-Send]] asks. The owner links $\\overline{o}$ to a fresh end forever ([[rx-relink]]). Each end has tickets $m$, the value an [[r-act|action]] resets the counter to, and a bound $u$ on the tickets of both ends of its channel. So the dual end of an end with $m$ tickets and bound $u$ has a counter of at most $u - m$. [[r-act|E-Link]] asks $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$, so the new dual end has a lower counter than the old one. The owner waits itself, one level lower, forever ([[rx-chain]]), which the ranks of [[t-lf-wf]] exclude. The last rows record the same counting at the other rules. [[r-fun|Closures]] have fuel, a lower bound on the counters of their captured ends, and their body is typed at the captured fuel minus $a$. A [[r-threads|spawn]] is no action and costs nothing, so the child takes the captured ends at their counters. A [[r-new|creation]] gives the two new ends tickets and bounds with the sum of the tickets at most each bound, finite in the lock-free instance. An interface end has its fuel, tickets and bound in $\\Sigma$, $o : S_x^{a,m,u}$, which [[p-typing|P-Term]] reads. P-Connect asks the tickets of the two ends of each cut channel to sum to at most each of their bounds. The [[v-rel|counters of values]] and the [[p-held|obligations]] of the lock-free process relation read these numbers at run time.",
      "why": "The two bounds serve the two threads of a channel. The thread holding the end needs a lower bound, so that its actions elsewhere stay within the counter. The waiting thread needs an upper bound on the counter of the dual end, so that its wait is finite. One number cannot do both. A lower bound alone says nothing about the dual end, and an upper bound alone cannot be lowered by a cost, because lowering by a cost must keep a true statement true.",
      "example": "A new channel gives its ends $3$ and $1$ tickets and the bound $4$ at both ends. A thread waiting on the end with $3$ tickets faces a dual end whose counter is at most $1$, so the thread holding it acts on it after at most one action elsewhere. A link of that dual end with an end at $2$ tickets and bound $4$ asks its fuel to exceed $2$, which a counter of $1$ cannot meet.",
      "modes": [
@@ -1420,9 +1428,9 @@
        }
       ]
      },
-     "caption": "A waiting thread waits on the thread holding its dual end, which may itself wait at a lower point. [[r-new|E-Fresh]] at a fresh base $\\iota$ asks that the new tree can be ranked. Along a run the world grows, and ranks fixed once chosen keep the union of its worlds well-founded, as [[w-wf]] states for the worlds of typing. So this chain of waits ends, and the thread at its bottom can act. [[p-typing|Lock-free process typing]] asks a ranked world, and [[th-adeq|lock-free adequacy]] asks nothing more of the world.",
+     "caption": "The fourth way to wait forever of [[t-lf-counters]]. A waiting thread waits on the thread holding its dual end, which may itself wait at a lower point. [[r-new|E-Fresh]] at a fresh base $\\iota$ asks that the new tree can be ranked. Along a run the world grows, and ranks fixed once chosen keep the union of its worlds well-founded, as [[w-wf]] states for the worlds of typing. So this chain of waits ends, and the thread at its bottom can act. [[p-typing|Lock-free process typing]] asks a ranked world, and [[th-adeq|lock-free adequacy]] asks nothing more of the world.",
      "why": "It rules out a chain of waiting threads that grows forever, each waiting below the previous one.",
-     "example": "The [[rx-chain|growing waiting chain]] has no lock-free typing. Its box would have to call itself at a strictly lower dual point in each round, and ranks admit no infinite descent.",
+     "example": "The [[rx-chain|growing waiting chain]] has no lock-free typing. Its box would have to call itself at a strictly lower dual point in each round, and ranks admit no infinite descent. Its counters pass, because each round acts once on a fresh channel and holds the awaited end at full fuel.",
      "modes": [
       "lf"
      ],
@@ -8868,7 +8876,7 @@
   "lfi.counter": {
    "title": "Counters, two bounds",
    "meaning": "The counter $\\mathsf{ct}(o)$ of an end $o$ at run time, which [[t-lf-counters]] defines. The fuel $a$ bounds the counter from below and the tickets $m$ from above.",
-   "why": "An action on the end resets the counter to $m$, and each other action of the owner lowers it by one.",
+   "why": "An action on the end resets the counter to $m$, and each other action or force of the owner lowers it by one. An action needs a counter of at least $1$ on each other end with $S \\not\\doteq \\mathsf{Skip}$. The counter of the dual end of an awaited end is the inner measure of lock-free adequacy, the rank of the awaited point the outer one.",
    "example": "An end $S_x\\inmode{lf}{^{2,3,4}}$ has a counter of $2$ or $3$.",
    "signature": "\\mathsf{ct} : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N}",
    "args": [
@@ -9355,6 +9363,7 @@
    ]
   },
   "lfi.measure": {
+   "def": "t-lf-wf",
    "title": "The measure, rank of the awaited end",
    "meaning": "A pending thread $i$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the fuel of $\\overline{o}$ in the obligations $\\Psi$.",
    "why": "The owner of $\\overline{o}$ can step, and its step acts on $\\overline{o}$ or on an end whose point lies below, so the rank falls along each chain of waits. Within one rank the fuel of $\\overline{o}$ falls at each action of that thread on other ends, at each send of $\\overline{o}$ and at each link of $\\overline{o}$. A spawn passes $\\overline{o}$ to the child at its fuel, and the administrative steps terminate, so this happens finitely often between two decrements.",

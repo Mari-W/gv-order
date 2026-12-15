@@ -116,6 +116,13 @@
 % environment, as \tk(o) its tickets.
 \DeclareRobustCommand{\bnd}{u}
 \DeclareRobustCommand{\bd}{\mathsf{bd}}
+% The three lock-free numbers of an end type as one shaded superscript,
+% \lfann{a}{m}{\bnd} for S_x^{a,m,u} (fuel, tickets, bound), and the run-time
+% counter \ct(o) of a held end (def:lf-ann; Rocq relation/Counters.v cact,
+% the first component of a cenv entry). The deadlock-free reading drops both
+% through \lf.
+\DeclareRobustCommand{\lfann}[3]{\lf{^{#1,#2,#3}}}
+\DeclareRobustCommand{\ct}{\mathsf{ct}}
 \DeclareRobustCommand{\capped}{\mathsf{capped}}
 \DeclareRobustCommand{\fits}{\mathsf{fits}}
 \DeclareRobustCommand{\sendp}{\mathsf{send}}

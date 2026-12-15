@@ -47,7 +47,13 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
   case) and E-Fresh (fresh base under Φ), as in the Rocq (e_new, e_at,
   e_fresh); E-At and E-Fresh have boxed names, E-New keeps its box as a
   rule GV♯ lacks. acyc and conserv written as formulas from the prose of
-  def:creation. The relation frames do not yet show V-Fresh and E-Place.
+  def:creation. Since lf-presentation (2026-12-15) the relation frames
+  "Semantic typing: creation" and "Lock freedom: creation in the relation"
+  show V-Fresh and E-Place with the placements ρ, T⟨ρ⟩ and W ⊨ ρ.
+- Lock-free order (2026-12-15): the property, then one frame per way to
+  wait forever (postponement, delegation, link refresh, growing chain),
+  each defining the counter or bound it introduces, then the summary
+  frame "Lock freedom: types", then the link server, then the rules.
 - P-Term without pfree (interfaces hold one end per channel by definition),
   internal channels as a context comprehension instead of pairs(Θ_B, C₀).
 - E-Case and V-Ex shown although not instructive (author asked for all rules).

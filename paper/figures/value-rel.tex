@@ -15,7 +15,7 @@
     \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{R}{\ix}{\varnothing}{\tyunit}}
     \label{rule:V-Unit}
     \and
-    \infer*[lab=V-Sess]{\sty' \approx \sty \\ \lf{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{R}{\ix}{\{\eo{} \mapsto \sty'_x\lf{^{a',m,\bnd}}\}}{\sty_x\lf{^{a,m,\bnd}}}}
+    \infer*[lab=V-Sess]{\sty' \approx \sty \\ \lf{\sty' \ssub \sty} \\ \lf{a \leq a'}}{\eo{} \in \Vrel{R}{\ix}{\{\eo{} \mapsto \sty'_x\lfann{a'}{m}{\bnd}\}}{\sty_x\lfann{a}{m}{\bnd}}}
     \label{rule:V-Sess}
     \and
     \infer*[lab=V-Prod]

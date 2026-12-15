@@ -7,7 +7,7 @@
   \judghead{Types and session types}{\ty \quad \sty}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
+    \ty, \tyB & ::= & \tyunit \mid (\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lfann{a}{m}{\bnd}
            \mid \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar \tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \\
            & \mid & \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty \qquad \tyexists_{l}\bar\iota.\ \cPhi.\ \ty \triangleq \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \\[2pt]
     \sty & ::= & \Skip \mid \sty.\sty \mid \sRecvT{\bar\xi}{\ty} \mid \sSend{\bar\xi}{\ty} \mid \tyoplus(\sty', \sty'') \mid \&(\sty', \sty'')

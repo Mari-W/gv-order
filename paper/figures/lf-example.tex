@@ -8,16 +8,16 @@
   \centering
   \begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{\qquad}c@{\qquad}c@{}}
     \toprule
-    after the line & $c$ & $d$ & cost & $\mathsf{ct}(d)$ \\
+    after the line & $c$ & $d$ & cost & $\ct(d)$ \\
     \midrule
-    $\tletp{c}{c'}{\tnew}{}$ & $\Close_{\rho}\lf{^{2,2,4}}$ & & $0$ & \\
-    $\tletp{d}{d'}{\tnew}{}$ & $\Close_{\rho}\lf{^{2,2,4}}$ & $\Close_{\fld{\rho}{0}}\lf{^{2,2,4}}$ & $0$ & $2$ \\
-    $\tletu{\tspawn\,(\ldots)}{}$ & $\Close_{\rho}\lf{^{2,2,4}}$ & $\Close_{\fld{\rho}{0}}\lf{^{2,2,4}}$ & $0$ & $2$ \\
-    $\tletu{\tclose\,c}{}$ & & $\Close_{\fld{\rho}{0}}\lf{^{1,2,4}}$ & $1$ & $1$ \\
+    $\tletp{c}{c'}{\tnew}{}$ & $\Close_{\rho}\lfann{2}{2}{4}$ & & $0$ & \\
+    $\tletp{d}{d'}{\tnew}{}$ & $\Close_{\rho}\lfann{2}{2}{4}$ & $\Close_{\fld{\rho}{0}}\lfann{2}{2}{4}$ & $0$ & $2$ \\
+    $\tletu{\tspawn\,(\ldots)}{}$ & $\Close_{\rho}\lfann{2}{2}{4}$ & $\Close_{\fld{\rho}{0}}\lfann{2}{2}{4}$ & $0$ & $2$ \\
+    $\tletu{\tclose\,c}{}$ & & $\Close_{\fld{\rho}{0}}\lfann{1}{2}{4}$ & $1$ & $1$ \\
     $\tclose\,d$ & & & $1$ & \\
     \bottomrule
   \end{tabular}
   \Description{A table with one row per line of the main thread of the cycle, giving the annotated types of the ends c and d, the cost of the line and the counter of d.}
-  \caption{The types, costs and counter $\mathsf{ct}(d)$ of the main thread of \cref{ex:cycle} after each line, at tickets $2$ and bound $4$ per end, under \cref{def:lf-ann}}
+  \caption{The types, costs and counter $\ct(d)$ of the main thread of \cref{ex:cycle} after each line, at tickets $2$ and bound $4$ per end, under \cref{def:lf-ann}}
   \label{fig:lf-example}
 \end{figure}

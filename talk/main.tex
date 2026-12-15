@@ -708,6 +708,36 @@
   \end{rules}
 \end{frame}
 
+% Source: paper/figures/value-rel.tex (V-Fresh), figures/term-rel.tex
+% (E-Place and the placements); Rocq relation/Relation.v Vm_fresh_iff
+% (V at TFresh is empty), Efresh / MEfresh (E at every placement in every
+% later world), types/Types.v place, placed (PAt p, PFresh C),
+% relation/Readiness.v place_sem (new_sem = acyc_new_sem and, in the
+% lock-free instance, gen_new_sem). Deadlock-free reading (\hidelf),
+% relation world W (paper: R), conserv read in W for Gamma. acyc and
+% conserv are defined on the frame "Typing: new".
+\begin{frame}{Semantic typing: creation}
+  \hidelf
+  % TEXT: no value has a fresh type; a term of a fresh type is safe when it is safe at every placement of the new point, at a point that exists or at a fresh base with facts the world accepts, in every larger world
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Fresh}]{ }{\mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty \rrbracket = \varnothing}
+    \and
+    \infer*[lab=\gvnew{E-Place}]
+      {\forall W' \sqsupseteq W,\ \rho.\ \ W' \vDash \rho \Rightarrow \tm \in \mathcal{E}^{W'}_{\ix}\llbracket \cTheta \vdash \ty\langle\rho\rangle\eff{\varepsilon} \rrbracket^{F}}
+      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty\eff{\varepsilon} \rrbracket^{F}}
+  \end{rules}
+  \vspace{0.5em}
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \rho & ::= & x \mid \mathsf{fresh}\,\cPhi \\[3pt]
+    \ty\langle x\rangle & = & \ty[x] \qquad\qquad \ty\langle\mathsf{fresh}\,\cPhi\rangle = \tyexists_{\bot}\iota.\ \cPhi.\ \ty \\[3pt]
+    W \vDash x & & \\[3pt]
+    W \vDash \mathsf{fresh}\,\cPhi & \iff & \acyc_{\iota}(\cPhi) \land \conserv_{W}(\iota, \cPhi)\lf{ \land (\ranked\,W \Rightarrow \rankable_{W}(\iota, \cPhi))}
+  \end{array}
+  \]
+\end{frame}
+
 % ---------------------------------------------------------------------- 7c
 % Source: paper/figures/term-rel.tex (fig:term-obl O-Beta, O-Force, O-Spawn,
 % O-New); the paper's reading "at" inlined with the deadlock-free costs:
@@ -984,75 +1014,26 @@
   \]
 \end{frame}
 
-% ---------------------------------------------------------------------- LF 4
-% Source: paper/figures/types.tex (grammar with the shaded annotations, the
-% table of lock-free annotations), 3-typing.tex conv:lf, 4-relation.tex
-% def:lf-ann (counters, cost), map blocks ty-ann and t-lf-counters. The
-% counter updates are the three sentences of def:lf-ann as formulas; the
-% Rocq lowers by exactly one in the term relation (mtick) and by at least
-% one in the process relation (hdec). The cost counts force and the
-% session actions other than link, the labels of cost 1 in kappa_L
-% (relation/CostTable.v).
-\begin{frame}{Lock freedom: types}
-  % TEXT: fuel and tickets bound the counter of an end, the bound caps the tickets of a channel, the cost bounds the actions of a term
-  \small
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-      \\ & \mid & \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \\[3pt]
-    a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
-  \end{array}
-  \]
-  \vspace{0.4em}
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \eo{} : \sty_x^{a,m,\bnd} & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \leq m = \tk(\eo{}) \qquad \bnd = \bd(\eo{}) \\[4pt]
-    & & \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) \\[4pt]
-    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} \text{ or } (\cPhi \Rightarrow_{l} \ty)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \mathsf{ct}(\eo{}) \\[4pt]
-    \tm : \ty\ !\ \varepsilon,\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & |\{j \mid \ell_j \in A\}| \leq \varepsilon \\[4pt]
-    \val : (\ty \multimap^{h}_{l}[\varepsilon]\, \tyB)^{a} & \Longrightarrow & \val\,\valB : \tyB\ !\ \varepsilon \\[4pt]
-    \val : \tyBox^{h}[\varepsilon]\,\tyB & \Longrightarrow & \tforce\,\val : \tyB\ !\ 1 + \varepsilon
-  \end{array}
-  \]
-  \vspace{0.3em}
-  \[ \ell \text{ a step of the holder of } \eo{}: \quad \mathsf{ct}'(\eo{}) = \begin{cases} \tk(\eo{}) & \mathsf{subj}\,\ell = \eo{} \\ \mathsf{ct}(\eo{}) - 1 & \ell \in A,\ \mathsf{subj}\,\ell \neq \eo{} \end{cases} \]
-
-  \[ A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF 1b
-% Source: examples/LFLinkServer.v: ls_Ts / ls_Tg (fuel 1, tickets 2, bound 4
-% at the loop parameter), ls_Tc (the sent c at 1, 2, 2), the two e_new_fld
-% calls (c: tickets 2 bound 2, cbar: 0, 2; w': 0, 1, w: 1, 1; fuel = tickets
-% at a creation), ls_tlink_c / ls_tlink_w (E-Link), ls_lock_free (EM, FC).
-\begin{frame}{Lock freedom: the link server}
-  % TEXT: both loops run forever; each round acts on a, which refills its fuel, and the force pays one back; the fresh pairs fit their bounds and the link passes
-  \begin{adjustbox}{max width=0.8\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
-  \vspace{0.4em}
-  \small
-  \[
-  \begin{array}{@{}r@{\quad}l@{}}
-    \text{loop parameter} & a : S_{\iota}^{\lf{1,2,4}} \qquad a' : \dual{S}_{\dual{\iota}}^{\lf{1,2,4}} \\[4pt]
-    \trecv\,a \text{ / } \tsend\,\langle c, a' \rangle & S_{\pplus{\iota}}^{\lf{2,2,4}} \\[4pt]
-    \tforce\,f\ \lf{!\ 1} & S_{\pplus{\iota}}^{\lf{2 - 1,2,4}} = S_{\pplus{\iota}}^{\lf{1,2,4}} \\[4pt]
-    \tnew \text{ in } \texttt{gen}, \texttt{srv} & c^{\lf{2,2,2}},\ \bar c^{\lf{0,0,2}}: \ \lf{2 + 0 \leq 2} \qquad w'^{\lf{0,0,1}},\ w^{\lf{1,1,1}}: \ \lf{0 + 1 \leq 1} \\[4pt]
-    \tlink\,\langle c, w \rangle & c^{\lf{1,2,2}},\ w^{\lf{1,1,1}}: \ \lf{1 + 1 > 1} \quad \lf{1 + 2 > 2} \\[4pt]
-    & \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
-  \end{array}
-  \]
-\end{frame}
-
 % ---------------------------------------------------------------------- LF 2
 % Source: map example rx-postpone (paper/gen/examples/rx-postpone.tex,
 % 4-relation.tex ex:postpone), examples/Rejects.v rx_postpone_rejected
 % (no lock-free typing, any W, Theta, Gamma, Delta, F, T, cost). Deadlock
 % freedom is argued in the map, no Rocq proof. The listing is the map's
-% code without its comment, main joined to fewer lines. The failing
-% premise is the map's meaning text: E-LetP lowers the held b by the cost
-% of recv a, the recursive call asks the old fuel (Sub-Sess), and b comes
-% from E-New with finite tickets (E-Chan a <= m). a_b is the fuel of b.
+% code without its comment, main joined to fewer lines. The frame defines
+% the counter and the first two numbers where they are first used: ct(o)
+% is the run-time counter of relation/Counters.v (cact, fspare, refill;
+% mtick in relation/Relation.v), the fuel a and the tickets m of an end
+% type S_x^{a,m,u} (types/Types.v TSess, 4-relation.tex def:lf-ann), the
+% cost eps of a term (static/Typing.v, the last argument of typed; the
+% steps of cost 1 are the labels with cost 1 in kappa_L,
+% relation/CostTable.v), the lowering Delta - eps (static/Contexts.v
+% tage, lage, thage; map t-agecap). The failing premise is the map's
+% meaning text: E-LetP lowers the held b by the cost of recv a, the
+% recursive call asks the old fuel (Sub-Sess), and b comes from E-New with
+% finite tickets (E-Chan a <= m).
 \begin{frame}[fragile]{Lock freedom: fuel against postponement}
   % TEXT: chat sends on a forever, loop receives on a forever while it holds b and never closes it, the third thread waits on close b' forever; something always steps, so deadlock free, but close b' never happens, so not lock free
+  % TEXT: every held end has a run-time counter, the actions its owner may still take elsewhere before it acts on the end; an action on the end resets it, every other action or force lowers it by one; the type bounds the counter by the fuel a from below and by the tickets m from above, and the cost of a term lowers the fuel of what is held
   \begin{adjustbox}{max width=\linewidth}\begin{minipage}{15cm}
 \begin{maplisting}
 chat = !(f = λa. \lstkw{let} a = \lstkw{send} ⟨∗, a⟩ \lstkw{in} (\lstkw{force} f) a)
@@ -1060,12 +1041,22 @@ loop = !(f = λ⟨a, b⟩. \lstkw{let} ⟨u, a⟩ = \lstkw{recv} a \lstkw{in} (\
 main = ⟨a, a′⟩, ⟨b, b′⟩ = \lstkw{new}, \lstkw{new};  \lstkw{spawn} (chat a′);  \lstkw{spawn} (\lstkw{close} b′);  loop ⟨a, b⟩
 \end{maplisting}
   \end{minipage}\end{adjustbox}
-  \vspace{0.6em}
+  \vspace{0.3em}
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \eo{} : \sty_x\lf{^{a,m,\bnd}} & \Longrightarrow & \lf{a \leq \ct(\eo{}) \leq m} \qquad
+      \lf{\ct'(\eo{}) = \begin{cases} m & \mathsf{subj}\,\ell = \eo{} \\ \ct(\eo{}) - 1 & \ell \in A,\ \mathsf{subj}\,\ell \neq \eo{} \end{cases}} \\[10pt]
+    \tm : \ty\ \lf{!\ \varepsilon},\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & \lf{|\{j \mid \ell_j \in A\}| \leq \varepsilon} \qquad A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} \\[4pt]
+    \lf{\lenv - \varepsilon} & = & \lf{\text{each } \sty_x^{a,m,\bnd} \text{ in } \lenv \text{ at } \sty_x^{a - \varepsilon,m,\bnd},\ \text{defined when } \varepsilon \leq a}
+  \end{array}
+  \]
+  \vspace{0.2em}
   % TEXT: b starts with finite fuel; each round of loop holds b across a receive of cost 1; the recursive call needs b at its old fuel, which only infinite fuel gives
   \[
   \begin{array}{@{}r@{\quad}l@{}}
-    \mathit{main} & b : \Close_{y}^{\lf{a,m,\bnd}} \qquad \lf{a \leq m < \infty} \\[6pt]
-    \text{round of } \mathit{loop} & b : \Close_{y}^{\lf{a,m,\bnd}} \ \xrightarrow{\ \trecv\,a\ \lf{!\ 1}\ }\ b : \Close_{y}^{\lf{a - 1,m,\bnd}} \\[6pt]
+    \mathit{main} & b : \Close_{y}^{\lf{a,m,\bnd}} \qquad \lf{a \leq m < \infty} \\[4pt]
+    \text{round of } \mathit{loop} & b : \Close_{y}^{\lf{a,m,\bnd}} \ \xrightarrow{\ \trecv\,a\ \lf{!\ 1}\ }\ b : \Close_{y}^{\lf{a - 1,m,\bnd}} \\[4pt]
     \text{recursive call} & \Close_{y}^{\lf{a - 1,m,\bnd}} \leq \Close_{y}^{\lf{a,m,\bnd}} \iff \lf{a \leq a - 1} \iff \lf{a = \infty}
   \end{array}
   \]
@@ -1076,12 +1067,15 @@ main = ⟨a, a′⟩, ⟨b, b′⟩ = \lstkw{new}, \lstkw{new};  \lstkw{spawn} (
 % 4-relation.tex ex:delegate), examples/Rejects.v rx_delegate_rejected.
 % Deadlock freedom argued in the map, no Rocq proof. The map names the
 % failing part "payload fuel": the payload premise T' - 1 <= T[x/self] of
-% E-Send, with the fuel b finite because e comes from a channel with finite
-% tickets (E-New). p_x, p_y are the payload fuels on x and y; the two ends
-% of a channel have the same payload type. The listing is the map's code
-% without its comments, main joined to fewer lines.
+% E-Send (static/Typing.v e_send, tage (Some 1) Tp Tp'), defined on the
+% frame, with the fuel b finite because e comes from a channel with finite
+% tickets (E-New). At run time the sent ends travel one unit lower
+% (relation/Relation.v mo_send, mtick ΨM; hmove in P). p_x, p_y are the
+% payload fuels on x and y; the two ends of a channel have the same
+% payload type. The listing is the map's code without its comments, main
+% joined to fewer lines.
 \begin{frame}[fragile]{Lock freedom: payload fuel against delegation}
-  % TEXT: e travels back and forth forever while close e' waits; every send takes one unit off the sent end, the loop needs it back
+  % TEXT: e travels back and forth forever while close e' waits; a send is no action on the sent end, so every send takes one unit off it, and the loop needs it back
   \begin{adjustbox}{max width=\linewidth}\begin{minipage}{19cm}
 \begin{maplisting}
 pass = !(f = λp. \lstkw{let} ⟨e, r⟩ = p \lstkw{in} \lstkw{let} ⟨x, y⟩ = r \lstkw{in} \lstkw{let} x = \lstkw{send} ⟨e, x⟩ \lstkw{in}
@@ -1092,8 +1086,12 @@ main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′
        \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} back) ⟨x′, y′⟩) \lstkw{in} (\lstkw{force} pass) ⟨e, ⟨x, y⟩⟩
 \end{maplisting}
   \end{minipage}\end{adjustbox}
-  \vspace{0.5em}
+  \vspace{0.4em}
   \small
+  \[
+    \tsend\,\tpair{\val}{\eo{}} \text{ with } \eo{} : ({!}\ty.\sty)_x\lf{^{a,m,\bnd}},\ \val : \ty' \quad \text{asks} \quad \ty'\lf{-1} \leq \ty[x/\mathsf{self}]
+    \qquad\qquad \lf{\sty_y^{b,m,\bnd} - 1 = \sty_y^{b - 1,m,\bnd}} \quad \lf{(1 \leq b)}
+  \]
   \[
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-Send } (\texttt{pass}) & \sty^{b,m,\bnd} - 1 \leq \sty^{p_x,m,\bnd} \iff p_x < b \\[4pt]
@@ -1108,13 +1106,18 @@ main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′
 % Source: map example rx-relink (paper/gen/examples/rx-relink.tex, in the
 % supplement), examples/Rejects.v rl_refresh_untyped, rx_relink_rejected,
 % rx_relink_box_rejected. Deadlock freedom argued in the map, no Rocq
-% proof. The failing premise is the map's meaning text: E-Link at w (fuel
-% a) against the new end c (tickets m_2, bound u_2), E-New's bound on the
-% new channel, and the recursive call passing c' with fuel at most m_2'
-% where the parameter asks a. The send on k plays no part. The listing is
-% the map's code without its comments, main joined to fewer lines.
+% proof. The frame defines the tickets m as the reset value (an upper
+% bound on the counter) and the bound u of an end (types/Costs.v tix,
+% tpair, tlink; 4-relation.tex def:lf-ann, fig:types), E-New's premise
+% (static/Typing.v e_new, tpair m1 m2, tfin) and E-Link's (e_link, tlink
+% a1 m2, tlink a2 m1). The failing premise is the map's meaning text:
+% E-Link at w (fuel a) against the new end c (tickets m_2, bound u_2),
+% E-New's bound on the new channel, and the recursive call passing c'
+% with fuel at most m_2' where the parameter asks a. The send on k plays
+% no part. The listing is the map's code without its comments, main
+% joined to fewer lines.
 \begin{frame}[fragile]{Lock freedom: bounds against link refresh}
-  % TEXT: each round links the waiting end's partner to a fresh channel, so close w' always faces a fresh end; the bound makes the fresh end poorer than the old one
+  % TEXT: each round links the waiting end's partner to a fresh channel, so close w' always faces a fresh end; the tickets bound the counter of the fresh end from above, the bound caps the tickets of a channel, and the link asks the old fuel to exceed what the bound leaves the fresh end
   \begin{adjustbox}{max width=\linewidth}\begin{minipage}{18cm}
 \begin{maplisting}
 refresh = !(f = λ⟨w, k⟩. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{link} ⟨w, c⟩ \lstkw{in}
@@ -1124,12 +1127,16 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′
        \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} sink) k′) \lstkw{in} (\lstkw{force} refresh) ⟨w, k⟩
 \end{maplisting}
   \end{minipage}\end{adjustbox}
-  \vspace{0.5em}
+  \vspace{0.4em}
   \small
   \[
+    \eo{} : \sty_x\lf{^{a,m,\bnd}} \ \Longrightarrow\ \lf{\ct(\eo{}) \leq m = \tk(\eo{})},\ \ \lf{\bnd = \bd(\eo{})},\ \ \lf{\tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}}))}
+    \qquad \lf{\ct(\dual{\eo{}}) \leq \bnd - m}
+  \]
+  \[
   \begin{array}{@{}r@{\quad}l@{}}
-    \text{E-New} & c : \dual{\sty}^{m_2,m_2,\bnd_2} \quad c' : \sty^{m_2',m_2',\bnd_2'} \qquad m_2 + m_2' \leq \min(\bnd_2, \bnd_2') \\[4pt]
-    \text{E-Link} & w : \sty^{a,m,\bnd} \quad a + m_2 > \bnd_2 \ \Longrightarrow\ a > m_2' \\[4pt]
+    \text{E-New} & c : \dual{\sty}^{m_2,m_2,\bnd_2} \quad c' : \sty^{m_2',m_2',\bnd_2'} \qquad \lf{m_2 + m_2' \leq \min(\bnd_2, \bnd_2')} \quad \lf{m_2, m_2' < \infty} \\[4pt]
+    \text{E-Link} & w : \sty^{a,m,\bnd} \quad \lf{a + m_2 > \bnd_2} \quad \lf{m_2 + m > \bnd} \ \Longrightarrow\ a > m_2' \\[4pt]
     \text{Sub-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \leq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
   \end{array}
   \]
@@ -1146,9 +1153,13 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′
 % deadlock-free typing creates w with the facts H(rho) (rcH_desc), which
 % satisfy acyc and conserv and hold in no ranked world, so rankable fails
 % at that creation (rankable creations extend ranked worlds,
-% gen_new_ext). The listing is the map's code without its comments.
+% gen_new_ext). ranked W is types/Worlds.v swf (paper fig:worlds),
+% rankable is static/Contexts.v new_ok in the lock-free mode,
+% well_founded (new_step C) with a partner relation gen_new_rel for the
+% exits, shown as the map's formula new.rank with the partner clause
+% elided. The listing is the map's code without its comments.
 \begin{frame}[fragile]{Lock freedom: ranks against a growing chain}
-  % TEXT: every thread waits on the child it spawned, the chain never ends; each round asks a strictly lower point, ranks forbid an infinite descent
+  % TEXT: every thread waits on the child it spawned, the chain never ends, and no counter is exhausted because each round acts once on a fresh channel; ranks order the waits, each round asks a strictly lower point, ranks forbid an infinite descent
   \begin{adjustbox}{max width=\linewidth}\begin{minipage}{18cm}
 \begin{maplisting}
 grow = !(f = λw. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨d, d′⟩ = \lstkw{new} \lstkw{in}
@@ -1157,19 +1168,85 @@ grow = !(f = λw. \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in} \lstkw{let}
 main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} \lstkw{close} w′) \lstkw{in} (\lstkw{force} grow) w
 \end{maplisting}
   \end{minipage}\end{adjustbox}
-  \vspace{0.5em}
+  \vspace{0.4em}
   \small
+  \[
+    \lf{\ranked\,W \iff \exists \varrho : \Point \to \mathsf{Ord}.\ \forall x, y.\ x \ordW y \Rightarrow \varrho(x) < \varrho(y)}
+    \qquad
+    \lf{\rankable_{\cGamma}(\iota, \cPhi) \iff \mathsf{wf}(\prec^{\iota}_{\cPhi}) \land \exists \mathcal{S}.\ \ldots}
+  \]
   \[
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-Close} & w : \Close_{s},\ c : \Close_{q} \quad q \prec F \ni \dual{s} \ \Longrightarrow\ q \prec \dual{s} \\[4pt]
     \text{E-Force} & c' : \Close_{\dual{q}} \ \Longrightarrow\ \dual{s} \succ q_1 \succ q_2 \succ \cdots \\[4pt]
-    \ranked\,W & \varrho : \Point \to \mathsf{Ord} \quad \varrho(\dual{s}) > \varrho(q_1) > \varrho(q_2) > \cdots \\[4pt]
-    \text{E-Fresh } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \neg\,\rankable_{\varnothing}(\iota, H)
+    \lf{\ranked\,W} & \varrho(\dual{s}) > \varrho(q_1) > \varrho(q_2) > \cdots \\[4pt]
+    \text{E-Fresh } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \lf{\neg\,\rankable_{\varnothing}(\iota, H)}
   \end{array}
   \]
 \end{frame}
 
+% ---------------------------------------------------------------------- LF 4
+% Source: paper/figures/types.tex (grammar with the shaded annotations, the
+% table of lock-free annotations), 3-typing.tex conv:lf, 4-relation.tex
+% def:lf-ann (counters, cost), fig:lf-failures, map blocks ty-ann and
+% t-lf-counters. The summary after the four frames: the grammar, and one
+% line per number with the way to wait forever it excludes. The counter
+% updates are the three sentences of def:lf-ann as formulas; the Rocq
+% lowers by exactly one in the term relation (mtick) and by at least one
+% in the process relation (hdec). The cost counts force and the session
+% actions other than link, the labels of cost 1 in kappa_L
+% (relation/CostTable.v). The closure line is MVarr (cabove a, ccall a)
+% and E-Abs (thage a, lage a), the box line is E-Force (1 + c).
+\begin{frame}{Lock freedom: types}
+  % TEXT: the summary: fuel and tickets bound the counter of an end, the bound caps the tickets of a channel, the cost bounds the actions of a term; each number excludes one way to wait forever, and ranks exclude the fourth
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
+      \\ & \mid & \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty \\[3pt]
+    a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
+  \end{array}
+  \]
+  \vspace{0.2em}
+  \begin{adjustbox}{max width=\linewidth,center}
+  $\begin{array}{@{}r@{\ \ }c@{\ \ }l@{\qquad}l@{}}
+    \eo{} : \sty_x^{a,m,\bnd} & \Longrightarrow & a \leq \ct(\eo{}) \leq m = \tk(\eo{}) \qquad \bnd = \bd(\eo{}) & \text{postponement, link refresh} \\[3pt]
+    & & \tk(\eo{}) + \tk(\dual{\eo{}}) \leq \min(\bd(\eo{}), \bd(\dual{\eo{}})) & \\[3pt]
+    \tm : \ty\ !\ \varepsilon,\ \ \tm \xrightarrow{\ell_1} \cdots \xrightarrow{\ell_k} \val & \Longrightarrow & |\{j \mid \ell_j \in A\}| \leq \varepsilon \qquad A = \{\tforce, \tsend, \trecv, \tclose, \tselect, \tbranch\} & \text{postponement} \\[3pt]
+    \tsend\,\tpair{\val}{\eo{}},\ \val : \ty' & \Longrightarrow & \ty' - 1 \leq \ty[x/\mathsf{self}] & \text{delegation} \\[3pt]
+    \tlink\,\tpair{\eo{}_1}{\eo{}_2} & \Longrightarrow & a_1 + m_2 > \bnd_2 \land a_2 + m_1 > \bnd_1 & \text{link refresh} \\[3pt]
+    \val : (\ty \multimap[\varepsilon]\, \tyB)^{a},\ (\cPhi \Rightarrow_{l} \ty)^{a} \ni \eo{} : \sty_y^{a',m,\bnd},\ \sty \not\doteq \Skip & \Longrightarrow & a \leq \ct(\eo{}) & \\[3pt]
+    \val : (\ty \multimap[\varepsilon]\, \tyB)^{a},\ \ \valB : \tyBox[\varepsilon]\,\tyB & \Longrightarrow & \val\,\val' : \tyB\ !\ \varepsilon,\ \ \tforce\,\valB : \tyB\ !\ 1 + \varepsilon & \\[3pt]
+    \ranked\,W & & \text{on every world of a process} & \text{growing chain} \\[3pt]
+    \ell \text{ a step of the owner of } \eo{} & \Longrightarrow & \ct'(\eo{}) = \begin{cases} \tk(\eo{}) & \mathsf{subj}\,\ell = \eo{} \\ \ct(\eo{}) - 1 & \ell \in A,\ \mathsf{subj}\,\ell \neq \eo{} \end{cases} &
+  \end{array}$
+  \end{adjustbox}
+\end{frame}
 
+% ---------------------------------------------------------------------- LF 1b
+% Source: examples/LFLinkServer.v: ls_Ts / ls_Tg (fuel 1, tickets 2, bound 4
+% at the loop parameter), ls_Tc (the sent c at 1, 2, 2), the two e_new_fld
+% calls (c: tickets 2 bound 2, cbar: 0, 2; w': 0, 1, w: 1, 1; fuel = tickets
+% at a creation), ls_tlink_c / ls_tlink_w (E-Link), ls_lock_free (EM, FC).
+% The positive example after the four rejections: every number of the
+% summary frame appears once, ranks excepted (the world is empty).
+\begin{frame}{Lock freedom: the link server}
+  % TEXT: both loops run forever; each round acts on a, which refills its fuel, and the force pays one back; the fresh pairs fit their bounds and the link passes; the send hands c over one unit lower
+  \begin{adjustbox}{max width=0.8\linewidth,center}\begin{minipage}{13.2cm}\input{figures/linksrv-code}\end{minipage}\end{adjustbox}
+  \vspace{0.4em}
+  \small
+  \[
+  \begin{array}{@{}r@{\quad}l@{}}
+    \text{loop parameter} & a : S_{\iota}^{\lf{1,2,4}} \qquad a' : \dual{S}_{\dual{\iota}}^{\lf{1,2,4}} \\[4pt]
+    \trecv\,a \text{ / } \tsend\,\langle c, a' \rangle & S_{\pplus{\iota}}^{\lf{2,2,4}} \\[4pt]
+    \tforce\,f\ \lf{!\ 1} & S_{\pplus{\iota}}^{\lf{2 - 1,2,4}} = S_{\pplus{\iota}}^{\lf{1,2,4}} \\[4pt]
+    \tnew \text{ in } \texttt{gen}, \texttt{srv} & c^{\lf{2,2,2}},\ \bar c^{\lf{0,0,2}}: \ \lf{2 + 0 \leq 2} \qquad w'^{\lf{0,0,1}},\ w^{\lf{1,1,1}}: \ \lf{0 + 1 \leq 1} \\[4pt]
+    \tsend\,\langle c, a' \rangle & c^{\lf{2,2,2}} - 1 = c^{\lf{1,2,2}} \leq \text{the payload of } S \\[4pt]
+    \tlink\,\langle c, w \rangle & c^{\lf{1,2,2}},\ w^{\lf{1,1,1}}: \ \lf{1 + 1 > 1} \quad \lf{1 + 2 > 2} \\[4pt]
+    & \mathrm{EM} \land \mathrm{FC} \Rightarrow \lfree\,(\varnothing, \{\texttt{main}\})
+  \end{array}
+  \]
+\end{frame}
 
 % ---------------------------------------------------------------------- LF T1
 % Source: as "Typing: judgment", with the cost of paper/3-typing.tex
@@ -1182,7 +1259,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \[ \gvold{\gvnew{\cGamma} ; \lenv \vdash^{\gvnew{F}}_{\gvnew{W}} \tm : \ty}\eff{\varepsilon} \]
   \small
   \begin{columns}[c]
-    \begin{column}{0.36\textwidth}
+    \begin{column}{0.33\textwidth}
       \[
       \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
         \cGamma & \subseteq & \{x \prec y \mid x, y \in \Point\} \\[3pt]
@@ -1192,7 +1269,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       \end{array}
       \]
     \end{column}
-    \begin{column}{0.62\textwidth}
+    \begin{column}{0.65\textwidth}
       \[
       \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
         W & = & (A, {\prec_A}) \qquad {\prec_A} \subseteq \Point_A \times \Point_A \\[3pt]
@@ -1722,6 +1799,34 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \[
     \cTheta - 1 = \{\eo{} \mapsto \sty_x^{a,m,\bnd} - 1 \mid \cTheta(\eo{}) = \sty_x^{a,m,\bnd}\} \qquad\qquad
     1 \leq \varepsilon \Rightarrow \varepsilon - 1 \in \mathbb{N} \cup \{\infty\}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- LF R3b
+% Source: as "Semantic typing: creation", with the shaded part of
+% paper/figures/term-rel.tex (R |= fresh Phi: rankable at a ranked world);
+% Rocq relation/Readiness.v place_sem, new_sem (acyc_new_sem /\ (wranked R
+% -> gen_new_sem)), relation/Relation.v MEfresh. The cost passes through
+% the placement unchanged. rankable is defined on the frame "Lock freedom:
+% ranks against a growing chain".
+\begin{frame}{Lock freedom: creation in the relation}
+  % TEXT: the same two rules; at a ranked world a placement at a fresh base must also be rankable, so the relation never grows a world past its ranks
+  \small
+  \begin{rules}
+    \infer*[lab=\gvnew{V-Fresh}]{ }{\mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty \rrbracket = \varnothing}
+    \and
+    \infer*[lab=\gvnew{E-Place}]
+      {\forall W' \sqsupseteq W,\ \rho.\ \ W' \vDash \rho \Rightarrow \tm \in \mathcal{E}^{W'}_{\ix}\llbracket \cTheta \vdash \ty\langle\rho\rangle\eff{\varepsilon} \rrbracket^{F}}
+      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty\eff{\varepsilon} \rrbracket^{F}}
+  \end{rules}
+  \vspace{0.5em}
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \rho & ::= & x \mid \mathsf{fresh}\,\cPhi \\[3pt]
+    \ty\langle x\rangle & = & \ty[x] \qquad\qquad \ty\langle\mathsf{fresh}\,\cPhi\rangle = \tyexists_{\bot}\iota.\ \cPhi.\ \ty \\[3pt]
+    W \vDash x & & \\[3pt]
+    W \vDash \mathsf{fresh}\,\cPhi & \iff & \acyc_{\iota}(\cPhi) \land \conserv_{W}(\iota, \cPhi)\lf{ \land (\ranked\,W \Rightarrow \rankable_{W}(\iota, \cPhi))}
+  \end{array}
   \]
 \end{frame}
 

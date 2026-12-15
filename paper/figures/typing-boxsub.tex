@@ -93,7 +93,7 @@
   \begin{rules}
     \infer*[lab=Sub-Sess]
       {\sty \approx \sty' \\ \lf{\sty \ssub \sty'} \\ \lf{a' \leq a}}
-      {\sty_x\lf{^{a,m,\bnd}} \leq \sty'_x\lf{^{a',m,\bnd}}}
+      {\sty_x\lfann{a}{m}{\bnd} \leq \sty'_x\lfann{a'}{m}{\bnd}}
     \label{rule:Sub-Sess}
     \and
     \infer*[lab=Sub-Unit]

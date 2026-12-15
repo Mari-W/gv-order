@@ -24,17 +24,17 @@
   \begin{rules}
     \infer*[lab=E-Send]
       {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
-      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}
+       \tyj{\cGamma}{\lenv}{F}{\tm}{\ty' \tyotimes \sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \payload{\ty}{x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tsend\,\tm}{\sty'_{\pplus{x}}\lfann{m}{m}{\bnd}}\eff{\varepsilon + 1}}
     \label{rule:E-Send}
     \and
     \infer*[lab=E-Close]
-      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}
     \label{rule:E-Close}
     \and
     \infer*[lab=E-Link]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{x}}\lf{^{a_2,m_2,\bnd_2}}}\eff{\varepsilon} \\\\
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2}}\eff{\varepsilon} \\\\
        \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
       {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Link}

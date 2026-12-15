@@ -1,28 +1,35 @@
-% Three ways a thread of a deadlock-free program waits forever, and the rule
-% on counters that excludes each. From map examples rx-postpone
-% (rx_postpone_rejected), rx-delegate (rx_delegate_rejected) and rx-relink
-% (rx_relink_rejected, listing in the supplement), blocks t-lf-counters,
-% t-agecap, r-act. The run-time column is def:counters, the typing column
-% the premises of fig:typing-core and app:t-agecap.
+% Four ways a thread of a deadlock-free program waits forever on an end o,
+% and the counter that excludes each. One row per way, in the order the
+% counters are introduced. From map examples rx-postpone
+% (rx_postpone_rejected), rx-delegate (rx_delegate_rejected), rx-relink
+% (rx_relink_rejected, listing in the supplement) and rx-chain
+% (rx_chain_rejected, Descent.v, listing in the supplement), blocks
+% t-lf-counters, t-agecap, t-lf-wf, r-act, r-new. The run-time column is
+% def:counters and def:lf-rel (the measure of adequacy), the typing column
+% the premises of fig:typing-core, fig:typing-orders, fig:process-typing
+% and app:t-agecap. The counter ct(o) is def:lf-ann.
 \begin{figure}[tb]
   \small
   \centering
-  \begin{tabular}{@{}p{0.25\linewidth}@{\quad}p{0.32\linewidth}@{\quad}p{0.33\linewidth}@{}}
+  \begin{tabular}{@{}p{0.22\linewidth}@{\quad}p{0.34\linewidth}@{\quad}p{0.36\linewidth}@{}}
     \toprule
     the owner of $\dual{o}$ & at run time & in typing \\
     \midrule
     acts on other ends forever (\cref{ex:postpone}) &
-    each action elsewhere lowers $\mathsf{ct}(\dual{o})$ by one &
-    a term of cost $\varepsilon$ asks $\varepsilon \leq a$ of the fuel $a$ of $\dual{o}$ and lowers it to $a - \varepsilon$, and a force costs $1$ \\[2pt]
+    each action or force elsewhere lowers $\ct(\dual{o})$ by one, and an action needs $\ct \geq 1$ on every other live end &
+    the fuel $a$ of $\dual{o}$ is a lower bound on $\ct(\dual{o})$. A term of cost $\varepsilon$ run while $\dual{o}$ is held asks $\varepsilon \leq a$ and lowers $a$ to $a - \varepsilon$ (\ruleref{E-App}, \ruleref{E-Pair}, \ruleref{E-Case}), a force costs $1$ (\ruleref{E-Force}), and an action on $\dual{o}$ resets $a$ to the tickets $m$ \\[2pt]
     sends $\dual{o}$ on forever (\cref{ex:delegate}) &
     a send lowers the counter of each sent end by one &
     \ruleref{E-Send} asks $\ty' - 1 \leq \payload{\ty}{x}$ of the payload \\[2pt]
-    links $\dual{o}$ forever, so $o$ meets a new dual end each time (rejected relinking, in the supplement) &
-    the new dual end has a lower counter than the old one, so $o$ meets at most $\mathsf{ct}(\dual{o})$ links &
-    \ruleref{E-Link} asks $a_1 + m_2 > \bnd_2$ and $a_2 + m_1 > \bnd_1$ \\
+    links $\dual{o}$ to a fresh end forever, so $o$ meets a new dual end each time (rejected relinking, in the supplement) &
+    the new dual end has at most $\bnd - m$ tickets, fewer than the old counter, so $o$ meets at most $\ct(\dual{o})$ links &
+    \ruleref{E-New} gives the two ends $m_1 + m_2 \leq \min(\bnd_1, \bnd_2)$ finite tickets, and \ruleref{E-Link} asks $a_1 + m_2 > \bnd_2$ and $a_2 + m_1 > \bnd_1$ \\[2pt]
+    waits itself, one level lower, forever (growing chain, in the supplement) &
+    the rank $\varrho(x)$ of the awaited point falls along the chain of waits, and ordinals admit no infinite descent &
+    \ruleref{E-Fresh} asks $\rankable$ of each new tree, and \ruleref{P-Term} and \ruleref{P-Connect} ask $\ranked\,W$ \\
     \bottomrule
   \end{tabular}
-  \Description{A table with three rows, one per way in which a thread waits forever on an end o, with the run-time counter that excludes it and the typing premise.}
-  \caption{Three ways a thread waiting on $o$ waits forever in a deadlock-free program, and the counters (\cref{def:lf-ann}) that exclude each}
+  \Description{A table with four rows, one per way in which a thread waits forever on an end o, with the run-time counter that excludes it and the typing premise.}
+  \caption{Four ways a thread waiting on $o$ waits forever in a deadlock-free program, and the counter (\cref{def:lf-ann}) or rank (\cref{sec:lf-ranked}) that excludes each. Lock-free adequacy measures the wait by the pair $(\varrho(x), \ct(\dual{o}))$.}
   \label{fig:lf-failures}
 \end{figure}
