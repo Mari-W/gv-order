@@ -54,3 +54,12 @@ at top-level signatures.
 
 Checking a λ against ∀ι.T, ∀ᾱ.T or Φ ⇒ T introduces the quantifier.
 IGenP, IGenS and IGenC leave the surface syntax.
+
+## D1, settled (2026-12-15)
+
+Constraints become syntax: a finite set of facts plus one-parameter
+templates ∀k. s ≺ t, k at most once per point term, live or frozen in a
+field (constraint-theory-2026-12-15.md). Order of work: first retype
+FreshMany, RxChain, ForkJoin (recursive) and GrowRing with finite Φ in
+Rocq, which checks the paper argument; then port `bcs` to the syntax with
+templates, with a denotation into the current predicates.
