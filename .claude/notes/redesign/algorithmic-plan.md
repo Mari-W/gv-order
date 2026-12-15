@@ -1,5 +1,9 @@
 # Algorithmic typing, a plan
 
+## 2026-12-15. Current state
+
+On main 7936c0de the algorithmic system has four layers in theories/algorithmic, all in CheckAll.v with no axiom. The annotated judgments `syn` and `chk` are sound and complete for `typed` over contractive contexts (`algo_sound`, `algo_complete`, `algo_iff`), and the function `alg` decides them relative to the seven oracle classes of Oracles.v (`syn_dec`, `chk_dec`, `syn_det`, `chk_det`). The surface layer of Surface.v is the interim decision procedure for tickets. `elabs` enumerates up to (n+1)² ticket pairs for each `new`, so it grows exponentially in the number of creations, and `ssyn` is an existential over the list, so surface synthesis is not deterministic. The empty instances `IInstP None`, `IInstS None` and `IPack … None` are interim in the same sense, and the constraint solving planned under D3 replaces both. Infer.v is the first case of that plan. It infers the constraint of a let-bound `new` by emitting the facts of the body and reading the constraint off them at the binder, with `infer_sound`, `infer_complete`, `infer_det` and `letnew_principal`. The map section `algorithmic` is edited by hand in docs/explorer/map.json, Infer.v is its block `alg-infer`, and the generator algorithmic-map.py is retired. The open packages are P1 to P4 and P6 of algo-review-2026-12-15.md.
+
 ## 2026-12-03. Which annotations the algorithm infers, and why the rest stay
 
 Branch algorithmic at main d632ff82 (the merge was a fast-forward, main already
@@ -114,7 +118,7 @@ any existing statement. No admit, no axiom. `make`, `make check` and
 | Complete.v | `algo_complete`, `algo_complete_at`, `algo_iff`, `algo_iff_df` |
 | Oracles.v | the oracle classes, decidable equality of types, `tsub_dec` and the other derived decision procedures |
 | Decide.v | the function `alg`, `alg_sound`, `alg_complete`, `syn_dec`, `chk_dec`, `syn_det`, `chk_det`, `typed_annot_dec` |
-| .claude/notes/redesign/algorithmic-map.py | writes the map section `algorithmic` |
+| .claude/notes/redesign/algorithmic-map.py | wrote the map section `algorithmic`, retired 2026-12-15, the section is edited by hand |
 
 ### Statements
 

@@ -21,7 +21,7 @@ with $\cGamma$, $\lenv$, $F$ and $W$ as in \cref{def:judgment} and
   $\Leftarrow \ty$ & checking, $\ty$ is an input and $\lf{\varepsilon}$ an output
 \end{tabular}
 \end{center}
-A binary rule gives the first premise the entries of $\lenv$ that its term mentions and the second premise the rest, and it gives the entries of box type to both (\cref{app:alg-judgment}). The rules are in \cref{fig:alg-a,fig:alg-b}, and a let reads the direction ${\Leftrightarrow} \in \{\Rightarrow, \Leftarrow\}$ of its conclusion. The leaves synthesize the types of \cref{fig:typing-core,fig:typing-rest} with the same premises, and $\tnew$ synthesizes the type of \ruleref{E-New} at the base or field, constraint\lf{, tickets and bounds} its annotation names. The rules only check a $\lambda$, an injection, a case and a box, and Chk-Box checks the body once at fresh session variables $\bar\alpha'$. Syn-Op stands for one rule per constant $k$, with the premises $\mathsf{prem}_k$ and the result $\mathsf{res}_k$ of its declarative rule\lf{ and the cost $\varepsilon_k$}. $\mathsf{sinsts}\,\bar s$ and $\bar\alpha' \mathrel{\#} \lenv, \ty$ are the well-formed instances and the freshness of \cref{conv:implicit}, and $\ty$ in Chk-Box names the box type that the rule checks against.
+A binary rule gives the first premise the entries of $\lenv$ that its term mentions and the second premise the rest, and it gives the entries of box type to both (\cref{app:alg-judgment}). The rules are in \cref{fig:alg-a,fig:alg-b}, and a let reads the direction ${\Leftrightarrow} \in \{\Rightarrow, \Leftarrow\}$ of its conclusion. The leaves synthesize the types of \cref{fig:typing-core,fig:typing-rest} with the same premises, and $\tnew$ synthesizes the type of \ruleref{E-New} at the protocol\lf{, tickets and bounds} its annotation names. Syn-At and Syn-Fresh place the new point at the point $x$ of $\mathsf{at}[x]$ or under the constraint $\cPhi$ of $\mathsf{fresh}[\cPhi]$, by E-At and E-Fresh. The rules only check a $\lambda$, an injection, a case, a box, a generalization, a pack and a conjunction, and Chk-Gen-Sess checks its value once at fresh session variables $\bar\alpha'$. Syn-Op stands for one rule per constant $k$, with the premises $\mathsf{prem}_k$ and the result $\mathsf{res}_k$ of its declarative rule\lf{ and the cost $\varepsilon_k$}. $\mathsf{sinsts}\,\bar s$ and $\bar\alpha' \mathrel{\#} \lenv, \ty$ are the well-formed instances and the freshness of \cref{conv:implicit}, and $\ty$ in Chk-Gen-Sess names the body of the quantifier that the rule checks against.
 \end{definition}
 \input{figures/algorithmic}
 % PAR: split by occurrence, linear entries to the subterm that mentions them, boxes to both, future of the first premise known | example: - | figure/rule: def:algo, app:alg-elim | map: alg-judgment, alg-elim
@@ -35,9 +35,9 @@ The algorithm takes a decision procedure for each of
 \small
 \begin{tabular}{@{}l@{\quad}p{0.4\linewidth}@{}}
   $\cGamma \vdash_W x \prec y$ & entailment of a fact \\
-  $\cGamma \vdash_W \cPhi[\bar x]$ & an instance, for E-Force, E-Pack and Sub-Ex \\
+  $\cGamma \vdash_W \cPhi[\bar x]$ & an instance, for E-Inst-Imp, E-Conj and Sub-Ex \\
   $\conserv_{\cGamma}(\bar\iota, \cPhi)$ & conservativity, for E-Open (\cref{def:creation}) \\
-  $\acyc_{\bar\iota}(\cPhi)$, $\conserv_{\cGamma}(\bar\iota, \cPhi)$, $\lf{\rankable_{\cGamma}(\bar\iota, \cPhi)}$ & creation, for \ruleref{E-New} \\
+  $\acyc_{\bar\iota}(\cPhi)$, $\conserv_{\cGamma}(\bar\iota, \cPhi)$, $\lf{\rankable_{\cGamma}(\bar\iota, \cPhi)}$ & placement at a fresh base, for E-Fresh \\
   $\cPhi = \cPhi'$ & equality of constraints \\
   $\sty \approx \sty'$, $\lf{\sty \ssub \sty'}$ & equivalence and subtyping of session types (\cref{app:ty-equiv,fig:typing-boxsub})
 \end{tabular}

@@ -487,7 +487,7 @@ UNICODE = {
     'ρ': r'\ensuremath{\rho}', 'σ': r'\ensuremath{\sigma}', '…': r'\ensuremath{\ldots}',
     'ᾱ': r'\ensuremath{\bar\alpha}', '⊕': r'\ensuremath{\oplus}', '⊤': r'\ensuremath{\top}',
     'Φ': r'\ensuremath{\Phi}', '∅': r'\ensuremath{\varnothing}', '₄': r'\ensuremath{_4}', '₅': r'\ensuremath{_5}', 'ₖ': r'\ensuremath{_k}',
-    'ᵢ': r'\ensuremath{_i}', 'ḡ': r'\ensuremath{\bar g}',
+    'ᵢ': r'\ensuremath{_i}', 'ḡ': r'\ensuremath{\bar g}', '∈': r'\ensuremath{\in}', '∧': r'\ensuremath{\wedge}',
     '′': r'\ensuremath{{}^{\prime}}', '‾': r'\ensuremath{^{-}}', '⁺': r'\ensuremath{^{+}}',
     '⁻': r'\ensuremath{^{-}}', '₀': r'\ensuremath{_0}', '₁': r'\ensuremath{_1}',
     '₂': r'\ensuremath{_2}', '₃': r'\ensuremath{_3}', '⇒': r'\ensuremath{\Rightarrow}', '∀': r'\ensuremath{\forall}',
@@ -552,7 +552,7 @@ APPENDIX = {
     'sr-ord',
     'alg-annot', 'alg-judgment',
 }
-SUPPLEMENT = {'t-consts', 't-lemmas', 'sr-reading', 'fu-vs', 'ty-kinds'}
+SUPPLEMENT = {'t-consts', 't-lemmas', 'sr-reading', 'fu-vs', 'ty-kinds', 'alg-infer'}
 
 
 def rocq_names():
