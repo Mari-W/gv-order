@@ -118,10 +118,14 @@ examples/LFTools.v
 examples/LFCycle.v
 examples/LFFreshBetween.v
 examples/LFFreshMany.v
+examples/FreshManyFin.v
+examples/LFFreshManyFin.v
 examples/LFClientServer.v
 examples/LFClientServerSplit.v
 examples/LFFactoryEx.v
 examples/LFGrowRing.v
+examples/GrowRingFin.v
+examples/LFGrowRingFin.v
 examples/LFController.v
 examples/LFLink.v
 examples/LFLinkServer.v
@@ -143,6 +147,9 @@ examples/BoxInside.v
 examples/Rejects.v
 examples/Descent.v
 examples/RxChain.v
+examples/RxChainFin.v
+examples/ForkJoinFin.v
+examples/BoxInsideFin.v
 examples/BitProgram.v
 examples/MilnerSched.v
 examples/MilnerBases.v

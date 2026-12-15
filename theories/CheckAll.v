@@ -28,6 +28,7 @@ From GV Require Import examples.LFLinkServer.
 From GV Require Import algorithmic.Decide algorithmic.Surface algorithmic.Infer examples.InferEx.
 From GV Require Import static.Embed.
 From GV Require Import examples.ReplyField examples.ReplyPack examples.LFReplyPack.
+From GV Require Import examples.FreshManyFin examples.LFFreshManyFin examples.RxChainFin examples.ForkJoinFin examples.BoxInsideFin examples.GrowRingFin examples.LFGrowRingFin.
 
 (** types/Points.v *)
 Print Assumptions pt_dual_dual.
@@ -586,3 +587,24 @@ Print Assumptions sub_ex.
 Print Assumptions Vm_ex_iff.
 Print Assumptions Vrel_ex_open.
 Print Assumptions Vm_ex_open.
+(** retype-finite (2026-12-15): the examples of the infinite constraint
+    families retyped with finite constraints *)
+Print Assumptions fmf_dftyped.
+Print Assumptions fmf_deadlock_free.
+Print Assumptions fmf_lftyped.
+Print Assumptions fmf_lock_free.
+Print Assumptions rcf_dftyped.
+Print Assumptions rcf_term.
+Print Assumptions rcf_deadlock_free.
+Print Assumptions fjrf_dftyped.
+Print Assumptions fjrf_deadlock_free.
+Print Assumptions fctf_dftyped.
+Print Assumptions fctf_deadlock_free.
+Print Assumptions fibf_dftyped.
+Print Assumptions fibf_deadlock_free.
+Print Assumptions wkrf_in_typed.
+Print Assumptions fjrf_in_dftyped.
+Print Assumptions rgf_dftyped.
+Print Assumptions rgf_deadlock_free.
+Print Assumptions rgf_lftyped.
+Print Assumptions rgf_lock_free.

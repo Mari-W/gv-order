@@ -18587,6 +18587,41 @@
    }
   },
   {
+   "id": "ex-many-fin",
+   "title": "A channel that acts several times, with five facts",
+   "lead": "The program of [[ex-many]] types with a finite [[r-boxes|box constraint]]. The body acts at three offsets of the new point, and program order puts the first two below the third.",
+   "code": "-- many and main as in ex-many, the same term\n-- C = {ι₁ ≺ ι₂, ι₁ ≺ ι₂‾, ι₁ ≺ δ‾, δ⁺⁺ ≺ ι₂, δ⁺⁺ ≺ ι₂‾},  δ = ι₁·0\n-- laws of main = C at (ρ, ρ·1)",
+   "meaning": "The box of [[ex-many]] states the facts $\\delta^{+k} \\prec \\iota_2$ and $\\delta^{+k} \\prec \\overline{\\iota_2}$ for each $k$. The body acts at $\\delta$, $\\delta^{+}$ and $\\delta^{++}$ only. Program order gives $\\delta \\prec \\delta^{+} \\prec \\delta^{++}$, so the two facts at $\\delta^{++}$ give the other four. The constraint has five facts, and the laws of main are these five facts at $(\\rho, \\rho\\cdot 1)$. The term and the other premises are those of [[ex-many]]. \\inmode{lf}{It also types in the lock-free instance with the bound, tickets and credits of [[ex-many]].}",
+   "source": [
+    {
+     "file": "examples/FreshManyFin.v",
+     "names": [
+      "fmf_P",
+      "fmf_dftyped",
+      "fmf_deadlock_free"
+     ]
+    },
+    {
+     "file": "examples/LFFreshManyFin.v",
+     "names": [
+      "fmf_lftyped",
+      "fmf_lock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "fmf_dftyped, fmf_deadlock_free"
+    },
+    "lf": {
+     "ok": true,
+     "N": 8,
+     "rocq": "fmf_lftyped, fmf_lock_free"
+    }
+   }
+  },
+  {
    "id": "ex-factory",
    "title": "The factory",
    "lead": "One way of creating a channel admits two typings, at a fresh base abstracted by an [[r-ex|existential]] or at a field of an end the creator holds, the two placements E-Fresh and E-At of [[r-new]].",
@@ -18661,6 +18696,45 @@
      "ok": true,
      "N": 8,
      "rocq": "rg_lftyped, rg_lock_free"
+    }
+   }
+  },
+  {
+   "id": "ex-ring-fin",
+   "title": "The growing ring with finite constraints",
+   "lead": "The ring of [[ex-ring]] types with finite constraints once E-Fresh places $a$ and $b$ at fresh bases and the protocol sends its end as an [[r-ex|existential]] package.",
+   "code": "Schf = µα. ?(∃κ. C_pay ∧_{(x·0)‾} α_κ).Close    -- x·0 the payload point\nC_pay = {(x·0)‾ ≺ κ‾, κ⁺ ≺ (κ·0)‾}\nring : □(∀ι₁ ι₂. P. Schf_ι₁ ⊗ S̄chf_ι₂ ⊸^{ι₁+1} ∗)      -- the term of ex-ring\nP(X, Y) = {Y ≺ (Y·0)‾, X⁺ ≺ (X·0)‾}\nΦ_a = {X⁺ ≺ π_a, (Y·0)‾ ≺ π_a‾, π_a‾ ≺ (π_a·0)‾, π_a⁺ ≺ (π_a·0)‾}\nΦ_b = {X⁺ ≺ π_b, X⁺ ≺ π_b‾, π_b⁺ ≺ (π_b·0)‾, π_b‾ ≺ (π_b·0)‾}\n-- laws of main = P(ρ, ρ‾)",
+   "meaning": "The term is that of [[ex-ring]] and the protocol changes. [[ex-ring]] places the received end $z$ at the payload field $X\\cdot 0$ and calls the box at old points, so its box constraint holds five facts at each reachable pair. In this typing E-Fresh creates $a$ at $\\pi_a$ and $b$ at $\\pi_b$. The send packs $a$ at $\\pi_a$, and the body opens $z$ at a new point $\\kappa$. The calls at $(\\kappa, \\overline{\\pi_b})$ and $(\\pi_b, \\overline{\\pi_a})$ find $P$ in $C_{\\mathit{pay}}$, $\\Phi_a$ and $\\Phi_b$. Each constraint has entries and facts inside its tree and no exit, so it has no bridge, and each fact inside a tree raises the depth. \\inmode{lf}{It also types in the lock-free instance at the bound $8$. The package has the credit and tickets of [[ex-ring]], and aging passes through the existential.}",
+   "source": [
+    {
+     "file": "examples/GrowRingFin.v",
+     "names": [
+      "Schf",
+      "pay_P",
+      "rgf_P",
+      "rga_P",
+      "rgb_P",
+      "rgf_dftyped",
+      "rgf_deadlock_free"
+     ]
+    },
+    {
+     "file": "examples/LFGrowRingFin.v",
+     "names": [
+      "rgf_lftyped",
+      "rgf_lock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "rgf_dftyped, rgf_deadlock_free"
+    },
+    "lf": {
+     "ok": true,
+     "N": 8,
+     "rocq": "rgf_lftyped, rgf_lock_free"
     }
    }
   },
@@ -19213,6 +19287,41 @@
    }
   },
   {
+   "id": "ex-forkjoin-fin",
+   "title": "Recursive fork-join with finite constraints",
+   "lead": "The workers of [[ex-forkjoin]] type with finite constraints and an empty box precondition once E-Fresh places each child channel at a fresh base. The creation then needs a binding let.",
+   "code": "wk = !(f = λw. let p₁ = new in let ⟨c₁, c₁′⟩ = p₁ in   -- c₁ at π₁, Φ₁ = {π₁ ≺ ι‾}\n             let p₂ = new in let ⟨c₂, c₂′⟩ = p₂ in      -- c₂ at π₂, Φ₂ = {π₁ ≺ π₂‾, π₂ ≺ ι‾}\n             let ∗ = spawn (λu. let ∗ = u in (force f) c₁′) in   -- ι := π₁‾\n             let ∗ = spawn (λu. let ∗ = u in (force f) c₂′) in   -- ι := π₂‾\n             let ∗ = close c₁ in let ∗ = close c₂ in close w)\n-- wk : □(Close_ι ⊸^⊤ ∗) at ι, no precondition, main without laws",
+   "meaning": "[[ex-forkjoin]] places each child channel at a field $\\iota\\cdot\\kappa$ and the child forces the box at $\\overline{\\iota\\cdot\\kappa}$, an old point, so the box hypothesis covers each depth. In this typing E-Fresh creates each child channel at a fresh base and E-Open opens the existential. The child forces the box at the dual of that base, and the box needs no precondition. E-Open opens a variable, so the term binds the new pair before it splits it, and this is the only change of the term. $\\Phi_2$ has the entry $\\pi_1 \\prec \\overline{\\pi_2}$ and the exit $\\pi_2 \\prec \\overline{\\iota}$, and program order leads from $\\overline{\\pi_2}$ only to larger offsets, so no bridge joins the entry and the exit. Factorial and Fibonacci type the same way, with $\\{\\pi_a^{+} \\prec \\overline{\\iota}\\}$ and $\\{\\pi_b^{+} \\prec \\overline{\\pi_a}, \\pi_b^{+} \\prec \\overline{\\iota}\\}$. The programs are deadlock free with no classical hypothesis.",
+   "source": [
+    {
+     "file": "examples/ForkJoinFin.v",
+     "names": [
+      "wkrf_body",
+      "fw2_P",
+      "fjrf_dftyped",
+      "fjrf_deadlock_free",
+      "fctf_dftyped",
+      "fctf_deadlock_free",
+      "fibf_dftyped",
+      "fibf_deadlock_free"
+     ]
+    },
+    {
+     "file": "examples/RxChainFin.v",
+     "names": [
+      "noint_acyc",
+      "exit_acyc"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "fjrf_dftyped, fjrf_deadlock_free"
+    }
+   }
+  },
+  {
    "id": "ex-box-inside",
    "title": "The fork-join worker with the quantifier inside the box",
    "lead": "The recursive worker of [[ex-forkjoin|fork-join]] types as a box over a $\\lambda$ that is generalized in its point. [[r-boxes|E-Rec]] binds the self at the box type itself, and the self is polymorphic because the $\\lambda$ under the box is.",
@@ -19232,6 +19341,28 @@
     "df": {
      "ok": true,
      "rocq": "wkr_in_typed, fjr_in_dftyped"
+    }
+   }
+  },
+  {
+   "id": "ex-box-inside-fin",
+   "title": "The fork-join worker with the quantifier inside the box, finite",
+   "lead": "The worker of [[ex-forkjoin-fin]] types at a box over a $\\lambda$ generalized in its point with an empty precondition, as in [[ex-box-inside]].",
+   "code": "-- wk as in ex-forkjoin-fin\n-- wk : □(∀ι. (∅ ⇒ Close_ι ⊸^⊤ ∗))",
+   "meaning": "The derivation is that of [[ex-box-inside]] with the body of [[ex-forkjoin-fin]]. [[r-boxes|E-Rec]] binds the self at the box type, E-Gen-Pt and E-Gen-Imp generalize the $\\lambda$, and a recursive call instantiates $\\iota$ at the dual of a new base, where the empty precondition holds.",
+   "source": [
+    {
+     "file": "examples/BoxInsideFin.v",
+     "names": [
+      "wkrf_in_typed",
+      "fjrf_in_dftyped"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "wkrf_in_typed, fjrf_in_dftyped"
     }
    }
   },
@@ -19698,6 +19829,34 @@
      ]
     }
    ]
+  },
+  {
+   "id": "rx-chain-fin",
+   "title": "The waiting chain with finite constraints",
+   "lead": "The chain of [[rx-chain]] types in the deadlock-free instance with finite constraints and an empty box precondition once E-Fresh places $c$ at a fresh base.",
+   "code": "-- grow and main as in rx-chain, the same term\n-- c at π_c,  Φ_c = {π_c ≺ ι‾}\n-- d at π_d,  Φ_d = {π_d ≺ y, π_d⁺ ≺ y | y ∈ {ι‾, π_c‾, π_c}}\n-- grow : □(Close_ι ⊸^⊤ ∗), main without laws",
+   "meaning": "In [[rx-chain]] the thread creates $c$ at the field $s\\cdot 0$ and the child forces the box at $\\overline{s\\cdot 0}$, an old point, so the box hypothesis covers each field path. In this typing E-Fresh creates $c$ at a fresh base $\\pi_c$, and closing $c$ asks $\\Phi_c$. The child forces the box at $\\overline{\\pi_c}$, a new point, so the box needs no precondition. Each fact of $\\Phi_c$ and $\\Phi_d$ leaves its tree, so neither has a bridge. The term is unchanged, and the program is deadlock free with no classical hypothesis.",
+   "modes": [
+    "lf"
+   ],
+   "source": [
+    {
+     "file": "examples/RxChainFin.v",
+     "names": [
+      "rcc_P",
+      "rcd_P",
+      "rcf_dftyped",
+      "rcf_term",
+      "rcf_deadlock_free"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "rcf_dftyped, rcf_deadlock_free"
+    }
+   }
   }
  ],
  "extensions": {

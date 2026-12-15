@@ -313,3 +313,68 @@ to the E-Rec annotation, which D3 keeps anyway.
    (lazy laws) would remove the fixed-world obstruction of ClientServer and
    LinkServer. It breaks conservativity of opening, which the soundness proof
    uses. Not pursued.
+
+## Retyped in Rocq (branch retype-finite, 2026-12-15)
+
+Every retyping of §1.2 goes through in Rocq, with no rule, definition or
+theorem of theories/ outside the examples changed and no axiom. Each new
+constraint is a finite disjunction of equalities, with no ∃ over offsets
+or paths. The originals stay as they were. Theorems in CheckAll.v, map
+entries next to the originals.
+
+| example | file | verdict | finite Φ used | term | type |
+|---|---|---|---|---|---|
+| FreshMany | FreshManyFin.v | typed, deadlock free (`fmf_dftyped`, `fmf_deadlock_free`) | the five facts of §1.2 (`fmf_P`), laws = those five at (ρ, ρ·1) (`fmf_L`) | same | box constraint only |
+| LFFreshMany | LFFreshManyFin.v | typed at N = 8, lock free (`fmf_lftyped`, `fmf_lock_free`) | as FreshMany | same | box constraint only, credits and tickets unchanged |
+| RxChain | RxChainFin.v | typed, P-Term, deadlock free (`rcf_dftyped`, `rcf_term`, `rcf_deadlock_free`) | Φ_c = {π_c ≺ ῑ} (`rcc_P`), Φ_d = the six facts π_d, π_d⁺ ≺ ῑ, π_c‾, π_c (`rcd_P`), box precondition ∅, laws ∅ | same | box precondition ∅ |
+| ForkJoin wkr | ForkJoinFin.v | typed, P-Term, deadlock free (`fjrf_dftyped`, `fjrf_term`, `fjrf_deadlock_free`) | Φ1 = {π1 ≺ ῑ}, Φ2 = {π1 ≺ π2‾, π2 ≺ ῑ} (`fw2_P`), precondition ∅, laws ∅ | changed, see below | box precondition ∅ |
+| ForkJoin fct | ForkJoinFin.v | typed, deadlock free (`fctf_dftyped`, `fctf_deadlock_free`) | Φa = {πa⁺ ≺ ῑ} (`fa1_P`) | changed | precondition ∅ |
+| ForkJoin fib | ForkJoinFin.v | typed, deadlock free (`fibf_dftyped`, `fibf_deadlock_free`) | Φa as fct, Φb = {πb⁺ ≺ πa‾, πb⁺ ≺ ῑ} (`fb2_P`) | changed | precondition ∅ |
+| BoxInside | BoxInsideFin.v | typed (`wkrf_in_typed`, `fjrf_in_dftyped`) at □(∀ι. (∅ ⇒ Close@ι ⊸^⊤ ∗)) | as wkr | the term of the retyped wkr | precondition ∅ |
+| GrowRing | GrowRingFin.v | typed, deadlock free (`rgf_dftyped`, `rgf_deadlock_free`) | P, Φ_a, Φ_b, C_pay of §1.2 exactly (`rgf_P`, `rga_P`, `rgb_P`, `pay_P`), laws = P(ρ, ρ‾) (`rgf_L`) | same | protocol Sch → Schf |
+| LFGrowRing | LFGrowRingFin.v | typed at N = 8, lock free (`rgf_lftyped`, `rgf_lock_free`) | as GrowRing | same | protocol Schl → Schlf |
+
+**The ForkJoin workers need a term change.** ForkJoin.v writes each
+creation in a worker as `LetP ENew e`, which splits the new pair at
+once. E-Open opens a variable only (`e_open`, `d_open_ex`), so the
+existential that E-Fresh gives cannot be opened there, and with the same
+term the only placement of the creation is E-At at an existing point,
+which is the infinite family again. The obstruction is in the term, not
+in the constraint theory. The retyped workers write `let_new e′` =
+`ELet ENew (LetP (Var 0) e′)`, where e′ is e with every variable free
+outside the two components raised by one (`wkrf_body`, `fctf_body`,
+`fibf_body`). The mains are those of ForkJoin.v with the new workers
+(`fjrf_main`, `fctf_main`, `fibf_main`). RxChain and GrowRing need no
+term change, because rc_body already binds with `let_new` and ring
+creates with `LetP (Pair (Var i) ENew) (LetP (Var 0) …)`, whose second
+component is a variable that E-Open opens.
+
+**GrowRing, the protocol.**
+
+    Schf  = µα. ?(∃_{(x·0)‾} κ. C_pay. α@κ).Close
+    C_pay = {(x·0)‾ ≺ κ‾,  κ+1 ≺ (κ·0)‾}       (pay_P: pvar 0 = κ, pvar 1 = x·0)
+
+The sender packs a at π_a (E-Pack asks C_pay at π_a with carrier Y·0,
+both from Φ_a, and the lower bound (Y·0)‾ ≼ π_a‾ from C_pay under the
+binder). E-Send asks Y ≺ (Y·0)‾ from P for the head of the package. The
+receiver opens z right after the receive, before the close of x, so the
+close asks X+1 ≺ κ‾, which X+1 ≺ (X·0)‾ (P) and (X·0)‾ ≺ κ‾ (C_pay)
+give. Φ_a, Φ_b and C_pay have entries and facts inside their trees and
+no exit, so (wf-new) holds by the measure (depth, offset)
+(`wf_new_env`), E-Open's bridge condition by `cons_new`, and (acyc-new)
+by `gen_new_acyc`.
+
+**LFGrowRing, credits and tickets of the existential payload.** They go
+through. Schlf carries the end at credit 2 and tickets (4, 8) inside the
+package, as Schl does. a and b are created by E-Fresh at tickets (4, 8)
+and (4, 8), what E-At gave them in LFGrowRing.v. The sender holds a at
+credit 3 after the spawn, packs it at credit 3 (E-Sub to credit 3 first,
+then E-Pack), and the send ages the package by 1 through Age-Ex
+(`age_exp`, `age_and`) to exactly the payload, so the payload subtyping
+is reflexivity. The receiver opens z at credit 2, and z reaches the call
+at credit 0 as in LFGrowRing.v. (gen-new) holds by `wf_new_gen` with the
+empty partner relation, because no constraint has an exit.
+
+No example failed, so no obstruction in the constraint theory remains
+for these five. With these retypings, the families left are those of
+§3.1 (ClientServer, LFController, LFLinkServer).
