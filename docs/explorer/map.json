@@ -19199,6 +19199,29 @@
    }
   },
   {
+   "id": "ex-box-inside",
+   "title": "The fork-join worker with the quantifier inside the box",
+   "lead": "The recursive worker of [[ex-forkjoin|fork-join]] types as a box over a $\\lambda$ that is generalized in its point. [[r-boxes|E-Rec]] binds the self at the box type itself, and the self is polymorphic because the $\\lambda$ under the box is.",
+   "code": "wkr = !(f = λw. let ⟨c₁, c₁′⟩ = new in let ⟨c₂, c₂′⟩ = new in   -- at ι·0 and ι·1\n             let ∗ = spawn (λu. let ∗ = u in (force f) c₁′) in   -- ι := (ι·0)‾\n             let ∗ = spawn (λu. let ∗ = u in (force f) c₂′) in   -- ι := (ι·1)‾\n             let ∗ = close c₁ in let ∗ = close c₂ in close w)\n-- wkr : □(∀ι. (H(ι) ⇒ Close_ι ⊸^⊤ ∗))",
+   "meaning": "The term and main are those of [[ex-forkjoin|fork-join]]. The box has the type $\\square\\,(\\forall\\iota.\\ (H(\\iota) \\Rightarrow \\mathsf{Close}_{\\iota} \\multimap^{\\top} \\ast))$ with no binder in front of the box. [[r-boxes|E-Rec]] gives the self $f$ this type, E-Box suspends the $\\lambda$, and E-Gen-Pt and E-Gen-Imp generalize the $\\lambda$ and put $H(\\iota)$ into the context of its body. A recursive call forces $f$ first and then picks the instance. E-Inst-Pt sets $\\iota := \\overline{\\iota\\cdot\\kappa}$, and E-Inst-Imp discharges $H$ there by descent from $H(\\iota)$. Main forces the box and instantiates it at $\\overline{\\rho}$, where the facts of the creation give $H$. The program types in the deadlock-free mode with the same statement as the typing of [[ex-forkjoin|fork-join]].",
+   "source": [
+    {
+     "file": "examples/BoxInside.v",
+     "names": [
+      "wkr_in_typed",
+      "wkr_in_force",
+      "fjr_in_dftyped"
+     ]
+    }
+   ],
+   "x-gv-accepts": {
+    "df": {
+     "ok": true,
+     "rocq": "wkr_in_typed, fjr_in_dftyped"
+    }
+   }
+  },
+  {
    "id": "ex-shared",
    "title": "Private constants and renaming",
    "lead": "Two components may use the same private constant, and [[p-typing|P-Connect]] checks the join of their worlds. When they order it oppositely, renaming the constants of one of them, which [[th-fund-proc|renaming]] allows, lets them compose.",

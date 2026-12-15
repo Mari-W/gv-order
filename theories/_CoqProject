@@ -139,6 +139,7 @@ examples/CopycatTwo.v
 examples/CopycatTwoN.v
 examples/LetVarCounter.v
 examples/ForkJoin.v
+examples/BoxInside.v
 examples/Rejects.v
 examples/Descent.v
 examples/RxChain.v
