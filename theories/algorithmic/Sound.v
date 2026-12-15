@@ -136,6 +136,8 @@ Section sound.
       eapply e_letp; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* Pair, checked *)
       eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit| | |exact H|done|done|exact H0|done]; done.
+    - (* Open, checked *)
+      eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
     - eapply e_sub; [exact H|done|apply fle_refl|done].
   Qed.
 

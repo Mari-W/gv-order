@@ -20,7 +20,9 @@
     nodes [AAsc], [AOpen], [AInstP], [AInstS] and [AInstC]. E-Pack and
     E-Conj are the nodes [APack xs] and [AConj], checked against ∃ιs
     and against a conjunction. [AOpen b] selects the view of
-    [ex_open] by its flag b ([aopen]). E-Box checks its body with the box binder untyped. E-Rec
+    [ex_open] by its flag b ([aopen]). In checking position the node
+    [AOpenC b i t] opens at the expected type and carries no result
+    type ([c_open]). E-Box checks its body with the box binder untyped. E-Rec
     is the node [ARec T t]. It synthesizes T and checks t at T with the
     box as the outer variable 0. Its side condition [recable] asks that
     the erasure of t is a box whose body leaves its own binder unused,
@@ -57,7 +59,7 @@ Proof. apply ty_inst_newpair. Qed.
 Definition by_sub (t : aexpr) : bool :=
   match t with
   | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
-  | APair _ _ | ALetU _ _ | ALetP _ _ => false
+  | APair _ _ | ALetU _ _ | ALetP _ _ | AOpenC _ _ _ => false
   | _ => true
   end.
 
@@ -323,6 +325,12 @@ Section algo.
         chk Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) t2 T2 c2 →
         tage c2 T1 T1' → plain T1 → plain T2 →
         chk Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
+    | c_open Θ Γ Δ F t b i T0 m C T U c :
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+          (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+          (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
+        chk Θ Γ Δ F (AOpenC b i t) U c
     | c_sub Θ Γ Δ F t T0 T c :
         by_sub t = true →
         syn Θ Γ Δ F t T0 c → tsub W Γ T0 T → (tcontr T0 → tcontr T) →

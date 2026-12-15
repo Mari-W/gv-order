@@ -714,6 +714,21 @@ Section alg.
             match (alg t).2 ∅ Γ (Some T :: Δ) F T with Some c => Some (T, c) | None => None end
           else None in
         (s, chk_of s)
+    | AOpenC b i t =>
+        (no_syn, λ Θ Γ Δ F U,
+          match Δ !! i with
+          | Some (Some T0) =>
+              match aopen_f b T0 with
+              | Some (m, C, T) =>
+                  if decide (¬ unlimited T ∧ cons_open W Γ m C) then
+                    (alg t).2 (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+                      (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F)
+                      (pinst_ty (pshift m) U)
+                  else None
+              | None => None
+              end
+          | _ => None
+          end)
     end.
 
   Lemma alg_by_sub t Θ Γ Δ F T :
@@ -848,7 +863,7 @@ Section alg.
   Proof.
     induction t as [x| |o|t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|i t IH|t IH t1 IH1 t2 IH2
                    |t IH|Ss m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH|t IH|t IH|t IH|t IH
-                   |T c' t IH|xs t IH|t IH|b i U t IH|T t IH].
+                   |T c' t IH|xs t IH|t IH|b i U t IH|T t IH|b i t IH].
     all: match goal with |- (∀ _ _ _ _ _ _, (alg ?t).1 _ _ _ _ = _ → _) ∧ _ =>
       assert (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) as Hsyn end;
       [intros Θ Γ Δ F T0 c0 Hs; opt_inv Hs; prep; try subst; try (econstructor; discharge; fail)|].

@@ -436,3 +436,30 @@ against `∗ ⊗ (∗ ⊸ ∗)` with no ascription. The brief asked for
 `⟨λx. x, ∗⟩`. That pair does not check under this rule, because the
 first component synthesizes and a λ does not. It needs the later Chk-Pair
 with both components checked.
+
+### P3, checking form of open
+
+`AOpenC b i t` (Annot.v) erases like `AOpen`. `c_open` (Algo.v) checks
+it against the expected type `U`, with the premises of `a_open` and no
+result annotation. `by_sub (AOpenC …)` is false. `AOpen b i U t` stays
+as the synthesis form, and `algo_complete` still produces it. Surface.v
+gains `IOpenC` with its cases in `elabs`, `strip`, `tk_ok`, `tk_free`,
+`tk_in`, `t_df`, `df_annot` and `syn_df`. Infer.v needs no rule,
+because `sel` never produces `AOpenC`. Only `anews` gains a case.
+
+Not done. No example opens in checking position with `IOpenC`. A
+closed test needs an entry of non-unlimited type whose body consumes it,
+and writing one did not fit the time. `newopen` of Infer.v still uses
+`AOpen` with its `U` annotation.
+
+### Common
+
+No declarative file changed. All algorithmic theorem statements
+(`algo_sound`, `algo_complete`, `algo_iff`, `alg_sound`,
+`alg_complete`, `syn_dec`, `chk_dec`, `syn_det`, `chk_det`,
+`styped_iff*`, `infer_*`) are unchanged. The new lemmas (`qdepth_sinst`,
+`gen_chk_sound`, `gen_chkf_*`, `lam_box_sound`) are helpers and are not
+in CheckAll.v. map.json gained Chk-Gen with an optional node, Chk-Pair
+and Chk-Open, check.sh 0 errors 0 warnings, paper/gen regenerated (it
+also picks up the five `*-fin` example listings that main had not
+regenerated). The paper was not rebuilt.

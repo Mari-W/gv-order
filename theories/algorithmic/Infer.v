@@ -402,7 +402,7 @@ Fixpoint anews (t : aexpr) : list bcs :=
   | AAt _ t
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t
-  | APack _ t | AConj t | AOpen _ _ _ t | ARec _ t => anews t
+  | APack _ t | AConj t | AOpen _ _ _ t | ARec _ t | AOpenC _ _ t => anews t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
   | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
   | _ => []
