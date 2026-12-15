@@ -1,6 +1,6 @@
 (** * Constraint inference for channel creation
 
-    A surface term [sexpr] is an annotated term in which a let-bound
+    A surface term [iexpr] is an annotated term in which a let-bound
     creation [SLetNew S m1 m2 U s] carries no constraint. It stands for
 
       newopen C S m1 m2 U t = let ⟨x, ∗⟩ = ⟨new[S, m1, m2] at fresh C, ∗⟩ in open[U] x in t
@@ -299,40 +299,40 @@ Proof. intros Hb Ht. apply acyc_new_ok. split; [done|by apply infC_cons_open]. Q
 
 (** ** Surface terms *)
 
-Inductive sexpr :=
+Inductive iexpr :=
   | SVr (x : nat)
   | SUnit
   | SChan (o : cend)
-  | SLam (s : sexpr)
-  | SApp (s1 s2 : sexpr)
-  | SPair (s1 s2 : sexpr)
-  | SLetU (s1 s2 : sexpr)
-  | SLetP (s1 s2 : sexpr)
-  | SInj (b : bool) (s : sexpr)
-  | SCase (s s1 s2 : sexpr)
-  | SBox (s : sexpr)
+  | SLam (s : iexpr)
+  | SApp (s1 s2 : iexpr)
+  | SPair (s1 s2 : iexpr)
+  | SLetU (s1 s2 : iexpr)
+  | SLetP (s1 s2 : iexpr)
+  | SInj (b : bool) (s : iexpr)
+  | SCase (s s1 s2 : iexpr)
+  | SBox (s : iexpr)
   | SNewC (C : bcs) (S : sty) (m1 m2 : tix)
   | SNewF (x : point) (κ : field) (S : sty) (m1 m2 : tix)
-  | SOp (k : prim) (s : sexpr)
-  | SForce (s : sexpr)
-  | SInstP (xs : list point) (s : sexpr)
-  | SInstS (ss : list sty) (s : sexpr)
-  | SInstC (s : sexpr)
-  | SGenP (s : sexpr)
-  | SGenS (s : sexpr)
-  | SGenC (s : sexpr)
-  | SAsc (T : ty) (c : fuel) (s : sexpr)
-  | SPack (xs : list point) (s : sexpr)
-  | SConj (s : sexpr)
-  | SOpen (b : bool) (i : nat) (U : ty) (s : sexpr)
-  | SLetNew (S : sty) (m1 m2 : tix) (U : ty) (s : sexpr)
-  | SRec (T : ty) (s : sexpr).
+  | SOp (k : prim) (s : iexpr)
+  | SForce (s : iexpr)
+  | SInstP (xs : list point) (s : iexpr)
+  | SInstS (ss : list sty) (s : iexpr)
+  | SInstC (s : iexpr)
+  | SGenP (s : iexpr)
+  | SGenS (s : iexpr)
+  | SGenC (s : iexpr)
+  | SAsc (T : ty) (c : fuel) (s : iexpr)
+  | SPack (xs : list point) (s : iexpr)
+  | SConj (s : iexpr)
+  | SOpen (b : bool) (i : nat) (U : ty) (s : iexpr)
+  | SLetNew (S : sty) (m1 m2 : tix) (U : ty) (s : iexpr)
+  | SRec (T : ty) (s : iexpr).
 
 Definition newopen (C : bcs) (S : sty) (m1 m2 : tix) (U : ty) (t : aexpr) : aexpr :=
   ALetP (APair (AFresh C (ANew S m1 m2)) AUnit) (AOpen true 1 U t).
 
 (** t elaborates s with some constraint at each let-bound creation. *)
-Inductive sel : sexpr → aexpr → Prop :=
+Inductive sel : iexpr → aexpr → Prop :=
   | sel_var x : sel (SVr x) (AVar x)
   | sel_unit : sel SUnit AUnit
   | sel_chan o : sel (SChan o) (AChan o)
@@ -367,7 +367,7 @@ Lemma sel_by_sub s t t' : sel s t → sel s t' → by_sub t = by_sub t'.
 Proof. intros H H'. destruct H; inversion H'; subst; done. Qed.
 
 (** The erasure of a surface term, the erasure of each elaboration. *)
-Fixpoint surf_erase (s : sexpr) : expr :=
+Fixpoint surf_erase (s : iexpr) : expr :=
   match s with
   | SVr x => Var x
   | SUnit => EUnit
@@ -432,7 +432,7 @@ Section infer.
 
   Definition q_new (d : nat) (Q : fact → Prop) : fact → Prop := qor (pass 1 Q) (bq (infC d Q)).
 
-  Inductive isyn : nat → tenv → lenv → sfuture → sexpr → aexpr → ty → fuel →
+  Inductive isyn : nat → tenv → lenv → sfuture → iexpr → aexpr → ty → fuel →
                    (fact → Prop) → (hctx → Prop) → Prop :=
     | i_unit d Δ F :
         lenv_unl Δ →
@@ -556,7 +556,7 @@ Section infer.
         ichk d ∅ (Some T :: Δ) F s t T c Q P →
         isyn d ∅ Δ F (SRec T s) (ARec T t) T c Q P
 
-  with ichk : nat → tenv → lenv → sfuture → sexpr → aexpr → ty → fuel →
+  with ichk : nat → tenv → lenv → sfuture → iexpr → aexpr → ty → fuel →
               (fact → Prop) → (hctx → Prop) → Prop :=
     | i_lam d Θ Θh Δ Δh F s t T U ub lb c a c0 Q P :
         s_lbx lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
@@ -833,11 +833,11 @@ Section infer.
 
   (** ** Completeness *)
 
-  Definition icomplete_syn (s : sexpr) : Prop :=
+  Definition icomplete_syn (s : iexpr) : Prop :=
     ∀ d Θ Γ Δ F t' T c, sel s t' → syn W N Θ Γ Δ F t' T c →
       ∃ t Q P, sel s t ∧ isyn d Θ Δ F s t T c Q P ∧ holds W Γ Q.
 
-  Definition icomplete_chk (s : sexpr) : Prop :=
+  Definition icomplete_chk (s : iexpr) : Prop :=
     ∀ d Θ Γ Δ F t' T c, sel s t' → chk W N Θ Γ Δ F t' T c →
       ∃ t Q P, sel s t ∧ ichk d Θ Δ F s t T c Q P ∧ holds W Γ Q.
 
