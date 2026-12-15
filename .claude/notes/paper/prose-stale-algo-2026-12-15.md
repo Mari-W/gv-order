@@ -19,3 +19,11 @@ Def. 6.1 sits inside a definition environment, so it was edited. Old text, "$\tn
 
 - `alg-struct` formula, Syn-Rec. The formula still writes `\sym{alg.recable}{|t| = !e}`. Under the map convention $!e$ is a box whose binder does not occur (E-Box), and the hover `alg.recable` now says so and shows $|t| = !(g = e),\ g \notin e$. If the formula itself should show the condition, replace `|t| = !e` by `|t| = !(g = e),\ g \notin e` inside that `\sym{alg.recable}{…}` after the merge. The same rule omits the premise $\mathsf{contr}\,T$ of `a_rec` (`tcontr T`), as the declarative E-Rec of the map does.
 - `alg-struct` caption. "The mark $o$ of $\mathsf{open}^{o}$ fixes the case of the opening" is current. The choice on $\exists\bar\iota.\ (\Phi \wedge_{l} T)$ is in the `alg-annot` caption and the notes `alg.open`, `alg.aopen`.
+
+## Fig. 11 split (2026-12-15)
+
+fig:typing-boxsub is now two figures: part 1 (boxes, existentials, structure)
+keeps the label, part 2 (subtyping) is fig:typing-boxsub-sub. Two prose
+references in 3-typing.tex cite fig:typing-boxsub for subtyping and should
+cite fig:typing-boxsub-sub: line 26 (session subtyping) and line 65
+($\ty \leq \tyB$ is subtyping). Captions and the oracles table are updated.
