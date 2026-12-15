@@ -63,3 +63,28 @@ field (constraint-theory-2026-12-15.md). Order of work: first retype
 FreshMany, RxChain, ForkJoin (recursive) and GrowRing with finite Φ in
 Rocq, which checks the paper argument; then port `bcs` to the syntax with
 templates, with a denotation into the current predicates.
+
+## D11. Two tiers: decidable core plus a solver backend (decided 2026-12-15)
+
+Core: finite facts plus one-parameter templates (D1), decided by graph
+search and one-counter reachability, complete. Backend: richer constraints
+(inductive families, unrestricted templates) go to a solver that returns
+a certificate Rocq checks. Sound, not complete; unknown means rejected.
+
+Encoding by query direction (draft, to discuss):
+- Entailment Γ ⊢ x ≺ y and hold_at: `fl` (static/Contexts.v:138) is an
+  inductive definition, i.e. Horn clauses. Encode it as constrained Horn
+  clauses over linear integer arithmetic (points as tuples of integers:
+  name, polarity, offset; field paths need algebraic datatypes). A found
+  derivation is an `fl` derivation, the certificate. Inductive families
+  such as GrowRing's rreach are Horn rules directly.
+- Acyclicity and well-foundedness (sacyc, swf, new_ok): the sound
+  direction is a witness. Find a ranking r with r(a) < r(b) for every
+  fact. With templates and affine r(k) = αk + β this is ∃∀ linear
+  arithmetic, which Farkas' lemma turns into a linear program. The ranking
+  is the certificate. Incomplete when no affine ranking exists.
+- Bridge condition with templates: a universal entailment ∀k. s(k) ≺ t(k).
+  Needs a derivation uniform in k (shift-subsumption or induction). Not a
+  standard solver query; open.
+- Restricting the model class (e.g. affine ranks) is unsound for
+  entailment, because there the solver must refute all counter-models.
