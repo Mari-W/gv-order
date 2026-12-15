@@ -114,6 +114,20 @@ Section sound.
       eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
     - (* Gen-Imp *)
       by eapply e_genc.
+    - (* Gen-Pt on a λ *)
+      by apply e_genp.
+    - (* Gen-Sess on a λ *)
+      apply e_gens; [done|done|].
+      eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
+    - (* Gen-Imp on a λ *)
+      by eapply e_genc.
+    - (* Gen-Pt on a box *)
+      by apply e_genp.
+    - (* Gen-Sess on a box *)
+      apply e_gens; [done|done|].
+      eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
+    - (* Gen-Imp on a box *)
+      by eapply e_genc.
     - by eapply e_pack.
     - by eapply e_conj.
     - (* LetU, checked *)

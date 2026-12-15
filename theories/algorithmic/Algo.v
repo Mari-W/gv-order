@@ -29,7 +29,12 @@
     algorithmic/Annot.v, and asks its contexts contractive, which makes
     the check sound for every instance ([typed_sinst], static/Sinst.v).
     E-Gen-Pt and E-Gen-Imp, the nodes [AGenP] and [AGenC], check their
-    abstraction once under the fresh points or the constraint. E-New,
+    abstraction once under the fresh points or the constraint. A λ or
+    a box checked against ∀ιs, ∀αs or a constraint introduces the
+    quantifier itself, by the premises of E-Gen-Pt, E-Gen-Sess and
+    E-Gen-Imp with no Gen node ([c_genp_lam], [c_genp_box], [c_gens_lam],
+    [c_gens_box], [c_genc_lam], [c_genc_box]). The nodes
+    remain for every other abstraction. E-New,
     E-At and E-Fresh are the nodes [ANew], [AAt p] and [AFresh C]. A
     creation synthesizes Иι. [newpair], and the two placements read the
     И off the synthesized type. The [plain] premises of E-Abs, E-App,
@@ -54,6 +59,14 @@ Definition by_sub (t : aexpr) : bool :=
   | ALetU _ _ | ALetP _ _ => false
   | _ => true
   end.
+
+(** The abstractions that introduce a quantifier without a Gen node
+    ([c_genp_lam], …, [c_genc_box]). *)
+Definition abs_node (t : aexpr) : bool :=
+  match t with ALam _ | ABox _ => true | _ => false end.
+
+Lemma abs_node_is_abs t : abs_node t = true → is_abs (erase t).
+Proof. destruct t; simpl; done. Qed.
 
 (** ** The views of E-Open
 
@@ -254,6 +267,34 @@ Section algo.
         chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
           (sf_pinst (pshift 0) F) t T c →
         chk Θ Γ Δ F (AGenC t) (TImp lb C T a) c
+    | c_genp_lam Θ Γ Δ F t m T c :
+        chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+          (sf_pinst (pshift m) F) (ALam t) T c →
+        chk Θ Γ Δ F (ALam t) (TAllP m T) c
+    | c_gens_lam Θ Γ Δ F t k T c :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        chk Θ Γ Δ F (ALam t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (ALam t) (TAllS k T) c
+    | c_genc_lam Θ Θh Γ Δ Δh F t lb C T a c :
+        lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+          (sf_pinst (pshift 0) F) (ALam t) T c →
+        chk Θ Γ Δ F (ALam t) (TImp lb C T a) c
+    | c_genp_box Θ Γ Δ F t m T c :
+        chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+          (sf_pinst (pshift m) F) (ABox t) T c →
+        chk Θ Γ Δ F (ABox t) (TAllP m T) c
+    | c_gens_box Θ Γ Δ F t k T c :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        chk Θ Γ Δ F (ABox t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (ABox t) (TAllS k T) c
+    | c_genc_box Θ Θh Γ Δ Δh F t lb C T a c :
+        lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+          (sf_pinst (pshift 0) F) (ABox t) T c →
+        chk Θ Γ Δ F (ABox t) (TImp lb C T a) c
     | c_pack Θ Γ Δ F t m T xs c :
         length xs = m → plain T →
         chk Θ Γ Δ F t (ty_inst xs T) c →

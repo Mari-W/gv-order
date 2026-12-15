@@ -797,6 +797,44 @@ Proof.
       rewrite tenv_df_pinst, lenv_df_pinst, E1, E2 in Hc;
       eapply c_genc; [by rewrite erase_t_df|hdf; done|apply thage_df|apply lage_df|exact Hc]
     end.
+  - (* genp on a λ *)
+    eexists. split; [eassumption|].
+    match goal with Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite tenv_df_pinst, lenv_df_pinst in Hc;
+      first [eapply c_genp_lam|eapply c_genp_box]; exact Hc end.
+  - (* gens on a λ *)
+    eexists. split; [eassumption|].
+    match goal with Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite ty_df_sinst_map, box_inst_df in Hc;
+      first [eapply c_gens_lam|eapply c_gens_box];
+        [by rewrite tcontr_df|by apply tenv_contr_df|by apply lenv_contr_df|];
+      rewrite gen_base_df; exact Hc end.
+  - (* genc on a λ *)
+    eexists. split; [eassumption|].
+    match goal with
+    | E1 : tenv_df _ = tenv_df _, E2 : lenv_df _ = lenv_df _, Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite tenv_df_pinst, lenv_df_pinst, E1, E2 in Hc;
+      first [eapply c_genc_lam|eapply c_genc_box]; [hdf; done|apply thage_df|apply lage_df|exact Hc]
+    end.
+  - (* genp on a box *)
+    eexists. split; [eassumption|].
+    match goal with Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite tenv_df_pinst, lenv_df_pinst in Hc;
+      first [eapply c_genp_lam|eapply c_genp_box]; exact Hc end.
+  - (* gens on a box *)
+    eexists. split; [eassumption|].
+    match goal with Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite ty_df_sinst_map, box_inst_df in Hc;
+      first [eapply c_gens_lam|eapply c_gens_box];
+        [by rewrite tcontr_df|by apply tenv_contr_df|by apply lenv_contr_df|];
+      rewrite gen_base_df; exact Hc end.
+  - (* genc on a box *)
+    eexists. split; [eassumption|].
+    match goal with
+    | E1 : tenv_df _ = tenv_df _, E2 : lenv_df _ = lenv_df _, Hc : chk _ _ _ _ _ _ (t_df _) _ _ |- _ =>
+      rewrite tenv_df_pinst, lenv_df_pinst, E1, E2 in Hc;
+      first [eapply c_genc_lam|eapply c_genc_box]; [hdf; done|apply thage_df|apply lage_df|exact Hc]
+    end.
   - (* pack *)
     eexists. split; [eassumption|]. eapply c_pack; [done|by apply plain_df|]. rewrite ty_inst_df. eassumption.
   - (* conj *)

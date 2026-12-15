@@ -376,3 +376,38 @@ Recorded in ~/.papers under dunfield2019bidirectional. §3.1 mode-correctness
 (p10–11). §4.5.2 one rule per declarative rule plus Sub and the annotation
 rule (p11). §4.5.3 annotatability theorem (p12). §4.5.4 an annotation is
 needed iff an introduction meets an elimination (p12–13).
+
+## Done 2026-12-15
+
+Branch algo-p123, one commit per package, remote build green before each
+commit.
+
+### P1, Gen on λ and box (D4)
+
+Six rules `c_genp_lam`, `c_gens_lam`, `c_genc_lam`, `c_genp_box`,
+`c_gens_box`, `c_genc_box` (Algo.v) check a bare `ALam t` or `ABox t`
+against ∀ιs, ∀αs or a constraint, with the premises of `c_genp`,
+`c_gens`, `c_genc` and the premise again on the same λ or box. Six
+rules, not three over a predicate, so that every inversion on a term
+other than a λ or a box sees none of them. `AGenP/S/C` stay for the
+other subjects. `alg` dispatches through `gen_chk`, which peels at most
+`qdepth T` quantifiers (`qdepth_sinst` keeps the depth at a session
+instance), then runs `lam_chk` or `box_chk`. Soundness of the λ and box
+branches is `lam_box_sound`, completeness goes through `gen_chkf_allp`,
+`gen_chkf_alls`, `gen_chkf_imp`. `alg` stays a function, `syn_det`,
+`chk_det` unchanged.
+
+Infer.v had to change, against the brief. `infer_complete` inverts
+`chk (ALam t)`, which now has the three new rules, so the inference
+gains `i_genp_lam` … `i_genc_box` (same shape as `i_genp` etc. on
+`SLam`/`SBox`) and the SLam and SBox cases of `infer_complete` go by
+induction on the check. `infer_det` and `infer_sound` keep their
+statements.
+
+Not done. `strip` still maps `AGenP (ALam t)` to `IGenP (ILam …)`.
+Folding it breaks `elabs_strip` (`t ∈ elabs N (strip N t)`), because
+`elabs (ILam u)` never contains `AGenP (ALam …)`. Folding needs a
+normalization lemma (a check of t gives one of t with every Gen over a
+λ or box removed) and a restated `elabs_strip`/`ssyn_strip` up to that
+normalization. No example used `IGenP (ILam …)`, so no example was
+rewritten.

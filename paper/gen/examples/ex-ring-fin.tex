@@ -1,0 +1,13 @@
+% Generated from map example ex-ring-fin (The growing ring with finite constraints). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+Schf = µα. ?(∃κ. C_pay ∧_\textbraceleft{}(x·0)‾\textbraceright{} α_κ).Close    \lstcmt{-- x·0 the payload point}
+C_pay = \textbraceleft{}(x·0)‾ ≺ κ‾, κ⁺ ≺ (κ·0)‾\textbraceright{}
+ring : □(∀ι₁ ι₂. P. Schf_ι₁ ⊗ \ensuremath{\bar{S}}chf_ι₂ ⊸^\textbraceleft{}ι₁+1\textbraceright{} ∗)      \lstcmt{-- the term of ex-ring}
+P(X, Y) = \textbraceleft{}Y ≺ (Y·0)‾, X⁺ ≺ (X·0)‾\textbraceright{}
+Φ_a = \textbraceleft{}X⁺ ≺ π_a, (Y·0)‾ ≺ π_a‾, π_a‾ ≺ (π_a·0)‾, π_a⁺ ≺ (π_a·0)‾\textbraceright{}
+Φ_b = \textbraceleft{}X⁺ ≺ π_b, X⁺ ≺ π_b‾, π_b⁺ ≺ (π_b·0)‾, π_b‾ ≺ (π_b·0)‾\textbraceright{}
+\lstcmt{-- laws of main = P(ρ, ρ‾)}
+\end{maplisting}
+\end{minipage}
