@@ -16,7 +16,7 @@ From GV Require Import compat.HeldForms.
 From GV Require Import examples.SemBranch examples.BranchExt examples.PointReuse static.Inversion relation.Ord relation.ExProp relation.Ranks examples.LFLink compat.Redex static.PointSubst.
 From GV Require Import examples.SinstStuck static.Sinst examples.SharedRoots static.Hiding examples.GenNew examples.PolyClosure.
 From GV Require Import soup.LFConnectN examples.Ring.
-From GV Require Import examples.Copycat examples.ForkJoin.
+From GV Require Import examples.Copycat examples.ForkJoin examples.BoxInside.
 From GV Require Import static.ChanRen examples.CopycatTwo static.LetVar examples.LetVarCounter examples.CopycatTwoN.
 From GV Require Import static.Skeleton examples.Rejects.
 From GV Require Import examples.Descent.
@@ -456,6 +456,9 @@ Print Assumptions fct_deadlock_free.
 Print Assumptions fb_acyc.
 Print Assumptions fib_dftyped.
 Print Assumptions fib_deadlock_free.
+(** examples/BoxInside.v, the fork-join worker at □ (∀ι. (H ⇒ …)) through E-Rec and E-Box *)
+Print Assumptions wkr_in_typed.
+Print Assumptions fjr_in_dftyped.
 (** static/Inversion.v, the rules of boxes, closures, spawn, link and new *)
 Print Assumptions inv_abs.
 Print Assumptions inv_app.
