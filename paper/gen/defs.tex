@@ -512,10 +512,10 @@ $\displaystyle \varrho(x)$ & lock-free adequacy ranks a thread waiting on an end
 \expandafter\gdef\csname map@ruledf@E-Branch\endcsname{\dfrac{\begin{array}{c}\mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1,{\color{cTy}S}_2)\quad {x \prec F}\quad {\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : {\color{cTy}S}_x\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{branch}\,{\color{cTm}e} : {{\color{cTy}S}_1}_{x\cdot{\kappa_1}} \tyoplus  {{\color{cTy}S}_2}_{x\cdot{\kappa_2}}}\;\textsf{E-Branch}}%
 \expandafter\gdef\csname map@rule@E-Link\endcsname{\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  {\overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}}\lfadd{\ !\ \varepsilon}\quad \lfadd{a_1 + m_2 > u_2,\ a_2 + m_1 > u_1}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{link}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Link}}%
 \expandafter\gdef\csname map@ruledf@E-Link\endcsname{\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : {\color{cTy}S}_x \tyotimes  {\overline{{\color{cTy}S}}_{\overline{x}}}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{link}\,{\color{cTm}e} : \ast}\;\textsf{E-Link}}%
-\expandafter\gdef\csname map@block@r-threads\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon]}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}\end{array}}%
+\expandafter\gdef\csname map@block@r-threads\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon']}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}\end{array}}%
 \expandafter\gdef\csname map@blockdf@r-threads\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\, \ast)\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast}\;\textsf{E-Spawn}\end{array}}%
-\expandafter\gdef\csname map@blocklf@r-threads\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon]}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}\end{array}}%
-\expandafter\gdef\csname map@rule@E-Spawn\endcsname{\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon]}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}}%
+\expandafter\gdef\csname map@blocklf@r-threads\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon']}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}\end{array}}%
+\expandafter\gdef\csname map@rule@E-Spawn\endcsname{\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\lfadd{[\varepsilon']}\, \ast)^{\lfadd{a}}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast\lfadd{\ !\ \varepsilon}}\;\textsf{E-Spawn}}%
 \expandafter\gdef\csname map@ruledf@E-Spawn\endcsname{\dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : (\ast \mathrel{\tymultimap }^{h}_{l}\, \ast)\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{spawn}\,{\color{cTm}e} : \ast}\;\textsf{E-Spawn}}%
 \expandafter\gdef\csname map@block@r-new\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}\mathsf{unlimited}\,{\lenv}\quad \lfadd{m_1 + m_2 \leq \min(u_1, u_2)\quad m_1, m_2 < \infty}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{new} : \tyfresh\iota.\ {\color{cTy}S}_{\iota}^{\lfadd{m_1,m_1,u_1}} \tyotimes  {\overline{{\color{cTy}S}}}_{\overline{\iota}}^{\lfadd{m_2,m_2,u_2}}\lfadd{\ !\ 0}}\;\textsf{E-New} \\[2ex] \dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyfresh\iota.\ {\color{cTy}T}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : {\color{cTy}T}[x]\lfadd{\ !\ \varepsilon}}\;\textsf{E-At} \qquad \dfrac{\begin{array}{c}\mathsf{acyc}_{\iota}({\cPhi})\quad {\mathsf{conserv}_{{\cGamma}}(\iota, {\cPhi})}\quad \lfadd{\mathsf{rankable}_{{\cGamma}}(\iota, {\cPhi})} \\ {\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyfresh\iota.\ {\color{cTy}T}\lfadd{\ !\ \varepsilon}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyexists_{\bot}\iota.\ {\cPhi}.\ {\color{cTy}T}\lfadd{\ !\ \varepsilon}}\;\textsf{E-Fresh} \\[2ex] x \prec^{\bar\iota}_{{\cPhi}} y \iff x, y \in {\mathsf{tree}}(\bar\iota) \land ((x \prec y) \in {\cPhi} \lor y = x^{+} \lor y = \overline{x}^{+}) \\[2ex] \mathsf{acyc}_{\bar\iota}({\cPhi}) \iff \forall x \in {\mathsf{tree}}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{{\cPhi}})^{+}} x \\[2ex] \lfadd{\mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi}) \iff {\mathsf{wf}}(\prec^{\bar\iota}_{{\cPhi}}) \land \exists \mathcal{S}.\ \ldots \qquad {\mathsf{new\_ok} \iff \mathsf{acyc}_{\bar\iota}({\cPhi}) \land \mathsf{conserv}_{{\cGamma}}(\bar\iota, {\cPhi}) \land \mathsf{rankable}_{{\cGamma}}(\bar\iota, {\cPhi})} \qquad {\mathsf{gen\_new} \iff \mathsf{new\_ok}}}\end{array}}%
 \expandafter\gdef\csname map@blockdf@r-new\endcsname{\begin{array}{c}\dfrac{\begin{array}{c}\mathsf{unlimited}\,{\lenv}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} \kw{new} : \tyfresh\iota.\ {\color{cTy}S}_{\iota} \tyotimes  {\overline{{\color{cTy}S}}}_{\overline{\iota}}}\;\textsf{E-New} \\[2ex] \dfrac{\begin{array}{c}{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyfresh\iota.\ {\color{cTy}T}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : {\color{cTy}T}[x]}\;\textsf{E-At} \qquad \dfrac{\begin{array}{c}\mathsf{acyc}_{\iota}({\cPhi})\quad {\mathsf{conserv}_{{\cGamma}}(\iota, {\cPhi})} \\ {\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyfresh\iota.\ {\color{cTy}T}\end{array}}{{\cGamma} ; {\lenv} \mathrel{\vdash}^{F} {\color{cTm}e} : \tyexists_{\bot}\iota.\ {\cPhi}.\ {\color{cTy}T}}\;\textsf{E-Fresh} \\[2ex] x \prec^{\bar\iota}_{{\cPhi}} y \iff x, y \in {\mathsf{tree}}(\bar\iota) \land ((x \prec y) \in {\cPhi} \lor y = x^{+} \lor y = \overline{x}^{+}) \\[2ex] \mathsf{acyc}_{\bar\iota}({\cPhi}) \iff \forall x \in {\mathsf{tree}}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{{\cPhi}})^{+}} x\end{array}}%
@@ -596,10 +596,10 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \kw{force} & 1 & 1 \\
 \kw{new} & 1 & 0 \\
 \kw{spawn} & 1 & 0 \\
-\kw{link} & 0 & 0 \\
-\kw{send},\ \kw{select},\ \kw{close} & 0 & 1 \\
+\kw{link} & 1 & 0 \\
+\kw{send},\ \kw{select},\ \kw{close} & 1 & 1 \\
 \kw{recv},\ \kw{branch} & 1 & 1 \\
-\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 1 & 2
+\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 2 & 2
 \end{array} \\[2ex] \chi = \lfalt{\chi_{DF}}{\chi_L}\\[3ex]\lfadd{\begin{array}{l}
 \chi = (\chi_{\mathrm{beta}}, \chi_{\mathrm{force}}, \chi_{\mathrm{new}}, \chi_{\mathrm{spawn}}, \chi_{\mathrm{link}}, \chi_{\mathrm{give}}, \chi_{\mathrm{take}}) \in \mathbb{N}^{7} \\
 1 \leq \chi_{\mathrm{force}} \qquad {1 \leq \chi_{\mathrm{take}}} \qquad {\chi_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \chi_{\mathrm{give}}} \qquad {\chi_{\mathrm{give}} \leq \chi_{\mathrm{take}}}
@@ -610,10 +610,10 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \kw{force} & 1 \\
 \kw{new} & 1 \\
 \kw{spawn} & 1 \\
-\kw{link} & 0 \\
-\kw{send},\ \kw{select},\ \kw{close} & 0 \\
+\kw{link} & 1 \\
+\kw{send},\ \kw{select},\ \kw{close} & 1 \\
 \kw{recv},\ \kw{branch} & 1 \\
-\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 1
+\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 2
 \end{array} \\[2ex] \chi = \chi_{DF}\end{array}}%
 \expandafter\gdef\csname map@blocklf@ct-costs\endcsname{\begin{array}{c}\begin{array}{lcc}
  & \chi_{DF} & \lfadd{\chi_L} \\ \hline
@@ -621,10 +621,10 @@ $\displaystyle {\color{cTm}e}'\ \mathsf{at}\ {\cTheta}'$ & ${\color{cTm}e}'$ is 
 \kw{force} & 1 & 1 \\
 \kw{new} & 1 & 0 \\
 \kw{spawn} & 1 & 0 \\
-\kw{link} & 0 & 0 \\
-\kw{send},\ \kw{select},\ \kw{close} & 0 & 1 \\
+\kw{link} & 1 & 0 \\
+\kw{send},\ \kw{select},\ \kw{close} & 1 & 1 \\
 \kw{recv},\ \kw{branch} & 1 & 1 \\
-\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 1 & 2
+\chi_{\mathrm{give}} + \chi_{\mathrm{take}} & 2 & 2
 \end{array} \\[2ex] \chi = \chi_L\\[3ex]\lfadd{\begin{array}{l}
 \chi = (\chi_{\mathrm{beta}}, \chi_{\mathrm{force}}, \chi_{\mathrm{new}}, \chi_{\mathrm{spawn}}, \chi_{\mathrm{link}}, \chi_{\mathrm{give}}, \chi_{\mathrm{take}}) \in \mathbb{N}^{7} \\
 1 \leq \chi_{\mathrm{force}} \qquad {1 \leq \chi_{\mathrm{take}}} \qquad {\chi_{\mathrm{beta}} = 0 \Rightarrow 1 \leq \chi_{\mathrm{give}}} \qquad {\chi_{\mathrm{give}} \leq \chi_{\mathrm{take}}}

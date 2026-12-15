@@ -1948,7 +1948,7 @@
     {
      "id": "r-threads",
      "title": "Spawn",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, \\ast)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.spawn}{\\mathsf{spawn}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Spawn}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : (\\ast \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon']}\\, \\ast)\\inmode{lf}{^{a}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{prim.spawn}{\\mathsf{spawn}}\\,e : \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Spawn}\\end{array}",
      "caption": "E-Spawn spawns a [[r-fun|closure]] value with the ends it captured, at the [[t-consts|type of the constant]]. A written abstraction $\\mathsf{spawn}\\,(\\lambda w.\\,e)$ types by E-Abs at upper point $\\top$ and lower point $\\bot$, so the child body runs under the empty future. \\inmode{lf}{A spawn is no action, so the rule asks nothing of the [[t-lf-counters|fuel]] $a$, and E-Abs at $a = 0$ followed by E-Spawn passes each captured end at its fuel.}",
      "why": "A spawned thread has no code after it, so the child body is typed at the empty future. The parent keeps the ends the closure did not capture, which the [[e-obl|step condition of a spawn]] checks against the value.",
      "source": [
@@ -2320,9 +2320,9 @@
     {
      "id": "ct-costs",
      "title": "Step costs",
-     "formula": "\\begin{array}{c}\\begin{array}{lcc}\n & \\sym{ct.DF}{\\chi_{DF}} & \\inmode{lf}{\\sym{ct.L}{\\chi_L}} \\\\ \\hline\n\\sym{ct.beta}{\\mathsf{beta}} & 1 & 0 \\\\\n\\sym{ct.force}{\\mathsf{force}} & 1 & 1 \\\\\n\\sym{ct.new}{\\mathsf{new}} & 1 & 0 \\\\\n\\sym{ct.spawn}{\\mathsf{spawn}} & 1 & 0 \\\\\n\\sym{ct.link}{\\mathsf{link}} & 0 & 0 \\\\\n\\sym{ct.give}{\\mathsf{send},\\ \\mathsf{select},\\ \\mathsf{close}} & 0 & 1 \\\\\n\\sym{ct.takek}{\\mathsf{recv},\\ \\mathsf{branch}} & 1 & 1 \\\\\n\\sym{ct.sync}{\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}} & 1 & 2\n\\end{array} \\\\[2ex] \\sym{ct.table}{\\chi} = \\inmodeplain{df}{\\sym{ct.DF}{\\chi_{DF}}}\\inmodeplain{lf}{\\sym{ct.L}{\\chi_L}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{ct.table}{\\chi = (\\chi_{\\mathrm{beta}}, \\chi_{\\mathrm{force}}, \\chi_{\\mathrm{new}}, \\chi_{\\mathrm{spawn}}, \\chi_{\\mathrm{link}}, \\chi_{\\mathrm{give}}, \\chi_{\\mathrm{take}}) \\in \\mathbb{N}^{7}} \\\\\n\\sym{ct.force-pos}{1 \\leq \\chi_{\\mathrm{force}}} \\qquad \\sym{ct.take-pos}{1 \\leq \\chi_{\\mathrm{take}}} \\qquad \\sym{ct.give-pos}{\\chi_{\\mathrm{beta}} = 0 \\Rightarrow 1 \\leq \\chi_{\\mathrm{give}}} \\qquad \\sym{ct.give-take}{\\chi_{\\mathrm{give}} \\leq \\chi_{\\mathrm{take}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{lcc}\n & \\sym{ct.DF}{\\chi_{DF}} & \\inmode{lf}{\\sym{ct.L}{\\chi_L}} \\\\ \\hline\n\\sym{ct.beta}{\\mathsf{beta}} & 1 & 0 \\\\\n\\sym{ct.force}{\\mathsf{force}} & 1 & 1 \\\\\n\\sym{ct.new}{\\mathsf{new}} & 1 & 0 \\\\\n\\sym{ct.spawn}{\\mathsf{spawn}} & 1 & 0 \\\\\n\\sym{ct.link}{\\mathsf{link}} & 1 & 0 \\\\\n\\sym{ct.give}{\\mathsf{send},\\ \\mathsf{select},\\ \\mathsf{close}} & 1 & 1 \\\\\n\\sym{ct.takek}{\\mathsf{recv},\\ \\mathsf{branch}} & 1 & 1 \\\\\n\\sym{ct.sync}{\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}} & 2 & 2\n\\end{array} \\\\[2ex] \\sym{ct.table}{\\chi} = \\inmodeplain{df}{\\sym{ct.DF}{\\chi_{DF}}}\\inmodeplain{lf}{\\sym{ct.L}{\\chi_L}}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{ct.table}{\\chi = (\\chi_{\\mathrm{beta}}, \\chi_{\\mathrm{force}}, \\chi_{\\mathrm{new}}, \\chi_{\\mathrm{spawn}}, \\chi_{\\mathrm{link}}, \\chi_{\\mathrm{give}}, \\chi_{\\mathrm{take}}) \\in \\mathbb{N}^{7}} \\\\\n\\sym{ct.force-pos}{1 \\leq \\chi_{\\mathrm{force}}} \\qquad \\sym{ct.take-pos}{1 \\leq \\chi_{\\mathrm{take}}} \\qquad \\sym{ct.give-pos}{\\chi_{\\mathrm{beta}} = 0 \\Rightarrow 1 \\leq \\chi_{\\mathrm{give}}} \\qquad \\sym{ct.give-take}{\\chi_{\\mathrm{give}} \\leq \\chi_{\\mathrm{take}}}\n\\end{array}}\\end{array}",
      "variants": {
-      "df": "\\begin{array}{c}\\begin{array}{lc}\n & \\sym{ct.DF}{\\chi_{DF}} \\\\ \\hline\n\\sym{ct.beta}{\\mathsf{beta}} & 1 \\\\\n\\sym{ct.force}{\\mathsf{force}} & 1 \\\\\n\\sym{ct.new}{\\mathsf{new}} & 1 \\\\\n\\sym{ct.spawn}{\\mathsf{spawn}} & 1 \\\\\n\\sym{ct.link}{\\mathsf{link}} & 0 \\\\\n\\sym{ct.give}{\\mathsf{send},\\ \\mathsf{select},\\ \\mathsf{close}} & 0 \\\\\n\\sym{ct.takek}{\\mathsf{recv},\\ \\mathsf{branch}} & 1 \\\\\n\\sym{ct.sync}{\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}} & 1\n\\end{array} \\\\[2ex] \\sym{ct.table}{\\chi} = \\sym{ct.DF}{\\chi_{DF}}\\end{array}"
+      "df": "\\begin{array}{c}\\begin{array}{lc}\n & \\sym{ct.DF}{\\chi_{DF}} \\\\ \\hline\n\\sym{ct.beta}{\\mathsf{beta}} & 1 \\\\\n\\sym{ct.force}{\\mathsf{force}} & 1 \\\\\n\\sym{ct.new}{\\mathsf{new}} & 1 \\\\\n\\sym{ct.spawn}{\\mathsf{spawn}} & 1 \\\\\n\\sym{ct.link}{\\mathsf{link}} & 1 \\\\\n\\sym{ct.give}{\\mathsf{send},\\ \\mathsf{select},\\ \\mathsf{close}} & 1 \\\\\n\\sym{ct.takek}{\\mathsf{recv},\\ \\mathsf{branch}} & 1 \\\\\n\\sym{ct.sync}{\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}} & 2\n\\end{array} \\\\[2ex] \\sym{ct.table}{\\chi} = \\sym{ct.DF}{\\chi_{DF}}\\end{array}"
      },
      "caption": "Each kind of step of [[sem-labels]] consumes a number of levels, given by the table $\\chi$ of the instance, $\\chi_{DF}$ in the deadlock-free one\\inmode{lf}{ and $\\chi_L$ in the lock-free one}. \\inmode{lf}{A cost table $\\chi$ assigns these numbers subject to four conditions. The lock-free relation uses $\\chi_L$, in which $\\mathsf{beta}$ steps, creations, spawns and links are free. A send, a select or a close moves a message out of a thread, and a receive or a branch takes one in.} A force costs one level\\inmode{lf}{ in each table}. The [[e-rel|term relation]] reads the cost of a step, and so do the [[e-obl|step conditions]] of terms and of [[p-obls|processes]].",
      "why": "In $\\chi_{DF}$ a send costs nothing, so the payload is passed on at the level of the continuation. A receive costs one level, so the received value is read one level lower, where the relation is already defined. A box reads its body one level lower as well, because a force also costs one, and there its own variable is already in $\\mathcal{V}$. \\inmode{lf}{A step of cost $0$ is read at the same level, so a thread cannot take infinitely many of them.}",
@@ -12489,7 +12489,7 @@
    "title": "Cost table $\\chi$",
    "meaning": "A tuple $\\chi \\in \\mathbb{N}^7$ of costs, one per kind of step.",
    "why": "One relation parametric in $\\chi$ yields the relation at $\\chi_{DF}$\\inmode{lf}{ and the relation at $\\chi_L$}, so each compatibility proof is done once and holds at each $\\chi$.",
-   "example": "$\\chi_{DF} = (1,1,1,1,0,0,1)$.",
+   "example": "$\\chi_{DF} = (1,1,1,1,1,1,1)$.",
    "signature": "\\chi \\in \\mathsf{CTable} \\subseteq \\mathbb{N}^{7}",
    "args": [
     {
@@ -12559,7 +12559,7 @@
    "title": "$\\chi_{\\mathrm{give}} \\leq \\chi_{\\mathrm{take}}$",
    "meaning": "A give costs at most a take.",
    "why": "A synchronization costs $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$, and composing two components counts a synchronization as two gives, which needs $2\\chi_{\\mathrm{give}} \\leq \\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$.",
-   "example": "$\\chi_{DF}$ has $0 \\leq 1$ and $\\chi_L$ has $1 \\leq 1$.",
+   "example": "$\\chi_{DF}$ has $1 \\leq 1$ and $\\chi_L$ has $1 \\leq 1$.",
    "signature": "\\chi_{\\mathrm{give}} \\leq \\chi_{\\mathrm{take}} : \\mathsf{Prop}",
    "args": [
     {
@@ -12581,10 +12581,10 @@
   },
   "ct.DF": {
    "title": "$\\chi_{DF}$, the step index",
-   "meaning": "The table $(1,1,1,1,0,0,1)$, the ordinary step index of a logical relation. Each step costs one level except a send, select, close or link.",
+   "meaning": "The table $(1,1,1,1,1,1,1)$, the ordinary step index of a logical relation. Each step costs one level.",
    "why": "With a step index, $\\mathcal{V}$ and $\\mathcal{E}$ refer to themselves at lower levels, which recursion and received closures need. A link and the give actions cost nothing, and their successor is checked at the same level. A send therefore passes its payload on at the level of the continuation.",
-   "example": "$\\mathsf{beta}$ and $\\mathsf{recv}$ cost one level, $\\mathsf{send}$ costs none.",
-   "signature": "\\chi_{DF} = (1,1,1,1,0,0,1) \\in \\mathsf{CTable}",
+   "example": "$\\mathsf{beta}$, $\\mathsf{recv}$ and $\\mathsf{send}$ cost one level each.",
+   "signature": "\\chi_{DF} = (1,1,1,1,1,1,1) \\in \\mathsf{CTable}",
    "source": [
     {
      "file": "relation/CostTable.v",
@@ -12684,7 +12684,7 @@
   },
   "ct.link": {
    "title": "Cost $\\chi_{\\mathrm{link}}$",
-   "meaning": "The cost of $\\mathsf{link}$, $0$ in $\\chi_{DF}$. \\inmode{lf}{It is $0$ in $\\chi_L$ as well.}",
+   "meaning": "The cost of $\\mathsf{link}$, $1$ in $\\chi_{DF}$. \\inmode{lf}{It is $0$ in $\\chi_L$.}",
    "why": "A link synchronizes with nobody, so it is an internal step.",
    "breaks": "\\inmode{lf}{Under $\\chi_L$ a loop that creates and links forever is an infinite sequence of internal steps and lies in no $\\mathcal{E}_\\beta$.}",
    "example": "$!(f = \\mathsf{let}\\ \\langle a, b\\rangle = \\mathsf{new}\\ \\mathsf{in}\\ \\mathsf{let}\\ \\ast = \\mathsf{link}\\,\\langle a, b\\rangle\\ \\mathsf{in}\\ \\mathsf{force}\\,f)$ diverges internally.",
@@ -12711,7 +12711,7 @@
    "title": "Cost $\\chi_{\\mathrm{give}}$",
    "meaning": "The cost of $\\mathsf{send}$, $\\mathsf{select}$ and $\\mathsf{close}$.",
    "why": "The step condition of a give reads the continuation at the levels $\\gamma$ with $\\gamma + \\chi_{\\mathrm{give}} \\leq \\beta$.",
-   "example": "$\\chi_{DF}(\\mathsf{send}) = 0$.",
+   "example": "$\\chi_{DF}(\\mathsf{send}) = 1$.",
    "signature": "\\chi_{\\mathrm{give}} \\in \\mathbb{N}",
    "args": [
     {
@@ -12776,8 +12776,8 @@
   "ct.sync": {
    "title": "Cost of an event $\\chi(ev)$",
    "meaning": "An event of one thread costs the entry of the table for its label, for instance $\\chi(\\mathsf{solo}_i\\,\\mathsf{beta}\\,p) = \\chi_{\\mathrm{beta}}$. A synchronization joins a send, select or close of one thread with a receive or branch of another, and costs $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$. An offer to the environment costs the entry of its action.",
-   "why": "Both threads of a synchronization step at once, so the process step costs the two entries together. In $\\chi_{DF}$ the sum is $0 + 1 = 1$\\inmode{lf}{, in $\\chi_L$ it is $1 + 1 = 2$}.",
-   "example": "A message between two threads costs $1$ under $\\chi_{DF}$\\inmode{lf}{ and $2$ under $\\chi_L$}.",
+   "why": "Both threads of a synchronization step at once, so the process step costs the two entries together. In $\\chi_{DF}$ the sum is $1 + 1 = 2$\\inmode{lf}{, in $\\chi_L$ it is $1 + 1 = 2$}.",
+   "example": "A message between two threads costs $2$ under $\\chi_{DF}$\\inmode{lf}{ and $2$ under $\\chi_L$}.",
    "signature": "\\chi(\\mathsf{solo}_i\\,\\ell\\,p) = \\chi_{\\ell} \\qquad \\chi(\\mathsf{sync}_{i,j}\\,\\sigma) = \\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}} \\qquad \\chi(\\mathsf{offer}_i\\,\\sigma) = \\chi_{\\sigma}",
    "args": [
     {
@@ -13924,7 +13924,7 @@
   },
   "O-Send.payload": {
    "title": "Payload level",
-   "meaning": "$v \\in \\mathcal{V}_{\\gamma}\\llbracket\\Theta_M \\vdash U[x\\cdot\\bar\\imath]\\rrbracket$ for each $\\gamma$ with $\\gamma + \\chi(\\mathsf{send}) \\leq \\beta$, which includes $\\beta$ under $\\chi_{DF}$.",
+   "meaning": "$v \\in \\mathcal{V}_{\\gamma}\\llbracket\\Theta_M \\vdash U[x\\cdot\\bar\\imath]\\rrbracket$ for each $\\gamma$ with $\\gamma + \\chi(\\mathsf{send}) \\leq \\beta$, which excludes $\\beta$ under $\\chi_{DF}$.",
    "why": "The payload is read at the level of the continuation, because a send costs no level in the deadlock-free relation. \\inmode{lf}{Under $\\chi_L$ it costs one.}",
    "example": "The payload $a$ of $\\mathsf{send}\\,\\langle a, y\\rangle$ at $y\\cdot 0$ in [[ex-ring]].",
    "signature": "v \\in \\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_M \\vdash U[x\\cdot\\bar\\imath] \\rrbracket",
@@ -14599,7 +14599,7 @@
    "title": "Q-Tau",
    "meaning": "An internal step that restricts no interface channel keeps $\\Sigma$, costs the levels of its kind of step and continues in some world $R' \\sqsupseteq R$.",
    "why": "Administrative steps and internal synchronizations are one clause. A creation among them may grow the world.",
-   "example": "A message between two threads costs one level\\inmode{lf}{, and $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$ under a general table}.",
+   "example": "A message between two threads costs two levels\\inmode{lf}{, and $\\chi_{\\mathrm{give}} + \\chi_{\\mathrm{take}}$ under a general table}.",
    "signature": "\\mathsf{Step}_{\\tau}(P')",
    "args": [
     {

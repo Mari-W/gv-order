@@ -62,8 +62,8 @@ report only inconsistencies with the Rocq, the map or the paper beyond them.
   (branch fold-ready, proved equivalent). Process readiness kept (does not fold).
 - Process relation: P-Zero, P-Stop, P-Step; Q-Tau without the freshness premise.
 - Step conditions with the index reading inlined. Deadlock-free costs: every
-  step costs 1 (branch uniform-cost; main's κ_DF still charges link, send,
-  select, close 0). Lock-free costs: κ_L.
+  step costs 1 (branch uniform-cost, since d01d151a also κ_DF in
+  relation/CostTable.v). Lock-free costs: κ_L.
 - Step conditions carry their parameters explicitly: Step^W_ℓ[β, Θ, T, F].
 - Theorems frame defines ⊨ inline; Semantic P-Connect with tfree T.
 - Quantifier frames (typing and relation, deadlock-free and lock-free) added
