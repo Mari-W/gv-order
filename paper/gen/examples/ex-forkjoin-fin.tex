@@ -1,0 +1,12 @@
+% Generated from map example ex-forkjoin-fin (Recursive fork-join with finite constraints). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+wk = !(f = λw. \lstkw{let} p₁ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨c₁, c₁′⟩ = p₁ \lstkw{in}   \lstcmt{-- c₁ at π₁, Φ₁ = \textbraceleft{}π₁ ≺ ι‾\textbraceright{}}
+             \lstkw{let} p₂ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨c₂, c₂′⟩ = p₂ \lstkw{in}      \lstcmt{-- c₂ at π₂, Φ₂ = \textbraceleft{}π₁ ≺ π₂‾, π₂ ≺ ι‾\textbraceright{}}
+             \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) c₁′) \lstkw{in}   \lstcmt{-- ι := π₁‾}
+             \lstkw{let} ∗ = \lstkw{spawn} (λu. \lstkw{let} ∗ = u \lstkw{in} (\lstkw{force} f) c₂′) \lstkw{in}   \lstcmt{-- ι := π₂‾}
+             \lstkw{let} ∗ = \lstkw{close} c₁ \lstkw{in} \lstkw{let} ∗ = \lstkw{close} c₂ \lstkw{in} \lstkw{close} w)
+\lstcmt{-- wk : □(Close_ι ⊸^⊤ ∗) at ι, no precondition, main without laws}
+\end{maplisting}
+\end{minipage}

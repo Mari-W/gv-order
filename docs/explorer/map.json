@@ -3545,8 +3545,8 @@
     {
      "id": "alg-annot",
      "title": "Annotated terms",
-     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.at}{\\mathsf{at}[x]\\,t} \\mid \\sym{alg.fresh}{\\mathsf{fresh}[\\Phi]\\,t} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\mid \\sym{alg.inst}{t[\\bar x]} \\mid \\sym{alg.inst}{t[\\bar s]} \\mid \\sym{alg.inst}{t[\\Phi]} \\\\\\mid & \\sym{alg.gen}{\\mathsf{gen}_{\\iota}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\alpha}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\Phi}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t} \\mid \\sym{alg.conj}{\\mathsf{conj}\\,t} \\mid \\sym{alg.open}{\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{at}[x]\\,t| = |\\mathsf{fresh}[\\Phi]\\,t| = |t| \\qquad |\\mathsf{force}\\,t| = \\mathsf{force}\\,|t| \\qquad |t[\\ldots]| = |\\mathsf{gen}_{\\ldots}\\,t| = |t|} \\qquad \\sym{alg.erase}{|(t : T)| = (|t| : T)} \\qquad \\sym{alg.erase}{|\\mathsf{pack}[\\bar x]\\,t| = |\\mathsf{conj}\\,t| = |\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
-     "caption": "An annotated term $t$ is a [[syn-terms|term]] with more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[S]$ creates at the protocol $S$ by [[r-new|E-New]]. $\\mathsf{at}[x]\\,t$ marks one use of E-At and $\\mathsf{fresh}[\\Phi]\\,t$ one use of E-Fresh, which place the new point of $t$ at the point $x$ or at a fresh base under $\\Phi$. $t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ mark one use of [[r-boxes|E-Inst-Pt, E-Inst-Sess and E-Inst-Imp]], and $\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ one use of E-Gen-Pt, E-Gen-Sess and E-Gen-Imp. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]] and erases to the ascription $(|t| : T)$ of E-Asc. $\\mathsf{pack}[\\bar x]\\,t$ marks one use of E-Pack, $\\mathsf{conj}\\,t$ one use of E-Conj and $\\mathsf{open}^{o}$ one use of E-Open of [[r-ex]]. The mark $o \\in \\{\\exists, \\wedge\\}$ selects the case of the opening. $\\mathsf{open}^{\\exists}$ opens an existential alone, and $\\mathsf{open}^{\\wedge}$ eliminates a conjunction, alone or right below an existential. Inside $\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
+     "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.at}{\\mathsf{at}[x]\\,t} \\mid \\sym{alg.fresh}{\\mathsf{fresh}[\\Phi]\\,t} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\mid \\sym{alg.inst}{t[\\bar x]} \\mid \\sym{alg.inst}{t[\\bar s]} \\mid \\sym{alg.inst}{t[\\Phi]} \\\\\\mid & \\sym{alg.gen}{\\mathsf{gen}_{\\iota}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\alpha}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\Phi}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t} \\mid \\sym{alg.conj}{\\mathsf{conj}\\,t} \\mid \\sym{alg.open}{\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t} \\mid \\sym{alg.rec}{\\mathsf{rec}_{T}\\,t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{at}[x]\\,t| = |\\mathsf{fresh}[\\Phi]\\,t| = |t| \\qquad |\\mathsf{force}\\,t| = \\mathsf{force}\\,|t| \\qquad |t[\\ldots]| = |\\mathsf{gen}_{\\ldots}\\,t| = |t|} \\qquad \\sym{alg.erase}{|(t : T)| = (|t| : T)} \\qquad \\sym{alg.erase}{|\\mathsf{pack}[\\bar x]\\,t| = |\\mathsf{conj}\\,t| = |\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
+     "caption": "An annotated term $t$ is a [[syn-terms|term]] with more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[S]$ creates at the protocol $S$ by [[r-new|E-New]]. $\\mathsf{at}[x]\\,t$ marks one use of E-At and $\\mathsf{fresh}[\\Phi]\\,t$ one use of E-Fresh, which place the new point of $t$ at the point $x$ or at a fresh base under $\\Phi$. $t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ mark one use of [[r-boxes|E-Inst-Pt, E-Inst-Sess and E-Inst-Imp]], and $\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ one use of E-Gen-Pt, E-Gen-Sess and E-Gen-Imp. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]] and erases to the ascription $(|t| : T)$ of E-Asc. $\\mathsf{pack}[\\bar x]\\,t$ marks one use of E-Pack, $\\mathsf{conj}\\,t$ one use of E-Conj and $\\mathsf{open}^{o}$ one use of E-Open of [[r-ex]]. The mark $o \\in \\{\\exists, \\wedge\\}$ selects the case of the opening. $\\mathsf{open}^{\\exists}$ opens an existential alone, and $\\mathsf{open}^{\\wedge}$ eliminates a conjunction, alone or right below an existential. The mark is a choice only on an entry $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$. There $\\mathsf{open}^{\\exists}$ opens the existential and leaves $\\Phi \\wedge_{l} T$, and $\\mathsf{open}^{\\wedge}$ opens both. On an existential alone or a conjunction alone one mark applies. $\\mathsf{rec}_{T}\\,t$ marks one use of [[r-boxes|E-Rec]] at the type $T$ of the self $f$. When $|t|$ is a box $!(g = e)$ whose binder $g$ does not occur in $e$, $\\mathsf{rec}_{T}\\,t$ erases to $!(f = e)$. Inside $\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
      "why": "No program mentions a point, so the term alone does not fix where E-Open applies, which points it introduces, or at which point and under which constraint a creation is placed. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
      "source": [
       {
@@ -3569,14 +3569,17 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen b i U t`, and the map writes $w$. The flag `b` is `false` for $\\mathsf{open}^{\\exists}$ and `true` for $\\mathsf{open}^{\\wedge}$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $\\varepsilon$ in both instances, at $\\infty$ in the deadlock-free one.",
+       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen b i U t`, and the map writes $w$. The flag `b` is `false` for $\\mathsf{open}^{\\exists}$ and `true` for $\\mathsf{open}^{\\wedge}$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $\\varepsilon$ in both instances, at $\\infty$ in the deadlock-free one. Given the flag and the entry the case of the opening is unique (`aopen_det`). `ARec T t` erases to `derec (erase t)`, and Syn-Rec asks `recable (erase t)`, that is `erase t = EBox (rename S b)` for some `b`.",
        "names": [
-        "aexpr"
+        "aexpr",
+        "aopen_det",
+        "derec",
+        "recable"
        ]
       },
       {
        "kind": "notation",
-       "reason": "The Rocq has two layers. The terms `aexpr` of the rules hold the tickets and bounds of `ANew` and the lists of `AInstP` and `AInstS`, and the placements are `AAt p t` and `AFresh C t`. The surface terms `sexpr` of [[alg-thms]] may leave the tickets out (`INewB S None`). They keep the creation forms of the earlier development, `INew C S tk` for $\\mathsf{fresh}[\\Phi]\\,\\mathsf{new}[S]$ and `INewF x κ S tk` for $\\mathsf{at}[x\\cdot\\kappa]\\,\\mathsf{new}[S]$, and have `IAt p u` and `IFresh C u` for the placements. `elabs N u` lists the terms `aexpr` a surface term stands for. At the enumeration bound `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way, and so does an instantiation at an empty list (`IInstP None`, `IInstS None`). The surface forms of force, instantiation and generalization are `IForce`, `IInstP`, `IInstS`, `IInstC`, `IGenP`, `IGenS` and `IGenC`, and those of pack, conjunction and open are `IPack`, `IConj` and `IOpen`.",
+       "reason": "The Rocq has two layers. The terms `aexpr` of the rules hold the tickets and bounds of `ANew` and the lists of `AInstP` and `AInstS`, and the placements are `AAt p t` and `AFresh C t`. The surface terms `sexpr` of [[alg-thms]] may leave the tickets out (`INewB S None`). They keep the creation forms of the earlier development, `INew C S tk` for $\\mathsf{fresh}[\\Phi]\\,\\mathsf{new}[S]$ and `INewF x κ S tk` for $\\mathsf{at}[x\\cdot\\kappa]\\,\\mathsf{new}[S]$, and have `IAt p u` and `IFresh C u` for the placements. `elabs N u` lists the terms `aexpr` a surface term stands for. At the enumeration bound `Some n` a $\\mathsf{new}$ takes the candidates `tk_cands`. These are the pairs of tickets and bounds with finite tickets at most $n$, bounds at most $n$ or $\\infty$ and `tpair`. At `None` a $\\mathsf{new}$ takes tickets and bounds $\\infty$. A pack whose existential binds no point omits its empty witness the same way, and so does an instantiation at an empty list (`IInstP None`, `IInstS None`). These omissions are an interim rule. `None` stands for the empty list only, so it types only when the quantifier binds nothing, and a nonempty instance or witness is written out. The planned inference of instances replaces the rule. The surface forms of force, instantiation and generalization are `IForce`, `IInstP`, `IInstS`, `IInstC`, `IGenP`, `IGenS` and `IGenC`, and those of pack, conjunction and open are `IPack`, `IConj` and `IOpen`.",
        "names": [
         "sexpr",
         "elabs",
@@ -3864,7 +3867,7 @@
      "id": "alg-thms",
      "title": "Soundness, completeness and decidability",
      "formula": "\\begin{array}{l}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} |t| : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]\\sym{ctx.contr}{\\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t.\\ |t| = e \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]\\sym{alg.dec}{\\mathsf{alg}(t)(\\Gamma, \\Delta, F) = (T\\inmode{lf}{, \\varepsilon}) \\iff \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}} \\\\[1ex]\\sym{ctx.contr}{\\sym{sty.contr}{\\mathsf{contr}}\\,\\Delta} \\implies \\bigl(\\inmodeplain{df}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T}\\inmode{lf}{(\\exists t.\\ |t| = e \\land \\sym{alg.cand}{\\mathsf{cand}_n(t)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\ \\sym{tj.eff}{!}\\ \\varepsilon)} \\iff \\exists t.\\ |t| = e \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\bigr)\\end{array}",
-     "caption": "Soundness. A synthesized type is a declarative type of the erasure, at the same contexts\\inmode{lf}{ and cost}. Completeness. Over a contractive context a declarative derivation for $e$ gives an annotation of $e$ that synthesizes the same type\\inmode{lf}{ and cost}. Decidability. The function $\\mathsf{alg}$ computes synthesis and checking by recursion on $t$ and returns exactly the derivable results, so each judgment is decidable relative to the [[alg-oracles|oracles]] and has at most one result. The three theorems hold in both instances. Surface terms. \\inmode{lf}{A surface term $t$ is an annotated term of [[alg-annot]] in which a $\\mathsf{new}$ may omit its tickets and bounds. The surface theorem says that $e$ types exactly when some surface term $t$ with $|t| = e$ synthesizes its type and cost, and the programmer writes no ticket. Each} surface term has finitely many elaborations, which the algorithm enumerates.\\inmode{lf}{ Surface synthesis tries the candidates up to a number $n$, finite tickets at most $n$ and bounds at most $n$ or $\\infty$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and $\\mathsf{cand}_n(t)$ says that each $\\mathsf{new}$ of $t$ takes candidates. The candidates hold each pair of tickets with $m_1 + m_2 \\leq n$ at both bounds $n$. These are the tickets of typing at one bound $n$ of [[th-conserv]].} In the deadlock-free instance no annotation of a derivation names a number. The surface theorem then holds over surface terms whose annotations name no number.",
+     "caption": "Soundness. A synthesized type is a declarative type of the erasure, at the same contexts\\inmode{lf}{ and cost}. Completeness. Over a contractive context a declarative derivation for $e$ gives an annotation of $e$ that synthesizes the same type\\inmode{lf}{ and cost}. Decidability. The function $\\mathsf{alg}$ computes synthesis and checking by recursion on $t$ and returns exactly the derivable results, so each judgment is decidable relative to the [[alg-oracles|oracles]] and has at most one result. The three theorems hold in both instances. Surface terms. \\inmode{lf}{A surface term $t$ is an annotated term of [[alg-annot]] in which a $\\mathsf{new}$ may omit its tickets and bounds. The surface theorem says that $e$ types exactly when some surface term $t$ with $|t| = e$ synthesizes its type and cost, and the programmer writes no ticket. Each} surface term has finitely many elaborations, which the algorithm enumerates.\\inmode{lf}{ Surface synthesis tries the candidates up to a number $n$, finite tickets at most $n$ and bounds at most $n$ or $\\infty$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and $\\mathsf{cand}_n(t)$ says that each $\\mathsf{new}$ of $t$ takes candidates. The candidates hold each pair of tickets with $m_1 + m_2 \\leq n$ at both bounds $n$. These are the tickets of typing at one bound $n$ of [[th-conserv]].} In the deadlock-free instance no annotation of a derivation names a number. The surface theorem then holds over surface terms whose annotations name no number. [[alg-infer]] infers the constraint of a let-bound $\\mathsf{new}$.",
      "why": "Together the three theorems say that the algorithmic system implements the declarative one for annotated programs. A program typed by P-Term starts from contractive ends and no variables, so completeness covers the programs that P-Term types.",
      "source": [
       {
@@ -3932,6 +3935,67 @@
         "tk_cands",
         "tk_cands_at",
         "styped_iff"
+       ]
+      },
+      {
+       "kind": "other",
+       "reason": "Surface synthesis is an interim decision procedure. `elabs N u` lists the elaborations of `u`, with up to $(n+1)^2$ pairs of tickets for each $\\mathsf{new}$, so the list grows exponentially in the number of creations. `ssyn` asks that some elaboration synthesizes, so a surface term may synthesize more than one type and cost. The planned inference of tickets and costs as constraints replaces the enumeration, as [[alg-infer]] already does for the constraint of a let-bound $\\mathsf{new}$.",
+       "names": [
+        "elabs",
+        "ssyn",
+        "tk_cands"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "alg-infer",
+     "title": "Constraint inference for a let-bound creation",
+     "formula": "\\begin{array}{l}s ::= \\ldots \\mid \\sym{alg.letnew}{\\mathsf{let}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ s} \\\\[1ex]\\sym{alg.letnew}{\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t} = \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = \\langle \\sym{alg.fresh}{\\mathsf{fresh}[\\Phi]\\,\\mathsf{new}[S\\inmode{lf}{, \\ldots}]}, \\ast\\rangle\\ \\sym{syn.letp}{\\mathsf{in}}\\ \\sym{alg.open}{\\mathsf{open}^{\\wedge}\\ w : U\\ \\mathsf{in}\\ t} \\\\[2ex]\\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\land P(\\Gamma) \\implies \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]t' \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t' \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t\\, Q\\, P.\\ t \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\\\[1ex]\\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t' \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'} \\mathrel{\\sym{alg.infer}{\\dashv}} Q' ; P' \\implies (t, T\\inmode{lf}{, \\varepsilon}, Q, P) = (t', T'\\inmode{lf}{, \\varepsilon'}, Q', P') \\\\[1ex]t' \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.letnew}{\\mathsf{let}_{\\Phi'}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t'} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t\\, \\Phi\\, Q\\, P. \\\\ \\qquad \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.letnew}{\\mathsf{let}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ s} \\mathrel{\\sym{alg.infer}{\\leadsto}} \\sym{alg.letnew}{\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\land \\Gamma, \\Phi'(\\iota) \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi(\\iota)\\end{array}",
+     "caption": "A surface term $s$ of the inference is an annotated term in which a let-bound $\\mathsf{new}$ may omit its constraint. The inference reads as [[alg-leaves|synthesis]] with $\\Gamma$ removed. It elaborates $s$ to an annotated term $t$, collects in $Q$ the facts $x \\prec y$ that the derivation asks of $\\Gamma$, and collects in $P$ the other premises that read $\\Gamma$. At a let-bound $\\mathsf{new}$ the facts of the body that touch the tree of the new point $\\iota$ and that the outer points can state form the inferred constraint $\\Phi$. The other facts and the bridges of $\\Phi$ go to $Q$, and the premises of [[r-new|E-Fresh]] on $\\Phi$ go to $P$. Soundness. An inferred term synthesizes under each $\\Gamma$ that entails $Q$ and satisfies $P$. Completeness. When some choice of constraints types $s$, the inference succeeds with the same type\\inmode{lf}{ and cost}, and $\\Gamma$ entails $Q$. Determinism. The inference has at most one result. Principality. Each constraint $\\Phi'$ that types a let-bound creation entails each fact of the inferred $\\Phi$.",
+     "why": "The constraint of a creation names facts about points that only the body uses, so it is known only after the body. The body therefore states its facts as outputs, and the creation reads its constraint off these outputs. This is the first case of the plan to infer annotations by emitting constraints during synthesis and solving the constraints at the binder.",
+     "source": [
+      {
+       "file": "algorithmic/Infer.v",
+       "names": [
+        "isyn",
+        "ichk",
+        "sel",
+        "newopen",
+        "infC",
+        "holds",
+        "infer_sound",
+        "infer_complete",
+        "infer_det",
+        "infer_typed",
+        "letnew_principal",
+        "infC_principal",
+        "infC_cons_open",
+        "infer_acyc_principal",
+        "infC_new_ok_df"
+       ]
+      }
+     ],
+     "deviations": [
+      {
+       "kind": "notation",
+       "reason": "The Rocq judgments `isyn d Θ Δ F s t T c Q P` and `ichk` keep the ends in $\\Theta$ as [[alg-judgment]] records, and count the point variables in scope by `d`. $Q$ is a predicate on facts and $P$ a predicate on contexts. Completeness is `infer_complete`, stated as `icomplete_syn` and `icomplete_chk` for synthesis and checking. The let-bound creation is `SLetNew S m1 m2 U s`, and its elaboration under $\\Phi$ is `newopen C S m1 m2 U t`. The inferred constraint $\\Phi$ is `infC d Q` for the facts $Q$ of the body, and the emissions of the creation are `q_new d Q`. The last line is `letnew_principal`, whose conclusion asks `slt` under `hc_open 1 C' Γ` for each fact of `infC d Q`.",
+       "names": [
+        "isyn",
+        "ichk",
+        "icomplete_syn",
+        "icomplete_chk",
+        "newopen",
+        "infC",
+        "q_new",
+        "letnew_principal"
+       ]
+      },
+      {
+       "kind": "notation",
+       "reason": "The surface terms of the inference are the inductive `sexpr` of algorithmic/Infer.v, which shares its name with the surface terms of algorithmic/Surface.v. The two layers are separate. The surface terms of [[alg-thms]] omit tickets, and these omit the constraint of a let-bound creation.",
+       "names": [
+        "sel"
        ]
       }
      ]
@@ -17190,7 +17254,7 @@
   },
   "alg.aopen": {
    "title": "Opening by mark $T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)$",
-   "meaning": "The opening of [[r-ex]] at the case that the mark $o$ selects. $\\exists$ selects the case of an existential alone, and $\\wedge$ the case of a conjunction, alone or right below an existential.",
+   "meaning": "The opening of [[r-ex]] at the case that the mark $o$ selects. $\\exists$ selects the case of an existential alone, and $\\wedge$ the case of a conjunction, alone or right below an existential. Only on $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$ do both marks apply, and there $\\exists$ opens the existential alone and $\\wedge$ opens both.",
    "why": "Given the mark and the entry the case is unique, so Syn-Open reads $\\bar\\iota$, $\\Phi$ and $T$ off the entry.",
    "example": "$\\exists_{\\bot}\\iota.\\ \\Phi.\\ T \\rightsquigarrow_{\\wedge} (\\iota, \\Phi, T)$ and $\\exists_{\\bot}\\iota.\\ \\Phi.\\ T \\rightsquigarrow_{\\exists} (\\iota, \\varnothing, \\Phi \\wedge_{\\bot} T)$.",
    "signature": "T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T) \\Rightarrow T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)",
@@ -17226,7 +17290,7 @@
   },
   "alg.open": {
    "title": "$\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$",
-   "meaning": "One use of E-Open on the entry of the variable $w$, around $t$, with result type $U$. The mark $o$ is $\\exists$ for an existential alone and $\\wedge$ for a conjunction, alone or right below an existential.",
+   "meaning": "One use of E-Open on the entry of the variable $w$, around $t$, with result type $U$. The mark $o$ is $\\exists$ for an existential alone and $\\wedge$ for a conjunction, alone or right below an existential. On $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$ the mark $\\exists$ opens the existential and leaves $\\Phi \\wedge_{l} T$, and $\\wedge$ opens both.",
    "why": "E-Open has no term former, and the points it introduces have no name in the term. The annotation fixes the place and names the points.",
    "example": "$\\mathsf{open}^{\\wedge}\\ w : \\ast\\ \\mathsf{in}\\ t$ opens the result of $\\mathsf{new}$.",
    "source": [
@@ -17286,7 +17350,7 @@
   },
   "alg.rec": {
    "title": "Recursion annotation",
-   "meaning": "$\\mathsf{rec}_{T}\\,t$ erases to the box $!(f = e)$ when $t$ erases to the box $!e$, and states the type $T$ of the self.",
+   "meaning": "$\\mathsf{rec}_{T}\\,t$ erases to the box $!(f = e)$ when $t$ erases to a box $!(g = e)$ whose binder $g$ does not occur in $e$. The self $f$ of the context becomes the binder of the box, and $T$ is its type.",
    "why": "E-Rec takes its type from no premise, so the annotation names the type.",
    "example": "$\\mathsf{rec}_{T}\\,(\\mathsf{gen}_{\\iota}\\,(\\mathsf{gen}_{\\Phi}\\,!t))$ for a box at $T = \\forall\\iota.\\ (\\Phi \\Rightarrow \\Box U)$.",
    "signature": "\\mathsf{rec}_{T}\\,t",
@@ -17301,16 +17365,103 @@
   },
   "alg.recable": {
    "title": "A box without self",
-   "meaning": "The erasure of $t$ is a box whose body does not use its own binder.",
+   "meaning": "The erasure of $t$ is a box $!(g = e)$ whose own binder $g$ does not occur in $e$. The body $e$ may use the self $f$ that Syn-Rec adds to the context. The formula writes this box $!e$, as [[r-boxes|E-Box]] writes a box whose binder does not occur.",
    "why": "Then the erasure of $\\mathsf{rec}_{T}\\,t$ binds that binder to the self, and E-Rec applies. The condition is decidable.",
    "example": "$|!t| = !e$ for the body $e$ of $t$.",
-   "signature": "|t| = !e",
+   "signature": "|t| = !(g = e),\\ g \\notin e",
    "source": [
     {
      "file": "algorithmic/Annot.v",
      "names": [
       "recable",
       "recable_dec"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "`recable (erase t)` is `∃ b, erase t = EBox (rename S b)`. `rename S` shifts each variable of `b` past index 0, the binder of the box, so the binder does not occur. The outer index 0 of `b` is the self of `e_rec`.",
+     "names": [
+      "recable"
+     ]
+    }
+   ]
+  },
+  "alg.infer": {
+   "title": "Constraint inference $\\Delta \\vdash^{F} s \\leadsto t \\Rightarrow T \\dashv Q ; P$",
+   "meaning": "Synthesis on a surface term $s$ that elaborates it to an annotated term $t$. $Q$ holds the facts $x \\prec y$ that the derivation asks of $\\Gamma$, and $P$ the other premises that read $\\Gamma$. The inference decides no fact.",
+   "why": "The constraint of a let-bound creation is known only after its body, so the body passes its facts undecided to the creation.",
+   "example": "For a body that asks $\\iota \\prec x$ of the new point $\\iota$ and an outer point $x$, the fact goes into the inferred constraint $\\Phi$ and not into $Q$.",
+   "source": [
+    {
+     "file": "algorithmic/Infer.v",
+     "names": [
+      "isyn",
+      "ichk"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "`isyn d Θ Δ F s t T c Q P` keeps the ends in $\\Theta$ and counts the point variables in scope by `d`.",
+     "names": [
+      "isyn",
+      "ichk"
+     ]
+    }
+   ]
+  },
+  "alg.letnew": {
+   "title": "Let-bound creation",
+   "meaning": "$\\mathsf{let}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ s$ creates at a fresh base under a constraint that it does not write. $\\mathsf{let}_{\\Phi}$ writes the constraint $\\Phi$. It creates by E-Fresh under $\\Phi$ and opens the pair at once by E-Open with result type $U$.",
+   "why": "E-Open opens a variable, so the elaboration binds the creation by a pair with $\\ast$ and opens its first component.",
+   "example": "$\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ t$ with $\\Phi$ the inferred constraint.",
+   "source": [
+    {
+     "file": "algorithmic/Infer.v",
+     "names": [
+      "SLetNew",
+      "newopen"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "notation",
+     "reason": "The surface form is `SLetNew S m1 m2 U s`, and `newopen C S m1 m2 U t` is `ALetP (APair (AFresh C (ANew S m1 m2)) AUnit) (AOpen true 1 U t)`.",
+     "names": [
+      "SLetNew",
+      "newopen"
+     ]
+    }
+   ]
+  },
+  "alg.sel": {
+   "title": "Elaborations $t \\in \\mathsf{sel}(s)$",
+   "meaning": "The annotated terms that the surface term $s$ stands for, one for each choice of the constraint of each let-bound creation.",
+   "why": "Completeness quantifies over these choices.",
+   "example": "$\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ t \\in \\mathsf{sel}(\\mathsf{let}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ s)$ for each $\\Phi$ and each $t \\in \\mathsf{sel}(s)$.",
+   "source": [
+    {
+     "file": "algorithmic/Infer.v",
+     "names": [
+      "sel"
+     ]
+    }
+   ]
+  },
+  "alg.emit": {
+   "title": "Emissions hold $\\Gamma \\vdash_W Q$",
+   "meaning": "$\\Gamma$ entails each fact $x \\prec y$ of $Q$.",
+   "why": "The inference collects facts without deciding them, and soundness asks them of the context afterwards.",
+   "example": "$\\Gamma \\vdash_W \\{x \\prec y\\}$ when $\\Gamma \\vdash_W x \\prec y$.",
+   "source": [
+    {
+     "file": "algorithmic/Infer.v",
+     "names": [
+      "holds"
      ]
     }
    ]
