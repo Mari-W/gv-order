@@ -8,7 +8,8 @@
 
     Every rule is fixed by the form of t and, in checking, by the form
     of t alone as well: a λ, an injection, a case and a box are checked
-    by their own rules, a let checks its body, and every other form is
+    by their own rules, a pair synthesizes its first component and
+    checks its second ([c_pair]), a let checks its body, and every other form is
     checked by synthesis followed by subtyping ([c_sub]). The split of a
     binary rule is the split by occurrence of algorithmic/Annot.v. No
     rule guesses a type, a split, an instance, a position or a place to
@@ -19,7 +20,9 @@
     nodes [AAsc], [AOpen], [AInstP], [AInstS] and [AInstC]. E-Pack and
     E-Conj are the nodes [APack xs] and [AConj], checked against ∃ιs
     and against a conjunction. [AOpen b] selects the view of
-    [ex_open] by its flag b ([aopen]). E-Box checks its body with the box binder untyped. E-Rec
+    [ex_open] by its flag b ([aopen]). In checking position the node
+    [AOpenC b i t] opens at the expected type and carries no result
+    type ([c_open]). E-Box checks its body with the box binder untyped. E-Rec
     is the node [ARec T t]. It synthesizes T and checks t at T with the
     box as the outer variable 0. Its side condition [recable] asks that
     the erasure of t is a box whose body leaves its own binder unused,
@@ -29,7 +32,12 @@
     algorithmic/Annot.v, and asks its contexts contractive, which makes
     the check sound for every instance ([typed_sinst], static/Sinst.v).
     E-Gen-Pt and E-Gen-Imp, the nodes [AGenP] and [AGenC], check their
-    abstraction once under the fresh points or the constraint. E-New,
+    abstraction once under the fresh points or the constraint. A λ or
+    a box checked against ∀ιs, ∀αs or a constraint introduces the
+    quantifier itself, by the premises of E-Gen-Pt, E-Gen-Sess and
+    E-Gen-Imp with no Gen node ([c_genp_lam], [c_genp_box], [c_gens_lam],
+    [c_gens_box], [c_genc_lam], [c_genc_box]). The nodes
+    remain for every other abstraction. E-New,
     E-At and E-Fresh are the nodes [ANew], [AAt p] and [AFresh C]. A
     creation synthesizes Иι. [newpair], and the two placements read the
     И off the synthesized type. The [plain] premises of E-Abs, E-App,
@@ -51,9 +59,17 @@ Proof. apply ty_inst_newpair. Qed.
 Definition by_sub (t : aexpr) : bool :=
   match t with
   | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
-  | ALetU _ _ | ALetP _ _ => false
+  | APair _ _ | ALetU _ _ | ALetP _ _ | AOpenC _ _ _ => false
   | _ => true
   end.
+
+(** The abstractions that introduce a quantifier without a Gen node
+    ([c_genp_lam], …, [c_genc_box]). *)
+Definition abs_node (t : aexpr) : bool :=
+  match t with ALam _ | ABox _ => true | _ => false end.
+
+Lemma abs_node_is_abs t : abs_node t = true → is_abs (erase t).
+Proof. destruct t; simpl; done. Qed.
 
 (** ** The views of E-Open
 
@@ -254,6 +270,34 @@ Section algo.
         chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
           (sf_pinst (pshift 0) F) t T c →
         chk Θ Γ Δ F (AGenC t) (TImp lb C T a) c
+    | c_genp_lam Θ Γ Δ F t m T c :
+        chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+          (sf_pinst (pshift m) F) (ALam t) T c →
+        chk Θ Γ Δ F (ALam t) (TAllP m T) c
+    | c_gens_lam Θ Γ Δ F t k T c :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        chk Θ Γ Δ F (ALam t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (ALam t) (TAllS k T) c
+    | c_genc_lam Θ Θh Γ Δ Δh F t lb C T a c :
+        lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+          (sf_pinst (pshift 0) F) (ALam t) T c →
+        chk Θ Γ Δ F (ALam t) (TImp lb C T a) c
+    | c_genp_box Θ Γ Δ F t m T c :
+        chk (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+          (sf_pinst (pshift m) F) (ABox t) T c →
+        chk Θ Γ Δ F (ABox t) (TAllP m T) c
+    | c_gens_box Θ Γ Δ F t k T c :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        chk Θ Γ Δ F (ABox t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c →
+        chk Θ Γ Δ F (ABox t) (TAllS k T) c
+    | c_genc_box Θ Θh Γ Δ Δh F t lb C T a c :
+        lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        chk (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+          (sf_pinst (pshift 0) F) (ABox t) T c →
+        chk Θ Γ Δ F (ABox t) (TImp lb C T a) c
     | c_pack Θ Γ Δ F t m T xs c :
         length xs = m → plain T →
         chk Θ Γ Δ F t (ty_inst xs T) c →
@@ -274,6 +318,19 @@ Section algo.
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
         chk Θ2' Γ (Some T2 :: Some T1 :: Δ2') F t2 T c2 →
         chk Θ Γ Δ F (ALetP t1 t2) T (fadd c1 c2)
+    | c_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T1 T1' T2 c1 c2 :
+        tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
+        syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 T1 c1 →
+        thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
+        chk Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) t2 T2 c2 →
+        tage c2 T1 T1' → plain T1 → plain T2 →
+        chk Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
+    | c_open Θ Γ Δ F t b i T0 m C T U c :
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+          (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+          (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
+        chk Θ Γ Δ F (AOpenC b i t) U c
     | c_sub Θ Γ Δ F t T0 T c :
         by_sub t = true →
         syn Θ Γ Δ F t T0 c → tsub W Γ T0 T → (tcontr T0 → tcontr T) →

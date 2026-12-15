@@ -21,21 +21,30 @@ From GV Require Export algorithmic.Sound.
 Section complete.
   Context (W : sworld) (N : mode).
 
-  (** Synthesis followed by subtyping is checking, for every form that
-      synthesizes. *)
-  Lemma syn_chk_sub t : ∀ Θ Γ Δ F T c T',
-    syn W N Θ Γ Δ F t T c → tsub W Γ T T' → (tcontr T → tcontr T') →
-    chk W N Θ Γ Δ F t T' c.
+  (** A synthesizing form checks against its synthesized type. A pair
+      checks by Chk-Pair, a let by its body. *)
+  Lemma syn_chk t : ∀ Θ Γ Δ F T c, syn W N Θ Γ Δ F t T c → chk W N Θ Γ Δ F t T c.
   Proof.
-    induction t; intros Θ0 Γ0 Δ0 F0 T0 c0 T' H Hs Hc;
-      try (by eapply c_sub; [reflexivity|exact H|exact Hs|exact Hc]);
+    induction t; intros Θ0 Γ0 Δ0 F0 T0 c0 H;
+      try (by eapply c_sub; [reflexivity|exact H|apply tsub_refl|done]);
       inversion H; subst.
-    - eapply c_letu; [done|done|done|done|done|]. by eapply IHt2.
-    - eapply c_letp; [done|done|done|done|done|]. by eapply IHt2.
+    - eapply c_pair; [done|done|done|done|done| |done|done|done]. by apply IHt2.
+    - eapply c_letu; [done|done|done|done|done|]. by apply IHt2.
+    - eapply c_letp; [done|done|done|done|done|]. by apply IHt2.
   Qed.
 
-  Lemma syn_chk t Θ Γ Δ F T c : syn W N Θ Γ Δ F t T c → chk W N Θ Γ Δ F t T c.
-  Proof. intros H. eapply syn_chk_sub; [exact H|apply tsub_refl|done]. Qed.
+  (** Synthesis followed by subtyping is checking, of the term itself
+      when it is checked by subtyping, and of its ascription otherwise. *)
+  Lemma syn_chk_sub t Θ Γ Δ F T c T' :
+    syn W N Θ Γ Δ F t T c → tsub W Γ T T' → (tcontr T → tcontr T') →
+    ∃ t', erase t' = erase t ∧ chk W N Θ Γ Δ F t' T' c.
+  Proof.
+    intros H Hs Hc. destruct (by_sub t) eqn:Eb.
+    - exists t. split; [done|]. by eapply c_sub.
+    - exists (AAsc T c t). split; [done|].
+      eapply c_sub; [done| |exact Hs|exact Hc].
+      apply a_asc with (c := c); [by apply syn_chk|apply fle_refl].
+  Qed.
 
   (** The split of a binary rule, computed on a weakened context. *)
   Lemma split_setup Θ Θ1 Θ2 Γ Δ Δ1 Δ2 Δ' F1 e1 T1 c1 :
@@ -198,7 +207,8 @@ Section complete.
     - exists (ANew S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].
     - (* E-Sub *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (AAsc T' c' t). split; [done|]. apply a_asc with (c := c); [|done]. by eapply syn_chk_sub.
+      destruct (syn_chk_sub _ _ _ _ _ _ _ _ Ht Hsub HTc) as (t' & Et' & Ht').
+      exists (AAsc T' c' t'). split; [simpl; congruence|]. apply a_asc with (c := c); [exact Ht'|done].
     - (* E-Pack *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TExP m T) c (APack xs t)). split; [done|].

@@ -29,7 +29,9 @@
       eliminates a conjunction, alone or right below ∃ιs. Inside t the
       opened point variables are 0, …, m − 1 and every other point
       variable is shifted by m, as in the premise of E-Open, so
-      annotations in t can name the opened points.
+      annotations in t can name the opened points. [AOpenC b i t] is
+      the same open in checking position, at the expected type, with
+      no result annotation.
     - [ARec T t] is the box t whose binder is the box itself, at the
       type T (E-Rec). t types with the box as the outer variable 0, so
       the box of t leaves its own binder unused, and [derec] turns the
@@ -73,7 +75,8 @@ Inductive aexpr :=
   | APack (xs : list point) (t : aexpr)
   | AConj (t : aexpr)
   | AOpen (b : bool) (i : nat) (U : ty) (t : aexpr)
-  | ARec (T : ty) (t : aexpr).
+  | ARec (T : ty) (t : aexpr)
+  | AOpenC (b : bool) (i : nat) (t : aexpr).
 
 (** The creations of the earlier development: at a fresh base under a
     constraint, and at a field. *)
@@ -122,7 +125,7 @@ Fixpoint erase (t : aexpr) : expr :=
   | AForce t => EForce (erase t)
   | AAt _ t | AFresh _ t
   | AInstP _ t | AInstS _ t | AInstC t | AGenP t | AGenS t | AGenC t
-  | AAsc _ _ t | APack _ t | AConj t | AOpen _ _ _ t => erase t
+  | AAsc _ _ t | APack _ t | AConj t | AOpen _ _ _ t | AOpenC _ _ t => erase t
   | ARec _ t => derec (erase t)
   end.
 

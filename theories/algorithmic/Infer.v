@@ -402,7 +402,7 @@ Fixpoint anews (t : aexpr) : list bcs :=
   | AAt _ t
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t
-  | APack _ t | AConj t | AOpen _ _ _ t | ARec _ t => anews t
+  | APack _ t | AConj t | AOpen _ _ _ t | ARec _ t | AOpenC _ _ t => anews t
   | AApp t1 t2 | APair t1 t2 | ALetU t1 t2 | ALetP t1 t2 => anews t1 ++ anews t2
   | ACase t t1 t2 => anews t ++ anews t1 ++ anews t2
   | _ => []
@@ -597,6 +597,40 @@ Section infer.
         ichk d Θ Δ F (SGenC s) (AGenC t) (TImp lb C T a) c
           (e_lbx lb (tenv_heads Θ ∪ lenv_heads Δ))
           (λ Γ, holds W (hc_open 0 C Γ) Q ∧ P (hc_open 0 C Γ))
+    | i_genp_lam d Θ Δ F s t m T c Q P :
+        ichk (m + d) (tenv_pinst (pshift m) Θ) (lenv_pinst (pshift m) Δ) (sf_pinst (pshift m) F)
+          (SLam s) (ALam t) T c Q P →
+        ichk d Θ Δ F (SLam s) (ALam t) (TAllP m T) c qnil
+          (λ Γ, holds W (hc_open m bcs_true Γ) Q ∧ P (hc_open m bcs_true Γ))
+    | i_gens_lam d Θ Δ F s t k T c Q P :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        ichk d Θ Δ F (SLam s) (ALam t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c Q P →
+        ichk d Θ Δ F (SLam s) (ALam t) (TAllS k T) c Q P
+    | i_genc_lam d Θ Θh Δ Δh F s t lb C T a c Q P :
+        s_lbx lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        ichk d (tenv_pinst (pshift 0) Θh) (lenv_pinst (pshift 0) Δh) (sf_pinst (pshift 0) F)
+          (SLam s) (ALam t) T c Q P →
+        ichk d Θ Δ F (SLam s) (ALam t) (TImp lb C T a) c
+          (e_lbx lb (tenv_heads Θ ∪ lenv_heads Δ))
+          (λ Γ, holds W (hc_open 0 C Γ) Q ∧ P (hc_open 0 C Γ))
+    | i_genp_box d Θ Δ F s t m T c Q P :
+        ichk (m + d) (tenv_pinst (pshift m) Θ) (lenv_pinst (pshift m) Δ) (sf_pinst (pshift m) F)
+          (SBox s) (ABox t) T c Q P →
+        ichk d Θ Δ F (SBox s) (ABox t) (TAllP m T) c qnil
+          (λ Γ, holds W (hc_open m bcs_true Γ) Q ∧ P (hc_open m bcs_true Γ))
+    | i_gens_box d Θ Δ F s t k T c Q P :
+        tcontr T → tenv_contr Θ → lenv_contr Δ →
+        ichk d Θ Δ F (SBox s) (ABox t) (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T) c Q P →
+        ichk d Θ Δ F (SBox s) (ABox t) (TAllS k T) c Q P
+    | i_genc_box d Θ Θh Δ Δh F s t lb C T a c Q P :
+        s_lbx lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
+        thage a Θ Θh → lage a Δ Δh →
+        ichk d (tenv_pinst (pshift 0) Θh) (lenv_pinst (pshift 0) Δh) (sf_pinst (pshift 0) F)
+          (SBox s) (ABox t) T c Q P →
+        ichk d Θ Δ F (SBox s) (ABox t) (TImp lb C T a) c
+          (e_lbx lb (tenv_heads Θ ∪ lenv_heads Δ))
+          (λ Γ, holds W (hc_open 0 C Γ) Q ∧ P (hc_open 0 C Γ))
     | i_pack d Θ Δ F s t m T xs c Q P :
         length xs = m → plain T →
         ichk d Θ Δ F s t (ty_inst xs T) c Q P →
@@ -630,6 +664,13 @@ Section infer.
         (tcontr U → tcontr T) →
         ichk d Θ Δ F (SLetNew S m1 m2 U s) (newopen (infC d Q) S m1 m2 U t) T
           (fadd (fadd (Some 0) (Some 0)) c2) (q_new d Q) (pand (p_new d Q P) (λ Γ, tsub W Γ U T))
+    | i_pair_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T1' T2 c1 c2 Q1 Q2 P1 P2 :
+        tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
+        isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 T1 c1 Q1 P1 →
+        thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
+        ichk d Θ2' Δ2' (sf_unionb F (heads T1) (hbot T1)) s2 t2 T2 c2 Q2 P2 →
+        tage c2 T1 T1' → plain T1 → plain T2 →
+        ichk d Θ Δ F (SPair s1 s2) (APair t1 t2) (TProd T1' T2) (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
     | i_sub d Θ Δ F s t T0 T c Q P :
         isyn d Θ Δ F s t T0 c Q P → by_sub t = true → (tcontr T0 → tcontr T) →
         ichk d Θ Δ F s t T c Q (pand P (λ Γ, tsub W Γ T0 T)).
@@ -736,6 +777,12 @@ Section infer.
     - eapply c_genp; eauto.
     - eapply c_gens; eauto.
     - eapply c_genc; eauto. apply lbx_below_h_iff; split; assumption.
+    - eapply c_genp_lam; eauto.
+    - eapply c_gens_lam; eauto.
+    - eapply c_genc_lam; eauto. apply lbx_below_h_iff; split; assumption.
+    - eapply c_genp_box; eauto.
+    - eapply c_gens_box; eauto.
+    - eapply c_genc_box; eauto. apply lbx_below_h_iff; split; assumption.
     - eapply c_pack; eauto.
     - eapply c_conj; [eassumption|apply lbx_below_h_iff; split; assumption|eassumption|eauto].
     - eapply c_letu; eauto.
@@ -757,6 +804,7 @@ Section infer.
         * rewrite lenv_open1.
           match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
             apply IH; [by apply holds_letnew_body|done] end.
+    - eapply c_pair; eauto.
     - eapply c_sub; eauto.
   Qed.
 
@@ -889,6 +937,16 @@ Section infer.
     intros d ? ? ? ? ? ? ? Hs H; inversion Hs; subst; inversion H; subst;
     b_sub Hsyn d.
 
+  (** The induction hypothesis of a Gen rule on a λ or a box, at the
+      same term. The elaboration it gives is again a λ or a box. *)
+  Local Ltac abs_ih k :=
+    first
+      [ match goal with IHc : ∀ _ : nat, _ = _ → _ |- _ =>
+          destruct (IHc k eq_refl) as (t1 & Q1 & P1 & Hst1 & Hi1 & Hq1) end
+      | match goal with IHc : sel _ _ → ∀ _ : nat, _ = _ → _, Hsl : sel _ _ |- _ =>
+          destruct (IHc Hsl k eq_refl) as (t1 & Q1 & P1 & Hst1 & Hi1 & Hq1) end ];
+    inversion Hst1; subst.
+
   Theorem infer_complete s : icomplete_syn s ∧ icomplete_chk s.
   Proof.
     induction s as [x| |o|s IH|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|s1 IH1 s2 IH2|b s IH
@@ -910,18 +968,27 @@ Section infer.
         eapply i_chan; [apply lookup_singleton_eq|apply dom_singleton_L|done|done]. }
       chk_by_sub Hsyn.
     - (* SLam *)
-      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
-      ih_chk IH d. emis. fin.
+      split; [intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H|].
+      intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst.
+      match goal with Hb : sel s ?tb |- _ => remember (ALam tb) as tl eqn:Et end.
+      revert d Et. induction H; intros d Et; try discriminate Et.
+      + injection Et as ->. ih_chk IH d. emis. fin.
+      + injection Et as ->. abs_ih (m + d).
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_genp_lam; exact Hi1|apply holds_nil].
+      + injection Et as ->. abs_ih d.
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_gens_lam; [done|done|done|exact Hi1]|exact Hq1].
+      + injection Et as ->. abs_ih d. emis.
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_genc_lam; eassumption|eassumption].
+      + subst. match goal with Hb : by_sub _ = true |- _ => discriminate Hb end.
     - (* SApp *)
       assert (Hsyn : icomplete_syn (SApp s1 s2)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
         ih_syn IH1 d. ih_chk IH2 d. emis. fin. }
       chk_by_sub Hsyn.
     - (* SPair *)
-      assert (Hsyn : icomplete_syn (SPair s1 s2)).
-      { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
-        ih_syn IH1 d. ih_syn IH2 d. fin. }
-      chk_by_sub Hsyn.
+      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; try discriminate.
+      + ih_syn IH1 d. ih_syn IH2 d. fin.
+      + ih_syn IH1 d. ih_chk IH2 d. fin.
     - (* SLetU *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; try discriminate.
       + ih_chk IH1 d. ih_syn IH2 d. fin.
@@ -937,8 +1004,18 @@ Section infer.
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
       ih_syn IH d. ih_chk IH1 d. ih_chk IH2 d. fin.
     - (* SBox *)
-      split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; [|discriminate].
-      ih_chk IH d. fin.
+      split; [intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H|].
+      intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst.
+      match goal with Hb : sel s ?tb |- _ => remember (ABox tb) as tl eqn:Et end.
+      revert d Et. induction H; intros d Et; try discriminate Et.
+      + injection Et as ->. ih_chk IH d. fin.
+      + injection Et as ->. abs_ih (m + d).
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_genp_box; exact Hi1|apply holds_nil].
+      + injection Et as ->. abs_ih d.
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_gens_box; [done|done|done|exact Hi1]|exact Hq1].
+      + injection Et as ->. abs_ih d. emis.
+        eexists _, _, _; split_and!; [exact Hst1|eapply i_genc_box; eassumption|eassumption].
+      + subst. match goal with Hb : by_sub _ = true |- _ => discriminate Hb end.
     - (* SNewC *)
       assert (Hsyn : icomplete_syn (SNewC C S m1 m2)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
@@ -1119,6 +1196,7 @@ Section infer.
     | H : isyn _ _ _ _ (SConj _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_sub ?t = true |- _ =>
         lazymatch s with
+        | SPair _ _ => inversion H; subst; clear H
         | SLetU _ _ => inversion H; subst; clear H
         | SLetP _ _ => inversion H; subst; clear H
         | SLetNew _ _ _ _ _ => inversion H; subst; clear H

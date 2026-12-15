@@ -114,12 +114,30 @@ Section sound.
       eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
     - (* Gen-Imp *)
       by eapply e_genc.
+    - (* Gen-Pt on a λ *)
+      by apply e_genp.
+    - (* Gen-Sess on a λ *)
+      apply e_gens; [done|done|].
+      eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
+    - (* Gen-Imp on a λ *)
+      by eapply e_genc.
+    - (* Gen-Pt on a box *)
+      by apply e_genp.
+    - (* Gen-Sess on a box *)
+      apply e_gens; [done|done|].
+      eapply gen_body_all; [done|done| | | |done]; unfold gen_base; lia.
+    - (* Gen-Imp on a box *)
+      by eapply e_genc.
     - by eapply e_pack.
     - by eapply e_conj.
     - (* LetU, checked *)
       eapply e_letu; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
     - (* LetP, checked *)
       eapply e_letp; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0].
+    - (* Pair, checked *)
+      eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit| | |exact H|done|done|exact H0|done]; done.
+    - (* Open, checked *)
+      eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
     - eapply e_sub; [exact H|done|apply fle_refl|done].
   Qed.
 

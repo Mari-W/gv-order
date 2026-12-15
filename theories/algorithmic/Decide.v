@@ -282,6 +282,74 @@ Section alg.
       + by simplify_eq.
   Qed.
 
+  (** The number of quantifiers at the head of a type: ∀ιs, ∀αs and
+      constraints. An instance of ∀αs keeps it ([qdepth_sinst]). *)
+  Fixpoint qdepth (T : ty) : nat :=
+    match T with
+    | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ => S (qdepth T1)
+    | _ => 0
+    end.
+
+  (** Checking a λ or a box introduces the quantifiers at the head of
+      the expected type, at most n of them, then checks against the
+      rest with [base] ([c_genp_lam], …, [c_genc_box]). *)
+  Fixpoint gen_chk (n : nat) (base : ChkF) : ChkF := λ Θ Γ Δ F T,
+    match n with
+    | 0 => base Θ Γ Δ F T
+    | S n =>
+        match T with
+        | TAllP m T1 =>
+            gen_chk n base (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+              (sf_pinst (pshift m) F) T1
+        | TAllS k T1 =>
+            if decide (tcontr T1 ∧ tenv_contr Θ ∧ lenv_contr Δ) then
+              gen_chk n base Θ Γ Δ F (sinst_ty (slist (box_inst (gen_base k T1 Θ Δ) k)) T1)
+            else None
+        | TImp lb C T1 a =>
+            if decide (lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ)) then
+              match thage_f a Θ, lage_f a Δ with
+              | Some Θh, Some Δh =>
+                  gen_chk n base (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+                    (sf_pinst (pshift 0) F) T1
+              | _, _ => None
+              end
+            else None
+        | _ => base Θ Γ Δ F T
+        end
+    end.
+
+  Definition gen_chkf (base : ChkF) : ChkF := λ Θ Γ Δ F T, gen_chk (qdepth T) base Θ Γ Δ F T.
+
+  (** Chk-Abs, given the check of the body. *)
+  Definition lam_chk (ct : ChkF) : ChkF := λ Θ Γ Δ F T,
+    match T with
+    | TLolli ub lb c T1 U a =>
+        if decide (lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) ∧ tcontr T1 ∧ plain T1) then
+          match thage_f a Θ, lage_f a Δ with
+          | Some Θh, Some Δh =>
+              match ct Θh Γ (Some T1 :: Δh) (abs_fut ub) U with
+              | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
+              | None => None
+              end
+          | _, _ => None
+          end
+        else None
+    | _ => None
+    end.
+
+  (** Chk-Box, given the check of the body. *)
+  Definition box_chk (ct : ChkF) : ChkF := λ Θ Γ Δ F T,
+    match T with
+    | TBox ub c U =>
+        if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr U) then
+          match ct ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) U with
+          | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
+          | None => None
+          end
+        else None
+    | _ => None
+    end.
+
   Fixpoint alg (t : aexpr) : SynF * ChkF :=
     match t with
     | AVar x =>
@@ -306,22 +374,7 @@ Section alg.
             end
           else None in
         (s, chk_of s)
-    | ALam t =>
-        (no_syn, λ Θ Γ Δ F T,
-          match T with
-          | TLolli ub lb c T1 U a =>
-              if decide (lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) ∧ tcontr T1 ∧ plain T1) then
-                match thage_f a Θ, lage_f a Δ with
-                | Some Θh, Some Δh =>
-                    match (alg t).2 Θh Γ (Some T1 :: Δh) (abs_fut ub) U with
-                    | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
-                    | None => None
-                    end
-                | _, _ => None
-                end
-              else None
-          | _ => None
-          end)
+    | ALam t => (no_syn, gen_chkf (lam_chk (alg t).2))
     | AApp t1 t2 =>
         let s : SynF := λ Θ Γ Δ F,
           let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in
@@ -358,7 +411,30 @@ Section alg.
               end
           | None => None
           end in
-        (s, chk_of s)
+        (s, λ Θ Γ Δ F T,
+          match T with
+          | TProd X T2 =>
+              let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in
+              match (alg t1).1 Θs.1 Γ Δs.1 (fut1 F Θs.2 Δs.2) with
+              | Some (T1, c1) =>
+                  match thage_f c1 Θs.2, lage_f c1 Δs.2 with
+                  | Some Θ2', Some Δ2' =>
+                      match (alg t2).2 Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) T2 with
+                      | Some c2 =>
+                          if decide (plain T1 ∧ plain T2) then
+                            match tage_f c2 T1 with
+                            | Some T1' => if decide (T1' = X) then Some (fadd c1 c2) else None
+                            | None => None
+                            end
+                          else None
+                      | None => None
+                      end
+                  | _, _ => None
+                  end
+              | None => None
+              end
+          | _ => None
+          end)
     | ALetU t1 t2 =>
         (λ Θ Γ Δ F,
           let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in
@@ -433,18 +509,7 @@ Section alg.
               end
           | _ => None
           end)
-    | ABox t =>
-        (no_syn, λ Θ Γ Δ F T,
-          match T with
-          | TBox ub c U =>
-              if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tcontr U) then
-                match (alg t).2 ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) U with
-                | Some c0 => if decide (fle c0 c) then Some (Some 0) else None
-                | None => None
-                end
-              else None
-          | _ => None
-          end)
+    | ABox t => (no_syn, gen_chkf (box_chk (alg t).2))
     | ANew Ss m1 m2 =>
         let s : SynF := λ Θ Γ Δ F,
           if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr Ss) then
@@ -649,6 +714,21 @@ Section alg.
             match (alg t).2 ∅ Γ (Some T :: Δ) F T with Some c => Some (T, c) | None => None end
           else None in
         (s, chk_of s)
+    | AOpenC b i t =>
+        (no_syn, λ Θ Γ Δ F U,
+          match Δ !! i with
+          | Some (Some T0) =>
+              match aopen_f b T0 with
+              | Some (m, C, T) =>
+                  if decide (¬ unlimited T ∧ cons_open W Γ m C) then
+                    (alg t).2 (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+                      (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F)
+                      (pinst_ty (pshift m) U)
+                  else None
+              | None => None
+              end
+          | _ => None
+          end)
     end.
 
   Lemma alg_by_sub t Θ Γ Δ F T :
@@ -666,6 +746,51 @@ Section alg.
     eapply c_sub; [done|by apply Hs|done|done].
   Qed.
 
+  Lemma qdepth_sinst σ T : qdepth (sinst_ty σ T) = qdepth T.
+  Proof. revert σ. induction T; intros σ; simpl; try done; f_equal; auto. Qed.
+
+  Lemma gen_chk_sound t base :
+    abs_node t = true →
+    (∀ Θ Γ Δ F T c, base Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c) →
+    ∀ n Θ Γ Δ F T c, gen_chk n base Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c.
+  Proof.
+    intros Ha Hb n. induction n as [|n IH]; intros Θ Γ Δ F T c Hg; [by apply Hb|].
+    cbn [gen_chk] in Hg. destruct T; try by apply Hb.
+    - destruct t; try discriminate Ha; [eapply c_genp_lam|eapply c_genp_box]; by apply IH.
+    - case_decide as Hd; [|done]. destruct Hd as (? & ? & ?).
+      destruct t; try discriminate Ha; [eapply c_gens_lam|eapply c_gens_box]; try done; by apply IH.
+    - case_decide as Hd; [|done].
+      destruct (thage_f _ Θ) as [Θh|] eqn:E1; [|done]. destruct (lage_f _ Δ) as [Δh|] eqn:E2; [|done].
+      apply thage_f_spec in E1. apply lage_f_spec in E2.
+      destruct t; try discriminate Ha; [eapply c_genc_lam|eapply c_genc_box]; try eassumption; by apply IH.
+  Qed.
+
+  Lemma gen_chkf_allp base Θ Γ Δ F m T :
+    gen_chkf base Θ Γ Δ F (TAllP m T) =
+    gen_chkf base (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ) (lenv_pinst (pshift m) Δ)
+      (sf_pinst (pshift m) F) T.
+  Proof. done. Qed.
+
+  Lemma gen_chkf_alls base Θ Γ Δ F k T :
+    tcontr T → tenv_contr Θ → lenv_contr Δ →
+    gen_chkf base Θ Γ Δ F (TAllS k T) =
+    gen_chkf base Θ Γ Δ F (sinst_ty (slist (box_inst (gen_base k T Θ Δ) k)) T).
+  Proof.
+    intros Hq1 Hq2 Hq3. unfold gen_chkf. cbn [qdepth gen_chk].
+    rewrite decide_True by (split_and!; done). by rewrite qdepth_sinst.
+  Qed.
+
+  Lemma gen_chkf_imp base Θ Θh Γ Δ Δh F lb C T a :
+    lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) → thage a Θ Θh → lage a Δ Δh →
+    gen_chkf base Θ Γ Δ F (TImp lb C T a) =
+    gen_chkf base (tenv_pinst (pshift 0) Θh) (hc_open 0 C Γ) (lenv_pinst (pshift 0) Δh)
+      (sf_pinst (pshift 0) F) T.
+  Proof.
+    intros Hq1 Hq2 Hq3. unfold gen_chkf. cbn [qdepth gen_chk].
+    rewrite decide_True by done.
+    by rewrite (proj1 (thage_f_spec _ _ _) Hq2), (proj1 (lage_f_spec _ _ _) Hq3).
+  Qed.
+
   Lemma tpart_pair e Θ : tpart e Θ = ((tpart e Θ).1, (tpart e Θ).2).
   Proof. by destruct (tpart e Θ). Qed.
   Lemma lpart_pair e Δ : lpart e Δ = ((lpart e Δ).1, (lpart e Δ).2).
@@ -674,7 +799,7 @@ Section alg.
   Local Arguments tpart : simpl never.
 
   Local Ltac opt_inv H :=
-    repeat (cbn [alg fst snd chk_of no_syn] in H; first
+    repeat (cbn [alg fst snd chk_of no_syn gen_chkf gen_chk qdepth lam_chk box_chk] in H; first
       [ discriminate H
       | match type of H with
         | (match ?x with _ => _ end) = _ => destruct x eqn:?
@@ -709,27 +834,52 @@ Section alg.
         rewrite (dom_singleton_inv _ _ _ Hd He); clear Hd He
     end.
 
+  Lemma lam_box_sound t :
+    (∀ Θ Γ Δ F T c, (alg t).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c) →
+    (∀ Θ Γ Δ F T c, (alg (ALam t)).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F (ALam t) T c) ∧
+    (∀ Θ Γ Δ F T c, (alg (ABox t)).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F (ABox t) T c).
+  Proof.
+    intros IHc. split; intros Θ Γ Δ F T c Hs; cbn [alg snd] in Hs; unfold gen_chkf in Hs;
+      (eapply gen_chk_sound; [reflexivity| |exact Hs]);
+      clear Hs; intros Θ' Γ' Δ' F' T' c' Hs; unfold lam_chk, box_chk in Hs.
+    - destruct T' as [|ub lb c0 T1 U a| | | | | | | | | |]; try discriminate Hs.
+      case_decide as Hd; [|discriminate Hs]. destruct Hd as (Hlb & Hc1 & Hp1).
+      destruct (thage_f a Θ') as [Θh|] eqn:E1; [|discriminate Hs].
+      destruct (lage_f a Δ') as [Δh|] eqn:E2; [|discriminate Hs].
+      destruct ((alg t).2 Θh Γ' (Some T1 :: Δh) (abs_fut ub) U) as [c1|] eqn:E3; [|discriminate Hs].
+      case_decide as Hf; [|discriminate Hs]. injection Hs as <-.
+      eapply c_lam; [exact Hlb|by apply thage_f_spec|by apply lage_f_spec|exact Hc1|exact Hp1|by apply IHc|exact Hf].
+    - destruct T' as [| | | |ub c0 U| | | | | | |]; try discriminate Hs.
+      case_decide as Hd; [|discriminate Hs]. destruct Hd as (Hd & Hu & Hc1).
+      apply dom_empty_inv_L in Hd. subst Θ'.
+      destruct ((alg t).2 ∅ Γ' (None :: Δ') (∅, Some (rest_of ub)) U) as [c1|] eqn:E3; [|discriminate Hs].
+      case_decide as Hf; [|discriminate Hs]. injection Hs as <-.
+      eapply c_box; [exact Hu|exact Hc1|by apply IHc|exact Hf].
+  Qed.
+
   Theorem alg_sound t :
     (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) ∧
     (∀ Θ Γ Δ F T c, (alg t).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c).
   Proof.
     induction t as [x| |o|t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|i t IH|t IH t1 IH1 t2 IH2
                    |t IH|Ss m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH|t IH|t IH|t IH|t IH
-                   |T c' t IH|xs t IH|t IH|b i U t IH|T t IH].
+                   |T c' t IH|xs t IH|t IH|b i U t IH|T t IH|b i t IH].
     all: match goal with |- (∀ _ _ _ _ _ _, (alg ?t).1 _ _ _ _ = _ → _) ∧ _ =>
       assert (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) as Hsyn end;
       [intros Θ Γ Δ F T0 c0 Hs; opt_inv Hs; prep; try subst; try (econstructor; discharge; fail)|].
     all: split; [exact Hsyn|].
     all: intros Θ Γ Δ F T0 c0 Hs.
     all: first [ by eapply chk_of_sound; [reflexivity|exact Hsyn|exact Hs]
-               | opt_inv Hs; prep; econstructor; discharge; fail ].
+               | opt_inv Hs; prep; econstructor; discharge; fail
+               | exact (proj1 (lam_box_sound _ (proj2 IH)) _ _ _ _ _ _ Hs)
+               | exact (proj2 (lam_box_sound _ (proj2 IH)) _ _ _ _ _ _ Hs) ].
   Qed.
 
   Local Ltac solve_side :=
     split_and?; first [assumption | reflexivity | apply dom_empty_L | apply dom_singleton_L | done].
 
   Local Ltac crunch :=
-    repeat (cbn [alg fst snd chk_of no_syn]; first
+    repeat (cbn [alg fst snd chk_of no_syn gen_chkf gen_chk qdepth lam_chk box_chk]; first
       [ reflexivity
       | match goal with
         | H : tpart _ _ = _ |- _ => rewrite H
@@ -753,6 +903,10 @@ Section alg.
     apply syn_chk_mut; intros.
     all: try (match goal with H : lenv_only _ _ _ |- _ => apply lenv_only_iff in H as [? ?] end).
     all: first [ rewrite alg_by_sub by assumption; unfold chk_of | idtac ].
+    all: try (cbn [alg snd] in *;
+              first [ rewrite gen_chkf_allp | rewrite gen_chkf_alls by done
+                    | erewrite gen_chkf_imp by eassumption ];
+              eassumption).
     all: crunch.
   Qed.
 
