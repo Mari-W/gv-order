@@ -88,3 +88,28 @@ Encoding by query direction (draft, to discuss):
   standard solver query; open.
 - Restricting the model class (e.g. affine ranks) is unsound for
   entailment, because there the solver must refute all counter-models.
+
+D11, which query needs what (2026-12-15):
+
+| query | checks | mode | encoding |
+|---|---|---|---|
+| bridge condition (cons_open) | opening adds no facts between existing points (conservativity) | DF and LF, premise of E-Open | entailment, Horn clauses; with templates a universal ∀k. s(k) ≺ t(k), open |
+| acyclicity (sacyc, acyc_new) | the facts form a strict order | DF and LF | ranking into ℤ |
+| well-foundedness (swf, LF part of new_ok) | no infinite descending chain | LF only | ranking into ℕ |
+
+The bridge condition is not about ranks. Ranks appear only for acyclicity
+and well-foundedness. With finite facts the two coincide; with templates
+they differ (ι ≻ ι⁺ ≻ ι⁺⁺ ≻ … is acyclic and not well founded). In LF the
+ranking a solver finds is the rank ϱ that the adequacy proof uses as its
+outer measure (lf-presentation-2026-12-15.md), so the certificate is the
+object soundness needs. Affine ranks miss families that need faster
+growth (e.g. k²); that incompleteness is confined to LF with templates.
+
+D11, revised by the author (2026-12-15): only LP. No Horn-clause solver
+tier. Entailment, hold_at and the bridge condition stay with the
+combinatorial core of D1 (graph search, one-counter reachability for
+templates, uniform derivations for templated bridges). Linear programming
+is used only for rankings: acyclicity (ℤ) and LF well-foundedness (ℕ),
+affine ranks r(k) = αk + β found via Farkas' lemma, the ranking as the
+certificate. Inductive families such as GrowRing's rreach are out of
+scope; the retyped GrowRingFin needs none.
