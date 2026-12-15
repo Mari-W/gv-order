@@ -208,12 +208,12 @@ Ltac disj_refl := vm_compute; repeat first [left; reflexivity | right]; reflexiv
 
 Definition rf_lolli : ty := TLolli UTop LBot None TUnit TUnit (Some 0).
 
-Definition rf_server_s : sexpr :=
+Definition rf_server_s : iexpr :=
   SLetP (SOp PRecv (SVr 1))
     (SLetP (SPair (SOp PSend (SPair SUnit (SVr 1))) SUnit)
        (SLetU (SVr 0) (SLetU (SOp PClose (SVr 1)) (SOp PClose (SVr 2))))).
 
-Definition rf_client_s : sexpr :=
+Definition rf_client_s : iexpr :=
   SLetP (SPair (SVr 1) (SNewF (pvar 0) 0 Sd tinf tinf))
     (SLetP (SVr 0)
       (SLetP (SPair (SOp PSend (SPair (SVr 1) (SVr 3))) SUnit)
@@ -221,7 +221,7 @@ Definition rf_client_s : sexpr :=
           (SLetP (SOp PRecv (SVr 2))
             (SLetU (SVr 1) (SLetU (SOp PClose (SVr 0)) (SOp PClose (SVr 3)))))))).
 
-Definition rf_s : sexpr :=
+Definition rf_s : iexpr :=
   SLetNew Sa tinf tinf TUnit
     (SLetU (SVr 0) (SLetP (SVr 1)
       (SLetU (SOp PSpawn (SAsc rf_lolli (Some 0) (SLam (SLetU (SVr 0) rf_server_s)))) rf_client_s))).
@@ -261,7 +261,7 @@ Qed.
 
 (** The surface term of a program whose creations are let-bound at the
     protocol S0 and whose spawned threads are λ-terms. *)
-Fixpoint sfrom (S0 : sty) (e : expr) : sexpr :=
+Fixpoint sfrom (S0 : sty) (e : expr) : iexpr :=
   match e with
   | Var x => SVr x
   | EUnit => SUnit
@@ -275,7 +275,7 @@ Fixpoint sfrom (S0 : sty) (e : expr) : sexpr :=
   | _ => SUnit
   end.
 
-Definition mb_s : sexpr := sfrom Sm mb_main.
+Definition mb_s : iexpr := sfrom Sm mb_main.
 
 Lemma mb_s_erase : surf_erase mb_s = mb_main.
 Proof. vm_compute. reflexivity. Qed.
