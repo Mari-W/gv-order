@@ -89,6 +89,13 @@
       {\tyj{\cGamma}{\lenv, \vr{} : \tyB}{F}{\tm[\vr{}/\vrB{}]}{\ty}\eff{\varepsilon}}
     \label{rule:E-Contract}
   \end{rules}
+  \figrule
+  \Description{Typing rules for boxes, existentials and structure.}
+  \caption{Typing rules for boxes, existentials and structure (part 1 of 2), under \cref{conv:lf,conv:implicit,def:contexts}}
+  \label{fig:typing-boxsub}
+\end{figure}
+\begin{figure}[tbp]
+  \small
   \judghead{Subtyping}{\ty \leq \ty'}
   \begin{rules}
     \infer*[lab=Sub-Sess]
@@ -152,7 +159,7 @@
     \label{rule:Sub-Conj}
   \end{rules}
   \figrule
-  \Description{Typing rules for boxes, existentials, subtyping and structure.}
-  \caption{Typing rules for boxes, existentials, subtyping and structure, under \cref{conv:lf,conv:implicit,def:contexts}}
-  \label{fig:typing-boxsub}
+  \Description{Subtyping rules.}
+  \caption{Subtyping rules (part 2 of 2), under \cref{conv:lf,conv:implicit,def:contexts}}
+  \label{fig:typing-boxsub-sub}
 \end{figure}
