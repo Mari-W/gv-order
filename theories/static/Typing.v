@@ -17,10 +17,12 @@
     the mode None ([conservative] in static/Conservativity.v).
 
     ∀ιs, ∀αs and the constraint C ⇒ T are three type formers
-    (2026-12-11, split-quant). E-Box types a box at ∀ιs. C ⇒ ∀αs.
-    □^u[c] U, its self reference at the same type, and E-Force forces a
-    box with no binders. Each former has an introduction on an
-    abstraction and an elimination that changes only the type.
+    (2026-12-11, split-quant). Since split-box (2026-12-13) E-Box types
+    a box !e at □^u[c] U from e at U with its self reference unused, and
+    E-Rec types a box at any contractive T from its typing with the self
+    reference at T. E-Force forces a box with no binders. Each former
+    has an introduction on an abstraction and an elimination that
+    changes only the type.
     E-Gen-Pt types an abstraction at ∀ιs. T from its typing at fresh
     points, E-Gen-Sess at ∀αs. T from its typings at every instance of
     αs, and E-Gen-Imp at (C ⇒_l T)^a from its typing under Γ extended

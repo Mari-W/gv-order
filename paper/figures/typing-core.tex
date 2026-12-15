@@ -29,7 +29,7 @@
     \label{rule:E-Send}
     \and
     \infer*[lab=E-Close]
-      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
+      {\unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}
     \label{rule:E-Close}
     \and

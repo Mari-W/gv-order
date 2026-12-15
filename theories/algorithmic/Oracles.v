@@ -9,16 +9,21 @@
     - [o_hold] decides that a constraint holds at an instance
       ([hold_at]), the premise of E-Inst-Imp, E-Conj and Sub-Conj.
     - [o_cons] decides the bridge condition of E-Open ([cons_open]).
-    - [o_new] decides the creation premise of E-New ([new_ok]).
+    - [o_new] decides the creation premise of E-Fresh ([new_ok]).
     - [o_bcs] decides equality of constraints. A constraint is a
       predicate on facts, so this is the one place where types are
       compared as data.
     - [o_sequiv] and [o_ssub] decide equivalence and subtyping of
       context-free session types.
 
-    For finite constraints the first five reduce to finite searches
-    (.claude/notes/redesign/algorithmic-plan.md, section 4). From them
-    this file derives decision procedures for equality of types, for the
+    The plan is to make constraints finite syntax, so that the first
+    five become finite searches
+    (.claude/notes/redesign/algorithmic-plan.md, section 4). This is not
+    proved. Several examples use infinite families of constraints, and
+    for [new_ok] in the lock-free mode a finite search is doubtful
+    (.claude/notes/redesign/algorithmic-decisions-2026-12-15.md, D1).
+
+    From the oracles this file derives decision procedures for equality of types, for the
     scoping and readiness premises and for subtyping ([tsub_dec]). *)
 
 From GV Require Export algorithmic.Algo.

@@ -92,7 +92,7 @@
   \judghead{Subtyping}{\ty \leq \ty'}
   \begin{rules}
     \infer*[lab=Sub-Sess]
-      {\sty \approx \sty' \\ \lf{\sty \ssub \sty'} \\ \lf{a' \leq a}}
+      {\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}
       {\sty_x\lfann{a}{m}{\bnd} \leq \sty'_x\lfann{a'}{m}{\bnd}}
     \label{rule:Sub-Sess}
     \and
@@ -127,7 +127,7 @@
     \label{rule:Sub-Forall-Pt}
     \and
     \infer*[lab=Sub-Forall-Sess]
-      {\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}
+      {\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor (\ty = \tyBox^{h}\lf{[\varepsilon]}\,\tyB \land \ty' = \tyBox^{h}\lf{[\varepsilon']}\,\tyB' \land \tyB \equiv \tyB')}
       {\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
     \label{rule:Sub-Forall-Sess}
     \and

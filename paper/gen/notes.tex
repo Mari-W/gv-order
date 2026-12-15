@@ -397,12 +397,12 @@ Session instance ${\color{cTy}U}[\bar s]$ & $\displaystyle {\color{cTy}U}[\bar s
 Allowed session instances $\mathsf{sinsts}\,\bar s$ & $\displaystyle \mathsf{sinsts} : \mathsf{STy}^{*} \to \mathsf{Prop}$ \\
 Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land {\color{cTy}T}_2 \leq {\color{cTy}T}_2'$ \\
 Bodies of two quantified or constraint types & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
-Bodies under session variables & $\displaystyle \bar{\tvar} \neq \cdot \Rightarrow {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
+Bodies under session variables & $\displaystyle \bar{\tvar} \neq \cdot \Rightarrow {\color{cTy}T} \equiv {\color{cTy}T}' \lor ({\color{cTy}T} = \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U} \land {\color{cTy}T}' = \Box^{h}\lfadd{[\varepsilon']}\,{\color{cTy}U}' \land {\color{cTy}U} \equiv {\color{cTy}U}')$ \\
 Fuel may fall & $\displaystyle a' \leq a$ \\
 A conjunction may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\cPhi}'$ \\
 Bodies under the constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
 The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, {\cPhi} \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
-Session types up to subtyping & $\displaystyle {\color{cTy}S} \approx {\color{cTy}S}'\lfadd{\quad {\color{cTy}S} \lesssim {\color{cTy}S}'}$ \\
+Session types up to subtyping & $\displaystyle \lfalt{{\color{cTy}S} \approx {\color{cTy}S}'}{{\color{cTy}S} \lesssim {\color{cTy}S}'}$ \\
 Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
 Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
 \lfw{$\mathsf{tk}(o)$} \lfw{and} \lfw{$\mathsf{bd}(o)$} & $\displaystyle \mathsf{tk}(o) = m \land \mathsf{bd}(o) = u \iff {\senv}(o) = {\color{cTy}S}_x^{a,m,u}$ \\

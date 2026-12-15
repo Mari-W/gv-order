@@ -65,7 +65,7 @@
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,\Close_x \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
+      {\senv(\eo{}) = \lf{i{:}}\,\sty_x \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
       {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and

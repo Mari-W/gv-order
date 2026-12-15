@@ -77,7 +77,7 @@
     \infer*[lab=O-Force]{\tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) \doteq \Close_x\lfann{a}{m}{\bnd} \\ x \ordW[R] \dual{\cTheta \setminus \eo{}} \cup F \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\ x \ordW[R] \dual{\cTheta \setminus \eo{}} \cup F \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]

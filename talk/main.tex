@@ -580,18 +580,18 @@
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
     \and
     \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
+    \and
+    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
     \and
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
     \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
+    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\,\tyB \land \ty' = \tyBox^{h}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
     \and
     \infer*[lab=\gvnew{Sub-Conj}]
       {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
@@ -1618,7 +1618,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   % TEXT: fuel may drop, a cost may grow, session subtyping lets a received payload lose fuel and a sent payload gain fuel
   \small
   \begin{rules}
-    \infer*[lab=Sub-Sess]{\sty \approx \sty' \\ \lf{\sty \ssub \sty'} \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \leq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
+    \infer*[lab=Sub-Sess]{\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \leq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
     \and
     \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
     \and
@@ -1630,18 +1630,18 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
     \and
     \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB'}
+    \and
+    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
     \and
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty'}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
     \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}{\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
+    \and
+    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
+    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\lf{[\varepsilon]}\,\tyB \land \ty' = \tyBox^{h}\lf{[\varepsilon']}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
     \and
     \infer*[lab=\gvnew{Sub-Conj}]
       {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
@@ -1908,7 +1908,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \small
   \begin{rules}
     \infer*[lab=O-Close]
-      {\cTheta(\eo{}) \doteq \Close_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
+      {\cTheta(\eo{}) = \sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
     \and
     \infer*[lab=O-Link]
@@ -2041,7 +2041,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \]
   \begin{rules}
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,\Close_{\gvnew{x}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'} \setminus \eo{}\lf{; \Psi'} \vdash \ty \rrbracket}
+      {\senv(\eo{}) = \lf{i{:}}\,\sty_{\gvnew{x}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'} \setminus \eo{}\lf{; \Psi'} \vdash \ty \rrbracket}
       {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
     \and
     \infer*[lab=Q-Link]
