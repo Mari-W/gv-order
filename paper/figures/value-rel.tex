@@ -6,8 +6,6 @@
 % with mproj Theta_c = mproj Theta and ccall at mode Some (Some tt); at mode None
 % the relation reads only mproj, so Theta_c = Theta there (mnone_indep).
 % V-Sess, O-Link and Q-Link show seqv and, shaded, the ssub of mode Some (Some tt).
-% V-Fresh: no value has a fresh type (Vm_fresh_iff, Vrel_fresh_iff); the
-% term relation reads such a type at every placement (fig:term-rel).
 \begin{figure}[tbp]
   \small
   \judghead{Values}{\val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
@@ -70,11 +68,6 @@
       {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
       {\val \in \Vrel{R}{\ix}{\cTheta}{\cPhi \tyand_{l} \ty}}
     \label{rule:V-Conj}
-    \and
-    \infer*[lab=V-Fresh]
-      { }
-      {\Vrel{R}{\ix}{\cTheta}{\tyfresh\iota.\ \ty} = \varnothing}
-    \label{rule:V-Fresh}
   \end{rules}
   \figrule
   \Description{Inference rules for the value relation, one per type constructor.}

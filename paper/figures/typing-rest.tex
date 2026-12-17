@@ -1,9 +1,7 @@
 % The typing rules that fig:typing-core and fig:typing-orders do not show.
 % From map blocks r-base, r-fun (E-Abs), r-data, r-act, r-threads, r-boxes
 % (E-Force), r-ex and t-subs. Contractivity, payload scoping, well-formed
-% instances and fresh binders are left to conv:implicit. The premise
-% plain T (Rocq types/Types.v plain, "T is not a fresh type") keeps the
-% fresh quantifier out of value positions (E-Abs, E-Pair, E-Inj).
+% instances and fresh binders are left to conv:implicit.
 \begin{figure}[tbp]
   \small
   \judghead{Values, data and threads}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
@@ -24,14 +22,14 @@
     \label{rule:E-Chan}
     \and
     \infer*[lab=E-Abs]
-      {\plain\,\ty \\ l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
+      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
     \label{rule:E-Abs}
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Pair]
       {\tyj{\cGamma}{\lenv_1}{F \held \lenv_2}{\tm_1}{\ty_1}\eff{\varepsilon_1} \\
-       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held \ty_1}{\tm_2}{\ty_2}\eff{\varepsilon_2} \\\\ \plain\,\ty_1 \\ \plain\,\ty_2}
+       \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F \held \ty_1}{\tm_2}{\ty_2}\eff{\varepsilon_2}}
       {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tpair{\tm_1}{\tm_2}}{\lf{(}\ty_1\lf{-\varepsilon_2)} \tyotimes \ty_2}\eff{\varepsilon_1 + \varepsilon_2}}
     \label{rule:E-Pair}
     \and
@@ -48,7 +46,7 @@
     \label{rule:E-LetU}
     \and
     \infer*[lab=E-Inj]
-      {\plain\,\ty_1 \\ \plain\,\ty_2 \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty_b}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty_b}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
     \label{rule:E-Inj}
     \and

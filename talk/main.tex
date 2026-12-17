@@ -88,7 +88,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
-      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty} \\[4pt]
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty} \\[4pt]
     \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
            \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
     x, y & ::= & \rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self} \qquad \kappa \in \mathbb{N} \\[4pt]
@@ -280,44 +280,37 @@
   x \prec \ty \iff x \prec \ap(\ty) \qquad
   \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\cPhi \tyand_{l} \ty) = \ap(\cPhi \Rightarrow_{l} \ty) = \{l\} \\[3pt]
   \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \qquad \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing \qquad \ap(\tyforall\bar\tvar{}.\,\ty) = \ap(\ty) \\[3pt]
-  \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \ap(\tyfresh\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
+  \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
   \end{array}
   \]}
 \end{frame}
 
 % ---------------------------------------------------------------------- 5c
-% Source: paper/figures/typing-orders.tex (E-New, E-At, E-Fresh),
-% deadlock-free reading (\hidelf, the lock-free-only premise rankable and
-% the ticket bounds dropped as conv:lf allows). acyc and conserv:
-% paper/3-typing.tex def:creation, formalised here from its wording.
-% Rocq static/Typing.v e_new (the one creation rule, at the point bound
-% by the fresh quantifier), e_at (placement at a point that exists; the
-% field case of the earlier development is its instance e_new_fld) and
-% e_fresh (placement at a fresh base under a constraint; the earlier
-% E-New is e_new_ex). (new points = points with a base in iota, old
-% points = the others.)
+% Source: paper/figures/typing-orders.tex (E-New), deadlock-free reading
+% (\hidelf, the lock-free-only premise rankable and the ticket bounds
+% dropped as conv:lf allows). acyc and conserv: paper/3-typing.tex
+% def:creation, formalised here from its wording. Rocq static/Typing.v
+% e_new (creation at a fresh base under a constraint) and e_new_at
+% (creation at any point y, no premise on y; the field case of the earlier
+% development is its instance e_new_fld). (new points = points with a
+% base in iota, old points = the others.)
 \begin{frame}{Typing: new}
   \hidelf
-  % TEXT: new creates at a point that does not exist yet; the derivation places it later, at a point the thread already has or at a fresh base with its own facts
+  % TEXT: a fresh base with its own facts, or a point the thread already has
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
+      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi)}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}}}}
+    \and
+    \infer*[lab=\gvnew{E-New-At}]
       {\unl\,\lenv}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyfresh\iota.\ \sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}}}}
-    \and
-    \infer*[lab=\gvnew{E-At}]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[x]}}
-    \and
-    \infer*[lab=\gvnew{E-Fresh}]
-      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{\bot}\iota.\ \cPhi.\ \ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{x} \tyotimes \dual{\sty}_{\dual{x}}}}
   \end{rules}
   \small
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \acyc_{\bar\iota}(\cPhi) & \iff & \forall\, \text{new } x.\ (x, x) \notin \mathsf{tc}\big(\cPhi|_{\text{new}} \cup \{(y, \pplus{y}), (y, \pplus{\dual{y}}) \mid y \text{ new}\}\big) \\[2pt]
-    \conserv_{\cGamma}(\bar\iota, \cPhi) & \iff & \forall\, \text{old } x, y.\ \cGamma \cup \cPhi \vdash_W x \prec y \implies \cGamma \vdash_W x \prec y \\[2pt]
-    \plain\,\ty & \iff & \ty \neq \tyfresh\iota.\ \ty'
+    \conserv_{\cGamma}(\bar\iota, \cPhi) & \iff & \forall\, \text{old } x, y.\ \cGamma \cup \cPhi \vdash_W x \prec y \implies \cGamma \vdash_W x \prec y
   \end{array}
   \]
 \end{frame}
@@ -333,13 +326,13 @@
   \begin{rules}
     \gvold{\infer*[lab=E-Pair]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty_1} \\
-       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held \ty_1}}{\tm_2}{\ty_2} \\ \gvnew{\plain\,\ty_1} \\ \gvnew{\plain\,\ty_2}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held \ty_1}}{\tm_2}{\ty_2}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tpair{\tm_1}{\tm_2}}{\ty_1 \tyotimes \ty_2}}}
   \end{rules}
   \begin{rules}
     \gvold{\infer*[lab=E-App]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty \multimap\gvnew{^{h}_{l}}\, \tyB} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held (\ty \arr{h}{l} \tyB)}}{\tm_2}{\ty} \\ \gvnew{h \prec F} \\ \gvnew{\plain\,\ty}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held (\ty \arr{h}{l} \tyB)}}{\tm_2}{\ty} \\ \gvnew{h \prec F}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tm_1\,\tm_2}{\tyB}}}
   \end{rules}
   \vspace{0.4em}
@@ -465,7 +458,7 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Abs]
-      {\gvnew{\plain\,\ty} \\ \gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}}
+      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{\ty \multimap\gvnew{^{h}_{l}}\, \tyB}}
   \end{rules}
 \end{frame}
@@ -490,7 +483,7 @@
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2}}{\ty}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=E-Inj]{\gvnew{\plain\,\ty_1} \\ \gvnew{\plain\,\ty_2} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty_b}}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}}
+    \infer*[lab=E-Inj]{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty_b}}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}}
     \and
     \infer*[lab=\gvnew{E-Spawn}]{\tyj{\cGamma}{\lenv}{F}{\tm}{\tyunit \multimap^{h}_{l}\, \tyunit}}{\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}}
   \end{rules}
@@ -523,11 +516,11 @@
   \hidelf
   \begin{rules}
     \infer*[lab=\gvnew{E-Pack}]
-      {\plain\,\ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}}
     \and
     \infer*[lab=\gvnew{E-Conj}]
-      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \plain\,\ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}}
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}}
   \end{rules}
   \begin{rules}
@@ -580,8 +573,6 @@
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
     \and
     \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
-    \and
-    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
@@ -710,36 +701,6 @@
        \gvnew{\forall W' \sqsupseteq W.}\ \forall \ell, \tm'.\ \tm \xrightarrow{\ell} \tm' \Rightarrow \Step^{\gvnew{W'}}_{\ell}[\ix, \cTheta, \ty, F](\tm')}
       {\tm \in \mathcal{E}^{\gvnew{W}}_{\ix}\llbracket \gvnew{\cTheta} \vdash \ty \rrbracket^{\gvnew{F}}}
   \end{rules}
-\end{frame}
-
-% Source: paper/figures/value-rel.tex (V-Fresh), figures/term-rel.tex
-% (E-Place and the placements); Rocq relation/Relation.v Vm_fresh_iff
-% (V at TFresh is empty), Efresh / MEfresh (E at every placement in every
-% later world), types/Types.v place, placed (PAt p, PFresh C),
-% relation/Readiness.v place_sem (new_sem = acyc_new_sem and, in the
-% lock-free instance, gen_new_sem). Deadlock-free reading (\hidelf),
-% relation world W (paper: R), conserv read in W for Gamma. acyc and
-% conserv are defined on the frame "Typing: new".
-\begin{frame}{Semantic typing: creation}
-  \hidelf
-  % TEXT: no value has a fresh type; a term of a fresh type is safe when it is safe at every placement of the new point, at a point that exists or at a fresh base with facts the world accepts, in every larger world
-  \small
-  \begin{rules}
-    \infer*[lab=\gvnew{V-Fresh}]{ }{\mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty \rrbracket = \varnothing}
-    \and
-    \infer*[lab=\gvnew{E-Place}]
-      {\forall W' \sqsupseteq W,\ \rho.\ \ W' \vDash \rho \Rightarrow \tm \in \mathcal{E}^{W'}_{\ix}\llbracket \cTheta \vdash \ty\langle\rho\rangle\eff{\varepsilon} \rrbracket^{F}}
-      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty\eff{\varepsilon} \rrbracket^{F}}
-  \end{rules}
-  \vspace{0.5em}
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \rho & ::= & x \mid \mathsf{fresh}\,\cPhi \\[3pt]
-    \ty\langle x\rangle & = & \ty[x] \qquad\qquad \ty\langle\mathsf{fresh}\,\cPhi\rangle = \tyexists_{\bot}\iota.\ \cPhi.\ \ty \\[3pt]
-    W \vDash x & & \\[3pt]
-    W \vDash \mathsf{fresh}\,\cPhi & \iff & \acyc_{\iota}(\cPhi) \land \conserv_{W}(\iota, \cPhi)\lf{ \land (\ranked\,W \Rightarrow \rankable_{W}(\iota, \cPhi))}
-  \end{array}
-  \]
 \end{frame}
 
 % ---------------------------------------------------------------------- 7c
@@ -1184,7 +1145,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \text{E-Close} & w : \Close_{s},\ c : \Close_{q} \quad q \prec F \ni \dual{s} \ \Longrightarrow\ q \prec \dual{s} \\[4pt]
     \text{E-Force} & c' : \Close_{\dual{q}} \ \Longrightarrow\ \dual{s} \succ q_1 \succ q_2 \succ \cdots \\[4pt]
     \lf{\ranked\,W} & \varrho(\dual{s}) > \varrho(q_1) > \varrho(q_2) > \cdots \\[4pt]
-    \text{E-Fresh } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \lf{\neg\,\rankable_{\varnothing}(\iota, H)}
+    \text{E-New } (\texttt{main}) & \acyc_{\iota}(H) \land \conserv_{\varnothing}(\iota, H) \qquad \lf{\neg\,\rankable_{\varnothing}(\iota, H)}
   \end{array}
   \]
 \end{frame}
@@ -1207,7 +1168,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \ty, \tyB & ::= & \tyunit \mid (\ty \multimap^{h}_{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}} \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty_x\lf{^{a,m,\bnd}}
-      \\ & \mid & \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \mid \tyfresh\iota.\ \ty \\[3pt]
+      \\ & \mid & \tyBox^{h}\lf{[\varepsilon]}\,\tyB \mid \tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty \\[3pt]
     a, \varepsilon, m, \bnd & \in & \mathbb{N} \cup \{\infty\} \qquad \infty - \varepsilon = \infty
   \end{array}
   \]
@@ -1323,35 +1284,34 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   x \prec \ty \iff x \prec \ap(\ty) \qquad
   \ap(\sty_y) = \{\dual{y}\} \qquad \ap(\ty \arr{h}{l} \tyB) = \ap(\cPhi \tyand_{l} \ty) = \ap(\cPhi \Rightarrow_{l} \ty) = \{l\} \\[3pt]
   \ap(\ty \tyotimes \tyB) = \ap(\ty \tyoplus \tyB) = \ap(\ty) \cup \ap(\tyB) \qquad \ap(\tyunit) = \ap(\tyBox(\ldots)) = \varnothing \qquad \ap(\tyforall\bar\tvar{}.\,\ty) = \ap(\ty) \\[3pt]
-  \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \ap(\tyfresh\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
+  \ap(\tyforall\bar\iota.\,\ty) = \ap(\tyexists\bar\iota.\,\ty) = \{y \in \ap(\ty) \mid \bar\iota \notin y\} \cup \{\bot \mid \exists y \in \ap(\ty).\ \bar\iota \in y\}
   \end{array}
   \]}
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T3
 % Source: as "Typing: new", with the shaded parts of paper/figures/
-% typing-orders.tex (E-New: the tickets within both bounds, finite
-% tickets, each end at fuel equal to its tickets, cost 0; E-Fresh:
-% rankable). Rocq static/Typing.v e_new (tpair m1 m2, tfin, tfin) and
-% e_fresh (new_ok (Some tt): acyc_new and rankable); E-At is unchanged
-% in the lock-free instance and not repeated. rankable is paper
-% 3-typing.tex def:creation, Rocq static/Contexts.v new_ok
-% (well_founded new_step, gen_new_rel), not on a slide (cut as a
-% definition dump); the frame "ranks against a growing chain" shows a
-% creation that fails it.
+% typing-orders.tex (E-New: rankable, the tickets within both bounds,
+% finite tickets, each end at fuel equal to its tickets, cost 0). Rocq
+% static/Typing.v e_new (new_ok (Some tt): acyc_new and rankable;
+% tpair m1 m2, tfin, tfin) and e_new_at (tpair, tfin, tfin, no
+% rankable); rankable is paper 3-typing.tex def:creation, Rocq
+% static/Contexts.v new_ok (well_founded new_step, gen_new_rel), not on a
+% slide (cut as a definition dump); the frame "ranks against a growing
+% chain" shows a creation that fails it.
 \begin{frame}{Lock freedom: new}
-  % TEXT: the two new ends share their tickets within both bounds, a placement at a fresh base must be rankable
+  % TEXT: the two new ends share their tickets within both bounds, a fresh base must be rankable
   \small
   \begin{rules}
     \infer*[lab=\gvnew{E-New}]
-      {\unl\,\lenv \\ \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyfresh\iota.\ \sty_{\iota}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\iota}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
+      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
+       \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{\iota}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{E-Fresh}]
-      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{\bot}\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
+    \infer*[lab=\gvnew{E-New-At}]
+      {\unl\,\lenv \\ \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{x}\lf{^{m_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\dual{x}}\lf{^{m_2,m_2,\bnd_2}}}\eff{0}}
   \end{rules}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
@@ -1371,13 +1331,13 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \gvold{\infer*[lab=E-Pair]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty_1}\eff{\varepsilon_1} \\
-       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held \ty_1}}{\tm_2}{\ty_2}\eff{\varepsilon_2} \\ \gvnew{\plain\,\ty_1} \\ \gvnew{\plain\,\ty_2}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held \ty_1}}{\tm_2}{\ty_2}\eff{\varepsilon_2}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tpair{\tm_1}{\tm_2}}{\lf{(}\ty_1\lf{-\varepsilon_2)} \tyotimes \ty_2}\eff{\varepsilon_1 + \varepsilon_2}}}
   \end{rules}
   \begin{rules}
     \gvold{\infer*[lab=E-App]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ \gvnew{h \prec F} \\ \gvnew{\plain\,\ty} \\ \lf{\varepsilon_2 \leq a}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ \gvnew{h \prec F} \\ \lf{\varepsilon_2 \leq a}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + \varepsilon}}}
   \end{rules}
   \vspace{0.4em}
@@ -1499,7 +1459,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Abs]
-      {\gvnew{\plain\,\ty} \\ \gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
+      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
   \end{rules}
 \end{frame}
@@ -1530,7 +1490,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2}}{\ty}\eff{\varepsilon_0 + \max(\varepsilon_1, \varepsilon_2)}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=E-Inj]{\gvnew{\plain\,\ty_1} \\ \gvnew{\plain\,\ty_2} \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty_b}\eff{\varepsilon}}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
+    \infer*[lab=E-Inj]{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty_b}\eff{\varepsilon}}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
     \and
     \infer*[lab=\gvnew{E-Spawn}]{\tyj{\cGamma}{\lenv}{F}{\tm}{(\tyunit \multimap^{h}_{l}\lf{[\varepsilon']}\, \tyunit)\lf{^{a}}}\eff{\varepsilon}}{\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}\eff{\varepsilon}}
   \end{rules}
@@ -1568,11 +1528,11 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   % TEXT: packing, conjunction and opening keep the cost
   \begin{rules}
     \infer*[lab=\gvnew{E-Pack}]
-      {\plain\,\ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}\eff{\varepsilon}}
     \and
     \infer*[lab=\gvnew{E-Conj}]
-      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \plain\,\ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
   \end{rules}
   \begin{rules}
@@ -1630,8 +1590,6 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
     \and
     \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB'}
-    \and
-    \infer*[lab=\gvnew{Sub-Fresh}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
@@ -1655,7 +1613,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % products, sums, existentials, conjunctions and point quantifiers), 3-typing.tex conv:lf (Delta - eps lowers each entry and
 % asks a <= m of each end). Rocq static/Contexts.v tage (age_free,
 % age_sess, age_idle, age_arr, age_prod, age_sum, age_exp, age_and, age_imp, age_allp,
-% age_alls, age_fresh; fsub truncates
+% age_alls; fsub truncates
 % at 0), lage, thage (te_cr e <= tickets). The rules exist only in the
 % lock-free instance: names shaded, no inner shading.
 \begin{frame}{Lock freedom: lowering}
@@ -1680,8 +1638,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \[
   \begin{array}{@{}c@{}}
     (\ty_1 \tyotimes \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyotimes (\ty_2 - \varepsilon) \qquad
-    (\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon) \qquad
-    (\tyfresh\iota.\,\ty) - \varepsilon = \tyfresh\iota.\,(\ty - \varepsilon) \\[4pt]
+    (\ty_1 \tyoplus \ty_2) - \varepsilon = (\ty_1 - \varepsilon) \tyoplus (\ty_2 - \varepsilon) \\[4pt]
     (\tyexists\bar\iota.\,\ty) - \varepsilon = \tyexists\bar\iota.\,(\ty - \varepsilon) \qquad
     (\cPhi \tyand_{l} \ty) - \varepsilon = \cPhi \tyand_{l} (\ty - \varepsilon) \qquad
     (\tyforall\bar\iota.\,\ty) - \varepsilon = \tyforall\bar\iota.\,(\ty - \varepsilon) \\[4pt]
@@ -1807,34 +1764,6 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \[
     \cTheta - 1 = \{\eo{} \mapsto \sty_x^{a,m,\bnd} - 1 \mid \cTheta(\eo{}) = \sty_x^{a,m,\bnd}\} \qquad\qquad
     1 \leq \varepsilon \Rightarrow \varepsilon - 1 \in \mathbb{N} \cup \{\infty\}
-  \]
-\end{frame}
-
-% ---------------------------------------------------------------------- LF R3b
-% Source: as "Semantic typing: creation", with the shaded part of
-% paper/figures/term-rel.tex (R |= fresh Phi: rankable at a ranked world);
-% Rocq relation/Readiness.v place_sem, new_sem (acyc_new_sem /\ (wranked R
-% -> gen_new_sem)), relation/Relation.v MEfresh. The cost passes through
-% the placement unchanged. rankable is defined on the frame "Lock freedom:
-% ranks against a growing chain".
-\begin{frame}{Lock freedom: creation in the relation}
-  % TEXT: the same two rules; at a ranked world a placement at a fresh base must also be rankable, so the relation never grows a world past its ranks
-  \small
-  \begin{rules}
-    \infer*[lab=\gvnew{V-Fresh}]{ }{\mathcal{V}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty \rrbracket = \varnothing}
-    \and
-    \infer*[lab=\gvnew{E-Place}]
-      {\forall W' \sqsupseteq W,\ \rho.\ \ W' \vDash \rho \Rightarrow \tm \in \mathcal{E}^{W'}_{\ix}\llbracket \cTheta \vdash \ty\langle\rho\rangle\eff{\varepsilon} \rrbracket^{F}}
-      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \tyfresh\iota.\ \ty\eff{\varepsilon} \rrbracket^{F}}
-  \end{rules}
-  \vspace{0.5em}
-  \[
-  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \rho & ::= & x \mid \mathsf{fresh}\,\cPhi \\[3pt]
-    \ty\langle x\rangle & = & \ty[x] \qquad\qquad \ty\langle\mathsf{fresh}\,\cPhi\rangle = \tyexists_{\bot}\iota.\ \cPhi.\ \ty \\[3pt]
-    W \vDash x & & \\[3pt]
-    W \vDash \mathsf{fresh}\,\cPhi & \iff & \acyc_{\iota}(\cPhi) \land \conserv_{W}(\iota, \cPhi)\lf{ \land (\ranked\,W \Rightarrow \rankable_{W}(\iota, \cPhi))}
-  \end{array}
   \]
 \end{frame}
 

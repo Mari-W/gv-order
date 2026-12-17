@@ -1,27 +1,22 @@
-% Creation, placement and boxes. From map blocks r-new (E-New, E-At and
-% E-Fresh; Rocq static/Typing.v e_new, e_at, e_fresh; the creation rules
-% of the earlier development are the lemmas e_new_ex and e_new_fld) and
-% r-boxes. E-Force, E-Open and E-Pack are in fig:typing-boxsub.
+% Creation and boxes. From map blocks r-new (E-New and E-New-At; Rocq
+% static/Typing.v e_new and e_new_at, the creation at a field of the
+% earlier development is the lemma e_new_fld) and r-boxes. E-Force,
+% E-Open and E-Pack are in fig:typing-boxsub.
 \begin{figure}[tbp]
   \small
-  \judghead{Creation, placement and boxes}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
+  \judghead{Creation and boxes}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
     \infer*[lab=E-New]
-      {\unl\,\lenv \\
+      {\unl\,\lenv \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
        \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
-      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyfresh\iota.\ \sty_{\iota}\lfann{m_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{\iota}}\lfann{m_2}{m_2}{\bnd_2}}\eff{0}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota}\lfann{m_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{\iota}}\lfann{m_2}{m_2}{\bnd_2}}\eff{0}}
     \label{rule:E-New}
     \and
-    \infer*[lab=E-At]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[x]}\eff{\varepsilon}}
-    \label{rule:E-At}
-    \and
-    \infer*[lab=E-Fresh]
-      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
-       \tyj{\cGamma}{\lenv}{F}{\tm}{\tyfresh\iota.\ \ty}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists_{\bot}\iota.\ \cPhi.\ \ty}\eff{\varepsilon}}
-    \label{rule:E-Fresh}
+    \infer*[lab=E-New-At]
+      {\unl\,\lenv \\
+       \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{x}\lfann{m_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}\lfann{m_2}{m_2}{\bnd_2}}\eff{0}}
+    \label{rule:E-New-At}
     \and
     \infer*[lab=E-Box]
       {\unl\,\lenv \\ \tyj{\cGamma}{\lenv}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
@@ -34,7 +29,7 @@
     \label{rule:E-Rec}
   \end{rules}
   \figrule
-  \Description{Inference rules E-New, E-At, E-Fresh, E-Box and E-Rec. E-New creates at a point bound by the fresh quantifier, E-At and E-Fresh place that point, E-Box types a box whose body does not name the box, and E-Rec binds the self at the type of the box.}
-  \caption{Creation, placement and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. E-Force, E-Open and E-Pack are in \cref{fig:typing-boxsub}.}
+  \Description{Inference rules E-New, E-New-At, E-Box and E-Rec. E-New creates at a fresh base under a constraint, E-New-At creates at a point that exists, E-Box types a box whose body does not name the box, and E-Rec binds the self at the type of the box.}
+  \caption{Creation and recursion, under \cref{conv:lf,conv:implicit}, with $\acyc$, $\conserv$ and $\rankable$ of \cref{def:creation}. E-Force, E-Open and E-Pack are in \cref{fig:typing-boxsub}.}
   \label{fig:typing-orders}
 \end{figure}

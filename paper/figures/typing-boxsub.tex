@@ -1,7 +1,5 @@
 % Boxes, existentials, subtyping and structural rules. From map blocks
-% r-boxes (E-Force), r-ex and t-subs. The premise plain T of E-Pack and
-% E-Conj is types/Types.v plain (not a fresh type); Sub-Fresh is
-% static/Contexts.v sub_fresh.
+% r-boxes (E-Force), r-ex and t-subs.
 \begin{figure}[tbp]
   \small
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
@@ -47,12 +45,12 @@
     \label{rule:E-Gen-Imp}
     \and
     \infer*[lab=E-Pack]
-      {\plain\,\ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}\eff{\varepsilon}}
     \label{rule:E-Pack}
     \and
     \infer*[lab=E-Conj]
-      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \plain\,\ty \\\\
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\\\
        \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
     \label{rule:E-Conj}
@@ -147,11 +145,6 @@
       {\cGamma \vdash \ty \leq \ty'}
       {\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
     \label{rule:Sub-Ex}
-    \and
-    \infer*[lab=Sub-Fresh]
-      {\cGamma \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyfresh\iota.\ \ty \leq \tyfresh\iota.\ \ty'}
-    \label{rule:Sub-Fresh}
     \and
     \infer*[lab=Sub-Conj]
       {\cGamma, \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma, \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma, \cPhi \vdash \ty \leq \ty'}
