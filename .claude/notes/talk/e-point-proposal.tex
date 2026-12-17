@@ -1,0 +1,237 @@
+\documentclass[aspectratio=169,10pt,xcolor={dvipsnames,rgb}]{beamer}
+\usetheme{proglang}
+\usefonttheme[onlymath]{serif}
+
+\let\Bbbk\relax
+\input{preamble-talk}
+
+% The paper's macro files, found in ../paper through TEXINPUTS (Makefile).
+\input{preamble}
+\input{mapmacros}
+\input{notation}
+\input{figures/tikzstyle}
+
+\def\OurLang{\texorpdfstring{GV\ensuremath{^{\prec}}}{GV-prec}\xspace}
+\title{\OurLang: points by E-Point (proposal)}
+\author{Marius Weidner}
+\date{\today}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Language: types}
+  % TEXT: green is new in GV≺, the rest is GV♯ as in paper 1
+  \large
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \ty, \tyB & ::= & \gvold{\tyunit \mid \ty \multimap\gvnew{^{h}_{l}}\, \tyB \mid \ty \tyotimes \tyB \mid \ty \tyoplus \tyB \mid \sty}\gvnew{_x} \\
+      & \mid & \gvold{\tyBox}\gvnew{^{h}}\,\gvold{\tyB} \mid \gvnew{\tyforall \bar\iota.\ \ty \mid \tyforall \bar\tvar{}.\ \ty \mid \cPhi \Rightarrow_{l} \ty \mid \tyexists\bar\iota.\ \ty \mid \cPhi \tyand_{l} \ty} \\[4pt]
+    \sty & ::= & \gvold{{?}\ty.\sty \mid {!}\ty.\sty \mid \Close \mid \tymu \tvar{}.\sty \mid \tvar{}}
+           \mid \gvnew{\Skip \mid \sty.\sty \mid \tyoplus(\sty, \sty) \mid \&(\sty, \sty) \mid \dual{\tvar{}}} \\[4pt]
+    x, y & ::= & \rho \mid \iota \mid \pplus{x} \mid \fld{x}{\kappa} \mid \dual{x} \mid \mathsf{self} \qquad \kappa \in \mathbb{N} \\[4pt]
+    \cPhi & \subseteq & \{x \prec y \mid x, y \in \Point\} \qquad\quad l, h \in \Point \cup \{\bot, \top\} \\[4pt]
+    \tyexists_{l}\bar\iota.\ \cPhi.\ \ty & \triangleq & \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty)
+  \end{array}
+  \]
+\end{frame}
+% Proposal (2026-12-17, .claude/notes/redesign/e-point-2026-12-17.md).
+% Replaces E-New at Иι, E-At and E-Fresh. Deadlock-free reading.
+\begin{frame}{Typing: channels and points}
+  \hidelf
+  % TEXT: new creates a channel at a point that exists; E-Point brings a point into scope with its facts, with no term
+  \begin{rules}
+    \infer*[lab=\gvnew{E-New}]
+      {\unl\,\lenv \\ x \in \Point(\cGamma)}
+      {\tyj{\cGamma}{\lenv}{F}{\tnew}{\sty_{x} \tyotimes \dual{\sty}_{\dual{x}}}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Point}]
+      {\acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \iota \mathrel{\#} \lenv, F, \tyB \\\\
+       \tyj{\cGamma \cup \cPhi}{\lenv}{F}{\tm}{\tyB}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}}
+  \end{rules}
+  \small
+  \[
+  \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
+    \acyc_{\bar\iota}(\cPhi) & \iff & \forall\, \text{new } x.\ (x, x) \notin \mathsf{tc}\big(\cPhi|_{\text{new}} \cup \{(y, \pplus{y}), (y, \pplus{\dual{y}}) \mid y \text{ new}\}\big) \\[2pt]
+    \conserv_{\cGamma}(\bar\iota, \cPhi) & \iff & \forall\, \text{old } x, y.\ \cGamma \cup \cPhi \vdash_W x \prec y \implies \cGamma \vdash_W x \prec y
+  \end{array}
+  \]
+  \[
+    \tlam{\vr{}}{\tnew} \ :\ \tyunit \multimap \tyexists_{\bot}\iota.\ \cPhi.\ (\sty_{\iota} \tyotimes \dual{\sty}_{\dual{\iota}})
+    \qquad \text{by E-Point, E-New, E-Conj, E-Pack}
+  \]
+\end{frame}
+
+% ---------------------------------------------------------------------- 5d
+% Source: paper/figures/typing-rest.tex (E-Pair), figures/typing-core.tex
+% (E-App), deadlock-free reading (\hidelf; the premise eps2 <= a of E-App,
+% lock-free only, dropped as conv:lf allows).
+\begin{frame}{Typing: pair, application}
+  \hidelf
+  % TEXT: the left part runs while the right part is held, the future grows by what is held
+  \large
+  \begin{rules}
+    \gvold{\infer*[lab=E-Pair]
+      {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty_1} \\
+       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held \ty_1}}{\tm_2}{\ty_2}}
+      {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tpair{\tm_1}{\tm_2}}{\ty_1 \tyotimes \ty_2}}}
+  \end{rules}
+  \begin{rules}
+    \gvold{\infer*[lab=E-App]
+      {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty \multimap\gvnew{^{h}_{l}}\, \tyB} \\\\
+       \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F \held (\ty \arr{h}{l} \tyB)}}{\tm_2}{\ty} \\ \gvnew{h \prec F}}
+      {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tm_1\,\tm_2}{\tyB}}}
+  \end{rules}
+  \vspace{0.4em}
+  \[ F \held H = F \cup \ap(H) \]
+\end{frame}
+\begin{frame}{Typing: values and variables}
+  \hidelf
+  \begin{rules}
+    \infer*[lab=E-Unit]{\unl\,\lenv}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tunit}{\tyunit}}
+    \and
+    \infer*[lab=E-Var]{\unl\,\lenv}{\tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \ty}{\gvnew{F}}{\vr{}}{\ty}}
+    \and
+    \infer*[lab=E-Chan]{\unl\,\lenv}{\tyj{\gvnew{\cGamma}}{\lenv, \eo{} : \sty_{\gvnew{x}}}{\gvnew{F}}{\eo{}}{\sty_{\gvnew{x}}}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Abs]
+      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{\ty \multimap\gvnew{^{h}_{l}}\, \tyB}}
+  \end{rules}
+\end{frame}
+\begin{frame}{Typing: let, injection, case, spawn}
+  \hidelf
+  \small
+  \begin{rules}
+    \infer*[lab=E-LetP]
+      {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\ty_1 \tyotimes \ty_2} \\
+       \tyj{\gvnew{\cGamma}}{\lenv_2, \vr{} : \ty_1, \vrB{} : \ty_2}{\gvnew{F}}{\tm_2}{\ty}}
+      {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tletp{\vr{}}{\vrB{}}{\tm_1}{\tm_2}}{\ty}}
+    \and
+    \infer*[lab=E-LetU]
+      {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{\tyunit} \\ \tyj{\gvnew{\cGamma}}{\lenv_2}{\gvnew{F}}{\tm_2}{\ty}}
+      {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tletu{\tm_1}{\tm_2}}{\ty}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Case]
+      {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm}{\ty_1 \tyoplus \ty_2} \\
+       \tyj{\gvnew{\cGamma}}{\lenv_2, \vr{} : \ty_b}{\gvnew{F}}{\tm_b}{\ty}\ \ (b \in \{1, 2\})}
+      {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2}}{\ty}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=E-Inj]{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty_b}}{\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}}
+    \and
+    \infer*[lab=\gvnew{E-Spawn}]{\tyj{\cGamma}{\lenv}{F}{\tm}{\tyunit \multimap^{h}_{l}\, \tyunit}}{\tyj{\cGamma}{\lenv}{F}{\tspawn\,\tm}{\tyunit}}
+  \end{rules}
+\end{frame}
+% Source: paper/figures/typing-boxsub.tex (E-Pack, E-Conj, E-Open and the
+% opening T0 ~> (iota-bar, Phi, T)), map block r-ex; static/Typing.v e_pack,
+% e_conj, e_open, static/Contexts.v ex_open (exo_ex, exo_and, exo_exand).
+\begin{frame}{Typing: existentials and conjunctions}
+  \hidelf
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Pack}]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyexists\bar\iota.\ \ty}}
+    \and
+    \infer*[lab=\gvnew{E-Conj}]
+      {\cGamma \vdash \cPhi \\ \cGamma \vdash l \preccurlyeq \ty \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{E-Open}]
+      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\\\
+       \tyj{\cGamma \cup \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}}
+  \end{rules}
+  \[
+    \tyexists\bar\iota.\ \ty \opens (\bar\iota, \varnothing, \ty) \qquad
+    \cPhi \tyand_{l} \ty \opens (\cdot, \cPhi, \ty) \qquad
+    \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \opens (\bar\iota, \cPhi, \ty)
+  \]
+\end{frame}
+\begin{frame}{Typing: subtyping}
+  \hidelf
+  \small
+  \begin{rules}
+    \infer*[lab=Sub-Sess]{\sty \approx \sty'}{\sty_{\gvnew{x}} \leq \sty'_{\gvnew{x}}}
+    \and
+    \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
+    \and
+    \infer*[lab=Sub-Prod]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
+    \and
+    \infer*[lab=Sub-Sum]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
+    \and
+    \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\,\tyB \land \ty' = \tyBox^{h}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
+    \and
+    \infer*[lab=\gvnew{Sub-Conj}]
+      {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
+      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
+  \end{rules}
+\end{frame}
+% Proposal: every obligation may move to a larger world. Stage 1 on
+% branch e-point fixes the exact form.
+\begin{frame}{Semantic typing: expressions}
+  \hidelf
+  % TEXT: a value is in V in some larger world, every step keeps the term in the relation in some larger world
+  {\large\[ \tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F} \]}
+  \small
+  \begin{rules}
+    \infer*[lab=E-Stop]
+      {\irred\,\tm \\ \gvnew{\exists W' \sqsupseteq W.}\ \tm \in \mathcal{V}^{\gvnew{W'}}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket}
+      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}}
+    \and
+    \infer*[lab=E-Step]
+      {\neg\irred\,\tm \\\\
+       \forall W' \sqsupseteq W.\ \forall \ell, \tm'.\ \tm \xrightarrow{\ell} \tm' \Rightarrow \gvnew{\exists W'' \sqsupseteq W'.}\ \Step^{\gvnew{W''}}_{\ell}[\ix, \cTheta, \ty, F](\tm')}
+      {\tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \ty \rrbracket^{F}}
+  \end{rules}
+\end{frame}
+
+\begin{frame}{Semantic typing: points}
+  \hidelf
+  % TEXT: a world always extends by a point with acyclic, conservative facts; E-Point is sound because E may move to that world
+  \[
+    \acyc_{\iota}(\cPhi) \land \conserv_{W}(\iota, \cPhi)
+    \ \implies\ \exists\, \pi,\ W' \sqsupseteq W.\ \ W' \vdash \cPhi[\pi]
+  \]
+  \[
+    \tm \in \mathcal{E}^{W'}_{\ix}\llbracket \cTheta \vdash \tyB \rrbracket^{F}
+    \ \land\ W' \sqsupseteq W
+    \ \implies\
+    \tm \in \mathcal{E}^{W}_{\ix}\llbracket \cTheta \vdash \tyB \rrbracket^{F}
+  \]
+  \vspace{0.5em}
+  \small
+  The first line is the world growth of creation today, without the channel.
+  The second line is what the change to E buys, and is false for the current E.
+  No value has to hold a point, so V-Fresh and E-Place disappear.
+\end{frame}
+
+\begin{frame}{What changes}
+  \hidelf
+  \small
+  \begin{tabular}{@{}ll@{}}
+    removed & $\tyfresh\iota.\ \ty$, E-At, E-Fresh, Sub-Fresh, Lower-Fresh, V-Fresh, E-Place, \\
+            & the six $\plain$ premises, $\mathsf{let\_new}$ of the algorithmic system \\[3pt]
+    added   & E-Point (no term), E-New at any point of $\cGamma$, \\
+            & E-Stop and E-Step may move to a larger world \\[3pt]
+    unchanged & every other rule, the syntax, the theorems \\[3pt]
+    open    & drop $\conserv$ from E-Open, splitting it into an elimination of $\tyexists$ and one of $\tyand$
+  \end{tabular}
+\end{frame}
+
+\end{document}
