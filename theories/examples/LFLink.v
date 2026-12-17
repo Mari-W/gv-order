@@ -44,8 +44,6 @@ Section link.
         {[ld := TE (dual S) x‾ (Some N) (Some N, Some N)]} hc_empty [] [] [] [] _ _ _ _ _ _ (Some 0) (Some 0)).
       + split; [exact lk_disj|done].
       + constructor.
-      + shelve.
-      + shelve.
       + apply e_chan; [apply spare_unl; intros y o Hy; by rewrite lookup_nil in Hy|solve [done|apply fle_refl|cbn; lia]].
       + intros o. destruct (decide (o = ld)) as [->|Hne].
         * rewrite lookup_singleton_eq. simpl. split_and!; [done|done|done|lia|f_equal; lia|lia].
@@ -55,7 +53,6 @@ Section link.
       + apply age_sess. simpl. lia.
     - unfold tlink. simpl. lia.
     - unfold tlink. simpl. lia.
-  Unshelve. all: exact I.
   Qed.
 End link.
 

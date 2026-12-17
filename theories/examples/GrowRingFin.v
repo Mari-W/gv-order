@@ -2,11 +2,11 @@
 
     The program [rg_main] of examples/GrowRing.v, the same term, retyped
     after .claude/notes/redesign/constraint-theory-2026-12-15.md,
-    section 1.2. GrowRing.v creates a and b by E-At at the fields Y·0
+    section 1.2. GrowRing.v creates a and b by E-New-At at the fields Y·0
     and X·1 and calls the box at (X·0, (X·1)‾) and (X·1, (Y·0)‾), old
     points, so its box constraint holds five facts at every pair
     reachable from (ι₁, ι₂), an inductive family. Here a and b are
-    created at fresh bases π_a and π_b by E-Fresh, and the protocol
+    created at fresh bases π_a and π_b by E-New, and the protocol
     changes so that the received end z sits at a new point κ:
 
       Sch  = µα. ?(α@x·0).Close                              GrowRing.v
@@ -213,7 +213,7 @@ Section body.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* ⟨y, new⟩, a at a fresh base π_a with Φ_a *)
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Pair (Var 0) ENew) EUnit| |].
-    { eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 0) ENew| |].
+    { eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 0) ENew| |].
       - eapply d_var'; [reflexivity|]. spare_tac.
       - apply (d_new_acyc _ _ _ _ rga_C Schf None None tinf tinf);
           [apply spare_unl; spare_tac|apply wf_acyc, rga_wf|contr_tac]. }
@@ -237,11 +237,11 @@ Section body.
         intros y Hy. cbn in Hy. set_unfold in Hy.
         destruct Hy as (? & -> & _ & ->).
         hypc ltac:(apply in_open_old, Γbox_in) (pvar 1) ((pvar 1)·0)‾. }
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 2) (Var 4)| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 2) (Var 4)| |].
       - (* pack[π_a] a *)
         change (payload_at 1 Tpay (pvar 2)) with
           (TEx (LPt ((pvar 2)·0)‾) 1 (BCs [(pvar 2)·0] pay_P) (TSess Schf (pvar 0) None tinf)).
-        eapply d_pack_ex with (xs := pvar 0 :: []); [done| | | |shelve].
+        eapply d_pack_ex with (xs := pvar 0 :: []); [done| | | ].
         + apply hold_env. intros f x y [-> | ->] _ E; injection E as <- <-.
           * hypc ltac:(apply in_open_new) ((pvar 2)·0)‾ (pvar 0)‾.
           * hypc ltac:(apply in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾.
@@ -251,7 +251,7 @@ Section body.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     (* ⟨x, new⟩, b at a fresh base π_b with Φ_b *)
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Pair (Var 5) ENew) EUnit| |].
-    { eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 5) ENew| |].
+    { eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 5) ENew| |].
       - eapply d_var'; [reflexivity|]. spare_tac.
       - apply (d_new_acyc _ _ _ _ rgb_C Schf None None tinf tinf);
           [apply spare_unl; spare_tac|apply wf_acyc, rgb_wf|contr_tac]. }
@@ -285,32 +285,32 @@ Section body.
     { eapply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| |].
+      eapply d_app; [apply tsplit_empty|lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| |].
       - eapply (rgf_call _ _ _ _ (pvar 0) (pvar 1)‾); [|eapply d_var'; [reflexivity|spare_tac]].
         apply hold_at_nil. intros f [-> | ->] _; cbn [fact_map].
         + hypc ltac:(apply in_open_old, in_open_new) ((pvar 0)‾) ((pvar 0)·0)‾.
         + hypc ltac:(apply in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾.
-      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 2) (Var 3)| |].
+      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 2) (Var 3)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     (* the call at (π_b, π_a‾) *)
     eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| |].
+    eapply d_app; [apply tsplit_empty|lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| |].
     - eapply (rgf_call _ _ _ _ (pvar 1) (pvar 2)‾); [|eapply d_var'; [reflexivity|spare_tac]].
       apply hold_at_nil. intros f [-> | ->] _; cbn [fact_map].
       + hypc ltac:(apply in_open_old, in_open_old, in_open_new) ((pvar 0)‾) ((pvar 0)·0)‾.
       + hypc ltac:(apply in_open_old, in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾.
-    - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 4) (Var 7)| |].
+    - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 4) (Var 7)| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End body.
 
 Lemma ringf_typed W Γ n F : dftyped W ∅ Γ (nones n) F ring rgf_ty.
-Proof. apply box1_typed; [contr_tac|exact I|reflexivity|apply rgf_body]. Qed.
+Proof. apply box1_typed; [contr_tac|reflexivity|apply rgf_body]. Qed.
 
 (** ** main *)
 
@@ -352,19 +352,19 @@ Qed.
 Theorem rgf_dftyped : dftyped W_rg ∅ hc_empty [] (∅, None) rg_main TUnit.
 Proof.
   unfold rg_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Schf None None); [spare_tac|apply rgf_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew rgf_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| |].
+  eapply d_app; [apply tsplit_empty|lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| |].
   - apply (rgf_force 3). by apply ringf_typed.
-  - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
+  - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     + eapply d_var'; [reflexivity|]. spare_tac.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** Deadlock freedom of the growing ring with finite constraints. *)

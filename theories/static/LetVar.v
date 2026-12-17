@@ -70,10 +70,10 @@ Proof. destruct a, b; simpl; lia. Qed.
 (** ** let x = e in x from e *)
 
 Theorem let_intro W N Θ Γ Δ F e T c :
-  plain T → typed W N Θ Γ Δ F e T c → typed W N Θ Γ Δ F (ELet e (Var 0)) T c.
+  typed W N Θ Γ Δ F e T c → typed W N Θ Γ Δ F (ELet e (Var 0)) T c.
 Proof.
-  intros Hp H. rewrite <-(fadd_0_r' c).
-  eapply (e_let W N Θ Θ ∅ ∅ Γ Δ Δ (lnone Δ) (lnone Δ)); [exact Hp|apply tsplit_l'|apply lsplit_all'| |apply thage_nil'
+  intros H. rewrite <-(fadd_0_r' c).
+  eapply (e_let W N Θ Θ ∅ ∅ Γ Δ Δ (lnone Δ) (lnone Δ)); [apply tsplit_l'|apply lsplit_all'| |apply thage_nil'
     |apply lage_lnone'|].
   - by rewrite tenv_heads_empty', lheads_lnone', lbot_lnone', (left_id_L ∅ (∪)), sf_unionb_nil.
   - apply e_var. split; [done|]. intros [|y] σ' Hne Hy; [done|]. by destruct (lnone_lookup' _ _ _ Hy).
@@ -162,7 +162,6 @@ Proof.
     match goal with Hk : _ = 0 ∨ _ |- _ => destruct Hk as [-> | ->]; [by left|right; by left] end.
   - apply sub_imp; [apply tsub_refl|apply fsub_le].
   - apply sub_and; [apply hold_open_self|by left|auto].
-  - apply sub_fresh. apply IHtage.
 Qed.
 
 (** ** The use of x and ∗
@@ -215,7 +214,7 @@ Section cont.
       eapply e_sub; [exact Hv|exact H0|apply fle_refl|exact H2].
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_pack; [exact H|exact H0|exact Hv].
+      eapply e_pack; [exact H|exact Hv].
     - exfalso. subst Δ. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
@@ -228,13 +227,7 @@ Section cont.
       eapply e_instc; [exact H|exact Hv].
     - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
       exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_conj; [exact H|exact H0|exact H1|exact Hv].
-      - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
-      exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_at; exact Hv.
-    - destruct (IHtyped He HΔ Hn) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
-      exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-      eapply e_fresh; [exact H|exact Hv].
+      eapply e_conj; [exact H|exact H0|exact Hv].
   Qed.
 End cont.
 
@@ -255,14 +248,14 @@ Proof.
   intros H. remember (Pair e1 e2) as e0 eqn:He. induction H; try discriminate; try (match goal with Hg : Is_true (is_abs ?x), He0 : ?x = _ |- _ => rewrite He0 in Hg; exact (False_ind _ Hg) end); intros Hn HcΘ HcΔ A B HU.
   - injection He as -> ->. injection HU as <- <-.
     assert (tcontr (TProd T1' T2)) as Hc.
-    { eapply typed_scontr; [|done|done]. eapply e_pair; [exact H|exact H0|exact H1|exact H2|exact H3|exact H4|exact H5|exact H6|exact H7]. }
+    { eapply typed_scontr; [|done|done]. eapply e_pair; eauto. }
     cbn [tcontr] in Hc. apply Is_true_andb in Hc as [HcA HcB].
     exists Θ1, Θ2, Θ2', Δ1, Δ2, Δ2', T1, (fadd c1 (Some 0)), c2. split_and!; try done.
-    + eapply e_sub; [exact H3|by eapply tage_tsub|rewrite fadd_0_r'; apply fle_refl|by intros _].
+    + eapply e_sub; [exact H1|by eapply tage_tsub|rewrite fadd_0_r'; apply fle_refl|by intros _].
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. done.
     + rewrite fadd_0_r'. apply fle_fadd_l'.
-  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | | | |]; subst T.
+  - subst T'. inversion H0 as [| | ? A' B' ? ? HA HB | | | | | | | |]; subst T.
     destruct (IHtyped He Hn HcΘ HcΔ A' B' eq_refl)
       as (Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T2 & c1 & c2 & Hs & Hl & Hy1 & Ha & Hla & Hy2 & Hc).
     assert (tcontr (TProd A B)) as Hct.
@@ -274,7 +267,6 @@ Proof.
       intros _. done.
     + by eapply fle_trans.
   - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
-  - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
@@ -342,8 +334,6 @@ Proof.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
   - (* E-Conj *) split; [intros; discriminate|]. intros lb' C' T' [= -> -> ->]. by split.
-  - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
-  - exfalso. match goal with Ht : typed _ _ _ _ _ _ _ _ _ |- _ => eapply typed_nall; [exact Ht|by rewrite He|done] end.
 Qed.
 
 Lemma unit_ex_wit W N Θ Γ Δ F T0 c m C T : typed W N Θ Γ Δ F EUnit T0 c → lenv_noex Δ →
@@ -404,7 +394,7 @@ Proof.
   - (* E-Pack *)
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_pack; [exact H|exact H0|exact Hv].
+    eapply e_pack; [exact H|exact Hv].
   - (* E-Open *)
     subst Δ e. destruct i as [|[|i]]; simpl in H.
     + injection H as ->. destruct Hu as (Θu & Δu & Fu & cu & Hy & Hnu).
@@ -431,13 +421,7 @@ Proof.
   - (* E-Conj *)
     destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
     exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_conj; [exact H|exact H0|exact H1|exact Hv].
-  - destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
-    exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_at; exact Hv.
-  - destruct (IHtyped He HΔ Hd HT1 Hnc Hu) as (Δb' & T1' & c0 & cv & Hb & Hag & Hnb & Hv & Hc).
-    exists Δb', T1', c0, cv. split_and!; [done|done|done| |done].
-    eapply e_fresh; [exact H|exact Hv].
+    eapply e_conj; [exact H|exact H0|exact Hv].
 Qed.
 
 (** ** The converse, over a Δ with no existential entry *)
@@ -489,9 +473,9 @@ Proof.
       eapply e_sub; [exact He'|exact H0|apply fle_refl|exact H2].
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_pack; [exact H|exact H0|exact Hk].
+    + eapply e_pack; [exact H|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_pack; [exact H|exact H0|exact He'].
+      eapply e_pack; [exact H|exact He'].
   - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
@@ -510,17 +494,7 @@ Proof.
       eapply e_instc; [exact H|exact He'].
   - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
     exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_conj; [exact H|exact H0|exact H1|exact Hk].
+    + eapply e_conj; [exact H|exact H0|exact Hk].
     + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_conj; [exact H|exact H0|exact H1|exact He'].
-  - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
-    exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_at; exact Hk.
-    + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_at; exact He'.
-  - destruct (IHtyped He HcΘ HcΔ Hn) as (T1 & T2 & Δc & c1 & c2 & Hy1 & Hc1 & Hu & Hk & Hx).
-    exists T1, T2, Δc, c1, c2. split_and!; [done|done|done| |].
-    + eapply e_fresh; [exact H|exact Hk].
-    + intros HT1. destruct (Hx HT1) as (c'' & He' & Hc''). exists c''. split; [|done].
-      eapply e_fresh; [exact H|exact He'].
+      eapply e_conj; [exact H|exact H0|exact He'].
 Qed.

@@ -3,7 +3,7 @@
     examples/BoxInside.v types the recursive worker [wkr] at
     □ (∀ι. (H(ι) ⇒ Close@ι ⊸^⊤ ∗)) through E-Rec and E-Box, with the
     infinite hypothesis H of examples/ForkJoin.v. The retyped worker
-    [wkrf] of examples/ForkJoinFin.v creates its children by E-Fresh and
+    [wkrf] of examples/ForkJoinFin.v creates its children by E-New and
     forces itself at new points, so its precondition is empty:
 
       wkrf_in = □ (∀ι. (∅ ⇒ Close@ι ⊸^⊤ ∗))
@@ -48,7 +48,7 @@ Lemma wkrf_in_body W Γw n :
 Proof.
     unfold wkrf_body, let_new.
     (* c1 at a fresh base π1, with Φ1 *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcc_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply rcc_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcc_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -58,7 +58,7 @@ Proof.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* c2 at a fresh base π2, with Φ2 *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fw2_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply fw2_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fw2_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -73,7 +73,7 @@ Proof.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply wkrf_in_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty
@@ -81,7 +81,7 @@ Proof.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply wkrf_in_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c1 asks π1 ≺ π2‾ (Φ2) and π1 ≺ ῑ (Φ1) *)
@@ -96,7 +96,7 @@ Proof.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pvar 2); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Lemma wkrf_in_typed W Γ n F : dftyped W ∅ Γ (nones n) F wkrf wkrf_in.
@@ -113,7 +113,7 @@ Proof.
   rewrite tenv_pinst_empty, wkrf_in_shift.
   apply d_genc; [done|apply lb_below_none; spare_tac|].
   rewrite tenv_pinst_empty, wkrf_in_shift.
-  eapply d_abs; [exact I|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply wkrf_in_body.
@@ -135,7 +135,7 @@ Qed.
 Theorem fjrf_in_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fjrf_main TUnit.
 Proof.
   unfold fjrf_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
@@ -148,10 +148,10 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce wkrf) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce wkrf) EUnit|done| |].
     + apply (wkrf_in_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.

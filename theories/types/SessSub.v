@@ -155,8 +155,8 @@ Section ssub_sinst.
 
   Lemma crT_sinst T : ∀ U, tcontr T → tcontr U → crT T U → crT (sinst_ty σ T) (sinst_ty σ U).
   Proof.
-    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1|T1 IH1];
-      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1] HT HU H;
+    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] HT HU H;
       try done; try (exact (teq_sinst σ Hσ _ _ HT HU H)); simpl in *; contr_simpl.
     - destruct H as (-> & -> & -> & ? & ? & ?). split_and!; try done; by apply teq_sinst.
     - destruct H as [? ?]. split; auto.
@@ -164,7 +164,6 @@ Section ssub_sinst.
     - destruct H as (-> & ? & -> & ?). split_and!; try done. by apply sequiv_sinst.
     - destruct H as (-> & ?). split; auto.
     - destruct H as (-> & -> & ?). split_and!; auto.
-    - auto.
   Qed.
 
   Lemma τS_nonskip u s r : scontr u → scontr s → scontr r → ssub s r → hd u ≠ HSkip →

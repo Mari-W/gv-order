@@ -41,11 +41,8 @@ Print Assumptions sworld_eq.
 Print Assumptions wchain_lt_wf.
 (** static/Typing.v *)
 Print Assumptions ptyped_wf.
-(** split-fresh (2026-12-14): one creation rule E-New at Иι. T, placed by E-At and E-Fresh *)
-Print Assumptions e_new_ex.
-Print Assumptions e_new_at.
+(** new-two (2026-12-17): E-New and E-New-At, the field case as an instance *)
 Print Assumptions e_new_fld.
-Print Assumptions typed_abs_nofr.
 Print Assumptions ptyped_iann_local.
 Print Assumptions p_connect_iann.
 (** static/Hiding.v *)
@@ -59,10 +56,8 @@ Print Assumptions d_conv.
 Print Assumptions dftyped_typed.
 Print Assumptions typed_dftyped.
 Print Assumptions conservative.
-Print Assumptions d_new_fresh.
-Print Assumptions d_at.
-Print Assumptions d_fresh.
 Print Assumptions d_new.
+Print Assumptions d_new_point.
 Print Assumptions d_new_fld.
 (** static/Embed.v *)
 Print Assumptions ntyped_typed.
@@ -119,26 +114,12 @@ Print Assumptions lf_thread.
 Print Assumptions mnone_indep.
 Print Assumptions Erel_iff.
 Print Assumptions Em_bind.
-Print Assumptions Em_fresh_iff.
-Print Assumptions Vm_fresh_iff.
-Print Assumptions Em_step_desc.
-Print Assumptions Em_teq_desc.
-Print Assumptions msem_new_fresh.
-Print Assumptions msem_at.
-Print Assumptions msem_fresh.
-Print Assumptions msemL_at.
-Print Assumptions msemL_fresh.
 Print Assumptions Em_rename.
 Print Assumptions Em_cle.
 Print Assumptions Em_credits.
 Print Assumptions typed_cr_tk.
 (** compat/Bind.v *)
 Print Assumptions Erel_bind.
-Print Assumptions Erel_step_desc.
-Print Assumptions Erel_teq_desc.
-Print Assumptions later_new_fresh.
-Print Assumptions later_at.
-Print Assumptions later_fresh.
 (** compat/LiveDF.v *)
 Print Assumptions live_sub_df.
 (** compat/Fusion.v *)
@@ -281,8 +262,6 @@ Print Assumptions cons_open_iff.
 Print Assumptions gen_new_sem_of.
 Print Assumptions Erel_new.
 Print Assumptions Erel_new_fld.
-Print Assumptions Em_new_fresh.
-Print Assumptions Em_new_fld.
 Print Assumptions opened_cons.
 (** examples/SemBranch.v: the flag variant *)
 Print Assumptions Tbad_not_cons.
@@ -498,9 +477,6 @@ Print Assumptions prop7_new.
 Print Assumptions prop7_fld.
 Print Assumptions gen_new_ext.
 Print Assumptions rc_grow_no_model.
-Print Assumptions typed_new_desc.
-Print Assumptions fspo_sem.
-Print Assumptions new_PV.
 Print Assumptions rx_chain_rejected.
 Print Assumptions rx_chain_proc_rejected.
 Print Assumptions wkr_no_model.

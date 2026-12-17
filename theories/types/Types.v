@@ -44,7 +44,6 @@ Inductive ty :=
   | TAllS (k : nat) (T : ty)
   | TImp (lb : lbound) (C : bcs) (T : ty) (ac : fuel)
   | TAnd (lb : lbound) (C : bcs) (T : ty)
-  | TFresh (T : ty)                      (* Иι. T, a new point (2026-12-14, split-fresh) *)
 with sty :=
   | SRcv (m : nat) (T : ty)   (* ?(∃ι₀…ιₘ₋₁. T) *)
   | SSnd (m : nat) (T : ty)   (* !(∃ι₀…ιₘ₋₁. T) *)
@@ -77,7 +76,6 @@ Fixpoint pinst_ty (σ : nat → point) (T : ty) : ty :=
   | TBox ub c U => TBox (pt_inst σ <$> ub) c (pinst_ty σ U)
   | TSess s x a mt => TSess s (pt_inst σ x) a mt
   | TExP n T1 => TExP n (pinst_ty (pup n σ) T1)
-  | TFresh T1 => TFresh (pinst_ty (pup 1 σ) T1)
   | TAllP n T1 => TAllP n (pinst_ty (pup n σ) T1)
   | TAllS k T1 => TAllS k (pinst_ty σ T1)
   | TImp lb C T1 a => TImp (lb_map (pt_inst σ) lb) (bcs_inst σ C) (pinst_ty σ T1) a
@@ -119,7 +117,6 @@ Proof.
     rewrite (bcs_inst_ext σ τ), (lb_map_ext _ (pt_inst τ)) by first [done|intros; by apply pt_inst_ext]. done.
   - rewrite (IHT σ τ) by done.
     rewrite (bcs_inst_ext σ τ), (lb_map_ext _ (pt_inst τ)) by first [done|intros; by apply pt_inst_ext]. done.
-  - by rewrite (IHT (pup 1 σ) (pup 1 τ)) by (intros; by apply pup_ext).
 Qed.
 Lemma pinst_ty_comp T : ∀ σ τ, pinst_ty τ (pinst_ty σ T) = pinst_ty (pt_inst τ ∘ σ) T.
 Proof.
@@ -145,8 +142,6 @@ Proof.
   - rewrite IHT, bcs_inst_comp, lb_map_comp.
     rewrite (lb_map_ext (pt_inst τ ∘ pt_inst σ) (pt_inst (pt_inst τ ∘ σ))) by (intros; apply pt_inst_comp).
     done.
-  - rewrite IHT.
-    by rewrite (pinst_ty_ext T _ (pup 1 (pt_inst τ ∘ σ))) by (intros; apply pup_comp).
 Qed.
 Lemma pinst_ty_pvar T : pinst_ty pvar T = T.
 Proof.
@@ -163,7 +158,6 @@ Proof.
     by rewrite lb_map_id by apply pt_inst_pvar.
   - rewrite IHT, bcs_inst_pvar.
     by rewrite lb_map_id by apply pt_inst_pvar.
-  - by rewrite (pinst_ty_ext T _ pvar), IHT by apply pup_pvar.
 Qed.
 (** ** Point-closed payloads
 
@@ -186,7 +180,6 @@ Fixpoint pscoped (k : nat) (T : ty) : Prop :=
   | TAllS _ T1 => pscoped k T1
   | TImp lb C T1 _ | TAnd lb C T1 =>
       (∀ x, lb = LPt x → pt_pscoped k x) ∧ Forall (pt_pscoped k) (bc_env C) ∧ pscoped k T1
-  | TFresh T1 => pscoped (S k) T1
   end
 with sscoped (s : sty) : Prop :=
   match s with
@@ -228,7 +221,6 @@ Fixpoint heads (T : ty) : gset point :=
   | TSess _ x _ _ => {[x‾]}
   | TImp lb _ _ _ | TAnd lb _ _ => lb_heads lb
   | TExP n T1 | TAllP n T1 => heads_down n (heads T1)
-  | TFresh T1 => heads_down 1 (heads T1)
   | TAllS _ T1 => heads T1
   end.
 
@@ -237,7 +229,6 @@ Fixpoint hbot (T : ty) : bool :=
   | TProd T1 U | TSum T1 U => hbot T1 || hbot U
   | TLolli _ LBot _ _ _ _ | TImp LBot _ _ _ | TAnd LBot _ _ => true
   | TExP n T1 | TAllP n T1 => hbot T1 || hbnd n (heads T1)
-  | TFresh T1 => hbot T1 || hbnd 1 (heads T1)
   | TAllS _ T1 => hbot T1
   | _ => false
   end.
@@ -326,7 +317,6 @@ Proof.
   - rewrite set_map_singleton_L. by rewrite pt_inst_dual.
   - apply heads_down_pinst.
   - apply heads_down_pinst.
-  - apply heads_down_pinst.
 Qed.
 
 Lemma hbot_pinst σ T : hbot (pinst_ty σ T) = hbot T.
@@ -350,7 +340,6 @@ Fixpoint sren_ty (r : nat → nat) (T : ty) : ty :=
   | TAllS k T1 => TAllS k (sren_ty (Nat.iter k upren r) T1)
   | TImp lb C T1 a => TImp lb C (sren_ty r T1) a
   | TAnd lb C T1 => TAnd lb C (sren_ty r T1)
-  | TFresh T1 => TFresh (sren_ty r T1)
   end
 with sren (r : nat → nat) (s : sty) : sty :=
   match s with
@@ -380,7 +369,6 @@ Fixpoint sflip_ty (k : nat) (T : ty) : ty :=
   | TAllS kk T1 => TAllS kk (sflip_ty (kk + k) T1)
   | TImp lb C T1 a => TImp lb C (sflip_ty k T1) a
   | TAnd lb C T1 => TAnd lb C (sflip_ty k T1)
-  | TFresh T1 => TFresh (sflip_ty k T1)
   end
 with sflip (k : nat) (s : sty) : sty :=
   match s with
@@ -426,7 +414,6 @@ Fixpoint sinst_ty (σ : nat → sty) (T : ty) : ty :=
   | TAllS k T1 => TAllS k (sinst_ty (Nat.iter k sty_up σ) T1)
   | TImp lb C T1 a => TImp lb C (sinst_ty σ T1) a
   | TAnd lb C T1 => TAnd lb C (sinst_ty σ T1)
-  | TFresh T1 => TFresh (sinst_ty σ T1)
   end
 with sinst (σ : nat → sty) (s : sty) : sty :=
   match s with
@@ -593,7 +580,6 @@ Fixpoint eqT (ρ : sty → sty → Prop) (T U : ty) : Prop :=
   | TAllS k T1, TAllS k' U1 =>
       k = k' ∧ match k with 0 => eqT ρ T1 U1 | S _ => T1 = U1 end
   | TImp lb C T1 a, TImp lb' C' U1 a' => lb = lb' ∧ C = C' ∧ a = a' ∧ eqT ρ T1 U1
-  | TFresh T1, TFresh U1 => eqT ρ T1 U1
   | _, _ => False
   end.
 
@@ -720,7 +706,6 @@ Fixpoint crT (T U : ty) : Prop :=
   | TSess s x a mt, TSess r y a' mt' => x = y ∧ fle a' a ∧ mt = mt' ∧ sequiv s r
   | TExP n T1, TExP n' U1 => n = n' ∧ crT T1 U1
   | TAnd lb C T1, TAnd lb' C' U1 => lb = lb' ∧ C = C' ∧ crT T1 U1
-  | TFresh T1, TFresh U1 => crT T1 U1
   | _, _ => False
   end.
 
@@ -821,7 +806,7 @@ Inductive tfree : ty → Prop :=
 
 Lemma unlimited_tfree T : unlimited T → tfree T.
 Proof.
-  induction T as [| | | |ub c U| | |n T IH|k T IH|[| |] C T IH a|lb C T IH|T IH]; simpl; try done; intros H;
+  induction T as [| | | |ub c U| | |n T IH|k T IH|[| |] C T IH a|lb C T IH]; simpl; try done; intros H;
     constructor; auto.
 Qed.
 
@@ -833,19 +818,19 @@ Proof. intros H. revert σ. induction H; intros σ; simpl; constructor; auto. Qe
 
 Lemma unlimited_heads T : unlimited T → heads T = ∅.
 Proof.
-  induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; try done; intros H.
+  induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; try done; intros H.
   rewrite IH by done. apply heads_down_empty.
 Qed.
 
 Lemma unlimited_hbot T : unlimited T → hbot T = false.
 Proof.
-  induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; try done; intros H.
+  induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; try done; intros H.
   rewrite IH, unlimited_heads by done. apply hbnd_empty.
 Qed.
 
 Lemma unlimited_pinst σ U : unlimited U → unlimited (pinst_ty σ U).
 Proof.
-  revert σ. induction U as [| | | |ub c U| | |n T IH|k T IH|[| |] C T IH a| |]; intros σ; simpl; auto.
+  revert σ. induction U as [| | | |ub c U| | |n T IH|k T IH|[| |] C T IH a|]; intros σ; simpl; auto.
 Qed.
 
 (** ** The annotations of the instance N = ∞
@@ -866,7 +851,6 @@ Fixpoint ty_df (T : ty) : ty :=
   | TAllS k T1 => TAllS k (ty_df T1)
   | TImp lb C T1 _ => TImp lb C (ty_df T1) None
   | TAnd lb C T1 => TAnd lb C (ty_df T1)
-  | TFresh T1 => TFresh (ty_df T1)
   end
 with sty_df (s : sty) : sty :=
   match s with
@@ -929,82 +913,3 @@ Proof.
   unfold hbnd. apply bool_decide_eq_false. intros (y & ->%elem_of_singleton & Hy).
   rewrite pt_bnd_pshift in Hy. discriminate.
 Qed.
-
-(** ** The new quantifier (2026-12-14, split-fresh)
-
-    Иι. T is the type of a computation that creates the point ι. No
-    value has this type, so И stands only at the top of the type of a
-    judgment, never in a value position. [plain T] says T is not a
-    И type. A placement puts the new point at an existing point p
-    (E-At) or at a fresh base under a constraint C (E-Fresh), and
-    [placed T ρ] is the type the placement gives to the body. *)
-Definition plain (T : ty) : Prop := match T with TFresh _ => False | _ => True end.
-
-Lemma plain_pinst σ T : plain (pinst_ty σ T) ↔ plain T.
-Proof. by destruct T. Qed.
-
-Lemma plain_or_fresh T : plain T ∨ ∃ T0, T = TFresh T0.
-Proof. destruct T; try (by left). right. by eexists. Qed.
-
-Global Instance plain_dec T : Decision (plain T).
-Proof. destruct T; first [left; exact I | right; exact (λ H, H)]. Defined.
-
-Lemma tfree_plain T : tfree T → plain T.
-Proof. by destruct 1. Qed.
-
-Lemma plain_sinst σ T : plain (sinst_ty σ T) ↔ plain T.
-Proof. by destruct T. Qed.
-
-Lemma plain_df T : plain (ty_df T) ↔ plain T.
-Proof. by destruct T. Qed.
-
-Inductive place :=
-  | PAt (p : point)
-  | PFresh (C : bcs).
-
-Definition placed (T : ty) (ρ : place) : ty :=
-  match ρ with
-  | PAt p => ty_inst [p] T
-  | PFresh C => TEx LBot 1 C T
-  end.
-
-Lemma plain_placed_fresh T C : plain (placed T (PFresh C)).
-Proof. exact I. Qed.
-
-(** The number of leading И binders. A placement at a point removes
-    one, a fresh placement removes all. *)
-Fixpoint fdepth (T : ty) : nat := match T with TFresh T1 => S (fdepth T1) | _ => 0 end.
-
-Lemma fdepth_pinst σ T : fdepth (pinst_ty σ T) = fdepth T.
-Proof. induction T in σ |- *; simpl; auto. Qed.
-
-Lemma fdepth_placed_at T p : fdepth (placed T (PAt p)) = fdepth T.
-Proof. apply fdepth_pinst. Qed.
-
-Lemma fdepth_zero_plain T : fdepth T = 0 → plain T.
-Proof. by destruct T. Qed.
-
-(** No И at the top of T or directly under its quantifier, constraint
-    and existential layers. An abstraction has such a type
-    ([typed_abs_nofr], static/Inversion.v). *)
-Fixpoint nofr (T : ty) : Prop :=
-  match T with
-  | TFresh _ => False
-  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 => nofr T1
-  | _ => True
-  end.
-
-Lemma nofr_plain T : nofr T → plain T.
-Proof. by destruct T. Qed.
-
-Lemma unlimited_plain T : unlimited T → plain T.
-Proof. by destruct T. Qed.
-
-Lemma nofr_pinst σ T : nofr (pinst_ty σ T) ↔ nofr T.
-Proof. induction T in σ |- *; simpl; auto. Qed.
-
-Lemma nofr_sinst σ T : nofr (sinst_ty σ T) ↔ nofr T.
-Proof. induction T in σ |- *; simpl; auto. Qed.
-
-Lemma nofr_df T : nofr (ty_df T) ↔ nofr T.
-Proof. induction T; simpl; auto. Qed.

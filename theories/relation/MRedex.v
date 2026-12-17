@@ -13,13 +13,13 @@ Section mredex.
 
   (** One unfolding of E from its three clauses, in every later world. *)
   Lemma Em_S_intro n W Ψ T F d e :
-    plain T → ¬ irred e →
+    ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(mproj Ψ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
        MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e') →
     E n W Ψ T F d e.
   Proof.
-    intros Hp Hni Hr Hs. apply Em_iff, MEbody_intro; [done|]. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Em_iff, MEbody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
     - apply MEsteps_r_iff. intros α e' Hst. by apply Hs.
@@ -33,12 +33,11 @@ Section mredex.
     eapply Vm_down; [|exact HV]. exact (oadd_le_l _ _ _ Hj).
   Qed.
 
-  Lemma Em_beta_plain n W Ψ T F d e e' :
-    plain T →
+  Lemma Em_beta n W Ψ T F d e e' :
     (∀ α e'', tstep e α e'' → α = LBeta ∧ e'' = e') → tstep e LBeta e' →
     (∀ j, ole (oadd j (c_beta κ)) n → E j W Ψ T F d e') → E n W Ψ T F d e.
   Proof.
-    intros Hp Hdet Hst HE. apply Em_S_intro; [done|..].
+    intros Hdet Hst HE. apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e'' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
@@ -47,48 +46,20 @@ Section mredex.
       + intros Hc j Hj. eapply Em_mono; [done|]. by apply HE.
   Qed.
 
-  (** At a И type a step continues at every placement (2026-12-14,
-      split-fresh), by induction on the number of leading И. *)
-  Lemma Em_beta n W Ψ T F d e e' :
-    (∀ α e'', tstep e α e'' → α = LBeta ∧ e'' = e') → tstep e LBeta e' →
-    (∀ j, ole (oadd j (c_beta κ)) n → E j W Ψ T F d e') → E n W Ψ T F d e.
-  Proof.
-    intros Hdet Hst. remember (fdepth T) as k eqn:Hk. revert W T Hk.
-    induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
-    destruct T as [| | | | | | | | | | |T0]; try (by eapply Em_beta_plain; [done|exact Hdet|exact Hst|exact HE]).
-    apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
-    intros j Hj. specialize (HE j Hj). rewrite Em_fresh_iff in HE. by apply HE.
-  Qed.
-
   (** A force step, at cost κ(force). It spends one unit of every busy
       end and of the frame. *)
-  Lemma Em_fstep_plain n W Ψ T F d e e' :
-    plain T →
+  Lemma Em_fstep n W Ψ T F d e e' :
     (∀ α e'', tstep e α e'' → α = LForce ∧ e'' = e') → tstep e LForce e' →
     cnt cm (λ _, fspare (mpen Ψ) (mctr Ψ) (dom Ψ) ∧ fle (Some 1) d) →
     (∀ j, ole (oadd j (c_force κ)) n → E j W (mtick Ψ) T F (ftick d) e') → E n W Ψ T F d e.
   Proof.
-    intros Hp Hdet Hst Hc HE. apply Em_S_intro; [done|..].
+    intros Hdet Hst Hc HE. apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e'' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
       split; [done|]. split.
       + intros Hc0. eapply Em_mono; [done|]. apply HE. rewrite Hc0. apply ole_refl.
       + intros Hc0 j Hj. eapply Em_mono; [done|]. by apply HE.
-  Qed.
-
-  Lemma Em_fstep n W Ψ T F d e e' :
-    (∀ α e'', tstep e α e'' → α = LForce ∧ e'' = e') → tstep e LForce e' →
-    cnt cm (λ _, fspare (mpen Ψ) (mctr Ψ) (dom Ψ) ∧ fle (Some 1) d) →
-    (∀ j, ole (oadd j (c_force κ)) n → E j W (mtick Ψ) T F (ftick d) e') → E n W Ψ T F d e.
-  Proof.
-    intros Hdet Hst Hc. remember (fdepth T) as k eqn:Hk. revert W Ψ T Hk Hc.
-    induction k as [k IHk] using lt_wf_ind; intros W Ψ T Hk Hc HE.
-    destruct T as [| | | | | | | | | | |T0]; try (by eapply Em_fstep_plain; [done|exact Hdet|exact Hst|exact Hc|exact HE]).
-    apply Em_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|done|].
-    intros j Hj. specialize (HE j Hj). rewrite Em_fresh_iff in HE. by apply HE.
   Qed.
 
   (** A call reads the captured ends at their counters, which are at
@@ -107,7 +78,7 @@ Section mredex.
     - intros α e'' Hs. assert (head_step (App (Lam e) w) α e'') as Hh by head_only.
       inversion Hh; by subst.
     - by apply tstep_head, t_act_app.
-    - intros j Hj. eapply (Em_fle κ cm j W _ U _ c d); [done|].
+    - intros j Hj. eapply (Em_ty_mono κ cm j W U U c d); [by intros|done|].
       apply H; [apply wext_refl|exact Hj|done|done|done| |].
       + destruct cm; [exact (ccall_refl _ _)|exact I].
       + eapply Vm_down; [|exact Hw]. exact (oadd_le_l _ _ _ Hj).
@@ -236,7 +207,7 @@ Section mredex_some.
               α = LSess (SSend o w) ∧ e' = Chan o) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|simpl; by rewrite andb_True].
       inversion Hs; by subst. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. rewrite mproj_union, mproj_singleton. simpl.
       eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
@@ -279,7 +250,7 @@ Section mredex_some.
     assert (∀ α e', tstep (ERecv (Chan o)) α e' →
               ∃ w, α = LSess (SRecv o w) ∧ e' = Pair w (Chan o) ∧ is_val w) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; subst; eauto. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. rewrite mproj_singleton. simpl.
       eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
@@ -311,7 +282,7 @@ Section mredex_some.
       by (by apply tstep_head, t_act_close).
     assert (∀ α e', tstep (EClose (Chan o)) α e' → α = LSess (SClose o) ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. rewrite mproj_singleton. simpl.
       eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
@@ -340,7 +311,7 @@ Section mredex_some.
       by (by apply tstep_head, t_act_select).
     assert (∀ α e', tstep (ESel i (Chan o)) α e' → α = LSess (SSel o i) ∧ e' = Chan o) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. rewrite mproj_singleton. simpl.
       eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
@@ -372,7 +343,7 @@ Section mredex_some.
     assert (∀ α e', tstep (EBra (Chan o)) α e' →
               ∃ i, α = LSess (SBra o i) ∧ e' = Inj i (Chan o)) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; subst; eauto. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. rewrite mproj_singleton. simpl.
       eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
@@ -405,7 +376,7 @@ Section mredex_some.
     assert (∀ α e', tstep (ELink (Pair (Chan o1) (Chan o2))) α e' →
               α = LSess (SLink ({[o1]} ∪ {[o2]})) ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _ Hs. split.
       + exists o1.
@@ -461,7 +432,7 @@ Section mredex_some.
     assert (tstep (ESpawn v) (LSpawn v) EUnit) as Hst by (by apply tstep_head, t_act_spawn).
     assert (∀ α e', tstep (ESpawn v) α e' → α = LSpawn v ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
@@ -476,9 +447,9 @@ Section mredex_some.
         assert (cnt (Some N) (λ _, ccall a (mctr Ψ) (mctr Ψ0))) as Hc'.
         { simpl in Hc |- *. eapply ccall_anti; [|exact Hc]. destruct a; simpl; [lia|done]. }
         split.
-        * intros Hjn Hw. eapply (Em_fle κ (Some N) j W' _ TUnit _ c' None); [apply fle_inf|].
+        * intros Hjn Hw. eapply (Em_ty_mono κ (Some N) j W' TUnit TUnit c' None); [by intros|apply fle_inf|].
           apply H; [done|done|done|apply ub_ltu_empty|done|done|done].
-        * intros Hb [-> ->]. eapply (Em_fle κ (Some N) n W' _ TUnit _ c' None); [apply fle_inf|].
+        * intros Hb [-> ->]. eapply (Em_ty_mono κ (Some N) n W' TUnit TUnit c' None); [by intros|apply fle_inf|].
           apply H; [done|rewrite Hb, oadd_0; apply ole_refl|done|apply ub_ltu_empty|done|done|apply Vm_unit].
       + apply mat_cost_val. apply Vm_unit.
   Qed.
@@ -494,7 +465,7 @@ Section mredex_some.
     - by apply tstep_head, t_act_force.
     - simpl. split; [intros o f Ho; set_solver|]. destruct c, d; simpl in *; try done; lia.
     - intros j Hj. rewrite mtick_empty.
-      eapply (Em_fle κ (Some N) j W _ _ _ c (ftick d)).
+      eapply (Em_ty_mono κ (Some N) j W _ _ c (ftick d)); [by intros| |].
       + destruct c as [c|], d as [d|]; unfold ftick, fsub, fadd, fle in *; simpl in *; try done; lia.
       + apply (H W j F (wext_refl W) Hj). by apply ub_ltu_of.
   Qed.
@@ -520,13 +491,18 @@ Section mredex_some.
     intros Hm.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
       by (by apply tstep_head, t_act_new).
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
       intros _. exists S, y, W1, m1, m2. split_and!; [apply wext_refl|done|].
       apply mat_cost_val, Vm_newpair.
   Qed.
+
+  Lemma ty_inst_newpair y S m1 m2 :
+    ty_inst [y] (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)) =
+    TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2).
+  Proof. unfold ty_inst. simpl. by rewrite pt_inst_dual, !pt_inst_pvar_at. Qed.
 
   (** A creation at a fresh base, from the creation of the relation at
       mode None, which picks the point and grows the world. The session
@@ -540,13 +516,13 @@ Section mredex_some.
     intros Hold Hm.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
       by (by apply tstep_head, t_act_new).
-    apply Em_S_intro; [done|..].
+    apply Em_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
       intros Hc. rewrite mproj_empty in Hc.
       pose proof (Hold (oadd n (c_new κ)) F) as HO. apply Erel_iff in HO.
-      eapply Erel_body_elim in HO; [|done|exact HW1]. destruct HO as (_ & _ & _ & _ & Hnew & _).
+      destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HO HW1) as (_ & _ & _ & _ & Hnew & _).
       assert (tstep ENew (LNew c) (Pair (Chan c⁺) (Chan c⁻))) as Hstc
         by (by apply tstep_head, t_act_new).
       destruct (Hnew c _ Hstc Hc) as (S' & π & W' & HW' & Hac).
@@ -555,9 +531,9 @@ Section mredex_some.
                 (Pair (Chan c⁺) (Chan c⁻))) as HV.
       { destruct (decide (c_new κ = 0)) as [H0|H0].
         - pose proof (proj1 Hac H0) as HE. rewrite H0, oadd_0 in HE.
-          eapply (Erel_stop κ); [|exact HE|by apply val_irred]. exact I.
+          apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred.
         - pose proof (proj2 Hac H0 n (ole_refl _)) as HE.
-          eapply (Erel_stop κ); [|exact HE|by apply val_irred]. exact I. }
+          apply (Erel_stop κ _ _ _ _ _ _ HE). by apply val_irred. }
       apply (Vrel_ex_iff _ _ _ _ LBot) in HV as (_ & xs & Hxs & HC & _).
       destruct xs as [|y [|]]; simpl in Hxs; try lia.
       exists S, y, W', m1, m2. split_and!; [done|done|].
@@ -579,16 +555,4 @@ Section mredex_some.
     (wranked W → excluded_middle) → new_sem W C → tnew N m1 m2 →
     E n W ∅ (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
   Proof. intros HEM HN Hm. apply Em_new_of; [|done]. intros n' F'. by apply Erel_new_any. Qed.
-
-  (** E-New (2026-12-14, split-fresh): a creation at every placement.
-      At an existing point the world stays ([Em_new_fld]), at a fresh
-      base under a constraint the world admits it grows ([Em_new_any]). *)
-  Lemma Em_new_fresh n W S m1 m2 F d :
-    (∀ W', W ⊑ W' → wranked W' → excluded_middle) → tnew N m1 m2 →
-    E n W ∅ (TFresh (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2))) F d ENew.
-  Proof.
-    intros HEM Hm. apply Em_fresh_iff. intros W1 [p|C] HW1 Hρ; simpl.
-    - rewrite ty_inst_newpair. by apply Em_new_fld.
-    - apply Em_new_any; [by apply HEM|done|done].
-  Qed.
 End mredex_some.

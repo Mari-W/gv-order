@@ -28,7 +28,7 @@ Section values.
     ∀ o S x, Θ !! o = Some (S, x) → ∃ h, h ∈ heads T ∧ w_le W h x‾.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x0 a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vrel_unit_iff _ o S x Hx. by rewrite lookup_empty in Hx.
     - intros (e & -> & Hlb & _)%Vrel_lolli_iff Hb o S x Hx.
       assert (x‾ ∈ senv_heads Θ) as Hh by (apply elem_of_senv_heads; eauto).
@@ -78,7 +78,6 @@ Section values.
       destruct lb as [| |l]; simpl in Hlb, Hb |- *; try done.
       + rewrite Hlb in Hh. set_solver.
       + exists l. split; [set_solver|by apply Hlb].
-    - intros H. by apply Vrel_fresh_iff in H.
   Qed.
 End values.
 
@@ -130,13 +129,13 @@ Section redex.
 
   (** One unfolding of E from its three clauses, in every later world. *)
   Lemma Erel_S_intro n W Θ T F e :
-    plain T → ¬ irred e →
+    ¬ irred e →
     (∀ W1, W ⊑ W1 → ready _ W1(Θ ∣ F, e)) →
     (∀ W1 α e', W ⊑ W1 → tstep e α e' →
        Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e') →
     Erel κ n W Θ T F e.
   Proof.
-    intros Hp Hni Hr Hs. apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1. split_and!.
+    intros Hni Hr Hs. apply Erel_iff, Ebody_intro. intros W1 HW1. split_and!.
     - intros Hi. by destruct Hni.
     - intros _. by apply Hr.
     - apply Esteps_r_iff. intros α e' Hst. by apply Hs.
@@ -160,39 +159,11 @@ Section redex.
 
   (** ** β redexes *)
 
-  Lemma Erel_beta_plain n W Θ T F e e' :
-    plain T →
-    (∀ α e'', tstep e α e'' → α = LBeta ∧ e'' = e') → tstep e LBeta e' →
-    (∀ j, ole (oadd j (c_beta κ)) n → Erel κ j W Θ T F e') → Erel κ n W Θ T F e.
-  Proof.
-    intros Hp Hdet Hst HE. apply Erel_S_intro; [done|..].
-    - intros Hi. exact (Hi _ _ Hst).
-    - intros W1 _. eapply ready_tau; [exact Hst|done].
-    - intros W1 α e'' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
-      split.
-      + intros Hc. eapply Erel_mono; [done|]. apply HE. rewrite Hc. apply ole_refl.
-      + intros Hc j Hj. eapply Erel_mono; [done|]. by apply HE.
-  Qed.
-
   Lemma Erel_beta n W Θ T F e e' :
     (∀ α e'', tstep e α e'' → α = LBeta ∧ e'' = e') → tstep e LBeta e' →
     (∀ j, ole (oadd j (c_beta κ)) n → Erel κ j W Θ T F e') → Erel κ n W Θ T F e.
   Proof.
-    intros Hdet Hst. remember (fdepth T) as k eqn:Hk. revert W T Hk.
-    induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
-    destruct T as [| | | | | | | | | | |T0]; try (by eapply Erel_beta_plain; [done|exact Hdet|exact Hst|exact HE]).
-    apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
-    intros j Hj. specialize (HE j Hj). rewrite Erel_fresh_iff in HE. by apply HE.
-  Qed.
-
-  (** A force step, at cost κ(force). *)
-  Lemma Erel_fstep_plain n W Θ T F e e' :
-    plain T →
-    (∀ α e'', tstep e α e'' → α = LForce ∧ e'' = e') → tstep e LForce e' →
-    (∀ j, ole (oadd j (c_force κ)) n → Erel κ j W Θ T F e') → Erel κ n W Θ T F e.
-  Proof.
-    intros Hp Hdet Hst HE. apply Erel_S_intro; [done|..].
+    intros Hdet Hst HE. apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e'' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
@@ -201,16 +172,18 @@ Section redex.
       + intros Hc j Hj. eapply Erel_mono; [done|]. by apply HE.
   Qed.
 
+  (** A force step, at cost κ(force). *)
   Lemma Erel_fstep n W Θ T F e e' :
     (∀ α e'', tstep e α e'' → α = LForce ∧ e'' = e') → tstep e LForce e' →
     (∀ j, ole (oadd j (c_force κ)) n → Erel κ j W Θ T F e') → Erel κ n W Θ T F e.
   Proof.
-    intros Hdet Hst. remember (fdepth T) as k eqn:Hk. revert W T Hk.
-    induction k as [k IHk] using lt_wf_ind; intros W T Hk HE.
-    destruct T as [| | | | | | | | | | |T0]; try (by eapply Erel_fstep_plain; [done|exact Hdet|exact Hst|exact HE]).
-    apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|].
-    intros j Hj. specialize (HE j Hj). rewrite Erel_fresh_iff in HE. by apply HE.
+    intros Hdet Hst HE. apply Erel_S_intro.
+    - intros Hi. exact (Hi _ _ Hst).
+    - intros W1 _. eapply ready_tau; [exact Hst|done].
+    - intros W1 α e'' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
+      split.
+      + intros Hc. eapply Erel_mono; [done|]. apply HE. rewrite Hc. apply ole_refl.
+      + intros Hc j Hj. eapply Erel_mono; [done|]. by apply HE.
   Qed.
 
   Lemma Erel_app n W Θ1 Θ2 ub lb c T1 U a2 F f w :
@@ -247,7 +220,7 @@ Section redex.
               α = LSess (SSend o w) ∧ e' = Chan o) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|simpl; by rewrite andb_True].
       inversion Hs; by subst. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
       + intros σ e' Hs. destruct (Hdet _ _ Hs) as [[= ->] _]. done.
@@ -284,7 +257,7 @@ Section redex.
     assert (∀ α e', tstep (ERecv (Chan o)) α e' →
               ∃ w, α = LSess (SRecv o w) ∧ e' = Pair w (Chan o) ∧ is_val w) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; subst; eauto. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
       + intros σ e' Hs. by destruct (Hdet _ _ Hs) as (w & [= ->] & _).
@@ -314,7 +287,7 @@ Section redex.
       by (by apply tstep_head, t_act_close).
     assert (∀ α e', tstep (EClose (Chan o)) α e' → α = LSess (SClose o) ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
       + intros σ e' Hs. by destruct (Hdet _ _ Hs) as [[= ->] _].
@@ -337,7 +310,7 @@ Section redex.
       by (by apply tstep_head, t_act_select).
     assert (∀ α e', tstep (ESel i (Chan o)) α e' → α = LSess (SSel o i) ∧ e' = Chan o) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
       + intros σ e' Hs. by destruct (Hdet _ _ Hs) as [[= ->] _].
@@ -362,7 +335,7 @@ Section redex.
     assert (∀ α e', tstep (EBra (Chan o)) α e' →
               ∃ i, α = LSess (SBra o i) ∧ e' = Inj i (Chan o)) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; subst; eauto. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 HW1. eapply (ready_on _ _ _ _ o s' x); [simpl; tauto|eexists _, _; split; [exact Hst|simpl; set_solver]| | | |].
       + intros σ e' Hs. by destruct (Hdet _ _ Hs) as (i & [= ->] & _).
@@ -395,7 +368,7 @@ Section redex.
     assert (∀ α e', tstep (ELink (Pair (Chan o1) (Chan o2))) α e' →
               α = LSess (SLink ({[o1]} ∪ {[o2]})) ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _ Hs. split.
       + exists o1. split; [rewrite dom_union_L, dom_singleton_L; set_solver|].
@@ -431,7 +404,7 @@ Section redex.
     assert (tstep (ESpawn v) (LSpawn v) EUnit) as Hst by (by apply tstep_head, t_act_spawn).
     assert (∀ α e', tstep (ESpawn v) α e' → α = LSpawn v ∧ e' = EUnit) as Hdet.
     { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
@@ -464,7 +437,7 @@ Section redex.
   Proof.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
       by (by apply tstep_head, t_act_new).
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl.
@@ -485,6 +458,30 @@ Section redex.
       split; [|by rewrite Hr]. apply elem_of_app. right. apply list_elem_of_fmap. by exists y.
   Qed.
 
+  (** The semantic form of (gen-new) in the ranked world W, with the
+      environment of C already instantiated. *)
+  Definition gen_new_sem (W : world) (C : bcs) : Prop :=
+    well_founded (new_step C) ∧
+    (∀ x y, cfact C x y → ¬ in_tree0 x → ¬ in_tree0 y → W ⊢ ctx_pt C x ≺ ctx_pt C y) ∧
+    ∃ Sr : point → list point → Prop,
+      (∀ s T, Sr s T → T ≠ []) ∧
+      (∀ u y, cfact C u y → in_tree0 u → ¬ in_tree0 y →
+         ∃ T, Sr u T ∧ ∀ t, t ∈ T → W ⊢ t ≺ ctx_pt C y) ∧
+      (∀ s T s', Sr s T → new_step C s' s →
+         ∃ T', Sr s' T' ∧ ∀ t', t' ∈ T' → ∃ t, t ∈ T ∧ W ⊢ t' ≺ t) ∧
+      (∀ s T z, Sr s T → cfact C z s → ¬ in_tree0 z → ∃ t, t ∈ T ∧ W ⊢ ctx_pt C z ≺ t).
+
+  Lemma gen_new_sem_mono W W' C : W ⊑ W' → gen_new_sem W C → gen_new_sem W' C.
+  Proof.
+    intros HW (Hwf & Hcc & Sr & Hne & Hex & Hst & Hen). split_and!; [done| |exists Sr; split_and!; [done| | |]].
+    - intros. eapply w_lt_mono; [exact HW|]. by apply Hcc.
+    - intros u y Hf Hu Hy. destruct (Hex u y Hf Hu Hy) as (T & HT & H). exists T. split; [done|].
+      intros t Ht. eapply w_lt_mono; [exact HW|]. by apply H.
+    - intros s T s' HT Hs. destruct (Hst s T s' HT Hs) as (T' & HT' & H). exists T'. split; [done|].
+      intros t' Ht'. destruct (H t' Ht') as (t & Ht & Hlt). exists t. split; [done|]. by eapply w_lt_mono.
+    - intros s T z HT Hf Hz. destruct (Hen s T z HT Hf Hz) as (t & Ht & Hlt). exists t. split; [done|].
+      by eapply w_lt_mono.
+  Qed.
 
   Lemma gen_new_sem_wf_new W C : wf_new C → gen_new_sem W C.
   Proof.
@@ -528,7 +525,7 @@ Section redex.
     intros HR HG.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
       by (by apply tstep_head, t_act_new).
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl. intros _.
@@ -634,6 +631,16 @@ Section redex.
       + unfold ty_inst. simpl. rewrite pt_inst_dual, !pt_inst_pvar_at. simpl. apply Vrel_newpair.
   Qed.
 
+  (** ** Creation in a strict world
+
+      The semantic form of (acyc-new) in the world W, with the
+      environment of C already instantiated. *)
+  Definition acyc_new_sem (W : world) (C : bcs) : Prop :=
+    (∀ x, in_tree0 x → ¬ tc (new_step C) x x) ∧
+    (∀ z y, cbridge C z y → W ⊢ ctx_pt C z ≺ ctx_pt C y).
+
+  Lemma acyc_new_sem_mono W W' C : W ⊑ W' → acyc_new_sem W C → acyc_new_sem W' C.
+  Proof. intros HW [H1 H2]. split; [done|]. intros z y Hb. eapply w_lt_mono; [exact HW|]. by apply H2. Qed.
 
   (** Proposition A of .claude/notes/redesign/check-df-acyclic.md. The world of a
       creation at a fresh base a is the closure of the order of W1, of
@@ -875,7 +882,7 @@ Section redex.
     intros HSt HA.
     assert (tstep ENew (LNew "") (Pair (Chan ""⁺) (Chan ""⁻))) as Hst
       by (by apply tstep_head, t_act_new).
-    apply Erel_S_intro; [done|..].
+    apply Erel_S_intro.
     - intros Hi. exact (Hi _ _ Hst).
     - intros W1 _. eapply ready_tau; [exact Hst|done].
     - intros W1 α e' HW1 Hs. destruct (ENew_step _ _ Hs) as (c & -> & ->). simpl. intros _.
@@ -893,6 +900,14 @@ Section redex.
       A strict world asks (acyc-new), a ranked world (gen-new), which
       implies (acyc-new) ([gen_new_acyc]). Excluded middle enters only
       at a ranked world. *)
+  Definition new_sem (W : world) (C : bcs) : Prop :=
+    acyc_new_sem W C ∧ (wranked W → gen_new_sem W C).
+
+  Lemma new_sem_mono W W' C : W ⊑ W' → new_sem W C → new_sem W' C.
+  Proof.
+    intros HW [H1 H2]. split; [by eapply acyc_new_sem_mono|].
+    intros Hr. eapply gen_new_sem_mono; [exact HW|]. apply H2. by apply (wext_ranked W W').
+  Qed.
 
   Lemma Erel_new_any aq1 aq2 n W C S F mt1 mt2 :
     (wranked W → excluded_middle) → new_sem W C →

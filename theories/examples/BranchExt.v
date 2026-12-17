@@ -277,7 +277,7 @@ Proof.
     as Hs1.
   { apply (tstep_fill (FCase (bx_arm oc od) (bx_arm od oc)) (EBra (Chan oe))); [done|].
     apply tstep_head. constructor. }
-  pose proof (Erel_step κ_DF _ _ _ _ TUnit _ _ _ _ I H (wext_refl _) Hs1) as H1.
+  pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H (wext_refl _) Hs1) as H1.
   destruct H1 as (S0 & x & S1 & S2 & Hl & Hu & _ & H1).
   assert (bx_Σ !! oe = Some (SWith SEnd SEnd, qz)) as Hoe by (unfold bx_Σ; by simplify_map_eq).
   rewrite Hoe in Hl. injection Hl as <- <-. simpl in Hu. injection Hu as <- <-.
@@ -287,17 +287,17 @@ Proof.
   assert (tstep (Case (Inj true (Chan oe)) (bx_arm oc od) (bx_arm od oc)) LBeta
             (LetU (EClose (Chan oe)) (cl2 od oc))) as Hs2.
   { apply tstep_head. apply (t_act_case_inr (Chan oe)). done. }
-  pose proof (Erel_step κ_DF _ _ _ _ TUnit _ _ _ _ I H1 (wext_refl _) Hs2) as H2.
+  pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H1 (wext_refl _) Hs2) as H2.
   destruct H2 as [_ H2]. specialize (H2 ltac:(done) (onat 2) ltac:(rewrite oadd_onat; apply ole_refl)).
   (* close w *)
   assert (tstep (LetU (EClose (Chan oe)) (cl2 od oc)) (LSess (SClose oe)) (LetU EUnit (cl2 od oc))) as Hs3.
   { apply (tstep_fill (FLetU (cl2 od oc)) (EClose (Chan oe))); [done|]. apply tstep_head. constructor. }
-  pose proof (Erel_step κ_DF _ _ _ _ TUnit _ _ _ _ I H2 (wext_refl _) Hs3) as H3.
+  pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H2 (wext_refl _) Hs3) as H3.
   destruct H3 as (S3 & x3 & _ & _ & _ & H3).
   specialize (H3 ltac:(done) (onat 1) ltac:(rewrite oadd_onat; apply ole_refl)).
   (* let () = () *)
   assert (tstep (LetU EUnit (cl2 od oc)) LBeta (cl2 od oc)) as Hs4 by (apply tstep_head; constructor).
-  pose proof (Erel_step κ_DF _ _ _ _ TUnit _ _ _ _ I H3 (wext_refl _) Hs4) as H4.
+  pose proof (Erel_step κ_DF _ _ _ _ _ _ _ _ _ H3 (wext_refl _) Hs4) as H4.
   destruct H4 as [_ H4]. specialize (H4 ltac:(done) (onat 0) ltac:(rewrite oadd_onat; apply ole_refl)).
   (* close d while c is held *)
   apply (cl2_not_ready (delete oe Σ2)).

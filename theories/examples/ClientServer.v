@@ -112,14 +112,13 @@ Proof.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, cs_box_shift, lenv_pinst_nones.
-  eapply d_abs; [shelve|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   eapply d_letp; [apply tsplit_empty| | |].
   - lsplit_tac (Var 0) e.
   - eapply d_var'; [reflexivity|]. spare_tac.
   - exact He.
-Unshelve. all: exact I.
 Qed.
 
 Section body.
@@ -174,10 +173,10 @@ Section body.
       (∅, Some (RAbove (pvar 2))) cli_e TUnit.
   Proof.
     unfold cli_e.
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
     { eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := Sa);
         [exact unfold_Sa|exact I|done|cbn; set_solver|dfut (pvar 0)|].
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
       - apply d_unit'. spare_tac.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letp;
@@ -187,13 +186,13 @@ Section body.
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit| | |].
+    eapply d_app; [apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit| | |].
     - apply ubu_pt; eapply (ub_below_var _ _ _ (pvar 2) _); [intros y Hy; exfalso; set_solver|by left].
     - apply cs_self. eapply d_var'; [reflexivity|]. spare_tac.
-    - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 2) EUnit| |].
+    - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 2) EUnit| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 
   Definition srv_e : expr :=
@@ -213,19 +212,19 @@ Section body.
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 2))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 2))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 0) (T := TUnit) (S0 := Sa);
         [exact unfold_Sa|exact I|done|cbn; set_solver|dfut (pvar 1)|].
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 2)| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 2)| |].
       - apply d_unit'. spare_tac.
       - eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit| | |].
+    eapply d_app; [apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit| | |].
     - apply ubu_pt; eapply (ub_below_var _ _ _ (pvar 2) _); [intros y Hy; exfalso; set_solver|by left].
     - apply cs_self. eapply d_var'; [reflexivity|]. spare_tac.
-    - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
+    - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
       + eapply d_var'; [reflexivity|]. spare_tac.
       + eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End body.
 
@@ -274,7 +273,7 @@ Proof. apply cs_box_typed; [contr_tac|contr_tac|apply srv_body]. Qed.
 Theorem cs_dftyped : dftyped W_cs ∅ hc_empty [] (∅, None) cs_main TUnit.
 Proof.
   unfold cs_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa None None); [spare_tac|apply cs_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -290,17 +289,17 @@ Proof.
   - eapply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce srv) EUnit|apply ubu_below_empty| |].
+    eapply d_app; [apply tsplit_empty|lsplit_tac (EForce srv) EUnit|apply ubu_below_empty| |].
     + eapply (cs_force 8 _ Sb Sa _ _ _ false); [done|done|apply srv_typed].
-    + eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 5) EUnit| |].
+    + eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 5) EUnit| |].
       * eapply d_var'; [reflexivity|]. spare_tac.
       * eapply d_var'; [reflexivity|]. spare_tac.
-  - eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce cli) EUnit|apply ubu_below_empty| |].
+  - eapply d_app; [apply tsplit_empty|lsplit_tac (EForce cli) EUnit|apply ubu_below_empty| |].
     + eapply (cs_force 7 _ Sa Sb _ _ _ true); [done|done|apply cli_typed].
-    + eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
+    + eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
       * eapply d_var'; [reflexivity|]. spare_tac.
       * eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** The merged judgment at N = ∞ types main, by conservativity. *)

@@ -16,13 +16,6 @@
       session variable. The list is then empty.
     - The witness of [pack] when the existential binds no point.
 
-    A creation at a fresh base under a constraint is [INew C S tk] and
-    one at a field is [INewF x κ S tk], as in the earlier development.
-    They stand for [AFresh C (ANew S m1 m2)] and
-    [AAt (x·κ) (ANew S m1 m2)]. The bare creation [INewB S tk] and the
-    placements [IAt p u] and [IFresh C u] cover the other annotated
-    terms, so that every annotated term strips to a surface term.
-
     [elabs N u] lists the annotated terms of algorithmic/Annot.v that a
     surface term stands for. It is finite. [ssyn] and [schk] hold when
     one of them synthesizes or checks, and [ssyn_dec], [schk_dec] decide
@@ -56,10 +49,7 @@ Inductive sexpr :=
   | ICase (u u1 u2 : sexpr)
   | IBox (u : sexpr)
   | INew (C : bcs) (S : sty) (tk : option (tix * tix))
-  | INewF (x : point) (κ : field) (S : sty) (tk : option (tix * tix))
-  | INewB (S : sty) (tk : option (tix * tix))
-  | IAt (p : point) (u : sexpr)
-  | IFresh (C : bcs) (u : sexpr)
+  | INewAt (y : point) (S : sty) (tk : option (tix * tix))
   | IOp (k : prim) (u : sexpr)
   | IForce (u : sexpr)
   | IInstP (xs : option (list point)) (u : sexpr)
@@ -88,10 +78,9 @@ Fixpoint serase (u : sexpr) : expr :=
   | IInj b u => Inj b (serase u)
   | ICase u u1 u2 => Case (serase u) (serase u1) (serase u2)
   | IBox u => EBox (serase u)
-  | INew _ _ _ | INewF _ _ _ _ | INewB _ _ => ENew
+  | INew _ _ _ | INewAt _ _ _ => ENew
   | IOp k u => Op k (serase u)
   | IForce u => EForce (serase u)
-  | IAt _ u | IFresh _ u
   | IInstP _ u | IInstS _ u | IInstC u | IGenP u | IGenS u | IGenC u
   | IAsc _ _ u | IPack _ u | IConj u | IOpen _ _ _ u | IOpenC _ _ u => serase u
   | IRec _ u => derec (serase u)
@@ -181,11 +170,8 @@ Fixpoint elabs (N : fuel) (u : sexpr) : list aexpr :=
   | IInj b u => AInj b <$> elabs N u
   | ICase u u1 u2 => lmap2 (λ t t12, ACase t t12.1 t12.2) (elabs N u) (lmap2 pair (elabs N u1) (elabs N u2))
   | IBox u => ABox <$> elabs N u
-  | INew C Sp tk => (λ p, AFresh C (ANew Sp p.1 p.2)) <$> tk_cands N tk
-  | INewF x κ Sp tk => (λ p, AAt (x·κ) (ANew Sp p.1 p.2)) <$> tk_cands N tk
-  | INewB Sp tk => (λ p, ANew Sp p.1 p.2) <$> tk_cands N tk
-  | IAt p u => AAt p <$> elabs N u
-  | IFresh C u => AFresh C <$> elabs N u
+  | INew C Sp tk => (λ p, ANew C Sp p.1 p.2) <$> tk_cands N tk
+  | INewAt y Sp tk => (λ p, ANewAt y Sp p.1 p.2) <$> tk_cands N tk
   | IOp k u => AOp k <$> elabs N u
   | IForce u => AForce <$> elabs N u
   | IInstP None u => AInstP [] <$> elabs N u
@@ -208,7 +194,7 @@ Fixpoint elabs (N : fuel) (u : sexpr) : list aexpr :=
 Lemma elabs_erase N u t : t ∈ elabs N u → erase t = serase u.
 Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
-                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|Sp tk|p u IH|C u IH|k u IH|u IH|[xs|] u IH|[ss|] u IH
+                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|y Sp tk|k u IH|u IH|[xs|] u IH|[ss|] u IH
                            |u IH|u IH|u IH|u IH|T c u IH
                            |[xs|] u IH|u IH|b i U u IH|T u IH|b i u IH]; intros t Ht; simpl in Ht;
     repeat match goal with
@@ -325,24 +311,6 @@ Arguments strip_tk : simpl never.
 Lemma strip_tk_inf : strip_tk None tinf tinf = None.
 Proof. unfold strip_tk. rewrite decide_True; [done|apply list_elem_of_here]. Qed.
 
-(** A placement of a bare creation strips to the creation of the
-    earlier development, at a field ([INewF]) or at a fresh base
-    ([INew]). Any other placement keeps its node. u is the stripped
-    body. *)
-Definition strip_at (N : fuel) (p : point) (t : aexpr) (u : sexpr) : sexpr :=
-  match p, t with
-  | MkPt (NField q b κ) true 0, ANew Sp m1 m2 => INewF (MkPt q true b) κ Sp (strip_tk N m1 m2)
-  | _, _ => IAt p u
-  end.
-Arguments strip_at : simpl never.
-
-Definition strip_fresh (N : fuel) (C : bcs) (t : aexpr) (u : sexpr) : sexpr :=
-  match t with
-  | ANew Sp m1 m2 => INew C Sp (strip_tk N m1 m2)
-  | _ => IFresh C u
-  end.
-Arguments strip_fresh : simpl never.
-
 Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   match t with
   | AVar x => IVar x
@@ -356,9 +324,8 @@ Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   | AInj b t => IInj b (strip N t)
   | ACase t t1 t2 => ICase (strip N t) (strip N t1) (strip N t2)
   | ABox t => IBox (strip N t)
-  | ANew Sp m1 m2 => INewB Sp (strip_tk N m1 m2)
-  | AAt p t => strip_at N p t (strip N t)
-  | AFresh C t => strip_fresh N C t (strip N t)
+  | ANew C Sp m1 m2 => INew C Sp (strip_tk N m1 m2)
+  | ANewAt y Sp m1 m2 => INewAt y Sp (strip_tk N m1 m2)
   | AOp k t => IOp k (strip N t)
   | AForce t => IForce (strip N t)
   | AInstP xs t => IInstP (match xs with [] => None | _ => Some xs end) (strip N t)
@@ -375,26 +342,15 @@ Fixpoint strip (N : fuel) (t : aexpr) : sexpr :=
   | AOpenC b i t => IOpenC b i (strip N t)
   end.
 
-Lemma serase_strip_at N p t u : serase u = erase t → serase (strip_at N p t u) = erase t.
-Proof. intros E. unfold strip_at. destruct p as [[a|a|q b κ] [|] [|n]], t; simpl; done. Qed.
-
-Lemma serase_strip_fresh N C t u : serase u = erase t → serase (strip_fresh N C t u) = erase t.
-Proof. intros E. unfold strip_fresh. destruct t; simpl; done. Qed.
-
 Lemma serase_strip N t : serase (strip N t) = erase t.
-Proof.
-  induction t; simpl; try destruct xs; try destruct ss; simpl; try congruence.
-  - by apply serase_strip_at.
-  - by apply serase_strip_fresh.
-Qed.
+Proof. induction t; simpl; try destruct xs; try destruct ss; simpl; congruence. Qed.
 
 (** Every [new] of t takes tickets within both bounds, finite in the
     lock-free mode. *)
 Fixpoint tk_ok (N : mode) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
-  | ANew _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
-  | AAt _ t | AFresh _ t
+  | ANew _ _ m1 m2 | ANewAt _ _ m1 m2 => tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t | APack _ t | AConj t
   | AOpen _ _ _ t | ARec _ t | AOpenC _ _ t =>
@@ -411,24 +367,10 @@ Proof. apply syn_chk_mut; intros; simpl; try done; split_and!; done. Qed.
 Lemma tk_cands_strip N m1 m2 : (m1, m2) ∈ tk_cands N (strip_tk N m1 m2).
 Proof. unfold strip_tk. case_decide; [done|apply list_elem_of_here]. Qed.
 
-Lemma elabs_strip_at N p t u : t ∈ elabs N u → AAt p t ∈ elabs N (strip_at N p t u).
-Proof.
-  intros Ht. unfold strip_at. destruct p as [[a|a|q b κ] [|] [|n]], t as [| | | | | | | | | | | Sp m1 m2 | | | | | | | | | | | | | | | |]; simpl;
-    first [ (apply list_elem_of_fmap; exists (m1, m2); split; [reflexivity|apply tk_cands_strip])
-          | (apply list_elem_of_fmap; eexists; split; [reflexivity|exact Ht]) ].
-Qed.
-
-Lemma elabs_strip_fresh N C t u : t ∈ elabs N u → AFresh C t ∈ elabs N (strip_fresh N C t u).
-Proof.
-  intros Ht. unfold strip_fresh. destruct t as [| | | | | | | | | | | Sp m1 m2 | | | | | | | | | | | | | | | |]; simpl;
-    first [ (apply list_elem_of_fmap; exists (m1, m2); split; [reflexivity|apply tk_cands_strip])
-          | (apply list_elem_of_fmap; eexists; split; [reflexivity|exact Ht]) ].
-Qed.
-
 Lemma elabs_strip N t : tk_ok (fmode N) t → t ∈ elabs N (strip N t).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
-                 |t IH t1 IH1 t2 IH2|t IH|Sp m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH
+                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|y Sp m1 m2|k t IH|t IH|xs t IH|ss t IH
                  |t IH|t IH|t IH|t IH|T c t IH
                  |xs t IH|t IH|b i U t IH|T t IH|b i t IH]; simpl; intros Hok; destruct_and?;
     try apply list_elem_of_here;
@@ -437,8 +379,7 @@ Proof.
   - apply elem_of_lmap2. exists t, (t1, t2). split; [done|]. split; [by auto|].
     apply elem_of_lmap2. exists t1, t2. auto.
   - apply list_elem_of_fmap. exists (m1, m2). split; [done|]. by apply tk_cands_strip.
-  - by apply elabs_strip_at, IH.
-  - by apply elabs_strip_fresh, IH.
+  - apply list_elem_of_fmap. exists (m1, m2). split; [done|]. by apply tk_cands_strip.
   - destruct xs; simpl; apply list_elem_of_fmap; eexists; (split; [reflexivity|by auto]).
   - destruct ss; simpl; apply list_elem_of_fmap; eexists; (split; [reflexivity|by auto]).
   - destruct xs; simpl; apply list_elem_of_fmap; eexists; (split; [reflexivity|by auto]).
@@ -460,8 +401,7 @@ Qed.
 Fixpoint tk_free (u : sexpr) : Prop :=
   match u with
   | IVar _ | IUnit | IChan _ => True
-  | INew _ _ tk | INewF _ _ _ tk | INewB _ tk => tk = None
-  | IAt _ u | IFresh _ u
+  | INew _ _ tk | INewAt _ _ tk => tk = None
   | ILam u | IInj _ u | IBox u | IOp _ u | IForce u | IInstP _ u | IInstS _ u | IInstC u
   | IGenP u | IGenS u | IGenC u | IAsc _ _ u | IPack _ u | IConj u
   | IOpen _ _ _ u | IRec _ u | IOpenC _ _ u =>
@@ -474,8 +414,7 @@ Fixpoint tk_free (u : sexpr) : Prop :=
 Fixpoint tk_in (N : fuel) (t : aexpr) : Prop :=
   match t with
   | AVar _ | AUnit | AChan _ => True
-  | ANew _ m1 m2 => (m1, m2) ∈ tk_cands N None
-  | AAt _ t | AFresh _ t
+  | ANew _ _ m1 m2 | ANewAt _ _ m1 m2 => (m1, m2) ∈ tk_cands N None
   | ALam t | AInj _ t | ABox t | AOp _ t | AForce t | AInstP _ t | AInstS _ t | AInstC t
   | AGenP t | AGenS t | AGenC t | AAsc _ _ t | APack _ t | AConj t
   | AOpen _ _ _ t | ARec _ t | AOpenC _ _ t =>
@@ -484,34 +423,16 @@ Fixpoint tk_in (N : fuel) (t : aexpr) : Prop :=
   | ACase t t1 t2 => tk_in N t ∧ tk_in N t1 ∧ tk_in N t2
   end.
 
-Lemma strip_tk_free_at n p t u : tk_in (Some n) t → tk_free u → tk_free (strip_at (Some n) p t u).
-Proof.
-  intros Ht Hu. unfold strip_at. destruct p as [[a|a|q b κ] [|] [|m]], t; simpl; try done.
-  simpl in Ht. unfold strip_tk. by rewrite decide_True.
-Qed.
-
-Lemma strip_tk_free_fresh n C t u : tk_in (Some n) t → tk_free u → tk_free (strip_fresh (Some n) C t u).
-Proof.
-  intros Ht Hu. unfold strip_fresh. destruct t; simpl; try done.
-  simpl in Ht. unfold strip_tk. by rewrite decide_True.
-Qed.
-
 Lemma strip_tk_free n t : tk_in (Some n) t → tk_free (strip (Some n) t).
 Proof.
-  induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
-                 |t IH t1 IH1 t2 IH2|t IH|Sp m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH
-                 |t IH|t IH|t IH|t IH|T c t IH
-                 |xs t IH|t IH|b i U t IH|T t IH|b i t IH];
-    simpl; intros Hk; destruct_and?; try destruct xs; try destruct ss; simpl; split_and?; auto.
-  - unfold strip_tk. by rewrite decide_True.
-  - by apply strip_tk_free_at; [|apply IH].
-  - by apply strip_tk_free_fresh; [|apply IH].
+  induction t; simpl; intros Hk; destruct_and?; try destruct xs; try destruct ss; simpl; split_and?; auto;
+    unfold strip_tk; by rewrite decide_True.
 Qed.
 
 Lemma elabs_tk_in N u t : tk_free u → t ∈ elabs N u → tk_in N t.
 Proof.
   revert t. induction u as [| | |u IH|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|u1 IH1 u2 IH2|b u IH
-                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|x κ Sp tk|Sp tk|p u IH|C u IH|k u IH|u IH|[xs|] u IH|[ss|] u IH
+                           |u IH u1 IH1 u2 IH2|u IH|C Sp tk|y Sp tk|k u IH|u IH|[xs|] u IH|[ss|] u IH
                            |u IH|u IH|u IH|u IH|T c u IH
                            |[xs|] u IH|u IH|b i U u IH|T u IH|b i u IH]; intros t Hf Ht; simpl in Hf, Ht; destruct_and?;
     repeat match goal with
@@ -564,9 +485,8 @@ Fixpoint t_df (t : aexpr) : aexpr :=
   | AInj b t => AInj b (t_df t)
   | ACase t t1 t2 => ACase (t_df t) (t_df t1) (t_df t2)
   | ABox t => ABox (t_df t)
-  | ANew Sp _ _ => ANew (sty_df Sp) tinf tinf
-  | AAt p t => AAt p (t_df t)
-  | AFresh C t => AFresh C (t_df t)
+  | ANew C Sp _ _ => ANew C (sty_df Sp) tinf tinf
+  | ANewAt y Sp _ _ => ANewAt y (sty_df Sp) tinf tinf
   | AOp k t => AOp k (t_df t)
   | AForce t => AForce (t_df t)
   | AInstP xs t => AInstP xs (t_df t)
@@ -598,10 +518,7 @@ Proof.
 Qed.
 
 Lemma unlb_df T : unlb (ty_df T) = unlb T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; done. Qed.
-
-Lemma ty_df_newpair S m1 m2 : ty_df (newpair S m1 m2) = newpair (sty_df S) tinf tinf.
-Proof. unfold newpair. simpl. by rewrite sty_df_dual. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; done. Qed.
 
 Lemma lpart_at_df e n Δ :
   lpart_at e n (lenv_df Δ) = (lenv_df (lpart_at e n Δ).1, lenv_df (lpart_at e n Δ).2).
@@ -698,14 +615,14 @@ Proof.
   - eexists. split; [apply fle_refl|]. by apply a_var, lenv_only_df.
   - eexists. split; [apply fle_refl|]. apply a_chan; [by apply lenv_unl_df|done].
   - (* app *)
-    eexists. split; [|eapply a_app; [eassumption|eassumption| |done|by apply plain_df|apply thage_df|apply lage_df| |apply fle_inf]].
+    eexists. split; [|eapply a_app; [eassumption|eassumption| |done|apply thage_df|apply lage_df| |apply fle_inf]].
     + apply fle_fadd_inf.
     + rewrite fut1_df. eassumption.
     + eassumption.
   - (* pair *)
     match goal with Ha : tage _ _ _ |- _ => rewrite (tage_df_eq _ _ _ Ha) end.
     eexists. split; [by apply fadd_mono|].
-    eapply a_pair; [eassumption|eassumption| |apply thage_df|apply lage_df| |apply tage_df|by apply plain_df|by apply plain_df].
+    eapply a_pair; [eassumption|eassumption| |apply thage_df|apply lage_df| |apply tage_df].
     + rewrite fut1_df. eassumption.
     + hdf. eassumption.
   - (* letu *)
@@ -750,13 +667,10 @@ Proof.
     rewrite <-sty_df_dual. eassumption.
   - eexists. split; [done|]. eapply a_spawn. eassumption.
   - (* new *)
-    eexists. split; [apply fle_refl|]. rewrite ty_df_newpair.
-    apply a_new; [by apply lenv_unl_df|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
-  - (* at *)
-    eexists. split; [eassumption|]. rewrite <-ty_inst_df. eapply a_at. eassumption.
-  - (* fresh *)
-    eexists. split; [eassumption|].
-    eapply a_fresh; [by eapply acyc_new_ok, new_ok_acyc|eassumption].
+    eexists. split; [apply fle_refl|]. rewrite sty_df_dual.
+    apply a_new; [by apply lenv_unl_df|by eapply acyc_new_ok, new_ok_acyc|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
+  - eexists. split; [apply fle_refl|]. rewrite sty_df_dual.
+    apply a_new_at; [by apply lenv_unl_df|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
   - (* asc *)
     eexists. split; [apply fle_inf|]. eapply a_asc; [eassumption|apply fle_inf].
   - (* open *)
@@ -771,10 +685,9 @@ Proof.
     apply a_rec; [by apply lenv_unl_df|by rewrite tcontr_df|by rewrite erase_t_df|eassumption].
   - (* lam *)
     eexists. split; [apply fle_refl|].
-    eapply c_lam; [hdf; done|apply thage_df|apply lage_df|by rewrite tcontr_df|by apply plain_df|eassumption|apply fle_inf].
+    eapply c_lam; [hdf; done|apply thage_df|apply lage_df|by rewrite tcontr_df|eassumption|apply fle_inf].
   - (* inj *)
-    eexists. split; [eassumption|].
-    apply c_inj; [change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df|by apply plain_df|by apply plain_df|].
+    eexists. split; [eassumption|]. apply c_inj; [change (tcontr (ty_df (TSum T U))); by rewrite tcontr_df|].
     destruct i; eassumption.
   - (* case *)
     eexists. split; [apply fadd_mono; [done|by apply fmax_mono]|].
@@ -840,9 +753,9 @@ Proof.
       first [eapply c_genc_lam|eapply c_genc_box]; [hdf; done|apply thage_df|apply lage_df|exact Hc]
     end.
   - (* pack *)
-    eexists. split; [eassumption|]. eapply c_pack; [done|by apply plain_df|]. rewrite ty_inst_df. eassumption.
+    eexists. split; [eassumption|]. eapply c_pack; [done|]. rewrite ty_inst_df. eassumption.
   - (* conj *)
-    eexists. split; [eassumption|]. apply c_conj; [done|hdf; done|by apply plain_df|eassumption].
+    eexists. split; [eassumption|]. apply c_conj; [done|hdf; done|eassumption].
   - eexists. split; [by apply fadd_mono|].
     eapply c_letu; [eassumption|eassumption| |apply thage_df|apply lage_df|eassumption].
     rewrite fut1_df. eassumption.
@@ -852,7 +765,7 @@ Proof.
   - (* pair, checked *)
     match goal with Ha : tage _ _ _ |- _ => rewrite (tage_df_eq _ _ _ Ha) end.
     eexists. split; [by apply fadd_mono|].
-    eapply c_pair; [eassumption|eassumption| |apply thage_df|apply lage_df| |apply tage_df|by apply plain_df|by apply plain_df].
+    eapply c_pair; [eassumption|eassumption| |apply thage_df|apply lage_df| |apply tage_df].
     + rewrite fut1_df. eassumption.
     + hdf. eassumption.
   - (* open, checked *)
@@ -871,8 +784,7 @@ Qed.
 Fixpoint df_annot (u : sexpr) : Prop :=
   match u with
   | IVar _ | IUnit | IChan _ => True
-  | INew _ Sp tk | INewF _ _ Sp tk | INewB Sp tk => sty_df Sp = Sp ∧ tk = None
-  | IAt _ u | IFresh _ u => df_annot u
+  | INew _ Sp tk | INewAt _ Sp tk => sty_df Sp = Sp ∧ tk = None
   | ILam u | IInj _ u | IBox u | IOp _ u | IPack _ u | IConj u | IOpen _ _ _ u | IOpenC _ _ u => df_annot u
   | IForce u | IGenP u | IGenS u | IGenC u | IInstP _ u | IInstC u => df_annot u
   | IInstS ann u => match ann with Some ss => sty_df <$> ss = ss | None => True end ∧ df_annot u
@@ -885,34 +797,13 @@ Fixpoint df_annot (u : sexpr) : Prop :=
 Lemma sty_df_list_idem (ss : list sty) : sty_df <$> (sty_df <$> ss) = sty_df <$> ss.
 Proof. induction ss as [|s ss IH]; [done|]. cbn [fmap list_fmap]. by rewrite sty_df_idem, IH. Qed.
 
-Lemma df_annot_strip_at p t u :
-  df_annot u → (∀ Sp m1 m2, t = ANew Sp m1 m2 → sty_df Sp = Sp ∧ m1 = tinf ∧ m2 = tinf) →
-  df_annot (strip_at None p t u).
-Proof.
-  intros Hu Hn. unfold strip_at. destruct p as [[a|a|q b κ] [|] [|n]], t; simpl; try done.
-  destruct (Hn _ _ _ eq_refl) as (-> & -> & ->). split; [done|apply strip_tk_inf].
-Qed.
-
-Lemma df_annot_strip_fresh C t u :
-  df_annot u → (∀ Sp m1 m2, t = ANew Sp m1 m2 → sty_df Sp = Sp ∧ m1 = tinf ∧ m2 = tinf) →
-  df_annot (strip_fresh None C t u).
-Proof.
-  intros Hu Hn. unfold strip_fresh. destruct t; simpl; try done.
-  destruct (Hn _ _ _ eq_refl) as (-> & -> & ->). split; [done|apply strip_tk_inf].
-Qed.
-
-Lemma t_df_new t Sp m1 m2 : t_df t = ANew Sp m1 m2 → sty_df Sp = Sp ∧ m1 = tinf ∧ m2 = tinf.
-Proof. destruct t; intros E; simplify_eq/=. split_and!; [apply sty_df_idem|done|done]. Qed.
-
 Lemma df_annot_strip t : df_annot (strip None (t_df t)).
 Proof.
   induction t as [| | |t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|b t IH
-                 |t IH t1 IH1 t2 IH2|t IH|Sp m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH
+                 |t IH t1 IH1 t2 IH2|t IH|C Sp m1 m2|y Sp m1 m2|k t IH|t IH|xs t IH|ss t IH
                  |t IH|t IH|t IH|t IH|T c t IH
                  |xs t IH|t IH|b i U t IH|T t IH|b i t IH]; simpl; split_and?; try done; try apply sty_df_idem;
     try apply ty_df_idem; try apply strip_tk_inf.
-  - apply df_annot_strip_at; [exact IH|apply t_df_new].
-  - apply df_annot_strip_fresh; [exact IH|apply t_df_new].
   - destruct ss; cbn [fmap list_fmap]; try done; try (f_equal; [apply sty_df_idem|apply sty_df_list_idem]).
 Qed.
 

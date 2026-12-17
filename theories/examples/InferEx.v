@@ -82,7 +82,7 @@ Ltac inf_syn :=
       | SOp PLink _ => eapply i_link
       | SOp PSpawn _ => eapply i_spawn
       | SNewC _ _ _ _ => eapply i_new
-      | SNewF _ _ _ _ _ => eapply i_new_fld
+      | SNewAt _ _ _ _ => eapply i_new_at
       | SAsc _ _ _ => eapply i_asc
       | SOpen _ _ _ _ => eapply i_open
       | SLetNew _ _ _ _ _ => eapply i_letnew
@@ -215,7 +215,7 @@ Definition rf_server_s : iexpr :=
        (SLetU (SVr 0) (SLetU (SOp PClose (SVr 1)) (SOp PClose (SVr 2))))).
 
 Definition rf_client_s : iexpr :=
-  SLetP (SPair (SVr 1) (SNewF (pvar 0) 0 Sd tinf tinf))
+  SLetP (SPair (SVr 1) (SNewAt ((pvar 0)·0) Sd tinf tinf))
     (SLetP (SVr 0)
       (SLetP (SPair (SOp PSend (SPair (SVr 1) (SVr 3))) SUnit)
         (SLetU (SVr 0)
@@ -350,9 +350,9 @@ Example chk_pair_unannotated W N Γ F ub a :
     (TProd TUnit (TLolli ub LBot (Some 0) TUnit TUnit a)) (fadd (Some 0) (Some 0)).
 Proof.
   eapply c_pair; [apply ie_tpart_empty|reflexivity| |apply ie_thage_empty|apply lage_nil| |
-                  apply age_free, tfree_unit|exact I|exact I].
+                  apply age_free, tfree_unit].
   - apply a_unit. intros o Ho. set_solver.
-  - eapply c_lam; [exact I|apply ie_thage_empty|apply lage_nil|done|exact I| |apply fle_refl].
+  - eapply c_lam; [exact I|apply ie_thage_empty|apply lage_nil|done| |apply fle_refl].
     eapply c_sub; [reflexivity| |apply tsub_refl|done].
     apply a_var. split; [done|]. intros [|y] σ' Hy Hl; [done|]. simpl in Hl. discriminate Hl.
 Qed.

@@ -17,7 +17,7 @@ Section mclosure.
   Lemma Vm_val n W Ψ T v : Vm κ cm n W Ψ T v → is_val v.
   Proof.
     revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by intros [_ ->]%Vm_unit_iff.
     - by intros (e & -> & _)%Vm_lolli_iff.
     - intros (v1 & v2 & Ψ1 & Ψ2 & -> & _ & _ & H1 & H2)%Vm_prod_iff. simpl.
@@ -37,13 +37,12 @@ Section mclosure.
       rewrite tsize_sinst. simpl. lia.
     - by intros (Hv & _)%Vm_imp_iff.
     - intros (_ & _ & H)%Vm_and_iff. eapply (IH T1); [simpl; lia|exact H].
-    - by intros ?%Vm_fresh_iff.
   Qed.
 
   Lemma Vm_mono n W W' Ψ T v : W ⊑ W' → Vm κ cm n W Ψ T v → Vm κ cm n W' Ψ T v.
   Proof.
     intros HW. revert W W' HW Ψ v. induction T as [T IH] using tsize_ind. intros W W' HW Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|done|].
@@ -69,18 +68,16 @@ Section mclosure.
       intros W'' Ψ0 HW'' HC Hp Hcc. apply H; [by eapply wext_trans|done..].
     - rewrite !Vm_and_iff. intros (Hlb & HC & H). split_and!; [by eapply lbx_le_mono|by eapply wholds_mono|].
       eapply (IH T1); [simpl; lia|done|done].
-    - by rewrite !Vm_fresh_iff.
   Qed.
 
   (** The body of E in the form with a Kripke quantifier over all three
       clauses, by [Vm_mono]. *)
   Lemma Em_body_elim n X W Ψ T F d e W1 :
-    plain T →
     MEbody κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W Ψ T F d e → W ⊑ W1 →
     (irred e → Vm κ cm n W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
     MEsteps_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) X W1 Ψ T F d e.
   Proof.
-    intros Hp H HW1. revert W1 HW1. apply MEbody_elim; [done| |exact H].
+    intros H HW1. revert W1 HW1. apply MEbody_elim; [|exact H].
     intros W1 HW1. by apply Vm_mono.
   Qed.
 
@@ -88,14 +85,13 @@ Section mclosure.
       clause and the step obligations without the order condition, all
       read in every W1 ⊒ W. *)
   Lemma Em_iff_ready n W Ψ T F d e :
-    plain T →
     Em κ cm n W Ψ T F d e ↔
     ∀ W1, W ⊑ W1 →
       (irred e → Vm κ cm n W1 Ψ T e) ∧ (¬ irred e → ready _ W1(mproj Ψ ∣ F, e)) ∧
       MEsteps_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d e.
   Proof.
-    intros Hp. rewrite Em_iff. split; [intros H W1 HW1; exact (Em_body_elim _ _ _ _ _ _ _ _ _ Hp H HW1)|].
-    by apply MEbody_intro.
+    rewrite Em_iff. split; [intros H W1 HW1; exact (Em_body_elim _ _ _ _ _ _ _ _ _ H HW1)|].
+    apply MEbody_intro.
   Qed.
 
   (** The body of P as its clauses in every W1 ⊒ W, by [Vm_mono]. *)
@@ -115,8 +111,7 @@ Section mclosure.
   Lemma Vm_Em n W Ψ T F d v : Vm κ cm n W Ψ T v → Em κ cm n W Ψ T F d v.
   Proof.
     intros HV. pose proof (Vm_val _ _ _ _ _ HV) as Hv.
-    assert (plain T) as Hp by (destruct T; try done; by apply Vm_fresh_iff in HV).
-    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
+    apply Em_iff, MEbody_intro. intros W1 HW1.
     split_and!.
     - intros _. by eapply Vm_mono.
     - intros Hirr. exfalso. by apply Hirr, val_irred.
@@ -125,16 +120,15 @@ Section mclosure.
 
   Lemma Em_mono n W W' Ψ T F d e : W ⊑ W' → Em κ cm n W Ψ T F d e → Em κ cm n W' Ψ T F d e.
   Proof.
-    intros HW. destruct T as [| | | | | | | | | | |T0]; try (
-      rewrite !Em_iff; intros H; apply MEbody_intro; [done|]; intros W1 HW1;
-      eapply Em_body_elim; [done|exact H|by eapply wext_trans]).
-    rewrite !Em_fresh_iff. intros H W1 ρ HW1 Hρ. apply H; [by eapply wext_trans|done].
+    intros HW. rewrite !Em_iff.
+    intros H. apply MEbody_intro. intros W1 HW1. apply (Em_body_elim _ _ _ _ _ _ _ _ _ H).
+    by eapply wext_trans.
   Qed.
 
   Lemma Vm_down n m W Ψ T v : ole m n → Vm κ cm n W Ψ T v → Vm κ cm m W Ψ T v.
   Proof.
     intros Hmn. revert W Ψ v. induction T as [T IH] using tsize_ind. intros W Ψ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m' T1|m' T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m' T1|m' T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vm_unit_iff.
     - rewrite !Vm_lolli_iff. intros (e & -> & Hlb & Hc & H). exists e.
       split_and!; [done|done|done|]. intros W' j Ψ0 Ψ' w F HW Hj Hd Hub Hp Hc' Hw.
@@ -159,7 +153,6 @@ Section mclosure.
       intros W' Ψ0 HW HC Hp Hcc. eapply (IH T1); [simpl; lia|by apply H].
     - rewrite !Vm_and_iff. intros (Hlb & HC & H). split_and!; [done|done|].
       eapply (IH T1); [simpl; lia|done].
-    - by rewrite !Vm_fresh_iff.
   Qed.
 
   Lemma mat_cost_V_down n m c W Ψ T v :
@@ -178,12 +171,8 @@ Section mclosure.
     induction m as [m IHm] using oind. intros n W Ψ T F F' d e Hmn HF HE.
     revert W Ψ T F d e HE F' HF.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) _).
-    intros W Ψ T F d e H F' HF.
-    destruct (plain_or_fresh T) as [HpT|(T0 & ->)].
-    2: { apply Em_fresh_iff. intros W1 ρ HW1 Hρ. apply MEbody_fresh in H.
-         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. by apply HΦ. }
-    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ c W Ψ T0 F0 F0' d0 e', F0' ⊆ F0 →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', F' ⊆ F → Em κ cm m W Ψ T F' d e) W Ψ T0 F0 d0 e' →
@@ -235,40 +224,17 @@ Section mclosure.
   (** ** The step clauses, read off the label *)
 
   Lemma Em_step n W W1 Ψ T F d e α e' :
-    plain T → Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
+    Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
     MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T F d α e'.
   Proof.
-    intros Hp HE HW Hst. apply Em_iff in HE. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ Hp HE HW) as (_ & _ & H).
+    intros HE HW Hst. apply Em_iff in HE. destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
     exact (proj1 (MEsteps_r_iff _ _ _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
   Qed.
 
-  (** The step clauses at any type: at a И type they are read at a
-      placement of the type, at any point. *)
-  Lemma Em_step_desc n W W1 Ψ T F d e α e' :
-    Em κ cm n W Ψ T F d e → W ⊑ W1 → tstep e α e' →
-    ∃ T', fdesc T T' ∧ plain T' ∧
-      MEobl_r κ cm n (Vm κ cm) (Em κ cm) (Vm κ cm n) (Em κ cm n) W1 Ψ T' F d α e'.
-  Proof.
-    remember (fdepth T) as k eqn:Hk. revert W T Hk. induction k as [k IH] using lt_wf_ind.
-    intros W T -> HE HW Hst. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    - exists T. split_and!; [apply fdesc_refl|done|]. exact (Em_step _ _ _ _ _ _ _ _ _ _ Hp HE HW Hst).
-    - pose proof (proj1 (Em_fresh_iff _ _ _ _ _ _ _ _ _) HE W1 (PAt (pvar 0)) HW I) as HE'.
-      assert (fdepth (placed T0 (PAt (pvar 0))) < fdepth (TFresh T0)) as Hlt by (rewrite fdepth_placed_at; simpl; lia).
-      destruct (IH _ Hlt W1 _ eq_refl HE' (wext_refl W1) Hst) as (T' & Hd & Hp & Hob).
-      exists T'. split_and!; [|done|done]. eapply fdesc_trans; [|exact Hd]. by apply fdesc_place, fdesc_refl.
-  Qed.
+  Lemma Em_stop n W Ψ T F d e : Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.
+  Proof. intros HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (? & _). Qed.
 
-  Lemma Em_stop n W Ψ T F d e : plain T → Em κ cm n W Ψ T F d e → irred e → Vm κ cm n W Ψ T e.
-  Proof. intros Hp HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ Hp HE (wext_refl W)) as (? & _). Qed.
-
-  (** A term at a И type is ready at its placement at any point. *)
   Lemma Em_ready n W Ψ T F d e :
     Em κ cm n W Ψ T F d e → ¬ irred e → ready _ W(mproj Ψ ∣ F, e).
-  Proof.
-    remember (fdepth T) as k eqn:Hk. revert T Hk. induction k as [k IH] using lt_wf_ind.
-    intros T -> HE. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    - apply Em_iff in HE. eapply Em_body_elim in HE; [|done|apply wext_refl]. by destruct HE as (_ & ? & _).
-    - pose proof (proj1 (Em_fresh_iff _ _ _ _ _ _ _ _ _) HE W (PAt (pvar 0)) (wext_refl W) I) as HE'.
-      refine (IH _ _ _ eq_refl HE'). rewrite fdepth_placed_at. simpl. lia.
-  Qed.
+  Proof. intros HE. apply Em_iff in HE. by destruct (Em_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & ? & _). Qed.
 End mclosure.

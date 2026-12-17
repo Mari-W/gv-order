@@ -22,44 +22,44 @@ Section bind_acts.
   Lemma Erel_bind_acts (P : expr → Prop) n f W Θ1 Θ2 T U F e :
     (∀ e, P e → ¬ is_val e) →
     (∀ e α e', P e → tstep e α e' → tcost κ α = 0 → P e') →
-    P e → plain T → plain U → frame_val f → Θ1 ##ₘ Θ2 →
+    P e → frame_val f → Θ1 ##ₘ Θ2 →
     e ∈ E[κ]^W _ n⟦Θ1 ⊢ T⟧^(F ∪ senv_heads Θ2) →
     (∀ W' j Θv v, W ⊑ W' → olt j n → Θv ##ₘ Θ2 → v ∈ V[κ]^W' _ j⟦Θv ⊢ T⟧ →
        fill_frame f v ∈ E[κ]^W' _ j⟦Θv ∪ Θ2 ⊢ U⟧^F) →
     fill_frame f e ∈ E[κ]^W _ n⟦Θ1 ∪ Θ2 ⊢ U⟧^F.
   Proof.
-    intros HPv HPs HPe Hp HpU Hf Hd HE HK.
-    cut (∀ W Θ1 T F' e, Erel κ n W Θ1 T F' e → P e → plain T → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
+    intros HPv HPs HPe Hf Hd HE HK.
+    cut (∀ W Θ1 T F' e, Erel κ n W Θ1 T F' e → P e → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
            (∀ W' j Θv v, W ⊑ W' → olt j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) →
            Erel κ n W (Θ1 ∪ Θ2) U F (fill_frame f e)).
-    { intros H. eapply H; [exact HE|done|done|done|done|exact HK]. }
-    clear W Θ1 Θ2 T e Hp Hd HE HK HPe.
+    { intros H. eapply H; [exact HE|done|done|done|exact HK]. }
+    clear W Θ1 Θ2 T e Hd HE HK HPe.
     refine (Erel_ind κ n _ _).
-    intros W Θ1 T F' e Hb HPe Hp Θ2 Hd HF HK.
+    intros W Θ1 T F' e Hb HPe Θ2 Hd HF HK.
     assert (Erel κ n W Θ1 T F' e) as HE.
     { apply Erel_iff. revert Hb. apply Ebody_mono; [intros; reflexivity|by intros
-        |by intros|by intros|by intros ? ? ? ? ? ? []|by intros ? ? ? ? []]. }
+        |by intros|by intros|by intros ? ? ? ? []|by intros ? ? ? ? []]. }
     assert (¬ is_val e) as Hnv by (by apply HPv).
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (Erel_mono κ _ _ _ _ _ _ _ HW1 HE) as HE1.
     assert (∀ W' j Θv v, W1 ⊑ W' → olt j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) as HK1.
     { intros W' j Θv v HW' Hj Hd' HV. apply HK; [by eapply wext_trans|done..]. }
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ Wx c Θ1' e', W ⊑ Wx → Θ1' ##ₘ Θ2 → (c = 0 → P e') →
       at_cost_E n c (Erel κ)
         (λ W Θ1 T F' e, Erel κ n W Θ1 T F' e ∧
-          (P e → plain T → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
+          (P e → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
             (∀ W' j Θv v, W ⊑ W' → olt j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
                Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) →
             Erel κ n W (Θ1 ∪ Θ2) U F (fill_frame f e))) Wx Θ1' T F' e' →
       at_cost_E n c (Erel κ) (Erel κ n) Wx (Θ1' ∪ Θ2) U F (fill_frame f e')) as HacW.
     { intros Wx c Θ1' e' HWx Hd' HPc [A1 A2]. split.
-      - intros Hc. destruct (A1 Hc) as [_ HΦ]. apply HΦ; [by apply HPc|done|done|done|].
+      - intros Hc. destruct (A1 Hc) as [_ HΦ]. apply HΦ; [by apply HPc|done|done|].
         intros W' j Θv v HW' Hj Hd'' HV. apply HK; [by eapply wext_trans|done..].
-      - intros Hc j Hj. eapply (Erel_bind κ j); [done|done|done| |].
+      - intros Hc j Hj. eapply (Erel_bind κ j); [done|done| |].
         + eapply Erel_future; [|exact (A2 Hc j Hj)]. done.
         + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK; [by eapply wext_trans| |done|done].
           exact (ole_trans_lt _ _ _ Hj' (oadd_lt _ _ _ Hc Hj)). }
@@ -69,7 +69,7 @@ Section bind_acts.
       intros Hirr. exfalso. apply Hnv. eapply Vrel_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.
     - (* (ready) *)
-      intros _. exact (bind_ready κ n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF Hp HE1).
+      intros _. exact (bind_ready κ n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF HE1).
     - (* O-Beta *)
       intros E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
       apply Hac; [done|intros Hc; exact (HPs _ _ _ HPe Hst' Hc)|by apply H1].
@@ -115,7 +115,7 @@ Section bind_acts.
       assert (<[o:=(S, x⁺)]> (Θ1 ∪ Θ2) ∪ Θin = (<[o:=(S, x⁺)]> Θ1 ∪ Θin) ∪ Θ2) as ->.
       { rewrite insert_union_l, <-!map_union_assoc. f_equal. by apply map_union_comm. }
       pose proof (c_take_pos κ).
-      eapply (Erel_bind κ j); [done|done| |eapply Erel_future; [|apply A3; [exact Hj|done|done]]; done|].
+      eapply (Erel_bind κ j); [done| |eapply Erel_future; [|apply A3; [exact Hj|done|done]]; done|].
       + apply map_disjoint_union_l. split; [by apply map_disjoint_insert_l|by symmetry].
       + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK1; [done| |done|done].
         exact (ole_trans_lt _ _ _ Hj' (c_take_lt κ n j Hj)).

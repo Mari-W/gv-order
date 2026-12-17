@@ -493,7 +493,7 @@ Section rel.
     VR n T.
   Proof.
     intros IHl IHt IHe W Θ v h Hk.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite kren_empty.
     - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
       exists (emap h e). split_and!; [done|by rewrite kren_heads|].
@@ -539,25 +539,21 @@ Section rel.
       apply IHt; [|apply ole_refl|done|by apply H]. simpl. lia.
     - intros (Hlb & HC & H)%Vrel_and_iff. apply Vrel_and_iff. rewrite kren_heads by done.
       split_and!; [done|done|]. apply IHt; [|apply ole_refl|done|done]. simpl. lia.
-    - intros H. by apply Vrel_fresh_iff in H.
   Qed.
   (** One level of E at T, given V at T and at the payloads of free sends. *)
   Lemma E_step n T :
-    (∀ j, olt j n → ∀ T, VR j T ∧ ER j T) → (∀ T', fdesc T T' → VR n T') → VR n TUnit →
+    (∀ j, olt j n → ∀ T, VR j T ∧ ER j T) → VR n T → VR n TUnit →
     (c_give κ = 0 → ∀ T', VR n T') →
     ER n T.
   Proof.
     intros IHl HVT HVU HVP.
     intros W Θ F e h Hk HE.
-    cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → fdesc T T0 ∨ T0 = TUnit →
+    cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → T0 = T ∨ T0 = TUnit →
            ∀ h, kinj h Θ → Erel κ n W (kren h Θ) T0 F (emap h e));
-      [intros H; by apply (H W Θ T F e HE (or_introl (fdesc_refl _)))|].
+      [intros H; by apply (H W Θ T F e HE (or_introl eq_refl))|].
     clear W Θ F e h Hk HE.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 h Hk.
-    assert (VR n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
-    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
-    2: { apply (proj2 (Erel_fresh_iff _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply Ebody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
-         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
+    assert (VR n T0) as HV0 by (destruct HT0 as [->| ->]; done).
     assert (Erel κ n W Θ T0 F e) as HE.
     { apply Erel_iff. revert Hb. apply Ebody_mapX. by intros ? ? ? ? ? [? _]. }
     set (X := set_map (D:=gset chan) ech (dom Θ) ∪ fchans e).
@@ -568,13 +564,13 @@ Section rel.
       apply elem_of_union_r, elem_of_fchans. by exists o. }
     assert (∀ c, c ∉ X → cfresh c Θ) as Hcf.
     { intros c Hc. split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Θ) as Hsends.
     { intros σ e' Hst. exact (Erel_sends κ n W Θ T0 F e σ e' HE Hst). }
     assert (∀ Wx c Θ' e' h', kinj h' Θ' →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
-          (fdesc T T0 ∨ T0 = TUnit → ∀ h, kinj h Θ → Erel κ n W (kren h Θ) T0 F (emap h e)))
+          (T0 = T ∨ T0 = TUnit → ∀ h, kinj h Θ → Erel κ n W (kren h Θ) T0 F (emap h e)))
         Wx Θ' T0 F e' →
       at_cost_E n c (Erel κ) (Erel κ n) Wx (kren h' Θ') T0 F (emap h' e')) as HacW.
     { intros Wx c Θ' e' h' Hk' [A1 A2]. split.
@@ -744,11 +740,10 @@ Section rel.
       apply V_step; [by apply IHj| |].
       - intros T' HT j' Hj'. apply IH; [done|exact (ole_trans _ _ _ Hj' Hj)].
       - intros Hb U HU j' Hj'. assert (ole j' n) as Hj'n by exact (ole_trans _ _ _ Hj' Hj).
-        apply E_step; [by apply IHj| |by apply HVU|].
-        + intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia.
-        + intros Hg. pose proof (c_give_pos κ Hb). lia. }
+        apply E_step; [by apply IHj|by apply IH|by apply HVU|].
+        intros Hg. pose proof (c_give_pos κ Hb). lia. }
     intros T. split; [by apply HV, ole_refl|].
-    apply E_step; [done|intros T' _; by apply HV, ole_refl|by apply HVU, ole_refl|].
+    apply E_step; [done|by apply HV, ole_refl|by apply HVU, ole_refl|].
     intros _ T'. by apply HV, ole_refl.
   Qed.
 End rel.

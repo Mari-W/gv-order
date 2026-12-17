@@ -48,13 +48,9 @@ Section efacts.
     induction n as [n IHn] using oind. intros W Θ T F F' e HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', fcover W F' F → Erel κ n W Θ T F' e) _).
-    intros W Θ T F e H F' HF.
-    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. apply Ebody_fresh in H.
-         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ. by eapply fcover_mono. }
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θ0 T0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
                                      ∀ F', fcover W F' F → Erel κ n W Θ T F' e) Wx Θ0 T0 F e' →
@@ -89,24 +85,24 @@ Section efacts.
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
   Qed.
 
-  Lemma Erel_ty_mono_plain n : ∀ W0 T T', plain T → plain T' →
+  Lemma Erel_ty_mono n : ∀ W0 T T',
     (∀ m W Θ v, W0 ⊑ W → ole m n → Vrel κ m W Θ T v → Vrel κ m W Θ T' v) →
     ∀ Θ F e, Erel κ n W0 Θ T F e → Erel κ n W0 Θ T' F e.
   Proof.
-    induction n as [n IHn] using oind. intros W0 T T' HpT HpT' HV Θ F e HE.
+    induction n as [n IHn] using oind. intros W0 T T' HV Θ F e HE.
     revert Θ F e HE.
     cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → W0 ⊑ W → T0 = T → Erel κ n W Θ T' F e).
     { intros H Θ F e HE. eapply H; [exact HE|apply wext_refl|done]. }
-    refine (Erel_ind κ n _ _). intros W Θ T0 F e H HW ->. apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    refine (Erel_ind κ n _ _). intros W Θ T0 F e H HW ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θ0 F0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (W0 ⊑ W → T0 = T → Erel κ n W Θ T' F e)) Wx Θ0 T F0 e' →
       at_cost_E n c (Erel κ) (Erel κ n) Wx Θ0 T' F0 e') as HacW.
     { intros Wx c Θ0 F0 e' HWx [A1 A2]. assert (W0 ⊑ Wx) as HW0x by (by eapply wext_trans). split.
       - intros Hc. by apply A1.
-      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T'); [done|done| |by apply A2].
+      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) Wx T T'); [|by apply A2].
         intros m W2 Θ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))]. }
     pose proof (λ c Θ0 F0 e', HacW W1 c Θ0 F0 e' (wext_refl W1)) as Hac.
     split; [|split; [|unfold Esteps_r; split_and!]].
@@ -124,7 +120,7 @@ Section efacts.
     - intros o w e' Hst. destruct (H6 o w e' Hst) as (S0 & x & m' & U & S & A1 & A2 & A3).
       exists S0, x, m', U, S. split_and!; [done|done|].
       intros j Θin Hj Hd Hw. pose proof (c_take_pos κ).
-      apply (IHn j (c_take_lt κ n j Hj) W1 T T'); [done|done| |by apply A3].
+      apply (IHn j (c_take_lt κ n j Hj) W1 T T'); [|by apply A3].
       intros m W2 Θ2 v HW2 Hm. apply HV; [by eapply wext_trans|exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj))].
     - intros o e' Hst. destruct (H7 o e' Hst) as (S0 & x & A1 & A2 & A3).
       exists S0, x. split_and!; [done|done|by apply Hac].
@@ -134,19 +130,5 @@ Section efacts.
       exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
-  Qed.
-
-  Lemma Erel_ty_mono n : ∀ W0 T T', plain T →
-    (∀ m W Θ v, W0 ⊑ W → ole m n → Vrel κ m W Θ T v → Vrel κ m W Θ T' v) →
-    ∀ Θ F e, Erel κ n W0 Θ T F e → Erel κ n W0 Θ T' F e.
-  Proof.
-    intros W0 T T' HpT. remember (fdepth T') as k eqn:Hk. revert W0 T' Hk.
-    induction k as [k IHk] using lt_wf_ind. intros W0 T' Hk HV Θ F e HE.
-    destruct T' as [| | | | | | | | | | |T0']; try (by eapply Erel_ty_mono_plain; [done|done|exact HV|exact HE]).
-    apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed T0' ρ))); [|done| |by eapply Erel_mono].
-    - destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia.
-    - intros m W2 Θ2 v HW2 Hm Hv. exfalso. eapply (Vrel_fresh_iff κ m W2 Θ2 T0' v), HV; [|done|done].
-      by eapply wext_trans.
   Qed.
 End efacts.

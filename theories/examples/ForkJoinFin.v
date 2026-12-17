@@ -3,16 +3,16 @@
     The three recursive workers of examples/ForkJoin.v, retyped after
     .claude/notes/redesign/constraint-theory-2026-12-15.md, section 1.2.
     ForkJoin.v creates each child channel at a field ι·κ of the
-    parameter by E-At and recurses at (ι·κ)‾, an old point, so its box
+    parameter by E-New-At and recurses at (ι·κ)‾, an old point, so its box
     hypotheses are infinite families over field paths. Here each child
-    channel is created at a fresh base by E-Fresh and opened by E-Open,
+    channel is created at a fresh base by E-New and opened by E-Open,
     the child forces the box at the dual of that base, a new point, and
     every constraint is finite.
 
     The term changes. ForkJoin.v writes a creation in a body as
     LetP ENew e, which splits the pair at once. E-Open opens a variable
-    only, so the existential of E-Fresh cannot be opened there, and with
-    the same term the only placement of the creation is E-At at a point
+    only, so the existential of E-New cannot be opened there, and with
+    the same term the only creation is E-New-At at a point
     that already exists. The workers below write let_new e′ instead,
     ELet ENew (LetP (Var 0) e′), where e′ is e with every variable that
     is free outside the two components raised by one. The mains are
@@ -107,7 +107,7 @@ Section fworker.
   Proof.
     unfold wkrf_body, let_new.
     (* c1 at a fresh base π1, with Φ1 *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcc_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply rcc_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcc_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -118,7 +118,7 @@ Section fworker.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* c2 at a fresh base π2, with Φ2 *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fw2_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply fw2_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fw2_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -134,7 +134,7 @@ Section fworker.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply wkrf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty
@@ -142,7 +142,7 @@ Section fworker.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply wkrf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c1 asks π1 ≺ π2‾ (Φ2) and π1 ≺ ῑ (Φ1) *)
@@ -157,7 +157,7 @@ Section fworker.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pvar 2); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End fworker.
 
@@ -167,7 +167,7 @@ Proof.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, wkrf_box_shift.
-  eapply d_abs; [shelve|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply wkrf_body_typed.
@@ -189,7 +189,7 @@ Qed.
 Theorem fjrf_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fjrf_main TUnit.
 Proof.
   unfold fjrf_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
@@ -202,12 +202,12 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce wkrf) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce wkrf) EUnit|done| |].
     + apply (wkrf_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fjrf_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fjrf_main +]}) TUnit.
@@ -285,7 +285,7 @@ Section faworker.
   Proof.
     unfold fctf_body, let_new.
     (* a at a fresh base πa, with Φa *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fa1_C Sa None None tinf tinf); [apply spare_unl; spare_tac|apply fa1_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fa1_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -300,7 +300,7 @@ Section faworker.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 5)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 5)) EUnit|done| |].
       + apply fctf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* recv a at πa asks πa ≺ ῑ, from πa ≺ πa⁺ ≺ ῑ *)
@@ -317,16 +317,16 @@ Section faworker.
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         hypf fa1_in ((pvar 0)⁺) ((pvar 1)‾).
       - eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 5))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 5))) EUnit| |].
     { eapply d_send with (x := pvar 1) (m := 0) (T := TUnit) (S0 := Sy);
         [reflexivity|exact I|done|cbn; set_solver| |].
       { apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. }
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 5)| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 5)| |].
       - apply d_unit'. spare_tac.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End faworker.
 
@@ -336,7 +336,7 @@ Proof.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, fctf_box_shift.
-  eapply d_abs; [shelve|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply fctf_body_typed.
@@ -355,7 +355,7 @@ Qed.
 Theorem fctf_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fctf_main TUnit.
 Proof.
   unfold fctf_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
@@ -368,7 +368,7 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce fctf) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce fctf) EUnit|done| |].
     + apply (fctf_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_letp; [apply tsplit_empty|lsplit_tac (ERecv (Var 1)) EUnit| |].
@@ -378,7 +378,7 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fctf_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fctf_main +]}) TUnit.
@@ -466,7 +466,7 @@ Section fbworker.
   Proof.
     unfold fibf_body, let_new.
     (* a at a fresh base πa, with Φa *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fa1_C Sa None None tinf tinf); [apply spare_unl; spare_tac|apply fa1_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fa1_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -477,7 +477,7 @@ Section fbworker.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* b at a fresh base πb, with Φb *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fb2_C Sa None None tinf tinf); [apply spare_unl; spare_tac|apply fb2_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fb2_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -492,7 +492,7 @@ Section fbworker.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply fibf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty
@@ -500,7 +500,7 @@ Section fbworker.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply fibf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* recv b at πb, then close b at πb⁺: Φb *)
@@ -527,16 +527,16 @@ Section fbworker.
     { eapply d_close with (S0 := SEnd) (x := (pvar 1)⁺); [by left| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; fbf.
       - eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 10))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 10))) EUnit| |].
     { eapply d_send with (x := pvar 2) (m := 0) (T := TUnit) (S0 := Sy);
         [reflexivity|exact I|done|cbn; set_solver| |].
       { apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. }
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 10)| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 10)| |].
       - apply d_unit'. spare_tac.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End fbworker.
 
@@ -546,7 +546,7 @@ Proof.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, fibf_box_shift.
-  eapply d_abs; [shelve|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply fibf_body_typed.
@@ -565,7 +565,7 @@ Qed.
 Theorem fibf_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fibf_main TUnit.
 Proof.
   unfold fibf_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
@@ -578,7 +578,7 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce fibf) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce fibf) EUnit|done| |].
     + apply (fibf_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_letp; [apply tsplit_empty|lsplit_tac (ERecv (Var 1)) EUnit| |].
@@ -588,7 +588,7 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem fibf_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fibf_main +]}) TUnit.

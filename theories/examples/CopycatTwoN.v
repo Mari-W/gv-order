@@ -45,13 +45,13 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done. }
     { lage_tac. }
-    eapply e_let_; [shelve|lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| | |].
+    eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| | |].
     { eapply e_send with (S0 := SSeq (SSnd 0 TUnit) (pS (pdual p))) (x := y) (m := 0) (T := TUnit) (S := pS (pdual p))
         (Tp := TUnit) (Tp' := TUnit);
         [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|apply sub_unit].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
-      - eapply e_pair_; [shelve|shelve|lsplit_tac (Var 1) (Var 2)| | | |apply age_free; constructor].
+      - eapply e_pair_; [lsplit_tac (Var 1) (Var 2)| | | |apply age_free; constructor].
         + eapply e_var'; [reflexivity|]. spare_tac.
         + lage_tac.
         + eapply e_var'; [reflexivity|]. spare_tac. }
@@ -65,26 +65,26 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros z Hz.
       rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done. }
     { lage_tac. }
-    eapply e_let_; [shelve|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| | |].
+    eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| | |].
     { eapply e_send with (S0 := SSeq (SSnd 0 TUnit) (pS p)) (x := x) (m := 0) (T := TUnit) (S := pS p)
         (Tp := TUnit) (Tp' := TUnit);
         [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|apply sub_unit].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
-      - eapply e_pair_; [shelve|shelve|lsplit_tac (Var 1) (Var 3)| | | |apply age_free; constructor].
+      - eapply e_pair_; [lsplit_tac (Var 1) (Var 3)| | | |apply age_free; constructor].
         + eapply e_var'; [reflexivity|]. spare_tac.
         + lage_tac.
         + eapply e_var'; [reflexivity|]. spare_tac. }
     { lage_tac. }
     eapply e_letp_; [lsplit_tac (Pair (Var 0) (Var 1)) EUnit| | |].
-    { eapply e_pair_; [shelve|shelve|lsplit_tac (Var 0) (Var 1)| | | |].
+    { eapply e_pair_; [lsplit_tac (Var 0) (Var 1)| | | |].
       + eapply e_var'; [reflexivity|]. spare_tac.
       + lage_tac.
       + eapply e_var'; [reflexivity|]. spare_tac.
       + apply age_sess. simpl. lia. }
     { lage_tac. }
     simpl. rewrite !Nat.sub_0_r. exact Hcq.
-  Unshelve. all: first [exact I|exact None].
+  Unshelve. all: exact None.
 Qed.
 
 (** ** The forwarder as a thread at N ≥ 4 *)
@@ -123,11 +123,10 @@ Proof.
         (Θ2 := {[ob := TE (pS (pdual p)) pyn (Some h) (Some h, Some K)]})
         (Θ2' := {[ob := TE (pS (pdual p)) pyn (fsub (Some h) (Some 0)) (Some h, Some K)]});
         [split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity]
-        |apply lsplit_nil|shelve|shelve| |apply thage_single; simpl; lia|apply lage_nil| |apply (age_sess (Some 0) (pS p) px (Some h) (Some h, Some K)); simpl; lia];
+        |apply lsplit_nil| |apply thage_single; simpl; lia|apply lage_nil| |apply (age_sess (Some 0) (pS p) px (Some h) (Some h, Some K)); simpl; lia];
         (apply e_chan; [intros o Ho; by apply elem_of_nil in Ho|simpl; lia]).
     + apply thage_empty.
   - apply W_q_wok.
-Unshelve. all: exact I.
 Qed.
 
 (** ** Two-sided expansion at a finite bound *)

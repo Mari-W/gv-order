@@ -21,24 +21,18 @@ Section bind.
 
   (** ** The clauses of E at a positive level, in the current world *)
 
-  Lemma Erel_stop n W Θ T F e : plain T → Erel κ n W Θ T F e → irred e → Vrel κ n W Θ T e.
-  Proof. intros Hp HE. apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hp HE (wext_refl W)) as (? & _). Qed.
+  Lemma Erel_stop n W Θ T F e : Erel κ n W Θ T F e → irred e → Vrel κ n W Θ T e.
+  Proof. intros HE. apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (? & _). Qed.
 
   Lemma Erel_ready n W Θ T F e :
     Erel κ n W Θ T F e → ¬ irred e → ready _ W(Θ ∣ F, e).
-  Proof.
-    remember (fdepth T) as k eqn:Hk. revert T Hk. induction k as [k IH] using lt_wf_ind.
-    intros T -> HE. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    - apply Erel_iff in HE. eapply Erel_body_elim in HE; [|done|apply wext_refl]. by destruct HE as (_ & ? & _).
-    - pose proof (proj1 (Erel_fresh_iff _ _ _ _ _ _ _) HE W (PAt (pvar 0)) (wext_refl W) I) as HE'.
-      refine (IH _ _ _ eq_refl HE'). rewrite fdepth_placed_at. simpl. lia.
-  Qed.
+  Proof. intros HE. apply Erel_iff in HE. by destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (_ & ? & _). Qed.
 
   (** The ends a step acts on are held. *)
   Lemma Erel_sends n W Θ T F e σ e' :
     Erel κ n W Θ T F e → tstep e (LSess σ) e' → sends σ ⊆ dom Θ.
   Proof.
-    intros HE Hst. destruct (Erel_step_desc κ n W W Θ T F e _ e' HE (wext_refl W) Hst) as (T' & _ & _ & H).
+    intros HE Hst. pose proof (Erel_step κ n W W Θ T F e _ e' HE (wext_refl W) Hst) as H.
     destruct σ as [o w|o w|o|o i|o i|os]; simpl in H |- *.
     - destruct H as (? & ? & ? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
     - destruct H as (? & ? & ? & ? & ? & Ho & _). apply elem_of_dom_2 in Ho. set_solver.
@@ -55,7 +49,7 @@ Section bind.
     Context (n : Ix) (W : world) (Θ1 Θ2 : senv) (T : ty) (F F' : gset point).
     Context (f : frame) (e : expr) (Hf : frame_val f) (Hv : ¬ is_val e).
     Context (Hd : Θ1 ##ₘ Θ2) (HF : F ∪ senv_heads Θ2 ⊆ F').
-    Context (HpT : plain T) (HE : Erel κ n W Θ1 T F' e).
+    Context (HE : Erel κ n W Θ1 T F' e).
 
     Lemma bind_offered_up o : offered_t Θ1 e o → offered_t (Θ1 ∪ Θ2) (fill_frame f e) o.
     Proof.
@@ -73,7 +67,7 @@ Section bind.
     Lemma bind_ready : ready _ W(Θ1 ∪ Θ2 ∣ F, fill_frame f e).
     Proof.
       assert (¬ irred e) as Hni.
-      { intros Hi. apply Hv. eapply Vrel_val, (Erel_stop _ _ _ _ _ _ HpT HE Hi). }
+      { intros Hi. apply Hv. eapply Vrel_val, (Erel_stop _ _ _ _ _ _ HE Hi). }
       intros Hs. assert (stable_t e) as Hse.
       { intros α e' Hst. exact (Hs _ _ (tstep_fill _ _ _ _ Hf Hst)). }
       destruct (Erel_ready _ _ _ _ _ _ HE Hni Hse) as [[o0 Ho0] Hab]. split; [exists o0; by apply bind_offered_up|].
@@ -94,8 +88,7 @@ Section bind.
 
   (** ** The bind lemma *)
 
-  Lemma Erel_bind_plain n : ∀ f W Θ1 Θ2 T U F e,
-    plain T → plain U →
+  Lemma Erel_bind n : ∀ f W Θ1 Θ2 T U F e,
     frame_val f → Θ1 ##ₘ Θ2 →
     e ∈ E[κ]^W _ n⟦Θ1 ⊢ T⟧^(F ∪ senv_heads Θ2) →
     (∀ W' j Θv v, W ⊑ W' → ole j n → Θv ##ₘ Θ2 → v ∈ V[κ]^W' _ j⟦Θv ⊢ T⟧ →
@@ -103,41 +96,41 @@ Section bind.
     fill_frame f e ∈ E[κ]^W _ n⟦Θ1 ∪ Θ2 ⊢ U⟧^F.
   Proof.
     induction n as [n IHn] using oind.
-    intros f W Θ1 Θ2 T U F e HpT HpU Hf Hd HE HK.
-    cut (∀ W Θ1 T F' e, Erel κ n W Θ1 T F' e → plain T → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
+    intros f W Θ1 Θ2 T U F e Hf Hd HE HK.
+    cut (∀ W Θ1 T F' e, Erel κ n W Θ1 T F' e → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
            (∀ W' j Θv v, W ⊑ W' → ole j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) →
            Erel κ n W (Θ1 ∪ Θ2) U F (fill_frame f e)).
-    { intros H. eapply H; [exact HE|done|done|done|exact HK]. }
-    clear W Θ1 Θ2 T e HpT Hd HE HK.
+    { intros H. eapply H; [exact HE|done|done|exact HK]. }
+    clear W Θ1 Θ2 T e Hd HE HK.
     refine (Erel_ind κ n _ _).
-    intros W Θ1 T F' e Hb HpT Θ2 Hd HF HK.
+    intros W Θ1 T F' e Hb Θ2 Hd HF HK.
     assert (Erel κ n W Θ1 T F' e) as HE.
     { apply Erel_iff. revert Hb. apply Ebody_mono; [intros; reflexivity|by intros
-        |by intros|by intros|by intros ? ? ? ? ? ? []|by intros ? ? ? ? []]. }
+        |by intros|by intros|by intros ? ? ? ? []|by intros ? ? ? ? []]. }
     destruct (is_val e) eqn:Hv.
     { apply (HK W n Θ1 e); [apply wext_refl|apply ole_refl|done|].
-      apply (Erel_stop _ _ _ _ _ _ HpT HE), val_irred. by rewrite Hv. }
+      apply (Erel_stop _ _ _ _ _ _ HE), val_irred. by rewrite Hv. }
     assert (¬ is_val e) as Hnv by (rewrite Hv; intros []).
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (Erel_mono κ _ _ _ _ _ _ _ HW1 HE) as HE1.
     assert (∀ W' j Θv v, W1 ⊑ W' → ole j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) as HK1.
     { intros W' j Θv v HW' Hj Hd' HV. apply HK; [by eapply wext_trans|done..]. }
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ Wx c Θ1' e', W ⊑ Wx → Θ1' ##ₘ Θ2 →
       at_cost_E n c (Erel κ)
         (λ W Θ1 T F' e, Erel κ n W Θ1 T F' e ∧
-          (plain T → ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
+          ∀ Θ2, Θ1 ##ₘ Θ2 → F ∪ senv_heads Θ2 ⊆ F' →
             (∀ W' j Θv v, W ⊑ W' → ole j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
                Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) →
-            Erel κ n W (Θ1 ∪ Θ2) U F (fill_frame f e))) Wx Θ1' T F' e' →
+            Erel κ n W (Θ1 ∪ Θ2) U F (fill_frame f e)) Wx Θ1' T F' e' →
       at_cost_E n c (Erel κ) (Erel κ n) Wx (Θ1' ∪ Θ2) U F (fill_frame f e')) as HacW.
     { intros Wx c Θ1' e' HWx Hd' [A1 A2]. split.
-      - intros Hc. destruct (A1 Hc) as [_ HΦ]. apply HΦ; [done|done|done|].
+      - intros Hc. destruct (A1 Hc) as [_ HΦ]. apply HΦ; [done|done|].
         intros W' j Θv v HW' Hj Hd'' HV. apply HK; [by eapply wext_trans|done..].
-      - intros Hc j Hj. eapply (IHn j (oadd_lt _ _ _ Hc Hj)); [done|done|done|done| |].
+      - intros Hc j Hj. eapply (IHn j (oadd_lt _ _ _ Hc Hj)); [done|done| |].
         + eapply Erel_future; [|exact (A2 Hc j Hj)]. done.
         + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK; [by eapply wext_trans| |done|done].
           exact (ole_trans _ _ _ Hj' (oadd_le_l _ _ _ Hj)). }
@@ -147,7 +140,7 @@ Section bind.
       intros Hirr. exfalso. apply Hnv. eapply Vrel_val, Hs.
       intros α e' Hst. by apply (Hirr α (fill_frame f e')), tstep_fill.
     - (* (ready) *)
-      intros _. exact (bind_ready n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF HpT HE1).
+      intros _. exact (bind_ready n W1 Θ1 Θ2 T F F' f e Hf Hnv Hd HF HE1).
     - (* O-Beta *)
       intros E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
       by apply Hac, H1.
@@ -192,7 +185,7 @@ Section bind.
       apply map_disjoint_union_l in Hdin as [Hd1 Hd2].
       assert (<[o:=(S, x⁺)]> (Θ1 ∪ Θ2) ∪ Θin = (<[o:=(S, x⁺)]> Θ1 ∪ Θin) ∪ Θ2) as ->.
       { rewrite insert_union_l, <-!map_union_assoc. f_equal. by apply map_union_comm. }
-      eapply (IHn j (c_take_lt κ n j Hj)); [done|done|done| |eapply Erel_future; [|apply A3; [exact Hj|done|done]]; done|].
+      eapply (IHn j (c_take_lt κ n j Hj)); [done| |eapply Erel_future; [|apply A3; [exact Hj|done|done]]; done|].
       + apply map_disjoint_union_l. split; [by apply map_disjoint_insert_l|by symmetry].
       + intros W' j' Θv v HW' Hj' Hd'' HV. apply HK1; [done| |done|done].
         exact (ole_trans _ _ _ Hj' (oadd_le_l _ _ _ Hj)).
@@ -223,26 +216,5 @@ Section bind.
       exists o1, o2, S1, S2, x. split_and!; try done; try by apply lookup_union_Some_l.
       rewrite !delete_union, (delete_id Θ2 o2 Ho2), (delete_id Θ2 o1 Ho1).
       apply Hac; [|exact A6]. by do 2 apply map_disjoint_delete_l.
-  Qed.
-
-  (** Bind at every result type (2026-12-14, split-fresh): at Иι. U the
-      composite is read at every placement. The type of the hole stays
-      plain. *)
-  Lemma Erel_bind n f W Θ1 Θ2 T U F e :
-    plain T → frame_val f → Θ1 ##ₘ Θ2 →
-    e ∈ E[κ]^W _ n⟦Θ1 ⊢ T⟧^(F ∪ senv_heads Θ2) →
-    (∀ W' j Θv v, W ⊑ W' → ole j n → Θv ##ₘ Θ2 → v ∈ V[κ]^W' _ j⟦Θv ⊢ T⟧ →
-       fill_frame f v ∈ E[κ]^W' _ j⟦Θv ∪ Θ2 ⊢ U⟧^F) →
-    fill_frame f e ∈ E[κ]^W _ n⟦Θ1 ∪ Θ2 ⊢ U⟧^F.
-  Proof.
-    intros HpT Hf Hd HE. remember (fdepth U) as k eqn:Hk. revert W U Hk HE.
-    induction k as [k IHk] using lt_wf_ind; intros W U Hk HE HK.
-    destruct U as [| | | | | | | | | | |U0];
-      try (by eapply Erel_bind_plain; [done|done|exact Hf|done|exact HE|exact HK]).
-    apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. simpl in Hk.
-    eapply (IHk (fdepth (placed U0 ρ))); [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by eapply Erel_mono|].
-    intros W' j Θv v HW' Hj Hd' HV. assert (W ⊑ W') as HW0 by (by eapply wext_trans).
-    specialize (HK W' j Θv v HW0 Hj Hd' HV). rewrite Erel_fresh_iff in HK.
-    apply HK; [apply wext_refl|exact (place_sem_mono _ _ _ HW' Hρ)].
   Qed.
 End bind.

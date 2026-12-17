@@ -3,9 +3,9 @@
     The program [rc_main] of examples/Descent.v, the same term as in
     examples/RxChain.v, retyped after .claude/notes/redesign/
     constraint-theory-2026-12-15.md, section 1.2. RxChain.v creates c at
-    the field ι·0 by E-At and recurses at (ι·0)‾, an old point, so its
+    the field ι·0 by E-New-At and recurses at (ι·0)‾, an old point, so its
     box hypothesis is the infinite family H(ι) over all field paths.
-    Here c is created at a fresh base π_c by E-Fresh, and the child
+    Here c is created at a fresh base π_c by E-New, and the child
     forces the box at π_c‾, a new point. Every constraint is finite.
 
       box precondition   ∅
@@ -131,7 +131,7 @@ Section fbody.
   Proof.
     unfold rc_body, let_new.
     (* c at a fresh base π_c, with Φ_c *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcc_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply rcc_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcc_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -142,7 +142,7 @@ Section fbody.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* d at a fresh base π_d, with Φ_d *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcd_C rc_Sd None None tinf tinf); [apply spare_unl; spare_tac|apply rcd_acyc|contr_tac]. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcd_acyc|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -175,7 +175,7 @@ Section fbody.
           [done|exact I|done|cbn; set_solver| |].
         + apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy;
             rcd_fact (pvar 0).
-        + eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)
+        + eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)
                          |apply d_unit'; spare_tac|eapply d_var'; [reflexivity|spare_tac]]. }
     (* spawn (λ_. (force f) c′), at the new point π_c‾ *)
     eapply d_letu; [apply tsplit_empty
@@ -183,7 +183,7 @@ Section fbody.
     { apply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
+      eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 8)) EUnit|done| |].
       + apply rcf_force_var; [reflexivity|spare_tac].
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c, which asks π_c ≺ ῑ (Φ_c); close w *)
@@ -195,7 +195,7 @@ Section fbody.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pvar 2); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End fbody.
 
@@ -205,7 +205,7 @@ Proof.
   { intros o Ho. apply elem_of_replicate in Ho as [-> _]. by left. }
   { cbn [tcontr]. repeat (apply Is_true_andb; split); done. }
   intros ss Hk _. destruct ss; [|done]. rewrite sinst_nil, rcf_box_shift.
-  eapply d_abs; [shelve|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply rcf_body_typed.
@@ -228,7 +228,7 @@ Qed.
 Theorem rcf_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) rc_main TUnit.
 Proof.
   unfold rc_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
@@ -243,10 +243,10 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  - eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce rc_grow) EUnit|done| |].
+  - eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce rc_grow) EUnit|done| |].
     + apply (rcf_force _ 3).
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** P-Term types the closed program over the empty world. *)

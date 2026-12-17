@@ -48,7 +48,7 @@ Proof. eapply (law_slt _ _ (FLt (pvar 0)‾ ((pvar 0)·0))); [by right|simpl; li
 Theorem cy_dftyped : dftyped W_cy ∅ hc_empty [] (∅, None) cy_main TUnit.
 Proof.
   unfold cy_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply cy_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -74,7 +74,7 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. apply cy_law1.
     + eapply d_close with (S0 := SEnd) (x := (pvar 0)·0); [by left|apply ub_below_empty|].
       eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem cy_typed : typed W_cy None ∅ hc_empty [] (∅, None) cy_main TUnit None.

@@ -12,7 +12,7 @@ Lemma cy_typedN : ∃ c, typed W_cy (Some tt) ∅ hc_empty [] (∅, None) cy_mai
 Proof.
   eexists _.
   { unfold cy_main, let_new.
-  eapply e_let_; [shelve|apply lsplit_nil| | | ].
+  eapply e_let_; [apply lsplit_nil| | | ].
   { eapply (e_new' _ (Some 4) _ _ _ _ SEnd); [spare_tac|apply cy_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
@@ -46,7 +46,7 @@ Proof.
   lage_tac.
   eapply e_close with (S0 := SEnd) (x := (pvar 0)·0); [by left|apply ub_below_empty|].
   eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [exact I | exact None | simpl; lia].
+  Unshelve. all: first [exact None | simpl; lia].
 Qed.
 
 Theorem cy_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_cy (∅, {[+ cy_main +]}) : TUnit.

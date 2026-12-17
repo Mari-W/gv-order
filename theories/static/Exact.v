@@ -265,6 +265,7 @@ Proof.
   - split; done.
   - split; done.
   - split; [by rewrite dom_empty_L|by apply vfacts_empty].
+  - split; [by rewrite dom_empty_L|by apply vfacts_empty].
   - split; done.
   - split; done.
   - (* e_open *)
@@ -286,8 +287,6 @@ Proof.
     eapply vfacts_lsame; [by eapply lage_lsame|]. eapply vfacts_lsame; [apply lsame_pinst|eassumption].
   - (* e_rec *)
     eapply tfacts_rec; eassumption.
-  - split; done.
-  - split; done.
   - split; done.
 Qed.
 

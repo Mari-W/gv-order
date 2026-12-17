@@ -122,7 +122,7 @@ Ltac ms_sendclose y pp :=
   | eapply d_send with (x := pp) (m := 0) (T := TUnit) (S0 := Sm);
       [done|exact I|done|cbn; set_solver| |];
     [ first [apply ub_below_empty|ms_ub]
-    | eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var y)
+    | eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var y)
                      |apply d_unit'; spare_tac|eapply d_var'; [reflexivity|spare_tac]] ] ].
 
 Ltac ms_fld κ :=
@@ -132,7 +132,7 @@ Ltac ms_fld κ :=
 Theorem ms_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) ms_main TUnit.
 Proof.
   unfold ms_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ ms_L Sm None None); [spare_tac|apply ms_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -179,7 +179,7 @@ Proof.
   eapply d_letu; [apply tsplit_empty|lsplit_tac (recvclose (Var 2)) EUnit| |].
   { ms_recvclose 2 ((msk 4)‾). }
   ms_sendclose 1 (msk 5).
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem ms_deadlock_free : deadlock_free (∅, {[+ ms_main +]}).

@@ -105,7 +105,6 @@ Proof.
       apply list_fmap_ext. intros i x Hi. eapply Hpt; [|done].
       by eapply Forall_lookup_1.
     + by eapply IHT.
-  - f_equal. eapply IHT; [done|]. intros a Ha. apply (Hup k0 σ τ H 1 a). lia.
 Qed.
 
 Lemma pinst_payload_at σ m T x :

@@ -116,12 +116,8 @@ Section cle.
     intros W Ψ Ψ' T F d d' e Hc Hd HE. revert W Ψ T F d e HE Ψ' d' Hc Hd.
     refine (Em_ind κ (Some N) n (λ W Ψ T F d e, ∀ Ψ' d', mcle Ψ Ψ' → fle d d' →
                                    E n W Ψ' T F d' e) _).
-    intros W Ψ T F d e H Ψ' d' Hc Hd.
-    destruct (plain_or_fresh T) as [HpT|(T0 & ->)].
-    2: { apply (proj2 (Em_fresh_iff _ _ _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply MEbody_fresh in H.
-         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. by apply HΦ. }
-    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Ψ T F d e H Ψ' d' Hc Hd. apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Ψa Ψb T0 da db e', mcle Ψa Ψb → fle da db →
       mat_cost_E n c E (λ W Ψ T F d e, E n W Ψ T F d e ∧

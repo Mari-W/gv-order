@@ -89,7 +89,7 @@ Definition rf_main : expr :=
 Theorem rf_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) rf_main TUnit.
 Proof.
   unfold rf_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa None None); [spare_tac|apply rf_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -107,12 +107,12 @@ Proof.
         |apply ub_below_nil; [bot_false|intros y Hy; heads_cases Hy]
         |eapply d_var'; [reflexivity|spare_tac]]. }
     (* r at ρ·0, a′ at ρ‾⁺ *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
     { eapply d_send with (x := ρ·0) (m := 0) (T := TUnit) (S0 := Sd);
         [done|exact I|done|cbn; set_solver| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         eapply sl_trans; [apply sl_po|law].
-      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
+      - eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
@@ -127,12 +127,12 @@ Proof.
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
     (* r at ρ·0, r′ at (ρ·0)‾ *)
-    eapply d_let; [shelve|apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
+    eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| |].
     { eapply d_send with (x := ρ) (m := 1) (T := Tr) (S0 := Sa);
         [done|split; [split; done|intros a Ha; injection Ha as <-; lia]|done| | |].
       - intros y Hy. cbn in Hy. set_unfold in Hy. subst. law.
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. law.
-      - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
+      - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 1) (Var 3)| |].
         + eapply d_var'; [reflexivity|]. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     (* a at ρ⁺ *)
@@ -148,7 +148,7 @@ Proof.
       apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. law. }
     eapply d_close with (S0 := SEnd) (x := ρ⁺); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** The merged judgment at N = ∞ types main, by conservativity. *)

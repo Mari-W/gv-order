@@ -83,21 +83,21 @@ Section body.
     { eapply d_close with (S0 := SEnd) (x := pt_shift 1 (pt_shift 1 (fmd 0))); [by left|fut (fmd 2)|].
       eapply d_send with (x := pt_shift 1 (fmd 0)) (m := 0) (T := TUnit) (S0 := Sd1);
         [done|exact I|done|cbn; set_solver|fut (fmd 1)|].
-      eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (ESend (Pair EUnit (Var 1)))| |].
+      eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (ESend (Pair EUnit (Var 1)))| |].
       - apply d_unit'. spare_tac.
       - eapply d_send with (x := fmd 0) (m := 0) (T := TUnit) (S0 := Sdd);
           [done|exact I|done|cbn; set_solver|fut (fmd 0)|].
-        eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
+        eapply d_pair; [apply tsplit_empty|lsplit_tac EUnit (Var 1)| |].
         + apply d_unit'. spare_tac.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply d_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left].
-    Unshelve. all: first [exact I|exact None|exact tinf].
+    Unshelve. all: first [exact None|exact tinf].
   Qed.
 End body.
 
 Lemma fmf_box_typed W Γ n F : dftyped W ∅ Γ (nones n) F fm_box fmf_ty.
-Proof. apply box1_typed; [contr_tac|exact I|reflexivity|apply fmf_body]. Qed.
+Proof. apply box1_typed; [contr_tac|reflexivity|apply fmf_body]. Qed.
 
 (** ** main *)
 
@@ -140,7 +140,7 @@ Qed.
 Theorem fmf_dftyped : dftyped W_fm ∅ hc_empty [] (∅, None) fm_main TUnit.
 Proof.
   unfold fm_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ fmf_L SEnd None None); [spare_tac|apply fmf_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -163,12 +163,12 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := ((pvar 0)·1)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_app; [shelve|apply tsplit_empty|lsplit_tac (EForce fm_box) EUnit|apply ubu_below_empty| |].
+  eapply d_app; [apply tsplit_empty|lsplit_tac (EForce fm_box) EUnit|apply ubu_below_empty| |].
   - apply (fmf_force 7). by apply fmf_box_typed.
-  - eapply d_pair; [shelve|shelve|apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
+  - eapply d_pair; [apply tsplit_empty|lsplit_tac (Var 3) EUnit| |].
     + eapply d_var'; [reflexivity|]. spare_tac.
     + eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** Deadlock freedom of the program with five facts. *)

@@ -95,10 +95,9 @@ Lemma d_new_at W (Θ : tenv) Γ Δ F (y : nat) κ S0 x S a a1 a2 m m1 m2 :
   dftyped W Θ Γ Δ F (Pair (Var y) ENew)
     (TProd (TSess S0 x a m) (TProd (TSess S (x·κ) a1 m1) (TSess (dual S) (x·κ)‾ a2 m2))).
 Proof.
-  intros -> Hy Hs HS. eapply d_pair; [shelve|shelve|apply tsplit_empty|apply (lsplit_only y), Hs| |].
+  intros -> Hy Hs HS. eapply d_pair; [apply tsplit_empty|apply (lsplit_only y), Hs| |].
   - eapply d_var'; [exact Hy|exact Hs].
   - apply d_new_fld; [by apply lenv_unl_only|done].
-Unshelve. all: exact I.
 Qed.
 
 (** The lexicographic order on triples of natural numbers. *)

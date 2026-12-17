@@ -181,7 +181,7 @@ Section crename.
     VRc n T.
   Proof.
     intros IHl IHt IHe W Ψ v v' h Hk Hc. unfold VRc in IHt.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vm_unit_iff. rewrite (crel_unit_inv _ _ Hc). apply Vm_unit_iff. by rewrite gren_empty.
     - intros (e & -> & Hlb & Hcb & H)%Vm_lolli_iff. destruct (crel_lam_inv _ _ _ Hc) as (e' & -> & He').
       apply Vm_lolli_iff. exists e'. split_and!.
@@ -267,25 +267,21 @@ Section crename.
       split_and!; [done|done|].
       assert (tsize T1 < tsize (TAnd lb C T1)) as Hsz by (simpl; lia).
       apply (IHt T1 Hsz n (ole_refl _) W Ψ v v' h); done.
-    - intros H. by apply Vm_fresh_iff in H.
   Qed.
   (** One level of E at T, given V at T and at the payloads of free sends. *)
   Lemma CE_step n T :
-    (∀ j, olt j n → ∀ T, VRc j T ∧ ERc j T) → (∀ T', fdesc T T' → VRc n T') → VRc n TUnit →
+    (∀ j, olt j n → ∀ T, VRc j T ∧ ERc j T) → VRc n T → VRc n TUnit →
     (c_give κ = 0 → ∀ T', VRc n T') →
     ERc n T.
   Proof.
     intros IHl HVT HVU HVP.
     intros W Ψ F d e e' h Hk Hc HE.
-    cut (∀ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e → fdesc T T0 ∨ T0 = TUnit →
+    cut (∀ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e → T0 = T ∨ T0 = TUnit →
            ∀ e' h, kinj h Ψ → crel (hR h Ψ) e e' → Em κ cm n W (mren h Ψ) T0 F d e');
-      [intros H; by apply (H W Ψ T F d e HE (or_introl (fdesc_refl _)))|].
+      [intros H; by apply (H W Ψ T F d e HE (or_introl eq_refl))|].
     clear W Ψ F d e e' h Hk Hc HE.
     refine (Em_ind κ cm n _ _). intros W Ψ T0 F d e Hb HT0 e' h Hk Hc.
-    assert (VRc n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
-    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
-    2: { apply (proj2 (Em_fresh_iff _ _ _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply MEbody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done|done].
-         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
+    assert (VRc n T0) as HV0 by (destruct HT0 as [->| ->]; done).
     assert (Em κ cm n W Ψ T0 F d e) as HE.
     { apply Em_iff. revert Hb. apply MEbody_mapX. by intros ? ? ? ? ? ? [? _]. }
     set (X := set_map (D:=gset chan) ech (dom Ψ) ∪ fchans e).
@@ -296,13 +292,13 @@ Section crename.
     assert (∀ c, c ∉ X → cfresh c (mproj Ψ)) as Hcf.
     { intros c Hc0. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc0, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
-    apply Em_iff, MEbody_intro; [done|]. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    apply Em_iff, MEbody_intro. intros W1 HW1.
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ σ f, tstep e (LSess σ) f → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ f Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ f HE Hst). }
     assert (∀ Wx c Ψ' d' f f' h', kinj h' Ψ' → crel (hR h' Ψ') f f' →
       mat_cost_E n c (Em κ cm) (λ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e ∧
-          (fdesc T T0 ∨ T0 = TUnit → ∀ e' h, kinj h Ψ → crel (hR h Ψ) e e' → Em κ cm n W (mren h Ψ) T0 F d e'))
+          (T0 = T ∨ T0 = TUnit → ∀ e' h, kinj h Ψ → crel (hR h Ψ) e e' → Em κ cm n W (mren h Ψ) T0 F d e'))
         Wx Ψ' T0 F d' f →
       mat_cost_E n c (Em κ cm) (Em κ cm n) Wx (mren h' Ψ') T0 F d' f') as HacW.
     { intros Wx c Ψ' d' f f' h' Hk' Hc' [A1 A2]. split.
@@ -562,11 +558,10 @@ Section crename.
       apply CV_step; [by apply IHj| |].
       - intros T' HT j' Hj'. apply IH; [done|exact (ole_trans _ _ _ Hj' Hj)].
       - intros Hb U HU j' Hj'. assert (ole j' n) as Hj'n by exact (ole_trans _ _ _ Hj' Hj).
-        apply CE_step; [by apply IHj| |by apply HVU|].
-        + intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia.
-        + intros Hg. pose proof (c_give_pos κ Hb). lia. }
+        apply CE_step; [by apply IHj|by apply IH|by apply HVU|].
+        intros Hg. pose proof (c_give_pos κ Hb). lia. }
     intros T. split; [by apply HV, ole_refl|].
-    apply CE_step; [done|intros T' _; by apply HV, ole_refl|by apply HVU, ole_refl|].
+    apply CE_step; [done|by apply HV, ole_refl|by apply HVU, ole_refl|].
     intros _ T'. by apply HV, ole_refl.
   Qed.
 

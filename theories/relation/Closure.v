@@ -29,7 +29,7 @@ Section closure.
   Lemma Vrel_val n W Θ T v : Vrel κ n W Θ T v → is_val v.
   Proof.
     revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by intros [_ ->]%Vrel_unit_iff.
     - by intros (e & -> & _)%Vrel_lolli_iff.
     - intros (v1 & v2 & Θ1 & Θ2 & -> & _ & _ & H1 & H2)%Vrel_prod_iff. simpl.
@@ -49,7 +49,6 @@ Section closure.
       rewrite tsize_sinst. simpl. lia.
     - by intros (Hv & _)%Vrel_imp_iff.
     - intros (_ & _ & H)%Vrel_and_iff. eapply (IH T1); [simpl; lia|exact H].
-    - by intros ?%Vrel_fresh_iff.
   Qed.
 
   (** ** Monotone in the world *)
@@ -57,7 +56,7 @@ Section closure.
   Lemma Vrel_mono n W W' Θ T v : W ⊑ W' → Vrel κ n W Θ T v → Vrel κ n W' Θ T v.
   Proof.
     intros HW. revert W W' HW Θ v. induction T as [T IH] using tsize_ind. intros W W' HW Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vrel_unit_iff.
     - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
       split_and!; [done|by eapply lbx_le_mono|]. intros W'' j Θ' w F HW'' Hj Hd Hub Hw.
@@ -81,32 +80,29 @@ Section closure.
       intros W'' HW'' HC. apply H; [by eapply wext_trans|done].
     - rewrite !Vrel_and_iff. intros (Hlb & HC & H). split_and!; [by eapply lbx_le_mono|by eapply wholds_mono|].
       eapply (IH T1); [simpl; lia|done|done].
-    - by rewrite !Vrel_fresh_iff.
   Qed.
 
   (** The body of E in the form with a Kripke quantifier over all three
       clauses, by [Vrel_mono]. *)
   Lemma Erel_body_elim n X W Θ T F e W1 :
-    plain T →
     Ebody κ n (Vrel κ) (Erel κ) (Vrel κ n) X W Θ T F e → W ⊑ W1 →
     (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
     Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) X W1 Θ T F e.
   Proof.
-    intros Hp H HW1. revert W1 HW1. apply Ebody_elim; [done| |exact H].
+    intros H HW1. revert W1 HW1. apply Ebody_elim; [|exact H].
     intros W1 HW1. by apply Vrel_mono.
   Qed.
 
   (** E equals the relation of the earlier definition, with a readiness
       clause and the step obligations without the order condition. *)
   Lemma Erel_iff_ready n W Θ T F e :
-    plain T →
     Erel κ n W Θ T F e ↔
     ∀ W1, W ⊑ W1 →
       (irred e → Vrel κ n W1 Θ T e) ∧ (¬ irred e → ready _ W1(Θ ∣ F, e)) ∧
       Esteps_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F e.
   Proof.
-    intros Hp. rewrite Erel_iff. split; [intros H W1 HW1; exact (Erel_body_elim _ _ _ _ _ _ _ _ Hp H HW1)|].
-    by apply Ebody_intro.
+    rewrite Erel_iff. split; [intros H W1 HW1; exact (Erel_body_elim _ _ _ _ _ _ _ _ H HW1)|].
+    apply Ebody_intro.
   Qed.
 
   (** The body of P as its clauses in every W1 ⊒ W, by [Vrel_mono]. *)
@@ -126,8 +122,7 @@ Section closure.
   Lemma Vrel_Erel n W Θ T F v : Vrel κ n W Θ T v → Erel κ n W Θ T F v.
   Proof.
     intros HV. pose proof (Vrel_val _ _ _ _ _ HV) as Hv.
-    assert (plain T) as Hp by (destruct T; try done; by apply Vrel_fresh_iff in HV).
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
     split_and!.
     - intros _. by eapply Vrel_mono.
     - intros Hirr. exfalso. by apply Hirr, val_irred.
@@ -136,10 +131,9 @@ Section closure.
 
   Lemma Erel_mono n W W' Θ T F e : W ⊑ W' → Erel κ n W Θ T F e → Erel κ n W' Θ T F e.
   Proof.
-    intros HW. destruct T as [| | | | | | | | | | |T0]; try (
-      rewrite !Erel_iff; intros H; apply Ebody_intro; [done|]; intros W1 HW1;
-      eapply Erel_body_elim; [done|exact H|by eapply wext_trans]).
-    rewrite !Erel_fresh_iff. intros H W1 ρ HW1 Hρ. apply H; [by eapply wext_trans|done].
+    intros HW. rewrite !Erel_iff.
+    intros H. apply Ebody_intro. intros W1 HW1. apply (Erel_body_elim _ _ _ _ _ _ _ _ H).
+    by eapply wext_trans.
   Qed.
 
   Lemma Prel_mono n W W' Σ T p : W ⊑ W' → Prel κ n W Σ T p → Prel κ n W' Σ T p.
@@ -153,7 +147,7 @@ Section closure.
   Lemma Vrel_down n m W Θ T v : ole m n → Vrel κ n W Θ T v → Vrel κ m W Θ T v.
   Proof.
     intros Hmn. revert W Θ v. induction T as [T IH] using tsize_ind. intros W Θ v.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m' T1|m' T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m' T1|m' T1|kk T1|lb C T1 ac|lb C T1].
     - by rewrite !Vrel_unit_iff.
     - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e.
       split_and!; [done|done|]. intros W' j Θ' w F HW Hj Hd Hub Hw.
@@ -178,7 +172,6 @@ Section closure.
       intros W' HW HC. eapply (IH T1); [simpl; lia|by apply H].
     - rewrite !Vrel_and_iff. intros (Hlb & HC & H). split_and!; [done|done|].
       eapply (IH T1); [simpl; lia|done].
-    - by rewrite !Vrel_fresh_iff.
   Qed.
 
   Lemma at_cost_V_down n m c W Θ T v :
@@ -197,12 +190,8 @@ Section closure.
     induction m as [m IHm] using oind. intros n W Θ T F F' e Hmn HF HE.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', F' ⊆ F → Erel κ m W Θ T F' e) _).
-    intros W Θ T F e H F' HF.
-    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    2: { apply Erel_fresh_iff. intros W1 ρ HW1 Hρ. apply Ebody_fresh in H.
-         destruct (H W1 ρ HW1 Hρ) as [_ HΦ]. by apply HΦ. }
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ Hp H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     (* the continuation after a step of cost c *)
     assert (∀ c W Θ T0 F0 F0' e', F0' ⊆ F0 →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
@@ -294,27 +283,11 @@ Section closure.
   (** ** The step clauses, read off the label *)
 
   Lemma Erel_step n W W1 Θ T F e α e' :
-    plain T → Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
+    Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
     Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T F α e'.
   Proof.
-    intros Hp HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ Hp HE HW) as (_ & _ & H).
+    intros HE HW Hst. apply Erel_iff in HE. destruct (Erel_body_elim _ _ _ _ _ _ _ _ HE HW) as (_ & _ & H).
     exact (proj1 (Esteps_r_iff _ _ _ _ _ _ _ _ _ _ _) H α e' Hst).
-  Qed.
-
-  (** The step clauses at any type: at a И type they are read at a
-      placement of the type, at any point. *)
-  Lemma Erel_step_desc n W W1 Θ T F e α e' :
-    Erel κ n W Θ T F e → W ⊑ W1 → tstep e α e' →
-    ∃ T', fdesc T T' ∧ plain T' ∧
-      Eobl_r κ n (Vrel κ) (Erel κ) (Vrel κ n) (Erel κ n) W1 Θ T' F α e'.
-  Proof.
-    remember (fdepth T) as k eqn:Hk. revert W T Hk. induction k as [k IH] using lt_wf_ind.
-    intros W T -> HE HW Hst. destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    - exists T. split_and!; [apply fdesc_refl|done|]. exact (Erel_step _ _ _ _ _ _ _ _ _ Hp HE HW Hst).
-    - pose proof (proj1 (Erel_fresh_iff _ _ _ _ _ _ _) HE W1 (PAt (pvar 0)) HW I) as HE'.
-      assert (fdepth (placed T0 (PAt (pvar 0))) < fdepth (TFresh T0)) as Hlt by (rewrite fdepth_placed_at; simpl; lia).
-      destruct (IH _ Hlt W1 _ eq_refl HE' (wext_refl W1) Hst) as (T' & Hd & Hp & Hob).
-      exists T'. split_and!; [|done|done]. eapply fdesc_trans; [|exact Hd]. by apply fdesc_place, fdesc_refl.
   Qed.
 
   (** The thunk of O-Spawn is read at the level of the parent, inside

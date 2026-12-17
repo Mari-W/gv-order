@@ -83,14 +83,13 @@ Proof.
   apply d_genp; [exact I|]. rewrite tenv_pinst_empty.
   apply d_genc; [exact I|done|]. rewrite tenv_pinst_empty.
   cbn [lenv_pinst fmap list_fmap option_fmap option_map pinst_ty].
-  apply d_abs; [shelve|done|contr_tac|].
+  apply d_abs; [done|contr_tac|].
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 2)) EUnit| |].
   - eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |].
     + apply ub_below_nil; [bot_false|]. intros y Hy. unfold pc_S in Hy. heads_cases Hy. apply pc_hyp.
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd) (x := pvar 0); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-Unshelve. all: exact I.
 Qed.
 
 (** C at σ after the second creation: ρ ≺ σ‾. *)
@@ -103,7 +102,7 @@ Qed.
 Theorem pc_dftyped : dftyped W_pc ∅ hc_empty [] (∅, None) pc_main TUnit.
 Proof.
   unfold pc_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None tinf); [spare_tac|apply pc_L0_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -116,8 +115,8 @@ Proof.
     { eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac pc_fn EUnit|apply pc_fn_typed|].
-  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+  eapply d_let; [apply tsplit_empty|lsplit_tac pc_fn EUnit|apply pc_fn_typed|].
+  eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new_gen _ _ _ _ pc_C SEnd None None tinf); [spare_all|apply wf_new_gen, pc_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty.
@@ -131,7 +130,7 @@ Proof.
     eapply d_close with (S0 := SEnd) (x := (pvar 0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   eapply (d_app _ _ _ _ _ _ _ _ _ _ _ UTop LBot None pc_S TUnit None);
-    [shelve|apply tsplit_empty|lsplit_tac (Var 3) (Var 1)|done| |].
+    [apply tsplit_empty|lsplit_tac (Var 3) (Var 1)|done| |].
   - assert (ty_inst [pvar 0] pc_fun = pc_fun) as Hi by reflexivity.
     change (TLolli UTop LBot None pc_S TUnit None) with pc_fun. rewrite <-Hi.
     eapply (d_instc _ _ _ _ _ _ LBot (bcs_inst (plist [pvar 0]) (bcs_bind 1 (bcs_inst (pshift 1) pc_C))) _ None).
@@ -140,7 +139,6 @@ Proof.
       [done|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_var'; [reflexivity|]. spare_tac.
-Unshelve. all: exact I.
 Qed.
 
 Theorem pc_typed : typed W_pc None ∅ hc_empty [] (∅, None) pc_main TUnit None.

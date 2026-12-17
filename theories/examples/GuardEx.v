@@ -67,14 +67,14 @@ Proof. intros x y (g0 & (f & Hf & _) & _). done. Qed.
 Theorem pn_fix_typed W Γ F : typed W (Some tt) ∅ Γ [] F pn_fix (lbox 0 Cnil None TUnit TUnit) (Some 0).
 Proof.
   unfold pn_fix. change [] with (nones 0).
-  eapply lbox_typed; [done|done|exact I|reflexivity|].
-  eapply e_app_; [shelve|lsplit_tac (EForce (Var 1)) (Var 0)|shelve| | | |shelve].
+  eapply lbox_typed; [done|done|reflexivity|].
+  eapply e_app_; [lsplit_tac (EForce (Var 1)) (Var 0)|shelve| | | |shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 0 Cnil None TUnit TUnit [] _ UNone TUnit TUnit);
       [done|apply Cnil_hold|done|done|done|].
     eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   eapply e_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I | exact I | exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact I | exact None | simpl; lia | simpl; done].
 Qed.
 
 (** [div_box] types in the lock-free judgment, at each bound: a box of
@@ -97,7 +97,7 @@ Proof.
   unfold cx_box. eapply e_box_tbox; [intros o Ho; inversion Ho|done|].
   intros ss Hk _. destruct ss; [|done]. cbn.
   eapply (e_letu_ _ _ _ _ _ _ _ _ _ _ _ None (Some 0)); [lsplit_tac (App (EForce (Var 0)) EUnit) (Lam (Var 0))| | | ].
-  { eapply (e_app_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ None (Some 0)); [shelve|lsplit_tac (EForce (Var 0)) EUnit|shelve| | | |shelve].
+  { eapply (e_app_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ None (Some 0)); [lsplit_tac (EForce (Var 0)) EUnit|shelve| | | |shelve].
     { eapply (e_force_at _ _ _ _ _ _ _ 0 0 Cnil None None Tid [] [] (Some 0));
         [done|apply Cnil_hold|done|done|done|].
       eapply e_var'; [reflexivity|]. spare_tac. }
@@ -105,9 +105,9 @@ Proof.
     apply e_unit'. spare_tac. }
   lage_tac.
   eapply e_abs with (Θh := ∅) (a := Some 0) (ub := UNone) (lb := LBot);
-    [done|apply thage_empty|lage_tac|done|exact I|].
+    [done|apply thage_empty|lage_tac|done|].
   eapply e_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I | exact I | exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact I | exact None | simpl; lia | simpl; done].
 Qed.
 
 (** [spawn_loop] is rejected by aging. Its child runs (force f) c with c
@@ -121,7 +121,7 @@ Qed.
 Theorem spawn_loop_rejected S x a m a' :
   ¬ idle S → a ≠ None → tage (Some 1) (TSess S x a m) (TSess S x a' m) → ¬ fle a a'.
 Proof.
-  intros Hi Ha Hage Hle. inversion Hage as [T HT| S0 x0 a0 m0 H1| S0 x0 a0 m0 HI| | | | | | | | |]; subst.
+  intros Hi Ha Hage Hle. inversion Hage as [T HT| S0 x0 a0 m0 H1| S0 x0 a0 m0 HI| | | | | | | |]; subst.
   - inversion HT.
   - destruct a as [n|]; [|done]. simpl in H1, Hle. lia.
   - done.

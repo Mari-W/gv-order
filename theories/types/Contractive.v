@@ -192,7 +192,7 @@ Fixpoint tcontr (T : ty) : bool :=
   | TLolli _ _ _ T1 U _ | TProd T1 U | TSum T1 U => tcontr T1 && tcontr U
   | TBox _ _ U => tcontr U
   | TSess s _ _ _ => scontr s
-  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 | TFresh T1 => tcontr T1
+  | TExP _ T1 | TAllP _ T1 | TAllS _ T1 | TImp _ _ T1 _ | TAnd _ _ T1 => tcontr T1
   end
 with scontr (s : sty) : bool :=
   match s with
@@ -548,8 +548,8 @@ Proof. intros Hτ. destruct v; simpl; try done; split_and?; auto using eqT_refl.
 Lemma eqT_lim (ρ : nat → sty → sty → Prop) T : ∀ U,
   (∀ n, eqT (ρ n) T U) → eqT (λ s r, ∀ n, ρ n s r) T U.
 Proof.
-  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1|T1 IH1];
-    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1] H;
+  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H;
     try (by destruct (H 0)); simpl in *.
   - destruct (H 0) as (-> & -> & -> & -> & _). split_and!; try done.
     + apply IH1. intros j. apply (H j).
@@ -564,7 +564,6 @@ Proof.
     destruct k'; [|done]. apply IH1. intros j. apply (H j).
   - destruct (H 0) as (-> & -> & -> & _). split_and!; try done. apply IH1. intros j. apply (H j).
   - destruct (H 0) as (-> & -> & _). split_and!; try done. apply IH1. intros j. apply (H j).
-  - apply IH1. intros j. apply (H j).
 Qed.
 
 Lemma sequiv_hd s r : sequiv s r → eq_step sequiv s r.
@@ -898,8 +897,8 @@ Section sequiv_sinst.
   Lemma eqT_sinst_upto T : ∀ U, tcontr T → tcontr U → eqT sequiv T U →
     eqT (upto τI) (sinst_ty σ T) (sinst_ty σ U).
   Proof.
-    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1|T1 IH1];
-      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1] HT HU H;
+    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] HT HU H;
       simpl in *; try done; contr_simpl.
     - destruct H as (-> & -> & -> & -> & ? & ?). split_and!; auto.
     - destruct H as [? ?]. split; auto.
@@ -912,7 +911,6 @@ Section sequiv_sinst.
       destruct k'; [by apply IH1|by subst].
     - destruct H as (-> & -> & -> & ?). split_and!; auto.
     - destruct H as (-> & -> & ?). split_and!; auto.
-    - auto.
   Qed.
 
   Lemma τI_nonskip u s r : scontr u → scontr s → scontr r → sequiv s r → hd u ≠ HSkip →
@@ -977,8 +975,8 @@ Section sequiv_sinst.
   Lemma teq_sinst T U : tcontr T → tcontr U → teq T U → teq (sinst_ty σ T) (sinst_ty σ U).
   Proof.
     revert U.
-    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1|T1 IH1];
-      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1|U1] HT HU H;
+    induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a mt|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+      intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|r y a' mt'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] HT HU H;
       unfold teq in *; simpl in *; try done; contr_simpl.
     - destruct H as (-> & -> & -> & -> & ? & ?). split_and!; auto.
     - destruct H as [? ?]. split; auto.
@@ -991,7 +989,6 @@ Section sequiv_sinst.
       destruct k'; [by apply IH1|by subst].
     - destruct H as (-> & -> & -> & ?). split_and!; auto.
     - destruct H as (-> & -> & ?). split_and!; auto.
-    - auto.
   Qed.
 End sequiv_sinst.
 

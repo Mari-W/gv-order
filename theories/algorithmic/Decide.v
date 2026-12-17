@@ -24,7 +24,7 @@ Fixpoint tfix (c : fuel) (T : ty) : bool :=
   | TSess S0 _ a _ => bool_decide ((fle c a ∨ idle S0) ∧ fsub a c = a)
   | TLolli _ _ _ _ _ a => bool_decide (fle c a ∧ fsub a c = a)
   | TProd T1 T2 | TSum T1 T2 => tfix c T1 && tfix c T2
-  | TExP _ T1 | TAnd _ _ T1 | TAllP _ T1 | TAllS _ T1 | TFresh T1 => tfix c T1
+  | TExP _ T1 | TAnd _ _ T1 | TAllP _ T1 | TAllS _ T1 => tfix c T1
   | TImp LNone _ _ _ => true
   | TImp _ _ _ a => bool_decide (fle c a ∧ fsub a c = a)
   end.
@@ -46,12 +46,11 @@ Proof.
   - by apply IHtage.
   - destruct lb; [done| |]; apply bool_decide_eq_true; split; done.
   - by apply IHtage.
-  - by apply IHtage.
 Qed.
 
 Lemma tfix_tage c T : tfix c T = true → tage c T T.
 Proof.
-  induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c0 U _|Ss x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH|T1 IH]
+  induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c0 U _|Ss x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH]
     using ty_rect; simpl; intros H.
   - apply age_free. constructor.
   - apply bool_decide_eq_true in H as [Hle Ha]. rewrite <-Ha at 2. by apply age_arr.
@@ -65,7 +64,6 @@ Proof.
   - destruct lb; [apply age_free; constructor| |];
       apply bool_decide_eq_true in H as [Hle Ha]; rewrite <-Ha at 2; by apply age_imp.
   - apply age_and. auto.
-  - apply age_fresh. auto.
 Qed.
 
 Fixpoint tage_f (c : fuel) (T : ty) : option ty :=
@@ -87,7 +85,6 @@ Fixpoint tage_f (c : fuel) (T : ty) : option ty :=
       else if tfix c T1 then Some T else None
   | TImp LNone _ _ _ => Some T
   | TImp lb C T1 a => if decide (fle c a) then Some (TImp lb C T1 (fsub a c)) else None
-  | TFresh T1 => match tage_f c T1 with Some T1' => Some (TFresh T1') | None => None end
   end.
 
 Lemma tage_f_free c T : tfree T → tage_f c T = Some T.
@@ -110,8 +107,7 @@ Proof.
       by rewrite (tage_tfix _ _ _ H eq_refl).
     + destruct lb; [done| |]; by rewrite decide_True.
     + by rewrite IHtage.
-    + by rewrite IHtage.
-  - revert T'. induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c0 U _|Ss x a mt|n T1 IH|n T1 IHp|k T1 IHs|lb C T1 _ a|lb C T1 IHa|T1 IHf]
+  - revert T'. induction T as [|ub lb c0 T1 IH1 U IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c0 U _|Ss x a mt|n T1 IH|n T1 IHp|k T1 IHs|lb C T1 _ a|lb C T1 IHa]
       using ty_rect; intros T' H; simpl in H.
     + simplify_eq. apply age_free. constructor.
     + case_decide; simplify_eq. by apply age_arr.
@@ -126,7 +122,6 @@ Proof.
     + destruct lb; [simplify_eq; apply age_free; constructor| |];
         case_decide; simplify_eq; by apply age_imp.
     + destruct (tage_f c T1) eqn:E1; simplify_eq. apply age_and. by apply IHa.
-    + destruct (tage_f c T1) eqn:E1; simplify_eq. apply age_fresh. by apply IHf.
 Qed.
 
 Definition thage_ok (c : fuel) (e : tentry) : Prop :=
@@ -269,14 +264,14 @@ Section alg.
   Proof.
     split.
     - intros Ho. apply aopen_inv in Ho.
-      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1|]; simpl in *; try done.
-      + destruct T1 as [| | | | | | | | | |lb Cb T1|]; try done. destruct Ho as (-> & -> & ->).
+      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
+      + destruct T1 as [| | | | | | | | | |lb Cb T1]; try done. destruct Ho as (-> & -> & ->).
         rewrite bcs_unbind_bind. by rewrite decide_True.
       + by destruct Ho as (-> & -> & ->).
       + by destruct Ho as (-> & -> & ->).
     - intros Ho. apply aopen_at_aopen.
-      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1|]; simpl in *; try done.
-      + destruct T1 as [| | | | | | | | | |lb Cb T1|]; try done.
+      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
+      + destruct T1 as [| | | | | | | | | |lb Cb T1]; try done.
         case_decide as E; [|done]. simplify_eq. by split_and!.
       + by simplify_eq.
       + by simplify_eq.
@@ -324,7 +319,7 @@ Section alg.
   Definition lam_chk (ct : ChkF) : ChkF := λ Θ Γ Δ F T,
     match T with
     | TLolli ub lb c T1 U a =>
-        if decide (lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) ∧ tcontr T1 ∧ plain T1) then
+        if decide (lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) ∧ tcontr T1) then
           match thage_f a Θ, lage_f a Δ with
           | Some Θh, Some Δh =>
               match ct Θh Γ (Some T1 :: Δh) (abs_fut ub) U with
@@ -380,7 +375,7 @@ Section alg.
           let Θs := tpart (erase t1) Θ in let Δs := lpart (erase t1) Δ in
           match (alg t1).1 Θs.1 Γ Δs.1 (fut1 F Θs.2 Δs.2) with
           | Some (TLolli ub lb c T U a1, c1) =>
-              if decide (ub_below_u W Γ ub F ∧ plain T) then
+              if decide (ub_below_u W Γ ub F) then
                 match thage_f c1 Θs.2, lage_f c1 Δs.2 with
                 | Some Θ2', Some Δ2' =>
                     match (alg t2).2 Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) T with
@@ -402,9 +397,7 @@ Section alg.
               | Some Θ2', Some Δ2' =>
                   match (alg t2).1 Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) with
                   | Some (T2, c2) =>
-                      if decide (plain T1 ∧ plain T2) then
-                        match tage_f c2 T1 with Some T1' => Some (TProd T1' T2, fadd c1 c2) | None => None end
-                      else None
+                      match tage_f c2 T1 with Some T1' => Some (TProd T1' T2, fadd c1 c2) | None => None end
                   | None => None
                   end
               | _, _ => None
@@ -421,12 +414,10 @@ Section alg.
                   | Some Θ2', Some Δ2' =>
                       match (alg t2).2 Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) T2 with
                       | Some c2 =>
-                          if decide (plain T1 ∧ plain T2) then
-                            match tage_f c2 T1 with
-                            | Some T1' => if decide (T1' = X) then Some (fadd c1 c2) else None
-                            | None => None
-                            end
-                          else None
+                          match tage_f c2 T1 with
+                          | Some T1' => if decide (T1' = X) then Some (fadd c1 c2) else None
+                          | None => None
+                          end
                       | None => None
                       end
                   | _, _ => None
@@ -490,8 +481,7 @@ Section alg.
     | AInj i t =>
         (no_syn, λ Θ Γ Δ F T,
           match T with
-          | TSum T1 U1 =>
-              if decide (tcontr (TSum T1 U1) ∧ plain T1 ∧ plain U1) then (alg t).2 Θ Γ Δ F (if i then U1 else T1) else None
+          | TSum T1 U1 => if decide (tcontr (TSum T1 U1)) then (alg t).2 Θ Γ Δ F (if i then U1 else T1) else None
           | _ => None
           end)
     | ACase t t1 t2 =>
@@ -510,25 +500,17 @@ Section alg.
           | _ => None
           end)
     | ABox t => (no_syn, gen_chkf (box_chk (alg t).2))
-    | ANew Ss m1 m2 =>
+    | ANew C Ss m1 m2 =>
         let s : SynF := λ Θ Γ Δ F,
-          if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr Ss) then
-            Some (TFresh (newpair Ss m1 m2), Some 0)
+          if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ new_ok N W Γ C ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr Ss) then
+            Some (TEx LBot 1 C (TProd (TSess Ss (pvar 0) m1.1 m1) (TSess (dual Ss) (pvar 0)‾ m2.1 m2)), Some 0)
           else None in
         (s, chk_of s)
-    | AAt p t =>
+    | ANewAt y Ss m1 m2 =>
         let s : SynF := λ Θ Γ Δ F,
-          match (alg t).1 Θ Γ Δ F with
-          | Some (TFresh T, c) => Some (ty_inst [p] T, c)
-          | _ => None
-          end in
-        (s, chk_of s)
-    | AFresh C t =>
-        let s : SynF := λ Θ Γ Δ F,
-          match (alg t).1 Θ Γ Δ F with
-          | Some (TFresh T, c) => if decide (new_ok N W Γ C) then Some (TEx LBot 1 C T, c) else None
-          | _ => None
-          end in
+          if decide (dom Θ = ∅ ∧ lenv_unl Δ ∧ tpair m1 m2 ∧ tfin N m1 ∧ tfin N m2 ∧ scontr Ss) then
+            Some (TProd (TSess Ss y m1.1 m1) (TSess (dual Ss) y‾ m2.1 m2), Some 0)
+          else None in
         (s, chk_of s)
     | AOp k t =>
         let s : SynF := λ Θ Γ Δ F,
@@ -677,14 +659,14 @@ Section alg.
     | APack xs t =>
         (no_syn, λ Θ Γ Δ F T,
           match T with
-          | TExP m T1 => if decide (length xs = m ∧ plain T1) then (alg t).2 Θ Γ Δ F (ty_inst xs T1) else None
+          | TExP m T1 => if decide (length xs = m) then (alg t).2 Θ Γ Δ F (ty_inst xs T1) else None
           | _ => None
           end)
     | AConj t =>
         (no_syn, λ Θ Γ Δ F T,
           match T with
           | TAnd lb C T1 =>
-              if decide (hold_at W Γ C [] ∧ lbx_below_h W Γ lb (heads T1) (hbot T1) ∧ plain T1) then
+              if decide (hold_at W Γ C [] ∧ lbx_below_h W Γ lb (heads T1) (hbot T1)) then
                 (alg t).2 Θ Γ Δ F T1
               else None
           | _ => None
@@ -842,14 +824,14 @@ Section alg.
     intros IHc. split; intros Θ Γ Δ F T c Hs; cbn [alg snd] in Hs; unfold gen_chkf in Hs;
       (eapply gen_chk_sound; [reflexivity| |exact Hs]);
       clear Hs; intros Θ' Γ' Δ' F' T' c' Hs; unfold lam_chk, box_chk in Hs.
-    - destruct T' as [|ub lb c0 T1 U a| | | | | | | | | |]; try discriminate Hs.
-      case_decide as Hd; [|discriminate Hs]. destruct Hd as (Hlb & Hc1 & Hp1).
+    - destruct T' as [|ub lb c0 T1 U a| | | | | | | | |]; try discriminate Hs.
+      case_decide as Hd; [|discriminate Hs]. destruct Hd as (Hlb & Hc1).
       destruct (thage_f a Θ') as [Θh|] eqn:E1; [|discriminate Hs].
       destruct (lage_f a Δ') as [Δh|] eqn:E2; [|discriminate Hs].
       destruct ((alg t).2 Θh Γ' (Some T1 :: Δh) (abs_fut ub) U) as [c1|] eqn:E3; [|discriminate Hs].
       case_decide as Hf; [|discriminate Hs]. injection Hs as <-.
-      eapply c_lam; [exact Hlb|by apply thage_f_spec|by apply lage_f_spec|exact Hc1|exact Hp1|by apply IHc|exact Hf].
-    - destruct T' as [| | | |ub c0 U| | | | | | |]; try discriminate Hs.
+      eapply c_lam; [exact Hlb|by apply thage_f_spec|by apply lage_f_spec|exact Hc1|by apply IHc|exact Hf].
+    - destruct T' as [| | | |ub c0 U| | | | | |]; try discriminate Hs.
       case_decide as Hd; [|discriminate Hs]. destruct Hd as (Hd & Hu & Hc1).
       apply dom_empty_inv_L in Hd. subst Θ'.
       destruct ((alg t).2 ∅ Γ' (None :: Δ') (∅, Some (rest_of ub)) U) as [c1|] eqn:E3; [|discriminate Hs].
@@ -862,7 +844,7 @@ Section alg.
     (∀ Θ Γ Δ F T c, (alg t).2 Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c).
   Proof.
     induction t as [x| |o|t IH|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|t1 IH1 t2 IH2|i t IH|t IH t1 IH1 t2 IH2
-                   |t IH|Ss m1 m2|p t IH|C t IH|k t IH|t IH|xs t IH|ss t IH|t IH|t IH|t IH|t IH
+                   |t IH|C Ss m1 m2|y Ss m1 m2|k t IH|t IH|xs t IH|ss t IH|t IH|t IH|t IH|t IH
                    |T c' t IH|xs t IH|t IH|b i U t IH|T t IH|b i t IH].
     all: match goal with |- (∀ _ _ _ _ _ _, (alg ?t).1 _ _ _ _ = _ → _) ∧ _ =>
       assert (∀ Θ Γ Δ F T c, (alg t).1 Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) as Hsyn end;

@@ -6,8 +6,8 @@
     at every E-Open with the flag of its view, [AInstP], [AInstS] and
     [AInstC] at every instantiation, [ARec] at every E-Rec, and an
     [AAsc] above every λ, injection, case, box, generalization, pack
-    ([APack]) and conjunction ([AConj]). new carries its protocol and
-    its tickets, and [AAt] and [AFresh] stand at every E-At and E-Fresh.
+    ([APack]) and conjunction ([AConj]). new carries its constraint or
+    point and its tickets.
 
     The statement quantifies over every weakening Δ' of Δ by unlimited
     entries. The algorithm gives an unlimited entry to both premises of a
@@ -28,7 +28,7 @@ Section complete.
     induction t; intros Θ0 Γ0 Δ0 F0 T0 c0 H;
       try (by eapply c_sub; [reflexivity|exact H|apply tsub_refl|done]);
       inversion H; subst.
-    - eapply c_pair; [done|done|done|done|done| |done|done|done]. by apply IHt2.
+    - eapply c_pair; [done|done|done|done|done| |done]. by apply IHt2.
     - eapply c_letu; [done|done|done|done|done|]. by apply IHt2.
     - eapply c_letp; [done|done|done|done|done|]. by apply IHt2.
   Qed.
@@ -87,12 +87,12 @@ Section complete.
       [Γ Δ F HΔ
       |Γ Δ F x T HΔ
       |Γ Δ F o S x a mt HΔ Ham
-      |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc HTp Hb IH
-      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub HTp H1 IH1 Hta Hla H2 IH2 Hc
-      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl HTp1 HTp2 H1 IH1 Hta Hla H2 IH2 Hag
+      |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
+      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
-      |i Θ Γ Δ F e T U c HTc HTp HUp H IH
+      |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
       |Γ Δ F e ub c U HΔ HUc Hb IH
       |Θ Γ Δ F e ub c U c0 Hub H IH
@@ -103,9 +103,10 @@ Section complete.
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
       |Θ Γ Δ F e ub lb c' a c0 H IH
-      |Γ Δ F S m1 m2 HΔ Htk Hf1 Hf2 HSc
+      |Γ Δ F C S m1 m2 HΔ HC Htk HSc
+      |Γ Δ F y S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
-      |Θ Γ Δ F e m T xs c Hxs HTp H IH
+      |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e i T0 m C T U c Hi Hex Hun Hcons H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e k T ss c Hss Hsi H IH
@@ -114,9 +115,7 @@ Section complete.
       |Θ Γ Δ F e k T c Habs HTc Hb IH
       |Θ Θh Γ Δ Δh F e lb C T a c Habs Hlb Hth Hlc Hb IH
       |Γ Δ F e T c HΔ HTc Hb IH
-      |Θ Γ Δ F e lb C T c HC Hlb HTp H IH
-      |Θ Γ Δ F e T p c H IH
-      |Θ Γ Δ F e T C c HC H IH];
+      |Θ Γ Δ F e lb C T c HC Hlb H IH];
       intros HΘ Δ' Hw HΔ'.
     - exists AUnit. split; [done|]. apply a_unit. by eapply lenv_wk_unl.
     - exists (AVar x). split; [done|]. apply a_var. by eapply lenv_wk_only.
@@ -126,7 +125,7 @@ Section complete.
       destruct (IH (thage_contr _ _ _ Hth HΘ) (Some T :: Δ'h)) as (t & Et & Ht);
         [by constructor|by apply lenv_contr_some|].
       exists (AAsc (TLolli ub lb c T U a) (Some 0) (ALam t)). split; [simpl; congruence|].
-      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_lam; [|exact Hth|exact Hla'|done|done|by apply syn_chk|apply fle_refl].
+      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_lam; [|exact Hth|exact Hla'|done|by apply syn_chk|apply fle_refl].
       by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
     - (* E-App *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H1 HΘ Hw HΔ')
@@ -135,7 +134,7 @@ Section complete.
       destruct (age_setup _ _ _ _ Hw2 Hla HA2) as (A2' & Hla' & Hw2' & HA2').
       destruct (IH2 (thage_contr _ _ _ Hta HΘ2) A2' Hw2' HA2') as (t2 & Et2 & Ht2).
       exists (AApp t1 t2). split; [simpl; congruence|].
-      eapply a_app; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|done|done|exact Hla'|by apply syn_chk|done].
+      eapply a_app; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|done|exact Hla'|by apply syn_chk|done].
     - (* E-Pair *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H1 HΘ Hw HΔ')
         as (A1 & A2 & Et & EA & Hw1 & Hw2 & HA1 & HA2 & HΘ1 & HΘ2 & HΔ1 & Hf).
@@ -143,7 +142,7 @@ Section complete.
       destruct (age_setup _ _ _ _ Hw2 Hla HA2) as (A2' & Hla' & Hw2' & HA2').
       destruct (IH2 (thage_contr _ _ _ Hta HΘ2) A2' Hw2' HA2') as (t2 & Et2 & Ht2).
       exists (APair t1 t2). split; [simpl; congruence|].
-      eapply a_pair; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|exact Hla'|exact Ht2|done|done|done].
+      eapply a_pair; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|exact Hla'|exact Ht2|done].
     - (* E-LetU *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H1 HΘ Hw HΔ')
         as (A1 & A2 & Et & EA & Hw1 & Hw2 & HA1 & HA2 & HΘ1 & HΘ2 & HΔ1 & Hf).
@@ -166,7 +165,7 @@ Section complete.
     - (* E-Inj *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TSum T U) c (AInj i t)). split; [simpl; congruence|].
-      apply a_asc with (c := c); [|apply fle_refl]. apply c_inj; [done|done|done|by apply syn_chk].
+      apply a_asc with (c := c); [|apply fle_refl]. apply c_inj; [done|by apply syn_chk].
     - (* E-Case *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H0 HΘ Hw HΔ')
         as (A1 & A2 & Et & EA & Hw1 & Hw2 & HA1 & HA2 & HΘ1 & HΘ2 & HΔ1 & Hf).
@@ -204,7 +203,8 @@ Section complete.
       exists (AOp PLink t). split; [simpl; congruence|]. by eapply a_link.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AOp PSpawn t). split; [simpl; congruence|]. by eapply a_spawn.
-    - exists (ANew S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].
+    - exists (ANew C S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].
+    - exists (ANewAt y S m1 m2). split; [done|]. apply a_new_at; [by eapply lenv_wk_unl|done..].
     - (* E-Sub *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       destruct (syn_chk_sub _ _ _ _ _ _ _ _ Ht Hsub HTc) as (t' & Et' & Ht').
@@ -212,7 +212,7 @@ Section complete.
     - (* E-Pack *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TExP m T) c (APack xs t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl]. eapply c_pack; [done|done|by apply syn_chk].
+      apply a_asc with (c := c); [|apply fle_refl]. eapply c_pack; [done|by apply syn_chk].
     - (* E-Open *)
       pose proof (lenv_wk_sub _ _ _ _ Hw Hi) as Hi'.
       assert (tcontr T) as HT.
@@ -262,13 +262,7 @@ Section complete.
     - (* E-Conj *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TAnd lb C T) c (AConj t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl]. apply c_conj; [done|done|done|by apply syn_chk].
-    - (* E-At *)
-      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (AAt p t). split; [done|]. by apply a_at.
-    - (* E-Fresh *)
-      destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      exists (AFresh C t). split; [done|]. by apply a_fresh.
+      apply a_asc with (c := c); [|apply fle_refl]. apply c_conj; [done|done|by apply syn_chk].
   Qed.
 
   (** The theorem at the context itself. *)

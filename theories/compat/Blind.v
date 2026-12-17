@@ -113,23 +113,23 @@ Section blind.
 
   (** ** E reads its type only through V *)
 
-  Lemma Erel_teq_1 n : ∀ T T', plain T → plain T' →
+  Lemma Erel_teq_1 n : ∀ T T',
     (∀ m W Θ v, ole m n → Vrel κ m W Θ T v → Vrel κ m W Θ T' v) →
     ∀ W Θ F e, Erel κ n W Θ T F e → Erel κ n W Θ T' F e.
   Proof.
-    induction n as [n IHn] using oind. intros T T' HpT HpT' HV W Θ F e HE.
+    induction n as [n IHn] using oind. intros T T' HV W Θ F e HE.
     revert W Θ F e HE.
     cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → T0 = T → Erel κ n W Θ T' F e).
     { intros H W Θ F e HE. by eapply H. }
-    refine (Erel_ind κ n _ _). intros W Θ T0 F e H ->. apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    refine (Erel_ind κ n _ _). intros W Θ T0 F e H ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ c W Θ F e',
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (T0 = T → Erel κ n W Θ T' F e)) W Θ T F e' →
       at_cost_E n c (Erel κ) (Erel κ n) W Θ T' F e') as Hac.
     { intros c W0 Θ0 F0 e' [A1 A2]. split.
       - intros Hc. by apply A1.
-      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) T T' HpT HpT'); [|by apply A2].
+      - intros Hc j Hj. apply (IHn j (oadd_lt _ _ _ Hc Hj) T T'); [|by apply A2].
         intros m W2 Θ2 v Hm. apply HV. exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj)). }
     split; [|split; [|unfold Esteps_r; split_and!]].
     - intros Hirr. apply HV; [apply ole_refl|]. by apply Hs.
@@ -146,7 +146,7 @@ Section blind.
     - intros o w e' Hst. destruct (H6 o w e' Hst) as (S0 & x & m' & U & S & A1 & A2 & A3).
       exists S0, x, m', U, S. split_and!; [done|done|].
       intros j Θin Hj Hd Hw. pose proof (c_take_pos κ).
-      apply (IHn j (c_take_lt κ n j Hj) T T' HpT HpT'); [|by apply A3].
+      apply (IHn j (c_take_lt κ n j Hj) T T'); [|by apply A3].
       intros m W2 Θ2 v Hm. apply HV. exact (ole_trans _ _ _ Hm (oadd_le_l _ _ _ Hj)).
     - intros o e' Hst. destruct (H7 o e' Hst) as (S0 & x & A1 & A2 & A3).
       exists S0, x. split_and!; [done|done|by apply Hac].
@@ -158,49 +158,11 @@ Section blind.
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
   Qed.
 
-  Lemma Erel_teq n T T' : plain T → plain T' →
+  Lemma Erel_teq n T T' :
     (∀ m W Θ v, ole m n → Vrel κ m W Θ T v ↔ Vrel κ m W Θ T' v) →
     ∀ W Θ F e, Erel κ n W Θ T F e ↔ Erel κ n W Θ T' F e.
   Proof.
-    intros HpT HpT' HV W Θ F e.
-    split; (apply Erel_teq_1; [done|done|intros m W' Θ' v Hm; by apply HV]).
-  Qed.
-
-  (** ** E at a И type reads V at every placement
-
-      At Иι. T the relation E reads the placed types T[p] and
-      ∃ι.(C ∧ T), so E is invariant under ≈ of the erasures as soon as
-      V is at every type of at most the size of T. *)
-
-  Lemma teq_df_placed T T' ρ :
-    teq (ty_df T) (ty_df T') → teq (ty_df (placed T ρ)) (ty_df (placed T' ρ)).
-  Proof.
-    intros H. destruct ρ as [p|C]; simpl.
-    - rewrite <-!ty_inst_df. unfold ty_inst. by apply teq_pinst.
-    - cbn. unfold teq in H. by split_and!.
-  Qed.
-
-  Lemma teq_df_plain T T' : teq (ty_df T) (ty_df T') → plain T → plain T'.
-  Proof. intros H Hp. destruct T, T'; cbn in *; done. Qed.
-
-  Lemma Erel_teq_desc n : ∀ T T',
-    teq (ty_df T) (ty_df T') →
-    (∀ U U', tsize U ≤ tsize T → teq (ty_df U) (ty_df U') →
-       ∀ m W Θ v, ole m n → Vrel κ m W Θ U v ↔ Vrel κ m W Θ U' v) →
-    ∀ W Θ F e, Erel κ n W Θ T F e ↔ Erel κ n W Θ T' F e.
-  Proof.
-    intros T. remember (fdepth T) as k eqn:Hk. revert T Hk.
-    induction k as [k IH] using lt_wf_ind. intros T -> T' Heq HV W Θ F e.
-    destruct (plain_or_fresh T) as [Hp|(T0 & ->)].
-    - apply Erel_teq; [done|by eapply teq_df_plain|]. intros m W' Θ' v Hm. by apply HV.
-    - destruct T' as [| | | | | | | | | | |T0']; try (by unfold teq in Heq; cbn in Heq).
-      assert (∀ ρ W1 Θ1 F1 e1,
-        Erel κ n W1 Θ1 (placed T0 ρ) F1 e1 ↔ Erel κ n W1 Θ1 (placed T0' ρ) F1 e1) as Hpl.
-      { intros ρ. apply (IH (fdepth (placed T0 ρ)));
-          [destruct ρ as [p|C]; [rewrite fdepth_placed_at|]; simpl; lia|done|by apply teq_df_placed|].
-        intros U U' HU. apply HV.
-        pose proof (fdesc_tsize_le _ _ (fdesc_place _ _ ρ (fdesc_refl (TFresh T0)))). lia. }
-      rewrite !Erel_fresh_iff. split; intros H W1 ρ HW1 Hρ; apply Hpl; by apply H.
+    intros HV W Θ F e. split; apply Erel_teq_1; intros m W' Θ' v Hm; by apply HV.
   Qed.
 
   (** ** V up to ≈ of the erasures *)
@@ -218,14 +180,14 @@ Section blind.
               ∀ n W Θ v, Vrel κ n W Θ T1 v ↔ Vrel κ n W Θ T1' v) as IH.
     { intros T1 T1' H1 H2. apply (IHk (tsize T1)); [lia|lia|done]. }
     clear IHk.
-    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1],
-      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'|T1'];
+    destruct T as [|ub lb c T1 U a|T1 U|T1 U|ub c U|s x a mt|m T1|m T1|kk T1|lb C T1 ac|lb C T1],
+      T' as [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|m' T1'|m' T1'|kk' T1'|lb' C' T1' ac'|lb' C' T1'];
       unfold teq in Heq; simpl in Heq; try done; destruct_and?; subst.
     - rewrite !Vrel_lolli_iff. unfold Varr_rel.
       assert (∀ j W Θ w, Vrel κ j W Θ T1 w ↔ Vrel κ j W Θ T1' w) as E1.
       { intros. apply IH; [simpl; lia|done]. }
       assert (∀ j W Θ F e, Erel κ j W Θ U F e ↔ Erel κ j W Θ U' F e) as E2.
-      { intros j. apply Erel_teq_desc; [done|]. intros U0 U0' HU0 HU0' m0 W0 Θ0 v0 Hm0. apply IH; [simpl; lia|done]. }
+      { intros j. apply Erel_teq. intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite E1; setoid_rewrite E2.
     - rewrite !Vrel_prod_iff.
       assert (∀ W Θ w, Vrel κ n W Θ T1 w ↔ Vrel κ n W Θ T1' w) as E1.
@@ -241,7 +203,7 @@ Section blind.
       by setoid_rewrite E1; setoid_rewrite E2.
     - rewrite !Vrel_box_iff.
       assert (∀ j W' Θ0 F e0, Erel κ j W' Θ0 U F e0 ↔ Erel κ j W' Θ0 U' F e0) as E.
-      { intros j. apply Erel_teq_desc; [done|]. intros U0 U0' HU0 HU0' m0 W0 Θ0 v0 Hm0. apply IH; [simpl; lia|done]. }
+      { intros j. apply Erel_teq. intros. apply IH; [simpl; lia|done]. }
       split; intros (-> & e & -> & H); (split; [done|]); exists e; (split; [done|]);
         intros W' j F HW Hj Hub; specialize (H W' j F HW Hj Hub); by apply E.
     - rewrite !Vrel_sess_iff. split; intros (o & s0 & -> & -> & Hs); exists o, s0;
@@ -274,7 +236,6 @@ Section blind.
       assert (∀ W Θ w, Vrel κ n W Θ T1 w ↔ Vrel κ n W Θ T1' w) as E.
       { intros. apply IH; [simpl; lia|done]. }
       by setoid_rewrite E.
-    - rewrite !Vrel_fresh_iff. reflexivity.
   Qed.
 
   Lemma Vrel_teq n W Θ T T' v :
@@ -283,7 +244,7 @@ Section blind.
 
   Lemma Erel_teq_ty n W Θ T T' F e :
     teq (ty_df T) (ty_df T') → Erel κ n W Θ T F e ↔ Erel κ n W Θ T' F e.
-  Proof. intros H. apply Erel_teq_desc; [done|]. intros U U' _ HU m W0 Θ0 v Hm. by apply Vrel_teq. Qed.
+  Proof. intros H. apply Erel_teq. intros. by apply Vrel_teq. Qed.
 
   (** ** The blindness lemma *)
 

@@ -348,8 +348,8 @@ Proof.
   - apply e_var. apply spare_only; [done|]. apply spare_but. spare_tac.
   - apply thage_nil'.
   - constructor. constructor.
-  - apply e_inj; [contr_tac|exact I|exact I|]. apply e_var. apply spare_only; [done|]. apply spare_but. spare_tac.
-  - apply e_inj; [contr_tac|exact I|exact I|]. apply e_var. apply spare_only; [done|]. apply spare_but. spare_tac.
+  - apply e_inj; [contr_tac|]. apply e_var. apply spare_only; [done|]. apply spare_but. spare_tac.
+  - apply e_inj; [contr_tac|]. apply e_var. apply spare_only; [done|]. apply spare_but. spare_tac.
 Qed.
 
 Lemma flag_typed W N Γ F : typed W N ∅ Γ [] F sb_flag BB (Some 0).
@@ -360,19 +360,16 @@ Proof.
   - apply tsplit_empty.
   - constructor.
   - done.
-  - shelve.
   - eapply e_abs with (Θh := ∅) (Δh := []) (T := BB) (U := BB).
     + apply lb_below_none. spare_tac.
     + apply thage_nil'.
     + constructor.
     + contr_tac.
-    + exact I.
     + apply not_body_typed.
   - apply thage_nil'.
   - constructor.
-  - apply e_inj; [contr_tac|exact I|exact I|]. apply e_unit. apply spare_unl. spare_tac.
+  - apply e_inj; [contr_tac|]. apply e_unit. apply spare_unl. spare_tac.
   - simpl; lia.
-  Unshelve. all: exact I.
 Qed.
 
 (** Each arm types alone: the case at N = ∞, at cost ∞. *)

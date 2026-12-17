@@ -164,7 +164,7 @@ Definition tu_main : expr :=
 Theorem tu_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) tu_main TUnit.
 Proof.
   unfold tu_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply tu_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -186,7 +186,7 @@ Proof.
       apply law_slt'; [right; right; reflexivity|cbn; lia]. }
     eapply d_close with (S0 := SEnd) (x := (ρ0·0)‾); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+  eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new_gen _ _ _ _ tu_C SEnd None None); [spare_tac|apply tu_gen|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_gen, tu_gen|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
@@ -207,7 +207,7 @@ Proof.
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. old_fact (FLt ρ0 (ρ0·0)‾). }
   eapply d_close with (S0 := SEnd) (x := (pvar 1)·0); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem tu_deadlock_free : deadlock_free (∅, {[+ tu_main +]}).
@@ -300,7 +300,7 @@ Ltac spawn_close i p :=
 Theorem te_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) te_main TUnit.
 Proof.
   unfold te_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply te_wf_new|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
@@ -321,7 +321,7 @@ Proof.
   { spawn_close 5 (ρ0·0)‾. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (ESpawn (Lam (LetU (Var 0) (EClose (Var 9))))) EUnit| |].
   { spawn_close 9 ρ0‾. }
-  eapply d_let; [shelve|apply tsplit_empty|lsplit_tac ENew EUnit| |].
+  eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new_gen _ _ _ _ te_C SEnd None None); [spare_tac|apply te_gen|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_gen, te_gen|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
@@ -346,7 +346,7 @@ Proof.
     apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy. new_fact (FLt (pvar 0) (pvar 1)‾). }
   eapply d_close with (S0 := SEnd) (x := pvar 1); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 Theorem te_deadlock_free : deadlock_free (∅, {[+ te_main +]}).

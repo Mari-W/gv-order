@@ -7,13 +7,9 @@
     No program, no rule of [typed] and no theorem outside
     theories/algorithmic mentions them.
 
-    - [ANew S m1 m2] is plain [new] at the protocol S with tickets m1,
-      m2 (E-New). It synthesizes Иι. S_ι × S̄_ι̅.
-    - [AAt p t] places the new point of t at the point p (E-At), and
-      [AFresh C t] at a fresh base under the constraint C (E-Fresh).
-      The creation of the earlier development at a fresh base is
-      [AFresh C (ANew S m1 m2)] and the one at a field x·κ is
-      [AAt (x·κ) (ANew S m1 m2)] ([ANewC], [ANewF]).
+    - [ANew C S m1 m2] is plain [new] at a fresh base with constraint C,
+      protocol S and tickets m1, m2 (E-New).
+    - [ANewAt y S m1 m2] is plain [new] at the point y (E-New-At).
     - [AInstP xs t] is t at the point instance xs (E-Inst-Pt),
       [AInstS ss t] at the session instance ss (E-Inst-Sess), and
       [AInstC t] is t with its constraint discharged (E-Inst-Imp).
@@ -60,9 +56,8 @@ Inductive aexpr :=
   | AInj (b : bool) (t : aexpr)
   | ACase (t t1 t2 : aexpr)
   | ABox (t : aexpr)
-  | ANew (S : sty) (m1 m2 : tix)
-  | AAt (p : point) (t : aexpr)
-  | AFresh (C : bcs) (t : aexpr)
+  | ANew (C : bcs) (S : sty) (m1 m2 : tix)
+  | ANewAt (y : point) (S : sty) (m1 m2 : tix)
   | AOp (k : prim) (t : aexpr)
   | AForce (t : aexpr)
   | AInstP (xs : list point) (t : aexpr)
@@ -77,11 +72,6 @@ Inductive aexpr :=
   | AOpen (b : bool) (i : nat) (U : ty) (t : aexpr)
   | ARec (T : ty) (t : aexpr)
   | AOpenC (b : bool) (i : nat) (t : aexpr).
-
-(** The creations of the earlier development: at a fresh base under a
-    constraint, and at a field. *)
-Notation ANewC C S m1 m2 := (AFresh C (ANew S m1 m2)) (only parsing).
-Notation ANewF x κ S m1 m2 := (AAt (x·κ) (ANew S m1 m2)) (only parsing).
 
 (** E-Rec reads the box [EBox (rename S e)], whose own binder is unused,
     with the box itself as the outer variable 0, and concludes [EBox e].
@@ -120,10 +110,9 @@ Fixpoint erase (t : aexpr) : expr :=
   | AInj b t => Inj b (erase t)
   | ACase t t1 t2 => Case (erase t) (erase t1) (erase t2)
   | ABox t => EBox (erase t)
-  | ANew _ _ _ => ENew
+  | ANew _ _ _ _ | ANewAt _ _ _ _ => ENew
   | AOp k t => Op k (erase t)
   | AForce t => EForce (erase t)
-  | AAt _ t | AFresh _ t
   | AInstP _ t | AInstS _ t | AInstC t | AGenP t | AGenS t | AGenC t
   | AAsc _ _ t | APack _ t | AConj t | AOpen _ _ _ t | AOpenC _ _ t => erase t
   | ARec _ t => derec (erase t)
@@ -169,7 +158,7 @@ Fixpoint unlb (T : ty) : bool :=
   end.
 
 Lemma unlb_spec T : unlb T = true ↔ unlimited T.
-Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a| |]; simpl; done. Qed.
+Proof. induction T as [| | | | | | |n T IH|k T IH|[| |] C T IH a|]; simpl; done. Qed.
 
 Fixpoint lpart_at (e : expr) (n : nat) (Δ : lenv) : lenv * lenv :=
   match Δ with

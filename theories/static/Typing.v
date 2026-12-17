@@ -41,22 +41,15 @@
     notation [TEx] = ∃ιs. (C ∧_l T), and its rules are the lemmas
     [e_pack_ex] (static/PointSubstTyped.v) and [e_open_ex].
 
-    No program mentions a point. Plain [new] creates a point ι that no
-    one has seen and returns its two ends, Иι. S_ι × S̄_ι̅ (E-New, the
-    one creation rule, 2026-12-14, split-fresh). The new quantifier И is
-    eliminated by a placement, with no step: E-At places ι at any
-    existing point p and concludes at T[p], E-Fresh places it at a
-    fresh base under a constraint C that (wf-new) accepts and concludes
-    at ∃ι. (C ∧_⊥ T), the notation [TEx]. The creation rules of the
-    earlier development are the lemmas [e_new_ex] (fresh base) and
-    [e_new_fld] (field x·κ, one case of [e_new_at]). No value has a И
-    type. И stands only at the top of the type of a judgment, where
-    E reads it as "for every placement", and never in a value position:
-    E-Abs, E-App, E-Pair, E-Inj, E-Pack and E-Conj ask the types they
-    put under a former, into Δ, or pass as an argument to be [plain].
-    Every primitive has its own rule (E-Send, …, E-Force). A constant k
-    passed as a function is its eta-expansion λy. k y, which types by
-    E-Abs over the rule of k (static/Constants.v).
+    No program mentions a point. Plain [new] has two typings. E-New
+    creates at a fresh base ρ with a constraint C under (wf-new) and
+    returns the pair under ∃ρ. C, the notation [TEx]. E-New-At creates
+    at any point y and returns the pair at y and y̅. It picks no
+    constraint, because the facts about y are those Γ already has. The
+    creation at a field x·κ is one instance ([e_new_fld]). Every
+    primitive has its own rule (E-Send, …, E-Force). A constant k passed
+    as a function is its eta-expansion λy. k y, which types by E-Abs over
+    the rule of k (static/Constants.v).
 
     A session type enters a derivation only contractive ([scontr],
     types/Contractive.v). E-New asks it of its protocol, E-Abs of the
@@ -99,11 +92,11 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
   | e_abs Θ Θh Γ Δ Δh F e T U ub lb c a :
       lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
-      thage a Θ Θh → lage a Δ Δh → tcontr T → plain T →
+      thage a Θ Θh → lage a Δ Δh → tcontr T →
       typed W μ Θh Γ (Some T :: Δh) (abs_fut ub) e U c →
       typed W μ Θ Γ Δ F (Lam e) (TLolli ub lb c T U a) (Some 0)
   | e_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
-      tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F → plain T →
+      tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
       typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
         (TLolli ub lb c T U a1) c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
@@ -111,7 +104,7 @@ Inductive typed (W : sworld) (μ : mode) :
       fle c2 a1 →
       typed W μ Θ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c))
   | e_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
-      tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → plain T1 → plain T2 →
+      tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
       typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 T1 c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
       typed W μ Θ2' Γ Δ2' (sf_unionb F (heads T1) (hbot T1)) e2 T2 c2 →
@@ -131,7 +124,7 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ2' Γ (Some T2 :: Some T1 :: Δ2') F e2 T c2 →
       typed W μ Θ Γ Δ F (LetP e1 e2) T (fadd c1 c2)
   | e_inj (i : bool) Θ Γ Δ F e T U c :
-      tcontr (TSum T U) → plain T → plain U →
+      tcontr (TSum T U) →
       typed W μ Θ Γ Δ F e (if i then U else T) c →
       typed W μ Θ Γ Δ F (Inj i e) (TSum T U) c
   | e_case Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 :
@@ -184,16 +177,20 @@ Inductive typed (W : sworld) (μ : mode) :
   | e_spawn Θ Γ Δ F e ub lb c' a c0 :
       typed W μ Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
       typed W μ Θ Γ Δ F (ESpawn e) TUnit c0
-  | e_new Γ Δ F S m1 m2 :
+  | e_new Γ Δ F C S m1 m2 :
+      lenv_unl Δ → new_ok μ W Γ C → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
+      typed W μ ∅ Γ Δ F ENew
+        (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
+        (Some 0)
+  | e_new_at Γ Δ F y S m1 m2 :
       lenv_unl Δ → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
       typed W μ ∅ Γ Δ F ENew
-        (TFresh (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
-        (Some 0)
+        (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0)
   | e_sub Θ Γ Δ F e T T' c c' :
       typed W μ Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
       typed W μ Θ Γ Δ F e T' c'
   | e_pack Θ Γ Δ F e m T xs c :
-      length xs = m → plain T →
+      length xs = m →
       typed W μ Θ Γ Δ F e (ty_inst xs T) c →
       typed W μ Θ Γ Δ F e (TExP m T) c
   | e_open Θ Γ Δ F e i T0 m C T U c :
@@ -234,41 +231,11 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T c →
       typed W μ ∅ Γ Δ F (EBox e) T c
   | e_conj Θ Γ Δ F e lb C T c :
-      hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) → plain T →
+      hold_at W Γ C [] → lbx_below_h W Γ lb (heads T) (hbot T) →
       typed W μ Θ Γ Δ F e T c →
-      typed W μ Θ Γ Δ F e (TAnd lb C T) c
-  | e_at Θ Γ Δ F e T p c :
-      typed W μ Θ Γ Δ F e (TFresh T) c →
-      typed W μ Θ Γ Δ F e (ty_inst [p] T) c
-  | e_fresh Θ Γ Δ F e T C c :
-      new_ok μ W Γ C →
-      typed W μ Θ Γ Δ F e (TFresh T) c →
-      typed W μ Θ Γ Δ F e (TEx LBot 1 C T) c.
+      typed W μ Θ Γ Δ F e (TAnd lb C T) c.
 
-(** E-New of the earlier development: a creation at a fresh base under
-    (wf-new) concludes at ∃ι. (C ∧_⊥ S_ι × S̄_ι̅), by E-Fresh over E-New
-    (2026-12-14, split-fresh). *)
-Lemma e_new_ex W μ Γ Δ F C S m1 m2 :
-  lenv_unl Δ → new_ok μ W Γ C → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
-  typed W μ ∅ Γ Δ F ENew
-    (TEx LBot 1 C (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)))
-    (Some 0).
-Proof. intros HΔ HC Hp H1 H2 HS. apply e_fresh; [exact HC|]. by apply e_new. Qed.
-
-Lemma ty_inst_newpair y S m1 m2 :
-  ty_inst [y] (TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2)) =
-  TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2).
-Proof. unfold ty_inst. simpl. by rewrite pt_inst_dual, !pt_inst_pvar_at. Qed.
-
-(** E-New-Field of the earlier development: a creation at a field x·κ,
-    by E-At over E-New. E-At places the new point at any point, so the
-    field is one case ([e_new_at]). *)
-Lemma e_new_at W μ Γ Δ F y S m1 m2 :
-  lenv_unl Δ → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
-  typed W μ ∅ Γ Δ F ENew
-    (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0).
-Proof. intros HΔ Hp H1 H2 HS. rewrite <-ty_inst_newpair. apply e_at. by apply e_new. Qed.
-
+(** E-New-Field of the earlier development: E-New-At at a field x·κ. *)
 Lemma e_new_fld W μ Γ Δ F x κ S m1 m2 :
   lenv_unl Δ → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
   typed W μ ∅ Γ Δ F ENew

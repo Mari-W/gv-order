@@ -115,7 +115,7 @@ Proof.
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit|done| |].
     + apply wkr_in_force_var; [reflexivity|spare_tac|apply Γin_desc_hold].
     + eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty
@@ -123,7 +123,7 @@ Proof.
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce (Var 6)) EUnit|done| |].
     + apply wkr_in_force_var; [reflexivity|spare_tac|apply Γin_desc_hold].
     + eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 3)) EUnit| |].
@@ -142,7 +142,7 @@ Proof.
     - eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_close with (S0 := SEnd) (x := ρ); [by left|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.
 
 (** ** The box
@@ -163,7 +163,7 @@ Proof.
   rewrite tenv_pinst_empty, wkr_in_shift.
   apply d_genc; [done|apply lb_below_none; spare_tac|].
   rewrite tenv_pinst_empty, wkr_in_shift.
-  eapply d_abs; [exact I|..].
+  eapply d_abs.
   { apply lb_below_none. spare_tac. }
   { done. }
   apply wkr_in_body.
@@ -195,7 +195,7 @@ Qed.
 Theorem fjr_in_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) fjr_main TUnit.
 Proof.
   unfold fjr_main, let_new.
-  eapply d_let; [shelve|apply tsplit_empty|apply lsplit_nil| |].
+  eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply fjr_acyc|contr_tac]. }
   eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
@@ -208,10 +208,10 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_app with (ub := UTop); [shelve|apply tsplit_empty|lsplit_tac (EForce wkr) EUnit|done| |].
+    eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce wkr) EUnit|done| |].
     + apply (wkr_in_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
-  Unshelve. all: first [exact I|exact None|exact tinf].
+  Unshelve. all: first [exact None|exact tinf].
 Qed.

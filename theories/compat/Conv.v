@@ -220,7 +220,7 @@ Section rel.
     VC n T.
   Proof.
     intros IHl IHt IHe W Θ Θ' v HΘ.
-    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1|T1].
+    destruct T as [|ub lb c T1 U a0|T1 U|T1 U|ub c U|s x a0 mt0|m T1|m T1|kk T1|lb C T1 ac|lb C T1].
     - intros [-> ->]%Vrel_unit_iff. apply Vrel_unit_iff. by rewrite (senv_eqv_empty _ HΘ).
     - intros (e & -> & Hlb & H)%Vrel_lolli_iff. apply Vrel_lolli_iff.
       exists e. split_and!; [done|by rewrite <-(senv_eqv_heads _ _ HΘ)|].
@@ -256,30 +256,26 @@ Section rel.
       eapply IHt; [|apply ole_refl|exact HΘ|by apply H]. simpl. lia.
     - intros (Hlb & HC & H)%Vrel_and_iff. apply Vrel_and_iff. rewrite <-(senv_eqv_heads _ _ HΘ).
       split_and!; [done|done|]. eapply IHt; [|apply ole_refl|exact HΘ|exact H]. simpl. lia.
-    - intros H. by apply Vrel_fresh_iff in H.
   Qed.
 
   Lemma Econv_step n T :
-    (∀ j, olt j n → ∀ T, VC j T ∧ EC j T) → (∀ T', fdesc T T' → VC n T') → VC n TUnit →
+    (∀ j, olt j n → ∀ T, VC j T ∧ EC j T) → VC n T → VC n TUnit →
     (c_give κ = 0 → ∀ T', VC n T') →
     EC n T.
   Proof.
     intros IHl HVT HVU HVP.
     intros W Θ Θ' F e HΘ HE.
-    cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → fdesc T T0 ∨ T0 = TUnit →
+    cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → T0 = T ∨ T0 = TUnit →
            ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e);
-      [intros H; by apply (H W Θ T F e HE (or_introl (fdesc_refl _)))|].
+      [intros H; by apply (H W Θ T F e HE (or_introl eq_refl))|].
     clear W Θ Θ' F e HΘ HE.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 Θ' HΘ.
-    assert (VC n T0) as HV0 by (destruct HT0 as [Hd| ->]; [by apply HVT|done]).
-    destruct (plain_or_fresh T0) as [HpT|(T00 & ->)].
-    2: { apply (proj2 (Erel_fresh_iff _ _ _ _ _ _ _)). intros W1 ρ HW1 Hρ. apply Ebody_fresh in Hb. destruct (Hb W1 ρ HW1 Hρ) as [_ HΦ]. apply HΦ; [|done].
-         destruct HT0 as [Hd|Hu]; [left; by apply fdesc_place|discriminate]. }
-    apply Erel_iff, Ebody_intro; [done|]. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ HpT Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    assert (VC n T0) as HV0 by (destruct HT0 as [->| ->]; done).
+    apply Erel_iff, Ebody_intro. intros W1 HW1.
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
     assert (∀ Wx c Θa Θb e', senv_eqv Θa Θb →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
-          (fdesc T T0 ∨ T0 = TUnit → ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e))
+          (T0 = T ∨ T0 = TUnit → ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e))
         Wx Θa T0 F e' →
       at_cost_E n c (Erel κ) (Erel κ n) Wx Θb T0 F e') as HacW.
     { intros Wx c Θa Θb e' Hab [A1 A2]. split.
@@ -364,11 +360,10 @@ Section rel.
       apply Vconv_step; [by apply IHj| |].
       - intros T' HT j' Hj'. apply IH; [done|exact (ole_trans _ _ _ Hj' Hj)].
       - intros Hb U HU j' Hj'. assert (ole j' n) as Hj'n by exact (ole_trans _ _ _ Hj' Hj).
-        apply Econv_step; [by apply IHj| |by apply HVU|].
-        + intros T' HT'. apply IH; [|done]. pose proof (fdesc_tsize_le _ _ HT'). lia.
-        + intros Hg. pose proof (c_give_pos κ Hb). lia. }
+        apply Econv_step; [by apply IHj|by apply IH|by apply HVU|].
+        intros Hg. pose proof (c_give_pos κ Hb). lia. }
     intros T. split; [by apply HV, ole_refl|].
-    apply Econv_step; [done|intros T' _; by apply HV, ole_refl|by apply HVU, ole_refl|].
+    apply Econv_step; [done|by apply HV, ole_refl|by apply HVU, ole_refl|].
     intros _ T'. by apply HV, ole_refl.
   Qed.
 End rel.
