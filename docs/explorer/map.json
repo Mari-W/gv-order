@@ -112,8 +112,8 @@
    "meaning": "The interface of a process, a finite map from the ends of its free channels to end types. In the lock-free instance each entry is an obligation and also names the owner of the end."
   },
   {
-   "symbol": "\\Psi, \\Theta_\\Psi",
-   "meaning": "Only in the lock-free instance. $\\Psi$ holds the obligations on the ends of the restricted channels of a process, each with the owner of the end, its point and its counters. $\\Theta_\\Psi$ is a map of such entries without owners."
+   "symbol": "\\Xi",
+   "meaning": "Only in the lock-free instance. $\\Xi$ maps each end that a thread of a process owns to its owner and an entry with a protocol, a point and counters. An end of a restricted channel has the protocol $\\bullet$, which is not $\\mathsf{Skip}$."
   },
   {
    "symbol": "\\cup, \\uplus",
@@ -2224,7 +2224,7 @@
     {
      "id": "sr-reading",
      "title": "Reading the relations",
-     "caption": "The relations $\\mathcal{V}$, $\\mathcal{E}$ and $\\mathcal{P}$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $R$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $R' \\sqsupseteq R$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\chi_L$ the same relation is read as the lock-free instance, with fuel, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation also reads the owner of each end and the restricted ends $\\Psi$ of each process.}",
+     "caption": "The relations $\\mathcal{V}$, $\\mathcal{E}$ and $\\mathcal{P}$ relate a value, a term or a process to the environment $\\Theta$ of the ends it owns. They are indexed by a consistent [[w-world|world]] $R$, whose order they read, and by an ordinal index $\\beta$ of [[sr-ord]]. Each world $R' \\sqsupseteq R$ they quantify over is consistent as well\\inmode{lf}{, strict in the deadlock-free relation and ranked in the lock-free judgment}. A term is safe when it is a safe value, or when it is ready and each of its steps leads to a safe term at each index the cost of the step allows. Readiness says that a stuck term waits below the dual points of the ends it holds. Processes are safe in the same way. The proof that two safe processes compose renames their ends, and renaming preserves safety. The [[v-rel|value]], [[e-rel|term]] and [[p-rel|process]] relations follow. \\inmode{lf}{At $\\chi_L$ the same relation is read as the lock-free instance, with fuel, tickets, bounds and the cost bound $\\varepsilon$ in its clauses. In that instance the process relation reads the obligations $\\Xi$ of each process, with the owner of each end and the ends of its restricted channels.}",
      "why": "Each typing rule has a compatibility lemma, which says that the term is in $\\mathcal{E}$ when its subterms are in $\\mathcal{E}$. The fundamental theorem is the induction over a derivation that applies these lemmas, and adequacy reads deadlock freedom off readiness. A premise of a rule is justified exactly when its compatibility lemma uses the premise. The table says in words what each judgment of this section means.",
      "source": [
       {
@@ -2272,8 +2272,8 @@
         ]
        },
        {
-        "formula": "P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma; \\sym{p.xi}{\\Psi} \\vdash T \\rrbracket}",
-        "text": "the process $P = (C, E)$ is safe with interface $\\Sigma$, whose entries name their owners, and restricted ends $\\Psi$",
+        "formula": "P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\sym{p.xi}{\\Xi} \\vdash T \\rrbracket}",
+        "text": "the process $P = (C, E)$ is safe with the obligations $\\Xi$, whose entries name their owners and whose interface is $\\Sigma$",
         "modes": [
          "lf"
         ]
@@ -2727,8 +2727,8 @@
     {
      "id": "p-rel",
      "title": "The process relation",
-     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{0}\\llbracket \\sym{p.ifc}{\\Sigma}\\inmode{lf}{; \\sym{p.xi}{\\Psi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\\\ \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\neg\\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow \\sym{P.strict}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\sym{sr.readyp}{\\mathsf{ready}_{R'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ \\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}^{R'}_{ev}(P')}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)}}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
-     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ that is irreducible has terminated, with a [[v-rel|value]] at $R$ in its main thread. A reducible process is [[rd|ready]] at its interface and meets the [[p-obls|step conditions of processes]] in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance each entry of $\\Sigma$ is an [[p-held|obligation]], which also names the owner of the end. The relation also reads the obligations $\\Psi$ on the ends of the channels of $C$, each with its owner, its point and its counters. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)$ over the points of the ends each thread owns. Each step updates $\\Sigma$ and $\\Psi$ as the [[p-obls|step conditions]] say, and $\\mathcal{V}$ reads $\\Sigma$ without the owners.}",
+     "formula": "\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{P.zero}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{0}\\llbracket \\inmodeplain{df}{\\sym{p.ifc}{\\Sigma}}\\inmode{lf}{\\sym{p.xi}{\\Xi}} \\vdash T \\rrbracket}}}\\;\\textsf{P-Zero} \\\\[2ex]\n\\dfrac{\\begin{array}{l}\\beta > 0 \\\\ \\sym{P-Stop}{(\\mathsf{stop})\\ \\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow P = (\\varnothing, E) \\land \\exists i.\\ E(i) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Sigma \\vdash T \\rrbracket} \\land \\forall j \\neq i.\\ E(j) = \\ast} \\\\ \\neg\\sym{sr.pirred}{\\mathsf{pirred}}\\,P \\Rightarrow \\sym{P.strict}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}. \\\\ \\quad \\sym{P-Ready}{(\\mathsf{ready})\\ \\sym{sr.readyp}{\\mathsf{ready}_{R'}(\\Sigma, P)}\\inmode{lf}{ \\land \\sym{p.hready}{\\mathsf{ready}^{\\Xi}_{R'}(P)}}} \\\\ \\quad \\sym{P-Step}{(\\mathsf{step})\\ \\forall ev, P'.\\ P \\xrightarrow{ev} P' \\Rightarrow \\sym{sr.pobl}{\\mathsf{Step}^{R'}_{ev}(P')}}\\inmodeplain{lf}{ \\\\ }\\inmode{lf}{\\sym{P-Own}{(\\mathsf{owned})\\ \\sym{ty.tfree}{\\mathsf{tfree}}\\,T \\land \\sym{p.owned}{\\mathsf{owned}(P, \\Xi)}}}\\end{array}}{P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi} \\vdash T \\rrbracket}}\\;\\textsf{P} \\\\[1.5ex]\nP = (C, E)\n\\end{array}",
+     "caption": "A [[syn-procs|process]] $P = (C, E)$ at an index $\\beta > 0$ that is irreducible has terminated, with a [[v-rel|value]] at $R$ in its main thread. A reducible process is [[rd|ready]] at its interface and meets the [[p-obls|step conditions of processes]] in each larger world of [[w-ext]]. Its interface $\\Sigma$ maps each end of $P$ on a channel outside the restricted channels $C$ to its end type. At index $0$ the relation holds of each process. [[sem-proc|Process steps]] drive the step clause. The relation is preserved under renaming of the ends a process holds, which the proof of [[th-compose]] uses when a link renames ends across the cut. At a fixed index the rules are read inductively, as the [[e-rel|term relation]] is. \\inmode{lf}{In the lock-free instance the relation reads the [[p-held|obligations]] $\\Xi$ of $P$, which map each owned end to its owner and its entry, and $\\Sigma$ is the interface of $\\Xi$. The process satisfies $\\mathsf{owned}$ and the thread readiness $\\mathsf{ready}^{\\Xi}_{R'}(P)$ over the points of the ends each thread owns. Each step updates $\\Xi$ as the [[p-obls|step conditions]] say.}",
      "why": "The relation reads a process only at its interface. The semantic P-Connect is proved by an induction over the steps of both components.",
      "source": [
       {
@@ -2768,8 +2768,8 @@
     {
      "id": "p-obls",
      "title": "Conditions on process steps",
-     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi')}\\quad }\\exists R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, R'}\\ \\Sigma\\inmode{lf}{'; \\Psi'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.send}{!(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\Sigma \\setminus o = \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r\\quad \\sym{Q-Send.env}{\\Sigma_v, \\Sigma_r\\inmode{lf}{; \\Psi} \\Rrightarrow_{\\inmode{lf}{i,}v} \\Theta_v, \\Sigma_r'\\inmode{lf}{; \\Psi'}} \\\\ \\forall \\gamma.\\ \\gamma + \\sym{ct.give}{\\chi(\\mathsf{send})} \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_v \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{(C \\setminus \\sym{end.ech}{\\mathsf{chan}}[\\mathrm{dom}\\,\\Theta_e], E')\\ \\mathsf{at}}\\ \\Sigma_r'[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.recv}{?(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\Sigma_0 = \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_{x^{+}}}\\inmode{lf}{^{m,m,u}}] \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma + \\sym{ct.takek}{\\chi(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma_0\\,\\Theta_2\\,D},\\ v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\gamma}\\llbracket \\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{D}}(}\\Sigma_0 \\cup \\inmode{lf}{\\sym{p.give}{i{:}\\,}}\\Theta_2\\inmode{lf}{; \\Psi')} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'} \\setminus o\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\Sigma(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma \\setminus o; \\Psi) -_{i} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma\\inmode{lf}{'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}}]\\inmode{lf}{; \\Psi'}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\Sigma(o_1) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\Sigma(o_2) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > u_2\\quad a_2 + m_1 > u_1}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\Sigma \\setminus \\{o_1, o_2\\}\\inmode{lf}{; \\Psi}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E')\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land \\forall o.\\ \\Theta_2(o) = S_y\\inmode{lf}{^{a,m,u}} \\Rightarrow \\inmode{lf}{a \\leq m < \\infty \\land {}} \\\\\n\\quad ((\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}\\inmode{lf}{^{a',m',u'}} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S'\\inmode{lf}{ \\land ((\\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S' \\land m + m' \\leq \\min(u, u')) \\lor (S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land S' \\doteq \\sym{sty.skip}{\\mathsf{Skip}}))})\n\\end{array}\\end{array}",
-     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $R'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of restricted channels. Their dual ends $\\Sigma_e$ that stay join the interface. A receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-obl|step conditions of terms]] with the interface $\\Sigma$ in place of $\\Theta$ and the reading $\\mathsf{at}$ of the [[e-rel|term relation]]. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance the entries of $\\Sigma$ are [[p-held|obligations]], which name their owners, and the clauses also read the obligations $\\Psi$ on restricted ends. $\\mathcal{V}$, $\\mathsf{send}$ and $\\mathsf{recv}$ read $\\Sigma$ without the owners. An action of a thread $i$ on an interface end lowers the fuel of $i$ by $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ of [[p-held]] and puts the acted end back at its tickets. A send also moves the payload ends the sender owns at lower fuel. It gives protocols to the sent ends of restricted channels and to their duals that stay, which move from $\\Psi$ to $\\Sigma$. A restricted channel with neither end in $\\Psi$ whose end stays enters $\\Sigma$ with that end at $\\mathsf{Skip}$. A receive lowers the fuel once, before the arriving ends $\\Theta_2$, which keep finite tickets and dual protocols with their dual ends. $\\mathsf{forget}_D$ then moves the ends of the channels $D$ that the receive closes to $\\Psi$. Two linked ends meet the bound of E-Link. Q-Tau reads the [[p-next|update]] of an internal step.}",
+     "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\inmode{lf}{\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi'}\\quad }\\exists R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R.\\ P'\\ \\sym{rel.atcost}{\\mathsf{at}}_{\\sym{ct.sync}{\\sym{ct.table}{\\chi}(\\tau)},\\, R'}\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi'}\\end{array}}{\\sym{Q-Tau}{\\sym{sr.pobl}{\\mathsf{Step}_{\\tau}(P')}}}\\;\\textsf{Q-Tau} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.send}{!(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\quad \\Sigma \\setminus o = \\Sigma_v \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Sigma_r\\quad \\sym{Q-Send.theta-e}{\\sym{end.ech}{\\mathsf{chan}}[\\mathrm{dom}\\,\\Theta_e] \\subseteq C}\\quad \\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\\\ \\inmode{lf}{\\sym{p.out}{\\mathsf{out}_i(\\Xi, \\Sigma_v \\cup \\Theta_e, \\Theta_v)}\\quad \\sym{Q-Send.env}{\\Xi \\Rrightarrow^{\\mathrm{dom}\\,\\Theta_v}_{i,o} \\Xi'}\\quad \\sym{p.matched}{\\mathsf{matched}(\\Xi, \\Xi', \\Theta_v, \\Theta_e, \\Sigma_e)}} \\\\ \\forall \\gamma.\\ \\gamma + \\sym{ct.give}{\\chi(\\mathsf{send})} \\leq \\beta \\Rightarrow v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\inmodeplain{df}{\\Sigma_v \\cup \\Theta_e}\\inmode{lf}{\\Theta_v} \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket}\\quad \\sym{rel.atcost}{(C \\setminus \\sym{end.ech}{\\mathsf{chan}}[\\mathrm{dom}\\,\\Theta_e], E')\\ \\mathsf{at}}\\ \\inmodeplain{df}{(\\Sigma_r \\cup \\sym{Q-Send.sigma-e}{\\Sigma_e})[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}]}\\inmode{lf}{\\Xi'}\\end{array}}{\\sym{Q-Send}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{send}\\,o\\,v}(P')}}}\\;\\textsf{Q-Send} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.recv}{?(\\bar\\xi.\\ U)}.S)_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi_1 = \\Xi -_{i,o} 1}\\quad \\Xi_0 = \\Xi_1[o \\mapsto i{:}\\,\\sym{ty.sess}{S_{x^{+}}}^{m,m,u}]}\\quad \\Sigma_0 = \\Sigma[o \\mapsto \\sym{ty.sess}{S_{x^{+}}}] \\\\ \\forall \\gamma, \\Theta_2, D.\\ \\gamma + \\sym{ct.takek}{\\chi(\\mathsf{recv})} \\leq \\beta,\\ \\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma_0\\,\\Theta_2\\,D},\\ \\inmode{lf}{\\sym{p.arrive}{\\mathsf{arrive}(\\Xi_0, \\Theta_2)},\\ }v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\gamma}\\llbracket \\Theta_2 \\vdash \\sym{ty.payload-at}{U[x\\cdot\\bar\\imath]} \\rrbracket} \\\\ \\Longrightarrow\\ (C' \\cup D, E') \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\gamma}\\llbracket \\inmodeplain{df}{\\Sigma_0 \\cup \\Theta_2}\\inmode{lf}{\\sym{p.forget}{\\mathsf{forget}_{D}}(\\Xi_0 \\cup \\sym{p.give}{i{:}\\,}\\Theta_2)} \\vdash T \\rrbracket}\\end{array}}{\\sym{Q-Recv}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{recv}\\,o\\,v}(P')}}}\\;\\textsf{Q-Recv} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o) \\doteq \\inmode{lf}{i{:}\\,}\\sym{sty.close}{\\mathsf{Close}}_{x}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq \\Xi -_{i,o} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi'} \\setminus o\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{close}\\,o}(P')}}}\\;\\textsf{Q-Close} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{sr.head}{\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.plus}{\\oplus(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq \\Xi -_{i,o} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}\\inmode{lf}{^{m,m,u}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{select}_b\\,o}(P')}}}\\;\\textsf{Q-Select} \\\\[2ex]\n\\dfrac{\\begin{array}{c}\\sym{sr.head}{\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o) \\doteq \\inmode{lf}{i{:}\\,}(\\sym{sty.with}{\\&(S_1,S_2)})_{x}\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\quad \\sym{p.dec}{\\Xi' \\leq \\Xi -_{i,o} 1}}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi'}[o \\mapsto \\inmode{lf}{i{:}\\,}(S_b)_{\\sym{pt.bra}{x\\cdot\\kappa_b}}\\inmode{lf}{^{m,m,u}}]\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{branch}_b\\,o}(P')}}}\\;\\textsf{Q-Branch} \\\\[2ex] \\dfrac{\\begin{array}{c}o_1 \\neq o_2\\quad \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o_1) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{S_x}\\inmode{lf}{^{a_1,m_1,u_1}},\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi}(o_2) = \\inmode{lf}{i{:}\\,}\\sym{ty.sess}{{S'}_{\\overline{x}}}\\inmode{lf}{^{a_2,m_2,u_2}} \\\\ S' \\mathrel{\\sym{sty.seqv}{\\approx}} \\overline{S}\\inmode{lf}{\\quad S \\mathrel{\\sym{sty.ssub}{\\lesssim}} \\overline{S'}\\quad a_1 + m_2 > u_2\\quad a_2 + m_1 > u_1}\\quad \\sym{rel.atcost}{P'\\ \\mathsf{at}}\\ \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi} \\setminus \\{o_1, o_2\\}\\end{array}}{\\sym{Q-Link}{\\sym{sr.pobl}{\\mathsf{Step}_{\\inmode{lf}{i:}\\mathsf{link}\\,o_1\\,o_2}(P')}}}\\;\\textsf{Q-Link} \\\\\nP = (C, E),\\ P' = (C', E')\n\\end{array}\\\\[3ex]\\begin{array}{l}\n\\sym{Q-Send.split}{\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e} \\iff (\\forall o \\in \\mathrm{dom}\\,\\Theta_e.\\ o, \\overline{o} \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ o \\in \\mathrm{dom}\\,\\Sigma_e \\iff \\overline{o} \\in \\mathrm{dom}\\,\\Theta_e \\land o \\notin \\mathrm{dom}\\,\\Theta_e) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_e(o) = S_y \\Rightarrow \\exists S'.\\ (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{\\overline{y}} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S') \\\\\n\\sym{Q-Recv.ok}{\\mathsf{recv}\\,\\Sigma\\,\\Theta_2\\,D} \\iff D = \\sym{end.ech}{\\mathsf{chan}}[\\{o \\in \\mathrm{dom}\\,\\Theta_2 \\mid \\overline{o} \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Theta_2\\}] \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Theta_2.\\ o \\notin \\mathrm{dom}\\,\\Sigma) \\land {} \\\\\n\\quad (\\forall o.\\ \\Theta_2(o) = S_y \\land (\\Sigma \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'} \\Rightarrow y' = \\overline{y} \\land \\sym{sty.sdual}{\\mathsf{sdual}}\\,S\\,S')\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{p.out}{\\mathsf{out}_i(\\Xi, \\Theta, \\Theta_v)} \\iff \\mathrm{dom}\\,\\Theta_v = \\mathrm{dom}\\,\\Theta \\land (\\forall o.\\ \\Theta(o) = S_y \\Rightarrow \\exists a, m, u.\\ \\Theta_v(o) = S_y^{a,m,u}) \\land {} \\\\\n\\quad \\forall o.\\ \\Xi(o) = i{:}\\,S_x^{a,m,u} \\land o \\in \\mathrm{dom}\\,\\Theta_v \\Rightarrow \\exists S', a'.\\ \\Theta_v(o) = {S'}_x^{a',m,u} \\land (\\sym{end.ech}{\\mathsf{chan}}(o) \\notin C \\Rightarrow S' = S) \\land ((\\sym{p.live}{\\mathsf{idle}}\\,o \\land a' \\leq m) \\lor a' < a) \\\\\n\\sym{Q-Send.env}{\\Xi \\Rrightarrow^{M}_{i,o} \\Xi'} \\iff \\exists \\Xi_1, \\Xi_2.\\ \\Xi(o) \\doteq i{:}\\,(\\sym{sty.send}{!(\\bar\\xi.\\ U)}.S)_x^{a,m,u} \\land (\\forall o' \\in M.\\ o' \\in \\sym{p.own}{\\Xi(i)} \\lor (o' \\notin \\mathrm{dom}\\,\\Xi \\land \\sym{end.ech}{\\mathsf{chan}}(o') \\in C)) \\land {} \\\\\n\\quad \\sym{p.dec}{\\Xi_1 \\leq \\Xi -_{i,\\{o\\} \\cup M} 1} \\land \\sym{p.open}{\\mathsf{open}_M(\\Xi_1, \\Xi_2)} \\land \\Xi' = (\\Xi_2 \\setminus M)[o \\mapsto i{:}\\,\\sym{ty.sess}{S_{x^{+}}}^{m,m,u}] \\\\\n\\sym{p.open}{\\mathsf{open}_M(\\Xi, \\Xi')} \\iff (\\forall o.\\ \\Xi(o) = j{:}\\,S_x^{a,m,u} \\Rightarrow \\exists S'.\\ \\Xi'(o) = j{:}\\,{S'}_x^{a,m,u} \\land (S' = S \\lor \\sym{p.open}{\\mathsf{op}_M}(o))) \\land \\forall o \\in \\mathrm{dom}\\,\\Xi' \\setminus \\mathrm{dom}\\,\\Xi.\\ \\sym{p.open}{\\mathsf{op}_M}(o) \\land \\sym{p.live}{\\mathsf{idle}}\\,o \\\\\n\\quad \\sym{p.open}{\\mathsf{op}_M}(o) \\iff \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\overline{o} \\in M \\land o \\notin M \\\\\n\\sym{p.matched}{\\mathsf{matched}(\\Xi, \\Xi', \\Theta_v, \\Theta_e, \\Sigma_e)} \\iff (\\forall o.\\ \\Theta_e(o) = S_y \\land (\\Sigma_e \\cup \\Theta_e)(\\overline{o}) = {S'}_{y'} \\Rightarrow \\overline{S} \\mathrel{\\sym{sty.ssub}{\\lesssim}} S') \\land {} \\\\\n\\quad (\\forall o \\in \\mathrm{dom}\\,\\Xi.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\Theta_v(o) = S_y^{a,m,u} \\land (\\sym{p.view}{\\lfloor\\Xi'\\rfloor} \\cup \\Theta_v)(\\overline{o}) = {S'}_{y'}^{a',m',u'} \\Rightarrow m + m' \\leq \\min(u, u')) \\land {} \\\\\n\\quad \\forall o \\notin \\mathrm{dom}\\,\\Xi.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\Theta_v(o) = S_y^{a,m,u} \\Rightarrow a \\leq m < \\infty \\land (\\Theta_v(\\overline{o}) = {S'}_{y'}^{a',m',u'} \\Rightarrow \\sym{p.pair}{\\mathsf{pair}_{\\mathsf{Skip}}}(S^{m,u}, {S'}^{m',u'})) \\\\\n\\sym{p.arrive}{\\mathsf{arrive}(\\Xi, \\Theta_2)} \\iff \\forall o.\\ \\Theta_2(o) = S_y^{a,m,u} \\Rightarrow a \\leq m < \\infty \\land ((\\sym{p.view}{\\lfloor\\Xi\\rfloor} \\cup \\Theta_2)(\\overline{o}) = {S'}_{y'}^{a',m',u'} \\Rightarrow \\sym{p.pair}{\\mathsf{pair}_{\\mathsf{Skip}}}(S^{m,u}, {S'}^{m',u'})) \\\\\n\\sym{p.pair}{\\mathsf{pair}(S^{m,u}, {S'}^{m',u'}) \\iff \\overline{S} \\lesssim S' \\land m + m' \\leq \\min(u, u')} \\qquad \\sym{p.pair}{\\mathsf{pair}_{\\mathsf{Skip}}(S^{m,u}, {S'}^{m',u'}) \\iff \\mathsf{pair}(S^{m,u}, {S'}^{m',u'}) \\lor (S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land S' \\doteq \\sym{sty.skip}{\\mathsf{Skip}})}\n\\end{array}}\\end{array}",
+     "caption": "Internal steps, including messages between two threads of $P$, keep the interface and read the successor in some larger world $R'$ at the lower indices the cost of the event in [[ct-costs]] allows. A creation among them may grow the world. A message with the outside moves ends across the interface. A send gives away its payload ends, including the ends $\\Theta_e$ of restricted channels. Their dual ends $\\Sigma_e$ that stay join the interface. A receive must be safe for each value that may arrive at each lower level. The [[p-rel|process relation]] asks these at each step, and they mirror the [[e-obl|step conditions of terms]] with the interface $\\Sigma$ in place of $\\Theta$ and the reading $\\mathsf{at}$ of the [[e-rel|term relation]]. A close, a choice and a link on an interface end read O-Close, O-Select, O-Branch and O-Link of the deadlock-free instance with $\\Sigma$ in place of $\\Theta$. \\inmode{lf}{In the lock-free instance the clauses read the [[p-held|obligations]] $\\Xi$, and $\\Sigma$ is the interface of $\\Xi$. An action of a thread $i$ on an interface end $o$ lowers the fuel of the other ends of $i$ by $\\Xi' \\leq \\Xi -_{i,o} 1$ of [[p-held]] and puts $o$ back at its tickets. A send also moves the payload ends the sender owns at lower fuel, which $\\mathsf{out}_i$ states. The sender update $\\Rrightarrow$ gives protocols to the duals that stay of the sent ends of restricted channels. A restricted channel with neither end in $\\Xi$ whose end stays enters $\\Xi$ with that end at $\\mathsf{Skip}$. The condition $\\mathsf{matched}$ pairs the sent ends of restricted channels with their duals. A receive lowers the fuel by exactly one unit, before the arriving ends $\\Theta_2$, which satisfy $\\mathsf{arrive}$. $\\mathsf{forget}_D$ then removes the protocols of the ends of the channels $D$ that the receive closes. Two linked ends meet the bound of E-Link. Q-Tau reads the [[p-next|update]] of an internal step.}",
      "why": "Each case says how the interface changes at a step and where the successor must be safe.",
      "source": [
       {
@@ -2800,39 +2800,32 @@
         "mq_branch",
         "mq_link",
         "hsend_out",
+        "hsnd",
+        "hopen",
+        "hlow",
         "hrecv",
         "hlmax",
-        "hpay",
         "mpair",
+        "mpairi",
         "mrecv_ok",
         "mwf",
-        "hopen",
-        "hforget"
+        "hforget",
+        "hview"
        ]
       },
       {
        "file": "compat/HeldForms.v",
        "names": [
-        "mq_recv_u",
-        "mq_recv_uniform",
-        "ifc_recvN",
-        "ifc_matchesN",
         "recv_ifc",
         "ifc_closed_whole",
         "ifc_close",
         "ifc_choice",
         "ifc_link",
         "ssub_dual_sdual",
-        "hsend_out_iff",
-        "mq_send_u",
-        "mq_send_uniform",
-        "mlow",
         "send_ifc",
         "ifc_send_chosen",
         "sent_restr",
-        "sent_duals",
-        "hlow_minus",
-        "hlow_minus_back"
+        "sent_duals"
        ]
       }
      ],
@@ -2847,21 +2840,34 @@
      "deviations": [
       {
        "kind": "simplified",
-       "part": "\\Sigma_0",
+       "part": "\\Xi_1",
        "modes": [
         "lf"
        ],
-       "reason": "`mq_recv` asks that the receiver can lower its fuel (`hpay`). It quantifies over the arriving ends with the exact decrement `hlmax` inside (`hrecv`), and states the conditions on the arrivals as `ifc_recv`, `mrecv_ok`, `mwf` and finite tickets. The map names the receiver's update $\\Sigma_0$ once, before the arrivals, with a decrement of its choice, and one condition $\\mathsf{recv}$ on the whole of $\\Sigma_0$. `mq_recv_uniform` proves the two clauses equal in the lock-free instance, through `Pm_cup`.",
+       "reason": "`mq_recv` asks `hlow i {o}` before the arriving ends and, inside the quantifier over them, `hrecv`, whose decrement is `hlmax i {o}`, the exact one. The map names $\\Xi_1 = \\Xi -_{i,o} 1$ once, before the arrivals. `mrecv_ok` reads `hview` of the map before the decrement with $o$ at its next entry. Its protocols and tickets are those of $\\Xi_0$, and the pair `mpairi` reads no fuel.",
        "names": [
         "mq_recv",
-        "hpay",
+        "hlow",
         "hrecv",
         "hlmax",
-        "mq_recv_u",
-        "mq_recv_uniform",
-        "ifc_recvN",
-        "ifc_matchesN",
-        "Pm_cup"
+        "mrecv_ok",
+        "mpairi",
+        "hview"
+       ]
+      },
+      {
+       "kind": "notation",
+       "part": "\\mathsf{out}_i",
+       "modes": [
+        "lf"
+       ],
+       "reason": "`mq_send` states the payload environment by `hsend_out` and by its projection, the protocols and points of $\\Sigma_v$ and $\\Theta_e$. The map joins both in $\\mathsf{out}_i$. The clause of `hsend_out` that an end outside $C$ keeps its protocol follows from the projection, because $\\Sigma_v$ is part of the interface. The sender update is `hsnd` at the ends of the payload, and $\\mathsf{matched}$ states the four remaining conjuncts of `mq_send`.",
+       "names": [
+        "mq_send",
+        "hsend_out",
+        "hsnd",
+        "hopen",
+        "mproj"
        ]
       },
       {
@@ -3009,9 +3015,9 @@
     {
      "id": "p-held",
      "title": "Obligations",
-     "formula": "\\begin{array}{l}\n\\sym{p.ifc}{\\Sigma(o) = i{:}\\,S_x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\notin C) \\qquad \\sym{p.xi}{\\Psi(o) = i{:}\\,x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C) \\qquad \\sym{p.give}{(i{:}\\,\\Theta)(o) = i{:}\\,\\Theta(o)} \\\\\n\\sym{p.own}{\\Sigma(i) = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\qquad \\sym{p.own}{\\Psi(i) = \\{o \\mapsto x^{a,m,u} \\mid \\Psi(o) = i{:}\\,x^{a,m,u}\\}} \\qquad \\sym{p.ifc}{\\lfloor \\Sigma \\rfloor = \\{o \\mapsto S_x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u}\\}} \\\\[1.5ex]\n\\sym{p.pt}{\\mathsf{pt}(o) = x \\iff \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u}} \\qquad \\sym{p.live}{\\sym{p.live}{\\mathsf{live}}\\,o \\iff o \\in \\mathrm{dom}\\,\\Psi \\lor (\\Sigma(o) = i{:}\\,S_x^{a,m,u} \\land S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}})} \\\\[1.5ex]\n\\sym{p.dec}{\\Sigma' \\leq \\Sigma -_{i} 1 \\iff \\mathrm{dom}\\,\\Sigma' = \\mathrm{dom}\\,\\Sigma \\land \\forall o.\\ \\Sigma(o) = j{:}\\,S_x^{a,m,u} \\Rightarrow \\Sigma'(o) = j{:}\\,S_x^{a',m,u} \\land {}} \\\\\n\\quad \\sym{p.dec}{(j = i \\land \\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' < a) \\land (j \\neq i \\lor \\neg\\,\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{\\Psi' \\leq \\Psi -_{i} 1 \\iff \\mathrm{dom}\\,\\Psi' = \\mathrm{dom}\\,\\Psi \\land \\forall o.\\ \\Psi(o) = j{:}\\,x^{a,m,u} \\Rightarrow \\Psi'(o) = j{:}\\,x^{a',m,u} \\land (j = i \\Rightarrow a' < a) \\land (j \\neq i \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1 \\iff \\Sigma' \\leq \\Sigma -_{i} 1 \\land \\Psi' \\leq \\Psi -_{i} 1} \\\\\n\\sym{p.moved}{\\Theta' \\leq \\Theta - 1 \\iff \\mathrm{dom}\\,\\Theta' = \\mathrm{dom}\\,\\Theta \\land \\forall o.\\ \\Theta(o) = S_x^{a,m,u} \\Rightarrow \\Theta'(o) = S_x^{a',m,u} \\land a' \\leq m \\land (S \\not\\doteq \\mathsf{Skip} \\Rightarrow a' < a)} \\\\\n\\sym{p.moved}{\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1 \\iff \\mathrm{dom}\\,\\Theta_\\Psi' = \\mathrm{dom}\\,\\Theta_\\Psi \\land \\forall o.\\ \\Theta_\\Psi(o) = x^{a,m,u} \\Rightarrow \\Theta_\\Psi'(o) = x^{a',m,u} \\land a' < a} \\\\[1.5ex]\n\\sym{p.owned}{\\mathsf{owned}(P, \\Sigma, \\Psi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\lfloor\\Sigma\\rfloor \\land (\\forall o.\\ \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow \\exists j, a', m', u'.\\ \\Psi(\\overline{o}) = j{:}\\,\\overline{x}^{a',m',u'} \\land m + m' \\leq \\min(u, u')) \\land {} \\\\\n\\quad (\\forall o.\\ \\Sigma(o) = i{:}\\,S_x^{a,m,u} \\lor \\Psi(o) = i{:}\\,x^{a,m,u} \\Rightarrow i \\in \\mathrm{dom}\\,E \\land a \\leq m < \\infty \\land (\\sym{p.live}{\\mathsf{live}}\\,o \\Rightarrow \\exists \\ell.\\ E(i) \\xrightarrow{\\ell})) \\land {} \\\\\n\\quad (\\forall i, \\ell, o.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\sym{p.ends}{\\mathsf{ends}}(\\ell)} \\land (\\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(i) \\lor o \\in \\mathrm{dom}\\,\\Sigma \\cup \\mathrm{dom}\\,\\Psi) \\Rightarrow o \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i)) \\land {} \\\\\n\\quad \\forall i, j, \\ell, \\ell', o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land E(j) \\xrightarrow{\\ell'} \\land \\overline{o} \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell') \\Rightarrow \\ell \\mathrel{\\sym{p.fit}{\\bowtie}} \\ell' \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Sigma,\\Psi}_R(P)} \\iff \\forall i, \\ell, o, o'.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}\\,E}(i) \\land o, o' \\in \\mathrm{dom}\\,\\Sigma(i) \\cup \\mathrm{dom}\\,\\Psi(i) \\land o' \\neq o \\land \\sym{p.live}{\\mathsf{live}}\\,o' \\Rightarrow \\sym{w.rlt}{R \\vdash \\mathsf{pt}(o) \\prec \\overline{\\mathsf{pt}(o')}} \\\\[1.5ex]\n\\sym{p.fit}{\\mathsf{send}\\,o\\,w \\bowtie \\mathsf{recv}\\,o'\\,w'} \\qquad \\sym{p.fit}{\\mathsf{close}\\,o \\bowtie \\mathsf{close}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{select}_n\\,o \\bowtie \\mathsf{branch}_{n'}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{link}\\,o_1\\,o_2 \\bowtie \\ell} \\qquad \\sym{p.fit}{\\ell \\bowtie \\ell' \\Rightarrow \\ell' \\bowtie \\ell} \\\\[1.5ex]\n\\sym{p.forget}{\\mathsf{forget}_D(\\Sigma; \\Psi) = (\\{o \\mapsto \\Sigma(o) \\mid \\sym{end.ech}{\\mathsf{chan}}(o) \\notin D\\};\\ \\Psi \\cup \\{o \\mapsto i{:}\\,x^{a,m,u} \\mid \\Sigma(o) = i{:}\\,S_x^{a,m,u},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in D,\\ S \\not\\doteq \\mathsf{Skip}\\})}\n\\end{array}",
-     "caption": "In the lock-free instance the [[p-rel|process relation]] reads a process $P = (C, E)$, whose threads $E(i)$ have names, through two maps of obligations. An obligation $o \\mapsto i{:}\\,S_x^{a,m,u}$ or $o \\mapsto i{:}\\,x^{a,m,u}$ says that the thread $i$ owns the end $o$ and takes at most $a$ further steps of cost $1$ from [[ct-costs]] before it acts on $o$. The thread $i$ is the owner of $o$. The interface $\\Sigma$ has the obligations on the ends of the channels outside $C$, each with the end type $S_x^{a,m,u}$ of $o$, its fuel $a$, its tickets $m$ and its bound $u$ of [[t-lf-counters]]. The restricted ends $\\Psi$ have the obligations on the ends of the channels of $C$, each with its point and its counters and no protocol. $\\Sigma(i)$ and $\\Psi(i)$ are the obligations of $i$, $\\lfloor\\Sigma\\rfloor$ drops the owners, and $i{:}\\,\\Theta$ makes $i$ the owner of each entry of $\\Theta$. $\\mathsf{pt}(o)$ is the point of $o$ in either map. An end of $\\Psi$ is live, and an end of $\\Sigma$ is live when its protocol is not $\\mathsf{Skip}$. In $(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ each live end of $i$ has lower fuel. In $\\Theta' \\leq \\Theta - 1$ and $\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1$ each live moved end has lower fuel, and each moved end stays within its tickets. The condition $\\mathsf{owned}$ asks $\\mathsf{pfree}\\,\\lfloor\\Sigma\\rfloor$ and four further conditions. First, both ends of a channel of $C$ are in $\\Psi$, at dual points with tickets within both bounds, or neither is. Second, the owner of an end is a thread of $P$, its fuel lies within finite tickets, and the owner of a live end can step. Third, a session step of a thread acts on ends it owns, and only a link may act on an end outside $\\Sigma$ and $\\Psi$. Fourth, two pending actions on the two ends of a restricted channel fit. The thread readiness $\\mathsf{ready}^{\\Sigma,\\Psi}_R$ asks of a thread with a session step on $o$ and no link step that $\\mathsf{pt}(o)$ lies below the dual point of each other live end in $\\Sigma(i)$ and $\\Psi(i)$. $\\mathsf{forget}_D$ moves the obligations on the ends of the channels $D$ from $\\Sigma$ to $\\Psi$, drops their protocols and removes their ends at $\\mathsf{Skip}$. The [[p-next|update]] changes $\\Sigma$ and $\\Psi$ at each internal step.",
-     "why": "Lock-free adequacy follows a thread $i$ waiting on an end $o$ of a restricted channel. The thread $i$ owns $o$, so $\\overline{o}$ has an owner too, which $\\Psi$ names. The owner can step by $\\mathsf{owned}$, because each end of a restricted channel is live. Its step acts on $\\overline{o}$ with an action that fits the waiting one, or on an end whose point lies below by $\\mathsf{ready}^{\\Sigma,\\Psi}_R$. The update lowers the fuel of $\\overline{o}$ at each action elsewhere and at each send of $\\overline{o}$, and a link gives $\\overline{o}$ a dual end with fewer tickets, which bounds how long $i$ waits.",
+     "formula": "\\begin{array}{l}\n\\sym{p.xi}{\\Xi(o) = i{:}\\,S_x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\notin C) \\qquad \\sym{p.xi}{\\Xi(o) = i{:}\\,\\bullet_x^{a,m,u}}\\ \\ (\\sym{end.ech}{\\mathsf{chan}}(o) \\in C) \\qquad \\sym{p.own}{\\Xi(i) = \\{o \\mid \\Xi(o) = i{:}\\,S_x^{a,m,u}\\}} \\\\\n\\sym{p.ifc}{\\Sigma = \\mathsf{ifc}_C\\,\\Xi = \\{o \\mapsto S_x^{a,m,u} \\mid \\Xi(o) = i{:}\\,S_x^{a,m,u},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\notin C\\}} \\qquad \\sym{p.view}{\\lfloor \\Xi \\rfloor = \\{o \\mapsto S_x^{a,m,u} \\mid \\Xi(o) = i{:}\\,S_x^{a,m,u}\\}} \\qquad \\sym{p.give}{(i{:}\\,\\Theta)(o) = i{:}\\,\\Theta(o)} \\\\[1.5ex]\n\\sym{p.pt}{\\mathsf{pt}(o) = x \\iff \\Xi(o) = i{:}\\,S_x^{a,m,u}} \\qquad \\sym{p.live}{\\sym{p.live}{\\mathsf{idle}}\\,o \\iff \\Xi(o) = i{:}\\,S_x^{a,m,u} \\land S \\doteq \\sym{sty.skip}{\\mathsf{Skip}}} \\qquad \\sym{p.live}{\\bullet \\not\\doteq \\mathsf{Skip}} \\\\[1.5ex]\n\\sym{p.dec}{\\Xi' \\leq \\Xi -_{i,X} 1 \\iff \\mathrm{dom}\\,\\Xi' = \\mathrm{dom}\\,\\Xi \\land \\forall o.\\ \\Xi(o) = j{:}\\,S_x^{a,m,u} \\Rightarrow \\Xi'(o) = j{:}\\,S_x^{a',m,u} \\land {}} \\\\\n\\quad \\sym{p.dec}{(j = i \\land o \\notin X \\land \\neg\\,\\sym{p.live}{\\mathsf{idle}}\\,o \\Rightarrow a' < a) \\land (j \\neq i \\lor o \\in X \\lor \\sym{p.live}{\\mathsf{idle}}\\,o \\Rightarrow a' = a)} \\\\\n\\sym{p.dec}{\\Xi' = \\Xi -_{i,X} 1 \\iff \\Xi' \\leq \\Xi -_{i,X} 1 \\land \\forall o.\\ \\Xi(o) = i{:}\\,S_x^{a,m,u} \\land \\Xi'(o) = i{:}\\,S_x^{a',m,u} \\land a' < a \\Rightarrow a' + 1 = a} \\qquad \\sym{p.dec}{\\Xi' \\leq \\Xi -_{i} 1 \\iff \\Xi' \\leq \\Xi -_{i,\\varnothing} 1} \\\\\n\\sym{p.moved}{\\Xi' \\leq \\Xi -^{M}_{i \\to j} 1 \\iff \\mathrm{dom}\\,\\Xi' = \\mathrm{dom}\\,\\Xi \\land (\\forall o \\notin M.\\ \\Xi'(o) = \\Xi(o)) \\land \\forall o \\in M.\\ \\Xi(o) = i{:}\\,S_x^{a,m,u} \\Rightarrow {}} \\\\\n\\quad \\sym{p.moved}{\\exists a'.\\ \\Xi'(o) = j{:}\\,S_x^{a',m,u} \\land ((\\sym{p.live}{\\mathsf{idle}}\\,o \\land a' \\leq m) \\lor a' < a)} \\\\[1.5ex]\n\\sym{p.owned}{\\mathsf{owned}(P, \\Xi)} \\iff \\sym{pfree}{\\mathsf{pfree}}\\,\\Sigma \\land (\\forall o.\\ \\Xi(o) = i{:}\\,S_x^{a,m,u} \\Rightarrow i \\in \\mathrm{dom}\\,E \\land a \\leq m < \\infty \\land (\\neg\\,\\sym{p.live}{\\mathsf{idle}}\\,o \\Rightarrow \\exists \\ell.\\ E(i) \\xrightarrow{\\ell})) \\land {} \\\\\n\\quad (\\forall o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land \\Xi(o) = i{:}\\,\\bullet_x^{a,m,u} \\Rightarrow \\exists j, a', m', u'.\\ \\Xi(\\overline{o}) = j{:}\\,\\bullet_{\\overline{x}}^{a',m',u'} \\land m + m' \\leq \\min(u, u')) \\land {} \\\\\n\\quad (\\forall i, \\ell, o.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\sym{p.ends}{\\mathsf{ends}}(\\ell)} \\land (\\neg\\,\\sym{rd.link}{\\mathsf{link}}\\,E(i) \\lor o \\in \\mathrm{dom}\\,\\Xi) \\Rightarrow o \\in \\Xi(i)) \\land {} \\\\\n\\quad \\forall i, j, \\ell, \\ell', o.\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in C \\land E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land E(j) \\xrightarrow{\\ell'} \\land \\overline{o} \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell') \\Rightarrow \\ell \\mathrel{\\sym{p.fit}{\\bowtie}} \\ell' \\\\[1.5ex]\n\\sym{p.hready}{\\mathsf{ready}^{\\Xi}_R(P)} \\iff \\forall i, \\ell, o, o'.\\ E(i) \\xrightarrow{\\ell} \\land o \\in \\sym{p.ends}{\\mathsf{ends}}(\\ell) \\land \\neg\\,\\sym{rd.link}{\\mathsf{link}\\,E}(i) \\land o' \\in \\Xi(i) \\setminus \\{o\\} \\land \\neg\\,\\sym{p.live}{\\mathsf{idle}}\\,o' \\Rightarrow \\sym{w.rlt}{R \\vdash \\mathsf{pt}(o) \\prec \\overline{\\mathsf{pt}(o')}} \\\\[1.5ex]\n\\sym{p.fit}{\\mathsf{send}\\,o\\,w \\bowtie \\mathsf{recv}\\,o'\\,w'} \\qquad \\sym{p.fit}{\\mathsf{close}\\,o \\bowtie \\mathsf{close}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{select}_n\\,o \\bowtie \\mathsf{branch}_{n'}\\,o'} \\qquad \\sym{p.fit}{\\mathsf{link}\\,o_1\\,o_2 \\bowtie \\ell} \\qquad \\sym{p.fit}{\\ell \\bowtie \\ell' \\Rightarrow \\ell' \\bowtie \\ell} \\\\[1.5ex]\n\\sym{p.forget}{\\mathsf{forget}_D(\\Xi) = \\{o \\mapsto \\Xi(o) \\mid \\sym{end.ech}{\\mathsf{chan}}(o) \\notin D\\} \\cup \\{o \\mapsto i{:}\\,\\bullet_x^{a,m,u} \\mid \\Xi(o) = i{:}\\,S_x^{a,m,u},\\ \\sym{end.ech}{\\mathsf{chan}}(o) \\in D,\\ \\neg\\,\\sym{p.live}{\\mathsf{idle}}\\,o\\}}\n\\end{array}",
+     "caption": "In the lock-free instance the [[p-rel|process relation]] reads a process $P = (C, E)$, whose threads $E(i)$ have names, through one map $\\Xi$ of obligations. An obligation $o \\mapsto i{:}\\,S_x^{a,m,u}$ says that the thread $i$ owns the end $o$ and takes at most $a$ further steps of cost $1$ from [[ct-costs]] before it acts on $o$. The thread $i$ is the owner of $o$. An end of a channel outside $C$ has its end type $S_x^{a,m,u}$, with its fuel $a$, its tickets $m$ and its bound $u$ of [[t-lf-counters]]. An end of a channel of $C$ has its point and its counters and the protocol $\\bullet$, which is never idle. The interface $\\Sigma$ is the part of $\\Xi$ outside $C$ without the owners, and $\\lfloor\\Xi\\rfloor$ drops the owners. $\\Xi(i)$ is the set of ends of $i$, and $i{:}\\,\\Theta$ makes $i$ the owner of each entry of $\\Theta$. $\\mathsf{pt}(o)$ is the point of $o$, and an end is idle when its protocol unfolds to $\\mathsf{Skip}$. In $\\Xi' \\leq \\Xi -_{i,X} 1$ each end of $i$ outside $X$ that is not idle has lower fuel, and $\\Xi' = \\Xi -_{i,X} 1$ lowers it by exactly one unit. In $\\Xi' \\leq \\Xi -^{M}_{i \\to j} 1$ the ends $M$ of $i$ move to $j$, each that is not idle at lower fuel and each idle one within its tickets. The condition $\\mathsf{owned}$ asks $\\mathsf{pfree}\\,\\Sigma$ and four further conditions. First, the owner of an end is a thread of $P$, its fuel lies within finite tickets, and the owner of an end that is not idle can step. Second, both ends of a channel of $C$ are in $\\Xi$, at dual points with tickets within both bounds, or neither is. Third, a session step of a thread acts on ends it owns, and only a link may act on an end outside $\\Xi$. Fourth, two pending actions on the two ends of a restricted channel fit. The thread readiness $\\mathsf{ready}^{\\Xi}_R$ asks of a thread with a session step on $o$ and no link step that $\\mathsf{pt}(o)$ lies below the dual point of each other end in $\\Xi(i)$ that is not idle. $\\mathsf{forget}_D$ gives the ends of the channels $D$ the protocol $\\bullet$ and removes their idle ends. The [[p-next|update]] changes $\\Xi$ at each internal step.",
+     "why": "Lock-free adequacy follows a thread $i$ waiting on an end $o$ of a restricted channel. The thread $i$ owns $o$, so $\\overline{o}$ has an owner too, which $\\Xi$ names. The owner can step by $\\mathsf{owned}$, because no end of a restricted channel is idle. Its step acts on $\\overline{o}$ with an action that fits the waiting one, or on an end whose point lies below by $\\mathsf{ready}^{\\Xi}_R$. The update lowers the fuel of $\\overline{o}$ at each action elsewhere and at each send of $\\overline{o}$, and a link gives $\\overline{o}$ a dual end with fewer tickets, which bounds how long $i$ waits.",
      "breaks": "Take two threads that both wait to send on the two ends of a restricted channel and a third thread that loops and owns nothing. Without the fit of two pending actions this process satisfies the remaining clauses, and it is not lock free.",
      "modes": [
       "lf"
@@ -3032,7 +3038,8 @@
         "hok",
         "hready",
         "hlow",
-        "hsend_out",
+        "hdec",
+        "hlmax",
         "hmove",
         "hforget"
        ]
@@ -3041,15 +3048,6 @@
        "file": "types/Types.v",
        "names": [
         "idle"
-       ]
-      },
-      {
-       "file": "compat/HeldForms.v",
-       "names": [
-        "hsend_out_iff",
-        "hmove_iff",
-        "hlow_minus",
-        "hlow_minus_back"
        ]
       }
      ],
@@ -3064,7 +3062,7 @@
       {
        "kind": "simplified",
        "part": "\\mathsf{owned}",
-       "reason": "$\\mathsf{owned}$ states the fields of `hok` other than `hk_tfree`, which P-Own states as $\\mathsf{tfree}\\,T$. Its line on restricted channels joins `hk_restr`, `hk_shape`, `hk_dual` and `hk_tsum`. A step of a thread is `tstep`, the ends of a session label are `sends`, a thread with a session step on $o$ is `waits`, and a thread with a link step is `link_at`.",
+       "reason": "$\\mathsf{owned}$ states the fields of `hok` other than `hk_tfree`, which P-Own states as $\\mathsf{tfree}\\,T$. Its line on restricted channels joins `hk_restr`, `hk_dual` and `hk_tsum`, and `hk_shape` is the protocol $\\bullet$ of their entries. A step of a thread is `tstep`, the ends of a session label are `sends`, a thread with a session step on $o$ is `waits`, and a thread with a link step is `link_at`.",
        "names": [
         "hok",
         "hk_restr",
@@ -3079,18 +3077,14 @@
       },
       {
        "kind": "notation",
-       "part": "\\Sigma, \\Psi",
-       "reason": "The Rocq keeps one map `held` from ends to a thread and an entry. The map writes it as the pair $(\\Sigma; \\Psi)$. $\\Sigma$ is the interface `hifc C` with the owners, and $\\Psi$ is the part on the channels of $C$, whose protocol field has the placeholder `sres` (`hk_shape`). `hview` drops the threads, `hpt` is $\\mathsf{pt}$, and `hok`, `hready`, `hnext`, `hforget` and `lf_semx` read the one map as the pair. An entry at `sres` is not `idle`, so each end of $\\Psi$ is live, as in the map.",
+       "part": "\\Xi",
+       "reason": "$\\Xi$ is the Rocq map `held` from ends to a thread and an entry. $\\Sigma$ is the interface `hifc C` read without the threads, `hview` is $\\lfloor\\Xi\\rfloor$, `hpt` is $\\mathsf{pt}$, `holds` is $o \\in \\Xi(i)$, and the protocol $\\bullet$ is the constant `sres` (`hk_shape`), which is not `idle`.",
        "names": [
         "held",
         "hifc",
         "hview",
         "hpt",
-        "hok",
-        "hready",
-        "hnext",
-        "hforget",
-        "lf_semx",
+        "holds",
         "sres",
         "hk_shape",
         "idle"
@@ -3110,14 +3104,15 @@
      "introduces": [
       "j",
       "i",
-      "\\Theta_\\Psi"
+      "X",
+      "M"
      ]
     },
     {
      "id": "p-next",
      "title": "Obligations after an internal step",
-     "formula": "\\begin{array}{l}\n\\sym{p.next}{(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi') \\iff \\exists \\Psi_0, \\Psi_a, D'.\\ (\\Sigma; \\Psi) \\mathrel{\\sym{p.self}{\\rightharpoonup_{\\tau}}} (\\Sigma'; \\Psi_0) \\land \\sym{p.create}{\\mathsf{create}^{D}(\\Psi_0, \\Psi_a) \\land D' \\subseteq D \\land \\Psi' = \\Psi_a \\setminus \\{o \\mid \\mathsf{chan}(o) \\in D'\\}}} \\\\\n(\\tau = i{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow D = \\varnothing) \\land (\\tau \\neq i{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow D = C') \\\\\n\\sym{p.create}{\\mathsf{create}^{D}(\\Psi_0, \\Psi_a) \\iff \\Psi_0 \\subseteq \\Psi_a \\land \\forall o \\in \\mathrm{dom}\\,\\Psi_a \\setminus \\mathrm{dom}\\,\\Psi_0.\\ \\mathsf{chan}(o) \\in D \\land \\overline{o} \\in \\mathrm{dom}\\,\\Psi_a \\setminus \\mathrm{dom}\\,\\Psi_0} \\\\[1.5ex]\n\\sym{p.self}{(\\Sigma; \\Psi) \\rightharpoonup_{i:\\mathsf{beta}} (\\Sigma; \\Psi)} \\qquad \\sym{p.self}{(\\Sigma; \\Psi) \\rightharpoonup_{i:\\sym{lbl.force}{\\mathsf{force}}} (\\Sigma'; \\Psi') \\iff \\sym{p.dec}{(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1}} \\\\\n\\sym{p.self}{(\\Sigma \\uplus \\sym{p.give}{i{:}\\,\\Theta}; \\Psi \\uplus i{:}\\,\\Theta_\\Psi) \\rightharpoonup_{i:\\sym{lbl.spawn}{\\mathsf{spawn}}\\,j} (\\Sigma \\uplus j{:}\\,\\Theta; \\Psi \\uplus j{:}\\,\\Theta_\\Psi)} \\qquad \\sym{p.self}{(\\Sigma; \\Psi) \\rightharpoonup_{i:\\sym{lbl.new}{\\mathsf{new}}\\,c} (\\Sigma; \\Psi \\uplus i{:}\\,\\{c^{+} : y^{m_1,m_1,u_1},\\ c^{-} : \\overline{y}^{m_2,m_2,u_2}\\})} \\\\[1.5ex]\n\\sym{p.self}{\\Sigma = \\Sigma_r \\uplus i{:}\\,\\Theta \\land \\Psi = \\Psi_r \\uplus i{:}\\,\\Theta_\\Psi \\uplus \\{o \\mapsto i{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto j{:}\\,y^{a',m',u'}\\} \\land {}} \\\\\n\\quad \\sym{p.self}{\\sym{p.dec}{(\\Sigma_1; \\Psi_1) \\leq (\\Sigma_r; \\Psi_r) -_{i} 1} \\land \\sym{p.dec}{(\\Sigma_2; \\Psi_2) \\leq (\\Sigma_1; \\Psi_1) -_{j} 1} \\land \\sym{p.moved}{\\Theta' \\leq \\Theta - 1} \\land \\sym{p.moved}{\\Theta_\\Psi' \\leq \\Theta_\\Psi - 1}} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i \\to j:\\sym{lbl.send}{\\mathsf{send}}\\,o\\,v} (\\Sigma_2 \\uplus j{:}\\,\\Theta'; \\Psi_2 \\uplus j{:}\\,\\Theta_\\Psi' \\uplus \\{o \\mapsto i{:}\\,{x^{+}}^{m,m,u},\\ \\overline{o} \\mapsto j{:}\\,{y^{+}}^{m',m',u'}\\})} \\\\\n\\sym{p.self}{\\Psi = \\Psi_r \\uplus \\{o \\mapsto i{:}\\,x^{a,m,u},\\ \\overline{o} \\mapsto j{:}\\,y^{a',m',u'}\\} \\land (\\Sigma_1; \\Psi_1) \\leq (\\Sigma; \\Psi_r) -_{i} 1 \\land (\\Sigma_2; \\Psi_2) \\leq (\\Sigma_1; \\Psi_1) -_{j} 1 \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i \\to j:\\sym{lbl.close}{\\mathsf{close}}\\,o} (\\Sigma_2; \\Psi_2) \\land {}} \\\\\n\\quad \\sym{p.self}{(\\Sigma; \\Psi) \\rightharpoonup_{i \\to j:\\sym{lbl.sel}{\\mathsf{select}}_b\\,o} (\\Sigma_2; \\Psi_2 \\uplus \\{o \\mapsto i{:}\\,{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}^{m,m,u},\\ \\overline{o} \\mapsto j{:}\\,{\\sym{pt.bra}{y\\cdot\\kappa_b}}^{m',m',u'}\\})} \\\\[1.5ex]\n\\sym{p.self}{\\Psi(o_1) = i{:}\\,x^{a_1,m_1,u_1} \\land \\Psi(\\overline{o_1}) = j{:}\\,\\overline{x}^{a,m,u} \\land \\Sigma(o_2) = i{:}\\,S_{\\overline{x}}^{a_2,m_2,u_2} \\land a_1 + m_2 > u_2 \\land a_2 + m_1 > u_1 \\land S \\mathrel{\\sym{sty.ssub}{\\lesssim}} S'} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i:\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2} (\\Sigma[o_2 \\mapsto j{:}\\,{S'}^{a,m,u}_{\\overline{x}}]; \\Psi \\setminus \\{o_1, \\overline{o_1}\\})} \\\\\n\\sym{p.self}{\\Psi(o_1) = i{:}\\,x^{a_1,m_1,u_1} \\land \\Psi(\\overline{o_1}) = j{:}\\,\\overline{x}^{a,m,u} \\land \\Psi(o_2) = i{:}\\,\\overline{x}^{a_2,m_2,u_2} \\land a_1 + m_2 > u_2 \\land a_2 + m_1 > u_1} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i:\\mathsf{link}\\,o_1\\,o_2} (\\Sigma; (\\Psi \\setminus \\{o_1, \\overline{o_1}, o_2\\}) \\uplus \\{o_2 \\mapsto j{:}\\,\\overline{x}^{a,m,u}\\})} \\\\\n\\sym{p.self}{\\{o_1, o_2\\} \\not\\subseteq \\mathrm{dom}\\,(\\Sigma \\cup \\Psi) \\land \\mathsf{chan}(o_2) \\in C \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i:\\mathsf{link}\\,o_1\\,o_2} (\\Sigma; \\Psi \\setminus \\{o_1, \\overline{o_1}, o_2, \\overline{o_2}\\})} \\\\\n\\sym{p.self}{o_1 \\notin \\mathrm{dom}\\,\\Psi \\land \\Sigma(o_2) = j{:}\\,S_y^{a,m,u} \\land S \\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\land S \\lesssim S' \\Rightarrow (\\Sigma; \\Psi) \\rightharpoonup_{i:\\mathsf{link}\\,o_1\\,o_2} (\\Sigma[o_2 \\mapsto j'{:}\\,{S'}^{a',m',u'}_y]; \\Psi)}\n\\end{array}",
-     "caption": "The update $(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi')$ gives the [[p-held|obligations]] after an internal step $\\tau$ from $P = (C, E)$ to $P' = (C', E')$. It is the update $(\\Sigma; \\Psi) \\rightharpoonup_{\\tau} (\\Sigma'; \\Psi_0)$ of the step itself, followed by two changes of $\\Psi_0$. The creation $\\mathsf{create}^{D}(\\Psi_0, \\Psi_a)$ adds obligations on both ends of channels of $D$ that have neither end in $\\Psi_0$. The discharge then removes the obligations on both ends of some channels $D' \\subseteq D$. $D$ is the set $C'$ of restricted channels after the step, and a link takes $D = \\varnothing$. Creation and discharge change $\\Psi$ alone. P-Own at the result asks that the created obligations lie at dual points, with fuel within finite tickets and tickets within both bounds. A $\\mathsf{beta}$ step changes nothing. A force lowers the fuel of each live end of its thread by at least one. A spawn gives obligations of $i$ in both maps to the child $j$. A creation adds obligations of $i$ on both ends of the new channel to $\\Psi$, at the points $y$ and $\\overline{y}$, and P-Own bounds their tickets unless the step discharges the channel. A message from $i$ to $j$ on a restricted channel lowers the fuel of both threads and moves the sent ends $i$ owns to $j$ at lower fuel. It puts the two acted ends back at their tickets, at their next points. A link of an end $o_1$ of a restricted channel with an end $o_2$ of $i$ gives $o_2$ the owner, point and counters of $\\overline{o_1}$ when $o_1$ and $\\overline{o_1}$ are in $\\Psi$. Otherwise the link discharges the obligations on the restricted channels of $o_1$ and $o_2$, and an interface end $o_2$ at $\\mathsf{Skip}$ stays in $\\Sigma$ at $\\mathsf{Skip}$.",
+     "formula": "\\begin{array}{l}\n\\sym{p.next}{\\Xi \\longrightarrow_{\\tau} \\Xi' \\iff \\exists \\Xi_0, \\Xi_a, D'.\\ \\Xi \\mathrel{\\sym{p.self}{\\rightharpoonup_{\\tau}}} \\Xi_0 \\land \\sym{p.create}{\\mathsf{create}^{D}(\\Xi_0, \\Xi_a) \\land D' \\subseteq D \\land \\Xi' = \\Xi_a \\setminus \\{o \\mid \\mathsf{chan}(o) \\in D'\\}}} \\\\\n(\\tau = i{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow D = \\varnothing) \\land (\\tau \\neq i{:}\\,\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2 \\Rightarrow D = C') \\\\\n\\sym{p.create}{\\mathsf{create}^{D}(\\Xi_0, \\Xi_a) \\iff \\Xi_0 \\subseteq \\Xi_a \\land \\forall o \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0.\\ \\mathsf{chan}(o) \\in D \\land \\overline{o} \\in \\mathrm{dom}\\,\\Xi_a \\setminus \\mathrm{dom}\\,\\Xi_0} \\\\[1.5ex]\n\\sym{p.self}{\\Xi \\rightharpoonup_{i:\\mathsf{beta}} \\Xi} \\qquad \\sym{p.self}{\\Xi \\rightharpoonup_{i:\\sym{lbl.force}{\\mathsf{force}}} \\Xi' \\iff \\sym{p.dec}{\\Xi' \\leq \\Xi -_{i} 1}} \\qquad \\sym{p.self}{\\Xi \\uplus \\sym{p.give}{i{:}\\,\\Theta} \\rightharpoonup_{i:\\sym{lbl.spawn}{\\mathsf{spawn}}\\,j} \\Xi \\uplus j{:}\\,\\Theta} \\\\\n\\sym{p.self}{\\Xi \\rightharpoonup_{i:\\sym{lbl.new}{\\mathsf{new}}\\,c} \\Xi \\uplus \\{c^{+} \\mapsto i{:}\\,\\bullet_{y}^{m_1,m_1,u_1},\\ c^{-} \\mapsto i{:}\\,\\bullet_{\\overline{y}}^{m_2,m_2,u_2}\\}} \\\\[1.5ex]\n\\sym{p.self}{\\Xi(o) = i{:}\\,S_x^{a,m,u} \\land \\Xi(\\overline{o}) = j{:}\\,{S'}_{x'}^{a',m',u'} \\land (\\forall o' \\in M.\\ o' \\in \\Xi(i) \\lor (o' \\notin \\mathrm{dom}\\,\\Xi \\land \\mathsf{chan}(o') \\in C)) \\land {}} \\\\\n\\quad \\sym{p.self}{\\sym{p.dec}{\\Xi_1 \\leq \\Xi -_{i,\\{o\\} \\cup M} 1} \\land \\sym{p.dec}{\\Xi_2 \\leq \\Xi_1 -_{j,\\overline{o}} 1} \\land \\sym{p.moved}{\\Xi_3 \\leq \\Xi_2 -^{M}_{i \\to j} 1}} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow \\Xi \\rightharpoonup_{i \\to j:\\sym{lbl.send}{\\mathsf{send}}\\,o\\,v} \\Xi_3[o \\mapsto i{:}\\,\\bullet_{x^{+}}^{m,m,u},\\ \\overline{o} \\mapsto j{:}\\,\\bullet_{x'^{+}}^{m',m',u'}]} \\\\\n\\sym{p.self}{o \\in \\Xi(i) \\land \\overline{o} \\in \\Xi(j) \\land \\Xi_1 \\leq \\Xi -_{i,o} 1 \\land \\Xi_2 \\leq \\Xi_1 -_{j,\\overline{o}} 1 \\Rightarrow \\Xi \\rightharpoonup_{i \\to j:\\sym{lbl.close}{\\mathsf{close}}\\,o} \\Xi_2 \\setminus \\{o, \\overline{o}\\}} \\\\\n\\sym{p.self}{\\Xi(o) = i{:}\\,S_x^{a,m,u} \\land \\Xi(\\overline{o}) = j{:}\\,{S'}_{x'}^{a',m',u'} \\land \\Xi_1 \\leq \\Xi -_{i,o} 1 \\land \\Xi_2 \\leq \\Xi_1 -_{j,\\overline{o}} 1} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow \\Xi \\rightharpoonup_{i \\to j:\\sym{lbl.sel}{\\mathsf{select}}_b\\,o} \\Xi_2[o \\mapsto i{:}\\,\\bullet_{\\sym{pt.sel}{\\overline{x\\cdot\\kappa_b}}}^{m,m,u},\\ \\overline{o} \\mapsto j{:}\\,\\bullet_{\\sym{pt.bra}{x'\\cdot\\kappa_b}}^{m',m',u'}]} \\\\[1.5ex]\n\\sym{p.self}{\\Xi(o_1) = i{:}\\,(S_1)_x^{a_1,m_1,u_1} \\land \\Xi(o_2) = i{:}\\,(S_2)_{\\overline{x}}^{a_2,m_2,u_2} \\land a_1 + m_2 > u_2 \\land a_2 + m_1 > u_1 \\land {}} \\\\\n\\quad \\sym{p.self}{(\\mathsf{chan}(o_2) \\notin C \\Rightarrow S_2 \\mathrel{\\sym{sty.ssub}{\\lesssim}} S') \\land (\\mathsf{chan}(o_2) \\in C \\Rightarrow S' = \\bullet)} \\\\\n\\quad \\sym{p.self}{{} \\Rightarrow \\Xi \\rightharpoonup_{i:\\sym{lbl.link}{\\mathsf{link}}\\,o_1\\,o_2} (\\Xi \\setminus \\{o_1, \\overline{o_1}, o_2\\}) \\cup \\{o_2 \\mapsto j{:}\\,{S'}_{y}^{a,m,u} \\mid \\Xi(\\overline{o_1}) = j{:}\\,{S''}_{y}^{a,m,u}\\}} \\\\\n\\sym{p.self}{\\{o_1, o_2\\} \\not\\subseteq \\mathrm{dom}\\,\\Xi \\land \\mathsf{chan}(o_2) \\in C \\Rightarrow \\Xi \\rightharpoonup_{i:\\mathsf{link}\\,o_1\\,o_2} \\Xi \\setminus \\{o \\mid \\mathsf{chan}(o) \\in \\{\\mathsf{chan}(o_1), \\mathsf{chan}(o_2)\\}\\}} \\\\\n\\sym{p.self}{\\{o_1, o_2\\} \\not\\subseteq \\mathrm{dom}\\,\\Xi \\land \\mathsf{chan}(o_2) \\notin C \\land \\Xi(o_2) = j{:}\\,S_y^{a,m,u} \\land \\sym{p.live}{\\mathsf{idle}}\\,o_2 \\land S \\lesssim S' \\Rightarrow \\Xi \\rightharpoonup_{i:\\mathsf{link}\\,o_1\\,o_2} \\Xi[o_2 \\mapsto j'{:}\\,{S'}^{a',m',u'}_y]}\n\\end{array}",
+     "caption": "The update $\\Xi \\longrightarrow_{\\tau} \\Xi'$ gives the [[p-held|obligations]] after an internal step $\\tau$ from $P = (C, E)$ to $P' = (C', E')$. It is the update $\\Xi \\rightharpoonup_{\\tau} \\Xi_0$ of the step itself, followed by two changes of $\\Xi_0$. The creation $\\mathsf{create}^{D}(\\Xi_0, \\Xi_a)$ adds entries for both ends of channels of $D$ that have neither end in $\\Xi_0$. The discharge then removes the entries of both ends of some channels $D' \\subseteq D$. $D$ is the set $C'$ of restricted channels after the step, and a link takes $D = \\varnothing$. Creation and discharge change the entries on restricted channels alone. P-Own at the result asks that the created entries lie at dual points at the protocol $\\bullet$, with fuel within finite tickets and tickets within both bounds. A $\\mathsf{beta}$ step changes nothing. A force lowers the fuel of each end of its thread that is not idle by at least one. A spawn gives entries of $i$ to the child $j$. A creation adds entries of $i$ at $\\bullet$ for both ends of the new channel, at the points $y$ and $\\overline{y}$, and P-Own bounds their tickets unless the step discharges the channel. A message from $i$ to $j$ on a restricted channel lowers the fuel of both threads off the acted ends and moves the sent ends $M$ that $i$ owns to $j$ at lower fuel. It puts the two acted ends back at their tickets, at their next points. A link of an end $o_1$ of a restricted channel with an end $o_2$ of $i$ gives $o_2$ the owner, point and counters of $\\overline{o_1}$ when $o_1$ and $o_2$ are in $\\Xi$. Otherwise the link discharges the entries on the restricted channels of $o_1$ and $o_2$, and an idle interface end $o_2$ gets a new entry at a protocol above its own.",
      "why": "Each action lowers the fuel of the live ends of its thread, and a message lowers that of the moved ends. A link of two owned ends gives the dual of a removed end a dual end with fewer tickets. A channel that a thread waits on keeps its obligations, because the waiting thread owns its end, and a step creates before it discharges. So the fuel of the awaited dual end only falls.",
      "modes": [
       "lf"
@@ -3139,7 +3134,8 @@
         "hown",
         "hlink",
         "hsty1",
-        "kmapr"
+        "kmapr",
+        "sres"
        ]
       },
       {
@@ -3151,8 +3147,6 @@
       {
        "file": "compat/HeldForms.v",
        "names": [
-        "hlow_minus",
-        "hlow_minus_back",
         "hghost_full",
         "hnew_tsum",
         "hopen_cap"
@@ -3178,12 +3172,10 @@
       {
        "kind": "notation",
        "part": "\\rightharpoonup_{\\tau}",
-       "reason": "`hstep` lowers the one map with the acted ends exempt, `hlow i X`, and the map lowers $(\\Sigma; \\Psi)$ without them, which `hlow_minus` and `hlow_minus_back` prove the same. A spawn in `hstep` reads a set `M` of ends owned by $i$ (`hown`), written $\\Sigma \\uplus i{:}\\,\\Theta$ and $\\Psi \\uplus i{:}\\,\\Theta_\\Psi$. A link is `hlink`, which renames by `kmapr` with `csub` and sets the protocol of the renamed entry by `hsty1`. Its second case, for $o_1$ or $o_2$ outside $\\Sigma$ and $\\Psi$, removes both channels from $\\Psi$ when $o_2$ is restricted, and gives an interface end $o_2$ at $\\mathsf{Skip}$ a chosen thread, protocol, fuel and tickets. It equals the three cases of `hlink4` that remove ends, under the both-or-neither condition of P-Own (`hlink_iff4`). The bounds the update leaves to P-Own at the result are proved there (`hghost_full`, `hnew_tsum`, `hopen_cap`). The moved entries of a message are `hmove`.",
+       "reason": "`hstep` lowers with `hlow i X`, written $-_{i,X}$, and moves with `hmove`. A spawn in `hstep` reads a set `M` of ends owned by $i$ (`hown`), written $\\Xi \\uplus i{:}\\,\\Theta$. A link is `hlink`, which renames by `kmapr` with `csub` and sets the protocol of the renamed entry by `hsty1`. Its second case, for $o_1$ or $o_2$ outside $\\Xi$, removes both channels when $o_2$ is restricted, and gives an idle interface end $o_2$ a chosen thread, protocol, fuel and tickets. The bounds the update leaves to P-Own at the result are proved there (`hghost_full`, `hnew_tsum`, `hopen_cap`).",
        "names": [
         "hstep",
         "hlow",
-        "hlow_minus",
-        "hlow_minus_back",
         "hown",
         "hlink",
         "kmapr",
@@ -3192,8 +3184,6 @@
         "hmove",
         "hacq",
         "hrel",
-        "hlink4",
-        "hlink_iff4",
         "hghost",
         "hghost_full",
         "hnew_tsum",
@@ -3205,18 +3195,18 @@
       "i",
       "j",
       "D'",
-      "\\Theta_\\Psi"
+      "M"
      ],
      "breaks": "Take a thread waiting on $c$ and a thread owning $\\overline{c}$ that loops on another channel. If a step discharged before it created, it could discharge the obligations on $c$ and create them again at full fuel after each step of the loop, and the waiting thread would wait forever. Creation and discharge after a link would do the same to the end that the link renames."
     },
     {
      "id": "sj-all",
      "title": "Semantic judgments",
-     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\delta.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\delta \\in \\mathcal{G}[\\chi]^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\delta(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,R} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\Sigma', \\sym{p.xi}{\\Psi}.\\ \\sym{p.ifc}{\\lfloor \\Sigma' \\rfloor} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
+     "formula": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash[\\chi]}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\delta.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\delta \\in \\mathcal{G}[\\chi]^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\delta(e) \\in \\sym{th.Erel}{\\mathcal{E}[\\chi]^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash[\\chi]^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash[\\chi]^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash[\\chi]_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\inmode{lf}{\\land \\sym{w.strict}{\\mathsf{strict}}\\,R} \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}[\\chi]^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\inmodeplain{lf}{\\\\[3ex]}\\inmode{lf}{\\begin{array}{l}\n\\sym{sp.lfsem}{\\Sigma \\Vvdash_W P : T \\iff \\sym{sp.allR}{\\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.kind}{\\mathsf{ranked}}\\,R} \\Rightarrow \\sym{sp.forall-before-exists}{\\forall \\beta.\\ \\exists \\sym{p.xi}{\\Xi}.\\ \\sym{p.ifc}{\\mathsf{ifc}_C\\,\\Xi} = \\Sigma^{\\top} \\land P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket}}}\n\\end{array}}\\end{array}",
      "variants": {
       "df": "\\begin{array}{c}\\begin{array}{l}\n\\sym{sj.at}{\\Delta \\mathrel{\\sym{sj.term}{\\vDash}}^{X}_R e : T \\iff \\forall \\beta, R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R, \\Theta', \\delta.\\ \\sym{sr.tenv-erase}{|\\Delta|} \\mathbin{\\#} \\Theta' \\land {}} \\\\\n\\quad \\sym{sj.at}{\\sym{sj.grel}{\\delta \\in \\mathcal{G}^{R'}_{\\beta}\\llbracket\\Theta' \\vdash \\Delta\\rrbracket} \\Rightarrow \\delta(e) \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\beta}\\llbracket |\\Delta| \\cup \\Theta' \\vdash T\\rrbracket^{X}}} \\\\\n\\sym{sj.term}{\\Delta \\vDash^{F}_R e : T \\iff \\forall Y.\\ \\sym{w.rlt}{R \\vdash h \\prec Y} \\Rightarrow \\Delta \\vDash^{\\sym{sj.den}{\\mathsf{den}_{Y}(F)}}_R e : T} \\\\\n\\sym{sj.sw}{\\Sigma \\vDash_W P : T \\iff \\forall R \\mathrel{\\sym{w.ext}{\\sqsupseteq}} W.\\ \\sym{w.acyc}{\\mathsf{cons}}\\,R \\Rightarrow \\sym{sj.proc}{\\forall \\beta.\\ P \\in \\sym{th.Prel}{\\mathcal{P}^{R}_{\\beta}\\llbracket\\Sigma \\vdash T\\rrbracket}}}\n\\end{array}\\end{array}"
      },
-     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\delta$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\delta$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $R$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]], an interface $\\Sigma'$ that names the owner of each end and the restricted ends $\\Psi$. Without its owners $\\Sigma'$ is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
+     "caption": "The semantic judgments quantify over ordinal indices, larger worlds and substitutions, and read the static future at each of its denotations. A term is in the [[e-rel|term relation]] under each grounding $\\delta$ of its variables, and a process in the [[p-rel|process relation]] at each index. The process judgment at a world $W$ holds at each consistent extension of $W$\\inmode{lf}{, a strict one for deadlock freedom}. A grounding $\\delta$ in the relation $G$ on contexts substitutes values for the variables of $\\Delta$. A static future $F = X \\cup {\\vartriangle}h$ of [[t-contexts]] stands for the points of $X$ and some points above $h$. The judgment holds for each finite set $Y$ of points above $h$ in $R$ in place of ${\\vartriangle}h$. \\inmode{lf}{The lock-free judgment holds at each ranked extension of $W$. It reads $P$ with the names of its threads in the lock-free [[p-rel|process relation]] at each index. At each index it chooses the [[p-held|obligations]] $\\Xi$ of $P = (C, E)$, whose interface is $\\Sigma^{\\top}$, which puts the fuel of each end of $\\Sigma$ at its tickets. The creation choice of each channel is an existential inside O-New.}",
      "why": "The fundamental theorems conclude the semantic judgments, and adequacy takes a semantic judgment as its premise. The judgment at a world holds at each consistent extension of the world. A component composed with another is therefore read at an extension of the join, so one judgment serves each composition.",
      "source": [
       {
@@ -3401,7 +3391,7 @@
      "id": "th-adeq",
      "title": "Adequacy",
      "formula": "\\begin{array}{l}\\sym{th.adequacy-h}{\\begin{array}{l}\\sym{w.acyc}{\\mathsf{cons}}\\,W \\land \\varnothing \\mathrel{\\sym{sj.sw}{\\vDash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.df}{\\mathsf{deadlock\\_free}}\\,P\\end{array}}\\inmodeplain{lf}{ \\\\[1.5ex] }\\inmode{lf}{\\sym{th.lf-sems-adequacy}{\\begin{array}{l}\\sym{cl.em}{\\mathsf{EM}} \\land \\sym{cl.fc}{\\mathsf{FC}} \\land \\sym{w.lfworld}{\\mathsf{ranked}}\\,W \\land \\varnothing \\mathrel{\\sym{sp.lfsem}{\\Vvdash}}_W P : T \\\\ \\quad\\Longrightarrow\\ \\sym{prop.lf}{\\mathsf{lock\\_free}}\\,P\\end{array}}}\\end{array}",
-     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. Let $P$ also have no [[sem-props|internal divergence]]. On each weakly fair maximal run from $P$, each thread at each position later takes part in a step that is not [[sem-props|administrative]], or has no next step. The measure for a thread waiting on an end $o$ is the fuel of $\\overline{o}$ in the [[p-held|obligations]] $\\Psi$ together with the rank of the point of $o$. The waiting thread owns $o$, so $\\overline{o}$ has an owner too, and its fuel falls at each action of that owner.}",
+     "caption": "A closed process in the semantic judgment of [[sj-all]] at a consistent world is deadlock free. The proof reads the readiness of [[rd]]. \\inmode{lf}{A closed process in the lock-free judgment at a [[t-lf-wf|ranked world]] is lock free, as [[sem-props]] defines. Let $P$ also have no [[sem-props|internal divergence]]. On each weakly fair maximal run from $P$, each thread at each position later takes part in a step that is not [[sem-props|administrative]], or has no next step. The measure for a thread waiting on an end $o$ is the fuel of $\\overline{o}$ in the [[p-held|obligations]] $\\Xi$ together with the rank of the point of $o$. The waiting thread owns $o$, so $\\overline{o}$ has an owner too, and its fuel falls at each action of that owner.}",
      "why": "In a stuck process in the relation each thread is ready, so each offered end lies below the dual points of the ends its thread keeps. A minimal offered point then has its dual end offered too, and the two threads can step.",
      "source": [
       {
@@ -9418,7 +9408,7 @@
   "lfi.measure": {
    "def": "t-lf-wf",
    "title": "The measure, rank of the awaited end",
-   "meaning": "A pending thread $i$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the fuel of $\\overline{o}$ in the obligations $\\Psi$.",
+   "meaning": "A pending thread $i$ waiting on the end $o$ is ranked by $\\varrho(x)$, the ordinal of the point $x$ of $o$ in the ranked world of the run. Within a rank it is measured by the fuel of $\\overline{o}$ in the obligations $\\Xi$.",
    "why": "The owner of $\\overline{o}$ can step, and its step acts on $\\overline{o}$ or on an end whose point lies below, so the rank falls along each chain of waits. Within one rank the fuel of $\\overline{o}$ falls at each action of that thread on other ends, at each send of $\\overline{o}$ and at each link of $\\overline{o}$. A spawn passes $\\overline{o}$ to the child at its fuel, and the administrative steps terminate, so this happens finitely often between two decrements.",
    "breaks": "Without ranks a chain of waits could descend forever along an infinite chain of points.",
    "example": "A thread waiting on $c$ at $\\rho$ with $\\varrho(\\rho) = \\omega$.",
@@ -9430,7 +9420,7 @@
     },
     {
      "name": "x",
-     "meaning": "its point, recorded in $\\Psi$"
+     "meaning": "its point, recorded in $\\Xi$"
     }
    ],
    "source": [
@@ -9446,7 +9436,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "`wt` relates the pending thread to the owner of $\\overline{o}$, and `hcr` reads the fuel of $\\overline{o}$ from the map `held` of the run, whose part on restricted channels is $\\Psi$.",
+     "reason": "`wt` relates the pending thread to the owner of $\\overline{o}$, and `hcr` reads the fuel of $\\overline{o}$ from the map `held` of the run, which the map writes $\\Xi$.",
      "names": [
       "wt",
       "hcr",
@@ -13142,8 +13132,8 @@
    "title": "Index $0$",
    "meaning": "$P_0$ holds each process.",
    "why": "At an index with nothing below it no step of a process can be read, so the clauses start at $\\beta > 0$. The term relation has no such case, because a term at index $0$ still meets its stop and ready clauses and its steps of cost $0$.",
-   "example": "$P \\in \\mathcal{P}^{R}_0\\llbracket\\Sigma\\inmode{lf}{; \\Psi} \\vdash T\\rrbracket$ for each process $P$.",
-   "signature": "P \\in \\mathcal{P}^{R}_{0}\\llbracket \\Sigma\\inmode{lf}{; \\Psi} \\vdash T \\rrbracket",
+   "example": "$P \\in \\mathcal{P}^{R}_0\\llbracket\\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi} \\vdash T\\rrbracket$ for each process $P$.",
+   "signature": "P \\in \\mathcal{P}^{R}_{0}\\llbracket \\inmodeplain{df}{\\Sigma}\\inmode{lf}{\\Xi} \\vdash T \\rrbracket",
    "args": [
     {
      "name": "P",
@@ -14247,8 +14237,8 @@
   },
   "P-Ready": {
    "title": "P-Ready",
-   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\mathsf{ready}_{R'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Sigma,\\Psi}_{R'}(P)}$.",
-   "why": "The interface readiness excludes circular waiting across the interface.\\inmode{lf}{ The thread readiness asks each thread to act below each other live end it owns.}",
+   "meaning": "$\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\mathsf{ready}_{R'}(\\Sigma, P)\\inmode{lf}{ \\land \\mathsf{ready}^{\\Xi}_{R'}(P)}$.",
+   "why": "The interface readiness excludes circular waiting across the interface.\\inmode{lf}{ The thread readiness asks each thread to act below each other end it owns that is not idle.}",
    "example": "$\\mathsf{ready}_{R'}(\\Sigma, P)$.",
    "signature": "\\neg\\mathsf{pirred}\\,P \\Rightarrow \\forall R' \\sqsupseteq R.\\ \\mathsf{ready}_{R'}(\\Sigma, P)",
    "args": [
@@ -14408,26 +14398,18 @@
   },
   "Q-Send.env": {
    "title": "$\\Rrightarrow$",
-   "meaning": "The payload and the continuation at a send. Write $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ for $\\mathsf{chan}[\\mathrm{dom}\\,\\Theta_e] \\subseteq C$ and $\\mathsf{send}\\,\\Sigma\\,\\Sigma_e\\,\\Theta_e$. The deadlock-free instance has $\\Sigma_v, \\Sigma_r \\Rrightarrow_v \\Sigma_v \\cup \\Theta_e, \\Sigma_r \\cup \\Sigma_e$ for each $\\Theta_e, \\Sigma_e$ with $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$. The lock-free instance has $\\Sigma_v, \\Sigma_r; \\Psi \\Rrightarrow_{i,v} \\Theta_v, \\Sigma_r'; \\Psi'$ when some $\\Theta_e, \\Sigma_e$ have $\\mathsf{sent}(\\Theta_e, \\Sigma_e)$ and the following five facts hold. Its interface part is $\\lfloor\\Sigma_v\\rfloor$ with fuel lowered by one, $\\Theta_v \\setminus C \\leq \\lfloor\\Sigma_v\\rfloor - 1$. Its ends on $C$ take the protocols of $\\Theta_e$, and an end of $\\Psi(i)$ among them keeps its point and tickets at lower fuel. Each other end of $\\Theta_v$ belongs to a channel of $C$ with neither end in $\\Psi$. The continuation lowers the fuel of $i$, $(\\Sigma_1; \\Psi_1) \\leq (\\Sigma_r; \\Psi \\setminus \\mathrm{dom}\\,\\Theta_v) -_i 1$. The duals that stay, the ends of $\\Sigma_e$, leave $\\Psi_1$ and join $\\Sigma_1$ in $\\Sigma_r'$ with the protocols of $\\Sigma_e$ and their owner, point, fuel and tickets, and $\\Psi'$ is the rest of $\\Psi_1$. A dual that stays of a channel with neither end in $\\Psi$ joins $\\Sigma_r'$ at $\\mathsf{Skip}$ with some owner, fuel and tickets within the bounds of [[p-held]].",
-   "why": "In the deadlock-free instance the relation reads the interface alone, so the sent ends of restricted channels and their duals that stay come from the value. In the lock-free instance $\\Psi$ has obligations on the ones the sender owns already, without protocols, and the send gives them protocols because their channels join the interface.",
-   "breaks": "Without $\\Theta_e$ the deadlock-free payload would miss the types of sent restricted ends, and without $\\Sigma_e$ the continuation would miss their duals.",
-   "example": "$\\Theta_e = \\{d^{+}\\}$ and $\\Sigma_e = \\{d^{-}\\}$.",
+   "meaning": "The update of the obligations of the sender $i$ at a send on $o$ that moves the ends $M$. Each end of $M$ is owned by $i$ or is an end of a restricted channel outside $\\Xi$. The update lowers the fuel of $i$ off $o$ and $M$. By $\\mathsf{open}_M$ it gives protocols to the ends of restricted channels whose dual is in $M$. It then removes the ends of $M$ and puts $o$ back at its tickets, at its next protocol and point.",
+   "why": "The duals that stay of the sent ends of restricted channels become interface ends, so their entries need protocols. A restricted channel with neither end in $\\Xi$ whose end stays enters $\\Xi$ with that end at $\\mathsf{Skip}$.",
+   "breaks": "Without $\\mathsf{open}_M$ the interface after the send would hold an end at the protocol $\\bullet$.",
+   "example": "$M = \\{d^{+}\\}$ gives $d^{-}$ a protocol.",
    "source": [
     {
      "file": "relation/Relation.v",
      "names": [
-      "mq_send",
-      "ifc_send",
+      "hsnd",
       "hopen",
-      "hsend_out"
-     ]
-    },
-    {
-     "file": "compat/HeldForms.v",
-     "names": [
-      "mq_send_u",
-      "mq_send_uniform",
-      "ifc_send_chosen"
+      "hlow",
+      "mq_send"
      ]
     }
    ]
@@ -14535,7 +14517,7 @@
   },
   "Q-Recv.ok": {
    "title": "$\\mathsf{recv}$",
-   "meaning": "$D$ is the set of channels of the incoming ends whose dual end is held or received along. Incoming ends are new to $\\Sigma$, and each incoming end whose dual end is held or received is at the dual point with the dual type.\\inmode{lf}{ In the lock-free instance each incoming end also has its fuel within finite tickets. The tickets of the two ends of a pair sum to at most the bound of each end, and their protocols are dual up to annotations.}",
+   "meaning": "$D$ is the set of channels of the incoming ends whose dual end is held or received along. Incoming ends are new to $\\Sigma$, and each incoming end whose dual end is held or received is at the dual point with the dual type.",
    "why": "Composition delivers one component's payload only under this condition, and it is what makes a newly restricted pair dual. Both ends of a channel in $D$ are now in the process, so it is restricted, as the interface holds no two dual ends.",
    "breaks": "Without the duality conjunct, receiving the dual end of a held end at a mismatched type would restrict an ill-typed channel.",
    "example": "$\\mathsf{recv}\\,\\Sigma\\,\\{d^{-}\\}\\,\\{d\\}$ for $d^{+} \\in \\mathrm{dom}\\,\\Sigma$ at dual points and types.",
@@ -14560,38 +14542,11 @@
      "names": [
       "ifc_recv",
       "ifc_matches",
-      "ifc_closed",
-      "mrecv_ok",
-      "mpair",
-      "mwf"
-     ]
-    },
-    {
-     "file": "compat/HeldForms.v",
-     "names": [
-      "ifc_recvN",
-      "ifc_matchesN"
+      "ifc_closed"
      ]
     }
    ],
-   "deviations": [
-    {
-     "kind": "merged",
-     "modes": [
-      "lf"
-     ],
-     "reason": "In the lock-free instance the lock-free part is `ifc_recvN`, with `ifc_matchesN` on the obligations after the receive. `mq_recv_uniform` proves it equal to `mrecv_ok` through `mpair`, with `mwf` and finite tickets as further conjuncts of `mq_recv`.",
-     "names": [
-      "ifc_recvN",
-      "ifc_matchesN",
-      "mq_recv_uniform",
-      "mrecv_ok",
-      "mpair",
-      "mwf",
-      "mq_recv"
-     ]
-    }
-   ]
+   "deviations": []
   },
   "Q-Recv.env": {
    "title": "$\\mathsf{iface}$",
@@ -14882,7 +14837,7 @@
   },
   "sp.lfsem": {
    "title": "$\\Sigma \\Vvdash_W P : T$",
-   "meaning": "$\\forall R \\sqsupseteq W.\\ \\mathsf{ranked}\\,R \\Rightarrow \\forall \\beta.\\ \\exists \\Sigma', \\Psi.\\ \\lfloor\\Sigma'\\rfloor = \\Sigma^{\\top} \\land P \\in \\mathcal{P}^{R}_\\beta\\llbracket\\Sigma'; \\Psi \\vdash T\\rrbracket$, at each ranked extension $R$ of the world $W$ and each ordinal index $\\beta$. $\\Sigma^{\\top}$ puts the fuel of each end of $\\Sigma$ at its tickets, and $\\Sigma'$ adds the owner of each end.",
+   "meaning": "$\\forall R \\sqsupseteq W.\\ \\mathsf{ranked}\\,R \\Rightarrow \\forall \\beta.\\ \\exists \\Xi.\\ \\mathsf{ifc}_C\\,\\Xi = \\Sigma^{\\top} \\land P \\in \\mathcal{P}^{R}_\\beta\\llbracket\\Xi \\vdash T\\rrbracket$, at each ranked extension $R$ of the world $W$ and each ordinal index $\\beta$. $\\Sigma^{\\top}$ puts the fuel of each end of $\\Sigma$ at its tickets, and $\\Xi$ adds the owner of each end and the ends of the restricted channels $C$ of $P = (C, E)$.",
    "why": "The process relation of the lock-free instance with its obligations suffices, and its clauses give lock freedom at a closed process.",
    "example": "The lock-free fundamental theorem concludes this judgment.",
    "signature": "\\Sigma \\Vvdash_{W} P : T",
@@ -14926,19 +14881,19 @@
    ]
   },
   "sp.forall-before-exists": {
-   "title": "$\\forall \\beta$ before $\\exists \\Sigma', \\Psi$",
-   "meaning": "The owners of the interface ends and the restricted ends $\\Psi$ are chosen at each ordinal index $\\beta$, for the threads of $P$ at their names. The creation of a channel chooses its position, facts and tickets inside O-New and in the update of $\\Psi$.",
+   "title": "$\\forall \\beta$ before $\\exists \\Xi$",
+   "meaning": "The obligations $\\Xi$ are chosen at each ordinal index $\\beta$, for the threads of $P$ at their names. The creation of a channel chooses its position, facts and tickets inside O-New and in the update of $\\Xi$.",
    "why": "P-Term builds one choice for the indices. P-Connect takes the choice of each component at the index above, where it gives the facts it needs. Lock-free adequacy fixes one choice for the indices with the existential property, proved from excluded middle and choice, and picks the choice of each successor along a run the same way.",
    "breaks": "At finite indices a family that chooses a witness at each index $n$ has no common witness.",
-   "signature": "\\forall \\beta.\\ \\exists \\Sigma', \\Psi.\\ \\ldots",
+   "signature": "\\forall \\beta.\\ \\exists \\Xi.\\ \\ldots",
    "args": [
     {
      "name": "\\beta",
      "meaning": "an ordinal index"
     },
     {
-     "name": "\\Sigma', \\Psi",
-     "meaning": "the interface with its owners and the restricted ends"
+     "name": "\\Xi",
+     "meaning": "the obligations, with the owners of the interface ends and the ends of the restricted channels"
     }
    ],
    "source": [
@@ -17532,9 +17487,9 @@
    ]
   },
   "p.xi": {
-   "title": "Restricted ends $\\Psi$",
-   "meaning": "A finite map from the ends of the restricted channels $C$ to obligations $i{:}\\,x^{a,m,u}$, with the owner $i$ of the end, its point $x$, its fuel $a$, its tickets $m$ and its bound $u$. It keeps no protocol, and it exists only in the lock-free instance.",
-   "why": "No type fixes the protocol of an end of a restricted channel, so the relation keeps only its point and its counters. The deadlock-free relation reads $\\Sigma$ alone, and at $\\Sigma = \\varnothing$ a stable reducible process is at a link, by RP-Link of [[rd]], which gives deadlock freedom of a closed process. The lock-free relation keeps the point of a restricted end, because thread readiness compares the points of each live end a thread owns. Lock-free adequacy follows a waiting thread along these points and reads off $\\Psi$ the owner and the fuel of the dual end of an awaited end.",
+   "title": "Obligations $\\Xi$",
+   "meaning": "A finite map from the ends that the threads of $P = (C, E)$ own to entries $i{:}\\,S_x^{a,m,u}$. An entry has the owner $i$ of the end, its protocol $S$, its point $x$, its fuel $a$, its tickets $m$ and its bound $u$. An end of a channel of $C$ has the protocol $\\bullet$. The map exists only in the lock-free instance.",
+   "why": "No type fixes the protocol of an end of a restricted channel, so the relation keeps only its point and its counters, at the protocol $\\bullet$. The deadlock-free relation reads $\\Sigma$ alone, and at $\\Sigma = \\varnothing$ a stable reducible process is at a link, by RP-Link of [[rd]], which gives deadlock freedom of a closed process. The lock-free relation keeps the point of a restricted end, because thread readiness compares the points of each end a thread owns that is not idle. Lock-free adequacy follows a waiting thread along these points and reads off $\\Xi$ the owner and the fuel of the dual end of an awaited end.",
    "source": [
     {
      "file": "relation/Relation.v",
@@ -17546,11 +17501,15 @@
      ]
     }
    ],
-   "signature": "\\Psi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N} \\times \\sym{type.Point}{\\mathsf{Point}} \\times (\\mathbb{N} \\cup \\{\\infty\\})^{3}",
+   "signature": "\\Xi : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\mathbb{N} \\times (\\sym{type.STy}{\\mathsf{STy}} \\cup \\{\\bullet\\}) \\times \\sym{type.Point}{\\mathsf{Point}} \\times (\\mathbb{N} \\cup \\{\\infty\\})^{3}",
    "args": [
     {
      "name": "i",
      "meaning": "the owner of the end"
+    },
+    {
+     "name": "S",
+     "meaning": "its protocol, $\\bullet$ on a restricted channel"
     },
     {
      "name": "x",
@@ -17564,26 +17523,20 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "$\\Psi$ is the part of the Rocq map `held` on the restricted channels, as [[p-held]] records.",
+     "reason": "$\\Xi$ is the Rocq map `held`, and $\\bullet$ is the constant `sres`, as [[p-held]] records.",
      "names": [
-      "held"
+      "held",
+      "sres"
      ]
     }
    ]
   },
   "p.ifc": {
    "title": "Interface $\\Sigma$",
-   "meaning": "A finite map from the ends of the channels outside $C$ to end types $S_x$.\\inmode{lf}{ In the lock-free instance each entry is an obligation, $\\Sigma(o) = i{:}\\,S_x^{a,m,u}$, with the owner $i$ of the end and the fuel, tickets and bound. $\\lfloor\\Sigma\\rfloor$ is $\\Sigma$ without the owners, which the value relation and the interface conditions read.}",
-   "why": "The relation reads a process at its interface.\\inmode{lf}{ The owners let lock-free adequacy find the thread that owns an end.}",
-   "signature": "\\Sigma : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\inmode{lf}{\\mathbb{N} \\times {}}\\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}\\inmode{lf}{ \\times (\\mathbb{N} \\cup \\{\\infty\\})^{3}}",
+   "meaning": "A finite map from the ends of the channels outside $C$ to end types $S_x$.\\inmode{lf}{ In the lock-free instance $\\Sigma$ is the interface $\\mathsf{ifc}_C\\,\\Xi$ of the [[p-held|obligations]], their entries on the channels outside $C$ without the owners, $\\Sigma(o) = S_x^{a,m,u}$ with the fuel, tickets and bound.}",
+   "why": "The relation reads a process at its interface.\\inmode{lf}{ The owners in $\\Xi$ let lock-free adequacy find the thread that owns an end.}",
+   "signature": "\\Sigma : \\sym{type.End}{\\mathsf{End}} \\rightharpoonup \\sym{type.STy}{\\mathsf{STy}} \\times \\sym{type.Point}{\\mathsf{Point}}\\inmode{lf}{ \\times (\\mathbb{N} \\cup \\{\\infty\\})^{3}}",
    "args": [
-    {
-     "name": "i",
-     "meaning": "the owner of the end",
-     "modes": [
-      "lf"
-     ]
-    },
     {
      "name": "S_x",
      "meaning": "the end type"
@@ -17600,10 +17553,10 @@
    ]
   },
   "p.own": {
-   "title": "$\\Sigma(i)$ and $\\Psi(i)$",
-   "meaning": "The obligations of the thread $i$ in $\\Sigma$ and in $\\Psi$, with their entries and without the owner.",
+   "title": "$\\Xi(i)$",
+   "meaning": "The set of ends that the thread $i$ owns in $\\Xi$.",
    "why": "The thread readiness and the condition $\\mathsf{owned}$ read the obligations of one thread.",
-   "signature": "\\Sigma(i),\\ \\Psi(i)",
+   "signature": "\\Xi(i)",
    "args": [
     {
      "name": "i",
@@ -17621,13 +17574,13 @@
   },
   "p.pt": {
    "title": "$\\mathsf{pt}(o)$",
-   "meaning": "The point of the end $o$ in $\\Sigma$ or in $\\Psi$. An end of $\\Psi$ gets its point in four ways. At the cut of [[th-compose|P-Connect]] and at a receive that closes a channel, $\\mathsf{forget}_D$ keeps the point of the interface end and drops its protocol. A creation $\\mathsf{new}\\,c$ places $c^{+}$ at a chosen point $y$ and $c^{-}$ at $\\overline{y}$. A session step moves the point of its end to $x^{+}$ or to the point of the chosen branch.",
+   "meaning": "The point of the end $o$ in $\\Xi$. An end of a restricted channel gets its point in four ways. At the cut of [[th-compose|P-Connect]] and at a receive that closes a channel, $\\mathsf{forget}_D$ keeps the point of the interface end and drops its protocol. A creation $\\mathsf{new}\\,c$ places $c^{+}$ at a chosen point $y$ and $c^{-}$ at $\\overline{y}$. A session step moves the point of its end to $x^{+}$ or to the point of the chosen branch.",
    "why": "The thread readiness compares points of interface ends and of restricted ends alike.",
    "signature": "\\mathsf{pt}(o) \\in \\sym{type.Point}{\\mathsf{Point}}",
    "args": [
     {
      "name": "o",
-     "meaning": "an end of $\\Sigma$ or $\\Psi$"
+     "meaning": "an end of $\\Xi$"
     }
    ],
    "source": [
@@ -17649,7 +17602,7 @@
    ]
   },
   "p.owned": {
-   "title": "$\\mathsf{owned}(P, \\Sigma, \\Psi)$",
+   "title": "$\\mathsf{owned}(P, \\Xi)$",
    "meaning": "The condition P-Own on the obligations of $P$, stated in [[p-held]].",
    "why": "Lock-free adequacy reads from it that the dual end of an awaited end has an owner, that the owner can step and that its pending action fits the waiting one.",
    "source": [
@@ -17692,7 +17645,7 @@
   },
   "P-Own": {
    "title": "P-Own",
-   "meaning": "$\\mathsf{tfree}\\,T \\land \\mathsf{owned}(P, \\Sigma, \\Psi)$, in the lock-free instance only.",
+   "meaning": "$\\mathsf{tfree}\\,T \\land \\mathsf{owned}(P, \\Xi)$, in the lock-free instance only.",
    "why": "It is the consistency of the obligations with the process, asked at each index as the other clauses are.",
    "source": [
     {
@@ -17714,9 +17667,9 @@
    ]
   },
   "p.hready": {
-   "title": "$\\mathsf{ready}^{\\Sigma,\\Psi}_R(P)$",
-   "meaning": "The thread readiness. Each thread $i$ with a session step on $o$ and no link step has $\\mathsf{pt}(o)$ below the dual point of each other live end in $\\Sigma(i)$ and $\\Psi(i)$.",
-   "why": "It is the readiness of a term for each thread of the process, read over the ends the thread owns in both maps. With it the chain of waits in lock-free adequacy descends in the world.",
+   "title": "$\\mathsf{ready}^{\\Xi}_R(P)$",
+   "meaning": "The thread readiness. Each thread $i$ with a session step on $o$ and no link step has $\\mathsf{pt}(o)$ below the dual point of each other end in $\\Xi(i)$ that is not idle.",
+   "why": "It is the readiness of a term for each thread of the process, read over the ends the thread owns in $\\Xi$. With it the chain of waits in lock-free adequacy descends in the world.",
    "source": [
     {
      "file": "relation/Relation.v",
@@ -17727,69 +17680,50 @@
    ]
   },
   "p.dec": {
-   "title": "$(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$",
-   "meaning": "Each live end of $i$ has lower fuel in $\\Sigma'$ and $\\Psi'$, at the same entry and tickets, and the other obligations stay.",
-   "why": "It is the lowering $\\Theta - 1$ of the term relation, read over the ends of one thread in both maps. Each step condition of an action applies it without the acted ends.",
+   "title": "$\\Xi' \\leq \\Xi -_{i,X} 1$",
+   "meaning": "Each end of $i$ outside $X$ that is not idle has lower fuel in $\\Xi'$, at the same entry and tickets, and the other entries stay. $\\Xi' = \\Xi -_{i,X} 1$ lowers that fuel by exactly one unit, and $\\Xi -_{i} 1$ is $\\Xi -_{i,\\varnothing} 1$.",
+   "why": "It is the lowering $\\Theta - 1$ of the term relation, read over the ends of one thread. Each step condition of an action applies it off the acted ends, and a receive applies the exact one.",
    "source": [
     {
      "file": "relation/Relation.v",
      "names": [
       "hlow",
-      "hdec"
-     ]
-    },
-    {
-     "file": "compat/HeldForms.v",
-     "names": [
-      "hlow_minus",
-      "hlow_minus_back"
+      "hdec",
+      "hlmax"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$(\\Sigma'; \\Psi') \\leq (\\Sigma; \\Psi) -_{i} 1$ is `hlow` with `hdec`. The Rocq lowers its one map with the acted ends exempt, `hlow i X`, and the map lowers $(\\Sigma; \\Psi)$ without them, which `hlow_minus` and `hlow_minus_back` prove the same. A live end is one that is not `idle`.",
+     "reason": "$\\Xi' \\leq \\Xi -_{i,X} 1$ is `hlow i X` with `hdec`, and $\\Xi' = \\Xi -_{i,X} 1$ is `hlmax i X` together with `hlow i X`. An end is idle by `idle`.",
      "names": [
       "hlow",
       "hdec",
-      "hlow_minus",
-      "hlow_minus_back",
+      "hlmax",
       "idle"
      ]
     }
    ]
   },
   "p.moved": {
-   "title": "$\\Theta' \\leq \\Theta - 1$",
-   "meaning": "The entries $\\Theta'$ of moved interface ends and $\\Theta_\\Psi'$ of moved restricted ends. Each keeps the type part and tickets of its old entry and lies within its tickets, and a live one has lower fuel. Each restricted end is live.",
+   "title": "$\\Xi' \\leq \\Xi -^{M}_{i \\to j} 1$",
+   "meaning": "The ends $M$ that $i$ owns move to $j$. Each keeps its protocol, point and tickets. One that is not idle has lower fuel, and an idle one stays within its tickets. The other entries stay.",
    "why": "A moved end loses one unit of fuel, as the payload premise of E-Send asks, so an end cannot move between threads forever. The bound by the tickets is the one Q-Recv asks of arriving ends.",
    "source": [
     {
      "file": "relation/Relation.v",
      "names": [
-      "hmove",
-      "hsend_out"
-     ]
-    },
-    {
-     "file": "compat/HeldForms.v",
-     "names": [
-      "hsend_out_iff",
-      "hmove_iff"
+      "hmove"
      ]
     }
    ],
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "The moved entries are `hsend_out` in an offered send and `hmove` in a message. Their clause `idle ∧ a' ≤ m ∨ a' < a` is this one under the bound $a \\leq m$ of $\\mathsf{owned}$, by `hsend_out_iff` and `hmove_iff`.",
+     "reason": "$\\Xi' \\leq \\Xi -^{M}_{i \\to j} 1$ is `hmove i j M`.",
      "names": [
-      "hsend_out",
-      "hmove",
-      "hsend_out_iff",
-      "hmove_iff",
-      "idle"
+      "hmove"
      ]
     }
    ]
@@ -17810,8 +17744,8 @@
    ]
   },
   "p.next": {
-   "title": "$(\\Sigma; \\Psi) \\longrightarrow_{\\tau} (\\Sigma'; \\Psi')$",
-   "meaning": "The obligations after an internal step, the update of the step itself followed by the creation and discharge of obligations on the restricted channels $D$ after the step, with $D = \\varnothing$ at a link. A $\\mathsf{beta}$ step changes nothing, a force lowers the fuel of its thread, a spawn gives obligations to the child and a creation adds obligations on both new ends to $\\Psi$. A message lowers the fuel of both threads and moves the sent ends the sender owns, and a link renames, removes or adds obligations as the cases of [[p-next]] say.",
+   "title": "$\\Xi \\longrightarrow_{\\tau} \\Xi'$",
+   "meaning": "The obligations after an internal step, the update of the step itself followed by the creation and discharge of obligations on the restricted channels $D$ after the step, with $D = \\varnothing$ at a link. A $\\mathsf{beta}$ step changes nothing, a force lowers the fuel of its thread, a spawn gives obligations to the child and a creation adds entries at $\\bullet$ for both new ends. A message lowers the fuel of both threads and moves the sent ends the sender owns, and a link renames, removes or adds obligations as the cases of [[p-next]] say.",
    "why": "Q-Tau names the obligations of the successor of an internal step through this update.",
    "source": [
     {
@@ -17860,9 +17794,9 @@
    ]
   },
   "p.live": {
-   "title": "$\\mathsf{live}\\,o$",
-   "meaning": "An end of $\\Psi$ is live. An end of $\\Sigma$ is live when its protocol is not $\\mathsf{Skip}$, so it has an action left.",
-   "why": "Only live ends have their fuel lowered, and only their points enter the readiness of a thread. A $\\mathsf{Skip}$ end keeps its fuel, which a value at a $\\mathsf{Skip}$ type still reads. An end of $\\Psi$ has no protocol, so the relation counts it as live.",
+   "title": "$\\mathsf{idle}\\,o$",
+   "meaning": "An end is idle when its protocol unfolds to $\\mathsf{Skip}$, so it has no action left. An end of a restricted channel has the protocol $\\bullet$ and is never idle.",
+   "why": "Only ends that are not idle have their fuel lowered, and only their points enter the readiness of a thread. An idle end keeps its fuel, which a value at a $\\mathsf{Skip}$ type still reads.",
    "source": [
     {
      "file": "types/Types.v",
@@ -17880,7 +17814,7 @@
    "deviations": [
     {
      "kind": "renamed",
-     "reason": "$\\mathsf{live}$ is the negation of `idle` on the protocol field of an entry. The field of an end of $\\Psi$ holds `sres`, which is not `idle`.",
+     "reason": "$\\mathsf{idle}$ is `idle` on the protocol field of an entry. The field of an end of a restricted channel holds `sres`, which is not `idle`.",
      "names": [
       "idle",
       "sres"
@@ -17956,8 +17890,8 @@
    ]
   },
   "p.forget": {
-   "title": "$\\mathsf{forget}_D(\\Sigma; \\Psi)$",
-   "meaning": "The channels $D$ become restricted. Their obligations leave $\\Sigma$. An end at $\\mathsf{Skip}$ is dropped, and each other end enters $\\Psi$ with its owner, point, fuel and tickets and without its protocol.",
+   "title": "$\\mathsf{forget}_D(\\Xi)$",
+   "meaning": "The channels $D$ become restricted. An idle end of a channel of $D$ leaves $\\Xi$, and each other end of a channel of $D$ keeps its owner, point, fuel and tickets at the protocol $\\bullet$.",
    "why": "An end of a restricted channel has no protocol, so a receive that closes a channel, and the cut of P-Connect, keep only the points and the counters of its ends.",
    "source": [
     {
@@ -17981,8 +17915,8 @@
   },
   "p.create": {
    "title": "$\\mathsf{create}^{D}$ and the discharge",
-   "meaning": "After an internal step other than a link, $\\mathsf{create}^{D}$ adds obligations on both ends of channels of $D$ that have neither end in $\\Psi$. The step then discharges the obligations on both ends of some channels of $D$. P-Own at the result asks that the created obligations lie at dual points, with the fuel of each end within finite tickets and the tickets of the two ends within both bounds.",
-   "why": "A restricted channel whose ends no action needs can leave $\\Psi$, and a later step can create its obligations again at fresh fuel. A step creates before it discharges, so a channel that a thread waits on keeps its fuel.",
+   "meaning": "After an internal step other than a link, $\\mathsf{create}^{D}$ adds obligations on both ends of channels of $D$ that have neither end in $\\Xi$. The step then discharges the obligations on both ends of some channels of $D$. P-Own at the result asks that the created obligations lie at dual points, with the fuel of each end within finite tickets and the tickets of the two ends within both bounds.",
+   "why": "A restricted channel whose ends no action needs can leave $\\Xi$, and a later step can create its obligations again at fresh fuel. A step creates before it discharges, so a channel that a thread waits on keeps its fuel.",
    "source": [
     {
      "file": "relation/Relation.v",
@@ -18007,7 +17941,7 @@
    ]
   },
   "p.self": {
-   "title": "$(\\Sigma; \\Psi) \\rightharpoonup_{\\tau} (\\Sigma'; \\Psi_0)$",
+   "title": "$\\Xi \\rightharpoonup_{\\tau} \\Xi_0$",
    "meaning": "The update of an internal step itself, before the creation and discharge of obligations.",
    "why": "It says how the step moves fuel and ends. The creation and discharge after it add and remove the obligations of whole restricted channels only.",
    "source": [
@@ -18026,6 +17960,162 @@
      "names": [
       "hstep",
       "hlink"
+     ]
+    }
+   ]
+  },
+  "p.view": {
+   "title": "$\\lfloor \\Xi \\rfloor$",
+   "meaning": "The entries of $\\Xi$ without their owners.",
+   "why": "The pairing conditions of a send and a receive compare entries and read no owner.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hview"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\lfloor \\Xi \\rfloor$ is `hview`.",
+     "names": [
+      "hview"
+     ]
+    }
+   ]
+  },
+  "p.out": {
+   "title": "$\\mathsf{out}_i(\\Xi, \\Theta, \\Theta_v)$",
+   "meaning": "The payload $\\Theta_v$ of a send by $i$ has the protocols and points of $\\Theta$ with counters. An end of $\\Theta_v$ that $i$ owns keeps its point and tickets, at lower fuel when it is not idle and within its tickets when it is idle. An end outside $C$ keeps its protocol.",
+   "why": "A moved end loses one unit of fuel, as the payload premise of E-Send asks, so an end cannot move between threads forever.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hsend_out",
+      "mq_send"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "merged",
+     "reason": "$\\mathsf{out}_i$ joins `hsend_out` and the projection of the payload environment in `mq_send`.",
+     "names": [
+      "hsend_out",
+      "mq_send",
+      "mproj"
+     ]
+    }
+   ]
+  },
+  "p.open": {
+   "title": "$\\mathsf{open}_M(\\Xi, \\Xi')$",
+   "meaning": "$\\Xi'$ is $\\Xi$ with new protocols at ends $o$ with $\\mathsf{chan}(o) \\in C$, $\\overline{o} \\in M$ and $o \\notin M$, each keeping its owner, point and counters. It adds idle entries only at such ends.",
+   "why": "The channels of the sent ends leave $C$, and their ends that stay join the interface with a protocol.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "hopen"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{open}_M$ is `hopen C M`.",
+     "names": [
+      "hopen"
+     ]
+    }
+   ]
+  },
+  "p.matched": {
+   "title": "$\\mathsf{matched}(\\Xi, \\Xi', \\Theta_v, \\Theta_e, \\Sigma_e)$",
+   "meaning": "The pairing conditions of a send. A sent end of $\\Theta_e$ has a protocol dual up to annotations to that of its dual end in $\\Sigma_e$ or $\\Theta_e$. A sent end of a restricted channel in $\\Xi$ has tickets within both bounds with its dual end in $\\lfloor\\Xi'\\rfloor$ or $\\Theta_v$. A sent end of a restricted channel outside $\\Xi$ has fuel within finite tickets and makes a pair up to $\\mathsf{Skip}$ with its dual end in $\\Theta_v$.",
+   "why": "After the send the channels of the sent ends join the interface, and the interface conditions of P-Own and of the receiving side read these pairs.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "mq_send",
+      "mpairi"
+     ]
+    },
+    {
+     "file": "types/Costs.v",
+     "names": [
+      "tpair"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "merged",
+     "reason": "$\\mathsf{matched}$ collects the four conjuncts of `mq_send` at mode `Some` after `hsend_out` and `hsnd`, one line each.",
+     "names": [
+      "mq_send"
+     ]
+    }
+   ]
+  },
+  "p.arrive": {
+   "title": "$\\mathsf{arrive}(\\Xi, \\Theta_2)$",
+   "meaning": "Each arriving end of $\\Theta_2$ has fuel within finite tickets. An arriving end whose dual end is in $\\lfloor\\Xi\\rfloor$ or $\\Theta_2$ makes a pair up to $\\mathsf{Skip}$ with that dual end.",
+   "why": "The channels of such pairs become restricted, and P-Own asks of their ends tickets within both bounds.",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "mwf",
+      "mrecv_ok",
+      "mpairi",
+      "mq_recv"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "merged",
+     "reason": "$\\mathsf{arrive}$ joins `mwf`, the finite tickets and `mrecv_ok` of `mq_recv`.",
+     "names": [
+      "mwf",
+      "mrecv_ok",
+      "mq_recv"
+     ]
+    }
+   ]
+  },
+  "p.pair": {
+   "title": "$\\mathsf{pair}$ and $\\mathsf{pair}_{\\mathsf{Skip}}$",
+   "meaning": "$\\mathsf{pair}(S^{m,u}, {S'}^{m',u'})$ asks $\\overline{S} \\lesssim S'$ and $m + m' \\leq \\min(u, u')$. $\\mathsf{pair}_{\\mathsf{Skip}}$ also holds when both protocols unfold to $\\mathsf{Skip}$.",
+   "why": "Two ends of a channel inside a process are dual and their tickets fit the bounds of both.",
+   "signature": "\\mathsf{pair}(S^{m,u}, {S'}^{m',u'}) \\iff \\overline{S} \\lesssim S' \\land m + m' \\leq \\min(u, u')",
+   "source": [
+    {
+     "file": "relation/Relation.v",
+     "names": [
+      "mpair",
+      "mpairi"
+     ]
+    },
+    {
+     "file": "types/Costs.v",
+     "names": [
+      "tpair"
+     ]
+    }
+   ],
+   "deviations": [
+    {
+     "kind": "renamed",
+     "reason": "$\\mathsf{pair}$ is `mpair` and $\\mathsf{pair}_{\\mathsf{Skip}}$ is `mpairi`.",
+     "names": [
+      "mpair",
+      "mpairi"
      ]
     }
    ]

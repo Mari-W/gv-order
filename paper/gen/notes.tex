@@ -92,7 +92,7 @@ $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists 
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall R' \sqsupseteq R.\ \ldots$ \\
-Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
+Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket \lfalt{{\senv}}{\Xi} \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -222,10 +222,11 @@ The existential property & $\displaystyle (\forall \beta.\ \exists x.\ \varphi\,
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
-Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times {}}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
-${\senv}(i)$ and $\Psi(i)$ & $\displaystyle {\senv}(i),\ \Psi(i)$ \\
+Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup {\mathsf{STy}} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
+$\Xi(i)$ & $\displaystyle \Xi(i)$ \\
+$\mathsf{pair}$ and $\mathsf{pair}_{\tyc{Skip}}$ & $\displaystyle \mathsf{pair}({\color{cTy}S}^{m,u}, {{\color{cTy}S}'}^{m',u'}) \iff \overline{{\color{cTy}S}} \lesssim {\color{cTy}S}' \land m + m' \leq \min(u, u')$ \\
 $\mathsf{pt}(o)$ & $\displaystyle \mathsf{pt}(o) \in {\mathsf{Point}}$ \\
-Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
+Obligations $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \mathbb{N} \times (\mathsf{STy} \cup \{\bullet\}) \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
@@ -297,7 +298,7 @@ The process relation at each index & $\displaystyle \forall \beta.\ P \in \mathc
 Semantic judgment at a world & $\displaystyle {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\lenv} \vDash^{F}_R {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} \vDash^{F}_{R} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\forall R \sqsupseteq W$ & $\displaystyle \forall R \in \mathsf{World}.\ W \sqsubseteq R \land \mathsf{ranked}\,R \Rightarrow \ldots$ \\
-$\forall \beta$ before $\exists {\senv}', \Psi$ & $\displaystyle \forall \beta.\ \exists {\senv}', \Psi.\ \ldots$ \\
+$\forall \beta$ before $\exists \Xi$ & $\displaystyle \forall \beta.\ \exists \Xi.\ \ldots$ \\
 ${\senv} \Vvdash_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 Head of an end ${\cTheta}(o) \doteq {\color{cTy}S}'_x$ & $\displaystyle {\cTheta}(o) \doteq {\color{cTy}S}'_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = {\color{cTy}S}'$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
