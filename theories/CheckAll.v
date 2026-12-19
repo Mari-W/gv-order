@@ -266,6 +266,7 @@ Print Assumptions opened_cons.
 Print Assumptions lenv_openfree_of.
 (** examples/SemBranch.v: the flag variant *)
 Print Assumptions sbv_deadlock_free.
+Print Assumptions sbv_df_typed.
 (** examples/LFSemSpin.v: a dead arm that spins, lock free only in the relation *)
 Print Assumptions sp_lock_free.
 Print Assumptions sp_rejected.
@@ -484,6 +485,8 @@ Print Assumptions fjr_lf_proc_rejected.
 (** examples/FlagPair.v: two threads on one received flag *)
 Print Assumptions fp_unrealizable.
 Print Assumptions ptyped_threads.
+Print Assumptions fp_df_typed.
+Print Assumptions fp_deadlock_free.
 (** examples/RxChain.v: rx-chain at N = ∞ *)
 Print Assumptions rc_acyc.
 Print Assumptions rc_C_acyc.

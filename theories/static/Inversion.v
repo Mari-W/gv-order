@@ -302,7 +302,7 @@ Proof.
   intros HΔ Hi Ho. pose proof (HΔ _ _ Hi) as H0. destruct Ho as [m' T'|lb C' T']; simpl in H0; [|done].
   split; [done|]. intros j U Hj.
   destruct (decide (i = j)) as [<-|Hne].
-  - rewrite list_lookup_insert in Hj; [by injection Hj as <-|].
+  - rewrite list_lookup_insert_eq in Hj; [by injection Hj as <-|].
     unfold lenv_pinst. rewrite length_fmap. apply lookup_lt_is_Some. by rewrite Hi.
   - rewrite list_lookup_insert_ne in Hj by done. unfold lenv_pinst in Hj.
     rewrite list_lookup_fmap in Hj. destruct (Δ !! j) as [[U0|]|] eqn:Ej; simpl in Hj; try done.

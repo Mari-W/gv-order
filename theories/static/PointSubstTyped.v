@@ -744,13 +744,10 @@ Proof.
   assert (i < length Δ) as Hlt by (apply lookup_lt_is_Some; by rewrite Hi).
   eapply e_open_exp; [exact Hi|simpl; tauto|].
   eapply e_open_and.
-  - apply list_lookup_insert. unfold lenv_pinst. by rewrite length_fmap.
+  - apply list_lookup_insert_eq. unfold lenv_pinst. by rewrite length_fmap.
   - exact Hu.
   - pose proof (typed_pinst _ _ _ _ _ _ _ _ _ H (pshift 0) _ (hinst_gen_box W Γ m C)) as K.
-    rewrite lenv_pinst_insert, !lenv_pinst_pshift0, list_insert_insert, pinst_ty_pshift0 in K.
-    rewrite lenv_pinst_insert, !lenv_pinst_pshift0, list_insert_insert, !tenv_pinst_pshift0,
-      !sf_pinst_pshift0, !pinst_ty_pshift0.
-    exact K.
+    rewrite !lenv_pinst_pshift0 in K |- *. rewrite list_insert_insert_eq. exact K.
 Qed.
 
 Lemma d_open_ex W Θ Γ Δ F e i lb m C T U :

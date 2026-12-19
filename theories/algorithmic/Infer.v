@@ -737,7 +737,7 @@ Section infer.
   Proof.
     intros Hun Hb. eapply a_open; [reflexivity|apply aop_ex|cbn; tauto|].
     eapply c_open; [reflexivity|apply aop_and|exact Hun|].
-    rewrite tenv_pinst_pshift0, sf_pinst_pshift0, pinst_ty_pshift0, lenv_pinst_pshift0, list_insert_insert,
+    rewrite tenv_pinst_pshift0, sf_pinst_pshift0, pinst_ty_pshift0, lenv_pinst_pshift0, list_insert_insert_eq,
       lenv_open1.
     exact Hb.
   Qed.
@@ -850,14 +850,14 @@ Section infer.
     match goal with Hl : _ !! 1 = Some (Some _) |- _ => cbn in Hl; injection Hl; intros; subst end;
     match goal with Ho : aopen false _ _ _ _ |- _ =>
       apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & -> & ->) end;
-    match goal with Ho : chk _ _ _ _ _ _ (AOpenC _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end;
+    match goal with Ho : chk _ _ _ _ _ _ (AOpenC _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho; try discriminate end;
     match goal with Hl : _ !! 1 = Some (Some _) |- _ => cbn in Hl; injection Hl; intros; subst end;
     match goal with Ho : aopen true _ _ _ _ |- _ =>
       apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & -> & ->) end;
     match goal with Hn : new_ok _ _ _ _ |- _ => pose proof (proj2 (proj1 Hn)) end;
     match goal with Hb : chk _ _ _ _ _ _ _ _ _ |- _ =>
       rewrite tenv_pinst_pshift0, sf_pinst_pshift0, pinst_ty_pshift0, lenv_pinst_pshift0,
-        list_insert_insert in Hb end.
+        list_insert_insert_eq in Hb end.
 
   Lemma letnew_inv Θ Γ Δ F C' S m1 m2 U t' T c :
     syn W N Θ Γ Δ F (newopen C' S m1 m2 U t') T c →

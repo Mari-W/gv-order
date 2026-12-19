@@ -340,16 +340,11 @@ Lemma unit_ex_wit W N Θ Γ Δ F T0 c m C T : typed W N Θ Γ Δ F EUnit T0 c �
   ex_open T0 m C T →
   ∃ xs, length xs = m ∧ hold_at W Γ C xs ∧ typed W N Θ Γ Δ F EUnit (ty_inst xs T) c.
 Proof.
-  intros H Hn Ho. destruct Ho as [m T|lb C T|m lb C T].
+  intros H Hn Ho. destruct Ho as [m T|lb C T].
   - destruct (proj1 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) m T eq_refl) as (xs & Hl & Hu).
     exists xs. split_and!; [done|apply hold_true|done].
   - destruct (proj2 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) lb C T eq_refl) as [HC Hu].
     exists []. split_and!; [done|done|by rewrite ty_inst_nil].
-  - destruct (proj1 (unit_open_wit _ _ _ _ _ _ _ _ H Hn) m _ eq_refl) as (xs & Hl & Hu).
-    unfold ty_inst in Hu. cbn [pinst_ty] in Hu.
-    destruct (proj2 (unit_open_wit _ _ _ _ _ _ _ _ Hu Hn) _ _ _ eq_refl) as [HC Hu'].
-    exists xs. split_and!; [done| |exact Hu'].
-    intros x y Hf. apply HC. apply (bcs_at_bind m xs C (FLt x y) Hl). exact Hf.
 Qed.
 
 Definition unit_ok W N Γ T2 : Prop :=
@@ -399,7 +394,7 @@ Proof.
     subst Δ e. destruct i as [|[|i]]; simpl in H.
     + injection H as ->. destruct Hu as (Θu & Δu & Fu & cu & Hy & Hnu).
       destruct (unit_ex_wit _ _ _ _ _ _ _ _ _ _ _ Hy Hnu H0) as (xs & Hl & HC & Hy').
-      pose proof (typed_open_inst _ _ _ _ _ _ _ _ _ m C xs Hl HC H3) as K.
+      pose proof (typed_open_inst _ _ _ _ _ _ _ _ _ m C xs Hl HC H2) as K.
       rewrite lenv_pinst_insert, pshift_back_lenv in K by done. cbn in K.
       apply (IHn Θ Γ (ty_inst xs T) T1 Δc F U c); [|exact K|done|done|].
       * unfold ty_inst. rewrite ex_depth_pinst. pose proof (ex_depth_open _ _ _ _ H0). lia.
