@@ -7,7 +7,10 @@
 % lemma (Esteps_ready, MEsteps_ready, Erel_iff_ready, Em_iff_ready). The
 % order premise x < dual(Theta \ o) u F of O-Close, O-Send, O-Recv,
 % O-Select and O-Branch is below_end (relation/Readiness.v), at mproj Psi in
-% the counting body. O-Link and the steps on no end ask none.
+% the counting body, and compares with the ends not at Skip only. O-Link,
+% O-Discard and the steps on no end ask none. O-Link asks ldual, the linked
+% ends dual and not at Skip. O-Discard is o_discard and mo_discard, at the
+% cost c_link.
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
@@ -34,7 +37,7 @@
   \judghead{Step costs}{\chi(\ell)}
   \[
   \begin{array}{@{}l@{\quad}cccccc@{}}
-    \ell & \mathsf{beta} & \tforce & \tnew,\ \tspawn & \tlink & \tsend,\ \tselect,\ \tclose & \trecv,\ \tbranch \\ \hline
+    \ell & \mathsf{beta} & \tforce & \tnew,\ \tspawn & \tlink,\ \tdiscard & \tsend,\ \tselect,\ \tclose & \trecv,\ \tbranch \\ \hline
     \chi_{DF}(\ell) & 1 & 1 & 1 & 1 & 1 & 1 \\
     \lf{\chi_L(\ell)} & \lf{0} & \lf{1} & \lf{0} & \lf{0} & \lf{1} & \lf{1}
   \end{array}
@@ -56,7 +59,7 @@
     \infer*[lab=O-Force]{\tm'\ \mathsf{at}\ \cTheta\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tforce}(\tm')}
     \label{rule:O-Force}
     \and
-    \infer*[lab=O-Close]{\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\ x \ordW[R] \dual{\cTheta \setminus \eo{}} \cup F \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tclose\,\eo{}}(\tm')}
+    \infer*[lab=O-Close]{\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \unfold(\sty) = \Close \\ x \ordW[R] \dual{\cTheta \setminus \eo{}} \cup F \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}{\Step^{R}_{\tclose\,\eo{}}(\tm')}
     \label{rule:O-Close}
     \and
     \infer*[lab=O-Spawn]
@@ -97,10 +100,15 @@
     \label{rule:O-Branch}
     \and
     \infer*[lab=O-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lfann{a_1}{m_1}{\bnd_1} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2} \\ \sty' \approx \dual{\sty} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lfann{a_1}{m_1}{\bnd_1} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2} \\ \sty' \approx \dual{\sty} \\ \sty \not\doteq \Skip \\\\
        \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{\varepsilon}}
       {\Step^{R}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
     \label{rule:O-Link}
+    \and
+    \infer*[lab=O-Discard]
+      {\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \sty \doteq \Skip \\ \tm'\ \mathsf{at}\ \cTheta \setminus \eo{}\eff{\varepsilon}}
+      {\Step^{R}_{\tdiscard\,\eo{}}(\tm')}
+    \label{rule:O-Discard}
   \end{rules}
   \figrule
   \Description{Inference rules for the conditions on term steps.}

@@ -1,5 +1,5 @@
 % Selected typing rules. From map blocks r-fun (E-App), r-data
-% (E-Case), r-act (E-Send, E-Close, E-Link). Contractivity premises are
+% (E-Case), r-act (E-Send, E-Close, E-Link, E-Discard). Contractivity premises are
 % left to the convention of sec:types (PLAN.md, presentation).
 % Lowering by a cost from map block t-agecap (static/Contexts.v, tage,
 % lage, thage; the map records the renaming to Lower-*), shaded.
@@ -27,16 +27,24 @@
     \label{rule:E-Send}
     \and
     \infer*[lab=E-Close]
-      {\unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
+      {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}
     \label{rule:E-Close}
     \and
     \infer*[lab=E-Link]
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2}}\eff{\varepsilon} \\\\
-       \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
+       \acts\,\sty \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
       {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
     \label{rule:E-Link}
+    \and
+    \infer*[lab=E-Discard]
+      {\sty \doteq \Skip \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tdiscard\,\tm}{\tyunit}\eff{\varepsilon}}
+    \label{rule:E-Discard}
   \end{rules}
+  \[
+    \acts\,\sty \iff \unfold(\sty) \in \{\sSend{\bar\xi}{\ty}.\sty',\ \sRecvT{\bar\xi}{\ty}.\sty',\ \oplus(\sty_1, \sty_2),\ \&(\sty_1, \sty_2),\ \Close\}
+  \]
   \judghead{Lowering by a cost}{\lf{\ty - \varepsilon}}
   \begin{rules}
     \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - \varepsilon = \ty}}
@@ -61,7 +69,7 @@
     \end{gathered}
   \]
   \figrule
-  \Description{Inference rules E-App, E-Case, E-Send, E-Close and E-Link, and the rules that lower the fuel of a type by a cost.}
+  \Description{Inference rules E-App, E-Case, E-Send, E-Close, E-Link and E-Discard, the action head of a protocol, and the rules that lower the fuel of a type by a cost.}
   \caption{Typing rules for application, case and sessions, under \cref{conv:lf,conv:implicit}. The other rules are in \cref{fig:typing-rest,fig:typing-orders,fig:typing-boxsub,fig:typing-boxsub-sub}.}
   \label{fig:typing-core}
 \end{figure}

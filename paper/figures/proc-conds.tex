@@ -88,7 +88,9 @@
 % P-Own at its result implies (log D5): the created obligations, the creation
 % and the ends with new obligations at a send or a link carry no fuel or
 % ticket bound (hghost_full,
-% hnew_tsum, hopen_cap in compat/HeldForms.v).
+% hnew_tsum, hopen_cap in compat/HeldForms.v). A discard deletes its end and,
+% on a restricted channel, moves the other end out of the restricted part
+% at Skip (the LDiscard case of hstep).
 \begin{figure}[tbp]
   \small
   \judghead{Obligations after an internal step}{\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi') \quad (\senv; \Psi) \hself{\tau} (\senv'; \Psi_0) \quad \hcreate^{D}(\Psi_0, \Psi_a)}}
@@ -116,7 +118,9 @@
     \lf{\{\eo{}_1, \eo{}_2\} \not\subseteq \mathrm{dom}\,(\senv \cup \Psi) \land \ech(\eo{}_2) \in C} \\
     \qquad \lf{{} \Rightarrow (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv; \Psi \setminus \{\eo{}_1, \dual{\eo{}_1}, \eo{}_2, \dual{\eo{}_2}\})} \\
     \lf{\eo{}_1 \notin \mathrm{dom}\,\Psi \land \senv(\eo{}_2) = j{:}\,\sty_y^{a,m,\bnd} \land \sty \doteq \Skip \land \sty \ssub \sty'} \\
-    \qquad \lf{{} \Rightarrow (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv[\eo{}_2 \mapsto j'{:}\,\sty'^{a',m',\bnd'}_y]; \Psi)}
+    \qquad \lf{{} \Rightarrow (\senv; \Psi) \hself{i:\tlink\,\eo{}_1\,\eo{}_2} (\senv[\eo{}_2 \mapsto j'{:}\,\sty'^{a',m',\bnd'}_y]; \Psi)} \\
+    \lf{\senv_o \subseteq \{\dual{\eo{}} \mapsto j{:}\,\sty_y^{a,m,\bnd} \mid \sty \doteq \Skip\} \land (\ech(\eo{}) \notin C \Rightarrow \senv_o = \varnothing)} \\
+    \qquad \lf{{} \Rightarrow (\senv; \Psi) \hself{i:\tdiscard\,\eo{}} (\senv_o \cup (\senv \setminus \eo{}); \Psi \setminus \{\eo{}, \dual{\eo{}}\})}
   \end{array}
   \]
   \figrule

@@ -30,6 +30,11 @@
 % = hview Xi (compat/HeldForms.v, hifc_stop). The interface readiness is
 % not implied by hok and hready, an interface end at Skip compares with no
 % offered end in hready (.claude/notes/redesign/p-xi-log.md, C9).
+% Q-Link asks ldual (the linked ends not at Skip). Q-Discard is q_discard
+% and mq_discard: the end is restricted or an interface end at Skip, the
+% interface after it is dis_env (Sigma_o holds the released other end at
+% Skip), the lock-free update is hnext with the discard case of hstep, at
+% the cost c_link. Q-Tau excludes discards (ev_dis).
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
@@ -65,16 +70,24 @@
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) = \lf{i{:}}\,\sty_x \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
+      {\senv(\eo{}) = \lf{i{:}}\,\sty_x \\ \unfold(\sty) = \Close \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \proc'\ \mathsf{at}\ \senv\lf{'} \setminus \eo{}\lf{; \Psi'}}
       {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
       {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
-       \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
+       \sty' \approx \dual{\sty} \\ \sty \not\doteq \Skip \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \proc'\ \mathsf{at}\ \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi}}
       {\Step^{R}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
+    \and
+    \infer*[lab=Q-Discard]
+      {\ech\,\eo{} \in C \lor \senv(\eo{}) \doteq \lf{i{:}}\,\Skip_x^{\lf{a,m,\bnd}} \\
+       \senv_o \subseteq \{\dual{\eo{}} \mapsto \lf{j{:}}\,\sty_y^{\lf{a,m,\bnd}} \mid \sty \doteq \Skip\} \\ \ech\,\eo{} \notin C \Rightarrow \senv_o = \varnothing \\\\
+       \lf{(\senv; \Psi) \hnext{i:\tdiscard\,\eo{}} (\senv_o \cup (\senv \setminus \eo{}); \Psi')} \\
+       \proc'\ \mathsf{at}\ \senv_o \cup (\senv \setminus \eo{})\lf{; \Psi'}}
+      {\Step^{R}_{\lf{i:}\,\tdiscard\,\eo{}}(\proc')}
+    \label{rule:Q-Discard}
     \and
     \infer*[lab=Q-Send]
       {\senv(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\

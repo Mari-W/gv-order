@@ -1,0 +1,11 @@
+% Generated from map example ex-discard (Discard beside a loop). Do not edit.
+\leavevmode\par\nobreak\noindent
+\begin{minipage}{\linewidth}
+\begin{maplisting}
+thr  = λu. \lstkw{let} ∗ = u \lstkw{in}
+       \lstkw{let} ⟨c, c′⟩ = \lstkw{new} \lstkw{in}                        \lstcmt{-- c, c′ : Skip}
+       \lstkw{let} ∗ = \lstkw{spawn} (λv. \lstkw{let} ∗ = v \lstkw{in} \lstkw{discard} c′) \lstkw{in}
+       \lstkw{discard} c
+main = \lstkw{let} ∗ = \lstkw{spawn} thr \lstkw{in} cs_main               \lstcmt{-- the client and server loops}
+\end{maplisting}
+\end{minipage}

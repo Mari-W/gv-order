@@ -48,6 +48,7 @@
 \DeclareRobustCommand{\tsend}{\kw{send}}
 \DeclareRobustCommand{\trecv}{\kw{recv}}
 \DeclareRobustCommand{\tclose}{\kw{close}}
+\DeclareRobustCommand{\tdiscard}{\kw{discard}}
 \DeclareRobustCommand{\tselect}{\kw{select}}
 \DeclareRobustCommand{\tbranch}{\kw{branch}}
 \DeclareRobustCommand{\tlink}{\kw{link}}
@@ -91,6 +92,8 @@
 \DeclareRobustCommand{\Close}{\tyc{Close}}
 \DeclareRobustCommand{\Skip}{\tyc{Skip}}
 \DeclareRobustCommand{\unfold}{\mathsf{unfold}}
+% An action at the head of a protocol (types/Types.v lhead).
+\DeclareRobustCommand{\acts}{\mathsf{acts}}
 \DeclareRobustCommand{\sSend}[2]{{\color{cTy}!}(#1.\,#2)}
 \DeclareRobustCommand{\sRecvT}[2]{{\color{cTy}?}(#1.\,#2)}
 \DeclareRobustCommand{\arr}[2]{\tymultimap^{#1}_{#2}}

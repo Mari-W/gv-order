@@ -13,13 +13,15 @@ ${\lenv}$ unlimited & $\displaystyle \forall {\color{cTm}w}.\ {\lenv}({\color{cT
 Branch head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \&({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
 Branches & $\displaystyle {\cGamma} ; {\color{cTy}T}_b, {\lenv}_2\lfadd{ - \varepsilon_0} \vdash^{F} {\color{cTm}e}_b : {\color{cTy}T}\lfadd{\ !\ \varepsilon_b}$ \\
 Fuel at most tickets, $a \leq m$ & $\displaystyle a \leq m$ \\
-Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}\ \mathsf{or}\ \tyc{Skip}$ \\
+Close head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyc{Close}$ \\
 Lower bound of a conjunction & $\displaystyle {\cGamma} \vdash_W l \preccurlyeq {\color{cTy}T}$ \\
+Skip head & $\displaystyle {\color{cTy}S} \doteq \tyc{Skip}$ \\
 The instance meets ${\cPhi}$ & $\displaystyle {\cGamma} \vdash {\cPhi}[\bar x]$ \\
 The force costs $1$ & $\displaystyle \varepsilon_0 + 1 + \varepsilon$ \\
 $h \prec F$ & $\displaystyle h \prec F$ \\
 A ${\color{cTm}\lambda}$ or a box & $\displaystyle {\color{cTm}v} = {\color{cTm}\lambda} {\color{cTm}w}.\,{\color{cTm}e} \lor {\color{cTm}v} = !(f = {\color{cTm}e})$ \\
 Linked ends dual & $\displaystyle \ldots \vdash {\color{cTm}e} : {\color{cTy}S}_x^{\lfadd{a_1,m_1,u_1}} \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}}^{\lfadd{a_2,m_2,u_2}}$ \\
+Action head $\mathsf{acts}\,{\color{cTy}S}$ & $\displaystyle \mathsf{acts}\,{\color{cTy}S} \iff \mathsf{unfold}({\color{cTy}S}) \in \{{!}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}',\ {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}',\ \tyoplus ({\color{cTy}S}_1,{\color{cTy}S}_2),\ \&({\color{cTy}S}_1,{\color{cTy}S}_2),\ \tyc{Close}\}$ \\
 $a_1 + m_2 > u_2$ and $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 The point $x$ of E-New-At & $\displaystyle x \in \mathsf{Point}$ \\
 Lower bound $\bot$ & $\displaystyle \tyexists_{\bot}$ \\
@@ -46,10 +48,11 @@ $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 O-Beta & $\displaystyle \mathsf{Step}_{\beta}({\color{cTm}e}')$ \\
 O-Branch & $\displaystyle \mathsf{Step}_{\kw{branch}_b\,o}({\color{cTm}e}')$ \\
 O-Close & $\displaystyle \mathsf{Step}_{\kw{close}\,o}({\color{cTm}e}')$ \\
+O-Discard & $\displaystyle \mathsf{Step}_{\mathsf{discard}\,o}({\color{cTm}e}')$ \\
 O-Force & $\displaystyle \mathsf{Step}_{\kw{force}}({\color{cTm}e}')$ \\
 O-Link & $\displaystyle \mathsf{Step}_{\kw{link}\,o_1\,o_2}({\color{cTm}e}')$ \\
 $o_1 \neq o_2$ & $\displaystyle o_1 \neq o_2 : \mathsf{Prop}$ \\
-Dual at dual points & $\displaystyle {\cTheta}(o_1) = {\color{cTy}S}_x \land {\cTheta}(o_2) = {{\color{cTy}S}'}_{\overline{x}} \land \mathsf{sdual}\,{\color{cTy}S}\,{\color{cTy}S}'\lfadd{ \land {\color{cTy}S} \lesssim \overline{{\color{cTy}S}'}}$ \\
+Dual at dual points & $\displaystyle {\cTheta}(o_1) = {\color{cTy}S}_x \land {\cTheta}(o_2) = {{\color{cTy}S}'}_{\overline{x}} \land \mathsf{sdual}\,{\color{cTy}S}\,{\color{cTy}S}' \land {\color{cTy}S} \not\doteq \tyc{Skip}\lfadd{ \land {\color{cTy}S} \lesssim \overline{{\color{cTy}S}'}}$ \\
 $a_1 + m_2 > u_2$, $a_2 + m_1 > u_1$ & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 O-New & $\displaystyle \mathsf{Step}_{\kw{new}\,c}({\color{cTm}e}')$ \\
 $c^{\pm} \notin \mathrm{dom}\,{\cTheta}$ & $\displaystyle c^{\pm} \notin \mathrm{dom}\,{\cTheta} : \mathsf{Prop}$ \\
@@ -67,10 +70,11 @@ ${\cTheta} \setminus o = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle {\cThe
 O-Spawn & $\displaystyle \mathsf{Step}_{\kw{spawn}\,{\color{cTm}v}}({\color{cTm}e}')$ \\
 ${\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ & $\displaystyle \exists {\cTheta}_M, {\cTheta}_r.\ {\cTheta} = {\cTheta}_M \uplus {\cTheta}_r$ \\
 ${\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ & $\displaystyle {\color{cTm}v} \in \mathcal{V}^{R}_{\beta}\llbracket{\cTheta}_M \vdash \ast \tymultimap ^{\top}_{\bot} \ast\rrbracket$ \\
-Order condition $x \prec_R \overline{{\cTheta} \setminus o} \cup F$ & $\displaystyle x \prec_R \overline{{\cTheta} \setminus o} \cup F \iff (\forall o' \neq o.\ {\cTheta}(o') = {{\color{cTy}S}'}_{x'} \Rightarrow R \vdash x \prec \overline{x'}) \land \forall y \in F.\ R \vdash x \prec y$ \\
+Order condition $x \prec_R \overline{{\cTheta} \setminus o} \cup F$ & $\displaystyle x \prec_R \overline{{\cTheta} \setminus o} \cup F \iff (\forall o' \neq o.\ {\cTheta}(o') = {{\color{cTy}S}'}_{x'} \land {\color{cTy}S}' \not\doteq \tyc{Skip} \Rightarrow R \vdash x \prec \overline{x'}) \land \forall y \in F.\ R \vdash x \prec y$ \\
 P-Act-Beta & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Choice & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Close & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
+P-Act-Discard & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Link & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-Msg & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
 P-Act-New & $\displaystyle (C, E) \xrightarrow{ev} (C', E') \subseteq \mathsf{Proc} \times \mathsf{Event} \times \mathsf{Proc}$ \\
@@ -94,6 +98,9 @@ Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varno
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall R' \sqsupseteq R.\ \ldots$ \\
 Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
+Q-Discard & $\displaystyle \mathsf{Step}_{\mathsf{discard}\,o}(P')$ \\
+Interface after a discard & $\displaystyle {\senv}' = {\senv}_o \cup ({\senv} \setminus o),\ {\senv}_o \subseteq \{\overline{o} \mapsto {\color{cTy}S}_y \mid {\color{cTy}S} \doteq \tyc{Skip}\},\ \mathsf{chan}\,o \notin C \Rightarrow {\senv}_o = \varnothing$ \\
+Discarded end & $\displaystyle \mathsf{chan}\,o \in C \lor {\senv}(o) \doteq \tyc{Skip}_x$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -108,6 +115,7 @@ T-Act-Branch & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{
 T-Act-Case & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Close & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Ctx & $\displaystyle \dfrac{{\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}'}{K[{\color{cTm}e}] \xrightarrow{\ell} K[{\color{cTm}e}']}$ \\
+T-Act-Discard & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Force & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Let & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
 T-Act-Link & $\displaystyle \cdot \xrightarrow{\cdot} \cdot \subseteq \mathsf{Expr} \times \mathsf{TLabel} \times \mathsf{Expr}$ \\
@@ -192,6 +200,7 @@ $\tau$ events & $\displaystyle \tau \subseteq \mathsf{Event}$ \\
 $\mathsf{beta}$ label & $\displaystyle \mathsf{beta} \in \mathsf{TLabel}$ \\
 Branch label $o \rhd b$ & $\displaystyle o \rhd b \in \mathsf{SLabel}$ \\
 Close label $o\,\mathsf{end}$ & $\displaystyle o\,\mathsf{end} \in \mathsf{SLabel}$ \\
+Discard label $\mathsf{discard}\,o$ & $\displaystyle \mathsf{discard}\,o \in \mathsf{TLabel}$ \\
 Field label $\kappa$ & $\displaystyle \kappa \in \mathbb{N}$ \\
 Label $\kw{force}$ & $\displaystyle \kw{force} \in \mathsf{TLabel}$ \\
 Link label $\leftrightarrow\{o_1, o_2\}$ & $\displaystyle \leftrightarrow\{o_1, o_2\} \in \mathsf{SLabel}$ \\
@@ -227,6 +236,7 @@ Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mat
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
+$\mathsf{discard}$ & $\displaystyle \mathsf{discard} : {\color{cTy}S}_x \tymultimap  \ast$ \\
 $\kw{force}$ & $\displaystyle \kw{force} : \Box^{h} {\color{cTy}U} \tymultimap ^{h} {\color{cTy}U}$ \\
 $\kw{link}$ & $\displaystyle \kw{link} : {\color{cTy}S}_x \tyotimes  \overline{{\color{cTy}S}}_{\overline{x}} \tymultimap  \ast$ \\
 $\kw{recv}$ & $\displaystyle \kw{recv} : {\color{cTy}S}_x \tymultimap ^{x} {\color{cTy}T}[x\cdot\bar\xi] \tyotimes  {{\color{cTy}S}'}_{x^{+}}$ \\
@@ -256,7 +266,7 @@ Shift $x^{+}$ & $\displaystyle (\cdot)^{+} : \mathsf{Point} \to {\mathsf{Point}}
 Point variable $\iota$ & $\displaystyle \iota \in \mathsf{Base}$ \\
 An offered point below each kept end & $\displaystyle \forall y \in \overline{{\senv} \setminus O}.\ \exists x \in {\senv}|_{O}.\ R \vdash x \prec y$ \\
 The future $F$ & $\displaystyle F \subseteq \mathsf{Point}$ \\
-$\overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e}\}$ \\
+$\overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}}$ & $\displaystyle \overline{{\cTheta} \setminus \mathsf{offered}\,{\color{cTm}e}} = \{\overline{x'} \mid {\cTheta}(o') = {{\color{cTy}S}'}_{x'},\ o' \notin \mathsf{offered}\,{\color{cTm}e},\ {\color{cTy}S}' \not\doteq \tyc{Skip}\}$ \\
 Offered points below the rest & $\displaystyle {\cTheta}|_{O} \prec_R \overline{{\cTheta} \setminus O} \cup F$ \\
 $\kw{link}\,{\color{cTm}e}$ & $\displaystyle \kw{link} : \mathsf{Expr} \to \mathsf{Prop}$ \\
 $\mathsf{offered}\,{\color{cTm}e}$ & $\displaystyle \mathsf{offered} : \mathsf{Env} \to {\mathsf{Expr}} \to {\mathsf{End}} \to \mathsf{Prop}$ \\

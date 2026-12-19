@@ -8,7 +8,7 @@
   \judghead{Labels and evaluation frames}{\ell \quad \sigma \quad K}
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
-    \ell & ::= & \mathsf{beta} \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \sigma \qquad
+    \ell & ::= & \mathsf{beta} \mid \tforce \mid \tnew\,\ch{} \mid \tspawn\,\val \mid \tdiscard\,\eo{} \mid \sigma \qquad
     \sigma \ ::= \ \eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid \eo{} \lhd b \mid \eo{} \rhd b \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\} \\[2pt]
     K & ::= & [\,]\,\tm \mid \val\,[\,] \mid \tpair{[\,]}{\tm} \mid \tpair{\val}{[\,]} \mid \tletu{[\,]}{\tm} \\
       & \mid & \tletp{\vr{}}{\vrB{}}{[\,]}{\tm}
@@ -23,7 +23,8 @@
     \tletp{\vr{}}{\vrB{}}{\tpair{\val_1}{\val_2}}{\tm} \xrightarrow{\mathsf{beta}} \tm[\val_1/\vr{}, \val_2/\vrB{}] & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\
     \tcasee{(\tinj_b\,\val)}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \xrightarrow{\mathsf{beta}} \tm_b[\val/\vr{}] & \tlink\,\tpair{\eo{}_1}{\eo{}_2} \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tunit \\
     \tsend\,\tpair{\val}{\eo{}} \xrightarrow{\eo{}!\val} \eo{} \qquad \trecv\,\eo{} \xrightarrow{\eo{}?\val} \tpair{\val}{\eo{}} & \tclose\,\eo{} \xrightarrow{\eo{}\,\mathsf{end}} \tunit \\
-    \tselect_b\,\eo{} \xrightarrow{\eo{} \lhd b} \eo{} \qquad \tbranch\,\eo{} \xrightarrow{\eo{} \rhd b} \tinj_b\,\eo{} &
+    \tselect_b\,\eo{} \xrightarrow{\eo{} \lhd b} \eo{} \qquad \tbranch\,\eo{} \xrightarrow{\eo{} \rhd b} \tinj_b\,\eo{} & \tdiscard\,\eo{} \xrightarrow{\tdiscard\,\eo{}} \tunit \\
+    &
     \tm \xrightarrow{\ell} \tm' \ \Rightarrow\ K[\tm] \xrightarrow{\ell} K[\tm'] \quad \textsf{(T-Act-Ctx)}
   \end{array}
   \]
@@ -37,6 +38,7 @@
     \textsf{P-Act-Close} & E(i) \xrightarrow{\eo{}\,\mathsf{end}} \tm',\ E(j) \xrightarrow{\dual{\eo{}}\,\mathsf{end}} \tm'',\ i \neq j & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm'][j \mapsto \tm'']) \\
     \textsf{P-Act-Choice} & E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
     \textsf{P-Act-Link} & E(i) \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \tm',\ \ech\,\eo{}_1 \in C & (C \setminus \{\ech\,\eo{}_1\}, \csub_{\eo{}_1,\eo{}_2} \circ E[i \mapsto \tm']) \\
+    \textsf{P-Act-Discard} & E(i) \xrightarrow{\tdiscard\,\eo{}} \tm' & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm']) \\
     \textsf{P-Act-Session} & E(i) \xrightarrow{\sigma} \tm',\ \mathsf{subj}\,\sigma \cap C = \varnothing & (C \setminus \mathsf{sentc}\,\sigma, E[i \mapsto \tm'])
   \end{array}
   \]
