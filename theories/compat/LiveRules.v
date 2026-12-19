@@ -777,9 +777,14 @@ Section later.
   Qed.
 
   Lemma later_link W Θ Δ L F e S x a1 a2 mt mt2 :
+    lhead S →
     sem_later κ W Θ Δ L F e (TProd (TSess S x a1 mt) (TSess (dual S) x‾ a2 mt2)) →
     sem_later κ W Θ Δ L F (ELink e) TUnit.
-  Proof. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_link. Qed.
+  Proof. intros Hl. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_link. Qed.
+
+  Lemma later_discard aq1 W Θ Δ L F e S0 x mt :
+    idle S0 → sem_later κ W Θ Δ L F e (TSess S0 x aq1 mt) → sem_later κ W Θ Δ L F (EDiscard e) TUnit.
+  Proof. intros Hu. apply later_op. intros W' j Θv v HW Hv. by eapply Erel_discard. Qed.
 
   Lemma later_spawn W Θ Δ L F e ub lb c aU :
     sem_later κ W Θ Δ L F e (TLolli ub lb c TUnit TUnit aU) →

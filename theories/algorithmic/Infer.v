@@ -517,8 +517,12 @@ Section infer.
           (fadd c0 (Some 1)) (qor Q (e_ubs (Some x) F)) P
     | i_link d Θ Δ F s t S x a1 m1 a2 m2 c0 Q P :
         isyn d Θ Δ F s t (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 Q P →
-        tlink a1 m2 → tlink a2 m1 →
+        tlink a1 m2 → tlink a2 m1 → lhead S →
         isyn d Θ Δ F (SOp PLink s) (AOp PLink t) TUnit c0 Q P
+    | i_discard d Θ Δ F s t S0 x a mS c0 Q P :
+        isyn d Θ Δ F s t (TSess S0 x a mS) c0 Q P →
+        idle S0 →
+        isyn d Θ Δ F (SOp PDiscard s) (AOp PDiscard t) TUnit c0 Q P
     | i_spawn d Θ Δ F s t ub lb c' a c0 Q P :
         isyn d Θ Δ F s t (TLolli ub lb c' TUnit TUnit a) c0 Q P →
         isyn d Θ Δ F (SOp PSpawn s) (AOp PSpawn t) TUnit c0 Q P
@@ -754,6 +758,7 @@ Section infer.
     - eapply a_select; eauto. apply ub_below_s_iff; split; assumption.
     - eapply a_branch; eauto. apply ub_below_s_iff; split; assumption.
     - eapply a_link; eauto.
+    - eapply a_discard; eauto.
     - eapply a_spawn; eauto.
     - by apply a_new.
     - by apply a_new_at.

@@ -20,7 +20,7 @@ Record ctable := CTable {
   c_force : nat;   (* force of a box *)
   c_new : nat;     (* new_ℓ and new_κ *)
   c_spawn : nat;
-  c_link : nat;
+  c_link : nat;    (* link, and discard *)
   c_give : nat;    (* send, select, close *)
   c_take : nat;    (* receive, branch *)
   c_force_pos : (1 ≤ c_force);
@@ -51,6 +51,7 @@ Definition tcost (κ : ctable) (α : tlabel) : nat :=
   | LNew _ => c_new κ
   | LSpawn _ => c_spawn κ
   | LSess σ => scost κ σ
+  | LDiscard _ => c_link κ
   end.
 
 Definition ev_cost (κ : ctable) (ev : event) : nat :=
@@ -68,12 +69,12 @@ Definition cmax (κ : ctable) : nat :=
 Lemma ev_cost_le κ ev : ev_tau ev → ev_cost κ ev ≤ cmax κ.
 Proof.
   unfold ev_tau, cmax. destruct ev as [? α ?| |]; simpl; try discriminate; [|lia].
-  intros _. destruct α as [| | | |σ]; simpl; try lia. destruct σ; simpl; lia.
+  intros _. destruct α as [| | | |σ|]; simpl; try lia. destruct σ; simpl; lia.
 Qed.
 
 (** A free step is a τ step and costs nothing in κ_L. *)
 Lemma istep_admin_live q ev q' : istep q ev q' → ev_free ev → ev_tau ev ∧ ev_cost κ_L ev = 0.
-Proof. destruct 1 as [? ? ? α ? ? ? ? [-> | ->]| | | | | | |]; simpl; intros Had; try contradiction; done. Qed.
+Proof. destruct 1 as [? ? ? α ? ? ? ? [-> | ->]| | | | | | | |]; simpl; intros Had; try contradiction; done. Qed.
 
 (** ** Readers and levels
 

@@ -61,7 +61,8 @@ Section mfund.
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
       |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+      |Θ Γ Δ F e S0 x a mS c0 Hu H IH
       |Θ Γ Δ F e ub lb c' a c0 H IH
       |Γ Δ F C S m1 m2 HΔ HC Htk0 Hf1 Hf2 HSc
       |Γ Δ F y S m1 m2 HΔ Htk0 Hf1 Hf2 HSc
@@ -185,7 +186,10 @@ Section mfund.
     - (* E-Link *)
       nm L Hgl.
       pose proof (IH W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.
-      rewrite pt_inst_dual in IH'. eapply msem_link; [exact Hl1|exact Hl2|exact IH'].
+      rewrite pt_inst_dual in IH'. eapply msem_link; [exact Hl1|exact Hl2|exact Hlh|exact IH'].
+    - (* E-Discard *)
+      nm L Hgl.
+      eapply msem_discard; [exact Hu|exact (IH W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Spawn *)
       nm L Hgl.
       pose proof (IH W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.

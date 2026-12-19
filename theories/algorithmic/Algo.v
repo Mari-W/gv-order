@@ -192,8 +192,12 @@ Section algo.
           (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
     | a_link Θ Γ Δ F t S x a1 m1 a2 m2 c0 :
         syn Θ Γ Δ F t (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
-        tlink a1 m2 → tlink a2 m1 →
+        tlink a1 m2 → tlink a2 m1 → lhead S →
         syn Θ Γ Δ F (AOp PLink t) TUnit c0
+    | a_discard Θ Γ Δ F t S0 x a mS c0 :
+        syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
+        idle S0 →
+        syn Θ Γ Δ F (AOp PDiscard t) TUnit c0
     | a_spawn Θ Γ Δ F t ub lb c' a c0 :
         syn Θ Γ Δ F t (TLolli ub lb c' TUnit TUnit a) c0 →
         syn Θ Γ Δ F (AOp PSpawn t) TUnit c0

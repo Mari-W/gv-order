@@ -127,7 +127,8 @@ Proof.
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
     |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
     |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+    |Θ Γ Δ F e S0 x a mS c0 Hu H IH
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F y S m1 m2 HΔ Htk HSc
@@ -175,6 +176,7 @@ Proof.
     destruct (unfoldS_choice_contr S0 S1 S2 HP (or_introl Hu)). by destruct i.
   - assert (tcontr (TSess S0 x a mS)) as HP by auto. cbn [tcontr] in HP.
     destruct (unfoldS_choice_contr S0 S1 S2 HP (or_intror Hu)). cbn [tcontr]. by apply Is_true_andb.
+  - done.
   - done.
   - done.
   - cbn [tcontr]. repeat (apply Is_true_andb; split); try done. by rewrite scontr_dual.
@@ -554,7 +556,8 @@ Proof.
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
     |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
     |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+    |Θ Γ Δ F e S0 x a mS c0 Hu H IH
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F y S m1 m2 HΔ Htk HSc
@@ -666,8 +669,12 @@ Proof.
     + cbn [sinst_ty]. apply sub_sum; apply sub_sess; first [by apply sequiv_ssub|apply fle_refl].
     + intros _. cbn [sinst_ty tcontr]. apply Is_true_andb. split; by apply scontr_sinst.
   - (* E-Link *)
+    pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HS. cbn [tcontr] in HS.
+    apply Is_true_andb in HS as [HS _].
     pose proof (IH σ Hok HΘ HΔc) as IH'. cbn [sinst_ty] in IH'. rewrite <-dual_sinst in IH'.
-    eapply e_link; [exact IH'|done|done].
+    eapply e_link; [exact IH'|done|done|by apply (lhead_sinst σ Hσ)].
+  - (* E-Discard *)
+    eapply e_discard; [by apply idle_sinst_any|exact (IH σ Hok HΘ HΔc)].
   - (* E-Spawn *)
     eapply e_spawn. exact (IH σ Hok HΘ HΔc).
   - (* E-New *)

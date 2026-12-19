@@ -47,6 +47,7 @@ Definition lmap (g : cend → cend) (α : tlabel) : tlabel :=
   | LNew c => LNew (gch g c)
   | LSpawn v => LSpawn (emap g v)
   | LSess σ => LSess (smap g σ)
+  | LDiscard o => LDiscard (g o)
   end.
 
 (** g keeps the polarity of the two ends of c. *)
@@ -565,7 +566,7 @@ Section rel.
     assert (∀ c, c ∉ X → cfresh c Θ) as Hcf.
     { intros c Hc. split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
     apply Erel_iff, Ebody_intro. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Θ) as Hsends.
     { intros σ e' Hst. exact (Erel_sends κ n W Θ T0 F e σ e' HE Hst). }
     assert (∀ Wx c Θ' e' h', kinj h' Θ' →
@@ -616,7 +617,7 @@ Section rel.
       rewrite <-Heq. by apply HacW.
     - (* O-Spawn *)
       intros w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | |v| | | | | |]; simpl in Ho; try contradiction. subst w.
+      destruct a as [| | |v| | | | | | |]; simpl in Ho; try contradiction. subst w.
       destruct (act_offer e (ASpawn v) (LSpawn v) Ha eq_refl) as [e0 He0].
       assert (lmap h (LSpawn v) = LSpawn (emap h v)) as Hl by reflexivity.
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I Hl eq_refl).
@@ -640,7 +641,7 @@ Section rel.
       + by apply Hac.
     - (* O-Send *)
       intros o' w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | |o v| | | |]; simpl in Ho; try contradiction. destruct Ho as (<- & <-).
+      destruct a as [| | | | |o v| | | | |]; simpl in Ho; try contradiction. destruct Ho as (<- & <-).
       destruct (act_offer e (ASend o v) (LSess (SSend o v)) Ha
         (conj eq_refl eq_refl)) as [e0 He0].
       assert (lmap h (LSess (SSend o v)) = LSess (SSend (h o) (emap h v))) as Hl by reflexivity.
@@ -662,7 +663,7 @@ Section rel.
       + rewrite <-kren_insert by done. by apply Hac.
     - (* O-Recv *)
       intros o' w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | |o| | | | |]; simpl in Ho; try contradiction. destruct Ho as [<- Hw].
+      destruct a as [| | | |o| | | | | |]; simpl in Ho; try contradiction. destruct Ho as [<- Hw].
       destruct (act_offer e (ARecv o) (LSess (SRecv o EUnit)) Ha (conj eq_refl I)) as [e00 He00].
       destruct (H6 _ _ _ He00) as (S0 & x0 & m' & U & S & A1 & A2 & _).
       exists S0, x0, m', U, S. split_and!; [by apply kren_lookup|done|].
@@ -685,7 +686,7 @@ Section rel.
       rewrite kren_insert, Hren, Hho, insert_union_l in HR by done. exact HR.
     - (* O-Close *)
       intros o' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | |o| | |]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | | | | |o| | | |]; simpl in Ho; try contradiction. subst o'.
       destruct (act_offer e (AClose o) (LSess (SClose o)) Ha eq_refl) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H7 _ _ He0) as (S0 & x0 & A1 & A2 & A3).
@@ -693,7 +694,7 @@ Section rel.
       rewrite <-kren_delete; [by apply Hac|done|by eapply elem_of_dom_2].
     - (* O-Select *)
       intros o' i x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | | |o i0|]; simpl in Ho; try contradiction. destruct Ho as [<- <-].
+      destruct a as [| | | | | | | |o i0| |]; simpl in Ho; try contradiction. destruct Ho as [<- <-].
       destruct (act_offer e (ASel o i0) (LSess (SSel o i0)) Ha (conj eq_refl eq_refl)) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H8 _ _ _ He0) as (S0 & x0 & S1 & S2 & A1 & A2 & A3).
@@ -701,7 +702,7 @@ Section rel.
       rewrite <-kren_insert by (by eapply Hkins). by apply Hac; [eapply Hkins|].
     - (* O-Branch *)
       intros o' i x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | | | |o]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | | | | | | | |o |]; simpl in Ho; try contradiction. subst o'.
       destruct (act_offer e (ABra o) (LSess (SBra o i)) Ha eq_refl) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H9 _ _ _ He0) as (S0 & x0 & S1 & S2 & A1 & A2 & A3).
@@ -709,7 +710,7 @@ Section rel.
       rewrite <-kren_insert by (by eapply Hkins). by apply Hac; [eapply Hkins|].
     - (* O-Link *)
       intros os' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | |o1 o2| |]; simpl in Ho; try contradiction. subst os'.
+      destruct a as [| | | | | | |o1 o2| | |]; simpl in Ho; try contradiction. subst os'.
       destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e0 He0].
       assert (lmap h (LSess (SLink ({[o1]} ∪ {[o2]}))) = LSess (SLink ({[h o1]} ∪ {[h o2]}))) as Hl
         by (simpl; by rewrite set_map_upair).
@@ -725,6 +726,15 @@ Section rel.
         rewrite <-(kren_delete h (delete p2 Θ) p1); [|done|].
         * apply Hac; [|done]. eapply kinj_sub; [|exact Hk]. set_solver.
         * apply elem_of_dom. rewrite lookup_delete_ne; [by eexists|done].
+    - (* O-Discard *)
+      intros o' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
+      destruct a as [| | | | | | | | | |o]; simpl in Ho; try contradiction. subst o'.
+      destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e0 He0].
+      rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
+      destruct (H11 _ _ He0) as (S0 & x0 & A1 & A2 & A3).
+      exists S0, x0. split_and!; [by apply kren_lookup|done|].
+      rewrite <-(kren_delete h Θ o); [|done|by eapply elem_of_dom_2].
+      apply Hac; [|done]. eapply kinj_sub; [|exact Hk]. set_solver.
   Qed.
 
   Lemma rename_level n : ∀ T, VR n T ∧ ER n T.

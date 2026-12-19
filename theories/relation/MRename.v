@@ -596,7 +596,7 @@ Section mrel.
     { intros c Hc. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
     apply Em_iff, MEbody_intro. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ σ e', tstep e (LSess σ) e' → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ e' Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ e' HE Hst). }
     assert (∀ Wx c Ψ' d' e' h', kinj h' Ψ' →
@@ -650,7 +650,7 @@ Section mrel.
       rewrite <-Heq. by apply HacW.
     - (* O-Spawn *)
       intros w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | |v| | | | | |]; simpl in Ho; try contradiction. subst w.
+      destruct a as [| | |v| | | | | | |]; simpl in Ho; try contradiction. subst w.
       destruct (act_offer e (ASpawn v) (LSpawn v) Ha eq_refl) as [e0 He0].
       assert (lmap h (LSpawn v) = LSpawn (emap h v)) as Hl by reflexivity.
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I Hl eq_refl).
@@ -684,7 +684,7 @@ Section mrel.
       + by apply Hac.
     - (* O-Send *)
       intros o' w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | |o v| | | |]; simpl in Ho; try contradiction. destruct Ho as (<- & <-).
+      destruct a as [| | | | |o v| | | | |]; simpl in Ho; try contradiction. destruct Ho as (<- & <-).
       destruct (act_offer e (ASend o v) (LSess (SSend o v)) Ha
         (conj eq_refl eq_refl)) as [e0 He0].
       assert (lmap h (LSess (SSend o v)) = LSess (SSend (h o) (emap h v))) as Hl by reflexivity.
@@ -711,7 +711,7 @@ Section mrel.
         apply Hac; [apply Hkins; [rewrite dom_mtick; set_solver|done]|exact A7].
     - (* O-Recv *)
       intros o' w x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | |o| | | | |]; simpl in Ho; try contradiction. destruct Ho as [<- Hw].
+      destruct a as [| | | |o| | | | | |]; simpl in Ho; try contradiction. destruct Ho as [<- Hw].
       destruct (act_offer e (ARecv o) (LSess (SRecv o EUnit)) Ha (conj eq_refl I)) as [e00 He00].
       destruct (H6 _ _ _ He00) as (S0 & x0 & fm & m' & U & S & A1 & A2 & A2' & _).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
@@ -741,7 +741,7 @@ Section mrel.
       + intros o1 Ho1. apply Hext, HXd. by rewrite dom_mtick in Ho1.
     - (* O-Close *)
       intros o' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | |o| | |]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | | | | |o| | | |]; simpl in Ho; try contradiction. subst o'.
       destruct (act_offer e (AClose o) (LSess (SClose o)) Ha eq_refl) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H7 _ _ He0) as (S0 & x0 & fm & A1 & A2 & A2' & A3).
@@ -753,7 +753,7 @@ Section mrel.
       apply Hac; [apply Hksub; rewrite dom_mtick, dom_delete_L; set_solver|exact A3].
     - (* O-Select *)
       intros o' i x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | | |o i0|]; simpl in Ho; try contradiction. destruct Ho as [<- <-].
+      destruct a as [| | | | | | | |o i0| |]; simpl in Ho; try contradiction. destruct Ho as [<- <-].
       destruct (act_offer e (ASel o i0) (LSess (SSel o i0)) Ha (conj eq_refl eq_refl)) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H8 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
@@ -765,7 +765,7 @@ Section mrel.
       apply Hac; [apply Hkins; [rewrite dom_mtick; set_solver|done]|exact A3].
     - (* O-Branch *)
       intros o' i x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | | | |o]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | | | | | | | |o|]; simpl in Ho; try contradiction. subst o'.
       destruct (act_offer e (ABra o) (LSess (SBra o i)) Ha eq_refl) as [e0 He0].
       rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
       destruct (H9 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
@@ -777,7 +777,7 @@ Section mrel.
       apply Hac; [apply Hkins; [rewrite dom_mtick; set_solver|done]|exact A3].
     - (* O-Link *)
       intros os' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
-      destruct a as [| | | | | | |o1 o2| |]; simpl in Ho; try contradiction. subst os'.
+      destruct a as [| | | | | | |o1 o2| | |]; simpl in Ho; try contradiction. subst os'.
       destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e0 He0].
       assert (lmap h (LSess (SLink ({[o1]} ∪ {[o2]}))) = LSess (SLink ({[h o1]} ∪ {[h o2]}))) as Hl
         by (simpl; by rewrite set_map_upair).
@@ -797,6 +797,16 @@ Section mrel.
         rewrite <-(gren_delete h (delete p2 Ψ) p1); [|apply Hksub; set_solver|].
         * apply Hac; [|done]. apply Hksub. set_solver.
         * apply elem_of_dom. rewrite lookup_delete_ne; [by eexists|done].
+    - (* O-Discard *)
+      intros o' x Hst. destruct (tstep_emap_act _ _ _ _ Hst) as (a & Ha & Ho).
+      destruct a as [| | | | | | | | | |o]; simpl in Ho; try contradiction. subst o'.
+      destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e0 He0].
+      rewrite (tstep_emap_back h h e _ x _ e0 Hst He0 I eq_refl eq_refl).
+      destruct (H11 _ _ He0) as (S0 & x0 & fm & A1 & A2 & A3).
+      assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
+      exists S0, x0, fm. split_and!; [by apply gren_lookup|done|].
+      rewrite <-(gren_delete h Ψ o Hk HoΨ).
+      apply Hac; [apply Hksub; rewrite dom_delete_L; set_solver|exact A3].
   Qed.
 
   Lemma mrename_level n : ∀ T, VRm n T ∧ ERm n T.

@@ -122,7 +122,7 @@ Section blind.
     cut (∀ W Θ T0 F e, Erel κ n W Θ T0 F e → T0 = T → Erel κ n W Θ T' F e).
     { intros H W Θ F e HE. by eapply H. }
     refine (Erel_ind κ n _ _). intros W Θ T0 F e H ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ c W Θ F e',
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (T0 = T → Erel κ n W Θ T' F e)) W Θ T F e' →
@@ -156,6 +156,8 @@ Section blind.
       exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & A1 & A2 & A3).
+      exists S0, x. split_and!; [done|done|by apply Hac].
   Qed.
 
   Lemma Erel_teq n T T' :

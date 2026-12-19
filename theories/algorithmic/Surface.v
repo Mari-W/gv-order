@@ -663,8 +663,11 @@ Proof.
   - eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
     eapply a_branch with (mS := tinf); [eassumption|by rewrite unfoldS_df, e|done].
   - (* link *)
-    eexists. split; [done|]. eapply a_link; [|apply tlink_inf|apply tlink_inf].
+    eexists. split; [done|]. eapply a_link; [|apply tlink_inf|apply tlink_inf|by apply lhead_df].
     rewrite <-sty_df_dual. eassumption.
+  - (* discard *)
+    eexists. split; [done|]. eapply a_discard; [eassumption|].
+    match goal with Hi : idle _ |- _ => unfold idle in *; by rewrite unfoldS_df, Hi end.
   - eexists. split; [done|]. eapply a_spawn. eassumption.
   - (* new *)
     eexists. split; [apply fle_refl|]. rewrite sty_df_dual.

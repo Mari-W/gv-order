@@ -77,12 +77,21 @@ Section mrules.
   Qed.
 
   Lemma msem_link W Θ Δ F e S x a1 m1 a2 m2 c0 :
-    tlink a1 m2 → tlink a2 m1 →
+    tlink a1 m2 → tlink a2 m1 → lhead S →
     msem κ N W Θ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
     msem κ N W Θ Δ F (ELink e) TUnit c0.
   Proof.
-    intros H1 H2. apply msem_op; [apply fle_refl|]. intros W' j Ψv v i HW Hi Hv.
-    exact (Em_link κ N j W' Ψv _ _ _ _ _ _ _ _ v H1 H2 Hv).
+    intros H1 H2 H3. apply msem_op; [apply fle_refl|]. intros W' j Ψv v i HW Hi Hv.
+    exact (Em_link κ N j W' Ψv _ _ _ _ _ _ _ _ v H1 H2 H3 Hv).
+  Qed.
+
+  Lemma msem_discard W Θ Δ F e S0 x a mS c0 :
+    idle S0 →
+    msem κ N W Θ Δ F e (TSess S0 x a mS) c0 →
+    msem κ N W Θ Δ F (EDiscard e) TUnit c0.
+  Proof.
+    intros Hu. apply msem_op; [apply fle_refl|]. intros W' j Ψv v i HW Hi Hv.
+    exact (Em_discard κ N j W' Ψv _ _ _ _ _ _ v Hu Hv).
   Qed.
 
   Lemma msem_spawn W Θ Δ F e ub lb c' a c0 :

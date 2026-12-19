@@ -88,6 +88,7 @@ Section cren.
     - by eapply e_select.
     - by eapply e_branch.
     - by eapply e_link.
+    - by eapply e_discard.
     - by eapply e_spawn.
     - by apply e_new.
     - by apply e_new_at.

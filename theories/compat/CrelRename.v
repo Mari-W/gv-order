@@ -35,7 +35,7 @@ Qed.
 
 Lemma act_steps e a : act e = Some a → ∃ α f, tstep e α f.
 Proof.
-  intros Ha. destruct a as [| | |v|o|o v|o|o1 o2|o i|o].
+  intros Ha. destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o].
   - destruct (act_offer e _ LBeta Ha I) as [f Hf]. by eexists _, f.
   - destruct (act_offer e _ LForce Ha I) as [f Hf]. by eexists _, f.
   - destruct (act_offer e _ (LNew ""%string) Ha I) as [f Hf]. by eexists _, f.
@@ -46,6 +46,7 @@ Proof.
   - destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [f Hf]. by eexists _, f.
   - destruct (act_offer e _ (LSess (SSel o i)) Ha (conj eq_refl eq_refl)) as [f Hf]. by eexists _, f.
   - destruct (act_offer e _ (LSess (SBra o false)) Ha eq_refl) as [f Hf]. by eexists _, f.
+  - destruct (act_offer e _ (LDiscard o) Ha eq_refl) as [f Hf]. by eexists _, f.
 Qed.
 
 Lemma crel_irred (R : cend → cend → Prop) e e' : crel R e e' → irred e' → irred e.
@@ -70,7 +71,7 @@ Proof.
   intros Hc Hs. destruct (act_step _ _ _ Hs) as (a & Ha & Ho).
   destruct (crel_act R e e' Hc) as [[E _]|(a0 & a' & Ha0 & Ha' & Har)]; [congruence|].
   rewrite Ha in Ha0. injection Ha0 as <-.
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o], a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o'];
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o |], a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |];
     simpl in Har; try contradiction; destruct σ as [?|?|?|?|?|?]; simpl in Ho; try contradiction.
   - destruct (act_offer e' _ (LSess (SRecv o' EUnit)) Ha') as [f' Hf']; [split; [done|constructor]|].
     exists (SRecv o' EUnit), f'. simpl. split_and!; [done| | |done]; intros u Hu; apply elem_of_singleton in Hu as ->;
@@ -96,13 +97,14 @@ Qed.
 Lemma crel_stable (R : cend → cend → Prop) e e' : crel R e e' → stable_t e → stable_t e'.
 Proof.
   intros Hc Hst α' f' Hs. destruct (crel_back R e e' α' f' Hc Hs) as (a & a' & Ha & Ha' & Har & Ho).
-  destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o'];
-    destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Har; try contradiction;
-    try (destruct α' as [| | | |σ]; simpl in Ho; try contradiction; by eexists).
+  destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |];
+    destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; simpl in Har; try contradiction;
+    try (destruct α' as [| | | |σ|od]; simpl in Ho; try contradiction; by eexists).
   - destruct (act_offer e _ LBeta Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ LForce Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ (LNew ""%string) Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ (LSpawn v) Ha eq_refl) as [f Hf]. by destruct (Hst _ _ Hf).
+  - destruct (act_offer e _ (LDiscard o) Ha eq_refl) as [f Hf]. by destruct (Hst _ _ Hf).
 Qed.
 
 Lemma crel_unit_inv R v' : crel R EUnit v' → v' = EUnit.
@@ -293,7 +295,7 @@ Section crename.
     { intros c Hc0. unfold cfresh. rewrite dom_mproj.
       split; intros Hin; apply Hc0, elem_of_union_l, elem_of_map; eexists; (split; [|exact Hin]); done. }
     apply Em_iff, MEbody_intro. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ σ f, tstep e (LSess σ) f → sends σ ⊆ dom Ψ) as Hsends.
     { intros σ f Hst. exact (Em_sends_any κ cm n W Ψ T0 F d e σ f HE Hst). }
     assert (∀ Wx c Ψ' d' f f' h', kinj h' Ψ' → crel (hR h' Ψ') f f' →
@@ -319,14 +321,14 @@ Section crename.
       exact (crel_irred (flip (hR h Ψ)) e' e (crel_flip _ _ _ Hc) Hi).
     - (* O-Beta *)
       intros x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o']; simpl in Ho; try contradiction.
-      destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |]; simpl in Ho; try contradiction.
+      destruct a as [| | |v|o|o v|o|o1 o2|o i|o |]; simpl in Har; try contradiction.
       destruct (act_offer e ABeta LBeta Ha I) as [e0 He0].
       apply (Hac _ _ _ e0 _ h Hk); [exact (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I)|]. by apply H1.
     - (* O-Force *)
       intros x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o']; simpl in Ho; try contradiction.
-      destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |]; simpl in Ho; try contradiction.
+      destruct a as [| | |v|o|o v|o|o1 o2|o i|o |]; simpl in Har; try contradiction.
       destruct (act_offer e AForce LForce Ha I) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H3 e0 He0) as [Hcn A]. split.
@@ -336,8 +338,8 @@ Section crename.
         apply Hcm; [by rewrite dom_mtick|done].
     - (* O-New *)
       intros c x Hst Hcq. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o']; simpl in Ho; try contradiction.
-      destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |]; simpl in Ho; try contradiction.
+      destruct a as [| | |v|o|o v|o|o1 o2|o i|o |]; simpl in Har; try contradiction.
       destruct (fresh_pull h {[c]} X) as (kc & h' & K1 & _ & K3 & K4 & _).
       assert (kc c ∉ X) as Hc'' by (apply K1; set_solver).
       assert (h' (EPos (kc c)) = EPos c) as Hp by (apply (K3 (EPos c)); set_solver).
@@ -358,8 +360,8 @@ Section crename.
       apply (crel_tstep _ e e' _ e0 _ x HcR He0 Hst). simpl. split; intros _; done.
     - (* O-Spawn *)
       intros w x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o']; simpl in Ho; try contradiction. subst w.
-      destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |]; simpl in Ho; try contradiction. subst w.
+      destruct a as [| | |v|o|o v|o|o1 o2|o i|o |]; simpl in Har; try contradiction.
       destruct (act_offer e (ASpawn v) (LSpawn v) Ha eq_refl) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H4 _ _ He0) as (ΨM & Ψr & A1 & -> & A4 & A5).
@@ -393,9 +395,9 @@ Section crename.
       + apply (Hac _ _ _ e0); [done| |exact A5]. apply Hcm; [rewrite dom_union_L; set_solver|done].
     - (* O-Send *)
       intros o' w x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction.
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction.
       destruct Ho as (<- & <-).
-      destruct a as [| | |v0|o0|o v|o0|o1 o2|o0 i|o0]; simpl in Har; try contradiction. destruct Har as [Ro Rv].
+      destruct a as [| | |v0|o0|o v|o0|o1 o2|o0 i|o0 |]; simpl in Har; try contradiction. destruct Har as [Ro Rv].
       destruct (act_offer e (ASend o v) (LSess (SSend o v)) Ha (conj eq_refl eq_refl)) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H5 _ _ _ He0) as (S0 & x0 & fm & m' & U & S & ΨM & Ψr & A1 & A2 & A3 & A4 & A5 & A6 & A7).
@@ -424,9 +426,9 @@ Section crename.
         split; [set_solver|done].
     - (* O-Recv *)
       intros o' w x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction.
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction.
       destruct Ho as [<- Hw].
-      destruct a as [| | |v0|o|o0 v0|o0|o1 o2|o0 i|o0]; simpl in Har; try contradiction.
+      destruct a as [| | |v0|o|o0 v0|o0|o1 o2|o0 i|o0 |]; simpl in Har; try contradiction.
       destruct (act_offer e (ARecv o) (LSess (SRecv o EUnit)) Ha (conj eq_refl I)) as [e00 He00].
       destruct (H6 _ _ _ He00) as (S0 & x0 & fm & m' & U & S & A1 & A2 & A2' & _).
       assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
@@ -464,8 +466,8 @@ Section crename.
       + intros o1 Ho1. apply Hext, HXd. by rewrite dom_mtick in Ho1.
     - (* O-Close *)
       intros o' x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction. subst o'.
-      destruct a as [| | |v0|o0|o0 v0|o|o1 o2|o0 i|o0]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | |v0|o0|o0 v0|o|o1 o2|o0 i|o0 |]; simpl in Har; try contradiction.
       destruct (act_offer e (AClose o) (LSess (SClose o)) Ha eq_refl) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H7 _ _ He0) as (S0 & x0 & fm & A1 & A2 & A2' & A3).
@@ -479,9 +481,9 @@ Section crename.
       apply Hcm; [rewrite dom_mtick, dom_delete_L; set_solver|done].
     - (* O-Select *)
       intros o' i x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction.
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction.
       destruct Ho as [<- <-].
-      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o i0|o0]; simpl in Har; try contradiction. destruct Har as [Ro <-].
+      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o i0|o0 |]; simpl in Har; try contradiction. destruct Har as [Ro <-].
       destruct (act_offer e (ASel o i0) (LSess (SSel o i0)) Ha (conj eq_refl eq_refl)) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H8 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
@@ -496,8 +498,8 @@ Section crename.
       split; [set_solver|done].
     - (* O-Branch *)
       intros o' i x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction. subst o'.
-      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o0 i0|o]; simpl in Har; try contradiction.
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o0 i0|o |]; simpl in Har; try contradiction.
       destruct (act_offer e (ABra o) (LSess (SBra o i)) Ha eq_refl) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst eq_refl) as Hc0.
       destruct (H9 _ _ _ He0) as (S0 & x0 & fm & S1 & S2 & A1 & A2 & A2' & A3).
@@ -512,8 +514,8 @@ Section crename.
       split; [set_solver|done].
     - (* O-Link *)
       intros os' x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
-      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1']; simpl in Ho; try contradiction. subst os'.
-      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o0 i0|o0]; simpl in Har; try contradiction. destruct Har as [R1 R2].
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |]; simpl in Ho; try contradiction. subst os'.
+      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o0 i0|o0 |]; simpl in Har; try contradiction. destruct Har as [R1 R2].
       destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e0 He0].
       pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
       destruct (H10 _ _ He0) as (p1 & p2 & S1 & S2 & x0 & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
@@ -543,6 +545,19 @@ Section crename.
         * apply (Hac _ _ _ e0); [apply Hksub; set_solver| |done].
           apply Hcm; [set_solver|done].
         * apply elem_of_dom. rewrite lookup_delete_ne; [by eexists|done].
+    - (* O-Discard *)
+      intros o' x Hst. destruct (crel_back _ _ _ _ _ Hc Hst) as (a & a' & Ha & Ha' & Har & Ho).
+      destruct a' as [| | |v'|o1'|o1' v'|o1'|o1' o2'|o1' i'|o1' |o1']; simpl in Ho; try contradiction. subst o'.
+      destruct a as [| | |v0|o0|o0 v0|o0|o1 o2|o0 i0|o0 |o]; simpl in Har; try contradiction.
+      destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e0 He0].
+      pose proof (crel_tstep _ _ _ _ _ _ _ Hc He0 Hst I) as Hc0.
+      destruct (H11 _ _ He0) as (S0 & x0 & fm & A1 & A2 & A3).
+      assert (o ∈ dom Ψ) as HoΨ by (by eapply elem_of_dom_2).
+      rewrite (Har HoΨ).
+      exists S0, x0, fm. split_and!; [by apply gren_lookup|done|].
+      rewrite <-(gren_delete h Ψ o); [|done|done].
+      apply (Hac _ _ _ e0); [apply Hksub; set_solver| |exact A3].
+      apply Hcm; [set_solver|done].
   Qed.
 
   Lemma crename_level n : ∀ T, VRc n T ∧ ERc n T.

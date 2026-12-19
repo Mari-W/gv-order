@@ -509,15 +509,22 @@ Lemma d_branch W Θ Γ Δ F e S0 x S1 S2 a a1 a2 mS m1 m2 :
 Proof. intros Hu Hub H. dfr. eapply e_branch with (mS := tinf); [by rewrite unfoldS_df, Hu|done|exact H]. Qed.
 
 Lemma d_link W Θ Γ Δ F e S x a1 a2 m1 m2 :
+  lhead S →
   dftyped W Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) →
   dftyped W Θ Γ Δ F (ELink e) TUnit.
 Proof.
-  intros H. dfr.
+  intros Hl H. dfr.
   assert (typed W None (tenv_df Θ) Γ (lenv_df Δ) F e
             (TProd (TSess (sty_df S) x None tinf) (TSess (dual (sty_df S)) x‾ None tinf)) None) as I
     by (rewrite <-sty_df_dual; exact H).
-  eapply e_link; [exact I|done|done].
+  eapply e_link; [exact I|done|done|by apply lhead_df].
 Qed.
+
+Lemma d_discard W Θ Γ Δ F e S0 x a mS :
+  idle S0 →
+  dftyped W Θ Γ Δ F e (TSess S0 x a mS) →
+  dftyped W Θ Γ Δ F (EDiscard e) TUnit.
+Proof. intros Hu H. dfr. eapply e_discard; [unfold idle; by rewrite unfoldS_df, Hu|exact H]. Qed.
 
 Lemma d_spawn W Θ Γ Δ F e ub lb c' a :
   dftyped W Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) →
@@ -692,7 +699,8 @@ Proof.
   - assert (dftyped W (tenv_df Θ) Γ (lenv_df Δ) F e
               (TProd (TSess (sty_df S) x None tinf) (TSess (dual (sty_df S)) x‾ None tinf))) as I
       by (rewrite <-sty_df_dual; exact IHtyped).
-    eapply d_link, I.
+    eapply d_link; [by apply lhead_df|exact I].
+  - eapply d_discard; [|exact IHtyped]. unfold idle in *. by rewrite unfoldS_df, H.
   - eapply d_spawn, IHtyped.
   - rewrite sty_df_dual. eapply d_new_acyc; [by apply lenv_unl_df|by eapply new_ok_acyc|by rewrite scontr_df].
   - rewrite sty_df_dual. eapply d_new_point; [by apply lenv_unl_df|by rewrite scontr_df].

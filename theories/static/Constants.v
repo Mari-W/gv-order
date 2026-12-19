@@ -126,12 +126,21 @@ Qed.
 
 (** link : S@x ⊗ S̄@x̄ ⊸ ∗. *)
 Lemma k_link_df W Γ Δ F S x a1 a2 m1 m2 c a :
-  lenv_unl Δ → scontr S →
+  lenv_unl Δ → scontr S → lhead S →
   dftyped W ∅ Γ Δ F (Lam (ELink (Var 0)))
     (TLolli UNone LNone c (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) TUnit a).
 Proof.
-  intros HΔ HA. apply eta_df; [done|cbn [tcontr]; apply Is_true_andb; split; [exact HA|change (scontr (dual S)); by rewrite scontr_dual]|].
-  eapply d_link; var_df HΔ.
+  intros HΔ HA Hl. apply eta_df; [done|cbn [tcontr]; apply Is_true_andb; split; [exact HA|change (scontr (dual S)); by rewrite scontr_dual]|].
+  eapply d_link; [exact Hl|var_df HΔ].
+Qed.
+
+(** discard : S₀@x ⊸ ∗ for S₀ at Skip, with no upper point. *)
+Lemma k_discard_df W Γ Δ F x S0 aS mS c a :
+  lenv_unl Δ → idle S0 → scontr S0 →
+  dftyped W ∅ Γ Δ F (Lam (EDiscard (Var 0))) (TLolli UNone LNone c (TSess S0 x aS mS) TUnit a).
+Proof.
+  intros HΔ Hu HA. apply eta_df; [done|exact HA|].
+  eapply d_discard; [done|var_df HΔ].
 Qed.
 
 (** spawn : (∗ ⊸^u_l ∗) ⊸ ∗. *)
@@ -226,13 +235,22 @@ Proof.
 Qed.
 
 Lemma k_link W N Γ Δ F S x a1 m1 a2 m2 a :
-  lenv_unl Δ → tlink a1 m2 → tlink a2 m1 → scontr S →
+  lenv_unl Δ → tlink a1 m2 → tlink a2 m1 → scontr S → lhead S →
   typed W N ∅ Γ Δ F (Lam (ELink (Var 0)))
     (TLolli UNone LNone (Some 0) (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) TUnit a)
     (Some 0).
 Proof.
-  intros HΔ H1 H2 HA. apply eta; [done|cbn [tcontr]; apply Is_true_andb; split; [exact HA|change (scontr (dual S)); by rewrite scontr_dual]|].
-  eapply e_link; [var HΔ|done|done].
+  intros HΔ H1 H2 HA Hl. apply eta; [done|cbn [tcontr]; apply Is_true_andb; split; [exact HA|change (scontr (dual S)); by rewrite scontr_dual]|].
+  eapply e_link; [var HΔ|done|done|done].
+Qed.
+
+Lemma k_discard W N Γ Δ F x S0 aS mS a :
+  lenv_unl Δ → idle S0 → scontr S0 →
+  typed W N ∅ Γ Δ F (Lam (EDiscard (Var 0)))
+    (TLolli UNone LNone (Some 0) (TSess S0 x aS mS) TUnit a) (Some 0).
+Proof.
+  intros HΔ Hu HA. apply eta; [done|exact HA|].
+  eapply e_discard; [done|var HΔ].
 Qed.
 
 Lemma k_spawn W N Γ Δ F ub lb c' a' a :

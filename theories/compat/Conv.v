@@ -273,7 +273,7 @@ Section rel.
     refine (Erel_ind κ n _ _). intros W Θ T0 F e Hb HT0 Θ' HΘ.
     assert (VC n T0) as HV0 by (destruct HT0 as [->| ->]; done).
     apply Erel_iff, Ebody_intro. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ Wx c Θa Θb e', senv_eqv Θa Θb →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
           (T0 = T ∨ T0 = TUnit → ∀ Θ', senv_eqv Θ Θ' → Erel κ n W Θ' T0 F e))
@@ -344,8 +344,14 @@ Section rel.
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       destruct (senv_eqv_lookup _ _ _ _ _ HΘ A3) as (S1' & A3' & E1).
       destruct (senv_eqv_lookup _ _ _ _ _ HΘ A4) as (S2' & A4' & E2).
-      exists o1, o2, S1', S2', x. split_and!; [done|done|done|done|by eapply sdual_conv|].
+      destruct A5 as [A5 A5n].
+      exists o1, o2, S1', S2', x. split_and!; [done|done|done|done| |].
+      { split; [by eapply sdual_conv|]. intros Hi. apply A5n. by apply (idle_seqv _ _ E1). }
       eapply Hac; [|exact A6]. by apply senv_eqv_delete, senv_eqv_delete.
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & A1 & A2 & A3).
+      destruct (senv_eqv_lookup _ _ _ _ _ HΘ A1) as (S0' & A1' & Hs0).
+      exists S0', x. split_and!; [done|by apply (idle_seqv _ _ Hs0)|].
+      eapply Hac; [|exact A3]. by apply senv_eqv_delete.
   Qed.
 
   Lemma conv_level n : ∀ T, VC n T ∧ EC n T.
@@ -451,7 +457,7 @@ Section prel.
     refine (Prel_ind κ n (λ W Σ T p, ∀ Σ', senv_eqv Σ Σ' →
       Pbody κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W Σ' T p) Hn0 _).
     intros W Σ T p Hb Σ' HΣ. apply Pbody_intro. intros W1 HW1.
-    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8).
     assert (∀ Wx c Σa Σb p', senv_eqv Σa Σb →
       at_cost_P n c (Prel κ) (λ W Σ T p, Prel κ n W Σ T p ∧
           (∀ Σ', senv_eqv Σ Σ' → Pbody κ n (Vrel κ) (Prel κ) (Vrel κ n) (Prel κ n) W Σ' T p)) Wx Σa T p' →
@@ -464,7 +470,7 @@ Section prel.
     - intros Hi. destruct (Hs Hi) as (v & E & -> & Hv & HE). exists v, E. split_and!; [done| |done].
       by apply (Vrel_conv κ _ _ Σ).
     - intros Hni. eapply ready_p_conv; [exact HΣ|]. by apply Hr.
-    - intros q ev q' Hq Hst Hτ Hd. destruct (H1 q ev q' Hq Hst Hτ) as (Wn & HWn & A).
+    - intros q ev q' Hq Hst Hτ Hnd Hd. destruct (H1 q ev q' Hq Hst Hτ Hnd) as (Wn & HWn & A).
       { by rewrite (chans_of_conv _ _ HΣ). }
       exists Wn. split; [done|]. apply (HacW Wn _ Σ); [done|exact A].
     - intros q i o w q' Hq Hst.
@@ -514,8 +520,17 @@ Section prel.
       destruct (H7 q i os q' Hq Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       destruct (senv_eqv_lookup _ _ _ _ _ HΣ A3) as (S1' & A3' & E1).
       destruct (senv_eqv_lookup _ _ _ _ _ HΣ A4) as (S2' & A4' & E2).
-      exists o1, o2, S1', S2', x. split_and!; [done|done|done|done|by eapply sdual_conv|].
+      destruct A5 as [A5 A5n].
+      exists o1, o2, S1', S2', x. split_and!; [done|done|done|done| |].
+      { split; [by eapply sdual_conv|]. intros Hi. apply A5n. by apply (idle_seqv _ _ E1). }
       eapply Hac; [|exact A6]. by apply senv_eqv_delete, senv_eqv_delete.
+    - intros q i o q' Hq Hst. destruct (H8 q i o q' Hq Hst) as (A1 & Σ1 & A2 & A3).
+      destruct A2 as (Σo & Hdo & Hno & Hidl & ->).
+      split.
+      { intros S x Hx. destruct (senv_eqv_lookup _ _ _ _ _ (senv_eqv_sym _ _ HΣ) Hx) as (S' & Hx' & Hs).
+        apply (idle_seqv _ _ Hs). by apply (A1 S' x). }
+      exists (Σo ∪ delete o Σ'). split; [by exists Σo|].
+      eapply Hac; [|exact A3]. apply senv_eqv_union; [apply senv_eqv_refl|by apply senv_eqv_delete].
   Qed.
 End prel.
 

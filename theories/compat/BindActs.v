@@ -46,7 +46,7 @@ Section bind_acts.
     assert (∀ W' j Θv v, W1 ⊑ W' → olt j n → Θv ##ₘ Θ2 → Vrel κ j W' Θv T v →
               Erel κ j W' (Θv ∪ Θ2) U F (fill_frame f v)) as HK1.
     { intros W' j Θv v HW' Hj Hd' HV. apply HK; [by eapply wext_trans|done..]. }
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     (* the continuation after a step of cost c *)
     assert (∀ Wx c Θ1' e', W ⊑ Wx → Θ1' ##ₘ Θ2 → (c = 0 → P e') →
       at_cost_E n c (Erel κ)
@@ -148,5 +148,12 @@ Section bind_acts.
       exists o1, o2, S1, S2, x. split_and!; try done; try by apply lookup_union_Some_l.
       rewrite !delete_union, (delete_id Θ2 o2 Ho2), (delete_id Θ2 o1 Ho1).
       apply Hac; [by do 2 apply map_disjoint_delete_l|intros Hc0; exact (HPs _ _ _ HPe Hst' Hc0)|exact A6].
+    - (* O-Discard *)
+      intros o E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
+      destruct (H11 o e' Hst') as (S0 & x & A1 & A2 & A3).
+      assert (Θ2 !! o = None) as Ho2 by (eapply map_disjoint_Some_l; eauto).
+      exists S0, x. split_and!; [by apply lookup_union_Some_l|done|].
+      rewrite delete_union, (delete_id Θ2 o Ho2).
+      apply Hac; [by apply map_disjoint_delete_l|intros Hc0; exact (HPs _ _ _ HPe Hst' Hc0)|exact A3].
   Qed.
 End bind_acts.

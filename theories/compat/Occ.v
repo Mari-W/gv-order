@@ -94,7 +94,7 @@ Section crel.
     match a, a' with
     | ABeta, ABeta | AForce, AForce | ANew, ANew => True
     | ASpawn v, ASpawn v' => crel R v v'
-    | ARecv o, ARecv o' | AClose o, AClose o' | ABra o, ABra o' => R o o'
+    | ARecv o, ARecv o' | AClose o, AClose o' | ABra o, ABra o' | ADiscard o, ADiscard o' => R o o'
     | ASend o v, ASend o' v' => R o o' ∧ crel R v v'
     | ALink o1 o2, ALink o1' o2' => R o1 o1' ∧ R o2 o2'
     | ASel o i, ASel o' i' => R o o' ∧ i = i'
@@ -137,6 +137,7 @@ Section crel.
     | LSess (SSel _ _), LSess (SSel _ _) | LSess (SLink _), LSess (SLink _) => True
     | LSess (SRecv _ v), LSess (SRecv _ v') => crel R v v'
     | LSess (SBra _ i), LSess (SBra _ i') => i = i'
+    | LDiscard _, LDiscard _ => True
     | _, _ => False
     end.
 

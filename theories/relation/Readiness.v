@@ -154,14 +154,14 @@ Qed.
 (** ** The order condition of a session step
 
     A session step on o at x asks x below the dual point of every other
-    held end, an end at Skip included as in [below_rest], and below
-    every point of F, the condition RT-Below
+    held end not at Skip, as [below_rest] does, and below every point of
+    F, the condition RT-Below
     reads for its subject o. A link step asks nothing. E asks it in the
     step obligations O-Send, O-Recv, O-Close, O-Select and O-Branch, so
     readiness is a consequence of E ([ready_of_steps]) and implies the
     condition back ([ready_below_end]). *)
 Definition below_end (W : world) (Θ : senv) (o : cend) (x : point) (F : gset point) : Prop :=
-  (∀ o' S' x', o' ≠ o → Θ !! o' = Some (S', x') → W ⊢ x ≺ x'‾) ∧
+  (∀ o' S' x', o' ≠ o → Θ !! o' = Some (S', x') → ¬ idle S' → W ⊢ x ≺ x'‾) ∧
   (∀ y, y ∈ F → W ⊢ x ≺ y).
 
 Lemma below_end_future W Θ o x F F' : F' ⊆ F → below_end W Θ o x F → below_end W Θ o x F'.
@@ -183,10 +183,10 @@ Lemma offers_subj a σ o α :
   offers a (LSess σ) → ssubj σ = Some o → offers a α → ∃ σ', α = LSess σ' ∧ ssubj σ' = Some o.
 Proof.
   intros H1 H2 H3.
-  destruct a as [| | |v|o1|o1 v|o1|o1 o2|o1 i|o1];
+  destruct a as [| | |v|o1|o1 v|o1|o1 o2|o1 i|o1|o1];
     destruct σ as [o0 w|o0 w|o0|o0 j|o0 j|os]; simpl in H1, H2; try contradiction; try discriminate.
   all: injection H2 as <-.
-  all: destruct α as [| |c|v'|σ']; simpl in H3; try contradiction.
+  all: destruct α as [| |c|v'|σ'|o4]; simpl in H3; try contradiction.
   all: destruct σ' as [o3 w'|o3 w'|o3|o3 j'|o3 j'|os']; simpl in H3; try contradiction.
   all: eexists; split; [reflexivity|]; simpl; destruct_and?; by subst.
 Qed.
@@ -236,7 +236,7 @@ Proof.
     intros o1 S1 x1 [_ (σ1 & e1 & Hst1 & Hin1)] Hx1.
     rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1. apply elem_of_singleton in Hin1 as ->.
     rewrite Hx in Hx1. injection Hx1 as <- <-. split; [|done].
-    intros o' S' x' Hx' Hno. apply (Hb o' S' x'); [|done].
+    intros o' S' x' Hx' Hno Hidl. apply (Hb o' S' x'); [|done|done].
     intros ->. by apply Hno.
   - destruct σ as [o0 w|o0 w|o0|o0 j|o0 j|os]; simpl in Ho; try discriminate.
     destruct (Hl _ _ Hst) as (o & Hos & Hdom). split.
@@ -255,7 +255,7 @@ Proof.
   { split; [by eapply elem_of_dom_2|]. exists σ, e'. split; [done|].
     rewrite (ssubj_sends _ _ Ho). set_solver. }
   destruct (Hb o S x Hoff Hx) as [H1 H2]. split; [|done].
-  intros o' S' x' Hne Hx'. apply (H1 o' S' x' Hx').
+  intros o' S' x' Hne Hx' Hni. apply (H1 o' S' x' Hx'); [|done].
   intros [_ (σ1 & e1 & Hst1 & Hin1)]. rewrite (ssubj_sends _ _ (Hone _ _ Hst1)) in Hin1.
   apply elem_of_singleton in Hin1. by apply Hne.
 Qed.

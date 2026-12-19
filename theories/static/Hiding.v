@@ -105,7 +105,8 @@ Section ren.
     - rewrite sty_ren_if, pt_ren_sel. eapply e_select; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))
         |exact IHtyped].
     - rewrite !pt_ren_bra. eapply e_branch; [by rewrite unfoldS_ren, H|by apply (ub_below_s_ren π W Γ (Some x))|exact IHtyped].
-    - rewrite dual_ren, pt_ren_dual in IHtyped. eapply e_link; [exact IHtyped|done|done].
+    - rewrite dual_ren, pt_ren_dual in IHtyped. eapply e_link; [exact IHtyped|done|done|by apply lhead_ren].
+    - eapply e_discard; [unfold idle in *; by rewrite unfoldS_ren, H|exact IHtyped].
     - by eapply e_spawn.
     - rewrite tenv_ren_empty, dual_ren, bcs_ren_bind. apply e_new; [by apply lenv_unl_ren|by apply new_ok_ren|done|done|done|by rewrite scontr_ren].
     - rewrite tenv_ren_empty, dual_ren, pt_ren_dual. apply e_new_at; [by apply lenv_unl_ren|done|done|done|by rewrite scontr_ren].

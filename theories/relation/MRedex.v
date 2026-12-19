@@ -359,10 +359,10 @@ Section mredex_some.
   Qed.
 
   Lemma Em_link n W Ψ S x a1 m1 a2 m2 F d v :
-    tlink a1 m2 → tlink a2 m1 →
+    tlink a1 m2 → tlink a2 m1 → lhead S →
     V n W Ψ (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) v → E n W Ψ TUnit F d (ELink v).
   Proof.
-    intros Hl1 Hl2 HV.
+    intros Hl1 Hl2 Hlh HV.
     apply Vm_prod_iff in HV as (v1 & v2 & Ψ1 & Ψ2 & -> & Hd & -> & H1 & H2).
     apply Vm_sess_iff in H1 as (o1 & s1 & fm1 & -> & -> & Hs1 & Hc1).
     apply Vm_sess_iff in H2 as (o2 & s2 & fm2 & -> & -> & Hs2 & Hc2). simpl in Hc1, Hc2.
@@ -383,7 +383,8 @@ Section mredex_some.
         eexists _, _. split; [exact Hst|simpl; set_solver].
       + left. by eexists _, _.
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
-      exists o1, o2, s1, s2, x, fm1, fm2. split_and!; [done|done| | |by eapply sdual_of| |].
+      exists o1, o2, s1, s2, x, fm1, fm2.
+      split_and!; [done|done| | |split; [by eapply sdual_of|rewrite (idle_seqv _ _ Hs1); by apply lhead_idle]| |].
       + by apply lookup_union_Some_l, lookup_singleton_eq.
       + apply lookup_union_Some_r; [done|apply lookup_singleton_eq].
       + split.
@@ -419,6 +420,24 @@ Section mredex_some.
           rewrite lookup_delete_ne by done.
           apply lookup_union_None. split; by apply lookup_singleton_ne. }
         apply mat_cost_val. apply Vm_unit.
+  Qed.
+
+  (** F-Discard: a discard asks its end at Skip, and no counter. *)
+  Lemma Em_discard n W Ψ S0 x a mt F d v :
+    idle S0 → V n W Ψ (TSess S0 x a mt) v → E n W Ψ TUnit F d (EDiscard v).
+  Proof.
+    intros Hu HV.
+    apply Vm_sess_iff in HV as (o & s' & fm & -> & -> & Hs' & Hc).
+    assert (tstep (EDiscard (Chan o)) (LDiscard o) EUnit) as Hst
+      by (by apply tstep_head, t_act_discard).
+    assert (∀ α e', tstep (EDiscard (Chan o)) α e' → α = LDiscard o ∧ e' = EUnit) as Hdet.
+    { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
+    apply Em_S_intro.
+    - intros Hi. exact (Hi _ _ Hst).
+    - intros W1 _ Hstab. destruct (Hstab _ _ Hst) as [σ Hσ]. discriminate.
+    - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
+      exists s', x, fm. split_and!; [apply lookup_singleton_eq|by rewrite (idle_seqv _ _ Hs')|].
+      rewrite delete_singleton_eq. apply mat_cost_val. apply Vm_unit.
   Qed.
 
   (** F-Spawn: the thunk at (∗ ⊸^⊤_⊥ [∞] ∗)^0. A value at

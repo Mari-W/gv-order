@@ -63,7 +63,8 @@ Inductive prim :=
   | PBra                  (* branch o *)
   | PLink                 (* link ⟨o1, o2⟩ *)
   | PSpawn                (* spawn v, v a thunk *)
-  | PForce.               (* force !e *)
+  | PForce                (* force !e *)
+  | PDiscard.             (* discard o, o at Skip *)
 
 Global Instance prim_eq_dec : EqDecision prim.
 Proof. solve_decision. Defined.
@@ -74,14 +75,14 @@ Proof.
     (λ k, match k with
           | PSend => 0 | PRecv => 1 | PClose => 2
           | PSel false => 3 | PSel true => 4 | PBra => 5
-          | PLink => 6 | PSpawn => 7 | PForce => 8
+          | PLink => 6 | PSpawn => 7 | PForce => 8 | PDiscard => 9
           end)
     (λ n, match n with
           | 0 => PSend | 1 => PRecv | 2 => PClose
           | 3 => PSel false | 4 => PSel true | 5 => PBra
-          | 6 => PLink | 7 => PSpawn | _ => PForce
+          | 6 => PLink | 7 => PSpawn | 8 => PForce | _ => PDiscard
           end)).
-  by intros [| | |[]| | | |].
+  by intros [| | |[]| | | | |].
 Qed.
 
 (** ** Terms *)
@@ -112,6 +113,7 @@ Abbreviation EBra e := (Op PBra e).
 Abbreviation ELink e := (Op PLink e).
 Abbreviation ESpawn e := (Op PSpawn e).
 Abbreviation EForce e := (Op PForce e).
+Abbreviation EDiscard e := (Op PDiscard e).
 
 (** The injection of a branch: inj₁ for false, inj₂ for true. *)
 

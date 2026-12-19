@@ -191,7 +191,7 @@ Section closure.
     revert W Θ T F e HE F' HF.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', F' ⊆ F → Erel κ m W Θ T F' e) _).
     intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     (* the continuation after a step of cost c *)
     assert (∀ c W Θ T0 F0 F0' e', F0' ⊆ F0 →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
@@ -232,6 +232,8 @@ Section closure.
       exists S0, x, S1, S2. split_and!; [done|done|eapply Hac; [done|exact A3]].
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|eapply Hac; [done|exact A6]].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & A1 & A2 & A3).
+      exists S0, x. split_and!; [done|done|eapply Hac; [done|exact A3]].
   Qed.
 
   Lemma Erel_down n m W Θ T F e : ole m n → Erel κ n W Θ T F e → Erel κ m W Θ T F e.
@@ -247,7 +249,7 @@ Section closure.
     revert W Σ T p HP.
     refine (Prel_ind κ n (λ W Σ T p, Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p) Hn0 _).
     intros W Σ T p H. apply Pbody_intro. intros W1 HW1.
-    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+    destruct (Prel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8).
     assert (∀ c W Σ T0 p', at_cost_P n c (Prel κ)
         (λ W Σ T p, Prel κ n W Σ T p ∧ Pbody κ m (Vrel κ) (Prel κ) (Vrel κ m) (Prel κ m) W Σ T p)
         W Σ T0 p' →
@@ -260,7 +262,7 @@ Section closure.
     - intros Hirr. destruct (Hs Hirr) as (v & E & -> & Hv & HE). exists v, E.
       split_and!; [done| |done]. eapply Vrel_down; [exact Hmn|exact Hv].
     - done.
-    - intros q ev q' Hq Hst Hτ Hd. destruct (H1 q ev q' Hq Hst Hτ Hd) as (Wn & HWn & Hqn). exists Wn. split; [done|]. apply Hac. exact Hqn.
+    - intros q ev q' Hq Hst Hτ Hnd Hd. destruct (H1 q ev q' Hq Hst Hτ Hnd Hd) as (Wn & HWn & Hqn). exists Wn. split; [done|]. apply Hac. exact Hqn.
     - intros q i o w q' Hq Hst.
       destruct (H2 q i o w q' Hq Hst)
         as (S0 & x & m' & U & S & Σv & Σr & Θe & Σe & A1 & A2 & A3 & A4 & A5 & A7 & A8 & A9).
@@ -278,6 +280,8 @@ Section closure.
     - intros q i os q' Hq Hst.
       destruct (H7 q i os q' Hq Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
+    - intros q i o q' Hq Hst. destruct (H8 q i o q' Hq Hst) as (A1 & Σ' & A2 & A3).
+      split; [done|]. exists Σ'. split; [done|by apply Hac].
   Qed.
 
   (** ** The step clauses, read off the label *)

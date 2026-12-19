@@ -221,7 +221,7 @@ Section bind.
     apply Em_iff, MEbody_intro. intros W1 HW1.
     pose proof (Em_mono κ _ _ _ _ _ _ _ _ _ HW1 HE) as HE1.
     pose proof (kont_mono _ _ _ _ _ _ _ _ _ _ HW1 HK) as HK1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     (* the continuation after a step of cost c, with the context Ψ2' and frames c1', d' *)
     assert (∀ Wx c Ψ1' Ψ2' c1' d' e', W1 ⊑ Wx → Ψ1' ##ₘ Ψ2' → senv_heads (mproj Ψ2') = senv_heads (mproj Ψ2) →
       kabove c1' Ψ2' → fle c1' d' → kont n f T U F W1 Ψ2' c1' d' →
@@ -403,5 +403,13 @@ Section bind.
       + rewrite !delete_union, (delete_id Ψ2 o2 Ho2), (delete_id Ψ2 o1 Ho1).
         eapply Hac; [apply wext_refl| |done|done|done|done|exact A6].
         by do 2 apply map_disjoint_delete_l.
+    - (* O-Discard *)
+      intros o E' Hst. destruct (tstep_fill_inv _ _ _ _ Hf Hnv Hst) as (e' & Hst' & ->).
+      destruct (H11 o e' Hst') as (S0 & x & fm & A1 & A2 & A3).
+      assert (Ψ2 !! o = None) as Ho2 by (eapply map_disjoint_Some_l; eauto).
+      exists S0, x, fm. split_and!; [by apply lookup_union_Some_l|done|].
+      rewrite delete_union, (delete_id Ψ2 o Ho2).
+      eapply Hac; [apply wext_refl| |done|done|done|done|exact A3].
+      by apply map_disjoint_delete_l.
   Qed.
 End bind.

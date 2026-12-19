@@ -471,7 +471,7 @@ Section mcover.
     refine (Em_ind κ cm n (λ W Ψ T F d e, ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) _).
     intros W Ψ T F d e H F' HF. apply Em_iff, MEbody_intro. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ Wx c Ψ0 T0 d0 e', W1 ⊑ Wx →
       mat_cost_E n c (Em κ cm) (λ W Ψ T F d e, Em κ cm n W Ψ T F d e ∧
                                      ∀ F', fcover W F' F → Em κ cm n W Ψ T F' d e) Wx Ψ0 T0 F d0 e' →
@@ -506,6 +506,8 @@ Section mcover.
     - intros os e' Hst.
       destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
       exists o1, o2, S1, S2, x, fm1, fm2. split_and!; [done..|by apply Hac].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & fm & A1 & A2 & A3).
+      exists S0, x, fm. split_and!; [done|done|by apply Hac].
   Qed.
 End mcover.
 

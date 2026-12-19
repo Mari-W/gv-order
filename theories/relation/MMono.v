@@ -117,7 +117,7 @@ Section cle.
     refine (Em_ind κ (Some N) n (λ W Ψ T F d e, ∀ Ψ' d', mcle Ψ Ψ' → fle d d' →
                                    E n W Ψ' T F d' e) _).
     intros W Ψ T F d e H Ψ' d' Hc Hd. apply Em_iff, MEbody_intro. intros W1 HW1.
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     (* the continuation after a step of cost c *)
     assert (∀ c W Ψa Ψb T0 da db e', mcle Ψa Ψb → fle da db →
       mat_cost_E n c E (λ W Ψ T F d e, E n W Ψ T F d e ∧
@@ -188,6 +188,10 @@ Section cle.
       exists o1, o2, S1, S2, x, fm1', fm2'. split_and!; [done..| |].
       + simpl. split; [by eapply plink_mcle|by eapply lok_mcle].
       + eapply Hac; [|exact Hd|exact A6]. by do 2 apply mcle_delete.
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & fm & A1 & A2 & A3).
+      destruct (mcle_lookup_proj _ _ _ _ _ Hc A1) as (fm' & A1' & _ & _).
+      exists S0, x, fm'. split_and!; [done|done|].
+      eapply Hac; [|exact Hd|exact A3]. by apply mcle_delete.
   Qed.
 
   (** ** Credits as lower bounds

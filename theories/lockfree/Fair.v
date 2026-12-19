@@ -30,6 +30,7 @@ Definition amap (g : cend → cend) (a : action) : action :=
   | ALink o1 o2 => ALink (g o1) (g o2)
   | ASel o i => ASel (g o) i
   | ABra o => ABra (g o)
+  | ADiscard o => ADiscard (g o)
   end.
 
 Lemma act_op_emap g k v : act_op k (emap g v) = amap g <$> act_op k v.
@@ -109,6 +110,7 @@ Proof.
   - exists id. rewrite emap_id. rewrite lookup_insert_ne by (intros ->; congruence).
     by rewrite lookup_insert_eq.
   - exists (csub o1 o2). by rewrite lookup_fmap, lookup_insert_eq.
+  - exists id. rewrite emap_id. by rewrite lookup_insert_eq.
 Qed.
 
 Lemma admin_step q ev q' t e a :
@@ -129,7 +131,7 @@ Lemma admin_enabled q t e a :
   (∀ o1 o2, a = ALink o1 o2 → ech o1 ∈ q.1 ∨ ech o2 ∈ q.1) → tenabled q t.
 Proof.
   destruct q as [C M]. intros He Ha Had Hln. simpl in *.
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; try done.
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; try done.
   - destruct (act_offer e ABeta LBeta Ha I) as [e' Hs].
     eexists _, _. split; [split; [eapply p_act_beta; [done|done|by left]|done]|set_solver].
   - destruct (act_offer e AForce LForce Ha I) as [e' Hs].
@@ -147,6 +149,8 @@ Proof.
     + eexists _, _. split; [split; [by eapply p_act_link|done]|set_solver].
     + assert (tstep e (LSess (SLink {[o2; o1]})) e') as Hs' by (by rewrite upair_comm).
       eexists _, _. split; [split; [by eapply p_act_link|done]|set_solver].
+  - destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e' Hs].
+    eexists _, _. split; [split; [by eapply p_act_discard|done]|set_solver].
 Qed.
 
 (** ** Runs *)

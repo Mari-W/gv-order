@@ -100,7 +100,7 @@ Proof. destruct p as [C E]. destruct (soup_surj E) as [M HM]. exists (C, M). by 
 
     An event names the threads that take part and the label they take.
     [EvSolo i α k]: thread i takes the thread label α alone (β, new,
-    spawn, link), and k is what the process rule picks beyond
+    spawn, link, discard), and k is what the process rule picks beyond
     α: the identifier of a spawned thread, or the order of the ends of
     a link, whose label is an unordered pair. [EvSync i j σ]: thread i
     takes σ (a send, a close or a select on o) and thread j the dual
@@ -112,7 +112,7 @@ Inductive pick :=
   | PickLink (o1 o2 : cend).       (* the channel of o1 goes, o1‾ becomes o2 *)
 
 Inductive event :=
-  | EvSolo (i : nat) (α : tlabel) (k : pick)   (* P-Act-Beta, -New, -Spawn, -Link *)
+  | EvSolo (i : nat) (α : tlabel) (k : pick)   (* P-Act-Beta, -New, -Spawn, -Link, -Discard *)
   | EvSync (i j : nat) (σ : slabel)            (* P-Act-Msg, -Close, -Choice *)
   | EvOffer (i : nat) (σ : slabel).            (* P-Act-Session *)
 
@@ -198,7 +198,13 @@ Inductive istep : config → event → config → Prop :=
   | p_act_session C M i e σ e' :                       (* P-Act-Session *)
       (* an offer on free channels; a send extrudes the ends of its value *)
       M !! i = Some e → tstep e (LSess σ) e' → subjs σ ## C →
-      istep (C, M) (EvOffer i σ) (C ∖ sentc σ, <[i := e']> M).
+      istep (C, M) (EvOffer i σ) (C ∖ sentc σ, <[i := e']> M)
+  | p_act_discard C M i e o e' :                       (* P-Act-Discard *)
+      (* one thread drops o, restricted or free, with no partner. The
+         channel of o leaves C, so the end that remains, if any, is free,
+         and no step waits on it. *)
+      M !! i = Some e → tstep e (LDiscard o) e' →
+      istep (C, M) (EvSolo i (LDiscard o) PickNone) (C ∖ {[ech o]}, <[i := e']> M).
 
 (** The events of the P-Act rules, one case per rule. *)
 Lemma istep_event q ev q' : istep q ev q' →
@@ -209,9 +215,10 @@ Lemma istep_event q ev q' : istep q ev q' →
   (∃ i j o, ev = EvSync i j (SClose o)) ∨
   (∃ i j o b, ev = EvSync i j (SSel o b)) ∨
   (∃ i o1 o2, ev = EvSolo i (LSess (SLink {[o1; o2]})) (PickLink o1 o2)) ∨
-  (∃ i σ, ev = EvOffer i σ).
+  (∃ i σ, ev = EvOffer i σ) ∨
+  (∃ i o, ev = EvSolo i (LDiscard o) PickNone).
 Proof. destruct 1; [left|do 1 right; left|do 2 right; left|do 3 right; left|do 4 right; left
-  |do 5 right; left|do 6 right; left|do 7 right]; eauto. Qed.
+  |do 5 right; left|do 6 right; left|do 7 right; left|do 8 right]; eauto. Qed.
 
 (** The steps of a closed configuration. *)
 Definition itstep (q : config) (ev : event) (q' : config) : Prop := istep q ev q' ∧ ev_tau ev.
@@ -255,7 +262,10 @@ Inductive pspec : proc → plabel → proc → Prop :=
       pspec (C, E ⊎ {[+ e +]} ⊎ {[+ f +]}) PTau (C, E ⊎ {[+ e' +]} ⊎ {[+ f' +]})
   | ps_link C E e o1 o2 e' :
       tstep e (LSess (SLink {[o1; o2]})) e' → ech o1 ∈ C →
-      pspec (C, E ⊎ {[+ e +]}) PTau (C ∖ {[ech o1]}, emapE (csub o1 o2) (E ⊎ {[+ e' +]})).
+      pspec (C, E ⊎ {[+ e +]}) PTau (C ∖ {[ech o1]}, emapE (csub o1 o2) (E ⊎ {[+ e' +]}))
+  | ps_discard C E e o e' :
+      tstep e (LDiscard o) e' →
+      pspec (C, E ⊎ {[+ e +]}) PTau (C ∖ {[ech o]}, E ⊎ {[+ e' +]}).
 
 (** A step erases to its multiset view. *)
 Theorem istep_pspec q ev q' : istep q ev q' → pspec (erase q) (ev_plabel ev) (erase q').
@@ -264,7 +274,7 @@ Proof.
     |C M i j e v e' Hi Hst Hj
     |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf
     |C M i j o b e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi Hst HC
-    |C M i e σ e' Hi Hst HC]; unfold erase; simpl.
+    |C M i e σ e' Hi Hst HC|C M i e o e' Hi Hst]; unfold erase; simpl.
   - rewrite (soup_delete M i e Hi), (soup_update M i e e' Hi). by eapply ps_beta.
   - rewrite (soup_update M i e e' Hi). rewrite (soup_delete M i e Hi) in Hc |- *.
     rewrite echans_disj_union, echans_singleton in Hc.
@@ -278,6 +288,7 @@ Proof.
   - rewrite soup_fmap, (soup_update M i e e' Hi), (soup_delete M i e Hi).
     by eapply ps_link.
   - rewrite (soup_delete M i e Hi), (soup_update M i e e' Hi). by apply ps_session.
+  - rewrite (soup_delete M i e Hi), (soup_update M i e e' Hi). by apply ps_discard.
 Qed.
 
 (** Every lifting of a soup replays a step of its multiset view. *)
@@ -289,7 +300,7 @@ Proof.
   destruct H as [C0 E e σ e' Hst HC|C0 E α e e' Hst Hα|C0 E e c e' Hst HC HcE Hce
     |C0 E e v e' Hst
     |C0 E o v e e' f f' He Hf|C0 E o e e' f f' He Hf
-    |C0 E o b e e' f f' He Hf|C0 E e o1 o2 e' Hst HC];
+    |C0 E o b e e' f f' He Hf|C0 E e o1 o2 e' Hst HC|C0 E e o e' Hst];
     injection Hp0 as <- HE; symmetry in HE.
   - destruct (soup_extract M E e HE) as (i & Hi & HEi).
     eexists _, _. split_and!; [by eapply p_act_session|done|].
@@ -334,6 +345,9 @@ Proof.
   - destruct (soup_extract M E e HE) as (i & Hi & HEi).
     eexists _, _. split_and!; [by eapply p_act_link|done|].
     unfold erase; simpl. unfold emapE. by rewrite soup_fmap, (soup_update M i e e' Hi), HEi.
+  - destruct (soup_extract M E e HE) as (i & Hi & HEi).
+    eexists _, _. split_and!; [by eapply p_act_discard|done|].
+    unfold erase; simpl. by rewrite (soup_update M i e e' Hi), HEi.
 Qed.
 
 Theorem pstep_iff p π p' : pstep p π p' ↔ pspec p π p'.
@@ -393,6 +407,7 @@ Proof.
   - exists (csub o1 o2). rewrite lookup_fmap, lookup_insert_ne by set_solver.
     by rewrite Hte.
   - apply Hid. rewrite lookup_insert_ne; set_solver.
+  - apply Hid. rewrite lookup_insert_ne; set_solver.
 Qed.
 
 Lemma istep_parts_some q ev q' t : istep q ev q' → t ∈ ev_parts ev → is_Some (q.2 !! t).
@@ -424,4 +439,5 @@ Proof.
   - exists id. rewrite emap_id. rewrite lookup_insert_ne by (intros ->; congruence).
     by rewrite lookup_insert_eq.
   - exists (csub o1 o2). by rewrite lookup_fmap, lookup_insert_eq.
+  - exists id. rewrite emap_id. by rewrite lookup_insert_eq.
 Qed.

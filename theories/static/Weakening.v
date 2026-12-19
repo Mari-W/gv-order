@@ -517,6 +517,7 @@ Proof.
   - eapply e_select; eauto.
   - eapply e_branch; eauto.
   - eapply e_link; eauto.
+  - eapply e_discard; eauto.
   - eapply e_spawn; eauto.
   - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done|done|done].
   - apply e_new_at; [exact (lren_unl _ _ _ H Hr)|done|done|done|done].

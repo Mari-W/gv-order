@@ -133,6 +133,19 @@ Proof.
   - by destruct b.
 Qed.
 
+Lemma padmin_discard b C E e o e' :
+  tstep e (LDiscard o) e' →
+  padm b (C, E ⊎ {[+ e +]}) (C ∖ {[ech o]}, E ⊎ {[+ e' +]}).
+Proof.
+  intros Hs. destruct (lift_thread C E e) as (M & i & Hi & HM & Hq).
+  exists (C, <[i := e]> M), (EvSolo i (LDiscard o) PickNone),
+    (C ∖ {[ech o]}, <[i := e']> (<[i := e]> M)). split_and!.
+  - done.
+  - eapply p_act_discard; [by rewrite lookup_insert_eq|done].
+  - unfold erase; simpl. by rewrite insert_insert_eq, soup_insert, HM.
+  - by destruct b.
+Qed.
+
 (** ** Erasing every end *)
 
 Definition cerase : expr → expr := emap (λ _, EPos "").
@@ -165,6 +178,7 @@ Definition lerase (α : tlabel) : tlabel :=
   | LNew _ => LNew ""
   | LSpawn v => LSpawn (cerase v)
   | LSess σ => LSess (serase σ)
+  | LDiscard _ => LDiscard (EPos "")
   end.
 
 Lemma set_map_erase_idem (M : gset cend) :
@@ -172,13 +186,13 @@ Lemma set_map_erase_idem (M : gset cend) :
 Proof. set_solver. Qed.
 
 Lemma lerase_idem α : lerase (lerase α) = lerase α.
-Proof. destruct α as [| | | |[]]; simpl; by rewrite ?cerase_idem, ?set_map_erase_idem. Qed.
+Proof. destruct α as [| | | |[]|]; simpl; by rewrite ?cerase_idem, ?set_map_erase_idem. Qed.
 
 Lemma admin_lerase α : admin_lbl (lerase α) ↔ admin_lbl α.
-Proof. destruct α as [| | | |[]]; done. Qed.
+Proof. destruct α as [| | | |[]|]; done. Qed.
 
 Lemma cls_lerase b α : lbl_cls b (lerase α) ↔ lbl_cls b α.
-Proof. destruct b, α as [| | | |[]]; done. Qed.
+Proof. destruct b, α as [| | | |[]|]; done. Qed.
 
 (** An erased term steps with the erased label, to the erased result up
     to the names a creation picks. *)
@@ -210,6 +224,8 @@ Proof.
               end).
     all: try (exists EUnit; split; [|done]; apply tstep_head; unfold cerase; simpl;
               rewrite set_map_union_L, !set_map_singleton_L; apply t_act_link).
+    all: try (exists EUnit; split; [|done]; apply tstep_head; unfold cerase; simpl;
+              apply t_act_discard).
   - exists (fill_frame (frame_emap (λ _, EPos "") f) x'). split.
     + unfold cerase at 1. rewrite emap_fill. apply t_act_ctx; [by apply frame_val_emap|done].
     + unfold cerase. rewrite !emap_fill. f_equal; [|done]. destruct f; simpl; f_equal; by rewrite ?cerase_idem.
@@ -290,8 +306,8 @@ Proof.
   { intros α0 e0 Hs0 Hl. destruct (tstep_cerase e α0 e0 Hs0) as (x0 & Hx0 & <-).
     eapply tstep_det_cerase; [exact Hst|exact Hx0|]. by rewrite lerase_idem, Hl. }
   set (c0 := fresh (X ∪ fchans e)). assert (c0 ∉ X ∪ fchans e) as Hc0 by apply is_fresh.
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Ho;
-    destruct α as [| |c1|w|[| | | | |os]]; simpl in Hα; try contradiction.
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; simpl in Ho;
+    destruct α as [| |c1|w|[| | | | |os]|o']; simpl in Hα; try contradiction.
   - destruct (act_offer e ABeta LBeta Ha I) as [e0 He0].
     exists LBeta, e0. split_and!; [done|done|by apply (Hdet _ _ He0)|intros; discriminate..].
   - destruct (act_offer e ANew (LNew c0) Ha I) as [e0 He0].
@@ -306,6 +322,9 @@ Proof.
     simpl in Ho. subst os. exists (LSess (SLink ({[o1]} ∪ {[o2]}))), e0.
     split_and!; [done|done| |intros; discriminate|intros; discriminate].
     apply (Hdet _ _ He0). simpl. f_equal. f_equal. set_solver.
+  - destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e0 He0].
+    exists (LDiscard o), e0. split_and!; [done|done| |intros; discriminate|intros; discriminate].
+    apply (Hdet _ _ He0). done.
 Qed.
 
 
@@ -331,8 +350,8 @@ Proof.
   assert (∀ α0 e0, tstep e α0 e0 → lerase α0 = lerase α → cerase x' = cerase e0) as Hdet.
   { intros α0 e0 Hs0 Hl. destruct (tstep_cerase e α0 e0 Hs0) as (x0 & Hx0 & <-).
     eapply tstep_det_cerase; [exact Hst|exact Hx0|]. by rewrite lerase_idem, Hl. }
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl in Ho;
-    destruct α as [| |c1|M w|[| | | | |os]]; simpl in Hα; try contradiction.
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; simpl in Ho;
+    destruct α as [| |c1|M w|[| | | | |os]|o']; simpl in Hα; try contradiction.
   - (* β *)
     destruct (act_offer e ABeta LBeta Ha I) as [e' He'].
     rewrite (Hdet _ _ He' eq_refl).
@@ -371,6 +390,11 @@ Proof.
     destruct (Hlr (C, E ⊎ {[+ e +]}) E e o1 o2 Hpq eq_refl Ha) as [Hc|Hd]; simpl in *.
     + exact (Hlk o1 o2 He' Hc).
     + apply (Hlk o2 o1); [|done]. by rewrite upair_comm.
+  - (* discard *)
+    destruct (act_offer e (ADiscard o) (LDiscard o) Ha eq_refl) as [e' He'].
+    rewrite (Hdet _ _ He' eq_refl).
+    pose proof (padmin_discard b C E e o e' He') as Hpa.
+    exact (IH _ Hpa (Hr' _ Hpa) E e' eq_refl).
 Qed.
 
 Lemma acc_tR_of_tRs b x : Acc (tRsb b) x → Acc (tRb b) x.

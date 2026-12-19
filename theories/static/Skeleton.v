@@ -450,6 +450,8 @@ Inductive sktyped (N : mode) : lenv → expr → ty → fuel → Prop :=
   | sk_link Δ e S a1 m1 a2 m2 c0 :
       sktyped N Δ e (TProd (TSess S pd a1 m1) (TSess (dual S) pd a2 m2)) c0 →
       tlink a1 m2 → tlink a2 m1 → sktyped N Δ (ELink e) TUnit c0
+  | sk_discard Δ e S0 a mS c0 :
+      idle S0 → sktyped N Δ e (TSess S0 pd a mS) c0 → sktyped N Δ (EDiscard e) TUnit c0
   | sk_spawn Δ e c' a c0 :
       sktyped N Δ e (TLolli UNone LNone c' TUnit TUnit a) c0 → sktyped N Δ (ESpawn e) TUnit c0
   | sk_new Δ S m1 m2 :
@@ -492,6 +494,7 @@ Proof.
   - by eapply sk_select.
   - by eapply sk_branch.
   - simpl in IHtyped. eapply sk_link; [exact IHtyped|done|done].
+  - by eapply sk_discard.
   - simpl in IHtyped. eapply sk_spawn. exact IHtyped.
   - apply sk_new; [by apply lenv_unl_skel|done..].
   - apply sk_new; [by apply lenv_unl_skel|done..].
@@ -577,6 +580,7 @@ Proof.
     + left. apply orb_true_iff. left. by eapply IHsktyped1.
     + right. apply (IHsktyped3 (S j) T'); [exact Hi'|by eapply tage_lin].
   - exfalso. by eapply lenv_unl_lin.
+  - by eapply IHsktyped.
   - by eapply IHsktyped.
   - by eapply IHsktyped.
   - by eapply IHsktyped.
@@ -907,6 +911,16 @@ Section sk_inversion.
   Proof.
     remember (ELink e) as e0 eqn:He. induction 1; try discriminate.
     - injection He as <-. do 6 eexists. split_and!; done.
+    - by apply IHsktyped.
+    - sk_gen_absurd.
+    - sk_gen_absurd.
+  Qed.
+
+  Lemma sk_discard_inv Δ e T c : sktyped N Δ (EDiscard e) T c →
+    ∃ S0 a mS c0, idle S0 ∧ sktyped N Δ e (TSess S0 pd a mS) c0.
+  Proof.
+    remember (EDiscard e) as e0 eqn:He. induction 1; try discriminate.
+    - injection He as <-. by do 4 eexists.
     - by apply IHsktyped.
     - sk_gen_absurd.
     - sk_gen_absurd.

@@ -172,8 +172,12 @@ Inductive typed (W : sworld) (μ : mode) :
         (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
   | e_link Θ Γ Δ F e S x a1 m1 a2 m2 c0 :
       typed W μ Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
-      tlink a1 m2 → tlink a2 m1 →
+      tlink a1 m2 → tlink a2 m1 → lhead S →
       typed W μ Θ Γ Δ F (ELink e) TUnit c0
+  | e_discard Θ Γ Δ F e S0 x a mS c0 :
+      idle S0 →
+      typed W μ Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      typed W μ Θ Γ Δ F (EDiscard e) TUnit c0
   | e_spawn Θ Γ Δ F e ub lb c' a c0 :
       typed W μ Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
       typed W μ Θ Γ Δ F (ESpawn e) TUnit c0

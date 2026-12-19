@@ -264,6 +264,7 @@ Proof.
   - split; done.
   - split; done.
   - split; done.
+  - split; done.
   - split; [by rewrite dom_empty_L|by apply vfacts_empty].
   - split; [by rewrite dom_empty_L|by apply vfacts_empty].
   - split; done.

@@ -596,7 +596,8 @@ Section fund.
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
       |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+      |Θ Γ Δ F e S0 x a mS c0 Hu H IH
       |Θ Γ Δ F e ub lb c' a c0 H IH
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F y S m1 m2 HΔ Htk HSc
@@ -723,7 +724,9 @@ Section fund.
       exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac)).
     - (* E-Link *)
       pose proof (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.
-      rewrite pt_inst_dual in IH'. eapply later_link, IH'.
+      rewrite pt_inst_dual in IH'. eapply later_link; [exact Hlh|exact IH'].
+    - (* E-Discard *)
+      eapply later_discard; [exact Hu|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
     - (* E-Spawn *)
       pose proof (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac)) as IH'. cbn [pinst_ty] in IH'.
       eapply later_spawn, IH'.

@@ -50,7 +50,7 @@ Section efacts.
     refine (Erel_ind κ n (λ W Θ T F e, ∀ F', fcover W F' F → Erel κ n W Θ T F' e) _).
     intros W Θ T F e H F' HF. apply Erel_iff, Ebody_intro. intros W1 HW1.
     pose proof (fcover_mono _ _ _ _ HW1 HF) as HF1.
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ Wx c Θ0 T0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T F e, Erel κ n W Θ T F e ∧
                                      ∀ F', fcover W F' F → Erel κ n W Θ T F' e) Wx Θ0 T0 F e' →
@@ -83,6 +83,8 @@ Section efacts.
       exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & A1 & A2 & A3).
+      exists S0, x. split_and!; [done|done|by apply Hac].
   Qed.
 
   Lemma Erel_ty_mono n : ∀ W0 T T',
@@ -95,7 +97,7 @@ Section efacts.
     { intros H Θ F e HE. eapply H; [exact HE|apply wext_refl|done]. }
     refine (Erel_ind κ n _ _). intros W Θ T0 F e H HW ->. apply Erel_iff, Ebody_intro. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Erel_body_elim _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ Wx c Θ0 F0 e', W1 ⊑ Wx →
       at_cost_E n c (Erel κ) (λ W Θ T0 F e, Erel κ n W Θ T0 F e ∧
                                      (W0 ⊑ W → T0 = T → Erel κ n W Θ T' F e)) Wx Θ0 T F0 e' →
@@ -130,5 +132,7 @@ Section efacts.
       exists S0, x, S1, S2. split_and!; [done|done|by apply Hac].
     - intros os e' Hst. destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & A1 & A2 & A3 & A4 & A5 & A6).
       exists o1, o2, S1, S2, x. split_and!; [done..|by apply Hac].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & A1 & A2 & A3).
+      exists S0, x. split_and!; [done|done|by apply Hac].
   Qed.
 End efacts.

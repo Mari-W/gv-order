@@ -42,7 +42,8 @@ Inductive action :=
   | AClose (o : cend)
   | ALink (o1 o2 : cend)
   | ASel (o : cend) (i : bool)
-  | ABra (o : cend).
+  | ABra (o : cend)
+  | ADiscard (o : cend).
 
 Global Instance action_eq_dec : EqDecision action.
 Proof. solve_decision. Defined.
@@ -58,6 +59,7 @@ Definition act_op (k : prim) (v : expr) : option action :=
   | PLink, Pair (Chan o1) (Chan o2) => Some (ALink o1 o2)
   | PSpawn, _ => Some (ASpawn v)
   | PForce, EBox _ => Some AForce
+  | PDiscard, Chan o => Some (ADiscard o)
   | _, _ => None
   end.
 
@@ -98,13 +100,14 @@ Definition offers (a : action) (α : tlabel) : Prop :=
   | ALink o1 o2, LSess (SLink os) => os = {[o1; o2]}
   | ASel o i, LSess (SSel o' i') => o = o' ∧ i = i'
   | ABra o, LSess (SBra o' _) => o = o'
+  | ADiscard o, LDiscard o' => o = o'
   | _, _ => False
   end.
 
 (** The channels a session action acts on, [None] for the silent ones. *)
 Definition asubjs (a : action) : option (gset chan) :=
   match a with
-  | ABeta | AForce | ANew | ASpawn _ => None
+  | ABeta | AForce | ANew | ASpawn _ | ADiscard _ => None
   | ARecv o | ASend o _ | AClose o | ASel o _ | ABra o => Some {[ech o]}
   | ALink o1 o2 => Some {[ech o1; ech o2]}
   end.
@@ -141,12 +144,13 @@ Proof.
   all: repeat match type of Ha with
     | context [match ?w with _ => _ end] => destruct w; try discriminate
     end.
-  all: injection Ha as <-; destruct α as [| | | |σ]; try destruct σ; simpl in Hoff;
+  all: injection Ha as <-; destruct α as [| | | |σ|od]; try destruct σ; simpl in Hoff;
     try contradiction; destruct_and?; subst.
   all: simpl in Hv; rewrite ?andb_True in Hv; destruct_and?.
   all: eexists; first [apply t_act_send|apply t_act_recv
     |match goal with |- head_step (ESpawn ?w) _ _ => apply (t_act_spawn w) end|apply t_act_close
-    |apply t_act_select|apply t_act_branch|apply t_act_link|apply t_act_force]; simpl; rewrite ?andb_True; auto.
+    |apply t_act_select|apply t_act_branch|apply t_act_link|apply t_act_force|apply t_act_discard];
+    simpl; rewrite ?andb_True; auto.
 Qed.
 
 (** [act_offer], once: an offered label has a step, computed. *)
@@ -236,6 +240,7 @@ Definition alabel (a : action) : tlabel :=
   | ALink o1 o2 => LSess (SLink ({[o1]} ∪ {[o2]}))
   | ASel o i => LSess (SSel o i)
   | ABra o => LSess (SBra o false)
+  | ADiscard o => LDiscard o
   end.
 
 Lemma offers_alabel a : offers a (alabel a).
@@ -268,7 +273,7 @@ Qed.
 Lemma asubjs_offers a S :
   asubjs a = Some S → {σ | subjs σ = S ∧ offers a (LSess σ)}.
 Proof.
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o]; simpl; intros Hs; try discriminate;
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; simpl; intros Hs; try discriminate;
     injection Hs as <-.
   - exists (SRecv o EUnit). by split.
   - exists (SSend o v). by split.
@@ -283,27 +288,27 @@ Qed.
 
 (** A link costs nothing in the live table, so its redex is
     administrative. It is a session action too, because it names two
-    ends. *)
+    ends. A discard needs no dual end and costs nothing either. *)
 Definition is_admin (a : action) : Prop :=
-  match a with ABeta | AForce | ANew | ASpawn _ | ALink _ _ => True | _ => False end.
+  match a with ABeta | AForce | ANew | ASpawn _ | ALink _ _ | ADiscard _ => True | _ => False end.
 
 (** A free administrative redex costs nothing in the live table. A force
     is administrative, because it needs no dual end, but it costs one unit
     (F3 of .claude/notes/redesign/fable-findings.md). *)
 Definition is_free (a : action) : Prop :=
-  match a with ABeta | ANew | ASpawn _ | ALink _ _ => True | _ => False end.
+  match a with ABeta | ANew | ASpawn _ | ALink _ _ | ADiscard _ => True | _ => False end.
 
 Definition is_sess (a : action) : Prop := is_Some (asubjs a).
 
 Definition admin_lbl (α : tlabel) : Prop :=
   match α with
-  | LBeta | LForce | LNew _ | LSpawn _ | LSess (SLink _) => True
+  | LBeta | LForce | LNew _ | LSpawn _ | LSess (SLink _) | LDiscard _ => True
   | LSess _ => False
   end.
 
 Definition free_lbl (α : tlabel) : Prop :=
   match α with
-  | LBeta | LNew _ | LSpawn _ | LSess (SLink _) => True
+  | LBeta | LNew _ | LSpawn _ | LSess (SLink _) | LDiscard _ => True
   | _ => False
   end.
 
@@ -314,7 +319,7 @@ Lemma offers_free a α : offers a α → is_free a ↔ free_lbl α.
 Proof. destruct a, α; simpl; try done; destruct σ; done. Qed.
 
 Lemma free_admin_lbl α : free_lbl α → admin_lbl α.
-Proof. destruct α as [| | | |[]]; done. Qed.
+Proof. destruct α as [| | | |[]|]; done. Qed.
 
 Lemma free_admin a : is_free a → is_admin a.
 Proof. by destruct a. Qed.
@@ -339,7 +344,7 @@ Definition tenabled (q : config) (t : nat) : Prop := ∃ ev q', itstep q ev q' �
 
 Definition partner_need (C : gset chan) (M : gmap nat expr) (t : nat) (a : action) : Prop :=
   match a with
-  | ABeta | AForce | ANew | ASpawn _ => True
+  | ABeta | AForce | ANew | ASpawn _ | ADiscard _ => True
   | ALink o1 o2 => ech o1 ∈ C ∨ ech o2 ∈ C
   | _ => ∃ j f, j ≠ t ∧ M !! j = Some f ∧ partner_ok a (act f)
   end.
@@ -362,7 +367,7 @@ Proof.
     |C0 M0 i j e0 v e0' Hi Hs Hj
     |C0 M0 i j o v e0 e0' f f' Hij Hi Hj He0 Hf|C0 M0 i j o e0 e0' f f' Hij Hi Hj He0 Hf
     |C0 M0 i j o bb e0 e0' f f' Hij Hi Hj He0 Hf|C0 M0 i e0 o1 o2 e0' Hi Hs HC
-    |C0 M0 i e0 σ e0' Hi Hs HC];
+    |C0 M0 i e0 σ e0' Hi Hs HC|C0 M0 i e0 o e0' Hi Hs];
     injection Hq0 as -> ->; simpl in Ht, Hτ; try discriminate;
     set_unfold in Ht; destruct_or?; subst.
   all: repeat match goal with
@@ -393,6 +398,7 @@ Proof.
   - apply Hoff, offers_link in Hs as (o1' & o2' & -> & Hos). simpl.
     assert (o1 ∈ ({[o1'; o2']} : gset cend)) as Hin by (rewrite <-Hos; set_solver).
     set_unfold in Hin. destruct Hin as [->| ->]; auto.
+  - apply Hoff in Hs. destruct a; simpl in Hs |- *; tauto.
 Qed.
 
 Lemma find_in_map {A} (M : gmap nat A) (P : nat → A → Prop) `{∀ j x, Decision (P j x)} :
@@ -417,7 +423,7 @@ Proof.
   destruct (act e) as [a|] eqn:Ha.
   2:{ right. intros Hen. destruct (tenabled_act _ _ _ Hen He) as [a Ha']. congruence. }
   pose proof (tenabled_partner C M t e a) as Hneed.
-  destruct a as [| | |v|o|o v|o|o1 o2|o i|o].
+  destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o].
   - left. destruct (act_offer_sig e _ LBeta Ha I) as [e' Hs].
     exists (EvSolo t LBeta PickNone, (C, <[t := e']> M)).
     split; [split; [eapply p_act_beta; [done|done|by left]|done]|simpl; set_solver].
@@ -435,7 +441,7 @@ Proof.
     split; [split; [by eapply p_act_spawn|done]|simpl; set_solver].
   - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (ARecv o) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
-    + left. simpl in *. destruct (act f) as [[| | | | |o' w| | | |]|] eqn:Hf; simpl in Hok; try done.
+    + left. simpl in *. destruct (act f) as [[| | | | |o' w| | | | |]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
       destruct (act_offer_sig f _ (LSess (SSend o‾ w)) Hf
         (conj eq_refl eq_refl)) as [f' Hsf].
@@ -448,7 +454,7 @@ Proof.
       by apply (Hno j f Hj).
   - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (ASend o v) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
-    + left. simpl in *. destruct (act f) as [[| | | |o'| | | | |]|] eqn:Hf; simpl in Hok; try done.
+    + left. simpl in *. destruct (act f) as [[| | | |o'| | | | | |]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
       destruct (act_offer_sig e _ (LSess (SSend o v)) Ha
         (conj eq_refl eq_refl)) as [e' Hse].
@@ -461,7 +467,7 @@ Proof.
       by apply (Hno j f Hj).
   - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (AClose o) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
-    + left. simpl in *. destruct (act f) as [[| | | | | |o'| | |]|] eqn:Hf; simpl in Hok; try done.
+    + left. simpl in *. destruct (act f) as [[| | | | | |o'| | | |]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
       destruct (act_offer_sig e _ (LSess (SClose o)) Ha eq_refl) as [e' Hse].
       destruct (act_offer_sig f _ (LSess (SClose o‾)) Hf eq_refl) as [f' Hsf].
@@ -481,7 +487,7 @@ Proof.
     right. intros Hen. by destruct (Hneed Hen He Ha).
   - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (ASel o i) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
-    + left. simpl in *. destruct (act f) as [[| | | | | | | | |o']|] eqn:Hf; simpl in Hok; try done.
+    + left. simpl in *. destruct (act f) as [[| | | | | | | | |o'|]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
       destruct (act_offer_sig e _ (LSess (SSel o i)) Ha (conj eq_refl eq_refl)) as [e' Hse].
       destruct (act_offer_sig f _ (LSess (SBra o‾ i)) Hf eq_refl) as [f' Hsf].
@@ -492,7 +498,7 @@ Proof.
       by apply (Hno j f Hj).
   - destruct (find_in_map M (λ j f, j ≠ t ∧ partner_ok (ABra o) (act f)))
       as [[[j f] [Hj [Hjt Hok]]]|Hno].
-    + left. simpl in *. destruct (act f) as [[| | | | | | | |o' i|]|] eqn:Hf; simpl in Hok; try done.
+    + left. simpl in *. destruct (act f) as [[| | | | | | | |o' i| |]|] eqn:Hf; simpl in Hok; try done.
       subst o'.
       destruct (act_offer_sig f _ (LSess (SSel o‾ i)) Hf (conj eq_refl eq_refl)) as [f' Hsf].
       destruct (act_offer_sig e _ (LSess (SBra o i)) Ha eq_refl) as [e' Hse].
@@ -501,6 +507,9 @@ Proof.
       eapply p_act_choice; [done|done|done|exact Hsf|]. by rewrite edual_edual.
     + right. intros Hen. destruct (Hneed Hen He Ha) as (j & f & Hjt & Hj & Hok).
       by apply (Hno j f Hj).
+  - left. destruct (act_offer_sig e _ (LDiscard o) Ha eq_refl) as [e' Hs].
+    exists (EvSolo t (LDiscard o) PickNone, (C ∖ {[ech o]}, <[t := e']> M)).
+    split; [split; [by eapply p_act_discard|done]|simpl; set_solver].
 Qed.
 
 Lemma find_enabled (q : config) (ts : list nat) :
@@ -555,7 +564,7 @@ Proof.
   { right. by exists ev, q'. }
   left. intros ev q' Hs. destruct (decide (ev_tau ev)) as [Hτ|Hτ].
   - apply (stuck_of q Hno ev q'). by split.
-  - destruct Hs as [| | | | | | |C M i e σ e' Hi Hst HC]; try (by apply Hτ).
+  - destruct Hs as [| | | | | | |C M i e σ e' Hi Hst HC|]; try (by apply Hτ).
     destruct (act_step _ _ _ Hst) as (a & Ha & Hoff).
     apply (Hnoff i e a (subjs σ) Hi Ha); [by apply offers_asubjs|done].
 Qed.

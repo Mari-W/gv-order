@@ -180,6 +180,9 @@ Proof. destruct u as [| | | | | | |o r| |]; try done. by destruct o. Qed.
 Lemma hd_df s : hd (sty_df s) = hview_df (hd s).
 Proof. unfold hd. by rewrite unfoldS_df, view_df. Qed.
 
+Lemma lhead_df s : lhead (sty_df s) ↔ lhead s.
+Proof. unfold lhead. rewrite hd_df. by destruct (hd s). Qed.
+
 (** ** ≈ is preserved *)
 
 Lemma eqT_df (ρ ρ' : sty → sty → Prop) T : ∀ U,

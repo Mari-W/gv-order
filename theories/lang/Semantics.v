@@ -29,7 +29,8 @@ Inductive tlabel :=
   | LForce                                   (* force of a box *)
   | LNew (c : chan)                         (* new creates c *)
   | LSpawn (v : expr)                        (* spawn of the thunk v, moving its ends *)
-  | LSess (σ : slabel).
+  | LSess (σ : slabel)
+  | LDiscard (o : cend).                     (* discard of the end o, with no partner *)
 
 Global Instance slabel_eq_dec : EqDecision slabel.
 Proof. solve_decision. Defined.
@@ -80,7 +81,9 @@ Inductive head_step : expr → tlabel → expr → Prop :=
   | t_act_link o1 o2 :                                  (* T-Act-Link *)
       (* the label is a set, so the order of the ends does not matter;
          the ends need not differ, and the relation rejects a self link *)
-      head_step (ELink (Pair (Chan o1) (Chan o2))) (LSess (SLink {[o1; o2]})) EUnit.
+      head_step (ELink (Pair (Chan o1) (Chan o2))) (LSess (SLink {[o1; o2]})) EUnit
+  | t_act_discard o :                                   (* T-Act-Discard *)
+      head_step (EDiscard (Chan o)) (LDiscard o) EUnit.
 
 (** ** Evaluation frames *)
 

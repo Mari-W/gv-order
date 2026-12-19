@@ -37,7 +37,7 @@ Section ty_mono.
     { intros H Ψ F e HE. eapply H; [exact HE|apply wext_refl|done|done]. }
     refine (Em_ind κ cm n _ _). intros W Ψ T0 F d0 e H HW -> d0' Hd0. apply Em_iff, MEbody_intro. intros W1 HW1.
     assert (W0 ⊑ W1) as HW01 by (by eapply wext_trans).
-    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+    destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ H HW1) as (Hs & Hr & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
     assert (∀ Wx c Ψ0 F0 d1 d1' e', W1 ⊑ Wx → fle d1 d1' →
       mat_cost_E n c (Em κ cm) (λ W Ψ T0 F d e, Em κ cm n W Ψ T0 F d e ∧
           (W0 ⊑ W → T0 = T → ∀ d', fle d d' → Em κ cm n W Ψ T' F d' e)) Wx Ψ0 T F0 d1 e' →
@@ -86,6 +86,8 @@ Section ty_mono.
     - intros os e' Hst.
       destruct (H10 os e' Hst) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & A1 & A2 & A3 & A4 & A5 & A5' & A6).
       exists o1, o2, S1, S2, x, fm1, fm2. split_and!; [done..|by eapply HacW; [apply wext_refl|exact Hd0|]].
+    - intros o e' Hst. destruct (H11 o e' Hst) as (S0 & x & fm & A1 & A2 & A3).
+      exists S0, x, fm. split_and!; [done|done|by eapply HacW; [apply wext_refl|exact Hd0|]].
   Qed.
 End ty_mono.
 

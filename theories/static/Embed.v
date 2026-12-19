@@ -198,6 +198,9 @@ Section bd.
   Lemma hd_bd s : hd (sty_bd s) = hview_bd (hd s).
   Proof. unfold hd. by rewrite unfoldS_bd, view_bd. Qed.
 
+  Lemma lhead_bd s : lhead (sty_bd s) ↔ lhead s.
+  Proof. unfold lhead. rewrite hd_bd. by destruct (hd s). Qed.
+
   (** *** Equivalence and subtyping *)
 
   Lemma eqT_bd (ρ ρ' : sty → sty → Prop) T : ∀ U,
@@ -587,8 +590,12 @@ Inductive ntyped (N : nat) (W : sworld) :
         (TSum (TSess S1 (bra_pt x false) mS.1 mS) (TSess S2 (bra_pt x true) mS.1 mS)) (fadd c0 (Some 1))
   | n_link Θ Γ Δ F e S x a1 m1 a2 m2 c0 :
       ntyped N W Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) c0 →
-      lgt (Some N) a1 m2.1 → lgt (Some N) a2 m1.1 →
+      lgt (Some N) a1 m2.1 → lgt (Some N) a2 m1.1 → lhead S →
       ntyped N W Θ Γ Δ F (ELink e) TUnit c0
+  | n_discard Θ Γ Δ F e S0 x a mS c0 :
+      idle S0 →
+      ntyped N W Θ Γ Δ F e (TSess S0 x a mS) c0 →
+      ntyped N W Θ Γ Δ F (EDiscard e) TUnit c0
   | n_spawn Θ Γ Δ F e ub lb c' a c0 :
       ntyped N W Θ Γ Δ F e (TLolli ub lb c' TUnit TUnit a) c0 →
       ntyped N W Θ Γ Δ F (ESpawn e) TUnit c0
@@ -661,7 +668,8 @@ Proof.
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
     |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
     |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+    |Θ Γ Δ F e S0 x a mS c0 Hu H IH
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Hm HSc
     |Γ Δ F y S m1 m2 HΔ Hm HSc
@@ -772,7 +780,9 @@ Proof.
       [by rewrite unfoldS_bd, Hu|exact Hub|exact (IH HΘ HΔc)].
   - (* E-Link *)
     pose proof (IH HΘ HΔc) as IH'. cbn [ty_bd] in IH'. rewrite sty_bd_dual in IH'.
-    eapply e_link; [exact IH'|by apply tlink_at|by apply tlink_at].
+    eapply e_link; [exact IH'|by apply tlink_at|by apply tlink_at|by apply lhead_bd].
+  - (* E-Discard *)
+    eapply e_discard; [by apply idle_bd|exact (IH HΘ HΔc)].
   - (* E-Spawn *)
     eapply e_spawn. exact (IH HΘ HΔc).
   - (* E-New *)

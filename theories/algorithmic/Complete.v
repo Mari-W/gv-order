@@ -101,7 +101,8 @@ Section complete.
       |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
       |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
       |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+      |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+      |Θ Γ Δ F e S0 x a mS c0 Hid H IH
       |Θ Γ Δ F e ub lb c' a c0 H IH
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F y S m1 m2 HΔ Htk HSc
@@ -201,6 +202,8 @@ Section complete.
       exists (AOp PBra t). split; [simpl; congruence|]. by eapply a_branch.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AOp PLink t). split; [simpl; congruence|]. by eapply a_link.
+    - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
+      exists (AOp PDiscard t). split; [simpl; congruence|]. by eapply a_discard.
     - destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AOp PSpawn t). split; [simpl; congruence|]. by eapply a_spawn.
     - exists (ANew C S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].

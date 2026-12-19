@@ -355,9 +355,10 @@ Section redex.
   Qed.
 
   Lemma Erel_link aq1 aq2 n W Θ S x F v mt1 mt2 :
+    lhead S →
     Vrel κ n W Θ (TProd (TSess S x aq1 mt1) (TSess (dual S) x‾ aq2 mt2)) v → Erel κ n W Θ TUnit F (ELink v).
   Proof.
-    intros HV.    apply Vrel_prod_iff in HV as (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
+    intros Hlh HV.    apply Vrel_prod_iff in HV as (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
     apply Vrel_sess_iff in H1 as (o1 & s1 & -> & -> & Hs1).
     apply Vrel_sess_iff in H2 as (o2 & s2 & -> & -> & Hs2).
     assert (o1 ≠ o2) as Hne.
@@ -375,7 +376,7 @@ Section redex.
         eexists _, _. split; [exact Hst|simpl; set_solver].
       + left. by eexists _, _.
     - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
-      exists o1, o2, s1, s2, x. split_and!; [done|done| | |by eapply sdual_of|].
+      exists o1, o2, s1, s2, x. split_and!; [done|done| | |split; [by eapply sdual_of|rewrite (idle_seqv _ _ Hs1); by apply lhead_idle]|].
       + by apply lookup_union_Some_l, lookup_singleton_eq.
       + apply lookup_union_Some_r; [done|apply lookup_singleton_eq].
       + match goal with |- context [delete o1 (delete o2 ?m)] =>
@@ -387,6 +388,22 @@ Section redex.
           rewrite lookup_delete_ne by done.
           apply lookup_union_None. split; by apply lookup_singleton_ne. }
         apply at_cost_val. by apply Vrel_unit_iff.
+  Qed.
+
+  Lemma Erel_discard aq1 n W Θ S0 x F v mt :
+    idle S0 → Vrel κ n W Θ (TSess S0 x aq1 mt) v → Erel κ n W Θ TUnit F (EDiscard v).
+  Proof.
+    intros Hu HV. apply Vrel_sess_iff in HV as (o & s' & -> & -> & Hs').
+    assert (tstep (EDiscard (Chan o)) (LDiscard o) EUnit) as Hst
+      by (by apply tstep_head, t_act_discard).
+    assert (∀ α e', tstep (EDiscard (Chan o)) α e' → α = LDiscard o ∧ e' = EUnit) as Hdet.
+    { intros α e' Hs. apply op_head_only in Hs; [|done]. inversion Hs; by subst. }
+    apply Erel_S_intro.
+    - intros Hi. exact (Hi _ _ Hst).
+    - intros W1 _ Hstab. destruct (Hstab _ _ Hst) as [σ Hσ]. discriminate.
+    - intros W1 α e' HW1 Hs. destruct (Hdet _ _ Hs) as [-> ->]. simpl.
+      exists s', x. split_and!; [apply lookup_singleton_eq|by rewrite (idle_seqv _ _ Hs')|].
+      rewrite delete_singleton_eq. apply at_cost_val. by apply Vrel_unit_iff.
   Qed.
 
   Lemma Varr_top_of_Vrel n W Θ ub lb c aU v :

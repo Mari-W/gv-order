@@ -1073,6 +1073,16 @@ Section unfold_inst.
     pose proof (sinst_hd_equiv s Hc) as H. rewrite E in H. unfold hd at 1 in H. rewrite Eu in H.
     destruct o; try done; simpl in H; by destruct H as (_ & _ & H).
   Qed.
+  Lemma lhead_sinst s : scontr s → lhead s → lhead (sinst σ s).
+  Proof.
+    intros Hc. unfold lhead. pose proof (unfoldS_unview s) as U.
+    destruct (hd s) as [|m T r|m T r| | |S1 S2|S1 S2| |]; try done; intros _; simpl in U.
+    - destruct (unfoldS_sinst_act s (SRcv m T) r Hc I U) as (S' & E & _). unfold hd. by rewrite E.
+    - destruct (unfoldS_sinst_act s (SSnd m T) r Hc I U) as (S' & E & _). unfold hd. by rewrite E.
+    - destruct (unfoldS_sinst_plus s S1 S2 Hc U) as (S1' & S2' & E & _). unfold hd. by rewrite E.
+    - destruct (unfoldS_sinst_with s S1 S2 Hc U) as (S1' & S2' & E & _). unfold hd. by rewrite E.
+    - unfold hd. by rewrite (unfoldS_sinst_end s Hc U).
+  Qed.
 End unfold_inst.
 
 (** An end at Skip stays at Skip under any instance (2026-12-11): the

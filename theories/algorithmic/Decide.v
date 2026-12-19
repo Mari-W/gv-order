@@ -577,7 +577,16 @@ Section alg.
           | PLink =>
               match (alg t).1 Θ Γ Δ F with
               | Some (TProd (TSess Ss x a1 m1) (TSess S' y a2 m2), c0) =>
-                  if decide (S' = dual Ss ∧ y = x‾ ∧ tlink a1 m2 ∧ tlink a2 m1) then Some (TUnit, c0) else None
+                  if decide (S' = dual Ss ∧ y = x‾ ∧ tlink a1 m2 ∧ tlink a2 m1 ∧ lhead Ss) then Some (TUnit, c0) else None
+              | _ => None
+              end
+          | PDiscard =>
+              match (alg t).1 Θ Γ Δ F with
+              | Some (TSess S0 x a mS, c0) =>
+                  match unfoldS S0 with
+                  | SSkip => Some (TUnit, c0)
+                  | _ => None
+                  end
               | _ => None
               end
           | PSpawn =>
@@ -874,6 +883,7 @@ Section alg.
         | H : lage _ _ _ |- _ => rewrite (proj1 (lage_f_spec _ _ _) H)
         | H : tage _ _ _ |- _ => rewrite (proj1 (tage_f_spec _ _ _) H)
         | H : unfoldS _ = _ |- _ => rewrite H
+        | H : idle _ |- _ => unfold idle in H; rewrite H
         | H : _ !! _ = Some _ |- _ => rewrite H
         | H : aopen _ _ _ _ _ |- _ => rewrite (proj1 (aopen_f_spec _ _ _ _ _) H)
         end

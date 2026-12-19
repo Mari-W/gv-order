@@ -652,6 +652,20 @@ Proof.
   intros H. rewrite <-(unview_view (unfoldS S)), H. done.
 Qed.
 
+(** A protocol with an action at its head: a send, a receive, a close,
+    a selection or a branch, and neither Skip nor a session variable.
+    E-Link links ends of such protocols. The head survives every
+    instance of the session variables ([lhead_sinst]), so an end at
+    Skip is never linked, also through an instance. *)
+Definition lhead (S : sty) : Prop :=
+  match hd S with HRcv _ _ _ | HSnd _ _ _ | HPlus _ _ | HWith _ _ | HEnd => True | _ => False end.
+
+Global Instance lhead_dec S : Decision (lhead S).
+Proof. unfold lhead. destruct (hd S); apply _. Defined.
+
+Lemma lhead_idle S : lhead S → ¬ idle S.
+Proof. intros H Hi. apply idle_hd in Hi. unfold lhead in H. by rewrite Hi in H. Qed.
+
 Lemma idle_sequiv S S' : sequiv S S' → idle S ↔ idle S'.
 Proof.
   intros H. specialize (H 1). simpl in H. unfold eq_step in H. rewrite !idle_hd.

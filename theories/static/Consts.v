@@ -437,6 +437,9 @@ Proof. destruct u; simpl; try done. destruct u1; done. Qed.
 Lemma hd_ren f s : hd (sty_ren f s) = hview_ren f (hd s).
 Proof. unfold hd. by rewrite unfoldS_ren, view_ren. Qed.
 
+Lemma lhead_ren f s : lhead (sty_ren f s) ↔ lhead s.
+Proof. unfold lhead. rewrite hd_ren. by destruct (hd s). Qed.
+
 Lemma eqT_ren f (ρ ρ' : sty → sty → Prop) T : ∀ U,
   (∀ s r, ρ s r → ρ' (sty_ren f s) (sty_ren f r)) → eqT ρ T U → eqT ρ' (ty_ren f T) (ty_ren f U).
 Proof.

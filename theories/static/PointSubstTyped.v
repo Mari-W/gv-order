@@ -446,7 +446,8 @@ Proof.
     |Θ Γ Δ F e S0 x a mS c0 Hu Hub H IH
     |i Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
     |Θ Γ Δ F e S0 x S1 S2 a mS c0 Hu Hub H IH
-    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2
+    |Θ Γ Δ F e S x a1 m1 a2 m2 c0 H IH Hl1 Hl2 Hlh
+    |Θ Γ Δ F e S0 x a mS c0 Hu H IH
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F y S m1 m2 HΔ Htk HSc
@@ -529,7 +530,10 @@ Proof.
     eapply e_branch; [exact Hu|by apply (ub_below_s_hinst W σ Γ Γ' (Some x))|exact K].
   - (* E-Link *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. rewrite pt_inst_dual in K.
-    eapply e_link; [exact K|done|done].
+    eapply e_link; [exact K|done|done|done].
+  - (* E-Discard *)
+    pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K.
+    eapply e_discard; [exact Hu|exact K].
   - (* E-Spawn *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. by eapply e_spawn.
   - (* E-New *)
