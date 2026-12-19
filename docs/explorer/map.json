@@ -1772,9 +1772,9 @@
     {
      "id": "r-ex",
      "title": "Existentials and conjunctions",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.ex}{\\exists\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Pack} \\qquad \\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\quad \\sym{E-Conj.lb}{\\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.and}{\\Phi \\wedge_{l} T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Conj} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = T_0,\\ \\sym{E-Open.view}{T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\sym{E-Open.body}{\\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Open} \\\\[2ex] \\sym{E-Open.view}{\\exists\\bar\\iota.\\ T \\rightsquigarrow (\\bar\\iota, \\varnothing, T) \\qquad \\Phi \\wedge_{l} T \\rightsquigarrow (\\cdot, \\Phi, T) \\qquad \\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T) \\rightsquigarrow (\\bar\\iota, \\Phi, T)} \\\\[2ex] \\sym{w.tree}{\\mathsf{tree}(\\bar\\iota) = \\{x \\mid \\mathsf{base}(x) \\in \\bar\\iota\\}} \\\\[2ex] \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi) \\iff \\forall z, y \\notin \\mathsf{tree}(\\bar\\iota).\\ \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} z \\prec y \\Rightarrow \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} z \\prec y}\\end{array}",
-     "caption": "E-Pack chooses witness points $\\bar x$ for the bound variables. E-Conj asks $\\Gamma \\vdash \\Phi$ and the lower bound $l$ at or below the active points of $T$, by [[t-side]] and [[ty-heads]]. E-Open names the witnesses by fresh point variables $\\bar\\iota$ and adds the hypothesis $\\Phi(\\bar\\iota)$ to $\\Gamma$ of [[t-contexts]]. It opens an existential, eliminates a conjunction, or does both at once for a conjunction right below an existential. The tree $\\mathsf{tree}(\\bar\\iota)$ is the set of points whose [[syn-points|base]] is one of the $\\bar\\iota$, such as $\\iota$, its steps $\\iota^{+}$, its dual side $\\overline{\\iota}$ and the fields $\\iota\\cdot\\kappa$ of channels sent on $\\iota$. The points outside the tree are the old points. E-Open asks $\\Phi$ conservative over $\\Gamma$, so the hypothesis derives no fact between two old points that $\\Gamma$ does not derive. It may still order the new points against old ones. The restriction to old points comes from the relation, which must hold in each extension of the world. [[r-new|E-New]] asks the same condition at one base. The [[ex-flag|self-computed flag]] shows why E-Open asks conservativity. The condition is read in $\\Gamma$ outside the binder, where the witnesses are fresh. So the open of an existential and the elimination of the conjunction right below it form one step. In two steps the $\\bar\\iota$ are free after the first, and the second asks $\\Gamma$ to derive each fact of $\\Phi$. A condition read relative to the bound variables instead is not stable under substitution of points. E-Pack over E-Conj gives the rule for the abbreviation $\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T$ of [[ty-grammar]] from $\\Gamma \\vdash \\Phi[\\bar x]$, from $\\Gamma, \\Phi(\\bar\\iota) \\vdash l \\preccurlyeq T$ and from $e : T[\\bar x]$. The [[v-rel|value relation]] at an existential is a value of the body at some witness, and at a conjunction a value of the body in a world where $\\Phi$ holds.",
-     "why": "An existential abstracts the points of a created channel, and a conjunction keeps only the facts it states about these points. The context has no name for the new base, so it holds no fact about it, and a creation inside a box needs no point variable in the box type. With conservativity, an opened binder that no value inhabits cannot order the points the code already holds.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.ex}{\\exists\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Pack} \\qquad \\dfrac{\\begin{array}{c}\\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\quad \\sym{E-Conj.lb}{\\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash}} l \\preccurlyeq T}\\quad \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : \\sym{ty.and}{\\Phi \\wedge_{l} T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Conj} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\sym{ty.ex}{\\exists\\bar\\iota.\\ T},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U} \\\\ \\sym{E-Open.body}{\\Gamma ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Open-Ex} \\\\[2ex] \\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = \\sym{ty.and}{\\Phi \\wedge_{l} T},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T} \\\\ \\sym{E-Open.body}{\\Gamma, \\Phi ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} e : U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{E-Open-And}\\end{array}",
+     "caption": "E-Pack chooses witness points $\\bar x$ for the bound variables. E-Conj asks $\\Gamma \\vdash \\Phi$ and the lower bound $l$ at or below the active points of $T$, by [[t-side]] and [[ty-heads]]. E-Open-Ex names the witnesses of an existential by fresh [[syn-points|point variables]] $\\bar\\iota$ and adds no fact. E-Open-And eliminates a conjunction and adds its constraint $\\Phi$ to $\\Gamma$ of [[t-contexts]]. Each rule opens one type former, so an existential over a conjunction, such as the result of [[r-new|E-New]], opens in two steps. After the first step the $\\bar\\iota$ are free points, and the second adds $\\Phi(\\bar\\iota)$. Neither rule asks the opening to be conservative over $\\Gamma$. The binder of a case branch that never runs may have a conjunction type whose constraint orders old points. E-Open-And then types the branch under facts that no world holds, as in the [[ex-flag|self-computed flag]]. The fundamental theorem needs no premise here, because a value of a conjunction exists only in a world where $\\Phi$ holds. E-Pack over E-Conj gives the rule for the abbreviation $\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T$ of [[ty-grammar]] from $\\Gamma \\vdash \\Phi[\\bar x]$, from $\\Gamma, \\Phi(\\bar\\iota) \\vdash l \\preccurlyeq T$ and from $e : T[\\bar x]$. The [[v-rel|value relation]] at an existential is a value of the body at some witness, and at a conjunction a value of the body in a world where $\\Phi$ holds.",
+     "why": "An existential abstracts the points of a created channel, and a conjunction keeps only the facts it states about these points. The context has no name for the new base, so it holds no fact about it, and a creation inside a box needs no point variable in the box type. Each type former has one elimination rule, and neither rule reads the other.",
      "source": [
       {
        "file": "static/Typing.v",
@@ -1782,7 +1782,8 @@
         "e_pack",
         "e_conj",
         "e_open",
-        "e_open_ex"
+        "e_open_exp",
+        "e_open_and"
        ]
       },
       {
@@ -1796,33 +1797,25 @@
        "names": [
         "d_pack",
         "d_conj",
-        "d_open",
-        "d_open_ex"
+        "d_open"
        ]
       },
       {
        "file": "static/PointSubstTyped.v",
        "names": [
         "e_pack_ex",
-        "d_pack_ex"
+        "d_pack_ex",
+        "e_open_ex",
+        "d_open_ex",
+        "hinst_gen_box",
+        "slt_gen_box_iff"
        ]
       },
       {
        "file": "static/Contexts.v",
        "names": [
         "ex_open",
-        "ex_wf",
-        "cons_open",
-        "bridge_at",
-        "in_tree",
-        "conserv"
-       ]
-      },
-      {
-       "file": "static/PointSubst.v",
-       "names": [
-        "cons_open_conservative",
-        "cons_open_iff"
+        "ex_wf"
        ]
       }
      ],
@@ -1832,14 +1825,18 @@
      ],
      "deviations": [
       {
-       "kind": "notation",
-       "reason": "$\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ is `conserv W Γ m C`, stated over the points of $\\Gamma$ shifted past the $m$ binders, which are the points outside the tree. The typing rules check the finite form `cons_open W Γ m C`. It asks $\\Gamma$ to derive $z \\prec y$ for each path `bridge_at` from an old point $z$ to an old point $y$. Such a path uses one fact of $\\Phi$, or it enters the tree by a fact of $\\Phi$, follows facts of $\\Phi$ and program order inside the tree and leaves by a fact of $\\Phi$. `cons_open_iff` proves `cons_open` and `conserv` equivalent for a world whose facts lie at constant bases.",
+       "kind": "merged",
+       "reason": "The Rocq has one constructor `e_open` for both rules. Its premise `ex_open T0 m C T` has one case per rule, `exo_ex` for E-Open-Ex with $m$ fresh variables and the empty constraint `bcs_true`, and `exo_and` for E-Open-And with no variable. The lemmas `e_open_exp` and `e_open_and` state the two rules. `e_open_ex` derives the opening of $\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T$ in two steps, and `slt_gen_box_iff` shows that the context after both steps derives the same facts as `hc_open m C Γ`.",
        "names": [
-        "cons_open",
-        "bridge_at",
-        "cons_open_conservative",
-        "conserv",
-        "cons_open_iff"
+        "e_open",
+        "ex_open",
+        "exo_ex",
+        "exo_and",
+        "e_open_exp",
+        "e_open_and",
+        "e_open_ex",
+        "slt_gen_box_iff",
+        "bcs_true"
        ]
       },
       {
@@ -1971,8 +1968,8 @@
     {
      "id": "r-new",
      "title": "Creation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\iota}(\\Phi)}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\iota, \\Phi)}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\iota, \\Phi)}}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.new}{\\mathsf{new}} : \\exists_{\\sym{E-New.bot}{\\bot}}\\iota.\\ \\sym{E-New.facts}{\\Phi}.\\ \\sym{E-New.dual}{\\sym{ty.sess}{S_{\\iota}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{\\iota}}\\inmode{lf}{^{m_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-New} \\qquad \\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.new}{\\mathsf{new}} : \\sym{E-New.dual}{\\sym{ty.sess}{S_{\\sym{E-New-At.point}{x}}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{x}}\\inmode{lf}{^{m_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-New-At} \\\\[2ex] \\sym{new.step}{x \\prec^{\\bar\\iota}_{\\Phi} y \\iff x, y \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota) \\land ((x \\prec y) \\in \\Phi \\lor y = x^{+} \\lor y = \\overline{x}^{+})} \\\\[2ex] \\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\iff \\forall x \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota).\\ \\neg\\, x \\mathrel{(\\sym{new.step}{\\prec^{\\bar\\iota}_{\\Phi}})^{+}} x}\\inmodeplain{lf}{ \\\\[2ex] }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi) \\iff \\sym{new.wf}{\\mathsf{wf}}(\\sym{new.step}{\\prec^{\\bar\\iota}_{\\Phi}}) \\land \\exists \\mathcal{S}.\\ \\ldots} \\qquad \\sym{new.ok}{\\mathsf{new\\_ok} \\iff \\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi) \\land \\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)} \\qquad \\sym{new.gen}{\\mathsf{gen\\_new} \\iff \\mathsf{new\\_ok}}}\\end{array}",
-     "caption": "E-New and E-New-At type $\\mathsf{new}$, which creates a channel whose two ends are [[ty-dual|dual]]. E-New creates at a fresh base $\\iota$ with the facts $\\Phi$ that the derivation chooses, and abstracts the point by an [[r-ex|existential]] over a conjunction. The rule asks two things of $\\Phi$. By $\\mathsf{acyc}_{\\bar\\iota}(\\Phi)$ the order $\\prec^{\\bar\\iota}_{\\Phi}$ that $\\Phi$ and program order induce on the tree of $\\iota$ has no cycle. By $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ the constraint $\\Phi$ is conservative over $\\Gamma$ as in [[r-ex|E-Open]]. A creation may order its new points against old ones and orders two old points only as $\\Gamma$ already does, because the relation must hold in each extension of the world. Then the creation keeps a consistent world consistent, and opening its existential is conservative. The lower bound $\\bot$ records that no fact of the context mentions the new points. E-New-At creates at a point $x$ with no premise on $x$, such as a point of the context or a [[syn-points|field]] $y\\cdot\\kappa$ of one. A creation at a point that exists adds no fact, because the facts about $x$ were fixed with its base, and a point may be used by more than one creation. The fundamental theorem proves both rules against the step condition O-New of [[e-obl]], and at a fresh base the world grows as in [[w-ext]]. The [[t-consts|constants]] have no entry for $\\mathsf{new}$. \\inmode{lf}{In the lock-free instance E-New adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)$, a premise for ranks. It asks $\\prec^{\\bar\\iota}_{\\Phi}$ well-founded and bounds each tree point by a finite set of context points, so that ranks for the new tree exist in each [[t-lf-wf|ranked world]]. The lock-free premise implies the deadlock-free premise by projection. Each creation picks finite [[ty-ann|tickets]] $m_1$ and $m_2$ and bounds $u_1$ and $u_2$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and each end starts at fuel equal to its tickets, as the [[t-lf-counters|counters block]] explains.}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\iota}(\\Phi)}\\quad \\sym{new.cons}{\\mathsf{conserv}_{\\Gamma}(\\iota, \\Phi)}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\iota, \\Phi)}}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.new}{\\mathsf{new}} : \\exists_{\\sym{E-New.bot}{\\bot}}\\iota.\\ \\sym{E-New.facts}{\\Phi}.\\ \\sym{E-New.dual}{\\sym{ty.sess}{S_{\\iota}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{\\iota}}\\inmode{lf}{^{m_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-New} \\qquad \\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{syn.new}{\\mathsf{new}} : \\sym{E-New.dual}{\\sym{ty.sess}{S_{\\sym{E-New-At.point}{x}}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{x}}\\inmode{lf}{^{m_2,m_2,u_2}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{E-New-At} \\\\[2ex] \\sym{new.step}{x \\prec^{\\bar\\iota}_{\\Phi} y \\iff x, y \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota) \\land ((x \\prec y) \\in \\Phi \\lor y = x^{+} \\lor y = \\overline{x}^{+})} \\\\[2ex] \\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\iff \\forall x \\in \\sym{w.tree}{\\mathsf{tree}}(\\bar\\iota).\\ \\neg\\, x \\mathrel{(\\sym{new.step}{\\prec^{\\bar\\iota}_{\\Phi}})^{+}} x}\\inmodeplain{lf}{ \\\\[2ex] }\\inmode{lf}{\\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi) \\iff \\sym{new.wf}{\\mathsf{wf}}(\\sym{new.step}{\\prec^{\\bar\\iota}_{\\Phi}}) \\land \\exists \\mathcal{S}.\\ \\ldots} \\qquad \\sym{new.ok}{\\mathsf{new\\_ok} \\iff \\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi) \\land \\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)} \\qquad \\sym{new.gen}{\\mathsf{gen\\_new} \\iff \\mathsf{new\\_ok}}} \\\\[2ex] \\sym{w.tree}{\\mathsf{tree}(\\bar\\iota) = \\{x \\mid \\mathsf{base}(x) \\in \\bar\\iota\\}} \\\\[2ex] \\sym{new.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi) \\iff \\forall z, y \\notin \\mathsf{tree}(\\bar\\iota).\\ \\Gamma, \\Phi(\\bar\\iota) \\mathrel{\\sym{ctx.slt}{\\vdash}} z \\prec y \\Rightarrow \\Gamma \\mathrel{\\sym{ctx.slt}{\\vdash_W}} z \\prec y}\\end{array}",
+     "caption": "E-New and E-New-At type $\\mathsf{new}$, which creates a channel whose two ends are [[ty-dual|dual]]. E-New creates at a fresh base $\\iota$ with the facts $\\Phi$ that the derivation chooses, and abstracts the point by an [[r-ex|existential]] over a conjunction. The rule asks two things of $\\Phi$. By $\\mathsf{acyc}_{\\bar\\iota}(\\Phi)$ the order $\\prec^{\\bar\\iota}_{\\Phi}$ that $\\Phi$ and program order induce on the tree of $\\iota$ has no cycle. By $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ the constraint $\\Phi$ is conservative over $\\Gamma$. Each fact between two old points that $\\Gamma, \\Phi(\\bar\\iota)$ derives, $\\Gamma$ derives alone. The tree $\\mathsf{tree}(\\bar\\iota)$ is the set of points whose [[syn-points|base]] is one of the $\\bar\\iota$, such as $\\iota$, its steps $\\iota^{+}$, its dual side $\\overline{\\iota}$ and the fields $\\iota\\cdot\\kappa$ of channels sent on $\\iota$. The points outside the tree are old. A creation may order its new points against old ones and orders two old points only as $\\Gamma$ already does, because the world grows by the new tree and must stay consistent. Then the creation keeps a consistent world consistent, and opening its result by [[r-ex|E-Open-Ex and E-Open-And]] adds no fact between old points. The lower bound $\\bot$ records that no fact of the context mentions the new points. E-New-At creates at a point $x$ with no premise on $x$, such as a point of the context or a [[syn-points|field]] $y\\cdot\\kappa$ of one. A creation at a point that exists adds no fact, because the facts about $x$ were fixed with its base, and a point may be used by more than one creation. The fundamental theorem proves both rules against the step condition O-New of [[e-obl]], and at a fresh base the world grows as in [[w-ext]]. The [[t-consts|constants]] have no entry for $\\mathsf{new}$. \\inmode{lf}{In the lock-free instance E-New adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)$, a premise for ranks. It asks $\\prec^{\\bar\\iota}_{\\Phi}$ well-founded and bounds each tree point by a finite set of context points, so that ranks for the new tree exist in each [[t-lf-wf|ranked world]]. The lock-free premise implies the deadlock-free premise by projection. Each creation picks finite [[ty-ann|tickets]] $m_1$ and $m_2$ and bounds $u_1$ and $u_2$ with $m_1 + m_2 \\leq \\min(u_1, u_2)$, and each end starts at fuel equal to its tickets, as the [[t-lf-counters|counters block]] explains.}",
      "why": "Creation places a new channel in the order. No program mentions a point, so the derivation chooses the rule and the point. A fresh base needs facts and abstracts its point, and a point that exists needs neither. Taking the facts from the term instead would put them in the term. Ends are linear, so each held end the facts mention would have to be passed to $\\mathsf{new}$ and returned. E-New-At exists because a channel created to be sent must be created where the message delivers its payload, the field $x\\cdot\\kappa$ of the carrier. A fresh base cannot be that point, because the field already has a base. The base is abstracted because a box body that creates a channel per round would otherwise need one point variable per round in the box type.",
      "example": "Two threads that close $c$ and $d$ in the same order type with $d$ created by E-New-At at the field $\\iota\\cdot 0$ of the base $\\iota$ of $c$. E-New creates $c$ at the fresh base $\\iota$ with $\\Phi = \\{\\iota \\prec \\overline{\\iota\\cdot 0},\\ \\overline{\\iota} \\prec \\iota\\cdot 0\\}$, the two facts the threads need. $\\prec^{\\iota}_{\\Phi}$ has no cycle, and $\\Phi$ orders no two old points. The [[ex-cycle|cycle]] is this program.",
      "source": [
@@ -1994,7 +1991,18 @@
         "gen_new_rel",
         "new_step",
         "ctx_pt",
-        "gen_new_acyc"
+        "gen_new_acyc",
+        "cons_open",
+        "bridge_at",
+        "in_tree",
+        "conserv"
+       ]
+      },
+      {
+       "file": "static/PointSubst.v",
+       "names": [
+        "cons_open_conservative",
+        "cons_open_iff"
        ]
       },
       {
@@ -2022,11 +2030,15 @@
       },
       {
        "kind": "notation",
-       "reason": "The Rocq bundles the premises as `acyc_new W Γ C`, which is $\\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$, and `new_ok μ W Γ C`, which adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)$ in the lock-free instance as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ at one base, as [[r-ex]] states. E-New-At has no such premise.",
+       "reason": "The Rocq bundles the premises as `acyc_new W Γ C`, which is $\\mathsf{acyc}_{\\bar\\iota}(\\Phi) \\land \\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$, and `new_ok μ W Γ C`, which adds $\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)$ in the lock-free instance as `well_founded (new_step C) ∧ ∃ Sr, gen_new_rel W Γ C Sr`. The second clause of `acyc_new` is `cons_open W Γ 1 C`, the finite form of $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ at one base. $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ is `conserv W Γ m C`, stated over the points of $\\Gamma$ shifted past the $m$ binders, which are the points outside the tree. `cons_open W Γ m C` asks $\\Gamma$ to derive $z \\prec y$ for each path `bridge_at` from an old point $z$ to an old point $y$. Such a path uses one fact of $\\Phi$, or it enters the tree by a fact of $\\Phi$, follows facts of $\\Phi$ and program order inside the tree and leaves by a fact of $\\Phi$. `cons_open_iff` proves `cons_open` and `conserv` equivalent for a world whose facts lie at constant bases. E-New-At has no such premise.",
        "names": [
         "acyc_new",
         "cons_open",
-        "cbridge"
+        "cbridge",
+        "bridge_at",
+        "cons_open_conservative",
+        "conserv",
+        "cons_open_iff"
        ]
       },
       {
@@ -2340,7 +2352,7 @@
      "id": "v-rel",
      "title": "The value relation",
      "formula": "\\begin{array}{c}\\begin{array}{c}\n\\dfrac{\\begin{array}{c}\\phantom{x}\\end{array}}{\\sym{V-Unit}{\\ast \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\ast \\rrbracket}}}\\;\\textsf{V-Unit} \\qquad \\dfrac{\\begin{array}{c}S' \\mathrel{\\sym{sty.seqv}{\\approx}} S\\inmode{lf}{\\quad S' \\mathrel{\\sym{sty.ssub}{\\lesssim}} S\\quad \\sym{V-Sess.counter}{a \\leq a'}}\\end{array}}{\\sym{V-Sess}{o \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Sess.exact}{\\{\\sym{rel.entry}{o : \\sym{ty.sess}{{S'}_x}\\inmode{lf}{^{a',m,u}}}\\}} \\vdash \\sym{ty.sess}{S_x}\\inmode{lf}{^{a,m,u}} \\rrbracket}}}\\;\\textsf{V-Sess} \\\\[2ex]\n\\dfrac{\\begin{array}{c}v_1 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_1 \\vdash T_1 \\rrbracket}\\quad v_2 \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta_2 \\vdash T_2 \\rrbracket}\\end{array}}{\\sym{V-Prod}{\\langle v_1, v_2\\rangle \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\sym{V-Prod.split}{\\Theta_1 \\mathbin{\\sym{ctx.tsplit}{\\uplus}} \\Theta_2} \\vdash T_1 \\otimes T_2 \\rrbracket}}}\\;\\textsf{V-Prod} \\qquad \\dfrac{\\begin{array}{c}v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_b \\rrbracket}\\end{array}}{\\sym{V-Sum}{\\sym{syn.inj}{\\mathsf{inj}_b}\\,v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T_1 \\oplus T_2 \\rrbracket}}}\\;\\textsf{V-Sum}\n\\end{array}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Arrow.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Arrow.level}{\\gamma + \\chi_{\\mathrm{beta}} \\leq \\beta},\\ \\sym{V-Arrow.ub}{F,\\ \\sym{w.rlt}{R' \\vdash h \\prec F}},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}},\\ \\Theta' \\mathbin{\\#} \\Theta_c. \\\\ w' \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\gamma}\\llbracket \\Theta' \\vdash T \\rrbracket} \\ \\Longrightarrow\\ \\sym{V-Arrow.body}{e[w'/w] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\Theta_c \\cup \\Theta' \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{\\lambda w.\\,e \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (T \\mathrel{\\sym{ty.arrow}{\\multimap}}^{h}_{l}\\inmode{lf}{[\\varepsilon]}\\, U)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Arrow}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Box.empty}{\\Theta = \\varnothing} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R}.\\quad \\sym{V-Box.body}{\\forall \\gamma, F.\\ \\gamma + \\chi_{\\mathrm{force}} \\leq \\beta \\land h \\prec F \\Rightarrow e[!(f = e)/f] \\in \\sym{th.Erel}{\\mathcal{E}^{R'}_{\\gamma}\\llbracket \\varnothing \\vdash U\\inmode{lf}{\\ !\\ \\varepsilon} \\rrbracket^{F}}}\\end{array}}{!(f = e) \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\varnothing \\vdash \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U \\rrbracket}}\\;\\textsf{V-Box}\\\\[3ex]\\dfrac{\\begin{array}{c}\\forall \\bar x.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\forall\\bar\\iota.\\ T \\rrbracket}}\\;\\textsf{V-Forall-Pt} \\qquad \\dfrac{\\begin{array}{c}\\sym{V-Box.hc}{\\forall \\bar s}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar s] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\forall\\bar\\alpha.\\ T \\rrbracket}}\\;\\textsf{V-Forall-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-All.val}{v \\in \\mathsf{Val}}\\quad \\sym{V-Arrow.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\inmode{lf}{\\quad \\sym{V-Arrow.floor}{\\forall (o : S_y^{a',m,u}) \\in \\Theta.\\ S \\not\\doteq \\sym{sty.skip}{\\mathsf{Skip}} \\Rightarrow a \\leq a'}} \\\\ \\sym{V-Box.kripke}{\\forall R' \\mathrel{\\sym{w.ext}{\\sqsupseteq}} R},\\ \\sym{V-Box.inst}{R' \\vdash \\Phi},\\ \\sym{V-Arrow.call}{\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R'}_{\\beta}\\llbracket \\Theta_c \\vdash T \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash (\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}} \\rrbracket}}\\;\\textsf{V-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{V-Ex.witness}{\\exists \\bar x}.\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\exists\\bar\\iota.\\ T \\rrbracket}}\\;\\textsf{V-Ex} \\qquad \\dfrac{\\begin{array}{c}\\sym{V-Conj.lb}{l \\mathrel{\\sym{ty2.le}{\\preccurlyeq}} \\sym{ty.heads}{\\mathsf{ap}}\\,\\Theta}\\quad \\sym{V-Conj.hold}{R \\vdash \\Phi}\\quad v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T \\rrbracket}\\end{array}}{v \\in \\sym{th.Vrel}{\\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash \\Phi \\wedge_{l} T \\rrbracket}}\\;\\textsf{V-Conj}\\end{array}",
-     "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ is the environment the [[syn-values|value]] receives, and $\\mathcal{V}$ never compares it with the ends of [[syn-fends]] that the value mentions. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each level a force below and at each future above $h$, as [[r-boxes|E-Force]] asks. A value of a quantifier is a value of the body at each instance that E-Inst-Pt or E-Inst-Sess may pick. A value of a constraint type is a value of the body in each larger world where $\\Phi$ holds, with its ends read as those of a closure. Only V-Imp asks that the value is a value of the language, and the quantifiers inherit it from their bodies. A value of an existential is a value of the body at some witness, as [[r-ex|E-Pack]] states. A value of a conjunction is a value of the body in a world where $\\Phi$ holds, with its lower bound read as that of a closure. An entry that E-Open opens has witnesses at which its constraint holds.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
+     "caption": "Each rule is one clause of $\\mathcal{V}$ at a type of [[ty-grammar]]. $\\mathcal{V}$ is defined by recursion on the ordinal index and, within a level, on the type, with the measure $\\sym{rel.vsize}{(\\beta, \\sym{sr.size}{\\mathsf{size}}\\,T)}$. $\\Theta$ is the environment the [[syn-values|value]] receives, and $\\mathcal{V}$ never compares it with the ends of [[syn-fends]] that the value mentions. An end is related at a session type [[ty-equiv|up to $\\approx$]]. A closure is safe when its body is safe in each larger world of [[w-ext]], for each argument $w'$ and each future of the caller above $h$. The body is read at each level that the cost $\\chi_{\\mathrm{beta}}$ of a $\\mathsf{beta}$ step in [[ct-costs]] leaves. Its captured ends are read at $\\Theta_c \\geq \\Theta\\inmode{lf}{ - a}$, which keeps the ends, points and session types\\inmode{lf}{, tickets and bounds} of $\\Theta$\\inmode{lf}{ with the fuel of each end at least its fuel in $\\Theta$ minus $a$}. In the deadlock-free instance $\\Theta_c = \\Theta$. The closure clause is the semantic form of [[r-fun|E-Abs]]. A thunk, the closure that [[r-threads|$\\mathsf{spawn}$]] runs, is read at the empty future. A box owns no end. It is safe when its unrolled body is safe at each level a force below and at each future above $h$, as [[r-boxes|E-Force]] asks. A value of a quantifier is a value of the body at each instance that E-Inst-Pt or E-Inst-Sess may pick. A value of a constraint type is a value of the body in each larger world where $\\Phi$ holds, with its ends read as those of a closure. Only V-Imp asks that the value is a value of the language, and the quantifiers inherit it from their bodies. A value of an existential is a value of the body at some witness, as [[r-ex|E-Pack]] states. A value of a conjunction is a value of the body in a world where $\\Phi$ holds, with its lower bound read as that of a closure. An entry that E-Open-Ex or E-Open-And opens has witnesses at which its constraint holds.\\inmode{lf}{ The shaded parts belong to the lock-free instance. An entry $o : S_x^{a,m,u}$ has fuel $a$, a lower bound on the counter of $o$, its tickets $m$ and its bound $u$, as in a typing context. $\\mathcal{V}$ and $\\mathcal{E}$ are one relation in both instances, and V-Arrow quantifies over the arguments in $\\mathcal{V}$ of the same instance.}",
      "why": "The clauses for closures, boxes and constraint types quantify over larger worlds, and those for closures and boxes over lower levels, and with this quantification the relation is compositional. A closure received from another component is safe in the joined world because it was safe in each extension of its own world.",
      "source": [
       {
@@ -3518,8 +3530,8 @@
      "id": "alg-annot",
      "title": "Annotated terms",
      "formula": "\\begin{array}{c}\\begin{array}{rl}t ::= & w \\mid \\ast \\mid o \\mid \\lambda w.\\,t \\mid t_1\\,t_2 \\mid \\langle t_1, t_2\\rangle \\mid \\sym{syn.letu}{\\mathsf{let}\\ \\ast = t_1\\ \\mathsf{in}\\ t_2} \\mid \\sym{syn.letp}{\\mathsf{let}\\ \\langle w,w'\\rangle = t_1\\ \\mathsf{in}\\ t_2} \\\\\\mid & \\sym{syn.inj}{\\mathsf{inj}_b\\,t} \\mid \\sym{syn.case}{\\mathsf{case}\\ t\\,(w.\\,t_1)\\,(w.\\,t_2)} \\mid\\ \\sym{syn.box}{!(f = t)} \\mid \\sym{syn.op}{k\\,t} \\\\\\mid & \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.newf}{\\mathsf{new}[x, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mid \\sym{alg.force}{\\mathsf{force}\\,t} \\mid \\sym{alg.inst}{t[\\bar x]} \\mid \\sym{alg.inst}{t[\\bar s]} \\mid \\sym{alg.inst}{t[\\Phi]} \\\\\\mid & \\sym{alg.gen}{\\mathsf{gen}_{\\iota}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\alpha}\\,t} \\mid \\sym{alg.gen}{\\mathsf{gen}_{\\Phi}\\,t} \\\\\\mid & \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon})} \\mid \\sym{alg.pack}{\\mathsf{pack}[\\bar x]\\,t} \\mid \\sym{alg.conj}{\\mathsf{conj}\\,t} \\mid \\sym{alg.open}{\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t} \\mid \\sym{alg.open}{\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t} \\mid \\sym{alg.rec}{\\mathsf{rec}_{T}\\,t}\\end{array} \\\\[2ex]\\sym{alg.erase}{|\\mathsf{new}[\\ldots]| = \\mathsf{new} \\qquad |\\mathsf{at}[x]\\,t| = |\\mathsf{fresh}[\\Phi]\\,t| = |t| \\qquad |\\mathsf{force}\\,t| = \\mathsf{force}\\,|t| \\qquad |t[\\ldots]| = |\\mathsf{gen}_{\\ldots}\\,t| = |t|} \\qquad \\sym{alg.erase}{|(t : T)| = (|t| : T)} \\qquad \\sym{alg.erase}{|\\mathsf{pack}[\\bar x]\\,t| = |\\mathsf{conj}\\,t| = |\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t| = |\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t| = |t|}\\end{array}",
-     "caption": "An annotated term $t$ is a [[syn-terms|term]] with more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[\\Phi, S]$ creates at a fresh base with the constraint $\\Phi$ by [[r-new|E-New]], and $\\mathsf{new}[x, S]$ creates at the point $x$ by E-New-At. $t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ mark one use of [[r-boxes|E-Inst-Pt, E-Inst-Sess and E-Inst-Imp]], and $\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ one use of E-Gen-Pt, E-Gen-Sess and E-Gen-Imp. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]] and erases to the ascription $(|t| : T)$ of E-Asc. $\\mathsf{pack}[\\bar x]\\,t$ marks one use of E-Pack, $\\mathsf{conj}\\,t$ one use of E-Conj and $\\mathsf{open}^{o}$ one use of E-Open of [[r-ex]]. The mark $o \\in \\{\\exists, \\wedge\\}$ selects the case of the opening. $\\mathsf{open}^{\\exists}$ opens an existential alone, and $\\mathsf{open}^{\\wedge}$ eliminates a conjunction, alone or right below an existential. The mark is a choice only on an entry $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$. There $\\mathsf{open}^{\\exists}$ opens the existential and leaves $\\Phi \\wedge_{l} T$, and $\\mathsf{open}^{\\wedge}$ opens both. On an existential alone or a conjunction alone one mark applies. $\\mathsf{rec}_{T}\\,t$ marks one use of [[r-boxes|E-Rec]] at the type $T$ of the self $f$. When $|t|$ is a box $!(g = e)$ whose binder $g$ does not occur in $e$, $\\mathsf{rec}_{T}\\,t$ erases to $!(f = e)$. $\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t$ is the checked form of the opening, at the expected type. Inside $\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
-     "why": "No program mentions a point, so the term alone does not fix where E-Open applies, which points it introduces, or at which point and under which constraint $\\mathsf{new}$ creates. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
+     "caption": "An annotated term $t$ is a [[syn-terms|term]] with more forms, which record the choices that the declarative rules make and the term does not show. $\\mathsf{new}[\\Phi, S]$ creates at a fresh base with the constraint $\\Phi$ by [[r-new|E-New]], and $\\mathsf{new}[x, S]$ creates at the point $x$ by E-New-At. $t[\\bar x]$, $t[\\bar s]$ and $t[\\Phi]$ mark one use of [[r-boxes|E-Inst-Pt, E-Inst-Sess and E-Inst-Imp]], and $\\mathsf{gen}_{\\iota}\\,t$, $\\mathsf{gen}_{\\alpha}\\,t$ and $\\mathsf{gen}_{\\Phi}\\,t$ one use of E-Gen-Pt, E-Gen-Sess and E-Gen-Imp. $\\mathsf{force}\\,t$ forces a box. The ascription $(t : T)$ is one use of E-Sub of [[t-subs]] and erases to the ascription $(|t| : T)$ of E-Asc. $\\mathsf{pack}[\\bar x]\\,t$ marks one use of E-Pack, $\\mathsf{conj}\\,t$ one use of E-Conj $\\mathsf{open}^{\\exists}$ one use of E-Open-Ex and $\\mathsf{open}^{\\wedge}$ one use of E-Open-And of [[r-ex]]. The mark names the rule, and the entry has the type former of that rule. $\\mathsf{rec}_{T}\\,t$ marks one use of [[r-boxes|E-Rec]] at the type $T$ of the self $f$. When $|t|$ is a box $!(g = e)$ whose binder $g$ does not occur in $e$, $\\mathsf{rec}_{T}\\,t$ erases to $!(f = e)$. $\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t$ is the checked form of the opening, at the expected type. Inside $\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$ the annotations of $t$ name the opened points $\\bar\\iota$. The erasure $|t|$ deletes the annotations and gives the term that the declarative judgment types.\\inmode{lf}{ A $\\mathsf{new}$ also names the tickets $m_i$ and bounds $u_i$ of its two ends.}",
+     "why": "No program mentions a point, so the term alone does not fix where E-Open-Ex and E-Open-And apply, which points they introduce, or at which point and under which constraint $\\mathsf{new}$ creates. The annotations record these choices, and the erasure removes them before the declarative judgment, so the declarative rules stay unchanged.",
      "source": [
       {
        "file": "algorithmic/Annot.v",
@@ -3541,7 +3553,7 @@
      "deviations": [
       {
        "kind": "notation",
-       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen b i U t`, and the map writes $w$. The flag `b` is `false` for $\\mathsf{open}^{\\exists}$ and `true` for $\\mathsf{open}^{\\wedge}$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $\\varepsilon$ in both instances, at $\\infty$ in the deadlock-free one. Given the flag and the entry the case of the opening is unique (`aopen_det`). `ARec T t` erases to `derec (erase t)`, and Syn-Rec asks `recable (erase t)`, that is `erase t = EBox (rename S b)` for some `b`.",
+       "reason": "The Rocq names the opened variable by its de Bruijn index, `AOpen b i U t`, and the map writes $w$. The flag `b` is `false` for $\\mathsf{open}^{\\exists}$ and `true` for $\\mathsf{open}^{\\wedge}$. The annotations inside $t$ use de Bruijn point variables as the premise of `e_open` does, the opened ones at $0, \\ldots, m - 1$ and the others shifted by $m$. `AAsc T c t` has the cost $\\varepsilon$ in both instances, at $\\infty$ in the deadlock-free one. Given the flag and the entry the opening is unique (`aopen_det`). `ARec T t` erases to `derec (erase t)`, and Syn-Rec asks `recable (erase t)`, that is `erase t = EBox (rename S b)` for some `b`.",
        "names": [
         "aexpr",
         "aopen_det",
@@ -3598,7 +3610,7 @@
     {
      "id": "alg-leaves",
      "title": "Leaves and creation",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ast \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Unit}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\end{array}}{\\Gamma ; \\sym{ctx.only}{\\Delta, w : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} w \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Var}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Chan.crtk}{a \\leq m}}\\end{array}}{\\Gamma ; \\sym{ctx.only}{\\Delta, o : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} o \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Chan}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi)},\\ \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)}\\inmode{lf}{,\\ \\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)}}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists_{\\bot}\\iota.\\ \\Phi.\\ \\sym{ty.sess}{S_{\\iota}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{\\iota}}\\inmode{lf}{^{m_2,m_2,u_2}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-New}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.sess}{S_{x\\cdot\\kappa}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{x\\cdot\\kappa}}\\inmode{lf}{^{m_2,m_2,u_2}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-New-Field}\\end{array}",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\ast \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\ast\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Unit}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\end{array}}{\\Gamma ; \\sym{ctx.only}{\\Delta, w : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} w \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Var}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Chan.crtk}{a \\leq m}}\\end{array}}{\\Gamma ; \\sym{ctx.only}{\\Delta, o : \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}}} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} o \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.sess}{S_x\\inmode{lf}{^{a,m,u}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-Chan}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi)},\\ \\sym{new.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)}\\inmode{lf}{,\\ \\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)}}}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\exists_{\\bot}\\iota.\\ \\Phi.\\ \\sym{ty.sess}{S_{\\iota}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{\\iota}}\\inmode{lf}{^{m_2,m_2,u_2}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-New}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{ctx.empty}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-New.tickets}{m_1 + m_2 \\leq \\min(u_1, u_2)\\quad m_1, m_2 < \\infty}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.newf}{\\mathsf{new}[x\\cdot\\kappa, S\\inmode{lf}{, (m_1, u_1), (m_2, u_2)}]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.sess}{S_{x\\cdot\\kappa}\\inmode{lf}{^{m_1,m_1,u_1}}} \\otimes \\sym{sty.dual}{\\overline{S}}_{\\overline{x\\cdot\\kappa}}\\inmode{lf}{^{m_2,m_2,u_2}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\sym{tj.zero}{0}}}\\;\\textsf{Syn-New-Field}\\end{array}",
      "caption": "The leaves synthesize the types of [[r-base]] with the same premises. $\\mathsf{new}$ synthesizes the type of [[r-new|E-New]] or E-New-At at the base and the constraint or at the point\\inmode{lf}{, the tickets and the bounds} that its annotation names.\\inmode{lf}{ The tickets must be finite, with $m_1 + m_2 \\leq \\min(u_1, u_2)$.}",
      "why": "Each premise is a declarative premise, so the rule decides it by an oracle or by computation.",
      "source": [
@@ -3726,8 +3738,8 @@
     {
      "id": "alg-struct",
      "title": "Constants, force, instantiation and the annotation rules",
-     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\quad \\sym{E-Force.ub}{h \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.all}{\\forall\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar x]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Pt} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.alls}{\\forall\\bar\\alpha.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar s]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{T[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.imp}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\Phi]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.recable}{|t| = !e}\\quad \\Gamma ; \\sym{E-Rec.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.rec}{\\mathsf{rec}_{T}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Rec}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = T_0,\\ \\sym{alg.aopen}{T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = T_0,\\ \\sym{alg.aopen}{T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U}\\quad \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Open}\\\\[2ex]\\sym{alg.aopen}{\\exists\\bar\\iota.\\ T \\rightsquigarrow_{\\exists} (\\bar\\iota, \\varnothing, T) \\qquad \\Phi \\wedge_{l} T \\rightsquigarrow_{\\wedge} (\\cdot, \\Phi, T) \\qquad \\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T) \\rightsquigarrow_{\\wedge} (\\bar\\iota, \\Phi, T)}\\end{array}",
-     "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Inst-Pt, Syn-Inst-Sess and Syn-Inst-Imp are the three rules E-Inst at the place that the annotation marks. Syn-Asc and Syn-Open are E-Sub and E-Open there. Chk-Open is E-Open in checking position, where the expected type $U$ replaces the annotation. The mark $o$ of $\\mathsf{open}^{o}$ fixes the case of the opening, so the entry and the mark determine $\\bar\\iota$, $\\Phi$ and $T$.",
+     "formula": "\\begin{array}{c}\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T_0\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{alg.prem}{\\mathsf{prem}_k(\\Gamma, F, T_0)}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} k\\,t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{alg.prem}{\\mathsf{res}_k(T_0)}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon \\sym{tj.seq}{+} \\varepsilon_k}}\\;\\textsf{Syn-Op}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\Box^{h}\\inmode{lf}{[\\varepsilon]}\\,U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0}\\quad \\sym{E-Force.ub}{h \\prec F}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.force}{\\mathsf{force}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon_0 \\sym{tj.seq}{+} \\sym{E-Force.one}{1} \\sym{tj.seq}{+} \\varepsilon}}\\;\\textsf{Syn-Force}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.all}{\\forall\\bar\\iota.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar x]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.pinst}{T[\\bar x]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Pt} \\qquad \\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.alls}{\\forall\\bar\\alpha.\\ T}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{tp.sinsts}{\\mathsf{sinsts}\\,\\bar s}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\bar s]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{tp.sinst}{T[\\bar s]}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Sess}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} \\sym{ty.imp}{(\\Phi \\Rightarrow_{l} T)\\inmode{lf}{^{a}}}\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\quad \\sym{E-Force.hold}{\\Gamma \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.inst}{t[\\Phi]} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Inst-Imp}\\\\[3ex]\\dfrac{\\begin{array}{c}\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\inmodeplain{lf}{\\quad }\\inmode{lf}{\\sym{E-Sub.cost}{\\varepsilon \\leq \\varepsilon'}}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.asc}{(t : T\\inmode{lf}{\\ !\\ \\varepsilon'})} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'}}\\;\\textsf{Syn-Asc}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Box.unl}{\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,\\Delta}\\quad \\sym{alg.recable}{|t| = !e}\\quad \\Gamma ; \\sym{E-Rec.self}{\\Delta, f : T} \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.rec}{\\mathsf{rec}_{T}\\,t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Rec}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = T_0,\\ \\sym{alg.aopen}{T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Syn-Open}\\\\[3ex]\\dfrac{\\begin{array}{c}\\sym{E-Open.entry}{\\Delta(w) = T_0,\\ \\sym{alg.aopen}{T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)},\\ \\neg\\sym{ty.unlimited}{\\mathsf{unlimited}}\\,T}\\quad \\sym{E-Box.fresh}{\\bar\\iota \\mathrel{\\#} \\Gamma, \\Delta, F, U} \\\\ \\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}\\end{array}}{\\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.open}{\\mathsf{open}^{o}\\ w\\ \\mathsf{in}\\ t} \\mathrel{\\sym{alg.chk}{\\Leftarrow}} U\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon}}\\;\\textsf{Chk-Open}\\\\[2ex]\\sym{alg.aopen}{\\exists\\bar\\iota.\\ T \\rightsquigarrow_{\\exists} (\\bar\\iota, \\varnothing, T) \\qquad \\Phi \\wedge_{l} T \\rightsquigarrow_{\\wedge} (\\cdot, \\Phi, T)}\\end{array}",
+     "caption": "Syn-Op stands for one rule per constant $k$ of [[r-act]] and [[r-threads]]. $\\mathsf{prem}_k$ and $\\mathsf{res}_k$ are the premises and the result of the rule of $k$, one of E-Send, E-Recv, E-Close, E-Select, E-Branch, E-Link and E-Spawn. They are read on the synthesized type of the argument.\\inmode{lf}{ The cost $\\varepsilon_k$ is $1$ for the actions and $0$ for link and spawn.} Syn-Inst-Pt, Syn-Inst-Sess and Syn-Inst-Imp are the three rules E-Inst at the place that the annotation marks. Syn-Asc is E-Sub there, and Syn-Open is E-Open-Ex for the mark $\\exists$ and E-Open-And for the mark $\\wedge$. Chk-Open is the same opening in checking position, where the expected type $U$ replaces the annotation. The mark $o$ of $\\mathsf{open}^{o}$ fixes the rule, so the entry and the mark determine $\\bar\\iota$, $\\Phi$ and $T$.",
      "why": "A constant reads the session type of its argument, so the argument synthesizes. The annotation rules are the only places, besides Chk-Sub, where a type changes without a change of term.",
      "source": [
       {
@@ -3790,18 +3802,10 @@
         ]
        },
        {
-        "label": "conservativity",
-        "cells": [
-         {
-          "formula": "\\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)}"
-         }
-        ]
-       },
-       {
         "label": "creation",
         "cells": [
          {
-          "formula": "\\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi)},\\ \\sym{E-Open.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)}\\inmode{lf}{,\\ \\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)}}}"
+          "formula": "\\sym{E-New.wf}{\\sym{new.acyc}{\\mathsf{acyc}_{\\bar\\iota}(\\Phi)},\\ \\sym{new.cons}{\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)}\\inmode{lf}{,\\ \\sym{new.rank}{\\mathsf{rankable}_{\\Gamma}(\\bar\\iota, \\Phi)}}}"
          }
         ]
        },
@@ -3823,7 +3827,7 @@
        }
       ]
      },
-     "caption": "Both algorithmic judgments are decidable relative to these oracles. From them the algorithm decides equality of types, the side conditions of [[t-side]], the scope of payloads and [[t-subs|subtyping]], each by recursion on the types. The plan is to make constraints finite, so that the first five oracles become finite searches over the facts. This is not proved, and several examples use infinite families of constraints.",
+     "caption": "Both algorithmic judgments are decidable relative to these oracles. From them the algorithm decides equality of types, the side conditions of [[t-side]], the scope of payloads and [[t-subs|subtyping]], each by recursion on the types. The plan is to make constraints finite, so that the first four oracles become finite searches over the facts. This is not proved, and several examples use infinite families of constraints.",
      "why": "A constraint is a set of facts, and the [[ex-cs|client and server example]] uses an infinite one. The rules read it only through these questions, so the algorithm is as decidable as the theory of the constraints it meets and the equivalence of context-free session types.",
      "source": [
       {
@@ -3831,7 +3835,6 @@
        "names": [
         "SltOracle",
         "HoldOracle",
-        "ConsOracle",
         "NewOracle",
         "BcsOracle",
         "SequivOracle",
@@ -3931,7 +3934,7 @@
      "id": "alg-infer",
      "title": "Constraint inference for a let-bound creation",
      "formula": "\\begin{array}{l}s ::= \\ldots \\mid \\sym{alg.letnew}{\\mathsf{let}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ s} \\\\[1ex]\\sym{alg.letnew}{\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t} = \\sym{syn.letp}{\\mathsf{let}}\\ \\langle w, w'\\rangle = \\langle \\sym{alg.new}{\\mathsf{new}[\\Phi, S\\inmode{lf}{, \\ldots}]}, \\ast\\rangle\\ \\sym{syn.letp}{\\mathsf{in}}\\ \\sym{alg.open}{\\mathsf{open}^{\\wedge}\\ w : U\\ \\mathsf{in}\\ t} \\\\[2ex]\\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\land P(\\Gamma) \\implies \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\\\[1ex]t' \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} t' \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t\\, Q\\, P.\\ t \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\\\[1ex]\\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} s \\mathrel{\\sym{alg.infer}{\\leadsto}} t' \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T'\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon'} \\mathrel{\\sym{alg.infer}{\\dashv}} Q' ; P' \\implies (t, T\\inmode{lf}{, \\varepsilon}, Q, P) = (t', T'\\inmode{lf}{, \\varepsilon'}, Q', P') \\\\[1ex]t' \\in \\sym{alg.sel}{\\mathsf{sel}(s)} \\land \\Gamma ; \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.letnew}{\\mathsf{let}_{\\Phi'}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t'} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\implies \\exists t\\, \\Phi\\, Q\\, P. \\\\ \\qquad \\Delta \\mathrel{\\sym{tp.vdash}{\\vdash}}^{F} \\sym{alg.letnew}{\\mathsf{let}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ s} \\mathrel{\\sym{alg.infer}{\\leadsto}} \\sym{alg.letnew}{\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S\\inmode{lf}{, \\ldots}]\\ \\mathsf{in}_{U}\\ t} \\mathrel{\\sym{alg.syn}{\\Rightarrow}} T\\inmode{lf}{\\ \\sym{tj.eff}{!}\\ \\varepsilon} \\mathrel{\\sym{alg.infer}{\\dashv}} Q ; P \\land \\sym{alg.emit}{\\Gamma \\vdash_W Q} \\land \\Gamma, \\Phi'(\\iota) \\mathrel{\\sym{side.hold}{\\vdash}} \\Phi(\\iota)\\end{array}",
-     "caption": "A surface term $s$ of the inference is an annotated term in which a let-bound $\\mathsf{new}$ may omit its constraint. The inference reads as [[alg-leaves|synthesis]] with $\\Gamma$ removed. It elaborates $s$ to an annotated term $t$, collects in $Q$ the facts $x \\prec y$ that the derivation asks of $\\Gamma$, and collects in $P$ the other premises that read $\\Gamma$. At a let-bound $\\mathsf{new}$ the facts of the body that touch the tree of the new point $\\iota$ and that the outer points can state form the inferred constraint $\\Phi$. The other facts and the bridges of $\\Phi$ go to $Q$, and the premises of [[r-new|E-New]] on $\\Phi$ go to $P$. Soundness. An inferred term synthesizes under each $\\Gamma$ that entails $Q$ and satisfies $P$. Completeness. When some choice of constraints types $s$, the inference succeeds with the same type\\inmode{lf}{ and cost}, and $\\Gamma$ entails $Q$. Determinism. The inference has at most one result. Principality. Each constraint $\\Phi'$ that types a let-bound creation entails each fact of the inferred $\\Phi$.",
+     "caption": "A surface term $s$ of the inference is an annotated term in which a let-bound $\\mathsf{new}$ may omit its constraint. The inference reads as [[alg-leaves|synthesis]] with $\\Gamma$ removed. It elaborates $s$ to an annotated term $t$, collects in $Q$ the facts $x \\prec y$ that the derivation asks of $\\Gamma$, and collects in $P$ the other premises that read $\\Gamma$. At a let-bound $\\mathsf{new}$ the facts of the body that touch the tree of the new point $\\iota$ and that the outer points can state form the inferred constraint $\\Phi$. The other facts and the bridges of $\\Phi$ go to $Q$, and the premises of [[r-new|E-New]] on $\\Phi$ go to $P$. The creation opens its result by E-Open-Ex and E-Open-And. An opening of a conjunction elsewhere emits no fact and checks the facts of its scope in $P$, because [[r-ex|E-Open-And]] does not ask $\\Gamma$ to derive them alone. Soundness. An inferred term synthesizes under each $\\Gamma$ that entails $Q$ and satisfies $P$. Completeness. When some choice of constraints types $s$, the inference succeeds with the same type\\inmode{lf}{ and cost}, and $\\Gamma$ entails $Q$. Determinism. The inference has at most one result. Principality. Each constraint $\\Phi'$ that types a let-bound creation entails each fact of the inferred $\\Phi$.",
      "why": "The constraint of a creation names facts about points that only the body uses, so it is known only after the body. The body therefore states its facts as outputs, and the creation reads its constraint off these outputs. This is the first case of the plan to infer annotations by emitting constraints during synthesis and solving the constraints at the binder.",
      "source": [
       {
@@ -3950,6 +3953,8 @@
         "letnew_principal",
         "infC_principal",
         "infC_cons_open",
+        "hc_new",
+        "holds_hc_new",
         "infer_acyc_principal",
         "infC_new_ok_df"
        ]
@@ -7265,7 +7270,7 @@
   "ty.and": {
    "title": "Conjunction",
    "meaning": "$\\Phi \\wedge_{l} T$ has its values at $T$ in a world where $\\Phi$ holds. Its lower bound $l$ lies at or below the dual points of the ends its value holds, as for a closure, and its active points are $\\{l\\}$.",
-   "why": "A created channel comes with the facts that its creation states. Below an existential the facts mention the bound points, and E-Open adds them to $\\Gamma$.",
+   "why": "A created channel comes with the facts that its creation states. Below an existential the facts mention the bound points, and E-Open-And adds them to $\\Gamma$.",
    "example": "$\\{\\overline{\\iota} \\prec \\iota\\cdot 0\\} \\wedge_{\\bot} (S_{\\iota} \\otimes \\overline{S}_{\\overline{\\iota}})$ is the body of the type of $\\mathsf{new}$.",
    "signature": "\\Phi \\wedge_{l} T \\in \\mathsf{Ty}",
    "args": [
@@ -7294,7 +7299,7 @@
   "ty.exl": {
    "title": "The abbreviation $\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T$",
    "meaning": "$\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T$ is $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$, the type of a value of $T[\\bar x]$ for some $\\bar x$ with $\\Phi[\\bar x]$. Its active points are $\\{l\\}$.",
-   "why": "E-New concludes at this type, and E-Open opens it in one step.",
+   "why": "E-New concludes at this type, and E-Open-Ex and E-Open-And open it in two steps.",
    "example": "$\\mathsf{new} : \\exists_{\\bot}\\iota.\\ \\{\\overline{\\iota} \\prec \\iota\\cdot 0\\}.\\ (S_{\\iota} \\otimes \\overline{S}_{\\overline{\\iota}})$.",
    "signature": "\\exists_{l}\\bar\\iota.\\ \\Phi.\\ T \\triangleq \\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)",
    "args": [
@@ -9588,7 +9593,7 @@
    "title": "The world $W$",
    "meaning": "The world whose order $\\prec_W$ the rules read.",
    "why": "Each point fact a rule uses comes from $\\prec_W$ or from $\\Gamma$. Typing is monotone in $W$, so a program typed in $W$ is typed in each world with more facts.",
-   "example": "E-Open asks $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ over $\\prec_W$.",
+   "example": "E-New asks $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ over $\\prec_W$.",
    "signature": "W : \\sym{type.World}{\\mathsf{World}}",
    "args": [
     {
@@ -9659,7 +9664,7 @@
   },
   "ctx.hyps": {
    "title": "Instantiated constraint $\\Phi[\\bar x]$",
-   "meaning": "A constraint $\\Phi$ with the points $\\bar x$ it is instantiated at, added by E-Box and E-Open.",
+   "meaning": "A constraint $\\Phi$ with the points $\\bar x$ it is instantiated at, added by E-Box and E-Open-And.",
    "why": "A box body and the scope of an opened existential refer to their points only through these instances. The facts $\\Phi[\\bar x]$ are the only hypotheses about these points.",
    "example": "$\\Phi[\\iota_1, \\iota_2, \\iota_3]$ in the body of the client loop.",
    "signature": "\\Phi[\\bar x] \\in \\Gamma",
@@ -11481,10 +11486,10 @@
   },
   "E-Open.entry": {
    "title": "Opened entry",
-   "meaning": "$\\Delta(w) = T_0$, the type $T_0$ opens to $(\\bar\\iota, \\Phi, T)$, and $T$ is not unlimited.",
+   "meaning": "$\\Delta(w)$ is an existential $\\exists\\bar\\iota.\\ T$ for E-Open-Ex or a conjunction $\\Phi \\wedge_{l} T$ for E-Open-And, and $T$ is not unlimited.",
    "why": "Opening replaces the entry of $w$ in place, and the entry stays linear. Each linear variable of a typed term occurs in the term, and a linear entry opened to an unlimited body could otherwise be dropped unused.",
    "example": "Opening the result of $\\mathsf{new}$.",
-   "signature": "\\Delta(w) = T_0 \\land T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T) \\land \\neg\\mathsf{unlimited}\\,T",
+   "signature": "\\Delta(w) \\in \\{\\exists\\bar\\iota.\\ T,\\ \\Phi \\wedge_{l} T\\} \\land \\neg\\mathsf{unlimited}\\,T",
    "args": [
     {
      "name": "w",
@@ -11500,67 +11505,12 @@
     }
    ]
   },
-  "E-Open.view": {
-   "title": "Opening $T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)$",
-   "meaning": "An existential $\\exists\\bar\\iota.\\ T$ opens to its body at fresh $\\bar\\iota$ with the empty constraint. A conjunction $\\Phi \\wedge_{l} T$ opens to $T$ with $\\Phi$ and binds no point. An existential right above a conjunction opens to the body of the conjunction with $\\Phi$ at fresh $\\bar\\iota$.",
-   "why": "The conservativity premise of E-Open reads $\\Phi$ against $\\Gamma$ outside the binder, where the $\\bar\\iota$ are fresh. Opened one after the other, the existential leaves the $\\bar\\iota$ as free points, and the conjunction alone then asks $\\Gamma$ to derive each fact of $\\Phi$. So the third case is no composite of the first two.",
-   "breaks": "With the first two cases alone, the result of $\\mathsf{new}$ opens to no body, because $\\Gamma$ derives no fact about the fresh base. A premise read relative to the first variables instead does not survive a substitution of points that sends these variables to points that $\\Gamma$ constrains.",
-   "example": "The type $\\exists_{\\bot}\\iota.\\ \\Phi.\\ (S_{\\iota} \\otimes \\overline{S}_{\\overline{\\iota}})$ of $\\mathsf{new}$ opens by the third case to $S_{\\iota} \\otimes \\overline{S}_{\\overline{\\iota}}$ with $\\Phi(\\iota)$.",
-   "signature": "T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)",
-   "args": [
-    {
-     "name": "T_0",
-     "meaning": "the type of the opened entry"
-    },
-    {
-     "name": "\\bar\\iota",
-     "meaning": "the fresh point variables, none for a conjunction alone"
-    },
-    {
-     "name": "\\Phi",
-     "meaning": "the constraint added to $\\Gamma$, empty for an existential alone"
-    },
-    {
-     "name": "T",
-     "meaning": "the type of the entry after the opening"
-    }
-   ],
-   "source": [
-    {
-     "file": "static/Contexts.v",
-     "names": [
-      "ex_open",
-      "exo_ex",
-      "exo_and",
-      "exo_exand"
-     ]
-    },
-    {
-     "file": "static/Typing.v",
-     "names": [
-      "e_open",
-      "e_open_ex"
-     ]
-    }
-   ],
-   "deviations": [
-    {
-     "kind": "notation",
-     "reason": "The Rocq writes $T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)$ as `ex_open T0 m C T` with $m$ the number of variables and the empty constraint `bcs_true`. In the third case the constraint under the binder is `bcs_bind m C`.",
-     "names": [
-      "ex_open",
-      "bcs_true",
-      "bcs_bind"
-     ]
-    }
-   ]
-  },
   "E-Open.body": {
    "title": "Body after opening",
-   "meaning": "$e$ is typed with $\\Phi(\\bar\\iota)$ added to $\\Gamma$ and the entry of $w$ replaced by $T$, under the same future and result.",
-   "why": "The fresh variables stand for the unknown witness, and $\\Phi$ is the only hypothesis about the witness in the scope. Freshness keeps them out of $F$ and $U$.",
+   "meaning": "$e$ is typed with the entry of $w$ replaced by $T$, under the same future and result. E-Open-Ex keeps $\\Gamma$, and E-Open-And extends $\\Gamma$ by $\\Phi$.",
+   "why": "The fresh variables stand for the unknown witness, and the constraint of a conjunction is the only hypothesis about the witness in the scope. Freshness keeps the variables out of $F$ and $U$.",
    "example": "In [[ex-factory]], $\\mathsf{let}\\ p = (\\mathsf{force}\\,\\mathsf{mk}_0)\\,\\ast\\ \\mathsf{in}\\ \\ldots$ opens the returned existential.",
-   "signature": "\\Gamma, \\Phi(\\bar\\iota) ; \\Delta[w \\mapsto T] \\vdash^{F} e : U\\inmode{lf}{\\ !\\ \\varepsilon}",
+   "signature": "\\Gamma\\,[, \\Phi] ; \\Delta[w \\mapsto T] \\vdash^{F} e : U\\inmode{lf}{\\ !\\ \\varepsilon}",
    "args": [
     {
      "name": "\\bar\\iota",
@@ -11580,25 +11530,25 @@
     }
    ]
   },
-  "E-Open.cons": {
+  "new.cons": {
    "title": "Conservativity $\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$",
-   "meaning": "$\\Gamma$ already derives each fact $z \\prec y$ between points outside $\\mathsf{tree}(\\bar\\iota)$ that $\\Gamma, \\Phi(\\bar\\iota)$ derives. Opening adds facts about the fresh points $\\bar\\iota$ and none between old points.",
-   "why": "A case branch that never runs, or an abstraction that is never called, receives no value, so the type of its binder may state facts that no world holds. Without the premise, opening such a binder gives the branch an order fact that no world holds. The premise reads only the static order. E-New asks the same condition at one base, so each existential that E-New creates satisfies the premise.",
-   "breaks": "Without it [[ex-flag|the self-computed flag]] types. The branch that never runs opens a binder whose constraint states $y \\prec \\overline{x}$, and the running branch asks only $x \\prec \\overline{y}$ of the world.",
-   "example": "Eliminating $\\{y \\prec \\overline{x}\\} \\wedge_{\\top} \\ast$ in a world with only $x \\prec \\overline{y}$ fails the premise. Its one fact orders two old points, and the world does not derive $y \\prec \\overline{x}$.",
+   "meaning": "$\\Gamma$ already derives each fact $z \\prec y$ between points outside $\\mathsf{tree}(\\bar\\iota)$ that $\\Gamma, \\Phi(\\bar\\iota)$ derives. A creation adds facts about its new points and none between old points.",
+   "why": "The fundamental theorem grows the world by the tree of the new base. A fact of $\\Phi$ between two old points that the world lacks could close a cycle through old points, so [[r-new|E-New]] asks the facts of a creation conservative. An opening asks nothing of the kind, because a value of a conjunction exists only in a world where its constraint holds.",
+   "breaks": "Without it a creation could state $y \\prec \\overline{x}$ about two held points in a world that holds $\\overline{x} \\prec y$, and the grown world would have a cycle.",
+   "example": "The constraint $\\{\\iota \\prec \\overline{\\iota\\cdot 0},\\ \\overline{\\iota} \\prec \\iota\\cdot 0\\}$ of the [[ex-cycle|cycle]] mentions no old point and is conservative.",
    "signature": "\\begin{array}{l}\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi) \\iff \\forall z, y \\notin \\mathsf{tree}(\\bar\\iota). \\\\ \\quad \\Gamma, \\Phi(\\bar\\iota) \\vdash_W z \\prec y \\Rightarrow \\Gamma \\vdash z \\prec y\\end{array}",
    "args": [
     {
      "name": "\\Gamma",
-     "meaning": "the fact context before the opening"
+     "meaning": "the fact context before the creation"
     },
     {
      "name": "\\bar\\iota",
-     "meaning": "the fresh point variables of the existential"
+     "meaning": "the fresh base of the creation"
     },
     {
      "name": "\\Phi",
-     "meaning": "the constraint of the opened existential"
+     "meaning": "the facts of the creation"
     },
     {
      "name": "z, y",
@@ -11624,19 +11574,12 @@
       "cons_tree",
       "cons_open_iff"
      ]
-    },
-    {
-     "file": "examples/SemBranch.v",
-     "names": [
-      "Tbad_not_cons",
-      "sbv_rejected"
-     ]
     }
    ],
    "deviations": [
     {
      "kind": "notation",
-     "reason": "$\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ is `conserv W Γ m C`, and the typing rules check the finite form `cons_open W Γ m C`, which `cons_open_iff` proves equivalent for a world whose facts lie at constant bases. The deviation of [[r-ex]] spells out both forms.",
+     "reason": "$\\mathsf{conserv}_{\\Gamma}(\\bar\\iota, \\Phi)$ is `conserv W Γ m C`, and E-New checks the finite form `cons_open W Γ m C`, which `cons_open_iff` proves equivalent for a world whose facts lie at constant bases. The deviation of [[r-new]] spells out both forms.",
      "names": [
       "cons_open",
       "bridge_at",
@@ -12234,7 +12177,7 @@
   },
   "tp.vdash": {
    "title": "The term turnstile $\\vdash$",
-   "meaning": "The least relation closed under E-Unit to E-Open. \\inmode{lf}{The deadlock-free judgment $\\Gamma ; \\Delta \\vdash^{F} e : T$ is the deadlock-free instance with each annotation $\\infty$.}",
+   "meaning": "The least relation closed under E-Unit to E-Open-And. \\inmode{lf}{The deadlock-free judgment $\\Gamma ; \\Delta \\vdash^{F} e : T$ is the deadlock-free instance with each annotation $\\infty$.}",
    "why": "One relation has the session type and the points of $e$\\inmode{lf}{ and, in the lock-free instance, the fuel and the cost of $e$}, so each instance reads its premises off one derivation.",
    "example": "$\\varnothing ; \\varnothing \\vdash^{\\varnothing} \\ast : \\ast$.",
    "signature": "\\Gamma ; \\Delta \\vdash^{F} e : T\\inmode{lf}{\\ !\\ \\varepsilon}",
@@ -13281,7 +13224,7 @@
   "V-Conj.hold": {
    "title": "$\\Phi$ holds in $R$",
    "meaning": "$R \\vdash \\Phi$, each fact of $\\Phi$ holds in the world $R$.",
-   "why": "E-Conj asks $\\Gamma \\vdash \\Phi$, and the compatibility of E-Open reads $\\Phi$ from this fact when it adds $\\Phi$ to $\\Gamma$.",
+   "why": "E-Conj asks $\\Gamma \\vdash \\Phi$, and the compatibility of E-Open-And reads $\\Phi$ from this fact when it adds $\\Phi$ to $\\Gamma$.",
    "example": "The facts of a creation, in the world after the creation.",
    "signature": "R \\vdash \\Phi",
    "args": [
@@ -13311,7 +13254,7 @@
   "V-Ex.witness": {
    "title": "A witness",
    "meaning": "$\\exists \\bar x \\in \\mathsf{Point}^n.\\ v \\in \\mathcal{V}\\llbracket\\Theta \\vdash T[\\bar x]\\rrbracket$.",
-   "why": "E-Pack picks a witness, and the compatibility of E-Open instantiates the fresh point variables with the witness.",
+   "why": "E-Pack picks a witness, and the compatibility of E-Open-Ex instantiates the fresh point variables with the witness.",
    "example": "The fresh base of a creation.",
    "signature": "\\exists \\bar x \\in \\mathsf{Point}^{n}.\\ v \\in \\mathcal{V}^{R}_{\\beta}\\llbracket \\Theta \\vdash T[\\bar x] \\rrbracket",
    "args": [
@@ -16235,7 +16178,7 @@
   "th.cl2-needs": {
    "title": "What two closes ask",
    "meaning": "Each typing of $\\mathsf{close}\\,o_1$ followed by $\\mathsf{close}\\,o_2$, in each instance and context and over each world whose facts relate points at its constants, derives $\\Gamma \\vdash_W x \\prec \\overline{y}$ for the points $x$ of $o_1$ and $y$ of $o_2$.",
-   "why": "The first close waits at $x$ while the thread holds $b$, whose dual point is $\\overline{y}$. With this inversion a deadlock shows up as a typing failure. Through an opening it reads the conservativity premise of E-Open over such a world. It proves the rejections of the [[ex-gennew|creations with exits]] and of the [[ex-flag|self-computed flag]], and in [[ex-forkjoin|recursive fork-join]] it asks each child point below the dual point of its parent.",
+   "why": "The first close waits at $x$ while the thread holds $b$, whose dual point is $\\overline{y}$. With this inversion a deadlock shows up as a typing failure. The term has no variable, so each opening in its derivation is E-Open-Ex on an entry without a conjunction, and it adds no fact between old points. It proves the rejections of the [[ex-gennew|creations with exits]], and in [[ex-forkjoin|recursive fork-join]] it asks each child point below the dual point of its parent.",
    "example": "A thread that closes $c$ at $\\rho$ and then $d$ at $\\rho\\cdot 0$ needs $\\rho \\prec \\overline{\\rho\\cdot 0}$.",
    "signature": "o_1 \\neq o_2 \\land \\mathsf{world\\_wf}\\,W \\land \\Gamma ; \\Delta \\vdash^{F}_{W} \\mathsf{let}\\ \\ast = \\mathsf{close}\\,o_1\\ \\mathsf{in}\\ \\mathsf{close}\\,o_2 : T \\Rightarrow \\Gamma \\vdash_W x \\prec \\overline{y}",
    "args": [
@@ -16264,7 +16207,8 @@
     {
      "file": "static/Inversion.v",
      "names": [
-      "opened_cons"
+      "opened_cons",
+      "lenv_openfree_closed"
      ]
     },
     {
@@ -16279,8 +16223,8 @@
   "th.pinst": {
    "title": "Point substitution",
    "meaning": "Instantiating the point variables of a derivation over $\\Gamma$ by $\\theta$ gives a derivation over each $\\Gamma'$ that derives the instance under $\\theta$ of each fact of $\\Gamma$. Terms mention no point and stay unchanged. The world keeps its facts at constant bases, which $\\theta$ leaves alone.",
-   "why": "Each premise that reads $\\Gamma$ survives, and the binders of E-Box, E-Open and Sub-Ex lift $\\theta$ past their new variables. The conservativity premise of E-Open and of E-New survives the instantiation, because $\\theta$ acts only on the outer points of $\\Phi$ and leaves its facts and its tree alone.",
-   "breaks": "Without it the facts that E-Conj needs could not be discharged at the witnesses of a pack, and a term opened by E-Open could not be retyped after the opened variable is consumed.",
+   "why": "Each premise that reads $\\Gamma$ survives, and the binders of E-Box, E-Open-Ex, E-Open-And and Sub-Ex lift $\\theta$ past their new variables. The conservativity premise of E-New survives the instantiation, because $\\theta$ acts only on the outer points of $\\Phi$ and leaves its facts and its tree alone.",
+   "breaks": "Without it the facts that E-Conj needs could not be discharged at the witnesses of a pack, and a term opened by E-Open-Ex could not be retyped after the opened variable is consumed.",
    "example": "Closing an opening of $\\exists\\iota.\\,\\Phi.\\,T$ at an instance $\\bar x$ where $\\Gamma \\vdash \\Phi[\\bar x]$ gives a derivation over $\\Gamma$ at $T[\\bar x]$.",
    "signature": "\\mathsf{world\\_wf}\\,W \\land \\Gamma' \\vdash \\theta(\\Gamma) \\land \\Gamma ; \\Delta \\vdash e : T \\Rightarrow \\Gamma' ; \\theta(\\Delta) \\vdash e : \\theta(T)",
    "args": [
@@ -17132,9 +17076,9 @@
   },
   "alg.aopen": {
    "title": "Opening by mark $T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T)$",
-   "meaning": "The opening of [[r-ex]] at the case that the mark $o$ selects. $\\exists$ selects the case of an existential alone, and $\\wedge$ the case of a conjunction, alone or right below an existential. Only on $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$ do both marks apply, and there $\\exists$ opens the existential alone and $\\wedge$ opens both.",
-   "why": "Given the mark and the entry the case is unique, so Syn-Open reads $\\bar\\iota$, $\\Phi$ and $T$ off the entry.",
-   "example": "$\\exists_{\\bot}\\iota.\\ \\Phi.\\ T \\rightsquigarrow_{\\wedge} (\\iota, \\Phi, T)$ and $\\exists_{\\bot}\\iota.\\ \\Phi.\\ T \\rightsquigarrow_{\\exists} (\\iota, \\varnothing, \\Phi \\wedge_{\\bot} T)$.",
+   "meaning": "The opening of [[r-ex]] that the mark $o$ selects. $\\exists$ selects E-Open-Ex on an existential, and $\\wedge$ selects E-Open-And on a conjunction.",
+   "why": "Given the mark and the entry the opening is unique, so Syn-Open reads $\\bar\\iota$, $\\Phi$ and $T$ off the entry.",
+   "example": "$\\exists_{\\bot}\\iota.\\ \\Phi.\\ T \\rightsquigarrow_{\\exists} (\\iota, \\varnothing, \\Phi \\wedge_{\\bot} T)$ and then $\\Phi \\wedge_{\\bot} T \\rightsquigarrow_{\\wedge} (\\cdot, \\Phi, T)$.",
    "signature": "T_0 \\rightsquigarrow_{o} (\\bar\\iota, \\Phi, T) \\Rightarrow T_0 \\rightsquigarrow (\\bar\\iota, \\Phi, T)",
    "args": [
     {
@@ -17149,7 +17093,6 @@
       "aopen",
       "aop_ex",
       "aop_and",
-      "aop_exand",
       "aopen_ex_open",
       "ex_open_aopen",
       "aopen_det"
@@ -17168,9 +17111,9 @@
   },
   "alg.open": {
    "title": "$\\mathsf{open}^{o}\\ w : U\\ \\mathsf{in}\\ t$",
-   "meaning": "One use of E-Open on the entry of the variable $w$, around $t$, with result type $U$. The mark $o$ is $\\exists$ for an existential alone and $\\wedge$ for a conjunction, alone or right below an existential. On $\\exists\\bar\\iota.\\ (\\Phi \\wedge_{l} T)$ the mark $\\exists$ opens the existential and leaves $\\Phi \\wedge_{l} T$, and $\\wedge$ opens both.",
-   "why": "E-Open has no term former, and the points it introduces have no name in the term. The annotation fixes the place and names the points.",
-   "example": "$\\mathsf{open}^{\\wedge}\\ w : \\ast\\ \\mathsf{in}\\ t$ opens the result of $\\mathsf{new}$.",
+   "meaning": "One use of E-Open-Ex or E-Open-And on the entry of the variable $w$, around $t$, with result type $U$. The mark $o$ is $\\exists$ for E-Open-Ex on an existential and $\\wedge$ for E-Open-And on a conjunction.",
+   "why": "Neither opening has a term former, and the points it introduces have no name in the term. The annotation fixes the place and the rule and names the points.",
+   "example": "$\\mathsf{open}^{\\exists}\\ w : \\ast\\ \\mathsf{in}\\ \\mathsf{open}^{\\wedge}\\ w\\ \\mathsf{in}\\ t$ opens the result of $\\mathsf{new}$.",
    "source": [
     {
      "file": "algorithmic/Annot.v",
@@ -17293,8 +17236,8 @@
   },
   "alg.letnew": {
    "title": "Let-bound creation",
-   "meaning": "$\\mathsf{let}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ s$ creates at a fresh base under a constraint that it does not write. $\\mathsf{let}_{\\Phi}$ writes the constraint $\\Phi$. It creates by E-New under $\\Phi$ and opens the pair at once by E-Open with result type $U$.",
-   "why": "E-Open opens a variable, so the elaboration binds the creation by a pair with $\\ast$ and opens its first component.",
+   "meaning": "$\\mathsf{let}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ s$ creates at a fresh base under a constraint that it does not write. $\\mathsf{let}_{\\Phi}$ writes the constraint $\\Phi$. It creates by E-New under $\\Phi$ and opens the pair by E-Open-Ex and E-Open-And with result type $U$.",
+   "why": "An opening opens a variable, so the elaboration binds the creation by a pair with $\\ast$ and opens its first component.",
    "example": "$\\mathsf{let}_{\\Phi}\\ w = \\mathsf{new}[S]\\ \\mathsf{in}_{U}\\ t$ with $\\Phi$ the inferred constraint.",
    "source": [
     {
@@ -17308,7 +17251,7 @@
    "deviations": [
     {
      "kind": "notation",
-     "reason": "The surface form is `SLetNew S m1 m2 U s`, and `newopen C S m1 m2 U t` is `ALetP (APair (ANew C S m1 m2) AUnit) (AOpen true 1 U t)`.",
+     "reason": "The surface form is `SLetNew S m1 m2 U s`, and `newopen C S m1 m2 U t` is `ALetP (APair (ANew C S m1 m2) AUnit) (AOpen false 1 U (AOpenC true 1 t))`.",
      "names": [
       "SLetNew",
       "newopen"
@@ -18789,9 +18732,9 @@
   {
    "id": "ex-flag",
    "title": "Self-computed flag",
-   "lead": "Only semantic typing shows that a thread branching on a flag it computes itself is deadlock free. Static typing checks the arm that never runs by [[r-data|E-Case]], and that arm closes the two channels in the other order, which [[p-typing|P-Connect]] rejects. The [[th-compose|composition rules]] and [[th-adeq|adequacy]] accept the process.",
+   "lead": "The static system and the semantic route both show that a thread branching on a flag it computes itself is deadlock free. Static typing checks the arm that never runs by [[r-data|E-Case]], and that arm closes the two channels in the other order. Its binder has a conjunction type, and [[r-ex|E-Open-And]] gives the arm the fact it asks. The [[th-compose|composition rules]] and [[th-adeq|adequacy]] accept the process without typing that arm.",
    "code": "not     = λz. case z (w. inj₂ w) (w. inj₁ w)\nthread  = case not (inj₂ ∗)\n            (w. let ∗ = w in let ∗ = close c in close d)      -- runs\n            (w. let ∗ = w in let ∗ = close d in close c)      -- never runs\nother   = let ∗ = close c̄ in close d̄\n-- the process ({c, d}, {thread, other}), c at x, d at y",
-   "meaning": "The flag is always $\\mathsf{inj}_1\\,\\ast$, so the thread closes $c$ before $d$. E-Case types both arms in one world. The running arm asks $x \\prec \\overline{y}$ and the other thread asks $\\overline{x} \\prec y$. The arm that never runs asks $y \\prec \\overline{x}$. E-Open adds no fact between points of the old context, so no binder type supplies that fact, and the world of the thread must hold $y \\prec \\overline{x}$. The joined world has the cycle $y \\prec \\overline{x} \\prec y$, and P-Connect asks a consistent join. The relation reads only the steps the thread takes. After the $\\mathsf{beta}$ steps the thread is in the running arm, which the fundamental theorem places in $\\mathcal{E}$ in a world with $x \\prec \\overline{y}$ alone. Semantic P-Connect joins it with the other thread, and adequacy gives deadlock freedom.",
+   "meaning": "The flag is always $\\mathsf{inj}_1\\,\\ast$, so the thread closes $c$ before $d$. E-Case types both arms in one world. The running arm asks $x \\prec \\overline{y}$ and the other thread asks $\\overline{x} \\prec y$. The arm that never runs asks $y \\prec \\overline{x}$. The flag has the type $\\ast \\oplus (\\{y \\prec \\overline{x}\\} \\wedge_{\\top} \\ast)$, which $\\mathsf{not}\\,(\\mathsf{inj}_2\\,\\ast)$ has without a value of the conjunction. E-Open-And opens the binder of the arm that never runs and adds $y \\prec \\overline{x}$ to $\\Gamma$. So the world of the thread holds $x \\prec \\overline{y}$ alone, and P-Connect joins it with the world of the other thread. The relation reads only the steps the thread takes. After the $\\mathsf{beta}$ steps the thread is in the running arm, which the fundamental theorem places in $\\mathcal{E}$ in a world with $x \\prec \\overline{y}$ alone.",
    "source": [
     {
      "file": "examples/SemBranch.v",
@@ -18800,17 +18743,16 @@
       "sb_deadlock_free",
       "sbv_thread_E",
       "sbv_deadlock_free",
-      "sbv_rejected",
-      "Tbad_not_cons",
+      "flagv_typed",
+      "sbv_df_typed",
       "cl2_needs"
      ]
     }
    ],
    "x-gv-accepts": {
     "df": {
-     "ok": false,
-     "part": "P-Connect",
-     "rocq": "sbv_rejected, for every mode, annotation and world. E-Open asks cons, so the dead arm needs y ≺ x̄ from its own world, and the joined world has the cycle y ≺ x̄ ≺ y"
+     "ok": true,
+     "rocq": "sbv_df_typed at Wa ⊔ Wb. The flag has type ∗ + ((y ≺ x̄) ∧ ∗), and E-Open-And opens the binder of the arm that never runs"
     },
     "sem": {
      "ok": true,
@@ -18874,13 +18816,13 @@
   {
    "id": "ex-flagpair",
    "title": "Two threads on one received flag",
-   "lead": "Two threads that branch on one flag sent by a third thread are deadlock free. Static typing rejects the process, because [[r-data|E-Case]] types both arms of each thread in one world. A proof that follows the reductions of the whole process in the [[p-rel|process relation]] shows deadlock freedom, and a proof that puts each thread into the [[e-rel|term relation]] on its own fails.",
+   "lead": "Two threads that branch on one flag sent by a third thread are deadlock free. Static typing gives each received flag a type whose second side is a conjunction, and [[r-ex|E-Open-And]] opens it in the arm that never runs. A proof that puts each thread into the [[e-rel|term relation]] at the payload type $\\ast \\oplus \\ast$ fails. A proof that follows the reductions of the whole process in the [[p-rel|process relation]] shows deadlock freedom as well.",
    "code": "A = let ⟨z, f′⟩ = recv f in let ∗ = close f′ in\n    case z (w. let ∗ = w in let ∗ = close a in close b)\n           (w. let ∗ = w in let ∗ = close b in close a)\nB = A with f, a, b replaced by g, ā, b̄\nC = let ∗ = close (send ⟨inj₁ ∗, f̄⟩) in close (send ⟨inj₁ ∗, ḡ⟩)\n-- the process ({a, b, f, g}, {A, B, C}), a at x, b at y",
-   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world, so A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$. A derivation of the process types each thread in a world that the world of the process extends, with the two ends of each channel at dual points. That world then holds the cycle $x \\prec \\overline{y} \\prec x$, so no instance, annotation or world types the process. In the term relation the received flag is either value of $\\mathcal{V}$ at $\\ast \\oplus \\ast$, so each thread has to be in $\\mathcal{E}$ for both flags. With $\\mathsf{inj}_1$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inj}_2$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. One such thread alone fits in a consistent world, the pair does not. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly.",
+   "meaning": "Both threads get the same flag, so they close $a$ and $b$ in the same order in each run. E-Case types both arms of a thread in one world. At the payload type $\\ast \\oplus \\ast$ thread A asks $x \\prec \\overline{y}$ and $y \\prec \\overline{x}$, and B asks $\\overline{x} \\prec y$ and $\\overline{y} \\prec x$, so the world of the process would hold the cycle $x \\prec \\overline{y} \\prec x$. At the payload type $\\ast \\oplus (\\{y \\prec \\overline{x}\\} \\wedge_{\\top} \\ast)$ the arm of A that never runs opens its binder by E-Open-And and finds $y \\prec \\overline{x}$ in $\\Gamma$. B does the same with $\\{\\overline{y} \\prec x\\}$. The sender sends $\\mathsf{inj}_1\\,\\ast$, which needs no value of a conjunction, so the static system types the process in a world with $x \\prec \\overline{y}$ and $\\overline{x} \\prec y$. In the term relation at $\\ast \\oplus \\ast$ the received flag is either value of $\\mathcal{V}$, so each thread has to be in $\\mathcal{E}$ for both flags. With $\\mathsf{inj}_1$ thread A closes $a$ while it holds $b$ and asks $x \\prec \\overline{y}$. With $\\mathsf{inj}_2$ thread B closes $\\overline{b}$ while it holds $\\overline{a}$ and asks $\\overline{y} \\prec x$. The join of the two worlds then has a cycle, and P-Connect asks a consistent join. The flag is sent on an internal channel, so the process relation of the closed process reads only its actual reductions, in which both threads take the same branch. Following them puts the process in $P$ directly.",
    "deviations": [
     {
      "kind": "unsourced",
-     "reason": "The claim that a proof placing each thread into the term relation on its own fails is argued in the meaning and has no Rocq proof."
+     "reason": "The claim that a proof placing each thread into the term relation at the payload type $\\ast \\oplus \\ast$ fails is argued in the meaning. `fp_unrealizable` proves the core of it for a flag given as a value, and the received form has no Rocq proof."
     }
    ],
    "source": [
@@ -18889,17 +18831,16 @@
      "names": [
       "fp_gate",
       "fp_unrealizable",
-      "fpv_case_needs",
       "ptyped_threads",
-      "fp_static_rejected"
+      "fp_df_typed",
+      "fp_deadlock_free"
      ]
     }
    ],
    "x-gv-accepts": {
     "df": {
-     "ok": false,
-     "part": "P-Connect",
-     "rocq": "fp_static_rejected, for every mode, world and annotation. Each thread asks both orders of its two closes, and the world of the derivation has the cycle x ≺ ȳ ≺ x"
+     "ok": true,
+     "rocq": "fp_df_typed at (W_fp ⊔ W_fp) ⊔ W_fp. The payloads are ∗ + ((y ≺ x̄) ∧ ∗) and ∗ + ((ȳ ≺ x) ∧ ∗), and E-Open-And opens the binder of each arm that never runs"
     },
     "sem": {
      "ok": true,

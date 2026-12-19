@@ -510,9 +510,10 @@
   \end{rules}
 \end{frame}
 
-% Source: paper/figures/typing-boxsub.tex (E-Pack, E-Conj, E-Open and the
-% opening T0 ~> (iota-bar, Phi, T)), map block r-ex; static/Typing.v e_pack,
-% e_conj, e_open, static/Contexts.v ex_open (exo_ex, exo_and, exo_exand).
+% Source: paper/figures/typing-boxsub.tex (E-Pack, E-Conj, E-Open-Ex and
+% E-Open-And), map block r-ex; static/Typing.v e_pack, e_conj, e_open with
+% static/Contexts.v ex_open (exo_ex, exo_and), the lemmas e_open_exp and
+% e_open_and (2026-12-19, open-split: no conservativity premise).
 \begin{frame}{Typing: existentials and conjunctions}
   \hidelf
   \begin{rules}
@@ -525,16 +526,16 @@
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{E-Open}]
-      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\ \bar\iota \mathrel{\#} \lenv, F, \tyB \\\\
+    \infer*[lab=\gvnew{E-Open-Ex}]
+      {\lenv(\vr{}) = \tyexists\bar\iota.\ \ty \\ \neg\unl\,\ty \\ \bar\iota \mathrel{\#} \lenv, F, \tyB \\\\
+       \tyj{\cGamma}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}}
+    \and
+    \infer*[lab=\gvnew{E-Open-And}]
+      {\lenv(\vr{}) = \cPhi \tyand_{l} \ty \\ \neg\unl\,\ty \\\\
        \tyj{\cGamma \cup \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}}
   \end{rules}
-  \[
-    \tyexists\bar\iota.\ \ty \opens (\bar\iota, \varnothing, \ty) \qquad
-    \cPhi \tyand_{l} \ty \opens (\cdot, \cPhi, \ty) \qquad
-    \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \opens (\bar\iota, \cPhi, \ty)
-  \]
 \end{frame}
 
 \begin{frame}{Typing: subsumption and structure}
@@ -1525,7 +1526,8 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % ---------------------------------------------------------------------- LF T10
 % Source: as "Typing: existentials and conjunctions", with the cost of paper/figures/
-% typing-boxsub.tex (E-Pack, E-Conj, E-Open; no other lock-free part).
+% typing-boxsub.tex (E-Pack, E-Conj, E-Open-Ex, E-Open-And; no other
+% lock-free part).
 \begin{frame}{Lock freedom: existentials and conjunctions}
   % TEXT: packing, conjunction and opening keep the cost
   \begin{rules}
@@ -1538,8 +1540,13 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{E-Open}]
-      {\lenv(\vr{}) = \ty_0 \\ \ty_0 \opens (\bar\iota, \cPhi, \ty) \\ \neg\unl\,\ty \\ \conserv_{\cGamma}(\bar\iota, \cPhi) \\ \bar\iota \mathrel{\#} \lenv, F, \tyB \\\\
+    \infer*[lab=\gvnew{E-Open-Ex}]
+      {\lenv(\vr{}) = \tyexists\bar\iota.\ \ty \\ \neg\unl\,\ty \\ \bar\iota \mathrel{\#} \lenv, F, \tyB \\\\
+       \tyj{\cGamma}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Open-And}]
+      {\lenv(\vr{}) = \cPhi \tyand_{l} \ty \\ \neg\unl\,\ty \\\\
        \tyj{\cGamma \cup \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
   \end{rules}
