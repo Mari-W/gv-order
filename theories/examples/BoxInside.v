@@ -127,20 +127,20 @@ Proof.
     + apply wkr_in_force_var; [reflexivity|spare_tac|apply Γin_desc_hold].
     + eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 3)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := ρ·0); [by left| |].
+  { eapply d_close with (S0 := SEnd) (x := ρ·0); [reflexivity| |].
     - cbn [lenv_bot hbot orb]. rewrite lenv_bot_nones. cbn [sf_unionb].
       split_and!; [|done]. intros y Hy. cbn [fst] in Hy. heads_simpl Hy.
       destruct Hy as [[]|[[]|[->|[->|[[]|[]]]]]]; apply Γin_fact;
         [left; left; reflexivity|left; right; left; reflexivity].
     - eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 1)) EUnit| |].
-  { eapply d_close with (S0 := SEnd) (x := ρ·1); [by left| |].
+  { eapply d_close with (S0 := SEnd) (x := ρ·1); [reflexivity| |].
     - cbn [lenv_bot hbot orb]. rewrite lenv_bot_nones. cbn [sf_unionb].
       split_and!; [|done]. intros y Hy. cbn [fst] in Hy. heads_simpl Hy.
       destruct Hy as [[]|[[]|[->|[[]|[]]]]].
       apply Γin_fact. left; right; right; reflexivity.
     - eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_close with (S0 := SEnd) (x := ρ); [by left|apply ub_below_empty|].
+  eapply d_close with (S0 := SEnd) (x := ρ); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
@@ -211,7 +211,7 @@ Proof.
     eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce wkr) EUnit|done| |].
     + apply (wkr_in_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
-  - eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

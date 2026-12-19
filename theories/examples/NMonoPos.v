@@ -69,6 +69,7 @@ Proof.
     + apply age_sess. simpl. lia.
   - unfold tlink. simpl. lia.
   - unfold tlink. simpl. lia.
+  - exact I.
 Qed.
 
 Lemma np_link_tenv u x : tenv_ofk (np_eta u) (Σl x) ∪ ∅ = np_Θ x.

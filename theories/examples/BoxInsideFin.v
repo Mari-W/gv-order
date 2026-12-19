@@ -86,15 +86,15 @@ Proof.
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c1 asks π1 ≺ π2‾ (Φ2) and π1 ≺ ῑ (Φ1) *)
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 4)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |].
+    { eapply d_close with (S0 := SEnd) (x := pvar 1); [reflexivity| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; fwf.
       - eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c2 asks π2 ≺ ῑ (Φ2) *)
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 1)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := pvar 0); [by left| |].
+    { eapply d_close with (S0 := SEnd) (x := pvar 0); [reflexivity| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy; fwf.
       - eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := pvar 2); [by left|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := pvar 2); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
     Unshelve. all: first [exact None|exact tinf].
 Qed.
@@ -151,7 +151,7 @@ Proof.
     eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce wkrf) EUnit|done| |].
     + apply (wkrf_in_force _ 4).
     + eapply d_var'; [reflexivity|]. spare_tac.
-  - eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

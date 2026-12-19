@@ -117,7 +117,7 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 2)); [by left|apply ub_below_empty|].
+      eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 2)); [reflexivity|apply ub_below_empty|].
       eapply e_send with (x := pvar 2) (m := 1) (T := Tpayl) (S0 := dual Schlf)
         (Tp := TEx (LPt ((pvar 2)·0)‾) 1 (BCs [(pvar 2)·0] pay_P) (TSess Schlf (pvar 0) (Some 3) (Some 4, Some 8)));
         [exact unfold_dSchlf|exact pscoped_Tpayl|split; [rewrite hbot_payload_at; apply hbot_Tpayl|]|apply ub_below_empty| | |].
@@ -174,7 +174,7 @@ Section body.
     cbn [fmap option_fmap option_map pinst_ty insert list_insert frest_pinst].
     (* close x at X+1 (X = 3) *)
     eapply e_letu_; [lsplit_tac (EClose (Var 0)) EUnit| | | ].
-    { eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 3)); [by left|fut (sh 1 (pvar 3)) (sh 1 (pvar 3)) ltac:(gf3)|].
+    { eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 3)); [reflexivity|fut (sh 1 (pvar 3)) (sh 1 (pvar 3)) ltac:(gf3)|].
       eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     (* the call at (κ, π_b‾) *)

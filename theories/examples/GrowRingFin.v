@@ -230,7 +230,7 @@ Section body.
     { eapply d_spawn_lam.
       eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
       { eapply d_var'; [reflexivity|]. spare_tac. }
-      eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 2)); [by left|apply ub_below_empty|].
+      eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 2)); [reflexivity|apply ub_below_empty|].
       eapply d_send with (x := pvar 2) (m := 1) (T := Tpay) (S0 := dual Schf);
         [exact unfold_dSchf|exact pscoped_Tpay|exact hbot_Tpay| |apply ub_below_empty|].
       { (* Y ≺ (Y·0)‾, the lower bound of the payload *)
@@ -276,7 +276,7 @@ Section body.
     cbn [fmap option_fmap option_map pinst_ty insert list_insert frest_pinst].
     (* close x at X+1 (X = 3) *)
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 0)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 3)); [by left|fut (sh 1 (pvar 3)) (sh 1 (pvar 3)) ltac:(gf3)|].
+    { eapply d_close with (S0 := SEnd) (x := sh 1 (pvar 3)); [reflexivity|fut (sh 1 (pvar 3)) (sh 1 (pvar 3)) ltac:(gf3)|].
       eapply d_var'; [reflexivity|]. spare_tac. }
     (* the call at (κ, π_b‾) *)
     eapply d_letu; [apply tsplit_empty

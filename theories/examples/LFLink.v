@@ -16,7 +16,7 @@
 From GV Require Import examples.LFTools.
 
 Section link.
-  Context (W : sworld) (N : nat) (HN : 1 ≤ N) (S : sty) (HS : scontr S) (x : point).
+  Context (W : sworld) (N : nat) (HN : 1 ≤ N) (S : sty) (HS : scontr S) (x : point) (Hhd : lhead S).
 
   Definition lc : cend := EPos "c".
   Definition ld : cend := ENeg "d".
@@ -53,6 +53,7 @@ Section link.
       + apply age_sess. simpl. lia.
     - unfold tlink. simpl. lia.
     - unfold tlink. simpl. lia.
+    - exact Hhd.
   Qed.
 End link.
 
@@ -105,7 +106,7 @@ Section closed.
         apply lookup_singleton_Some in He as [_ <-]; exact I.
     - set_solver.
     - intros o _. unfold lk_eta. case_decide; apply tfin_fin; by eexists.
-    - rewrite lk_tenv. exact (lk_typed sw_empty N HN SEnd x).
+    - rewrite lk_tenv. exact (lk_typed sw_empty N HN SEnd x I).
     - apply sw_empty_ok.
   Qed.
 

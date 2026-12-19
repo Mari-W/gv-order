@@ -136,7 +136,7 @@ Proof.
   (* link ⟨c, w⟩ *)
   eapply e_letu_; [lsplit_tac (ELink (Pair (Var 3) (Var 0))) EUnit| | | ].
   { eapply e_link with (S := SEnd) (x := (pvar 0)·0) (a1 := Some 1) (m1 := (Some 2, Some 2))
-      (a2 := Some 1) (m2 := (Some 1, Some 1)); [|exact ls_tlink_c|exact ls_tlink_w].
+      (a2 := Some 1) (m2 := (Some 1, Some 1)); [|exact ls_tlink_c|exact ls_tlink_w|exact I].
     eapply e_pair_; [lsplit_tac (Var 3) (Var 0)| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.

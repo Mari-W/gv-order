@@ -93,7 +93,7 @@ Proof.
       [exact unfold_Rst|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* inl: close at ι·0 *)
-    eapply d_close with (S0 := SEnd) (x := bra_pt (pvar 0) false); [by left|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := bra_pt (pvar 0) false); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - (* inr: receive at ι·1, call at (ι·1)⁺ *)
     eapply d_letp; [apply tsplit_empty|lsplit_tac (ERecv (Var 0)) EUnit| |].
@@ -156,7 +156,7 @@ Proof.
   { eapply (d_select _ false) with (x := (sel_pt (sel_pt (pvar 0) true)⁺ true)⁺) (S0 := Sst);
       [exact unfold_Sst|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
+  eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

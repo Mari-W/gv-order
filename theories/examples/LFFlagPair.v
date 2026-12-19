@@ -746,7 +746,7 @@ Proof. unfold hview. rewrite lookup_fmap. intros ([i en'] & H & ->)%fmap_Some. b
 Lemma forallb_at {A} (f : A → bool) l x : forallb f l = true → x ∈ l → f x = true.
 Proof. rewrite forallb_forall. intros H Hx. by apply H, list_elem_of_In. Qed.
 
-Lemma fp_closedX s : hok_b s = true → closedX (qof s) (fp_Ξ s).
+Lemma fp_restr s : hok_b s = true → ∀ o, o ∈ dom (fp_Ξ s) → ech o ∈ (qof s).1.
 Proof.
   unfold hok_b. intros H. repeat (apply andb_true_iff in H as [H ?]).
   intros o Ho. apply dom_Ξl in Ho. apply list_elem_of_fmap in Ho as ([o' c] & -> & Hin).
@@ -754,9 +754,18 @@ Proof.
   by apply elem_of_list_to_set.
 Qed.
 
+Lemma fp_closedX s : hok_b s = true → closedX (qof s) (fp_Ξ s).
+Proof.
+  unfold hok_b. intros H. repeat (apply andb_true_iff in H as [H ?]).
+  intros o i en Ho. apply elem_of_dom_2 in Ho. left.
+  apply dom_Ξl in Ho. apply list_elem_of_fmap in Ho as ([o' c] & -> & Hin).
+  pose proof (forallb_at _ _ _ H4 Hin) as Hx. apply bool_decide_eq_true in Hx. simpl.
+  by apply elem_of_list_to_set.
+Qed.
+
 Lemma hok_sound s : hok_b s = true → hok TUnit (qof s) (fp_Ξ s).
 Proof.
-  intros Hall. pose proof (fp_closedX s Hall) as Hcl. unfold hok_b in Hall.
+  intros Hall. pose proof (fp_closedX s Hall) as Hcl. pose proof (fp_restr s Hall) as Hcr. unfold hok_b in Hall.
   apply andb_true_iff in Hall as [H Hfit]. apply andb_true_iff in H as [H Hred]. apply andb_true_iff in H as [H Hts].
   apply andb_true_iff in H as [H Hcap]. apply andb_true_iff in H as [H _].
   apply andb_true_iff in H as [H Hdu]. apply andb_true_iff in H as [Hth Hre].
@@ -778,7 +787,7 @@ Proof.
     pose proof (forallb_at _ _ _ Hdu Hin) as Hx. simpl in Hx. rewrite Hc' in Hx.
     apply andb_true_iff in Hx as [_ Hx]. apply bool_decide_eq_true in Hx.
     injection Hen as -> -> _. injection Hen' as -> -> _. done.
-  - rewrite (proj2 (hifc_empty _ _) Hcl). intros o. rewrite dom_mproj, dom_empty_L. set_solver.
+  - rewrite (proj2 (hifc_empty _ _) Hcr). intros o. rewrite dom_mproj, dom_empty_L. set_solver.
   - intros o en Ho. destruct (hview_Ξl _ _ _ Ho) as [i Hi].
     destruct (Ξl_Some _ _ _ _ Hi) as (c & _ & _ & -> & Hin).
     pose proof (forallb_at _ _ _ Hcap Hin) as Hx. simpl in Hx.
@@ -970,6 +979,9 @@ Proof.
     + intros i o b q' Hst. destruct (step_next s _ q' Htr Hst) as (? & _ & _ & _ & Hτ & _). done.
     + intros i o b q' Hst. destruct (step_next s _ q' Htr Hst) as (? & _ & _ & _ & Hτ & _). done.
     + intros i os q' Hst. destruct (step_next s _ q' Htr Hst) as (? & _ & _ & _ & Hτ & _). done.
+    + intros i o q' Hst. exfalso.
+      destruct (q_step s _ q' Hst) as [(? & ? & Heq & _)|[(? & ? & ? & ? & ? & ? & Heq & _)
+        |[(? & ? & ? & ? & ? & ? & Heq & _)|(? & ? & ? & ? & Heq & _)]]]; discriminate.
 Qed.
 
 (** ** The theorems *)
@@ -979,7 +991,7 @@ Definition fp_Ξ0 : held := fp_Ξ (0, 0, 0).
 
 Lemma fp_ifc : hifc fp_q0.1 fp_Ξ0 = ∅.
 Proof.
-  apply hifc_empty. apply fp_closedX. pose proof (fp_ok_at (0, 0, 0) ltac:(by left)) as H.
+  apply hifc_empty. apply fp_restr. pose proof (fp_ok_at (0, 0, 0) ltac:(by left)) as H.
   unfold fp_ok in H. by repeat (apply andb_true_iff in H as [H ?]).
 Qed.
 

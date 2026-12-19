@@ -164,11 +164,11 @@ Section fbody.
         apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       - eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
         { eapply d_var'; [reflexivity|]. spare_tac. }
-        eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [by left|apply ub_below_empty|].
+        eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺); [reflexivity|apply ub_below_empty|].
         eapply d_var'; [reflexivity|]. spare_tac. }
     (* close (send ⟨∗, d⟩) *)
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (ESend (Pair EUnit (Var 1)))) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [by left| |].
+    { eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺); [reflexivity| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy;
           rcd_fact ((pvar 0)⁺).
       - eapply d_send with (x := pvar 0) (m := 0) (T := TUnit) (S0 := rc_Sd);
@@ -188,12 +188,12 @@ Section fbody.
       + eapply d_var'; [reflexivity|]. spare_tac. }
     (* close c, which asks π_c ≺ ῑ (Φ_c); close w *)
     eapply d_letu; [apply tsplit_empty|lsplit_tac (EClose (Var 4)) EUnit| |].
-    { eapply d_close with (S0 := SEnd) (x := pvar 1); [by left| |].
+    { eapply d_close with (S0 := SEnd) (x := pvar 1); [reflexivity| |].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         eapply (slt_hyp_env _ _ _ _ (FLt (pvar 0) (pvar 1)‾));
           [apply rcf_in_c|reflexivity|cbn; lia|reflexivity].
       - eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := pvar 2); [by left|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := pvar 2); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
     Unshelve. all: first [exact None|exact tinf].
   Qed.
@@ -241,7 +241,7 @@ Proof.
   - apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd); [by left|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac.
   - eapply d_app with (ub := UTop); [apply tsplit_empty|lsplit_tac (EForce rc_grow) EUnit|done| |].
     + apply (rcf_force _ 3).

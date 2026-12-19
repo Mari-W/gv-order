@@ -37,7 +37,7 @@ Proof.
   { eapply (e_new' _ (Some 6) _ _ _ _ SSkip); [spare_tac|apply cs_wf_new|contr_tac]. }
   lage_tac.
   eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
-  rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
+  rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap option_fmap option_map insert list_insert].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
@@ -46,11 +46,9 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) (EDiscard (Var 1))| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_discard; [unfold idle; reflexivity|].
-    eapply e_var'; [reflexivity|]. spare_tac. }
+    eapply e_discard; [|eapply e_var'; [reflexivity|]; spare_tac]. vm_compute. reflexivity. }
   lage_tac.
-  eapply e_discard; [unfold idle; reflexivity|].
-  eapply e_var'; [reflexivity|]. spare_tac. }
+  eapply e_discard; [|eapply e_var'; [reflexivity|]; spare_tac]. vm_compute. reflexivity. }
   Unshelve. all: first [exact None | simpl; lia | simpl; done].
 Qed.
 
