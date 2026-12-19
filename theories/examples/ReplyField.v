@@ -152,8 +152,8 @@ Proof.
 Qed.
 
 (** The merged judgment at N = ∞ types main, by conservativity. *)
-Theorem rf_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rf_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ rf_dftyped). Qed.
+Theorem rf_typed : ∃ c, typed sw_empty None ∅ hc_empty [] (∅, None) rf_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ rf_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem rf_deadlock_free : deadlock_free (∅, {[+ rf_main +]}).

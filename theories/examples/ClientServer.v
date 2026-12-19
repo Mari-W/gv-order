@@ -303,8 +303,8 @@ Proof.
 Qed.
 
 (** The merged judgment at N = ∞ types main, by conservativity. *)
-Theorem cs_typed : typed W_cs None ∅ hc_empty [] (∅, None) cs_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ cs_dftyped). Qed.
+Theorem cs_typed : ∃ c, typed W_cs None ∅ hc_empty [] (∅, None) cs_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ cs_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem cs_deadlock_free : deadlock_free (∅, {[+ cs_main +]}).

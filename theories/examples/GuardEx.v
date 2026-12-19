@@ -105,7 +105,7 @@ Proof.
     apply e_unit'. spare_tac. }
   lage_tac.
   eapply e_abs with (Θh := ∅) (a := Some 0) (ub := UNone) (lb := LBot);
-    [done|apply thage_empty|lage_tac|done|].
+    [done|apply thage_empty|lage_tac|done| |apply fle_refl].
   eapply e_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact I | exact None | simpl; lia | simpl; done].
 Qed.
@@ -113,7 +113,8 @@ Qed.
 (** [spawn_loop] is rejected by aging. Its child runs (force f) c with c
     held while the force runs, so E-App ages the type of c by the cost
     of the force, at least one, and the self call then asks c back at the
-    credit of the parameter. Credits only fall under subtyping, so the
+    credit of the parameter. Credits only fall, by aging and by the slack
+    of E-App, so the
     parameter credit a must satisfy a ≤ a − 1, which no finite credit
     does unless the protocol of c is idle. Typing keeps a ≤ m on every
     end ([typed_cr_tk]) and P-Term and E-New give every end finite

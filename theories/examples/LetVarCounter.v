@@ -4,7 +4,7 @@
     force f types at ∃ι. Unit. The let puts that value into Δ, where
     E-Open opens it, so let x = force f in x types at Unit
     ([let_force_typed]). The term force f types only at existentials
-    ([force_types_ex]): E-Force reads the result of the box, E-Sub keeps
+    ([force_types_ex]): E-Force reads the result of the box, E-Eqv keeps
     an existential an existential, and E-Pack makes one. No rule opens
     the result of a term that is no variable. So e : T does not follow
     from let x = e in x : T ([let_var_counter]), although Δ holds no
@@ -62,16 +62,17 @@ Proof. destruct U; simpl; tauto. Qed.
 Lemma is_ex_sinst σ U : is_ex U → is_ex (sinst_ty σ U).
 Proof. destruct U; simpl; tauto. Qed.
 
-Local Lemma tsub_box_l W Γ ub c U T : tsub W Γ (TBox ub c U) T → ∃ c' U', T = TBox ub c' U' ∧ teq U U'.
-Proof. inversion 1; subst. eauto. Qed.
-Local Lemma tsub_alls_l W Γ k U T : tsub W Γ (TAllS k U) T → ∃ U', T = TAllS k U' ∧ tsub W Γ U U'.
-Proof. inversion 1; subst. eauto. Qed.
-Local Lemma tsub_imp_l W Γ lb C U a T :
-  tsub W Γ (TImp lb C U a) T → ∃ U' a', T = TImp lb C U' a' ∧ tsub W (hc_open 0 C Γ) U U'.
-Proof. inversion 1; subst. eauto. Qed.
-Local Lemma tsub_allp_l W Γ m U T :
-  tsub W Γ (TAllP m U) T → ∃ U', T = TAllP m U' ∧ tsub W (hc_open m bcs_true Γ) U U'.
-Proof. inversion 1; subst. eauto. Qed.
+Local Lemma teq_box_l' ub c U T : teq (TBox ub c U) T → ∃ c' U', T = TBox ub c' U' ∧ teq U U'.
+Proof. destruct T; unfold teq; simpl; try done. intros (<- & <- & H). eauto. Qed.
+Local Lemma teq_alls_l k U T : teq (TAllS k U) T → ∃ U', T = TAllS k U' ∧ teq U U'.
+Proof.
+  destruct T as [| | | | | | | |k' U'| |]; unfold teq; simpl; try done.
+  intros (<- & H). exists U'. split; [done|]. destruct k; [done|subst; apply teq_refl].
+Qed.
+Local Lemma teq_imp_l lb C U a T : teq (TImp lb C U a) T → ∃ U' a', T = TImp lb C U' a' ∧ teq U U'.
+Proof. destruct T; unfold teq; simpl; try done. intros (<- & <- & <- & H). eauto. Qed.
+Local Lemma teq_allp_l m U T : teq (TAllP m U) T → ∃ U', T = TAllP m U' ∧ teq U U'.
+Proof. destruct T; unfold teq; simpl; try done. intros (<- & H). eauto. Qed.
 
 Local Ltac abs_absurd :=
   match goal with H : Is_true (is_abs ?x), E : ?x = _ |- _ => rewrite E in H; destruct H end.
@@ -79,13 +80,13 @@ Local Ltac abs_absurd :=
 Lemma eqT_is_ex ρ T U : eqT ρ T U → is_ex T → is_ex U.
 Proof. destruct T, U; simpl; tauto. Qed.
 
-Lemma tsub_is_ex W Γ T U : tsub W Γ T U → is_ex T → is_ex U.
-Proof. destruct 1; simpl; tauto. Qed.
+Lemma teq_is_ex T U : teq T U → is_ex T → is_ex U.
+Proof. apply eqT_is_ex. Qed.
 
-Local Lemma tsub_boxish W Γ c U T : tsub W Γ (TBox None c U) T → is_ex U →
+Local Lemma teq_boxish c U T : teq (TBox None c U) T → is_ex U →
   ∃ c' U', T = TBox None c' U' ∧ is_ex U'.
 Proof.
-  intros (c' & U' & -> & Hq)%tsub_box_l HU. exists c', U'. split; [done|].
+  intros (c' & U' & -> & Hq)%teq_box_l' HU. exists c', U'. split; [done|].
   unfold teq in Hq. by eapply eqT_is_ex.
 Qed.
 
@@ -98,17 +99,17 @@ Proof.
     left. eexists _, None, (Some 0), Ucx. done.
   - destruct (IHtyped He HΔ) as [(Cb & a0 & c0 & U & -> & HU)|[(Cb & a0 & c0 & U & -> & HU)
       |[(c0 & U & -> & HU)|[(c0 & U & -> & HU)|Hx]]]].
-    + apply tsub_allp_l in H0 as (U1 & -> & G1). apply tsub_imp_l in G1 as (U2 & a1 & -> & G2).
-      apply tsub_alls_l in G2 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+    + apply teq_allp_l in H0 as (U1 & -> & G1). apply teq_imp_l in G1 as (U2 & a1 & -> & G2).
+      apply teq_alls_l in G2 as (U3 & -> & G3). destruct (teq_boxish _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
       left. by eexists _, _, _, _.
-    + apply tsub_imp_l in H0 as (U2 & a1 & -> & G2).
-      apply tsub_alls_l in G2 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+    + apply teq_imp_l in H0 as (U2 & a1 & -> & G2).
+      apply teq_alls_l in G2 as (U3 & -> & G3). destruct (teq_boxish _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
       right; left. by eexists _, _, _, _.
-    + apply tsub_alls_l in H0 as (U3 & -> & G3). destruct (tsub_boxish _ _ _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
+    + apply teq_alls_l in H0 as (U3 & -> & G3). destruct (teq_boxish _ _ _ G3 HU) as (c1 & U4 & -> & HU4).
       right; right; left. by eexists _, _.
-    + destruct (tsub_boxish _ _ _ _ _ H0 HU) as (c1 & U4 & -> & HU4).
+    + destruct (teq_boxish _ _ _ H0 HU) as (c1 & U4 & -> & HU4).
       right; right; right; left. by eexists _, _.
-    + right; right; right; right. by eapply tsub_is_ex.
+    + right; right; right; right. by eapply teq_is_ex.
   - by right; right; right; right.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; try discriminate.
     injection H as <-. revert H0. unfold Bcx. intros H0. inversion H0.
@@ -136,7 +137,7 @@ Proof.
         |[(c1 & U1 & E & HU)|[(c1 & U1 & E & HU)|Hx]]]] end;
       try discriminate; [|done].
     injection E as -> -> ->. done.
-  - eapply tsub_is_ex; [exact H0|by apply IHtyped].
+  - eapply teq_is_ex; [exact H0|by apply IHtyped].
   - done.
   - exfalso. subst Δ. destruct i as [|[|i]]; simpl in H; try discriminate.
     injection H as <-. revert H0. unfold Bcx. intros H0. inversion H0.

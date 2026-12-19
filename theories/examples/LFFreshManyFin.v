@@ -92,7 +92,7 @@ Section body.
     lage_tac.
     eapply e_close with (S0 := SEnd) (x := pvar 1); [by left| |eapply e_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left]. }
-    Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+    Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
   Qed.
 End body.
 
@@ -147,7 +147,7 @@ Proof.
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia | simpl; done].
 Qed.
 
 Theorem fmf_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fm (∅, {[+ fm_main +]}) : TUnit.

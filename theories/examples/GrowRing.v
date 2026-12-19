@@ -324,8 +324,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem rg_typed : typed W_rg None ∅ hc_empty [] (∅, None) rg_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ rg_dftyped). Qed.
+Theorem rg_typed : ∃ c, typed W_rg None ∅ hc_empty [] (∅, None) rg_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ rg_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem rg_deadlock_free : deadlock_free (∅, {[+ rg_main +]}).

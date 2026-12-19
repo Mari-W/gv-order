@@ -51,7 +51,7 @@ The Rocq keeps one constructor for both rules, recorded in the map as a `merged`
 
 The fundamental theorems go through unchanged in substance. Fundamental.v and MFund.v only lost the `cons_open` name in an intro pattern, and `Vrel_ex_open`/`Vm_ex_open` (relation/Relation.v) and `PV_ex_open` (Descent.v) lost their third case. Every other static lemma (ChanRen, Hiding, Weakening, Sinst, Exact, Skeleton, LetVar, Consts, Conservativity, PointSubstTyped) lost the premise or the third view. Embed.v keeps `cons_open` in `n_open`, the E-Open of the historical system 9cd6d958, and its embedding ignores it.
 
-Build: remote clean build (`build.sh -B`), EXIT=0, 489 closed under the global context, no `Axioms:` line.
+Build: remote clean build (`build.sh -B`), EXIT=0, 489 closed under the global context, no `Axioms:` line. After merging main 5556ee9e (no-sub, held-map presentation): clean build EXIT=0, 490 closed, no axiom. In the merge, E-Sub became E-Eqv in the algorithmic open nodes, dftyped is ∃ c, so the process proofs of `sbv_df_typed` and `fp_df_typed` destruct the thread typing before P-Term.
 
 ## Former readers of cons_open on E-Open
 

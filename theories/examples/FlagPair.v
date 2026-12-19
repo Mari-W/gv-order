@@ -555,7 +555,8 @@ Proof. contr_tac. Qed.
 
 Lemma fp_A_term : ptyped None (khalf None) W_fp (ΣAf ∪ ΣCab) (∅, {[+ fp_A +]}) TUnit.
 Proof.
-  apply (p_term_half None W_fp (ΣAf ∪ ΣCab) ∅ ∅ fp_A TUnit None).
+  destruct fpA_typed as [c Ht].
+  apply (p_term_half None W_fp (ΣAf ∪ ΣCab) ∅ ∅ fp_A TUnit c).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -569,7 +570,6 @@ Proof.
   - cbn [fhalf fmode fmap option_fmap option_map].
     assert (tenv_of None None (ΣAf ∪ ΣCab) ∪ ∅ = Θfa ∪ Θab) as ->.
     { unfold tenv_of, ΣAf, ΣCab, Θfa, Θab. by rewrite map_union_empty, !map_fmap_union, !map_fmap_singleton. }
-    pose proof fpA_typed as Ht. unfold dftyped in Ht.
     assert (tenv_df (Θfa ∪ Θab) = Θfa ∪ Θab) as E.
     { unfold tenv_df, Θfa, Θab. by rewrite !map_fmap_union, !map_fmap_singleton. }
     rewrite E in Ht. exact Ht.
@@ -579,7 +579,8 @@ Qed.
 Lemma fp_B_term : ptyped None (khalf None) W_fp (ΣBg ∪ senv_dual ΣCab) (∅, {[+ fp_B +]}) TUnit.
 Proof.
   unfold ΣCab. rewrite senv_dual_two.
-  apply (p_term_half None W_fp _ ∅ ∅ fp_B TUnit None).
+  destruct fpB_typed as [c Ht].
+  apply (p_term_half None W_fp _ ∅ ∅ fp_B TUnit c).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -594,7 +595,6 @@ Proof.
     assert (tenv_of None None (ΣBg ∪ ({[edual ea := (dual SEnd, fpx‾)]} ∪ {[edual eb := (dual SEnd, fpy‾)]})) ∪ ∅
             = Θgb ∪ Θab') as ->.
     { unfold tenv_of, ΣBg, Θgb, Θab'. by rewrite map_union_empty, !map_fmap_union, !map_fmap_singleton. }
-    pose proof fpB_typed as Ht. unfold dftyped in Ht.
     assert (tenv_df (Θgb ∪ Θab') = Θgb ∪ Θab') as E.
     { unfold tenv_df, Θgb, Θab'. by rewrite !map_fmap_union, !map_fmap_singleton. }
     rewrite E in Ht. exact Ht.
@@ -604,7 +604,8 @@ Qed.
 Lemma fp_S_term : ptyped None (khalf None) W_fp (senv_dual (ΣAf ∪ ΣBg)) (∅, {[+ fp_sender +]}) TUnit.
 Proof.
   unfold ΣAf, ΣBg. rewrite senv_dual_two.
-  apply (p_term_half None W_fp _ ∅ ∅ fp_sender TUnit None).
+  destruct fp_sender_typed as [c Ht].
+  apply (p_term_half None W_fp _ ∅ ∅ fp_sender TUnit c).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -616,7 +617,6 @@ Proof.
     assert (tenv_of None None ({[edual ef := (dual fp_SA, fpp‾)]} ∪ {[edual eg := (dual fp_SB, fpq‾)]}) ∪ ∅
             = Θsend) as ->.
     { unfold tenv_of, Θsend. by rewrite map_union_empty, !map_fmap_union, !map_fmap_singleton. }
-    pose proof fp_sender_typed as Ht. unfold dftyped in Ht.
     assert (tenv_df Θsend = Θsend) as E.
     { unfold tenv_df, Θsend. by rewrite !map_fmap_union, !map_fmap_singleton. }
     rewrite E in Ht. exact Ht.

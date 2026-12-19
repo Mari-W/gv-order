@@ -119,28 +119,26 @@ Section body.
       lage_tac.
       eapply e_close with (S0 := SEnd) (x := sh 1 (pvar 2)); [by left|apply ub_below_empty|].
       eapply e_send with (x := pvar 2) (m := 1) (T := Tpayl) (S0 := dual Schlf)
-        (Tp := TEx (LPt ((pvar 2)·0)‾) 1 (BCs [(pvar 2)·0] pay_P) (TSess Schlf (pvar 0) (Some 3) (Some 4, Some 8)));
+        (Tp := TEx (LPt ((pvar 2)·0)‾) 1 (BCs [(pvar 2)·0] pay_P) (TSess Schlf (pvar 0) _ (Some 4, Some 8)));
         [exact unfold_dSchlf|exact pscoped_Tpayl|split; [rewrite hbot_payload_at; apply hbot_Tpayl|]|apply ub_below_empty| | |].
       { intros y Hy. cbn in Hy. set_unfold in Hy.
         destruct Hy as (? & -> & _ & ->).
         hypc ltac:(apply in_open_old, Γbox_in) (pvar 1) ((pvar 1)·0)‾. }
       { eapply e_pair_; [lsplit_tac (Var 2) (Var 4)| | | | ].
-        { (* pack[π_a] a, at credit 3 *)
+        { (* pack[π_a] a, at its credit *)
           eapply e_pack_ex with (lb := LPt ((pvar 2)·0)‾) (m := 1) (C := BCs [(pvar 2)·0] pay_P)
-            (T := TSess Schlf (pvar 0) (Some 3) (Some 4, Some 8)) (xs := pvar 0 :: []); [done| | |].
+            (T := TSess Schlf (pvar 0) _ (Some 4, Some 8)) (xs := pvar 0 :: []); [done| | |].
           + apply hold_env. intros f x y [-> | ->] _ E; injection E as <- <-.
             * hypc ltac:(apply in_open_new) ((pvar 2)·0)‾ (pvar 0)‾.
             * hypc ltac:(apply in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾.
           + split; [|done]. intros y Hy. cbn in Hy. set_unfold in Hy. subst. right.
             hypc ltac:(apply in_open_new) ((pvar 1)‾) (pvar 0)‾.
-          + eapply e_sub; [eapply e_var'; [reflexivity|spare_tac]
-                          |apply sub_sess; [apply ssub_refl|simpl; lia]
-                          |apply fle_refl|intros HC; exact HC]. }
+          + eapply e_var'; [reflexivity|spare_tac]. }
         lage_tac.
         { eapply e_var'; [reflexivity|]. spare_tac. }
         age_tac. }
       age_tac.
-      apply tsub_refl. }
+      crT_tac. }
     lage_tac.
     (* ⟨x, new⟩, b at a fresh base π_b with Φ_b *)
     eapply e_letp_; [lsplit_tac (Pair (Var 5) ENew) EUnit| | | ].
@@ -184,13 +182,12 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve].
+      eapply e_app_cr; [lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve|shelve].
       { eapply (rglf_call _ _ _ _ (pvar 0) (pvar 1)‾); [|eapply e_var'; [reflexivity|spare_tac]].
         apply hold_at_nil. intros f [-> | ->] _; cbn [fact_map].
         + hypc ltac:(apply in_open_old, in_open_new) ((pvar 0)‾) ((pvar 0)·0)‾.
         + hypc ltac:(apply in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾. }
       lage_tac.
-      eapply e_sub_sess2; [|shelve|shelve].
       eapply e_pair_; [lsplit_tac (Var 2) (Var 3)| | | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
@@ -202,19 +199,18 @@ Section body.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve].
+    eapply e_app_cr; [lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve|shelve].
     { eapply (rglf_call _ _ _ _ (pvar 1) (pvar 2)‾); [|eapply e_var'; [reflexivity|spare_tac]].
       apply hold_at_nil. intros f [-> | ->] _; cbn [fact_map].
       + hypc ltac:(apply in_open_old, in_open_old, in_open_new) ((pvar 0)‾) ((pvar 0)·0)‾.
       + hypc ltac:(apply in_open_old, in_open_new) ((pvar 0)⁺) ((pvar 0)·0)‾. }
     lage_tac.
-    eapply e_sub_sess2; [|shelve|shelve].
     eapply e_pair_; [lsplit_tac (Var 4) (Var 7)| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
-    Unshelve. all: first [age_tac | tsub_tac | exact None | simpl; lia | simpl; done].
+    Unshelve. all: first [age_tac | exact None | crT_tac | simpl; lia | simpl; done].
   Qed.
 End body.
 
@@ -239,18 +235,17 @@ Proof.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
-  eapply e_app_; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve].
+  eapply e_app_cr; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve|shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 2 rgf_C (Some (sh 1 (pvar 0))) rglf_T TUnit rg_xs _ (UPt (sh 1 (pvar 0))) (TProd (TSess Schlf (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schlf) (pvar 0)‾ (Some 1) (Some 4, Some 8))));
       [done|apply rgf_hold|done|done|done|].
     apply (ringlf_typed _ _ 3). }
   lage_tac.
-  eapply e_sub_sess2; [|shelve|shelve].
   eapply e_pair_; [lsplit_tac (Var 1) EUnit| | | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact None | crT_tac | simpl; lia | simpl; done].
 Qed.
 
 Theorem rgf_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_rg (∅, {[+ rg_main +]}) : TUnit.

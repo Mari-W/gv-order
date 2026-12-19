@@ -13,7 +13,7 @@
 
     Every fact the judgment reads comes from Γ ⊢ₛ x ≺ y ([slt]), the least
     transitive relation over the order of W, the facts of the
-    hypotheses and u ≺ φ. Aging ([tage]) and subtyping ([tsub]) are
+    hypotheses and u ≺ φ. Aging ([tage]) is
     defined below over types, and the capture of E-Abs is aging. Credits sit on ends and closures only, so
     both recurse through products, sums and existentials. *)
 
@@ -547,7 +547,7 @@ Definition frest_pinst (σ : nat → point) (r : frest) : frest :=
 Definition sf_pinst (σ : nat → point) (F : sfuture) : sfuture :=
   (set_map (pt_inst σ) F.1, frest_pinst σ <$> F.2).
 
-(** ** Two bodies under ∀αs that compare (Sub-All-Sess, Age-All-Sess) *)
+(** ** Two bodies under ∀αs that compare (Age-All-Sess) *)
 
 Definition boxsame (T T' : ty) : Prop :=
   match T, T' with
@@ -581,8 +581,7 @@ Qed.
     their credit and lose c. An idle end loses c truncated at 0 and need
     not cover c. A product, a sum, an existential and ∀ιs age their
     parts. ∀αs ages its body when it binds no variable, and otherwise
-    only when the body ages to itself, so that aging stays a subtype
-    step (Sub-All-Sess, [allsub_ok]). A constraint C ⇒ T covers c by its
+    only when the body ages to itself. A constraint C ⇒ T covers c by its
     credit and loses c, as a closure does. A conjunction C ∧ T ages its
     body, as ∃ιs does. *)
 Inductive tage (c : fuel) : ty → ty → Prop :=
@@ -627,59 +626,6 @@ Definition thage (c : fuel) (Θ Θ' : tenv) : Prop :=
     own credit minus a (decision of 2026-11-20, per-end capture,
     .claude/notes/redesign/check-per-end-capture.md). E-Abs reads [thage] and
     [lage] at a, and no floor is left. *)
-
-(** ** Subtyping
-
-    W ; Γ ⊢ T ≤ T'. Costs are covariant, arguments contravariant,
-    results covariant. Sessions compare by ⊑ ([ssub]), which is ≈ except
-    that a received payload may fall in credit and a sent payload may
-    rise. A credit may fall. At an arrow
-    the credit a bounds what the captured counters may lose before a
-    call, so it may fall as well (a' ≤ a). A
-    product, a sum and an existential compare their parts, two ∃ιs
-    under the fresh points. A
-    conjunction may weaken its constraint to one that Γ and the
-    constraint entail (item 2 of 2026-11-21,
-    finding 6.7 of .claude/notes/redesign/algorithmic-plan.md). The lower bound
-    may stay, or fall to any l′ that Γ and C place below the heads of
-    the body ([lb_lower] at no variable), as E-Conj would after an
-    opening (item 1 of 2026-11-22). The bodies of
-    the two conjunctions compare under Γ extended by C. Under ∃ιs this
-    is the subtyping of the existential of the earlier development
-    ([sub_ex], static/PointSubstTyped.v). A box compares
-    its result up to ≈ and its cost covariantly. Two ∀ιs compare their
-    bodies under the fresh points, two constraints C ⇒ T with the same
-    C and bound under Γ extended by C, the credit falling. Under ∀αs the
-    bodies are equal, or ≈ and contractive, because contractive
-    instances keep ≈ ([teq_sinst]), or two boxes of such results
-    ([allsub_ok]). *)
-Definition lb_lower (W : sworld) (Γ : hctx) (n : nat) (C : bcs) (lb lb' : lbound) (T : ty) : Prop :=
-  lb' = lb ∨ lbx_below_h W (hc_open n C Γ) (lb_map (pt_inst (pshift n)) lb') (heads T) (hbot T).
-
-Inductive tsub (W : sworld) : hctx → ty → ty → Prop :=
-  | sub_unit Γ : tsub W Γ TUnit TUnit
-  | sub_arr Γ ub lb c T1 U a c' T1' U' a' :
-      fle c c' → fle a' a →
-      tsub W Γ T1' T1 → tsub W Γ U U' →
-      tsub W Γ (TLolli ub lb c T1 U a) (TLolli ub lb c' T1' U' a')
-  | sub_prod Γ T1 U T1' U' : tsub W Γ T1 T1' → tsub W Γ U U' → tsub W Γ (TProd T1 U) (TProd T1' U')
-  | sub_sum Γ T1 U T1' U' : tsub W Γ T1 T1' → tsub W Γ U U' → tsub W Γ (TSum T1 U) (TSum T1' U')
-  | sub_box Γ ub c U U' c' :
-      fle c c' → teq U U' → tsub W Γ (TBox ub c U) (TBox ub c' U')
-  | sub_sess Γ s s' x a a' mt :
-      ssub s s' → fle a' a → tsub W Γ (TSess s x a mt) (TSess s' x a' mt)
-  | sub_exp Γ n T T' :
-      tsub W (hc_open n bcs_true Γ) T T' → tsub W Γ (TExP n T) (TExP n T')
-  | sub_allp Γ n T T' :
-      tsub W (hc_open n bcs_true Γ) T T' → tsub W Γ (TAllP n T) (TAllP n T')
-  | sub_alls Γ k T T' :
-      tsub W Γ T T' → allsub_ok k T T' → tsub W Γ (TAllS k T) (TAllS k T')
-  | sub_imp Γ lb C T T' a a' :
-      tsub W (hc_open 0 C Γ) T T' → fle a' a → tsub W Γ (TImp lb C T a) (TImp lb C T' a')
-  | sub_and Γ lb lb' C C' T T' :
-      hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) →
-      lb_lower W Γ 0 C lb lb' T →
-      tsub W (hc_open 0 C Γ) T T' → tsub W Γ (TAnd lb C T) (TAnd lb' C' T').
 
 (** ** Instances of session variables
 

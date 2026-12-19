@@ -252,7 +252,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem rcf_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ rc_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.

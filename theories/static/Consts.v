@@ -935,25 +935,6 @@ Proof.
   - constructor.
 Qed.
 
-Lemma tsub_ren π W Γ T T' :
-  tsub W Γ T T' → tsub (sw_ren π W) (hctx_ren (cb_f π) Γ) (ty_ren (cb_f π) T) (ty_ren (cb_f π) T').
-Proof.
-  induction 1; simpl.
-  - apply sub_unit.
-  - by apply sub_arr.
-  - by apply sub_prod.
-  - by apply sub_sum.
-  - apply sub_box; [done|by apply teq_ren].
-  - apply sub_sess; [by apply ssub_ren|done].
-  - apply sub_exp. change bcs_true with (bcs_ren (cb_f π) bcs_true). by rewrite <-hc_open_ren.
-  - apply sub_allp. change bcs_true with (bcs_ren (cb_f π) bcs_true). by rewrite <-hc_open_ren.
-  - apply sub_alls; [done|by apply allsub_ok_ren].
-  - apply sub_imp; [by rewrite <-hc_open_ren|done].
-  - apply sub_and; [| |by rewrite <-hc_open_ren].
-    + apply (hold_at_ren π) in H. by rewrite hc_open_ren, bcs_inst_pshift_ren, ids_ren in H.
-    + destruct H0 as [->|H0]; [by left|right]. exact (ex_wf_ren π W Γ lb' 0 C T H0).
-Qed.
-
 (** The constraint of a creation renames with its environment. Its facts
     speak of variables only. *)
 Lemma ctx_pt_ren f C x : pn_vb (1 + length (bc_env C)) (pt_name x) →

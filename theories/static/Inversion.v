@@ -1,8 +1,8 @@
 (** * Inversion of the typing judgment (next run, stage 4)
 
-    The rules E-Sub, E-Pack and E-Open apply to every term, so a
+    The rules E-Eqv, E-Pack and E-Open apply to every term, so a
     derivation of a term of a given form ends with the rule of that form
-    under a stack of them. E-Sub and E-Pack change only the type, and the
+    under a stack of them. E-Eqv and E-Pack change only the type, and the
     lemmas below forget the type of the conclusion. E-Open changes the
     context: it instantiates the point variables by [pshift m], opens an
     existential entry of Δ and adds its constraint to Γ. [opened] records
@@ -196,7 +196,7 @@ Section inversion.
   Qed.
 
   (** A unit, a channel, a pair and an injection never type at a ∀: no
-      rule gives them one, E-Sub keeps the head of a type and E-Gen
+      rule gives them one, E-Eqv keeps the head of a type and E-Gen
       applies only to an abstraction. *)
   Lemma typed_nall Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F e T c → nall_form e → is_all T → False.
@@ -204,13 +204,15 @@ Section inversion.
     induction 1; intros Hf Ha; simpl in *; try done.
     all: first
       [ inversion H0; subst; simpl in *; try done; by apply IHtyped
+      | apply IHtyped; [done|];
+        match goal with Hq : teq ?A ?B |- _ => destruct A, B; unfold teq in Hq; simpl in *; done end
       | apply IHtyped; [done|]; by destruct U
       | by apply IHtyped
       | destruct e; simpl in *; done ].
   Qed.
 
   (** A channel typed at an end type sits at the point of that type in Θ.
-      E-Sub keeps the point of a session type, E-Pack yields no session
+      E-Eqv keeps the point of a session type, E-Pack yields no session
       type, and E-Open shifts Θ and the type alike. *)
   Lemma inv_chan Θ Γ Δ F o T c :
     typed W N Θ Γ Δ F (Chan o) T c →
@@ -219,7 +221,8 @@ Section inversion.
     remember (Chan o) as e0 eqn:He. induction 1; try discriminate; try gen_absurd.
     - injection He as ->. intros S' x' a' m' HT. injection HT as -> -> -> ->.
       exists (TE S' x' a' m'). split; [by simplify_map_eq|done].
-    - intros S' x' a' m' ->. inversion H0; subst. by eapply IHtyped.
+    - intros S' x' a' m' ->. destruct T; unfold teq in H0; simpl in H0; try contradiction.
+      destruct H0 as (-> & -> & -> & _). by eapply IHtyped.
     - intros S' x' a' m' ->. destruct (IHtyped He S' (pt_inst (pshift m) x') a' m' eq_refl) as (e' & Hl & Hx).
       unfold tenv_pinst in Hl. rewrite lookup_fmap in Hl.
       destruct (Θ !! o) as [e0|] eqn:E; [|discriminate]. injection Hl as <-.
@@ -239,18 +242,19 @@ Section inversion.
   Qed.
 
   (** A channel typed at an end type has, in Θ, a session type
-      below the one of that type by ⊑. E-Sub changes the session type
-      along ⊑, and E-Open leaves session types alone. *)
+      ≈ to the one of that type. E-Eqv changes the session type
+      along ≈, and E-Open leaves session types alone. *)
   Lemma inv_chan_sty Θ Γ Δ F o T c :
     typed W N Θ Γ Δ F (Chan o) T c →
-    ∀ S x a mS, T = TSess S x a mS → ∃ e, Θ !! o = Some e ∧ ssub (te_sty e) S.
+    ∀ S x a mS, T = TSess S x a mS → ∃ e, Θ !! o = Some e ∧ sequiv (te_sty e) S.
   Proof.
     remember (Chan o) as e0 eqn:He. induction 1; try discriminate; try gen_absurd.
     - injection He as ->. intros S' x' a' m' HT. injection HT as -> -> -> ->.
-      exists (TE S' x' a' m'). split; [by simplify_map_eq|apply ssub_refl].
-    - intros S' x' a' m' ->. inversion H0; subst.
-      destruct (IHtyped eq_refl _ _ _ _ eq_refl) as (e' & Hl & Hs).
-      exists e'. split; [done|]. by eapply ssub_trans.
+      exists (TE S' x' a' m'). split; [by simplify_map_eq|apply sequiv_refl].
+    - intros S' x' a' m' ->. destruct T; unfold teq in H0; simpl in H0; try contradiction.
+      destruct H0 as (-> & -> & -> & Hq).
+      destruct (IHtyped He _ _ _ _ eq_refl) as (e' & Hl & Hs).
+      exists e'. split; [done|]. by eapply sequiv_trans.
     - intros S' x' a' m' ->. destruct (IHtyped He S' (pt_inst (pshift m) x') a' m' eq_refl) as (e' & Hl & Hs).
       unfold tenv_pinst in Hl. rewrite lookup_fmap in Hl.
       destruct (Θ !! o) as [e0|] eqn:E; [|discriminate]. injection Hl as <-.
@@ -424,7 +428,7 @@ Qed.
     back to the given context ([opened_tenv_empty], [opened_unl_back]).
 
     Over a Δ with no existential entry E-Open does not apply, and a
-    derivation of a variable x is E-Var followed by E-Sub and E-Pack.
+    derivation of a variable x is E-Var followed by E-Eqv and E-Pack.
     Its steps then apply to any term of the type of x
     ([inv_var_transfer]). *)
 
@@ -518,7 +522,7 @@ Section inversion_var.
     remember (Var i) as e0 eqn:He. induction 1; try discriminate; try gen_absurd; intros Hn Hi Θe Δe Fe e' c0 He'.
     - injection He as <-. destruct H as [Hx _]. rewrite Hx in Hi. injection Hi as ->.
       by rewrite fadd_0_r'.
-    - eapply e_sub; [by eapply IHtyped|exact H0|by apply fle_fadd_mono; [apply fle_refl|]|exact H2].
+    - eapply e_eqv; [by eapply IHtyped|exact H0|exact H1].
     - eapply e_pack; [exact H|by eapply IHtyped].
     - exfalso. exact (Hn _ _ H (ex_open_is_ex _ _ _ _ H0)).
     - eapply e_instp; [exact H|by eapply IHtyped].
@@ -531,7 +535,7 @@ End inversion_var.
 (** ** The rules of boxes, closures, spawn, link and new (fx-rejects, 2026-11-22)
 
     A derivation of λe, e1 e2, spawn e, link e, force e, !e or new ends
-    with the rule of its form under a stack of E-Sub, E-Pack and E-Open.
+    with the rule of its form under a stack of E-Eqv, E-Pack and E-Open.
     Each lemma states the premises of that rule in a context [opened]
     from the given one, and forgets the type of the conclusion, as the
     lemmas above do. The rejections of examples/Rejects.v read the same
@@ -592,15 +596,15 @@ Section inversion_rules.
   Lemma inv_app Θ Γ Δ F e1 e2 T c :
     typed W N Θ Γ Δ F (App e1 e2) T c →
     ∃ Θ' Γ' Δ' F', opened W Θ Γ Δ F Θ' Γ' Δ' F' ∧
-      ∃ Θ1 Θ2 Θ2' Δ1 Δ2 Δ2' ub lb c0 T1 U a1 c1 c2,
+      ∃ Θ1 Θ2 Θ2' Δ1 Δ2 Δ2' ub lb c0 T1 T2 U a1 c1 c2,
         tsplit Θ' Θ1 Θ2 ∧ lenv_split Δ' Δ1 Δ2 ∧ ub_below_u W Γ' ub F' ∧
         typed W N Θ1 Γ' Δ1 (sf_unionb F' (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
           (TLolli ub lb c0 T1 U a1) c1 ∧
         thage c1 Θ2 Θ2' ∧ lage c1 Δ2 Δ2' ∧
-        typed W N Θ2' Γ' Δ2' (sf_unionb F' (lb_heads lb) (lb_bot lb)) e2 T1 c2 ∧ fle c2 a1.
+        typed W N Θ2' Γ' Δ2' (sf_unionb F' (lb_heads lb) (lb_bot lb)) e2 T2 c2 ∧ crT T2 T1 ∧ fle c2 a1.
   Proof.
     remember (App e1 e2) as e0 eqn:He. induction 1; try discriminate; try gen_absurd.
-    - injection He as <- <-. eexists _, _, _, _. split; [constructor|]. do 14 eexists. split_and!; done.
+    - injection He as <- <-. eexists _, _, _, _. split; [constructor|]. do 15 eexists. split_and!; done.
     - by apply IHtyped.
     - by apply IHtyped.
     - inv_open_step.
@@ -660,7 +664,7 @@ Section inversion_rules.
     - by apply IHtyped.
   Qed.
 
-  (** A box types by E-Box or by E-Rec, under a stack of E-Sub, E-Pack,
+  (** A box types by E-Box or by E-Rec, under a stack of E-Eqv, E-Pack,
       E-Open, the instantiations and the generalizations. *)
   Lemma inv_box Θ Γ Δ F e T c :
     typed W N Θ Γ Δ F (EBox e) T c →

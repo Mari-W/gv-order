@@ -644,7 +644,8 @@ Theorem sbv_df_typed : ∅ ⊢_(Wa ⊔ Wb) sbv_config : TUnit.
 Proof.
   pose proof (p_connect_half None Wa Wb ∅ ∅ ΣC ∅ ∅ {[+ sbv_thread +]} {[+ sb_partner +]} TUnit) as H.
   rewrite chans_of_empty', chans_ΣC, !(left_id_L ∅ (∪)) in H. apply H; clear H.
-  - apply (p_term_half None Wa ΣC ∅ ∅ sbv_thread TUnit None).
+  - destruct sbv_thread_typed as [c Ht]. rewrite Θa_df in Ht.
+    apply (p_term_half None Wa ΣC ∅ ∅ sbv_thread TUnit c).
     + constructor.
     + intros o. rewrite dom_empty_L. set_solver.
     + set_solver.
@@ -653,9 +654,12 @@ Proof.
       apply lookup_union_Some_raw in He as [He|[_ He]]; apply lookup_singleton_Some in He as [_ <-]; done.
     + set_solver.
     + cbn [fhalf fmode fmap option_fmap option_map]. rewrite tenv_of_ΣC.
-      pose proof sbv_thread_typed as Ht. unfold dftyped in Ht. rewrite Θa_df in Ht. exact Ht.
+      exact Ht.
     + apply swf_wok, Wa_swf.
-  - apply (p_term_half None Wb (senv_dual ΣC) ∅ ∅ sb_partner TUnit None).
+  - destruct (cl2_typed Wb (edual oc) (edual od) (px‾) (py‾)
+        ltac:(unfold oc, od; simpl; congruence) (sl_w _ _ _ _ Wb_lt)) as [c Ht].
+    fold Θb in Ht. rewrite Θb_df in Ht.
+    apply (p_term_half None Wb (senv_dual ΣC) ∅ ∅ sb_partner TUnit c).
     + constructor.
     + intros o. rewrite dom_empty_L. set_solver.
     + set_solver.
@@ -667,9 +671,7 @@ Proof.
         injection E as <- <-; done.
     + set_solver.
     + cbn [fhalf fmode fmap option_fmap option_map]. rewrite tenv_of_ΣC_dual.
-      pose proof (cl2_typed Wb (edual oc) (edual od) (px‾) (py‾)
-        ltac:(unfold oc, od; simpl; congruence) (sl_w _ _ _ _ Wb_lt)) as Ht.
-      unfold dftyped in Ht. fold Θb in Ht. rewrite Θb_df in Ht. exact Ht.
+      exact Ht.
     + apply swf_wok, Wb_swf.
   - set_solver.
   - set_solver.

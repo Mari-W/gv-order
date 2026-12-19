@@ -22,8 +22,8 @@
     \label{rule:E-Chan}
     \and
     \infer*[lab=E-Abs]
-      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+      {l \preccurlyeq \lenv \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon']}\, \tyB)\lf{^{a}}}\eff{0}}
     \label{rule:E-Abs}
   \end{rules}
   \begin{rules}

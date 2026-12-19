@@ -10,11 +10,12 @@
 
     - [typed_scontr]. Over contractive contexts every derived type is
       contractive, because every rule that brings in a session type asks
-      it contractive (E-Abs, E-Inj, E-Box, E-New, E-Sub).
-    - [sequiv_sinst] and [teq_sinst] (types/Contractive.v) for E-Sub.
+      it contractive (E-Abs, E-Inj, E-Box, E-New, E-Eqv).
+    - [sequiv_sinst] and [teq_sinst] (types/Contractive.v) for E-Eqv, and
+      [crT_sinst] (types/SessSub.v) for the slack of E-App and E-Send.
     - [unfoldS_sinst_*] (types/Contractive.v) for the actions. The
       continuation of an instance is ≈ to the instance of the
-      continuation, and E-Sub closes the gap.
+      continuation, and E-Eqv closes the gap.
 
     A box body at an instance ss'' of the instantiated box is the body at
     the instance ss'' shifted past every free variable of the box and its
@@ -113,14 +114,14 @@ Proof.
     [Γ Δ F HΔ
     |Γ Δ F x T HΔ
     |Γ Δ F o S x a mt HΔ
-    |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
-    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+    |Θ Θh Γ Δ Δh F e T U ub lb c a c' Hlb Hth Hlc HTc Hb IH Hcc
+    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hcr Hc
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-    |Γ Δ F e ub c U HΔ HUc Hb IH
+    |Γ Δ F e ub c U c' HΔ HUc Hb IH Hcc
     |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -131,7 +132,7 @@ Proof.
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F y S m1 m2 HΔ Htk HSc
-    |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
+    |Θ Γ Δ F e T T' c H IH Hq HTc
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
@@ -349,27 +350,6 @@ Proof.
     | destruct H1 as (? & ? & ?); split_and!; try done; apply H; [|done]; by apply sscoped_iter_sty_up ].
 Qed.
 
-(** *** Subtyping *)
-
-Lemma tsub_sinst σ W Γ T U : (∀ a, scontr (σ a)) → tsub W Γ T U → tcontr T → tcontr U →
-  tsub W Γ (sinst_ty σ T) (sinst_ty σ U).
-Proof.
-  intros Hσ H. revert σ Hσ. induction H; intros σ Hσ HT HU; simpl in *; contr_simpl.
-  - constructor.
-  - apply sub_arr; auto.
-  - apply sub_prod; auto.
-  - apply sub_sum; auto.
-  - apply sub_box; [done|]. by apply teq_sinst.
-  - apply sub_sess; [|done]. by apply ssub_sinst.
-  - apply sub_exp. auto.
-  - apply sub_allp. auto.
-  - apply sub_alls; [apply IHtsub; auto using scontr_iter_sty_up|].
-    apply allsub_ok_sinst; [by apply scontr_iter_sty_up|done].
-  - apply sub_imp; [auto|done].
-  - apply sub_and; auto. destruct H0 as [->|H0]; [by left|right].
-    by rewrite heads_sinst, hbot_sinst.
-Qed.
-
 Lemma ex_open_sinst σ T0 m C T : ex_open T0 m C T → ex_open (sinst_ty σ T0) m C (sinst_ty σ T).
 Proof. destruct 1; simpl; constructor. Qed.
 
@@ -540,14 +520,14 @@ Proof.
     [Γ Δ F HΔ
     |Γ Δ F x T HΔ
     |Γ Δ F o S x a mt HΔ
-    |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
-    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+    |Θ Θh Γ Δ Δh F e T U ub lb c a c' Hlb Hth Hlc HTc Hb IH Hcc
+    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hcr Hc
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |i Θ Γ Δ F e T U c HTc H IH
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-    |Γ Δ F e ub c U HΔ HUc Hb IH
+    |Γ Δ F e ub c U c' HΔ HUc Hb IH Hcc
     |Θ Γ Δ F e ub c U c0 Hub H IH
     |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
     |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -558,7 +538,7 @@ Proof.
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Htk HSc
     |Γ Δ F y S m1 m2 HΔ Htk HSc
-    |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
+    |Θ Γ Δ F e T T' c H IH Hq HTc
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
@@ -580,11 +560,17 @@ Proof.
     + by apply lage_sinst.
     + by apply tcontr_sinst.
     + apply (IH σ Hok); [by eapply thage_contr|apply lenv_contr_some; [done|by eapply lage_contr]].
+    + exact Hcc.
   - (* E-App *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
-    eapply e_app; [by apply tsplit_sinst|by apply lenv_split_sinst|exact Hub| |by apply thage_sinst|by apply lage_sinst| |exact Hc].
+    assert (tenv_contr Θ2') as HΘ2' by (by eapply thage_contr).
+    assert (lenv_contr Δ2') as HΔ2' by (by eapply lage_contr).
+    pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H1 HΘ1 HΔ1) as HF. tc_split2 HF.
+    pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H2 HΘ2' HΔ2') as HT2.
+    eapply e_app; [by apply tsplit_sinst|by apply lenv_split_sinst|exact Hub| |by apply thage_sinst|by apply lage_sinst| | |exact Hc].
     + rewrite tenv_heads_sinst, lenv_heads_sinst, lenv_bot_sinst. exact (IH1 σ Hok HΘ1 HΔ1).
-    + apply (IH2 σ Hok); [by eapply thage_contr|by eapply lage_contr].
+    + exact (IH2 σ Hok HΘ2' HΔ2').
+    + by apply crT_sinst.
   - (* E-Pair *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H1 HΘ1 HΔ1) as HT1.
@@ -615,7 +601,7 @@ Proof.
     + apply (IH2 σ Hok); [by eapply thage_contr|]. apply lenv_contr_some; [done|]. by eapply lage_contr.
   - (* E-Box *)
     rewrite tenv_sinst_empty. cbn [sinst_ty].
-    apply e_box; [by apply lenv_unl_sinst|by apply tcontr_sinst|].
+    eapply e_box; [by apply lenv_unl_sinst|by apply tcontr_sinst| |exact Hcc].
     assert (lenv_contr (None :: Δ)) as Hc0 by (intros [|x] T' Hx; [done|exact (HΔc x T' Hx)]).
     pose proof (IH σ Hok tenv_contr_empty Hc0) as Hb'.
     rewrite tenv_sinst_empty in Hb'. exact Hb'.
@@ -627,13 +613,13 @@ Proof.
     rename H0 into HTp, H1 into HS0. cbn [tcontr] in HS0.
     destruct (unfoldS_seq_contr _ _ _ HS0 Hu) as [HT HS].
     destruct (unfoldS_sinst_act σ Hσ S0 (SSnd m T) S HS0 I Hu) as (S' & Hu' & HS').
-    cbn [sinst_ty]. eapply e_sub; [|apply sub_sess; [by apply sequiv_ssub|apply fle_refl]|apply fle_refl|intros _; by apply scontr_sinst].
+    cbn [sinst_ty]. eapply (e_eqv _ _ _ _ _ _ _ (TSess S' _ _ _)); [|hnf; split_and!; [done..|first [done|by apply sequiv_sym]]|intros _; by apply scontr_sinst].
     eapply e_send with (T := sinst_ty σ T) (S := S'); [exact Hu'| | |exact Hub|exact (IH σ Hok HΘ HΔc)| |].
     + apply scoped_sinst_mut; [apply Hok|done].
     + split; [by rewrite <-payload_at_sinst, hbot_sinst|].
       intros y Hy. apply Hh. by rewrite <-payload_at_sinst, heads_sinst in Hy.
     + by apply tage_sinst.
-    + rewrite <-payload_at_sinst. apply tsub_sinst; [done|done| |].
+    + rewrite <-payload_at_sinst. apply crT_sinst; [done| | |done].
       * by rewrite (tage_tcontr _ _ _ Hag).
       * unfold payload_at. by rewrite tcontr_ty_inst.
   - (* E-Recv *)
@@ -641,7 +627,7 @@ Proof.
     destruct (unfoldS_seq_contr _ _ _ HS0 Hu) as [HT HS].
     destruct (unfoldS_sinst_act σ Hσ S0 (SRcv m T) S HS0 I Hu) as (S' & Hu' & HS').
     cbn [sinst_ty]. rewrite payload_at_sinst.
-    eapply e_sub; [|apply sub_prod; [apply tsub_refl|apply sub_sess; [by apply sequiv_ssub|apply fle_refl]]|apply fle_refl|].
+    eapply (e_eqv _ _ _ _ _ _ _ (TProd _ (TSess S' _ _ _))); [|hnf; split; [apply teq_refl|hnf; split_and!; [done..|first [done|by apply sequiv_sym]]]|].
     + eapply e_recv with (T := sinst_ty σ T) (S := S'); [exact Hu'| |exact Hub|exact (IH σ Hok HΘ HΔc)].
       apply scoped_sinst_mut; [apply Hok|done].
     + intros _. cbn [tcontr]. apply Is_true_andb. split; [|by apply scontr_sinst].
@@ -654,17 +640,17 @@ Proof.
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HS0. cbn [tcontr] in HS0.
     destruct (unfoldS_choice_contr S0 S1 S2 HS0 (or_introl Hu)) as [HS1 HS2].
     destruct (unfoldS_sinst_plus σ Hσ S0 S1 S2 HS0 Hu) as (S1' & S2' & Hu' & E1 & E2).
-    eapply e_sub; [eapply (e_select _ _ i) with (S1 := S1') (S2 := S2'); [exact Hu'|exact Hub|exact (IH σ Hok HΘ HΔc)]
-      | |apply fle_refl|].
-    + destruct i; cbn [sinst_ty]; apply sub_sess; first [by apply sequiv_ssub|apply fle_refl].
+    eapply (e_eqv _ _ _ _ _ _ _ (TSess (if i then S2' else S1') _ _ _)); [eapply (e_select _ _ i) with (S1 := S1') (S2 := S2'); [exact Hu'|exact Hub|exact (IH σ Hok HΘ HΔc)]
+      | |].
+    + destruct i; cbn [sinst_ty]; hnf; split_and!; try done; first [done|by apply sequiv_sym].
     + intros _. destruct i; cbn [sinst_ty tcontr]; by apply scontr_sinst.
   - (* E-Branch *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HS0. cbn [tcontr] in HS0.
     destruct (unfoldS_choice_contr S0 S1 S2 HS0 (or_intror Hu)) as [HS1 HS2].
     destruct (unfoldS_sinst_with σ Hσ S0 S1 S2 HS0 Hu) as (S1' & S2' & Hu' & E1 & E2).
-    eapply e_sub; [eapply e_branch with (S1 := S1') (S2 := S2'); [exact Hu'|exact Hub|exact (IH σ Hok HΘ HΔc)]
-      | |apply fle_refl|].
-    + cbn [sinst_ty]. apply sub_sum; apply sub_sess; first [by apply sequiv_ssub|apply fle_refl].
+    eapply (e_eqv _ _ _ _ _ _ _ (TSum (TSess S1' _ _ _) (TSess S2' _ _ _))); [eapply e_branch with (S1 := S1') (S2 := S2'); [exact Hu'|exact Hub|exact (IH σ Hok HΘ HΔc)]
+      | |].
+    + cbn [sinst_ty]. hnf; split; hnf; split_and!; try done; first [done|by apply sequiv_sym].
     + intros _. cbn [sinst_ty tcontr]. apply Is_true_andb. split; by apply scontr_sinst.
   - (* E-Link *)
     pose proof (IH σ Hok HΘ HΔc) as IH'. cbn [sinst_ty] in IH'. rewrite <-dual_sinst in IH'.
@@ -677,9 +663,9 @@ Proof.
   - (* E-New-At *)
     rewrite tenv_sinst_empty. cbn [sinst_ty]. rewrite <-dual_sinst.
     apply e_new_at; [by apply lenv_unl_sinst|done|done|done|by apply scontr_sinst].
-  - (* E-Sub *)
+  - (* E-Eqv *)
     pose proof (typed_scontr _ _ _ _ _ _ _ _ _ H HΘ HΔc) as HT.
-    eapply e_sub; [exact (IH σ Hok HΘ HΔc)|apply tsub_sinst; auto|done|intros _; apply tcontr_sinst; auto].
+    eapply e_eqv; [exact (IH σ Hok HΘ HΔc)|apply teq_sinst; auto|intros _; apply tcontr_sinst; auto].
   - (* E-Pack *)
     cbn [sinst_ty]. eapply e_pack; [done|].
     rewrite <-ty_inst_sinst. exact (IH σ Hok HΘ HΔc).

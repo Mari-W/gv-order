@@ -19,8 +19,8 @@
     \label{rule:E-New-At}
     \and
     \infer*[lab=E-Box]
-      {\unl\,\lenv \\ \tyj{\cGamma}{\lenv}{\up{h}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\cGamma}{\lenv}{F}{\tboxn{\tm}}{\tyBox^{h}\lf{[\varepsilon]}\,\tyB}\eff{0}}
+      {\unl\,\lenv \\ \tyj{\cGamma}{\lenv}{\up{h}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\cGamma}{\lenv}{F}{\tboxn{\tm}}{\tyBox^{h}\lf{[\varepsilon']}\,\tyB}\eff{0}}
     \label{rule:E-Box}
     \and
     \infer*[lab=E-Rec]

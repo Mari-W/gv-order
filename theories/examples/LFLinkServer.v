@@ -71,7 +71,8 @@ Proof.
   { intros o. by rewrite !lookup_empty. }
   { apply lage_some; [apply age_free; repeat constructor|apply lage_nones]. }
   { exact HT. }
-  eapply e_sub; [exact He|apply tsub_refl|apply fle_inf|by intros].
+  { exact He. }
+  apply fle_inf.
 Qed.
 
 Lemma ubox_force W N Γ Δ F e C T x c0 :
@@ -217,7 +218,7 @@ Proof.
       { eapply e_var'; [reflexivity|]. spare_tac. }
       age_tac.
     - age_tac.
-    - apply sub_sess; [apply ssub_refl|simpl; lia]. }
+    - crT_tac. }
   lage_tac.
   (* (force g) a′ *)
   eapply e_app_; [lsplit_tac (EForce (Var 4)) (Var 0)|apply ubu_below_empty| | | |shelve].

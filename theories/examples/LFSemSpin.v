@@ -262,7 +262,7 @@ Proof.
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e3 & He3 & Hss); [reflexivity|].
     rewrite (Hl2 _ _ He2) in He3. injection He3 as <-.
     destruct HS0 as [HS0|[Hm _]]; [|discriminate].
-    apply (end_not_idle S0 HS0). apply (idle_ssub _ _ Hss).
+    apply (end_not_idle S0 HS0). apply (idle_ssub _ _ (sequiv_ssub _ _ Hss)).
     rewrite te_sty_pinst, Hsty, te_sty_pinst. exact Hidle.
 Qed.
 
@@ -356,7 +356,7 @@ Lemma flag_typed W N Γ F : typed W N ∅ Γ [] F sb_flag BB (Some 0).
 Proof.
   unfold sb_flag, sb_not.
   eapply e_app with (Θ1 := ∅) (Θ2 := ∅) (Θ2' := ∅) (Δ1 := []) (Δ2 := []) (Δ2' := []) (ub := UNone) (lb := LNone)
-    (c := Some 0) (a1 := Some 0) (c1 := Some 0) (c2 := Some 0).
+    (c := Some 0) (a1 := Some 0) (c1 := Some 0) (c2 := Some 0) (T2 := BB).
   - apply tsplit_empty.
   - constructor.
   - done.
@@ -366,9 +366,11 @@ Proof.
     + constructor.
     + contr_tac.
     + apply not_body_typed.
+    + apply fle_refl.
   - apply thage_nil'.
   - constructor.
   - apply e_inj; [contr_tac|]. apply e_unit. apply spare_unl. spare_tac.
+  - apply crT_refl.
   - simpl; lia.
 Qed.
 

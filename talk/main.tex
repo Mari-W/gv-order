@@ -261,7 +261,7 @@
   \begin{rules}
     \gvold{\infer*[lab=E-Send]
       {\unfold(\sty) = {!}\ty.\sty' \\ \gvnew{x \prec \ty[x/\mathsf{self}]} \\ \gvnew{x \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}} \\ \ty' \leq \ty\gvnew{[x/\mathsf{self}]}}
+       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}} \\ \ty' \equiv \ty\gvnew{[x/\mathsf{self}]}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tsend\,\tm}{\sty'_{\gvnew{\pplus{x}}}}}}
   \end{rules}
   \begin{rules}
@@ -538,11 +538,11 @@
   \end{rules}
 \end{frame}
 
-\begin{frame}{Typing: subsumption and structure}
+\begin{frame}{Typing: equivalence and structure}
   \hidelf
   \begin{rules}
-    \infer*[lab=E-Sub]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty} \\ \ty \leq \ty'}
+    \infer*[lab=\gvnew{E-Eqv}]
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty} \\ \ty \equiv \ty'}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}}
     \and
     \infer*[lab=\gvnew{E-Asc}]
@@ -556,39 +556,6 @@
     \infer*[lab=E-Contract]
       {\unl\,\tyB \\ \tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \tyB, \vrB{} : \tyB}{\gvnew{F}}{\tm}{\ty}}
       {\tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \tyB}{\gvnew{F}}{\tm[\vr{}/\vrB{}]}{\ty}}
-  \end{rules}
-\end{frame}
-
-\begin{frame}{Typing: subtyping}
-  \hidelf
-  \small
-  \begin{rules}
-    \infer*[lab=Sub-Sess]{\sty \approx \sty'}{\sty_{\gvnew{x}} \leq \sty'_{\gvnew{x}}}
-    \and
-    \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
-    \and
-    \infer*[lab=Sub-Prod]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
-    \and
-    \infer*[lab=Sub-Sum]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
-    \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\,\tyB \land \ty' = \tyBox^{h}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Conj}]
-      {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
   \end{rules}
 \end{frame}
 
@@ -996,7 +963,7 @@
 % relation/CostTable.v), the lowering Delta - eps (static/Contexts.v
 % tage, lage, thage; map t-agecap). The failing premise is the map's
 % meaning text: E-LetP lowers the held b by the cost of recv a, the
-% recursive call asks the old fuel (Sub-Sess), and b comes from E-New with
+% recursive call asks the old fuel (Cr-Sess at E-App), and b comes from E-New with
 % finite tickets (E-Chan a <= m).
 \begin{frame}[fragile]{Lock freedom: fuel against postponement}
   % TEXT: chat sends on a forever, loop receives on a forever while it holds b and never closes it, the third thread waits on close b' forever; something always steps, so deadlock free, but close b' never happens, so not lock free
@@ -1063,7 +1030,7 @@ main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-Send } (\texttt{pass}) & \sty^{b,m,\bnd} - 1 \leq \sty^{p_x,m,\bnd} \iff p_x < b \\[4pt]
     \text{E-Send } (\texttt{back}) & \sty^{p_x,m,\bnd} - 1 \leq \sty^{p_y,m,\bnd} \iff p_y < p_x \\[4pt]
-    \text{Sub-Sess } (\texttt{pass}) & (\tforce\,f)\,\tpair{e}{\ldots} : \ \sty^{p_y,m,\bnd} \leq \sty^{b,m,\bnd} \iff b \leq p_y \\[4pt]
+    \text{Cr-Sess } (\texttt{pass}) & (\tforce\,f)\,\tpair{e}{\ldots} : \ \sty^{p_y,m,\bnd} \geq \sty^{b,m,\bnd} \iff b \leq p_y \\[4pt]
     & b \leq p_y < p_x < b \qquad b \leq m < \infty
   \end{array}
   \]
@@ -1104,7 +1071,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-New} & c : \dual{\sty}^{m_2,m_2,\bnd_2} \quad c' : \sty^{m_2',m_2',\bnd_2'} \qquad \lf{m_2 + m_2' \leq \min(\bnd_2, \bnd_2')} \quad \lf{m_2, m_2' < \infty} \\[4pt]
     \text{E-Link} & w : \sty^{a,m,\bnd} \quad \lf{a + m_2 > \bnd_2} \quad \lf{m_2 + m > \bnd} \ \Longrightarrow\ a > m_2' \\[4pt]
-    \text{Sub-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \leq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
+    \text{Cr-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \geq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
   \end{array}
   \]
 \end{frame}
@@ -1267,7 +1234,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \gvold{\infer*[lab=E-Send]
       {\unfold(\sty) = {!}\ty.\sty' \\ \gvnew{x \prec \ty[x/\mathsf{self}]} \\ \gvnew{x \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \ty\gvnew{[x/\mathsf{self}]}}
+       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \geq \ty\gvnew{[x/\mathsf{self}]}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tsend\,\tm}{\sty'_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}}
   \end{rules}
   \begin{rules}
@@ -1339,7 +1306,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \gvold{\infer*[lab=E-App]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ \gvnew{h \prec F} \\ \lf{\varepsilon_2 \leq a}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty_2}\eff{\varepsilon_2} \\ \lf{\ty_2 \geq \ty} \\ \gvnew{h \prec F} \\ \lf{\varepsilon_2 \leq a}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + \varepsilon}}}
   \end{rules}
   \vspace{0.4em}
@@ -1349,14 +1316,14 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % ---------------------------------------------------------------------- LF T5
 % Source: as "Typing: recursion", with the shaded parts of paper/figures/
 % typing-orders.tex (E-Box, E-Rec) and typing-boxsub.tex (E-Force). Rocq
-% static/Typing.v e_box (body at cost c, box latent c, cost Some 0),
+% static/Typing.v e_box (body at cost c, box latent c' >= c, cost Some 0),
 % e_rec (cost of the premise), e_force (cost c0 + 1 + c).
 \begin{frame}{Lock freedom: recursion}
   % TEXT: a box records the cost of its body, recursion keeps the cost of the box, each force costs one more
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB}\eff{0}}}
+      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB}\eff{0}}}
     \and
     \infer*[lab=\gvnew{E-Rec}]
       {\unl\,\lenv \\ \tyj{\cGamma}{\lenv, \tmB{} : \ty}{F}{\tboxn{\tm}}{\ty}\eff{\varepsilon}}
@@ -1462,8 +1429,8 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Abs]
-      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\, \tyB)\lf{^{a}}}\eff{0}}
   \end{rules}
 \end{frame}
 
@@ -1553,15 +1520,15 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T11
-% Source: as "Typing: subsumption and structure", with the shaded parts of
-% paper/figures/typing-boxsub.tex (E-Sub: a larger cost; E-Weak,
-% E-Contract keep the cost). Rocq static/Typing.v e_sub (fle c c').
-\begin{frame}{Lock freedom: subsumption and structure}
-  % TEXT: a cost may grow
+% Source: as "Typing: equivalence and structure", with the shaded parts of
+% paper/figures/typing-boxsub.tex (E-Eqv, E-Weak, E-Contract keep the
+% cost). Rocq static/Typing.v e_eqv (teq T T', same cost).
+\begin{frame}{Lock freedom: equivalence and structure}
+  % TEXT: equivalence keeps the cost
   \begin{rules}
-    \infer*[lab=E-Sub]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}\eff{\varepsilon'}}
+    \infer*[lab=\gvnew{E-Eqv}]
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon} \\ \ty \equiv \ty'}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}\eff{\varepsilon}}
     \and
     \infer*[lab=\gvnew{E-Asc}]
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon} \\ \ty' \equiv \ty}
@@ -1578,41 +1545,29 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T12
-% Source: as "Typing: subtyping", with the shaded parts of paper/figures/
-% typing-boxsub.tex (Sub-Sess, Sub-Arr, Sub-Box). Rocq static/Contexts.v
-% tsub (sub_sess: ssub s s', fle a' a, same tickets and bound). Session
-% subtyping (ssub, types/Types.v) is coinductive through heads and is not
-% defined on the slides; 3-typing.tex conv:lf glosses it.
-\begin{frame}{Lock freedom: subtyping}
-  % TEXT: fuel may drop, a cost may grow, session subtyping lets a received payload lose fuel and a sent payload gain fuel
+% Source: paper/figures/typing-boxsub.tex (fig:typing-boxsub-sub, Cr-*).
+% Rocq types/Types.v crT: the slack of E-App (argument) and E-Send
+% (payload). Same shape up to ≈, the fuel of ends and closures falls,
+% costs stay.
+\begin{frame}{Lock freedom: credits that fall}
+  % TEXT: an argument or a payload may carry more fuel than the parameter or the protocol asks
   \small
   \begin{rules}
-    \infer*[lab=Sub-Sess]{\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \leq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
+    \infer*[lab=\lf{Cr-Sess}]{\sty \approx \sty' \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \geq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
     \and
-    \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
-    \and
-    \infer*[lab=Sub-Prod]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
-    \and
-    \infer*[lab=Sub-Sum]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
+    \infer*[lab=\lf{Cr-Arr}]{\ty_1 \equiv \ty_1' \\ \tyB \equiv \tyB' \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \geq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB')\lf{^{a'}}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
+    \infer*[lab=\lf{Cr-Prod}]{\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}{\ty_1 \tyotimes \ty_2 \geq \ty_1' \tyotimes \ty_2'}
     \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB'}
+    \infer*[lab=\lf{Cr-Sum}]{\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}{\ty_1 \tyoplus \ty_2 \geq \ty_1' \tyoplus \ty_2'}
+    \and
+    \infer*[lab=\lf{Cr-Ex}]{\ty \geq \ty'}{\tyexists\bar\iota.\ \ty \geq \tyexists\bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\lf{Cr-Conj}]{\ty \geq \ty'}{\cPhi \tyand_{l} \ty \geq \cPhi \tyand_{l} \ty'}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}{\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
-    \and
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\lf{[\varepsilon]}\,\tyB \land \ty' = \tyBox^{h}\lf{[\varepsilon']}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Conj}]
-      {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
+    \infer*[lab=\lf{Cr-Eqv}]{\ty \equiv \ty' \\ \ty \in \{\tyunit, \tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB, \tyforall \bar\iota.\ \tyB, \tyforall \bar \tvar{}.\ \tyB, (\cPhi \Rightarrow_{l} \tyB)\lf{^{a}}\}}{\ty \geq \ty'}
   \end{rules}
 \end{frame}
 
@@ -1874,30 +1829,33 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % ---------------------------------------------------------------------- LF R7
 % Source: as "Semantic typing: processes", with the shaded parts of
-% paper/figures/proc-obl.tex (rule P: the obligations Psi, the thread
+% paper/figures/proc-obl.tex (rule P: the held map Xi, the thread
 % readiness, tfree T and P-Own) and Rocq relation/Relation.v MPclauses at
 % mode Some (Some tt): P-Stop, P-Ready (ready over hifc and hready), P-Held
 % (hok, with hk_tfree), P-Step, all under one world quantifier (MPbody);
 % MPtop: index 0 holds. P-Own holds in the stopped and in the running case,
-% so it is a premise of both rules. V, send, recv and the RP rules read
-% the interface without owners (paper def:lf-rel, convention).
+% so it is a premise of both rules. Both instances read the interface
+% Sigma of protocols and points; the lock-free instance also reads Xi, the
+% owner, point and counters of each held end (paper fig:proc-conds). The
+% Rocq keeps both in one map held, Sigma = mproj (hifc C Xi). P-Stop reads
+% V at Sigma^Xi = hifc C Xi.
 \begin{frame}{Lock freedom: process relation}
   \vspace{-1em}
   % TEXT: P carries the restricted ends with their owners, asks every owner to be consistent and every thread to act below its other live ends
-  \small
-  \[ \proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket \]
+  \footnotesize
+  \[ \proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \hmap} \vdash \ty \rrbracket \]
   \begin{rules}
-    \infer*[lab=P-Zero]{ }{\proc \in \mathcal{P}^{\gvnew{W}}_{0}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket}
+    \infer*[lab=P-Zero]{ }{\proc \in \mathcal{P}^{\gvnew{W}}_{0}\llbracket \senv\lf{; \hmap} \vdash \ty \rrbracket}
     \and
     \infer*[lab=P-Stop]
-      {\irred\,\proc \\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \\ \val \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \senv \vdash \ty \rrbracket \\ \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)}}
-      {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket}
+      {\irred\,\proc \\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \\ \val \in \mathcal{V}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{^{\hmap}} \vdash \ty \rrbracket \\ \lf{\tfree\,\ty \land \howned(\proc, \senv, \hmap)}}
+      {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \hmap} \vdash \ty \rrbracket}
   \end{rules}
   \begin{rules}
     \infer*[lab=P-Step]
-      {\ix > 0 \\ \neg\irred\,\proc \\ \lf{\tfree\,\ty \land \howned(\proc, \senv, \Psi)} \\\\
-       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)}\lf{{} \land \ready^{\senv,\Psi}_{W'}(\proc)} \land \forall \pi, \proc'.\ \proc \xrightarrow{\pi} \proc' \Rightarrow \Step^{\gvnew{W'}}_{\pi}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
-      {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \Psi} \vdash \ty \rrbracket}
+      {\ix > 0 \\ \neg\irred\,\proc \\ \lf{\tfree\,\ty \land \howned(\proc, \senv, \hmap)} \\\\
+       \gvnew{\forall W' \sqsupseteq W.}\ \gvnew{\ready_{W'}(\senv, \proc)}\lf{{} \land \ready^{\hmap}_{W'}(\proc)} \land \forall \pi, \proc'.\ \proc \xrightarrow{\pi} \proc' \Rightarrow \Step^{\gvnew{W'}}_{\pi}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
+      {\proc \in \mathcal{P}^{\gvnew{W}}_{\ix}\llbracket \senv\lf{; \hmap} \vdash \ty \rrbracket}
   \end{rules}
   \begin{rules}
     \infer*[lab=\gvnew{RP-Step}]{\neg\stable\,\proc}{\ready_W(\senv, \proc)}
@@ -1919,37 +1877,41 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF R8
-% Source: paper/figures/proc-conds.tex (Obligations: entries, Sigma(i),
-% live, owned = P-Own, the thread readiness, the lowering -_i 1, fit,
-% forget), 4-relation.tex def:lf-rel; Rocq relation/Relation.v held,
-% hifc, hok (hk_restr, hk_dual, hk_tsum, hk_thread, hk_cap, hk_busy,
-% hk_redex, hk_fit; hk_ifc = pfree, left to the conventions), hready,
-% hdec/hlow, lfit, hforget. Cut for the talk: the lock-free payload and
+% Source: paper/figures/proc-conds.tex (Obligations: entries of Xi, the
+% consistency with Sigma, idle, owned = P-Own, the thread readiness,
+% the lowering -_{i,X} 1, arrive, forget), 4-relation.tex def:lf-rel; Rocq
+% relation/Relation.v held (its protocol field is Sigma on the interface
+% and the placeholder sres on a restricted end, omitted here), hifc, idle,
+% hok (hk_restr,
+% hk_dual, hk_tsum, hk_thread, hk_cap, hk_busy, hk_redex, hk_fit; hk_ifc =
+% pfree, left to the conventions), hready, hlow i X (hdec), hlmax with hlow
+% for the exact lowering, mwf, finite tickets and mrecv_ok (mpairi) for
+% arrive, hforget. fit is cut for space. Cut for the talk: the lock-free payload and
 % continuation of a send (the shaded relation of Q-Send, paper
 % fig:proc-conds, compat/HeldForms.v mq_send_u) and the update after an
 % internal step (Q-Tau, paper fig:proc-next, hnext).
-% TODO(author): Q-Send's shaded premise and Q-Tau's update are no longer
-% defined on any slide; say them in words or point to the paper.
+% TODO(author): Q-Send's shaded premises (out, the sender update, matched)
+% and Q-Tau's update are defined on no slide; say them in words or point
+% to the paper.
 \begin{frame}{Lock freedom: obligations}
   % TEXT: an obligation names the owner of an end and bounds the steps of cost one it takes before it acts on the end; owners act only on their ends and below their other live ends
   \footnotesize
   \[
   \begin{array}{@{}l@{}}
-    \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd}\ \ (\ech(\eo{}) \notin C) \qquad \Psi(\eo{}) = i{:}\,x^{a,m,\bnd}\ \ (\ech(\eo{}) \in C) \qquad
-    \\[2pt]
-    \live\,\eo{} \iff \eo{} \in \mathrm{dom}\,\Psi \lor (\senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd} \land \sty \not\doteq \Skip) \\[8pt]
-    \howned(\proc, \senv, \Psi) \iff (\Psi(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \Psi(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \\
-    \qquad {} \land ((\senv \cup \Psi)(\eo{}) = i{:}\,\ldots^{a,m,\bnd} \Rightarrow i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\live\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \\
-    \qquad {} \land (E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}(\senv \cup \Psi)) \Rightarrow \eo{} \in \mathrm{dom}(\senv(i) \cup \Psi(i))) \\
+    \hmap(\eo{}) = i{:}\,x^{a,m,\bnd} \qquad \hmap(i) = \{\eo{} \mid \hmap(\eo{}) = i{:}\,\ldots\} \qquad \senv^{\hmap}(\eo{}) = \sty_x^{a,m,\bnd} \text{ for } \senv(\eo{}) = \sty_x,\ \hmap(\eo{}) = i{:}\,x^{a,m,\bnd} \\[2pt]
+    \senv \hcons{C} \hmap \iff \mathrm{dom}\,\senv = \{\eo{} \in \mathrm{dom}\,\hmap \mid \ech(\eo{}) \notin C\} \land (\senv(\eo{}) = \sty_x \Rightarrow \hpt(\eo{}) = x) \qquad \text{(presupposed)} \\[2pt]
+    \idle\,\eo{} \iff \senv(\eo{}) \doteq \Skip \qquad \text{(an end of a restricted channel is not idle)} \\[8pt]
+    \howned(\proc, \senv, \hmap) \iff (\ech(\eo{}) \in C \land \hmap(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow \hmap(\dual{\eo{}}) = j{:}\,\dual{x}^{a',m',\bnd'} \land m + m' \leq \min(\bnd, \bnd')) \\
+    \qquad {} \land (\hmap(\eo{}) = i{:}\,x^{a,m,\bnd} \Rightarrow i \in \mathrm{dom}\,E \land a \leq m < \infty \land (\neg\idle\,\eo{} \Rightarrow \exists \ell.\ E(i) \xrightarrow{\ell})) \\
+    \qquad {} \land (E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land (\neg\atlink\,E(i) \lor \eo{} \in \mathrm{dom}\,\hmap) \Rightarrow \eo{} \in \hmap(i)) \\
     \qquad {} \land (\ech(\eo{}) \in C \land E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land E(j) \xrightarrow{\ell'} \land \dual{\eo{}} \in \ends(\ell') \Rightarrow \ell \fit \ell') \\[8pt]
-    \ready^{\senv,\Psi}_W(\proc) \iff E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land \eo{}' \in \mathrm{dom}(\senv(i) \cup \Psi(i)) \setminus \{\eo{}\} \land \live\,\eo{}' \\
-    \qquad \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')} \\[8pt]
-    (\senv'; \Psi') \leq (\senv; \Psi) \hdec{i} \iff ((\senv \cup \Psi)(\eo{}) = j{:}\,\ldots^{a,m,\bnd} \Rightarrow (\senv' \cup \Psi')(\eo{}) = j{:}\,\ldots^{a',m,\bnd} \\
-    \qquad {} \land (j = i \land \live\,\eo{} \Rightarrow a' < a) \land (j \neq i \lor \neg\live\,\eo{} \Rightarrow a' = a)) \\[2pt]
-    (\senv'; \Psi') = (\senv; \Psi) \hdec{i} \iff \text{as } \leq \text{ with } a' = a - 1 \text{ in place of } a' < a \\[2pt]
-    \mathsf{arrive}(\senv; \Psi, \cTheta) \iff (\cTheta(\eo{}) = \sty_x^{a,m,\bnd} \Rightarrow a \leq m < \infty) \land (\cTheta(\eo{}) = \sty_x^{a,m,\bnd} \land (\senv \cup \Psi \cup \cTheta)(\dual{\eo{}}) = \sty'^{a',m',\bnd'} \\
-    \qquad {} \Rightarrow (\dual{\sty} \leq \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor \sty \doteq \sty' \doteq \Skip) \\[4pt]
-    \hforget_K(\senv; \Psi) = (\{\eo{} \mapsto \senv(\eo{}) \mid \ech(\eo{}) \notin K\};\ \Psi \cup \{\eo{} \mapsto i{:}\,x^{a,m,\bnd} \mid \senv(\eo{}) = i{:}\,\sty_x^{a,m,\bnd},\ \ech(\eo{}) \in K,\ \sty \not\doteq \Skip\})
+    \ready^{\hmap}_W(\proc) \iff E(i) \xrightarrow{\ell} \land \eo{} \in \ends(\ell) \land \neg\atlink\,E(i) \land \eo{}' \in \hmap(i) \setminus \{\eo{}\} \land \neg\idle\,\eo{}' \Rightarrow \hpt(\eo{}) \ordW \dual{\hpt(\eo{}')} \\[8pt]
+    \hmap' \leq \hmap \hdecx{i}{X} \iff (\hmap(\eo{}) = j{:}\,x^{a,m,\bnd} \Rightarrow \hmap'(\eo{}) = j{:}\,x^{a',m,\bnd} \\
+    \qquad {} \land (j = i \land \eo{} \notin X \land \neg\idle\,\eo{} \Rightarrow a' < a) \land (j \neq i \lor \eo{} \in X \lor \idle\,\eo{} \Rightarrow a' = a)) \\[2pt]
+    \hmap' = \hmap \hdecx{i}{X} \iff \hmap' \leq \hmap \hdecx{i}{X} \land (a' < a \Rightarrow a' + 1 = a) \text{ for each entry} \qquad \hmap[\eo{} \mapsto^{\circ} y](\eo{}) = i{:}\,y^{m,m,\bnd} \\[2pt]
+    \harrive(\cTheta, \cTheta_2) \iff (\cTheta_2(\eo{}) = \sty_y^{a,m,\bnd} \Rightarrow a \leq m < \infty) \land (\cTheta_2(\eo{}) = \sty_y^{a,m,\bnd} \land (\cTheta \cup \cTheta_2)(\dual{\eo{}}) = \sty'^{a',m',\bnd'} \\
+    \qquad {} \Rightarrow (\dual{\sty} \ssub \sty' \land m + m' \leq \min(\bnd, \bnd')) \lor \sty \doteq \sty' \doteq \Skip) \\[4pt]
+    \hforget_K(\cTheta, \hmap) = \{\eo{} \mapsto \hmap(\eo{}) \mid \ech(\eo{}) \notin K \lor \cTheta(\eo{}) \not\doteq \Skip\}
   \end{array}
   \]
 \end{frame}
@@ -1969,12 +1931,13 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % left out as on the deadlock-free frame.
 \begin{frame}{Lock freedom: process steps}
   % TEXT: an internal step updates the obligations and pays its cost, an action on the interface lowers the other live ends of its thread
+  \vspace{-0.5em}
   \small
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{(\senv; \Psi) \hnext{\tau} (\senv'; \Psi')} \\ \gvnew{\exists W' \sqsupseteq W}.\
-       \forall \ixs\lf{.\ \ixs + \chi(\tau) \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\tau}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\lf{(\senv; \hmap) \hnext{\tau} (\senv'; \hmap')} \\ \gvnew{\exists W' \sqsupseteq W}.\
+       \forall \ixs\lf{.\ \ixs + \chi(\tau) \leq \ix \Rightarrow{}}\ \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv\lf{'; \hmap'} \vdash \ty \rrbracket}
+      {\Step^{W}_{\tau}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
   \end{rules}
   \[
     \chi(i{:}\,\mathsf{beta}) = \chi(i{:}\,\tnew\,\ch) = \chi(i{:}\,\tspawn\,j) = \chi(i{:}\,\tlink\,\eo{}_1\,\eo{}_2) = 0 \qquad
@@ -1982,14 +1945,14 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \]
   \begin{rules}
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) = \lf{i{:}}\,\sty_{\gvnew{x}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'} \setminus \eo{}\lf{; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\senv(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\\\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{}\lf{; \hmap' \setminus \eo{}} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\\\
-       \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
-       \proc' \in \mathcal{P}^{W}_{\lf{\ix}}\llbracket \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \sty_{\gvnew{x}} \\ \senv(\eo{}_2) = \sty'_{\gvnew{\dual{x}}} \\ \sty' \approx \dual{\sty} \\\\
+       \lf{\hmap(\eo{}_1) = i{:}\,x^{a_1,m_1,\bnd_1}} \\ \lf{\hmap(\eo{}_2) = i{:}\,\dual{x}^{a_2,m_2,\bnd_2}} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
+       \proc' \in \mathcal{P}^{W}_{\lf{\ix}}\llbracket \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \hmap \setminus \{\eo{}_1, \eo{}_2\}} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
   \end{rules}
 \end{frame}
 
@@ -2000,12 +1963,12 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \small
   \begin{rules}
     \infer*[lab=\gvnew{Q-Select}]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,\tyoplus(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\dual{\fld{x}{\kappa_b}}}\lf{^{m,m,\bnd}}]\lf{; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\tselect_b\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\senv(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv[\eo{} \mapsto (\sty_b)_{\dual{\fld{x}{\kappa_b}}}]\lf{; \hmap'[\eo{} \mapsto^{\circ} \dual{\fld{x}{\kappa_b}}]} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tselect_b\,\eo{}}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
     \and
     \infer*[lab=\gvnew{Q-Branch}]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}\lf{^{m,m,\bnd}}]\lf{; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+      {\senv(\eo{}) \doteq \&(\sty_1, \sty_2)_x \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv[\eo{} \mapsto (\sty_b)_{\fld{x}{\kappa_b}}]\lf{; \hmap'[\eo{} \mapsto^{\circ} \fld{x}{\kappa_b}]} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}[\ix, \senv\lf{; \hmap}, \ty](\proc')}
   \end{rules}
 \end{frame}
 
@@ -2017,27 +1980,28 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % keeps the deadlock-free premises on Theta_e and Sigma_e and adds the
 % lock-free payload and continuation (next frame); \lfalt shows a
 % deadlock-free part and, shaded after the slash, its lock-free
-% replacement (paper/mapmacros.tex). Q-Recv: forget_K of Sigma_0 u i:Theta_2
-% has the interface Sigma_0 (+) Theta_2 of the deadlock-free frame. Costs:
+% replacement (paper/mapmacros.tex). Q-Recv: the interface after it is
+% Sigma_0 (+) Theta_2 (recv_env) in both instances, forget_K drops the idle
+% ends of K from Xi_0 u i:Theta_2. Costs:
 % give and take 1, every gamma < beta.
 \begin{frame}{Lock freedom: messages across the interface}
   % TEXT: the payload takes the sent ends one unit lower, ends that stay get obligations, a receive lowers the other live ends of the receiver and restricts the channels it closes
   \small
   \begin{rules}
     \infer*[lab=Q-Send]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,({!}\tyB.\sty)_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \senv \setminus \eo{} = \lf{i{:}}\,\senv_v \uplus \senv_r \\
+      {\senv(\eo{}) \doteq ({!}\tyB.\sty)_{\gvnew{x}} \\ \senv \setminus \eo{} = \senv_v \uplus \senv_r \\
        \ech[\mathrm{dom}\,\cTheta_e] \subseteq C \\ \mathsf{send}(\senv, \senv_e, \cTheta_e) \\
-       \lf{\senv_v, \senv_r; \Psi \sendenv{i,\valB}^{\cTheta_e,\senv_e} \cTheta_v, \senv_r'; \Psi'} \\\\
+       \lf{\hout_i(\hmap, \senv_v \cup \cTheta_e, \cTheta_v)} \\ \lf{\hmap \hsnd{i}{\eo{}}{\mathrm{dom}\,\cTheta_v,\senv_e} \hmap'} \\ \lf{\hpairs(\hmap, \hmap', \cTheta_v, \cTheta_e, \senv_e)} \\\\
        \forall \ixs < \ix.\ \valB \in \mathcal{V}^{W}_{\ixs}\llbracket \lfalt{\senv_v \cup \cTheta_e}{\cTheta_v} \vdash \tyB\gvnew{[x/\mathsf{self}]} \rrbracket \\
-       \forall \ixs < \ix.\ (C \setminus \ech[\mathrm{dom}\,\cTheta_e],\ E') \in \mathcal{P}^{W}_{\ixs}\llbracket \lfalt{\senv_r \cup \senv_e}{\senv_r'}, \eo{} : \lf{i{:}}\,\sty_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}\lf{; \Psi'} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\tsend\,\eo{}\,\valB}[\ix, \senv\lf{; \Psi}, \ty]((C', E'))}
+       \forall \ixs < \ix.\ (C \setminus \ech[\mathrm{dom}\,\cTheta_e],\ E') \in \mathcal{P}^{W}_{\ixs}\llbracket \senv_r \cup \senv_e, \eo{} : \sty_{\gvnew{\pplus{x}}}\lf{; \hmap'} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tsend\,\eo{}\,\valB}[\ix, \senv\lf{; \hmap}, \ty]((C', E'))}
   \end{rules}
   \begin{rules}
     \infer*[lab=Q-Recv]
-      {\senv(\eo{}) \doteq \lf{i{:}}\,({?}\tyB.\sty)_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \lf{(\senv'; \Psi') = (\senv \setminus \eo{}; \Psi) \hdec{i}} \\ \senv_0 = \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,\sty_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}] \\\\
-       \forall \ixs < \ix,\ \cTheta_2,\ K.\ \ \ech[\mathrm{dom}\,\cTheta_2] \mathbin{\#} C \land \mathsf{recv}(\senv_0, \cTheta_2, K) \land \lf{\mathsf{arrive}(\senv_0; \Psi', \cTheta_2) \land {}} \valB \in \mathcal{V}^{W}_{\ixs}\llbracket \cTheta_2 \vdash \tyB\gvnew{[x/\mathsf{self}]} \rrbracket \\\\
-       \Rightarrow\ (C' \cup K,\ E') \in \mathcal{P}^{W}_{\ixs}\llbracket \lfalt{\senv_0 \oplus \cTheta_2}{\hforget_K(\senv_0 \cup i{:}\,\cTheta_2; \Psi')} \vdash \ty \rrbracket}
-      {\Step^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}[\ix, \senv\lf{; \Psi}, \ty]((C', E'))}
+      {\senv(\eo{}) \doteq ({?}\tyB.\sty)_{\gvnew{x}} \\ \lf{\hmap_0 = (\hmap \hdecx{i}{\eo{}})[\eo{} \mapsto^{\circ} \pplus{x}]} \\ \senv_0 = \senv[\eo{} \mapsto \sty_{\gvnew{\pplus{x}}}] \\\\
+       \forall \ixs < \ix,\ \cTheta_2,\ K.\ \ \ech[\mathrm{dom}\,\cTheta_2] \mathbin{\#} C \land \mathsf{recv}(\senv_0, \cTheta_2, K) \land \lf{\harrive(\senv_0^{\hmap_0}, \cTheta_2) \land {}} \valB \in \mathcal{V}^{W}_{\ixs}\llbracket \cTheta_2 \vdash \tyB\gvnew{[x/\mathsf{self}]} \rrbracket \\\\
+       \Rightarrow\ (C' \cup K,\ E') \in \mathcal{P}^{W}_{\ixs}\llbracket \senv_0 \oplus \cTheta_2\lf{; \hforget_K(\senv_0 \cup \cTheta_2, \hmap_0 \cup i{:}\,\cTheta_2)} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\trecv\,\eo{}\,\valB}[\ix, \senv\lf{; \hmap}, \ty]((C', E'))}
   \end{rules}
 \end{frame}
 
@@ -2053,7 +2017,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \vspace{-0.6em}
   % TEXT: components compose, typing implies semantic typing, and a closed semantically typed process over a ranked world is lock free; excluded middle and functional choice are hypotheses; Sigma^T has each fuel at its tickets
   \small
-  \[ \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \senv', \Psi.\ \erasethr{\senv'} = \senv^{\top} \land \proc \in \mathcal{P}^{W'}_{\ix}\llbracket \senv'; \Psi \vdash \ty \rrbracket \]
+  \[ \senv \semlf_{W} \proc : \ty \iff \forall W' \sqsupseteq W.\ \ranked\,W' \Rightarrow \forall \ix.\ \exists \hmap.\ \senv^{\hmap} = \senv^{\top} \land \proc \in \mathcal{P}^{W'}_{\ix}\llbracket \senv; \hmap \vdash \ty \rrbracket \]
   \begin{theorem}[Semantic P-Connect]
     If $\fits(\senv_C)$, $\senv_1 \cup \senv_C \semlf_{W_1} (C_1, E_1) : \ty$ and $\senv_2 \cup \dual{\senv_C} \semlf_{W_2} (C_2, E_2) : \tyunit$, then $\senv_1 \cup \senv_2 \semlf_{W_1 \wjoin W_2} (C_1 \cup C_2 \cup \chans\,\senv_C,\ E_1 \uplus E_2) : \ty$.
   \end{theorem}

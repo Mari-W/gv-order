@@ -202,7 +202,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem fj_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fj_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -541,7 +541,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem fjr_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fjr_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -818,7 +818,7 @@ Qed.
 
 Theorem fct_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fct_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -1120,7 +1120,7 @@ Qed.
 
 Theorem fib_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fib_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.

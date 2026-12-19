@@ -33,10 +33,9 @@ The second component runs while the first is held & $\displaystyle {\cGamma} ; {
 The self & $\displaystyle {\lenv}, f : {\color{cTy}T}$ \\
 Receive head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {?}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
 Select head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = \tyoplus ({\color{cTy}S}_1, {\color{cTy}S}_2)$ \\
-The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\xi]$ \\
+The sent value fits the payload type & $\displaystyle {\color{cTy}T}' - 1 \geq {\color{cTy}T}[x\cdot\bar\xi]$ \\
 $x \prec {\color{cTy}T}$, the action point below a held value & $\displaystyle x \prec {\color{cTy}T} \iff x \prec \mathsf{ap}({\color{cTy}T})$ \\
 Send head & $\displaystyle \mathsf{unfold}({\color{cTy}S}) = {!}(\bar\xi.\,{\color{cTy}T}).{\color{cTy}S}'$ \\
-Costs may rise & $\displaystyle \varepsilon \leq \varepsilon'$ \\
 Weakening & $\displaystyle {\lenv}' \preceq_{\mathsf{wk}} {\lenv}$ \\
 $\forall R' \sqsupseteq R$ & $\displaystyle \forall R' \sqsupseteq R$ \\
 (step) & $\displaystyle \neg\mathsf{irred}\,{\color{cTm}e} \Rightarrow \forall R' \sqsupseteq R.\ \forall \ell, {\color{cTm}e}'.\ {\color{cTm}e} \xrightarrow{\ell} {\color{cTm}e}' \Rightarrow \mathsf{Step}^{R'}_\ell({\color{cTm}e}')$ \\
@@ -91,7 +90,7 @@ $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists 
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall R' \sqsupseteq R.\ \ldots$ \\
-Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket {\senv}\lfadd{; \Psi} \vdash {\color{cTy}T} \rrbracket$ \\
+Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket {\senv}\lfadd{; \Xi} \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -155,6 +154,9 @@ $\mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd
 $\mathsf{ty\_df}$ & $\displaystyle \mathsf{ty\_df} : \mathsf{Ty} \to {\mathsf{Ty}}$ \\
 Excluded middle $\mathsf{EM}$ & $\displaystyle \mathsf{EM} \iff \forall P.\ P \lor \lnot P$ \\
 Functional choice $\mathsf{FC}$ & $\displaystyle \mathsf{FC} \iff \forall \varphi.\ (\forall x.\ \exists y.\ \varphi\,x\,y) \Rightarrow \exists f.\ \forall x.\ \varphi\,x\,(f\,x)$ \\
+Latent costs may rise & $\displaystyle \varepsilon \leq \varepsilon'$ \\
+Fuel may fall & $\displaystyle a' \leq a$ \\
+Credits that fall ${\color{cTy}T} \geq {\color{cTy}T}'$ & $\displaystyle {\color{cTy}T} \geq {\color{cTy}T}' \subseteq \mathsf{Ty} \times \mathsf{Ty}$ \\
 $\chi_{DF}$, the step index & $\displaystyle \chi_{DF} = (1,1,1,1,1,1,1) \in \mathsf{CTable}$ \\
 $\chi_L$, the lock-free table & $\displaystyle \chi_L = (0,1,0,0,0,1,1) \in \mathsf{CTable}$ \\
 Cost $\chi_{\mathrm{beta}}$ & $\displaystyle \chi_{\mathrm{beta}} \in \mathbb{N}$ \\
@@ -204,7 +206,7 @@ Fuel, a static lower bound on the counter & $\displaystyle {\color{cTy}S}_x^{\lf
 Links, finitely many per wait & $\displaystyle a_1 + m_2 > u_2 \land a_2 + m_1 > u_1$ \\
 The measure, rank of the awaited end & $\displaystyle \varrho(x) \in \mathsf{Ord}$ \\
 Tickets, the reset value of the counter & $\displaystyle {\color{cTy}S}_x^{\lfadd{a,m,u}},\ a \leq m,\ \mathsf{tk}(o) + \mathsf{tk}(\overline{o}) \leq \min(\mathsf{bd}(o), \mathsf{bd}(\overline{o}))$ \\
-Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \leq {\color{cTy}T}[x\cdot\bar\xi]$ \\
+Transfers, a sent end loses one & $\displaystyle {\color{cTy}T}' - 1 \geq {\color{cTy}T}[x\cdot\bar\xi]$ \\
 Ranked worlds & $\displaystyle \varrho_\rho : \mathsf{tree}(\rho) \to {\mathsf{Ord}}$ \\
 $\mathsf{csub}$ & $\displaystyle \mathsf{csub} : \mathsf{End} \to {\mathsf{End}} \to {\mathsf{End}} \to {\mathsf{End}}$ \\
 $\mathsf{acyc}_{\bar\iota}({\cPhi})$ & $\displaystyle \mathsf{acyc}_{\bar\iota}({\cPhi}) \iff \forall x \in \mathsf{tree}(\bar\iota).\ \neg\, x \mathrel{(\prec^{\bar\iota}_{{\cPhi}})^{+}} x$ \\
@@ -219,10 +221,11 @@ The existential property & $\displaystyle (\forall \beta.\ \exists x.\ \varphi\,
 Order of ordinals & $\displaystyle < \subseteq \mathsf{Ord}^{2}$ \\
 Ordinals & $\displaystyle \mathsf{Ord}$ \\
 Well-founded order & $\displaystyle \mathsf{wf}(<)$ \\
-Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup \lfadd{\mathbb{N} \times {}}\mathsf{STy} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
-${\senv}(i)$ and $\Psi(i)$ & $\displaystyle {\senv}(i),\ \Psi(i)$ \\
+Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup {\mathsf{STy}} \times {\mathsf{Point}}\lfadd{ \times (\mathbb{N} \cup \{\infty\})^{3}}$ \\
+$\Xi(i)$ & $\displaystyle \Xi(i)$ \\
+$\mathsf{pair}$ and $\mathsf{pair}_{\tyc{Skip}}$ & $\displaystyle \mathsf{pair}({\color{cTy}S}^{m,u}, {{\color{cTy}S}'}^{m',u'}) \iff \overline{{\color{cTy}S}} \lesssim {\color{cTy}S}' \land m + m' \leq \min(u, u')$ \\
 $\mathsf{pt}(o)$ & $\displaystyle \mathsf{pt}(o) \in {\mathsf{Point}}$ \\
-Restricted ends $\Psi$ & $\displaystyle \Psi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
+Obligations $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\
@@ -294,7 +297,7 @@ The process relation at each index & $\displaystyle \forall \beta.\ P \in \mathc
 Semantic judgment at a world & $\displaystyle {\senv} \vDash_{W} P : {\color{cTy}T}$ \\
 ${\lenv} \vDash^{F}_R {\color{cTm}e} : {\color{cTy}T}$ & $\displaystyle {\lenv} \vDash^{F}_{R} {\color{cTm}e} : {\color{cTy}T}$ \\
 $\forall R \sqsupseteq W$ & $\displaystyle \forall R \in \mathsf{World}.\ W \sqsubseteq R \land \mathsf{ranked}\,R \Rightarrow \ldots$ \\
-$\forall \beta$ before $\exists {\senv}', \Psi$ & $\displaystyle \forall \beta.\ \exists {\senv}', \Psi.\ \ldots$ \\
+$\forall \beta$ before $\exists \Xi$ & $\displaystyle \forall \beta.\ \exists \Xi.\ \ldots$ \\
 ${\senv} \Vvdash_W P : {\color{cTy}T}$ & $\displaystyle {\senv} \Vvdash_{W} P : {\color{cTy}T}$ \\
 Head of an end ${\cTheta}(o) \doteq {\color{cTy}S}'_x$ & $\displaystyle {\cTheta}(o) \doteq {\color{cTy}S}'_x \iff \exists {\color{cTy}S}.\ {\cTheta}(o) = {\color{cTy}S}_x \land \mathsf{unfold}\,{\color{cTy}S} = {\color{cTy}S}'$ \\
 $\mathsf{irred}\,{\color{cTm}e}$ & $\displaystyle \mathsf{irred} : \mathsf{Expr} \to \mathsf{Prop}$ \\
@@ -319,12 +322,11 @@ Sequencing & $\displaystyle {\color{cTy}S}.{\color{cTy}S}' \in \mathsf{STy}$ \\
 Session equivalence $\simeq$ & $\displaystyle \cdot \simeq \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 Protocol equivalence $\approx$ & $\displaystyle \cdot \approx \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 $\tyc{Skip}$ & $\displaystyle \tyc{Skip} \in \mathsf{STy}$ \\
-Session subtyping $\lesssim$ & $\displaystyle \cdot \lesssim \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
+Session order $\lesssim$ of the relation & $\displaystyle \cdot \lesssim \cdot \subseteq \mathsf{STy} \times \mathsf{STy}$ \\
 Head normal form & $\displaystyle \mathsf{unfold} : \mathsf{STy} \to {\mathsf{STy}}$ \\
 Session variable ${\tvar}$ & $\displaystyle {\tvar} \in \mathsf{STy}$ \\
 Dual variable $\overline{{\tvar}}$ & $\displaystyle \overline{{\tvar}} \in \mathsf{STy}$ \\
 External choice & $\displaystyle \&({\color{cTy}S}', {\color{cTy}S}'') \in \mathsf{STy}$ \\
-Subtyping ${\cGamma} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ & $\displaystyle {\color{cTy}T} \leq {\color{cTy}T}' \subseteq \mathsf{Ty} \times \mathsf{Ty}$ \\
 Field of a choice $\kappa_b$ & $\displaystyle \kappa_{(\cdot)} : \{1, 2\} \to \mathbb{N}$ \\
 Application & $\displaystyle {\color{cTm}e}_1\,{\color{cTm}e}_2 \in \mathsf{Expr}$ \\
 Ascription $({\color{cTm}e} : {\color{cTy}T})$ & $\displaystyle ({\color{cTm}e} : {\color{cTy}T}) = {\color{cTm}e}$ \\
@@ -390,16 +392,7 @@ Point instance ${\color{cTy}T}[\bar x]$ & $\displaystyle {\color{cTy}T}[\bar x]$
 ${\senv} \vdash_{W} P : {\color{cTy}T}$ & $\displaystyle {\senv} \vdash_{W} P : {\color{cTy}T}$ \\
 Session instance ${\color{cTy}U}[\bar s]$ & $\displaystyle {\color{cTy}U}[\bar s]$ \\
 Allowed session instances $\mathsf{sinsts}\,\bar s$ & $\displaystyle \mathsf{sinsts} : \mathsf{STy}^{*} \to \mathsf{Prop}$ \\
-Products and sums & $\displaystyle {\color{cTy}T}_1 \leq {\color{cTy}T}_1' \land {\color{cTy}T}_2 \leq {\color{cTy}T}_2'$ \\
-Bodies of two quantified or constraint types & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
-Bodies under session variables & $\displaystyle \bar{\tvar} \neq \cdot \Rightarrow {\color{cTy}T} \equiv {\color{cTy}T}' \lor ({\color{cTy}T} = \Box^{h}\lfadd{[\varepsilon]}\,{\color{cTy}U} \land {\color{cTy}T}' = \Box^{h}\lfadd{[\varepsilon']}\,{\color{cTy}U}' \land {\color{cTy}U} \equiv {\color{cTy}U}')$ \\
-Fuel may fall & $\displaystyle a' \leq a$ \\
-A conjunction may weaken its constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\cPhi}'$ \\
-Bodies under the constraint & $\displaystyle {\cGamma}, {\cPhi} \vdash {\color{cTy}T} \leq {\color{cTy}T}'$ \\
-The lower bound may fall & $\displaystyle l' = l \lor {\cGamma}, {\cPhi} \vdash_W l' \preccurlyeq {\color{cTy}T}$ \\
-Session types up to subtyping & $\displaystyle \lfalt{{\color{cTy}S} \approx {\color{cTy}S}'}{{\color{cTy}S} \lesssim {\color{cTy}S}'}$ \\
 Equal up to $\simeq$ & $\displaystyle {\color{cTy}T} \equiv {\color{cTy}T}'$ \\
-Variance & $\displaystyle {\color{cTy}T}_1' \leq {\color{cTy}T}_1 \land {\color{cTy}U} \leq {\color{cTy}U}'$ \\
 \lfw{$\mathsf{tk}(o)$} \lfw{and} \lfw{$\mathsf{bd}(o)$} & $\displaystyle \mathsf{tk}(o) = m \land \mathsf{bd}(o) = u \iff {\senv}(o) = {\color{cTy}S}_x^{a,m,u}$ \\
 The term turnstile $\vdash$ & $\displaystyle {\cGamma} ; {\lenv} \vdash^{F} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ \varepsilon}$ \\
 $\forall$ over points & $\displaystyle \forall\bar\iota.\ {\color{cTy}T} \in \mathsf{Ty}$ \\

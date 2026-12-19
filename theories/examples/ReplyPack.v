@@ -295,8 +295,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem rp1_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ rp1_dftyped). Qed.
+Theorem rp1_typed : ∃ c, typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ rp1_dftyped). Qed.
 
 Theorem rp1_deadlock_free : deadlock_free (∅, {[+ rp_main +]}).
 Proof.
@@ -453,8 +453,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem rp2_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ rp2_dftyped). Qed.
+Theorem rp2_typed : ∃ c, typed sw_empty None ∅ hc_empty [] (∅, None) rp_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ rp2_dftyped). Qed.
 
 Theorem rp2_deadlock_free : deadlock_free (∅, {[+ rp_main +]}).
 Proof.

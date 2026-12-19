@@ -77,8 +77,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem cy_typed : typed W_cy None ∅ hc_empty [] (∅, None) cy_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ cy_dftyped). Qed.
+Theorem cy_typed : ∃ c, typed W_cy None ∅ hc_empty [] (∅, None) cy_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ cy_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem cy_deadlock_free : deadlock_free (∅, {[+ cy_main +]}).

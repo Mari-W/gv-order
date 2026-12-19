@@ -3,7 +3,7 @@
     Decision Q11 replaces typing and the cost judgment by one judgment
     and claims that deadlock-freedom typing is its instance N = ∞
     (proposal §2.17). DF typing [dftyped] is defined as the instance
-    N = ∞ with the annotations of N = ∞ ([ty_df]) and cost ∞.
+    N = ∞ with the annotations of N = ∞ ([ty_df]) at some cost.
 
     - The DF rules [d_*] are lemmas: each lifts its premises to N = ∞
       and concludes by the rule [e_*] of the merged judgment.
@@ -129,62 +129,13 @@ Proof.
   split_and!; try done; try left; apply fle_inf.
 Qed.
 
-(** ** Subtyping *)
+(** ** Constraints *)
 
 Lemma hold_open_self W Γ n C : hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C) (ids n).
 Proof.
   intros x y Hf. apply fl_h. exists (bcs_inst (pshift n) C), (ids n). split; [|done].
   unfold hc_open. simpl. apply elem_of_app. right. by left.
 Qed.
-
-Lemma tsub_refl W Γ T : tsub W Γ T T.
-Proof.
-  revert Γ. induction T; intros Γ.
-  - apply sub_unit.
-  - apply sub_arr; auto using fle_refl.
-  - apply sub_prod; auto.
-  - apply sub_sum; auto.
-  - apply sub_box; [apply fle_refl|apply teq_refl].
-  - apply sub_sess; [apply ssub_refl|apply fle_refl].
-  - apply sub_exp; auto.
-  - apply sub_allp; auto.
-  - apply sub_alls; [auto|apply allsub_ok_refl].
-  - apply sub_imp; [auto|apply fle_refl].
-  - apply sub_and; [apply hold_open_self|by left|auto].
-Qed.
-
-(** ≈ ([teq]) is a subtype step in both directions. *)
-Lemma teq_tsub_both W T : ∀ Γ U, teq T U → tsub W Γ T U ∧ tsub W Γ U T.
-Proof.
-  induction T; intros Γ [] H; unfold teq in H; simpl in H; try contradiction.
-  - split; apply sub_unit.
-  - destruct H as (-> & -> & -> & -> & H1 & H2).
-    destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_arr; auto using fle_refl.
-  - destruct H as [H1 H2]. destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_prod; auto.
-  - destruct H as [H1 H2]. destruct (IHT1 Γ _ H1), (IHT2 Γ _ H2). split; apply sub_sum; auto.
-  - destruct H as (-> & -> & H).
-    split; apply sub_box; [apply fle_refl|exact H|apply fle_refl|by apply teq_sym].
-  - destruct H as (-> & -> & -> & H).
-    split; apply sub_sess; [by apply sequiv_ssub|apply fle_refl|by apply sequiv_ssub, sequiv_sym|apply fle_refl].
-  - destruct H as (-> & H). match goal with |- context [TExP ?n _] => destruct (IHT (hc_open n bcs_true Γ) _ H) end.
-    split; by apply sub_exp.
-  - destruct H as (-> & H). match goal with |- context [TAllP ?n _] => destruct (IHT (hc_open n bcs_true Γ) _ H) end.
-    split; by apply sub_allp.
-  - destruct H as (-> & H). match type of H with match ?k with _ => _ end => destruct k end.
-    + destruct (IHT Γ _ H). split; apply sub_alls; try done; by left.
-    + subst. split; apply sub_alls; [apply tsub_refl|apply allsub_ok_refl|apply tsub_refl|apply allsub_ok_refl].
-  - destruct H as (E1 & E2 & E3 & H). subst.
-    match goal with
-    | IH : ∀ _ _, teq ?A _ → _, H : eqT _ ?A ?B |- context [TImp _ ?C _ _] =>
-        destruct (IH (hc_open 0 C Γ) B H)
-    end.
-    split; apply sub_imp; auto using fle_refl.
-  - destruct H as (-> & -> & H). match goal with |- context [TAnd _ ?C _] => destruct (IHT (hc_open 0 C Γ) _ H) end.
-    split; apply sub_and; [apply hold_open_self|by left|done|apply hold_open_self|by left|done].
-Qed.
-
-Lemma teq_tsub W Γ T U : teq T U → tsub W Γ T U.
-Proof. intros H. exact (proj1 (teq_tsub_both W T Γ U H)). Qed.
 
 (** ** Ascription
 
@@ -194,34 +145,16 @@ Definition EAsc (e : expr) (T : ty) : expr := e.
 Global Arguments EAsc : simpl never.
 
 (** E-Asc: from e : T′ with T′ ≈ T, (e : T) : T at the same cost. The
-    rule is E-Sub at a subtype step that ≈ gives ([teq_tsub]); the side
-    condition on contractivity is the one of E-Sub. *)
+    rule is E-Eqv, with its side condition on contractivity. *)
 Lemma e_asc W μ Θ Γ Δ F e T T' c :
   typed W μ Θ Γ Δ F e T' c → teq T' T → (tcontr T' → tcontr T) →
   typed W μ Θ Γ Δ F (EAsc e T) T c.
-Proof. intros He Hq Hc. eapply e_sub; [exact He|by apply teq_tsub|apply fle_refl|exact Hc]. Qed.
+Proof. intros He Hq Hc. eapply e_eqv; [exact He|exact Hq|exact Hc]. Qed.
 
 Lemma allsub_ok_df k T T' : allsub_ok k T T' → allsub_ok k (ty_df T) (ty_df T').
 Proof.
   apply (allsub_ok_map ty_df id (λ _, None));
     [intros; by apply teq_df|intros; by rewrite tcontr_df|intros; reflexivity].
-Qed.
-
-Lemma tsub_df W Γ T T' : tsub W Γ T T' → tsub W Γ (ty_df T) (ty_df T').
-Proof.
-  induction 1; cbn [ty_df].
-  - apply sub_unit.
-  - apply sub_arr; auto using fle_refl.
-  - by apply sub_prod.
-  - by apply sub_sum.
-  - apply sub_box; [apply fle_refl|by apply teq_df].
-  - apply sub_sess; [by apply sequiv_ssub, ssub_df|apply fle_refl].
-  - by apply sub_exp.
-  - by apply sub_allp.
-  - apply sub_alls; [done|by apply allsub_ok_df].
-  - apply sub_imp; [done|apply fle_refl].
-  - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
-    by rewrite heads_df, hbot_df.
 Qed.
 
 (** ** Instances of session variables *)
@@ -258,11 +191,36 @@ Lemma ty_df_sinst_map ss T :
   ty_df (sinst_ty (slist ss) T) = sinst_ty (slist (sty_df <$> ss)) (ty_df T).
 Proof. rewrite ty_df_sinst. apply sinst_ty_ext. intros a. by rewrite slist_df. Qed.
 
-(** ** Every DF derivation lifts to N = ∞ *)
+(** ** A value form costs nothing
 
-Lemma typed_to_inf W Θ Γ Δ F e T c :
-  typed W None Θ Γ Δ F e T c → typed W None Θ Γ Δ F e T None.
-Proof. intros H. eapply e_sub; [exact H|apply tsub_refl|apply fle_inf|by intros]. Qed.
+    Every rule that concludes at a unit, a variable, a channel, a λ or
+    a box concludes at cost 0 or passes the cost of its premise at the
+    same term. *)
+
+Definition leaf_val (e : expr) : bool :=
+  match e with EUnit | Var _ | Chan _ | Lam _ | EBox _ => true | _ => false end.
+
+Lemma typed_leaf_cost W μ Θ Γ Δ F e T c :
+  typed W μ Θ Γ Δ F e T c → leaf_val e → c = Some 0.
+Proof.
+  induction 1; intros He; simpl in He; try done.
+  all: try (apply IHtyped; simpl; done).
+  all: match goal with IH : ∀ ss, _ → _ → Is_true (leaf_val _) → _ |- _ =>
+    eapply (IH (repeat SEnd _)); [apply repeat_length|apply sinsts_repeat_end|exact He] end.
+Qed.
+
+Lemma typed_abs_cost W μ Θ Γ Δ F e T c :
+  typed W μ Θ Γ Δ F e T c → is_abs e → c = Some 0.
+Proof. intros H He. apply (typed_leaf_cost _ _ _ _ _ _ _ _ _ H). by destruct e. Qed.
+
+Lemma fsub_0_r' a : fsub a (Some 0) = a.
+Proof. destruct a; simpl; [f_equal; lia|done]. Qed.
+
+(** Aging by 0 changes nothing. *)
+Lemma tage_0_eq T T' : tage (Some 0) T T' → T' = T.
+Proof.
+  remember (Some 0) as c eqn:Ec. induction 1; subst c; rewrite ?fsub_0_r'; try done; f_equal; auto.
+Qed.
 
 Local Ltac heads_df := rewrite ?tenv_heads_df, ?lenv_heads_df, ?lenv_bot_df, ?heads_df, ?hbot_df.
 
@@ -270,10 +228,11 @@ Local Ltac heads_df := rewrite ?tenv_heads_df, ?lenv_heads_df, ?lenv_bot_df, ?he
 
     Each rule [d_*] of Θ ; Γ ; Δ ⊢^F_W e : T is a lemma: the premises lift
     to N = ∞ with the annotations of N = ∞, and the rule [e_*] of the
-    merged judgment concludes at cost ∞. *)
+    merged judgment concludes at the cost it gives. *)
 
-Local Ltac dfr := unfold dftyped in *; eapply typed_to_inf;
-  rewrite ?tenv_df_empty, ?tenv_df_singleton; cbn [ty_df].
+Local Ltac dfr := unfold dftyped in *;
+  repeat match goal with H : ∃ _, _ |- _ => destruct H as [? H] end;
+  eexists; rewrite ?tenv_df_empty, ?tenv_df_singleton; cbn [ty_df].
 
 Lemma d_unit W Γ Δ F : lenv_unl Δ → dftyped W ∅ Γ Δ F EUnit TUnit.
 Proof. intros HΔ. dfr. by eapply e_unit, lenv_unl_df. Qed.
@@ -290,10 +249,26 @@ Lemma d_abs W Θ Γ Δ F e T U ub lb c a :
   dftyped W Θ Γ Δ F (Lam e) (TLolli ub lb c T U a).
 Proof.
   intros Hlb HT Hb. dfr.
-  eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ _ _ _ None); [|apply thage_df|apply lage_df| |].
+  eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ _ _ _ None); [|apply thage_df|apply lage_df| | |apply fle_inf].
   - by heads_df.
   - by rewrite tcontr_df.
   - exact Hb.
+Qed.
+
+(** D-App reads its argument up to ≈. *)
+Lemma d_app_eqv W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 ub lb c T T2 U a :
+  tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
+  dftyped W Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
+    (TLolli ub lb c T U a) →
+  dftyped W Θ2 Γ Δ2 (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T2 → teq (ty_df T2) (ty_df T) →
+  dftyped W Θ Γ Δ F (App e1 e2) U.
+Proof.
+  intros Hs Hl Hub H1 H2 Hq. dfr.
+  eapply e_app; [by apply tsplit_df|by apply lenv_split_df|done| | | |exact H2
+                |by apply teq_crT|apply fle_inf].
+  - heads_df. exact H1.
+  - apply thage_df.
+  - apply lage_df.
 Qed.
 
 Lemma d_app W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 ub lb c T U a :
@@ -302,14 +277,7 @@ Lemma d_app W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 ub lb c T U a :
     (TLolli ub lb c T U a) →
   dftyped W Θ2 Γ Δ2 (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T →
   dftyped W Θ Γ Δ F (App e1 e2) U.
-Proof.
-  intros Hs Hl Hub H1 H2. dfr.
-  eapply e_app; [by apply tsplit_df|by apply lenv_split_df|done| | | |exact H2
-                |apply fle_inf].
-  - heads_df. exact H1.
-  - apply thage_df.
-  - apply lage_df.
-Qed.
+Proof. intros Hs Hl Hub H1 H2. eapply d_app_eqv; [exact Hs|exact Hl|exact Hub|exact H1|exact H2|apply teq_refl]. Qed.
 
 Lemma d_pair W Θ Θ1 Θ2 Γ Δ Δ1 Δ2 F e1 e2 T1 T2 :
   tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 →
@@ -371,7 +339,7 @@ Lemma d_box W Γ Δ F e ub c U :
   dftyped W ∅ Γ Δ F (EBox e) (TBox ub c U).
 Proof.
   intros HΔ HU H2. dfr.
-  eapply e_box; [by apply lenv_unl_df|by rewrite tcontr_df|].
+  eapply e_box; [by apply lenv_unl_df|by rewrite tcontr_df| |apply fle_inf].
   rewrite tenv_df_empty in H2. exact H2.
 Qed.
 
@@ -380,7 +348,7 @@ Lemma d_rec W Γ Δ F e T :
   dftyped W ∅ Γ (Some T :: Δ) F (EBox (rename S e)) T →
   dftyped W ∅ Γ Δ F (EBox e) T.
 Proof.
-  intros HΔ HT H. unfold dftyped in *. rewrite tenv_df_empty in *.
+  intros HΔ HT [c H]. exists c. rewrite tenv_df_empty in *.
   apply e_rec; [by apply lenv_unl_df|by rewrite tcontr_df|exact H].
 Qed.
 
@@ -442,9 +410,10 @@ Lemma d_gens W Θ Γ Δ F e k T :
   (∀ ss, length ss = k → sinsts None ss → dftyped W Θ Γ Δ F e (sinst_ty (slist ss) T)) →
   dftyped W Θ Γ Δ F e (TAllS k T).
 Proof.
-  intros Hv HT H. dfr. apply e_gens; [done|by rewrite tcontr_df|].
-  intros ss Hk Hss. specialize (H ss Hk Hss).
-  rewrite (ty_df_sinst_slist ss) in H by apply (proj2 Hss eq_refl). exact H.
+  intros Hv HT H. exists (Some 0). apply e_gens; [done|by rewrite tcontr_df|].
+  intros ss Hk Hss. destruct (H ss Hk Hss) as [c Hc].
+  rewrite (ty_df_sinst_slist ss) in Hc by apply (proj2 Hss eq_refl).
+  by rewrite <-(typed_abs_cost _ _ _ _ _ _ _ _ _ Hc Hv).
 Qed.
 
 Lemma d_genc W Θ Γ Δ F e lb C T a :
@@ -458,21 +427,30 @@ Proof.
   rewrite tenv_df_pinst, lenv_df_pinst in H. exact H.
 Qed.
 
+(** D-Send reads its payload up to ≈. *)
+Lemma d_send_eqv W Θ Γ Δ F e S0 x m T S Tp aS mS mS' :
+  unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → hbot T = false →
+  (∀ y, y ∈ heads (payload_at m T x) → slt W Γ x y) →
+  ub_below_s W Γ (Some x) F →
+  dftyped W Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) → teq (ty_df Tp) (ty_df (payload_at m T x)) →
+  dftyped W Θ Γ Δ F (ESend e) (TSess S x⁺ aS mS').
+Proof.
+  intros Hu Hsc Hb Hh Hub H Hq. dfr.
+  eapply e_send with (T := ty_df T) (m := m) (S := sty_df S) (mS := tinf);
+    [by rewrite unfoldS_df, Hu|by apply pscoped_df
+    |split; [by rewrite payload_at_df, hbot_df, hbot_payload_at|by rewrite payload_at_df, heads_df]|done| | |].
+  - exact H.
+  - apply tage_df.
+  - rewrite payload_at_df. by apply teq_crT.
+Qed.
+
 Lemma d_send W Θ Γ Δ F e S0 x m T S aS mS mS' :
   unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → hbot T = false →
   (∀ y, y ∈ heads (payload_at m T x) → slt W Γ x y) →
   ub_below_s W Γ (Some x) F →
   dftyped W Θ Γ Δ F e (TProd (payload_at m T x) (TSess S0 x aS mS)) →
   dftyped W Θ Γ Δ F (ESend e) (TSess S x⁺ aS mS').
-Proof.
-  intros Hu Hsc Hb Hh Hub H. dfr.
-  eapply e_send with (T := ty_df T) (m := m) (S := sty_df S) (mS := tinf);
-    [by rewrite unfoldS_df, Hu|by apply pscoped_df
-    |split; [by rewrite payload_at_df, hbot_df, hbot_payload_at|by rewrite payload_at_df, heads_df]|done| | |].
-  - exact H.
-  - apply tage_df.
-  - rewrite payload_at_df. apply tsub_refl.
-Qed.
+Proof. intros Hu Hsc Hb Hh Hub H. eapply d_send_eqv; [exact Hu|exact Hsc|exact Hb|exact Hh|exact Hub|exact H|apply teq_refl]. Qed.
 
 Lemma d_recv W Θ Γ Δ F e S0 x m T S a a' mS mS' :
   unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
@@ -512,11 +490,8 @@ Lemma d_link W Θ Γ Δ F e S x a1 a2 m1 m2 :
   dftyped W Θ Γ Δ F e (TProd (TSess S x a1 m1) (TSess (dual S) x‾ a2 m2)) →
   dftyped W Θ Γ Δ F (ELink e) TUnit.
 Proof.
-  intros H. dfr.
-  assert (typed W None (tenv_df Θ) Γ (lenv_df Δ) F e
-            (TProd (TSess (sty_df S) x None tinf) (TSess (dual (sty_df S)) x‾ None tinf)) None) as I
-    by (rewrite <-sty_df_dual; exact H).
-  eapply e_link; [exact I|done|done].
+  intros H. dfr. cbn [ty_df] in H. rewrite sty_df_dual in H.
+  eapply e_link; [exact H|done|done].
 Qed.
 
 Lemma d_spawn W Θ Γ Δ F e ub lb c' a :
@@ -560,11 +535,11 @@ Lemma d_new_fld W Γ Δ F x κ S a1 a2 m1 m2 :
 Proof. apply d_new_point. Qed.
 
 Lemma d_conv W Θ Γ Δ F e T T' :
-  tsub W Γ (ty_df T) (ty_df T') → (tcontr T → tcontr T') →
+  teq (ty_df T) (ty_df T') → (tcontr T → tcontr T') →
   dftyped W Θ Γ Δ F e T → dftyped W Θ Γ Δ F e T'.
 Proof.
-  intros Hs HT H. dfr. eapply e_sub; [exact H| |apply fle_refl|by rewrite !tcontr_df].
-  apply tsub_df in Hs. by rewrite !ty_df_idem in Hs.
+  intros Hs HT H. dfr. eapply e_eqv; [exact H| |by rewrite !tcontr_df].
+  apply teq_df in Hs. by rewrite !ty_df_idem in Hs.
 Qed.
 
 Lemma d_pack W Θ Γ Δ F e m T xs :
@@ -601,7 +576,7 @@ Qed.
 (** By definition. *)
 Theorem dftyped_typed W Θ Γ Δ F e T :
   dftyped W Θ Γ Δ F e T →
-  typed W None (tenv_df Θ) Γ (lenv_df Δ) F e (ty_df T) None.
+  ∃ c, typed W None (tenv_df Θ) Γ (lenv_df Δ) F e (ty_df T) c.
 Proof. done. Qed.
 
 
@@ -643,8 +618,9 @@ Proof.
   - df_ctx.
     eapply d_abs; [|by rewrite tcontr_df|exact IHtyped]. by heads_df.
   - df_ctx.
-    eapply d_app; [by apply tsplit_df|by apply lenv_split_df|done| |exact IHtyped2].
-    heads_df. exact IHtyped1.
+    eapply d_app_eqv; [by apply tsplit_df|by apply lenv_split_df|done| |exact IHtyped2|].
+    + heads_df. exact IHtyped1.
+    + rewrite !ty_df_idem. by apply crT_teq_df.
   - df_ctx.
     match goal with Ha : tage _ _ _ |- _ => apply tage_df_eq in Ha; rename Ha into Hg end.
     rewrite Hg.
@@ -665,16 +641,13 @@ Proof.
   - eapply d_box; [by apply lenv_unl_df|by rewrite tcontr_df|].
     rewrite tenv_df_empty in IHtyped. exact IHtyped.
   - eapply d_force; [done|exact IHtyped].
-  - destruct H1 as [Hb1 Hh1]. eapply d_send with (T := ty_df T) (S := sty_df S);
+  - destruct H1 as [Hb1 Hh1]. eapply d_send_eqv with (T := ty_df T) (S := sty_df S);
       [by rewrite unfoldS_df, H|by apply pscoped_df|by rewrite hbot_df, <-(hbot_payload_at m T x)
-      |by rewrite payload_at_df, heads_df|done|].
-    rewrite payload_at_df. eapply d_conv; [| |exact IHtyped].
-    + cbn [ty_df]. rewrite !ty_df_idem.
-      apply sub_prod; [|apply tsub_refl].
-      rewrite <-(tage_df_eq _ _ _ H4). by apply tsub_df.
-    + cbn [tcontr]. intros HC. apply Is_true_andb in HC as [_ HC]. apply Is_true_andb. split; [|done].
-      rewrite tcontr_df. unfold payload_at. rewrite tcontr_ty_inst.
-      rewrite scontr_df in HC. pose proof (hd_contr _ HC) as Hv. unfold hd in Hv. rewrite H in Hv. apply Hv.
+      |by rewrite payload_at_df, heads_df|done|exact IHtyped|].
+    assert (teq (ty_df (ty_df Tp)) (ty_df (payload_at m (ty_df T) x))) as Hq.
+    { rewrite payload_at_df, !ty_df_idem, <-(tage_df_eq _ _ _ H4).
+      by apply crT_teq_df. }
+    exact Hq.
   - rewrite <-payload_at_df.
     eapply d_recv with (T := ty_df T); [by rewrite unfoldS_df, H|by apply pscoped_df|done|exact IHtyped].
   - eapply d_close; [|done|exact IHtyped]. exact (close_ok_df _ _ H).
@@ -687,7 +660,7 @@ Proof.
   - eapply d_spawn, IHtyped.
   - rewrite sty_df_dual. eapply d_new_acyc; [by apply lenv_unl_df|by eapply new_ok_acyc|by rewrite scontr_df].
   - rewrite sty_df_dual. eapply d_new_point; [by apply lenv_unl_df|by rewrite scontr_df].
-  - eapply d_conv; [| |exact IHtyped]; rewrite ?tcontr_df; [|done]. rewrite !ty_df_idem. by eapply tsub_df.
+  - eapply d_conv; [| |exact IHtyped]; rewrite ?tcontr_df; [|done]. rewrite !ty_df_idem. by apply teq_df.
   - eapply d_pack; [done|].
     rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
@@ -718,5 +691,5 @@ Proof.
   split.
   - intros (c & H). apply typed_dftyped in H.
     by rewrite tenv_df_idem, lenv_df_idem, ty_df_idem in H.
-  - intros H. apply dftyped_typed in H. rewrite tenv_df_idem, lenv_df_idem, ty_df_idem in H. eauto.
+  - intros H. apply dftyped_typed in H as [c H]. rewrite tenv_df_idem, lenv_df_idem, ty_df_idem in H. eauto.
 Qed.

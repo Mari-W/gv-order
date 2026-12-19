@@ -382,7 +382,7 @@ Inductive sel : iexpr → aexpr → Prop :=
 
 
 
-Lemma sel_by_sub s t t' : sel s t → sel s t' → by_sub t = by_sub t'.
+Lemma sel_by_sub s t t' : sel s t → sel s t' → by_syn t = by_syn t'.
 Proof. intros H H'. destruct H; inversion H'; subst; done. Qed.
 
 (** The erasure of a surface term, the erasure of each elaboration. *)
@@ -461,12 +461,12 @@ Section infer.
     | i_chan d Θ Δ F o S x a m :
         Θ !! o = Some (TE S x a m) → dom Θ = {[o]} → lenv_unl Δ → fle a m.1 →
         isyn d Θ Δ F (SChan o) (AChan o) (TSess S x a m) (Some 0) qnil ptrue
-    | i_app d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 ub lb c T U a1 c1 c2 Q1 Q2 P1 P2 :
+    | i_app d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 ub lb c T U a1 c1 c2 T2 Q1 Q2 P1 P2 :
         tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 (TLolli ub lb c T U a1) c1 Q1 P1 →
         s_ubu ub F →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-        ichk d Θ2' Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) s2 t2 T c2 Q2 P2 →
+        isyn d Θ2' Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) s2 t2 T2 c2 Q2 P2 → crT T2 T →
         fle c2 a1 →
         isyn d Θ Δ F (SApp s1 s2) (AApp t1 t2) U (fadd c1 (fadd c2 c))
           (qor (qor Q1 Q2) (e_ubu ub F)) (pand P1 P2)
@@ -509,7 +509,7 @@ Section infer.
         tage (Some 1) Tp Tp' →
         isyn d Θ Δ F (SOp PSend s) (AOp PSend t) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
           (qor (qor Q (e_bty x (payload_at m T x))) (e_ubs (Some x) F))
-          (pand P (λ Γ, tsub W Γ Tp' (payload_at m T x)))
+          (pand P (λ _, crT Tp' (payload_at m T x)))
     | i_recv d Θ Δ F s t S0 x m T S a mS c0 Q P :
         isyn d Θ Δ F s t (TSess S0 x a mS) c0 Q P →
         unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
@@ -551,7 +551,7 @@ Section infer.
           (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0) qnil ptrue
     | i_asc d Θ Δ F s t T c c' Q P :
         ichk d Θ Δ F s t T c Q P → fle c c' →
-        isyn d Θ Δ F (SAsc T c' s) (AAsc T c' t) T c' Q P
+        isyn d Θ Δ F (SAsc T c' s) (AAsc T c' t) T c Q P
     | i_open d Θ Δ F s t b i T0 m C T U c Q P :
         Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         ichk (m + d) (tenv_pinst (pshift m) Θ) (<[i := Some T]> (lenv_pinst (pshift m) Δ))
@@ -681,7 +681,7 @@ Section infer.
           (sf_pinst (pshift 1) F) s t (pinst_ty (pshift 1) U) c2 Q P →
         (tcontr U → tcontr T) →
         ichk d Θ Δ F (SLetNew S m1 m2 U s) (newopen (infC d Q) S m1 m2 U t) T
-          (fadd (fadd (Some 0) (Some 0)) c2) (q_new d Q) (pand (p_new d Q P) (λ Γ, tsub W Γ U T))
+          (fadd (fadd (Some 0) (Some 0)) c2) (q_new d Q) (pand (p_new d Q P) (λ _, teq U T))
     | i_pair_c d Θ Θ1 Θ2 Θ2' Δ Δ1 Δ2 Δ2' F s1 s2 t1 t2 T1 T1' T2 c1 c2 Q1 Q2 P1 P2 :
         tpart (surf_erase s1) Θ = (Θ1, Θ2) → lpart (surf_erase s1) Δ = (Δ1, Δ2) →
         isyn d Θ1 Δ1 (fut1 F Θ2 Δ2) s1 t1 T1 c1 Q1 P1 →
@@ -689,9 +689,9 @@ Section infer.
         ichk d Θ2' Δ2' (sf_unionb F (heads T1) (hbot T1)) s2 t2 T2 c2 Q2 P2 →
         tage c2 T1 T1' →
         ichk d Θ Δ F (SPair s1 s2) (APair t1 t2) (TProd T1' T2) (fadd c1 c2) (qor Q1 Q2) (pand P1 P2)
-    | i_sub d Θ Δ F s t T0 T c Q P :
-        isyn d Θ Δ F s t T0 c Q P → by_sub t = true → (tcontr T0 → tcontr T) →
-        ichk d Θ Δ F s t T c Q (pand P (λ Γ, tsub W Γ T0 T)).
+    | i_eqv d Θ Δ F s t T0 T c Q P :
+        isyn d Θ Δ F s t T0 c Q P → by_syn t = true → (tcontr T0 → tcontr T) →
+        ichk d Θ Δ F s t T c Q (pand P (λ _, teq T0 T)).
 
   Scheme isyn_mut := Induction for isyn Sort Prop
     with ichk_mut := Induction for ichk Sort Prop.
@@ -828,12 +828,12 @@ Section infer.
         * apply age_ex. eassumption.
       + eassumption.
       + eassumption.
-      + eapply c_sub; [reflexivity| |done|done].
+      + eapply c_eqv; [reflexivity| |done|done].
         apply newopen_open; [done|].
         match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
           apply IH; [by apply holds_letnew_body|done] end.
     - eapply c_pair; eauto.
-    - eapply c_sub; eauto.
+    - eapply c_eqv; eauto.
   Qed.
 
   (** ** Inversion of an elaborated creation *)
@@ -893,7 +893,7 @@ Section infer.
       thage (Some 0) Θ12 ∅ ∧ lage (Some 0) Δ12 Δ12' ∧ lenv_unl Δ12' ∧
       tage (Some 0) (newpair S m1 m2) Pr ∧ ¬ unlimited Pr ∧
       thage (fadd (Some 0) (Some 0)) Θ2 Θ2' ∧ lage (fadd (Some 0) (Some 0)) Δ2 Δ2' ∧
-      cons_open W Γ 1 C' ∧ tsub W Γ U T ∧ (tcontr U → tcontr T) ∧
+      cons_open W Γ 1 C' ∧ teq U T ∧ (tcontr U → tcontr T) ∧
       c = fadd (fadd (Some 0) (Some 0)) c2 ∧
       chk W N (tenv_pinst (pshift 1) Θ2') (hc_new C' Γ)
         (Some TUnit :: Some Pr :: lenv_pinst (pshift 1) Δ2') (sf_pinst (pshift 1) F) t'
@@ -956,12 +956,12 @@ Section infer.
 
   Local Ltac b_sub Hsyn d :=
     match goal with
-    | Hs : sel _ ?t', Hd : syn _ _ _ _ _ _ ?t' _ _, Hb : by_sub ?t' = true |- _ =>
+    | Hs : sel _ ?t', Hd : syn _ _ _ _ _ _ ?t' _ _, Hb : by_syn ?t' = true |- _ =>
         let t := fresh "t" in let Q := fresh "Q" in let P := fresh "P" in
         let Hst := fresh "Hst" in let Hi := fresh "Hi" in let Hq := fresh "Hq" in
         destruct (Hsyn d _ _ _ _ _ _ _ Hs Hd) as (t & Q & P & Hst & Hi & Hq);
         eexists t, Q, _; split_and!;
-        [exact Hst|eapply i_sub; [exact Hi|rewrite (sel_by_sub _ _ _ Hst Hs); exact Hb|assumption]|exact Hq]
+        [exact Hst|eapply i_eqv; [exact Hi|rewrite (sel_by_sub _ _ _ Hst Hs); exact Hb|assumption]|exact Hq]
     end.
 
   Local Ltac chk_by_sub Hsyn :=
@@ -1011,11 +1011,11 @@ Section infer.
         eexists _, _, _; split_and!; [exact Hst1|eapply i_gens_lam; [done|done|done|exact Hi1]|exact Hq1].
       + injection Et as ->. abs_ih d. emis.
         eexists _, _, _; split_and!; [exact Hst1|eapply i_genc_lam; eassumption|eassumption].
-      + subst. match goal with Hb : by_sub _ = true |- _ => discriminate Hb end.
+      + subst. match goal with Hb : by_syn _ = true |- _ => discriminate Hb end.
     - (* SApp *)
       assert (Hsyn : icomplete_syn (SApp s1 s2)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
-        ih_syn IH1 d. ih_chk IH2 d. emis. fin. }
+        ih_syn IH1 d. ih_syn IH2 d. emis. fin. }
       chk_by_sub Hsyn.
     - (* SPair *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst; inversion H; subst; try discriminate.
@@ -1047,7 +1047,7 @@ Section infer.
         eexists _, _, _; split_and!; [exact Hst1|eapply i_gens_box; [done|done|done|exact Hi1]|exact Hq1].
       + injection Et as ->. abs_ih d. emis.
         eexists _, _, _; split_and!; [exact Hst1|eapply i_genc_box; eassumption|eassumption].
-      + subst. match goal with Hb : by_sub _ = true |- _ => discriminate Hb end.
+      + subst. match goal with Hb : by_syn _ = true |- _ => discriminate Hb end.
     - (* SNewC *)
       assert (Hsyn : icomplete_syn (SNewC C S m1 m2)).
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst. fin. }
@@ -1131,7 +1131,7 @@ Section infer.
           pose proof (proj2 IH (1 + d) _ _ _ _ _ _ _ Hs0 Hb) as Hcomp end.
         destruct Hcomp as (ti & Qi & Pi & Hst & Hi & Hq).
         exists (newopen (infC d Qi) S m1 m2 U ti), (q_new d Qi),
-          (pand (p_new d Qi Pi) (λ Γ, tsub W Γ U T)). split_and!.
+          (pand (p_new d Qi Pi) (λ _, teq U T)). split_and!.
         * by constructor.
         * eapply i_letnew_c; eassumption.
         * by eapply letnew_holds.
@@ -1215,7 +1215,7 @@ Section infer.
 
   Local Ltac det_kill :=
     repeat match goal with
-    | H : by_sub _ = true |- _ => discriminate H
+    | H : by_syn _ = true |- _ => discriminate H
     | H : isyn _ _ _ _ (SLam _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SInj _ _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SCase _ _ _) _ _ _ _ _ |- _ => inversion H
@@ -1225,7 +1225,7 @@ Section infer.
     | H : isyn _ _ _ _ (SGenC _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SPack _ _) _ _ _ _ _ |- _ => inversion H
     | H : isyn _ _ _ _ (SConj _) _ _ _ _ _ |- _ => inversion H
-    | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_sub ?t = true |- _ =>
+    | H : isyn _ _ _ _ ?s ?t _ _ _ _, Hb : by_syn ?t = true |- _ =>
         lazymatch s with
         | SPair _ _ => inversion H; subst; clear H
         | SLetU _ _ => inversion H; subst; clear H

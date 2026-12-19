@@ -3,8 +3,8 @@
     The program of examples/ClientServer.v types at the bound N = 6, so every end has N/2 = 3 tickets.
     Both loops take ⟨a, b⟩ at credits 1 and 2. A send or receive returns
     its end at credit 3, and the end held across it loses 1, so each
-    self call passes credits 2 and 3, which fall to 1 and 2 by
-    subtyping. main passes 3 and 3, the server thread 2 and 2 after the
+    self call passes credits 2 and 3, which fall to 1 and 2 by the
+    slack of E-App ([e_app_cr]). main passes 3 and 3, the server thread 2 and 2 after the
     spawn. Every call is the last step of its thread, so the arrow may
     cost ∞. The world is a lock-free world by the measure (field sum,
     offset, depth): the laws rise in offset or depth, except those that
@@ -73,17 +73,16 @@ Section body.
     eapply e_letu_; [lsplit_tac (Var 1) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce (Var 6)) EUnit| | | | |shelve].
+    eapply e_app_cr; [lsplit_tac (EForce (Var 6)) EUnit| | | | |shelve|shelve].
     { apply ubu_pt; eapply (ub_below_var _ _ _ (pvar 2) _); [intros y Hy; exfalso; set_solver|by left]. }
     { apply csl_self; [reflexivity|spare_tac]. }
     lage_tac.
-    eapply e_sub_sess2; [|shelve|shelve].
     eapply e_pair_; [lsplit_tac (Var 2) EUnit| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
-    Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
+    Unshelve. all: first [exact None | crT_tac | simpl; lia | simpl; done].
   Qed.
 
   Lemma csl_srv : ∃ c,
@@ -110,17 +109,16 @@ Section body.
       { eapply e_var'; [reflexivity|]. spare_tac. }
       age_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce (Var 6)) EUnit| | | | |shelve].
+    eapply e_app_cr; [lsplit_tac (EForce (Var 6)) EUnit| | | | |shelve|shelve].
     { apply ubu_pt; eapply (ub_below_var _ _ _ (pvar 2) _); [intros y Hy; exfalso; set_solver|by left]. }
     { apply csl_self; [reflexivity|spare_tac]. }
     lage_tac.
-    eapply e_sub_sess2; [|shelve|shelve].
     eapply e_pair_; [lsplit_tac (Var 1) EUnit| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
-    Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
+    Unshelve. all: first [exact None | crT_tac | simpl; lia | simpl; done].
   Qed.
 End body.
 
@@ -169,30 +167,28 @@ Proof.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce srv) EUnit|apply ubu_below_empty| | | |shelve].
+    eapply e_app_cr; [lsplit_tac (EForce srv) EUnit|apply ubu_below_empty| | | |shelve|shelve].
     { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sb Sa) TUnit (pt_polar false (pvar 0) :: pt_polar false ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sb (pvar 0)‾ (Some 1) (Some 3, Some 6)) (TSess Sa ((pvar 0)·0)‾ (Some 2) (Some 3, Some 6))));
         [done|apply csl_hold_main|done|done|done|].
       apply (csl_srv_typed _ 8). }
     lage_tac.
-    eapply e_sub_sess2; [|shelve|shelve].
     eapply e_pair_; [lsplit_tac (Var 5) EUnit| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
   lage_tac.
-  eapply e_app_; [lsplit_tac (EForce cli) EUnit|apply ubu_below_empty| | | |shelve].
+  eapply e_app_cr; [lsplit_tac (EForce cli) EUnit|apply ubu_below_empty| | | |shelve|shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 3 cs_C (Some (pvar 2)) (csl_T Sa Sb) TUnit (pt_polar true (pvar 0) :: pt_polar true ((pvar 0)·0) :: (pvar 0)·1 :: []) _ (UPt ((pvar 0)·1)) (TProd (TSess Sa (pvar 0) (Some 1) (Some 3, Some 6)) (TSess Sb ((pvar 0)·0) (Some 2) (Some 3, Some 6))));
       [done|apply csl_hold_main|done|done|done|].
     apply (csl_cli_typed _ 7). }
   lage_tac.
-  eapply e_sub_sess2; [|shelve|shelve].
   eapply e_pair_; [lsplit_tac (Var 3) EUnit| | | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact None | crT_tac | simpl; lia | simpl; done].
 Qed.
 
 Theorem cs_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_cs (∅, {[+ cs_main +]}) : TUnit.

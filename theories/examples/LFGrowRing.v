@@ -7,7 +7,7 @@
     closes and 1 at the spawn, and a′, b, b′ arrive at credit 4 and lose
     1 at the receive, 1 at the close and 1 at the spawn. The calls get
     their arguments at credits (0, 1) and (1, 1), which fall to (0, 1)
-    by subtyping. Each call is the last step of its thread.
+    by the slack of E-App ([e_app_cr]). Each call is the last step of its thread.
 
     The world is a lock-free world by the measure (depth, offset): every
     law rises in depth, because the two points of a reachable pair have
@@ -30,8 +30,6 @@ Proof. simpl. split_and?; try done; intros a Ha; injection Ha as <-; lia. Qed.
 
 Definition rgl_T : ty := TProd (TSess Schl (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schl) (pvar 1) (Some 1) (Some 4, Some 8)).
 Definition rgl_ty : ty := lbox 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit.
-
-Ltac tsub_tac := first [apply tsub_refl | apply sub_sess; [apply ssub_refl|simpl; lia]].
 
 Section body.
   Context (W : sworld) (Γ : hctx) (n : nat).
@@ -99,7 +97,7 @@ Section body.
         { eapply e_var'; [reflexivity|]. spare_tac. }
         age_tac. }
       age_tac.
-      tsub_tac. }
+      crT_tac. }
     lage_tac.
     (* b at X·1, before the receive *)
     eapply e_letp_; [lsplit_tac (Pair (Var 5) ENew) EUnit| | | ].
@@ -123,10 +121,9 @@ Section body.
       eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve].
+      eapply e_app_cr; [lsplit_tac (EForce (Var 14)) (Pair (Var 2) (Var 3))|apply ubu_below_empty| | | |shelve|shelve].
       { eapply rgl_call; [eapply rr_l, rr_root|]. eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
-      eapply e_sub_sess2; [|shelve|shelve].
       eapply e_pair_; [lsplit_tac (Var 2) (Var 3)| | | | ].
       { eapply e_var'; [reflexivity|]. spare_tac. }
       lage_tac.
@@ -137,16 +134,15 @@ Section body.
     eapply e_letu_; [lsplit_tac (Var 0) EUnit| | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_app_; [lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve].
+    eapply e_app_cr; [lsplit_tac (EForce (Var 14)) (Pair (Var 4) (Var 7))|apply ubu_below_empty| | | |shelve|shelve].
     { eapply rgl_call; [eapply rr_r, rr_root|]. eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
-    eapply e_sub_sess2; [|shelve|shelve].
     eapply e_pair_; [lsplit_tac (Var 4) (Var 7)| | | | ].
     { eapply e_var'; [reflexivity|]. spare_tac. }
     lage_tac.
     { eapply e_var'; [reflexivity|]. spare_tac. }
     age_tac. }
-    Unshelve. all: first [age_tac | tsub_tac | exact None | simpl; lia | simpl; done].
+    Unshelve. all: first [age_tac | exact None | crT_tac | simpl; lia | simpl; done].
   Qed.
 End body.
 
@@ -181,18 +177,17 @@ Proof.
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
-  eapply e_app_; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve].
+  eapply e_app_cr; [lsplit_tac (EForce ring) EUnit|apply ubu_below_empty| | | |shelve|shelve].
   { eapply (lbox_force_eq _ _ _ _ _ _ 2 rg_C (Some (sh 1 (pvar 0))) rgl_T TUnit rg_xs _ (UPt (sh 1 (pvar 0))) (TProd (TSess Schl (pvar 0) (Some 0) (Some 4, Some 8)) (TSess (dual Schl) (pvar 0)‾ (Some 1) (Some 4, Some 8))));
       [done|apply rgl_hold|done|done|done|].
     apply (ringl_typed _ _ 3). }
   lage_tac.
-  eapply e_sub_sess2; [|shelve|shelve].
   eapply e_pair_; [lsplit_tac (Var 1) EUnit| | | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [exact None | crT_tac | simpl; lia | simpl; done].
 Qed.
 
 Theorem rg_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_rg (∅, {[+ rg_main +]}) : TUnit.
