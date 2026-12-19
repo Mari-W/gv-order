@@ -94,7 +94,7 @@ Proof.
   assert (dom Σ'' = dom Σ) as ED.
   { destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm in Hτ; simpl in Hτ.
     - unfold Σ''. simpl. by rewrite Hτ, EΣ.
-    - rewrite <-EΣ. apply senv_eqv_dom. apply (tau_iface T q Ξ _ q2 Ξ'' (Hok N Hcm) Hst eq_refl Hτ Hg). }
+    - rewrite <-EΣ. apply senv_eqv_dom. apply (tau_iface T q Ξ _ q2 Ξ'' (Hok N Hcm) Hst eq_refl (λ H, H) Hτ Hg). }
   assert (chans_of Σ'' = chans_of Σ) as EC by (unfold chans_of; by rewrite ED).
   assert (∀ o, ech o = ech o2 → ¬ pheld Σ'' (erase q2) o) as Np.
   { intros o Eo [Hp|Hp].
@@ -832,7 +832,7 @@ Section links.
       unfold qconn. simpl. eapply p_act_link; [by apply lookup_union_Some_l|by rewrite (union_comm_L {[o2]})|clear -Ho2; set_solver]. }
     apply (link_swap κ cm n W1 T qc (hforget K (Ξ1 ∪ Ξ2)) (Σ1 ∪ Σ2) i e' o1 o2 Hne Ho1 ltac:(simpl; clear -Ho2; set_solver) hokc Ec HqΣ
       (cc_HT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) (pfree_union _ _ Hf1 Hf2 H12) Hst).
-    - eapply (tau_l1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC); [exact Hst|done| |simpl; apply disj_diff; exact HqΣ].
+    - eapply (tau_l1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC); [exact Hst|done|simpl; tauto| |simpl; apply disj_diff; exact HqΣ].
       split; [simpl; apply elem_of_subseteq_singleton; by eapply elem_of_dom_2|done].
   Qed.
 
@@ -852,7 +852,7 @@ Section links.
       unfold qconn. simpl. eapply p_act_link; [by apply lookup_union_Some_r; [exact HMd|]|by rewrite (union_comm_L {[o2]})|clear -Ho2; set_solver]. }
     apply (link_swap κ cm n W1 T qc (hforget K (Ξ1 ∪ Ξ2)) (Σ1 ∪ Σ2) i e' o1 o2 Hne Ho1 ltac:(simpl; clear -Ho2; set_solver) hokc Ec HqΣ
       (cc_HT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) (pfree_union _ _ Hf1 Hf2 H12) Hst).
-    - eapply (tau_l2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC); [exact Hst|done| |simpl; apply disj_diff; exact HqΣ].
+    - eapply (tau_l2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC); [exact Hst|done|simpl; tauto| |simpl; apply disj_diff; exact HqΣ].
       split; [simpl; apply elem_of_subseteq_singleton; by eapply elem_of_dom_2|done].
   Qed.
 
@@ -1317,67 +1317,67 @@ Section links.
   Proof. simpl. clear. set_solver. Qed.
 
   (** Every τ step of the composite (Q-Tau). *)
-  Lemma tau_all ev q' : istep qc ev q' → ev_tau ev → q'.1 ## chans_of (mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))) →
+  Lemma tau_all ev q' : istep qc ev q' → ev_tau ev → ¬ ev_dis ev → q'.1 ## chans_of (mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))) →
     ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q'.
   Proof.
-    intros Hst Hτ Hfr. rewrite Ec in Hfr.
+    intros Hst Hτ Hnd Hfr. rewrite Ec in Hfr.
     assert (∀ t g, qc.2 !! t = Some g → (q1.2 !! t = Some g ∧ t ∈ dom q1.2) ∨ (q2.2 !! t = Some g ∧ t ∈ dom q2.2)) as side.
     { intros t g E. apply lookup_union_Some_raw in E as [E|[_ E]]; [left|right]; split; try done; by eapply elem_of_dom_2. }
-    assert (∀ ev q', istep qc ev q' → ev_tau ev → ev_local q1.1 q1.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
+    assert (∀ ev q', istep qc ev q' → ev_tau ev → ¬ ev_dis ev → ev_local q1.1 q1.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
       ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L1.
     { exact (tau_l1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). }
-    assert (∀ ev q', istep qc ev q' → ev_tau ev → ev_local q2.1 q2.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
+    assert (∀ ev q', istep qc ev q' → ev_tau ev → ¬ ev_dis ev → ev_local q2.1 q2.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
       ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L2.
     { exact (tau_l2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). }
     pose proof Hst as Hst0. unfold qconn in Hst0.
-    inversion Hst0; subst; try (by unfold ev_tau in Hτ).
+    inversion Hst0; subst; try (by unfold ev_tau in Hτ); [| | | | | | |exfalso; apply Hnd; exact I].
     - (* β, force *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
-        [apply L1|apply L2]; try done; (split; [by apply parts_solo|done]).
+        [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done]).
     - (* new *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
-        [apply L1|apply L2]; try done; (split; [by apply parts_solo|done]).
+        [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done]).
     - (* spawn *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
-        [apply L1|apply L2]; try done; (split; [by apply parts_solo|done]).
+        [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done]).
     - (* message *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
       match goal with H : (_ ∪ _) !! j = Some _ |- _ => destruct (side _ _ H) as [[Hj Dj]|[Hj Dj]] end.
-      + apply L1; try done. split; [by apply parts_sync|done].
+      + apply L1; try done; try (simpl; tauto). split; [by apply parts_sync|done].
       + destruct (tau_msg12 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
       + destruct (tau_msg21 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
-      + apply L2; try done. split; [by apply parts_sync|done].
+      + apply L2; try done; try (simpl; tauto). split; [by apply parts_sync|done].
     - (* close *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
       match goal with H : (_ ∪ _) !! j = Some _ |- _ => destruct (side _ _ H) as [[Hj Dj]|[Hj Dj]] end.
       + destruct (decide (ech o ∈ q1.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same1 i j o)].
-        apply L1; try done. split; [by apply parts_sync|done].
+        apply L1; try done; try (simpl; tauto). split; [by apply parts_sync|done].
       + destruct (tau_close12 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
       + destruct (tau_close21 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
       + destruct (decide (ech o ∈ q2.1)) as [Ho|Ho]; [|exfalso; by eapply (close_same2 i j o)].
-        apply L2; try done. split; [by apply parts_sync|done].
+        apply L2; try done; try (simpl; tauto). split; [by apply parts_sync|done].
     - (* choice *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
       match goal with H : (_ ∪ _) !! j = Some _ |- _ => destruct (side _ _ H) as [[Hj Dj]|[Hj Dj]] end.
-      + apply L1; try done. split; [by apply parts_sync|done].
+      + apply L1; try done; try (simpl; tauto). split; [by apply parts_sync|done].
       + destruct (tau_choice12 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
       + destruct (tau_choice21 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC _ _ _ _ _ _ _ _ Hi Hj ltac:(eassumption) ltac:(eassumption)) as (Ξ' & Hτ' & A).
         exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
-      + apply L2; try done. split; [by apply parts_sync|done].
+      + apply L2; try done; try (simpl; tauto). split; [by apply parts_sync|done].
     - (* link *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end.
-      + destruct (decide (ech o1 ∈ q1.1)) as [Ho1|Ho1]; [apply L1; try done; split; [by apply parts_solo|done]|].
+      + destruct (decide (ech o1 ∈ q1.1)) as [Ho1|Ho1]; [apply L1; try done; try (simpl; tauto); split; [by apply parts_solo|done]|].
         destruct (decide (ech o2 ∈ q1.1)) as [Ho2|Ho2].
         * exact (tau_link_own1 _ _ _ _ _ Hi ltac:(eassumption) ltac:(eassumption) Ho1 Ho2).
         * destruct (tau_link_ext1 _ _ _ _ _ Hi ltac:(eassumption) ltac:(eassumption) Ho1 Ho2) as (Ξ' & Hτ' & A).
           exists W1, Ξ'. split_and!; [apply wext_refl|exact Hτ'|exact A].
-      + destruct (decide (ech o1 ∈ q2.1)) as [Ho1|Ho1]; [apply L2; try done; split; [by apply parts_solo|done]|].
+      + destruct (decide (ech o1 ∈ q2.1)) as [Ho1|Ho1]; [apply L2; try done; try (simpl; tauto); split; [by apply parts_solo|done]|].
         destruct (decide (ech o2 ∈ q2.1)) as [Ho2|Ho2].
         * exact (tau_link_own2 _ _ _ _ _ Hi ltac:(eassumption) ltac:(eassumption) Ho1 Ho2).
         * destruct (tau_link_ext2 _ _ _ _ _ Hi ltac:(eassumption) ltac:(eassumption) Ho1 Ho2) as (Ξ' & Hτ' & A).

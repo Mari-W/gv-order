@@ -386,7 +386,7 @@ Proof.
   assert (act (emap g e) = Some (amap g a)) as Ha' by (by rewrite act_emap, Ha).
   destruct (act_offer _ _ (alabel (amap g a)) Ha' (offers_alabel _)) as [x Hx].
   destruct (Hs _ _ Hx) as [σ Hσ].
-  destruct a, α as [| | | |σ0]; simpl in *; try contradiction; try discriminate; eauto.
+  destruct a, α as [| | | |σ0|od]; simpl in *; try contradiction; try discriminate; eauto.
 Qed.
 
 Lemma ready_rename W Θ F e h :

@@ -126,6 +126,13 @@ Section pc.
   Qed.
 
 
+  (** The side of a discarding thread. *)
+  Local Lemma dis_side i o q' : istep qc (EvSolo i (LDiscard o) PickNone) q' → i ∈ dom q1.2 ∨ i ∈ dom q2.2.
+  Proof.
+    intros Hst. destruct (dis_inv _ _ _ _ _ Hst) as (e & e' & Hi & _).
+    apply lookup_union_Some_raw in Hi as [Hi|[_ Hi]]; [left|right]; by eapply elem_of_dom_2.
+  Qed.
+
   (** The clauses of P for the composite. *)
   Lemma pc_clauses : MPclauses κ cm n (Vm κ cm) (Pm κ cm) (Vm κ cm n) (Pm κ cm n) W1 (hforget K (Ξ1 ∪ Ξ2)) T qc.
   Proof.
@@ -146,7 +153,7 @@ Section pc.
       + apply cnt_intro. intros N Hcm. exact (hready_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC N Hcm).
     - apply cnt_intro. intros N Hcm. exact (hok_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC N Hcm).
     - split_and!.
-      + intros ev q' Hst Hτ Hfr. exact (tau_all _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC ev q' Hst Hτ Hfr).
+      + intros ev q' Hst Hτ Hnd Hfr. exact (tau_all _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC ev q' Hst Hτ Hnd Hfr).
       + intros i o w q' Hst. destruct (off_side _ _ _ Hst) as [Hi|Hi]; [exact (off_send κ cm n W1 T T TUnit X1 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT H1 Hm hok2 Comp1 CompL1 i o w q' Hst Hi)|].
         rewrite Eq in Hst. rewrite EΞ, Eq. exact (off_send κ cm n W1 T TUnit T X2 Ξ2 Ξ1 Σ2 ΣD Σ1 ΣC q2 q1 Hn tfree_unit H2 Hm2 hok1 Comp2 CompL2 i o w q' Hst Hi).
       + intros i o w q' Hst. destruct (off_side _ _ _ Hst) as [Hi|Hi]; [exact (off_recv κ cm n W1 T T TUnit X1 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT H1 Hm hok2 Comp1 CompL1 i o w q' Hst Hi)|].
@@ -159,5 +166,7 @@ Section pc.
         rewrite Eq in Hst. rewrite EΞ, Eq. exact (off_branch κ cm n W1 T TUnit T X2 Ξ2 Ξ1 Σ2 ΣD Σ1 ΣC q2 q1 Hn tfree_unit H2 Hm2 hok1 Comp2 CompL2 i o b q' Hst Hi).
       + intros i os q' Hst. destruct (off_side _ _ _ Hst) as [Hi|Hi]; [exact (off_link κ cm n W1 T T TUnit X1 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT H1 Hm hok2 Comp1 CompL1 i os q' Hst Hi)|].
         rewrite Eq in Hst. rewrite EΞ, Eq. exact (off_link κ cm n W1 T TUnit T X2 Ξ2 Ξ1 Σ2 ΣD Σ1 ΣC q2 q1 Hn tfree_unit H2 Hm2 hok1 Comp2 CompL2 i os q' Hst Hi).
+      + intros i o q' Hst. destruct (dis_side _ _ _ Hst) as [Hi|Hi]; [exact (off_discard κ cm n W1 T T TUnit X1 Ξ1 Ξ2 Σ1 ΣC Σ2 ΣD q1 q2 Hn HT H1 Hm hok2 Comp1 CompL1 i o q' Hst Hi)|].
+        rewrite Eq in Hst. rewrite EΞ, Eq. exact (off_discard κ cm n W1 T TUnit T X2 Ξ2 Ξ1 Σ2 ΣD Σ1 ΣC q2 q1 Hn tfree_unit H2 Hm2 hok1 Comp2 CompL2 i o q' Hst Hi).
   Qed.
 End pc.

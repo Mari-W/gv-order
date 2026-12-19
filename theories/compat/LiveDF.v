@@ -65,7 +65,7 @@ Definition psize (p : proc) : nat := msize p.2.
 (** A link step makes the soup smaller. *)
 Lemma psize_link q i o1 o2 q' : istep q (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) q' → psize (erase q') < psize (erase q).
 Proof.
-  intros Hst. inversion Hst as [| | | | | |C M i' e o1' o2' e' Hi Hs HC| ]; subst.
+  intros Hst. inversion Hst as [| | | | | |C M i' e o1' o2' e' Hi Hs HC| |]; subst.
   unfold psize, erase. simpl. rewrite soup_fmap, msize_emap.
   rewrite (soup_update _ _ _ _ Hi), (soup_delete _ _ _ Hi), !msize_disj_union, !msize_singleton.
   apply tstep_link_size in Hs. lia.
@@ -110,51 +110,75 @@ Proof.
 Qed.
 
 Lemma live_sub_df_n (EM : excluded_middle) (FC : functional_choice) n :
-  ∀ W T p, tfree T → boxfree T → (∀ m, Prel κ_L m W ∅ T p) → Prel κ_DF n W ∅ T p.
+  ∀ W Σ T p, tfree T → boxfree T → (∀ o S x, Σ !! o = Some (S, x) → idle S) →
+    (∀ m, Prel κ_L m W Σ T p) → Prel κ_DF n W Σ T p.
 Proof.
-  induction n as [n IHn] using oind. intros W T p HT Hb HL. apply Prel_iff. intros Hn0. apply Pbody_intro. intros W1 HW1.
-  assert (∀ m, olt ozero m → Pbody κ_L m (Vrel κ_L) (Prel κ_L) (Vrel κ_L m) (Prel κ_L m) W ∅ T p) as HB
+  induction n as [n IHn] using oind. intros W Σ T p HT Hb Hid HL. apply Prel_iff. intros Hn0. apply Pbody_intro. intros W1 HW1.
+  assert (∀ m, olt ozero m → Pbody κ_L m (Vrel κ_L) (Prel κ_L) (Vrel κ_L m) (Prel κ_L m) W Σ T p) as HB
     by (intros m Hm; by apply Prel_iff).
   pose proof (λ m Hm, Prel_body_elim _ _ _ _ _ _ _ _ _ _ (HB m Hm) HW1) as HC.
-  destruct (HC (onat 1) (onat_lt 0 1 ltac:(lia))) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7).
+  destruct (HC (onat 1) (onat_lt 0 1 ltac:(lia))) as (Hs & Hr & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8).
   split; [|split; [|unfold Psteps; split_and!]].
   - intros Hirr. destruct (Hs Hirr) as (v & E & -> & Hv & HE). exists v, E.
     split_and!; [done| |done]. by apply (Vrel_boxfree κ_L κ_DF T HT Hb (onat 1) n).
   - done.
-  - intros q ev q' Hq Hst Hτ Hd.
-    assert (∃ W', W1 ⊑ W' ∧ ∀ m, Prel κ_L m W' ∅ T (erase q')) as (W' & HW' & HL').
-    { destruct (exist_prop EM FC world (λ W' m, W1 ⊑ W' ∧ Prel κ_L m W' ∅ T (erase q'))) as [W' HW'].
+  - intros q ev q' Hq Hst Hτ Hnd Hd.
+    assert (∃ W', W1 ⊑ W' ∧ ∀ m, Prel κ_L m W' Σ T (erase q')) as (W' & HW' & HL').
+    { destruct (exist_prop EM FC world (λ W' m, W1 ⊑ W' ∧ Prel κ_L m W' Σ T (erase q'))) as [W' HW'].
       - intros W' a b Hab [HW' Hb']. split; [done|]. by eapply Prel_down.
       - intros m.
         assert (∃ W', W1 ⊑ W' ∧ at_cost_P (osucc (oadd m (ev_cost κ_L ev))) (ev_cost κ_L ev) (Prel κ_L)
-                  (Prel κ_L (osucc (oadd m (ev_cost κ_L ev)))) W' ∅ T (erase q')) as (W' & HW' & A).
-        { destruct (HC (osucc (oadd m (ev_cost κ_L ev))) I) as (_ & _ & A & _). exact (A q ev q' Hq Hst Hτ Hd). }
+                  (Prel κ_L (osucc (oadd m (ev_cost κ_L ev)))) W' Σ T (erase q')) as (W' & HW' & A).
+        { destruct (HC (osucc (oadd m (ev_cost κ_L ev))) I) as (_ & _ & A & _). exact (A q ev q' Hq Hst Hτ Hnd Hd). }
         exists W'. split; [done|]. destruct (decide (ev_cost κ_L ev = 0)) as [Hc|Hc].
         + eapply Prel_down; [|exact (proj1 A Hc)]. rewrite Hc, oadd_0. by apply olt_ole, olt_succ.
         + apply (proj2 A Hc). by apply olt_ole, olt_succ.
       - exists W'. split; [apply (HW' ozero)|]. intros m. apply HW'. }
     exists W'. split; [done|].
     split.
-    + intros Hc. exfalso. clear -Hst Hc Hτ.
-      destruct Hst as [C0 M0 i0 α0 e0 e0' Hi0 Hs0 [-> | ->]| | | | | | |];
-        simpl in Hc, Hτ; try discriminate; by unfold ev_tau in Hτ.
-    + intros Hc j Hj. eapply (IHn j (oadd_lt _ _ _ Hc Hj)); [done|done|]. intros m. apply HL'.
+    + intros Hc. exfalso. clear -Hst Hc Hτ Hnd.
+      destruct Hst as [C0 M0 i0 α0 e0 e0' Hi0 Hs0 [-> | ->]| | | | | | | |];
+        simpl in Hc, Hτ, Hnd; try discriminate; try (by unfold ev_tau in Hτ); by apply Hnd.
+    + intros Hc j Hj. eapply (IHn j (oadd_lt _ _ _ Hc Hj)); [done|done|done|]. intros m. apply HL'.
   - intros q i o w q' Hq Hst. exfalso.
-    destruct (H2 q i o w q' Hq Hst) as (? & ? & ? & ? & ? & ? & ? & ? & ? & A & _).
-    by rewrite lookup_empty in A.
+    destruct (H2 q i o w q' Hq Hst) as (? & ? & ? & ? & ? & ? & ? & ? & ? & A & U & _).
+    apply Hid in A. unfold idle in A. by rewrite A in U.
   - intros q i o w q' Hq Hst. exfalso.
-    destruct (H3 q i o w q' Hq Hst) as (? & ? & ? & ? & ? & A & _). by rewrite lookup_empty in A.
+    destruct (H3 q i o w q' Hq Hst) as (? & ? & ? & ? & ? & A & U & _).
+    apply Hid in A. unfold idle in A. by rewrite A in U.
   - intros q i o q' Hq Hst. exfalso.
-    destruct (H4 q i o q' Hq Hst) as (? & ? & A & _). by rewrite lookup_empty in A.
+    destruct (H4 q i o q' Hq Hst) as (? & ? & A & U & _).
+    apply Hid in A. unfold idle in A. by rewrite A in U.
   - intros q i o b q' Hq Hst. exfalso.
-    destruct (H5 q i o b q' Hq Hst) as (? & ? & ? & ? & A & _). by rewrite lookup_empty in A.
+    destruct (H5 q i o b q' Hq Hst) as (? & ? & ? & ? & A & U & _).
+    apply Hid in A. unfold idle in A. by rewrite A in U.
   - intros q i o b q' Hq Hst. exfalso.
-    destruct (H6 q i o b q' Hq Hst) as (? & ? & ? & ? & A & _). by rewrite lookup_empty in A.
+    destruct (H6 q i o b q' Hq Hst) as (? & ? & ? & ? & A & U & _).
+    apply Hid in A. unfold idle in A. by rewrite A in U.
   - intros q i os q' Hq Hst. exfalso.
-    destruct (H7 q i os q' Hq Hst) as (? & ? & ? & ? & ? & _ & _ & A & _). by rewrite lookup_empty in A.
+    destruct (H7 q i os q' Hq Hst) as (? & ? & ? & ? & ? & _ & _ & A & _ & [_ U] & _).
+    apply Hid in A. by apply U.
+  - intros q i o q' Hq Hst.
+    destruct (H8 q i o q' Hq Hst) as (A1 & _).
+    destruct (exist_prop EM FC senv (λ Σ' m, dis_env p.1 o (λ sx : sty * point, idle sx.1) Σ Σ' ∧
+                Prel κ_L m W1 Σ' T (erase q'))) as [Σ' HΣ'].
+    + intros Σ' a b Hab [Hd' Hb']. split; [done|]. by eapply Prel_down.
+    + intros m. destruct (HC (osucc m) I) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & A).
+      destruct (A q i o q' Hq Hst) as (_ & Σ' & Hd' & B). exists Σ'. split; [done|].
+      destruct B as [B _]. eapply Prel_down; [|exact (B eq_refl)]. by apply olt_ole, olt_succ.
+    + split; [done|]. exists Σ'. split; [apply (HΣ' ozero)|]. split; [intros Hc; simpl in Hc; discriminate|].
+      intros _ j Hj. apply (IHn j (oadd_lt _ (c_link κ_DF) _ ltac:(compute; lia) Hj)); [done|done| |].
+      * destruct (HΣ' ozero) as [(Σo & _ & _ & Hidl & ->) _].
+        intros o' S x Ho'. apply lookup_union_Some_raw in Ho' as [Ho'|[_ Ho']].
+        -- exact (Hidl _ _ Ho').
+        -- apply lookup_delete_Some in Ho' as [_ Ho']. exact (Hid _ _ _ Ho').
+      * intros m. apply HΣ'.
 Qed.
 
 (** live ⊆ DF, for a closed process at a box-free result. *)
 Theorem live_sub_df W T p : excluded_middle → functional_choice →
   tfree T → boxfree T → ∅ ⊫_W p : T → ∅ ⊨_W p : T.
-Proof. intros EM FC HT Hb HL n. by apply live_sub_df_n. Qed.
+Proof.
+  intros EM FC HT Hb HL n. apply live_sub_df_n; [done..| |done].
+  intros o S x Ho. by rewrite lookup_empty in Ho.
+Qed.

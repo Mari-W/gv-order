@@ -1201,7 +1201,8 @@ Section core.
       intros q i o q' Hq Hst. destruct (istep_single_dis _ _ _ _ _ _ Hq Hst) as (e' & Hs' & ->).
       destruct (H11 _ _ Hs') as (S0 & x & Ho & Hu & HA).
       split.
-      { intros S x' HoΣ. rewrite (sth_lookup_S _ _ _ _ _ _ Hs HoΣ) in Ho. by injection Ho as -> ->. }
+      { simpl. destruct (decide (ech o ∈ C)) as [Hc|Hc]; [by left|right].
+        exists S0, x. split; [|done]. exact (sth_lookup_nC _ _ _ _ _ _ Hs Hc Ho). }
       simpl. destruct (decide (ech o ∈ C)) as [Hc|Hc].
       + destruct (sth_dis Θ Σ ΘB C Hs o S0 x Hc Ho) as (S' & x' & Ho' & Hid & Hs'').
         exists ({[edual o := (S', x')]} ∪ delete o Σ). split.

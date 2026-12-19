@@ -598,11 +598,12 @@ Section bodies.
         Σ !! o1 = Some (S1, x) ∧ Σ !! o2 = Some (S2, x‾) ∧ ldual S1 S2 ∧
         at_cost_P n (c_link κ) Pl X W (delete o1 (delete o2 Σ)) T p'.
 
-    (** Q-Discard. An interface end at Skip leaves the interface. A
-        restricted channel is released, and its other end may join the
-        interface at Skip ([dis_env]). *)
+    (** Q-Discard. The discarded end is restricted or an interface end
+        at Skip. An interface end leaves the interface. A restricted
+        channel is released, and its other end may join the interface at
+        Skip ([dis_env]). *)
     Definition q_discard (o : cend) (p' : proc) : Prop :=
-      (∀ S x, Σ !! o = Some (S, x) → idle S) ∧
+      (ech o ∈ p.1 ∨ ∃ S x, Σ !! o = Some (S, x) ∧ idle S) ∧
       ∃ Σ', dis_env p.1 o (λ sx : sty * point, idle sx.1) Σ Σ' ∧
         at_cost_P n (c_link κ) Pl X W Σ' T p'.
 
@@ -1936,7 +1937,7 @@ Section mpbodies.
     (** Q-Discard: an interface end at Skip leaves the interface, and the
         other end of a released restricted channel may join it at Skip. *)
     Definition mq_discard (i : nat) (o : cend) (q' : config) : Prop :=
-      (∀ S0 x fm, hifc q.1 Ξ !! o = Some ((S0, x), fm) → idle S0) ∧
+      (ech o ∈ q.1 ∨ ∃ S0 x fm, hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧ idle S0) ∧
       ∃ Ξ', dis_env q.1 o (λ sx : sty * point, idle sx.1) (mproj (hifc q.1 Ξ)) (mproj (hifc q'.1 Ξ')) ∧
         cnt cm (λ _, hnext q.1 (EvSolo i (LDiscard o) PickNone) Ξ Ξ') ∧
         mat_cost_P n (c_link κ) Pl X W Ξ' T q'.
@@ -4061,7 +4062,9 @@ Section bridge.
       destruct (istep_relift_dis q0 i o q0' q Hq0 Hs0) as (i' & q' & Hs & Hq').
       destruct (H8 i' o q' Hs) as (A1 & Ξ' & A2 & _ & A3).
       split.
-      { intros S x Hx. apply lookup_mproj_Some in Hx as [fm Hx]. exact (A1 _ _ _ Hx). }
+      { replace (erase q0).1 with q.1 by (by rewrite Hq0).
+        destruct A1 as [A1|(S0 & x & fm & Hx & Hi)]; [by left|right].
+        exists S0, x. split; [|done]. apply lookup_mproj_Some. eauto. }
       exists (mproj (hifc q'.1 Ξ')). split.
       + replace (erase q0).1 with q.1 by (by rewrite Hq0). exact A2.
       + by eapply Hac.
@@ -4166,7 +4169,8 @@ Section bridge.
         - apply elem_of_map in Hc2 as (o' & -> & Ho').
           apply (Hc (ech o')); [set_solver|]. apply elem_of_map. exists o'. set_solver. }
       split.
-      { intros S0 x fm Hx. apply (A1 S0 x). apply lookup_mproj_Some. eauto. }
+      { destruct A1 as [A1|(S0 & x & Hx & Hi)]; [by left|right].
+        apply lookup_mproj_Some in Hx as [fm Hx]. by exists S0, x, fm. }
       exists (hlift Σ'). split; [by rewrite hlift_ok|]. split; [exact I|].
       eapply Hac; [by rewrite hlift_ok|exact A3].
   Qed.

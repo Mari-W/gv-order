@@ -527,8 +527,9 @@ Section prel.
     - intros q i o q' Hq Hst. destruct (H8 q i o q' Hq Hst) as (A1 & Σ1 & A2 & A3).
       destruct A2 as (Σo & Hdo & Hno & Hidl & ->).
       split.
-      { intros S x Hx. destruct (senv_eqv_lookup _ _ _ _ _ (senv_eqv_sym _ _ HΣ) Hx) as (S' & Hx' & Hs).
-        apply (idle_seqv _ _ Hs). by apply (A1 S' x). }
+      { destruct A1 as [A1|(S & x & Hx & Hi)]; [by left|right].
+        destruct (senv_eqv_lookup _ _ _ _ _ HΣ Hx) as (S' & Hx' & Hsq).
+        exists S', x. split; [done|]. by apply (idle_seqv _ _ Hsq). }
       exists (Σo ∪ delete o Σ'). split; [by exists Σo|].
       eapply Hac; [|exact A3]. apply senv_eqv_union; [apply senv_eqv_refl|by apply senv_eqv_delete].
   Qed.

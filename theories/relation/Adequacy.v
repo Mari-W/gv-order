@@ -49,11 +49,9 @@ Definition ev_newc (ev : event) : option chan :=
 Lemma istep_tau_chans q ev q' : istep q ev q' → ev_tau ev → ¬ ev_dis ev →
   ∀ c, c ∈ q'.1 → c ∈ q.1 ∨ ev_newc ev = Some c.
 Proof.
-  destruct 1; simpl; intros Hτ Hnd c Hc; try (by left); try (by unfold ev_tau in Hτ).
-  - apply elem_of_union in Hc as [Hc|Hc]; [by left|right]. apply elem_of_singleton in Hc. by subst.
-  - left. set_solver.
-  - left. set_solver.
-  - by destruct Hnd.
+  destruct 1 as [C M i α e e' Hi Hst Hα|C M i e c0 e' Hi Hst HC Hc0| | | | | | |];
+    simpl; intros Hτ Hnd x Hx; try (left; set_solver).
+  apply elem_of_union in Hx as [Hx|Hx]; [by left|right]. apply elem_of_singleton in Hx. by subst.
 Qed.
 
 Lemma istep_newc q ev q' c : istep q ev q' → ev_newc ev = Some c →
@@ -72,7 +70,7 @@ Proof.
   - eauto.
 Qed.
 
-Lemma ev_newc_swap a b ev : ev_newc (evsw a b ev) = cswap a b <$> ev_newc ev.
+Lemma ev_newc_swap a b ev : ev_newc (evsw a b ev) = ChannelSwap.cswap a b <$> ev_newc ev.
 Proof. destruct ev as [i [] k| |]; done. Qed.
 
 Lemma ev_tau_swap a b ev : ev_tau (evsw a b ev) ↔ ev_tau ev.
@@ -81,10 +79,10 @@ Proof. by destruct ev. Qed.
 Lemma ev_cls_swap a b c ev : ev_cls c (evsw a b ev) ↔ ev_cls c ev.
 Proof. destruct c, ev as [i [] k| |]; simpl; try done; split; intros H; congruence. Qed.
 
-Lemma gswap_disj_fresh a b (X K : gset chan) : a ∉ K → b ∉ K → X ## K → (set_map (cswap a b) X : gset chan) ## K.
+Lemma gswap_disj_fresh a b (X K : gset chan) : a ∉ K → b ∉ K → X ## K → (set_map (ChannelSwap.cswap a b) X : gset chan) ## K.
 Proof.
   intros Ha Hb HX c Hc HcK. apply elem_of_map in Hc as (c0 & -> & Hc0).
-  unfold cswap in HcK. repeat case_decide; subst; try done. exact (HX c0 Hc0 HcK).
+  unfold ChannelSwap.cswap in HcK. repeat case_decide; subst; try done. exact (HX c0 Hc0 HcK).
 Qed.
 
 Lemma pred_out_swap a b K p p' : a ∉ K → b ∉ K →
@@ -109,7 +107,7 @@ Qed.
 Lemma acc_swap a b c p : Acc (λ y x, padm c x y) p → Acc (λ y x, padm c x y) (psw a b p).
 Proof.
   induction 1 as [p _ IH]. constructor. intros y Hy.
-  rewrite <-(psw_invol a b y). apply IH. apply padm_swap in Hy. by rewrite psw_invol in Hy.
+  rewrite <-(psw_invol a b y). apply IH. apply (padm_swap a b) in Hy. by rewrite psw_invol in Hy.
 Qed.
 
 Section adequacy.
@@ -121,7 +119,7 @@ Section adequacy.
     (erase q').1 ## K → (∀ c, ev_newc ev = Some c → c ∉ chans_of Σ) →
     ∃ W' Σ', Prel κ (onat n) W' Σ' T (erase q') ∧ oinv K Σ' (erase q').
   Proof.
-    intros HP [Hi Hid] Hst Hτ HK Hnew.
+    intros HP [Hi Hid] Hst Hτ HK Hnew. unfold erase in Hi, HK; simpl in Hi, HK.
     destruct (Prel_clauses κ _ _ _ _ _ (onat_lt 0 (n + S (cmax κ)) ltac:(lia)) HP W (wext_refl W))
       as (_ & _ & H1 & _ & _ & _ & _ & _ & _ & H8).
     pose proof (ev_cost_le κ ev Hτ) as Hcm.
@@ -134,7 +132,7 @@ Section adequacy.
     - destruct (istep_dis_inv _ _ _ Hst Hd) as (i & o & -> & Hq1).
       destruct (H8 q i o q' eq_refl Hst) as (_ & Σ' & A2 & A3).
       exists W, Σ'. split; [by apply Hac|].
-      destruct A2 as (Σo & Hdo & Hno & Hidl & ->). simpl in *. rewrite Hq1. split.
+      destruct A2 as (Σo & Hdo & Hno & Hidl & ->). unfold oinv, erase in *. simpl in *. rewrite Hq1. split.
       + intros c Hc. unfold chans_of in Hc. rewrite dom_union_L, set_map_union_L in Hc.
         apply elem_of_union in Hc as [Hc|Hc].
         * right. apply elem_of_map in Hc as (o' & -> & Ho'). apply Hdo, elem_of_singleton in Ho' as ->.
@@ -186,7 +184,7 @@ Section adequacy.
       + by apply ev_tau_swap.
       + rewrite erase_qsw. simpl. apply gswap_disj_fresh; [done|unfold X in Hd; set_solver|exact HK1].
       + intros c' Hc'. rewrite ev_newc_swap, Ec in Hc'. simpl in Hc'. injection Hc' as <-.
-        unfold cswap. rewrite decide_True by done. unfold X in Hd. set_solver.
+        unfold ChannelSwap.cswap. rewrite decide_True by done. unfold X in Hd. set_solver.
       + rewrite erase_qsw in HP1, Hinv1.
         apply (Hsw c d p'); [done|unfold X in Hd; set_solver|].
         eapply (IH W1 Σ1 _ _); [|exact HP1|exact Hinv1].
@@ -242,7 +240,7 @@ Section adequacy.
   Theorem adequacy_gen W T p : sem_ptyped κ W ∅ p T → deadlock_free p.
   Proof.
     intros HP p' Hsteps. destruct (rtc_pred_out_empty _ _ Hsteps) as [m Hm].
-    apply (Prel_run ∅ safe T); [| |exact Hm|apply HP|apply oinv_empty].
+    refine (Prel_run ∅ safe T _ _ m W ∅ p p' Hm (HP _) (oinv_empty p)).
     - intros W' Σ q HP' [_ Hid]. exact (Prel_safe (onat 1) W' Σ T q (onat_lt 0 1 ltac:(lia)) HP' (Hid eq_refl)).
     - intros a b q _ _ Hs. rewrite <-(psw_invol a b q). by apply safe_swap.
   Qed.
@@ -264,9 +262,9 @@ Section adequacy.
   Lemma progress_swap a b p : (terminated (psw a b p) ∨ ∃ π p', pstep (psw a b p) π p') →
     terminated p ∨ ∃ π p', pstep p π p'.
   Proof.
-    rewrite <-(psw_invol a b p) at 2 3. intros [Ht|(π & p' & (q & ev & q' & Eq & Hst & Eq' & Hl))].
-    - left. by apply terminated_swap.
-    - right. exists (ev_plabel (evsw a b ev)), (psw a b p').
+    intros [Ht|(π & p' & (q & ev & q' & Eq & Hst & Eq' & Hl))].
+    - left. rewrite <-(psw_invol a b p). by apply terminated_swap.
+    - right. exists (ev_plabel (evsw a b ev)), (psw a b p'). rewrite <-(psw_invol a b p).
       exists (qsw a b q), (evsw a b ev), (qsw a b q'). rewrite !erase_qsw, Eq, Eq'.
       split_and!; [done|by apply istep_swap|done|done].
   Qed.
@@ -274,7 +272,7 @@ Section adequacy.
   Theorem adequacy_ifc_gen W Σ T p : sem_ptyped κ W Σ p T → deadlock_free_ifc (chans_of Σ) p.
   Proof.
     intros HP p' Hsteps. apply rtc_nsteps_1 in Hsteps as [m Hm].
-    apply (Prel_run (chans_of Σ) (λ q, terminated q ∨ ∃ π q', pstep q π q') T); [| |exact Hm|apply HP|].
+    refine (Prel_run (chans_of Σ) (λ q, terminated q ∨ ∃ π q', pstep q π q') T _ _ m W Σ p p' Hm (HP _) _).
     - intros W' Σ' q HP' _. exact (Prel_progress_ifc (onat 1) W' Σ' T q (onat_lt 0 1 ltac:(lia)) HP').
     - intros a b q _ _. apply progress_swap.
     - split; [intros c Hc; by left|]. intros HK o S x Ho. exfalso.
@@ -307,7 +305,7 @@ Proof.
     destruct (decide (ev_dis ev)) as [Hd|Hnd].
     - destruct (istep_dis_inv _ _ _ Hst Hd) as (i & o & -> & Hq1).
       destruct (H8 q i o q' eq_refl Hst) as (_ & Σ' & A2 & [A1 _]).
-      apply (proj2 (A1 Hc)). destruct A2 as (Σo & Hdo & Hno & Hidl & ->). simpl in *. rewrite Hq1. split.
+      apply (proj2 (A1 Hc)). destruct A2 as (Σo & Hdo & Hno & Hidl & ->). unfold oinv, erase in *. simpl in *. rewrite Hq1. split.
       + intros c Hc'. right. unfold chans_of in Hc'. rewrite dom_union_L, set_map_union_L in Hc'.
         apply elem_of_union in Hc' as [Hc'|Hc'].
         * apply elem_of_map in Hc' as (o' & -> & Ho'). apply Hdo, elem_of_singleton in Ho' as ->.
@@ -338,7 +336,7 @@ Proof.
     + by apply istep_swap.
     + exact (proj2 (ev_cls_swap c d false ev) Had).
     + intros c' Hc'. rewrite ev_newc_swap, Ec in Hc'. simpl in Hc'. injection Hc' as <-.
-      unfold cswap. rewrite decide_True by done. unfold X in Hd. set_solver.
+      unfold ChannelSwap.cswap. rewrite decide_True by done. unfold X in Hd. set_solver.
   - apply (Hstep q ev q' Hq Hst Had). intros c' Hc'. rewrite Ec in Hc'. by injection Hc' as <-.
   - apply (Hstep q ev q' Hq Hst Had). intros c' Hc'. by rewrite Ec in Hc'.
 Qed.
@@ -350,7 +348,7 @@ Theorem live_adequacy W T p : ∅ ⊫_W p : T → deadlock_free p ∧ no_free_di
 Proof.
   intros HP. split; [by eapply adequacy_gen|].
   intros q Hq. destruct (rtc_pred_out_empty _ _ Hq) as [m Hm].
-  apply (Prel_run κ_L ∅ (λ q, Acc (λ y x, pfstep x y) q) T); [| |exact Hm|apply HP|apply oinv_empty].
+  refine (Prel_run κ_L ∅ (λ q, Acc (λ y x, pfstep x y) q) T _ _ m W ∅ p q Hm (HP _) (oinv_empty p)).
   - intros W' Σ q' HP' Hinv. exact (Prel_acc_live (onat 1) W' Σ T q' (onat_lt 0 1 ltac:(lia)) HP' Hinv).
   - intros a b q' _ _ H. rewrite <-(psw_invol a b q'). by apply acc_swap.
 Qed.

@@ -97,14 +97,14 @@ Qed.
 Lemma crel_stable (R : cend → cend → Prop) e e' : crel R e e' → stable_t e → stable_t e'.
 Proof.
   intros Hc Hst α' f' Hs. destruct (crel_back R e e' α' f' Hc Hs) as (a & a' & Ha & Ha' & Har & Ho).
-  destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |];
-    destruct a as [| | |v|o|o v|o|o1 o2|o i|o|o]; simpl in Har; try contradiction;
-    try (destruct α' as [| | | |σ|od]; simpl in Ho; try contradiction; by eexists).
+  destruct a' as [| | |v'|o'|o' v'|o'|o1' o2'|o' i'|o' |od'];
+    destruct a as [| | |v|o|o v|o|o1 o2|o i|o|od]; simpl in Har; try contradiction;
+    try (destruct α' as [| | | |σ|od2]; simpl in Ho; try contradiction; by eexists).
   - destruct (act_offer e _ LBeta Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ LForce Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ (LNew ""%string) Ha I) as [f Hf]. by destruct (Hst _ _ Hf).
   - destruct (act_offer e _ (LSpawn v) Ha eq_refl) as [f Hf]. by destruct (Hst _ _ Hf).
-  - destruct (act_offer e _ (LDiscard o) Ha eq_refl) as [f Hf]. by destruct (Hst _ _ Hf).
+  - destruct (act_offer e _ (LDiscard od) Ha eq_refl) as [f Hf]. by destruct (Hst _ _ Hf).
 Qed.
 
 Lemma crel_unit_inv R v' : crel R EUnit v' → v' = EUnit.

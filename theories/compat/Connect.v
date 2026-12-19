@@ -184,6 +184,7 @@ Proof.
   - eexists _, _. split; [eapply p_act_close; eauto|done].
   - eexists _, _. split; [eapply p_act_choice; eauto|done].
   - eexists _, _. split; [eapply p_act_link; [eauto|eauto|set_solver]|done].
+  - eexists _, _. split; [eapply p_act_discard; eauto|done].
 Qed.
 
 Lemma stable_pconn_l p1 p2 K : stable_p (pconn p1 p2 K) → stable_p p1.
@@ -446,8 +447,8 @@ Proof.
   assert (∀ ev q', istep (q1.1 ∪ q2.1 ∪ K, M1 ∪ M2) ev q' → ev_tau ev → False) as Hno.
   { intros ev q' Hst Hτ. apply (Hstab (erase q')). unfold preduction. rewrite <-(pc_erase ΣC q1 q2 M1 M2) by done.
     rewrite <-Hτ. by exists (q1.1 ∪ q2.1 ∪ chans_of ΣC, M1 ∪ M2), ev, q'. }
-  inversion Hi1 as [| | | | | | |C0 M0 j e σ e1 Hj He HsC]; subst.
-  inversion Hi2 as [| | | | | | |C0' M0' j' f σ' f1 Hj' Hf HsC']; subst.
+  inversion Hi1 as [| | | | | | |C0 M0 j e σ e1 Hj He HsC|]; subst.
+  inversion Hi2 as [| | | | | | |C0' M0' j' f σ' f1 Hj' Hf HsC'|]; subst.
   assert ((M1 ∪ M2) !! i1 = Some e) as Hl1 by (by apply lookup_union_Some_l).
   assert ((M1 ∪ M2) !! i2 = Some f) as Hl2 by (by apply lookup_union_Some_r).
   assert (i1 ≠ i2) as Hne by (intros ->; eapply (disj_lookup_n M1 M2); eassumption).
@@ -770,6 +771,7 @@ Definition ev_local (C1 : gset chan) (M1 : gmap nat expr) (ev : event) : Prop :=
   ev_parts ev ⊆ dom M1 ∧
   match ev with
   | EvSync _ _ (SClose o) => ech o ∈ C1
+  | EvSolo _ (LDiscard o) _ => ech o ∈ C1
   | EvSolo _ _ (PickLink o1 _) => ech o1 ∈ C1
   | EvOffer _ _ => False
   | _ => True
@@ -810,6 +812,8 @@ Proof.
     simpl. rewrite fmap_emap_id. split; [by rewrite !insert_union_l|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.
   - eexists (_, _). split; [eapply p_act_link; [apply Hlk; [eassumption|set_solver]|eassumption|done]|].
     simpl. split; [f_equal; [set_solver|by rewrite insert_union_l, map_fmap_union]|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; repeat match goal with H : (M1 ∪ M2) !! _ = None |- _ => apply lookup_union_None in H as [? ?] end; repeat match goal with H : _ !! _ = None |- _ => apply not_elem_of_dom in H end; set_solver.
+  - eexists (_, _). split; [eapply p_act_discard; [apply Hlk; [eassumption|set_solver]|eassumption]|].
+    simpl. rewrite fmap_emap_id. split; [f_equal; [set_solver|by rewrite insert_union_l]|]. split; [set_solver|]. split; [set_solver|]. apply map_disjoint_dom; rewrite ?dom_fmap_L, ?dom_insert_L; apply map_disjoint_dom in Hd; set_solver.
 Qed.
 
 (** ** Renamings that fix every held end *)

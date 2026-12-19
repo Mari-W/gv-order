@@ -197,41 +197,39 @@ Section swap.
       |C M i j e v e' Hi Hst Hj
       |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf
       |C M i j o bb e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi Hst HC
-      |C M i e σ e' Hi Hst HC|C M i e o e' Hi Hst]; unfold qsw; simpl; rewrite ?fmap_insert.
-    - eapply p_act_beta; [by rewrite lookup_fmap, Hi|by apply (tstep_cmap (cswap a b)) in Hst|].
+      |C M i e σ e' Hi Hst HC|C M i e o e' Hi Hst]; unfold qsw; simpl.
+    - rewrite ?fmap_insert. eapply p_act_beta; [by rewrite lookup_fmap, Hi|by apply (tstep_cmap (cswap a b)) in Hst|].
       destruct Hα as [->| ->]; [by left|by right].
-    - rewrite set_map_union_L, set_map_singleton_L. eapply p_act_new.
+    - rewrite ?fmap_insert. rewrite set_map_union_L, set_map_singleton_L. eapply p_act_new.
       + by rewrite lookup_fmap, Hi.
       + by apply (tstep_cmap (cswap a b)) in Hst.
       + by rewrite elem_of_gswap.
       + rewrite soup_fmap. fold (emapE g (soup M)). by rewrite echans_swap, elem_of_gswap.
-    - eapply p_act_spawn; [by rewrite lookup_fmap, Hi|by apply (tstep_cmap (cswap a b)) in Hst
+    - rewrite ?fmap_insert. eapply p_act_spawn; [by rewrite lookup_fmap, Hi|by apply (tstep_cmap (cswap a b)) in Hst
         |by rewrite lookup_fmap, Hj].
-    - eapply p_act_msg; [done|by rewrite lookup_fmap, Hi|by rewrite lookup_fmap, Hj
+    - rewrite ?fmap_insert. eapply p_act_msg; [done|by rewrite lookup_fmap, Hi|by rewrite lookup_fmap, Hj
         |by apply (tstep_cmap (cswap a b)) in He|].
       apply (tstep_cmap (cswap a b)) in Hf. simpl in Hf. by rewrite cmap_edual in Hf.
-    - rewrite gswap_difference, set_map_singleton_L, <-ech_cmap.
+    - rewrite ?fmap_insert, gswap_difference, set_map_singleton_L, <-ech_cmap.
       eapply p_act_close; [done|by rewrite lookup_fmap, Hi|by rewrite lookup_fmap, Hj
         |by apply (tstep_cmap (cswap a b)) in He|].
       apply (tstep_cmap (cswap a b)) in Hf. simpl in Hf. by rewrite cmap_edual in Hf.
-    - eapply p_act_choice; [done|by rewrite lookup_fmap, Hi|by rewrite lookup_fmap, Hj
+    - rewrite ?fmap_insert. eapply p_act_choice; [done|by rewrite lookup_fmap, Hi|by rewrite lookup_fmap, Hj
         |by apply (tstep_cmap (cswap a b)) in He|].
       apply (tstep_cmap (cswap a b)) in Hf. simpl in Hf. by rewrite cmap_edual in Hf.
     - rewrite gswap_difference, set_map_singleton_L, <-ech_cmap.
       apply (tstep_cmap (cswap a b)) in Hst. simpl in Hst. rewrite set_map_upair in Hst.
-      rewrite emap_fmap_compose.
-      assert (emap (g ∘ csub o1 o2) <$> <[i := e']> M =
-              emap (csub (g o1) (g o2)) <$> (emap g <$> <[i := e']> M)) as ->.
-      { rewrite emap_fmap_compose. apply map_fmap_ext. intros k x _. apply emap_ext.
-        intros o. unfold compose. apply csub_swap. }
-      rewrite fmap_insert.
-      eapply p_act_link; [by rewrite lookup_fmap, Hi|exact Hst|].
+      assert (emap g <$> (emap (csub o1 o2) <$> <[i := e']> M) =
+              emap (csub (g o1) (g o2)) <$> <[i := emap g e']> (emap g <$> M)) as ->.
+      { rewrite emap_fmap_compose, <-(fmap_insert (emap g) M i e'), emap_fmap_compose. apply map_fmap_ext. intros k x _.
+        apply emap_ext. intros o. unfold compose. apply csub_swap. }
+      rewrite set_map_upair. eapply p_act_link; [by rewrite lookup_fmap, Hi|exact Hst|].
       rewrite ech_cmap. by apply elem_of_gswap.
-    - rewrite gswap_difference, <-sentc_swap. eapply p_act_session.
+    - rewrite ?fmap_insert. rewrite gswap_difference, <-sentc_swap. eapply p_act_session.
       + by rewrite lookup_fmap, Hi.
       + by apply (tstep_cmap (cswap a b)) in Hst.
       + rewrite subjs_swap. by apply gswap_disjoint.
-    - rewrite gswap_difference, set_map_singleton_L, <-ech_cmap.
+    - rewrite ?fmap_insert, gswap_difference, set_map_singleton_L, <-ech_cmap.
       eapply p_act_discard; [by rewrite lookup_fmap, Hi|by apply (tstep_cmap (cswap a b)) in Hst].
   Qed.
 
@@ -256,7 +254,7 @@ Section swap.
   Proof.
     intros (v & E & -> & Hv & HE). exists (emap g v), (emapE g E). unfold psw. simpl.
     rewrite emapE_disj_union, emapE_singleton. split_and!; [by rewrite set_map_empty|by rewrite is_val_emap|].
-    intros e He. unfold emapE in He. apply gmultiset_elem_of_map in He as (e0 & -> & He0).
+    intros e He. unfold emapE in He. apply elem_of_gmultiset_map in He as (e0 & -> & He0).
     by rewrite (HE e0 He0).
   Qed.
 
@@ -266,12 +264,15 @@ Section swap.
     exists (psw p'). by apply preduction_swap.
   Qed.
 
+  Lemma emap_ext_fends (f1 f2 : cend → cend) e : (∀ o, o ∈ fends e → f1 o = f2 o) → emap f1 e = emap f2 e.
+  Proof. induction e; simpl; intros H; f_equal; auto; set_solver. Qed.
+
   Lemma emap_swap_fresh e : a ∉ fchans e → b ∉ fchans e → emap g e = e.
   Proof.
-    intros Ha Hb. rewrite <-(emap_id e) at 2. unfold fchans in Ha, Hb.
-    induction e; simpl in *; f_equal; try set_solver.
-    destruct o as [c|c]; simpl; unfold cswap; repeat case_decide; subst; try done;
-      exfalso; set_solver.
+    intros Ha Hb. rewrite <-(emap_id e) at 2. apply emap_ext_fends. intros o Ho.
+    assert (ech o ≠ a ∧ ech o ≠ b) as [Na Nb].
+    { unfold fchans in Ha, Hb. split; intros E; [apply Ha|apply Hb]; rewrite <-E; by apply elem_of_map_2. }
+    destruct o as [c|c]; simpl in *; unfold cswap; by rewrite !decide_False.
   Qed.
 
   Lemma psw_fresh p : a ∉ p.1 → b ∉ p.1 → a ∉ echans p.2 → b ∉ echans p.2 → psw p = p.

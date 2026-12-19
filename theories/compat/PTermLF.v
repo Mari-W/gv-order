@@ -201,7 +201,7 @@ Lemma sess_stable e σ e' : tstep e (LSess σ) e' → stable_t e.
 Proof.
   intros Hs α e'' Hs'. destruct (act_step _ _ _ Hs) as (a & Ha & Hoff).
   destruct (act_step _ _ _ Hs') as (a' & Ha' & Hoff'). rewrite Ha in Ha'. injection Ha' as <-.
-  destruct α as [| | | |σ']; [..|by eauto]; destruct a; simpl in Hoff, Hoff'; done.
+  destruct α as [| | | |σ'|od]; [| | | |by eauto|]; destruct a; simpl in Hoff, Hoff'; done.
 Qed.
 
 (** ** Links *)

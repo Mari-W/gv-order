@@ -1082,7 +1082,7 @@ Section relabel.
       destruct (ev_rl_dis f' ev1 i2 o (eq_sym Hev)) as (i1 & -> & <-).
       destruct (H8 i1 o q1' Hst1) as (A1 & Ξ1' & A2 & A3 & A4).
       split.
-      { intros S0 x fm Hx. rewrite hifc_hrelabel in Hx. exact (A1 S0 x fm Hx). }
+      { rewrite hifc_hrelabel. exact A1. }
       exists (hrelabel f' Ξ1'). rewrite !hifc_hrelabel. split_and!; [done| |by eapply Hac].
       simpl in A3 |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t)) (EvSolo i1 (LDiscard o) PickNone)).
   Qed.
