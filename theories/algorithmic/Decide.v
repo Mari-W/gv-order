@@ -545,8 +545,10 @@ Section alg.
           | PClose =>
               match (alg t).1 Θ Γ Δ F with
               | Some (TSess S0 x a mS, c0) =>
-                  if decide (close_ok N S0 ∧ ub_below_s W Γ (Some x) F)
-                  then Some (TUnit, fadd c0 (Some 1)) else None
+                  match unfoldS S0 with
+                  | SEnd => if decide (ub_below_s W Γ (Some x) F) then Some (TUnit, fadd c0 (Some 1)) else None
+                  | _ => None
+                  end
               | _ => None
               end
           | PSel i =>
