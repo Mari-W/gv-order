@@ -92,7 +92,7 @@ $\mathsf{pairs}({\cTheta}_B, C_0)$ & $\displaystyle \forall c \in C_0.\ \exists 
 Thread typing & $\displaystyle \varnothing ; {\senv}, {\cTheta}_B \vdash^{\varnothing}_{W} {\color{cTm}e} : {\color{cTy}T}\lfadd{\ !\ c}$ \\
 $\mathsf{ok}\,W$ & $\displaystyle \mathsf{ok}\,W$ \\
 Larger worlds & $\displaystyle \forall R' \sqsupseteq R.\ \ldots$ \\
-Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket \lfalt{{\senv}}{\Xi} \vdash {\color{cTy}T} \rrbracket$ \\
+Index $0$ & $\displaystyle P \in \mathcal{P}^{R}_{0}\llbracket {\senv}\lfadd{; \Xi} \vdash {\color{cTy}T} \rrbracket$ \\
 Q-Close, Q-Select, Q-Branch, Q-Link & $\displaystyle \mathsf{Step}_{\kw{close}\,o}(P'),\ \mathsf{Step}_{\kw{select}_b\,o}(P'),\ \mathsf{Step}_{\kw{branch}_b\,o}(P'),\ \mathsf{Step}_{\kw{link}\,o_1\,o_2}(P')$ \\
 Q-Recv & $\displaystyle \mathsf{Step}_{\kw{recv}\,o\,{\color{cTm}w}}(P')$ \\
 $\mathsf{iface}$ & $\displaystyle \mathsf{iface} : \mathsf{Env} \to {\mathsf{Env}} \to {\mathsf{Env}}$ \\
@@ -226,7 +226,7 @@ Interface ${\senv}$ & $\displaystyle {\senv} : \mathsf{End} \rightharpoonup {\ma
 $\Xi(i)$ & $\displaystyle \Xi(i)$ \\
 $\mathsf{pair}$ and $\mathsf{pair}_{\tyc{Skip}}$ & $\displaystyle \mathsf{pair}({\color{cTy}S}^{m,u}, {{\color{cTy}S}'}^{m',u'}) \iff \overline{{\color{cTy}S}} \lesssim {\color{cTy}S}' \land m + m' \leq \min(u, u')$ \\
 $\mathsf{pt}(o)$ & $\displaystyle \mathsf{pt}(o) \in {\mathsf{Point}}$ \\
-Obligations $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \mathbb{N} \times (\mathsf{STy} \cup \{\bullet\}) \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
+Obligations $\Xi$ & $\displaystyle \Xi : \mathsf{End} \rightharpoonup \mathbb{N} \times {\mathsf{Point}} \times (\mathbb{N} \cup \{\infty\})^{3}$ \\
 $\mathsf{pfree}\,{\senv}$ & $\displaystyle \mathsf{pfree}\,{\senv} \iff \forall o \in \mathrm{dom}\,{\senv}.\ \overline{o} \notin \mathrm{dom}\,{\senv}$ \\
 $\kw{branch}$ & $\displaystyle \kw{branch} : {\color{cTy}S}_x \tymultimap ^{x} {{\color{cTy}S}_1}_{x\cdot\kappa_1} \tyoplus  {{\color{cTy}S}_2}_{x\cdot\kappa_2}$ \\
 $\kw{close}$ & $\displaystyle \kw{close} : {\color{cTy}S}_x \tymultimap ^{x} \ast$ \\

@@ -1,102 +1,96 @@
 % The process relation and the conditions on process steps. From map
-% blocks p-rel and p-obls. The deadlock-free relation reads the interface
-% Sigma; the lock-free instance reads the one held map Xi of the Rocq
-% (held), and Sigma is its interface hifc C Xi (fig:proc-conds). Sigma / Xi
-% in a premise reads Sigma in the deadlock-free and Xi in the lock-free
-% instance. The disjointness side conditions of Q-Tau and Q-Recv (C'
-% disjoint from chans Sigma, ech[dom Theta_2] disjoint from C) are covered
-% by the convention on disjoint contexts. ifc_send and ifc_recv
-% (ifc_matches, ifc_closed for D) are send and recv, defined in
-% fig:proc-conds; recv_env is the interface of Xi_0 u Theta_2 at C' u D
-% (recv_ifc). The shaded parts are the clauses of P at mode Some (Some tt)
-% (relation/Relation.v, MPclauses, mq_*): P-Own is hok (its field hk_tfree
-% is the tfree T of rule P), the interface readiness ready_W(Sigma, q) is
-% ready_p, the thread readiness ready^Xi is hready, the lowering
-% Xi' <= Xi -_{i,o} 1 is hlow i {o}, the update of Q-Tau is hnext (hstep,
-% then hghost over cghost). Q-Close, Q-Select and Q-Branch are hnext of
-% the offer, whose ghost step over cghost = {} is the identity. Q-Send is
-% mq_send at mode Some: out is hsend_out with the projection of the
-% payload, the sender update is hsnd (hlow i ({o} u M), hopen, M dropped,
-% o at its tickets), matched are the remaining conjuncts. Q-Recv is mq_recv:
-% the exact decrement Xi_1 = hlmax i {o} Xi with hlow i {o} Xi Xi_1 (X10),
-% arrive is mwf, finite tickets and mrecv_ok, and the successor forgets the
-% protocols of the channels D that the receive closes (hforget, inside
-% hrecv; C12). mrecv_ok reads hview Xi with o updated, which has the
-% protocols and tickets of Xi_0. The offers take no creation or discharge
-% step (cghost, C13'). The interface equations of the Rocq clauses (X4)
-% hold of the update and are left out (ifc_close, ifc_choice, ifc_link,
+% blocks p-rel and p-obls. Both instances read the interface Sigma of
+% protocols and points; the lock-free instance also reads Xi, the owner,
+% point and counters of each held end (fig:proc-conds). The Rocq keeps both
+% in one map held, Sigma = mproj (hifc C Xi). The disjointness side
+% conditions of Q-Tau and Q-Recv (C' disjoint from chans Sigma,
+% ech[dom Theta_2] disjoint from C) are covered by the convention on
+% disjoint contexts. ifc_send and ifc_recv (ifc_matches, ifc_closed for D)
+% are send and recv, recv_env is (Sigma_0 u Theta_2) \ D. The shaded parts
+% are the clauses of P at mode Some (Some tt) (relation/Relation.v,
+% MPclauses, mq_*): P-Own is hok (its field hk_tfree is the tfree T of rule
+% P), the interface readiness ready_W(Sigma, q) is ready_p, the thread
+% readiness is hready, Xi' <= Xi -_{i,o} 1 is hlow i {o}, the update of
+% Q-Tau is hnext (hstep, then hghost over cghost), whose interface changes
+% only at a link. Q-Close, Q-Select and Q-Branch are hnext of the offer,
+% whose ghost step over cghost = {} is the identity. Q-Send is mq_send at
+% mode Some: out is hsend_out with the projection of the payload, the
+% sender update is hsnd, matched are the remaining conjuncts. Q-Recv is
+% mq_recv: the exact decrement Xi_1 = hlmax i {o} Xi with hlow (X10), arrive
+% is mwf, finite tickets and mrecv_ok over Sigma_0^Xi_0, and the successor
+% drops the idle ends of the channels D that the receive closes (hforget,
+% inside hrecv; C12). The offers take no creation or discharge step
+% (cghost, C13'). The interface equations of the Rocq clauses (X4) are the
+% interfaces of the successors here (ifc_close, ifc_choice, ifc_link,
 % recv_ifc, send_ifc). The owner i of the end of an offer is the thread of
-% the event (hk_redex). P-Stop reads V at Sigma. An irreducible
-% configuration has no restricted channel, so hifc q.1 Xi = hview Xi
-% (compat/HeldForms.v, hifc_stop). The interface readiness is not implied
-% by hok and hready, an interface end at Skip compares with no offered end
-% in hready (.claude/notes/redesign/p-xi-log.md, C9).
+% the event (hk_redex). P-Stop reads V at Sigma^Xi = hifc q.1 Xi. An
+% irreducible configuration has no restricted channel (hifc_stop). The
+% interface readiness is not implied by hok and hready, an interface end at
+% Skip compares with no offered end in hready (p-xi-log.md, C9).
 \begin{figure}[tbp]
   \small
   \renewcommand{\MathparLineskip}{\lineskiplimit=.3\baselineskip\lineskip=.3\baselineskip plus .2\baselineskip}%
-  \judghead{Processes}{\proc \in \Prel{R}{\ix}{\lfalt{\senv}{\hmap}}{\ty}}
+  \judghead{Processes}{\proc \in \Prel{R}{\ix}{\senv\lf{; \hmap}}{\ty}}
   \begin{rules}
-    \infer*[lab=P-Zero]{ }{\proc \in \Prel{R}{0}{\lfalt{\senv}{\hmap}}{\ty}}
+    \infer*[lab=P-Zero]{ }{\proc \in \Prel{R}{0}{\senv\lf{; \hmap}}{\ty}}
     \and
     \infer*[lab=P]
-      {\ix > 0 \\\\
-       \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R}{\ix}{\senv}{\ty} \\\\
+      {\ix > 0 \qquad \irred\,\proc \Rightarrow \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \land \val \in \Vrel{R}{\ix}{\senv\lf{^{\hmap}}}{\ty} \\\\
        \neg\irred\,\proc \Rightarrow \forall R' \sqsupseteq R.\ \ \ready_{R'}(\senv, \proc)\lf{{} \land \ready^{\hmap}_{R'}(\proc)} \\\\
        \qquad {} \land \forall ev, \proc'.\ \ \proc \xrightarrow{ev} \proc' \Rightarrow \Step^{R'}_{ev}(\proc') \\\\
-       \lf{\tfree\,\ty \land \howned(\proc, \hmap)}}
-      {\proc \in \Prel{R}{\ix}{\lfalt{\senv}{\hmap}}{\ty}}
+       \lf{\tfree\,\ty \land \howned(\proc, \senv, \hmap)}}
+      {\proc \in \Prel{R}{\ix}{\senv\lf{; \hmap}}{\ty}}
     \label{rule:P}
   \end{rules}
   \judghead{Conditions on process steps}{\Step^{R}_{ev}(\proc')}
   \begin{rules}
     \infer*[lab=Q-Tau]
-      {\lf{\hmap \hnext{\tau} \hmap'} \\
-       \exists R' \sqsupseteq R.\ \proc'\ \mathsf{at}_{R'}\ \lfalt{\senv}{\hmap'}}
+      {\lf{(\senv; \hmap) \hnext{\tau} (\senv'; \hmap')} \\
+       \exists R' \sqsupseteq R.\ \proc'\ \mathsf{at}_{R'}\ \senv\lf{'; \hmap'}}
       {\Step^{R}_{\tau}(\proc')}
     \label{rule:Q-Tau}
     \and
     \infer*[lab=Q-Select]
-      {\lfalt{\senv}{\hmap}(\eo{}) \doteq \lf{i{:}}\,\tyoplus(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \lfalt{\senv}{\hmap'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\dual{\fld{x}{\kappa_b}}}^{\lf{m,m,\bnd}}]}
+      {\senv(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_x \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \senv[\eo{} \mapsto (\sty_b)_{\dual{\fld{x}{\kappa_b}}}]\lf{; \hmap'[\eo{} \mapsto^{\circ} \dual{\fld{x}{\kappa_b}}]}}
       {\Step^{R}_{\lf{i:}\,\tselect_b\,\eo{}}(\proc')}
     \label{rule:Q-Select}
     \and
     \infer*[lab=Q-Branch]
-      {\lfalt{\senv}{\hmap}(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x^{\lf{a,m,\bnd}} \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \lfalt{\senv}{\hmap'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}^{\lf{m,m,\bnd}}]}
+      {\senv(\eo{}) \doteq \&(\sty_1, \sty_2)_x \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \senv[\eo{} \mapsto (\sty_b)_{\fld{x}{\kappa_b}}]\lf{; \hmap'[\eo{} \mapsto^{\circ} \fld{x}{\kappa_b}]}}
       {\Step^{R}_{\lf{i:}\,\tbranch_b\,\eo{}}(\proc')}
     \label{rule:Q-Branch}
     \and
     \infer*[lab=Q-Close]
-      {\lfalt{\senv}{\hmap}(\eo{}) = \lf{i{:}}\,\sty_x \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\\\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \lfalt{\senv}{\hmap'} \setminus \eo{}}
+      {\senv(\eo{}) = \sty_x \\ \unfold(\sty) \in \lfalt{\{\Close, \Skip\}}{\{\Close\}} \\ \lf{\hmap' \leq \hmap \hdecx{i}{\eo{}}} \\\\ \proc'\ \mathsf{at}\ \senv \setminus \eo{}\lf{; \hmap' \setminus \eo{}}}
       {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
     \label{rule:Q-Close}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \lfalt{\senv}{\hmap}(\eo{}_1) = \lf{i{:}}\,\sty_x^{\lf{a_1,m_1,\bnd_1}} \\ \lfalt{\senv}{\hmap}(\eo{}_2) = \lf{i{:}}\,\sty'^{\lf{a_2,m_2,\bnd_2}}_{\dual{x}} \\\\
-       \sty' \approx \dual{\sty} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
-       \proc'\ \mathsf{at}\ \lfalt{\senv}{\hmap} \setminus \{\eo{}_1, \eo{}_2\}}
+      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \sty_x \\ \senv(\eo{}_2) = \sty'_{\dual{x}} \\ \sty' \approx \dual{\sty} \\\\
+       \lf{\hmap(\eo{}_1) = i{:}\,x^{a_1,m_1,\bnd_1}} \\ \lf{\hmap(\eo{}_2) = i{:}\,\dual{x}^{a_2,m_2,\bnd_2}} \\ \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\\\
+       \proc'\ \mathsf{at}\ \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \hmap \setminus \{\eo{}_1, \eo{}_2\}}}
       {\Step^{R}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
     \label{rule:Q-Link}
     \and
     \infer*[lab=Q-Send]
-      {\lfalt{\senv}{\hmap}(\eo{}) \doteq \lf{i{:}}\,(\sSend{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
+      {\senv(\eo{}) \doteq (\sSend{\bar\xi}{\tyB}.\sty)_{x} \\
        \senv \setminus \eo{} = \senv_v \uplus \senv_r \\
        \mathsf{sent}(\cTheta_e, \senv_e) \\\\
        \lf{\hout_i(\hmap, \senv_v \cup \cTheta_e, \cTheta_v)} \\
-       \lf{\hmap \hsnd{i}{\eo{}}{\mathrm{dom}\,\cTheta_v} \hmap'} \\
+       \lf{\hmap \hsnd{i}{\eo{}}{\mathrm{dom}\,\cTheta_v,\senv_e} \hmap'} \\
        \lf{\hpairs(\hmap, \hmap', \cTheta_v, \cTheta_e, \senv_e)} \\\\
        \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\lfalt{\senv_v \cup \cTheta_e}{\cTheta_v}}{\payload{\tyB}{x}} \\\\
-       (C \setminus \ech[\mathrm{dom}\,\cTheta_e],\ E')\ \mathsf{at}\ \lfalt{(\senv_r \cup \senv_e)[\eo{} \mapsto \sty_{\pplus{x}}]}{\hmap'}}
+       (C \setminus \ech[\mathrm{dom}\,\cTheta_e],\ E')\ \mathsf{at}\ (\senv_r \cup \senv_e)[\eo{} \mapsto \sty_{\pplus{x}}]\lf{; \hmap'}}
       {\Step^{R}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Send}
     \and
     \infer*[lab=Q-Recv]
-      {\lfalt{\senv}{\hmap}(\eo{}) \doteq \lf{i{:}}\,(\sRecvT{\bar\xi}{\tyB}.\sty)_{x}^{\lf{a,m,\bnd}} \\
-       \lf{\hmap_1 = \hmap \hdecx{i}{\eo{}}} \\
-       \lf{\hmap_0 = \hmap_1[\eo{} \mapsto i{:}\,\sty^{m,m,\bnd}_{\pplus{x}}]} \\
-       \senv_0 = \senv[\eo{} \mapsto \sty_{\pplus{x}}] \\\\
+      {\senv(\eo{}) \doteq (\sRecvT{\bar\xi}{\tyB}.\sty)_{x} \\
+       \senv_0 = \senv[\eo{} \mapsto \sty_{\pplus{x}}] \\
+       \lf{\hmap_0 = (\hmap \hdecx{i}{\eo{}})[\eo{} \mapsto^{\circ} \pplus{x}]} \\\\
        \forall \ixs < \ix,\ \cTheta_2, D.\ \
-       \recvp(\senv_0, \cTheta_2, D) \lf{{} \land \harrive(\hmap_0, \cTheta_2)} \land \valB \in \Vrel{R}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
-       \Rightarrow\ (C' \cup D,\ E') \in \Prel{R}{\ixs}{\lfalt{\senv_0 \cup \cTheta_2}{\hforget_D(\hmap_0 \cup i{:}\,\cTheta_2)}}{\ty}}
+       \recvp(\senv_0, \cTheta_2, D) \lf{{} \land \harrive(\senv_0^{\hmap_0}, \cTheta_2)} \land \valB \in \Vrel{R}{\ixs}{\cTheta_2}{\payload{\tyB}{x}} \\\\
+       \Rightarrow\ (C' \cup D,\ E') \in \Prel{R}{\ixs}{(\senv_0 \cup \cTheta_2) \setminus D\lf{; \hforget_D(\senv_0 \cup \cTheta_2, \hmap_0 \cup i{:}\,\cTheta_2)}}{\ty}}
       {\Step^{R}_{\lf{i:}\,\trecv\,\eo{}\,\valB}(\proc')}
     \label{rule:Q-Recv}
   \end{rules}

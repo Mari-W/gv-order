@@ -125,10 +125,12 @@
 \DeclareRobustCommand{\sendp}{\mathsf{send}}
 \DeclareRobustCommand{\recvp}{\mathsf{recv}}
 % The obligations of the lock-free process relation (def:lf-rel, fig:proc-conds):
-% the one held map Xi (relation/Relation.v held) from ends to an owner and an
-% entry, a restricted end at the protocol \hres (sres), the condition
+% the map Xi from each held end to its owner, point and counters
+% (relation/Relation.v held without its protocol field, which holds sres on
+% a restricted end), the consistency Sigma ~_C Xi (in the Rocq Sigma is
+% mproj (hifc C Xi)), the condition
 % P-Own (hok), the readiness of the threads, the fit of two labels on the two
-% ends of a restricted channel, an idle end (idle), the update after an
+% ends of a restricted channel, an idle end (idle, read in Sigma), the update after an
 % internal step (hnext), its own part (hstep), the creation of obligations
 % (hacq, the discharge hrel is written out), the forgetting of protocols
 % (hforget), the lowering of the fuel of a thread off the ends X (hlow i X;
@@ -137,7 +139,7 @@
 % conjuncts of mq_send, the arrivals of a receive (mwf, finite tickets,
 % mrecv_ok) and the pair of two entries (mpair, mpairi).
 \DeclareRobustCommand{\hmap}{\Xi}
-\DeclareRobustCommand{\hres}{\bullet}
+\DeclareRobustCommand{\hcons}[1]{\mathrel{\sim_{#1}}}
 \DeclareRobustCommand{\idle}{\mathsf{idle}}
 \DeclareRobustCommand{\hdecx}[2]{\mathbin{-_{#1,#2}} 1}
 \DeclareRobustCommand{\hmv}[3]{\mathbin{-^{#1}_{#2 \to #3}} 1}
