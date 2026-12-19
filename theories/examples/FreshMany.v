@@ -202,8 +202,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem fm_typed : typed W_fm None ∅ hc_empty [] (∅, None) fm_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ fm_dftyped). Qed.
+Theorem fm_typed : ∃ c, typed W_fm None ∅ hc_empty [] (∅, None) fm_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ fm_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem fm_deadlock_free : deadlock_free (∅, {[+ fm_main +]}).

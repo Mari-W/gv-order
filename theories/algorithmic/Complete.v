@@ -2,7 +2,7 @@
 
     [algo_complete]: every declarative derivation over contractive
     contexts has an annotation of its term that synthesizes the same
-    type and cost. The annotation puts [AAsc] at every E-Sub, [AOpen]
+    type and cost. The annotation puts [AAsc] at every E-Eqv, [AOpen]
     at every E-Open with the flag of its view, [AInstP], [AInstS] and
     [AInstC] at every instantiation, [ARec] at every E-Rec, and an
     [AAsc] above every λ, injection, case, box, generalization, pack
@@ -26,24 +26,24 @@ Section complete.
   Lemma syn_chk t : ∀ Θ Γ Δ F T c, syn W N Θ Γ Δ F t T c → chk W N Θ Γ Δ F t T c.
   Proof.
     induction t; intros Θ0 Γ0 Δ0 F0 T0 c0 H;
-      try (by eapply c_sub; [reflexivity|exact H|apply tsub_refl|done]);
+      try (by eapply c_eqv; [reflexivity|exact H|apply teq_refl|done]);
       inversion H; subst.
     - eapply c_pair; [done|done|done|done|done| |done]. by apply IHt2.
     - eapply c_letu; [done|done|done|done|done|]. by apply IHt2.
     - eapply c_letp; [done|done|done|done|done|]. by apply IHt2.
   Qed.
 
-  (** Synthesis followed by subtyping is checking, of the term itself
-      when it is checked by subtyping, and of its ascription otherwise. *)
-  Lemma syn_chk_sub t Θ Γ Δ F T c T' :
-    syn W N Θ Γ Δ F t T c → tsub W Γ T T' → (tcontr T → tcontr T') →
+  (** Synthesis followed by ≈ is checking, of the term itself
+      when it is checked by ≈, and of its ascription otherwise. *)
+  Lemma syn_chk_eqv t Θ Γ Δ F T c T' :
+    syn W N Θ Γ Δ F t T c → teq T T' → (tcontr T → tcontr T') →
     ∃ t', erase t' = erase t ∧ chk W N Θ Γ Δ F t' T' c.
   Proof.
-    intros H Hs Hc. destruct (by_sub t) eqn:Eb.
-    - exists t. split; [done|]. by eapply c_sub.
+    intros H Hs Hc. destruct (by_syn t) eqn:Eb.
+    - exists t. split; [done|]. by eapply c_eqv.
     - exists (AAsc T c t). split; [done|].
-      eapply c_sub; [done| |exact Hs|exact Hc].
-      apply a_asc with (c := c); [by apply syn_chk|apply fle_refl].
+      eapply c_eqv; [done| |exact Hs|exact Hc].
+      apply a_asc; [by apply syn_chk|apply fle_refl].
   Qed.
 
   (** The split of a binary rule, computed on a weakened context. *)
@@ -87,14 +87,14 @@ Section complete.
       [Γ Δ F HΔ
       |Γ Δ F x T HΔ
       |Γ Δ F o S x a mt HΔ Ham
-      |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
-      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+      |Θ Θh Γ Δ Δh F e T U ub lb c a c' Hlb Hth Hlc HTc Hb IH Hcc
+      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hcr Hc
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-      |Γ Δ F e ub c U HΔ HUc Hb IH
+      |Γ Δ F e ub c U c' HΔ HUc Hb IH Hcc
       |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc Hbt Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -105,7 +105,7 @@ Section complete.
       |Θ Γ Δ F e ub lb c' a c0 H IH
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F y S m1 m2 HΔ Htk HSc
-      |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
+      |Θ Γ Δ F e T T' c H IH Hq HTc
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e i T0 m C T U c Hi Hex Hun Hcons H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
@@ -124,8 +124,8 @@ Section complete.
       destruct (age_setup _ _ _ _ Hw Hlc HΔ') as (Δ'h & Hla' & Hwh & HΔh).
       destruct (IH (thage_contr _ _ _ Hth HΘ) (Some T :: Δ'h)) as (t & Et & Ht);
         [by constructor|by apply lenv_contr_some|].
-      exists (AAsc (TLolli ub lb c T U a) (Some 0) (ALam t)). split; [simpl; congruence|].
-      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_lam; [|exact Hth|exact Hla'|done|by apply syn_chk|apply fle_refl].
+      exists (AAsc (TLolli ub lb c' T U a) (Some 0) (ALam t)). split; [simpl; congruence|].
+      apply a_asc; [|apply fle_refl]. eapply c_lam; [|exact Hth|exact Hla'|done|by apply syn_chk|exact Hcc].
       by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
     - (* E-App *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H1 HΘ Hw HΔ')
@@ -134,7 +134,7 @@ Section complete.
       destruct (age_setup _ _ _ _ Hw2 Hla HA2) as (A2' & Hla' & Hw2' & HA2').
       destruct (IH2 (thage_contr _ _ _ Hta HΘ2) A2' Hw2' HA2') as (t2 & Et2 & Ht2).
       exists (AApp t1 t2). split; [simpl; congruence|].
-      eapply a_app; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|done|exact Hla'|by apply syn_chk|done].
+      eapply a_app; [by rewrite Et1|by rewrite Et1|rewrite Hf; exact Ht1|done|done|exact Hla'|exact Ht2|done|done].
     - (* E-Pair *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H1 HΘ Hw HΔ')
         as (A1 & A2 & Et & EA & Hw1 & Hw2 & HA1 & HA2 & HΘ1 & HΘ2 & HΔ1 & Hf).
@@ -165,7 +165,7 @@ Section complete.
     - (* E-Inj *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TSum T U) c (AInj i t)). split; [simpl; congruence|].
-      apply a_asc with (c := c); [|apply fle_refl]. apply c_inj; [done|by apply syn_chk].
+      apply a_asc; [|apply fle_refl]. apply c_inj; [done|by apply syn_chk].
     - (* E-Case *)
       destruct (split_setup _ _ _ _ _ _ _ _ _ _ _ _ Hsp Hl H0 HΘ Hw HΔ')
         as (A1 & A2 & Et & EA & Hw1 & Hw2 & HA1 & HA2 & HΘ1 & HΘ2 & HΔ1 & Hf).
@@ -178,14 +178,14 @@ Section complete.
       destruct (IH2 (thage_contr _ _ _ Hta HΘ2) (Some T2 :: A2')) as (t2 & Et2 & Ht2);
         [by constructor|by apply lenv_contr_some|].
       exists (AAsc T (fadd c0 (fmax c1 c2)) (ACase t0 t1 t2)). split; [simpl; congruence|].
-      apply a_asc with (c := fadd c0 (fmax c1 c2)); [|apply fle_refl].
+      apply a_asc; [|apply fle_refl].
       eapply c_case; [by rewrite Et0|by rewrite Et0|rewrite Hf; exact Ht0|done|exact Hla'|by apply syn_chk|by apply syn_chk].
     - (* E-Box *)
       destruct (IH tenv_contr_empty (None :: Δ')) as (t & Et & Ht).
       { by constructor. }
       { intros [|i] T0 Hi; simpl in Hi; [done|by apply (HΔ' i)]. }
-      exists (AAsc (TBox ub c U) (Some 0) (ABox t)). split; [simpl; congruence|].
-      apply a_asc with (c := Some 0); [|apply fle_refl]. eapply c_box; [by eapply lenv_wk_unl|done|by apply syn_chk|apply fle_refl].
+      exists (AAsc (TBox ub c' U) (Some 0) (ABox t)). split; [simpl; congruence|].
+      apply a_asc; [|apply fle_refl]. eapply c_box; [by eapply lenv_wk_unl|done|by apply syn_chk|exact Hcc].
     - (* E-Force *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AForce t). split; [simpl; congruence|]. by eapply a_force.
@@ -205,14 +205,14 @@ Section complete.
       exists (AOp PSpawn t). split; [simpl; congruence|]. by eapply a_spawn.
     - exists (ANew C S m1 m2). split; [done|]. apply a_new; [by eapply lenv_wk_unl|done..].
     - exists (ANewAt y S m1 m2). split; [done|]. apply a_new_at; [by eapply lenv_wk_unl|done..].
-    - (* E-Sub *)
+    - (* E-Eqv *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
-      destruct (syn_chk_sub _ _ _ _ _ _ _ _ Ht Hsub HTc) as (t' & Et' & Ht').
-      exists (AAsc T' c' t'). split; [simpl; congruence|]. apply a_asc with (c := c); [exact Ht'|done].
+      destruct (syn_chk_eqv _ _ _ _ _ _ _ _ Ht Hq HTc) as (t' & Et' & Ht').
+      exists (AAsc T' c t'). split; [simpl; congruence|]. apply a_asc; [exact Ht'|apply fle_refl].
     - (* E-Pack *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TExP m T) c (APack xs t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl]. eapply c_pack; [done|by apply syn_chk].
+      apply a_asc; [|apply fle_refl]. eapply c_pack; [done|by apply syn_chk].
     - (* E-Open *)
       pose proof (lenv_wk_sub _ _ _ _ Hw Hi) as Hi'.
       assert (tcontr T) as HT.
@@ -236,13 +236,13 @@ Section complete.
       { by apply lenv_wk_pinst. }
       { by apply lenv_contr_pinst. }
       exists (AAsc (TAllP m T) c (AGenP t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl].
+      apply a_asc; [|apply fle_refl].
       eapply c_genp; [by rewrite Et|by apply syn_chk].
     - (* E-Gen-Sess *)
       destruct (IH (box_inst (gen_base k T Θ Δ') k) (box_inst_length _ _) (sinsts_box_inst _ _ _)
                   HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TAllS k T) c (AGenS t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl].
+      apply a_asc; [|apply fle_refl].
       eapply c_gens; [by rewrite Et|done|done|done|by apply syn_chk].
     - (* E-Gen-Imp *)
       destruct (age_setup _ _ _ _ Hw Hlc HΔ') as (Δ'h & Hla' & Hwh & HΔh).
@@ -250,7 +250,7 @@ Section complete.
       { by apply lenv_wk_pinst. }
       { by apply lenv_contr_pinst. }
       exists (AAsc (TImp lb C T a) c (AGenC t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl].
+      apply a_asc; [|apply fle_refl].
       eapply c_genc; [by rewrite Et| |exact Hth|exact Hla'|by apply syn_chk].
       by destruct (lenv_wk_heads _ _ Hw) as [-> ->].
     - (* E-Rec *)
@@ -262,7 +262,7 @@ Section complete.
     - (* E-Conj *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AAsc (TAnd lb C T) c (AConj t)). split; [done|].
-      apply a_asc with (c := c); [|apply fle_refl]. apply c_conj; [done|done|by apply syn_chk].
+      apply a_asc; [|apply fle_refl]. apply c_conj; [done|done|by apply syn_chk].
   Qed.
 
   (** The theorem at the context itself. *)
@@ -285,11 +285,16 @@ End complete.
 Corollary algo_iff_df W Θ Γ Δ F e T :
   tenv_contr Θ → lenv_contr Δ →
   dftyped W Θ Γ Δ F e T ↔
-  ∃ t, erase t = e ∧ syn W None (tenv_df Θ) Γ (lenv_df Δ) F t (ty_df T) None.
+  ∃ t c, erase t = e ∧ syn W None (tenv_df Θ) Γ (lenv_df Δ) F t (ty_df T) c.
 Proof.
-  intros HΘ HΔ. unfold dftyped. apply algo_iff.
-  - intros o te. unfold tenv_df. rewrite lookup_fmap. destruct (Θ !! o) as [e0|] eqn:E; [|done].
-    intros [= <-]. simpl. rewrite scontr_df. by apply (HΘ o e0).
-  - intros i T0. unfold lenv_df. rewrite list_lookup_fmap. destruct (Δ !! i) as [[T1|]|] eqn:E; try done.
-    intros [= <-]. rewrite tcontr_df. by apply (HΔ i T1).
+  intros HΘ HΔ. unfold dftyped.
+  assert (tenv_contr (tenv_df Θ)) as HΘ'.
+  { intros o te. unfold tenv_df. rewrite lookup_fmap. destruct (Θ !! o) as [e0|] eqn:E; [|done].
+    intros [= <-]. simpl. rewrite scontr_df. by apply (HΘ o e0). }
+  assert (lenv_contr (lenv_df Δ)) as HΔ'.
+  { intros i T0. unfold lenv_df. rewrite list_lookup_fmap. destruct (Δ !! i) as [[T1|]|] eqn:E; try done.
+    intros [= <-]. rewrite tcontr_df. by apply (HΔ i T1). }
+  split.
+  - intros [c H]. destruct (proj1 (algo_iff W None _ _ _ _ _ _ c HΘ' HΔ') H) as (t & Et & Ht). by exists t, c.
+  - intros (t & c & Et & Ht). exists c. apply (proj2 (algo_iff W None _ _ _ _ _ _ c HΘ' HΔ')). by exists t.
 Qed.

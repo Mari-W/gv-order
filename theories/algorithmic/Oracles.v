@@ -7,14 +7,13 @@
 
     - [o_slt] decides entailment Γ ⊢_W x ≺ y ([slt]).
     - [o_hold] decides that a constraint holds at an instance
-      ([hold_at]), the premise of E-Inst-Imp, E-Conj and Sub-Conj.
+      ([hold_at]), the premise of E-Inst-Imp and E-Conj.
     - [o_cons] decides the bridge condition of E-Open ([cons_open]).
     - [o_new] decides the creation premise of E-New ([new_ok]).
     - [o_bcs] decides equality of constraints. A constraint is a
       predicate on facts, so this is the one place where types are
       compared as data.
-    - [o_sequiv] and [o_ssub] decide equivalence and subtyping of
-      context-free session types.
+    - [o_sequiv] decides equivalence of context-free session types.
 
     The plan is to make constraints finite syntax, so that the first
     five become finite searches
@@ -23,8 +22,9 @@
     for [new_ok] in the lock-free mode a finite search is doubtful
     (.claude/notes/redesign/algorithmic-decisions-2026-12-15.md, D1).
 
-    From the oracles this file derives decision procedures for equality of types, for the
-    scoping and readiness premises and for subtyping ([tsub_dec]). *)
+    From the oracles this file derives decision procedures for ≈ of
+    types ([teq_dec]), for credits that fall ([crT_dec]) and for the
+    scoping and readiness premises. *)
 
 From GV Require Export algorithmic.Algo.
 
@@ -36,7 +36,6 @@ Class ConsOracle := o_cons W Γ m C :: Decision (cons_open W Γ m C).
 Class NewOracle := o_new N W Γ C :: Decision (new_ok N W Γ C).
 Class BcsOracle := o_bcs (C C' : bcs) :: Decision (C = C').
 Class SequivOracle := o_sequiv s r :: Decision (sequiv s r).
-Class SsubOracle := o_ssub s r :: Decision (ssub s r).
 
 Global Instance frest_eq_dec : EqDecision frest.
 Proof. solve_decision. Defined.
@@ -119,7 +118,7 @@ Global Existing Instance pscoped_dec.
 Global Existing Instance sscoped_dec.
 
 Section oracles.
-  Context `{SltOracle, HoldOracle, BcsOracle, SequivOracle, SsubOracle}.
+  Context `{SltOracle, HoldOracle, BcsOracle, SequivOracle}.
 
   Fixpoint ty_eq_dec (T U : ty) {struct T} : Decision (T = U)
   with sty_eq_dec (s r : sty) {struct s} : Decision (s = r).
@@ -230,68 +229,15 @@ Section oracles.
     - pose proof (IH T1'). apply _.
   Defined.
 
-  Local Instance boxsame_dec T T' : Decision (boxsame T T').
-  Proof. destruct T, T'; simpl; apply _. Defined.
-
-  Local Instance allsub_ok_dec k T T' : Decision (allsub_ok k T T').
-  Proof. unfold allsub_ok. apply _. Defined.
-
-  Global Instance lb_lower_dec W Γ n C lb lb' T : Decision (lb_lower W Γ n C lb lb' T).
-  Proof. unfold lb_lower. apply _. Defined.
-
-  Local Ltac no := right; inversion 1; subst; tauto.
-
-  (** Subtyping, decided by recursion on one side. Arguments are
-      contravariant, so the recursion decides both orientations. *)
-  Lemma tsub_dec_both W T : (∀ Γ T', Decision (tsub W Γ T T')) * (∀ Γ T', Decision (tsub W Γ T' T)).
+  (** Credits that fall ([crT]), the slack of E-App and E-Send. *)
+  Global Instance crT_dec : RelDecision crT.
   Proof.
-    induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U _|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH] using ty_rect;
-      split; intros Γ [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1'];
-      try (right; inversion 1; fail).
-    - left. constructor.
-    - left. constructor.
-    - destruct (decide (ub = ub' ∧ lb = lb' ∧ fle c c' ∧ fle a' a)) as [(<-&<-&?&?)|?]; [|no].
-      destruct (snd IH1 Γ T1'); [|no]. destruct (fst IH2 Γ U'); [|no].
-      left. by constructor.
-    - destruct (decide (ub' = ub ∧ lb' = lb ∧ fle c' c ∧ fle a a')) as [(<-&<-&?&?)|?]; [|no].
-      destruct (fst IH1 Γ T1'); [|no]. destruct (snd IH2 Γ U'); [|no].
-      left. by constructor.
-    - destruct (fst IH1 Γ T1'); [|no]. destruct (fst IH2 Γ U'); [|no]. left. by constructor.
-    - destruct (snd IH1 Γ T1'); [|no]. destruct (snd IH2 Γ U'); [|no]. left. by constructor.
-    - destruct (fst IH1 Γ T1'); [|no]. destruct (fst IH2 Γ U'); [|no]. left. by constructor.
-    - destruct (snd IH1 Γ T1'); [|no]. destruct (snd IH2 Γ U'); [|no]. left. by constructor.
-    - destruct (decide (ub = ub' ∧ fle c c' ∧ teq U U')) as [(<-&?&?)|?]; [|no].
-      left. by constructor.
-    - destruct (decide (ub' = ub ∧ fle c' c ∧ teq U' U)) as [(<-&?&?)|?]; [|no].
-      left. by constructor.
-    - destruct (decide (ssub s s' ∧ fle a' a ∧ x = x' ∧ mt = mt')) as [(?&?&<-&<-)|?]; [|no].
-      left. by constructor.
-    - destruct (decide (ssub s' s ∧ fle a a' ∧ x' = x ∧ mt' = mt)) as [(?&?&<-&<-)|?]; [|no].
-      left. by constructor.
-    - destruct (decide (n = n')) as [<-|?]; [|no].
-      destruct (fst IH (hc_open n bcs_true Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (n' = n)) as [<-|?]; [|no].
-      destruct (snd IH (hc_open n' bcs_true Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (n = n')) as [<-|?]; [|no].
-      destruct (fst IH (hc_open n bcs_true Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (n' = n)) as [<-|?]; [|no].
-      destruct (snd IH (hc_open n' bcs_true Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (k = k' ∧ allsub_ok k T1 T1')) as [(<-&?)|?]; [|no].
-      destruct (fst IH Γ T1'); [|no]. left. by constructor.
-    - destruct (decide (k' = k ∧ allsub_ok k' T1' T1)) as [(<-&?)|?]; [|no].
-      destruct (snd IH Γ T1'); [|no]. left. by constructor.
-    - destruct (decide (lb = lb' ∧ C = C' ∧ fle a' a)) as [(<-&<-&?)|?]; [|no].
-      destruct (fst IH (hc_open 0 C Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (lb' = lb ∧ C' = C ∧ fle a a')) as [(<-&<-&?)|?]; [|no].
-      destruct (snd IH (hc_open 0 C' Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (hold_at W (hc_open 0 C Γ) (bcs_inst (pshift 0) C') (ids 0) ∧
-        lb_lower W Γ 0 C lb lb' T1)) as [(?&?)|?]; [|no].
-      destruct (fst IH (hc_open 0 C Γ) T1'); [|no]. left. by constructor.
-    - destruct (decide (hold_at W (hc_open 0 C' Γ) (bcs_inst (pshift 0) C) (ids 0) ∧
-        lb_lower W Γ 0 C' lb' lb T1')) as [(?&?)|?]; [|no].
-      destruct (snd IH (hc_open 0 C' Γ) T1'); [|no]. left. by constructor.
+    intros T. induction T as [|ub lb c T1 IH1 U IH2 a|T1 IH1 U IH2|T1 IH1 U IH2|ub c U IH|s x a mt|n T1 IH|n T1 IH|k T1 IH|lb C T1 IH a|lb C T1 IH];
+      intros [|ub' lb' c' T1' U' a'|T1' U'|T1' U'|ub' c' U'|s' x' a' mt'|n' T1'|n' T1'|k' T1'|lb' C' T1' a'|lb' C' T1']; simpl;
+      try (right; tauto); try (left; done).
+    all: try (pose proof (IH1 T1')).
+    all: try (pose proof (IH2 U')).
+    all: try (pose proof (IH T1')).
+    all: apply _.
   Defined.
-
-  Global Instance tsub_dec W Γ T T' : Decision (tsub W Γ T T').
-  Proof. apply (fst (tsub_dec_both W T)). Defined.
 End oracles.

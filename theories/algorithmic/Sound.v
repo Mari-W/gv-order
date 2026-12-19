@@ -71,7 +71,7 @@ Section sound.
     - by apply e_var.
     - by apply e_chan.
     - (* App *)
-      eapply e_app; [by eapply tpart_tsplit|by eapply lpart_lsplit|done|exact H|done|done|exact H0|done].
+      eapply e_app; [by eapply tpart_tsplit|by eapply lpart_lsplit|done|exact H|done|done|exact H0|done|done].
     - (* Pair *)
       eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0|done].
     - (* LetU *)
@@ -92,20 +92,18 @@ Section sound.
     - by apply e_new.
     - by apply e_new_at.
     - (* Asc *)
-      eapply e_sub; [exact H|apply tsub_refl|done|done].
+      exact H.
     - eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
     - (* Rec *)
       match goal with Hr : recable _ |- _ => destruct Hr as [b Eb] end.
       rewrite Eb in *. rewrite derec_rename. by apply e_rec.
     - (* Lam *)
-      eapply e_abs; [done|done|done|done|].
-      eapply e_sub; [exact H|apply tsub_refl|done|done].
+      eapply e_abs; [done|done|done|done|exact H|done].
     - by apply e_inj.
     - (* Case *)
       eapply e_case; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0|exact H1].
     - (* Box *)
-      apply e_box; [done|done|].
-      eapply e_sub; [exact H|apply tsub_refl|done|done].
+      eapply e_box; [done|done|exact H|done].
     - (* Gen-Pt *)
       by apply e_genp.
     - (* Gen-Sess *)
@@ -137,7 +135,7 @@ Section sound.
       eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0|done].
     - (* Open, checked *)
       eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
-    - eapply e_sub; [exact H|done|apply fle_refl|done].
+    - eapply e_eqv; [exact H|done|done].
   Qed.
 
   (** An ascription node types its erasure as the ascription (e : T)
@@ -147,6 +145,6 @@ Section sound.
   Proof.
     intros H. inversion H; subst.
     eapply e_asc; [|apply teq_refl|done].
-    eapply e_sub; [by apply (proj2 algo_sound)|apply tsub_refl|done|done].
+    by apply (proj2 algo_sound).
   Qed.
 End sound.

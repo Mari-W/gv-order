@@ -54,7 +54,7 @@ Ltac side :=
   | |- s_ubu UTop _ => vm_compute; reflexivity
   | |- s_ubu (UPt _) _ => right; let Hc := fresh in intros Hc; vm_compute in Hc; discriminate Hc
   | |- s_lbx LBot _ _ => exact I
-  | |- by_sub _ = true => reflexivity
+  | |- by_syn _ = true => reflexivity
   | |- length _ = _ => reflexivity
   | |- aopen _ _ _ _ _ => econstructor
   | |- ¬ unlimited _ => cbn; tauto
@@ -104,7 +104,7 @@ Ltac inf_chk :=
       | SLetP _ _ => eapply i_letp_c
       | SPair _ _ => eapply i_pair_c
       | SLetNew _ _ _ _ _ => eapply i_letnew_c
-      | _ => eapply i_sub
+      | _ => eapply i_eqv
       end
   end.
 
@@ -353,6 +353,6 @@ Proof.
                   apply age_free, tfree_unit].
   - apply a_unit. intros o Ho. set_solver.
   - eapply c_lam; [exact I|apply ie_thage_empty|apply lage_nil|done| |apply fle_refl].
-    eapply c_sub; [reflexivity| |apply tsub_refl|done].
+    eapply c_eqv; [reflexivity| |apply teq_refl|done].
     apply a_var. split; [done|]. intros [|y] σ' Hy Hl; [done|]. simpl in Hl. discriminate Hl.
 Qed.

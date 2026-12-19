@@ -141,17 +141,21 @@ Lemma e_app_ W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
   typed W N ∅ Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
   fle c2 a1 →
   typed W N ∅ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c)).
+Proof. intros. eapply e_app; eauto using tsplit_empty, thage_empty, crT_refl. Qed.
+
+(** E-App whose argument carries credits above those of the parameter. *)
+Lemma e_app_cr W N Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T T2 U a1 c1 c2 :
+  lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
+  typed W N ∅ Γ Δ1 (sf_unionb F (tenv_heads ∅ ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1 (TLolli ub lb c T U a1) c1 →
+  lage c1 Δ2 Δ2' →
+  typed W N ∅ Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T2 c2 → crT T2 T →
+  fle c2 a1 →
+  typed W N ∅ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c)).
 Proof. intros. eapply e_app; eauto using tsplit_empty, thage_empty. Qed.
 
-(** A pair of ends whose credits fall. *)
-Lemma e_sub_sess2 W N Γ Δ F e S1 x S2 y a1 a2 b1 b2 c m1 m2 :
-  typed W N ∅ Γ Δ F e (TProd (TSess S1 x a1 m1) (TSess S2 y a2 m2)) c →
-  fle b1 a1 → fle b2 a2 →
-  typed W N ∅ Γ Δ F e (TProd (TSess S1 x b1 m1) (TSess S2 y b2 m2)) c.
-Proof.
-  intros He H1 H2. eapply e_sub; [exact He| |apply fle_refl|intros HC; exact HC].
-  apply sub_prod; apply sub_sess; rewrite ?fadd_0_l; auto using ssub_refl.
-Qed.
+(** Credits that fall, on concrete types. *)
+Ltac crT_tac :=
+  simpl; repeat split; first [reflexivity | apply sequiv_refl | apply teq_refl | simpl; lia | done].
 
 (** ** Tactics *)
 
@@ -198,7 +202,8 @@ Proof.
   { intros o. by rewrite !lookup_empty. }
   { apply lage_some; [apply age_free; repeat constructor|apply lage_nones]. }
   { done. }
-  eapply e_sub; [exact He|apply tsub_refl|apply fle_inf|by intros].
+  { exact He. }
+  apply fle_inf.
 Qed.
 
 Lemma lbox_force W N Γ Δ F e m C ub T U xs c0 :

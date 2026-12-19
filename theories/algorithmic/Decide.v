@@ -239,12 +239,12 @@ Abbreviation SynF := (tenv → hctx → lenv → sfuture → option (ty * fuel))
 Abbreviation ChkF := (tenv → hctx → lenv → sfuture → ty → option fuel).
 
 Section alg.
-  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
+  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle}.
   Context (W : sworld) (N : mode).
 
   Definition chk_of (s : SynF) : ChkF := λ Θ Γ Δ F T,
     match s Θ Γ Δ F with
-    | Some (T0, c) => if decide (tsub W Γ T0 T ∧ (tcontr T0 → tcontr T)) then Some c else None
+    | Some (T0, c) => if decide (teq T0 T ∧ (tcontr T0 → tcontr T)) then Some c else None
     | None => None
     end.
 
@@ -378,8 +378,8 @@ Section alg.
               if decide (ub_below_u W Γ ub F) then
                 match thage_f c1 Θs.2, lage_f c1 Δs.2 with
                 | Some Θ2', Some Δ2' =>
-                    match (alg t2).2 Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) T with
-                    | Some c2 => if decide (fle c2 a1) then Some (U, fadd c1 (fadd c2 c)) else None
+                    match (alg t2).1 Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) with
+                    | Some (T2, c2) => if decide (crT T2 T ∧ fle c2 a1) then Some (U, fadd c1 (fadd c2 c)) else None
                     | None => None
                     end
                 | _, _ => None
@@ -523,7 +523,7 @@ Section alg.
                       match tage_f (Some 1) Tp with
                       | Some Tp' =>
                           if decide (pscoped m T ∧ below_ty W Γ x (payload_at m T x) ∧
-                                     ub_below_s W Γ (Some x) F ∧ tsub W Γ Tp' (payload_at m T x))
+                                     ub_below_s W Γ (Some x) F ∧ crT Tp' (payload_at m T x))
                           then Some (TSess Ss x⁺ mS.1 mS, fadd c0 (Some 1)) else None
                       | None => None
                       end
@@ -652,7 +652,7 @@ Section alg.
     | AAsc T c' t =>
         let s : SynF := λ Θ Γ Δ F,
           match (alg t).2 Θ Γ Δ F T with
-          | Some c => if decide (fle c c') then Some (T, c') else None
+          | Some c => if decide (fle c c') then Some (T, c) else None
           | None => None
           end in
         (s, chk_of s)
@@ -714,18 +714,18 @@ Section alg.
     end.
 
   Lemma alg_by_sub t Θ Γ Δ F T :
-    by_sub t = true → (alg t).2 Θ Γ Δ F T = chk_of (alg t).1 Θ Γ Δ F T.
+    by_syn t = true → (alg t).2 Θ Γ Δ F T = chk_of (alg t).1 Θ Γ Δ F T.
   Proof. destruct t; done. Qed.
 
   Lemma chk_of_sound t (s : SynF) :
-    by_sub t = true →
+    by_syn t = true →
     (∀ Θ Γ Δ F T c, s Θ Γ Δ F = Some (T, c) → syn W N Θ Γ Δ F t T c) →
     ∀ Θ Γ Δ F T c, chk_of s Θ Γ Δ F T = Some c → chk W N Θ Γ Δ F t T c.
   Proof.
     intros Hb Hs Θ Γ Δ F T c Hc. unfold chk_of in Hc.
     destruct (s Θ Γ Δ F) as [[T0 c0]|] eqn:E; [|done].
     case_decide as Hd; [|done]. simplify_eq. destruct Hd as [Hsub Hct].
-    eapply c_sub; [done|by apply Hs|done|done].
+    eapply c_eqv; [done|by apply Hs|done|done].
   Qed.
 
   Lemma qdepth_sinst σ T : qdepth (sinst_ty σ T) = qdepth T.

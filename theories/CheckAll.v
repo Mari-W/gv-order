@@ -53,6 +53,8 @@ Print Assumptions ptyped_apart.
 Print Assumptions p_connect_ren.
 (** static/Conservativity.v *)
 Print Assumptions d_conv.
+Print Assumptions d_app_eqv.
+Print Assumptions d_send_eqv.
 Print Assumptions dftyped_typed.
 Print Assumptions typed_dftyped.
 Print Assumptions conservative.
@@ -328,12 +330,11 @@ Print Assumptions examples.Ring.ring_rejected.
 Print Assumptions cyc2_rejected.
 Print Assumptions ring_typed.
 Print Assumptions ring_df.
-(** static/Fundamental.v and static/Conservativity.v: Sub-Ex lowers the
-    lower bound below the heads of the body *)
+(** static/Fundamental.v and static/Conservativity.v: the heads of a value
+    and ≈ in the relation *)
 Print Assumptions Vrel_heads.
-Print Assumptions Vrel_tsub.
+Print Assumptions later_conv_teq.
 Print Assumptions lbx_pack_sem.
-Print Assumptions tsub_open_pack.
 (** relation/Ranks.v: the largest of finitely many ranks, under excluded
     middle *)
 Print Assumptions ole_total.
@@ -357,7 +358,8 @@ Print Assumptions pc_fn_typed.
 Print Assumptions pc_dftyped.
 Print Assumptions pc_deadlock_free.
 (** static/Conservativity.v: the ascription (e : T) *)
-Print Assumptions teq_tsub.
+Print Assumptions typed_leaf_cost.
+Print Assumptions tage_0_eq.
 Print Assumptions e_asc.
 (** examples/ReplyField.v, examples/ReplyPack.v: the request with its reply
     end, and the lock-free mode of the packed variant *)
@@ -407,7 +409,7 @@ Print Assumptions inv_var_transfer.
 (** static/PointSubstTyped.v *)
 Print Assumptions cons_open_hinst.
 Print Assumptions new_ok_hinst.
-Print Assumptions tsub_hinst.
+Print Assumptions crT_pinst.
 Print Assumptions typed_pinst.
 Print Assumptions typed_open_inst.
 (** static/LetVar.v *)
@@ -510,7 +512,7 @@ Print Assumptions algo_complete.
 Print Assumptions algo_iff.
 Print Assumptions algo_iff_df.
 (** algorithmic/Oracles.v, algorithmic/Decide.v *)
-Print Assumptions tsub_dec.
+Print Assumptions crT_dec.
 Print Assumptions alg_sound.
 Print Assumptions alg_complete.
 Print Assumptions syn_det.
@@ -559,7 +561,6 @@ Print Assumptions e_pack_ex.
 Print Assumptions e_open_ex.
 Print Assumptions d_pack_ex.
 Print Assumptions d_open_ex.
-Print Assumptions sub_ex.
 Print Assumptions Vm_ex_iff.
 Print Assumptions Vrel_ex_open.
 Print Assumptions Vm_ex_open.

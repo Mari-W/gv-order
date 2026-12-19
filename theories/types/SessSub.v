@@ -44,6 +44,10 @@ Proof.
   all: destruct_and?; subst; split_and?; eauto; by apply (eqT_df sequiv ρ).
 Qed.
 
+(** Credits that fall erase to ≈. *)
+Lemma crT_teq_df T U : crT T U → teq (ty_df T) (ty_df U).
+Proof. intros H. exact (crT_df sequiv T U sequiv_df H). Qed.
+
 Lemma ssub_df s r : ssub s r → sequiv (sty_df s) (sty_df r).
 Proof.
   intros H.

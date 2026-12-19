@@ -63,7 +63,7 @@ Proof.
   - injection He as ->. do 12 eexists. split_and!; [constructor|done|done|].
     simpl. rewrite skel_payload. apply skle_refl.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
-    do 12 eexists. split_and!; [done|done|done|]. eapply skle_trans; [done|]. by eapply tsub_skle.
+    do 12 eexists. split_and!; [done|done|done|]. eapply skle_trans; [done|]. by apply teq_skle, eqT_skel.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
     do 12 eexists. split_and!; [done|done|done|]. simpl. by rewrite skel_ty_inst in Hs.
   - destruct (IHtyped He) as (Θr & Γr & Δr & Fr & Sr0 & xr & ar & mSr & cr0 & mr & Tr0 & Sr & Ho & Hu & Ht & Hs).
@@ -153,7 +153,7 @@ Proof.
     destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho1) as (σ1 & Hσl1 & _ & _).
     edestruct (inv_chan_sty _ _ _ _ _ _ _ _ _ Hch) as (e1 & He1 & Hss); [reflexivity|].
     rewrite (Hσl1 _ _ Ht1) in He1. injection He1 as <-. simpl in Hss.
-    destruct (ssub_unfold_rcv' _ _ _ _ _ Hss Hu0) as (T0' & S'' & Hu' & Hcr).
+    destruct (ssub_unfold_rcv' _ _ _ _ _ (sequiv_ssub _ _ Hss) Hu0) as (T0' & S'' & Hu' & Hcr).
     change (unfoldS (te_sty et) = SSeq (SRcv m0 T0') S'') in Hu'. rewrite Hu in Hu'. injection Hu' as <- <- <-.
     destruct T0 as [| ub' lb' c' A' B' a''| | | | | | | | |]; simpl in Hcr; try done.
     destruct Hcr as (<- & <- & <- & _). simpl in Hsk.
@@ -277,6 +277,7 @@ Proof.
     + apply thage_nil'.
     + constructor. constructor.
     + apply (spin_typed_lf W_cl _ _ 1).
+  - first [apply fle_refl|apply fle_inf|done].
 Qed.
 
 Lemma tw_spin_V (EM : excluded_middle) R n : Vm live LF n R ∅ tw_pay tw_spin_thunk.

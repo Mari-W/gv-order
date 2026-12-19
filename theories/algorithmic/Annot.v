@@ -16,7 +16,7 @@
     - [AGenP t], [AGenS t] and [AGenC t] generalize the abstraction t
       over points, over session types and under a constraint (E-Gen-Pt,
       E-Gen-Sess, E-Gen-Imp).
-    - [AAsc T c t] is t at the type T and the cost c (E-Sub).
+    - [AAsc T c t] is t at the type T and a cost at most c (E-Eqv).
     - [APack xs t] packs t at the witness xs (E-Pack), and [AConj t]
       is t under a conjunction (E-Conj).
     - [AOpen b i U t] opens the entry of the variable i around t, with

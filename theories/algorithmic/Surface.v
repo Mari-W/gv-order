@@ -227,7 +227,7 @@ Qed.
 (** ** Decidability *)
 
 Section dec.
-  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
+  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle}.
   Context (W : sworld) (N : fuel).
 
   Fixpoint find_syn (l : list aexpr) Θ Γ Δ F : option (ty * fuel) :=
@@ -506,7 +506,7 @@ Fixpoint t_df (t : aexpr) : aexpr :=
 Lemma erase_t_df t : erase (t_df t) = erase t.
 Proof. induction t; simpl; congruence. Qed.
 
-Lemma by_sub_df t : by_sub (t_df t) = by_sub t.
+Lemma by_syn_df t : by_syn (t_df t) = by_syn t.
 Proof. by destruct t. Qed.
 
 Lemma tpart_df e Θ : tpart e (tenv_df Θ) = (tenv_df (tpart e Θ).1, tenv_df (tpart e Θ).2).
@@ -615,10 +615,11 @@ Proof.
   - eexists. split; [apply fle_refl|]. by apply a_var, lenv_only_df.
   - eexists. split; [apply fle_refl|]. apply a_chan; [by apply lenv_unl_df|done].
   - (* app *)
-    eexists. split; [|eapply a_app; [eassumption|eassumption| |done|apply thage_df|apply lage_df| |apply fle_inf]].
+    eexists. split; [|eapply a_app; [eassumption|eassumption| |done|apply thage_df|apply lage_df| | |apply fle_inf]].
     + apply fle_fadd_inf.
     + rewrite fut1_df. eassumption.
     + eassumption.
+    + apply teq_crT. by apply crT_teq_df.
   - (* pair *)
     match goal with Ha : tage _ _ _ |- _ => rewrite (tage_df_eq _ _ _ Ha) end.
     eexists. split; [by apply fadd_mono|].
@@ -649,7 +650,7 @@ Proof.
     eapply a_send with (T := ty_df T) (S := sty_df S) (mS := tinf);
       [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df| |done|apply tage_df|].
     + destruct b as [Hb Hh]. split; [by rewrite payload_at_df, hbot_df|by rewrite payload_at_df, heads_df].
-    + rewrite payload_at_df. by apply tsub_df.
+    + rewrite payload_at_df. apply teq_crT. by apply crT_teq_df.
   - (* recv *)
     rewrite <-payload_at_df. eexists. split; [apply fadd_mono; [done|apply fle_refl]|].
     eapply a_recv with (T := ty_df T) (mS := tinf); [eassumption|by rewrite unfoldS_df, e|by apply pscoped_df|done].
@@ -672,7 +673,8 @@ Proof.
   - eexists. split; [apply fle_refl|]. rewrite sty_df_dual.
     apply a_new_at; [by apply lenv_unl_df|apply tpair_inf|apply tfin_none|apply tfin_none|by rewrite scontr_df].
   - (* asc *)
-    eexists. split; [apply fle_inf|]. eapply a_asc; [eassumption|apply fle_inf].
+    match goal with H : chk _ _ _ _ _ _ _ _ ?c2, Hc : fle _ ?c2 |- _ =>
+      exists c2; split; [exact Hc|eapply a_asc; [exact H|apply fle_inf]] end.
   - (* open *)
     eexists. split; [eassumption|].
     match goal with Hl : _ !! _ = Some (Some _), Ha : aopen _ _ _ _ _ |- _ =>
@@ -776,7 +778,7 @@ Proof.
     rewrite <-tenv_df_pinst, <-lenv_df_pinst, <-ty_df_pinst.
     rewrite lenv_df_insert in *. eassumption.
   - (* sub *)
-    eexists. split; [eassumption|]. eapply c_sub; [by rewrite by_sub_df|eassumption|by apply tsub_df|].
+    eexists. split; [eassumption|]. eapply c_eqv; [by rewrite by_syn_df|eassumption|by apply teq_df|].
     rewrite !tcontr_df. done.
 Qed.
 
@@ -812,16 +814,16 @@ Qed.
 Theorem styped_iff_df W Θ Γ Δ F e T :
   tenv_contr Θ → lenv_contr Δ →
   dftyped W Θ Γ Δ F e T ↔
-  ∃ u, serase u = e ∧ df_annot u ∧ ssyn W None (tenv_df Θ) Γ (lenv_df Δ) F u (ty_df T) None.
+  ∃ u c, serase u = e ∧ df_annot u ∧ ssyn W None (tenv_df Θ) Γ (lenv_df Δ) F u (ty_df T) c.
 Proof.
   intros HΘ HΔ. split.
-  - intros H. apply (algo_iff_df W Θ Γ Δ F e T HΘ HΔ) in H as (t & <- & Ht).
+  - intros H. apply (algo_iff_df W Θ Γ Δ F e T HΘ HΔ) in H as (t & c & <- & Ht).
     destruct (proj1 (syn_df W None) _ _ _ _ _ _ _ Ht) as (c' & Hc & Ht').
-    destruct c'; [done|]. rewrite tenv_df_idem, lenv_df_idem, ty_df_idem in Ht'.
-    exists (strip None (t_df t)). split_and!.
+    rewrite tenv_df_idem, lenv_df_idem, ty_df_idem in Ht'.
+    exists (strip None (t_df t)), c'. split_and!.
     + by rewrite serase_strip, erase_t_df.
     + apply df_annot_strip.
     + by apply ssyn_strip.
-  - intros (u & <- & _ & t & Hu & Ht). apply (algo_iff_df W Θ Γ Δ F _ T HΘ HΔ).
-    exists t. split; [by eapply elabs_erase|done].
+  - intros (u & c & <- & _ & t & Hu & Ht). apply (algo_iff_df W Θ Γ Δ F _ T HΘ HΔ).
+    exists t, c. split; [by eapply elabs_erase|done].
 Qed.

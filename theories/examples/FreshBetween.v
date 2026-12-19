@@ -162,8 +162,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem fb_typed : typed W_fb None ∅ hc_empty [] (∅, None) fb_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ fb_dftyped). Qed.
+Theorem fb_typed : ∃ c, typed W_fb None ∅ hc_empty [] (∅, None) fb_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ fb_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem fb_deadlock_free : deadlock_free (∅, {[+ fb_main +]}).

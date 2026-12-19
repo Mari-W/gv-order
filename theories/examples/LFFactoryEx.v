@@ -59,7 +59,7 @@ Proof.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by right|simpl; lia].
   - eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
 Qed.
 
 Lemma mk0l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk0 mk0l_ty (Some 0).
@@ -89,7 +89,7 @@ Proof.
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
 Qed.
 
 Lemma mk1l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk1 mk1l_ty (Some 0).

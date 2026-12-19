@@ -73,7 +73,7 @@ Proof.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply e_let_; [lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| | | ].
     { eapply e_send with (x := pvar 0) (m := 0) (T := TUnit) (Tp := TUnit) (S0 := Sd);
-        [done|exact I|split; [done|cbn; set_solver]| | |age_tac|apply tsub_refl].
+        [done|exact I|split; [done|cbn; set_solver]| | |age_tac|apply crT_refl].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         apply (sl_trans _ _ _ (pvar 0)⁺); [apply sl_po|].
         apply (sl_trans _ _ _ ((pvar 1)·0)⁺).
@@ -113,7 +113,7 @@ Proof.
   eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| | | ].
   { eapply e_send with (x := pvar 1) (m := 1) (T := Tpk 0) (S0 := SaL)
       (Tp := TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) (Some 1) (Some 1, Some 2)));
-      [done|apply Tpk_scoped| | | |age_tac|first [apply tsub_refl|cbn; apply tsub_refl]].
+      [done|apply Tpk_scoped| | | |age_tac|first [apply crT_refl|cbn; apply crT_refl]].
     - split; [rewrite hbot_payload_at; by unfold Tpk; rewrite hbot_tex|]. intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)).
     - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       new_fact (FLt (pvar 1) (pvar 0)).

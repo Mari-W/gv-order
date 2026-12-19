@@ -10,13 +10,15 @@
     of t alone as well: a λ, an injection, a case and a box are checked
     by their own rules, a pair synthesizes its first component and
     checks its second ([c_pair]), a let checks its body, and every other form is
-    checked by synthesis followed by subtyping ([c_sub]). The split of a
+    checked by synthesis followed by ≈ ([c_eqv]). An application
+    synthesizes its argument and compares its credits with those of the
+    parameter ([crT]), the slack of E-App. The split of a
     binary rule is the split by occurrence of algorithmic/Annot.v. No
     rule guesses a type, a split, an instance, a position or a place to
     open, and the premises are the premises of the declarative rules,
     which the oracles of algorithmic/Decide.v decide.
 
-    E-Sub, E-Open and the three instantiations are the annotation
+    E-Eqv, E-Open and the three instantiations are the annotation
     nodes [AAsc], [AOpen], [AInstP], [AInstS] and [AInstC]. E-Pack and
     E-Conj are the nodes [APack xs] and [AConj], checked against ∃ιs
     and against a conjunction. [AOpen b] selects the view of
@@ -42,8 +44,8 @@
 
 From GV Require Export algorithmic.Annot.
 
-(** The forms checked by synthesis and subtyping. *)
-Definition by_sub (t : aexpr) : bool :=
+(** The forms checked by synthesis and ≈. *)
+Definition by_syn (t : aexpr) : bool :=
   match t with
   | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
   | APair _ _ | ALetU _ _ | ALetP _ _ | AOpenC _ _ _ => false
@@ -123,12 +125,12 @@ Section algo.
     | a_chan Γ Δ F o S x a m :
         lenv_unl Δ → fle a m.1 →
         syn {[o := TE S x a m]} Γ Δ F (AChan o) (TSess S x a m) (Some 0)
-    | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 :
+    | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 T2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 (TLolli ub lb c T U a1) c1 →
         ub_below_u W Γ ub F →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-        chk Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) t2 T c2 →
+        syn Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) t2 T2 c2 → crT T2 T →
         fle c2 a1 →
         syn Θ Γ Δ F (AApp t1 t2) U (fadd c1 (fadd c2 c))
     | a_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T1 T1' T2 c1 c2 :
@@ -167,7 +169,7 @@ Section algo.
         syn Θ Γ Δ F t (TProd Tp (TSess S0 x aS mS)) c0 →
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
         ub_below_s W Γ (Some x) F →
-        tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
+        tage (Some 1) Tp Tp' → crT Tp' (payload_at m T x) →
         syn Θ Γ Δ F (AOp PSend t) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
     | a_recv Θ Γ Δ F t S0 x m T S a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
@@ -207,7 +209,7 @@ Section algo.
           (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0)
     | a_asc Θ Γ Δ F t T c c' :
         chk Θ Γ Δ F t T c → fle c c' →
-        syn Θ Γ Δ F (AAsc T c' t) T c'
+        syn Θ Γ Δ F (AAsc T c' t) T c
     | a_open Θ Γ Δ F t b i T0 m C T U c :
         Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
@@ -317,9 +319,9 @@ Section algo.
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
         chk Θ Γ Δ F (AOpenC b i t) U c
-    | c_sub Θ Γ Δ F t T0 T c :
-        by_sub t = true →
-        syn Θ Γ Δ F t T0 c → tsub W Γ T0 T → (tcontr T0 → tcontr T) →
+    | c_eqv Θ Γ Δ F t T0 T c :
+        by_syn t = true →
+        syn Θ Γ Δ F t T0 c → teq T0 T → (tcontr T0 → tcontr T) →
         chk Θ Γ Δ F t T c.
 
   Scheme syn_mut := Induction for syn Sort Prop

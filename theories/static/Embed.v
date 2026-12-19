@@ -392,23 +392,6 @@ Section bd.
     destruct Hc as [Hc|Hc]; [by left|right; by apply idle_bd].
   Qed.
 
-  Lemma tsub_bd W Γ T T' : tsub W Γ T T' → tsub W Γ (ty_bd T) (ty_bd T').
-  Proof.
-    induction 1; cbn [ty_bd].
-    - apply sub_unit.
-    - by apply sub_arr.
-    - by apply sub_prod.
-    - by apply sub_sum.
-    - apply sub_box; [done|by apply teq_bd].
-    - apply sub_sess; [by apply ssub_bd|done].
-    - by apply sub_exp.
-    - by apply sub_allp.
-    - apply sub_alls; [done|by apply allsub_ok_bd].
-    - by apply sub_imp.
-    - apply sub_and; [done| |done]. destruct H0 as [->|H0]; [by left|right].
-      by rewrite heads_bd, hbot_bd.
-  Qed.
-
   Lemma tenv_ofk_bd η Σ : tenv_ofk (iann_bd η) (senv_bd Σ) = tenv_bd (tenv_ofk η Σ).
   Proof.
     apply map_eq. intros o. rewrite lookup_tenv_ofk. unfold tenv_bd, senv_bd.
@@ -486,9 +469,10 @@ Proof. destruct a; simpl; [by eexists|done]. Qed.
 
 (** ** The judgment at one bound N
 
-    The rules of [typed] of main 9cd6d958 at the mode [Some N]. Only
-    E-New, E-New-At and E-Link differ from [typed], and they read the
-    tickets t.1 against N. *)
+    The rules of [typed] of main 9cd6d958 at the mode [Some N], with
+    E-Eqv and the slack of E-Abs, E-App and E-Send of [typed] in place of
+    E-Sub (2026-12-19, no-sub). Only E-New, E-New-At and E-Link differ
+    from [typed], and they read the tickets t.1 against N. *)
 
 Inductive ntyped (N : nat) (W : sworld) :
     tenv → hctx → lenv → sfuture → expr → ty → fuel → Prop :=
@@ -501,17 +485,17 @@ Inductive ntyped (N : nat) (W : sworld) :
   | n_chan Γ Δ F o S x a m :
       lenv_unl Δ → fle a m.1 →
       ntyped N W {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
-  | n_abs Θ Θh Γ Δ Δh F e T U ub lb c a :
+  | n_abs Θ Θh Γ Δ Δh F e T U ub lb c a c' :
       lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
       thage a Θ Θh → lage a Δ Δh → tcontr T →
-      ntyped N W Θh Γ (Some T :: Δh) (abs_fut ub) e U c →
-      ntyped N W Θ Γ Δ F (Lam e) (TLolli ub lb c T U a) (Some 0)
-  | n_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
+      ntyped N W Θh Γ (Some T :: Δh) (abs_fut ub) e U c → fle c c' →
+      ntyped N W Θ Γ Δ F (Lam e) (TLolli ub lb c' T U a) (Some 0)
+  | n_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
       ntyped N W Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
         (TLolli ub lb c T U a1) c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      ntyped N W Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
+      ntyped N W Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T2 c2 → crT T2 T →
       fle c2 a1 →
       ntyped N W Θ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c))
   | n_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
@@ -562,7 +546,7 @@ Inductive ntyped (N : nat) (W : sworld) :
       unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
       ub_below_s W Γ (Some x) F →
       ntyped N W Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
-      tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
+      tage (Some 1) Tp Tp' → crT Tp' (payload_at m T x) →
       ntyped N W Θ Γ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
   | n_recv Θ Γ Δ F e S0 x m T S a mS c0 :
       unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
@@ -601,9 +585,9 @@ Inductive ntyped (N : nat) (W : sworld) :
       lenv_unl Δ → tsum_ok (Some N) m1.1 m2.1 → scontr S →
       ntyped N W ∅ Γ Δ F ENew
         (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0)
-  | n_sub Θ Γ Δ F e T T' c c' :
-      ntyped N W Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
-      ntyped N W Θ Γ Δ F e T' c'
+  | n_eqv Θ Γ Δ F e T T' c :
+      ntyped N W Θ Γ Δ F e T c → teq T T' → (tcontr T → tcontr T') →
+      ntyped N W Θ Γ Δ F e T' c
   | n_pack Θ Γ Δ F e lb m C T xs c :
       length xs = m → hold_at W Γ C xs → ex_wf W Γ lb m C T →
       ntyped N W Θ Γ Δ F e (ty_inst xs T) c →
@@ -647,8 +631,8 @@ Proof.
     [Γ Δ F HΔ
     |Γ Δ F x T HΔ
     |Γ Δ F o S x a mt HΔ Hmt
-    |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
-    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+    |Θ Θh Γ Δ Δh F e T U ub lb c a c' Hlb Hth Hlc HTc Hb IH Hcc
+    |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hcr Hc
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
     |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
@@ -665,7 +649,7 @@ Proof.
     |Θ Γ Δ F e ub lb c' a c0 H IH
     |Γ Δ F C S m1 m2 HΔ HC Hm HSc
     |Γ Δ F y S m1 m2 HΔ Hm HSc
-    |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
+    |Θ Γ Δ F e T T' c H IH Hq HTc
     |Θ Γ Δ F e lb m C T xs c Hxs HC Hwf H IH
     |Θ Γ Δ F e i lb m C T U c Hi Hun Hcons H IH]; intros HΘ HΔc.
   - (* E-Unit *)
@@ -681,9 +665,10 @@ Proof.
     + by apply lage_bd.
     + by rewrite tcontr_bd.
     + exact (IH (thage_contr _ _ _ Hth HΘ) (lenv_contr_some _ _ HTc (lage_contr _ _ _ Hlc HΔc))).
+    + exact Hcc.
   - (* E-App *)
     destruct (tsplit_contr _ _ _ Hsp HΘ) as [HΘ1 HΘ2], (lenv_split_contr _ _ _ Hl HΔc) as [HΔ1 HΔ2].
-    eapply e_app; [by apply tsplit_bd|by apply lenv_split_bd|exact Hub| |by apply thage_bd|by apply lage_bd| |exact Hc].
+    eapply e_app; [by apply tsplit_bd|by apply lenv_split_bd|exact Hub| |by apply thage_bd|by apply lage_bd| |by apply crT_bd|exact Hc].
     + rewrite tenv_heads_bd, lenv_heads_bd, lenv_bot_bd. exact (IH1 HΘ1 HΔ1).
     + exact (IH2 (thage_contr _ _ _ Hta HΘ2) (lage_contr _ _ _ Hla HΔ2)).
   - (* E-Pair *)
@@ -753,7 +738,7 @@ Proof.
       [by rewrite unfoldS_bd, Hu|by apply pscoped_bd| |exact Hub|exact (IH HΘ HΔc)|by apply tage_bd|].
     + split; [by rewrite payload_at_bd, hbot_bd|].
       intros y Hy. apply Hh. by rewrite payload_at_bd, heads_bd in Hy.
-    + rewrite payload_at_bd. by apply tsub_bd.
+    + rewrite payload_at_bd. by apply crT_bd.
   - (* E-Recv *)
     cbn [ty_bd]. rewrite <-payload_at_bd.
     eapply e_recv with (T := ty_bd (Some N) T) (S := sty_bd (Some N) S) (mS := (mS.1, Some N));
@@ -787,8 +772,8 @@ Proof.
       [by apply lenv_unl_bd|by apply tpair_at
       |apply tfin_fin; exact (tsum_ok_fin_l _ _ _ Hm)|apply tfin_fin; exact (tsum_ok_fin_r _ _ _ Hm)
       |by rewrite scontr_bd].
-  - (* E-Sub *)
-    eapply e_sub; [exact (IH HΘ HΔc)|by apply tsub_bd|done|by rewrite !tcontr_bd].
+  - (* E-Eqv *)
+    eapply e_eqv; [exact (IH HΘ HΔc)|by apply teq_bd|by rewrite !tcontr_bd].
   - (* E-Pack *)
     cbn [ty_bd]. eapply e_pack_ex; [done|done| |].
     + unfold ex_wf in *. by rewrite heads_bd, hbot_bd.

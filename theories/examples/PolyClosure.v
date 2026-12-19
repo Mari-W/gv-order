@@ -141,8 +141,8 @@ Proof.
   - eapply d_var'; [reflexivity|]. spare_tac.
 Qed.
 
-Theorem pc_typed : typed W_pc None ∅ hc_empty [] (∅, None) pc_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ pc_dftyped). Qed.
+Theorem pc_typed : ∃ c, typed W_pc None ∅ hc_empty [] (∅, None) pc_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ pc_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem pc_deadlock_free : deadlock_free (∅, {[+ pc_main +]}).
