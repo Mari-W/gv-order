@@ -90,7 +90,7 @@ Proof.
   { eapply d_var'; [reflexivity|]. spare_tac. }
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new' _ _ _ _ _ Sd None None); [spare_tac|apply fx_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
   cbn [fmap option_fmap option_map insert list_insert].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -153,7 +153,7 @@ Proof.
       [done| |done|split; [split; apply Forall_nil|intros _; apply Forall_nil]|exact I|].
     - intros x y (g0 & (f & Hf & _) & _). done.
     - by apply (mk0_typed _ 0). }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (App (EForce mk1) (Var 0)) EUnit| |].
@@ -196,8 +196,8 @@ Proof.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
 
-Theorem fx_typed : typed W_fx None ∅ hc_empty [] (∅, None) fx_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ fx_dftyped). Qed.
+Theorem fx_typed : ∃ c, typed W_fx None ∅ hc_empty [] (∅, None) fx_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ fx_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem fx_deadlock_free : deadlock_free (∅, {[+ fx_main +]}).

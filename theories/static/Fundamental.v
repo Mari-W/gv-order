@@ -285,95 +285,17 @@ Proof.
   rewrite pinst_ty_inst, Hm, <-pclose_ty. exact H.
 Qed.
 
-(** ** Subtyping in the relation
+(** ** ≈ in the relation
 
-    A value of T is a value of T' when W ; Γ ⊢ T ≤ T' and the facts of Γ
-    hold under σ. Sub-Ex reads the facts of the new constraint off the
-    old one and Γ at the witnesses of the value. *)
+    The relation reads a type through its erasure, and types whose
+    erasures agree up to ≈ have the same values ([Vrel_teq]). *)
 
-Lemma Vrel_tsub κ W0 Γ T T' : tsub W0 Γ T T' → ∀ σ n W Θ v,
-  wmodels W W0 → hsat W σ Γ → Vrel κ n W Θ (pinst_ty σ T) v → Vrel κ n W Θ (pinst_ty σ T') v.
-Proof.
-  induction 1 as [Γ
-    |Γ ub lb c T1 U a c' T1' U' a' _ _ _ IH1 _ IH2
-    |Γ T1 U T1' U' _ IH1 _ IH2
-    |Γ T1 U T1' U' _ IH1 _ IH2
-    |Γ ub c U U' c' _ HU
-    |Γ s s' x a a' mt Hss _
-    |Γ m T T' Hsub0 IH0
-    |Γ m T T' Hsub IH|Γ kk T T' Hsub IH Hok|Γ lb C T T' ac ac' Hsub IH Hac|Γ lb lb' C C' T T' Hhold Hlo _ IH1]; intros σ n W Θ v HW Hs; simpl.
-  - done.
-  - rewrite !Vrel_lolli_iff. intros (e & -> & Hlb & H). exists e. split_and!; [done|done|].
-    intros W' j Θ' w F HW' Hj Hd Hub Hw.
-    eapply Erel_ty_mono; [|apply H; [done..|]].
-    + intros m' W2 Θ2 v' HW2 _. apply IH2; [|].
-      * apply (wmodels_mono W). { by eapply wext_trans. } done.
-      * apply (hsat_mono W). { by eapply wext_trans. } done.
-    + apply IH1; [by apply (wmodels_mono W)|by apply (hsat_mono W)|done].
-  - rewrite !Vrel_prod_iff. intros (v1 & v2 & Θ1 & Θ2 & -> & Hd & -> & H1 & H2).
-    exists v1, v2, Θ1, Θ2. split_and!; eauto.
-  - rewrite !Vrel_sum_iff. intros [(v' & -> & H)|(v' & -> & H)]; [left|right]; eauto.
-  - rewrite !Vrel_box_iff. intros (-> & e & -> & H). split; [done|]. exists e. split_and!; [done|].
-    intros W' j F HW' Hj Hub. specialize (H W' j F HW' Hj Hub).
-    eapply Erel_teq_ty; [|exact H]. apply teq_df. apply teq_pinst. by apply teq_sym.
-  - rewrite !Vrel_sess_iff. intros (o & s0 & -> & -> & Hs0). exists o, s0. split_and!; [done|done|].
-    unfold seqv in *. eapply sequiv_trans; [exact Hs0|]. by apply ssub_df.
-  - rewrite !Vrel_exp_iff. intros (xs & Hxs & H). exists xs. split; [done|].
-    rewrite <-!pclose_ty in H |- *.
-    exact (IH0 (pclose xs m σ) n W Θ v HW (hsat_open W σ Γ m bcs_true xs Hxs Hs (wholds_true W xs)) H).
-  - rewrite !Vrel_allp_iff. intros H xs Hxs. specialize (H xs Hxs).
-    rewrite <-!pclose_ty in H |- *.
-    exact (IH (pclose xs m σ) n W Θ v HW (hsat_open W σ Γ m bcs_true xs Hxs Hs (wholds_true W xs)) H).
-  - rewrite !Vrel_alls_iff. intros H ss Hss Hsc. specialize (H ss Hss Hsc).
-    destruct Hok as [->|[->|[(Hq & HcT & HcT')|Hb]]].
-    + destruct ss; [|simpl in Hss; lia]. rewrite !sinst_ty_slist_nil in H |- *.
-      exact (IH σ n W Θ v HW Hs H).
-    + exact H.
-    + refine (proj1 (Vrel_teq κ _ _ _ _ _ _ _) H). apply teq_df.
-      apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
-      by apply teq_pinst.
-    + destruct T as [| | | |ub0 c0 U0| | | | | | ], T' as [| | | |ub1 c1 U1| | | | | | ]; try done.
-      destruct Hb as [<- HU]. revert H. cbn [pinst_ty sinst_ty]. rewrite !Vrel_box_iff.
-      intros (-> & e & -> & He). split; [done|]. exists e. split; [done|].
-      intros W'' j F HW'' Hj Hub. eapply Erel_teq_ty; [|by apply He]. apply teq_df.
-      destruct HU as [<-|(HU & HcU & HcU')]; [apply teq_refl|].
-      apply teq_sinst; [apply scontr_slist, Hsc|by rewrite !tcontr_pinst|by rewrite !tcontr_pinst|].
-      by apply teq_pinst, teq_sym.
-  - rewrite !Vrel_imp_iff. intros (Hv & Hlb & H). split_and!; [done|done|].
-    intros W' HW' HC. specialize (H W' HW' HC).
-    pose proof (hsat_open W' σ Γ 0 C [] eq_refl (hsat_mono _ _ _ _ HW' Hs) HC) as Hs'.
-    rewrite (pinst_ty_ext T σ (pclose [] 0 σ)) in H by (intros; symmetry; apply pclose_nil).
-    rewrite (pinst_ty_ext T' σ (pclose [] 0 σ)) by (intros; symmetry; apply pclose_nil).
-    exact (IH _ n W' Θ v (wmodels_mono _ _ _ HW' HW) Hs' H).
-  - rewrite !Vrel_and_iff. intros (Hlb & HC & H).
-    pose proof (hsat_open W σ Γ 0 C [] eq_refl Hs HC) as Hs'.
-    rewrite (pinst_ty_ext T σ (pclose [] 0 σ)) in H by (intros; symmetry; apply pclose_nil).
-    split_and!.
-    + destruct Hlo as [->|Hlo]; [done|].
-      pose proof (Vrel_heads κ n W Θ _ v H) as Hh.
-      rewrite hbot_pinst, heads_pinst in Hh.
-      pose proof (pt_unshift _ σ 0 (pclose_shift [] 0 σ eq_refl)) as Hu.
-      destruct lb' as [| |x']; simpl in Hlo |- *; [|done|].
-      * destruct Hlo as [Hht Hhb]. apply set_eq. intros y. split; [|set_solver].
-        intros (o & S & x & Ho & ->)%elem_of_senv_heads. destruct (Hh Hhb o S x Ho) as (h & Hin & _).
-        rewrite Hht in Hin. set_solver.
-      * destruct Hlo as [Hle Hhb]. intros y (o & S & x & Ho & ->)%elem_of_senv_heads.
-        destruct (Hh Hhb o S x Ho) as (h & Hin & Hhy).
-        apply elem_of_map in Hin as (h0 & -> & Hh0).
-        eapply w_le_trans; [|exact Hhy]. rewrite <-Hu.
-        exact (sle_sem W0 W HW _ _ _ _ Hs' (Hle h0 Hh0)).
-    + pose proof (hold_sem W0 W HW (pclose [] 0 σ) _ _ _ Hs' Hhold) as H2.
-      by rewrite (bcs_unshift _ σ 0 (pclose_shift [] 0 σ eq_refl)), (pclose_ids [] 0 σ eq_refl) in H2.
-    + rewrite (pinst_ty_ext T' σ (pclose [] 0 σ)) by (intros; symmetry; apply pclose_nil).
-      exact (IH1 (pclose [] 0 σ) n W Θ v HW Hs' H).
-Qed.
-
-Lemma later_conv_tsub κ W0 Γ σ W1 Θ Δ L F e T T' :
-  tsub W0 Γ (ty_df T) (ty_df T') → wmodels W1 W0 → hsat W1 σ Γ →
+Lemma later_conv_teq κ σ W1 Θ Δ L F e T T' :
+  teq (ty_df T) (ty_df T') →
   sem_later κ W1 Θ Δ L F e (pinst_ty σ T) → sem_later κ W1 Θ Δ L F e (pinst_ty σ T').
 Proof.
-  intros Hsub HW Hs. apply later_conv. intros m W2 Θ2 v HW2. rewrite !ty_df_pinst.
-  apply (Vrel_tsub κ W0 Γ (ty_df T) (ty_df T')); [done|by apply (wmodels_mono W1)|by apply (hsat_mono W1)].
+  intros Hq. apply later_conv. intros m W2 Θ2 v _ Hv.
+  refine (proj1 (Vrel_teq κ _ _ _ _ _ _ _) Hv). rewrite !ty_df_pinst, !ty_df_idem. by apply teq_pinst.
 Qed.
 
 (** ** (gen-new) in a ranked world
@@ -582,14 +504,14 @@ Section fund.
       [Γ Δ F HΔ
       |Γ Δ F x T HΔ
       |Γ Δ F o S x a mt HΔ
-      |Θ Θh Γ Δ Δh F e T U ub lb c a Hlb Hth Hlc HTc Hb IH
-      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hc
+      |Θ Θh Γ Δ Δh F e T U ub lb c a c' Hlb Hth Hlc HTc Hb IH Hcc
+      |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 Hsp Hl Hub H1 IH1 Hta Hla H2 IH2 Hcr Hc
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2 Hag
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T2 T c1 c2 Hsp Hl H1 IH1 Hta Hla H2 IH2
       |i Θ Γ Δ F e T U c HTc H IH
       |Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e e1 e2 T1 T2 T c0 c1 c2 Hsp Hl H0 IH0 Hta Hla H1 IH1 H2 IH2
-      |Γ Δ F e ub c U HΔ HUc Hb IH
+      |Γ Δ F e ub c U c' HΔ HUc Hb IH Hcc
       |Θ Γ Δ F e ub c U c0 Hub H IH
       |Θ Γ Δ F e S0 x m T S aS mS Tp Tp' c0 Hu Hsc [Hbot Hh] Hub H IH Hag Hsub
       |Θ Γ Δ F e S0 x m T S a mS c0 Hu Hsc Hub H IH
@@ -601,9 +523,9 @@ Section fund.
       |Θ Γ Δ F e ub lb c' a c0 H IH
       |Γ Δ F C S m1 m2 HΔ HC Htk HSc
       |Γ Δ F y S m1 m2 HΔ Htk HSc
-      |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
+      |Θ Γ Δ F e T T' c H IH Hq HTc
       |Θ Γ Δ F e m T xs c Hxs H IH
-      |Θ Γ Δ F e i T0 m C T U c Hi Ho Hnu _ H IH
+      |Θ Γ Δ F e i T0 m C T U c Hi Ho Hnu H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e k T ss c Hss Hsi H IH
       |Θ Γ Δ F e lb C T acr c HC H IH
@@ -638,8 +560,9 @@ Section fund.
                         |exact (ubu_sem W W1 HW σ ρ Γ ub F Hs Hr Hub)| |].
       + intros B'. eapply sem_later_future; [|apply (IH1 L Hg1 W1 σ (ρ ∪ (if lenv_bot Δ2 then B' else ∅)) HW HK Hs ltac:(rest_tac))].
         heads_p. fut.
-      + intros B'. eapply sem_later_future; [|eapply sem_later_ctx; [exact (thage_erase _ _ _ _ Hta)
-          |exact (lenv_df_pinst_eq _ _ _ (lage_df_eq _ _ _ Hla))|apply (IH2 L' Hg2 W1 σ (ρ ∪ (if lb_bot lb then B' else ∅)) HW HK Hs ltac:(rest_tac))]].
+      + intros B'. eapply sem_later_future; [|eapply (later_conv_teq κ σ _ _ _ _ _ _ T2 T);
+          [by apply crT_teq_df|eapply sem_later_ctx; [exact (thage_erase _ _ _ _ Hta)
+          |exact (lenv_df_pinst_eq _ _ _ (lage_df_eq _ _ _ Hla))|apply (IH2 L' Hg2 W1 σ (ρ ∪ (if lb_bot lb then B' else ∅)) HW HK Hs ltac:(rest_tac))]]].
         rewrite lb_bot_map. assert (lb_heads (lb_map (pt_inst σ) lb) = set_map (pt_inst σ) (lb_heads lb)) as ->
           by (destruct lb; simpl; set_solver). fut.
     - (* E-Pair *)
@@ -706,10 +629,10 @@ Section fund.
         intros (y0 & -> & Hy)%elem_of_map. by eapply slt_sem, Hh.
       + exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub).
       + rewrite <-(pinst_payload_at σ) by done.
-        eapply (later_conv_tsub κ W Γ σ _ _ _ _ _ _ (TProd Tp (TSess S0 x aS mS)) (TProd (payload_at m T x) (TSess S0 x aS mS)));
-          [|exact HW|exact Hs|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
-        cbn [ty_df]. apply sub_prod; [|apply tsub_refl].
-        rewrite <-(tage_df_eq _ _ _ Hag). exact (tsub_df _ _ _ _ Hsub).
+        eapply (later_conv_teq κ σ _ _ _ _ _ _ (TProd Tp (TSess S0 x aS mS)) (TProd (payload_at m T x) (TSess S0 x aS mS)));
+          [|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
+        cbn [ty_df]. hnf; split; [|apply teq_refl].
+        rewrite <-(tage_df_eq _ _ _ Hag). by apply crT_teq_df.
     - (* E-Recv *)
       rewrite pinst_payload_at, pt_inst_shift by done.
       eapply later_recv; [exact Hu|exact (ub_sem W W1 HW σ ρ Γ (Some x) F Hs Hr Hub)|exact (IH L (HGop _ _ _ Hgl) W1 σ ρ HW HK Hs ltac:(rest_tac))].
@@ -735,8 +658,8 @@ Section fund.
       apply later_new; [exact (wfit_em N W1 HK)|by apply lenv_unl_pinst|by apply (new_sem_of N W W1 Γ σ C)].
     - (* E-New-At *)
       rewrite pt_inst_dual. apply later_new_fld. by apply lenv_unl_pinst.
-    - (* E-Sub *)
-      eapply (later_conv_tsub κ W Γ σ _ _ _ _ _ _ T T'); [exact (tsub_df _ _ _ _ Hsub)|exact HW|exact Hs|by apply IH].
+    - (* E-Eqv *)
+      eapply (later_conv_teq κ σ _ _ _ _ _ _ T T'); [by apply teq_df|by apply IH].
     - (* E-Pack *)
       subst m. eapply (later_pack κ _ _ _ _ _ _ _ _ (pt_inst σ <$> xs)); [by rewrite length_fmap|].
       rewrite <-pinst_ty_inst. by apply IH.
@@ -865,7 +788,7 @@ Proof. apply typed_sem_nm. Qed.
 Theorem fundamental W R Θ Δ F t T :
   Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊨^F _ R t : T.
 Proof.
-  intros Ht HR HS ρ Hr.
+  intros [c Ht] HR HS ρ Hr.
   pose proof (typed_sem_df W None _ hc_empty _ F t _ _ Ht R pvar ρ HR (or_introl HS) (hsat_empty _ _)
                 ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
@@ -881,7 +804,7 @@ Proof. intros Ht HR HS. apply (fundamental W); [|done|done]. exact (typed_dftype
 Theorem live_fundamental W R Θ Δ F t T :
   Θ ; hc_empty ; Δ ⊢^F _ W t : T → wmodels R W → wstrict R → Θ ; Δ ⊫^F _ R t : T.
 Proof.
-  intros Ht HR HS ρ Hr.
+  intros [c Ht] HR HS ρ Hr.
   pose proof (typed_sem_live W None _ hc_empty _ F t _ _ Ht R pvar ρ HR (or_introl HS)
                 (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
   rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.

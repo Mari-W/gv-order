@@ -62,7 +62,7 @@ Lemma eta W N Γ Δ F ub e T U c a :
   typed W N ∅ Γ Δ F (Lam e) (TLolli ub LNone c T U a) (Some 0).
 Proof.
   intros HΔ HT H.
-  apply (e_abs _ _ ∅ ∅ _ _ Δ _ _ _ _ _ _ _ _); [| |by apply lage_unl|exact HT|exact H].
+  eapply (e_abs _ _ ∅ ∅ _ _ Δ _ _ _ _ _ _ _ _); [| |by apply lage_unl|exact HT|exact H|apply fle_refl].
   - destruct (lenv_unl_heads Δ HΔ) as [-> ->]. simpl. split; [|done].
     unfold tenv_heads. rewrite map_to_list_empty. set_solver.
   - intros o. by rewrite !lookup_empty.
@@ -186,7 +186,7 @@ Qed.
 Lemma k_send W N Γ Δ F x S0 m T S aS mS Tp Tp' a :
   lenv_unl Δ → unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → hbot T = false →
   (∀ y, y ∈ heads (payload_at m T x) → slt W Γ x y) →
-  tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) → tcontr Tp → scontr S0 →
+  tage (Some 1) Tp Tp' → crT Tp' (payload_at m T x) → tcontr Tp → scontr S0 →
   typed W N ∅ Γ Δ F (Lam (ESend (Var 0)))
     (TLolli (UPt x) LNone (Some 1) (TProd Tp (TSess S0 x aS mS)) (TSess S x⁺ mS.1 mS) a) (Some 0).
 Proof.

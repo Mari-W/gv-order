@@ -48,7 +48,7 @@ Proof.
     eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 2))) EUnit| | |].
     { eapply e_send with (S0 := SSeq (SSnd 0 TUnit) (pS (pdual p))) (x := y) (m := 0) (T := TUnit) (S := pS (pdual p))
         (Tp := TUnit) (Tp' := TUnit);
-        [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|apply sub_unit].
+        [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|exact I].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
       - eapply e_pair_; [lsplit_tac (Var 1) (Var 2)| | | |apply age_free; constructor].
@@ -68,7 +68,7 @@ Proof.
     eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 3))) EUnit| | |].
     { eapply e_send with (S0 := SSeq (SSnd 0 TUnit) (pS p)) (x := x) (m := 0) (T := TUnit) (S := pS p)
         (Tp := TUnit) (Tp' := TUnit);
-        [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|apply sub_unit].
+        [reflexivity|exact I|split; [reflexivity|cbn; set_solver]| | |apply age_free; constructor|exact I].
       - apply ub_below_nil; [bot_false|]. intros z Hz.
         rewrite tenv_heads_empty in Hz. cbn in Hz. rewrite lenv_heads_nones in Hz. set_unfold in Hz. hz_go. done.
       - eapply e_pair_; [lsplit_tac (Var 1) (Var 3)| | | |apply age_free; constructor].

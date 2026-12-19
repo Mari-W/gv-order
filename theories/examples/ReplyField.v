@@ -91,7 +91,7 @@ Proof.
   unfold rf_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa None None); [spare_tac|apply rf_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γrf.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -152,8 +152,8 @@ Proof.
 Qed.
 
 (** The merged judgment at N = ∞ types main, by conservativity. *)
-Theorem rf_typed : typed sw_empty None ∅ hc_empty [] (∅, None) rf_main TUnit None.
-Proof. apply (dftyped_typed _ _ _ _ _ _ _ rf_dftyped). Qed.
+Theorem rf_typed : ∃ c, typed sw_empty None ∅ hc_empty [] (∅, None) rf_main TUnit c.
+Proof. exact (dftyped_typed _ _ _ _ _ _ _ rf_dftyped). Qed.
 
 (** Deadlock freedom of the program, by soundness of one closed thread. *)
 Theorem rf_deadlock_free : deadlock_free (∅, {[+ rf_main +]}).

@@ -157,7 +157,7 @@ Definition fwdq_t (p : proto) : expr := fwdp_t p o1 ob.
 Theorem fwdq_term p :
   ptyped None (khalf None) (W_q p) (Σq p) (∅, {[+ fwdq_t p +]}) TUnit.
 Proof.
-  apply (p_term_half None (W_q p) (Σq p) ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None (W_q p) (Σq p) ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -411,7 +411,7 @@ Lemma p2_term_x : ptyped None (khalf None) sw_empty
   (∅ ∪ senv_dual (Σxp p0)) (∅, {[+ p2_t o1 +]}) TUnit.
 Proof.
   rewrite (left_id_L ∅ (∪)), Σxp_dual.
-  apply (p_term_half None sw_empty _ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty _ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.

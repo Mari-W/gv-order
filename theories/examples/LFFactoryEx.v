@@ -41,7 +41,7 @@ Proof.
   eapply e_let_; [lsplit_tac ENew EUnit| | | ].
   { eapply (e_new' _ (Some 4) _ _ _ _ Sd); [spare_tac|apply fx_wf_new|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
   cbn [fmap option_fmap option_map insert list_insert].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -59,7 +59,7 @@ Proof.
     + eapply (hyp_slt_ids _ _ (fx_L) 1);
         [unfold hc_open; cbn [hc_hyps]; apply elem_of_app; right; apply list_elem_of_here|by right|simpl; lia].
   - eapply e_var'; [reflexivity|]. spare_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
 Qed.
 
 Lemma mk0l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk0 mk0l_ty (Some 0).
@@ -89,7 +89,7 @@ Proof.
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
 Qed.
 
 Lemma mk1l_typed Γ n F : typed W_fx (Some tt) ∅ Γ (nones n) F mk1 mk1l_ty (Some 0).
@@ -114,7 +114,7 @@ Proof.
     lage_tac.
     apply e_unit'. spare_tac. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply e_letp_; [lsplit_tac (App (EForce mk1) (Var 0)) EUnit| | | ].

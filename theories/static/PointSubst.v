@@ -130,6 +130,19 @@ Qed.
 Lemma teq_pinst σ T U : teq T U → teq (pinst_ty σ T) (pinst_ty σ U).
 Proof. apply eqT_pinst. Qed.
 
+(** Credits that fall stay fallen under an instantiation. *)
+Lemma crT_pinst T : ∀ σ U, crT T U → crT (pinst_ty σ T) (pinst_ty σ U).
+Proof.
+  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2
+                 |ub c U IHU|s x a mt|m T1 IHT|m T1 IHT|k T1 IHT|lb C T1 IHT ac|lb C T1 IHT];
+    intros σ [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U'|s' x' a' mt'|m' U1|m' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H;
+    simpl in H |- *; try done; destruct_and?; subst; split_and?; auto using teq_pinst.
+  - by apply (teq_pinst σ (TBox ub c U) (TBox ub' c' U')).
+  - by apply (teq_pinst σ (TAllP m T1) (TAllP m' U1)).
+  - by apply (teq_pinst σ (TAllS k T1) (TAllS k' U1)).
+  - by apply (teq_pinst σ (TImp lb C T1 ac) (TImp lb' C' U1 ac')).
+Qed.
+
 (** ** Contexts *)
 
 Lemma tenv_pinst_empty σ : tenv_pinst σ ∅ = ∅.

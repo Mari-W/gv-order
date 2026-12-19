@@ -128,14 +128,33 @@
 \DeclareRobustCommand{\sendp}{\mathsf{send}}
 \DeclareRobustCommand{\recvp}{\mathsf{recv}}
 % The obligations of the lock-free process relation (def:lf-rel, fig:proc-conds):
-% the interface Sigma with owners and the restricted ends Psi, the condition
+% the map Xi from each held end to its owner, point and counters
+% (relation/Relation.v held without its protocol field, which holds sres on
+% a restricted end), the consistency Sigma ~_C Xi (in the Rocq Sigma is
+% mproj (hifc C Xi)), the condition
 % P-Own (hok), the readiness of the threads, the fit of two labels on the two
-% ends of a restricted channel, a live end, the update after an internal step
-% (hnext), its own part (hstep), the creation of obligations (hacq, the
-% discharge hrel is written out), the forgetting of protocols (hforget) and
-% the lowering of the fuel of a thread on its live ends.
+% ends of a restricted channel, an idle end (idle, read in Sigma), the update after an
+% internal step (hnext), its own part (hstep), the creation of obligations
+% (hacq, the discharge hrel is written out), the forgetting of protocols
+% (hforget), the lowering of the fuel of a thread off the ends X (hlow i X;
+% the exact one is hlmax), the move of the ends M from i to j (hmove), the
+% sender update (hsnd) with hopen, the payload (hsend_out), the pairing
+% conjuncts of mq_send, the arrivals of a receive (mwf, finite tickets,
+% mrecv_ok) and the pair of two entries (mpair, mpairi).
+\DeclareRobustCommand{\hmap}{\Xi}
+\DeclareRobustCommand{\hcons}[1]{\mathrel{\sim_{#1}}}
+\DeclareRobustCommand{\idle}{\mathsf{idle}}
+\DeclareRobustCommand{\hdecx}[2]{\mathbin{-_{#1,#2}} 1}
+\DeclareRobustCommand{\hmv}[3]{\mathbin{-^{#1}_{#2 \to #3}} 1}
+\DeclareRobustCommand{\hsnd}[3]{\mathrel{\Rrightarrow^{#3}_{#1,#2}}}
+\DeclareRobustCommand{\hopen}{\mathsf{open}}
+\DeclareRobustCommand{\hout}{\mathsf{out}}
+\DeclareRobustCommand{\hpairs}{\mathsf{matched}}
+\DeclareRobustCommand{\harrive}{\mathsf{arrive}}
+\DeclareRobustCommand{\hpair}{\mathsf{pair}}
+\DeclareRobustCommand{\hpairi}{\mathsf{pair}_{\Skip}}
 \DeclareRobustCommand{\howned}{\mathsf{owned}}
-% The point of an end in either map, and the interface without owners.
+% The point of an end in the held map, and the held map without owners.
 \DeclareRobustCommand{\hpt}{\mathsf{pt}}
 \DeclareRobustCommand{\erasethr}[1]{\lfloor #1\rfloor}
 \DeclareRobustCommand{\fit}{\mathrel{\bowtie}}

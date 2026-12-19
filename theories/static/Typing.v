@@ -34,12 +34,20 @@
     ∃ιs and the conjunction C ∧_l T are two type formers (2026-12-13,
     split-ex). E-Pack types e at ∃ιs. T from its typing at an instance,
     E-Conj at C ∧_l T from its typing at T where Γ proves C and l lies
-    below the heads of T. E-Open opens an entry of Δ ([ex_open]): an
-    existential under fresh points, a conjunction by adding C to Γ, or
-    an existential over a conjunction by both at once under the bridge
-    condition of C. The existential of the earlier development is the
-    notation [TEx] = ∃ιs. (C ∧_l T), and its rules are the lemmas
-    [e_pack_ex] (static/PointSubstTyped.v) and [e_open_ex].
+    below the heads of T. E-Open-Ex and E-Open-And open an entry of Δ
+    ([ex_open], one constructor [e_open] with one view per rule): an
+    existential under fresh points, a conjunction by adding C to Γ
+    (2026-12-19, open-split). Neither asks the opening conservative.
+    The existential of the earlier development is the notation [TEx] =
+    ∃ιs. (C ∧_l T), and its rules are the lemmas [e_pack_ex] and
+    [e_open_ex] (static/PointSubstTyped.v). The rules themselves are the
+    lemmas [e_open_exp] and [e_open_and].
+
+    Types are read up to ≈ by E-Eqv, which changes no cost. Four rules
+    carry slack (2026-12-19, no-sub). E-Abs and E-Box give their body
+    cost c any latent cost c′ ≥ c. E-App passes an argument whose credits
+    lie above those of the parameter ([crT]), and E-Send a payload whose
+    credits lie above those of the protocol.
 
     No program mentions a point. Plain [new] has two typings. E-New
     creates at a fresh base ρ with a constraint C under (wf-new) and
@@ -54,7 +62,7 @@
     A session type enters a derivation only contractive ([scontr],
     types/Contractive.v). E-New asks it of its protocol, E-Abs of the
     argument, E-Inj of the sum, E-Box of the result, P-Term of its ends,
-    and E-Sub asks the target contractive when the source is. Over
+    and E-Eqv asks the target contractive when the source is. Over
     contractive contexts every derived type is contractive
     ([typed_scontr]), and a derivation instantiated at contractive
     instances is a derivation ([typed_sinst], static/Sinst.v).
@@ -90,17 +98,17 @@ Inductive typed (W : sworld) (μ : mode) :
   | e_chan Γ Δ F o S x a m :
       lenv_unl Δ → fle a m.1 →
       typed W μ {[o := TE S x a m]} Γ Δ F (Chan o) (TSess S x a m) (Some 0)
-  | e_abs Θ Θh Γ Δ Δh F e T U ub lb c a :
+  | e_abs Θ Θh Γ Δ Δh F e T U ub lb c a c' :
       lbx_below_h W Γ lb (tenv_heads Θ ∪ lenv_heads Δ) (lenv_bot Δ) →
       thage a Θ Θh → lage a Δ Δh → tcontr T →
-      typed W μ Θh Γ (Some T :: Δh) (abs_fut ub) e U c →
-      typed W μ Θ Γ Δ F (Lam e) (TLolli ub lb c T U a) (Some 0)
-  | e_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 :
+      typed W μ Θh Γ (Some T :: Δh) (abs_fut ub) e U c → fle c c' →
+      typed W μ Θ Γ Δ F (Lam e) (TLolli ub lb c' T U a) (Some 0)
+  | e_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 ub lb c T U a1 c1 c2 T2 :
       tsplit Θ Θ1 Θ2 → lenv_split Δ Δ1 Δ2 → ub_below_u W Γ ub F →
       typed W μ Θ1 Γ Δ1 (sf_unionb F (tenv_heads Θ2 ∪ lenv_heads Δ2) (lenv_bot Δ2)) e1
         (TLolli ub lb c T U a1) c1 →
       thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-      typed W μ Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T c2 →
+      typed W μ Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) e2 T2 c2 → crT T2 T →
       fle c2 a1 →
       typed W μ Θ Γ Δ F (App e1 e2) U (fadd c1 (fadd c2 c))
   | e_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F e1 e2 T1 T1' T2 c1 c2 :
@@ -135,10 +143,10 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ2' Γ (Some T1 :: Δ2') F e1 T c1 →
       typed W μ Θ2' Γ (Some T2 :: Δ2') F e2 T c2 →
       typed W μ Θ Γ Δ F (Case e e1 e2) T (fadd c0 (fmax c1 c2))
-  | e_box Γ Δ F e ub c U :
+  | e_box Γ Δ F e ub c U c' :
       lenv_unl Δ → tcontr U →
-      typed W μ ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) e U c →
-      typed W μ ∅ Γ Δ F (EBox e) (TBox ub c U) (Some 0)
+      typed W μ ∅ Γ (None :: Δ) (∅, Some (rest_of ub)) e U c → fle c c' →
+      typed W μ ∅ Γ Δ F (EBox e) (TBox ub c' U) (Some 0)
   | e_force Θ Γ Δ F e ub c U c0 :
       ub_below_s W Γ ub F →
       typed W μ Θ Γ Δ F e (TBox ub c U) c0 →
@@ -147,7 +155,7 @@ Inductive typed (W : sworld) (μ : mode) :
       unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
       ub_below_s W Γ (Some x) F →
       typed W μ Θ Γ Δ F e (TProd Tp (TSess S0 x aS mS)) c0 →
-      tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
+      tage (Some 1) Tp Tp' → crT Tp' (payload_at m T x) →
       typed W μ Θ Γ Δ F (ESend e) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
   | e_recv Θ Γ Δ F e S0 x m T S a mS c0 :
       unfoldS S0 = SSeq (SRcv m T) S → pscoped m T →
@@ -190,15 +198,15 @@ Inductive typed (W : sworld) (μ : mode) :
       lenv_unl Δ → tpair m1 m2 → tfin μ m1 → tfin μ m2 → scontr S →
       typed W μ ∅ Γ Δ F ENew
         (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0)
-  | e_sub Θ Γ Δ F e T T' c c' :
-      typed W μ Θ Γ Δ F e T c → tsub W Γ T T' → fle c c' → (tcontr T → tcontr T') →
-      typed W μ Θ Γ Δ F e T' c'
+  | e_eqv Θ Γ Δ F e T T' c :
+      typed W μ Θ Γ Δ F e T c → teq T T' → (tcontr T → tcontr T') →
+      typed W μ Θ Γ Δ F e T' c
   | e_pack Θ Γ Δ F e m T xs c :
       length xs = m →
       typed W μ Θ Γ Δ F e (ty_inst xs T) c →
       typed W μ Θ Γ Δ F e (TExP m T) c
   | e_open Θ Γ Δ F e i T0 m C T U c :
-      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T →
       typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
@@ -246,15 +254,23 @@ Lemma e_new_fld W μ Γ Δ F x κ S m1 m2 :
     (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0).
 Proof. apply e_new_at. Qed.
 
-(** E-Open of the earlier development: an existential ∃_l ιs. C. T
-    opens to T under the fresh ιs and C (2026-12-13, split-ex). *)
-Lemma e_open_ex W μ Θ Γ Δ F e i lb m C T U c :
-  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
-  typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+(** E-Open-Ex: an existential ∃ιs. T opens to T under fresh ιs. *)
+Lemma e_open_exp W μ Θ Γ Δ F e i m T U c :
+  Δ !! i = Some (Some (TExP m T)) → ¬ unlimited T →
+  typed W μ (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ)
     (<[i := Some T]> (lenv_pinst (pshift m) Δ))
     (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
   typed W μ Θ Γ Δ F e U c.
-Proof. intros Hi Hu Hc H. eapply e_open; [exact Hi|apply exo_exand|exact Hu|exact Hc|exact H]. Qed.
+Proof. intros Hi Hu H. eapply e_open; [exact Hi|apply exo_ex|exact Hu|exact H]. Qed.
+
+(** E-Open-And: a conjunction C ∧_l T opens to T with Γ extended by C. *)
+Lemma e_open_and W μ Θ Γ Δ F e i lb C T U c :
+  Δ !! i = Some (Some (TAnd lb C T)) → ¬ unlimited T →
+  typed W μ (tenv_pinst (pshift 0) Θ) (hc_open 0 C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift 0) Δ))
+    (sf_pinst (pshift 0) F) e (pinst_ty (pshift 0) U) c →
+  typed W μ Θ Γ Δ F e U c.
+Proof. intros Hi Hu H. eapply e_open; [exact Hi|apply exo_and|exact Hu|exact H]. Qed.
 
 (** C ⇒ T at an instance of a ∀ιs states C at the instance. *)
 Lemma hold_at_bind W Γ m C xs :
@@ -291,12 +307,13 @@ Qed.
 (** ** The deadlock-freedom projection
 
     DF typing is the merged judgment at N = ∞ with the annotations of
-    N = ∞, cost ∞ and tickets ∞. Its rules [d_*] are lemmas
+    N = ∞ and tickets ∞, at some cost. DF typing reads no cost, so the
+    cost is left open. Its rules [d_*] are lemmas
     (static/Conservativity.v), and [conservative] shows that any
     derivation at N = ∞ gives one. *)
 
 Definition dftyped (W : sworld) (Θ : tenv) (Γ : hctx) (Δ : lenv) (F : sfuture) (e : expr) (T : ty) : Prop :=
-  typed W None (tenv_df Θ) Γ (lenv_df Δ) F e (ty_df T) None.
+  ∃ c, typed W None (tenv_df Θ) Γ (lenv_df Δ) F e (ty_df T) c.
 
 (** ** Process typing
 
@@ -460,6 +477,18 @@ Proof.
   - intros o _ HN. destruct N; [by eexists|exfalso; by apply HN].
   - by rewrite tenv_ofk_half.
 Qed.
+
+(** P-Term of one thread whose typing gives some cost, as DF typing does. *)
+Lemma p_term_half_df N W Σ ΘB C0 t T :
+  tfree T →
+  (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
+  (∀ o e, Σ !! o = Some e → scontr e.1) →
+  (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin (fmode N) m ∧ tfin (fmode N) m' ∧ scontr S ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
+  (∃ c, typed W (fmode N) (tenv_of (fhalf N) N Σ ∪ ΘB) hc_empty [] (∅, None) t T c) →
+  wok (fmode N) W →
+  ptyped (fmode N) (khalf N) W Σ (C0, {[+ t +]}) T.
+Proof. intros H1 H2 H3 H4 H5 H6 [c H7] H8. by eapply p_term_half. Qed.
 
 Lemma tpair_half N : tpair (fhalf N, N) (fhalf N, N).
 Proof. destruct N as [k|]; [|done]. apply tpair_at, tsum_fhalf. Qed.

@@ -198,7 +198,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply fjr_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γr.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

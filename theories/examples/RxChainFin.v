@@ -133,7 +133,7 @@ Section fbody.
     (* c at a fresh base π_c, with Φ_c *)
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcc_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply rcc_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcc_acyc|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rcf_box) = Some rcf_box) as -> by reflexivity.
@@ -144,7 +144,7 @@ Section fbody.
     (* d at a fresh base π_d, with Φ_d *)
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcd_C rc_Sd None None tinf tinf); [apply spare_unl; spare_tac|apply rcd_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcd_acyc|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rcf_box) = Some rcf_box) as -> by reflexivity.
@@ -231,7 +231,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γrcf.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -252,7 +252,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem rcf_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ rc_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.

@@ -50,7 +50,7 @@ Proof.
     (* c1 at a fresh base π1, with Φ1 *)
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rcc_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply rcc_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rcc_acyc|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some wkrf_in) = Some wkrf_in) as -> by reflexivity.
@@ -60,7 +60,7 @@ Proof.
     (* c2 at a fresh base π2, with Φ2 *)
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ fw2_C SEnd None None tinf tinf); [apply spare_unl; spare_tac|apply fw2_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply fw2_acyc|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some wkrf_in) = Some wkrf_in) as -> by reflexivity.
@@ -138,7 +138,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ bcs_true SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply true_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply true_acyc|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γfin.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

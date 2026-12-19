@@ -73,14 +73,14 @@ Section cren.
     - by apply e_unit.
     - by apply e_var.
     - rewrite ksingle. by apply e_chan.
-    - eapply e_abs; [|by apply thage_cren|eassumption|done|exact IHtyped]. by rewrite tenv_heads_cren.
+    - eapply e_abs; [|by apply thage_cren|eassumption|done|exact IHtyped|done]. by rewrite tenv_heads_cren.
     - eapply e_app; eauto using tsplit_cren, thage_cren.
     - eapply e_pair; eauto using tsplit_cren, thage_cren.
     - eapply e_letu; eauto using tsplit_cren, thage_cren.
     - eapply e_letp; eauto using tsplit_cren, thage_cren.
     - by apply e_inj.
     - eapply e_case; eauto using tsplit_cren, thage_cren.
-    - apply e_box; [done|done|]. rewrite kmap_empty in IHtyped. exact IHtyped.
+    - eapply e_box; [done|done| |done]. rewrite kmap_empty in IHtyped. exact IHtyped.
     - by eapply e_force.
     - by eapply e_send.
     - by eapply e_recv.
@@ -92,7 +92,7 @@ Section cren.
     - by eapply e_spawn.
     - by apply e_new.
     - by apply e_new_at.
-    - by eapply e_sub.
+    - by eapply e_eqv.
     - by eapply e_pack.
     - rewrite <-tenv_pinst_cren in IHtyped. by eapply e_open.
     - by eapply e_instp.

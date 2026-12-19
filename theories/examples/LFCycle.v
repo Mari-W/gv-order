@@ -15,7 +15,7 @@ Proof.
   eapply e_let_; [apply lsplit_nil| | | ].
   { eapply (e_new' _ (Some 4) _ _ _ _ SEnd); [spare_tac|apply cy_wf_new|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew cy_L).
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].

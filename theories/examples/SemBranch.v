@@ -26,11 +26,11 @@
 
     - [sb_thread_E]       : the thread is in E at every level.
     - [sb_deadlock_free]  : the closed process is deadlock free.
-    - [Tbad_not_cons]     : E-Open cannot open an existential whose
-                            constraint states y ≺ x̄ in Wa.
     - [sbv_thread_E], [sbv_deadlock_free] : the same for the variant
                             whose arms read their binder.
-    - [sbv_rejected]      : no world and no bound type the variant. *)
+    - [sbv_df_typed]      : the static system types the variant at
+                            Wa ⊔ Wb (2026-12-19, open-split). Until then
+                            no world and no bound typed it. *)
 
 From GV Require Export examples.Tools static.FundamentalProc compat.Redex.
 From GV Require Import static.Inversion static.Exact.
@@ -315,16 +315,16 @@ Proof.
   exact H.
 Qed.
 
-(** ** The opening of an uninhabited existential is not conservative
+(** ** The constraint of the dead arm
 
-    A derivation may give the binder of the dead arm an existential type
-    whose constraint states y ≺ x̄ over the outer points. No value needs
-    to inhabit it. E-Open asks [cons_open]. The one fact of the
-    constraint is a bridge between outer points, and Wa does not derive
-    y ≺ x̄. *)
+    A derivation may give the binder of the dead arm a conjunction whose
+    constraint states y ≺ x̄. No value needs to inhabit it. Wa does not
+    derive y ≺ x̄ ([Wa_not_yx]), and E-Open-And adds it to Γ
+    (2026-12-19, open-split). Until then E-Open asked the bridge
+    condition, which Wa does not meet for this constraint. *)
 
 Definition Cbad : bcs := BCs (py :: px‾ :: []) (λ f, f = FLt (pvar 0) (pvar 1)).
-Definition Tbad : ty := TEx LNone 0 Cbad TUnit.
+Definition Av : ty := TAnd LNone Cbad TUnit.
 
 Lemma slt_empty_w W x y : slt W hc_empty x y → W ⊢ₛ x ≺ y.
 Proof.
@@ -352,22 +352,17 @@ Qed.
 Lemma Wa_not_yx : ¬ Wa ⊢ₛ py ≺ px‾.
 Proof. intros H. apply Wa_rk in H. unfold rk, py, px, pt_dual in H. simpl in H. lia. Qed.
 
-Lemma Tbad_not_cons : ¬ cons_open Wa hc_empty 0 Cbad.
-Proof.
-  intros Hc. apply Wa_not_yx, slt_empty_w.
-  assert (bridge_at 0 Cbad (pvar 0) (pvar 1)) as Hb.
-  { split; [unfold in_tree; cbn; lia|]. split; [unfold in_tree; cbn; lia|].
-    left. split; [reflexivity|]. cbn. split; lia. }
-  pose proof (Hc _ _ Hb) as H. exact H.
-Qed.
+
 
 (** ** The variant whose arms read their binder
 
       sbv_thread = case sb_not (inj₂ ∗) of inl w ⇒ let ∗ = w in close c; close d
                                          | inr w ⇒ let ∗ = w in close d; close c
 
-    It is semantically typed as [sb_thread] is, and statically rejected
-    in every world and at every bound ([sbv_rejected]). *)
+    It is semantically typed as [sb_thread] is. Since 2026-12-19
+    (open-split) it is statically typed as well ([sbv_df_typed]): the
+    flag has type ∗ + ((y ≺ x̄) ∧ ∗), and the dead arm opens its binder
+    by E-Open-And. *)
 
 Definition sbv_thread : expr :=
   Case sb_flag (LetU (Var 0) (cl2 oc od)) (LetU (Var 0) (cl2 od oc)).
@@ -425,12 +420,14 @@ Proof.
   exact (sbv_deadlock_free_R R HR HS).
 Qed.
 
-(** ** The static rejection of the variant
+(** ** What close a; close b asks
 
     [cl2_needs]: close a; close b asks a ≺ b̄ in the context it is typed
-    in, through any openings, by [opened_cons]. The dead arm of the
-    variant asks y ≺ x̄ at Γ = ∅, so its world derives it. The partner's
-    world derives x̄ ≺ y, and the join of the two is not strict. *)
+    in, through any openings, by [opened_cons]: the term has no free
+    variable, so no opening adds a fact. [letu_cl2_needs]: the same for
+    let ∗ = w in close a; close b, when the entry of w reaches no
+    conjunction. The dead arm of the variant gives w a conjunction, so
+    the variant escapes the second lemma ([sbv_df_typed]). *)
 
 Lemma te_pt_pinst σ e : te_pt (tentry_pinst σ e) = pt_inst σ (te_pt e).
 Proof. done. Qed.
@@ -459,10 +456,13 @@ Lemma cl2_needs W N Θ Γ Δ F a b T c ea eb :
   a ≠ b → typed W N Θ Γ Δ F (cl2 a b) T c →
   Θ !! a = Some ea → Θ !! b = Some eb → facts_const W → slt W Γ (te_pt ea) (te_pt eb)‾.
 Proof.
-  intros Hab H Ha Hb Hfc. unfold cl2 in H.
+  intros Hab H Ha Hb Hfc.
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H ltac:(intros i; simpl; tauto)) as HΔ.
+  unfold cl2 in H.
   apply inv_letu in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T' & c1 & c2
     & Ho & Hs & _ & H1 & Hage & _ & H2).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H1 ltac:(intros i; simpl; tauto)) as HΔ1.
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _].
   pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H2) as [Hd2 _].
   rewrite (thage_dom _ _ _ Hage) in Hd2. simpl in Hd1, Hd2.
@@ -479,14 +479,17 @@ Proof.
   { apply Hf2. rewrite sf_unionb_fst. apply elem_of_union_r, elem_of_union_l.
     apply elem_of_tenv_heads. eauto. }
   apply Hub in Hy. rewrite <-Hx, !te_pt_pinst in Hy.
-  apply Hσs. rewrite pt_inst_dual. apply Hs2. first [exact Hy | (rewrite pt_inst_dual; exact Hy) | (rewrite <-pt_inst_dual; exact Hy) | (rewrite pt_inst_dual in Hy; exact Hy) | (rewrite <-pt_inst_dual in Hy; exact Hy)].
+  apply (Hσs HΔ). rewrite pt_inst_dual. apply (Hs2 HΔ1). first [exact Hy | (rewrite pt_inst_dual; exact Hy) | (rewrite <-pt_inst_dual; exact Hy) | (rewrite pt_inst_dual in Hy; exact Hy) | (rewrite <-pt_inst_dual in Hy; exact Hy)].
 Qed.
 
 Lemma letu_cl2_needs W N Θ Γ Δ F a b T c ea eb :
   a ≠ b → typed W N Θ Γ Δ F (LetU (Var 0) (cl2 a b)) T c →
+  (∀ U, Δ !! 0 = Some (Some U) → openfree U) →
   Θ !! a = Some ea → Θ !! b = Some eb → facts_const W → slt W Γ (te_pt ea) (te_pt eb)‾.
 Proof.
-  intros Hab H Ha Hb Hfc.
+  intros Hab H H0 Ha Hb Hfc.
+  pose proof (lenv_openfree_of _ _ _ _ _ _ _ _ _ H
+    ltac:(intros i U Hi; simpl in Hi; destruct Hi as [->|Hi]; [exact (H0 U)|tauto])) as HΔ.
   apply inv_letu in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T' & c1 & c2
     & Ho & Hs & _ & H1 & Hage & _ & H2).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
@@ -497,26 +500,7 @@ Proof.
   destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 b) (Hσl _ _ Hb)))
     as (eb' & Hb' & Hpb).
   pose proof (cl2_needs _ _ _ _ _ _ _ _ _ _ _ _ Hab H2 Ha' Hb' Hfc) as H.
-  rewrite Hpa, Hpb, !te_pt_pinst, <-pt_inst_dual in H. by apply Hσs.
-Qed.
-
-(** The dead arm: the thread asks y ≺ x̄. *)
-Lemma sbv_thread_needs W N Θ Γ Δ F T c ec ed :
-  typed W N Θ Γ Δ F sbv_thread T c →
-  Θ !! oc = Some ec → Θ !! od = Some ed → facts_const W → slt W Γ (te_pt ed) (te_pt ec)‾.
-Proof.
-  intros H Hc Hd Hfc. unfold sbv_thread in H.
-  apply inv_case in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c0 & c1 & c2
-    & Ho & Hs & _ & H0 & Hage & _ & _ & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H0) as [Hd0 _]. unfold sb_flag, sb_not in Hd0. simpl in Hd0.
-  assert (∀ o, o ∉ dom Θ1) as Hn1 by (intros o; rewrite <-Hd0; set_solver).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 oc) (Hσl _ _ Hc)))
-    as (ec' & Hc' & Hpc).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 od) (Hσl _ _ Hd)))
-    as (ed' & Hd' & Hpd).
-  pose proof (letu_cl2_needs _ _ _ _ _ _ _ _ _ _ _ _ (not_eq_sym oc_od) H2 Hd' Hc' Hfc) as H.
-  rewrite Hpc, Hpd, !te_pt_pinst, <-pt_inst_dual in H. by apply Hσs.
+  rewrite Hpa, Hpb, !te_pt_pinst, <-pt_inst_dual in H. by apply (Hσs HΔ).
 Qed.
 
 (** The ends of one side of P-Connect. An end the thread mentions without
@@ -556,68 +540,150 @@ Proof. discriminate. Qed.
 
 Ltac fends_tac := unfold sbv_thread, sb_partner, sb_flag, sb_not, cl2, oc, od; simpl; set_unfold; intuition congruence.
 
-(** No world and no bound type the closed process of the variant. *)
-Theorem sbv_rejected N η W : ¬ ptyped N η W ∅ sbv_config TUnit.
+(** ** The static typing of the variant (2026-12-19, open-split)
+
+    The flag sb_not (inj₂ ∗) has type ∗ + ((y ≺ x̄) ∧ ∗): sb_not swaps
+    the two sides of (y ≺ x̄) ∧ ∗ + ∗, and inj₂ ∗ needs no value of the
+    conjunction. The live arm closes c while it holds d, so it asks
+    x ≺ ȳ, which Wa holds. The dead arm opens its binder by E-Open-And,
+    which adds y ≺ x̄ to Γ, and asks y ≺ x̄ there. *)
+
+Definition BBv : ty := TSum TUnit Av.
+
+Lemma flagv_typed W Γ F : dftyped W ∅ Γ [] F sb_flag BBv.
 Proof.
-  intros H.
-  apply ptyped_two in H as (W1 & W2 & Σ1 & Σ2 & ΣC & C1 & C2 & u1 & u2 & _ & HΣ & _ & Hu & H1 & H2 & _ & HWf).
-  pose proof (λ x, wok_acyc N _ HWf x) as Hirr.
-  symmetry in HΣ. pose proof (map_positive_l _ _ HΣ) as ->. rewrite (left_id_L ∅ (∪)) in HΣ. subst Σ2.
-  rewrite !(left_id_L ∅ (∪)) in H1, H2.
-  assert ((u1 = sbv_thread ∧ u2 = sb_partner) ∨ (u1 = sb_partner ∧ u2 = sbv_thread)) as Hcase.
-  { pose proof sbv_partner_ne as Hne.
-    assert (u1 ∈ ({[+ u1 +]} ⊎ {[+ u2 +]} : gmultiset expr)) as Hu1 by multiset_solver.
-    assert (u2 ∈ ({[+ u1 +]} ⊎ {[+ u2 +]} : gmultiset expr)) as Hu2 by multiset_solver.
-    rewrite Hu in Hu1, Hu2. apply gmultiset_elem_of_disj_union in Hu1, Hu2.
-    rewrite !gmultiset_elem_of_singleton in Hu1, Hu2.
-    destruct Hu1 as [->| ->], Hu2 as [->| ->]; auto; exfalso.
-    - assert (sb_partner ∈ ({[+ sbv_thread +]} ⊎ {[+ sbv_thread +]} : gmultiset expr)) as Hp
-        by (rewrite Hu; multiset_solver).
-      apply gmultiset_elem_of_disj_union in Hp. rewrite !gmultiset_elem_of_singleton in Hp.
-      destruct Hp as [Hp|Hp]; by apply Hne.
-    - assert (sbv_thread ∈ ({[+ sb_partner +]} ⊎ {[+ sb_partner +]} : gmultiset expr)) as Hp
-        by (rewrite Hu; multiset_solver).
-      apply gmultiset_elem_of_disj_union in Hp. rewrite !gmultiset_elem_of_singleton in Hp.
-      destruct Hp as [Hp|Hp]; by apply Hne. }
-  destruct Hcase as [[-> ->]|[-> ->]].
-  - destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θt & ct & Ht & Hlt).
-    destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θp & cp & Hp & Hlp).
-    destruct (Hlt oc) as (Sc & x & ec & Hc & Hec & <-); [fends_tac|fends_tac|].
-    destruct (Hlt od) as (Sd & y & ed & Hd & Hed & <-); [fends_tac|fends_tac|].
-    destruct (Hlp (edual oc)) as (Sc' & x' & ec' & Hc' & Hec' & <-); [fends_tac|fends_tac|].
-    destruct (Hlp (edual od)) as (Sd' & y' & ed' & Hd' & Hed' & <-); [fends_tac|fends_tac|].
-    pose proof (senv_pt_iface _ TUnit _ _ _ Hc) as Ic. pose proof (senv_pt_iface _ TUnit _ _ _ Hd) as Id.
-    pose proof (senv_pt_iface _ TUnit _ _ _ Hc') as Ic'. pose proof (senv_pt_iface _ TUnit _ _ _ Hd') as Id'.
-    rewrite (sdual_lookup _ _ _ _ Hc) in Hc'. rewrite (sdual_lookup _ _ _ _ Hd) in Hd'.
-    injection Hc' as _ Hx'. injection Hd' as _ Hy'.
-    pose proof (slt_empty_w _ _ _ (sbv_thread_needs _ _ _ _ _ _ _ _ _ _ Ht Hec Hed (facts_const_all _))) as Ha.
-    pose proof (slt_empty_w _ _ _ (cl2_needs _ _ _ _ _ _ _ _ _ _ _ _
-      ocd_dual_ne Hp Hec' Hed' (facts_const_all _))) as Hb.
-    rewrite <-Hx', <-Hy', pt_dual_dual in Hb.
-    apply (Hirr (te_pt ed)). eapply sw_lt_trans; [eapply sw_lt_mono; [apply swext_join_l|exact Ha]|].
-    eapply sw_lt_mono; [apply swext_join_r|exact Hb].
-  - destruct (side_lookup _ _ _ _ _ _ _ H2) as (Θt & ct & Ht & Hlt).
-    destruct (side_lookup _ _ _ _ _ _ _ H1) as (Θp & cp & Hp & Hlp).
-    destruct (Hlt oc) as (Sc & x & ec & Hc & Hec & <-); [fends_tac|fends_tac|].
-    destruct (Hlt od) as (Sd & y & ed & Hd & Hed & <-); [fends_tac|fends_tac|].
-    destruct (Hlp (edual oc)) as (Sc' & p & ec' & Hc' & Hec' & <-); [fends_tac|fends_tac|].
-    destruct (Hlp (edual od)) as (Sd' & q & ed' & Hd' & Hed' & <-); [fends_tac|fends_tac|].
-    pose proof (senv_pt_iface _ TUnit _ _ _ Hc) as Ic. pose proof (senv_pt_iface _ TUnit _ _ _ Hd) as Id.
-    pose proof (senv_pt_iface _ TUnit _ _ _ Hc') as Ic'. pose proof (senv_pt_iface _ TUnit _ _ _ Hd') as Id'.
-    pose proof (sdual_lookup _ _ _ _ Hc') as Hc2. pose proof (sdual_lookup _ _ _ _ Hd') as Hd2.
-    rewrite edual_edual in Hc2, Hd2. rewrite Hc2 in Hc. rewrite Hd2 in Hd.
-    injection Hc as _ Hx. injection Hd as _ Hy.
-    pose proof (slt_empty_w _ _ _ (sbv_thread_needs _ _ _ _ _ _ _ _ _ _ Ht Hec Hed (facts_const_all _))) as Ha.
-    pose proof (slt_empty_w _ _ _ (cl2_needs _ _ _ _ _ _ _ _ _ _ _ _
-      ocd_dual_ne Hp Hec' Hed' (facts_const_all _))) as Hb.
-    rewrite <-Hx, <-Hy, pt_dual_dual in Ha.
-    apply (Hirr (te_pt ec')). eapply sw_lt_trans; [eapply sw_lt_mono; [apply swext_join_l|exact Hb]|].
-    eapply sw_lt_mono; [apply swext_join_r|exact Ha].
+  unfold sb_flag, sb_not, BBv.
+  eapply (d_app W ∅ ∅ ∅ Γ [] [] [] F _ _ UNone LNone None (TSum Av TUnit) (TSum TUnit Av) None).
+  - apply tsplit_empty.
+  - apply lsplit_nil.
+  - done.
+  - apply d_abs; [apply lb_below_none; spare_tac|contr_tac|].
+    eapply (d_case W ∅ ∅ ∅ Γ [Some (TSum Av TUnit)] [Some (TSum Av TUnit)] [None]).
+    + apply tsplit_empty.
+    + apply lsplit_l, lsplit_nil.
+    + apply d_var'; [done|spare_tac].
+    + apply (d_inj W true); [contr_tac|]. apply d_var'; [done|spare_tac].
+    + apply (d_inj W false); [contr_tac|]. apply d_var'; [done|spare_tac].
+  - apply (d_inj W true); [contr_tac|]. apply d_unit'. spare_tac.
+Qed.
+
+Lemma cl2_typed_n W Γ n a b xa xb :
+  a ≠ b → slt W Γ xa (xb‾) →
+  dftyped W ({[a := TE SEnd xa None tinf]} ∪ {[b := TE SEnd xb None tinf]}) Γ (nones n) (∅, None) (cl2 a b) TUnit.
+Proof.
+  intros Hab Hlt. unfold cl2.
+  eapply d_letu with (Θ1 := {[a := TE SEnd xa None tinf]}) (Θ2 := {[b := TE SEnd xb None tinf]})
+    (Δ1 := nones n) (Δ2 := nones n); [|apply lsplit_nones| |].
+  - split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity].
+  - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [by left| |].
+    + rewrite lenv_bot_nones, lenv_heads_nones. simpl. split; [|done]. intros y Hy.
+      rewrite tenv_heads_one' in Hy.
+      assert (y = xb‾) as -> by set_solver.
+      exact Hlt.
+    + apply d_chan. apply spare_unl. intros y o Hy. exact (nones_spare n y o Hy).
+  - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [by left|apply ub_below_empty|].
+    apply d_chan. apply spare_unl. intros y o Hy. exact (nones_spare n y o Hy).
+Unshelve. all: try first [exact None|exact tinf].
+Qed.
+
+Lemma Θa_comm : Θa = {[od := TE SEnd py None tinf]} ∪ {[oc := TE SEnd px None tinf]}.
+Proof. unfold Θa. apply map_union_comm. apply map_disjoint_singleton_l, lookup_singleton_ne. done. Qed.
+
+Lemma Θa_tsplit : tsplit Θa ∅ Θa.
+Proof. split; [apply map_disjoint_empty_l|by rewrite (left_id_L ∅ (∪))]. Qed.
+
+Lemma Cbad_slt W : slt W (hc_open 0 Cbad hc_empty) py (px‾).
+Proof.
+  apply fl_h. exists (bcs_inst (pshift 0) Cbad), (ids 0). split.
+  - unfold hc_open. simpl. first [by left|apply elem_of_app; right; by left].
+  - rewrite bcs_inst_pshift0. apply bcs_at_iff. exists (FLt (pvar 0) (pvar 1)).
+    split_and!; [reflexivity|cbn; split; lia|reflexivity].
+Qed.
+
+Lemma sbv_thread_typed : dftyped Wa Θa hc_empty [] (∅, None) sbv_thread TUnit.
+Proof.
+  unfold sbv_thread.
+  eapply (d_case Wa Θa ∅ Θa hc_empty [] [] [] (∅, None) _ _ _ TUnit Av TUnit).
+  - apply Θa_tsplit.
+  - apply lsplit_nil.
+  - apply flagv_typed.
+  - eapply (d_letu Wa Θa ∅ Θa hc_empty [Some TUnit] [Some TUnit] [None]).
+    + apply Θa_tsplit.
+    + apply lsplit_l, lsplit_nil.
+    + apply d_var'; [done|spare_tac].
+    + apply (cl2_typed_n _ _ 1); [apply oc_od|]. apply sl_w. exact Wa_lt.
+  - eapply (d_open Wa Θa hc_empty [Some Av] (∅, None) _ 0 Av 0 Cbad TUnit TUnit);
+      [done|apply exo_and|simpl; tauto|].
+    rewrite tenv_pinst_pshift0, sf_pinst_pshift0, lenv_pinst_pshift0.
+    change (<[0 := Some TUnit]> [Some Av]) with [Some TUnit].
+    change (pinst_ty (pshift 0) TUnit) with TUnit.
+    eapply (d_letu Wa Θa ∅ Θa _ [Some TUnit] [Some TUnit] [None]).
+    + apply Θa_tsplit.
+    + apply lsplit_l, lsplit_nil.
+    + apply d_var'; [done|spare_tac].
+    + rewrite Θa_comm. apply (cl2_typed_n _ _ 1); [intros E; apply oc_od; by symmetry|apply Cbad_slt].
+Qed.
+
+Lemma Wa_swf : swf Wa.
+Proof. apply swf_rank. simpl. intros x y H; injection H as Hx Hy; subst; unfold rk, px, py, pt_dual; simpl; lia. Qed.
+
+Lemma Wb_swf : swf Wb.
+Proof. apply swf_rank. simpl. intros x y H; injection H as Hx Hy; subst; unfold rk, px, py, pt_dual; simpl; lia. Qed.
+
+Lemma tenv_of_ΣC : tenv_of None None ΣC ∪ ∅ = Θa.
+Proof. unfold tenv_of, ΣC, Θa. by rewrite map_union_empty, map_fmap_union, !map_fmap_singleton. Qed.
+
+Lemma tenv_of_ΣC_dual : tenv_of None None (senv_dual ΣC) ∪ ∅ = Θb.
+Proof.
+  rewrite map_union_empty. rewrite <-erase_Θb. unfold tenv_of, tenv_erase, Θb.
+  rewrite <-map_fmap_compose. rewrite !map_fmap_union, !map_fmap_singleton. reflexivity.
+Qed.
+
+(** The static system types the variant, at the join of the two worlds. *)
+Theorem sbv_df_typed : ∅ ⊢_(Wa ⊔ Wb) sbv_config : TUnit.
+Proof.
+  pose proof (p_connect_half None Wa Wb ∅ ∅ ΣC ∅ ∅ {[+ sbv_thread +]} {[+ sb_partner +]} TUnit) as H.
+  rewrite chans_of_empty', chans_ΣC, !(left_id_L ∅ (∪)) in H. apply H; clear H.
+  - destruct sbv_thread_typed as [c Ht]. rewrite Θa_df in Ht.
+    apply (p_term_half None Wa ΣC ∅ ∅ sbv_thread TUnit c).
+    + constructor.
+    + intros o. rewrite dom_empty_L. set_solver.
+    + set_solver.
+    + apply pfree_ΣC.
+    + intros o e He. unfold ΣC in He.
+      apply lookup_union_Some_raw in He as [He|[_ He]]; apply lookup_singleton_Some in He as [_ <-]; done.
+    + set_solver.
+    + cbn [fhalf fmode fmap option_fmap option_map]. rewrite tenv_of_ΣC.
+      exact Ht.
+    + apply swf_wok, Wa_swf.
+  - destruct (cl2_typed Wb (edual oc) (edual od) (px‾) (py‾)
+        ltac:(unfold oc, od; simpl; congruence) (sl_w _ _ _ _ Wb_lt)) as [c Ht].
+    fold Θb in Ht. rewrite Θb_df in Ht.
+    apply (p_term_half None Wb (senv_dual ΣC) ∅ ∅ sb_partner TUnit c).
+    + constructor.
+    + intros o. rewrite dom_empty_L. set_solver.
+    + set_solver.
+    + apply pfree_dual, pfree_ΣC.
+    + intros o [S x] He. unfold senv_dual in He. apply lookup_kmap_Some in He as (o' & -> & He); [|apply _].
+      apply lookup_fmap_Some in He as ([S' x'] & E & He). injection E as <- <-.
+      unfold ΣC in He. simpl.
+      apply lookup_union_Some_raw in He as [He|[_ He]]; apply lookup_singleton_Some in He as [_ E];
+        injection E as <- <-; done.
+    + set_solver.
+    + cbn [fhalf fmode fmap option_fmap option_map]. rewrite tenv_of_ΣC_dual.
+      exact Ht.
+    + apply swf_wok, Wb_swf.
+  - set_solver.
+  - set_solver.
+  - set_solver.
+  - set_solver.
+  - set_solver.
+  - set_solver.
+  - apply wok_overlap_join, swf_wok, Wab_wf.
 Qed.
 
 Print Assumptions sb_thread_E.
 Print Assumptions sb_deadlock_free.
 Print Assumptions sbv_thread_E.
 Print Assumptions sbv_deadlock_free.
-Print Assumptions Tbad_not_cons.
-Print Assumptions sbv_rejected.
+Print Assumptions sbv_df_typed.

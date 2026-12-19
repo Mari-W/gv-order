@@ -83,7 +83,7 @@ Proof.
   eapply e_let_; [apply lsplit_nil| | | ].
   { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 3, Some 4) (Some 1, Some 4)); [spare_tac|apply fb_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fb_L).
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].

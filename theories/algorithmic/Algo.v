@@ -10,13 +10,15 @@
     of t alone as well: a λ, an injection, a case and a box are checked
     by their own rules, a pair synthesizes its first component and
     checks its second ([c_pair]), a let checks its body, and every other form is
-    checked by synthesis followed by subtyping ([c_sub]). The split of a
+    checked by synthesis followed by ≈ ([c_eqv]). An application
+    synthesizes its argument and compares its credits with those of the
+    parameter ([crT]), the slack of E-App. The split of a
     binary rule is the split by occurrence of algorithmic/Annot.v. No
     rule guesses a type, a split, an instance, a position or a place to
     open, and the premises are the premises of the declarative rules,
     which the oracles of algorithmic/Decide.v decide.
 
-    E-Sub, E-Open and the three instantiations are the annotation
+    E-Eqv, E-Open and the three instantiations are the annotation
     nodes [AAsc], [AOpen], [AInstP], [AInstS] and [AInstC]. E-Pack and
     E-Conj are the nodes [APack xs] and [AConj], checked against ∃ιs
     and against a conjunction. [AOpen b] selects the view of
@@ -42,8 +44,8 @@
 
 From GV Require Export algorithmic.Annot.
 
-(** The forms checked by synthesis and subtyping. *)
-Definition by_sub (t : aexpr) : bool :=
+(** The forms checked by synthesis and ≈. *)
+Definition by_syn (t : aexpr) : bool :=
   match t with
   | ALam _ | AInj _ _ | ACase _ _ _ | ABox _ | AGenP _ | AGenS _ | AGenC _ | APack _ _ | AConj _
   | APair _ _ | ALetU _ _ | ALetP _ _ | AOpenC _ _ _ => false
@@ -60,14 +62,14 @@ Proof. destruct t; simpl; done. Qed.
 
 (** ** The views of E-Open
 
-    The flag of [AOpen b] fixes the view of [ex_open]. With b false
-    the open takes ∃ιs alone. With b true it eliminates a conjunction,
-    alone or right below ∃ιs. Given b and the entry, the view is unique
+    The flag of [AOpen b] fixes the view of [ex_open], one per rule
+    (2026-12-19, open-split). With b false the node is E-Open-Ex and
+    takes ∃ιs, with b true it is E-Open-And and eliminates a
+    conjunction. Given b and the entry, the view is unique
     ([aopen_det]). *)
 Inductive aopen : bool → ty → nat → bcs → ty → Prop :=
   | aop_ex m T : aopen false (TExP m T) m bcs_true T
-  | aop_and lb C T : aopen true (TAnd lb C T) 0 C T
-  | aop_exand m lb C T : aopen true (TExP m (TAnd lb (bcs_bind m C) T)) m C T.
+  | aop_and lb C T : aopen true (TAnd lb C T) 0 C T.
 
 Lemma aopen_ex_open b T0 m C T : aopen b T0 m C T → ex_open T0 m C T.
 Proof. destruct 1; constructor. Qed.
@@ -79,7 +81,6 @@ Definition aopen_at (b : bool) (T0 : ty) (m : nat) (C : bcs) (T : ty) : Prop :=
   match b, T0 with
   | false, TExP m0 T1 => m = m0 ∧ C = bcs_true ∧ T = T1
   | true, TAnd _ C0 T1 => m = 0 ∧ C = C0 ∧ T = T1
-  | true, TExP m0 (TAnd _ Cb T1) => m = m0 ∧ Cb = bcs_bind m C ∧ T = T1
   | _, _ => False
   end.
 
@@ -88,22 +89,15 @@ Proof. destruct 1; simpl; done. Qed.
 
 Lemma aopen_at_aopen b T0 m C T : aopen_at b T0 m C T → aopen b T0 m C T.
 Proof.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done.
-  - destruct T1; try done. intros (-> & -> & ->). constructor.
-  - intros (-> & -> & ->). constructor.
-  - intros (-> & -> & ->). constructor.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done;
+    intros (-> & -> & ->); constructor.
 Qed.
 
 Lemma aopen_det b T0 m C T m' C' T' :
   aopen b T0 m C T → aopen b T0 m' C' T' → m = m' ∧ C = C' ∧ T = T'.
 Proof.
   intros H1 H2. apply aopen_inv in H1, H2.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
-  - destruct T1; try done. destruct H1 as (-> & E1 & ->), H2 as (-> & E2 & ->).
-    split_and!; [done| |done]. rewrite E1 in E2.
-    apply (f_equal (bcs_unbind m0)) in E2. by rewrite !bcs_unbind_bind in E2.
-  - naive_solver.
-  - naive_solver.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done; naive_solver.
 Qed.
 
 (** The future of the first premise of a binary rule. *)
@@ -123,12 +117,12 @@ Section algo.
     | a_chan Γ Δ F o S x a m :
         lenv_unl Δ → fle a m.1 →
         syn {[o := TE S x a m]} Γ Δ F (AChan o) (TSess S x a m) (Some 0)
-    | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 :
+    | a_app Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 ub lb c T U a1 c1 c2 T2 :
         tpart (erase t1) Θ = (Θ1, Θ2) → lpart (erase t1) Δ = (Δ1, Δ2) →
         syn Θ1 Γ Δ1 (fut1 F Θ2 Δ2) t1 (TLolli ub lb c T U a1) c1 →
         ub_below_u W Γ ub F →
         thage c1 Θ2 Θ2' → lage c1 Δ2 Δ2' →
-        chk Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) t2 T c2 →
+        syn Θ2' Γ Δ2' (sf_unionb F (lb_heads lb) (lb_bot lb)) t2 T2 c2 → crT T2 T →
         fle c2 a1 →
         syn Θ Γ Δ F (AApp t1 t2) U (fadd c1 (fadd c2 c))
     | a_pair Θ Θ1 Θ2 Θ2' Γ Δ Δ1 Δ2 Δ2' F t1 t2 T1 T1' T2 c1 c2 :
@@ -167,7 +161,7 @@ Section algo.
         syn Θ Γ Δ F t (TProd Tp (TSess S0 x aS mS)) c0 →
         unfoldS S0 = SSeq (SSnd m T) S → pscoped m T → below_ty W Γ x (payload_at m T x) →
         ub_below_s W Γ (Some x) F →
-        tage (Some 1) Tp Tp' → tsub W Γ Tp' (payload_at m T x) →
+        tage (Some 1) Tp Tp' → crT Tp' (payload_at m T x) →
         syn Θ Γ Δ F (AOp PSend t) (TSess S x⁺ mS.1 mS) (fadd c0 (Some 1))
     | a_recv Θ Γ Δ F t S0 x m T S a mS c0 :
         syn Θ Γ Δ F t (TSess S0 x a mS) c0 →
@@ -211,9 +205,9 @@ Section algo.
           (TProd (TSess S y m1.1 m1) (TSess (dual S) y‾ m2.1 m2)) (Some 0)
     | a_asc Θ Γ Δ F t T c c' :
         chk Θ Γ Δ F t T c → fle c c' →
-        syn Θ Γ Δ F (AAsc T c' t) T c'
+        syn Θ Γ Δ F (AAsc T c' t) T c
     | a_open Θ Γ Δ F t b i T0 m C T U c :
-        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
@@ -316,14 +310,14 @@ Section algo.
         tage c2 T1 T1' →
         chk Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
     | c_open Θ Γ Δ F t b i T0 m C T U c :
-        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
         chk Θ Γ Δ F (AOpenC b i t) U c
-    | c_sub Θ Γ Δ F t T0 T c :
-        by_sub t = true →
-        syn Θ Γ Δ F t T0 c → tsub W Γ T0 T → (tcontr T0 → tcontr T) →
+    | c_eqv Θ Γ Δ F t T0 T c :
+        by_syn t = true →
+        syn Θ Γ Δ F t T0 c → teq T0 T → (tcontr T0 → tcontr T) →
         chk Θ Γ Δ F t T c.
 
   Scheme syn_mut := Induction for syn Sort Prop

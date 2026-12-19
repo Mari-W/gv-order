@@ -12,11 +12,15 @@
 
     S sends the same flag inl ∗ to A and to B, so both close a before b.
 
-    The program is outside E. A thread in E receives its flag from the
-    environment, so A and B must each be in E for both flags, and
-    [fp_unrealizable] (examples/FlagPair.v) shows that no ranked world
-    holds A and B in E for both flags at once. P-Term and P-Connect build
-    every judgment from E, so neither reaches this process.
+    The program is outside E at the payload type ∗ ⊕ ∗. A thread in E
+    receives its flag from the environment, so A and B must each be in E
+    for both flags, and [fp_unrealizable] (examples/FlagPair.v) shows
+    that no ranked world holds A and B in E for both flags at once.
+    P-Term and P-Connect build every judgment from E, so neither reaches
+    this process at that payload type. A payload ∗ ⊕ (C ∧ ∗) whose second
+    side no world of the process satisfies admits only the flag inl, and
+    [fp_df_typed] types the variant of the program whose arms read their
+    binder that way (2026-12-19, open-split).
 
     The program is inside P_Ξ. P reads the closed configuration, where
     only the flag inl ∗ is ever sent. Its 29 reachable states each carry

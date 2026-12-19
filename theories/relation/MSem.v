@@ -554,7 +554,8 @@ Section rules.
   Proof. intros HF H n W' ΨΘ Ψγ γ HW HT Hd HG. eapply Em_future; [exact HF|]. by apply H. Qed.
 
   (** A conversion of values in the worlds above W, and a frame that
-      rises. Subtyping gives one ([Vm_tsub], relation/MSub.v). *)
+      rises. ≈ gives one ([Vm_teq]), and so do credits that fall
+      ([Vm_crT]). *)
   Lemma msem_conv W Θ Δ F e T T' c c' :
     (∀ m W2 Ψ v, W ⊑ W2 → V m W2 Ψ T v → V m W2 Ψ T' v) → fle c c' →
     msem κ N W Θ Δ F e T c → msem κ N W Θ Δ F e T' c'.

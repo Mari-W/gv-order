@@ -48,7 +48,7 @@ Proof.
   { eapply (e_new_tk _ _ _ _ _ a1r_L SaL (Some 2, Some 4) (Some 2, Some 4));
       [spare_tac|apply a1r_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew a1r_L).
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -68,12 +68,12 @@ Proof.
     lage_tac.
     (* open the package: σ′ = 0, ρ = 1 *)
     eapply e_open_ex with (i := 1) (lb := LPt (ρ·0)) (m := 1) (C := BCs [ρ·0] p1_P)
-      (T := TSess Sd (pvar 0) (Some 0) (Some 1, Some 2)); [reflexivity|cbn; tauto|apply pk1r_cons|].
+      (T := TSess Sd (pvar 0) (Some 0) (Some 1, Some 2)); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply e_let_; [lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| | | ].
     { eapply e_send with (x := pvar 0) (m := 0) (T := TUnit) (Tp := TUnit) (S0 := Sd);
-        [done|exact I|split; [done|cbn; set_solver]| | |age_tac|apply tsub_refl].
+        [done|exact I|split; [done|cbn; set_solver]| | |age_tac|apply crT_refl].
       - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
         apply (sl_trans _ _ _ (pvar 0)⁺); [apply sl_po|].
         apply (sl_trans _ _ _ ((pvar 1)·0)⁺).
@@ -103,7 +103,7 @@ Proof.
       |apply tfin_fin; by eexists|apply tfin_fin; by eexists|contr_tac]. }
   lage_tac.
   (* open r's existential: σ = 0, ρ = 1 *)
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_gen, r1_gen|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty.
   cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -113,7 +113,7 @@ Proof.
   eapply e_let_; [lsplit_tac (ESend (Pair (Var 1) (Var 4))) EUnit| | | ].
   { eapply e_send with (x := pvar 1) (m := 1) (T := Tpk 0) (S0 := SaL)
       (Tp := TEx (LPt ((pvar 1)·0)) 1 (BCs [(pvar 1)·0] p1_P) (TSess Sd (pvar 0) (Some 1) (Some 1, Some 2)));
-      [done|apply Tpk_scoped| | | |age_tac|first [apply tsub_refl|cbn; apply tsub_refl]].
+      [done|apply Tpk_scoped| | | |age_tac|first [apply crT_refl|cbn; apply crT_refl]].
     - split; [rewrite hbot_payload_at; by unfold Tpk; rewrite hbot_tex|]. intros y Hy. cbn in Hy. set_unfold in Hy. destruct Hy as (? & -> & _ & ->). old_fact (FLt ρ (ρ·0)).
     - apply ub_below_nil; [bot_false|]. intros y Hy. heads_cases Hy.
       new_fact (FLt (pvar 1) (pvar 0)).

@@ -8,8 +8,10 @@
     the cost premises of every rule, aging, the payload premise of E-Send,
     the tickets of E-Link and E-New, and drops Θ, Γ, the future and every
     premise on facts. E-Pack and E-Open leave the skeleton of their
-    conclusion as it is, so [sktyped] has no rule for them, and E-Sub
-    becomes [sk_sub] over [skle], the skeleton of [tsub].
+    conclusion as it is, so [sktyped] has no rule for them. E-Eqv, the
+    slack of E-App and E-Send, and the cost slack of E-Abs and E-Box
+    become [sk_sub] over [skle], which contains the skeletons of ≈ and
+    of [crT].
 
     - [typed_skel]: a derivation erases to a skeleton derivation.
     - [sk_occ]: an entry of Δ that is not unlimited occurs in the term.
@@ -82,7 +84,7 @@ Proof.
   - destruct H as (-> & -> & H). by apply IH1.
 Qed.
 
-(** ** Subtyping on skeletons *)
+(** ** The order on skeletons *)
 
 Definition boxeq (k : nat) (U U' : ty) : Prop :=
   match k with 0 => teq U U' | S _ => U = U' ∨ (teq U U' ∧ tcontr U ∧ tcontr U') end.
@@ -266,23 +268,25 @@ Proof.
     [intros; by apply eqT_skel|intros; by rewrite tcontr_skel|intros; reflexivity].
 Qed.
 
-Lemma tsub_skle W Γ T T' : tsub W Γ T T' → skle (skel T) (skel T').
+(** Credits that fall ([crT]) are a step of [skle] on skeletons. *)
+Lemma crT_skle T : ∀ U, crT T U → skle (skel T) (skel U).
 Proof.
-  induction 1 as [|Γ ub lb c T1 U a c' T1' U' a' Hc Ha _ IH1 _ IH2|Γ T1 U T1' U' _ IH1 _ IH2
-    |Γ T1 U T1' U' _ IH1 _ IH2|Γ ub c U U' c' Hc HU|Γ s s' x a a' mt Hs Ha|Γ n T T' _ IH
-    |Γ n T T' _ IH|Γ k T T' _ IH Hok|Γ lb C T T' a a' _ IH Ha|Γ lb lb' C C' T T' _ _ _ IH];
-    simpl.
-  - constructor.
-  - by constructor.
-  - by constructor.
-  - by constructor.
-  - apply skl_box; [done|by apply eqT_skel].
-  - by constructor.
-  - exact IH.
-  - exact IH.
-  - apply skl_alls; [done|by apply allsub_ok_skel].
-  - by apply skl_imp.
-  - exact IH.
+  induction T as [|ub lb c T1 IH1 T2 IH2 a|T1 IH1 T2 IH2|T1 IH1 T2 IH2|ub c T1 IH1|s x a m|n T1 IH1|n T1 IH1|k T1 IH1|lb C T1 IH1 ac|lb C T1 IH1];
+    intros [|ub' lb' c' U1 U2 a'|U1 U2|U1 U2|ub' c' U1|s' x' a' m'|n' U1|n' U1|k' U1|lb' C' U1 ac'|lb' C' U1] H;
+    simpl in H; try contradiction.
+  all: simpl.
+  all: solve
+    [ constructor
+    | destruct H as (-> & -> & -> & Ha & H1 & H2); constructor;
+        [apply fle_refl|exact Ha|exact (proj2 (teq_skle_both _ _ (eqT_skel _ _ _ H1)))|exact (teq_skle _ _ (eqT_skel _ _ _ H2))]
+    | destruct H as [H1 H2]; constructor; auto
+    | destruct H as (Hx & Ha & Hm & Hs); subst; constructor; [by apply sequiv_ssub|done]
+    | destruct H as (-> & H); by apply IH1
+    | destruct H as (-> & -> & H); by apply IH1
+    | exact (teq_skle _ _ (eqT_skel _ (TBox _ _ _) (TBox _ _ _) H))
+    | exact (teq_skle _ _ (eqT_skel _ (TAllP _ _) (TAllP _ _) H))
+    | exact (teq_skle _ _ (eqT_skel _ (TAllS _ _) (TAllS _ _) H))
+    | exact (teq_skle _ _ (eqT_skel _ (TImp _ _ _ _) (TImp _ _ _ _) H)) ].
 Qed.
 
 Lemma tage_skle c T T' : tage c T T' → skle T T'.
@@ -478,17 +482,18 @@ Proof.
   - by apply sk_unit, lenv_unl_skel.
   - by apply sk_var, lenv_only_skel.
   - by apply sk_chan, lenv_unl_skel.
-  - eapply sk_abs; [by apply lage_skel|exact IHtyped].
-  - eapply sk_app; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2|done].
+  - eapply sk_abs; [by apply lage_skel|eapply sk_sub; [exact IHtyped|apply skle_refl|done]].
+  - eapply sk_app; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel| |done].
+    eapply sk_sub; [exact IHtyped2|by apply crT_skle|apply fle_refl].
   - eapply sk_pair; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2|by apply tage_skel].
   - eapply sk_letu; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2].
   - eapply sk_letp; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2].
   - apply sk_inj. by destruct i.
   - eapply sk_case; [by apply lenv_split_skel|exact IHtyped1|by apply lage_skel|exact IHtyped2|exact IHtyped3].
-  - apply sk_box; [by apply lenv_unl_skel|exact IHtyped].
+  - apply sk_box; [by apply lenv_unl_skel|eapply sk_sub; [exact IHtyped|apply skle_refl|done]].
   - by eapply sk_force.
   - eapply sk_send; [done|exact IHtyped|by apply tage_skel|].
-    rewrite <-(skel_payload m T x). by eapply tsub_skle.
+    rewrite <-(skel_payload m T x). by apply crT_skle.
   - rewrite skel_payload. by eapply sk_recv.
   - by eapply sk_close.
   - by eapply sk_select.
@@ -498,7 +503,7 @@ Proof.
   - simpl in IHtyped. eapply sk_spawn. exact IHtyped.
   - apply sk_new; [by apply lenv_unl_skel|done..].
   - apply sk_new; [by apply lenv_unl_skel|done..].
-  - eapply sk_sub; [exact IHtyped|by eapply tsub_skle|done].
+  - eapply sk_sub; [exact IHtyped|by apply teq_skle, eqT_skel|apply fle_refl].
   - rewrite skel_ty_inst in IHtyped. exact IHtyped.
   - rewrite (lskel_insert_ex _ _ _ _ _ _ H H0), skel_pinst in IHtyped. exact IHtyped.
   - rewrite skel_ty_inst. exact IHtyped.
@@ -795,7 +800,7 @@ Section sk_inversion.
   Qed.
 
   (** A box at a type that some instance turns into a box: E-Box at the
-      end of a stack of E-Sub, the generalizations and E-Rec (2026-12-13,
+      end of a stack of E-Eqv, the generalizations and E-Rec (2026-12-13,
       split-box). Without E-Rec on the way the body sees no self. The
       first E-Rec on the way fixes the type T1 of the self, the instance
       reaches T1 too, and the body sees the self at T1 behind the selves

@@ -683,8 +683,8 @@ Section later.
 
   (** *** Structure *)
 
-  (** A conversion of values in the worlds above W. Subtyping gives one
-      under the facts of the context ([Vrel_tsub] in static/Fundamental.v). *)
+  (** A conversion of values in the worlds above W. ≈ gives one
+      ([later_conv_teq] in static/Fundamental.v). *)
   Lemma later_conv W Θ Δ L F e T T' :
     (∀ m W2 Θ2 v, W ⊑ W2 → Vrel κ m W2 Θ2 (ty_df T) v → Vrel κ m W2 Θ2 (ty_df T') v) →
     sem_later κ W Θ Δ L F e T → sem_later κ W Θ Δ L F e T'.

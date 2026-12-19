@@ -3051,7 +3051,7 @@ Section mequations.
     Vm κ cm n W Ψ (pinst_ty σ T0) v →
     ∃ xs, length xs = m ∧ wholds W (bcs_inst σ C) xs ∧ Vm κ cm n W Ψ (ty_inst xs (pinst_ty (pup m σ) T)) v.
   Proof.
-    destruct 1 as [m T|lb C T|m lb C T]; cbn [pinst_ty].
+    destruct 1 as [m T|lb C T]; cbn [pinst_ty].
     - intros (xs & Hxs & H)%Vm_exp_iff. exists xs. split_and!; [done| |done].
       intros x y Hf. by apply bcs_at_iff in Hf as (? & [] & _).
     - intros (_ & HC & H)%Vm_and_iff. exists []. split_and!; [done|done|].
@@ -3059,9 +3059,6 @@ Section mequations.
       unfold ty_inst. rewrite pinst_ty_comp. apply pinst_ty_ext. intros a. unfold compose.
       rewrite pup_0. rewrite <-(pt_inst_pvar (σ a)) at 2. apply pt_inst_ext. intros b.
       unfold plist. simpl. f_equal. lia.
-    - intros (xs & Hxs & H)%Vm_exp_iff. unfold ty_inst at 1 in H. cbn [pinst_ty] in H.
-      apply Vm_and_iff in H as (_ & HC & H). exists xs. split_and!; [done| |done].
-      rewrite bcs_inst_bind in HC. by apply (wholds_bind W m (bcs_inst σ C) xs Hxs).
   Qed.
 
   (** V reads a box only through the term its force runs: two boxes
@@ -3680,13 +3677,10 @@ Section equations.
     Vrel κ n W Θ (pinst_ty σ T0) v →
     ∃ xs, length xs = m ∧ wholds W (bcs_inst σ C) xs ∧ Vrel κ n W Θ (ty_inst xs (pinst_ty (pup m σ) T)) v.
   Proof.
-    destruct 1 as [m T|lb C T|m lb C T]; cbn [pinst_ty].
+    destruct 1 as [m T|lb C T]; cbn [pinst_ty].
     - intros (xs & Hxs & H)%Vrel_exp_iff. exists xs. split_and!; [done| |done].
       intros x y Hf. by apply bcs_at_iff in Hf as (? & [] & _).
     - intros (_ & HC & H)%Vrel_and_iff. exists []. rewrite ty_inst_nil_pup0. by split_and!.
-    - intros (xs & Hxs & H)%Vrel_exp_iff. unfold ty_inst at 1 in H. cbn [pinst_ty] in H.
-      apply Vrel_and_iff in H as (_ & HC & H). exists xs. split_and!; [done| |done].
-      rewrite bcs_inst_bind in HC. by apply (wholds_bind W m (bcs_inst σ C) xs Hxs).
   Qed.
 
   (** *** E and P at every level *)

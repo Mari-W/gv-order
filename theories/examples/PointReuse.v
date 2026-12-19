@@ -112,7 +112,7 @@ Qed.
 
 Theorem pr_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ pr_thread +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.

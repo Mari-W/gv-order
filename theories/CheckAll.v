@@ -53,6 +53,8 @@ Print Assumptions ptyped_apart.
 Print Assumptions p_connect_ren.
 (** static/Conservativity.v *)
 Print Assumptions d_conv.
+Print Assumptions d_app_eqv.
+Print Assumptions d_send_eqv.
 Print Assumptions dftyped_typed.
 Print Assumptions typed_dftyped.
 Print Assumptions conservative.
@@ -259,7 +261,7 @@ Print Assumptions fair_run_exists.
 Print Assumptions fair_run_exists_proc.
 Print Assumptions lock_free_padovani.
 
-(** static/PointSubst.v, static/Inversion.v: conservativity at E-Open *)
+(** static/PointSubst.v, static/Inversion.v: conservativity of E-New and of E-Open-Ex *)
 Print Assumptions cons_new.
 Print Assumptions cons_gen.
 Print Assumptions wf_new_gen.
@@ -270,10 +272,10 @@ Print Assumptions gen_new_sem_of.
 Print Assumptions Erel_new.
 Print Assumptions Erel_new_fld.
 Print Assumptions opened_cons.
+Print Assumptions lenv_openfree_of.
 (** examples/SemBranch.v: the flag variant *)
-Print Assumptions Tbad_not_cons.
 Print Assumptions sbv_deadlock_free.
-Print Assumptions sbv_rejected.
+Print Assumptions sbv_df_typed.
 (** examples/LFSemSpin.v: a dead arm that spins, lock free only in the relation *)
 Print Assumptions sp_lock_free.
 Print Assumptions sp_rejected.
@@ -335,12 +337,11 @@ Print Assumptions examples.Ring.ring_rejected.
 Print Assumptions cyc2_rejected.
 Print Assumptions ring_typed.
 Print Assumptions ring_df.
-(** static/Fundamental.v and static/Conservativity.v: Sub-Ex lowers the
-    lower bound below the heads of the body *)
+(** static/Fundamental.v and static/Conservativity.v: the heads of a value
+    and ≈ in the relation *)
 Print Assumptions Vrel_heads.
-Print Assumptions Vrel_tsub.
+Print Assumptions later_conv_teq.
 Print Assumptions lbx_pack_sem.
-Print Assumptions tsub_open_pack.
 (** relation/Ranks.v: the largest of finitely many ranks, under excluded
     middle *)
 Print Assumptions ole_total.
@@ -364,7 +365,8 @@ Print Assumptions pc_fn_typed.
 Print Assumptions pc_dftyped.
 Print Assumptions pc_deadlock_free.
 (** static/Conservativity.v: the ascription (e : T) *)
-Print Assumptions teq_tsub.
+Print Assumptions typed_leaf_cost.
+Print Assumptions tage_0_eq.
 Print Assumptions e_asc.
 (** examples/ReplyField.v, examples/ReplyPack.v: the request with its reply
     end, and the lock-free mode of the packed variant *)
@@ -414,7 +416,7 @@ Print Assumptions inv_var_transfer.
 (** static/PointSubstTyped.v *)
 Print Assumptions cons_open_hinst.
 Print Assumptions new_ok_hinst.
-Print Assumptions tsub_hinst.
+Print Assumptions crT_pinst.
 Print Assumptions typed_pinst.
 Print Assumptions typed_open_inst.
 (** static/LetVar.v *)
@@ -492,7 +494,8 @@ Print Assumptions fjr_lf_proc_rejected.
 (** examples/FlagPair.v: two threads on one received flag *)
 Print Assumptions fp_unrealizable.
 Print Assumptions ptyped_threads.
-Print Assumptions fp_static_rejected.
+Print Assumptions fp_df_typed.
+Print Assumptions fp_deadlock_free.
 (** examples/RxChain.v: rx-chain at N = ∞ *)
 Print Assumptions rc_acyc.
 Print Assumptions rc_C_acyc.
@@ -517,7 +520,7 @@ Print Assumptions algo_complete.
 Print Assumptions algo_iff.
 Print Assumptions algo_iff_df.
 (** algorithmic/Oracles.v, algorithmic/Decide.v *)
-Print Assumptions tsub_dec.
+Print Assumptions crT_dec.
 Print Assumptions alg_sound.
 Print Assumptions alg_complete.
 Print Assumptions syn_det.
@@ -563,10 +566,12 @@ Print Assumptions tr_deadlock_free.
 (** split-ex: ∃ιs and the conjunction C ∧ T, and the existential of the
     earlier development as derived rules *)
 Print Assumptions e_pack_ex.
+Print Assumptions e_open_exp.
+Print Assumptions e_open_and.
 Print Assumptions e_open_ex.
+Print Assumptions slt_gen_box_iff.
 Print Assumptions d_pack_ex.
 Print Assumptions d_open_ex.
-Print Assumptions sub_ex.
 Print Assumptions Vm_ex_iff.
 Print Assumptions Vrel_ex_open.
 Print Assumptions Vm_ex_open.

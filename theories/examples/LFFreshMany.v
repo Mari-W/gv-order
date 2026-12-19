@@ -94,7 +94,7 @@ Section body.
     lage_tac.
     eapply e_close with (S0 := SEnd) (x := pvar 1); [done| |eapply e_var'; [reflexivity|spare_tac]].
     apply (ub_below_var _ _ _ (pvar 1) _); [set_solver|by left]. }
-    Unshelve. all: first [apply tsub_refl | exact None | simpl; lia].
+    Unshelve. all: first [apply crT_refl | exact None | simpl; lia].
   Qed.
 End body.
 
@@ -119,7 +119,7 @@ Proof.
   eapply e_let_; [apply lsplit_nil| | | ].
   { eapply (e_new_tk _ _ _ _ _ _ SEnd (Some 5, Some 8) (Some 3, Some 8)); [spare_tac|apply fm_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fm_L).
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -157,7 +157,7 @@ Proof.
   lage_tac.
   { eapply e_var'; [reflexivity|]. spare_tac. }
   age_tac. }
-  Unshelve. all: first [apply tsub_refl | exact None | simpl; lia | simpl; done].
+  Unshelve. all: first [apply crT_refl | exact None | simpl; lia | simpl; done].
 Qed.
 
 Theorem fm_lftyped : ∃ N, ∅ ⊩^(khalf (Some N)) _ W_fm (∅, {[+ fm_main +]}) : TUnit.

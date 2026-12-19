@@ -181,7 +181,7 @@ Proof.
   unfold fj_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None); [spare_tac|apply fj_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γm.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -202,7 +202,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem fj_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fj_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -520,7 +520,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fjr_L) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply fjr_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fjr_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γr.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -541,7 +541,7 @@ Qed.
 (** P-Term types the closed program over the empty world. *)
 Theorem fjr_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fjr_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -793,7 +793,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fa_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fa_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fa_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γfa.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -818,7 +818,7 @@ Qed.
 
 Theorem fct_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fct_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.
@@ -1095,7 +1095,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of fb_L) Sa None None tinf tinf);
       [apply spare_unl; spare_tac|apply fb_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, fb_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γfb.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -1120,7 +1120,7 @@ Qed.
 
 Theorem fib_term : ptyped None (khalf None) sw_empty ∅ (∅, {[+ fib_main +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty ∅ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty ∅ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - unfold chans_of. rewrite dom_empty_L. set_solver.

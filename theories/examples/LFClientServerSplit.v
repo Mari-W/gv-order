@@ -132,11 +132,7 @@ Proof.
     apply Hbx.
   - apply thage_force2, Ho.
   - apply lage_nil.
-  - eapply (e_sub _ _ _ _ _ _ _
-      (TProd (TSess S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)) (TSess S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6))));
-      [|apply sub_prod; apply sub_sess; [apply ssub_refl|simpl; lia|apply ssub_refl|simpl; lia]|apply fle_refl
-       |exact (λ H, H)].
-    eapply (e_pair _ _ Θ' {[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)]}
+  - eapply (e_pair _ _ Θ' {[o1 := TE S1 (pt_polar b ρ) (Some 2) (Some 3, Some 6)]}
               {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6)]} {[o2 := TE S2 (pt_polar b (ρ·0)) (Some 2) (Some 3, Some 6)]}
               hc_empty [] [] [] []).
     + split; [by apply map_disjoint_singleton_l, lookup_singleton_ne|unfold Θ'; by rewrite insert_union_singleton_l].
@@ -146,6 +142,7 @@ Proof.
     + apply lage_nil.
     + apply e_chan; [intros ? Hin; inversion Hin|solve [done|apply fle_refl|cbn; lia]].
     + apply tage_0.
+  - crT_tac.
   - apply fle_inf.
 Qed.
 

@@ -4,8 +4,7 @@
 
     - [typed_wext]: a derivation at W is a derivation at every extension
       W ⊑ₛ W'. Every fact the judgment reads is monotone in W. E-New reads
-      the laws of W, and an existential may drop facts of its constraint,
-      so E-New at W' followed by E-Sub gives the type at W.
+      the laws of W, which hold at W'.
     - [typed_rename]: a renaming of term variables that moves every entry
       of Δ to an entry of Δ' with the same type. Linear entries move
       injectively, unlimited entries may merge, and Δ' may carry extra
@@ -482,12 +481,12 @@ Proof.
   - apply e_chan; [exact (lren_unl _ _ _ H Hr)|done].
   - (* E-Abs *)
     destruct (lren_lage _ _ _ _ _ H1 Hr) as (Δhr & Hc & Hr').
-    eapply e_abs; [|done|exact Hc|done|].
+    eapply e_abs; [|done|exact Hc|done| |done].
     + by rewrite (lren_heads _ _ _ Hr), (lren_bot _ _ _ Hr).
     + by apply IHtyped, lren_up.
   - (* E-App *)
     ren_split Hr.
-    eapply e_app; [done|exact Hs|done| |done|exact Ha| |done].
+    eapply e_app; [done|exact Hs|done| |done|exact Ha| |done|done].
     + rewrite (lren_heads _ _ _ Hr2), (lren_bot _ _ _ Hr2). by apply IHtyped1.
     + by apply IHtyped2.
   - ren_split Hr.
@@ -509,7 +508,7 @@ Proof.
     + by apply IHtyped2, lren_up.
     + by apply IHtyped3, lren_up.
   - (* E-Box *)
-    eapply e_box; [by eapply lren_unl|done|]. by apply IHtyped, lren_up.
+    eapply e_box; [by eapply lren_unl|done| |done]. by apply IHtyped, lren_up.
   - eapply e_force; eauto.
   - eapply e_send; eauto.
   - eapply e_recv; eauto.
@@ -521,11 +520,11 @@ Proof.
   - eapply e_spawn; eauto.
   - apply e_new; [exact (lren_unl _ _ _ H Hr)|done|done|done|done|done].
   - apply e_new_at; [exact (lren_unl _ _ _ H Hr)|done|done|done|done].
-  - eapply e_sub; eauto.
+  - eapply e_eqv; eauto.
   - eapply e_pack; eauto.
   - (* E-Open *)
     pose proof Hr as (_ & Hl2 & _). pose proof (Hl2 _ _ H (ex_open_nunl _ _ _ _ H0)) as Hri.
-    eapply e_open; [exact Hri|done|done|done|]. apply IHtyped.
+    eapply e_open; [exact Hri|done|done|]. apply IHtyped.
     eapply (lren_insert _ _ _ _ (pinst_ty (pshift m) T0));
       [by apply lren_pinst| |rewrite unlimited_pinst_iff; exact (ex_open_nunl _ _ _ _ H0)|done].
     by rewrite lenv_pinst_lookup, H.
@@ -602,17 +601,17 @@ Qed.
 Theorem dftyped_rename W Θ Γ Δ F e T :
   dftyped W Θ Γ Δ F e T →
   ∀ r Δ', lren r Δ Δ' → dftyped W Θ Γ Δ' F (rename r e) T.
-Proof. intros H r Δ' Hr. eapply typed_rename; [exact H|]. by apply lren_df. Qed.
+Proof. intros [c H] r Δ' Hr. exists c. eapply typed_rename; [exact H|]. by apply lren_df. Qed.
 
 Lemma d_weak W Θ Γ Δ' Δ F e T :
   lenv_wk Δ' Δ → dftyped W Θ Γ Δ' F e T → dftyped W Θ Γ Δ F e T.
-Proof. intros Hw H. eapply e_weak; [by apply lenv_wk_df|exact H]. Qed.
+Proof. intros Hw [c H]. exists c. eapply e_weak; [by apply lenv_wk_df|exact H]. Qed.
 
 Lemma d_contract W Θ Γ Δ U F e T :
   unlimited U →
   dftyped W Θ Γ (Some U :: Some U :: Δ) F e T →
   dftyped W Θ Γ (Some U :: Δ) F (rename pred e) T.
-Proof. intros Hu H. eapply e_contract; [by apply unlimited_df|exact H]. Qed.
+Proof. intros Hu [c H]. exists c. eapply e_contract; [by apply unlimited_df|exact H]. Qed.
 
 Corollary dftyped_weaken_head W Θ Γ Δ F e T :
   dftyped W Θ Γ Δ F e T → dftyped W Θ Γ (None :: Δ) F (rename S e) T.
@@ -716,7 +715,7 @@ Section let_admissible.
   Proof.
     intros Ht Ha H.
     eapply (e_spawn _ _ _ _ _ _ _ UTop LBot c' (Some 0)).
-    eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ UTop LBot c' (Some 0)); [done|exact Ht|exact Ha|done|exact H].
+    eapply (e_abs _ _ _ _ _ _ _ _ _ _ _ UTop LBot c' (Some 0)); [done|exact Ht|exact Ha|done|exact H|apply fle_refl].
   Qed.
 
   (** D-Let *)

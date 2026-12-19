@@ -89,13 +89,13 @@ Ltac futT :=
   cbn [ub_below_u sf_unionb lenv_heads lenv_bot heads lb_heads hbot orb];
   rewrite ?tenv_heads_empty, ?lenv_heads_nones, ?lenv_bot_nones; cbn [fst snd]; f_equal; set_solver.
 
-(** E-Sub at an end, up to ≈ of the erased protocols. *)
+(** E-Eqv at an end, up to ≈ of the erased protocols. *)
 Lemma d_conv_sess W Θ Γ Δ F e S S' x :
   sequiv (sty_df S) (sty_df S') → scontr S' →
   dftyped W Θ Γ Δ F e (TSess S x None tinf) → dftyped W Θ Γ Δ F e (TSess S' x None tinf).
 Proof.
   intros Hq Hc H. eapply d_conv; [|intros _; exact Hc|exact H].
-  cbn [ty_df]. apply sub_sess; [by apply sequiv_ssub|apply fle_refl].
+  cbn [ty_df]. hnf. split_and!; [done|done|done|exact Hq].
 Qed.
 
 Lemma sc_seq a b : scontr a → scontr b → scontr (SSeq a b).
@@ -146,7 +146,7 @@ Proof.
   unfold po_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ (λ _, False) Spo None None); [spare_tac|apply none_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
   { eapply d_var'; [reflexivity|]. spare_tac. }

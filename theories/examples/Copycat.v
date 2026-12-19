@@ -266,7 +266,7 @@ Qed.
 
 Lemma fwd_term : ptyped None (khalf None) W_f Σf (∅, {[+ fwd_t o1 o2 +]}) TUnit.
 Proof.
-  apply (p_term_half None W_f Σf ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None W_f Σf ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -416,7 +416,7 @@ Qed.
 
 Lemma p1_term : ptyped None (khalf None) sw_empty Σx (∅, {[+ p1_t (edual o1) +]}) TUnit.
 Proof.
-  apply (p_term_half None sw_empty Σx ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty Σx ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -436,7 +436,7 @@ Proof.
   assert (senv_dual Σy = {[edual o2 := (S1, py‾)]}) as ->.
   { unfold senv_dual, Σy. rewrite map_fmap_singleton, kmap_singleton by apply _. simpl.
     by rewrite ?dual_involutive. }
-  apply (p_term_half None sw_empty _ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None sw_empty _ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -524,7 +524,9 @@ Lemma fwd_needs W N Θ Γ Δ F a b T c ea eb :
   a ≠ b → typed W N Θ Γ Δ F (fwd_t a b) T c →
   Θ !! a = Some ea → Θ !! b = Some eb → facts_const W → slt W Γ (te_pt ea) (te_pt eb)‾.
 Proof.
-  intros Hab H Ha Hb Hfc. unfold fwd_t in H.
+  intros Hab H Ha Hb Hfc.
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H ltac:(intros i; simpl; lia)) as HΔ.
+  unfold fwd_t in H.
   apply inv_letp in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c1 & c2
     & Ho & Hs & _ & H1 & _ & _ & _).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
@@ -536,6 +538,7 @@ Proof.
     exact (proj1 (map_disjoint_spec Θ1 Θ2) Hdisj a _ _ Hx1 Hx2). }
   assert (Θ2 !! b = Some (tentry_pinst σ eb)) as Hb2.
   { eapply tsplit_lookup_r; [done| |by apply Hσl]. rewrite <-Hd1. set_solver. }
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H1 ltac:(intros i; simpl; tauto)) as HΔ1.
   apply inv_recv in H1 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a0 & mS & c0 & Ho2 & Hub & Hch).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho2) as (σ2 & Hl2 & Hf2 & Hs2).
   destruct (inv_chan _ _ _ _ _ _ _ _ _ Hch _ _ _ _ eq_refl) as (e & He & Hx).
@@ -545,7 +548,7 @@ Proof.
   { apply Hf2. rewrite sf_unionb_fst. apply elem_of_union_r, elem_of_union_l.
     apply elem_of_tenv_heads. eauto. }
   apply Hub in Hy. rewrite <-Hx, !te_pt_pinst in Hy.
-  apply Hσs. rewrite pt_inst_dual. apply Hs2. exact Hy.
+  apply (Hσs HΔ). rewrite pt_inst_dual. apply (Hs2 HΔ1). exact Hy.
 Qed.
 
 Definition ring_config : proc :=
@@ -793,7 +796,7 @@ Qed.
 (** The higher-order forwarder typed by P-Term over its world. *)
 Theorem fwdh_term : ptyped None (khalf None) W_h Σh (∅, {[+ fwdh_t o1 o2 +]}) TUnit.
 Proof.
-  apply (p_term_half None W_h Σh ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None W_h Σh ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -945,7 +948,7 @@ Lemma p1h_term : ptyped None (khalf None) W_p1 (∅ ∪ senv_dual Σhx)
   (∅, {[+ p1h_t (edual o1) +]}) TUnit.
 Proof.
   rewrite (left_id_L ∅ (∪)), Σhx_dual.
-  apply (p_term_half None W_p1 _ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None W_p1 _ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -963,7 +966,7 @@ Lemma p2h_term : ptyped None (khalf None) W_p2 (∅ ∪ senv_dual Σhy)
   (∅, {[+ p2h_t (edual o2) +]}) TUnit.
 Proof.
   rewrite (left_id_L ∅ (∪)), Σhy_dual.
-  apply (p_term_half None W_p2 _ ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None W_p2 _ ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -1274,7 +1277,7 @@ Proof.
 Qed.
 
 Lemma fwdp_thread p :
-  typed (W_p p) None (tenv_of (fhalf None) None (Σp p) ∪ ∅) hc_empty [] (∅, None) (fwdp_t p o1 o2) TUnit None.
+  ∃ c, typed (W_p p) None (tenv_of (fhalf None) None (Σp p) ∪ ∅) hc_empty [] (∅, None) (fwdp_t p o1 o2) TUnit c.
 Proof.
   change (fhalf None) with (None : fuel).
   assert (tenv_of None None (Σp p) ∪ ∅ =
@@ -1287,7 +1290,7 @@ Qed.
 Theorem fwdp_term p :
   ptyped None (khalf None) (W_p p) (Σp p) (∅, {[+ fwdp_t p o1 o2 +]}) TUnit.
 Proof.
-  apply (p_term_half None (W_p p) (Σp p) ∅ ∅ _ TUnit None).
+  apply (p_term_half_df None (W_p p) (Σp p) ∅ ∅ _ TUnit).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
@@ -1418,9 +1421,10 @@ Qed.
     world that models its static world, and such a world exists. *)
 Corollary fwdp_sem p R : wmodels R (W_p p) → wstrict R → Σp p ⊨_R (∅, {[+ fwdp_t p o1 o2 +]}) : TUnit.
 Proof.
-  intros HR HS. refine (sem_p_term_sw κ_DF (λ W' R' N Θ t T' c Ht HR' HS',
-    fundamental_typed W' R' N Θ [] (∅, None) t T' c Ht HR' HS') None (khalf None) (W_p p) (Σp p) ∅ ∅ _ TUnit None
-    _ _ _ _ _ ltac:(rewrite tenv_ofk_half; exact (fwdp_thread p)) R HR HS).
+  intros HR HS. destruct (fwdp_thread p) as [cp Hcp].
+  refine (sem_p_term_sw κ_DF (λ W' R' N Θ t T' c Ht HR' HS',
+    fundamental_typed W' R' N Θ [] (∅, None) t T' c Ht HR' HS') None (khalf None) (W_p p) (Σp p) ∅ ∅ _ TUnit cp
+    _ _ _ _ _ ltac:(rewrite tenv_ofk_half; exact Hcp) R HR HS).
   - constructor.
   - intros o. rewrite dom_empty_L. set_solver.
   - set_solver.
