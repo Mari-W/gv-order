@@ -25,7 +25,7 @@ Proof. destruct a; simpl; intros H; try discriminate; (split; [unfold is_sess; s
 
 Lemma aend_offers a α o : aend a = Some o → offers a α → ∃ σ, α = LSess σ ∧ sends σ = {[o]}.
 Proof.
-  destruct a, α as [| | | |[]]; simpl; intros [= <-] Ho; try done; destruct_and?; subst; eauto.
+  destruct a, α as [| | | |[]|]; simpl; intros [= <-] Ho; try done; destruct_and?; subst; eauto.
 Qed.
 
 Lemma aend_step e a o : act e = Some a → aend a = Some o → ∃ σ e', tstep e (LSess σ) e' ∧ sends σ = {[o]}.
@@ -87,7 +87,7 @@ Lemma compat_enabled C M t s e es a1 a2 :
   tenabled (C, M) t.
 Proof.
   intros Hts He Hes Ha1 Ha2 Hc.
-  destruct a1 as [| | | |o|o w|o|o1 o2|o b|o]; destruct a2 as [| | | |o'|o' w'|o'|o1' o2'|o' b'|o']; simpl in Hc;
+  destruct a1 as [| | | |o|o w|o|o1 o2|o b|o|o]; destruct a2 as [| | | |o'|o' w'|o'|o1' o2'|o' b'|o'|o']; simpl in Hc;
     try done; subst.
   - (* t receives, s sends *)
     pose proof (act_send_val _ _ _ Ha2) as Hv.
@@ -151,7 +151,7 @@ Section local.
   Lemma s_held_end t e a1 o : q.2 !! t = Some e → act e = Some a1 → aend a1 = Some o →
     ∃ S0 x, kres K t A !! o = Some (S0, x) ∧ akind a1 S0.
   Proof.
-    intros He Ha Ho. destruct a1 as [| | | |o'|o' w|o'|o1 o2|o' b|o']; simpl in Ho; simplify_eq.
+    intros He Ha Ho. destruct a1 as [| | | |o'|o' w|o'|o1 o2|o' b|o'|o']; simpl in Ho; simplify_eq.
     - destruct (act_offer e (ARecv o) (LSess (SRecv o EUnit)) Ha (conj eq_refl I)) as [e' He'].
       pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
       destruct H as (S0 & x & fm & m & U0 & S & Ho & Hu & _). apply lookup_kenv in Ho as [Ho _].
@@ -184,7 +184,7 @@ Section local.
     destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ HE (wext_refl W)) as (Hstop & _ & _).
     pose proof (Hstop (proj2 (irred_act e) Ha)) as HV. rewrite <-l_proj.
     destruct (s_ty Hs t e He) as [Ht|Ht]; rewrite Ht in HV.
-    - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ Hs) HV), mproj_empty.
+    - by rewrite (Vm_tfree_empty _ _ _ _ _ _ _ (sp_tfree _ _ _ _ _ _ _ _ Hs) HV), mproj_empty.
     - apply Vm_unit_iff in HV as [-> _]. by rewrite mproj_empty.
   Qed.
 
@@ -221,7 +221,10 @@ Section local.
     intros He Ha Ho. destruct (s_held_end t e a1 o He Ha Ho) as (S0 & x & Hx & Hkd).
     destruct (s_owner_of _ _ _ Hx) as (h & Kh & Eh).
     assert (edual o ∈ dom K) as Hd.
-    { apply (s_pair _ _ _ _ _ _ Hs). by apply elem_of_dom_2 in Kh. }
+    { pose proof (elem_of_dom_2 _ _ _ Kh) as Hdo.
+      destruct (s_closed _ _ _ _ _ _ Hs o Hdo) as [Hc|(_ & y & Hy & Hiy)]; [exact (s_pair _ _ _ _ _ _ Hs o Hdo Hc)|].
+      exfalso. pose proof Hx as HA0. apply lookup_kres in HA0 as [HA0 _]. rewrite HA0 in Hy. injection Hy as <-.
+      exact (akind_live a1 S0 o Hkd Ho Hiy). }
     apply elem_of_dom in Hd as [h' Kh']. destruct (s_owner _ _ _ _ _ _ Hs _ _ Kh') as [es Hes].
     exists h'.(h_th), es, h'. split_and!; [done|done|done|]. intros Hst.
     assert (edual o ∈ dom A) as HdA by (rewrite (s_domA _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh').
@@ -280,14 +283,33 @@ Section local.
     rewrite (s_kpt _ _ _ _ _ _ Hs o2 S2 x2 HA2), (s_kpt _ _ _ _ _ _ Hs o S0 x HA). done.
   Qed.
 
+  (** The two ends of a link are not idle, so both are restricted. *)
+  Lemma s_link_live t e o1 o2 e' : q.2 !! t = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' →
+    ech o1 ∈ q.1 ∧ ech o2 ∈ q.1.
+  Proof.
+    intros He Hst. pose proof (l_obl t e _ e' He Hst) as H. cbn [MEobl_r] in H.
+    destruct H as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hp12 & Hp1 & Hp2 & [Hsd Hni] & _).
+    assert (Hni2 : ¬ idle S2) by (intros Hx; apply Hni; by apply (idle_sdual S1 S2 Hsd)).
+    assert (Hlive : ∀ p S y fm, kenv A K t !! p = Some ((S, y), fm) → ¬ idle S → ech p ∈ q.1).
+    { intros p S y fm Hp Hi. apply lookup_kenv in Hp as [Hp _].
+      destruct (s_owner_of _ _ _ Hp) as (h & Kh & _). apply lookup_kres in Hp as [HA _].
+      destruct (s_closed _ _ _ _ _ _ Hs p (elem_of_dom_2 _ _ _ Kh)) as [?|(_ & z & Hz & Hiz)]; [done|].
+      rewrite HA in Hz. injection Hz as <-. by destruct Hi. }
+    pose proof (Hlive _ _ _ _ Hp1 Hni) as H1. pose proof (Hlive _ _ _ _ Hp2 Hni2) as H2.
+    destruct (pair_set_eq _ _ _ _ Hos Hp12) as [[-> ->]|[-> ->]]; by split.
+  Qed.
+
   (** A link redex has a restricted end. *)
   Lemma s_link t e o1 o2 : q.2 !! t = Some e → act e = Some (ALink o1 o2) → ech o1 ∈ q.1 ∨ ech o2 ∈ q.1.
   Proof.
     intros He Ha. destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e' He'].
     pose proof (l_obl t e _ e' He He') as H. cbn [MEobl_r] in H.
-    destruct H as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & _ & Hp1 & _). apply lookup_kenv in Hp1 as [Hp1 _].
-    destruct (s_owner_of _ _ _ Hp1) as (h & Kh & _).
-    assert (ech p1 ∈ q.1) as Hc by (apply (s_closed _ _ _ _ _ _ Hs); by apply elem_of_dom_2 in Kh).
+    destruct H as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & _ & Hp1 & _ & [_ Hni] & _).
+    apply lookup_kenv in Hp1 as [Hp1 _].
+    destruct (s_owner_of _ _ _ Hp1) as (h & Kh & _). apply lookup_kres in Hp1 as [HA1 _].
+    assert (ech p1 ∈ q.1) as Hc.
+    { destruct (s_closed _ _ _ _ _ _ Hs p1 (elem_of_dom_2 _ _ _ Kh)) as [?|(_ & y & Hy & Hiy)]; [done|].
+      rewrite HA1 in Hy. injection Hy as <-. by destruct Hni. }
     assert (p1 ∈ ({[o1]} ∪ {[o2]} : gset cend)) as Hin by (rewrite Hos; set_solver).
     apply elem_of_union in Hin as [Hin|Hin]; apply elem_of_singleton in Hin as ->; auto.
   Qed.

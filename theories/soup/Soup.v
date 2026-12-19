@@ -51,11 +51,14 @@ From GV Require Export soup.State soup.Idle relation.Adequacy relation.MRedex lo
 
 Definition soup_invk (η : iann) (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
     (A : senv) (U : nat → ty) : Prop :=
-  soup_gen η (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
+  soup_gen False η (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
 
+(** The soup of a run may hold released ends ([krel]): a discard
+    releases the channel of its end, and the dual end stays with its
+    holder at an idle protocol. A component of P-Connect holds none. *)
 Definition soup_inv (n : Ix) (W : world) (Σ : senv) (T : ty) (a : lfstate)
     (A : senv) (U : nat → ty) : Prop :=
-  soup_gen (khalf None) (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
+  soup_gen True (khalf None) (λ Ψ U e, Em live (Some (Some tt)) n W Ψ U ∅ None e) Σ T a A U.
 
 (** The soup reads its threads at the world of the state, which extends
     the world W of the judgment. *)
@@ -71,14 +74,14 @@ Lemma soup_inv_mono n V V' Σ T a A U :
   wext V V' → soup_inv n V Σ T a A U → soup_inv n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 Lemma soup_invk_mono η n V V' Σ T a A U :
   wext V V' → soup_invk η n V Σ T a A U → soup_invk η n V' Σ T a A U.
 Proof.
   intros HV Hs. constructor; try apply Hs.
-  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ Hs).
+  intros t e He. eapply Em_mono; [exact HV|]. by apply (sp_rel _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** The states of a component over an interface with annotations η. *)
@@ -105,7 +108,7 @@ Definition lf_semk (η : iann) (W : world) (Σ : senv) (p : proc) (T : ty) : Pro
 Lemma lf_semk_closed η W p T : lf_semk η W ∅ p T → ∅ ⊪_W p : T.
 Proof.
   intros H n. destruct (H n) as (a & Ha & HW & A & U & Hs). exists a. split; [done|].
-  split; [done|]. exists A, U. exact (soup_gen_ann _ _ _ _ _ _ _ Hs).
+  split; [done|]. exists A, U. apply (soup_gen_rl False); [done|]. exact (soup_gen_ann _ _ _ _ _ _ _ _ Hs).
 Qed.
 
 (** ** The index-free update *)
@@ -174,15 +177,44 @@ Qed.
 Definition ksync (i j : nat) (o : cend) (y y' : point) (M : gset cend) (K : own) : own :=
   kact o i y (kact (edual o) j y' (khand M j (ktick i j M K))).
 
+(** The ends of channel c renamed to channel d. Entries at other ends
+    win, so an end outside c keeps its entry for any d. *)
+Definition cmv (c d : chan) : cend → cend := cmap (λ x, if decide (x = c) then d else x).
+
+Definition kmove {Y : Type} (c d : chan) (m : gmap cend Y) : gmap cend Y :=
+  delete (EPos c) (delete (ENeg c) m) ∪ kmapr (cmv c d) (filter (λ kv : cend * Y, ech kv.1 = c) m).
+
+(** An end outside c keeps its entry. *)
+Lemma kmove_keep {Y : Type} c d (m : gmap cend Y) o v : ech o ≠ c → m !! o = Some v → kmove c d m !! o = Some v.
+Proof.
+  intros Hc Ho. unfold kmove. apply lookup_union_Some_raw. left. rewrite !lookup_delete_Some.
+  split_and!; [intros <-; by apply Hc|intros <-; by apply Hc|done].
+Qed.
+
+(** Without ends of c, nothing is renamed. *)
+Lemma kmove_id {Y : Type} c d (m : gmap cend Y) : EPos c ∉ dom m → ENeg c ∉ dom m → kmove c d m = m.
+Proof.
+  intros Hp Hn. unfold kmove.
+  assert (filter (λ kv : cend * Y, ech kv.1 = c) m = ∅) as ->.
+  { apply map_empty_filter. intros o v Ho Hc. simpl in Hc.
+    destruct o; simpl in Hc; subst; [apply Hp|apply Hn]; by eapply elem_of_dom_2. }
+  assert (kmapr (cmv c d) (∅ : gmap cend Y) = ∅) as -> by (unfold kmapr; by rewrite map_to_list_empty).
+  rewrite map_union_empty. rewrite (delete_id m (ENeg c)) by (by apply not_elem_of_dom).
+  by rewrite delete_id by (by apply not_elem_of_dom).
+Qed.
+
 (** The ownership after an event. The actors of a message, a close and
     a choice tick their other ends first, then the acted ends refill and
-    the moved ends of the choice that the actor holds move. *)
+    the moved ends of the choice that the actor holds move. A creation
+    first renames the released ends of its channel ([kmove]), a discard
+    removes its end. *)
 Definition own_next (tc : tchoice) (ev : event) (K : own) : own :=
   match ev with
   | EvSolo i α k =>
       let kn := match α with
-                | LNew c => knew (tc_m1 tc) (tc_m2 tc) i c (tc_pt tc) K
+                | LNew c => knew (tc_m1 tc) (tc_m2 tc) i c (tc_pt tc) (kmove c (tc_d tc) K)
                 | LForce => ktick i i ∅ K
+                | LDiscard o => delete o K
                 | _ => K
                 end in
       match k with

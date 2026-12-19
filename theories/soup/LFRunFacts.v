@@ -41,7 +41,7 @@ Proof.
     |C M i j e0 v e0' Hi Hs Hj
     |C M i j o' v e0 e0' f f' Hij Hi Hj He0 Hf|C M i j o' e0 e0' f f' Hij Hi Hj He0 Hf
     |C M i j o' b e0 e0' f f' Hij Hi Hj He0 Hf|C M i e0 o1 o2 e0' Hi Hs HC
-    |C M i e0 σ e0' Hi Hs HC]; simpl in Ht, He |- *.
+    |C M i e0 σ e0' Hi Hs HC|C M i e0 o' e0' Hi Hs]; simpl in Ht, He |- *.
   - apply elem_of_singleton in Ht as ->. rewrite He in Hi. injection Hi as <-.
     pose proof (Hof _ _ Hs) as Hx. by destruct a1.
   - apply elem_of_singleton in Ht as ->. rewrite He in Hi. injection Hi as <-.
@@ -74,6 +74,8 @@ Proof.
   - apply elem_of_singleton in Ht as ->. rewrite He in Hi. injection Hi as <-.
     pose proof (Hof _ _ Hs) as Hx. exfalso. exact (aend_not_link _ _ _ Ho Hx).
   - by unfold ev_tau in Hτ.
+  - apply elem_of_singleton in Ht as ->. rewrite He in Hi. injection Hi as <-.
+    pose proof (Hof _ _ Hs) as Hx. by destruct a1.
 Qed.
 
 Lemma compat_amap g a1 a2 o :
@@ -97,7 +99,7 @@ Lemma istep_dom q ev q' : istep q ev q' → (∀ u α j, ev ≠ EvSolo u α (Pic
 Proof.
   destruct 1 as [C M i α e e' Hi|C M i e c e' Hi|C M i j e v e' Hi Hs Hj
     |C M i j o v e e' f f' Hij Hi Hj|C M i j o e e' f f' Hij Hi Hj|C M i j o b e e' f f' Hij Hi Hj
-    |C M i e o1 o2 e' Hi|C M i e σ e' Hi]; simpl; intros Hns.
+    |C M i e o1 o2 e' Hi|C M i e σ e' Hi|C M i e o e' Hi]; simpl; intros Hns.
   all: try (exfalso; by eapply Hns).
   all: rewrite ?dom_fmap_L, ?dom_insert_L.
   all: apply elem_of_dom_2 in Hi; try (apply elem_of_dom_2 in Hj); set_solver.
@@ -114,6 +116,15 @@ Qed.
 Lemma istep_force_inv q u k q' : istep q (EvSolo u LForce k) q' →
   ∃ eu e', q.2 !! u = Some eu ∧ tstep eu LForce e'.
 Proof. intros Hst. inversion Hst; subst. simpl. eauto. Qed.
+
+Lemma istep_discard_inv q u p k q' : istep q (EvSolo u (LDiscard p) k) q' →
+  ∃ eu e', q.2 !! u = Some eu ∧ tstep eu (LDiscard p) e'.
+Proof.
+  intros Hst. remember (EvSolo u (LDiscard p) k) as ev eqn:Eev.
+  destruct Hst as [C M i α e e' Hi Hs Hb| | | | | | | |C M i e o e' Hi Hs]; simplify_eq/=.
+  - by destruct Hb as [?|?].
+  - by exists e, e'.
+Qed.
 
 Lemma istep_link_inv q u α o1 o2 q' : istep q (EvSolo u α (PickLink o1 o2)) q' →
   ∃ eu e', q.2 !! u = Some eu ∧ tstep eu (LSess (SLink ({[o1]} ∪ {[o2]}))) e'.
@@ -132,7 +143,7 @@ Proof.
   intros Hst Had Hu.
   destruct Hst as [C M i α e e' Hi Hs [-> | ->]|C M i e c e' Hi Hs|C M i j e v e' Hi Hs Hj
     |C M i j o v e e' f f' Hij Hi Hj|C M i j o e e' f f' Hij Hi Hj|C M i j o b e e' f f' Hij Hi Hj
-    |C M i e o1 o2 e' Hi Hs|C M i e σ e' Hi]; simpl in Had, Hu; try contradiction;
+    |C M i e o1 o2 e' Hi Hs|C M i e σ e' Hi|C M i e o e' Hi Hs]; simpl in Had, Hu; try contradiction;
     apply elem_of_singleton in Hu as ->; destruct (admin_of_step _ _ _ Hs I) as (a & Ha & Had');
     by exists e, a.
 Qed.
@@ -144,7 +155,7 @@ Proof.
   intros Hst Hf Hu.
   destruct Hst as [C M i α e e' Hi Hs [-> | ->]|C M i e c e' Hi Hs|C M i j e v e' Hi Hs Hj
     |C M i j o v e e' f f' Hij Hi Hj|C M i j o e e' f f' Hij Hi Hj|C M i j o b e e' f f' Hij Hi Hj
-    |C M i e o1 o2 e' Hi Hs|C M i e σ e' Hi]; simpl in Hf, Hu; try contradiction; try (by destruct Hf);
+    |C M i e o1 o2 e' Hi Hs|C M i e σ e' Hi|C M i e o e' Hi Hs]; simpl in Hf, Hu; try contradiction; try (by destruct Hf);
     apply elem_of_singleton in Hu as ->; destruct (act_step _ _ _ Hs) as (a & Ha & Hoff);
     exists e, a; (split; [done|]); (split; [done|]); by apply (proj2 (offers_free a _ Hoff)).
 Qed.
@@ -171,7 +182,7 @@ Proof.
   intros Hst Hp Hes.
   destruct Hst as [C M i α e e' Hi|C M i e c e' Hi|C M i j e v e' Hi Hs Hj
     |C M i j o v e e' f f' Hij Hi Hj He Hf|C M i j o e e' f f' Hij Hi Hj He Hf
-    |C M i j o b e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi|C M i e σ e' Hi]; simpl in Hp, Hes; try done.
+    |C M i j o b e e' f f' Hij Hi Hj He Hf|C M i e o1 o2 e' Hi|C M i e σ e' Hi|C M i e o e' Hi]; simpl in Hp, Hes; try done.
   all: destruct (decide (s = i)) as [->|Hsi]; [injection Hp as <-; rewrite Hi in Hes; injection Hes as <-; eauto|].
   all: destruct (decide (s = j)) as [->|Hsj]; [injection Hp as <-; rewrite Hj in Hes; injection Hes as <-; eauto|done].
 Qed.

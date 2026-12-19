@@ -175,8 +175,8 @@ Section osync.
     - intros o0 y0 Hy0. assert (o0 ≠ o ∧ o0 ≠ edual o) as [Hn1 Hn2].
       { pose proof (notΣ o HoC) as N1. assert (edual o ∉ dom Σ) as N2 by (apply notΣ; by rewrite ech_edual).
         apply elem_of_dom_2 in Hy0. split; intros ->; done. }
-      rewrite !lookup_insert_ne by done. exact (sp_sig _ _ _ _ _ _ _ Hs o0 y0 Hy0).
-    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ Hs)|exact (os_kcfin _ _ _ _ _ _ _ _ Hs)].
+      rewrite !lookup_insert_ne by done. exact (sp_sig _ _ _ _ _ _ _ _ Hs o0 y0 Hy0).
+    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ _ Hs)|exact (os_kcfin _ _ _ _ _ _ _ _ Hs)].
     - apply kcap_ok_ksync; [exact (os_cap _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ktsumC_ksync; [exact (os_tsum _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ksigcap_ksync; [exact (os_sigcap _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
@@ -261,8 +261,8 @@ Section osync.
     - intros o0 y0 Hy0. assert (o0 ≠ o ∧ o0 ≠ edual o) as [Hn1 Hn2].
       { pose proof (notΣ o HoC) as N1. assert (edual o ∉ dom Σ) as N2 by (apply notΣ; by rewrite ech_edual).
         apply elem_of_dom_2 in Hy0. split; intros ->; done. }
-      rewrite !lookup_delete_ne by done. exact (sp_sig _ _ _ _ _ _ _ Hs o0 y0 Hy0).
-    - apply kfin_ktick, kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ Hs).
+      rewrite !lookup_delete_ne by done. exact (sp_sig _ _ _ _ _ _ _ _ Hs o0 y0 Hy0).
+    - apply kfin_ktick, kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
     - apply kcap_ok_ktick, kcap_ok_delete, kcap_ok_delete. exact (os_cap _ _ _ _ _ _ _ _ Hs).
     - apply ktsumC_ktick, ktsumC_delete, ktsumC_delete. intros o0 h h' H1 H2 Hc0.
       apply elem_of_difference in Hc0 as [Hc0 _]. exact (os_tsum _ _ _ _ _ _ _ _ Hs o0 h h' H1 H2 Hc0).
@@ -378,8 +378,8 @@ Section osync.
     - intros o0 y0 Hy0. assert (o0 ≠ o ∧ o0 ≠ edual o) as [Hn1 Hn2].
       { pose proof (notΣ o HoC) as N1. assert (edual o ∉ dom Σ) as N2 by (apply notΣ; by rewrite ech_edual).
         apply elem_of_dom_2 in Hy0. split; intros ->; done. }
-      rewrite !lookup_insert_ne by done. exact (sp_sig _ _ _ _ _ _ _ Hs o0 y0 Hy0).
-    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ Hs)|exact (os_kcfin _ _ _ _ _ _ _ _ Hs)].
+      rewrite !lookup_insert_ne by done. exact (sp_sig _ _ _ _ _ _ _ _ Hs o0 y0 Hy0).
+    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ _ Hs)|exact (os_kcfin _ _ _ _ _ _ _ _ Hs)].
     - apply kcap_ok_ksync; [exact (os_cap _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ktsumC_ksync; [exact (os_tsum _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ksigcap_ksync; [exact (os_sigcap _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].

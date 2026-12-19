@@ -24,11 +24,27 @@ Record lfstate := LFState { s_q : config; s_K : own; s_W : world }.
     the ends a spawn or a message moves. The moved ends are the domain of
     the environment the moved value is related at, which the syntax of
     the value does not fix. *)
-Record tchoice := TChoice { tc_m1 : tix; tc_m2 : tix; tc_pt : point; tc_W : world; tc_M : gset cend }.
+Record tchoice := TChoice { tc_m1 : tix; tc_m2 : tix; tc_pt : point; tc_W : world; tc_M : gset cend;
+  tc_d : chan }.
 
 (** The choice tc with the moved ends M. *)
 Definition tc_mv (tc : tchoice) (M : gset cend) : tchoice :=
-  TChoice (tc_m1 tc) (tc_m2 tc) (tc_pt tc) (tc_W tc) M.
+  TChoice (tc_m1 tc) (tc_m2 tc) (tc_pt tc) (tc_W tc) M (tc_d tc).
+
+(** A released end: an end whose dual end is held by no thread, because
+    the dual end was discarded and released the channel. Its protocol in
+    A is idle. The domain D is the domain of the ownership. *)
+Definition krel (D : gset cend) (A : senv) (o : cend) : Prop :=
+  edual o ∉ D ∧ ∃ y, A !! o = Some y ∧ idle y.1.
+
+Lemma krel_frame D D' A A' o : krel D A o → (edual o ∈ D' → edual o ∈ D) → A' !! o = A !! o → krel D' A' o.
+Proof. intros [H1 (y & Hy & Hi)] HD HA. split; [naive_solver|]. exists y. by rewrite HA. Qed.
+
+(** A released end is neither end of a channel whose two ends are held. *)
+Lemma krel_ne D A o p : krel D A o → p ∈ D → edual p ∈ D → o ≠ p ∧ o ≠ edual p.
+Proof.
+  intros [H _] H1 H2. split; intros ->; [done|]. apply H. by rewrite edual_edual.
+Qed.
 
 (** The entries of thread t, its counters with their tickets, and the
     part of a map on its ends. *)
@@ -75,14 +91,14 @@ Qed.
     has tickets and bound below those of the interface annotations η
     ([sp_sigcap], [tbelow]), so a cut of two interfaces whose annotations
     make a pair makes one. The parameter N is not read. *)
-Record soup_gen (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → ty → expr → Prop)
+Record soup_gen (rl : Prop) (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → ty → expr → Prop)
     (Σ : senv) (T : ty) (a : lfstate) (A : senv) (U : nat → ty) : Prop := SoupGen {
   sp_tfree : tfree T;
   sp_rel t e : (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e;
   sp_ty t e : (s_q a).2 !! t = Some e → U t = T ∨ U t = TUnit;
   sp_pts : snd <$> A = h_pt <$> s_K a;
   sp_owner o h : s_K a !! o = Some h → is_Some ((s_q a).2 !! h.(h_th));
-  sp_closed o : o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ;
+  sp_closed o : o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ ∨ (rl ∧ krel (dom (s_K a)) A o);
   sp_pair o : o ∈ dom (s_K a) → ech o ∈ (s_q a).1 → edual o ∈ dom (s_K a);
   sp_sdual o S x S' x' : A !! o = Some (S, x) → A !! edual o = Some (S', x') →
     ech o ∈ (s_q a).1 → x' = x‾ ∧ sequiv (sty_df S') (sty_df (dual S));
@@ -102,10 +118,10 @@ Record soup_gen (η : iann) (Erl : gmap cend ((sty * point) * (fuel * tix)) → 
     at its result type, and the state consistent with A
     ([soup_consistent]). [soup_gen_iff] shows the record is exactly the
     two parts beside [tfree T]. *)
-Definition soup_consistent (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Prop :=
+Definition soup_consistent (rl : Prop) (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Prop :=
   snd <$> A = h_pt <$> s_K a ∧
   (∀ o h, s_K a !! o = Some h → is_Some ((s_q a).2 !! h.(h_th))) ∧
-  (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ) ∧
+  (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 ∨ o ∈ dom Σ ∨ (rl ∧ krel (dom (s_K a)) A o)) ∧
   (∀ o, o ∈ dom (s_K a) → ech o ∈ (s_q a).1 → edual o ∈ dom (s_K a)) ∧
   (∀ o S x S' x', A !! o = Some (S, x) → A !! edual o = Some (S', x') →
      ech o ∈ (s_q a).1 → x' = x‾ ∧ sequiv (sty_df S') (sty_df (dual S))) ∧
@@ -118,22 +134,31 @@ Definition soup_consistent (η : iann) (Σ : senv) (a : lfstate) (A : senv) : Pr
      tpair h.(h_cap) h'.(h_cap)) ∧
   (∀ o h, o ∈ dom Σ → s_K a !! o = Some h → tbelow h.(h_cap) (η o).2).
 
-Lemma soup_gen_iff η Erl Σ T a A U :
-  soup_gen η Erl Σ T a A U ↔
+Lemma soup_gen_iff rl η Erl Σ T a A U :
+  soup_gen rl η Erl Σ T a A U ↔
     tfree T ∧
     (∀ t e, (s_q a).2 !! t = Some e → Erl (kenv A (s_K a) t) (U t) e ∧ (U t = T ∨ U t = TUnit)) ∧
-    soup_consistent η Σ a A.
+    soup_consistent rl η Σ a A.
 Proof.
   split.
   - intros []. split_and!; try done; intros; split; eauto.
   - intros (Ht & Hr & H1 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H11 & H12 & H13).
-    exact (SoupGen _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H))
+    exact (SoupGen _ _ _ _ _ _ _ _ Ht (λ t e H, proj1 (Hr t e H)) (λ t e H, proj2 (Hr t e H))
              H1 H3 H4 H5 H6 H7 H8 H9 H11 H12 H13).
 Qed.
 
 (** Over the empty interface the annotations are not read. *)
-Lemma soup_gen_ann η η' Erl T a A U :
-  soup_gen η Erl ∅ T a A U → soup_gen η' Erl ∅ T a A U.
+Lemma soup_gen_ann rl η η' Erl T a A U :
+  soup_gen rl η Erl ∅ T a A U → soup_gen rl η' Erl ∅ T a A U.
 Proof.
   intros []. constructor; try done. all: intros o h Ho; by rewrite dom_empty_L in Ho.
+Qed.
+
+(** A soup without released ends is one that allows them. *)
+Lemma soup_gen_rl (rl rl' : Prop) η Erl Σ T a A U :
+  (rl → rl') → soup_gen rl η Erl Σ T a A U → soup_gen rl' η Erl Σ T a A U.
+Proof.
+  intros Hr Hs. constructor; try apply Hs.
+  intros o Ho. destruct (sp_closed _ _ _ _ _ _ _ _ Hs o Ho) as [H|[H|[H1 H2]]];
+    [by left|by right; left|right; right; auto].
 Qed.

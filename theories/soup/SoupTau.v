@@ -32,7 +32,7 @@ Proof.
   { intros α x' Hst Hα.
     destruct (admin_back e α x' (set_map ech (dom Ψ)) Hst Hα) as (α0 & e0 & Hs0 & Hα0 & -> & Hn1 & Hsp).
     pose proof (Hobl α0 e0 Hs0) as Ho.
-    destruct α0 as [| |c|v0|[| | | | |os]]; simpl in Hα0; try contradiction; cbn [MEobl_r] in Ho.
+    destruct α0 as [| |c|v0|[| | | | |os]|o0]; simpl in Hα0; try contradiction; cbn [MEobl_r] in Ho.
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. by destruct (proj1 Ho eq_refl).
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_new in Ho.
       assert (cfresh c (mproj Ψ)) as Hcf.
@@ -58,7 +58,9 @@ Proof.
         destruct f; simpl in Heq; try discriminate; injection Heq as <- <-;
           apply (val_no_tstep _ _ _ Hs1); simpl; rewrite ?is_val_emap; done.
     - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_link in Ho.
-      destruct Ho as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & _ & _ & _ & _ & _ & _ & Hc). by destruct (proj1 Hc eq_refl). }
+      destruct Ho as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & _ & _ & _ & _ & _ & _ & Hc). by destruct (proj1 Hc eq_refl).
+    - split; [|intros v1 Hα1; destruct (Hsp v1 Hα1) as (? & Heq & _); discriminate Heq]. unfold mo_discard in Ho.
+      destruct Ho as (S0 & x & fm & _ & _ & Hc). by destruct (proj1 Hc eq_refl). }
   destruct Hy as [(α & x' & Hα & Hst & ->)|(v & x' & Hst & ->)].
   - by destruct (Hall α x' Hst Hα).
   - by apply (proj2 (Hall _ x' Hst I) v).
@@ -144,7 +146,7 @@ Lemma padmin_mstep p p' : pfstep p p' → mstep tRs (cmset p'.2) (cmset p.2).
 Proof.
   intros (q & ev & q' & <- & Hst & <- & Had).
   destruct Hst as [C M i α e e' Hi Hs Hα|C M i e c e' Hi Hs|C M i j e v e' Hi Hs Hj
-    | | | |C M i e o1 o2 e' Hi Hs HC|]; simpl in Had; try contradiction; unfold erase; cbn [fst snd].
+    | | | |C M i e o1 o2 e' Hi Hs HC| |C M i e o e' Hi Hs]; simpl in Had; try contradiction; unfold erase; cbn [fst snd].
   - destruct Hα as [->| ->]; [|by destruct Had].
     rewrite (soup_update M i e e' Hi), (soup_delete M i e Hi), !cmset_union, !cmset_singleton.
     exists (cerase e), {[+ cerase e' +]}, (cmset (soup (delete i M))). split_and!; [done|done|].
@@ -164,6 +166,9 @@ Proof.
   - rewrite soup_fmap. change (gmultiset_map (emap (csub o1 o2)) (soup (<[i:=e']> M))) with
       (emapE (csub o1 o2) (soup (<[i:=e']> M))). rewrite cmset_emapE.
     rewrite (soup_update M i e e' Hi), (soup_delete M i e Hi), !cmset_union, !cmset_singleton.
+    exists (cerase e), {[+ cerase e' +]}, (cmset (soup (delete i M))). split_and!; [done|done|].
+    intros y Hy. apply gmultiset_elem_of_singleton in Hy as ->. left. by eapply tR_step; [|exact Hs].
+  - rewrite (soup_update M i e e' Hi), (soup_delete M i e Hi), !cmset_union, !cmset_singleton.
     exists (cerase e), {[+ cerase e' +]}, (cmset (soup (delete i M))). split_and!; [done|done|].
     intros y Hy. apply gmultiset_elem_of_singleton in Hy as ->. left. by eapply tR_step; [|exact Hs].
 Qed.

@@ -78,6 +78,7 @@ Section olink.
     intros He Hst. pose proof (o_obl _ _ _ _ _ _ _ _ _ _ _ Hs i e _ e' He Hst) as HE.
     cbn [MEobl_r] in HE. unfold mo_link in HE.
     destruct HE as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hp12 & Hp1 & Hp2 & Hsd & [Hpl Htk] & HE').
+    apply ldual_sdual in Hsd.
     rewrite (o_ctr _ _ _ _ _ _ _ _ _ _ _ Hs) in Htk.
     apply lookup_kenv in Hp1 as [Hp1 _]. apply lookup_kenv in Hp2 as [Hp2 _].
     destruct Hpl as (q1 & q2 & P1 & P2 & Hqs & Hq12 & Hq1 & Hq2 & Hqd).
@@ -179,7 +180,7 @@ Section olink.
         split; [|exact (o_ty _ _ _ _ _ _ _ _ _ _ _ Hs t e0 He0)].
         apply Em_rename; [apply kinj_csub|exact H1].
     - rewrite !fmap_kmapr by apply kinj_csub. f_equal. unfold kdel2. rewrite !fmap_delete. f_equal. f_equal.
-      apply (sp_pts _ _ _ _ _ _ _ Hs).
+      apply (sp_pts _ _ _ _ _ _ _ _ Hs).
     - intros o' h Ho'. apply kmapr_lookup_inv in Ho' as (a & -> & Ha). apply lookup_kdel2 in Ha as (_ & _ & Ha).
       pose proof (o_threads _ _ _ _ _ _ _ _ _ _ _ Hs a h Ha) as Ht.
       rewrite lookup_fmap, fmap_is_Some, lookup_insert_is_Some'.
@@ -259,11 +260,11 @@ Section olink.
         * assert (o2 ≠ edual o1) as Hns by (intros ->; done).
           pose proof (kmapr_lookup (csub o1 o2) (kdel2 o1 o2 A) (edual o1) v1 (kinj_csub o1 o2 A)) as HL.
           rewrite csub_e1 in HL. apply HL. apply lookup_kdel2. split_and!; [|done|done]. intros Hx. by apply (edual_ne o1).
-        * pose proof (sp_sig _ _ _ _ _ _ _ Hs o0 y0 Hy0) as HA0. apply elem_of_dom_2 in Hy0.
+        * pose proof (sp_sig _ _ _ _ _ _ _ _ Hs o0 y0 Hy0) as HA0. apply elem_of_dom_2 in Hy0.
           apply HLk; [intros ->; done|done|intros ->; done|done].
-      + pose proof (sp_sig _ _ _ _ _ _ _ Hs o0 y0 Hy0) as HA0. apply elem_of_dom_2 in Hy0 as Hd0.
+      + pose proof (sp_sig _ _ _ _ _ _ _ _ Hs o0 y0 Hy0) as HA0. apply elem_of_dom_2 in Hy0 as Hd0.
         apply HLk; [intros ->; done|intros ->; done|intros ->; done|done].
-    - apply kfin_kmapr. unfold kdel2. apply kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ Hs).
+    - apply kfin_kmapr. unfold kdel2. apply kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
     - intros o' h Ho'. apply kmapr_lookup_inv in Ho' as (a & -> & Ha). apply lookup_kdel2 in Ha as (_ & _ & Ha).
       exact (os_cap _ _ _ _ _ _ _ _ Hs a h Ha).
     - intros o' h h' H3 H4 Hc'. destruct (decide (o2 = edual o1)) as [->|Hns].

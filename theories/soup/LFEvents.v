@@ -17,7 +17,8 @@ Definition ev_ends (K : own) (ev : event) : Prop :=
   | EvSync i j (SSend o _) | EvSync i j (SClose o) | EvSync i j (SSel o _) => owns K o i ∧ owns K (edual o) j
   | EvSolo u α k =>
       let fr := match α with
-                | LNew c => (EPos c ∉ dom K) ∧ (ENeg c ∉ dom K)
+                | LNew c => ∀ p, p ∈ dom K → ech p = c → edual p ∉ dom K
+                | LDiscard o => owns K o u
                 | _ => True
                 end in
       match k with
@@ -47,8 +48,9 @@ Proof.
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
-    |C0 M0 i e σ e' Hi Hs' HC]; subst; simpl; try done.
-  - split; intros Hd; apply HC; exact (s_closed _ _ _ _ _ _ Hs _ Hd).
+    |C0 M0 i e σ e' Hi Hs' HC|C0 M0 i e o e' Hi Hs']; subst; simpl; try done.
+  - intros p Hp Hc'. destruct (s_closed _ _ _ _ _ _ Hs p Hp) as [Hx|[Hr _]]; [|exact Hr].
+    exfalso. apply HC. by rewrite <-Hc'.
   - pose proof (Hobl i e _ e' Hi He) as H1. pose proof (Hobl j f _ f' Hj Hf) as H2. cbn [MEobl_r] in H1, H2.
     destruct H1 as (S0 & x & fm & m & U0 & S & ΨM & Ψr & Ho & _).
     destruct H2 as (S0' & x' & fm' & m' & U0' & S' & Ho' & _).
@@ -60,6 +62,8 @@ Proof.
     destruct H1 as (S0 & x & fm & S1 & S2 & Ho & _). destruct H2 as (S0' & x' & fm' & S1' & S2' & Ho' & _).
     split; [exact (owns_of_k _ _ _ _ _ Ho)|exact (owns_of_k _ _ _ _ _ Ho')].
   - destruct (link_obl _ ozero Hn _ _ _ _ _ _ _ _ Hs i e o1 o2 e' Hi Hs') as (H12 & H1 & H2 & _). done.
+  - pose proof (Hobl i e _ e' Hi Hs') as H1. cbn [MEobl_r] in H1.
+    destruct H1 as (S0 & x & fm & Ho & _). exact (owns_of_k _ _ _ _ _ Ho).
 Qed.
 
 (** ** Entries after an event *)
@@ -71,17 +75,33 @@ Ltac ne_tac Ho Eh :=
   first [ eapply (owns_ne _ _ _ _ _ _ Ho Eh); [eassumption|set_solver] ].
 
 
+(** A creation keeps the entry of an end whose dual end is held, which is
+    no end of the new channel. *)
+Lemma own_keep_new m1 m2 i c x d K o h :
+  (∀ p, p ∈ dom K → ech p = c → edual p ∉ dom K) → edual o ∈ dom K → K !! o = Some h →
+  knew m1 m2 i c x (kmove c d K) !! o = Some h.
+Proof.
+  intros Hen Hdo Ho. assert (ech o ≠ c) as Hoc by (intros Hx; exact (Hen o (elem_of_dom_2 _ _ _ Ho) Hx Hdo)).
+  unfold knew. rewrite !lookup_insert_ne by (intros <-; by apply Hoc). by apply kmove_keep.
+Qed.
+
+Lemma own_keep_del K o' i o h t : owns K o' i → K !! o = Some h → h.(h_th) = t → t ≠ i → delete o' K !! o = Some h.
+Proof.
+  intros (h' & Ho' & E') Ho Eh Hti. rewrite lookup_delete_ne; [done|]. intros ->.
+  rewrite Ho in Ho'. injection Ho' as <-. congruence.
+Qed.
+
 Lemma own_next_keep tc ev K t o h :
   ev_ends K ev → (∀ u α o1 o2, ev ≠ EvSolo u α (PickLink o1 o2)) → t ∉ ev_parts ev →
-  K !! o = Some h → h.(h_th) = t → own_next tc ev K !! o = Some h.
+  K !! o = Some h → h.(h_th) = t → edual o ∈ dom K → own_next tc ev K !! o = Some h.
 Proof.
-  intros Hen Hnl Ht Ho Eh.
+  intros Hen Hnl Ht Ho Eh Hdo.
   destruct ev as [i α [|j|o1 o2]|i j [o' M|o' M|o'|o' b|o' b|os]|i σ];
-    [destruct α as [| |c|M|σ]..| | | | | | | ]; simpl in Hen, Ht |- *; try done.
+    [destruct α as [| |c|M|σ|o']..| | | | | | | ]; simpl in Hen, Ht |- *; try done.
   all: try (exfalso; eapply Hnl; reflexivity).
   all: try (unfold ktick; rewrite lookup_kmod, Ho; simpl; rewrite decide_False; [done|]; rewrite Eh; set_solver).
-  all: try (destruct Hen as [H1 H2]; unfold knew; pose proof (elem_of_dom_2 _ _ _ Ho) as Hd;
-    rewrite !lookup_insert_ne; [done|intros <-; done|intros <-; done]).
+  all: try (by apply own_keep_new).
+  all: try (by eapply own_keep_del; [exact Hen|exact Ho|exact Eh|set_solver]).
   - rewrite lookup_kspawn, Ho. simpl. case_decide as Hm; [|done].
     apply elem_of_kmine in Hm as [_ (h' & Ho' & <-)]. rewrite Ho in Ho'. simplify_eq. set_solver.
   - destruct Hen as (H1 & H2).

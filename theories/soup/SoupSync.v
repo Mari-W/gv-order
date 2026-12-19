@@ -159,7 +159,9 @@ Section sync.
       destruct (decide (o0 = edual o)); [simplify_eq; simpl; by left|].
       apply fmap_Some in Ho0 as (h1 & Ho1 & ->). pose proof (s_threads _ _ _ _ _ _ _ _ _ Hs o0 h1 Ho1).
       own_cases; simpl; auto.
-    - intros o0. rewrite HdK. apply (s_closed _ _ _ _ _ _ Hs).
+    - intros o0 Ho0. rewrite HdK in Ho0 |- *. destruct (s_closed _ _ _ _ _ _ Hs o0 Ho0) as [?|Hr]; [by left|right].
+      destruct (krel_ne _ _ _ o Hr (elem_of_dom_2 _ _ _ Khi) (elem_of_dom_2 _ _ _ Khj)) as [N1 N2].
+      apply (krel_frame (dom K) _ A); [done|by intros|]. by rewrite !lookup_insert_ne by congruence.
     - intros o0. rewrite HdK. apply (s_pair _ _ _ _ _ _ Hs).
     - intros o0 S1 x1 S2 x2 H3 H4.
       refine (pair_frame (λ _ (v v' : sty * point), v'.2 = pt_dual v.2 ∧ sdual v.1 v'.1) _ _
@@ -183,7 +185,7 @@ Section sync.
           simplify_eq. done.
         * rewrite edual_edual, lookup_insert_eq in H6. rewrite lookup_insert_ne, lookup_insert_eq in H5 by done.
           simplify_eq. by apply pdual_sym.
-    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ Hs)|exact (s_kcfin _ _ _ _ _ _ Hs)].
+    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ _ Hs)|exact (s_kcfin _ _ _ _ _ _ Hs)].
     - apply kcap_ok_ksync; [exact (s_kcap_ok _ _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ktsum_ok_ksync; [exact (s_ktsum_ok _ _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
   Qed.
@@ -248,10 +250,15 @@ Section sync.
     - intros o0 h0 Ho0. rewrite HK' in Ho0. case_decide; [done|].
       apply fmap_Some in Ho0 as (h1 & Ho1 & ->). pose proof (s_threads _ _ _ _ _ _ _ _ _ Hs o0 h1 Ho1).
       rewrite !lookup_insert_is_Some'. own_cases; simpl; auto.
-    - intros o0 Ho0. apply HdK in Ho0 as [Ho0 Hne]. apply elem_of_difference.
-      split; [exact (s_closed _ _ _ _ _ _ Hs o0 Ho0)|]. rewrite elem_of_singleton.
-      intros Hc. destruct (ech_eq _ _ Hc) as [Hc'|Hc']; apply Hne; [left; done|right; rewrite Hc'; symmetry; apply edual_edual].
-    - intros o0 Ho0. apply HdK in Ho0 as [Ho0 Hne]. apply HdK. split; [exact (s_pair _ _ _ _ _ _ Hs o0 Ho0)|].
+    - intros o0 Ho0. apply HdK in Ho0 as [Ho0 Hne].
+      destruct (s_closed _ _ _ _ _ _ Hs o0 Ho0) as [Hc0|Hr]; [left|right].
+      + apply elem_of_difference. split; [exact Hc0|]. rewrite elem_of_singleton.
+        intros Hc. destruct (ech_eq _ _ Hc) as [Hc'|Hc']; apply Hne; [left; done|right; rewrite Hc'; symmetry; apply edual_edual].
+      + apply (krel_frame (dom K) _ A); [done| |].
+        * intros Hx. apply HdK in Hx as [Hx _]. done.
+        * rewrite !lookup_delete_ne; [done|intros ?; subst; apply Hne; auto|intros ?; subst; apply Hne; auto].
+    - intros o0 Ho0 Hc0. apply HdK in Ho0 as [Ho0 Hne]. apply HdK.
+      split; [apply (s_pair _ _ _ _ _ _ Hs o0 Ho0); set_solver|].
       intros [Hc|Hc]; apply Hne; [right; by rewrite <-Hc, edual_edual|left; by apply edual_inj].
     - intros o0 S1 x1 S2 x2 H3 H4. apply lookup_delete_Some in H3 as [_ H3]. apply lookup_delete_Some in H3 as [_ H3].
       apply lookup_delete_Some in H4 as [_ H4]. apply lookup_delete_Some in H4 as [_ H4].
@@ -259,7 +266,7 @@ Section sync.
     - intros o0 P1 y1 P2 y2 H3 H4. apply lookup_delete_Some in H3 as [_ H3]. apply lookup_delete_Some in H3 as [_ H3].
       apply lookup_delete_Some in H4 as [_ H4]. apply lookup_delete_Some in H4 as [_ H4].
       exact (s_pdual _ _ _ _ _ _ Hs o0 P1 y1 P2 y2 H3 H4).
-    - apply kfin_ktick, kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ Hs).
+    - apply kfin_ktick, kfin_delete, kfin_delete. exact (sp_fin _ _ _ _ _ _ _ _ Hs).
     - apply kcap_ok_ktick, kcap_ok_delete, kcap_ok_delete. exact (s_kcap_ok _ _ _ _ _ _ _ _ _ Hs).
     - apply ktsum_ok_ktick, ktsum_ok_delete, ktsum_ok_delete. exact (s_ktsum_ok _ _ _ _ _ _ _ _ _ Hs).
   Qed.
@@ -343,7 +350,9 @@ Section sync.
       destruct (decide (o0 = edual o)); [simplify_eq; simpl; by left|].
       apply fmap_Some in Ho0 as (h1 & Ho1 & ->). pose proof (s_threads _ _ _ _ _ _ _ _ _ Hs o0 h1 Ho1).
       own_cases; simpl; auto.
-    - intros o0. rewrite HdK. apply (s_closed _ _ _ _ _ _ Hs).
+    - intros o0 Ho0. rewrite HdK in Ho0 |- *. destruct (s_closed _ _ _ _ _ _ Hs o0 Ho0) as [?|Hr]; [by left|right].
+      destruct (krel_ne _ _ _ o Hr (elem_of_dom_2 _ _ _ Khi) (elem_of_dom_2 _ _ _ Khj)) as [N1 N2].
+      apply (krel_frame (dom K) _ A); [done|by intros|]. by rewrite !lookup_insert_ne by congruence.
     - intros o0. rewrite HdK. apply (s_pair _ _ _ _ _ _ Hs).
     - intros o0 S5 x5 S6 x6 H3 H4.
       refine (pair_frame (λ _ (v v' : sty * point), v'.2 = pt_dual v.2 ∧ sdual v.1 v'.1) _ _
@@ -369,7 +378,7 @@ Section sync.
           simplify_eq. by destruct b.
         * rewrite edual_edual, lookup_insert_eq in H6. rewrite lookup_insert_ne, lookup_insert_eq in H5 by done.
           simplify_eq. apply pdual_sym. by destruct b.
-    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ Hs)|exact (s_kcfin _ _ _ _ _ _ Hs)].
+    - apply kfin_ksync; [exact (sp_fin _ _ _ _ _ _ _ _ Hs)|exact (s_kcfin _ _ _ _ _ _ Hs)].
     - apply kcap_ok_ksync; [exact (s_kcap_ok _ _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
     - apply ktsum_ok_ksync; [exact (s_ktsum_ok _ _ _ _ _ _ _ _ _ Hs)|by apply elem_of_dom_2 in Khi|by apply elem_of_dom_2 in Khj].
   Qed.
