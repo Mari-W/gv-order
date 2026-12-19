@@ -261,7 +261,7 @@
   \begin{rules}
     \gvold{\infer*[lab=E-Send]
       {\unfold(\sty) = {!}\ty.\sty' \\ \gvnew{x \prec \ty[x/\mathsf{self}]} \\ \gvnew{x \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}} \\ \ty' \leq \ty\gvnew{[x/\mathsf{self}]}}
+       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}} \\ \ty' \equiv \ty\gvnew{[x/\mathsf{self}]}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tsend\,\tm}{\sty'_{\gvnew{\pplus{x}}}}}}
   \end{rules}
   \begin{rules}
@@ -537,11 +537,11 @@
   \]
 \end{frame}
 
-\begin{frame}{Typing: subsumption and structure}
+\begin{frame}{Typing: equivalence and structure}
   \hidelf
   \begin{rules}
-    \infer*[lab=E-Sub]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty} \\ \ty \leq \ty'}
+    \infer*[lab=\gvnew{E-Eqv}]
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty} \\ \ty \equiv \ty'}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}}
     \and
     \infer*[lab=\gvnew{E-Asc}]
@@ -555,39 +555,6 @@
     \infer*[lab=E-Contract]
       {\unl\,\tyB \\ \tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \tyB, \vrB{} : \tyB}{\gvnew{F}}{\tm}{\ty}}
       {\tyj{\gvnew{\cGamma}}{\lenv, \vr{} : \tyB}{\gvnew{F}}{\tm[\vr{}/\vrB{}]}{\ty}}
-  \end{rules}
-\end{frame}
-
-\begin{frame}{Typing: subtyping}
-  \hidelf
-  \small
-  \begin{rules}
-    \infer*[lab=Sub-Sess]{\sty \approx \sty'}{\sty_{\gvnew{x}} \leq \sty'_{\gvnew{x}}}
-    \and
-    \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
-    \and
-    \infer*[lab=Sub-Prod]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
-    \and
-    \infer*[lab=Sub-Sum]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB'}{\ty_1 \multimap\gvnew{^{h}_{l}}\,\tyB \leq \ty_1' \multimap\gvnew{^{h}_{l}}\,\tyB'}
-    \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB'}{\tyBox\gvnew{^{h}}\,\tyB \leq \tyBox\gvnew{^{h}}\,\tyB'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty'}{\cGamma \vdash \cPhi \Rightarrow_{l} \ty \leq \cPhi \Rightarrow_{l} \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\,\tyB \land \ty' = \tyBox^{h}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Conj}]
-      {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
   \end{rules}
 \end{frame}
 
@@ -995,7 +962,7 @@
 % relation/CostTable.v), the lowering Delta - eps (static/Contexts.v
 % tage, lage, thage; map t-agecap). The failing premise is the map's
 % meaning text: E-LetP lowers the held b by the cost of recv a, the
-% recursive call asks the old fuel (Sub-Sess), and b comes from E-New with
+% recursive call asks the old fuel (Cr-Sess at E-App), and b comes from E-New with
 % finite tickets (E-Chan a <= m).
 \begin{frame}[fragile]{Lock freedom: fuel against postponement}
   % TEXT: chat sends on a forever, loop receives on a forever while it holds b and never closes it, the third thread waits on close b' forever; something always steps, so deadlock free, but close b' never happens, so not lock free
@@ -1062,7 +1029,7 @@ main = \lstkw{let} ⟨e, e′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨x, x′
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-Send } (\texttt{pass}) & \sty^{b,m,\bnd} - 1 \leq \sty^{p_x,m,\bnd} \iff p_x < b \\[4pt]
     \text{E-Send } (\texttt{back}) & \sty^{p_x,m,\bnd} - 1 \leq \sty^{p_y,m,\bnd} \iff p_y < p_x \\[4pt]
-    \text{Sub-Sess } (\texttt{pass}) & (\tforce\,f)\,\tpair{e}{\ldots} : \ \sty^{p_y,m,\bnd} \leq \sty^{b,m,\bnd} \iff b \leq p_y \\[4pt]
+    \text{Cr-Sess } (\texttt{pass}) & (\tforce\,f)\,\tpair{e}{\ldots} : \ \sty^{p_y,m,\bnd} \geq \sty^{b,m,\bnd} \iff b \leq p_y \\[4pt]
     & b \leq p_y < p_x < b \qquad b \leq m < \infty
   \end{array}
   \]
@@ -1103,7 +1070,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ⟨k, k′
   \begin{array}{@{}r@{\quad}l@{}}
     \text{E-New} & c : \dual{\sty}^{m_2,m_2,\bnd_2} \quad c' : \sty^{m_2',m_2',\bnd_2'} \qquad \lf{m_2 + m_2' \leq \min(\bnd_2, \bnd_2')} \quad \lf{m_2, m_2' < \infty} \\[4pt]
     \text{E-Link} & w : \sty^{a,m,\bnd} \quad \lf{a + m_2 > \bnd_2} \quad \lf{m_2 + m > \bnd} \ \Longrightarrow\ a > m_2' \\[4pt]
-    \text{Sub-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \leq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
+    \text{Cr-Sess} & (\tforce\,f)\,\tpair{c'}{k} : \ \sty^{a',m_2',\bnd_2'} \geq \sty^{a,m,\bnd} \ \Longrightarrow\ a \leq a' \leq m_2' < a
   \end{array}
   \]
 \end{frame}
@@ -1266,7 +1233,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \gvold{\infer*[lab=E-Send]
       {\unfold(\sty) = {!}\ty.\sty' \\ \gvnew{x \prec \ty[x/\mathsf{self}]} \\ \gvnew{x \prec F} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \leq \ty\gvnew{[x/\mathsf{self}]}}
+       \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty' \tyotimes \sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon} \\ \ty'\lf{-1} \geq \ty\gvnew{[x/\mathsf{self}]}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tsend\,\tm}{\sty'_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}}
   \end{rules}
   \begin{rules}
@@ -1338,7 +1305,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \begin{rules}
     \gvold{\infer*[lab=E-App]
       {\tyj{\gvnew{\cGamma}}{\lenv_1}{\gvnew{F \held \lenv_2}}{\tm_1}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{\varepsilon_1} \\\\
-       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty}\eff{\varepsilon_2} \\ \gvnew{h \prec F} \\ \lf{\varepsilon_2 \leq a}}
+       \tyj{\gvnew{\cGamma}}{\lenv_2\lf{-\varepsilon_1}}{\gvnew{F \held (\ty \arr{h}{l} \tyB)\lf{^{a}}}}{\tm_2}{\ty_2}\eff{\varepsilon_2} \\ \lf{\ty_2 \geq \ty} \\ \gvnew{h \prec F} \\ \lf{\varepsilon_2 \leq a}}
       {\tyj{\gvnew{\cGamma}}{\lenv_1, \lenv_2}{\gvnew{F}}{\tm_1\,\tm_2}{\tyB}\eff{\varepsilon_1 + \varepsilon_2 + \varepsilon}}}
   \end{rules}
   \vspace{0.4em}
@@ -1348,14 +1315,14 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % ---------------------------------------------------------------------- LF T5
 % Source: as "Typing: recursion", with the shaded parts of paper/figures/
 % typing-orders.tex (E-Box, E-Rec) and typing-boxsub.tex (E-Force). Rocq
-% static/Typing.v e_box (body at cost c, box latent c, cost Some 0),
+% static/Typing.v e_box (body at cost c, box latent c' >= c, cost Some 0),
 % e_rec (cost of the premise), e_force (cost c0 + 1 + c).
 \begin{frame}{Lock freedom: recursion}
   % TEXT: a box records the cost of its body, recursion keeps the cost of the box, each force costs one more
   \begin{rules}
     \gvold{\infer*[lab=E-Box]
-      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB}\eff{0}}}
+      {\unl\,\lenv \\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tboxn{\tm}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB}\eff{0}}}
     \and
     \infer*[lab=\gvnew{E-Rec}]
       {\unl\,\lenv \\ \tyj{\cGamma}{\lenv, \tmB{} : \ty}{F}{\tboxn{\tm}}{\ty}\eff{\varepsilon}}
@@ -1461,8 +1428,8 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Abs]
-      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\, \tyB)\lf{^{a}}}\eff{0}}
+      {\gvnew{l \preccurlyeq \lenv} \\ \tyj{\gvnew{\cGamma}}{\lenv\lf{-a}, \vr{} : \ty}{\gvnew{\up{h}}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlam{\vr{}}{\tm}}{(\ty \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\, \tyB)\lf{^{a}}}\eff{0}}
   \end{rules}
 \end{frame}
 
@@ -1546,15 +1513,15 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T11
-% Source: as "Typing: subsumption and structure", with the shaded parts of
-% paper/figures/typing-boxsub.tex (E-Sub: a larger cost; E-Weak,
-% E-Contract keep the cost). Rocq static/Typing.v e_sub (fle c c').
-\begin{frame}{Lock freedom: subsumption and structure}
-  % TEXT: a cost may grow
+% Source: as "Typing: equivalence and structure", with the shaded parts of
+% paper/figures/typing-boxsub.tex (E-Eqv, E-Weak, E-Contract keep the
+% cost). Rocq static/Typing.v e_eqv (teq T T', same cost).
+\begin{frame}{Lock freedom: equivalence and structure}
+  % TEXT: equivalence keeps the cost
   \begin{rules}
-    \infer*[lab=E-Sub]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}\eff{\varepsilon'}}
+    \infer*[lab=\gvnew{E-Eqv}]
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty}\eff{\varepsilon} \\ \ty \equiv \ty'}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\ty'}\eff{\varepsilon}}
     \and
     \infer*[lab=\gvnew{E-Asc}]
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon} \\ \ty' \equiv \ty}
@@ -1571,41 +1538,29 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 \end{frame}
 
 % ---------------------------------------------------------------------- LF T12
-% Source: as "Typing: subtyping", with the shaded parts of paper/figures/
-% typing-boxsub.tex (Sub-Sess, Sub-Arr, Sub-Box). Rocq static/Contexts.v
-% tsub (sub_sess: ssub s s', fle a' a, same tickets and bound). Session
-% subtyping (ssub, types/Types.v) is coinductive through heads and is not
-% defined on the slides; 3-typing.tex conv:lf glosses it.
-\begin{frame}{Lock freedom: subtyping}
-  % TEXT: fuel may drop, a cost may grow, session subtyping lets a received payload lose fuel and a sent payload gain fuel
+% Source: paper/figures/typing-boxsub.tex (fig:typing-boxsub-sub, Cr-*).
+% Rocq types/Types.v crT: the slack of E-App (argument) and E-Send
+% (payload). Same shape up to ≈, the fuel of ends and closures falls,
+% costs stay.
+\begin{frame}{Lock freedom: credits that fall}
+  % TEXT: an argument or a payload may carry more fuel than the parameter or the protocol asks
   \small
   \begin{rules}
-    \infer*[lab=Sub-Sess]{\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \leq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
+    \infer*[lab=\lf{Cr-Sess}]{\sty \approx \sty' \\ \lf{a' \leq a}}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \geq \sty'_{\gvnew{x}}\lf{^{a',m,\bnd}}}
     \and
-    \infer*[lab=Sub-Unit]{ }{\tyunit \leq \tyunit}
-    \and
-    \infer*[lab=Sub-Prod]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
-    \and
-    \infer*[lab=Sub-Sum]{\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}{\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
+    \infer*[lab=\lf{Cr-Arr}]{\ty_1 \equiv \ty_1' \\ \tyB \equiv \tyB' \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \geq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB')\lf{^{a'}}}
   \end{rules}
   \begin{rules}
-    \infer*[lab=Sub-Arr]{\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}{(\ty_1 \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \multimap\gvnew{^{h}_{l}}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
+    \infer*[lab=\lf{Cr-Prod}]{\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}{\ty_1 \tyotimes \ty_2 \geq \ty_1' \tyotimes \ty_2'}
     \and
-    \infer*[lab=Sub-Box]{\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}{\tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB \leq \tyBox\gvnew{^{h}}\lf{[\varepsilon']}\,\tyB'}
+    \infer*[lab=\lf{Cr-Sum}]{\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}{\ty_1 \tyoplus \ty_2 \geq \ty_1' \tyoplus \ty_2'}
+    \and
+    \infer*[lab=\lf{Cr-Ex}]{\ty \geq \ty'}{\tyexists\bar\iota.\ \ty \geq \tyexists\bar\iota.\ \ty'}
+    \and
+    \infer*[lab=\lf{Cr-Conj}]{\ty \geq \ty'}{\cPhi \tyand_{l} \ty \geq \cPhi \tyand_{l} \ty'}
   \end{rules}
   \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Pt}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Imp}]{\cGamma \cup \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}{\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
-    \and
-    \infer*[lab=\gvnew{Sub-Ex}]{\cGamma \vdash \ty \leq \ty'}{\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-  \end{rules}
-  \begin{rules}
-    \infer*[lab=\gvnew{Sub-Forall-Sess}]{\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor {} \\\\ (\ty = \tyBox^{h}\lf{[\varepsilon]}\,\tyB \land \ty' = \tyBox^{h}\lf{[\varepsilon']}\,\tyB' \land \tyB \equiv \tyB')}{\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \and
-    \infer*[lab=\gvnew{Sub-Conj}]
-      {\cGamma \cup \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma \cup \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma \cup \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
+    \infer*[lab=\lf{Cr-Eqv}]{\ty \equiv \ty' \\ \ty \in \{\tyunit, \tyBox\gvnew{^{h}}\lf{[\varepsilon]}\,\tyB, \tyforall \bar\iota.\ \tyB, \tyforall \bar \tvar{}.\ \tyB, (\cPhi \Rightarrow_{l} \tyB)\lf{^{a}}\}}{\ty \geq \ty'}
   \end{rules}
 \end{frame}
 

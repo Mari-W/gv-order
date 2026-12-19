@@ -1,5 +1,5 @@
-% Boxes, existentials, subtyping and structural rules. From map blocks
-% r-boxes (E-Force), r-ex and t-subs.
+% Boxes, existentials, E-Eqv, structural rules and credits that fall.
+% From map blocks r-boxes (E-Force), r-ex and t-subs.
 \begin{figure}[tbp]
   \small
   \judghead{Boxes and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
@@ -65,12 +65,12 @@
     \cPhi \tyand_{l} \ty \opens (\cdot, \cPhi, \ty) \qquad
     \tyexists\bar\iota.\ (\cPhi \tyand_{l} \ty) \opens (\bar\iota, \cPhi, \ty)
   \end{rules}
-  \judghead{Subsumption and structure}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
+  \judghead{Equivalence and structure}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
   \begin{rules}
-    \infer*[lab=E-Sub]
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \leq \ty' \\ \lf{\varepsilon \leq \varepsilon'}}
-      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon'}}
-    \label{rule:E-Sub}
+    \infer*[lab=E-Eqv]
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \equiv \ty'}
+      {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon}}
+    \label{rule:E-Eqv}
     \and
     \infer*[lab=E-Asc]
       {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon} \\ \ty' \equiv \ty}
@@ -89,70 +89,50 @@
   \end{rules}
   \figrule
   \Description{Typing rules for boxes, existentials and structure.}
-  \caption{Typing rules for boxes, existentials and structure (part 1 of 2), under \cref{conv:lf,conv:implicit,def:contexts}}
+  \caption{Typing rules for boxes, existentials, equivalence and structure (part 1 of 2), under \cref{conv:lf,conv:implicit,def:contexts}}
   \label{fig:typing-boxsub}
 \end{figure}
 \begin{figure}[tbp]
   \small
-  \judghead{Subtyping}{\ty \leq \ty'}
+  \judghead{Credits that fall}{\ty \geq \ty'}
   \begin{rules}
-    \infer*[lab=Sub-Sess]
-      {\lfalt{\sty \approx \sty'}{\sty \ssub \sty'} \\ \lf{a' \leq a}}
-      {\sty_x\lfann{a}{m}{\bnd} \leq \sty'_x\lfann{a'}{m}{\bnd}}
-    \label{rule:Sub-Sess}
+    \infer*[lab=Cr-Sess]
+      {\sty \approx \sty' \\ \lf{a' \leq a}}
+      {\sty_x\lfann{a}{m}{\bnd} \geq \sty'_x\lfann{a'}{m}{\bnd}}
+    \label{rule:Cr-Sess}
     \and
-    \infer*[lab=Sub-Unit]
-      { }
-      {\tyunit \leq \tyunit}
-    \label{rule:Sub-Unit}
+    \infer*[lab=Cr-Arr]
+      {\ty_1 \equiv \ty_1' \\ \tyB \equiv \tyB' \\ \lf{a' \leq a}}
+      {(\ty_1 \arr{h}{l}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \geq (\ty_1' \arr{h}{l}\lf{[\varepsilon]}\,\tyB')\lf{^{a'}}}
+    \label{rule:Cr-Arr}
     \and
-    \infer*[lab=Sub-Prod]
-      {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
-      {\ty_1 \tyotimes \ty_2 \leq \ty_1' \tyotimes \ty_2'}
-    \label{rule:Sub-Prod}
+    \infer*[lab=Cr-Prod]
+      {\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}
+      {\ty_1 \tyotimes \ty_2 \geq \ty_1' \tyotimes \ty_2'}
+    \label{rule:Cr-Prod}
     \and
-    \infer*[lab=Sub-Sum]
-      {\ty_1 \leq \ty_1' \\ \ty_2 \leq \ty_2'}
-      {\ty_1 \tyoplus \ty_2 \leq \ty_1' \tyoplus \ty_2'}
-    \label{rule:Sub-Sum}
+    \infer*[lab=Cr-Sum]
+      {\ty_1 \geq \ty_1' \\ \ty_2 \geq \ty_2'}
+      {\ty_1 \tyoplus \ty_2 \geq \ty_1' \tyoplus \ty_2'}
+    \label{rule:Cr-Sum}
     \and
-    \infer*[lab=Sub-Arr]
-      {\ty_1' \leq \ty_1 \\ \tyB \leq \tyB' \\ \lf{\varepsilon \leq \varepsilon'} \\ \lf{a' \leq a}}
-      {(\ty_1 \arr{h}{l}\lf{[\varepsilon]}\,\tyB)\lf{^{a}} \leq (\ty_1' \arr{h}{l}\lf{[\varepsilon']}\,\tyB')\lf{^{a'}}}
-    \label{rule:Sub-Arr}
+    \infer*[lab=Cr-Ex]
+      {\ty \geq \ty'}
+      {\tyexists\bar\iota.\ \ty \geq \tyexists\bar\iota.\ \ty'}
+    \label{rule:Cr-Ex}
     \and
-    \infer*[lab=Sub-Box]
-      {\tyB \equiv \tyB' \\ \lf{\varepsilon \leq \varepsilon'}}
-      {\tyBox^{h}\lf{[\varepsilon]}\,\tyB \leq \tyBox^{h}\lf{[\varepsilon']}\,\tyB'}
-    \label{rule:Sub-Box}
+    \infer*[lab=Cr-Conj]
+      {\ty \geq \ty'}
+      {\cPhi \tyand_{l} \ty \geq \cPhi \tyand_{l} \ty'}
+    \label{rule:Cr-Conj}
     \and
-    \infer*[lab=Sub-Forall-Pt]
-      {\cGamma \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyforall \bar\iota.\ \ty \leq \tyforall \bar\iota.\ \ty'}
-    \label{rule:Sub-Forall-Pt}
-    \and
-    \infer*[lab=Sub-Forall-Sess]
-      {\ty \leq \ty' \\ \bar\tvar{} \neq \cdot \Rightarrow \ty \equiv \ty' \lor (\ty = \tyBox^{h}\lf{[\varepsilon]}\,\tyB \land \ty' = \tyBox^{h}\lf{[\varepsilon']}\,\tyB' \land \tyB \equiv \tyB')}
-      {\tyforall \bar \tvar{}.\ \ty \leq \tyforall \bar \tvar{}.\ \ty'}
-    \label{rule:Sub-Forall-Sess}
-    \and
-    \infer*[lab=Sub-Imp]
-      {\cGamma, \cPhi \vdash \ty \leq \ty' \\ \lf{a' \leq a}}
-      {\cGamma \vdash (\cPhi \Rightarrow_{l} \ty)\lf{^{a}} \leq (\cPhi \Rightarrow_{l} \ty')\lf{^{a'}}}
-    \label{rule:Sub-Imp}
-    \and
-    \infer*[lab=Sub-Ex]
-      {\cGamma \vdash \ty \leq \ty'}
-      {\cGamma \vdash \tyexists\bar\iota.\ \ty \leq \tyexists\bar\iota.\ \ty'}
-    \label{rule:Sub-Ex}
-    \and
-    \infer*[lab=Sub-Conj]
-      {\cGamma, \cPhi \vdash \cPhi' \\ l' = l \lor \cGamma, \cPhi \vdash l' \preccurlyeq \ty \\ \cGamma, \cPhi \vdash \ty \leq \ty'}
-      {\cGamma \vdash \cPhi \tyand_{l} \ty \leq \cPhi' \tyand_{l'} \ty'}
-    \label{rule:Sub-Conj}
+    \infer*[lab=Cr-Eqv]
+      {\ty \equiv \ty' \\ \ty \in \{\tyunit, \tyBox^{h}\lf{[\varepsilon]}\,\tyB, \tyforall \bar\iota.\ \tyB, \tyforall \bar \tvar{}.\ \tyB, (\cPhi \Rightarrow_{l} \tyB)\lf{^{a}}\}}
+      {\ty \geq \ty'}
+    \label{rule:Cr-Eqv}
   \end{rules}
   \figrule
-  \Description{Subtyping rules.}
-  \caption{Subtyping rules (part 2 of 2), under \cref{conv:lf,conv:implicit,def:contexts}}
+  \Description{The relation of credits that fall.}
+  \caption{Credits that fall (part 2 of 2), the slack of \ruleref{E-App} and \ruleref{E-Send}. In the deadlock-free instance every fuel is $\infty$, and $\ty \geq \ty'$ is $\ty \equiv \ty'$.}
   \label{fig:typing-boxsub-sub}
 \end{figure}
