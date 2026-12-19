@@ -10,7 +10,7 @@ From GV Require Import examples.Forwarder relation.MFund relation.MMono compat.B
 From GV Require Import compat.ConnectP compat.PTerm static.Fundamental static.FundamentalProc.
 From GV Require Import examples.GuardEx examples.LFClose examples.LFCycle examples.LFFreshBetween.
 From GV Require Import examples.LFFreshMany examples.LFClientServer examples.LFClientServerSplit examples.LFFactoryEx examples.LFGrowRing.
-From GV Require Import examples.LFController soup.SoupRun soup.SoupTau soup.LFAdequacy.
+From GV Require Import examples.LFController examples.LFDiscard soup.SoupRun soup.SoupTau soup.LFAdequacy.
 From GV Require Import soup.LFCompose soup.LFTyped lockfree.FairRun lockfree.PAdequacy compat.PTermLF5.
 From GV Require Import compat.HeldForms.
 From GV Require Import examples.SemBranch examples.BranchExt examples.PointReuse static.Inversion relation.Ord relation.ExProp relation.Ranks examples.LFLink compat.Redex static.PointSubst.
@@ -69,6 +69,9 @@ Print Assumptions k_close_df.
 Print Assumptions k_select_df.
 Print Assumptions k_branch_df.
 Print Assumptions k_link_df.
+Print Assumptions k_discard.
+Print Assumptions k_discard_df.
+Print Assumptions d_discard.
 Print Assumptions k_spawn_df.
 Print Assumptions k_force_df.
 (** examples/ClientServer.v *)
@@ -179,6 +182,10 @@ Print Assumptions rg_lock_free.
 Print Assumptions ctl_typedN.
 Print Assumptions ctl_lftyped.
 Print Assumptions ctl_lock_free.
+(** examples/LFDiscard.v: discard beside a loop *)
+Print Assumptions dis_typedN.
+Print Assumptions dis_lftyped.
+Print Assumptions dis_lock_free.
 (** examples/LFLink.v *)
 Print Assumptions lk_new.
 Print Assumptions lk_typed.
@@ -550,7 +557,7 @@ Print Assumptions po_deadlock_free.
 (** examples/ChoiceLoop.v: a choice inside a recursive protocol *)
 Print Assumptions ch_dftyped.
 Print Assumptions ch_deadlock_free.
-(** examples/TreeSer.v: tree serialization, closed at Skip *)
+(** examples/TreeSer.v: tree serialization, discarded at Skip *)
 Print Assumptions tr_dftyped.
 Print Assumptions tr_deadlock_free.
 (** split-ex: ∃ιs and the conjunction C ∧ T, and the existential of the

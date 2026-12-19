@@ -101,10 +101,6 @@ Qed.
 Lemma sc_seq a b : scontr a → scontr b → scontr (SSeq a b).
 Proof. intros. cbn [scontr]. by apply Is_true_andb. Qed.
 
-(** An end at Skip closes in the deadlock-free mode. *)
-Lemma close_ok_skip : close_ok None SSkip.
-Proof. right. split; [done|]. unfold idle. reflexivity. Qed.
-
 Lemma po_snd_typed W Γ n F : dftyped W ∅ Γ (nones n) F po_snd T_snd.
 Proof.
   eapply d_box_tbox.
@@ -173,7 +169,7 @@ Proof.
       eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 1) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
-    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺⁺); [by left|apply ub_below_empty|].
+    eapply d_close with (S0 := SEnd) (x := (pvar 0)‾⁺⁺); [reflexivity|apply ub_below_empty|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the first force, at ᾱ := !∗;Close *)
   eapply d_let; [apply tsplit_empty|lsplit_tac (App (EForce (Var 0)) (Var 2)) EUnit| |].
@@ -187,7 +183,7 @@ Proof.
     - futT.
     - apply (po_force_typed _ _ (pvar 0)⁺ SEnd); [contr_tac|reflexivity|cbn; tauto|reflexivity|spare_tac].
     - eapply d_var'; [reflexivity|]. spare_tac. }
-  eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺⁺); [by left|apply ub_below_empty|].
+  eapply d_close with (S0 := SEnd) (x := (pvar 0)⁺⁺); [reflexivity|apply ub_below_empty|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.

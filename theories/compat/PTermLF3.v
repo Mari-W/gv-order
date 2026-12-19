@@ -5,6 +5,7 @@
     spawns of the thread ([core]). *)
 
 From GV Require Export compat.PTermLF2.
+From GV Require Import compat.Fusion.
 
 (** ** The held ends after a τ link and after a creation *)
 
@@ -226,7 +227,7 @@ Section lf.
       intros Hn0 HT Hp HE Hb Hsp W1 HW1.
       pose proof Hp as ((Σ & ΘB & Hs) & Hcap & Hdp). pose proof (mcap_mwf _ Hcap) as Hw.
       pose proof (Em_mono κ cm _ _ _ _ _ _ _ _ HW1 HE) as HE1.
-      destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+      destruct (Em_body_elim _ _ _ _ _ _ _ _ _ _ _ Hb HW1) as (Hstop & Hready & H1 & H3 & H2 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11).
       assert (mproj (hifc C (tag i Θ)) = Σ) as EΣ by exact (iface_sth C i Θ Σ ΘB Hs).
       assert (mproj (hifc C (hforget C (tag i Θ))) = Σ) as EΣf by (rewrite hifc_hforget by done; exact EΣ).
       assert (∀ o en, Θ !! o = Some en → ech o ∉ C → hifc C (hforget C (tag i Θ)) !! o = Some en) as LΨ.
@@ -258,7 +259,7 @@ Section lf.
       assert (∀ π p', pstep (C, {[+ e +]}) π p' → ¬ irred e) as Hps.
       { intros π p' (q & ev & q' & Hq & Hst & _) Hi.
         destruct (istep_single _ _ _ _ _ Hq Hst) as [(?&?&?&_&_&Hs'&_)|[(?&?&?&_&Hs'&_)|
-          [(?&?&?&?&_&Hs'&_)|[(?&?&?&?&_&Hs'&_)|(?&?&?&_&Hs'&_)]]]]; by eapply Hi. }
+          [(?&?&?&?&_&Hs'&_)|[(?&?&?&?&_&Hs'&_)|[(?&?&?&_&Hs'&_)|(?&?&?&_&Hs'&_)]]]]]; by eapply Hi. }
       assert (∀ o σ, subjs σ ## C → o ∈ sends σ → ech o ∉ C) as HsubC.
       { intros o σ Hsub Ho Hc. apply (Hsub (ech o)); [|done]. rewrite subjs_sends. by apply elem_of_map_2. }
       unfold MPclauses. rewrite erase_one. cbn [fst snd]. rewrite EΣf.
@@ -295,9 +296,10 @@ Section lf.
       - (* P-Held *)
         simpl. exact (hok_one κ n W Θ T e i C HT Hp HE).
       - (* Q-Tau *)
-        intros ev q' Hst Hτ Hdisj. cbn [fst] in Hdisj. rewrite EΣf in Hdisj.
+        intros ev q' Hst Hτ Hnd Hdisj. cbn [fst] in Hdisj. rewrite EΣf in Hdisj.
         destruct (istep_one _ _ _ _ _ Hst) as [(α & e' & -> & Hα & Hs' & ->)|[(c & e' & -> & Hs' & HcC & ->)|
-          [(j & v & e' & -> & Hji & Hs' & ->)|[(o1 & o2 & e' & -> & Hs' & Hc1 & ->)|(σ & e' & -> & _)]]]].
+          [(j & v & e' & -> & Hji & Hs' & ->)|[(o1 & o2 & e' & -> & Hs' & Hc1 & ->)|[(σ & e' & -> & _)|(od & e' & -> & _)]]]]].
+        6: { exfalso. apply Hnd. exact I. }
         + destruct Hα as [->| ->].
           * exists W1, (hforget C (tag i Θ)). split_and!; [apply wext_refl|simpl; exists (hforget C (tag i Θ)); split; [done|apply hghost_refl]|].
             eapply acE; [done|exact Hp|apply hcup_refl|by apply H1].
@@ -609,6 +611,44 @@ Section lf.
         + rewrite <-!tag_delete. eapply acE; [done| |apply hcup_refl|exact HA].
           assert (delete o1 (delete o2 Θ) ⊆ Θ) as Hsb by (etrans; apply delete_subseteq).
           split_and!; [by eexists _, _|exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub _ _ _ _ (reflexivity _) Hsb Hdp)].
+      - (* Q-Discard *)
+        intros i' o q' Hst. destruct (istep_one _ _ _ _ _ Hst) as [(?&?&Heq&_)|[(?&?&Heq&_)|[(?&?&?&Heq&_)|
+          [(?&?&?&Heq&_)|[(?&?&Heq&_)|(o' & e' & Heq & Hs' & ->)]]]]]; try discriminate.
+        injection Heq as -> <-.
+        destruct (H11 _ _ Hs') as (S0 & x & fm & Ho & Hu & HA).
+        pose proof (Lp _ _ _ Ho) as Hos.
+        assert (delete o Θ ⊆ Θ) as Hsb by apply delete_subseteq.
+        split.
+        { destruct (decide (ech o ∈ C)) as [Hc|Hc]; [by left|right]. exists S0, x, fm. split; [by apply LΨ|done]. }
+        destruct (decide (ech o ∈ C)) as [Hc|Hc].
+        + destruct (sth_dis (mproj Θ) Σ ΘB C Hs o S0 x Hc Hos) as (S' & x' & Ho' & Hid & Hs'').
+          rewrite <-mproj_delete in Hs''.
+          exists (hforget (C ∖ {[ech o]}) (tag i (delete o Θ))). split_and!.
+          * exists {[edual o := (S', x')]}. split_and!; [by rewrite dom_singleton_L|by intros []
+              |intros o'' y Hy; apply lookup_singleton_Some in Hy as [_ <-]; simpl; by apply Hid|].
+            simpl. rewrite hifc_hforget by done. rewrite (iface_sth _ i _ _ _ Hs''). by rewrite ?EΣf.
+          * simpl. exists (hforget (C ∖ {[ech o]}) (tag i (delete o Θ))). split; [|apply hghost_refl].
+            simpl. exists (filter (λ kv : cend * hentry, kv.1 = edual o) (tag i Θ)). split_and!.
+            -- intros k Hk. apply elem_of_dom in Hk as [he Hk]. apply map_lookup_filter_Some in Hk as [_ Hk].
+               simpl in Hk. subst k. clear. set_solver.
+            -- intros Hn. exfalso. by apply Hn.
+            -- intros k he Hk. apply map_lookup_filter_Some in Hk as [Hk Ek]. simpl in Ek. subst k.
+               apply lookup_tag_Some in Hk as (en & Hk & ->). simpl.
+               rewrite lookup_mproj, Hk in Ho'. simpl in Ho'. injection Ho' as Ho'. rewrite Ho'. simpl. by apply Hid.
+            -- rewrite decide_True by done. rewrite tag_delete. by apply hforget_release_q.
+          * eapply acE; [done| |apply hcup_refl|exact HA]. split; [by eexists _, _|].
+            split; [exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub C _ _ _ (ltac:(set_solver) : C ∖ {[ech o]} ⊆ C) Hsb Hdp)].
+        + assert (sth (mproj (delete o Θ)) (delete o Σ) ΘB C) as Hs2.
+          { rewrite mproj_delete. exact (sth_del _ _ _ _ Hs o Hc). }
+          replace (C ∖ {[ech o]}) with C by (clear -Hc; set_solver).
+          exists (hforget C (tag i (delete o Θ))). split_and!.
+          * exists ∅. split_and!; [by rewrite dom_empty_L|done|by intros ? ? ?|].
+            rewrite (left_id_L ∅ (∪)). simpl. rewrite hifc_hforget by done. rewrite (iface_sth _ i _ _ _ Hs2). by rewrite ?EΣf.
+          * simpl. exists (hforget C (tag i (delete o Θ))). split; [|apply hghost_refl].
+            simpl. exists ∅. split_and!; [by rewrite dom_empty_L|done|by intros ? ? ?|].
+            rewrite decide_False by done. rewrite (left_id_L ∅ (∪)), tag_delete. apply hforget_delete.
+          * eapply acE; [done| |apply hcup_refl|exact HA]. split; [by eexists _, _|].
+            split; [exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub C _ _ _ (reflexivity _) Hsb Hdp)].
     Qed.
   End core.
 End lf.

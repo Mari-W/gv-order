@@ -183,7 +183,8 @@ Lemma istep_one C i e ev q' : istep (C, {[i := e]}) ev q' →
   (∃ o1 o2 e', ev = EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2) ∧
      tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' ∧ ech o1 ∈ C ∧
      q' = (C ∖ {[ech o1]}, {[i := emap (csub o1 o2) e']})) ∨
-  (∃ σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C ∖ sentc σ, {[i := e']})).
+  (∃ σ e', ev = EvOffer i σ ∧ tstep e (LSess σ) e' ∧ subjs σ ## C ∧ q' = (C ∖ sentc σ, {[i := e']})) ∨
+  (∃ o e', ev = EvSolo i (LDiscard o) PickNone ∧ tstep e (LDiscard o) e' ∧ q' = (C ∖ {[ech o]}, {[i := e']})).
 Proof.
   intros Hst. inversion Hst; subst;
     repeat match goal with H : _ !! _ = Some _ |- _ => apply lookup_singleton_Some in H as [? ?]; subst end;
@@ -193,7 +194,8 @@ Proof.
   - do 2 right; left. match goal with H : _ !! _ = None |- _ => apply lookup_singleton_None in H end.
     eexists _, _, _. split_and!; [done|done|done|]. by rewrite insert_singleton_eq.
   - do 3 right; left. eexists _, _, _. split_and!; [done|done|done|]. by rewrite insert_singleton_eq, map_fmap_singleton.
-  - do 4 right. eexists _, _. split_and!; [done|done|done|]. by rewrite insert_singleton_eq.
+  - do 4 right; left. eexists _, _. split_and!; [done|done|done|]. by rewrite insert_singleton_eq.
+  - do 5 right. eexists _, _. split_and!; [done|done|]. by rewrite insert_singleton_eq.
 Qed.
 
 (** A session step makes a thread stable. *)

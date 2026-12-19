@@ -127,6 +127,7 @@ examples/LFGrowRing.v
 examples/GrowRingFin.v
 examples/LFGrowRingFin.v
 examples/LFController.v
+examples/LFDiscard.v
 examples/LFLink.v
 examples/LFLinkServer.v
 examples/NMonoPos.v

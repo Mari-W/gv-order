@@ -246,7 +246,7 @@ Section frame.
         * assert (edual od ∉ dom Ξ2) as Hn2'.
           { intros A. apply (H2C _ A). by rewrite ech_edual. }
           rewrite !delete_frame; [|done|done]. by rewrite map_union_assoc.
-        * rewrite (D2 Hin), !(left_id_L ∅ (∪)). by apply delete_frame.
+        * rewrite (D2 Hin), !(left_id_L ∅ (∪)). symmetry. by apply delete_frame.
     - assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ i) as H2i by (apply Hpi; set_solver).
       assert (∀ o he, Ξ2 !! o = Some he → he.1 ≠ j) as H2j by (apply Hpi; set_solver).
       destruct σ as [o w|o|o b| | |]; try done.
@@ -427,7 +427,6 @@ Proof.
            rewrite (not_elem_of_dom_1 Ξ k (Hgone k Ek No1)). by case_decide.
         -- by rewrite (decide_ext (ech k ∈ C ∖ {[ech o1]}) (ech k ∈ C)) by set_solver.
     + rewrite (ifc_filter_ech C (ech o1) (ech o1) Ξ Hc1 Hc1); [apply senv_eqv_refl|done].
-  - exfalso; apply Hnd; exact I.
 Qed.
 
 (** ** The entries of the cut after a τ step of one side
@@ -718,7 +717,7 @@ Lemma ev_link_dec (ev : event) (K : gset chan) :
   (∀ i os o1 o2, ev = EvSolo i (LSess (SLink os)) (PickLink o1 o2) → ech o2 ∉ K).
 Proof.
   destruct ev as [i α π|i j σ|i σ]; try (right; intros; discriminate).
-  destruct α as [| | | |σ]; try (right; intros; discriminate).
+  destruct α as [| | | |σ|]; try (right; intros; discriminate).
   destruct σ as [| | | | |os]; try (right; intros; discriminate).
   destruct π as [| |o1 o2]; try (right; intros; discriminate).
   destruct (decide (ech o2 ∈ K)) as [H|H]; [left; by exists i, os, o1, o2|right].

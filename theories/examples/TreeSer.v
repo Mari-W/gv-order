@@ -1,4 +1,4 @@
-(** * Tree serialization, a context-free protocol closed at Skip
+(** * Tree serialization, a context-free protocol discarded at Skip
 
       Tree = µα.⊕(Skip, α;!∗;α)        T̄ree = µα.&(Skip, α;?∗;α)
       rcv  = !(λc. case branch c of
@@ -9,17 +9,17 @@
            : □∀ι ᾱ. (T̄ree;ᾱ)@ι ⊸^⊤ ∃ι′. ᾱ@ι′
       main = let ⟨a, b⟩ = new in                             a : Tree at ρ, b at ρ̄
              let ∗ = spawn (λu. let ∗ = u in
-                               let c = (force rcv) b in close c) in   ᾱ := Skip
+                               let c = (force rcv) b in discard c) in ᾱ := Skip
              let a = select₂ a in let a = select₁ a in       node(leaf, leaf)
-             let a = send ⟨∗, a⟩ in let a = select₁ a in close a
+             let a = send ⟨∗, a⟩ in let a = select₁ a in discard a
 
     The sender serializes the tree node(leaf, leaf) in prefix order. The
     receiver is a recursive box, polymorphic in the rest ᾱ of the
     protocol, and its first recursive call instantiates ᾱ at ?∗;T̄ree;ᾱ,
     a type that grows with the depth of the tree. Both threads end with
-    their end at Skip and close it, which the deadlock-free mode allows
-    ([close_ok], types/Types.v). The close removes the channel, so the
-    run terminates with no restricted channel left.
+    their end at Skip and discard it ([e_discard], static/Typing.v). The
+    first discard releases the channel and the second drops the free end
+    left behind, so the run terminates with no restricted channel left.
 
     How the points move through sequencing. A sequential composition
     S;S′ sits at one point. Skip;S′ is S′ at the same point, and an
@@ -167,11 +167,11 @@ Qed.
 
 Definition tr_snd : expr :=
   ELet (ESel true (Var 1)) (ELet (ESel false (Var 0)) (ELet (ESend (Pair EUnit (Var 0)))
-    (ELet (ESel false (Var 0)) (EClose (Var 0))))).
+    (ELet (ESel false (Var 0)) (EDiscard (Var 0))))).
 
 (** After the creation: b 0, a 1. In the thread after the call: c 0. *)
 Definition tr_main : expr :=
-  let_new (LetU (ESpawn (Lam (LetU (Var 0) (ELet (App (EForce tr_rcv) (Var 1)) (EClose (Var 0)))))) tr_snd).
+  let_new (LetU (ESpawn (Lam (LetU (Var 0) (ELet (App (EForce tr_rcv) (Var 1)) (EDiscard (Var 0)))))) tr_snd).
 
 Theorem tr_dftyped : dftyped sw_empty ∅ hc_empty [] (∅, None) tr_main TUnit.
 Proof.
@@ -184,7 +184,7 @@ Proof.
   { eapply d_var'; [reflexivity|]. spare_tac. }
   (* the receiving thread, at ᾱ := Skip *)
   eapply d_letu; [apply tsplit_empty
-    |lsplit_tac (ESpawn (Lam (LetU (Var 0) (ELet (App (EForce tr_rcv) (Var 1)) (EClose (Var 0)))))) EUnit| |].
+    |lsplit_tac (ESpawn (Lam (LetU (Var 0) (ELet (App (EForce tr_rcv) (Var 1)) (EDiscard (Var 0)))))) EUnit| |].
   { apply d_spawn_lam.
     eapply d_letu; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
     { eapply d_var'; [reflexivity|]. spare_tac. }
@@ -198,7 +198,7 @@ Proof.
         + eapply d_var'; [reflexivity|]. spare_tac. }
     eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, none_wf_new|].
     rewrite tenv_pinst_empty, sf_pinst_empty. cbn [pinst_ty lenv_pinst fmap list_fmap option_fmap option_map insert list_insert].
-    eapply d_close with (S0 := SSkip) (x := pvar 0); [exact close_ok_skip|apply ub_below_empty|].
+    eapply d_discard with (S0 := SSkip) (x := pvar 0); [unfold idle; reflexivity|].
     eapply d_var'; [reflexivity|]. spare_tac. }
   (* the sender: node(leaf, leaf) *)
   unfold tr_snd.
@@ -219,8 +219,8 @@ Proof.
   { eapply (d_select _ false) with (x := (sel_pt (sel_pt (pvar 0) true) false)⁺) (S0 := Tree);
       [exact unfold_Tree|fut0|].
     eapply d_var'; [reflexivity|]. spare_tac. }
-  (* the end is at Skip, and the deadlock-free mode closes it *)
-  eapply d_close with (S0 := SSkip); [exact close_ok_skip|apply ub_below_empty|].
+  (* the end is at Skip, and the thread discards it *)
+  eapply d_discard with (S0 := SSkip); [unfold idle; reflexivity|].
   eapply d_var'; [reflexivity|]. spare_tac.
   Unshelve. all: first [exact None|exact tinf].
 Qed.
