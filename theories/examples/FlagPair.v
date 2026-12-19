@@ -451,7 +451,7 @@ Proof.
       (Some (TSess SEnd (p⁺) None tinf) :: None :: []) (None :: Some (TSum TUnit (TAnd LNone C TUnit)) :: [])).
     + apply tsplit_l0.
     + apply lsplit_l, lsplit_r, lsplit_nil.
-    + eapply d_close with (S0 := SEnd) (x := p⁺); [by left| |eapply d_var'; [reflexivity|spare_tac]].
+    + eapply d_close with (S0 := SEnd) (x := p⁺); [reflexivity| |eapply d_var'; [reflexivity|spare_tac]].
       apply ub_below_nil; [done|]. intros y Hy. rewrite tenv_heads_two in Hy by done.
       cbn in Hy. set_unfold in Hy. destruct_or! Hy; try contradiction; subst; done.
     + unfold fpv_case.
@@ -502,7 +502,7 @@ Lemma fp_sender_typed : dftyped W_fp Θsend hc_empty [] (∅, None) fp_sender TU
 Proof.
   unfold fp_sender, Θsend.
   eapply d_letu; [apply tsplit_two; done|apply lsplit_nil| |].
-  - eapply d_close with (S0 := SEnd) (x := fpp‾⁺); [by left| |].
+  - eapply d_close with (S0 := SEnd) (x := fpp‾⁺); [reflexivity| |].
     { apply ub_below_nil; [done|]. intros y Hy. rewrite tenv_heads_one' in Hy. cbn in Hy.
       set_unfold in Hy. destruct Hy as [->|[]]. fp_fact. }
     eapply d_send with (x := fpp‾) (m := 0) (T := fp_PA) (S0 := dual fp_SA);
@@ -512,7 +512,7 @@ Proof.
     eapply d_pair; [apply tsplit_l0|apply lsplit_nil| |].
     + rewrite payload0. apply (d_inj W_fp false); [contr_tac|]. apply d_unit'. spare_tac.
     + apply d_chan. apply spare_unl. spare_tac.
-  - eapply d_close with (S0 := SEnd) (x := fpq‾⁺); [by left|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd) (x := fpq‾⁺); [reflexivity|apply ub_below_empty|].
     eapply d_send with (x := fpq‾) (m := 0) (T := fp_PB) (S0 := dual fp_SB);
       [done|apply fp_PB_scoped|done|rewrite payload0; cbn; set_solver|apply ub_below_empty|].
     eapply d_pair; [apply tsplit_l0|apply lsplit_nil| |].

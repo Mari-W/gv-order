@@ -575,13 +575,13 @@ Proof.
   eapply d_letu with (Θ1 := {[a := TE SEnd xa None tinf]}) (Θ2 := {[b := TE SEnd xb None tinf]})
     (Δ1 := nones n) (Δ2 := nones n); [|apply lsplit_nones| |].
   - split; [by apply map_disjoint_singleton_l_2; rewrite lookup_singleton_ne|reflexivity].
-  - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [by left| |].
+  - eapply d_close with (S0 := SEnd) (x := xa) (a := None); [reflexivity| |].
     + rewrite lenv_bot_nones, lenv_heads_nones. simpl. split; [|done]. intros y Hy.
       rewrite tenv_heads_one' in Hy.
       assert (y = xb‾) as -> by set_solver.
       exact Hlt.
     + apply d_chan. apply spare_unl. intros y o Hy. exact (nones_spare n y o Hy).
-  - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [by left|apply ub_below_empty|].
+  - eapply d_close with (S0 := SEnd) (x := xb) (a := None); [reflexivity|apply ub_below_empty|].
     apply d_chan. apply spare_unl. intros y o Hy. exact (nones_spare n y o Hy).
 Unshelve. all: try first [exact None|exact tinf].
 Qed.

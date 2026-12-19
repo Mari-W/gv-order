@@ -36,7 +36,7 @@ Proof.
   eapply e_let_; [lsplit_tac ENew EUnit| | | ].
   { eapply (e_new' _ (Some 6) _ _ _ _ SSkip); [spare_tac|apply cs_wf_new|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap option_fmap option_map insert list_insert].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
   { eapply e_var'; [reflexivity|]. spare_tac. }
