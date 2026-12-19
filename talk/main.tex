@@ -38,7 +38,7 @@
   \[
   \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
     \eo{} & ::= & \gvnew{\ch{}^{+} \mid \ch{}^{-}} \\[4pt]
-    \cst{} & ::= & \gvold{\tsend \mid \trecv \mid \tclose \mid \tlink \mid \tforce} \mid \gvnew{\tselect_b \mid \tbranch \mid \tspawn} \\[4pt]
+    \cst{} & ::= & \gvold{\tsend \mid \trecv \mid \tclose \mid \tlink \mid \tforce} \mid \gvnew{\tselect_b \mid \tbranch \mid \tspawn \mid \tdiscard} \\[4pt]
     \tm & ::= & \gvold{\vr{} \mid \tunit \mid \eo{} \mid \tlam{\vr{}}{\tm} \mid \tm_1\,\tm_2 \mid \tpair{\tm_1}{\tm_2}
               \mid \tletu{\tm_1}{\tm_2} \mid \tletp{\vr{}}{\vrB{}}{\tm_1}{\tm_2}} \\
       & \mid & \gvold{\tinj_b\,\tm \mid \tcasee{\tm}{\vr{}}{\tm_1}{\vr{}}{\tm_2} \mid \tbox{\tmB{}}{\tm} \mid \cst{}\,\tm} \mid \gvnew{\tnew \mid (\tm : \ty)} \\[4pt]
@@ -53,21 +53,23 @@
   % TEXT: the GV♯ rules stay, fork becomes new and spawn, choice is new
   \small
   \[
-    \ell \ ::= \ \gvold{\mathsf{beta} \mid \tforce \mid \sigma} \mid \gvnew{\tnew\,\ch{} \mid \tspawn\,\val}
+    \ell \ ::= \ \gvold{\mathsf{beta} \mid \tforce \mid \sigma} \mid \gvnew{\tnew\,\ch{} \mid \tspawn\,\val \mid \tdiscard\,\eo{}}
     \qquad
     \sigma \ ::= \ \gvold{\eo{}!\val \mid \eo{}?\val \mid \eo{}\,\mathsf{end} \mid {\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \mid \gvnew{\eo{} \lhd b \mid \eo{} \rhd b}
   \]
   \[
   \begin{array}{@{}l@{\qquad}l@{}}
     \tnew \xrightarrow{\tnew\,\ch{}} \tpair{\ch{}^{+}}{\ch{}^{-}} & \tspawn\,\val \xrightarrow{\tspawn\,\val} \tunit \\[2pt]
-    \tselect_b\,\eo{} \xrightarrow{\eo{} \lhd b} \eo{} & \tbranch\,\eo{} \xrightarrow{\eo{} \rhd b} \tinj_b\,\eo{}
+    \tselect_b\,\eo{} \xrightarrow{\eo{} \lhd b} \eo{} & \tbranch\,\eo{} \xrightarrow{\eo{} \rhd b} \tinj_b\,\eo{} \\[2pt]
+    \tdiscard\,\eo{} \xrightarrow{\tdiscard\,\eo{}} \tunit &
   \end{array}
   \]
   \[
   \begin{array}{@{}l@{\ \ }l@{\ \ \Longrightarrow\ \ }l@{}}
     \gvnew{\textsf{P-Act-New}} & E(i) \xrightarrow{\tnew\,\ch{}} \tm',\ \ch{} \notin C \cup \chans(E) & (C \cup \{\ch{}\}, E[i \mapsto \tm']) \\
     \gvnew{\textsf{P-Act-Spawn}} & E(i) \xrightarrow{\tspawn\,\val} \tm',\ j \notin \mathrm{dom}\,E & (C, E[i \mapsto \tm'][j \mapsto \val\,\tunit]) \\
-    \gvnew{\textsf{P-Act-Choice}} & E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm''])
+    \gvnew{\textsf{P-Act-Choice}} & E(i) \xrightarrow{\eo{} \lhd b} \tm',\ E(j) \xrightarrow{\dual{\eo{}} \rhd b} \tm'',\ i \neq j & (C, E[i \mapsto \tm'][j \mapsto \tm'']) \\
+    \gvnew{\textsf{P-Act-Discard}} & E(i) \xrightarrow{\tdiscard\,\eo{}} \tm' & (C \setminus \{\ech\,\eo{}\}, E[i \mapsto \tm'])
   \end{array}
   \]
   \[
@@ -271,7 +273,7 @@
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\trecv\,\tm}{\ty\gvnew{[x/\mathsf{self}]} \tyotimes \sty'_{\gvnew{\pplus{x}}}}}}
     \and
     \gvold{\infer*[lab=E-Close]
-      {\unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}}}
+      {\unfold(\sty) = \Close \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tclose\,\tm}{\tyunit}}}
   \end{rules}
   \vspace{0.4em}
@@ -490,7 +492,7 @@
   \end{rules}
 \end{frame}
 
-\begin{frame}{Typing: choice and link}
+\begin{frame}{Typing: choice, link and discard}
   \hidelf
   \small
   \begin{rules}
@@ -505,9 +507,14 @@
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Link]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}} \tyotimes \dual{\sty}_{\gvnew{\dual{x}}}}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}} \tyotimes \dual{\sty}_{\gvnew{\dual{x}}}} \\ \gvnew{\acts\,\sty}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlink\,\tm}{\tyunit}}
+    \and
+    \infer*[lab=\gvnew{E-Discard}]
+      {\sty \doteq \Skip \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x}}
+      {\tyj{\cGamma}{\lenv}{F}{\tdiscard\,\tm}{\tyunit}}
   \end{rules}
+  \[ \acts\,\sty \iff \unfold(\sty) \in \{{!}\ty.\sty',\ {?}\ty.\sty',\ \tyoplus(\sty_1, \sty_2),\ \&(\sty_1, \sty_2),\ \Close\} \]
 \end{frame}
 
 % Source: paper/figures/typing-boxsub.tex (E-Pack, E-Conj, E-Open and the
@@ -685,8 +692,9 @@
 % Readiness folded into the session step conditions (branch fold-ready:
 % equivalent for terms, a thread term has one redex). Shown as two rules E-Stop and E-Step as in the GV-sharp paper (no E-Zero:
 % with ordinal indices index 0 still checks cost-0 steps); the value case at W
-% (V is monotone), ready and steps in every larger world. Readiness shown without the live filter (ends at Skip
-% are left out by convention; below_end/below_rest no longer filter them).
+% (V is monotone), ready and steps in every larger world. The order condition
+% and readiness compare with the ends not at Skip only (below_end, below_rest,
+% above_offered ask not idle).
 \begin{frame}{Semantic typing: expressions}
   \hidelf
   % TEXT: a value is in V, every step keeps the term in the relation
@@ -756,20 +764,31 @@
 \end{frame}
 
 % Source: as above (O-Close, O-Link, O-Select, O-Branch).
-\begin{frame}{Semantic typing: close, link and choice}
+\begin{frame}{Semantic typing: close, link and discard}
   \hidelf
-  % TEXT: close and link remove ends, a choice moves the end to the field of its branch
+  % TEXT: close and link remove ends, a discard drops an end at Skip and asks no order
   \small
   \begin{rules}
     \infer*[lab=O-Close]
-      {\cTheta(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{} \vdash \ty \rrbracket^{F}}
+      {\cTheta(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) = \Close \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{} \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \cTheta, \ty, F](\tm')}
     \and
     \infer*[lab=O-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_{\gvnew{x}} \\ \cTheta(\eo{}_2) = \sty'_{\gvnew{\dual{x}}} \\ \sty' \approx \dual{\sty} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_{\gvnew{x}} \\ \cTheta(\eo{}_2) = \sty'_{\gvnew{\dual{x}}} \\ \sty' \approx \dual{\sty} \\ \gvnew{\sty \not\doteq \Skip} \\\\
        \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \{\eo{}_1, \eo{}_2\} \vdash \ty \rrbracket^{F}}
       {\Step^{W}_{\tlink\,\eo{}_1\,\eo{}_2}[\ix, \cTheta, \ty, F](\tm')}
+    \and
+    \infer*[lab=\gvnew{O-Discard}]
+      {\cTheta(\eo{}) \doteq \Skip_{x} \\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{} \vdash \ty \rrbracket^{F}}
+      {\Step^{W}_{\tdiscard\,\eo{}}[\ix, \cTheta, \ty, F](\tm')}
   \end{rules}
+\end{frame}
+
+% Source: as above (O-Select, O-Branch), cut from the previous frame for space.
+\begin{frame}{Semantic typing: choice}
+  \hidelf
+  % TEXT: a choice moves the end to the field of its branch
+  \small
   \begin{rules}
     \infer*[lab=\gvnew{O-Select}]
       {\cTheta(\eo{}) \doteq \tyoplus(\sty_1, \sty_2)_{x} \\ x \ordW \dual{\cTheta \setminus \eo{}} \cup F \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket \cTheta \setminus \eo{}, \eo{} : (\sty_b)_{\dual{\fld{x}{\kappa_b}}} \vdash \ty \rrbracket^{F}}
@@ -819,7 +838,7 @@
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} &
     \pi & ::= \tau \mid \sigma
   \end{array}
   \]
@@ -841,23 +860,23 @@
        \forall \ixs.\ \ixs + \chi(\tau) \leq \ix \Rightarrow \proc' \in \mathcal{P}^{\gvnew{W'}}_{\ixs}\llbracket \senv \vdash \ty \rrbracket}
       {\Step^{W}_{\tau}[\ix, \senv, \ty](\proc')}
   \end{rules}
-  \[ \tau ::= i{:}\,\ell \mid i \to j{:}\,\sigma \qquad \chi(i{:}\,\ell) = 1 \qquad \chi(i \to j{:}\,\sigma) = 2 \]
+  \[ \tau ::= i{:}\,\ell \mid i \to j{:}\,\sigma \quad (\ell \neq \tdiscard\,\eo{}) \qquad \chi(i{:}\,\ell) = 1 \qquad \chi(i \to j{:}\,\sigma) = 2 \]
   \begin{rules}
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) \in \{\Close\gvnew{, \Skip}\} \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{} \vdash \ty \rrbracket}
+      {\senv(\eo{}) = \sty_{\gvnew{x}} \\ \unfold(\sty) = \Close \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \eo{} \vdash \ty \rrbracket}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \senv, \ty](\proc')}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \sty_{\gvnew{x}} \\ \senv(\eo{}_2) = \sty'_{\gvnew{\dual{x}}} \\ \sty' \approx \dual{\sty} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \sty_{\gvnew{x}} \\ \senv(\eo{}_2) = \sty'_{\gvnew{\dual{x}}} \\ \sty' \approx \dual{\sty} \\ \gvnew{\sty \not\doteq \Skip} \\\\
        \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv \setminus \{\eo{}_1, \eo{}_2\} \vdash \ty \rrbracket}
       {\Step^{W}_{\tlink\,\eo{}_1\,\eo{}_2}[\ix, \senv, \ty](\proc')}
   \end{rules}
 \end{frame}
 
 % Source: q_select, q_branch (relation/Relation.v:434-440), every step at cost 1.
-\begin{frame}{Semantic typing: process choice}
+\begin{frame}{Semantic typing: process choice and discard}
   \hidelf
-  % TEXT: a choice on an interface end moves the end to the field of its branch
+  % TEXT: a choice on an interface end moves the end to the field of its branch; a discard releases a restricted channel, and the other end joins the interface at Skip
   \small
   \begin{rules}
     \infer*[lab=\gvnew{Q-Select}]
@@ -867,6 +886,12 @@
     \infer*[lab=\gvnew{Q-Branch}]
       {\senv(\eo{}) \doteq \&(\sty_1, \sty_2)_x \\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv[\eo{} \mapsto (\sty_b)_{\fld{x}{\kappa_b}}] \vdash \ty \rrbracket}
       {\Step^{W}_{\tbranch_b\,\eo{}}[\ix, \senv, \ty](\proc')}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Q-Discard}]
+      {\ech\,\eo{} \in C \lor \senv(\eo{}) \doteq \Skip_{x} \\ \senv_o \subseteq \{\dual{\eo{}} \mapsto \sty_y \mid \sty \doteq \Skip\} \\ \ech\,\eo{} \notin C \Rightarrow \senv_o = \varnothing \\\\
+       \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv_o \cup (\senv \setminus \eo{}) \vdash \ty \rrbracket}
+      {\Step^{W}_{\tdiscard\,\eo{}}[\ix, \senv, \ty](\proc')}
   \end{rules}
 \end{frame}
 
@@ -1276,7 +1301,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\trecv\,\tm}{\ty\gvnew{[x/\mathsf{self}]} \tyotimes \sty'_{\gvnew{\pplus{x}}}\lf{^{m,m,\bnd}}}\eff{\varepsilon + 1}}}
     \and
     \gvold{\infer*[lab=E-Close]
-      {\unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\unfold(\sty) = \Close \\ \gvnew{x \prec F} \\\\ \tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}}
   \end{rules}
   \vspace{0.4em}
@@ -1503,7 +1528,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % paper/figures/typing-rest.tex (E-Select, E-Branch) and typing-core.tex
 % (E-Link). Rocq static/Typing.v e_select, e_branch (result ends at
 % mS.1 = m, cost c0 + 1), e_link (tlink a1 m2, tlink a2 m1: a1 + m2 >= u2 + 1).
-\begin{frame}{Lock freedom: choice and link}
+\begin{frame}{Lock freedom: choice, link and discard}
   % TEXT: a choice costs one and resets its end, a link costs nothing and asks each linked end to exceed what the bound leaves the other
   \small
   \begin{rules}
@@ -1518,8 +1543,12 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \end{rules}
   \begin{rules}
     \infer*[lab=E-Link]
-      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}}}\eff{\varepsilon} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
+      {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tm}{\sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \tyotimes \dual{\sty}_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}}}\eff{\varepsilon} \\ \gvnew{\acts\,\sty} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
       {\tyj{\gvnew{\cGamma}}{\lenv}{\gvnew{F}}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
+    \and
+    \infer*[lab=\gvnew{E-Discard}]
+      {\sty \doteq \Skip \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lf{^{a,m,\bnd}}}\eff{\varepsilon}}
+      {\tyj{\cGamma}{\lenv}{F}{\tdiscard\,\tm}{\tyunit}\eff{\varepsilon}}
   \end{rules}
 \end{frame}
 
@@ -1834,19 +1863,23 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 % relation/Relation.v mo_close, mo_select, mo_branch (mact, mtick, o at its
 % tickets, ftick d), mo_link (plink: ssub S1 (dual S2); lok: tlink both
 % ways; d kept).
-\begin{frame}{Lock freedom: close and link}
+\begin{frame}{Lock freedom: close, link and discard}
   % TEXT: close acts like a send, a link costs nothing and asks the tickets of E-Link
   \small
   \begin{rules}
     \infer*[lab=O-Close]
-      {\cTheta(\eo{}) = \sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
+      {\cTheta(\eo{}) = \sty_{\gvnew{x}}\lf{^{a,m,\bnd}} \\ \unfold(\sty) = \Close \\ \gvnew{x \ordW \dual{\cTheta \setminus \eo{}} \cup F} \\\\ \forall \ixs < \ix.\ \tm' \in \mathcal{E}^{W}_{\ixs}\llbracket (\cTheta \setminus \eo{})\lf{-1} \vdash \ty\eff{\varepsilon - 1} \rrbracket^{F}}
       {\Step^{W}_{\tclose\,\eo{}}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
     \and
     \infer*[lab=O-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \\ \cTheta(\eo{}_2) = \sty'_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \\ \cTheta(\eo{}_2) = \sty'_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\ \gvnew{\sty \not\doteq \Skip} \\\\
        \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \tm' \in \mathcal{E}^{W}_{\lf{\ix}}\llbracket \cTheta \setminus \{\eo{}_1, \eo{}_2\} \vdash \ty\eff{\varepsilon} \rrbracket^{F}}
       {\Step^{W}_{\tlink\,\eo{}_1\,\eo{}_2}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
+    \and
+    \infer*[lab=\gvnew{O-Discard}]
+      {\cTheta(\eo{}) \doteq \Skip_{x}\lf{^{a,m,\bnd}} \\ \tm' \in \mathcal{E}^{W}_{\lf{\ix}}\llbracket \cTheta \setminus \eo{} \vdash \ty\eff{\varepsilon} \rrbracket^{F}}
+      {\Step^{W}_{\tdiscard\,\eo{}}[\ix, \cTheta, \ty\eff{\varepsilon}, F](\tm')}
   \end{rules}
 \end{frame}
 
@@ -1906,7 +1939,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \stable\,\proc & \iff \neg\exists \proc'.\ \proc \xrightarrow{\tau} \proc' \\[2pt]
     \senv|_O & = \{x \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \in O\} &
     \atlink\,\proc & \iff \exists \eo{}_1, \eo{}_2, \proc'.\ \proc \xrightarrow{{\leftrightarrow}\{\eo{}_1, \eo{}_2\}} \proc' \\[2pt]
-    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O\} & &
+    \dual{\senv \setminus O} & = \{\dual{x} \mid (\eo{} : \sty_x) \in \senv,\ \eo{} \notin O,\ \sty \not\doteq \Skip\} & &
   \end{array}
   \]
 \end{frame}
@@ -1975,11 +2008,11 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
   \]
   \begin{rules}
     \infer*[lab=Q-Close]
-      {\senv(\eo{}) = \lf{i{:}}\,\sty_{\gvnew{x}} \\ \unfold(\sty) \in \lfalt{\{\Close\gvnew{, \Skip}\}}{\{\Close\}} \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'} \setminus \eo{}\lf{; \Psi'} \vdash \ty \rrbracket}
+      {\senv(\eo{}) = \lf{i{:}}\,\sty_{\gvnew{x}} \\ \unfold(\sty) = \Close \\\\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'} \setminus \eo{}\lf{; \Psi'} \vdash \ty \rrbracket}
       {\Step^{W}_{\lf{i:}\,\tclose\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
     \and
     \infer*[lab=Q-Link]
-      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\\\
+      {\eo{}_1 \neq \eo{}_2 \\ \senv(\eo{}_1) = \lf{i{:}}\,\sty_{\gvnew{x}}\lf{^{a_1,m_1,\bnd_1}} \\ \senv(\eo{}_2) = \lf{i{:}}\,\sty'_{\gvnew{\dual{x}}}\lf{^{a_2,m_2,\bnd_2}} \\ \sty' \approx \dual{\sty} \\ \gvnew{\sty \not\doteq \Skip} \\\\
        \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
        \proc' \in \mathcal{P}^{W}_{\lf{\ix}}\llbracket \senv \setminus \{\eo{}_1, \eo{}_2\}\lf{; \Psi} \vdash \ty \rrbracket}
       {\Step^{W}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
@@ -1988,7 +2021,7 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
 
 % Source: as above (Q-Select, Q-Branch: select costs give = 1, branch
 % take = 1), cut from the previous frame for space.
-\begin{frame}{Lock freedom: process choice}
+\begin{frame}{Lock freedom: process choice and discard}
   % TEXT: an offered choice resets its end and lowers the other live ends of its thread
   \small
   \begin{rules}
@@ -1999,6 +2032,13 @@ main = \lstkw{let} ⟨w, w′⟩ = \lstkw{new} \lstkw{in} \lstkw{let} ∗ = \lst
     \infer*[lab=\gvnew{Q-Branch}]
       {\senv(\eo{}) \doteq \lf{i{:}}\,\&(\sty_1, \sty_2)_x\lf{^{a,m,\bnd}} \\ \lf{(\senv'; \Psi') \leq (\senv \setminus \eo{}; \Psi) \hdec{i}} \\\\ \forall \ixs < \ix.\ \proc' \in \mathcal{P}^{W}_{\ixs}\llbracket \senv\lf{'}[\eo{} \mapsto \lf{i{:}}\,(\sty_b)_{\fld{x}{\kappa_b}}\lf{^{m,m,\bnd}}]\lf{; \Psi'} \vdash \ty \rrbracket}
       {\Step^{W}_{\lf{i:}\,\tbranch_b\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
+  \end{rules}
+  \begin{rules}
+    \infer*[lab=\gvnew{Q-Discard}]
+      {\ech\,\eo{} \in C \lor \senv(\eo{}) \doteq \lf{i{:}}\,\Skip_{x}\lf{^{a,m,\bnd}} \\ \senv_o \subseteq \{\dual{\eo{}} \mapsto \lf{j{:}}\,\sty_y\lf{^{a,m,\bnd}} \mid \sty \doteq \Skip\} \\ \ech\,\eo{} \notin C \Rightarrow \senv_o = \varnothing \\\\
+       \lf{(\senv; \Psi) \hnext{i:\tdiscard\,\eo{}} (\senv_o \cup (\senv \setminus \eo{}); \Psi')} \\
+       \proc' \in \mathcal{P}^{W}_{\lf{\ix}}\llbracket \senv_o \cup (\senv \setminus \eo{})\lf{; \Psi'} \vdash \ty \rrbracket}
+      {\Step^{W}_{\lf{i:}\,\tdiscard\,\eo{}}[\ix, \senv\lf{; \Psi}, \ty](\proc')}
   \end{rules}
 \end{frame}
 
