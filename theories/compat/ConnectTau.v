@@ -42,12 +42,12 @@ Proof.
   destruct (offers_link _ _ Hoa) as (b1 & b2 & -> & ->).
   assert (∃ z, ({[b1]} ∪ {[b2]} : gset cend) = {[o]} ∪ {[z]}) as [z Ez].
   { apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->; [by exists b2|exists b1; set_solver]. }
-  rewrite Ez in Hst. pose proof HS as (Htau & _ & _ & _ & _ & _ & Hlnk).
+  rewrite Ez in Hst. pose proof HS as (Htau & _ & _ & _ & _ & _ & Hlnk & _).
   destruct q as [C M]. simpl in He, Nc.
   destruct (decide (ech z ∈ C)) as [Hz0|Hz0].
   - assert (tstep e (LSess (SLink ({[z]} ∪ {[o]}))) f) as Hst' by (by rewrite (comm_L (∪) {[z]})).
     pose proof (p_act_link C M s e z o f He Hst' Hz0) as St.
-    destruct (Htau _ _ St eq_refl) as (W' & Ξ' & _ & Hht & _).
+    destruct (Htau _ _ St eq_refl (λ H, H)) as (W' & Ξ' & _ & Hht & _).
     { simpl. intros c Hc1 Hc2. apply elem_of_difference in Hc1 as [Hc1 _].
       apply chans_of_elem in Hc2 as (u & Hu & <-). rewrite dom_mproj in Hu. apply dom_hifc in Hu as [Hu _]. done. }
     rewrite HN in Hht. destruct Hht as (Ξ0 & Hs0 & _). simpl in Hs0.

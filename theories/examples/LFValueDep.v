@@ -291,7 +291,7 @@ Proof.
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
-    |C0 M0 i e σ e' Hi Hs' HC]; subst.
+    |C0 M0 i e σ e' Hi Hs' HC|C0 M0 i e odx e' Hi Hs']; subst.
   - apply Mof_lookup in Hi as [Hi ->].
     destruct (step_lab s i α e' Hi Hs') as (α0 & Hl & [->|(o & v & v0 & -> & ->)]); [|by destruct Hα].
     destruct (lab_shape s i α0 Hl) as [->|[(o & v & ->)|[(o & v & ->)|(o & ->)]]];
@@ -324,6 +324,9 @@ Proof.
     destruct (step_lab s i _ e' Hi Hs') as (α0 & Hl & [<-|(o' & v' & v0 & _ & ?)]); [|done].
     destruct (lab_shape s i _ Hl) as [?|[(o' & v' & ?)|[(o' & v' & ?)|(o' & ?)]]]; done.
   - apply Mof_lookup in Hi as [Hi ->]. right; right; right. exists i, σ, e'. done.
+  - exfalso. apply Mof_lookup in Hi as [Hi ->].
+    destruct (step_lab s i _ e' Hi Hs') as (α0 & Hl & [<-|(o' & v' & v0 & _ & ?)]); [|done].
+    destruct (lab_shape s i _ Hl) as [?|[(o' & v' & ?)|[(o' & v' & ?)|(o' & ?)]]]; done.
 Qed.
 
 (** ** Held ends as association lists *)
@@ -1015,7 +1018,7 @@ Definition tau_b (s : stt) : bool :=
 Lemma tau_sound s : tau_b s = true → ∃ ev q', itstep (qof s) ev q'.
 Proof.
   unfold tau_b. intros (i & Hi & H)%existsb_exists. apply list_elem_of_In, idx_le in Hi.
-  destruct (lab s i) as [[| | | |[o v|o v|o|o b|o b|os]]|] eqn:Hl; try done.
+  destruct (lab s i) as [[| | | |[o v|o v|o|o b|o b|os]|odx]|] eqn:Hl; try done.
   - eexists _, _. split; [eapply p_act_beta; [by apply Mof_tm|apply (T_can s i _ Hi Hl)|by left]|done].
   - apply existsb_exists in H as (j & Hj & H). apply list_elem_of_In, idx_le in Hj.
     apply andb_true_iff in H as [Hij H]. apply negb_true_iff, Nat.eqb_neq in Hij. apply bool_decide_eq_true in H.
@@ -1041,7 +1044,7 @@ Proof.
   unfold offd_b. intros H.
   assert (∃ σ, lab s 0 = Some (LSess σ) ∧ act_end σ = Some od ∧ (ech od ∉ cl s) ∧ is_Some (alookup od (vd_xl s)))
     as (σ & Hl & Hae & Hd & [c Hc]).
-  { destruct (lab s 0) as [[| | | |[o v|o v|o|o b|o b|os]]|] eqn:Hl; try done;
+  { destruct (lab s 0) as [[| | | |[o v|o v|o|o b|o b|os]|odx]|] eqn:Hl; try done;
       apply andb_true_iff in H as [H H3]; apply andb_true_iff in H as [H1 H2];
       apply bool_decide_eq_true in H1, H2, H3; subst; eexists; split_and!; done. }
   split; [unfold ifc_of; rewrite Hc; by rewrite dom_singleton_L, elem_of_singleton|].
@@ -1245,6 +1248,9 @@ Proof.
       injection Heq as <- <-.
       destruct (step_lab s i _ e' Hi Hs') as (α0 & Hl & [<-|(o1 & v1 & v0 & _ & ?)]); [|done].
       destruct (lab_shape s i _ Hl) as [?|[(o' & v' & ?)|[(o' & v' & ?)|(o' & ?)]]]; done.
+    + (* Q-Discard: no thread discards *) intros i o q' Hst. exfalso.
+      destruct (q_step s _ q' Hst) as [(? & ? & ? & _)|[(? & ? & ? & ? & ? & ? & ? & ? & ? & _)
+        |[(? & ? & ? & ? & ? & ? & ? & _)|(i' & σ & e' & Hi & Heq & Hs' & _ & _)]]]; discriminate.
 Qed.
 
 (** ** The theorem *)

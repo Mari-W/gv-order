@@ -771,8 +771,11 @@ Definition ev_local (C1 : gset chan) (M1 : gmap nat expr) (ev : event) : Prop :=
   ev_parts ev ⊆ dom M1 ∧
   match ev with
   | EvSync _ _ (SClose o) => ech o ∈ C1
-  | EvSolo _ (LDiscard o) _ => ech o ∈ C1
-  | EvSolo _ _ (PickLink o1 _) => ech o1 ∈ C1
+  | EvSolo _ α π =>
+      match π with
+      | PickLink o1 _ => ech o1 ∈ C1
+      | _ => match α with LDiscard o => ech o ∈ C1 | _ => True end
+      end
   | EvOffer _ _ => False
   | _ => True
   end.

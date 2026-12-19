@@ -387,7 +387,7 @@ Section steps_env.
         * rewrite (lookup_union_r Σ ΘB) by (by apply not_elem_of_dom). rewrite H2. symmetry.
           apply lookup_union_Some_l, lookup_union_Some_l, lookup_singleton_eq.
         * rewrite !lookup_union, (lookup_singleton_ne (edual o) k) by (intros E; apply Hk2; by rewrite E).
-          rewrite !lookup_delete_ne by (intros E; first [apply Hk1|apply Hk2]; by rewrite E).
+          rewrite !lookup_delete_ne by (intros E; subst; done).
           by destruct (Σ !! k), (ΘB !! k).
     - intros k. rewrite !dom_delete_L, !elem_of_difference, !elem_of_singleton, (st_dom _ _ _ _ Hs).
       split.
@@ -487,7 +487,7 @@ Lemma single_link_tau C e os e' o : tstep e (LSess (SLink os)) e' → o ∈ os �
   ∃ p', preduction (C, {[+ e +]}) p'.
 Proof.
   intros Hs Ho Hc. destruct (act_step _ _ _ Hs) as (a & Ha & Hoff).
-  destruct a as [| | | | | | |o1 o2| |]; simpl in Hoff; try contradiction. subst os.
+  destruct a as [| | | | | | |o1 o2| | |odz]; simpl in Hoff; try contradiction. subst os.
   assert (∃ o', tstep e (LSess (SLink ({[o]} ∪ {[o']}))) e') as [o' Hs'].
   { apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho.
     - exists o2. by rewrite Ho.
@@ -500,7 +500,7 @@ Qed.
 Global Instance link_t_dec e : Decision (link_t e).
 Proof.
   destruct (act e) as [a|] eqn:Ha.
-  - destruct a as [| | | | | | |o1 o2| |];
+  - destruct a as [| | | | | | |o1 o2| | |odz];
       try (right; intros (os & e' & Hs); destruct (act_step _ _ _ Hs) as (a' & Ha' & Hoff);
            rewrite Ha in Ha'; injection Ha' as <-; simpl in Hoff; done).
     left. destruct (act_offer e (ALink o1 o2) (LSess (SLink ({[o1]} ∪ {[o2]}))) Ha eq_refl) as [e' He']. by eexists _, _.
@@ -1124,7 +1124,7 @@ Section core.
         destruct (H2 c e' Hs' (sth_cfresh _ _ _ _ Hs c HcC HcΣ)) as (S & π & Wn & HWn & HS).
         exists Wn. split; [done|]. eapply ac_EP; [done|by apply sth_new|exact HS].
       + exists W1. split; [apply wext_refl|]. by apply (Hsp W1 HW1 v e').
-      + exists W1. split; [apply wext_refl|]. destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & Hos & Hne & L1 & L2 & Hd & HA).
+      + exists W1. split; [apply wext_refl|]. destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & Hos & Hne & L1 & L2 & [Hd _] & HA).
         destruct (link_norm Θ o1 o2 p1 p2 S1 S2 x Hos Hne L1 L2 Hd) as (A1 & A2 & y & Hne' & K1 & K2 & Hd' & Edel).
         rewrite <-Edel in HA.
         destruct (lk_res Θ Σ ΘB C Hs o1 o2 A1 A2 y K1 K2 Hd' Hne' Hc1) as [Hk (Σ'' & ΘB'' & Hs'' & Heqv)].

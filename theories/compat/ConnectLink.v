@@ -905,8 +905,8 @@ Section links.
     assert (istep q1 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q1.1 ∖ ∅, <[i := e']> q1.2)) as Hst1.
     { rewrite (surjective_pairing q1) at 1. eapply p_act_session; [exact Hi|exact He|]. simpl.
       rewrite set_map_union_L, !set_map_singleton_L. clear -Hn1 Hn2. set_solver. }
-    pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl1)).
-    destruct (Hl1 i _ _ Hst1) as (a & b & Sa & Sb & y & fma & fmb & Ξ1' & Eab & Nab & La & Lb & Hab & Hif & Hnx & A).
+    pose proof (cc_H1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl1 & _)).
+    destruct (Hl1 i _ _ Hst1) as (a & b & Sa & Sb & y & fma & fmb & Ξ1' & Eab & Nab & La & Lb & [Hab _] & Hif & Hnx & A).
     cbn [fst] in Hif. rewrite ?difference_empty_L in Hif, A.
     assert (∃ S1 S2 x fm1 fm2, hifc q1.1 Ξ1 !! o1 = Some ((S1, x), fm1) ∧ hifc q1.1 Ξ1 !! o2 = Some ((S2, x‾), fm2) ∧
        sdual S1 S2 ∧ o1 ≠ o2 ∧ mproj (hifc q1.1 Ξ1') = delete o1 (delete o2 (Σ1 ∪ ΣC)) ∧
@@ -1091,8 +1091,8 @@ Section links.
     assert (istep q2 (EvOffer i (SLink ({[o1]} ∪ {[o2]}))) (q2.1 ∖ ∅, <[i := e']> q2.2)) as Hst2.
     { rewrite (surjective_pairing q2) at 1. eapply p_act_session; [exact Hi|exact He|]. simpl.
       rewrite set_map_union_L, !set_map_singleton_L. clear -Hn1 Hn2. set_solver. }
-    pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl2)).
-    destruct (Hl2 i _ _ Hst2) as (a & b & Sa & Sb & y & fma & fmb & Ξ2' & Eab & Nab & La & Lb & Hab & Hif & Hnx & A).
+    pose proof (cc_H2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC) as (_ & _ & _ & (_ & _ & _ & _ & _ & _ & Hl2 & _)).
+    destruct (Hl2 i _ _ Hst2) as (a & b & Sa & Sb & y & fma & fmb & Ξ2' & Eab & Nab & La & Lb & [Hab _] & Hif & Hnx & A).
     cbn [fst] in Hif. rewrite ?difference_empty_L in Hif, A.
     assert (∃ S1 S2 x fm1 fm2, hifc q2.1 Ξ2 !! o1 = Some ((S1, x), fm1) ∧ hifc q2.1 Ξ2 !! o2 = Some ((S2, x‾), fm2) ∧
        sdual S1 S2 ∧ o1 ≠ o2 ∧ mproj (hifc q2.1 Ξ2') = delete o1 (delete o2 (Σ2 ∪ ΣD)) ∧
@@ -1331,10 +1331,11 @@ Section links.
       ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L2.
     { exact (tau_l2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). }
     pose proof Hst as Hst0. unfold qconn in Hst0.
-    inversion Hst0; subst; try (by unfold ev_tau in Hτ); [| | | | | | |exfalso; apply Hnd; exact I].
+    inversion Hst0; subst; try (by unfold ev_tau in Hτ); try (exfalso; apply Hnd; exact I).
     - (* β, force *)
-      match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
-        [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done]).
+      match goal with H : beta_lbl _ |- _ => destruct H as [-> | ->] end;
+      (match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
+        [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done])).
     - (* new *)
       match goal with H : (_ ∪ _) !! i = Some _ |- _ => destruct (side _ _ H) as [[Hi Di]|[Hi Di]] end;
         [apply L1|apply L2]; try done; try (simpl; tauto); (split; [by apply parts_solo|done]).

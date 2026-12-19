@@ -5,7 +5,7 @@
     spawns of the thread ([core]). *)
 
 From GV Require Export compat.PTermLF2.
-From GV Require Import compat.Fusion.
+From GV Require compat.Fusion.
 
 (** ** The held ends after a τ link and after a creation *)
 
@@ -334,7 +334,7 @@ Section lf.
         + destruct (Hsp W1 HW1 j v e' Hji Hs') as (Ξ' & HΞ & HA).
           exists W1, Ξ'. split_and!; [apply wext_refl|exact HΞ|exact HA].
         + (* a link of a restricted end *)
-          exists W1. destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hne & L1 & L2 & Hd & Hcnt & HA).
+          exists W1. destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hne & L1 & L2 & [Hd _] & Hcnt & HA).
           destruct (link_norm_m Θ o1 o2 p1 p2 S1 S2 x fm1 fm2 Hos Hne L1 L2 Hd) as (A1 & A2 & y & g1 & g2 & Hne' & K1 & K2 & Hd' & Edel).
           rewrite <-Edel in HA.
           pose proof (Lp _ _ _ K1) as K1s. pose proof (Lp _ _ _ K2) as K2s.
@@ -612,8 +612,9 @@ Section lf.
           assert (delete o1 (delete o2 Θ) ⊆ Θ) as Hsb by (etrans; apply delete_subseteq).
           split_and!; [by eexists _, _|exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub _ _ _ _ (reflexivity _) Hsb Hdp)].
       - (* Q-Discard *)
-        intros i' o q' Hst. destruct (istep_one _ _ _ _ _ Hst) as [(?&?&Heq&_)|[(?&?&Heq&_)|[(?&?&?&Heq&_)|
+        intros i' o q' Hst. destruct (istep_one _ _ _ _ _ Hst) as [(α' & ? & Heq & Hbz & _)|[(?&?&Heq&_)|[(?&?&?&Heq&_)|
           [(?&?&?&Heq&_)|[(?&?&Heq&_)|(o' & e' & Heq & Hs' & ->)]]]]]; try discriminate.
+        1: { exfalso. injection Heq as _ <-. destruct Hbz as [Hbz|Hbz]; discriminate. }
         injection Heq as -> <-.
         destruct (H11 _ _ Hs') as (S0 & x & fm & Ho & Hu & HA).
         pose proof (Lp _ _ _ Ho) as Hos.
@@ -635,7 +636,7 @@ Section lf.
             -- intros k he Hk. apply map_lookup_filter_Some in Hk as [Hk Ek]. simpl in Ek. subst k.
                apply lookup_tag_Some in Hk as (en & Hk & ->). simpl.
                rewrite lookup_mproj, Hk in Ho'. simpl in Ho'. injection Ho' as Ho'. rewrite Ho'. simpl. by apply Hid.
-            -- rewrite decide_True by done. rewrite tag_delete. by apply hforget_release_q.
+            -- rewrite decide_True by done. rewrite tag_delete. by apply Fusion.hforget_release_q.
           * eapply acE; [done| |apply hcup_refl|exact HA]. split; [by eexists _, _|].
             split; [exact (mcap_le _ _ Hsb Hcap)|exact (mdp_sub C _ _ _ (ltac:(set_solver) : C ∖ {[ech o]} ⊆ C) Hsb Hdp)].
         + assert (sth (mproj (delete o Θ)) (delete o Σ) ΘB C) as Hs2.

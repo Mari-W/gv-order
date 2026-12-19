@@ -288,7 +288,7 @@ Proof.
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
     |C0 M0 i j o b e e' f f' Hij Hi Hj He Hf|C0 M0 i e o1 o2 e' Hi Hs' HC
-    |C0 M0 i e σ e' Hi Hs' HC]; subst.
+    |C0 M0 i e σ e' Hi Hs' HC|C0 M0 i e odx e' Hi Hs']; subst.
   - apply Mof_lookup in Hi as [Hi ->].
     destruct (step_lab s i α e' Hi Hs') as (α0 & Hl & [->|(o & v & -> & ->)]); [|by destruct Hα].
     destruct (lab_shape s i α0 Hl) as [->|[(o & ->)|[(o & ->)|(o & ->)]]];
@@ -335,6 +335,9 @@ Proof.
     destruct (step_lab s i _ e' Hi Hs') as (α0 & Hl & [<-|(o' & v' & -> & Hσ)]).
     + right; right; right. exists i, σ, σ. done.
     + injection Hσ as ->. right; right; right. exists i, (SRecv o' v'), (SRecv o' fl). done.
+  - exfalso. apply Mof_lookup in Hi as [Hi ->].
+    destruct (step_lab s i _ e' Hi Hs') as (α0 & Hl & [<-|(o' & v' & _ & ?)]); [|done].
+    destruct (lab_shape s i _ Hl) as [?|[(o' & ?)|[(o' & ?)|(o' & ?)]]]; done.
 Qed.
 
 (** ** Held ends as association lists *)
@@ -878,7 +881,7 @@ Proof. intros H. repeat (apply elem_of_cons in H as [->|H]; [lia|]). by apply el
 Lemma prog_sound s : prog_b s = true → ∃ ev q', itstep (qof s) ev q'.
 Proof.
   unfold prog_b. intros (i & Hi & H)%existsb_exists. apply list_elem_of_In, idx_le in Hi.
-  destruct (lab s i) as [[| | | |[o v|o v|o|o b|o b|os]]|] eqn:Hl; try done.
+  destruct (lab s i) as [[| | | |[o v|o v|o|o b|o b|os]|odx]|] eqn:Hl; try done.
   - eexists _, _. split; [eapply p_act_beta; [by apply Mof_tm|apply (T_can s i _ Hi Hl)|by left]|done].
   - apply existsb_exists in H as (j & Hj & H). apply list_elem_of_In, idx_le in Hj.
     apply andb_true_iff in H as [Hij H]. apply negb_true_iff, Nat.eqb_neq in Hij. apply bool_decide_eq_true in H.
