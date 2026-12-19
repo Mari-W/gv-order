@@ -93,7 +93,7 @@ Section sound.
     - by apply e_new_at.
     - (* Asc *)
       eapply e_sub; [exact H|apply tsub_refl|done|done].
-    - eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
+    - eapply e_open; [eassumption|by eapply aopen_ex_open|done|done].
     - (* Rec *)
       match goal with Hr : recable _ |- _ => destruct Hr as [b Eb] end.
       rewrite Eb in *. rewrite derec_rename. by apply e_rec.
@@ -136,7 +136,7 @@ Section sound.
     - (* Pair, checked *)
       eapply e_pair; [by eapply tpart_tsplit|by eapply lpart_lsplit|exact H|done|done|exact H0|done].
     - (* Open, checked *)
-      eapply e_open; [eassumption|by eapply aopen_ex_open|done|done|done].
+      eapply e_open; [eassumption|by eapply aopen_ex_open|done|done].
     - eapply e_sub; [exact H|done|apply fle_refl|done].
   Qed.
 

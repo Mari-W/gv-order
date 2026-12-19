@@ -524,7 +524,7 @@ Proof.
   - eapply e_pack; eauto.
   - (* E-Open *)
     pose proof Hr as (_ & Hl2 & _). pose proof (Hl2 _ _ H (ex_open_nunl _ _ _ _ H0)) as Hri.
-    eapply e_open; [exact Hri|done|done|done|]. apply IHtyped.
+    eapply e_open; [exact Hri|done|done|]. apply IHtyped.
     eapply (lren_insert _ _ _ _ (pinst_ty (pshift m) T0));
       [by apply lren_pinst| |rewrite unlimited_pinst_iff; exact (ex_open_nunl _ _ _ _ H0)|done].
     by rewrite lenv_pinst_lookup, H.

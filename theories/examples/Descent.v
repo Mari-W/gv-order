@@ -533,8 +533,6 @@ Proof.
   - destruct Hv0 as (xs & Hl & Hv). exists xs. split_and!; [done|apply wholds_true|done].
   - destruct Hv0 as (Hw & _ & Hv). exists []. split_and!; [done|exact Hw|].
     apply (PV_ext_all _ R (pclose [] 0 σ) σ v (pclose_nil σ)). exact Hv.
-  - destruct Hv0 as (xs & Hl & Hw & _ & Hv). exists xs. split_and!; [done| |done].
-    by apply (wholds_pclose_bind R xs _ σ _ Hl).
 Qed.
 
 (** ** Facts of contexts read at a model *)

@@ -239,7 +239,7 @@ Abbreviation SynF := (tenv → hctx → lenv → sfuture → option (ty * fuel))
 Abbreviation ChkF := (tenv → hctx → lenv → sfuture → ty → option fuel).
 
 Section alg.
-  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
+  Context `{SltOracle, HoldOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
   Context (W : sworld) (N : mode).
 
   Definition chk_of (s : SynF) : ChkF := λ Θ Γ Δ F T,
@@ -255,8 +255,6 @@ Section alg.
     match b, T0 with
     | false, TExP m T1 => Some (m, bcs_true, T1)
     | true, TAnd _ C T1 => Some (0, C, T1)
-    | true, TExP m (TAnd _ Cb T1) =>
-        if decide (Cb = bcs_bind m (bcs_unbind m Cb)) then Some (m, bcs_unbind m Cb, T1) else None
     | _, _ => None
     end.
 
@@ -264,17 +262,10 @@ Section alg.
   Proof.
     split.
     - intros Ho. apply aopen_inv in Ho.
-      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
-      + destruct T1 as [| | | | | | | | | |lb Cb T1]; try done. destruct Ho as (-> & -> & ->).
-        rewrite bcs_unbind_bind. by rewrite decide_True.
-      + by destruct Ho as (-> & -> & ->).
-      + by destruct Ho as (-> & -> & ->).
+      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done;
+        by destruct Ho as (-> & -> & ->).
     - intros Ho. apply aopen_at_aopen.
-      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
-      + destruct T1 as [| | | | | | | | | |lb Cb T1]; try done.
-        case_decide as E; [|done]. simplify_eq. by split_and!.
-      + by simplify_eq.
-      + by simplify_eq.
+      destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done; by simplify_eq.
   Qed.
 
   (** The number of quantifiers at the head of a type: ∀ιs, ∀αs and
@@ -677,7 +668,7 @@ Section alg.
           | Some (Some T0) =>
               match aopen_f b T0 with
               | Some (m, C, T) =>
-                  if decide (¬ unlimited T ∧ cons_open W Γ m C) then
+                  if decide (¬ unlimited T) then
                     match (alg t).2 (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
                             (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F)
                             (pinst_ty (pshift m) U) with
@@ -702,7 +693,7 @@ Section alg.
           | Some (Some T0) =>
               match aopen_f b T0 with
               | Some (m, C, T) =>
-                  if decide (¬ unlimited T ∧ cons_open W Γ m C) then
+                  if decide (¬ unlimited T) then
                     (alg t).2 (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
                       (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F)
                       (pinst_ty (pshift m) U)

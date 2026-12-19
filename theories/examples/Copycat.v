@@ -524,7 +524,9 @@ Lemma fwd_needs W N Θ Γ Δ F a b T c ea eb :
   a ≠ b → typed W N Θ Γ Δ F (fwd_t a b) T c →
   Θ !! a = Some ea → Θ !! b = Some eb → facts_const W → slt W Γ (te_pt ea) (te_pt eb)‾.
 Proof.
-  intros Hab H Ha Hb Hfc. unfold fwd_t in H.
+  intros Hab H Ha Hb Hfc.
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H ltac:(intros i; simpl; lia)) as HΔ.
+  unfold fwd_t in H.
   apply inv_letp in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c1 & c2
     & Ho & Hs & _ & H1 & _ & _ & _).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
@@ -536,6 +538,7 @@ Proof.
     exact (proj1 (map_disjoint_spec Θ1 Θ2) Hdisj a _ _ Hx1 Hx2). }
   assert (Θ2 !! b = Some (tentry_pinst σ eb)) as Hb2.
   { eapply tsplit_lookup_r; [done| |by apply Hσl]. rewrite <-Hd1. set_solver. }
+  pose proof (lenv_openfree_closed _ _ _ _ _ _ _ _ _ H1 ltac:(intros i; simpl; tauto)) as HΔ1.
   apply inv_recv in H1 as (Θ'' & Γ'' & Δ'' & F'' & S0 & x & a0 & mS & c0 & Ho2 & Hub & Hch).
   destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho2) as (σ2 & Hl2 & Hf2 & Hs2).
   destruct (inv_chan _ _ _ _ _ _ _ _ _ Hch _ _ _ _ eq_refl) as (e & He & Hx).
@@ -545,7 +548,7 @@ Proof.
   { apply Hf2. rewrite sf_unionb_fst. apply elem_of_union_r, elem_of_union_l.
     apply elem_of_tenv_heads. eauto. }
   apply Hub in Hy. rewrite <-Hx, !te_pt_pinst in Hy.
-  apply Hσs. rewrite pt_inst_dual. apply Hs2. exact Hy.
+  apply (Hσs HΔ). rewrite pt_inst_dual. apply (Hs2 HΔ1). exact Hy.
 Qed.
 
 Definition ring_config : proc :=

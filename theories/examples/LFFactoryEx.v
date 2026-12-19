@@ -41,7 +41,7 @@ Proof.
   eapply e_let_; [lsplit_tac ENew EUnit| | | ].
   { eapply (e_new' _ (Some 4) _ _ _ _ Sd); [spare_tac|apply fx_wf_new|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_nil', !lenv_pinst_cons', lenv_pinst_nones.
   cbn [fmap option_fmap option_map insert list_insert].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -114,7 +114,7 @@ Proof.
     lage_tac.
     apply e_unit'. spare_tac. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew fx_L).
   eapply e_letp_; [lsplit_tac (App (EForce mk1) (Var 0)) EUnit| | | ].

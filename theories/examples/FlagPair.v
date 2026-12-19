@@ -167,60 +167,6 @@ Definition fp_B : expr := fpv_thread (EPos "g") (ENeg "a") (ENeg "b").
 Definition fp_config : proc :=
   (({["a"]} ∪ {["b"]} ∪ {["f"]} ∪ {["g"]}), {[+ fp_A +]} ⊎ {[+ fp_B +]} ⊎ {[+ fp_sender +]}).
 
-(** Both arms of the case: a ≺ b̄ and b ≺ ā, for a scrutinee that holds
-    no end. *)
-Lemma fpv_case_needs W N Θ Γ Δ F a b z T c ea eb :
-  a ≠ b → fends z = ∅ → typed W N Θ Γ Δ F (fpv_case a b z) T c →
-  Θ !! a = Some ea → Θ !! b = Some eb → facts_const W →
-  slt W Γ (te_pt ea) (te_pt eb)‾ ∧ slt W Γ (te_pt eb) (te_pt ea)‾.
-Proof.
-  intros Hab Hz H Ha Hb Hfc. unfold fpv_case in H.
-  apply inv_case in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c0 & c1 & c2
-    & Ho & Hs & _ & H0 & Hage & _ & H1 & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H0) as [Hd0 _]. rewrite Hz in Hd0.
-  assert (∀ o, o ∉ dom Θ1) as Hn1 by (intros o; rewrite <-Hd0; set_solver).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 a) (Hσl _ _ Ha)))
-    as (ea' & Ha' & Hpa).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn1 b) (Hσl _ _ Hb)))
-    as (eb' & Hb' & Hpb).
-  pose proof (letu_cl2_needs _ _ _ _ _ _ _ _ _ _ _ _ Hab H1 Ha' Hb' Hfc) as G1.
-  pose proof (letu_cl2_needs _ _ _ _ _ _ _ _ _ _ _ _ (not_eq_sym Hab) H2 Hb' Ha' Hfc) as G2.
-  rewrite Hpa, Hpb, !te_pt_pinst, <-pt_inst_dual in G1, G2. split; by apply Hσs.
-Qed.
-
-(** The same through the receive and the close of the continuation. *)
-Lemma fpv_thread_needs W N Θ Γ Δ F f a b T c ea eb :
-  a ≠ b → f ≠ a → f ≠ b → typed W N Θ Γ Δ F (fpv_thread f a b) T c →
-  Θ !! a = Some ea → Θ !! b = Some eb → facts_const W →
-  slt W Γ (te_pt ea) (te_pt eb)‾ ∧ slt W Γ (te_pt eb) (te_pt ea)‾.
-Proof.
-  intros Hab Hfa Hfb H Ha Hb Hfc. unfold fpv_thread in H.
-  apply inv_letp in H as (Θ' & Γ' & Δ' & F' & Θ1 & Θ2 & Θ2' & Δ1 & Δ2 & Δ2' & T1 & T2 & T' & c1 & c2
-    & Ho & Hs & _ & H1 & Hage & _ & H2).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (σ & Hσl & _ & Hσs).
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H1) as [Hd1 _]. simpl in Hd1.
-  assert ((a ∉ dom Θ1) ∧ (b ∉ dom Θ1)) as [Hn1 Hn2] by (rewrite <-Hd1; set_solver).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs Hn1 (Hσl _ _ Ha)))
-    as (ea' & Ha' & Hpa).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs Hn2 (Hσl _ _ Hb)))
-    as (eb' & Hb' & Hpb).
-  clear Ho Hs H1 Hage Hd1 Hn1 Hn2.
-  apply inv_letu in H2 as (Θ'' & Γ'' & Δ'' & F'' & Θ3 & Θ4 & Θ4' & Δ3 & Δ4 & Δ4' & T'' & c3 & c4
-    & Ho & Hs & _ & H3 & Hage & _ & H4).
-  destruct (opened_cons _ _ _ _ _ _ _ _ _ Ho) as (τ & Hτl & _ & Hτs).
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ H3) as [Hd3 _]. simpl in Hd3.
-  assert (∀ o, o ∉ dom Θ3) as Hn3 by (intros o; rewrite <-Hd3; set_solver).
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn3 a) (Hτl _ _ Ha')))
-    as (ea'' & Ha'' & Hpa').
-  destruct (thage_pt _ _ _ _ _ Hage (tsplit_lookup_r _ _ _ _ _ Hs (Hn3 b) (Hτl _ _ Hb')))
-    as (eb'' & Hb'' & Hpb').
-  destruct (fpv_case_needs _ _ _ _ _ _ _ _ (Var 1) _ _ _ _ Hab eq_refl H4 Ha'' Hb'' Hfc) as [G1 G2].
-  rewrite Hpa', Hpb', !te_pt_pinst, <-pt_inst_dual in G1, G2.
-  apply Hτs in G1, G2. rewrite Hpa, Hpb, !te_pt_pinst, <-pt_inst_dual in G1, G2.
-  split; by apply Hσs.
-Qed.
-
 (** *** The threads of a derivation
 
     A point of every end, given by a point [f c] of the positive end of
@@ -323,35 +269,4 @@ Proof.
         -- rewrite Hf2; [done|]. unfold L. rewrite chans_of_union. set_solver.
 Qed.
 
-(** No bound, annotation or world types the process. *)
-Theorem fp_static_rejected N η W : ¬ ptyped N η W ∅ fp_config TUnit.
-Proof.
-  intros H. pose proof (wok_acyc N _ (ptyped_wf _ _ _ _ _ _ H)) as Hirr.
-  destruct (ptyped_threads _ _ _ _ _ _ H) as (f & _ & Hth).
-  destruct (Hth fp_A) as (WA & ΘA & TA & cA & HleA & HA & HptA); [unfold fp_config; cbn [snd]; multiset_solver|].
-  destruct (Hth fp_B) as (WB & ΘB & TB & cB & HleB & HB & HptB); [unfold fp_config; cbn [snd]; multiset_solver|].
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ HA) as [HdA _].
-  pose proof (typed_tfacts _ _ _ _ _ _ _ _ _ HB) as [HdB _].
-  assert (∀ o, o ∈ fends fp_A → ∃ e, ΘA !! o = Some e) as LA
-    by (intros o Ho; apply elem_of_dom; by rewrite <-HdA).
-  assert (∀ o, o ∈ fends fp_B → ∃ e, ΘB !! o = Some e) as LB
-    by (intros o Ho; apply elem_of_dom; by rewrite <-HdB).
-  destruct (LA (EPos "a")) as [ea Ha]; [unfold fp_A, fpv_thread, fpv_case, cl2; simpl; set_solver|].
-  destruct (LA (EPos "b")) as [eb Hb]; [unfold fp_A, fpv_thread, fpv_case, cl2; simpl; set_solver|].
-  destruct (LB (ENeg "a")) as [ea' Ha']; [unfold fp_B, fpv_thread, fpv_case, cl2; simpl; set_solver|].
-  destruct (LB (ENeg "b")) as [eb' Hb']; [unfold fp_B, fpv_thread, fpv_case, cl2; simpl; set_solver|].
-  destruct (fpv_thread_needs _ _ _ _ _ _ (EPos "f") (EPos "a") (EPos "b") _ _ _ _
-    ltac:(done) ltac:(done) ltac:(done) HA Ha Hb (facts_const_all _)) as [GA _].
-  destruct (fpv_thread_needs _ _ _ _ _ _ (EPos "g") (ENeg "a") (ENeg "b") _ _ _ _
-    ltac:(done) ltac:(done) ltac:(done) HB Ha' Hb' (facts_const_all _)) as [_ GB].
-  apply slt_empty_w in GA, GB.
-  rewrite (proj2 (HptA _ _ Ha)), (proj2 (HptA _ _ Hb)) in GA.
-  rewrite (proj2 (HptB _ _ Ha')), (proj2 (HptB _ _ Hb')) in GB.
-  change (ENeg "a") with (edual (EPos "a")) in GB. change (ENeg "b") with (edual (EPos "b")) in GB.
-  rewrite !pof_dual, pt_dual_dual in GB.
-  apply (Hirr (pof f (EPos "a"))). eapply sw_lt_trans.
-  - eapply sw_lt_mono; [exact HleA|exact GA].
-  - eapply sw_lt_mono; [exact HleB|exact GB].
-Qed.
 
-Print Assumptions fp_static_rejected.

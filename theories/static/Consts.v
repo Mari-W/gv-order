@@ -933,7 +933,6 @@ Proof.
   destruct 1; simpl.
   - change (bcs_ren f bcs_true) with bcs_true. constructor.
   - constructor.
-  - rewrite bcs_ren_bind. constructor.
 Qed.
 
 Lemma tsub_ren π W Γ T T' :

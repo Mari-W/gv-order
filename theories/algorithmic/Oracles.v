@@ -8,7 +8,6 @@
     - [o_slt] decides entailment Γ ⊢_W x ≺ y ([slt]).
     - [o_hold] decides that a constraint holds at an instance
       ([hold_at]), the premise of E-Inst-Imp, E-Conj and Sub-Conj.
-    - [o_cons] decides the bridge condition of E-Open ([cons_open]).
     - [o_new] decides the creation premise of E-New ([new_ok]).
     - [o_bcs] decides equality of constraints. A constraint is a
       predicate on facts, so this is the one place where types are
@@ -17,7 +16,7 @@
       context-free session types.
 
     The plan is to make constraints finite syntax, so that the first
-    five become finite searches
+    four become finite searches
     (.claude/notes/redesign/algorithmic-plan.md, section 4). This is not
     proved. Several examples use infinite families of constraints, and
     for [new_ok] in the lock-free mode a finite search is doubtful
@@ -32,7 +31,6 @@ From GV Require Export algorithmic.Algo.
     notation of the typing judgment. *)
 Class SltOracle := o_slt W Γ x y :: Decision (slt W Γ x y).
 Class HoldOracle := o_hold W Γ C xs :: Decision (hold_at W Γ C xs).
-Class ConsOracle := o_cons W Γ m C :: Decision (cons_open W Γ m C).
 Class NewOracle := o_new N W Γ C :: Decision (new_ok N W Γ C).
 Class BcsOracle := o_bcs (C C' : bcs) :: Decision (C = C').
 Class SequivOracle := o_sequiv s r :: Decision (sequiv s r).

@@ -107,7 +107,7 @@ Section complete.
       |Γ Δ F y S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e m T xs c Hxs H IH
-      |Θ Γ Δ F e i T0 m C T U c Hi Hex Hun Hcons H IH
+      |Θ Γ Δ F e i T0 m C T U c Hi Hex Hun H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e k T ss c Hss Hsi H IH
       |Θ Γ Δ F e lb C T a c HC H IH
@@ -221,7 +221,7 @@ Section complete.
       destruct (IH (tenv_contr_pinst _ _ HΘ) (<[i := Some T]> (lenv_pinst (pshift m) Δ'))) as (t & Et & Ht).
       { eapply lenv_wk_insert; [by apply lenv_wk_pinst|]. by rewrite lenv_pinst_lookup, Hi. }
       { apply lenv_contr_insert; [done|by apply lenv_contr_pinst]. }
-      exists (AOpen b i U t). split; [done|]. eapply a_open; [exact Hi'|exact Hb|done|done|by apply syn_chk].
+      exists (AOpen b i U t). split; [done|]. eapply a_open; [exact Hi'|exact Hb|done|by apply syn_chk].
     - (* E-Inst-Pt *)
       destruct (IH HΘ Δ' Hw HΔ') as (t & Et & Ht).
       exists (AInstP xs t). split; [done|]. by eapply a_instp.

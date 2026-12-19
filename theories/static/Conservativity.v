@@ -586,26 +586,17 @@ Lemma ex_open_df T0 m C T : ex_open T0 m C T → ex_open (ty_df T0) m C (ty_df T
 Proof. destruct 1; simpl; constructor. Qed.
 
 Lemma d_open W Θ Γ Δ F e i T0 m C T U :
-  Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+  Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T →
   dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
     (<[i := Some T]> (lenv_pinst (pshift m) Δ))
     (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) →
   dftyped W Θ Γ Δ F e U.
 Proof.
-  intros Hi Ho Hu Hc H. dfr.
-  eapply e_open; [by rewrite lenv_df_lookup, Hi|by apply ex_open_df|by rewrite unlimited_df|exact Hc|].
+  intros Hi Ho Hu H. dfr.
+  eapply e_open; [by rewrite lenv_df_lookup, Hi|by apply ex_open_df|by rewrite unlimited_df|].
   rewrite <-tenv_df_pinst, <-lenv_df_pinst.
   rewrite lenv_df_insert in H. rewrite <-ty_df_pinst. exact H.
 Qed.
-
-(** E-Open of the earlier development (2026-12-13, split-ex). *)
-Lemma d_open_ex W Θ Γ Δ F e i lb m C T U :
-  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
-  dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
-    (<[i := Some T]> (lenv_pinst (pshift m) Δ))
-    (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) →
-  dftyped W Θ Γ Δ F e U.
-Proof. intros Hi Hu Hc H. eapply d_open; [exact Hi|apply exo_exand|exact Hu|exact Hc|exact H]. Qed.
 
 (** By definition. *)
 Theorem dftyped_typed W Θ Γ Δ F e T :
@@ -700,7 +691,7 @@ Proof.
   - eapply d_pack; [done|].
     rewrite ty_inst_df. exact IHtyped.
   - rewrite lenv_df_insert, lenv_df_pinst, tenv_df_pinst, ty_df_pinst in IHtyped.
-    eapply d_open; [by rewrite lenv_df_lookup, H|by apply ex_open_df|by rewrite unlimited_df|done|exact IHtyped].
+    eapply d_open; [by rewrite lenv_df_lookup, H|by apply ex_open_df|by rewrite unlimited_df|exact IHtyped].
   - rewrite <-ty_inst_df. eapply d_instp; [done|exact IHtyped].
   - rewrite ty_df_sinst_map. eapply d_insts; [by rewrite length_fmap|by eapply sinsts_df|exact IHtyped].
   - eapply d_instc; [done|exact IHtyped].

@@ -209,7 +209,7 @@ Proof.
   unfold rp_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa1 None None); [spare_tac|apply a1_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew a1_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -226,7 +226,7 @@ Proof.
         |eapply d_var'; [reflexivity|spare_tac]]. }
     (* open the package: σ′ = 0, ρ = 1 *)
     eapply d_open_ex with (i := 1) (lb := LPt (ρ·0)) (m := 1) (C := BCs [ρ·0] p1_P)
-      (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|apply pk1_cons|].
+      (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
@@ -254,7 +254,7 @@ Proof.
     { eapply d_new_acyc with (S := Sd) (a1 := None) (a2 := None) (m1 := tinf) (m2 := tinf);
         [apply spare_unl; spare_tac|apply r1_acyc|contr_tac]. }
     (* open r's existential: σ = 0, ρ = 1 *)
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply (proj2 r1_acyc)|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -374,7 +374,7 @@ Proof.
   unfold rp_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Sa2 None None); [spare_tac|apply a2_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew a2_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -389,7 +389,7 @@ Proof.
         |apply ub_below_nil; [bot_false|intros y Hy; heads_cases Hy]
         |eapply d_var'; [reflexivity|spare_tac]]. }
     eapply d_open_ex with (i := 1) (lb := LPt (ρ·0)‾) (m := 1) (C := BCs [ρ·0] p2_P)
-      (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|apply pk2_cons|].
+      (T := TSess Sd (pvar 0) None tinf); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply d_let; [apply tsplit_empty|lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| |].
@@ -415,7 +415,7 @@ Proof.
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { eapply d_new_acyc with (S := Sd) (a1 := None) (a2 := None) (m1 := tinf) (m2 := tinf);
         [apply spare_unl; spare_tac|apply r2_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply (proj2 r2_acyc)|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

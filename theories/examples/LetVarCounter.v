@@ -43,8 +43,7 @@ Proof.
     change (lenv_bot [None]) with false. rewrite sf_unionb_nil. apply force_typed.
   - apply thage_nil'.
   - repeat constructor.
-  - eapply (e_open_ex _ _ _ _ _ _ _ 0 LBot 1 Cnil TUnit TUnit); [done|by intros []| |].
-    + intros z y (_ & _ & [[Hf _]|(v & u & [Hf _] & _)]); destruct Hf.
+  - eapply (e_open_ex _ _ _ _ _ _ _ 0 LBot 1 Cnil TUnit TUnit); [done|by intros []|].
     + apply e_var. split; [done|]. intros [|y] σ Hne Hy; [done|]. destruct y as [|y]; [discriminate|].
       destruct y; discriminate.
 Qed.

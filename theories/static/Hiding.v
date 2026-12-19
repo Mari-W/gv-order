@@ -116,7 +116,7 @@ Section ren.
     - rewrite tenv_pinst_pshift_ren, hc_open_ren, lenv_ren_insert, lenv_pinst_pshift_ren, sf_pinst_pshift_ren,
         ty_ren_pshift in IHtyped.
       eapply e_open; [unfold lenv_ren; by rewrite list_lookup_fmap, H|by apply ex_open_ren|by rewrite unlimited_ren
-        |by apply cons_open_ren|exact IHtyped].
+        |exact IHtyped].
     - rewrite ty_ren_inst. eapply e_instp; [by rewrite length_fmap|exact IHtyped].
     - rewrite ty_ren_sinst_slist. eapply e_insts; [by rewrite length_fmap|by apply sinsts_ren|exact IHtyped].
     - eapply e_instc; [|exact IHtyped]. by apply (hold_at_ren π W Γ C []).

@@ -133,7 +133,7 @@ Proof.
     |Γ Δ F y S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e m T xs c Hxs H IH
-    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
@@ -560,7 +560,7 @@ Proof.
     |Γ Δ F y S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e m T xs c Hxs H IH
-    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
@@ -684,7 +684,7 @@ Proof.
     cbn [sinst_ty]. eapply e_pack; [done|].
     rewrite <-ty_inst_sinst. exact (IH σ Hok HΘ HΔc).
   - (* E-Open *)
-    eapply e_open; [by rewrite lenv_sinst_lookup, Hi|by apply ex_open_sinst|by rewrite unlimited_sinst|exact Hcons|].
+    eapply e_open; [by rewrite lenv_sinst_lookup, Hi|by apply ex_open_sinst|by rewrite unlimited_sinst|].
     assert (tcontr T) as HT.
     { assert (tcontr T0) as HE by (by apply (HΔc i)). by rewrite (tcontr_ex_open _ _ _ _ Ho) in HE. }
     pose proof (IH σ Hok (tenv_contr_pinst _ _ HΘ) (lenv_contr_insert _ _ _ HT (lenv_contr_pinst _ _ HΔc))) as IH'.

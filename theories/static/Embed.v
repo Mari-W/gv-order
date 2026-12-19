@@ -795,7 +795,7 @@ Proof.
     + rewrite ty_inst_bd. exact (IH HΘ HΔc).
   - (* E-Open *)
     eapply e_open_ex with (i := i) (lb := lb) (m := m) (C := C) (T := ty_bd (Some N) T);
-      [by rewrite lenv_bd_lookup, Hi|by rewrite unlimited_bd|exact Hcons|].
+      [by rewrite lenv_bd_lookup, Hi|by rewrite unlimited_bd|].
     assert (tcontr T) as HT by (by apply (HΔc i (TEx lb m C T))).
     pose proof (IH (tenv_contr_pinst _ _ HΘ) (lenv_contr_insert _ _ _ HT (lenv_contr_pinst _ _ HΔc))) as IH'.
     rewrite tenv_bd_pinst, lenv_bd_insert, lenv_bd_pinst, ty_bd_pinst in IH'. exact IH'.

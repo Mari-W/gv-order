@@ -227,7 +227,7 @@ Qed.
 (** ** Decidability *)
 
 Section dec.
-  Context `{SltOracle, HoldOracle, ConsOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
+  Context `{SltOracle, HoldOracle, NewOracle, BcsOracle, SequivOracle, SsubOracle}.
   Context (W : sworld) (N : fuel).
 
   Fixpoint find_syn (l : list aexpr) Θ Γ Δ F : option (ty * fuel) :=
@@ -676,7 +676,7 @@ Proof.
   - (* open *)
     eexists. split; [eassumption|].
     match goal with Hl : _ !! _ = Some (Some _), Ha : aopen _ _ _ _ _ |- _ =>
-      eapply a_open; [by rewrite lenv_df_lookup, Hl|exact (aopen_df _ _ _ _ _ Ha)|by rewrite unlimited_df|done|]
+      eapply a_open; [by rewrite lenv_df_lookup, Hl|exact (aopen_df _ _ _ _ _ Ha)|by rewrite unlimited_df|]
     end.
     rewrite <-tenv_df_pinst, <-lenv_df_pinst, <-ty_df_pinst.
     rewrite lenv_df_insert in *. eassumption.
@@ -771,7 +771,7 @@ Proof.
   - (* open, checked *)
     eexists. split; [eassumption|].
     match goal with Hl : _ !! _ = Some (Some _), Ha : aopen _ _ _ _ _ |- _ =>
-      eapply c_open; [by rewrite lenv_df_lookup, Hl|exact (aopen_df _ _ _ _ _ Ha)|by rewrite unlimited_df|done|]
+      eapply c_open; [by rewrite lenv_df_lookup, Hl|exact (aopen_df _ _ _ _ _ Ha)|by rewrite unlimited_df|]
     end.
     rewrite <-tenv_df_pinst, <-lenv_df_pinst, <-ty_df_pinst.
     rewrite lenv_df_insert in *. eassumption.

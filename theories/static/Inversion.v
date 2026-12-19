@@ -17,13 +17,14 @@
       over one thread on each side. *)
 
 From GV Require Export static.PointSubst.
+From GV Require Import static.Exact.
 
 (** ** Contexts reached by E-Open *)
 
 Inductive opened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → hctx → lenv → sfuture → Prop :=
   | op_refl Θ Γ Δ F : opened W Θ Γ Δ F Θ Γ Δ F
   | op_step Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T :
-      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T →
       opened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
       opened W Θ Γ Δ F Θ' Γ' Δ' F'.
@@ -38,7 +39,7 @@ Definition nall_form (e : expr) : Prop :=
 Inductive gopened (W : sworld) : tenv → hctx → lenv → sfuture → tenv → hctx → lenv → sfuture → Prop :=
   | gop_refl Θ Γ Δ F : gopened W Θ Γ Δ F Θ Γ Δ F
   | gop_open Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T :
-      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T →
       gopened W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ)) (sf_pinst (pshift m) F) Θ' Γ' Δ' F' →
       gopened W Θ Γ Δ F Θ' Γ' Δ' F'
@@ -269,8 +270,58 @@ End inversion.
 (** ** Conservativity along openings
 
     A sequence of openings instantiates the points of Θ and F by one σ,
-    the composite of the shifts, and every fact the opened context
-    derives between instantiated points holds in the given one. *)
+    the composite of the shifts. When no entry of Δ can reach a
+    conjunction through existentials ([lenv_openfree]), every opening
+    is E-Open-Ex, and every fact the opened context derives between
+    instantiated points holds in the given one. E-Open-And adds the
+    constraint of the conjunction to Γ, and is not conservative
+    (2026-12-19, open-split). *)
+
+(** The entries that E-Open-And can never reach. *)
+Fixpoint openfree (T : ty) : Prop :=
+  match T with
+  | TExP _ T1 => openfree T1
+  | TAnd _ _ _ => False
+  | _ => True
+  end.
+
+Definition lenv_openfree (Δ : lenv) : Prop := ∀ i T, Δ !! i = Some (Some T) → openfree T.
+
+Lemma openfree_pinst σ T : openfree T → openfree (pinst_ty σ T).
+Proof. revert σ. induction T; intros σ H; simpl in *; try tauto; auto. Qed.
+
+Lemma unlimited_openfree T : unlimited T → openfree T.
+Proof. destruct T; simpl; tauto. Qed.
+
+Lemma cons_open_true W Γ m : cons_open W Γ m bcs_true.
+Proof. intros z y (_ & _ & [[[] _]|(v & u & [[] _] & _)]). Qed.
+
+Lemma lenv_openfree_open Δ i T0 m C T σ : lenv_openfree Δ → Δ !! i = Some (Some T0) → ex_open T0 m C T →
+  C = bcs_true ∧ lenv_openfree (<[i := Some T]> (lenv_pinst σ Δ)).
+Proof.
+  intros HΔ Hi Ho. pose proof (HΔ _ _ Hi) as H0. destruct Ho as [m' T'|lb C' T']; simpl in H0; [|done].
+  split; [done|]. intros j U Hj.
+  destruct (decide (i = j)) as [<-|Hne].
+  - rewrite list_lookup_insert in Hj; [by injection Hj as <-|].
+    unfold lenv_pinst. rewrite length_fmap. apply lookup_lt_is_Some. by rewrite Hi.
+  - rewrite list_lookup_insert_ne in Hj by done. unfold lenv_pinst in Hj.
+    rewrite list_lookup_fmap in Hj. destruct (Δ !! j) as [[U0|]|] eqn:Ej; simpl in Hj; try done.
+    injection Hj as <-. apply openfree_pinst. exact (HΔ _ _ Ej).
+Qed.
+
+(** A typed term whose free variables have entries [openfree] has an
+    [openfree] Δ: every other entry is unlimited ([typed_tfacts]). *)
+Lemma lenv_openfree_of W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c →
+  (∀ i U, freevar i e → Δ !! i = Some (Some U) → openfree U) → lenv_openfree Δ.
+Proof.
+  intros H Hf i U Hi. destruct (typed_tfacts _ _ _ _ _ _ _ _ _ H) as [_ [_ Hv]].
+  destruct (decide (unlimited U)) as [Hu|Hu]; [by apply unlimited_openfree|].
+  exact (Hf i U (Hv i U Hi Hu) Hi).
+Qed.
+
+Lemma lenv_openfree_closed W N Θ Γ Δ F e T c : typed W N Θ Γ Δ F e T c →
+  (∀ i, ¬ freevar i e) → lenv_openfree Δ.
+Proof. intros H Hf. eapply lenv_openfree_of; [exact H|]. intros i U Hi. by destruct (Hf i). Qed.
 
 Lemma tentry_pinst_pvar e : tentry_pinst pvar e = e.
 Proof. destruct e. unfold tentry_pinst, pinst_sty. simpl. by rewrite pt_inst_pvar. Qed.
@@ -281,19 +332,21 @@ Proof. destruct e. unfold tentry_pinst, pinst_sty. simpl. by rewrite pt_inst_com
 Lemma opened_cons W Θ Γ Δ F Θ' Γ' Δ' F' : opened W Θ Γ Δ F Θ' Γ' Δ' F' →
   ∃ σ, (∀ o e, Θ !! o = Some e → Θ' !! o = Some (tentry_pinst σ e)) ∧
        (∀ y, y ∈ F.1 → pt_inst σ y ∈ F'.1) ∧
-       (∀ x y, slt W Γ' (pt_inst σ x) (pt_inst σ y) → slt W Γ x y).
+       (lenv_openfree Δ → ∀ x y, slt W Γ' (pt_inst σ x) (pt_inst σ y) → slt W Γ x y).
 Proof.
-  pose proof (facts_const_all W) as Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hop Hu Hc _ (σ & Hl & Hf & Hs)].
+  pose proof (facts_const_all W) as Hfc. induction 1 as [Θ Γ Δ F|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hop Hu _ (σ & Hl & Hf & Hs)].
   - exists pvar. split_and!.
     + intros o e ->. by rewrite tentry_pinst_pvar.
     + intros y Hy. by rewrite pt_inst_pvar.
-    + intros x y. by rewrite !pt_inst_pvar.
+    + intros _ x y. by rewrite !pt_inst_pvar.
   - exists (pt_inst σ ∘ pshift m). split_and!.
     + intros o e Ho. rewrite <-tentry_pinst_comp. apply Hl.
       unfold tenv_pinst. by rewrite lookup_fmap, Ho.
     + intros y Hy. rewrite <-pt_inst_comp. apply Hf. unfold sf_pinst. simpl.
       by apply elem_of_map_2.
-    + intros x y H. rewrite <-!pt_inst_comp in H. by apply (cons_open_conservative W Γ m C Hc), Hs.
+    + intros HΔ x y H. rewrite <-!pt_inst_comp in H.
+      destruct (lenv_openfree_open Δ i T0 m C T (pshift m) HΔ Hi Hop) as [-> HΔ'].
+      by apply (cons_open_conservative W Γ m bcs_true (cons_open_true W Γ m)), (Hs HΔ').
 Qed.
 
 (** ** Processes *)
@@ -386,7 +439,7 @@ Definition lenv_noex (Δ : lenv) : Prop := ∀ i T, Δ !! i = Some (Some T) → 
 Lemma opened_tenv_empty W Θ Γ Δ F Θ' Γ' Δ' F' :
   opened W Θ Γ Δ F Θ' Γ' Δ' F' → Θ' = ∅ → Θ = ∅.
 Proof.
-  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T _ _ _ _ _ IH]; [done|].
+  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T _ _ _ _ IH]; [done|].
   intros H. specialize (IH H). unfold tenv_pinst in IH. by apply fmap_empty_iff in IH.
 Qed.
 
@@ -394,7 +447,7 @@ Lemma opened_unl_back W Θ Γ Δ F Θ' Γ' Δ' F' :
   opened W Θ Γ Δ F Θ' Γ' Δ' F' → ∀ j,
   (∀ σ, Δ' !! j = Some (Some σ) → unlimited σ) → ∀ σ, Δ !! j = Some (Some σ) → unlimited σ.
 Proof.
-  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi _ Hu _ _ IH]; [done|].
+  induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi _ Hu _ IH]; [done|].
   intros j Hj σ Hσ. specialize (IH j Hj).
   destruct (decide (j = i)) as [->|Hne].
   - exfalso. apply Hu, IH. rewrite list_lookup_insert_eq; [done|]. unfold lenv_pinst. rewrite length_fmap. by eapply lookup_lt_Some.

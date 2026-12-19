@@ -48,7 +48,7 @@ Proof.
   { eapply (e_new_tk _ _ _ _ _ a1r_L SaL (Some 2, Some 4) (Some 2, Some 4));
       [spare_tac|apply a1r_wf_new|split_and!; [split; simpl; lia|apply tfin_fin; by eexists..]|contr_tac]. }
   lage_tac.
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew a1r_L).
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].
@@ -68,7 +68,7 @@ Proof.
     lage_tac.
     (* open the package: σ′ = 0, ρ = 1 *)
     eapply e_open_ex with (i := 1) (lb := LPt (ρ·0)) (m := 1) (C := BCs [ρ·0] p1_P)
-      (T := TSess Sd (pvar 0) (Some 0) (Some 1, Some 2)); [reflexivity|cbn; tauto|apply pk1r_cons|].
+      (T := TSess Sd (pvar 0) (Some 0) (Some 1, Some 2)); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
     eapply e_let_; [lsplit_tac (ESend (Pair EUnit (Var 1))) EUnit| | | ].
@@ -103,7 +103,7 @@ Proof.
       |apply tfin_fin; by eexists|apply tfin_fin; by eexists|contr_tac]. }
   lage_tac.
   (* open r's existential: σ = 0, ρ = 1 *)
-  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_gen, r1_gen|].
+  eapply e_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty.
   cbn [lenv_pinst fmap list_fmap insert list_insert option_fmap option_map pinst_ty].
   eapply e_letp_; [lsplit_tac (Var 0) EUnit| | | ].

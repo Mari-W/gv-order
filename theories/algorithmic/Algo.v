@@ -60,14 +60,14 @@ Proof. destruct t; simpl; done. Qed.
 
 (** ** The views of E-Open
 
-    The flag of [AOpen b] fixes the view of [ex_open]. With b false
-    the open takes ∃ιs alone. With b true it eliminates a conjunction,
-    alone or right below ∃ιs. Given b and the entry, the view is unique
+    The flag of [AOpen b] fixes the view of [ex_open], one per rule
+    (2026-12-19, open-split). With b false the node is E-Open-Ex and
+    takes ∃ιs, with b true it is E-Open-And and eliminates a
+    conjunction. Given b and the entry, the view is unique
     ([aopen_det]). *)
 Inductive aopen : bool → ty → nat → bcs → ty → Prop :=
   | aop_ex m T : aopen false (TExP m T) m bcs_true T
-  | aop_and lb C T : aopen true (TAnd lb C T) 0 C T
-  | aop_exand m lb C T : aopen true (TExP m (TAnd lb (bcs_bind m C) T)) m C T.
+  | aop_and lb C T : aopen true (TAnd lb C T) 0 C T.
 
 Lemma aopen_ex_open b T0 m C T : aopen b T0 m C T → ex_open T0 m C T.
 Proof. destruct 1; constructor. Qed.
@@ -79,7 +79,6 @@ Definition aopen_at (b : bool) (T0 : ty) (m : nat) (C : bcs) (T : ty) : Prop :=
   match b, T0 with
   | false, TExP m0 T1 => m = m0 ∧ C = bcs_true ∧ T = T1
   | true, TAnd _ C0 T1 => m = 0 ∧ C = C0 ∧ T = T1
-  | true, TExP m0 (TAnd _ Cb T1) => m = m0 ∧ Cb = bcs_bind m C ∧ T = T1
   | _, _ => False
   end.
 
@@ -88,22 +87,15 @@ Proof. destruct 1; simpl; done. Qed.
 
 Lemma aopen_at_aopen b T0 m C T : aopen_at b T0 m C T → aopen b T0 m C T.
 Proof.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done.
-  - destruct T1; try done. intros (-> & -> & ->). constructor.
-  - intros (-> & -> & ->). constructor.
-  - intros (-> & -> & ->). constructor.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl; try done;
+    intros (-> & -> & ->); constructor.
 Qed.
 
 Lemma aopen_det b T0 m C T m' C' T' :
   aopen b T0 m C T → aopen b T0 m' C' T' → m = m' ∧ C = C' ∧ T = T'.
 Proof.
   intros H1 H2. apply aopen_inv in H1, H2.
-  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done.
-  - destruct T1; try done. destruct H1 as (-> & E1 & ->), H2 as (-> & E2 & ->).
-    split_and!; [done| |done]. rewrite E1 in E2.
-    apply (f_equal (bcs_unbind m0)) in E2. by rewrite !bcs_unbind_bind in E2.
-  - naive_solver.
-  - naive_solver.
+  destruct b, T0 as [| | | | | |m0 T1| | | |lb C0 T1]; simpl in *; try done; naive_solver.
 Qed.
 
 (** The future of the first premise of a binary rule. *)
@@ -209,7 +201,7 @@ Section algo.
         chk Θ Γ Δ F t T c → fle c c' →
         syn Θ Γ Δ F (AAsc T c' t) T c'
     | a_open Θ Γ Δ F t b i T0 m C T U c :
-        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →
@@ -312,7 +304,7 @@ Section algo.
         tage c2 T1 T1' →
         chk Θ Γ Δ F (APair t1 t2) (TProd T1' T2) (fadd c1 c2)
     | c_open Θ Γ Δ F t b i T0 m C T U c :
-        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+        Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         chk (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
           (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) t (pinst_ty (pshift m) U) c →

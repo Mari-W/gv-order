@@ -219,7 +219,7 @@ Section rbody.
     (* d at a fresh base *)
     eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
     { apply (d_new_acyc _ _ _ _ rc_C rc_Sd None None tinf tinf); [apply spare_unl; spare_tac|apply rc_C_acyc|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply rc_C_acyc|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_empty.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rc_box) = Some rc_box) as -> by reflexivity.
@@ -308,7 +308,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { apply (d_new_acyc _ _ _ _ (bcs_of (rcH ρ)) SEnd None None tinf tinf);
       [apply spare_unl; spare_tac|apply rc_acyc|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_tree, rc_tree_ends|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold Γrc.
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

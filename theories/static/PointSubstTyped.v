@@ -9,16 +9,16 @@
     alone. Terms mention no point and stay.
 
     Every premise of a rule that reads Γ survives, by [slt_hinst] for
-    the order and by [hinst_open] under the binder of E-Box, E-Open and
+    the order and by [hinst_open] under the binder of E-Box, E-Open-Ex, E-Open-And and
     Sub-Ex, where σ lifts to [pup m σ]. Two premises need an argument.
 
     - (acyc-new) and (gen-new) of E-New read Γ only through [slt] at the
       context points of C, which σ moves together with C
       ([new_ok_hinst]).
-    - [cons_open], the bridge condition of E-Open, asks Γ to derive
-      the bridge of C between each two outer points. σ leaves the
-      facts and the tree of C alone and moves its outer points, so a
-      bridge of σ(C) is the instance of a bridge of C, a fact of Γ',
+    - [cons_open], the bridge condition inside (acyc-new), asks Γ to
+      derive the bridge of C between each two outer points. σ leaves
+      the facts and the tree of C alone and moves its outer points, so
+      a bridge of σ(C) is the instance of a bridge of C, a fact of Γ',
       by [hinst] ([cons_open_hinst]).
 
     [typed_open_inst] closes an opening: a derivation under
@@ -412,10 +412,9 @@ Qed.
 Lemma ex_open_pinst σ T0 m C T : ex_open T0 m C T →
   ex_open (pinst_ty σ T0) m (bcs_inst σ C) (pinst_ty (pup m σ) T).
 Proof.
-  destruct 1 as [m T|lb C T|m lb C T]; cbn [pinst_ty].
+  destruct 1 as [m T|lb C T]; cbn [pinst_ty].
   - change (bcs_inst σ bcs_true) with bcs_true. apply exo_ex.
   - rewrite (pinst_ty_ext T (pup 0 σ) σ) by (intros; apply pup_0). apply exo_and.
-  - rewrite bcs_inst_bind. apply exo_exand.
 Qed.
 
 Lemma lb_heads_pinst σ lb : lb_heads (lb_map (pt_inst σ) lb) = set_map (pt_inst σ) (lb_heads lb).
@@ -452,7 +451,7 @@ Proof.
     |Γ Δ F y S m1 m2 HΔ Htk HSc
     |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
     |Θ Γ Δ F e m T xs c Hxs H IH
-    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun Hcons H IH
+    |Θ Γ Δ F e i T0 m C T U c Hi Ho Hun H IH
     |Θ Γ Δ F e m T xs c Hxs H IH
     |Θ Γ Δ F e k T ss c Hss Hsi H IH
     |Θ Γ Δ F e lb C T acr c HC H IH
@@ -547,7 +546,7 @@ Proof.
     pose proof (IH (pup m σ) _ (hinst_open W σ Γ Γ' m C Hh)) as K.
     rewrite pup_shift_tenv, lenv_pinst_insert, pup_shift_lenv, pup_shift_sf, pup_shift_ty in K.
     eapply e_open; [rewrite lenv_pinst_lookup, Hi; done|by apply ex_open_pinst|by rewrite unlimited_pinst_iff
-      |eapply cons_open_hinst; [exact Hh|exact Hcons]|exact K].
+      |exact K].
   - (* E-Inst-Pt *)
     pose proof (IH σ Γ' Hh) as K. cbn [pinst_ty] in K. subst m. rewrite pinst_ty_inst.
     eapply e_instp; [by rewrite length_fmap|exact K].
@@ -649,6 +648,33 @@ Proof.
     apply bcs_at_bind_open. exact Hat.
 Qed.
 
+(** The converse: the context that ∃ιs and C ∧ T open derives no more
+    than [hc_open m C Γ] (2026-12-19, open-split). *)
+Lemma hinst_gen_box_back W Γ m C :
+  hinst W (pshift 0) (hc_open 0 (bcs_bind m C) (hc_open m bcs_true Γ)) (hc_open m C Γ).
+Proof.
+  intros u v (C' & xs & Hin & Hat). rewrite !pt_inst_pshift0. apply fl_h.
+  unfold hc_open in Hin. cbn [hc_hyps] in Hin. rewrite hyps_inst_pshift0, bcs_inst_pshift0 in Hin.
+  unfold hc_open. cbn [hc_hyps].
+  apply elem_of_app in Hin as [Hin|Hin].
+  - apply elem_of_app in Hin as [Hin|Hin].
+    + exists C', xs. split; [apply elem_of_app; by left|done].
+    + apply list_elem_of_singleton in Hin. injection Hin as -> ->.
+      change (bcs_inst (pshift m) bcs_true) with bcs_true in Hat.
+      by apply bcs_at_iff in Hat as (? & [] & _).
+  - apply list_elem_of_singleton in Hin. injection Hin as -> ->.
+    exists (bcs_inst (pshift m) C), (ids m). split; [apply elem_of_app; right; by apply list_elem_of_singleton|].
+    apply bcs_at_bind_open. exact Hat.
+Qed.
+
+Lemma slt_gen_box_iff W Γ m C x y :
+  slt W (hc_open 0 (bcs_bind m C) (hc_open m bcs_true Γ)) x y ↔ slt W (hc_open m C Γ) x y.
+Proof.
+  pose proof (facts_const_all W) as Hfc.
+  split; intros H; rewrite <-(pt_inst_pshift0 x), <-(pt_inst_pshift0 y);
+    (eapply slt_hinst; [|exact H]); [apply hinst_gen_box_back|apply hinst_gen_box].
+Qed.
+
 Lemma e_box_tbox W N Γ Δ F e m k C ub c U :
   lenv_unl Δ → tcontr U →
   (∀ ss, length ss = k → sinsts N ss →
@@ -695,9 +721,51 @@ Qed.
 
     ∃_l ιs. C. T is the notation [TEx] = ∃ιs. (C ∧_l T). Its subtyping
     is Sub-Ex over Sub-Conj, its packing E-Pack over E-Conj at the
-    instance, and its opening is E-Open at [exo_exand] ([e_open_ex],
-    static/Typing.v). The context that ∃ιs and C ∧ T open proves the
-    facts of [hc_open n C Γ] ([hinst_gen_box]). *)
+    instance, and its opening is E-Open-Ex followed by E-Open-And
+    ([e_open_ex], 2026-12-19, open-split). The context that ∃ιs and
+    C ∧ T open proves the facts of [hc_open n C Γ] ([hinst_gen_box]). *)
+
+Lemma lenv_pinst_pshift0 Δ : lenv_pinst (pshift 0) Δ = Δ.
+Proof. rewrite <-(lenv_pinst_pvar' Δ) at 2. apply lenv_pinst_ext. intros a. unfold pshift. by rewrite Nat.add_0_r. Qed.
+
+Lemma tenv_pinst_pshift0 Θ : tenv_pinst (pshift 0) Θ = Θ.
+Proof. rewrite <-(tenv_pinst_pvar' Θ) at 2. apply tenv_pinst_ext. intros a. unfold pshift. by rewrite Nat.add_0_r. Qed.
+
+(** E-Open of the earlier development: ∃_l ιs. C. T opens to T under the
+    fresh ιs and C, by E-Open-Ex and then E-Open-And. *)
+Lemma e_open_ex W N Θ Γ Δ F e i lb m C T U c :
+  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T →
+  typed W N (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+    (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
+  typed W N Θ Γ Δ F e U c.
+Proof.
+  intros Hi Hu H.
+  assert (i < length Δ) as Hlt by (apply lookup_lt_is_Some; by rewrite Hi).
+  eapply e_open_exp; [exact Hi|simpl; tauto|].
+  eapply e_open_and.
+  - apply list_lookup_insert. unfold lenv_pinst. by rewrite length_fmap.
+  - exact Hu.
+  - pose proof (typed_pinst _ _ _ _ _ _ _ _ _ H (pshift 0) _ (hinst_gen_box W Γ m C)) as K.
+    rewrite lenv_pinst_insert, !lenv_pinst_pshift0, list_insert_insert, pinst_ty_pshift0 in K.
+    rewrite lenv_pinst_insert, !lenv_pinst_pshift0, list_insert_insert, !tenv_pinst_pshift0,
+      !sf_pinst_pshift0, !pinst_ty_pshift0.
+    exact K.
+Qed.
+
+Lemma d_open_ex W Θ Γ Δ F e i lb m C T U :
+  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T →
+  dftyped W (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift m) Δ))
+    (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) →
+  dftyped W Θ Γ Δ F e U.
+Proof.
+  intros Hi Hu H. unfold dftyped in *.
+  eapply (e_open_ex _ _ _ _ _ _ _ i lb m C (ty_df T)).
+  - rewrite lenv_df_lookup, Hi. simpl. done.
+  - by rewrite unlimited_df.
+  - rewrite <-tenv_df_pinst, <-lenv_df_pinst, <-ty_df_pinst. rewrite lenv_df_insert in H. exact H.
+Qed.
 
 Lemma sub_ex W Γ lb lb' n C C' T T' :
   hold_at W (hc_open n C Γ) (bcs_inst (pshift n) C') (ids n) →

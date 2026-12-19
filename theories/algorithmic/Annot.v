@@ -20,11 +20,11 @@
     - [APack xs t] packs t at the witness xs (E-Pack), and [AConj t]
       is t under a conjunction (E-Conj).
     - [AOpen b i U t] opens the entry of the variable i around t, with
-      the result type U (E-Open). The flag b selects the view of
-      [ex_open]. With b false the open takes ∃ιs alone. With b true it
-      eliminates a conjunction, alone or right below ∃ιs. Inside t the
+      the result type U. The flag b selects the rule: with b false the
+      node is E-Open-Ex and takes ∃ιs, with b true it is E-Open-And and
+      eliminates a conjunction. Inside t the
       opened point variables are 0, …, m − 1 and every other point
-      variable is shifted by m, as in the premise of E-Open, so
+      variable is shifted by m, as in the premise of E-Open-Ex, so
       annotations in t can name the opened points. [AOpenC b i t] is
       the same open in checking position, at the expected type, with
       no result annotation.

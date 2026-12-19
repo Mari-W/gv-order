@@ -104,7 +104,7 @@ Proof.
   unfold pc_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ SEnd None None tinf); [spare_tac|apply pc_L0_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew pc_L0).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].
@@ -118,7 +118,7 @@ Proof.
   eapply d_let; [apply tsplit_empty|lsplit_tac pc_fn EUnit|apply pc_fn_typed|].
   eapply d_let; [apply tsplit_empty|lsplit_tac ENew EUnit| |].
   { eapply (d_new_gen _ _ _ _ pc_C SEnd None None tinf); [spare_all|apply wf_new_gen, pc_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty.
   cbn [lenv_pinst fmap list_fmap option_fmap option_map insert list_insert replicate].
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

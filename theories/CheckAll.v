@@ -252,7 +252,7 @@ Print Assumptions fair_run_exists.
 Print Assumptions fair_run_exists_proc.
 Print Assumptions lock_free_padovani.
 
-(** static/PointSubst.v, static/Inversion.v: conservativity at E-Open *)
+(** static/PointSubst.v, static/Inversion.v: conservativity of E-New and of E-Open-Ex *)
 Print Assumptions cons_new.
 Print Assumptions cons_gen.
 Print Assumptions wf_new_gen.
@@ -263,10 +263,9 @@ Print Assumptions gen_new_sem_of.
 Print Assumptions Erel_new.
 Print Assumptions Erel_new_fld.
 Print Assumptions opened_cons.
+Print Assumptions lenv_openfree_of.
 (** examples/SemBranch.v: the flag variant *)
-Print Assumptions Tbad_not_cons.
 Print Assumptions sbv_deadlock_free.
-Print Assumptions sbv_rejected.
 (** examples/LFSemSpin.v: a dead arm that spins, lock free only in the relation *)
 Print Assumptions sp_lock_free.
 Print Assumptions sp_rejected.
@@ -485,7 +484,6 @@ Print Assumptions fjr_lf_proc_rejected.
 (** examples/FlagPair.v: two threads on one received flag *)
 Print Assumptions fp_unrealizable.
 Print Assumptions ptyped_threads.
-Print Assumptions fp_static_rejected.
 (** examples/RxChain.v: rx-chain at N = ∞ *)
 Print Assumptions rc_acyc.
 Print Assumptions rc_C_acyc.
@@ -556,7 +554,10 @@ Print Assumptions tr_deadlock_free.
 (** split-ex: ∃ιs and the conjunction C ∧ T, and the existential of the
     earlier development as derived rules *)
 Print Assumptions e_pack_ex.
+Print Assumptions e_open_exp.
+Print Assumptions e_open_and.
 Print Assumptions e_open_ex.
+Print Assumptions slt_gen_box_iff.
 Print Assumptions d_pack_ex.
 Print Assumptions d_open_ex.
 Print Assumptions sub_ex.

@@ -34,12 +34,14 @@
     ∃ιs and the conjunction C ∧_l T are two type formers (2026-12-13,
     split-ex). E-Pack types e at ∃ιs. T from its typing at an instance,
     E-Conj at C ∧_l T from its typing at T where Γ proves C and l lies
-    below the heads of T. E-Open opens an entry of Δ ([ex_open]): an
-    existential under fresh points, a conjunction by adding C to Γ, or
-    an existential over a conjunction by both at once under the bridge
-    condition of C. The existential of the earlier development is the
-    notation [TEx] = ∃ιs. (C ∧_l T), and its rules are the lemmas
-    [e_pack_ex] (static/PointSubstTyped.v) and [e_open_ex].
+    below the heads of T. E-Open-Ex and E-Open-And open an entry of Δ
+    ([ex_open], one constructor [e_open] with one view per rule): an
+    existential under fresh points, a conjunction by adding C to Γ
+    (2026-12-19, open-split). Neither asks the opening conservative.
+    The existential of the earlier development is the notation [TEx] =
+    ∃ιs. (C ∧_l T), and its rules are the lemmas [e_pack_ex] and
+    [e_open_ex] (static/PointSubstTyped.v). The rules themselves are the
+    lemmas [e_open_exp] and [e_open_and].
 
     No program mentions a point. Plain [new] has two typings. E-New
     creates at a fresh base ρ with a constraint C under (wf-new) and
@@ -194,7 +196,7 @@ Inductive typed (W : sworld) (μ : mode) :
       typed W μ Θ Γ Δ F e (ty_inst xs T) c →
       typed W μ Θ Γ Δ F e (TExP m T) c
   | e_open Θ Γ Δ F e i T0 m C T U c :
-      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T → cons_open W Γ m C →
+      Δ !! i = Some (Some T0) → ex_open T0 m C T → ¬ unlimited T →
       typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
         (<[i := Some T]> (lenv_pinst (pshift m) Δ))
         (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
@@ -242,15 +244,23 @@ Lemma e_new_fld W μ Γ Δ F x κ S m1 m2 :
     (TProd (TSess S (x·κ) m1.1 m1) (TSess (dual S) (x·κ)‾ m2.1 m2)) (Some 0).
 Proof. apply e_new_at. Qed.
 
-(** E-Open of the earlier development: an existential ∃_l ιs. C. T
-    opens to T under the fresh ιs and C (2026-12-13, split-ex). *)
-Lemma e_open_ex W μ Θ Γ Δ F e i lb m C T U c :
-  Δ !! i = Some (Some (TEx lb m C T)) → ¬ unlimited T → cons_open W Γ m C →
-  typed W μ (tenv_pinst (pshift m) Θ) (hc_open m C Γ)
+(** E-Open-Ex: an existential ∃ιs. T opens to T under fresh ιs. *)
+Lemma e_open_exp W μ Θ Γ Δ F e i m T U c :
+  Δ !! i = Some (Some (TExP m T)) → ¬ unlimited T →
+  typed W μ (tenv_pinst (pshift m) Θ) (hc_open m bcs_true Γ)
     (<[i := Some T]> (lenv_pinst (pshift m) Δ))
     (sf_pinst (pshift m) F) e (pinst_ty (pshift m) U) c →
   typed W μ Θ Γ Δ F e U c.
-Proof. intros Hi Hu Hc H. eapply e_open; [exact Hi|apply exo_exand|exact Hu|exact Hc|exact H]. Qed.
+Proof. intros Hi Hu H. eapply e_open; [exact Hi|apply exo_ex|exact Hu|exact H]. Qed.
+
+(** E-Open-And: a conjunction C ∧_l T opens to T with Γ extended by C. *)
+Lemma e_open_and W μ Θ Γ Δ F e i lb C T U c :
+  Δ !! i = Some (Some (TAnd lb C T)) → ¬ unlimited T →
+  typed W μ (tenv_pinst (pshift 0) Θ) (hc_open 0 C Γ)
+    (<[i := Some T]> (lenv_pinst (pshift 0) Δ))
+    (sf_pinst (pshift 0) F) e (pinst_ty (pshift 0) U) c →
+  typed W μ Θ Γ Δ F e U c.
+Proof. intros Hi Hu H. eapply e_open; [exact Hi|apply exo_and|exact Hu|exact H]. Qed.
 
 (** C ⇒ T at an instance of a ∀ιs states C at the instance. *)
 Lemma hold_at_bind W Γ m C xs :

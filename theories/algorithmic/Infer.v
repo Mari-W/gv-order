@@ -3,7 +3,8 @@
     A surface term [iexpr] is an annotated term in which a let-bound
     creation [SLetNew S m1 m2 U s] carries no constraint. It stands for
 
-      newopen C S m1 m2 U t = let ⟨x, ∗⟩ = ⟨new[C, S, m1, m2], ∗⟩ in open[U] x in t
+      newopen C S m1 m2 U t = let ⟨x, ∗⟩ = ⟨new[C, S, m1, m2], ∗⟩ in
+                              open∃[U] x in open∧ x in t
 
     for a constraint C that the inference computes.
 
@@ -21,6 +22,15 @@
     the inferred constraint [infC]. Every other fact is the shift of an
     outer fact and travels outward ([pass]), and so do the bridges of the
     inferred constraint ([bq]), which makes the opening conservative.
+    The creation opens its existential by E-Open-Ex and its conjunction
+    by E-Open-And, and the body sees the context [hc_new C Γ], which
+    derives what [hc_open 1 C Γ] derives ([slt_gen_box_iff]).
+
+    An open of a conjunction elsewhere ([SOpen true]) adds a constraint
+    to Γ that no outer context needs to derive (E-Open-And, 2026-12-19,
+    open-split). Its facts stay post-checks under the extended context
+    and emit nothing, so the emissions of a creation do not see the
+    facts its body asks under such an open.
 
     - [infer_sound]: an inferred term types under every Γ that entails the
       emissions and passes the post-checks.
@@ -154,6 +164,15 @@ Lemma pass_holds W Γ m C Q :
   cons_open W Γ m C → holds W (hc_open m C Γ) Q → holds W Γ (pass m Q).
 Proof. intros Hc HQ x y Hq. apply (cons_open_conservative W Γ m C Hc). by apply HQ. Qed.
 
+(** The context of the body of a creation, after E-Open-Ex and
+    E-Open-And. *)
+Definition hc_new (C : bcs) (Γ : hctx) : hctx := hc_open 0 (bcs_bind 1 C) (hc_open 1 bcs_true Γ).
+
+Lemma holds_hc_new W Γ C Q : holds W (hc_new C Γ) Q ↔ holds W (hc_open 1 C Γ) Q.
+Proof.
+  unfold hc_new, holds. split; intros H x y Hq; apply slt_gen_box_iff; by apply H.
+Qed.
+
 (** ** The inferred constraint
 
     The facts of the body that touch the tree of the new base and that
@@ -237,10 +256,10 @@ Lemma infC_cons_open W Γ d Q : holds W Γ (bq (infC d Q)) → cons_open W Γ 1 
 Proof. intros H z y Hb. apply H. by exists z, y. Qed.
 
 Lemma holds_letnew_body W Γ d Q :
-  holds W Γ (pass 1 Q) → holds W (hc_open 1 (infC d Q) Γ) (stuck d Q) →
-  holds W (hc_open 1 (infC d Q) Γ) Q.
+  holds W Γ (pass 1 Q) → holds W (hc_new (infC d Q) Γ) (stuck d Q) →
+  holds W (hc_new (infC d Q) Γ) Q.
 Proof.
-  intros Hp Hs. apply holds_open_split; [done|]. intros x y [Hq Ht].
+  rewrite !holds_hc_new. intros Hp Hs. apply holds_open_split; [done|]. intros x y [Hq Ht].
   destruct (decide (fact_scoped (1 + d) (FLt x y))) as [Hsc|Hsc].
   - by apply infC_slt.
   - by apply Hs.
@@ -248,9 +267,9 @@ Qed.
 
 (** The emissions of a creation hold under any C′ that types it. *)
 Lemma letnew_holds W Γ C' d Q :
-  cons_open W Γ 1 C' → holds W (hc_open 1 C' Γ) Q → holds W Γ (qor (pass 1 Q) (bq (infC d Q))).
+  cons_open W Γ 1 C' → holds W (hc_new C' Γ) Q → holds W Γ (qor (pass 1 Q) (bq (infC d Q))).
 Proof.
-  intros Hc HQ. apply holds_or. split; [by apply (pass_holds W Γ 1 C')|].
+  rewrite holds_hc_new. intros Hc HQ. apply holds_or. split; [by apply (pass_holds W Γ 1 C')|].
   intros a b (z & y & (Hz & Hy & Hp) & E). injection E as -> ->.
   assert (pn_vb (1 + d) (pt_name z) ∧ pn_vb (1 + d) (pt_name y)) as [Hzs Hys].
   { destruct Hp as [[_ [Hzs Hys]]|(v & u & [_ [Hzs _]] & _ & _ & [_ [_ Hys]])];
@@ -326,7 +345,7 @@ Inductive iexpr :=
   | SRec (T : ty) (s : iexpr).
 
 Definition newopen (C : bcs) (S : sty) (m1 m2 : tix) (U : ty) (t : aexpr) : aexpr :=
-  ALetP (APair (ANew C S m1 m2) AUnit) (AOpen true 1 U t).
+  ALetP (APair (ANew C S m1 m2) AUnit) (AOpen false 1 U (AOpenC true 1 t)).
 
 Definition newpair (S : sty) (m1 m2 : tix) : ty :=
   TProd (TSess S (pvar 0) m1.1 m1) (TSess (dual S) (pvar 0)‾ m2.1 m2).
@@ -426,8 +445,8 @@ Section infer.
 
   (** The post-check of an inferred creation and its body. *)
   Definition p_new (d : nat) (Q : fact → Prop) (P : hctx → Prop) : hctx → Prop :=
-    λ Γ, new_ok N W Γ (infC d Q) ∧ holds W (hc_open 1 (infC d Q) Γ) (stuck d Q) ∧
-         P (hc_open 1 (infC d Q) Γ).
+    λ Γ, new_ok N W Γ (infC d Q) ∧ holds W (hc_new (infC d Q) Γ) (stuck d Q) ∧
+         P (hc_new (infC d Q) Γ).
 
   Definition q_new (d : nat) (Q : fact → Prop) : fact → Prop := qor (pass 1 Q) (bq (infC d Q)).
 
@@ -537,8 +556,8 @@ Section infer.
         Δ !! i = Some (Some T0) → aopen b T0 m C T → ¬ unlimited T →
         ichk (m + d) (tenv_pinst (pshift m) Θ) (<[i := Some T]> (lenv_pinst (pshift m) Δ))
           (sf_pinst (pshift m) F) s t (pinst_ty (pshift m) U) c Q P →
-        isyn d Θ Δ F (SOpen b i U s) (AOpen b i U t) U c (pass m Q)
-          (λ Γ, cons_open W Γ m C ∧ holds W (hc_open m C Γ) (treeq m Q) ∧ P (hc_open m C Γ))
+        isyn d Θ Δ F (SOpen b i U s) (AOpen b i U t) U c (if b then qnil else pass m Q)
+          (λ Γ, holds W (hc_open m C Γ) (if b then Q else treeq m Q) ∧ P (hc_open m C Γ))
     | i_letnew d Θ Θ1 Θ2 Θ12 Θ2' Δ Δ1 Δ2 Δ11 Δ12 Δ12' Δ2' F S m1 m2 U s t Pr c2 Q P :
         tpart (Pair ENew EUnit) Θ = (Θ1, Θ2) → lpart (Pair ENew EUnit) Δ = (Δ1, Δ2) →
         tpart ENew Θ1 = (∅, Θ12) → lpart ENew Δ1 = (Δ11, Δ12) →
@@ -706,6 +725,23 @@ Section infer.
 
   (** ** Soundness *)
 
+  (** The body of a creation opens the existential by E-Open-Ex and the
+      conjunction by E-Open-And. *)
+  Lemma newopen_open Θ Γ Δ F C lb Pr t U c :
+    ¬ unlimited Pr →
+    chk W N (tenv_pinst (pshift 1) Θ) (hc_new C Γ)
+      (Some TUnit :: Some Pr :: lenv_pinst (pshift 1) Δ) (sf_pinst (pshift 1) F) t
+      (pinst_ty (pshift 1) U) c →
+    syn W N Θ Γ (Some TUnit :: Some (TExP 1 (TAnd lb (bcs_bind 1 C) Pr)) :: Δ) F
+      (AOpen false 1 U (AOpenC true 1 t)) U c.
+  Proof.
+    intros Hun Hb. eapply a_open; [reflexivity|apply aop_ex|cbn; tauto|].
+    eapply c_open; [reflexivity|apply aop_and|exact Hun|].
+    rewrite tenv_pinst_pshift0, sf_pinst_pshift0, pinst_ty_pshift0, lenv_pinst_pshift0, list_insert_insert,
+      lenv_open1.
+    exact Hb.
+  Qed.
+
   Lemma letnew_syn d Θ Θ1 Θ2 Θ12 Θ2' Γ Δ Δ1 Δ2 Δ11 Δ12 Δ12' Δ2' F S m1 m2 U t Pr c2 Q :
     tpart (Pair ENew EUnit) Θ = (Θ1, Θ2) → lpart (Pair ENew EUnit) Δ = (Δ1, Δ2) →
     tpart ENew Θ1 = (∅, Θ12) → lpart ENew Δ1 = (Δ11, Δ12) →
@@ -714,7 +750,7 @@ Section infer.
     tage (Some 0) (newpair S m1 m2) Pr → ¬ unlimited Pr →
     thage (fadd (Some 0) (Some 0)) Θ2 Θ2' → lage (fadd (Some 0) (Some 0)) Δ2 Δ2' →
     new_ok N W Γ (infC d Q) → holds W Γ (q_new d Q) →
-    chk W N (tenv_pinst (pshift 1) Θ2') (hc_open 1 (infC d Q) Γ)
+    chk W N (tenv_pinst (pshift 1) Θ2') (hc_new (infC d Q) Γ)
       (Some TUnit :: Some Pr :: lenv_pinst (pshift 1) Δ2') (sf_pinst (pshift 1) F) t
       (pinst_ty (pshift 1) U) c2 →
     syn W N Θ Γ Δ F (newopen (infC d Q) S m1 m2 U t) U (fadd (fadd (Some 0) (Some 0)) c2).
@@ -725,9 +761,7 @@ Section infer.
       + apply a_new; done.
       + by apply a_unit.
       + apply age_ex. exact Hage.
-    - eapply a_open; [reflexivity|apply aop_exand|exact Hun| |].
-      + apply infC_cons_open. apply holds_or in Hq as [_ Hq]. exact Hq.
-      + rewrite lenv_open1. exact Hb.
+    - by apply newopen_open.
   Qed.
 
   Theorem infer_sound :
@@ -760,7 +794,8 @@ Section infer.
     - eapply a_asc; eauto.
     - eapply a_open; eauto.
       match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
-        apply IH; [by apply holds_open_split|done] end.
+        apply IH; [|done] end.
+      destruct b; [done|by apply holds_open_split].
     - match goal with Hq : holds _ _ (q_new _ _) |- _ =>
         pose proof Hq as Hq'; apply holds_or in Hq' as [Hp _] end.
       eapply letnew_syn; eauto.
@@ -794,11 +829,9 @@ Section infer.
       + eassumption.
       + eassumption.
       + eapply c_sub; [reflexivity| |done|done].
-        eapply a_open; [reflexivity|apply aop_exand|done| |].
-        * by apply infC_cons_open.
-        * rewrite lenv_open1.
-          match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
-            apply IH; [by apply holds_letnew_body|done] end.
+        apply newopen_open; [done|].
+        match goal with IH : ∀ Γ, holds W Γ ?Q → _ → chk _ _ _ _ _ _ _ _ _ |- _ =>
+          apply IH; [by apply holds_letnew_body|done] end.
     - eapply c_pair; eauto.
     - eapply c_sub; eauto.
   Qed.
@@ -815,10 +848,16 @@ Section infer.
 
   Local Ltac inv_open1 :=
     match goal with Hl : _ !! 1 = Some (Some _) |- _ => cbn in Hl; injection Hl; intros; subst end;
-    match goal with Ho : aopen _ _ _ _ _ |- _ =>
-      apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & Eb & ->);
-      apply (f_equal (bcs_unbind 1)) in Eb; rewrite !bcs_unbind_bind in Eb; subst
-    end.
+    match goal with Ho : aopen false _ _ _ _ |- _ =>
+      apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & -> & ->) end;
+    match goal with Ho : chk _ _ _ _ _ _ (AOpenC _ _ _) _ _ |- _ => inversion Ho; subst; clear Ho end;
+    match goal with Hl : _ !! 1 = Some (Some _) |- _ => cbn in Hl; injection Hl; intros; subst end;
+    match goal with Ho : aopen true _ _ _ _ |- _ =>
+      apply aopen_inv in Ho; cbn [aopen_at] in Ho; destruct Ho as (-> & -> & ->) end;
+    match goal with Hn : new_ok _ _ _ _ |- _ => pose proof (proj2 (proj1 Hn)) end;
+    match goal with Hb : chk _ _ _ _ _ _ _ _ _ |- _ =>
+      rewrite tenv_pinst_pshift0, sf_pinst_pshift0, pinst_ty_pshift0, lenv_pinst_pshift0,
+        list_insert_insert in Hb end.
 
   Lemma letnew_inv Θ Γ Δ F C' S m1 m2 U t' T c :
     syn W N Θ Γ Δ F (newopen C' S m1 m2 U t') T c →
@@ -830,7 +869,7 @@ Section infer.
       tage (Some 0) (newpair S m1 m2) Pr ∧ ¬ unlimited Pr ∧
       thage (fadd (Some 0) (Some 0)) Θ2 Θ2' ∧ lage (fadd (Some 0) (Some 0)) Δ2 Δ2' ∧
       cons_open W Γ 1 C' ∧ T = U ∧ c = fadd (fadd (Some 0) (Some 0)) c2 ∧
-      chk W N (tenv_pinst (pshift 1) Θ2') (hc_open 1 C' Γ)
+      chk W N (tenv_pinst (pshift 1) Θ2') (hc_new C' Γ)
         (Some TUnit :: Some Pr :: lenv_pinst (pshift 1) Δ2') (sf_pinst (pshift 1) F) t'
         (pinst_ty (pshift 1) U) c2.
   Proof.
@@ -856,7 +895,7 @@ Section infer.
       thage (fadd (Some 0) (Some 0)) Θ2 Θ2' ∧ lage (fadd (Some 0) (Some 0)) Δ2 Δ2' ∧
       cons_open W Γ 1 C' ∧ tsub W Γ U T ∧ (tcontr U → tcontr T) ∧
       c = fadd (fadd (Some 0) (Some 0)) c2 ∧
-      chk W N (tenv_pinst (pshift 1) Θ2') (hc_open 1 C' Γ)
+      chk W N (tenv_pinst (pshift 1) Θ2') (hc_new C' Γ)
         (Some TUnit :: Some Pr :: lenv_pinst (pshift 1) Δ2') (sf_pinst (pshift 1) F) t'
         (pinst_ty (pshift 1) U) c2.
   Proof.
@@ -1069,7 +1108,9 @@ Section infer.
       { intros d Θ Γ Δ F t' T c Hs H. inversion Hs; subst. inversion H; subst.
         match goal with Ha : aopen _ _ ?m _ _ |- _ => ih_chk IH (m + d) end.
         eexists _, _, _; split_and!; [econstructor; eassumption|econstructor; first [eassumption|reflexivity]|].
-        by eapply pass_holds. }
+        destruct b; [apply holds_nil|]. eapply pass_holds; [|eassumption].
+        match goal with Ha : aopen false _ _ _ _ |- _ => inversion Ha; subst end.
+        apply cons_open_true. }
       chk_by_sub Hsyn.
     - (* SLetNew *)
       split; intros d Θ Γ Δ F t' T c Hs H; inversion Hs; subst.
@@ -1122,7 +1163,7 @@ Section infer.
     exists t, Q, P. split_and!.
     - eapply i_letnew; eassumption.
     - by eapply letnew_holds.
-    - by apply infC_principal.
+    - intros x y Hf. apply (holds_hc_new W Γ C' Q) in Hq. by apply (infC_principal W _ d Q Hq).
   Qed.
 
   (** ** Determinism

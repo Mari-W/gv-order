@@ -85,7 +85,7 @@ Qed.
 
 (** Openings leave the skeleton of Δ alone. *)
 Lemma opened_lskel W Θ Γ Δ F Θ' Γ' Δ' F' : opened W Θ Γ Δ F Θ' Γ' Δ' F' → lskel Δ' = lskel Δ.
-Proof. induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hex _ _ _ IH]; [done|]. rewrite IH. exact (lskel_insert_ex _ _ _ _ _ _ Hi Hex). Qed.
+Proof. induction 1 as [|Θ Γ Δ F Θ' Γ' Δ' F' i T0 m C T Hi Hex _ _ IH]; [done|]. rewrite IH. exact (lskel_insert_ex _ _ _ _ _ _ Hi Hex). Qed.
 
 Lemma sk_app_cost N Δ e1 e2 T c : sktyped N Δ (App e1 e2) T c →
   ∃ Δ1 Δ2 c0 T1 U a1 c1 c2, lenv_split Δ Δ1 Δ2 ∧

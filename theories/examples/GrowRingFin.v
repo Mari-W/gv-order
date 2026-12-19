@@ -217,7 +217,7 @@ Section body.
       - eapply d_var'; [reflexivity|]. spare_tac.
       - apply (d_new_acyc _ _ _ _ rga_C Schf None None tinf tinf);
           [apply spare_unl; spare_tac|apply wf_acyc, rga_wf|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, rga_wf|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_nil'.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rgf_ty) = Some rgf_ty) as -> by reflexivity.
@@ -255,7 +255,7 @@ Section body.
       - eapply d_var'; [reflexivity|]. spare_tac.
       - apply (d_new_acyc _ _ _ _ rgb_C Schf None None tinf tinf);
           [apply spare_unl; spare_tac|apply wf_acyc, rgb_wf|contr_tac]. }
-    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|apply cons_new, rgb_wf|].
+    eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_nil'.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rgf_ty) = Some rgf_ty) as -> by reflexivity.
@@ -269,7 +269,7 @@ Section body.
       eapply d_var'; [reflexivity|]. spare_tac. }
     (* open z at κ *)
     eapply d_open_ex with (i := 1) (lb := LPt ((pvar 2)·0)‾) (m := 1) (C := pay_C (pvar 2))
-      (T := TSess Schf (pvar 0) None tinf); [reflexivity|cbn; tauto|apply cons_new, pay_wf|].
+      (T := TSess Schf (pvar 0) None tinf); [reflexivity|cbn; tauto|].
     rewrite tenv_pinst_empty, sf_pinst_nil'.
     rewrite !lenv_pinst_cons', lenv_pinst_nones.
     assert (fmap (M:=option) (pinst_ty (pshift 1)) (Some rgf_ty) = Some rgf_ty) as -> by reflexivity.
@@ -354,7 +354,7 @@ Proof.
   unfold rg_main, let_new.
   eapply d_let; [apply tsplit_empty|apply lsplit_nil| |].
   { eapply (d_new' _ _ _ _ _ Schf None None); [spare_tac|apply rgf_wf_new|contr_tac]. }
-  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|cons_tac|].
+  eapply d_open_ex with (i := 0); [reflexivity|cbn; tauto|].
   rewrite tenv_pinst_empty, sf_pinst_empty. cbn [lenv_pinst fmap list_fmap insert list_insert].
   fold (Γnew rgf_L).
   eapply d_letp; [apply tsplit_empty|lsplit_tac (Var 0) EUnit| |].

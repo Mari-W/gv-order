@@ -602,7 +602,7 @@ Section fund.
       |Γ Δ F y S m1 m2 HΔ Htk HSc
       |Θ Γ Δ F e T T' c c' H IH Hsub Hc HTc
       |Θ Γ Δ F e m T xs c Hxs H IH
-      |Θ Γ Δ F e i T0 m C T U c Hi Ho Hnu _ H IH
+      |Θ Γ Δ F e i T0 m C T U c Hi Ho Hnu H IH
       |Θ Γ Δ F e m T xs c Hxs H IH
       |Θ Γ Δ F e k T ss c Hss Hsi H IH
       |Θ Γ Δ F e lb C T acr c HC H IH
