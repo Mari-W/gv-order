@@ -19,7 +19,7 @@
     second to keep its private constants off the whole world of the
     first. *)
 
-From GV Require Export static.Typing.
+From GV Require Export static.Instances.
 
 (** ** The restriction keeps the derived order *)
 
@@ -137,6 +137,21 @@ Section ren.
       apply e_rec; [by apply lenv_unl_ren|by rewrite tcontr_ren|exact IHtyped].
     - eapply e_conj; [by apply (hold_at_ren π W Γ C [])| |exact IHtyped].
       rewrite heads_ren, hbot_ren. by apply lbx_below_h_ren.
+  Qed.
+
+  (** A closing instance renames by renaming its source term. *)
+  Lemma ityped_ren W N Θ t T c :
+    ityped W N Θ t T c → ityped (sw_ren π W) N (tenv_ren f Θ) t (ty_ren f T) c.
+  Proof.
+    intros (os & e & Hnd & Hos & Hcr & He & ->). exists os, e. split_and!; [done| | | |done].
+    - intros o. unfold tenv_ren. rewrite dom_fmap_L. apply Hos.
+    - intros o te Hte. unfold tenv_ren in Hte. apply lookup_fmap_Some in Hte as (te0 & <- & Hte).
+      exact (Hcr o te0 Hte).
+    - pose proof (typed_ren W N ∅ hc_empty _ _ e T c He) as H. rewrite tenv_ren_empty in H.
+      assert (lenv_ren f (lenv_at os Θ) = lenv_at os (tenv_ren f Θ)) as E.
+      { unfold lenv_ren, lenv_at, tenv_ren. rewrite <-list_fmap_compose. apply list_fmap_ext.
+        intros _ o _. simpl. rewrite lookup_fmap. by destruct (Θ !! o). }
+      rewrite E in H. unfold sf_ren in H. simpl in H. rewrite set_map_empty in H. exact H.
   Qed.
 End ren.
 

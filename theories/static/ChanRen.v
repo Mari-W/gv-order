@@ -11,7 +11,7 @@
     ([ptyped_ren], examples/CopycatTwo.v) this moves a typed partner
     from one end and point to another. *)
 
-From GV Require Export static.Typing.
+From GV Require Export static.Instances.
 
 Section cren.
   Context (h : chan → chan) (Hh : base.Inj eq eq h).
@@ -173,6 +173,22 @@ Section cren.
     unfold iface. f_equal. apply set_eq. intros a. rewrite !elem_of_senv_consts. split.
     - intros (o & s & x & Ho & Ha). apply lk_Some in Ho as (o' & -> & Ho). eauto.
     - intros (o & s & x & Ho & Ha). exists (g o), s, x. split; [by rewrite lk|done].
+  Qed.
+
+  (** A closing instance renames its ends, its source term stays. *)
+  Lemma ityped_cren W N Θ t T c : ityped W N Θ t T c → ityped W N (kmap g Θ) (emap g t) T c.
+  Proof.
+    intros (os & e & Hnd & Hos & Hcr & He & ->).
+    destruct (typed_tfacts _ _ _ _ _ _ _ _ _ He) as [Hf _]. rewrite dom_empty_L in Hf.
+    exists (g <$> os), e. split_and!.
+    - by apply NoDup_fmap_2.
+    - intros o. rewrite kdom, elem_of_map, list_elem_of_fmap.
+      split; intros (o' & -> & Ho'); exists o'; (split; [done|]); by apply Hos.
+    - intros o te Hte. apply lk_Some in Hte as (o' & -> & Hte). exact (Hcr o' te Hte).
+    - assert (lenv_at (g <$> os) (kmap g Θ) = lenv_at os Θ) as ->; [|done].
+      unfold lenv_at. rewrite <-list_fmap_compose. apply list_fmap_ext. intros _ o _. simpl. by rewrite lk.
+    - rewrite emap_subst, emap_nochan by done. apply subst_ext. intros x. unfold ends_subst.
+      rewrite list_lookup_fmap. by destruct (os !! x).
   Qed.
 
   (** ** Processes *)

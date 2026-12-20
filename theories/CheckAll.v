@@ -596,3 +596,9 @@ Print Assumptions rgf_dftyped.
 Print Assumptions rgf_deadlock_free.
 Print Assumptions rgf_lftyped.
 Print Assumptions rgf_lock_free.
+
+(** Instance P-Term (experiment no-theta, 2026-12-20). *)
+Print Assumptions ptyped_iptyped.
+Print Assumptions isoundness.
+Print Assumptions ilive_soundness.
+Print Assumptions lf_isoundness.
