@@ -1,0 +1,68 @@
+# Decisions for the rewrite
+
+Each entry has an id, the decision, its status, what it depends on and what it affects. A later change to an entry reopens every entry that lists it under "depends on". Sources are the reviews in `.claude/notes/redesign/rewrite-semantic-review-2026-12-20.md` (S) and `rewrite-static-review-2026-12-20.md` (T), and the state-maps proposal `state-maps-proposal-2026-12-19.md`.
+
+## Settled earlier
+
+| id | decision | date | depends on | affects |
+|---|---|---|---|---|
+| R0.1 | Discard for Skip ends, close only at End | 2026-12-19 | | R1.1 |
+| R0.2 | Type equivalence E-Eqv with slack in E-Abs, E-Box, E-App, E-Send, never called subtyping | 2026-12-19 | | R2.x |
+| R0.3 | E-Open split into E-Open-Ex and E-Open-And | 2026-12-19 | | R2.x |
+| R0.4 | No syntactic clauses in the relation (only "v is a value"), no semantic premises in typing rules, owners never read from terms nor added to the semantics | standing | | all |
+
+## Language
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R1.1 | Operations are `Op k v`, with `new ()` among them (send, recv, close, select, branch, link, spawn, force, discard, new). The paper shows one plain rule per operation, routine ones in the appendix | decided 2026-12-20 | R0.1 | R2.1 |
+| R1.2 | Select and branch stay primitive. CFST distributes choice over sequencing (T §1), so the encoding fails | decided 2026-12-20 | | |
+
+## Static system
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R2.1 | Fused end types `S_x^{a,m,u}`, points only in types | decided 2026-12-20 | | R3.1 |
+| R2.2 | E-New and E-New-At stay two rules (no equality facts, no scope rule for fresh points) | decided 2026-12-20 | R2.1 | R5.1 |
+| R2.3 | Remove the runtime end environment Θ from the term judgment, type threads in P-Term as closing instances | experiment running, `no-theta-2026-12-20.md` | R0.4 | R4.x, R6.x |
+| R2.4 | Keep `lhead` on E-Link | decided 2026-12-20 | | |
+| R2.5 | Contractivity and scoping as one well-formedness judgment at the boundary, `unlimited` structural through ∃ and ∧ so E-Open has no extra premise | recommended (T §5), follows suggestions | | |
+
+## Semantic state
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R3.1 | One map in the figures, defined per mode. Deadlock freedom: interface ends only, each with protocol and point. Lock freedom: also internal ends, without protocol (written ·), every entry with owner, point, credit and tickets | decided 2026-12-20 | R2.1 | R3.x, R7.x |
+| R3.2 | One relation, deadlock freedom as the instance at mode None, no plain copy and no bridge | decided 2026-12-20 (S1.1) | R3.1 | R6.x |
+| R3.3 | Entries as a record with named fields. At mode None the owner is an unread field, not an option | decided 2026-12-20 (S1.2, S1.4) | R3.1 | |
+| R3.4 | Deterministic credit updates, justified by `Pm_cup`. The value side needs a matching lemma | decided 2026-12-20 (S2.1) | | R6.2 |
+| R3.5 | P-Held split into `wf C Ξ` on the map and the clauses that read the configuration | decided 2026-12-20 (S4.2) | R3.3 | R3.7 |
+| R3.6 | One "below" condition for terms and threads, thread readiness folded into the acting step's update | decided 2026-12-20 (S4.1, S4.4) | | |
+| R3.7 | Uniform ghost step after every event, and `arrive` and `matched` as well-formedness of the successor | experiment running, `ghost-arrive-2026-12-20.md` | R3.5 | |
+| R3.8 | Idle ends treated alike in E and P | decided 2026-12-20 (S2.3) | | |
+
+## Algorithm
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R5.1 | Constraints are finite facts plus one-parameter templates, GrowRing kept only as GrowRingFin | decided 2026-12-20 | R2.2 | R6.1 |
+| R5.2 | Instances of `∀α` are annotated | decided 2026-12-20 | | |
+| R5.3 | A fuelled, sound, incomplete check of CFST equivalence in the executable checker | decided 2026-12-20 | | |
+| R5.4 | No SMT for entailment, LP rankings only for acyclicity and well-foundedness, certificate checked in Rocq | recommended (T §6) | R5.1 | |
+
+## Proof infrastructure
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R6.1 | Examples by computation where possible, a generic certificate checker for closed finite-state configurations, a small program logic over E for semantic examples | decided 2026-12-20 | R3.2, R3.4 | |
+| R6.2 | Closed finite parts of deadlock-free examples also on the checker, after a count | decided 2026-12-20 | R3.2, R6.1 | |
+| R6.3 | Time-boxed trial of Autosubst 2 for the three binder sorts | decided 2026-12-20 | | |
+
+## Names, presentation and tooling
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R7.1 | "Credit" everywhere, Rocq `fuel` renamed. Not "obligation", "priority" or "layer" (clashes, S §5) | decided 2026-12-20 | | R7.3 |
+| R7.2 | The paper's lock-free judgment is headed by Σ and defined as ∃Ξ. ifc_C(Ξ) = Σ ∧ P(Ξ, q). The Rocq keeps P(Ξ, q) | decided 2026-12-20 | R3.1 | |
+| R7.3 | One set of names across Rocq, map and paper. The map is a curated manifest of chosen definitions and theorems in sections that follow the paper, checked against `.glob`, shown by one fixed viewer | decided 2026-12-20 | | |
+| R7.4 | Related work on HM(X) and DML dropped | decided 2026-12-20 | | |
