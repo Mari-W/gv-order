@@ -963,13 +963,15 @@ Section offers.
           destruct (Hso e0 ena Ea F0) as (S7 & a7 & E7 & _ & H7). rewrite E0 in E7. injection E7 as ->. simpl.
           pose proof (hk_cap HkA e0 ena ltac:(by rewrite lookup_hview, Ea)) as (_ & C1 & C2).
           split; [|done]. destruct H7 as [[_ H7]|H7]; [done|]. eapply fle_trans; [by apply flt_fle|done].
-      + intros e0 en en' Hq D0 E0 E0'. pose proof (DF e0 (elem_of_dom_2 _ _ _ E0)) as F0.
-        pose proof (DF (edual e0) (elem_of_dom_2 _ _ _ E0')) as F0'.
+      + intros e0 en Hq D0 E0. pose proof (DF e0 (elem_of_dom_2 _ _ _ E0)) as F0.
         simpl in Hq. apply elem_of_union in Hq as [Hq|Hq]; [apply elem_of_union in Hq as [Hq|Hq]|].
-        * apply (Hpi e0 en en' Hq); [|done|done]. intros DA. apply D0. apply elem_of_dom. rewrite LA by done. by apply elem_of_dom.
+        * apply (Hpi e0 en Hq); [|done]. intros DA. apply D0. apply elem_of_dom. rewrite LA by done. by apply elem_of_dom.
         * exfalso. by apply (NB e0 F0).
-        * exfalso. destruct (HKe e0 Hq F0) as [ena Ea]. destruct (HKe (edual e0) ltac:(by rewrite ech_edual) F0') as [enb Eb'].
-          pose proof (oneA e0 Hq (elem_of_dom_2 _ _ _ Ea)) as DB. apply (Hdis (edual e0)); [by eapply elem_of_dom_2|done].
+        * destruct (HKe e0 Hq F0) as [ena Ea].
+          destruct (Hso e0 ena Ea F0) as (S7 & a7 & E7 & H7 & _). rewrite E0 in E7. injection E7 as ->. simpl.
+          rewrite H7 by (by apply K_notA). destruct (decide (idle ena.1.1)) as [Hid|Hl]; [done|]. exfalso.
+          apply D0. apply elem_of_dom. rewrite lookup_hforget, (lookup_union_Some_l _ _ _ _ Ea). simpl.
+          rewrite decide_True, decide_False by done. by eexists.
     - exact AV.
     - pose proof (sscope_set _ (<[i := e']> qc.2) _ _ HΘ) as Es. change (qA.1 ∪ qB.1 ∪ K) with qc.1 in Es.
       cbn [snd]. rewrite Es, Eq'. exact (Comp _ _ _ _ _ _ _ AP Hc').

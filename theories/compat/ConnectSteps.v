@@ -283,23 +283,9 @@ Section frame.
           rewrite !delete_frame; [done|first [by apply D, Ho1|by apply D, Ho2]..].
   Qed.
 
-  Lemma hacq_frame K Y Ya Ξ2 : hacq K Y Ya → (∀ o, o ∈ dom Ξ2 → ech o ∉ K) → hacq K (Y ∪ Ξ2) (Ya ∪ Ξ2).
-  Proof.
-    intros [H1 H2] H. split.
-    - intros o he E. apply lookup_union_Some_raw in E as [E|[E0 E]]; [apply lookup_union_Some_l; by apply H1|].
-      apply lookup_union_Some_raw. right. split; [|done].
-      destruct (Ya !! o) as [he'|] eqn:F; [|done]. exfalso. destruct (H2 o he' F E0) as [A _].
-      apply (H o); [by eapply elem_of_dom_2|done].
-    - intros o he' E Hn. apply lookup_union_None in Hn as [Hn1 Hn2].
-      apply lookup_union_Some_raw in E as [E|[_ E]]; [|by rewrite E in Hn2].
-      destruct (H2 o he' E Hn1) as (Hk & Hd & Hd'). split_and!; [done| |rewrite dom_union_L; set_solver].
-      apply lookup_union_None. split; [done|]. apply not_elem_of_dom. intros B. apply (H _ B). by rewrite ech_edual.
-  Qed.
-
   Lemma hghost_frame K Y Y' Ξ2 : hghost K Y Y' → (∀ o, o ∈ dom Ξ2 → ech o ∉ K) → hghost K (Y ∪ Ξ2) (Y' ∪ Ξ2).
   Proof.
-    intros (Ya & Ha & (R & HR & ->)) H. exists (Ya ∪ Ξ2). split; [by apply hacq_frame|].
-    exists R. split; [done|]. symmetry. apply filter_rel_frame. intros o Ho A. apply (H o Ho), HR, A.
+    intros (R & HR & ->) H. exists R. split; [done|]. symmetry. apply filter_rel_frame. intros o Ho A. apply (H o Ho), HR, A.
   Qed.
 
   Lemma cghost_mono C1 C ev : C1 ⊆ C → cghost C1 ev ⊆ cghost C ev.
@@ -564,7 +550,7 @@ Definition ev_offK (K : gset chan) (ev : event) : Prop :=
   end.
 
 Lemma hghost_hforget K' K (Y Y' : held) : K' ## K → hghost K' Y Y' → hghost K' (hforget K Y) (hforget K Y').
-Proof. intros HK (Ya & Ha & Hr). exists (hforget K Ya). split; [by apply hacq_hforget|by apply hforget_hrel]. Qed.
+Proof. intros HK. apply hforget_hrel. Qed.
 
 Lemma hstep_forget C K ev (Ξ Ξ' : held) : K ## C → ev_offK K ev → (∀ i σ, ev ≠ EvOffer i σ) →
   hstep C ev Ξ Ξ' → hstep (C ∪ K) ev (hforget K Ξ) (hforget K Ξ').

@@ -1702,15 +1702,6 @@ Definition hsnd (C : gset chan) (M : gset cend) (i : nat) (o : cend) (Ξ Ξ' : h
     hopen C M Ξ1 Ξ2 ∧
     Ξ' = <[o := (i, ((S, x⁺), (m.1, m)))]> (filter (λ oe : cend * hentry, oe.1 ∉ M) Ξ2).
 
-(** The ghost acquires released channels of K again: Ξ' adds both ends
-    of channels of K with neither end in Ξ, at chosen entries. P-Held at
-    the result fixes the rest: restricted entries ([hk_shape]) at dual
-    points ([hk_dual]), credits within finite tickets ([hk_cap]), the
-    tickets of the two ends within both bounds ([hk_tsum]). *)
-Definition hacq (K : gset chan) (Ξ Ξ' : held) : Prop :=
-  (∀ o he, Ξ !! o = Some he → Ξ' !! o = Some he) ∧
-  (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None → ech o ∈ K ∧ Ξ !! edual o = None ∧ edual o ∈ dom Ξ').
-
 (** The restricted channels after an event, as in the P-Act rules. *)
 Definition cpost (C : gset chan) (ev : event) : gset chan :=
   match ev with
@@ -1722,12 +1713,9 @@ Definition cpost (C : gset chan) (ev : event) : gset chan :=
   | _ => C
   end.
 
-(** The ghost step after an internal step other than a link: it acquires
-    released channels of K again, then releases channels of K. A channel
-    held after the event is kept as it is or released, never acquired anew
-    in the same step. *)
-Definition hghost (K : gset chan) (Ξ Ξ' : held) : Prop :=
-  ∃ Ξa, hacq K Ξ Ξa ∧ hrel K Ξa Ξ'.
+(** The ghost step after an internal step other than a link: it releases
+    channels of K. It acquires nothing. *)
+Definition hghost (K : gset chan) (Ξ Ξ' : held) : Prop := hrel K Ξ Ξ'.
 
 (** The update of the event itself, by cases, over the restricted channels
     C. A β step acts on nothing, a force lowers every live end of its
@@ -1891,8 +1879,7 @@ Section mpbodies.
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tpair en.2.2 en'.2.2) ∧
           (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
-          ∀ e en en', ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → Ψout !! edual e = Some en' →
-            mpairi en en') ∧
+          ∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → idle en.1.1) ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T (sscope (q.1, q'.2) Θe).
 

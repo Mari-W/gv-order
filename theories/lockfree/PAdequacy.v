@@ -206,7 +206,7 @@ End hok_facts.
 (** ** The update of an event: its own update, then the ghost step *)
 
 Lemma hnext_of C ev Ξ Ξ' : hstep C ev Ξ Ξ' → hnext C ev Ξ Ξ'.
-Proof. intros Hs. exists Ξ'. split; [done|]. exists Ξ'. split; [apply hacq_refl|apply hrel_refl]. Qed.
+Proof. intros Hs. exists Ξ'. split; [done|]. apply hrel_refl. Qed.
 
 Lemma istep_cpost q ev q' : istep q ev q' → cpost q.1 ev = q'.1.
 Proof. intros Hst. inversion Hst as [C M i α e e' _ _ Hb| | | | | | | |]; subst; simpl; try done. by destruct Hb as [-> | ->]. Qed.
@@ -217,10 +217,10 @@ Proof. unfold cghost. repeat case_match; set_solver. Qed.
 (** An entry whose end or dual end is held after the ghost step is kept. *)
 Lemma hghost_keep K Ξ Ξ' o he : hghost K Ξ Ξ' → Ξ !! o = Some he → o ∈ dom Ξ' ∨ edual o ∈ dom Ξ' →
   Ξ' !! o = Some he.
-Proof. intros (Ξa & Hq & Hr) Ho Hd. apply (hrel_keep _ _ _ _ _ Hr); [exact (hacq_keep _ _ _ _ _ Hq Ho)|done]. Qed.
+Proof. intros Hr Ho Hd. by apply (hrel_keep _ _ _ _ _ Hr). Qed.
 
 Lemma hghost_dom K Ξ Ξ' k : hghost K Ξ Ξ' → k ∈ dom Ξ' → k ∈ dom Ξ ∨ ech k ∈ K.
-Proof. intros (Ξa & Hq & Hr) Hk. apply (hacq_dom _ _ _ _ Hq). by apply (hrel_dom _ _ _ Hr). Qed.
+Proof. intros Hr Hk. left. by apply (hrel_dom _ _ _ Hr). Qed.
 
 Lemma csub_edual o1 o2 p : csub o1 o2 (edual p) = edual (csub o1 o2 p).
 Proof.
@@ -285,11 +285,7 @@ Proof.
   intros [Hst Hτ] (Ξ0 & Hn & Hg) Hc Hh.
   pose proof (hk_restr Hh) as Hr. pose proof (hk_ifc Hh) as Hpf.
   enough (closedX q' Ξ0) as Hc0.
-  { intros k i en Hk. destruct Hg as (Ξa & [Hq1 Hq2] & Hrl).
-    pose proof (hrel_lookup _ _ _ _ _ Hrl Hk) as Hka.
-    destruct (Ξ0 !! k) as [he0|] eqn:E0.
-    - rewrite (Hq1 k he0 E0) in Hka. injection Hka as ->. exact (Hc0 k i en E0).
-    - left. destruct (Hq2 k _ Hka E0) as [HK _]. rewrite <-(istep_cpost _ _ _ Hst). by apply cghost_sub. }
+  { intros k i en Hk. exact (Hc0 k i en (hrel_lookup _ _ _ _ _ Hg Hk)). }
   inversion Hst as [C0 M0 i α e e' Hi Hs' [-> | ->]|C0 M0 i e c e' Hi Hs' HC Hcf
     |C0 M0 i j e v e' Hi Hs' Hj
     |C0 M0 i j o v e e' f f' Hij Hi Hj He Hf|C0 M0 i j o e e' f f' Hij Hi Hj He Hf
