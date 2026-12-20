@@ -66,3 +66,12 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 | R7.2 | The paper's lock-free judgment is headed by Σ and defined as ∃Ξ. ifc_C(Ξ) = Σ ∧ P(Ξ, q). The Rocq keeps P(Ξ, q) | decided 2026-12-20 | R3.1 | |
 | R7.3 | One set of names across Rocq, map and paper. The map is a curated manifest of chosen definitions and theorems in sections that follow the paper, checked against `.glob`, shown by one fixed viewer | decided 2026-12-20 | | |
 | R7.4 | Related work on HM(X) and DML dropped | decided 2026-12-20 | | |
+
+## Process
+
+| id | decision | status | depends on | affects |
+|---|---|---|---|---|
+| R8.1 | A Fable agent drafts the specification (`design.tex` in the paper's notation, `manifest.json` of every definition and theorem under its final name, sections following the paper) after the three experiments of 2026-12-20 report. An Opus agent reviews it against this log before the author sees it | decided 2026-12-20, Fable consent for this one run | R2.3, R3.7 | R8.2 |
+| R8.2 | The rewrite lives in a separate repository. Name, location and remote to be confirmed before creation | decided 2026-12-20 | | R7.3 |
+| R8.3 | The author reviews the specification as a PDF with decision ids in the margin, and decides in rounds of up to four questions. Answers go into this log at once, dependents are reopened | decided 2026-12-20 | | |
+| R8.4 | Implementation in ten stages by Opus agents, statements before proofs, author gates at the specification and at the statements of typing and the relation. A final Fable minimality review only with fresh consent | decided 2026-12-20 | R8.1 | |
