@@ -93,6 +93,19 @@ Proof.
   all: simpl in Hd; done.
 Qed.
 
+(** Experiment ghost-arrive (2026-12-20): the fit of two pending actions
+    needs only duality up to annotations ([sdual], as [ifc_matches] of
+    Q-Recv gives it), not the ⊑-duality of [mpair]. The heads decide. *)
+Lemma skind_fit_sdual σ σ' S S' : skind σ S → skind σ' S' → sdual S S' → lfit σ σ'.
+Proof.
+  unfold sdual, seqv. intros H1 H2 Hd. specialize (Hd 1). cbn [aeq] in Hd. unfold eq_step in Hd.
+  rewrite !hd_df, hd_dual in Hd.
+  destruct σ, σ'; simpl; try done; simpl in H1, H2; exfalso.
+  all: repeat match goal with H : ∃ _, _ |- _ => destruct H end.
+  all: repeat match goal with Ha : unfoldS ?Y = _ |- _ => rewrite (hd_of _ _ Ha) in Hd; clear Ha end.
+  all: simpl in Hd; done.
+Qed.
+
 (** Two session labels of the same kind. *)
 Definition lsame (σ σ' : slabel) : Prop :=
   match σ, σ' with
