@@ -181,7 +181,7 @@ Section cren.
     intros (os & e & Hnd & Hos & Hcr & He & ->).
     destruct (typed_tfacts _ _ _ _ _ _ _ _ _ He) as [Hf _]. rewrite dom_empty_L in Hf.
     exists (g <$> os), e. split_and!.
-    - by apply NoDup_fmap_2.
+    - apply NoDup_fmap_2_strong; [|done]. intros x y _ _ E. exact (cmap_inj x y E).
     - intros o. rewrite kdom, elem_of_map, list_elem_of_fmap.
       split; intros (o' & -> & Ho'); exists o'; (split; [done|]); by apply Hos.
     - intros o te Hte. apply lk_Some in Hte as (o' & -> & Hte). exact (Hcr o' te Hte).

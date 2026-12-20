@@ -349,8 +349,8 @@ Proof.
     change (tkm ∅ = ∅). apply fmap_empty.
   - assert (o ∈ dom Θ) as Ho by (apply Hos; set_solver). apply elem_of_dom in Ho as [te Hte].
     assert (lenv_at os Θ = lenv_at os (delete o Θ)) as E.
-    { unfold lenv_at. apply list_fmap_ext. intros _ o' Ho'. rewrite lookup_delete_ne; [done|].
-      intros ->. apply Hn. by eapply list_elem_of_lookup_2. }
+    { unfold lenv_at. apply list_fmap_ext. intros i o' Ho'. rewrite lookup_delete_ne; [done|].
+      intros Heq. apply Hn. rewrite Heq. by eapply list_elem_of_lookup_2. }
     change (lenv_at (o :: os) Θ) with ((te_ty <$> Θ !! o) :: lenv_at os Θ).
     rewrite Hte, E. hnf.
     exists {[o := ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))]}, (tkm (delete o Θ)). split_and!.
@@ -361,8 +361,8 @@ Proof.
       split_and!; [done|done|apply seqv_refl|]. simpl. split_and!; [done|apply ssub_refl|exact (Hcr o te Hte)].
     + apply (IH (delete o Θ)).
       * intros o'. rewrite dom_delete_L, elem_of_difference, <-Hos.
-        split; [intros Ho'; split; [done|]; intros ->%elem_of_singleton; by apply Hn|].
-        intros [Ho' Hne]. done.
+        split; [intros Ho'; split; [apply elem_of_cons; by right|]; intros ->%elem_of_singleton; by apply Hn|].
+        intros [Ho' Hne]. apply elem_of_cons in Ho' as [->|Ho']; [set_solver|done].
       * intros o' te' H. apply lookup_delete_Some in H as [_ H]. exact (Hcr o' te' H).
 Qed.
 

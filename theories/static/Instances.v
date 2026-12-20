@@ -371,7 +371,7 @@ Proof.
     + rewrite <-Hl2, <-Hl2'. exact (IH1 L Hnd ltac:(dom_sub)).
     + rewrite <-Hl2, <-Hl2'. exact (IH2 L Hnd ltac:(dom_sub)).
   - (* E-Box *)
-    apply e_box; [by apply lenv_at_unl|done| |exact Hc]. exact (IH L Hnd HL).
+    eapply e_box; [by apply lenv_at_unl|done| |exact Hc]. exact (IH L Hnd HL).
   - (* E-Force *) eapply e_force; [exact Hub|]. exact (IH L Hnd HL).
   - (* E-Send *) eapply e_send; [exact Hu|exact Hp|exact Hb|exact Hub|exact (IH L Hnd HL)|exact Hta|exact HcrT].
   - (* E-Recv *) eapply e_recv; [exact Hu|exact Hp|exact Hub|exact (IH L Hnd HL)].

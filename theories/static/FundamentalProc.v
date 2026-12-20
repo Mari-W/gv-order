@@ -105,8 +105,8 @@ Proof.
     change (tenv_erase (tenv_df ∅) = ∅). by rewrite tenv_df_empty, tenv_erase_empty.
   - assert (o ∈ dom Θ) as Ho by (apply Hos; set_solver). apply elem_of_dom in Ho as [te Hte].
     assert (lenv_at os Θ = lenv_at os (delete o Θ)) as E.
-    { unfold lenv_at. apply list_fmap_ext. intros _ o' Ho'. rewrite lookup_delete_ne; [done|].
-      intros ->. apply Hn. by eapply list_elem_of_lookup_2. }
+    { unfold lenv_at. apply list_fmap_ext. intros i o' Ho'. rewrite lookup_delete_ne; [done|].
+      intros Heq. apply Hn. rewrite Heq. by eapply list_elem_of_lookup_2. }
     change (lenv_df (lenv_at (o :: os) Θ)) with ((fmap ty_df (te_ty <$> Θ !! o)) :: lenv_df (lenv_at os Θ)).
     rewrite Hte, E. hnf.
     exists {[o := (sty_df (te_sty te), te_pt te)]}, (tenv_erase (tenv_df (delete o Θ))). split_and!.
@@ -115,8 +115,8 @@ Proof.
       by rewrite insert_union_singleton_l.
     + apply Vrel_sess_iff. exists o, (sty_df (te_sty te)). split_and!; [done|done|apply seqv_refl].
     + apply (IH (delete o Θ)). intros o'. rewrite dom_delete_L, elem_of_difference, <-Hos.
-      split; [intros Ho'; split; [done|]; intros ->%elem_of_singleton; by apply Hn|].
-      intros [Ho' Hne]. done.
+      split; [intros Ho'; split; [apply elem_of_cons; by right|]; intros ->%elem_of_singleton; by apply Hn|].
+      intros [Ho' Hne]. apply elem_of_cons in Ho' as [->|Ho']; [set_solver|done].
 Qed.
 
 Lemma ityped_E κ W Θ os e T n :
