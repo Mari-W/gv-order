@@ -55,7 +55,7 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 | id | decision | status | depends on | affects |
 |---|---|---|---|---|
 | R6.1 | Examples by computation where possible, a generic certificate checker for closed finite-state configurations, a small program logic over E for semantic examples | decided 2026-12-20 | R3.2, R3.4 | |
-| R6.2 | Closed finite parts of deadlock-free examples also on the checker, after a count | decided 2026-12-20 | R3.2, R6.1 | |
+| R6.2 | The checker takes the closed finite-state examples where it replaces hand proofs: the lock-free ones (11 results, 2843 lines now, about 290 after, 1853 of them the two hand-written checkers) and in deadlock freedom only `SemBranch.v` and `TreeTopo.v` (389 lines, about 67 after). The other 27 closed deadlock-free examples stay as typing derivations, since deadlock freedom there follows from `soundness` in three lines. The checker needs a channel-renaming lemma for P once, and with acceptance up to a uniform shift of points it would also take the client–server loops. No current example needs the program logic of R6.1 (`df-example-count-2026-12-20.md`) | count done 2026-12-20, scope proposed, author to confirm | R3.2, R6.1 | R6.1 |
 | R6.3 | Time-boxed trial of Autosubst 2 for the three binder sorts | decided 2026-12-20 | | |
 
 ## Names, presentation and tooling
