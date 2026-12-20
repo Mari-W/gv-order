@@ -56,7 +56,7 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 |---|---|---|---|---|
 | R6.1 | Examples by computation where possible, a generic certificate checker for closed finite-state configurations, a small program logic over E for semantic examples | decided 2026-12-20 | R3.2, R3.4 | |
 | R6.2 | The checker takes the closed finite-state examples where it replaces hand proofs: the lock-free ones (11 results, 2843 lines now, about 290 after, 1853 of them the two hand-written checkers) and in deadlock freedom only `SemBranch.v` and `TreeTopo.v` (389 lines, about 67 after). The other 27 closed deadlock-free examples stay as typing derivations, since deadlock freedom there follows from `soundness` in three lines. The checker needs a channel-renaming lemma for P once, and with acceptance up to a uniform shift of points it would also take the client–server loops. No current example needs the program logic of R6.1 (`df-example-count-2026-12-20.md`) | count done 2026-12-20, scope proposed, author to confirm | R3.2, R6.1 | R6.1 |
-| R6.3 | Time-boxed trial of Autosubst 2 for the three binder sorts | decided 2026-12-20 | | |
+| R6.3 | Autosubst 2 (OCaml generator, patched for Rocq 9.2) generates term and session variables, points stay hand-written as external data (hybrid signature). Generated files and the support library are committed, the build never runs the generator. Variadic type binders become chains of single binders. Open: the dual session variable α‾ becomes `SDual (SVar α)` (`autosubst-trial-2026-12-20.md`) | trial done 2026-12-20, adopt with caveats; SDual needs the author | R2.3 | R2.x |
 
 ## Names, presentation and tooling
 
