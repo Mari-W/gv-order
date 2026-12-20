@@ -38,7 +38,7 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 | R3.4 | Deterministic credit updates, justified by `Pm_cup`. The value side needs a matching lemma | decided 2026-12-20 (S2.1) | | R6.2 |
 | R3.5 | P-Held split into `wf C Ξ` on the map and the clauses that read the configuration | decided 2026-12-20 (S4.2) | R3.3 | R3.7 |
 | R3.6 | One "below" condition for terms and threads, thread readiness folded into the acting step's update | decided 2026-12-20 (S4.1, S4.4) | | |
-| R3.7 | Uniform ghost step after every event, and `arrive` and `matched` as well-formedness of the successor | experiment running, `ghost-arrive-2026-12-20.md` | R3.5 | |
+| R3.7 | Keep the ghost step empty after offers and links, and keep `arrive` and `matched` in the relation. A ghost step after a link breaks lock freedom (the forwarder resets its partner's credit every round), one after an offer breaks closure under fusion, and without `arrive` Q-Recv fails on unrelated tickets of the two ends (counterexamples in `ghost-arrive-2026-12-20.md`) | rejected by experiment 2026-12-20 | R3.5 | |
 | R3.8 | Idle ends treated alike in E and P | decided 2026-12-20 (S2.3) | | |
 
 ## Algorithm
