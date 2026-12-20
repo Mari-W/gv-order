@@ -24,7 +24,7 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 |---|---|---|---|---|
 | R2.1 | Fused end types `S_x^{a,m,u}`, points only in types | decided 2026-12-20 | | R3.1 |
 | R2.2 | E-New and E-New-At stay two rules (no equality facts, no scope rule for fresh points) | decided 2026-12-20 | R2.1 | R5.1 |
-| R2.3 | Remove the runtime end environment Θ from the term judgment. P-Term takes ends `os`, a source typed over variables, the thread e[os], and credit ≤ tickets for the interface ends. The fundamental theorem is stated over closing substitutions. Prove uniqueness of the source first, since P-Term inversion and the rejection proofs must run over the source term | decided 2026-12-20, experiment positive (`no-theta-2026-12-20.md`) | R0.4 | R4.x, R6.x |
+| R2.3 | Remove the runtime end environment Θ from the term judgment. P-Term takes ends `os`, a source typed over variables, the thread e[os], and credit ≤ tickets for the interface ends. The fundamental theorem is stated over closing substitutions. Prove uniqueness of the source first, since P-Term inversion and the rejection proofs must run over the source term | decided 2026-12-20, experiment positive on paper (`no-theta-2026-12-20.md`); its Rocq does not compile yet (Instances.v:374), repairs running | R0.4 | R4.x, R6.x |
 | R2.4 | Keep `lhead` on E-Link | decided 2026-12-20 | | |
 | R2.5 | Contractivity and scoping as one well-formedness judgment at the boundary, `unlimited` structural through ∃ and ∧ so E-Open has no extra premise | recommended (T §5), follows suggestions | | |
 
