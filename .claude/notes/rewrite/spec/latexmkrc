@@ -1,0 +1,5 @@
+# Build design.tex against the paper's notation and preamble files.
+# Run `latexmk -r latexmkrc -pdf design.tex` in this directory.
+ensure_path('TEXINPUTS', '../../../../paper//');
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode %O %S';
