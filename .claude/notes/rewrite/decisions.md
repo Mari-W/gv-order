@@ -26,7 +26,7 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 | R2.2 | E-New and E-New-At stay two rules (no equality facts, no scope rule for fresh points) | decided 2026-12-20 | R2.1 | R5.1 |
 | R2.3 | Remove the runtime end environment Θ from the term judgment. P-Term takes ends `os`, a source typed over variables, the thread e[os], and credit ≤ tickets for the interface ends. The fundamental theorem is stated over closing substitutions. Prove uniqueness of the source first, since P-Term inversion and the rejection proofs must run over the source term | decided 2026-12-20, experiment positive, Rocq compiles with no axioms (`no-theta-2026-12-20.md`) | R0.4 | R4.x, R6.x |
 | R2.4 | Keep `lhead` on E-Link | decided 2026-12-20 | | |
-| R2.5 | Contractivity and scoping as one well-formedness judgment at the boundary, `unlimited` structural through ∃ and ∧ so E-Open has no extra premise | recommended (T §5), follows suggestions | | |
+| R2.5 | One well-formedness judgment at P-Term, at every annotation and every session instance, plus one premise ⊢ T wf on each rule that chooses a type (E-New, E-New-At, E-Abs, E-Inj, E-Rec, E-Eqv, E-Gen-Sess). `unlimited` is structural through ∃ and ∧, so E-Open-Ex and E-Open-And have no extra premise | decided 2026-12-20 (spec Q5) | | |
 
 ## Semantic state
 
@@ -48,15 +48,15 @@ Each entry has an id, the decision, its status, what it depends on and what it a
 | R5.1 | Constraints are finite facts plus one-parameter templates, GrowRing kept only as GrowRingFin | decided 2026-12-20 | R2.2 | R6.1 |
 | R5.2 | Instances of `∀α` are annotated | decided 2026-12-20 | | |
 | R5.3 | A fuelled, sound, incomplete check of CFST equivalence in the executable checker | decided 2026-12-20 | | |
-| R5.4 | No SMT for entailment, LP rankings only for acyclicity and well-foundedness, certificate checked in Rocq | recommended (T §6) | R5.1 | |
+| R5.4 | No SMT for entailment, LP rankings only for acyclicity and well-foundedness, certificate checked in Rocq | decided 2026-12-20: LP ranking outside Rocq, certificate checked in Rocq, only for `ranked` and `rankable` with templates (spec Q6) | R5.1 | |
 
 ## Proof infrastructure
 
 | id | decision | status | depends on | affects |
 |---|---|---|---|---|
-| R6.1 | Examples by computation where possible, a generic certificate checker for closed finite-state configurations, a small program logic over E for semantic examples | decided 2026-12-20 | R3.2, R3.4 | |
-| R6.2 | The checker takes the closed finite-state examples where it replaces hand proofs: the lock-free ones (11 results, 2843 lines now, about 290 after, 1853 of them the two hand-written checkers) and in deadlock freedom only `SemBranch.v` and `TreeTopo.v` (389 lines, about 67 after). The other 27 closed deadlock-free examples stay as typing derivations, since deadlock freedom there follows from `soundness` in three lines. The checker needs a channel-renaming lemma for P once, and with acceptance up to a uniform shift of points it would also take the client–server loops. No current example needs the program logic of R6.1 (`df-example-count-2026-12-20.md`) | count done 2026-12-20, scope proposed, author to confirm | R3.2, R6.1 | R6.1 |
-| R6.3 | Autosubst 2 (OCaml generator, patched for Rocq 9.2) generates term and session variables, points stay hand-written as external data (hybrid signature). Generated files and the support library are committed, the build never runs the generator. Variadic type binders become chains of single binders. Open: the dual session variable α‾ becomes `SDual (SVar α)` (`autosubst-trial-2026-12-20.md`) | decided 2026-12-20; SDual adopted as a constructor, pushed inward in unfold, a head in equivalence and contractivity (spec Q4) | R2.3 | R2.x |
+| R6.1 | Examples by computation where possible and a generic certificate checker for closed finite-state configurations. The program logic over E is optional, outside the ten stages until an example needs it | decided 2026-12-20, logic made optional (spec Q7) | R3.2, R3.4 | |
+| R6.2 | The checker takes the closed finite-state examples where it replaces hand proofs: the lock-free ones (11 results, 2843 lines now, about 290 after, 1853 of them the two hand-written checkers) and in deadlock freedom only `SemBranch.v` and `TreeTopo.v` (389 lines, about 67 after). The other 27 closed deadlock-free examples stay as typing derivations, since deadlock freedom there follows from `soundness` in three lines. The checker needs a channel-renaming lemma for P once, and with acceptance up to a uniform shift of points it would also take the client–server loops. No current example needs the program logic of R6.1 (`df-example-count-2026-12-20.md`) | decided 2026-12-20 (spec Q7) | R3.2, R6.1 | R6.1 |
+| R6.3 | Autosubst 2 (OCaml generator, patched for Rocq 9.2) generates term and session variables, points stay hand-written as external data (hybrid signature). Generated files and the support library are committed, the build never runs the generator. Variadic type binders become chains of single binders. The dual session variable is one variable constructor with a polarity flag, and duality flips the flag; the trial did not test this, so the first rewrite stage checks that Autosubst accepts it (`autosubst-trial-2026-12-20.md`) | decided 2026-12-20, polarity flag (spec Q4, author corrected from SDual) | R2.3 | R2.x |
 
 ## Names, presentation and tooling
 
