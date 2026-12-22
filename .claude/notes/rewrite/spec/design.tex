@@ -52,10 +52,6 @@
 \newcommand{\rocq}[1]{\texttt{#1}}
 
 % ---- notation added by this document, proposed for notation.tex ----------
-% A decision id in the margin. \dec{R3.1} before a block, \dectag{R3.1} as
-% the right label of one rule inside a rule group.
-\newcommand{\dec}[1]{\marginnote{\footnotesize\raggedright\textsf{#1}}}
-\newcommand{\dectag}[1]{{\footnotesize\textsf{\color{black!60}#1}}}
 % The entry of the map: owner i, protocol S or none, point x, credit a,
 % tickets m, bound u. The owner is read only in the lock-free instance.
 \newcommand{\ent}[6]{\lf{#1{:}\,}#2_{#3}\lfann{#4}{#5}{#6}}
@@ -87,25 +83,26 @@
 \newcommand{\pend}{\mathsf{pending}}
 
 \title{\OurLang: specification of the rewrite}
-\author{Draft for the author's review, decision ids in the margin}
+\author{Definitions and theorems}
 \date{2026-12-20}
 
 \begin{document}
 \maketitle
 
-\noindent
-This document states the complete design of the from-scratch rewrite of the \OurLang development, and it follows the author's decisions, whose ids stand in the margin. It covers the language, the static system, the semantic state and the one logical relation, the theorems, the algorithmic fragment, the proof infrastructure and the plan of ten stages. Each rule, definition and theorem carries in the margin the ids of the decisions it realises, so that the author can review the document by decision id (R8.3), and the entries of the log marked \emph{decided} are followed throughout. Every question of the two review rounds is answered and every entry the document relies on is decided. The ghost step of R3.7 is a release without acquisition that runs after every event, offers and links included (\cref{def:ghost}), and the dual session variable of R6.3 is a session variable with a polarity flag. Where this document qualifies a decided entry, it says so in place and lists the point in \cref{sec:disagreements}.
-
-Three standing rules of the project hold in every section (R0.4). The relation has no syntactic clause beyond ``$\val$ is a value'', no typing rule has a semantic premise, and owners are never read from terms and never enter the semantics. Points appear only in types (R2.1), the word for $a$ is \emph{credit} and its Rocq type is \rocq{credit} (R7.1), and type equivalence with credit slack is never called subtyping (R0.2). Choice stays primitive (R1.2), and $\Skip$ ends are discarded while $\tclose$ acts only at $\Close$ (R0.1).
-
-\tableofcontents
 
 % =====================================================================
 \section{Names and Layers}
 \label{sec:names}
 
-\dec{R7.1, R7.3}
-One set of names serves the Rocq, the proof map and the paper (R7.3). A paper name is written in small capitals with hyphens, as in \ruleLabel{E-Send}, and its Rocq name is the same word in lower case with underscores, \rocq{e\_send}; a paper definition written as a word, such as $\ifc$, has the Rocq name \rocq{ifc}, and a theorem keeps its paper title as its Rocq name, as in \rocq{fundamental\_terms}. The manifest \texttt{manifest.json} lists every name of the rewrite in the sections of the paper, the map is generated from the manifest and checked against the \texttt{.glob} files, and so a name that the Rocq does not define cannot appear in the paper. The convention names constructors, definitions and lemmas. A rule of an inductive judgment is a constructor with its own manifest entry, as \ruleLabel{Cr-Sess} is \rocq{cr\_sess}, whereas the step conditions \ruleLabel{O-*} and \ruleLabel{Q-*} and the rules \ruleLabel{E}, \ruleLabel{P} and \ruleLabel{P-Zero} are clauses of one definition each, and the map names them through that definition.
+\begin{convention}[Names]
+\label{conv:names}
+A paper rule name such as \ruleLabel{E-Send} is the Rocq name \rocq{e\_send}, a definition written as a word such as $\ifc$ is \rocq{ifc}, and a theorem keeps its paper title, as in \rocq{fundamental\_terms}; \texttt{manifest.json} lists every name. A rule of an inductive judgment is a constructor, as \ruleLabel{Cr-Sess} is \rocq{cr\_sess}; the conditions \ruleLabel{O-*} and \ruleLabel{Q-*} and the rules \ruleLabel{E}, \ruleLabel{P} and \ruleLabel{P-Zero} are clauses of one definition each.
+\end{convention}
+
+\begin{convention}[Standing rules]
+\label{conv:standing}
+The relation has no syntactic clause beyond ``$\val$ is a value''. No typing rule has a semantic premise. Owners are never read from terms and never enter the semantics. Points occur only in types. The word for $a$ is \emph{credit}, with Rocq type \rocq{credit}. Type equivalence with credit slack is never called subtyping. Choice is primitive. $\Skip$ ends are discarded, and $\tclose$ acts only at $\Close$.
+\end{convention}
 
 \begin{convention}[Letters]
 \label{conv:letters}
@@ -114,14 +111,12 @@ The letters of the paper are kept. $\cGamma$ is the fact context and $\lenv$ the
 
 \begin{convention}[Modes and shading]
 \label{conv:modes}
-\dec{R3.2, R7.1}
-The development has one mode parameter $\Mode$, the Rocq type \rocq{mode := option unit} with \rocq{None} for $\DF$ and \rocq{Some tt} for $\LF$. A shaded part $\lf{X}$ of a rule or definition belongs to the lock-free instance $\Mode = \LF$ and is absent at $\Mode = \DF$, where a shaded annotation is $\infty$, a shaded premise holds, a shaded clause of the relation is true, and the fields of an entry that only the lock-free instance reads are unread. Every mode-dependent condition of the static system is a field of one record \rocq{Mode}, so that each has one name and one place (\cref{sec:rocq-org}).
+The mode $\Mode$ is \rocq{mode := option unit}, with \rocq{None} for $\DF$ and \rocq{Some tt} for $\LF$. A shaded part $\lf{X}$ belongs to $\Mode = \LF$; at $\Mode = \DF$ a shaded annotation is $\infty$, a shaded premise holds, a shaded clause of the relation is true, and the fields of an entry that only $\LF$ reads are unread. Every mode-dependent condition of the static system is a field of the record \rocq{Mode} (\cref{sec:rocq-org}).
 \end{convention}
 
 \begin{convention}[Implicit premises]
 \label{conv:implicit}
-\dec{R2.5}
-The rules of \cref{sec:static} are read under the paper's convention on implicit premises. Contexts, interfaces and channel sets combined in one rule are disjoint, except that both sides of a split $\lenv_1, \lenv_2$ may hold the same entry of unlimited type, and each point variable a rule binds is fresh. The types at the boundary of a derivation and the types that a rule chooses are well formed in the sense of \cref{def:wf}, the latter by an explicit premise, and the invariant of \cref{def:wf} extends this to every type in the derivation (R2.5).
+In the rules of \cref{sec:static}, contexts, interfaces and channel sets combined in one rule are disjoint, except that both sides of a split $\lenv_1, \lenv_2$ may hold the same entry of unlimited type, and each point variable a rule binds is fresh. The types at the boundary of a derivation are well formed (\cref{def:wf}), and a rule that chooses a type carries the premise $\wfj{\ty}$.
 \end{convention}
 
 % =====================================================================
@@ -130,10 +125,8 @@ The rules of \cref{sec:static} are read under the paper's convention on implicit
 
 \subsection{Syntax}
 
-\dec{R1.1, R1.2, R2.3}
-Terms are those of a call-by-value $\lambda$-calculus with unit, pairs, sums, a recursive box, and saturated operations $\cst{}\,\tm$, where creation is the operation $\tnew$ applied to the unit value, so creation has no constructor of \rocq{expr} of its own (R1.1). Select and branch stay primitive (R1.2), because an encoding through sums and fresh channels does not respect the distributivity of choice over sequencing that the equivalence of context-free session types has, and the choice between the primitive and a weaker \ruleLabel{E-Eqv} was decided for the primitive. Terms never mention points, constraints, instances or worlds. Channel ends $\eo{}$ are values and occur in terms only at run time, since a source program names its ends through variables and a thread is a closing instance of a source program (R2.3).
+Creation is $\tnew\,\tunit$ and has no constructor of its own. A source term has no ends; ends occur in terms only at run time, through closing instances (\cref{def:instance}).
 \judghead{Ends, operations, terms, values and processes}{\tm}
-\dec{R1.1}
 \[
 \begin{array}{@{}r@{\ \ }c@{\ \ }l@{\qquad}r@{}}
   \eo{} & ::= & \ch{}^{+} \mid \ch{}^{-} & \text{ends, } \dual{\ch{}^{\pm}} = \ch{}^{\mp}\\[2pt]
@@ -147,14 +140,16 @@ Terms are those of a call-by-value $\lambda$-calculus with unit, pairs, sums, a 
 \]
 \[ \tletv{\vr{}}{\tm_1}{\tm_2} \;\triangleq\; \tletp{\vr{}}{\vrB{}}{\tpair{\tm_1}{\tunit}}{\tletu{\vrB{}}{\tm_2}} \qquad (\vrB{} \text{ fresh}) \]
 
-\dec{R6.3}
-A process $(C, E)$ has a finite set $C$ of restricted channels and a finite map $E$ from thread names to terms, and we write $\fends(\tm)$ for the set of ends in $\tm$, $\ech\,\eo{}$ for the channel of $\eo{}$ and $\chans(E)$ for the channels of the ends in $E$. The binders are handled as follows (R6.3). Autosubst~2 generates the renaming, substitution and their laws for term variables and for session variables, and the tactic \rocq{asimpl} replaces the hand-written substitution lemmas; point variables stay hand-written, because points are normal forms of an algebra and not free syntax, so a generated point sort would force every comparison of points through a normal form. The generated files are committed, so the build never runs the generator. The variadic binders $\tyforall\bar\tvar{}$ become chains of single binders in the Rocq, with the paper's $\tyforall\bar\tvar{}.\ty$ as notation for the chain, and the point binders $\tyforall\bar\iota$, $\tyexists\bar\iota$ and the payload binders keep their arity since they are invisible to the generator. A session variable carries a polarity flag, with $\tvar{}$ the positive and $\dual{\tvar{}}$ the negative occurrence. Duality flips the flag, and the instantiation of $\tvar{}$ by $\sty$ puts $\sty$ at a positive occurrence and $\dual{\sty}$ at a negative one. The generator gives a sort one variable constructor that takes only an index, so the Rocq encodes the flag as the low bit of that index, with $\tvar{}$ at $2a$ and $\dual{\tvar{}}$ at $2a+1$, and every session binder binds the pair. A substitution is \emph{paired} when its entry at $2a+1$ is the dual of its entry at $2a$, and the lemmas on duality and unfolding hold for paired substitutions, which the identity, single instantiation, lifting, $\mathsf{up}$ and composition all are.
+\begin{definition}[Processes and binders]
+\label{def:binders}
+A process $(C, E)$, \rocq{config}, is a finite set $C$ of restricted channels with a finite map $E$ from thread names to terms. $\fends(\tm)$ is the set of ends in $\tm$, $\ech\,\eo{}$ the channel and $\dual{\eo{}}$ (\rocq{edual}) the other end of $\eo{}$, $\chans(E)$ the channels of the ends in $E$, and \rocq{emap} renames the ends of a term.
+Renaming and substitution of term and session variables (\rocq{ren\_expr}, \rocq{subst\_expr}, \rocq{subst\_sty}) are generated by Autosubst~2, with the generated files committed; instantiation of point variables (\rocq{pt\_inst}, \rocq{pinst\_ty}) is hand-written. $\tyforall\bar\tvar{}.\ty$ is notation for a chain of single binders; $\tyforall\bar\iota$, $\tyexists\bar\iota$ and the payload binders keep their arity. A session variable carries a polarity flag (\rocq{pol}), $\tvar{}$ positive and $\dual{\tvar{}}$ negative, encoded as the variable indices $2a$ and $2a+1$; every session binder binds the pair. Duality flips the flag, and instantiating $\tvar{}$ by $\sty$ puts $\sty$ at a positive and $\dual{\sty}$ at a negative occurrence. A substitution is \emph{paired} when its entry at $2a+1$ is the dual of its entry at $2a$; the identity, single instantiation, lifting, $\mathsf{up}$ and composition are paired, and the lemmas on duality and unfolding hold for paired substitutions.
+\end{definition}
 
 \subsection{Semantics}
 \label{sec:semantics}
 
-\dec{R1.1, R3.2}
-The labels, head steps, frames and process steps are those of the paper, and the creation step is now a step of the operation $\tnew$ on $\tunit$ with the same label $\tnew\,\ch{}$ as before, so that the creation clause of the relation and the process step for creation do not change. The Rocq takes the configuration $(C, E)$ with named threads as the object of every step (\rocq{istep}) and has no second step relation on multisets of unnamed threads, because the one relation of \cref{sec:relation} reads configurations at both modes (R3.2). The deadlock-free theorems are stated about configurations, and one lemma transports them to a process whose threads are unnamed.
+Every step is a step of a configuration $(C, E)$ with named threads, \rocq{istep}; there is no second step relation on unnamed threads.
 \judghead{Labels and frames}{\ell \quad \sigma \quad K}
 \[
 \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
@@ -191,25 +186,29 @@ The labels, head steps, frames and process steps are those of the paper, and the
 \end{array}
 \]
 
-The link substitution $\csub_{\eo{}_1,\eo{}_2}$, the events $ev$ with their participants $\mathsf{parts}(ev)$, and the runs, maximal runs, weakly fair runs and pending threads are as in the paper. Each step $\proc \xrightarrow{ev} \proc'$ has an event that records the threads taking part and their labels, an event is internal unless a thread offers an action on a free channel to the environment, and a thread is pending when the next step of its term is a session action, a link included.
+\begin{definition}[Events and runs]
+\label{def:runs}
+The link substitution $\csub_{\eo{}_1,\eo{}_2}$ is as in the paper. A step $\proc \xrightarrow{ev} \proc'$ has an event $ev$ that records the threads taking part, $\mathsf{parts}(ev)$, and their labels. An event is \emph{internal} unless a thread offers an action on a free channel to the environment. \rocq{act} gives the one redex of a term, if any. A thread is \emph{pending} when the next step of its term is a session action, a link included. A run has an optional event at each position; it is \emph{maximal} when each position without an event has no closed step, and \emph{weakly fair} when each thread takes part eventually or can take part in no closed step.
+\end{definition}
 
 \begin{definition}[Deadlock freedom and lock freedom]
 \label{def:df-lf}
-\dec{R3.2}
 \begin{align*}
   \terminated\,\proc &\iff \exists \val.\ \proc = (\varnothing, \{\val, \tunit, \ldots, \tunit\}) \\
   \dfree\,\proc &\iff \forall \proc'.\ \proc \to^{*} \proc' \Rightarrow \terminated\,\proc' \lor \exists \procB.\ \proc' \to \procB \\
   \lfree\,\proc &\iff \text{each maximal weakly fair run } \proc_0 \proc_1 \ldots \text{ of } \proc \text{ has} \\ &\qquad \forall n, i.\ i \text{ pending in } \proc_n \Rightarrow \exists n' \geq n.\ i \in \mathsf{parts}(ev_{n'})
 \end{align*}
-Both properties read the configuration and never a typing or a map, thread names enter $\lfree$ only through $\mathsf{parts}$, and so a renaming of threads preserves both properties, which is what the transport lemma to unnamed processes uses.
 \end{definition}
+
+\begin{lemma}[\rocq{deadlock\_free\_unname}]
+\label{lem:unname}
+$\dfree$ and $\lfree$ are invariant under renaming threads, and so carry over to the process \rocq{unname}$(\proc)$ with unnamed threads.
+\end{lemma}
 
 % =====================================================================
 \section{Points, Constraints and Worlds}
 \label{sec:points}
 
-\dec{R2.1, R5.1, R2.2}
-Points, their moves and the worlds are those of the paper, and the one change is that constraints and static worlds are finite syntax (R5.1). A constraint is a finite set of facts together with finitely many one-parameter templates, a static world is a finite set of bases with a constraint over their points, and the world $R$ of the relation keeps its order as a relation that is built from the static world by one function. Facts are data and not predicates, so the conditions on constraints and worlds are computed and none of them is an oracle of the algorithm, except the ranking of \cref{def:oracles}. Facts carry no equality, so \ruleLabel{E-New} and \ruleLabel{E-New-At} stay two rules (R2.2).
 \judghead{Points and moves}{x}
 \[
 \begin{array}{@{}c@{}}
@@ -219,8 +218,6 @@ Points, their moves and the worlds are those of the paper, and the one change is
 \end{array}
 \]
 
-\dec{R5.1}
-A template states one family of facts along the offsets of two points, which is the shape that the three examples need that recurse at a shift of a parameter, the client and server, the controller and the link server. It is also the whole constraint syntax, because the growing ring is kept only in a form typed with finite facts and templates (R5.1), and a program that needs an inductive family of facts has no typing in the rewrite.
 \judghead{Constraints}{\cPhi}
 \[
 \begin{array}{@{}r@{\ \ }c@{\ \ }l@{\qquad}r@{}}
@@ -232,8 +229,7 @@ A template states one family of facts along the offsets of two points, which is 
 \end{array}
 \]
 
-\dec{R5.1, R5.4}
-The relation's world $R$ is a record of a finite set of bases, an order that is transitive, irreflexive and closed under program order on the points of these bases, and an optional rank function, and $R$ is built from a static $W$ by \rocq{world\_of}. We write $R \sqsupseteq W$ when $R$ extends the order of $W$. With finite facts, $\cons\,W$ is a cycle check and $\ranked\,W$ a longest-path computation, and with templates both are checked by a ranking certificate (R5.4, \cref{sec:algorithmic}).
+The world $R$ of the relation, \rocq{world}, is a finite set of bases, an order $\ordW[R]$ that is transitive, irreflexive and closed under program order on their points, and an optional rank $\varrho$; \rocq{world\_of} builds $R$ from a static $W$, and $R \sqsupseteq W$ when $R$ extends the order of $W$. Extension $R \sqsubseteq R'$ of relation worlds, \rocq{wext}, keeps ranks.
 \judghead{Worlds}{W}
 \[
 \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
@@ -253,8 +249,7 @@ The relation's world $R$ is a record of a finite set of bases, an order that is 
 \section{Types}
 \label{sec:types}
 
-\dec{R2.1, R0.1, R6.3}
-Types are those of the paper, and the end type fuses protocol, point, credit, tickets and bound as $\sty_x\lfann{a}{m}{\bnd}$ (R2.1), with no capability or name layer beside it, because ends are linear and never aliased. The credit $a$ is a lower bound on the run-time credit of the end, the tickets $m$ are the exact reset value, and the bound $\bnd$ bounds the tickets of the two ends of a channel together. An arrow $\ty \arr{h}{l}\lf{[\varepsilon]} \tyB$ carries an upper point $h$ at which a call waits, a lower point $l$ below the captured ends, and a latent cost, and a box carries the same upper point and latent cost. In the Rocq the variables $\tvar{}$ and $\dual{\tvar{}}$ are one variable constructor with a positive and a negative polarity flag, and $\tyforall\bar\tvar{}$ is a chain of single binders (R6.3), and the grammar below is the paper's reading of both.
+In $\sty_x\lfann{a}{m}{\bnd}$, $a$ is the credit, $m$ the tickets and $\bnd$ the bound; arrows and boxes carry an upper point $h$ and a latent cost, arrows also a lower point $l$.
 \judghead{Types and session types}{\ty \quad \sty}
 \[
 \begin{array}{@{}r@{\ \ }c@{\ \ }l@{}}
@@ -280,26 +275,26 @@ Types are those of the paper, and the end type fuses protocol, point, credit, ti
 
 \begin{definition}[Protocol operations]
 \label{def:proto-ops}
-\dec{R2.4, R0.1, R6.3}
-$\unfold(\sty)$ is the head normal form of $\sty$, which unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable of either polarity comes first. A negative variable needs no case of its own, since instantiation has already put the dual of the instance there. $\sty \doteq \Skip$ holds when $\unfold(\sty) = \Skip$, and such an end is \emph{idle}; $\lhead\,\sty$ holds when $\unfold(\sty)$ is an action, a choice or $\Close$, which is stronger than $\neg\,\sty \doteq \Skip$ because it also rejects a bare session variable, and \ruleLabel{E-Link} keeps it (R2.4). Duality $\dual{\sty}$ and equivalence $\sty \approx \sty'$ are the standard ones of context-free session types, by bisimulation on the type transition system (R6.3). Duality flips the polarity flag of every free session variable and keeps the flags of the variables bound by $\tymu$, so that $\dual{\tymu\tvar{}.\sty}$ unfolds to the dual of the unfolding of $\tymu\tvar{}.\sty$, and in the transition system a variable is a head that is equivalent only to the same variable at the same polarity. Then $\ty \equiv \ty'$ holds when the two types have the same shape with pairwise equivalent session types and equal annotations. The relation $\lf{\sty \ssub \sty'}$ is the refinement of $\approx$ that compares annotations, equal everywhere except that a received payload may lose credit and a sent payload may gain credit.
+$\unfold(\sty)$ is the head normal form of $\sty$: it unrolls $\tymu$, reassociates sequencing and drops a leading $\Skip$ until an action, a choice, $\Close$, $\Skip$ alone or a variable of either polarity comes first. $\sty \doteq \Skip$, \emph{idle}, holds when $\unfold(\sty) = \Skip$; $\lhead\,\sty$ holds when $\unfold(\sty)$ is an action, a choice or $\Close$. Duality $\dual{\sty}$ and equivalence $\sty \approx \sty'$ are those of context-free session types, by bisimulation on the type transition system; duality flips the polarity flag of every free session variable and keeps the flags of variables bound by $\tymu$, and in the transition system a variable is a head equivalent only to the same variable at the same polarity. $\ty \equiv \ty'$ holds when the two types have the same shape with pairwise equivalent session types and equal annotations. $\lf{\sty \ssub \sty'}$ is $\approx$ with annotations compared, equal everywhere except that a received payload may lose credit and a sent payload may gain credit.
 \end{definition}
 
 \begin{definition}[Unlimited and end-free types]
 \label{def:unlimited}
-\dec{R2.5}
-$\unl\,\ty$ holds for box types, for $\tyforall\bar\iota.\ty$ and $\tyforall\bar\tvar{}.\ty$ with $\unl\,\ty$, and for $(\cPhi \Rightarrow_{l} \ty)$ with $\unl\,\ty$ and $l = \top$; the unit type is not unlimited, as in the paper. It is new in the rewrite that $\unl$ is structural through the existential and the conjunction, $\unl(\tyexists\bar\iota.\ \ty) \iff \unl\,\ty$ and $\unl(\cPhi \tyand_{l} \ty) \iff \unl\,\ty$. An entry and its opening then agree on being unlimited, so \ruleLabel{E-Open-Ex} and \ruleLabel{E-Open-And} need no premise $\neg\unl\,\ty$ (R2.5), and the exactness lemma that the premise served becomes an equivalence. $\unl\,\lenv$ holds when every entry of $\lenv$ is unlimited, and $\tfree\,\ty$ holds when $\ty$ is built from $\tyunit$, box types, products, sums, $\tyforall\bar\iota.\ty'$ and $\tyforall\bar\tvar{}.\ty'$ over such a $\ty'$, and implications $\cPhi \Rightarrow_{\top} \ty'$ with any $\ty'$, so that a value of type $\ty$ holds no ends. Lowering is then defined on every unlimited type, by \ruleLabel{Lower-Free} or through the existential and the conjunction, and in particular on an unlimited implication, which \ruleLabel{Lower-Imp} excludes.
+$\unl\,\ty$ holds for box types, for $\tyforall\bar\iota.\ty$ and $\tyforall\bar\tvar{}.\ty$ with $\unl\,\ty$, for $(\cPhi \Rightarrow_{l} \ty)$ with $\unl\,\ty$ and $l = \top$, and $\unl(\tyexists\bar\iota.\ \ty) \iff \unl\,\ty$, $\unl(\cPhi \tyand_{l} \ty) \iff \unl\,\ty$; $\tyunit$ is not unlimited. $\unl\,\lenv$ holds when every entry of $\lenv$ is unlimited. $\tfree\,\ty$ holds when $\ty$ is built from $\tyunit$, box types, products, sums, $\tyforall\bar\iota.\ty'$ and $\tyforall\bar\tvar{}.\ty'$ over such a $\ty'$, and $\cPhi \Rightarrow_{\top} \ty'$ with any $\ty'$. Lowering $\ty - \varepsilon$ is defined on every unlimited $\ty$.
 \end{definition}
 
 \begin{definition}[Well-formed types, the one judgment at the boundary]
 \label{def:wf}
-\dec{R2.5}
-The judgment $\wfj{\ty}$ holds when every session type in $\ty$ is contractive, that is each occurrence of a bound $\tvar{}$ in $\tymu\tvar{}.\sty$, of either polarity, follows an action, when every payload mentions only its own point variables $\bar\xi$, when every point variable is bound by an enclosing quantifier or payload binder, and when every template of a constraint in $\ty$ relates points of its own scope. $\wfj{\lenv}$, $\wfj{\senv}$ and $\wfj{\bar s}$ hold pointwise. An instance of the mode, $\instok{s}$, is a well-formed session type that at $\Mode = \DF$ also carries the annotations of $\DF$, $\toinf{s} = s$, where $\toinf{\ty}$ and $\toinf{s}$ set every credit, cost, ticket and bound to $\infty$; it is the field \rocq{inst\_ok} of the record \rocq{Mode}, and conservativity (\cref{thm:conserv}) needs its $\DF$ part.
+$\wfj{\ty}$ holds when every session type in $\ty$ is contractive (each occurrence of a bound $\tvar{}$ in $\tymu\tvar{}.\sty$, of either polarity, follows an action), every payload mentions only its own point variables $\bar\xi$, every point variable is bound by an enclosing quantifier or payload binder, and every template of a constraint in $\ty$ relates points of its own scope. $\wfj{\lenv}$, $\wfj{\senv}$ and $\wfj{\bar s}$ hold pointwise. $\toinf{\ty}$ and $\toinf{s}$ set every credit, cost, ticket and bound to $\infty$. $\instok{s}$, the field \rocq{inst\_ok} of \rocq{Mode}, holds when $\wfj{s}$ and, at $\Mode = \DF$, $\toinf{s} = s$.
 
-The judgment is asked at the boundary of a derivation and where a rule chooses a type. The boundary is \ruleLabel{P-Term}, for the interface and the source term's context, every annotation of the algorithmic language, and every session instance in \ruleLabel{E-Gen-Sess}, \ruleLabel{E-Inst-Sess} and \ruleLabel{V-Forall-Sess}. A rule chooses a type when the type in its conclusion is determined neither by its premises nor by the boundary, and these rules carry the one premise $\wfj{\ty}$ on the chosen type: \ruleLabel{E-New} and \ruleLabel{E-New-At} on the protocol, \ruleLabel{E-Abs} on the argument type, \ruleLabel{E-Inj} on the sum, \ruleLabel{E-Rec} on the type of the box, \ruleLabel{E-Eqv} on the target and \ruleLabel{E-Gen-Sess} on the quantified type. The invariant \rocq{typed\_wf} then says that a derivation with a well-formed boundary has well-formed types at every node. Contractivity is what makes $\unfold$ terminate and $\approx$ closed under instantiation, so the invariant is what the semantic lemmas read. This is the form decided in R2.5, with the judgment at the boundary and the one premise at each rule that chooses a type.
+The boundary of a derivation is \ruleLabel{P-Term} (the interface and the source term's context), every annotation of the algorithmic language, and every session instance in \ruleLabel{E-Gen-Sess}, \ruleLabel{E-Inst-Sess} and \ruleLabel{V-Forall-Sess}. The rules that choose a type carry the premise $\wfj{\ty}$ on it: \ruleLabel{E-New} and \ruleLabel{E-New-At} on the protocol, \ruleLabel{E-Abs} on the argument type, \ruleLabel{E-Inj} on the sum, \ruleLabel{E-Rec} on the type of the box, \ruleLabel{E-Eqv} on the target and \ruleLabel{E-Gen-Sess} on the quantified type.
 \end{definition}
 
-\dec{R3.8, R7.1}
-Lowering by a cost asks every live end and every closure to cover the cost, and an idle end loses the cost truncated at $0$ (\ruleLabel{Lower-Skip}), whereas the two lowerings of the relation in \cref{sec:relation} keep the credit of an idle end (R3.8). The truncation makes lowering commute with session instantiation, since an end at a variable $\tvar{}$ that a lowering with $\varepsilon \leq a$ takes to $a - \varepsilon$ is at $\max(a - \varepsilon, 0) = a - \varepsilon$ in the instance at $\Skip$, and the algorithm needs this to check a generalisation once (\rocq{typed\_sinst}). The fundamental theorem is unaffected, because the credit of a type is a lower bound on the credit of the entry and idle ends are exempt from every check. $\lenv - \varepsilon$ lowers each entry and asks $a \leq m$ of each end, and a rule that writes $\ty - \varepsilon$ or $\lenv - \varepsilon$ asks that it is defined.
+\begin{lemma}[\rocq{unfold\_terminates}, \rocq{sequiv\_subst}]
+If $\wfj{\sty}$, then $\unfold(\sty)$ terminates. Equivalence $\approx$ is closed under well-formed instantiation.
+\end{lemma}
+
+$\lenv - \varepsilon$ lowers each entry and asks $a \leq m$ of each end; a rule that writes $\ty - \varepsilon$ or $\lenv - \varepsilon$ asks that it is defined.
 \judghead{Lowering by a cost}{\lf{\ty - \varepsilon \quad \lenv - \varepsilon}}
 \begin{mathpar}
   \infer*[lab=Lower-Free]{\tfree\,\ty}{\lf{\ty - \varepsilon = \ty}}
@@ -324,8 +319,7 @@ Lowering by a cost asks every live end and every closure to cover the cost, and 
   \end{gathered}
 \]
 
-\dec{R0.2}
-$\ty \geq \ty'$ is type equivalence with credit slack, the same shape with equivalent session types and credits that may fall, and it is the slack that \ruleLabel{E-App} and \ruleLabel{E-Send} allow (R0.2). In the deadlock-free instance it is $\equiv$, since every credit is $\infty$ there. It is never called subtyping, and no rule of the rewrite is named \ruleLabel{E-Sub}; the paper presents it as equivalence with slack, as decided on 2026-12-19.
+$\ty \geq \ty'$ is type equivalence with credit slack: the same shape, equivalent session types, credits that may fall. No rule is named \ruleLabel{E-Sub}.
 \judghead{Credit slack}{\ty \geq \ty'}
 \begin{mathpar}
   \infer*[lab=Cr-Sess]
@@ -357,12 +351,10 @@ $\ty \geq \ty'$ is type equivalence with credit slack, the same shape with equiv
 
 \begin{definition}[Typing judgment]
 \label{def:judgment}
-\dec{R2.3, R7.1}
-The typing judgment has the form $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}$. Here $\cGamma$ holds the facts the term assumes, a list of instances $\cPhi[\bar x]$ of constraints, $\lenv$ is the linear context of variables $\vr{} : \ty$ the term may use, and $F$ is the future, the points at which the thread acts after $\tm$ returns. The world $W$ is a static world fixed for a derivation and left implicit in the rules, and $\lf{\varepsilon}$ is the cost, an upper bound on the number of session actions and forces that $\tm$ performs before it returns. The judgment is over variables only (R2.3). It has no environment of run-time ends beside $\lenv$ and no rule that types an end, so every binary rule splits $\lenv$ alone, and ends are typed only through the variables that a closing instance replaces at \ruleLabel{P-Term}.
+The typing judgment is $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}$, with $\cGamma$ a list of constraint instances $\cPhi[\bar x]$, $\lenv$ a linear context of variables, $F$ the future, $W$ a static world fixed for a derivation and implicit in the rules, and $\lf{\varepsilon}$ the cost, an upper bound on the session actions and forces $\tm$ performs before it returns. It is over variables only: there is no environment of ends beside $\lenv$ and no rule that types an end, and every binary rule splits $\lenv$ alone.
 \end{definition}
 
-\dec{R2.3}
-The order judgment is the transitive closure of $\ordW$ and the facts of the instances in $\cGamma$, where the facts of an instance include every instance of its templates, and with finite facts and templates it is a reachability question that the algorithm of \cref{sec:algorithmic} decides. A constraint $\cPhi$ that a type carries is read at its own point variables, and we write $\cGamma, \cPhi$ for $\cGamma, \cPhi[\bar\iota]$ and $\cGamma \vdash \cPhi$ for $\cGamma \vdash_W \cPhi[\bar\iota]$, as in \ruleLabel{E-Gen-Imp}, \ruleLabel{E-Inst-Imp}, \ruleLabel{E-Conj} and \ruleLabel{E-Open-And}. An action at $x$ is allowed only below every point of the future, $x \prec F$, and $F \held H$ extends the future by the active points of a type or context $H$. A closure body with upper point $h$ runs under the future $\up{h}$, the points above $h$, and the lower point $l$ of a closure lies at or below every active point of the captured context.
+The facts of an instance include every instance of its templates. We write $\cGamma, \cPhi$ for $\cGamma, \cPhi[\bar\iota]$ and $\cGamma \vdash \cPhi$ for $\cGamma \vdash_W \cPhi[\bar\iota]$. A closure body with upper point $h$ runs under the future $\up{h}$, the points above $h$.
 \judghead{Contexts, facts and futures}{\lenv \quad \cGamma \quad F}
 \[
   \lenv ::= \cdot \mid \lenv, \vr{} : \ty \qquad
@@ -377,7 +369,7 @@ The order judgment is the transitive closure of $\ordW$ and the facts of the ins
   \and
   \infer*[lab=Ord-Trans]{\cGamma \vdash_W x \prec y \\ \cGamma \vdash_W y \prec z}{\cGamma \vdash_W x \prec z}
 \end{mathpar}
-The side conditions below read the order judgment at finitely many pairs. A bound $h$ lies below a future when it lies below each point of the finite part and at or below the upper bound, $\bot$ lies below every bound and $\top$ above every bound, and a point fails $x \prec F$ as soon as $\bot \in X$ or $h = \bot$. The comparison with a type or context $H$ goes through its active points $\ap(H)$, so that a context with an active point $\bot$ admits no action below it.
+$\bot$ lies below and $\top$ above every bound, so $x \prec F$ fails when $\bot \in X$ or $h = \bot$.
 \judghead{Side conditions}{h \prec F \quad l \preccurlyeq H}
 \[
 \begin{array}{@{}l@{\qquad}l@{}}
@@ -394,10 +386,11 @@ The side conditions below read the order judgment at finitely many pairs. A boun
 \subsection{The Operation Rules}
 \label{sec:op-rules}
 
-\dec{R1.1, R0.1, R0.2, R2.4}
-Each operation has one plain rule, and the paper shows the routine ones in its appendix (R1.1); this document states every operation rule here and only the data rules in \cref{sec:routine}. The Rocq states them as one constructor \rocq{e\_op} over a table \rocq{opspec} that gives for each operation the shape of its argument type, its result type, its extra premise at the point $x$ and its cost. The per-operation rules below are its instances, derived once as lemmas under their paper names, so that the map and the paper refer to \rocq{e\_send} and never to a table row. Inversion on an operation is then one case, and the premise $x \prec F$ is a shared field of the table and not a per-row exception.
+\begin{definition}[Operation table]
+\label{def:opspec}
+\rocq{opspecs} gives each operation an \rocq{opspec}: the shape of its argument type, its result type, its extra premise at the point $x$, and its cost; the premise $x \prec F$ is shared by every row. The typing judgment has one constructor \rocq{e\_op} over the table, and the rules below are lemmas derived from it.
+\end{definition}
 \judghead{Messages and close}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
-\dec{R1.1, R0.2}
 \begin{mathpar}
   \infer*[lab=E-Send]
     {\unfold(\sty) = \sSend{\bar\xi}{\ty}.\sty' \\ x \prec \payload{\ty}{x} \\ x \prec F \\\\
@@ -409,13 +402,11 @@ Each operation has one plain rule, and the paper shows the routine ones in its a
      \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\trecv\,\tm}{\payload{\ty}{x} \tyotimes \sty'_{\pplus{x}}\lfann{m}{m}{\bnd}}\eff{\varepsilon + 1}}
   \and
-  \infer*[lab=E-Close,right=\dectag{R0.1}]
+  \infer*[lab=E-Close]
     {\unfold(\sty) = \Close \\ x \prec F \\\\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tclose\,\tm}{\tyunit}\eff{\varepsilon + 1}}
 \end{mathpar}
-In the lock-free instance an action costs one, resets the credit of its end to the tickets $m$ and keeps the bound. A send lowers the credit of every end in its payload by one through $\ty' - 1 \geq \payload{\ty}{x}$, so that an end passed back and forth forever is rejected, and a link asks $a_1 + m_2 > \bnd_2$ and $a_2 + m_1 > \bnd_1$, so that a thread waiting on the dual of a linked end meets only finitely many links. Discard costs nothing, because an idle end never blocks anyone, and spawn costs nothing, because the child pays for its own actions. A force costs one and the latent cost of the box, since the body runs in place.
 \judghead{Choice, link, discard, spawn and force}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
-\dec{R1.1, R2.4, R0.1}
 \begin{mathpar}
   \infer*[lab=E-Select]
     {\unfold(\sty) = \tyoplus(\sty_1, \sty_2) \\ x \prec F \\\\
@@ -427,12 +418,12 @@ In the lock-free instance an action costs one, resets the credit of its end to t
      \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tbranch\,\tm}{(\sty_1)_{\fld{x}{\kappa_1}}\lfann{m}{m}{\bnd} \tyoplus (\sty_2)_{\fld{x}{\kappa_2}}\lfann{m}{m}{\bnd}}\eff{\varepsilon + 1}}
   \and
-  \infer*[lab=E-Link,right=\dectag{R2.4}]
+  \infer*[lab=E-Link]
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2}}\eff{\varepsilon} \\\\
      \lhead\,\sty \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1}}
     {\tyj{\cGamma}{\lenv}{F}{\tlink\,\tm}{\tyunit}\eff{\varepsilon}}
   \and
-  \infer*[lab=E-Discard,right=\dectag{R0.1}]
+  \infer*[lab=E-Discard]
     {\sty \doteq \Skip \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\sty_x\lfann{a}{m}{\bnd}}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tdiscard\,\tm}{\tyunit}\eff{\varepsilon}}
   \and
@@ -447,15 +438,14 @@ In the lock-free instance an action costs one, resets the credit of its end to t
 
 \subsection{Values, Data and Functions}
 
-\dec{R2.3, R0.2}
-The rules for pairs, the two lets and injections (\ruleLabel{E-Pair}, \ruleLabel{E-LetP}, \ruleLabel{E-LetU}, \ruleLabel{E-Inj}) are routine and stated in \cref{sec:routine}; they follow the pattern of \ruleLabel{E-App}, the first premise typed under the future extended by the context of the second, the second context lowered by the cost of the first. \ruleLabel{E-Var} and \ruleLabel{E-Unit} ask the rest of the context unlimited, and \ruleLabel{E-Abs} lowers the captured context by the credit $a$ of the closure and types the body under the future $\up{h}$. There is no \ruleLabel{E-Chan}, and a value of session type in a derivation is a variable (R2.3).
+The rules \ruleLabel{E-Pair}, \ruleLabel{E-LetP}, \ruleLabel{E-LetU} and \ruleLabel{E-Inj} are in \cref{sec:routine}. There is no rule \ruleLabel{E-Chan}.
 \judghead{Values, data and functions}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
 \begin{mathpar}
   \infer*[lab=E-Unit]{\unl\,\lenv}{\tyj{\cGamma}{\lenv}{F}{\tunit}{\tyunit}\eff{0}}
   \and
   \infer*[lab=E-Var]{\unl\,\lenv}{\tyj{\cGamma}{\lenv, \vr{} : \ty}{F}{\vr{}}{\ty}\eff{0}}
   \and
-  \infer*[lab=E-Abs,right=\dectag{R2.5}]
+  \infer*[lab=E-Abs]
     {l \preccurlyeq \lenv \\ \wfj{\ty} \\ \tyj{\cGamma}{\lenv\lf{-a}, \vr{} : \ty}{\up{h}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
     {\tyj{\cGamma}{\lenv}{F}{\tlam{\vr{}}{\tm}}{(\ty \arr{h}{l}\lf{[\varepsilon']}\, \tyB)\lf{^{a}}}\eff{0}}
   \and
@@ -473,16 +463,14 @@ The rules for pairs, the two lets and injections (\ruleLabel{E-Pair}, \ruleLabel
 \subsection{Creation}
 \label{sec:creation}
 
-\dec{R2.2, R1.1}
-Creation is one constant with two typings (R2.2). \ruleLabel{E-New} places the channel at a fresh base $\iota$ under a constraint $\cPhi$ and returns an existential, and \ruleLabel{E-New-At} places it at any point $x$ the context already knows and adds no fact. Neither derives the other, because without equality facts no type says that a fresh point is $x$, and the surface language infers which rule applies (\cref{sec:algorithmic}).
 \judghead{Creation}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
 \begin{mathpar}
-  \infer*[lab=E-New,right=\dectag{R2.5}]
+  \infer*[lab=E-New]
     {\unl\,\lenv \\ \wfj{\sty} \\ \acyc_{\iota}(\cPhi) \\ \conserv_{\cGamma}(\iota, \cPhi) \\ \lf{\rankable_{\cGamma}(\iota, \cPhi)} \\\\
      \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
     {\tyj{\cGamma}{\lenv}{F}{\tnew\,\tunit}{\tyexists_{\bot}\iota.\ \cPhi.\ \sty_{\iota}\lfann{m_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{\iota}}\lfann{m_2}{m_2}{\bnd_2}}\eff{0}}
   \and
-  \infer*[lab=E-New-At,right=\dectag{R2.5}]
+  \infer*[lab=E-New-At]
     {\unl\,\lenv \\ \wfj{\sty} \\
      \lf{m_1 + m_2 \leq \min(\bnd_1, \bnd_2)} \\ \lf{m_1, m_2 < \infty}}
     {\tyj{\cGamma}{\lenv}{F}{\tnew\,\tunit}{\sty_{x}\lfann{m_1}{m_1}{\bnd_1} \tyotimes \dual{\sty}_{\dual{x}}\lfann{m_2}{m_2}{\bnd_2}}\eff{0}}
@@ -490,21 +478,18 @@ Creation is one constant with two typings (R2.2). \ruleLabel{E-New} places the c
 
 \begin{definition}[Creation conditions]
 \label{def:creation}
-\dec{R2.2, R5.1}
-The new points of $\iota$ are the points with base $\iota$, the others are old, and a point lies below another when $\cGamma \vdash_W$ derives the fact. $\acyc_{\iota}(\cPhi)$ holds when the facts of $\cPhi$ among the new points form no cycle together with program order, the facts $x \prec \pplus{x}$ and $x \prec \pplus{\dual{x}}$. $\conserv_{\cGamma}(\iota, \cPhi)$ holds when every fact between two old points that $\cGamma, \cPhi(\iota)$ derives is derived by $\cGamma$ alone. $\lf{\rankable_{\cGamma}(\iota, \cPhi)}$ holds when the facts among the new points together with program order are well founded and the new points fit under the old ones, in the sense of the paper's definition of creation constraints. The record \rocq{Mode} has the field $\mathsf{new\_ok}_\Mode$, which is $\acyc \land \conserv$ at $\DF$ and adds $\rankable$ at $\LF$; with finite facts all three are decidable by graph search, and with templates $\rankable$ is checked by a ranking certificate.
+The new points of $\iota$ are the points with base $\iota$, the others are old, and a point lies below another when $\cGamma \vdash_W$ derives the fact. $\acyc_{\iota}(\cPhi)$ holds when the facts of $\cPhi$ among the new points form no cycle together with program order, $x \prec \pplus{x}$ and $x \prec \pplus{\dual{x}}$. $\conserv_{\cGamma}(\iota, \cPhi)$ holds when every fact between two old points that $\cGamma, \cPhi(\iota)$ derives is derived by $\cGamma$ alone. $\lf{\rankable_{\cGamma}(\iota, \cPhi)}$ holds when the facts among the new points together with program order are well founded and the new points fit under the old ones, as in the paper's creation constraints. $\mathsf{new\_ok}_\Mode$, a field of \rocq{Mode}, is $\acyc \land \conserv$ at $\DF$ and $\acyc \land \conserv \land \rankable$ at $\LF$.
 \end{definition}
 
 \subsection{Boxes, Quantifiers, Existentials and Equivalence}
 
-\dec{R2.5, R0.2, R6.3}
-The session quantifier binds one variable at a time in the Rocq (R6.3), so \ruleLabel{E-Gen-Sess} and \ruleLabel{E-Inst-Sess} are stated for one variable and the paper's $\bar\tvar{}$ is a chain of them. \ruleLabel{E-Gen-Sess} asks a typing at every instance of the mode, so a derivation never has a free session variable, and the algorithm checks the value once at a fresh variable and obtains every instance from the closure of typing under session instantiation (\rocq{typed\_sinst}), which the truncation of \ruleLabel{Lower-Skip} makes hold. \ruleLabel{E-Box} types a box whose body does not name the box, and \ruleLabel{E-Rec} binds the self at the type of the box, so that recursion goes through the box and the body of a box is typed once under the future $\up{h}$. The generalisation rules apply to values only, a $\lambda$ or a box, and \ruleLabel{E-Gen-Imp} lowers the captured context by the credit of the implication as \ruleLabel{E-Abs} does, since the hypothesis is discharged by a call.
 \judghead{Boxes and generalisation}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
 \begin{mathpar}
   \infer*[lab=E-Box]
     {\unl\,\lenv \\ \tyj{\cGamma}{\lenv}{\up{h}}{\tm}{\tyB}\eff{\varepsilon} \\ \lf{\varepsilon \leq \varepsilon'}}
     {\tyj{\cGamma}{\lenv}{F}{\tboxn{\tm}}{\tyBox^{h}\lf{[\varepsilon']}\,\tyB}\eff{0}}
   \and
-  \infer*[lab=E-Rec,right=\dectag{R2.5}]
+  \infer*[lab=E-Rec]
     {\unl\,\lenv \\ \wfj{\ty} \\ \tyj{\cGamma}{\lenv, \tmB{} : \ty}{F}{\tboxn{\tm}}{\ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tbox{\tmB{}}{\tm}}{\ty}\eff{\varepsilon}}
   \and
@@ -513,7 +498,7 @@ The session quantifier binds one variable at a time in the Rocq (R6.3), so \rule
      \tyj{\cGamma}{\lenv}{F}{\val}{\ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
   \and
-  \infer*[lab=E-Gen-Sess,right=\dectag{R6.3, R2.5}]
+  \infer*[lab=E-Gen-Sess]
     {\val = \tlam{\vr{}}{\tm} \lor \val = \tbox{\tmB{}}{\tm} \\ \wfj{\tyforall \tvar{}.\ \ty} \\\\
      \forall s.\ \instok{s} \Rightarrow \tyj{\cGamma}{\lenv}{F}{\val}{\ty[s]}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\val}{\tyforall \tvar{}.\ \ty}\eff{\varepsilon}}
@@ -523,15 +508,13 @@ The session quantifier binds one variable at a time in the Rocq (R6.3), so \rule
      \tyj{\cGamma, \cPhi}{\lenv\lf{-a}}{F}{\val}{\ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\val}{(\cPhi \Rightarrow_{l} \ty)\lf{^{a}}}\eff{\varepsilon}}
 \end{mathpar}
-The instantiation rules read the instance off the expected type, and \ruleLabel{E-Inst-Sess} asks an instance of the mode, $\instok{s}$, as \ruleLabel{E-Gen-Sess} and \ruleLabel{V-Forall-Sess} quantify over them, because the instance is not part of the boundary. The existential is opened in two steps (R0.3), the binder by \ruleLabel{E-Open-Ex} and the constraint by \ruleLabel{E-Open-And}, and neither asks $\neg\unl\,\ty$ any more (R2.5).
 \judghead{Instantiation and existentials}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
-\dec{R0.3, R2.5, R6.3}
 \begin{mathpar}
   \infer*[lab=E-Inst-Pt]
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \bar\iota.\ \ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[\bar x]}\eff{\varepsilon}}
   \and
-  \infer*[lab=E-Inst-Sess,right=\dectag{R6.3}]
+  \infer*[lab=E-Inst-Sess]
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyforall \tvar{}.\ \ty}\eff{\varepsilon} \\ \instok{s}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty[s]}\eff{\varepsilon}}
   \and
@@ -549,21 +532,20 @@ The instantiation rules read the instance off the expected type, and \ruleLabel{
      \tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\cPhi \tyand_{l} \ty}\eff{\varepsilon}}
   \and
-  \infer*[lab=E-Open-Ex,right=\dectag{R0.3, R2.5}]
+  \infer*[lab=E-Open-Ex]
     {\lenv(\vr{}) = \tyexists\bar\iota.\ \ty \\ \bar\iota \mathrel{\#} \cGamma, \lenv, F, \tyB \\
      \tyj{\cGamma}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
   \and
-  \infer*[lab=E-Open-And,right=\dectag{R0.3, R2.5}]
+  \infer*[lab=E-Open-And]
     {\lenv(\vr{}) = \cPhi \tyand_{l} \ty \\
      \tyj{\cGamma, \cPhi}{\lenv[\vr{} \mapsto \ty]}{F}{\tm}{\tyB}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\tyB}\eff{\varepsilon}}
 \end{mathpar}
-\ruleLabel{E-Eqv} rewrites the type up to equivalence and carries no slack of its own, because the slack sits in \ruleLabel{E-App} and \ruleLabel{E-Send} through $\geq$ and in \ruleLabel{E-Abs} and \ruleLabel{E-Box} through $\varepsilon \leq \varepsilon'$ (R0.2). The structural rules \ruleLabel{E-Weak}, which drops unlimited entries, and \ruleLabel{E-Contract}, which identifies two unlimited variables, are admissible and proved as lemmas (\cref{sec:routine}), and \ruleLabel{E-Asc}, the ascription, is an annotation of the algorithmic language and no rule of the declarative system.
+\ruleLabel{E-Asc} is an annotation of the algorithmic language and no rule; \ruleLabel{E-Weak} and \ruleLabel{E-Contract} are admissible (\cref{sec:routine}).
 \judghead{Equivalence}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
-\dec{R0.2}
 \begin{mathpar}
-  \infer*[lab=E-Eqv,right=\dectag{R0.2, R2.5}]
+  \infer*[lab=E-Eqv]
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty}\eff{\varepsilon} \\ \ty \equiv \ty' \\ \wfj{\ty'}}
     {\tyj{\cGamma}{\lenv}{F}{\tm}{\ty'}\eff{\varepsilon}}
 \end{mathpar}
@@ -573,12 +555,14 @@ The instantiation rules read the instance off the expected type, and \ruleLabel{
 
 \begin{definition}[Closing instances]
 \label{def:instance}
-\dec{R2.3}
-A list of ends $\bar\eo{} = \eo{}_1 \ldots \eo{}_n$ is duplicate free, and $\lenv_{\bar\eo{}}(\senv \cup \cTheta_B)$ is the context $\vr{}_1 : \sigma_1, \ldots, \vr{}_n : \sigma_n$ in which $\vr{}_k$ receives the end type that $\senv \cup \cTheta_B$ gives $\eo{}_k$. The closing instance $\tm[\bar\eo{}]$ of a source term $\tm$ over this context substitutes $\eo{}_k$ for $\vr{}_k$, which is an ordinary parallel substitution. A source term has no ends, $\fends(\tm) = \varnothing$, so its instance has exactly the ends $\bar\eo{}$, and the source is unique in the other direction as well, since it is the instance with each $\eo{}_k$ abstracted to $\vr{}_k$.
+A list of ends $\bar\eo{} = \eo{}_1 \ldots \eo{}_n$ is duplicate free, and $\lenv_{\bar\eo{}}(\senv \cup \cTheta_B)$ is the context $\vr{}_1 : \sigma_1, \ldots, \vr{}_n : \sigma_n$ in which $\sigma_k$ is the end type that $\senv \cup \cTheta_B$ gives $\eo{}_k$. The closing instance $\tm[\bar\eo{}]$ of a source term $\tm$, $\fends(\tm) = \varnothing$, substitutes $\eo{}_k$ for $\vr{}_k$; the \rocq{source} of a thread abstracts each $\eo{}_k$ to $\vr{}_k$.
 \end{definition}
 
-\dec{R2.3, R2.5}
-\ruleLabel{P-Term} types a thread as the closing instance of a source term typed over variables (R2.3). The interface $\senv$ gives each free end its end type with its credit, tickets and bound, as in the paper, and no annotation of an interface end is kept beside $\senv$. $\capped(\senv)$ asks finite tickets and credit at most tickets of each interface end, which \ruleLabel{E-Var} does not ask. $\pairs(\cTheta_B, C_0)$ holds when $\cTheta_B$ holds exactly the two ends of each channel of $C_0$ at dual points with dual protocols\lf{, each with credit} \lf{equal to its tickets,} \lf{the tickets finite} \lf{and summing to at most} \lf{the bound of each end}, and $\dual{\senv_C}$ holds the dual ends of $\senv_C$ at dual points with dual protocols\lf{, with credits,} \lf{tickets and bounds} \lf{of their own}. $W|_{A_0}$ with $A_0 = A_1 \cap A_2$ restricts the world to the shared bases, \ruleLabel{P-Connect} checks $\wok$ only there since the join of its conclusion meets $\wok$ by the lemma on worlds of a derivation, and the $n$-ary rule \ruleLabel{P-Connect$^n$} is derived.
+\begin{lemma}[\rocq{fends\_instance}, \rocq{source\_unique}]
+If $\fends(\tm) = \varnothing$, then $\fends(\tm[\bar\eo{}]) = \bar\eo{}$. A source with no ends and variables below $|\bar\eo{}|$ is the abstraction of its instance.
+\end{lemma}
+
+$\pfree\,\senv$ holds when $\senv$ never holds both ends of a channel. $\pairs(\cTheta_B, C_0)$ holds when $\cTheta_B$ holds exactly the two ends of each channel of $C_0$ at dual points with dual protocols\lf{, each with credit} \lf{equal to its tickets,} \lf{the tickets finite} \lf{and summing to at most} \lf{the bound of each end}. $\dual{\senv_C}$ holds the dual ends of $\senv_C$ at dual points with dual protocols\lf{, with credits,} \lf{tickets and bounds} \lf{of their own}. In \ruleLabel{P-Connect}, $A_0 = A_1 \cap A_2$.
 \judghead{Typing processes}{\senv \vdash_{W} \proc : \ty}
 \begin{mathpar}
   \infer*[lab=P-Term]
@@ -600,19 +584,30 @@ A list of ends $\bar\eo{} = \eo{}_1 \ldots \eo{}_n$ is duplicate free, and $\len
   \end{array}
 \]
 
-\dec{R2.3}
-The uniqueness of the source is proved first, in stage~3, because the inversion lemma for \ruleLabel{P-Term} returns the source and the rejection proofs run over it. Soundness never retypes a reduced thread, since the fundamental theorem enters the relation once at the thread as written and the relation is closed under reduction by its definition, so the question whether a reached thread is an instance never arises in a proof. Only the rejection proofs read the source, and they invert \ruleLabel{E-Var} at a session type; the renaming of ends in a process derivation is a renaming of $\bar\eo{}$.
+\begin{lemma}[Static metatheory]
+\label{lem:static}
+\begin{enumerate}
+  \item (\rocq{typed\_wf}) A derivation with a well-formed boundary has well-formed types at every node.
+  \item (\rocq{typed\_subst}) Typing is closed under substitution of a value for a variable.
+  \item (\rocq{typed\_pinst}) Typing is closed under point instantiation.
+  \item (\rocq{typed\_sinst}) Typing is closed under session instantiation at every $s$ with $\instok{s}$.
+  \item (\rocq{typed\_inv}) Typing inverts by the head of the term, with one case per operation through \rocq{opspec}.
+  \item (\rocq{p\_term\_inv}) Inversion of \ruleLabel{P-Term} returns the source and its typing.
+  \item (\rocq{p\_connect\_n}) \ruleLabel{P-Connect$^n$}, \ruleLabel{P-Connect} with $n$ components, is derivable.
+  \item (\rocq{wok\_join}) $\wok(W_1 \wjoin W_2)$ holds exactly when $\wok\,W_1$, $\wok\,W_2$ and $\wok(W_1|_{A_0} \wjoin W_2|_{A_0})$ hold.
+  \item (\rocq{ptyped\_wok}) If $\senv \vdash_W \proc : \ty$, then $\wok\,W$.
+\end{enumerate}
+\end{lemma}
 
 \begin{theorem}[Conservativity]
 \label{thm:conserv}
-\dec{R3.2, R7.1}
 Write $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty$ for the deadlock-free judgment of the paper, whose rules are the unshaded parts of the rules of this section and carry no cost.
 \begin{enumerate}
   \item Let every credit, cost, ticket and bound in $\lenv$ and $\ty$ be $\infty$. Then $\cGamma ; \lenv \vdash^{F}_{W,\DF} \tm : \ty \eff{\varepsilon}$ for some $\varepsilon$ if and only if $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty$.
   \item If $\cGamma ; \lenv \vdash^{F}_{W,\Mode} \tm : \ty \eff{\varepsilon}$ at either mode, then $\cGamma ; \toinf{\lenv} \vdash^{F}_{W} \tm : \toinf{\ty}$.
 \end{enumerate}
 \end{theorem}
-The Rocq defines the cost-free judgment as the left side of the first item, $\exists \varepsilon.\ \cGamma ; \toinf{\lenv} \vdash^{F}_{W,\DF} \tm : \toinf{\ty} \eff{\varepsilon}$, proves its rules as lemmas, and so states the first item as an equivalence of the two readings. The second item is the erasure from either mode to the deadlock-free judgment, and it is what lets one statement of every static lemma at the parametric mode serve both instances. Its case for \ruleLabel{E-Inst-Sess} and \ruleLabel{E-Gen-Sess} needs the $\DF$ part of $\instok{s}$, which says that an instance at $\DF$ is its own erasure.
+The cost-free judgment \rocq{df\_typed} is defined as $\exists \varepsilon.\ \cGamma ; \toinf{\lenv} \vdash^{F}_{W,\DF} \tm : \toinf{\ty} \eff{\varepsilon}$ with its rules as lemmas; item~1 is \rocq{conservativity} and item~2 is \rocq{typed\_erase}.
 
 % =====================================================================
 \section{Semantic State}
@@ -620,12 +615,10 @@ The Rocq defines the cost-free judgment as the left side of the first item, $\ex
 
 \begin{definition}[Entries and the ownership map]
 \label{def:entry}
-\dec{R3.1, R3.3, R7.1}
-An entry is a record with the fields owner $\owner : \mathbb{N}$, protocol $\proto : \sty \cup \{\nop\}$, point $\ptf : \Point$, credit $\cred$, tickets $\tix$ and bound, written $\ent{i}{\sty}{x}{a}{m}{\bnd}$, or $\ent{i}{\nop}{x}{a}{m}{\bnd}$ when the protocol is absent. The ownership map $\hmap$ is a finite map from ends to entries (R3.1), and the Rocq record \rocq{entry} has the field \rocq{proto : option sty}, so an absent protocol is no placeholder protocol (R3.3). In the deadlock-free instance the map holds the interface ends only, each with a protocol and a point, and the owner, credit, tickets and bound are fields that no clause reads, so the entry type is the same at both modes and the mode never indexes it (R3.3). In the lock-free instance the map also holds the ends of restricted channels, without protocol, and every entry's owner, point, credit and tickets are read. A match $\hmap(\eo{}) = \ent{i}{\sty}{x}{a}{m}{\bnd}$ asks a protocol and fails on $\nop$, and $\hmap(\eo{}) = \ent{i}{\anyp}{x}{a}{m}{\bnd}$ accepts both.
+An entry, \rocq{entry}, has the fields owner $\owner : \mathbb{N}$, protocol $\proto : \sty \cup \{\nop\}$ (\rocq{proto : option sty}), point $\ptf : \Point$, credit $\cred$, tickets $\tix$ and bound, written $\ent{i}{\sty}{x}{a}{m}{\bnd}$, or $\ent{i}{\nop}{x}{a}{m}{\bnd}$ without protocol. The ownership map $\hmap$ is a finite map from ends to entries; the entry type is the same at both modes. At $\DF$ the map holds the interface ends only, each with a protocol, and owner, credit, tickets and bound are unread; at $\LF$ it also holds the ends of restricted channels, without protocol. $\hmap(\eo{}) = \ent{i}{\sty}{x}{a}{m}{\bnd}$ fails on $\nop$, and $\hmap(\eo{}) = \ent{i}{\anyp}{x}{a}{m}{\bnd}$ accepts both.
 \end{definition}
 
-\dec{R3.1, R7.2}
-Every view is a function of the map, so there is no consistency invariant between an interface and a map and no second map (R3.1). The interface $\senv$ is the view $\ifc_C(\hmap)$, and in the deadlock-free instance it is the map up to the unread fields, by construction and not by a bridge theorem. A write $\hmap[\eo{} \mapsto^{\circ} y]$ moves the end to $y$, keeps its owner, tickets and bound, resets its credit to its tickets, and sets its protocol to the continuation $\sty'$ of the action when the entry had one.
+Every view is a function of $\hmap$, and there is no second map; $\senv = \ifc_C(\hmap)$. In $\hmap[\eo{} \mapsto^{\circ} y]$, $\sty'$ is the continuation of the action, and an entry without protocol stays without.
 \judghead{Views of the map}{\ifc_C(\hmap) \quad \erasethr{\hmap} \quad \hmap(i) \quad \hmap|_i \quad \hpt \quad \idle}
 \[
 \begin{array}{@{}l@{\qquad}l@{}}
@@ -642,8 +635,7 @@ Every view is a function of the map, so there is no consistency invariant betwee
 
 \begin{definition}[Well-formed maps]
 \label{def:wfmap}
-\dec{R3.5, R3.3}
-$\wfm_C(\hmap)$ holds when the conditions on the map and $C$ alone hold. Both ends of a restricted channel are in $\hmap$ or neither, and at $\DF$ neither, a restricted end carries no protocol and an interface end carries one, and the two ends of a restricted channel sit at dual points; \lf{every credit lies} \lf{within finite tickets,} \lf{$a \leq m < \infty$,} \lf{and the tickets} \lf{of the two ends} \lf{of a restricted channel fit,} \lf{$m + m' \leq \min(\bnd, \bnd')$}. It is a predicate beside the map and not a sigma type (R3.5), since a finite map of dependent pairs is painful in Rocq. The clauses that read the configuration stay in the relation as $\howned$ (\cref{def:owned}), and $\tfree\,\ty$ and $\pfree\,\senv$ are presuppositions that \ruleLabel{P-Term} establishes and the relation carries as hypotheses.
+$\wfm_C(\hmap)$, a predicate beside the map and not a sigma type, holds when both ends of a restricted channel are in $\hmap$ or neither, and at $\DF$ neither; a restricted end carries no protocol and an interface end carries one; the two ends of a restricted channel sit at dual points; \lf{$a \leq m < \infty$ for every entry;} \lf{and $m + m' \leq \min(\bnd, \bnd')$} \lf{for the two ends of a restricted channel}. $\tfree\,\ty$ and $\pfree\,\senv$ are hypotheses of the relation.
 \end{definition}
 
 % =====================================================================
@@ -652,20 +644,17 @@ $\wfm_C(\hmap)$ holds when the conditions on the map and $C$ alone hold. Both en
 
 \begin{definition}[Indices, costs and the successor at a cost]
 \label{def:costs}
-\dec{R3.2}
-The index $\ix$ is an ordinal below a fixed limit, as in the paper, so that a receive can quantify over values at all smaller indices. The cost table $\chi_\Mode$ assigns each label a cost, $\chi_\DF(\ell) = 1$ for every $\ell$, and $\chi_\LF(\ell) = 1$ for $\tforce$, $\tsend$, $\tselect$, $\tclose$, $\trecv$ and $\tbranch$ and $0$ for $\mathsf{beta}$, $\tnew$, $\tspawn$, $\tlink$ and $\tdiscard$, and a message between two threads costs $\chi(\tsend) + \chi(\trecv)$. The successor of a step is read at the cost of its label. We write $\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}$ for $\tm' \in \Erel{R}{\ix}{\cTheta'}{\ty\eff{\varepsilon'}}{F}$ when $\chi(\ell) = 0$ and for $\forall \ixs.\ \ixs + \chi(\ell) \leq \ix \Rightarrow \tm' \in \Erel{R}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F}$ when $\chi(\ell) > 0$, with $\mathsf{at}_{R'}$ reading the successor in the world $R'$, and processes read $\proc'\ \mathsf{at}\ \hmap'$ the same way at the cost of the event, at some $\hmap''$ with $\lf{\hmap' \ghost_{C'} \hmap''}$, the release of \cref{def:ghost} over the restricted channels $C'$ of $\proc'$. The cost table is a function of the mode, so the Rocq has one relation \rocq{V}, \rocq{E}, \rocq{P} with the mode as a parameter and no second copy and no bridge (R3.2).
+The index $\ix$ is an ordinal below a fixed limit. The cost table $\chi_\Mode$, a field of \rocq{Mode}, has $\chi_\DF(\ell) = 1$ for every $\ell$, and $\chi_\LF(\ell) = 1$ for $\tforce$, $\tsend$, $\tselect$, $\tclose$, $\trecv$, $\tbranch$ and $0$ for $\mathsf{beta}$, $\tnew$, $\tspawn$, $\tlink$, $\tdiscard$; a message between two threads costs $\chi(\tsend) + \chi(\trecv)$. $\tm'\ \mathsf{at}\ \cTheta'\eff{\varepsilon'}$ is $\tm' \in \Erel{R}{\ix}{\cTheta'}{\ty\eff{\varepsilon'}}{F}$ when $\chi(\ell) = 0$ and $\forall \ixs.\ \ixs + \chi(\ell) \leq \ix \Rightarrow \tm' \in \Erel{R}{\ixs}{\cTheta'}{\ty\eff{\varepsilon'}}{F}$ when $\chi(\ell) > 0$; $\mathsf{at}_{R'}$ reads it in $R'$. $\proc'\ \mathsf{at}\ \hmap'$ is the same at the cost of the event, at some $\hmap''$ with $\lf{\hmap' \ghost_{C'} \hmap''}$, $C'$ the restricted channels of $\proc'$ (\cref{def:ghost}). There is one relation \rocq{V}, \rocq{E}, \rocq{P}, with the mode as a parameter.
 \end{definition}
 
 \begin{definition}[The one below condition]
 \label{def:below}
-\dec{R3.6}
-$\below_R(\cTheta, \eo{}, F)$ holds when $\eo{} \in \mathrm{dom}\,\cTheta$ is at the point $x$, when $x \ordW[R] \dual{y}$ for every other end $\eo{}' \in \mathrm{dom}\,\cTheta \setminus \{\eo{}\}$ that is at a point $y$ and not idle, and when $x \ordW[R] z$ for every $z \in F$. It reads of the acted end only its point, and of every other end its point and whether it is idle, so it applies alike to an environment $\cTheta$ of end types and to a thread view $\hmap|_i$, whose entries may lack a protocol and are then never idle. It is the one order condition of the relation, and it is read at two places (R3.6), in the step conditions of the term relation on the environment $\cTheta$ of the term with its future $F$, and in the thread readiness of the process relation on the thread view $\hmap|_i$, restricted ends included, with the empty future.
+$\below_R(\cTheta, \eo{}, F)$ holds when $\eo{} \in \mathrm{dom}\,\cTheta$ is at the point $x$, $x \ordW[R] \dual{y}$ for every other end $\eo{}' \in \mathrm{dom}\,\cTheta \setminus \{\eo{}\}$ that is at a point $y$ and not idle, and $x \ordW[R] z$ for every $z \in F$. It applies to an environment $\cTheta$ and to a thread view $\hmap|_i$, whose entries without protocol are never idle.
 \end{definition}
 
 \subsection{Values}
 
-\dec{R3.2, R3.4, R7.1}
-The value relation is defined by recursion on $\ix$ and then on $\ty$, one rule per type former, over an environment $\cTheta$ of ends with their end types, and a value owns exactly the ends of $\cTheta$. \ruleLabel{V-Sess} is the one place where a static claim meets an entry, where the type gives the bound $a$ and the exact $m, \bnd$ and the entry gives the exact $a'$. The relation is upward closed in the credits of $\cTheta$, and this closure is the matching lemma on the value side that the deterministic updates of \cref{def:update} need (R3.4).
+$\mathcal{V}$ is defined by recursion on $\ix$ and then on $\ty$; a value owns exactly the ends of $\cTheta$.
 \judghead{Values}{\val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
 \begin{mathpar}
   \infer*[lab=V-Unit]{ }{\tunit \in \Vrel{R}{\ix}{\varnothing}{\tyunit}}
@@ -696,7 +685,7 @@ The value relation is defined by recursion on $\ix$ and then on $\ty$, one rule 
     {l \preccurlyeq_R \ap(\cTheta) \\ R \vdash \cPhi \\ \val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
     {\val \in \Vrel{R}{\ix}{\cTheta}{\cPhi \tyand_{l} \ty}}
 \end{mathpar}
-The closures are read in every larger world and at every index that the cost of a $\mathsf{beta}$ step leaves, and $\cTheta_c \geq \cTheta - a$ in \ruleLabel{V-Arrow} and \ruleLabel{V-Imp} has the entries of $\cTheta$ with each credit at least its credit minus $a$, so that a closure may be called after its owner spent up to $a$ units on other ends. \ruleLabel{V-Box} owns no end, since a box is unlimited, and \ruleLabel{V-Forall-Sess} quantifies over the instances of the mode, which is where the boundary judgment of \cref{def:wf} enters the relation.
+$\cTheta_c \geq \cTheta - a$ holds when $\cTheta_c$ has the entries of $\cTheta$, each credit at least its credit in $\cTheta$ minus $a$.
 \judghead{Closures}{\val \in \Vrel{R}{\ix}{\cTheta}{\ty}}
 \begin{mathpar}
   \infer*[lab=V-Arrow]
@@ -721,8 +710,7 @@ The closures are read in every larger world and at every index that the cost of 
 
 \subsection{Terms}
 
-\dec{R3.2, R0.4, R3.4, R3.6, R3.8}
-The term relation has two cases, a value at $R$ and a step condition for every step in every larger world, and at a fixed index it is read inductively, so a chain of steps of cost $0$ ends. The order premise of the session actions is $\below$ of \cref{def:below}. Readiness of a term, that a stuck term offers only ends whose points lie below the dual points of the rest and below its future, is a lemma derived once from the step conditions and not a clause (R3.6). The environments of the successors are written as functions of $\cTheta$, so every update of the term relation is deterministic (R3.4).
+At a fixed index $\mathcal{E}$ is read inductively.
 \judghead{Terms}{\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
 \begin{mathpar}
   \infer*[lab=E]
@@ -730,7 +718,7 @@ The term relation has two cases, a value at $R$ and a step condition for every s
      \neg\irred\,\tm \Rightarrow \forall R' \sqsupseteq R,\ \ell, \tm'.\ \ \tm \xrightarrow{\ell} \tm' \Rightarrow \Step^{R'}_{\ell}(\tm')}
     {\tm \in \Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}}
 \end{mathpar}
-The lowering $\cTheta - 1$ lowers the credit of every live end by exactly one and keeps idle ends (R3.8), and it is defined only when every live end and the cost bound have one unit left, which a rule that writes it presupposes. It is the same operation as the lowering of the process relation, and it differs from the static $\ty - 1$ only at idle ends, which the static lowering truncates at $0$. The administrative steps keep the environment, a force lowers it, a spawn hands the ends of the thunk to the child, and a creation chooses the protocol, the point and the tickets of the new channel together with a larger world that places the point.
+$\cTheta - 1$ lowers the credit of every live end by exactly one and keeps idle ends; it is defined only when every live end and the cost bound have one unit left.
 \judghead{Conditions on administrative steps}{\Step^{R}_{\ell}(\tm')}
 \begin{mathpar}
   \infer*[lab=O-Beta]{\tm'\ \mathsf{at}\ \cTheta\eff{\varepsilon}}{\Step^{R}_{\mathsf{beta}}(\tm')}
@@ -746,15 +734,13 @@ The lowering $\cTheta - 1$ lowers the credit of every live end by exactly one an
      \tm'\ \mathsf{at}_{R'}\ \cTheta[\ch{}^{+} \mapsto \sty_{y}\lfann{m_1}{m_1}{\bnd_1},\ \ch{}^{-} \mapsto \dual{\sty}_{\dual{y}}\lfann{m_2}{m_2}{\bnd_2}]\eff{\varepsilon}}
     {\Step^{R}_{\tnew\,\ch}(\tm')}
 \end{mathpar}
-The session actions ask $\below$ of the acted end, lower the other live ends by one, and move the acted end to its next point at its tickets. A send reads the payload in the value relation at the moved ends lowered by one, a receive quantifies over every arriving environment at every smaller index, and a link and a discard remove their ends and lower nothing, since they cost nothing.
 \judghead{Conditions on session steps}{\Step^{R}_{\ell}(\tm')}
-\dec{R3.4, R2.4, R0.1}
 \begin{mathpar}
   \infer*[lab=O-Close]
     {\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \unfold(\sty) = \Close \\ \below_R(\cTheta, \eo{}, F) \\\\ \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}\eff{\varepsilon - 1}}
     {\Step^{R}_{\tclose\,\eo{}}(\tm')}
   \and
-  \infer*[lab=O-Send,right=\dectag{R3.4}]
+  \infer*[lab=O-Send]
     {\cTheta(\eo{}) \doteq (\sSend{\bar\xi}{\tyB}.\sty)_{x}\lfann{a}{m}{\bnd} \\ \below_R(\cTheta, \eo{}, F) \\ \cTheta \setminus \eo{} = \cTheta_M \uplus \cTheta_r \\\\
      \forall \ixs.\ \ixs + \chi(\tsend) \leq \ix \Rightarrow \valB \in \Vrel{R}{\ixs}{\cTheta_M\lf{-1}}{\payload{\tyB}{x}} \\ \tm'\ \mathsf{at}\ \cTheta_r\lf{-1}, \eo{} : \sty_{\pplus{x}}\lfann{m}{m}{\bnd}\eff{\varepsilon - 1}}
     {\Step^{R}_{\tsend\,\eo{}\,\valB}(\tm')}
@@ -776,20 +762,19 @@ The session actions ask $\below$ of the acted end, lower the other live ends by 
      \tm'\ \mathsf{at}\ (\cTheta \setminus \eo{})\lf{-1}, \eo{} : (\sty_b)_{\fld{x}{\kappa_b}}\lfann{m}{m}{\bnd}\eff{\varepsilon - 1}}
     {\Step^{R}_{\tbranch_b\,\eo{}}(\tm')}
   \and
-  \infer*[lab=O-Link,right=\dectag{R2.4}]
+  \infer*[lab=O-Link]
     {\eo{}_1 \neq \eo{}_2 \\ \cTheta(\eo{}_1) = \sty_x\lfann{a_1}{m_1}{\bnd_1} \\ \cTheta(\eo{}_2) = \sty'_{\dual{x}}\lfann{a_2}{m_2}{\bnd_2} \\ \sty' \approx \dual{\sty} \\ \sty \not\doteq \Skip \\\\
      \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\ \tm'\ \mathsf{at}\ \cTheta \setminus \{\eo{}_1, \eo{}_2\}\eff{\varepsilon}}
     {\Step^{R}_{\tlink\,\eo{}_1\,\eo{}_2}(\tm')}
   \and
-  \infer*[lab=O-Discard,right=\dectag{R0.1}]
+  \infer*[lab=O-Discard]
     {\cTheta(\eo{}) = \sty_x\lfann{a}{m}{\bnd} \\ \sty \doteq \Skip \\ \tm'\ \mathsf{at}\ \cTheta \setminus \eo{}\eff{\varepsilon}}
     {\Step^{R}_{\tdiscard\,\eo{}}(\tm')}
 \end{mathpar}
 
 \subsection{Processes}
 
-\dec{R3.2, R3.1, R3.5, R3.6}
-The process relation is indexed by the one map (R3.1, R3.2), with $\proc = (C, E)$ and $\senv = \ifc_C(\hmap)$ its interface. It reads $\wfm_C(\hmap)$ (R3.5), the stop case on a terminated process whose value is read at $\erasethr{\hmap}$, which is an environment because an irreducible process has no restricted channel, and in every larger world the readiness and the step conditions. At mode $\DF$ the shaded parts vanish, the owner and the counters are unread, the map is the interface, and the rule is the deadlock-free rule of the paper with $\hmap$ for $\senv$; this is the deadlock-free instance by definition, and no theorem relates two copies of the relation. Each instance of P reads V of the same instance, and a hypothesis $\tfree\,\ty$ accompanies the judgment.
+$\proc = (C, E)$ and $\senv = \ifc_C(\hmap)$. At $\Mode = \DF$ this is the deadlock-free rule of the paper with $\hmap$ for $\senv$. Each instance of $\mathcal{P}$ reads $\mathcal{V}$ of the same instance, and the judgment comes with the hypothesis $\tfree\,\ty$.
 \judghead{Processes}{\proc \in \Prel{R}{\ix}{\hmap}{\ty}}
 \begin{mathpar}
   \infer*[lab=P-Zero]{ }{\proc \in \Prel{R}{0}{\hmap}{\ty}}
@@ -804,22 +789,18 @@ The process relation is indexed by the one map (R3.1, R3.2), with $\proc = (C, E
 
 \begin{definition}[Readiness]
 \label{def:ready}
-\dec{R3.6}
-Write $O$ for the ends on which a stable process can take a session step at the interface. The interface readiness $\ready_R(\senv, \proc)$ holds when $\proc$ has an internal step, or can link two ends, or offers some end and every live interface end not offered has an offered end below its dual point, $\forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW[R] y$. It is the owner-free form of the paper and stays, because the deadlock-free instance has no owner. The thread readiness $\lf{\ready^{\hmap}_R(\proc)}$ holds when for every thread $i$ with a session step on an end $\eo{}$ that is not a link, $\below_R(\hmap|_i, \eo{}, \varnothing)$ holds, that is $\hpt(\eo{}) \ordW[R] \dual{\hpt(\eo{}')}$ for every other end $\eo{}'$ of $i$ that is not idle, the ends of restricted channels included. It is the one $\below$ condition of \cref{def:below} at the thread view (R3.6), and it reads the whole map, since a thread stuck on an end of a restricted channel is exactly where lock-free adequacy reads it.
+$O$ is the set of ends on which a stable process can take a session step at the interface. $\ready_R(\senv, \proc)$ holds when $\proc$ has an internal step, or can link two ends, or offers some end and $\forall y \in \dual{\senv \setminus O}.\ \exists x \in \senv|_{O}.\ x \ordW[R] y$, over the live interface ends. $\lf{\ready^{\hmap}_R(\proc)}$ holds when $\below_R(\hmap|_i, \eo{}, \varnothing)$ for every thread $i$ with a session step on an end $\eo{}$ that is not a link, the ends of restricted channels included.
 
-The decision R3.6 first asked to fold thread readiness into the update of the acting step, and as amended it keeps thread readiness a clause of P over every pending action of every thread, for the following reason. The lock-free adequacy proof reads the condition at a thread $s$ that holds the dual of a pending end and is itself stuck on an end $\eo{}'$ of a restricted channel, in order to descend to a lower rank. A thread stuck on a restricted end has no process step, so an update attached to process events never checks it, whereas readiness of terms can be derived from the step conditions because the term transition system has a step for every offer. The clause is therefore the per-action form already, stated through the pending actions that the configuration shows, and nothing of R3.6 is lost but the position.
 \end{definition}
 
 \begin{definition}[Owned, the clauses that read the configuration]
 \label{def:owned}
-\dec{R3.5, R0.4}
-$\lf{\howned(\proc, \hmap)}$ has four clauses. The owner of every entry is a thread of $\proc$, and the owner of every live entry has a step. Every thread with a session step on an end $\eo{}$ owns $\eo{}$, unless the step is a link and $\eo{} \notin \mathrm{dom}\,\hmap$. Two pending actions on the two ends of a restricted channel fit, $\ell \fit \ell'$, which holds for a send against a receive, two closes, a selection against a branch, and a link against any label. These are the clauses of R3.5 that read the configuration. The owner field is written by the proof and tied to the configuration only here, through the steps of an end with a pending action, so the proof chooses who pays for an end that nobody acts on, and no clause reads an owner off a term, in keeping with the standing rule (R0.4).
+$\lf{\howned(\proc, \hmap)}$ holds when the owner of every entry is a thread of $\proc$; the owner of every live entry has a step; every thread with a session step on an end $\eo{}$ owns $\eo{}$, unless the step is a link and $\eo{} \notin \mathrm{dom}\,\hmap$; and two pending actions on the two ends of a restricted channel fit, $\ell \fit \ell'$: a send against a receive, two closes, a selection against a branch, a link against any label.
 \end{definition}
 
 \begin{definition}[The update of an event]
 \label{def:update}
-\dec{R3.4, R3.8, R7.1}
-The update $\hmap \upd{ev} \hmap'$ is deterministic in every credit (R3.4). It is a function $\stepXi_C(ev, \hmap)$ of the event and the map, except that a creation also takes the point, the tickets and the bounds of the new channel, which are allocations and not credits. No credit is chosen: a lowering takes exactly one unit off each live end and keeps idle ends (R3.8), and a moved or sent end keeps or resets its credit as the case says. This is justified because the relation is closed under raising credits within tickets (\rocq{P\_credit\_up}), so any map with lower credits lies below the deterministic one and P at the deterministic one follows; on the value side the payload is read at the deterministic credits, which the upward closure of V covers. The update is defined by cases on the event.
+The update $\hmap \upd{ev} \hmap'$ is the function $\stepXi_C(ev, \hmap)$, deterministic in every credit; only a creation also takes the point, tickets and bounds of the new channel.
 
 \[
 \begin{array}{@{}l@{}}
@@ -842,19 +823,16 @@ The update $\hmap \upd{ev} \hmap'$ is deterministic in every credit (R3.4). It i
 \end{array}
 \]
 
-The move $\move{\hmap}{M}{i \to j}$ hands the ends $M$ of $i$ to $j$ at their current credits, and the send lowers them by one as part of the lowering off $\{\eo{}\} \cup M$ before the move. One choice remains, the point and tickets of a creation, and it is not a credit but an allocation of ghost state, constrained only by $\wfm$ at the result. No step condition restates the successor interface beside the update, since the interface is a view of the updated map (R3.1).
+$\move{\hmap}{M}{i \to j}$ hands the ends $M$ of $i$ to $j$ at their current credits.
 \end{definition}
 
 \begin{definition}[The ghost move]
 \label{def:ghost}
-\dec{R3.7}
-The ghost move $\hmap \ghost_K \hmap'$ over a set $K$ of restricted channels is a release, $\ghost_K = \rel_K$, which removes both entries of any channels of $K$ whose ends are under no pending action other than a link. There is no acquisition: a channel enters the map only at its creation, by the update of \cref{def:update}, and once released it stays out of the map. The move is applied after the update of every event, offers and links included, over the restricted channels $C'$ of the successor $\proc' = (C', E')$, so that $\Step_{ev}$ reads the successor at some $\hmap''$ with $\hmap \upd{ev} \hmap' \ghost_{C'} \hmap''$ (R3.7). The notation $\proc'\ \mathsf{at}\ \hmap'$ of \cref{sec:relation} includes this move, so that no step condition names it except \ruleLabel{Q-Recv}, which reads P directly.
+The ghost move over a set $K$ of restricted channels is a release, $\ghost_K = \rel_K$, which removes both entries of every channel of $K$ whose ends are under no pending action other than a link. There is no acquisition: a channel enters the map only at its creation and once released stays out. $\Step_{ev}$ reads the successor $\proc' = (C', E')$ at some $\hmap''$ with $\hmap \upd{ev} \hmap' \ghost_{C'} \hmap''$, after every event, offers and links included; only \ruleLabel{Q-Recv} names the move.
 
-A move with acquisition is refuted, since after a link it lets a forwarder reset its partner's credit every round, and after an offer it breaks closure under fusion. Both counterexamples need acquisition, so neither applies to a release, and the release runs after every event in one uniform form. The uniform form is analysed but not yet proved, and its proof is a task of the relation stages (\cref{sec:stages}).
 \end{definition}
 
-\dec{R3.1, R3.4, R3.7}
-The step conditions read $\proc = (C, E)$ and $\proc' = (C', E')$, with $\tau$ an internal step, a message between two threads included, and the others the actions on interface ends; the owner $i$ of an offer's end is the thread of the event, which the redex clause of $\howned$ gives. An offer of a selection, a branch or a close lowers the other live ends of the offering thread and moves or removes the acted end, a link removes both ends, and a discard removes its end. Every condition reads the successor after the ghost move, through $\mathsf{at}$.
+$\proc = (C, E)$, $\proc' = (C', E')$; $\tau$ is an internal step, a message between two threads included, and the other events are actions on interface ends, whose owner $i$ is the thread of the event.
 \judghead{Conditions on internal steps and offers}{\Step^{R}_{ev}(\proc')}
 \begin{mathpar}
   \infer*[lab=Q-Tau]
@@ -874,23 +852,22 @@ The step conditions read $\proc = (C, E)$ and $\proc' = (C', E')$, with $\tau$ a
     {\hmap(\eo{}) = \ent{i}{\sty}{x}{a}{m}{\bnd} \\ \unfold(\sty) = \Close \\ \proc'\ \mathsf{at}\ (\lf{\lowr{\hmap}{i,\{\eo{}\}}}) \setminus \eo{}}
     {\Step^{R}_{\lf{i:}\,\tclose\,\eo{}}(\proc')}
   \and
-  \infer*[lab=Q-Link,right=\dectag{R2.4}]
+  \infer*[lab=Q-Link]
     {\eo{}_1 \neq \eo{}_2 \\ \hmap(\eo{}_1) = \ent{i}{\sty}{x}{a_1}{m_1}{\bnd_1} \\ \hmap(\eo{}_2) = \ent{i}{\sty'}{\dual{x}}{a_2}{m_2}{\bnd_2} \\ \sty' \approx \dual{\sty} \\ \sty \not\doteq \Skip \\\\
      \lf{\sty \ssub \dual{\sty'}} \\ \lf{a_1 + m_2 > \bnd_2} \\ \lf{a_2 + m_1 > \bnd_1} \\
      \proc'\ \mathsf{at}\ \hmap \setminus \{\eo{}_1, \eo{}_2\}}
     {\Step^{R}_{\lf{i:}\,\tlink\,\eo{}_1\,\eo{}_2}(\proc')}
   \and
-  \infer*[lab=Q-Discard,right=\dectag{R0.1}]
+  \infer*[lab=Q-Discard]
     {\ech\,\eo{} \in C \lor \hmap(\eo{}) \doteq \ent{i}{\Skip}{x}{a}{m}{\bnd} \\
      \lf{\hmap \upd{i:\tdiscard\,\eo{}} \hmap'} \\
      \proc'\ \mathsf{at}\ \lfalt{\hmap \setminus \eo{}}{\hmap'}}
     {\Step^{R}_{\lf{i:}\,\tdiscard\,\eo{}}(\proc')}
 \end{mathpar}
-In \ruleLabel{Q-Send} the deadlock-free instance adds the sent ends $\cTheta_e$ of restricted channels to the payload environment and their duals $\senv_e$ that stay to the interface, and the lock-free instance reads the payload at the deterministic lowering $\cTheta_v$ of the moved ends and fills the forgotten protocols of the duals that stay from $\senv_e$ through $\hopen$ (R3.4). In \ruleLabel{Q-Recv} the arriving ends $\cTheta_2$ are tagged with the receiver and the channels $D$ that become restricted are forgotten, and both rules read the conditions $\sendp$, $\mathsf{sent}$ and $\recvp$ of the paper on the interface view $\ifc_C(\hmap)$.
+In \ruleLabel{Q-Send}, $\cTheta_e$ are the sent ends of restricted channels and $\senv_e$ their duals that stay, and $\cTheta_v$ is the lowering of the moved ends; in \ruleLabel{Q-Recv}, $\cTheta_2$ are the arriving ends and $D$ the channels that become restricted. $\sendp$, $\mathsf{sent}$ and $\recvp$ are those of the paper, read on $\ifc_C(\hmap)$.
 \judghead{Conditions on messages across the interface}{\Step^{R}_{ev}(\proc')}
-\dec{R3.4, R3.7}
 \begin{mathpar}
-  \infer*[lab=Q-Send,right=\dectag{R3.4, R3.7}]
+  \infer*[lab=Q-Send]
     {\hmap(\eo{}) \doteq \ent{i}{(\sSend{\bar\xi}{\tyB}.\sty)}{x}{a}{m}{\bnd} \\
      \senv \setminus \eo{} = \senv_v \uplus \senv_r \\
      \mathsf{sent}(\cTheta_e, \senv_e) \\\\
@@ -901,7 +878,7 @@ In \ruleLabel{Q-Send} the deadlock-free instance adds the sent ends $\cTheta_e$ 
      (C \setminus \ech[\mathrm{dom}\,\cTheta_e],\ E')\ \mathsf{at}\ \lfalt{(\senv_r \cup \senv_e)[\eo{} \mapsto \sty_{\pplus{x}}]}{\hmap'}}
     {\Step^{R}_{\lf{i:}\,\tsend\,\eo{}\,\valB}(\proc')}
   \and
-  \infer*[lab=Q-Recv,right=\dectag{R3.7}]
+  \infer*[lab=Q-Recv]
     {\hmap(\eo{}) \doteq \ent{i}{(\sRecvT{\bar\xi}{\tyB}.\sty)}{x}{a}{m}{\bnd} \\
      \hmap_0 = (\lf{\lowr{\hmap}{i,\{\eo{}\}}})[\eo{} \mapsto^{\circ} \pplus{x}] \\\\
      \forall \ixs < \ix,\ \cTheta_2, D.\ \
@@ -926,11 +903,24 @@ In \ruleLabel{Q-Send} the deadlock-free instance adds the sent ends $\cTheta_e$ 
 \end{array}
 \]
 
-\dec{R3.7}
-$\harrive$ and $\hpairs$ stay (R3.7). $\hforget_D$ at $\DF$ drops the entries of the channels $D$, since the shaded part vanishes, so the map keeps interface ends only and $\wfm$ holds after a cut channel closes. $\harrive$ is a premise of \ruleLabel{Q-Recv}, and removing it strengthens what the receiver has to show, because it then has to reach P for arrivals it cannot pair; two threads typed on their own may hold the two ends of one channel at tickets whose sum exceeds the bound, and without $\harrive$ the typed configuration fails $\wfm$ of the successor, so the fundamental theorem fails. $\hpairs$ is the sender's condition that discharges the receiver's $\harrive$ at a composition and under fusion, so while $\harrive$ stays, $\hpairs$ stays. The $\ssub$ conjunct of $\hpair$ is consumed by the fused message under fusion and not by the fit of the successor, so it cannot be weakened to duality up to $\approx$ without another source of the payload annotations. A sent end of a restricted channel that was released has no entry and so no dual to pair with, and since a released channel is never acquired again, $\hpairs$ asks such an end to be idle in place of the pairing, and keeps the condition on its credit.
+% =====================================================================
+\section{Metatheory of the Relation}
+\label{sec:metatheory}
 
-\dec{R3.7, R3.5}
-Internal ends are ghost state in the following sense. A creation commits to the point and tickets of both ends in the step that creates the channel, and while a channel stays held no ghost move changes its entry, so the entry changes only through events. A channel can be released exactly when no thread has a pending action other than a link on either end, release never breaks $\wfm$, $\howned$ or readiness, and a released channel stays out of the map for the rest of the run. Release serves the credit of an end that is held across unboundedly many actions of its owner without being used, and no known proof places a channel in the map again after releasing it.
+\begin{lemma}[Relation metatheory]
+\label{lem:relation}
+\begin{enumerate}
+  \item (\rocq{ready\_t}) A stuck term in $\Erel{R}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{F}$ offers only ends $\eo{}$ with $\below_R(\cTheta, \eo{}, F)$.
+  \item (\rocq{V\_mono\_world}) $\mathcal{V}$ and $\mathcal{E}$ are monotone in the world.
+  \item (\rocq{V\_mono\_index}) $\mathcal{V}$, $\mathcal{E}$ and $\mathcal{P}$ are downward closed in the index.
+  \item (\rocq{V\_credit\_up}) $\mathcal{V}$ and $\mathcal{E}$ are upward closed in the credits of the environment.
+  \item (\rocq{P\_credit\_up}) $\mathcal{P}$ is closed under raising credits within tickets.
+  \item (\rocq{bind}) Bind: over an evaluation frame $K$, with the future extended by the held rest.
+  \item (\rocq{E\_rename}) $\mathcal{E}$ and $\mathcal{P}$ are closed under injective renaming of ends.
+  \item (\rocq{P\_fuse}) $\mathcal{P}$ is closed under fusion of an interface pair into a restricted channel.
+  \item (\rocq{ghost\_release}) A release of channels with no pending action keeps $\wfm$, $\howned$ and readiness.
+\end{enumerate}
+\end{lemma}
 
 % =====================================================================
 \section{Semantic Judgments and Theorems}
@@ -938,50 +928,56 @@ Internal ends are ghost state in the following sense. A creation commits to the 
 
 \begin{definition}[Semantic judgments]
 \label{def:sem-judgments}
-\dec{R2.3, R7.2, R3.2}
 \begin{align*}
   \lenv \semt^{F}_{R,\Mode} \tm : \ty\eff{\varepsilon} &\iff \forall Y.\ R \vdash h \prec Y \Rightarrow \lenv \semt^{\mathsf{den}_Y(F)}_{R,\Mode} \tm : \ty\eff{\varepsilon} \\
   \lenv \semt^{X}_{R,\Mode} \tm : \ty\eff{\varepsilon} &\iff \forall \ix, R' \sqsupseteq R, \cTheta, \delta.\ \delta \in \mathcal{G}^{R'}_{\ix}\llbracket \cTheta \vdash \lenv \rrbracket \Rightarrow \delta(\tm) \in \Erel{R'}{\ix}{\cTheta}{\ty\eff{\varepsilon}}{X} \\
   \hmap \semt_{W,\Mode} \proc : \ty &\iff \forall R \sqsupseteq W.\ \wok_\Mode\,R \Rightarrow \forall \ix.\ \proc \in \Prel{R}{\ix}{\hmap}{\ty} \\
   \senv \semlf_{W} \proc : \ty &\iff \exists \hmap.\ \ifc_C(\hmap) = \senv^{\top} \land \hmap \semt_{W,\LF} \proc : \ty
 \end{align*}
-$\delta \in \mathcal{G}^{R}_{\ix}\llbracket \cTheta \vdash \lenv \rrbracket$ holds when $\delta$ substitutes for each variable of $\lenv$ a value in $\mathcal{V}$ at its type and these values own $\cTheta$ together. Since the context has no ends (R2.3), the environment of the instance is exactly what the substitution owns, and the term judgment is stated over closing substitutions only. $\mathsf{den}_Y(F)$ is the finite set of points that $F$ stands for when $Y$ stands for its part $\up{h}$, and $\wok_\Mode$ is $\cons$ at $\DF$ and $\ranked$ at $\LF$. The process judgment at $\DF$ is the paper's $\senv \semt_W \proc : \ty$ with the interface lifted to a map (R3.2). The paper's lock-free judgment $\semlf$ is headed by the interface $\senv$ and defined as an existential over the ownership map whose interface view is $\senv^{\top}$, the interface with each credit at its tickets (R7.2); the Rocq keeps the map-indexed $\hmap \semt_{W,\LF} \proc : \ty$ as the primitive, because adequacy reads the map along the run, and proves the semantic rules for $\semlf$ from it.
+$\delta \in \mathcal{G}^{R}_{\ix}\llbracket \cTheta \vdash \lenv \rrbracket$ holds when $\delta$ substitutes for each variable of $\lenv$ a value in $\mathcal{V}$ at its type and these values own $\cTheta$ together. $\mathsf{den}_Y(F)$ is the finite set of points $F$ stands for when $Y$ stands for its part $\up{h}$. $\wok_\Mode$ is $\cons$ at $\DF$ and $\ranked$ at $\LF$. $\senv^{\top}$ is $\senv$ with each credit at its tickets. At $\DF$ the process judgment is the paper's $\senv \semt_W \proc : \ty$ with the interface lifted to a map. The map-indexed judgment is primitive, and the rules for $\semlf$ are proved from it.
 \end{definition}
 
 \begin{theorem}[Semantic P-Term and P-Connect]
 \label{thm:compose}
-\dec{R2.3, R7.2}
 \begin{enumerate}
-  \item If $\tfree\,\ty$, $\pfree\,\senv$, $\pairs(\cTheta_B, C_0)$, $\lf{\capped(\senv)}$, and $\tm$ is a source term with $\lenv_{\bar\eo{}}(\senv \cup \cTheta_B) \semt^{\varnothing}_{R,\Mode} \tm : \ty\eff{\varepsilon}$, then $(C_0, \{\tm[\bar\eo{}]\}) \in \Prel{R}{\ix}{\hmap}{\ty}$ for every $\ix$ and some $\hmap$ with $\ifc_{C_0}(\hmap) = \senv$, namely the interface tagged with the one thread and, at $\LF$, the ends of $C_0$ at their creation entries.
-  \item If $\tfree\,\ty$, $\pfree\,\senv_1$, $\pfree\,\senv_2$, $\pfree\,\senv_C$, $\lf{\fits(\senv_C)}$, $\hmap_1 \semt_{W_1,\Mode} \proc_1 : \ty$ and $\hmap_2 \semt_{W_2,\Mode} \proc_2 : \tyunit$ with interfaces $\senv_1 \cup \senv_C$ and $\senv_2 \cup \dual{\senv_C}$, then $\hforget_{\chans(\senv_C)}(\hmap_1 \uplus \hmap_2) \semt_{W_1 \wjoin W_2,\Mode} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
+  \item (\rocq{sem\_p\_term}) If $\tfree\,\ty$, $\pfree\,\senv$, $\pairs(\cTheta_B, C_0)$, $\lf{\capped(\senv)}$, and $\tm$ is a source term with $\lenv_{\bar\eo{}}(\senv \cup \cTheta_B) \semt^{\varnothing}_{R,\Mode} \tm : \ty\eff{\varepsilon}$, then $(C_0, \{\tm[\bar\eo{}]\}) \in \Prel{R}{\ix}{\hmap}{\ty}$ for every $\ix$ and some $\hmap$ with $\ifc_{C_0}(\hmap) = \senv$, namely the interface tagged with the one thread and, at $\LF$, the ends of $C_0$ at their creation entries.
+  \item (\rocq{sem\_p\_connect}) If $\tfree\,\ty$, $\pfree\,\senv_1$, $\pfree\,\senv_2$, $\pfree\,\senv_C$, $\lf{\fits(\senv_C)}$, $\hmap_1 \semt_{W_1,\Mode} \proc_1 : \ty$ and $\hmap_2 \semt_{W_2,\Mode} \proc_2 : \tyunit$ with interfaces $\senv_1 \cup \senv_C$ and $\senv_2 \cup \dual{\senv_C}$, then $\hforget_{\chans(\senv_C)}(\hmap_1 \uplus \hmap_2) \semt_{W_1 \wjoin W_2,\Mode} \proc_1 \cpar{\senv_C} \proc_2 : \ty$.
 \end{enumerate}
-Both items hold at either mode $\Mode$ and are stated once at the parametric mode, and the $\semlf$ forms follow by choosing the witnesses. At $\LF$ the first item assumes excluded middle, because the semantic \ruleLabel{P-Term} decides whether a thread is at a link.
+At $\LF$ item~1 assumes excluded middle.
 \end{theorem}
 
 \begin{theorem}[Fundamental theorems]
 \label{thm:fundamental}
-\dec{R2.3, R3.2}
 \begin{enumerate}
-  \item If $\varnothing ; \lenv \vdash^{F}_{W,\Mode} \tm : \ty\eff{\varepsilon}$, then $\lenv \semt^{F}_{R,\Mode} \tm : \ty\eff{\varepsilon}$ for every $R \sqsupseteq W$ with $\wok_\Mode\,R$.
-  \item If $\senv \vdash_{W,\Mode} \proc : \ty$, then $\hmap \semt_{W,\Mode} \proc : \ty$ for the map $\hmap$ that the derivation builds by \cref{thm:compose}, and hence $\senv \semlf_W \proc : \ty$ at $\LF$ and $\senv \semt_W \proc : \ty$ at $\DF$.
+  \item (\rocq{fundamental\_terms}) If $\varnothing ; \lenv \vdash^{F}_{W,\Mode} \tm : \ty\eff{\varepsilon}$, then $\lenv \semt^{F}_{R,\Mode} \tm : \ty\eff{\varepsilon}$ for every $R \sqsupseteq W$ with $\wok_\Mode\,R$.
+  \item (\rocq{fundamental\_proc}) If $\senv \vdash_{W,\Mode} \proc : \ty$, then $\hmap \semt_{W,\Mode} \proc : \ty$ for the map $\hmap$ that the derivation builds by \cref{thm:compose}, and hence $\senv \semlf_W \proc : \ty$ at $\LF$ and $\senv \semt_W \proc : \ty$ at $\DF$.
 \end{enumerate}
-The first item is one compatibility lemma per rule, each stated at the parametric mode, and the second is \cref{thm:compose} applied along the process derivation. The map that the derivation builds has the interface view $\senv$, with the credits of $\senv$, whereas $\semlf$ asks the view $\senv^{\top}$ with each credit at its tickets, and the passage from one to the other is the closure of P under raising credits within tickets (\rocq{P\_credit\_up}). $\wok(W_1 \wjoin W_2)$ holds exactly when $\wok\,W_1$, $\wok\,W_2$ and $\wok(W_1|_{A_0} \wjoin W_2|_{A_0})$ hold, so $\senv \vdash_W \proc : \ty$ implies $\wok\,W$. At $\LF$ the theorems assume excluded middle, which enters through the ranked worlds, and the deadlock-free instance uses no axiom.
+At $\LF$ both items assume excluded middle; at $\DF$ they use no axiom.
 \end{theorem}
+
+\begin{lemma}[\rocq{compat}]
+For each typing rule there is one compatibility lemma at the parametric mode, named after the rule, as \rocq{compat\_e\_send}.
+\end{lemma}
 
 \begin{theorem}[Adequacy]
 \label{thm:adequacy}
-\dec{R3.2, R7.2}
 \begin{enumerate}
-  \item If $\cons\,W$ and $\varnothing \semt_{W,\DF} \proc : \ty$, then $\proc$ is deadlock free.
-  \item Assume excluded middle and functional choice. If $\ranked\,W$ and $\hmap \semt_{W,\LF} \proc : \ty$ with $\ifc_C(\hmap) = \varnothing$, then $\proc$ is lock free, and so is every $\proc$ with $\varnothing \semlf_W \proc : \ty$.
+  \item (\rocq{adequacy\_df}) If $\cons\,W$ and $\varnothing \semt_{W,\DF} \proc : \ty$, then $\proc$ is deadlock free.
+  \item (\rocq{adequacy\_lf}) Assume excluded middle and functional choice. If $\ranked\,W$ and $\hmap \semt_{W,\LF} \proc : \ty$ with $\ifc_C(\hmap) = \varnothing$, then $\proc$ is lock free, and so is every $\proc$ with $\varnothing \semlf_W \proc : \ty$.
 \end{enumerate}
-The first item reads only that at an empty interface a stable reducible configuration is impossible, since interface readiness with no interface end and no link forbids it. The second instantiates the run criterion (\rocq{criterion}) along one weakly fair maximal run with a world and a map at every position. Its dependency is ``$s$ owns the dual of $t$'s pending end'', its rank is the point of the pending end, which is stable while the thread does not act, and its measure is the credit of the dual end, which falls when its owner acts on another end, sends it, or links it. The thread readiness of \cref{def:ready} at the owner of the dual end is what makes the rank descend, and the criterion is stated and proved once, independently of the relation.
+\end{theorem}
+
+\begin{theorem}[Run criterion, \rocq{criterion}]
+A dependency, a stable rank and a falling measure along a weakly fair maximal run give lock freedom.
+\end{theorem}
+
+\begin{theorem}[\rocq{fair\_run\_exists}]
+Assume excluded middle and dependent choice. Every configuration has a maximal weakly fair run.
 \end{theorem}
 
 \begin{theorem}[Deadlock freedom and lock freedom of well-typed processes]
 \label{thm:soundness}
-\dec{R3.2}
-If $\varnothing \vdash_{W,\DF} \proc : \ty$, then $\proc$ is deadlock free, with no axiom beyond the Rocq kernel. If $\varnothing \vdash_{W,\LF} \proc : \ty$, then $\proc$ is lock free, assuming excluded middle and functional choice. Both are \cref{thm:fundamental} followed by \cref{thm:adequacy}, and \rocq{CheckAll} prints the assumptions of both.
+If $\varnothing \vdash_{W,\DF} \proc : \ty$, then $\proc$ is deadlock free, with no axiom beyond the Rocq kernel (\rocq{soundness\_df}). If $\varnothing \vdash_{W,\LF} \proc : \ty$, then $\proc$ is lock free, assuming excluded middle and functional choice (\rocq{soundness\_lf}).
 \end{theorem}
 
 % =====================================================================
@@ -990,39 +986,39 @@ If $\varnothing \vdash_{W,\DF} \proc : \ty$, then $\proc$ is deadlock free, with
 
 \begin{definition}[Annotated terms and the bidirectional judgments]
 \label{def:algo}
-\dec{R5.2, R5.3}
-An annotated term $t$ is a term whose nodes may carry the annotations that the declarative rules do not determine, and $|t|$ is its erasure. The judgments $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ and $\cGamma ; \lenv \vdash^{F}_{W} t \Leftarrow \ty \eff{\varepsilon}$ synthesize and check, with $\ty$ an output of the first and an input of the second and $\lf{\varepsilon}$ an output of both. A binary rule gives the first premise the entries of $\lenv$ that its term mentions and the second the rest, with the unlimited entries to both, and the leaves synthesize the types of the declarative rules with the same premises. The checker compares up to $\approx$ wherever a type is expected, so \ruleLabel{E-Eqv} needs no annotation, and it reads the operation table \rocq{opspec} of \cref{sec:op-rules} for the operations, so \ruleLabel{Syn-Op} is one rule.
+An annotated term $t$ (\rocq{aexpr}) is a term whose nodes may carry the annotations of the table below, and $|t|$ is its erasure. $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ (\rocq{syn}) and $\cGamma ; \lenv \vdash^{F}_{W} t \Leftarrow \ty \eff{\varepsilon}$ (\rocq{chk}) synthesize and check, with $\ty$ an output of the first and an input of the second and $\lf{\varepsilon}$ an output of both. A binary rule gives the first premise the entries of $\lenv$ its term mentions and the second the rest, the unlimited entries to both; the leaves synthesize the types of the declarative rules with the same premises. Types are compared up to $\approx$ wherever a type is expected, and \ruleLabel{Syn-Op} is one rule over \rocq{opspec}. Surface terms (\rocq{sexpr}) carry no ticket and no creation-rule annotations.
 \end{definition}
 
-\dec{R5.1, R5.2, R2.2}
-The annotations are those of the following table, and everything else is inferred or a parameter. Instances of $\tyforall\bar\iota$ are inferred by unification of points and emitted as facts, whereas instances of $\tyforall\tvar{}$ are annotated (R5.2), because inferring them is polymorphic recursion over session types. Generalisation nodes are inserted when checking against $\tyforall$ or $\Rightarrow$. The choice between \ruleLabel{E-New} and \ruleLabel{E-New-At} is inferred, since \ruleLabel{E-New-At} is needed exactly when a later use pins the point, which unification of the expected point with a fresh point variable detects, and the constraint $\cPhi$ of \ruleLabel{E-New} is inferred for every creation as the least set of emitted facts and templates. Tickets and bounds are searched at a given parameter $n$, as the paper's surface language does, credits, costs and the lower and upper points of arrows are least solutions of the emitted inequalities, and the type of \ruleLabel{E-Rec} and the witnesses of $\tyexists$ that the body does not determine are annotations.
+Instances of $\tyforall\bar\iota$ are inferred by unification of points and emitted as facts; generalisation nodes are inserted when checking against $\tyforall$ or $\Rightarrow$; \ruleLabel{E-New-At} is chosen when unification of the expected point with a fresh point variable pins the point; the constraint of \ruleLabel{E-New} is the least set of emitted facts and templates; credits, costs and the points of arrows are least solutions of the emitted inequalities; the elaboration \rocq{elab} searches tickets and bounds at a parameter $n$.
 
 \begin{center}\small
-\begin{tabular}{@{}p{70mm}p{30mm}l@{}}
+\begin{tabular}{@{}p{90mm}l@{}}
 \toprule
-item & annotation & decision \\
+item & annotation \\
 \midrule
-top-level signature, type of \ruleLabel{E-Rec} & annotated & R5.2 \\
-instances of $\tyforall\tvar{}$ & annotated & R5.2 \\
-witnesses of $\tyexists$ not determined by the body & annotated & \\
-instances of $\tyforall\bar\iota$, generalisation nodes, \ruleLabel{E-New} against \ruleLabel{E-New-At}, the constraint of \ruleLabel{E-New} & inferred & R2.2, R5.1 \\
-credits, costs, lower and upper points of arrows & least solutions & R5.1 \\
-tickets and bounds & searched at a parameter $n$ & \\
-\ruleLabel{E-Eqv}, \ruleLabel{E-Open-Ex}, \ruleLabel{E-Open-And} & by the checker & R0.2, R0.3 \\
+top-level signature, type of \ruleLabel{E-Rec} & annotated \\
+instances of $\tyforall\tvar{}$ & annotated \\
+witnesses of $\tyexists$ not determined by the body & annotated \\
+instances of $\tyforall\bar\iota$, generalisation nodes, \ruleLabel{E-New} against \ruleLabel{E-New-At}, the constraint of \ruleLabel{E-New} & inferred \\
+credits, costs, lower and upper points of arrows & least solutions \\
+tickets and bounds & searched at a parameter $n$ \\
+\ruleLabel{E-Eqv}, \ruleLabel{E-Open-Ex}, \ruleLabel{E-Open-And} & by the checker \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{definition}[The oracles as functions]
 \label{def:oracles}
-\dec{R5.1, R5.3, R5.4}
-Every judgment that the checker reads is computed by a function. Entailment $\cGamma \vdash_W x \prec y$ is reachability under transitivity and the two laws of program order; for finite facts it is graph reachability, and with templates it is reachability in a one-counter system over the offsets, decided by a bounded search over the offsets for one parameter. $\acyc$ and $\conserv$ are graph searches, and $\cons\,W$ is a cycle check. Equivalence $\sty \approx \sty'$ is checked by a fuelled bisimulation check that is sound and incomplete (R5.3): a positive answer implies equivalence, and a negative answer or exhausted fuel is a rejection that says nothing about equivalence. $\ranked\,W$ and $\rankable$ with templates are decided by a ranking into $\mathbb{N}$ or ordinals below $\omega^2$ for affine ranks, which an external linear program finds and a Rocq checker verifies as a certificate (R5.4), and no SMT solver is used for entailment, since an SMT theory would restrict the model class unsoundly. Each function is proved sound against its predicate, and complete except the equivalence check, so that \rocq{alg} computes by \rocq{vm\_compute}.
+Entailment $\cGamma \vdash_W x \prec y$ (\rocq{ord\_dec}) is reachability under transitivity and the two laws of program order: graph reachability for finite facts, and with templates a bounded search over the offsets of a one-counter system for one parameter; no SMT solver is used. $\acyc$ and $\conserv$ (\rocq{acyc\_dec}) are graph searches, and $\cons\,W$ is a cycle check. $\sty \approx \sty'$ is checked by a fuelled bisimulation check \rocq{sequiv\_fuel}, sound and incomplete: a negative answer or exhausted fuel is a rejection. $\ranked\,W$ and $\rankable$ with templates are decided by a \rocq{ranking} into $\mathbb{N}$, or ordinals below $\omega^2$ for affine ranks, found by an external linear program and verified by \rocq{ranking\_check}. Each function is sound against its predicate and complete except \rocq{sequiv\_fuel}, and \rocq{alg} computes by \rocq{vm\_compute}.
 \end{definition}
+
+\begin{lemma}[\rocq{sequiv\_fuel\_sound}, \rocq{ranking\_sound}]
+A positive answer of \rocq{sequiv\_fuel} implies $\approx$. A checked ranking certificate gives $\ranked$ or $\rankable$.
+\end{lemma}
 
 \begin{theorem}[Soundness and completeness]
 \label{thm:algo}
-\dec{R5.1, R5.3}
-If $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ or $\cGamma ; \lenv \vdash^{F}_{W} t \Leftarrow \ty \eff{\varepsilon}$, then $\cGamma ; \lenv \vdash^{F}_{W} |t| : \ty \eff{\varepsilon}$. If $\wfj{\lenv}$ and $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}$, then $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ for some $t$ with $|t| = \tm$. The function $\mathsf{alg}$ is sound, so $\mathsf{alg}(t)(W, \cGamma, \lenv, F) = (\ty\lf{, \varepsilon})$ implies the synthesis judgment, and the same for checking. It is complete only relative to the fuel: when the synthesis judgment holds by a derivation whose equivalence queries the fuelled check answers positively, $\mathsf{alg}$ returns its result. Since the equivalence check is incomplete (R5.3), neither judgment is claimed decidable. The surface elaboration at a parameter $n$ is sound, and complete relative to the fuel for the derivations whose creations take finite tickets at most $n$ and bounds at most $n$ or $\infty$, as in the paper, and it has finitely many candidates.
+(\rocq{algo\_sound}) If $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ or $\cGamma ; \lenv \vdash^{F}_{W} t \Leftarrow \ty \eff{\varepsilon}$, then $\cGamma ; \lenv \vdash^{F}_{W} |t| : \ty \eff{\varepsilon}$. (\rocq{algo\_complete}) If $\wfj{\lenv}$ and $\cGamma ; \lenv \vdash^{F}_{W} \tm : \ty \eff{\varepsilon}$, then $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ for some $t$ with $|t| = \tm$. (\rocq{alg\_correct}) $\mathsf{alg}(t)(W, \cGamma, \lenv, F) = (\ty\lf{, \varepsilon})$ implies the synthesis judgment, and likewise for checking; when the synthesis judgment holds by a derivation whose equivalence queries the fuelled check answers positively, $\mathsf{alg}$ returns its result. Neither judgment is claimed decidable. (\rocq{elab\_correct}) The surface elaboration at a parameter $n$ is sound, and complete relative to the fuel for the derivations whose creations take finite tickets at most $n$ and bounds at most $n$ or $\infty$; it has finitely many candidates.
 \end{theorem}
 
 % =====================================================================
@@ -1031,65 +1027,34 @@ If $\cGamma ; \lenv \vdash^{F}_{W} t \Rightarrow \ty \eff{\varepsilon}$ or $\cGa
 
 \begin{definition}[The certificate checker]
 \label{def:checker}
-\dec{R6.1, R6.2, R3.4}
-A closed configuration $\proc$ with a finite set of reachable configurations is checked by one reflective function \rocq{check} proved sound once. The certificate is a state table, a ranked world given as a computable rank, and for each reachable state its map. The checker enumerates the steps of each state through \rocq{act}, which picks one redex per thread, computes the successor map by the function $\stepXi$ and the ghost move chosen by the certificate, and decides $\wfm$, $\howned$, both readiness conditions and the stop case on concrete data, where $\below$ is finitely many order queries against the rank. Its soundness theorem states that $\rocq{check}(\proc, \text{table}) = \mathsf{true}$ implies $\hmap_0 \semt_{W,\Mode} \proc : \ty$ at every index, by one induction on a measure over the state table. Deterministic updates (R3.4) are what make the certificate carry only the state table. The checker takes the closed finite-state examples where it replaces hand proofs, the eleven lock-free results and, at mode $\DF$, the two closed examples that are proved in the relation and not typed. These are a thread that branches on a flag it computes itself and a tree of three threads around that thread, and the other closed deadlock-free examples stay typing derivations, since deadlock freedom follows from them by \cref{thm:soundness} (R6.2).
+\rocq{check} is one reflective function on a closed configuration $\proc$ with finitely many reachable configurations and a certificate: a state table, a ranked world given as a computable rank, and the map of each reachable state. It enumerates the steps of each state through \rocq{act}, computes the successor map by $\stepXi$ and the ghost move chosen by the certificate, and decides $\wfm$, $\howned$, both readiness conditions and the stop case on concrete data, $\below$ as finitely many order queries against the rank. It is used for the eleven lock-free results and, at $\DF$, for the two closed examples proved in the relation and not typed: a thread that branches on a flag it computes itself, and a tree of three threads around that thread.
 \end{definition}
 
-\dec{R6.1, R6.2}
-Examples are proved by computation where possible. A typed example runs \rocq{alg} under \rocq{vm\_compute} and proves $\rocq{alg}\,t = \rocq{Some}\,(\ty, \varepsilon)$ by reflexivity, which needs the oracles as functions of \cref{def:oracles}; a closed finite-state example, typed or not, runs the checker; a semantic example that is neither is proved on $\mathcal{E}$ by hand, with the bind lemma of the relation; and a rejection proves $\neg\,\senv \vdash_W \proc : \ty$ by inversion over the source term of \cref{def:instance}. The tools are meant to absorb most hand proofs, in that order.
+\begin{theorem}[\rocq{check\_sound}]
+If $\rocq{check}(\proc, \text{table}) = \mathsf{true}$, then $\hmap_0 \semt_{W,\Mode} \proc : \ty$ at every index.
+\end{theorem}
 
-\paragraph{Optional item outside the ten stages: a program logic.}
+\begin{definition}[Examples]
+\label{def:examples}
+Each example (\rocq{examples}, one file per example) is proved, in this order of preference: a typed example by $\rocq{alg}\,t = \rocq{Some}\,(\ty, \varepsilon)$ under \rocq{vm\_compute}; a closed finite-state example by \rocq{check}; any other semantic example by hand on $\mathcal{E}$ with \rocq{bind}; a rejection $\neg\,\senv \vdash_W \proc : \ty$ by inversion over the source term. The other closed deadlock-free examples are typing derivations.
+\end{definition}
+
+\paragraph{Optional: a program logic.}
 \label{def:logic}
-\dec{R6.1, R6.2}
-The program logic of R6.1 is not a deliverable of the ten stages, because a count of the examples finds none that needs it (R6.2), and it enters only once an example needs it (R6.1). It is then a small program logic over $\mathcal{E}$ for the semantic examples that are neither typed nor finite state. Its judgment is the term relation itself read as a weakest precondition. Its rules are the bind lemma over a frame $K$ with the future extended by the held rest, a frame lemma over the disjoint union of environments, and one derived rule per operation, stated as precondition on $\cTheta$, action, postcondition on $\cTheta'$ and read off the step conditions of \cref{sec:relation}. The derived rules come out directly once the updates are functions (R3.4), and they are stated once at the parametric mode with one rule per cost class. The manifest lists its names in a section marked optional.
+Not a deliverable until an example needs it. \rocq{wp} is the term relation read as a weakest precondition. Its rules are the bind rule \rocq{wp\_bind} over a frame $K$ with the future extended by the held rest, the frame rule \rocq{wp\_frame} with the frame lemma \rocq{E\_frame} over disjoint environments, and one derived rule per operation (\rocq{wp\_op}, as \rocq{wp\_send}), stated as precondition on $\cTheta$, action and postcondition on $\cTheta'$, at the parametric mode with one rule per cost class.
 
 \subsection{Rocq Organisation}
 \label{sec:rocq-org}
 
-\dec{R3.2, R6.3, R7.3}
-The files follow the sections of the paper, with one file per judgment and its inversion lemmas, and a file states the definitions of the manifest in the order of the manifest. The mode is a parameter $\Mode$ with its mode-dependent premises collected in one record \rocq{Mode} with the fields $\mathsf{new\_ok}_\Mode$, $\mathsf{inst\_ok}_\Mode$, $\mathsf{wok}_\Mode$, $\mathsf{fin}_\Mode$ and $\chi_\Mode$, and the deadlock-free instance is the record at \rocq{None}; a functor or a type class would duplicate instances for no gain. Term and session variables have their substitution theories generated by Autosubst~2, with the generated files and the patched library committed, and point variables keep the hand-written instantiation (R6.3). Every definition and theorem has the name of the manifest, and nothing is named after a bookkeeping device of the proof.
+The files follow the sections of the paper, one file per judgment with its inversion lemmas, each stating its manifest definitions in manifest order. \rocq{Mode} is a record with the fields $\mathsf{new\_ok}_\Mode$, $\mathsf{inst\_ok}_\Mode$, $\mathsf{wok}_\Mode$, $\mathsf{fin}_\Mode$ and $\chi_\Mode$, and the deadlock-free instance is the record at \rocq{None}; no functor or type class. Every definition and theorem has its manifest name, and no name is that of a bookkeeping device of the proof.
 
-\dec{R7.3}
-The proof map is a curated manifest of the chosen definitions and theorems in the sections of the paper, shown by one fixed viewer, and it is checked against the \texttt{.glob} files for the existence, kind and section of every name and for the coverage of every constructor of \rocq{typed} and \rocq{ptyped}. The data-like parts of the paper, the grammars, the constructor lists of each judgment, the statements of the main theorems and the programs and verdicts of the examples, are generated from the Rocq, and the display form of each rule stays curated with its recorded deviations, because the paper hides bookkeeping on purpose. The map linter keeps its word list, so that no coined term enters the prose.
-
-% =====================================================================
-\section{The Stage Plan}
-\label{sec:stages}
-
-\dec{R8.4, R8.7, R6.3, R3.7}
-The implementation runs in ten stages by Opus agents, and in each stage the statements come before the proofs, so that a gate can review a set of statements without any proof. The author gates are at the specification, which is this document, at the statements of the static system after stage~3, and at the statements of the relation after stage~5, and a final minimality review runs only with fresh consent (R8.4). Agents commit and report once their targeted checks pass and never wait for the full build; the orchestrator runs the full build in the background while new work starts, and only a red build reopens a result (R8.7). Each stage names its manifest entries, so that the manifest is the checklist of the stage.
-
-\begin{enumerate}[label=Stage \arabic*., leftmargin=*, itemsep=4pt]
-
-  \item Language. Syntax with $\cst{}\,\tm$ and $\tnew\,\tunit$ generated by Autosubst~2 for term variables (R6.3), labels, head steps, frames, configurations, events, runs, $\dfree$ and $\lfree$, with the check that the examples of the paper parse and step. The generated files, the patched support library and the signature are committed with the stage.
-
-  \item Points, constraints, worlds and types. Finite constraints with templates, static worlds, the relation world and \rocq{world\_of}, the numeric domain of credits, session types with the polarity flag as the low bit of the variable index, paired session binders and paired substitutions, generated by Autosubst~2, points by hand, unfold, equivalence by bisimulation, duality, contractivity, $\unl$ structural through $\tyexists$ and $\tyand$, $\tfree$, and the well-formedness judgment (R2.5). The check is that $\unfold$ terminates on well-formed types and that the equivalence is closed under instantiation.
-
-  \item Static statements. Contexts, the order judgment, the operation table \rocq{opspec} and the constructor \rocq{e\_op} with its derived per-operation lemmas, every other rule of \cref{sec:static}, process typing with closing instances, the uniqueness of the source, and the inversion lemma for \ruleLabel{P-Term}. The author gate on these statements closes the stage.
-
-  \item Static metatheory. The admissible structural rules, substitution and renaming for the three sorts, point and session instantiation, inversion, the well-formedness invariant, and conservativity (\cref{thm:conserv}). The check is that every example program of the paper is typed at both modes by the derived rules.
-
-  \item Relation statements. Ordinals, the cost table, the entry record and the map with its views, $\wfm$, $\below$, both readiness forms, $\mathcal{V}$, $\mathcal{E}$ with its step conditions, the update function $\stepXi$, the release after every event, $\hforget$, $\hopen$, $\harrive$, $\hpairs$, $\mathcal{P}$ with its step conditions, and the semantic judgments. The author gate on these statements closes the stage.
-
-  \item Relation metatheory. Monotonicity in the world and the index, upward closure in credits, the bind and frame lemmas, renaming of ends, the readiness lemma for terms, closure under fusion at the parametric mode, and the lemma that a release keeps $\wfm$, $\howned$ and readiness. The proof that the release may run after every event, offers and links included, is a task of this stage and the next (R3.7). It is analysed and not yet done, and it is expected to go through because both known counterexamples to a ghost move after offers and links, the forwarder that resets its partner's credit after a link and the failure of closure under fusion after an offer, need acquisition, which the release does not have. The check is that every lemma is stated once, with the mode as a parameter and no lemma per instance.
-
-  \item Compatibility and the fundamental theorems. One compatibility lemma per rule at the parametric mode, semantic \ruleLabel{P-Term} and \ruleLabel{P-Connect} (\cref{thm:compose}), the fundamental theorems (\cref{thm:fundamental}), and the $\semlf$ forms (R7.2). The check is that \rocq{CheckAll} prints no assumption for the deadlock-free fundamental theorem.
-
-  \item Adequacy. The run criterion, fairness, deadlock-free adequacy at mode $\DF$, lock-free adequacy by the criterion, and the soundness theorems (\cref{thm:soundness}) with their printed assumptions. The check is that the lock-free soundness assumes excluded middle and functional choice and nothing else.
-
-  \item Algorithm. The oracles as functions, the ranking certificate checker, the bidirectional checker over \rocq{opspec}, soundness and completeness relative to the fuel (\cref{thm:algo}), and the surface elaboration with point unification and the inference of the creation rule and its constraint. The check is that every typed example of the paper is typed by \rocq{vm\_compute}.
-
-  \item Infrastructure and examples. The certificate checker with its soundness theorem, every example by the tool of \cref{sec:infra}, the manifest checker against \texttt{.glob}, the viewer, and the generation of the paper's data-like parts. The check is that the manifest covers every constructor of \rocq{typed} and \rocq{ptyped} and that the paper builds from the generated parts.
-
-\end{enumerate}
+\rocq{manifest\_check} checks the manifest against the \texttt{.glob} files for the existence, kind and section of every name and for the coverage of every constructor of \rocq{typed} and \rocq{ptyped}. The grammars, the constructor lists of each judgment, the statements of the main theorems and the programs and verdicts of the examples are generated from the Rocq; the display form of each rule stays curated with its recorded deviations. \rocq{CheckAll} prints the assumptions of the soundness theorems. The map linter keeps its word list.
 
 % =====================================================================
 \appendix
 \section{Routine Rules}
 \label{sec:routine}
 
-\dec{R1.1}
-The following rules are routine and belong in the paper's appendix. They follow the pattern of \ruleLabel{E-App}, where the first premise is typed under the future extended by the active points of the second context and the second context is lowered by the cost of the first, and \ruleLabel{E-Pair} lowers the first component by the cost of the second because the second runs while the first is held.
 \judghead{Data}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
 \begin{mathpar}
   \infer*[lab=E-Pair]
@@ -1107,11 +1072,11 @@ The following rules are routine and belong in the paper's appendix. They follow 
      \tyj{\cGamma}{\lenv_2\lf{-\varepsilon_1}}{F}{\tm_2}{\ty}\eff{\varepsilon_2}}
     {\tyj{\cGamma}{\lenv_1, \lenv_2}{F}{\tletu{\tm_1}{\tm_2}}{\ty}\eff{\varepsilon_1 + \varepsilon_2}}
   \and
-  \infer*[lab=E-Inj,right=\dectag{R2.5}]
+  \infer*[lab=E-Inj]
     {\wfj{\ty_1 \tyoplus \ty_2} \\ \tyj{\cGamma}{\lenv}{F}{\tm}{\ty_b}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv}{F}{\tinj_b\,\tm}{\ty_1 \tyoplus \ty_2}\eff{\varepsilon}}
 \end{mathpar}
-The two structural rules are lemmas and not constructors, since the rules above already admit them: $\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type, and an unlimited entry may be used by both sides of a split, so weakening and contraction follow by induction on the derivation without a new case for the relation.
+$\lenv' \preceq_{\mathsf{wk}} \lenv$ holds when $\lenv'$ is $\lenv$ without some entries of unlimited type. \ruleLabel{E-Weak} and \ruleLabel{E-Contract} are lemmas, not constructors.
 \judghead{Admissible structural rules}{\cGamma ; \lenv \vdash^{F} \tm : \ty \eff{\varepsilon}}
 \begin{mathpar}
   \infer*[lab=E-Weak]
@@ -1122,11 +1087,5 @@ The two structural rules are lemmas and not constructors, since the rules above 
     {\unl\,\tyB \\ \tyj{\cGamma}{\lenv, \vr{} : \tyB, \vrB{} : \tyB}{F}{\tm}{\ty}\eff{\varepsilon}}
     {\tyj{\cGamma}{\lenv, \vr{} : \tyB}{F}{\tm[\vr{}/\vrB{}]}{\ty}\eff{\varepsilon}}
 \end{mathpar}
-
-\section{Where the Design Departs from the Log}
-\label{sec:disagreements}
-
-\dec{R3.6, R3.7, R3.8, R2.5, R5.4, R6.1, R6.3}
-The design qualifies the log at the following points, and the author has decided each of them. The thread readiness of R3.6 stays a clause of P over every pending action of every thread, with the one $\below$ definition, because lock-free adequacy reads it at a thread that never steps (\cref{def:ready}); R3.6 is realised for the one definition and amended for the position. The ghost step of R3.7 is a release without acquisition that runs after every event, offers and links included, and \ruleLabel{Q-Send} asks a released sent end to be idle (\cref{def:ghost}); the proof of this uniform form is a task of stages~6 and~7. The decision R3.8 holds for the relation, whose two lowerings keep idle ends, while the static lowering keeps the truncation at $0$ of \ruleLabel{Lower-Skip}, because \ruleLabel{E-Gen-Sess} asks a typing at every instance and the algorithm needs typing closed under session instantiation, which keeping idle ends statically would break. R2.5 is the well-formedness judgment at the boundary, one premise $\wfj{\ty}$ at each rule that chooses a type, and $\unl$ structural through $\tyexists$ and $\tyand$, and R5.4 is the ranking certificate for templates, both as decided. The dual session variable of R6.3 is a variable with a polarity flag, and duality flips the flag. The program logic of R6.1 is an optional item and not one of the ten stages (R6.2). No decided entry is departed from.
 
 \end{document}
