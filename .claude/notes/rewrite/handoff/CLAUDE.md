@@ -1,6 +1,6 @@
 # gvorder-lr-df
 
-This repository is a from-scratch Rocq development of GV≺, a session-typed functional language with points (priorities) in its types, and of a step-indexed logical relation that proves deadlock freedom and lock freedom. The design is worked out here, with the author, and written down in `.claude/docs/`. The current state of the work is `.claude/docs/HANDOFF.md`.
+This repository is a from-scratch Rocq development of GV≺, a session-typed functional language with points (priorities) in its types, and of a step-indexed logical relation that proves deadlock freedom and lock freedom. The settled design is in `.claude/docs/spec/`; it is cleaned up here with the author before the Rocq states it. The current state of the work is `.claude/docs/HANDOFF.md`.
 
 ## One source of truth
 

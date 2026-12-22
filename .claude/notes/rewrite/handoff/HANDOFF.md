@@ -4,7 +4,7 @@ This file goes to `.claude/docs/HANDOFF.md` in the new repository.
 
 ## Goal
 
-Mechanise GV≺ from scratch in Rocq, with as little code and as much modularity as the subject allows, and with the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). An earlier mechanisation exists but is deliberately not given to you. You get the features below and `.claude/docs/system.md`, which states the language, the type system and the logical relation as they stand, but none of the reasons behind them, so that you judge the design afresh and find out first what could be done better.
+Mechanise GV≺ from scratch in Rocq, with as little code and as much modularity as the subject allows, and with the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). An earlier mechanisation exists but is deliberately not given to you. The design is settled and written down in `.claude/docs/spec/`, but it grew through long drafting and carries technical depth that a reader should not need. Your first job is to make it cleaner: clearer definitions, better readability and wording, and less bookkeeping in what the paper shows, with the same theorems.
 
 ## Features of the earlier system
 
@@ -21,8 +21,11 @@ The language is GV, a linear functional language with session-typed channels, ex
 
 ## What you have
 
-`paper/`, `artifact/`, `docs/` and `tools/` from an earlier version of the project. The paper text there describes an older system; use its notation and macros, not its definitions. There is no earlier Rocq in this repository on purpose.
+- `.claude/docs/spec/design.tex` and its PDF: every definition, rule and theorem of the settled design, without prose.
+- `.claude/docs/spec/manifest.json`: the definitions and theorems with a one-line statement each, in sections that follow the paper.
+- `.claude/docs/spec/stages.md`: a plan for the mechanisation in stages with the author's gates, which you may revise once the cleaned design is agreed.
+- `paper/`, `artifact/`, `docs/` and `tools/` from an earlier version of the project. The paper text there describes an older system; use its notation and macros, not its definitions. There is no earlier Rocq in this repository on purpose.
 
 ## How to start
 
-First write a paper version of `system.md` as TeX definitions, rules and theorem statements, without explanatory prose. Then, before writing Rocq, work out the design yourself: what to keep, what to change or remove, and what would be more modular, understandable, principled or closer to the literature, and how to state everything so that the Rocq reads like the paper. Present your proposals to the author in plain terms, in rounds of at most four questions with your recommendation first, and write the agreed design down as definitions and theorem statements in `.claude/docs/`. The `[gvorder] answers` session can tell you short facts about the earlier system when you ask, for example whether an idea was tried and what came of it.
+First write a cleaned paper version of the specification as TeX definitions, rules and theorem statements, without explanatory prose: fewer and simpler definitions where possible, names and wording from the literature, bookkeeping moved out of statements into lemmas, and the same theorems. List every change in plain terms with its reason, and present the list to the author in rounds of at most four questions with your recommendation first. Some conditions that look like bookkeeping are needed for soundness. Drop a condition only if the mechanisation goes through without it, or after asking the `[gvorder] answers` session whether it was needed. Only after the author has agreed the cleaned version, start the Rocq, which states that version as it reads on paper.
