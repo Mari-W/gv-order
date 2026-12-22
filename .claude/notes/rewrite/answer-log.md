@@ -136,3 +136,100 @@ As before, "Rocq" means that I read the definition or the proved statement today
 3. Scope of "has no typing". The lemma holds for every context, so facts such as x·7 ≺ dual(x) may be present and the old end may sit at any point in scope (Rocq). It does assume that the new channel sits at the fresh point itself. It therefore says nothing about a channel placed at x·7.
 
 4. Programs beyond fields. I know of no program that is proved or written to be untypable for this reason. For a hidden point or a message, the facts about its fields would have to be part of the existential's constraint or of the facts stated where the carrier is created, because opening an existential may not add order between old points (the last part is Rocq, the rest inference). A caller that received its end without these facts cannot add them later, so it could not call such a function (inference).
+
+### Question
+
+Question 1 of the previous exchange, which was pending. The author agreed on 2026-12-22 to send the program texts, types and facts.
+
+### Answer
+
+The author has agreed that you get the five programs from your question 1, so here are their texts, types and facts.
+
+All typings below are in Rocq. I read them today, without rebuilding. Each is for deadlock freedom, and program 3 has one typing for lock freedom as well.
+
+Notation: x̄ is the dual point, x⁺ the next point, x·k a field. A field is the same from both ends, x̄·k = x·k. (x·k)‾ is its dual point. The order contains x ≺ x⁺ and x ≺ x̄⁺. "f: new at x" means `new` at the known point x, and "fresh π {…}" means `new` at a fresh point π with these facts. Close is the protocol that only closes, !∗ and ?∗ send and receive a unit. close(send(∗, d)) closes the end that the send returns.
+
+1. TWO UPPER BOUNDS
+main = let (a, a') = new in let (b, b') = new in
+       spawn (close a'; close b');
+       let (d, d') = new in spawn (close d');
+       close d; close a; close b
+Types: a, b, d : Close, at ρ, ρ·0 and π. a', b', d' at the duals.
+a: fresh ρ {ρ ≺ (ρ·0)‾, ρ·1 ≺ ρ̄, ρ̄ ≺ ρ·0}
+b: new at ρ·0
+d: fresh π {π ≺ ρ̄, π ≺ (ρ·0)‾}
+No channel sits at ρ·1.
+
+2. TWO ENTRIES
+main = let (a, a') = new in let (e1, e1') = new in let (e2, e2') = new in
+       spawn (close e2'); spawn (close e1'); spawn (close a');
+       let (d, d') = new in
+       spawn (close e1; close e2; close d');
+       close d; close a
+Types: all Close, a at ρ, e1 at ρ·0, e2 at ρ·1, d at π.
+a: fresh ρ {ρ·0 ≺ (ρ·1)‾, ρ·0 ≺ ρ·2, ρ·2 ≺ ρ̄, ρ·1 ≺ ρ·3, ρ·3 ≺ ρ̄}
+e1, e2: new at ρ·0 and ρ·1
+d: fresh π {ρ·0 ≺ π, ρ·1 ≺ π, π ≺ ρ̄}
+No channel sits at ρ·2 or ρ·3.
+
+3. REQUEST WITH ITS REPLY END
+main   = let (a, a') = new in spawn (server a'); client a
+client = let (r, r') = new in let a = send(r, a) in
+         let (u, r') = recv r' in u; close r'; close a
+server = let (r, a') = recv a' in let r = send(∗, r) in close r; close a'
+r : !∗.Close. The payload point of a send at x is x·0, written ι₀ inside the protocol.
+
+(3a) r at a fresh point σ, sent as a package.
+a : !(∃σ'. C_p ∧ (!∗.Close)@σ').Close, where the ∃ also records a lower bound ℓ of the ends in the package.
+  ℓ = ι₀, C_p = {ι₀ ≺ σ'‾, σ'⁺ ≺ ι₀⁺}
+  a: fresh ρ {ρ ≺ ρ·0, ρ·0 ≺ ρ̄⁺, (ρ·0)⁺ ≺ ρ⁺}
+  r: fresh σ {ρ ≺ σ, ρ·0 ≺ σ̄, σ⁺ ≺ (ρ·0)⁺, σ̄⁺ ≺ ρ̄⁺}
+(3b) As (3a), with other facts.
+  ℓ = ῑ₀, C_p = {ῑ₀ ≺ σ'‾, σ'⁺ ≺ ι₀}
+  a: fresh ρ {ρ ≺ (ρ·0)‾, (ρ·0)‾ ≺ ρ·0, (ρ·0)‾ ≺ ρ̄⁺, ρ·0 ≺ ρ⁺}
+  r: fresh σ {ρ ≺ σ, (ρ·0)‾ ≺ σ̄, σ⁺ ≺ ρ·0, σ̄⁺ ≺ ρ̄⁺}
+(3c) Lock freedom. As (3a), but the facts at ρ also contain, for δ = (ρ·0)·1, the three facts ρ·0 ≺ δ, δ⁺ ≺ (ρ·0)⁺ and δ⁺ ≺ ρ̄⁺. No channel sits at δ. a and a' have 2 tickets and bound 4, r and r' have 1 ticket and bound 2, and the packed end travels at credit 0. The theorem takes excluded middle and functional choice as hypotheses.
+(3d) r at the payload field, no package. The client's `new` is bound in the same step as a.
+  a : !((!∗.Close)@ι₀).Close
+  a: fresh ρ {ρ ≺ ρ·0, ρ ≺ (ρ·0)‾, (ρ·0)⁺ ≺ ρ⁺, (ρ·0)‾⁺ ≺ ρ̄⁺}
+  r: new at ρ·0
+
+4. RECURSIVE CHAIN
+grow = rec f. λw. let (c, c') = new in let (d, d') = new in
+       spawn (let (u, d') = recv d' in u; close d');
+       close(send(∗, d)); spawn (f c'); close c; close w
+main = let (w, w') = new in spawn (close w'); grow w
+Types: w, c : Close, d : !∗.Close, grow : ∀ι. H(ι) ⇒ □(Close@ι ⊸ ∗), and grow is called at ρ.
+(4a) F(x) = {x·0 ≺ x̄}. H(ι) is F(ι) together with F((ι·k₁·…·kₙ)‾) for every nonempty sequence of fields.
+  w: fresh ρ H(ρ)
+  c: new at ι·0
+  d: fresh π {π ≺ y, π⁺ ≺ y | y ∈ {ῑ, ι·0, (ι·0)‾}}
+(4b) The same text. H is empty, and w is created at a fresh ρ without facts.
+  c: fresh π_c {π_c ≺ ῑ}
+  d: fresh π_d {π_d ≺ y, π_d⁺ ≺ y | y ∈ {ῑ, π_c, π̄_c}}
+
+5. RECURSIVE FORK-JOIN WORKERS (three programs)
+H is built from F as in (4a). Each worker has type ∀ι. H(ι) ⇒ □(S@ι ⊸ ∗) and is called at ρ̄.
+
+(5.1) wk = rec f. λw. let (c1, c1') = new in let (c2, c2') = new in
+           spawn (f c1'); spawn (f c2'); close c1; close c2; close w
+main = let (w, w') = new in spawn (wk w'); close w          S = Close
+  Fields: c1 at ι·0, c2 at ι·1, F(x) = {x·0 ≺ (x·1)‾, x·0 ≺ x̄, x·1 ≺ x̄}
+  Fresh:  c1 at π₁ {π₁ ≺ ῑ}, c2 at π₂ {π₁ ≺ π̄₂, π₂ ≺ ῑ}
+
+(5.2) fact = rec f. λy. let (a, a') = new in spawn (f a');
+           let (z, a) = recv a in z; close a; close(send(∗, y))
+main = let (y, y') = new in spawn (fact y'); let (r, y) = recv y in r; close y
+S = !∗.Close, a : ?∗.Close
+  Fields: a at ι·0, F(x) = {(x·0)⁺ ≺ x̄}
+  Fresh:  a at π {π⁺ ≺ ῑ}
+
+(5.3) fib = rec f. λy. let (a, a') = new in let (b, b') = new in
+           spawn (f a'); spawn (f b');
+           let (z2, b) = recv b in z2; close b;
+           let (z1, a) = recv a in z1; close a; close(send(∗, y))
+main as in (5.2), S = !∗.Close, a, b : ?∗.Close
+  Fields: a at ι·0, b at ι·1, F(x) = {(x·1)⁺ ≺ (x·0)‾, (x·1)⁺ ≺ x̄, (x·0)⁺ ≺ x̄}
+  Fresh:  a at π_a {π_a⁺ ≺ ῑ}, b at π_b {π_b⁺ ≺ π̄_a, π_b⁺ ≺ ῑ}
+
+In the field typings of 5 the outermost channel is created at a fresh ρ with the facts H(ρ̄). In the fresh typings H is empty and ρ has no facts. The fresh typings of 5 use a slightly different text, in which each pair is first bound to a variable and then split.
