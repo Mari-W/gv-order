@@ -1,0 +1,26 @@
+diff --git a/lib/automationGen.ml b/lib/automationGen.ml
+index d68c2b5..7a12e6b 100644
+--- a/lib/automationGen.ml
++++ b/lib/automationGen.ml
+@@ -133,7 +133,7 @@ module NotationGen = struct
+   open Vernacexpr
+   open GallinaGen
+ 
+-  type g_assoc = Gramlib.Gramext.g_assoc = NonA | RightA | LeftA
++  type g_assoc = Gramlib.Gramext.g_assoc = NonA | RightA | LeftA | BothA
+ 
+   type t = VarConstr
+          | VarInst
+diff --git a/lib/gallinaGen.ml b/lib/gallinaGen.ml
+index 919dd14..5ed9acf 100644
+--- a/lib/gallinaGen.ml
++++ b/lib/gallinaGen.ml
+@@ -113,7 +113,7 @@ let ident_decl_ s : Constrexpr.ident_decl  =
+ let pr_constr_expr cexpr =
+   let env = Global.env () in
+   let sigma = Evd.from_env env in
+-  Ppconstr.pr_lconstr_expr env sigma cexpr
++  Ppconstr.pr_lconstr_expr ~flags:(Ppconstr.current_flags ()) env sigma cexpr
+ 
+ let pr_exact_expr cexpr =
+   let open Pp in
