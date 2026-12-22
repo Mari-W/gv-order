@@ -429,6 +429,21 @@ Qed.
 (** The rule P-Term at Some N from the typing derivation: the thread is
     in the one relation at every level of every model of W, every end at
     its tickets ([lf_thread], relation/MFund.v). *)
+Theorem lf_p_term_i (EM : excluded_middle) W η Σ ΘB C0 t T c i :
+  tfree T → pfree Σ →
+  (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →
+  (∀ o, o ∈ dom Σ → tfin (Some tt) (η o).2) →
+  (∀ c, c ∈ C0 → ∃ S (x : point) m m', tnew (Some tt) m m' ∧
+     ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) (pt_dual x) m'.1 m')) →
+  ityped W (Some tt) (tenv_ofk η Σ ∪ ΘB) t T c →
+  lf_sems η W Σ (C0, {[i := t]}) T.
+Proof.
+  intros Hp Hf HB HΣ Htk Hd Hty.
+  apply (lf_p_term_gen W η Σ ΘB C0 t T i); try done.
+  intros R HR _ n. exact (lf_thread_inst EM W R _ t T c Hty HR n).
+Qed.
+
+(** The earlier P-Term at Some N, over the ends of the thread. *)
 Theorem lf_p_term (EM : excluded_middle) W η Σ ΘB C0 t T c i :
   tfree T → pfree Σ →
   (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 →

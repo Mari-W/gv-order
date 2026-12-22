@@ -93,6 +93,49 @@ Proof.
   destruct (Θ !! o) as [te|]; constructor. split; [done|]. unfold seqv. simpl. rewrite sty_df_idem. apply sequiv_refl.
 Qed.
 
+(** A closing instance of a source term over the ends of Θ, read in E
+    at the erased Θ: the closing substitution grounds the variables at
+    the ends of Θ, each a value of its session type
+    (experiment no-theta, 2026-12-20). *)
+Lemma Grel_at κ n W os : NoDup os → ∀ Θ, (∀ o, o ∈ os ↔ o ∈ dom Θ) →
+  Grel κ n W (tenv_erase (tenv_df Θ)) (lenv_df (lenv_at os Θ)) (ends_subst os).
+Proof.
+  induction 1 as [|o os Hn Hnd IH]; intros Θ Hos.
+  - assert (Θ = ∅) as -> by (apply map_empty; intros o; apply not_elem_of_dom; rewrite <-Hos; set_solver).
+    change (tenv_erase (tenv_df ∅) = ∅). by rewrite tenv_df_empty, tenv_erase_empty.
+  - assert (o ∈ dom Θ) as Ho by (apply Hos; set_solver). apply elem_of_dom in Ho as [te Hte].
+    assert (lenv_at os Θ = lenv_at os (delete o Θ)) as E.
+    { unfold lenv_at. apply list_fmap_ext. intros i o' Ho'. rewrite lookup_delete_ne; [done|].
+      intros Heq. apply Hn. rewrite Heq. by eapply list_elem_of_lookup_2. }
+    change (lenv_df (lenv_at (o :: os) Θ)) with ((fmap ty_df (te_ty <$> Θ !! o)) :: lenv_df (lenv_at os Θ)).
+    rewrite Hte, E. hnf.
+    exists {[o := (sty_df (te_sty te), te_pt te)]}, (tenv_erase (tenv_df (delete o Θ))). split_and!.
+    + apply map_disjoint_singleton_l. unfold tenv_erase, tenv_df. by rewrite !lookup_fmap, lookup_delete_eq.
+    + rewrite <-(insert_delete_id Θ o te Hte) at 1. unfold tenv_erase, tenv_df. rewrite !fmap_insert.
+      by rewrite insert_union_singleton_l.
+    + apply Vrel_sess_iff. exists o, (sty_df (te_sty te)). split_and!; [done|done|apply seqv_refl].
+    + apply (IH (delete o Θ)). intros o'. rewrite dom_delete_L, elem_of_difference, <-Hos.
+      split; [intros Ho'; split; [apply elem_of_cons; by right|]; intros ->%elem_of_singleton; by apply Hn|].
+      intros [Ho' Hne]. apply elem_of_cons in Ho' as [->|Ho']; [set_solver|done].
+Qed.
+
+Lemma ityped_E κ W Θ os e T n :
+  NoDup os → (∀ o, o ∈ os ↔ o ∈ dom Θ) →
+  sem_typed κ W (tenv_df ∅) (lenv_df (lenv_at os Θ)) (∅, None) e (ty_df T) →
+  subst (ends_subst os) e ∈ E[κ]^W _ n⟦tenv_erase Θ ⊢ T⟧^∅.
+Proof.
+  intros Hnd Hos Hs.
+  pose proof (Hs ∅ ltac:(by intros u Hu) n W (tenv_erase (tenv_df Θ)) (ends_subst os) (wext_refl _)
+                ltac:(rewrite tenv_df_empty, tenv_erase_empty; apply map_disjoint_empty_l)
+                (Grel_at κ n W os Hnd Θ Hos)) as H.
+  rewrite tenv_df_empty, tenv_erase_empty, map_empty_union in H.
+  assert (sf_den ∅ (∅, None) = ∅) as E.
+  { unfold sf_den. simpl. set_solver. }
+  rewrite E in H. apply (Erel_blind _ _ _ _ (ty_df T)); [apply ty_df_idem|].
+  refine (Erel_conv _ _ _ _ _ _ _ _ _ H). intros o. unfold tenv_erase, tenv_df. rewrite !lookup_fmap.
+  destruct (Θ !! o) as [te|]; constructor. split; [done|]. unfold seqv. simpl. rewrite sty_df_idem. apply sequiv_refl.
+Qed.
+
 (** ** P-Connect at static worlds
 
     The deadlock-free judgment composes the way the lock-free one does
@@ -220,3 +263,69 @@ Proof.
   intros Hty. pose proof (ptyped_wf _ _ _ _ _ _ Hty) as HW.
   exact (live_adequacy_sw W p T HW (live_fundamental_proc W ∅ p T Hty)).
 Qed.
+
+(** ** Instance P-Term (experiment no-theta, 2026-12-20)
+
+    The process judgment [iptyped] (static/Instances.v) types a thread as
+    a closing instance of a source term typed with no end of its own. Its
+    soundness asks the term theorem only at Θ = ∅, over the context of
+    the variables ([iproc_gen]). Every derivation of [ptyped] is one of
+    [iptyped] ([ptyped_iptyped]). *)
+Section iproc.
+  Context (κ : ctable).
+  Context (Hthr : ∀ W R N Δ e T c, ∅ ; hc_empty ; Δ ⊢^(∅, None) _{W,N} e : T ▷ c →
+                    wmodels R W → wstrict R → sem_typed κ R (tenv_df ∅) (lenv_df Δ) (∅, None) e (ty_df T)).
+
+  Lemma isem_p_term_sw N η W Σ ΘB C0 t T c :
+    tfree T → (∀ o, o ∈ dom ΘB ↔ ech o ∈ C0) → chans_of Σ ## C0 → pfree Σ →
+    (∀ c, c ∈ C0 → ∃ S x m m', tpair m m' ∧ tfin N m ∧ tfin N m' ∧ scontr S ∧
+       ΘB !! (c⁺)%cend = Some (TE S x m.1 m) ∧ ΘB !! (c⁻)%cend = Some (TE (dual S) x‾ m'.1 m')) →
+    ityped W N (tenv_ofk η Σ ∪ ΘB) t T c →
+    sem_ptyped_sw κ W Σ (C0, {[+ t +]}) T.
+  Proof.
+    intros Hp HB HΣ Hpf Hd (os & e & Hnd & Hos & _ & Ht & ->) R HR HS n.
+    apply (sem_p_term κ n R _ Σ (tenv_erase ΘB) C0 _ T Hp (pterm_sth N η Σ ΘB C0 HB HΣ Hpf Hd)).
+    apply ityped_E; [done|done|]. exact (Hthr W R N _ e T c Ht HR HS).
+  Qed.
+
+  Lemma iproc_gen N η W Σ p T : iptyped N η W Σ p T → sem_ptyped_sw κ W Σ p T.
+  Proof.
+    induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd _ Ht _
+                   |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 _ _].
+    - by eapply isem_p_term_sw.
+    - pose proof (iptyped_pfree _ _ _ _ _ _ Hty1) as F1. pose proof (iptyped_pfree _ _ _ _ _ _ Hty2) as F2.
+      pose proof (iptyped_chans _ _ _ _ _ _ Hty1) as K1. pose proof (iptyped_chans _ _ _ _ _ _ Hty2) as K2.
+      simpl in K1, K2.
+      exact (sem_p_connect_sw κ W1 W2 Σ1 ΣC Σ2 (senv_dual ΣC) (C1, E1) (C2, E2) T'
+               (iptyped_tfree _ _ _ _ _ _ Hty1) IH1 IH2
+               (conn_of Σ1 Σ2 ΣC C1 C2 F1 F2 K1 K2 H12 H1C H2C HC HC1 HC2)).
+  Qed.
+End iproc.
+
+Theorem ifundamental_proc W Σ p T : iptyped None (khalf None) W Σ p T → sem_ptyped_sw κ_DF W Σ p T.
+Proof.
+  exact (iproc_gen κ_DF (λ W' R' N Δ e T' c Ht HR' HS',
+    fundamental_typed W' R' N ∅ Δ (∅, None) e T' c Ht HR' HS') None (khalf None) W Σ p T).
+Qed.
+
+Theorem ilive_fundamental_proc W Σ p T : iptyped None (khalf None) W Σ p T → sem_ptyped_sw κ_L W Σ p T.
+Proof.
+  exact (iproc_gen κ_L (λ W' R' N Δ e T' c Ht HR' HS',
+    live_fundamental_typed W' R' N ∅ Δ (∅, None) e T' c Ht HR' HS') None (khalf None) W Σ p T).
+Qed.
+
+Theorem isoundness W p T : iptyped None (khalf None) W ∅ p T → deadlock_free p.
+Proof.
+  intros Hty. pose proof (iptyped_wf _ _ _ _ _ _ Hty) as HW.
+  exact (adequacy_sw W p T HW (ifundamental_proc W ∅ p T Hty)).
+Qed.
+
+Theorem ilive_soundness W p T : iptyped None (khalf None) W ∅ p T → deadlock_free p ∧ no_free_divergence p.
+Proof.
+  intros Hty. pose proof (iptyped_wf _ _ _ _ _ _ Hty) as HW.
+  exact (live_adequacy_sw W p T HW (ilive_fundamental_proc W ∅ p T Hty)).
+Qed.
+
+(** The earlier judgment through the new one. *)
+Corollary soundness_via_instances W p T : ∅ ⊢_W p : T → deadlock_free p.
+Proof. intros H. apply (isoundness W p T). by apply ptyped_iptyped. Qed.

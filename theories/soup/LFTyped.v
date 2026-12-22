@@ -59,6 +59,33 @@ Proof.
   exact (lf_sems_adequacy EM FC η W q T HW (lf_fundamental EM η W ∅ q T Hty)).
 Qed.
 
+(** The lock-free judgment with instance P-Term (experiment no-theta,
+    2026-12-20): P-Term holds by [lf_p_term_i], from the term theorem at
+    Θ = ∅ over the context of the variables. *)
+Lemma lf_ifundamental_names (EM : excluded_middle) η W Σ p T :
+  iptyped (Some tt) η W Σ p T → ∀ q, erase q = p → lf_sems η W Σ q T.
+Proof.
+  induction 1 as [W' Σ' ΘB C0 t T' c Hp HB HΣ Hpf _ Hd Htk Ht _
+                 |W1 W2 Σ1 Σ2 ΣC C1 C2 E1 E2 T' Hty1 IH1 Hty2 IH2 H12 H1C H2C HC HC1 HC2 Hts _];
+    intros [C M] Hq; unfold erase in Hq; simpl in Hq; injection Hq as -> HM.
+  - destruct (soup_one_inv M t HM) as [i ->].
+    eapply (lf_p_term_i EM W'); [done|exact Hpf|done|done|exact Htk| |exact Ht].
+    intros ch Hch. destruct (Hd ch Hch) as (S & x & m & m' & Hp1 & Hf1 & Hf2 & _ & H1 & H2).
+    exists S, x, m, m'. exact (conj (conj Hp1 (conj Hf1 Hf2)) (conj H1 H2)).
+  - destruct (soup_split M E1 E2 HM) as (M1 & M2 & -> & Hd & HM1 & HM2).
+    exact (lf_p_connect η W1 W2 Σ1 Σ2 ΣC C1 C2 M1 M2 T'
+             (IH1 (C1, M1) ltac:(by unfold erase; simpl; rewrite HM1)) (IH2 (C2, M2) ltac:(by unfold erase; simpl; rewrite HM2))
+             Hd Hts H12 H1C H2C HC HC1 HC2).
+Qed.
+
+Theorem lf_isoundness η W p T :
+  excluded_middle → functional_choice → iptyped (Some tt) η W ∅ p T → lock_free p.
+Proof.
+  intros EM FC Hty. pose proof (iptyped_wf _ _ _ _ _ _ Hty) as HW.
+  destruct (erase_surj p) as [q <-].
+  exact (lf_sems_adequacy EM FC η W q T HW (lf_ifundamental_names EM η W ∅ _ T Hty q eq_refl)).
+Qed.
+
 (** ** Soundness with a run, and Padovani-style lock freedom
 
     [lock_free p] quantifies over every maximal weakly fair run. With

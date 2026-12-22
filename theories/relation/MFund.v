@@ -13,7 +13,7 @@
     world, at frame ∞ and future ∅. Creations at a ranked world take
     excluded middle, as [live_fundamental_ranked]. *)
 
-From GV Require Export relation.MRules static.Fundamental static.Exact.
+From GV Require Export relation.MRules static.Fundamental static.Exact static.Instances.
 
 Section mfund.
   Context (κ : ctable).
@@ -333,5 +333,51 @@ Proof.
   pose proof (H n R (tkm Θ) ∅ Var (wext_refl R) (threal_tkm Θ (typed_cr_tk _ _ _ _ _ _ _ _ _ Ht))
                 (map_disjoint_empty_r _) eq_refl) as He.
   rewrite map_union_empty, subst_ids, den_none in He.
+  eapply (Em_ty_mono live (Some (Some tt)) n R T T c None); [by intros|apply fle_inf|exact He].
+Qed.
+
+(** ** A closing instance at its tickets (experiment no-theta, 2026-12-20)
+
+    The thread of P-Term as a source term typed over variables, closed
+    by the ends of Θ: the closing substitution grounds each variable at
+    its end, held at its tickets. *)
+Lemma GrelM_at κ N n W os : NoDup os → ∀ Θ, (∀ o, o ∈ os ↔ o ∈ dom Θ) → cr_tk Θ →
+  GrelM κ N n W (tkm Θ) (lenv_at os Θ) (ends_subst os).
+Proof.
+  induction 1 as [|o os Hn Hnd IH]; intros Θ Hos Hcr.
+  - assert (Θ = ∅) as -> by (apply map_empty; intros o; apply not_elem_of_dom; rewrite <-Hos; set_solver).
+    change (tkm ∅ = ∅). apply fmap_empty.
+  - assert (o ∈ dom Θ) as Ho by (apply Hos; set_solver). apply elem_of_dom in Ho as [te Hte].
+    assert (lenv_at os Θ = lenv_at os (delete o Θ)) as E.
+    { unfold lenv_at. apply list_fmap_ext. intros i o' Ho'. rewrite lookup_delete_ne; [done|].
+      intros Heq. apply Hn. rewrite Heq. by eapply list_elem_of_lookup_2. }
+    change (lenv_at (o :: os) Θ) with ((te_ty <$> Θ !! o) :: lenv_at os Θ).
+    rewrite Hte, E. hnf.
+    exists {[o := ((te_sty te, te_pt te), ((te_tk te).1, te_tk te))]}, (tkm (delete o Θ)). split_and!.
+    + apply map_disjoint_singleton_l. unfold tkm. by rewrite lookup_fmap, lookup_delete_eq.
+    + rewrite <-(insert_delete_id Θ o te Hte) at 1. unfold tkm. rewrite fmap_insert.
+      by rewrite insert_union_singleton_l.
+    + apply Vm_sess_iff. exists o, (te_sty te), ((te_tk te).1, te_tk te).
+      split_and!; [done|done|apply seqv_refl|]. simpl. split_and!; [done|apply ssub_refl|exact (Hcr o te Hte)].
+    + apply (IH (delete o Θ)).
+      * intros o'. rewrite dom_delete_L, elem_of_difference, <-Hos.
+        split; [intros Ho'; split; [apply elem_of_cons; by right|]; intros ->%elem_of_singleton; by apply Hn|].
+        intros [Ho' Hne]. apply elem_of_cons in Ho' as [->|Ho']; [set_solver|done].
+      * intros o' te' H. apply lookup_delete_Some in H as [_ H]. exact (Hcr o' te' H).
+Qed.
+
+Theorem lf_thread_inst (EM : excluded_middle) W R Θ t T c :
+  ityped W (Some tt) Θ t T c → wmodels R W →
+  ∀ n, Em live (Some (Some tt)) n R (tkm Θ) T ∅ None t.
+Proof.
+  intros (os & e & Hnd & Hos & Hcr & Ht & ->) HR n.
+  assert (wfit (Some tt) R) as HK.
+  { destruct (wkind_dec R) as [Hr'|Hs']; [right; split_and!; [done|by eexists|done]|by left]. }
+  pose proof (typed_msem live W (Some tt) _ hc_empty _ _ e _ _ Ht R pvar ∅ HR HK
+                (hsat_empty _ _) ltac:(by rewrite sf_pinst_pvar)) as H.
+  rewrite tenv_pinst_pvar, lenv_pinst_pvar, sf_pinst_pvar, pinst_ty_pvar in H.
+  pose proof (H n R ∅ (tkm Θ) (ends_subst os) (wext_refl R) threal_nil (map_disjoint_empty_l _)
+                (GrelM_at live (Some tt) n R os Hnd Θ Hos Hcr)) as He.
+  rewrite map_empty_union, den_none in He.
   eapply (Em_ty_mono live (Some (Some tt)) n R T T c None); [by intros|apply fle_inf|exact He].
 Qed.
