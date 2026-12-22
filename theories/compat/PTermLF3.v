@@ -174,8 +174,7 @@ Proof.
   assert (hforget (C ∪ {[c]}) (tag i Θ) = hforget C (tag i Θ)) as EH.
   { apply hforget_add_sres. intros o he Ho Eo. exfalso. apply (Hk o); [by eapply elem_of_dom_2|done]. }
   unfold mnew. rewrite !tag_insert. destruct (decide (idle S)) as [HiS|HiS].
-  - exists (<[EPos c := (i, ((sres, π), (m1.1, m1)))]> (<[ENeg c := (i, ((sres, π‾), (m2.1, m2)))]> (hforget C (tag i Θ)))).
-    split; [apply hacq_refl|]. exists {[c]}. split; [clear; set_solver|].
+  - exists {[c]}. split; [clear; set_solver|].
     rewrite (hforget_insert_idle _ _ (EPos c)); [|simpl; clear; set_solver|simpl; exact HiS].
     rewrite (hforget_insert_idle _ _ (ENeg c)); [|simpl; clear; set_solver|simpl; by apply idle_dual_f].
     rewrite EH. apply map_eq. intros k. rewrite map_lookup_filter.
@@ -470,7 +469,11 @@ Section lf.
                 exists eM2. split; [by eapply lookup_weaken|done]. }
             rewrite Tb. exact (proj1 (mpairi_live _ _ (Hdp e0 _ _ Hq EM' Eb) Hl)).
           * intros e0 en _ _ E0. destruct (mcap_mtick _ (mcap_le _ _ SM Hcap) e0 en E0) as (_ & A & B). done.
-          * intros e0 en en' Hq _ E0 E0'. exact (mdp_mtick _ _ (mdp_sub C _ _ _ (reflexivity _) SM Hdp) e0 en en' Hq E0 E0').
+          * intros e0 en _ N0 E0. rewrite lookup_mtick in E0. destruct (ΘM !! e0) as [eM|] eqn:EM; [|done].
+            simpl in E0. injection E0 as <-. simpl. pose proof (lookup_weaken _ _ _ _ EM SM) as EM'.
+            apply not_elem_of_dom, hforget_lookup_None in N0 as [N0|(he1 & E1 & _ & Hi)].
+            { by rewrite lookup_tag, EM' in N0. }
+            rewrite lookup_tag, EM' in E1. simpl in E1. by injection E1 as <-.
         + exact HV.
         + eapply acE; [done| |apply hcup_hforget, Hcup|exact HA]. split_and!; [by eexists _, _| |].
           * unfold Θ''. destruct (mcap_entry _ _ _ Hcap Ho) as (A & B & D).

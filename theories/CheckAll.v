@@ -234,7 +234,6 @@ Print Assumptions send_ifc.
 Print Assumptions ifc_send_chosen.
 Print Assumptions hifc_stop.
 Print Assumptions hlink_iff4.
-Print Assumptions hghost_full.
 Print Assumptions hnew_tsum.
 Print Assumptions hopen_cap.
 (** soup/LFCompose.v *)

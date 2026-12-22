@@ -559,27 +559,6 @@ Section relabel_facts.
        Ξ' = <[o2 := (t, ((S', x), fm'))]> Ξ) → hlink C i o1 o2 Ξ Ξ'.
   Proof. intros N1 Hc H. right. split_and!; [by left|by intros Hn|intros _; exact H]. Qed.
 
-  Lemma hacq_keep K Ξ Ξ' o he : hacq K Ξ Ξ' → Ξ !! o = Some he → Ξ' !! o = Some he.
-  Proof. intros [H _]. apply H. Qed.
-
-  Lemma hacq_dom K Ξ Ξ' k : hacq K Ξ Ξ' → k ∈ dom Ξ' → k ∈ dom Ξ ∨ ech k ∈ K.
-  Proof.
-    intros [_ H] (he & Hk)%elem_of_dom. destruct (Ξ !! k) as [he0|] eqn:E; [left; by apply elem_of_dom_2 in E|].
-    right. by destruct (H k he Hk E).
-  Qed.
-
-  Lemma hacq_refl K Ξ : hacq K Ξ Ξ.
-  Proof. split; [done|]. intros o he E E'. by rewrite E in E'. Qed.
-
-  Lemma hacq_rl f K Ξ Ξ' : hacq K Ξ Ξ' → hacq K (hrelabel f Ξ) (hrelabel f Ξ').
-  Proof.
-    intros [H1 H2]. split.
-    - intros o [t en] (t0 & E & ->)%hrelabel_Some. apply hrelabel_Some. exists t0. split; [|done].
-      exact (H1 o _ E).
-    - intros o [t en] (t0 & E & ->)%hrelabel_Some Hn. apply hrelabel_None in Hn.
-      destruct (H2 o _ E Hn) as (A1 & A2 & A3). split_and!; [done|by apply hrelabel_None|by rewrite dom_hrelabel].
-  Qed.
-
   Lemma hopen_rl f C M Ξ Ξ' : hopen C M Ξ Ξ' → hopen C M (hrelabel f Ξ) (hrelabel f Ξ').
   Proof.
     intros [H1 H2]. split.
@@ -691,7 +670,7 @@ Section relabel_facts.
   Proof. destruct ev as [i α k|i j σ|i σ]; simpl; [|done|done]. by destruct α as [| | |v|σ|od]; [| | | |destruct σ|]; destruct k. Qed.
 
   Lemma hghost_rl f K Ξ Ξ' : hghost K Ξ Ξ' → hghost K (hrelabel f Ξ) (hrelabel f Ξ').
-  Proof. intros (Ξa & Hq & Hr). exists (hrelabel f Ξa). split; [by apply hacq_rl|by apply hrel_rl]. Qed.
+  Proof. apply hrel_rl. Qed.
 
   Lemma hnext_rl C f A ev Ξ Ξ' : finj f A → hth Ξ A →
     (∀ t, t ∈ ev_parts ev → A t) → (∀ i α j, ev = EvSolo i α (PickChild j) → A j) →
