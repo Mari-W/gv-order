@@ -4,7 +4,7 @@ This file goes to `.claude/docs/HANDOFF.md` in the new repository.
 
 ## Goal
 
-Mechanise GV≺ from scratch in Rocq, with as little code and as much modularity as the subject allows, and with the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). An earlier mechanisation exists but is deliberately not given to you. You get only the features and the rough syntax below, so that you design the system afresh and find out first what could be done better.
+Mechanise GV≺ from scratch in Rocq, with as little code and as much modularity as the subject allows, and with the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). An earlier mechanisation exists but is deliberately not given to you. You get the features below and `.claude/docs/system.md`, which states the language, the type system and the logical relation as they stand, but none of the reasons behind them, so that you judge the design afresh and find out first what could be done better.
 
 ## Features of the earlier system
 
@@ -25,4 +25,4 @@ The language is GV, a linear functional language with session-typed channels, ex
 
 ## How to start
 
-Before writing Rocq, work out the design yourself: what to keep, what to change, what to remove, and how to state everything so that the Rocq reads like the paper. Present your proposals to the author in plain terms, in rounds of at most four questions with your recommendation first, and write the agreed design down as definitions and theorem statements in `.claude/docs/`. The `[gvorder] answers` session can tell you short facts about the earlier system when you ask, for example whether an idea was tried and what came of it.
+First write a paper version of `system.md` as TeX definitions, rules and theorem statements, without explanatory prose. Then, before writing Rocq, work out the design yourself: what to keep, what to change or remove, and what would be more modular, understandable, principled or closer to the literature, and how to state everything so that the Rocq reads like the paper. Present your proposals to the author in plain terms, in rounds of at most four questions with your recommendation first, and write the agreed design down as definitions and theorem statements in `.claude/docs/`. The `[gvorder] answers` session can tell you short facts about the earlier system when you ask, for example whether an idea was tried and what came of it.
