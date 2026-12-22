@@ -32,7 +32,7 @@ The author decides the design. You may decide only small technical matters that 
 
 ## Work and builds
 
-- Run every build in the background, never blocking the session. Builds may run on the laptop (`eval $(opam env); ulimit -s 1000000; make -j6 <targets>`) or remotely with `tools/remote/build.sh`. A stack overflow means retrying with `ulimit -s 1000000`, not unlimited.
+- Run every build in the background, never blocking the session. Builds run remotely with `tools/remote/build.sh` (host ahumoa by default, `-H apua` capped at 40 GB, or `-H laptop`, the author's laptop, once it has the `gv-order-deps` image), never on the machine the session runs on. The script keeps one remote tree per checkout and branch, so later builds there are incremental. A stack overflow means retrying with `ulimit -s 1000000`, not unlimited.
 - Agents build the files they touch and their direct dependents, commit, and report. They never run or wait for a full build. The orchestrating session runs the full build in the background while new work starts, and only a red build reopens a result. A clean git merge can still break proofs, so every merge gets a full build.
 - At most three agents run at once. A Fable agent runs only with the author's explicit yes for that run.
 - Work goes into the repository and gets committed, never into `/tmp`. Add files by path, never `git commit -a`, because the author edits files in the same checkout. Never commit the author's uncommitted paper edits.
