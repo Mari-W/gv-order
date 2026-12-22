@@ -1,0 +1,11 @@
+(
+  (define-fun R ((x!0 Int)
+   (x!1 Int)
+   (x!2 Int)
+   (x!3 Int)
+   (x!4 Int)
+   (x!5 Int)
+   (x!6 Int)
+   (x!7 Int)) Bool
+    (not (<= x!7 0)))
+)

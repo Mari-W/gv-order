@@ -1,0 +1,13 @@
+(
+  (define-fun R ((x!0 Int)
+   (x!1 Int)
+   (x!2 Int)
+   (x!3 Int)
+   (x!4 Int)
+   (x!5 Int)
+   (x!6 Int)
+   (x!7 Int)) Bool
+    (let ((a!1 (not (>= (+ x!2 (* (- 1) x!6)) 0)))
+          (a!2 (not (>= (+ x!3 (* (- 1) x!7)) 0))))
+      (and (or (not (<= x!6 0)) (not (>= x!2 1))) (or a!1 a!2))))
+)
