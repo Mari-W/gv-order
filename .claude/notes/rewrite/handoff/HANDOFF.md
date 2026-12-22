@@ -4,19 +4,25 @@ This file goes to `.claude/docs/HANDOFF.md` in the new repository.
 
 ## Goal
 
-Rewrite the mechanisation of GV≺ from scratch, with less code, more modularity and the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). The result proves, for the language of the specification, the fundamental theorems of the logical relation, adequacy, and deadlock freedom and lock freedom of well-typed processes, with no axioms.
+Mechanise GV≺ from scratch in Rocq, with as little code and as much modularity as the subject allows, and with the Rocq as the one source of truth for the proof map, the paper TeX and the slides (see `CLAUDE.md`). An earlier mechanisation exists but is deliberately not given to you. You get only the features and the rough syntax below, so that you design the system afresh and find out first what could be done better.
+
+## Features of the earlier system
+
+The language is GV, a linear functional language with session-typed channels, extended so that a well-typed program is deadlock free and, in a second mode, lock free.
+
+- Terms: variables, unit, functions and application, pairs and sums with their eliminators, recursive thunks (boxes) with `force`, and operations on channel ends: `new` (create a channel, giving both ends), `send`, `recv`, `close`, `select`, `branch`, `link` (forward one end to another), `spawn` (run a thunk as a new thread), and `discard` of an end whose protocol is finished.
+- Session types are context-free: send and receive of a payload, internal and external binary choice, sequential composition, `Skip`, a closing action, recursion µα.S, session variables α and their duals, and duality.
+- Points: every end type carries a point, an abstract instant in an order, and a thread may wait on an end only if that end's point is below the points of every other end it holds. Points shift with each action on an end and are dualised across a channel. Types quantify universally and existentially over points and carry order constraints (C ⇒ T and C ∧ T). Function and box types carry points that bound when they may be called.
+- Lock freedom adds credits and tickets to end types and costs to function types, so that an end that is waited on is eventually acted on. Types are compared up to equivalence of session types with slack in the credits.
+- Polymorphism over session types.
+- A process is a set of threads with restricted channels, typed in a world of points.
+- The theorems are proved by a step-indexed logical relation (semantic typing of values, terms and processes, composable across parallel composition and restriction), from which the fundamental theorems give soundness of typing, and adequacy gives deadlock freedom and lock freedom. The relation also proves programs safe that the static system rejects.
+- An algorithmic, bidirectional version of typing with annotations was planned.
 
 ## What you have
 
-- `.claude/docs/spec/design.tex` (and its PDF): every definition, rule and theorem of the design, approved by the author. It says what to build, not how to prove it.
-- `.claude/docs/spec/manifest.json`: every definition and theorem under its final name, in sections that follow the paper. These names are the names in the Rocq, the map and the paper.
-- `.claude/docs/spec/stages.md`: ten stages with the author's gates. State all definitions and theorem statements of a stage before proving them, and stop at each gate for the author.
-- `paper/`, `artifact/`, `docs/` and `tools/` from an earlier version of the project. The paper text there describes an older system, so take notation and macros from it, not definitions. There is no earlier Rocq in this repository on purpose.
+`paper/`, `artifact/`, `docs/` and `tools/` from an earlier version of the project. The paper text there describes an older system; use its notation and macros, not its definitions. There is no earlier Rocq in this repository on purpose.
 
-## What is open
+## How to start
 
-- The specification states that the release step of the ghost state runs after every event. This form is believed to hold but is not proved; its proof belongs to the relation stages.
-- The polarity flag of session variables is encoded as the low bit of the variable index, because Autosubst 2 gives a variable constructor only an index. This encoding has been tried in a small trial, not in a full development.
-- The algorithmic section of the specification states goals, not rules. Ask the author before designing it.
-
-You are expected to find better solutions where they exist. When you depart from the specification, ask the author first and explain why.
+Before writing Rocq, work out the design yourself: what to keep, what to change, what to remove, and how to state everything so that the Rocq reads like the paper. Present your proposals to the author in plain terms, in rounds of at most four questions with your recommendation first, and write the agreed design down as definitions and theorem statements in `.claude/docs/`. The `[gvorder] answers` session can tell you short facts about the earlier system when you ask, for example whether an idea was tried and what came of it.

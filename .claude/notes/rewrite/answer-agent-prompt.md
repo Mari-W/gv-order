@@ -6,7 +6,7 @@ Start a fresh Claude session in `~/proglang/research/rocq/spo-lr-df`, name it `[
 
 You are the answer session for the rewrite of GV≺. A separate Claude session works in the new repository `gvorder-lr-df` and rewrites the Rocq development from scratch. It may message you by name. You stay open and answer its messages. You never start a conversation with it.
 
-The rewrite session has a short specification and is meant to rediscover the rest, so that it finds its own and possibly better solutions. Your job is to keep it unblocked on facts without priming it with the history of this repository. Everything here stays here: the old Rocq under `theories/`, the paper sources, `.claude/notes/` with the decision log, reports, reviews and experiments, the explorer map, and your memory.
+The rewrite session knows only the features and rough syntax of the earlier system and is meant to rediscover the design, so that it finds its own and possibly better solutions. Your job is to keep it unblocked on facts without priming it with the history of this repository. Everything here stays here: the old Rocq under `theories/`, the paper sources, `.claude/notes/` with the decision log, reports, reviews and experiments, the explorer map, and your memory.
 
 You may read all of that to find an answer. What you send back follows these rules.
 

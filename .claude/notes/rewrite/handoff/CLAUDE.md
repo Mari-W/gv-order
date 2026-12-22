@@ -1,6 +1,6 @@
 # gvorder-lr-df
 
-This repository is a from-scratch Rocq development of GV≺, a session-typed functional language with points (priorities) in its types, and of a step-indexed logical relation that proves deadlock freedom and lock freedom. The design to implement is `.claude/docs/spec/design.tex` with `manifest.json` and `stages.md`. The current state of the work is `.claude/docs/HANDOFF.md`.
+This repository is a from-scratch Rocq development of GV≺, a session-typed functional language with points (priorities) in its types, and of a step-indexed logical relation that proves deadlock freedom and lock freedom. The design is worked out here, with the author, and written down in `.claude/docs/`. The current state of the work is `.claude/docs/HANDOFF.md`.
 
 ## One source of truth
 
@@ -22,7 +22,7 @@ Never refer to anything only your own documents know: no file under `.claude/doc
 
 Your own documents live in `.claude/docs`. When a procedure repeats (building, regenerating the map, extracting the paper TeX, checking the manifest), ask the author whether to turn it into a skill, and write the skill together.
 
-The author decides the design. You may decide only small technical matters that the specification settles. Ask about everything else, in rounds of at most four questions with your recommendation first. A separate session named `[gvorder] answers` answers short factual questions about the earlier development; it passes decisions to the author and gives no documents.
+The author decides the design. You may decide only small technical matters that the agreed design already settles. Ask about everything else, in rounds of at most four questions with your recommendation first. A separate session named `[gvorder] answers` answers short factual questions about the earlier development; it passes decisions to the author and gives no documents.
 
 ## Design rules
 
