@@ -24,7 +24,8 @@ The language is GV, a linear functional language with session-typed channels, ex
 - `.claude/docs/spec/design.tex` and its PDF: every definition, rule and theorem of the settled design, without prose.
 - `.claude/docs/spec/manifest.json`: the definitions and theorems with a one-line statement each, in sections that follow the paper.
 - `.claude/docs/spec/stages.md`: a plan for the mechanisation in stages with the author's gates, which you may revise once the cleaned design is agreed.
-- `paper/`, `artifact/`, `docs/` and `tools/` from an earlier version of the project. The paper text there describes an older system; use its notation and macros, not its definitions. There is no earlier Rocq in this repository on purpose.
+- `tools/remote/`, the remote build script and the image it builds in.
+- An earlier version of the project, at `~/proglang/research/rocq/gvsharp-lr-df` (branch `key-ideas-section`, with uncommitted edits). Copy from it only what you need, such as the paper's notation and macros or tools like `gv2tex`, and never edit that repository. Its paper and Rocq describe an older system, so do not take definitions from them. `REVIEW-v3-2026-12-11.md` there is confidential and is never copied.
 
 ## How to start
 
