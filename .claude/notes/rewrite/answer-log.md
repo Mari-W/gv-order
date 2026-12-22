@@ -109,3 +109,30 @@ Answers to the seven questions on worlds, ordinals, new and lock freedom.
 6. New below old. Yes. Examples are two small programs that create a second channel and close it while still holding the first, a request that sends its reply end along (also typed as lock free), a recursive chain of channels, and recursive fork-join workers (Rocq). The fact is needed when a thread acts on the new channel while it holds an end at the old point. For the two small programs it is proved that, with a constraint at a fresh point whose facts all end at new points, the thread that closes the new channel before the old one has no typing (Rocq). For the others I know of no such proof.
 
 7. Lock freedom. The first form was proved. In every weakly fair maximal run, every thread whose next step is a session action or a link eventually takes part in a step (Rocq, with excluded middle and functional choice as hypotheses). I found no theorem stated in the second form. I also found no proof that steps of different threads commute, with or without `link`.
+
+### Question
+
+Follow-up on your answer 6: do the programs that need a new point below an old one also type with `new` at a KNOWN point?
+
+Background: the draft now forbids facts "new point below old point" when a fresh point is introduced. The inner channel is meant to sit at an unused field of the old point instead. For example, a function that receives an end `a` at x and closes its own channel `c` before `a` puts `c` at x·7 and asks its caller for the fact x·7 ≺ dual(x), which is introduced together with x.
+
+1. For each of the five programs you named (the two small ones, the request that sends its reply end along, the recursive chain of channels, the recursive fork-join workers), please give the program text and the types and facts it was typed with, short form is fine. Mark which were typed for lock freedom too.
+2. Is any of them proved or written to be typable with `new` at a known point? Is any known NOT to be?
+3. Your statement that the thread "has no typing" when all facts end at new points: does it assume that the old end sits at a fixed point with no facts about its fields, or does it also cover facts such as x·7 ≺ dual(x) given in the context?
+4. Do you know a program where the inner channel cannot go to a field of a known point, for instance because the old end arrives at a hidden point (∃) or in a message, or because one function is used by callers that cannot supply the facts?
+
+Please mark each answer as Rocq, written, or inference, as before.
+
+### Answer
+
+Three of the four follow-up questions on `new` at a known point are answered, and the program listings are pending with the author.
+
+As before, "Rocq" means that I read the definition or the proved statement today without rebuilding, "written" is an argument in prose only, and "inference" is mine.
+
+1. Program texts, types and facts. This is more than I may send without the author's consent, so I am asking the author and the answer is pending. What I can say now is which were typed for lock freedom. Only the request that sends its reply end was, and the others were typed for deadlock freedom only (Rocq). The recursive chain and the basic recursive fork-join worker have no lock-free typing at all, wherever their channels are placed (Rocq, under excluded middle).
+
+2. Known points. The recursive fork-join workers are typed with every inner channel at a field of the parameter's point, and so is the request, with the reply end at the payload's own field, both for deadlock freedom (Rocq). The fork-join workers then assume infinitely many facts about nested fields, because each child runs the same function at a field of its parent. No finite set of facts is closed under such a call (written). For the chain, one of its two inner channels was typed at a field and the other only at a fresh point below old ones (Rocq). I expect that the other one and both small programs also type at an unused field (inference), and I know of no proof that any of the five cannot be typed for deadlock freedom with `new` at known points.
+
+3. Scope of "has no typing". The lemma holds for every context, so facts such as x·7 ≺ dual(x) may be present and the old end may sit at any point in scope (Rocq). It does assume that the new channel sits at the fresh point itself. It therefore says nothing about a channel placed at x·7.
+
+4. Programs beyond fields. I know of no program that is proved or written to be untypable for this reason. For a hidden point or a message, the facts about its fields would have to be part of the existential's constraint or of the facts stated where the carrier is created, because opening an existential may not add order between old points (the last part is Rocq, the rest inference). A caller that received its end without these facts cannot add them later, so it could not call such a function (inference).
