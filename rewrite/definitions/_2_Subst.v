@@ -71,6 +71,34 @@ Definition scons {n m} (v : expr m) (σ : fin n → expr m) : fin (S n) → expr
 (* e[v/x], substituting v for the variable 0 *)
 Definition subst1 {n} (e : expr (S n)) (v : expr n) : expr n := subst e (scons v Var).
 
+(* ===== Channel substitution ===== *)
+
+(* e[f], f applied to every channel of e *)
+Fixpoint chan_subst {n} (f : cpol → cpol) (e : expr n) : expr n :=
+  match e with
+  | Var x => Var x
+  | Unit => Unit
+  | Chan c => Chan (f c)
+  | Lam e => Lam (chan_subst f e)
+  | App e1 e2 => App (chan_subst f e1) (chan_subst f e2)
+  | Pair e1 e2 => Pair (chan_subst f e1) (chan_subst f e2)
+  | LetUnit e1 e2 => LetUnit (chan_subst f e1) (chan_subst f e2)
+  | LetPair e1 e2 => LetPair (chan_subst f e1) (chan_subst f e2)
+  | Inj b e => Inj b (chan_subst f e)
+  | Case e e1 e2 => Case (chan_subst f e) (chan_subst f e1) (chan_subst f e2)
+  | Box e => Box (chan_subst f e)
+  | Send e => Send (chan_subst f e)
+  | Recv e => Recv (chan_subst f e)
+  | Select b e => Select b (chan_subst f e)
+  | Branch e => Branch (chan_subst f e)
+  | Link e => Link (chan_subst f e)
+  | Spawn e => Spawn (chan_subst f e)
+  | Force e => Force (chan_subst f e)
+  | Discard e => Discard (chan_subst f e)
+  | New => New
+  | Fresh e => Fresh (chan_subst f e)
+  end.
+
 (* ===== Abbreviations ===== *)
 
 (* let x = e₁ in e₂  ≜  let ⟨x, y⟩ = ⟨e₁, ()⟩ in let () = y in e₂ *)
