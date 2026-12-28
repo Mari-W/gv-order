@@ -336,11 +336,13 @@ Proof.
     rewrite lookup_hown' in Hk. apply fmap_Some in Hk as ([i0 en0] & Hk & E).
     exists i0, en0. split_and!; [done| |done]. case_decide; simplify_eq; done.
   - destruct Hn as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-      Ho & Ho' & HM & Ha & Hb & Hm & ->).
+      Ho & Ho' & HM & Ha & Hb & Hm & Ξn & Hn' & ->).
     pose proof (ifc_pair _ _ _ _ _ _ _ Hpf Ho Ho') as HoC.
     intros k j' en' Hk.
     apply lookup_insert_Some in Hk as [[<- _]|[_ Hk]]; [by left|].
     apply lookup_insert_Some in Hk as [[<- _]|[_ Hk]]; [left; by rewrite ech_edual|].
+    apply lookup_union_Some_raw in Hk as [Hk|[_ Hk]].
+    2:{ left. by destruct (Hn' k (elem_of_dom_2 _ _ _ Hk)) as [? _]. }
     revert k j' en' Hk. apply (cl_frame C0 C0 Ξ); [done|]. intros k j' en' Hk.
     assert (HM' : ∀ e, e ∈ Mw → holds Ξb i e ∨ e ∉ dom Ξb).
     { intros e0 He0. destruct (HM e0 He0) as [Hh0|[Hn0 _]].
@@ -747,12 +749,12 @@ Proof.
   - destruct Hn as (M & HM & ->). rewrite lookup_hown', Ho. simpl. rewrite decide_False; [done|].
     intros HoM. destruct (HM o HoM) as [en' Ho']. rewrite Ho in Ho'. injection Ho' as -> _. set_solver.
   - destruct Hn as (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-      Ho1 & Ho2 & HM & [_ [Ha _]] & [_ [Hb _]] & [_ [Hm _]] & ->).
+      Ho1 & Ho2 & HM & [_ [Ha _]] & [_ [Hb _]] & [_ [Hm _]] & Ξn & _ & ->).
     assert (h ≠ i) by set_solver. assert (h ≠ j) by set_solver.
     assert (Ξc !! o = Some (h, en)) as Hoc.
     { apply Hm; [apply Hb; [apply Ha; [done|by left]|by left]|].
       intros HoM. destruct (HM o HoM) as [[en' Ho']|[Hn' _]]; [|by apply elem_of_dom_2 in Ho]. rewrite Ho in Ho'. congruence. }
-    rewrite !lookup_insert_ne; [exact Hoc| intros <-; rewrite Ho in Ho2; congruence | intros <-; rewrite Ho in Ho1; congruence].
+    rewrite !lookup_insert_ne; [by apply lookup_union_Some_l| intros <-; rewrite Ho in Ho2; congruence | intros <-; rewrite Ho in Ho1; congruence].
   - destruct Hn as (Ξa & Ξb & [en1 Ho1] & [en2 Ho2] & [_ [Ha _]] & [_ [Hb _]] & ->).
     assert (h ≠ i) by set_solver. assert (h ≠ j) by set_solver.
     rewrite !lookup_delete_ne; [| intros <-; rewrite Ho in Ho2; congruence | intros <-; rewrite Ho in Ho1; congruence].
@@ -1284,7 +1286,7 @@ Section run.
            intros Hx; rewrite Hl in Hx; simpl in Hx; set_solver. }
       left. pose proof (istep_sync_ne _ _ _ _ _ (proj1 Hst')) as Hij.
       cbn [hstep] in Hn. destruct Hn as (Mw & S0 & x & a & m0 & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-        Hi1 & Hj1 & HM & Ha' & Hb' & Hm' & HΞ).
+        Hi1 & Hj1 & HM & Ha' & Hb' & Hm' & Ξn & _ & HΞ).
       simpl in Ht.
       assert (edual o ≠ o') as Hn1.
       { intros Hx. apply Ht. assert (o = edual o') as -> by (by rewrite <-Hx, edual_edual).
@@ -1299,7 +1301,7 @@ Section run.
       assert (Hdc : ∀ s' en'', Ξc !! edual o = Some (s', en'') → (∃ m', en''.2.1 = Some m' ∧ m' < m) →
         fu (S k) t < fu k t).
       { intros s' en'' Hxc Hlt. apply (Hdrop Ξ2 o s' en'' Hrp Hr'); [|exact Hlt].
-        apply Hgk; [intros ?????; discriminate|]. rewrite HΞ, !lookup_insert_ne by done. exact Hxc. }
+        apply Hgk; [intros ?????; discriminate|]. rewrite HΞ, !lookup_insert_ne by done. by apply lookup_union_Some_l. }
       destruct Hsij as [->| ->].
       + destruct (decide (edual o ∈ Mw)) as [Hw|Hw].
         * (* the dual end is sent, at a lower credit *)

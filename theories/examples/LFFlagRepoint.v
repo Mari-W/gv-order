@@ -598,7 +598,7 @@ Proof.
   - apply hlow_hdl; [|done]. intros o0. rewrite Hv. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite Hv. apply hmove_id.
-  - by rewrite !Ξl_cons.
+  - exists ∅. split; [apply hacqs_empty|]. rewrite (right_id_L ∅ (∪)). by rewrite !Ξl_cons.
 Qed.
 
 Lemma hnext_close C i j o L L' : close_target i j o L = Some L' →
