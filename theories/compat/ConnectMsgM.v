@@ -273,7 +273,7 @@ Section cross.
   Lemma tau_close12 i j o e e' f f' :
     q1.2 !! i = Some e → q2.2 !! j = Some f →
     tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' →
-    ∃ Ξ', htau cm (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -341,7 +341,7 @@ Section cross.
     - destruct (cm_cases cm) as [Hcm|[N Hcm]].
       + rewrite Hcm. change (mproj (hifc (qconn q1' q2' (chans_of (delete o ΣC))).1 (hforget (chans_of (delete o ΣC)) (Ξ1' ∪ Ξ2'))) = mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))).
         by rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), (hc_iface_f _ _ _ _ _ _ _ _ _ Hm).
-      + rewrite Hcm. simpl. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
+      + rewrite Hcm. simpl. eexists; split; [|apply hrepoint_refl]. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
         destruct Hn1x as (Ξ1x & (Ξ1a & Ho1 & La & ->) & Hg1). apply hghost_empty in Hg1 as ->.
         destruct Hn2x as (Ξ2x & (Ξ2a & Ho2 & Lb & ->) & Hg2). apply hghost_empty in Hg2 as ->.
         assert (dom Ξ1a ## dom Ξ2) as Hda by (rewrite (hlow_dom _ _ _ _ La); exact Hdis).
@@ -369,7 +369,7 @@ Section cross.
   Lemma tau_close21 i j o e e' f f' :
     q2.2 !! i = Some e → q1.2 !! j = Some f →
     tstep e (LSess (SClose o)) e' → tstep f (LSess (SClose (edual o))) f' →
-    ∃ Ξ', htau cm (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SClose o)) qc (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o]}, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -379,7 +379,7 @@ Section cross.
     assert (<[i := e']> (<[j := f']> qc.2) = <[j := f']> (<[i := e']> qc.2)) as Ec by (by apply insert_insert_ne).
     rewrite Ec in Hτ, A. exists Ξ'. split; [|exact A].
     destruct cm as [N|]; simpl in Hτ |- *; [|exact Hτ].
-    destruct Hτ as (Ξ0 & (Ξa & Ξb & Ho1 & Ho2 & La & Lb & ->) & Hg).
+    destruct Hτ as (Ξr & (Ξ0 & (Ξa & Ξb & Ho1 & Ho2 & La & Lb & ->) & Hg) & Hrp). exists Ξr. split; [|exact Hrp].
     destruct (hlow_swap i j {[edual (edual o)]} {[edual o]} _ Ξa Ξb Nij La Lb) as (Ξa' & La' & Lb').
     rewrite !edual_edual in *. exists (delete o (delete (edual o) Ξb)). split; [|simpl in Hg |- *; rewrite ech_edual in Hg; by rewrite delete_delete].
     exists Ξa', Ξb. split_and!; [done|done|done|done|done].
@@ -389,7 +389,7 @@ Section cross.
   Lemma tau_choice12 i j o b e e' f f' :
     q1.2 !! i = Some e → q2.2 !! j = Some f →
     tstep e (LSess (SSel o b)) e' → tstep f (LSess (SBra (edual o) b)) f' →
-    ∃ Ξ', htau cm (EvSync i j (SSel o b)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SSel o b)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -452,7 +452,7 @@ Section cross.
     - destruct (cm_cases cm) as [Hcm|[N Hcm]].
       + rewrite Hcm. change (mproj (hifc (qconn q1' q2' (chans_of (<[o := (bsel b S1 S2, sel_pt x b)]> ΣC))).1 (hforget (chans_of (<[o := (bsel b S1 S2, sel_pt x b)]> ΣC)) (Ξ1' ∪ Ξ2'))) = mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))).
         by rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), (hc_iface_f _ _ _ _ _ _ _ _ _ Hm).
-      + rewrite Hcm. simpl. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
+      + rewrite Hcm. simpl. eexists; split; [|apply hrepoint_refl]. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
         destruct Hn1x as (Ξ1x & (S0a & xa & aa & ma & S1a & S2a & Ξ1a & Ea & Ua & La & ->) & Hg1). apply hghost_empty in Hg1 as ->.
         destruct Hn2x as (Ξ2x & (S0b & xb & ab & mb & S1b & S2b & Ξ2b & Eb & Ub & Lb & ->) & Hg2). apply hghost_empty in Hg2 as ->.
         assert (dom Ξ1a ## dom Ξ2) as Hda by (rewrite (hlow_dom _ _ _ _ La); exact Hdis).
@@ -475,7 +475,7 @@ Section cross.
   Lemma tau_choice21 i j o b e e' f f' :
     q2.2 !! i = Some e → q1.2 !! j = Some f →
     tstep e (LSess (SSel o b)) e' → tstep f (LSess (SBra (edual o) b)) f' →
-    ∃ Ξ', htau cm (EvSync i j (SSel o b)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SSel o b)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -541,7 +541,7 @@ Section cross.
     - destruct (cm_cases cm) as [Hcm|[N Hcm]].
       + rewrite Hcm. change (mproj (hifc (qconn q1' q2' (chans_of (<[edual o := (bsel b S1' S2', bra_pt x' b)]> ΣC))).1 (hforget (chans_of (<[edual o := (bsel b S1' S2', bra_pt x' b)]> ΣC)) (Ξ1' ∪ Ξ2'))) = mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))).
         by rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), (hc_iface_f _ _ _ _ _ _ _ _ _ Hm).
-      + rewrite Hcm. simpl. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
+      + rewrite Hcm. simpl. eexists; split; [|apply hrepoint_refl]. rewrite Hcm in Hn1x, Hn2x. simpl in Hn1x, Hn2x.
         destruct Hn1x as (Ξ1x & (S0a & xa & aa & ma & S1a & S2a & Ξ1a & Ea & Ua & La & ->) & Hg1). apply hghost_empty in Hg1 as ->.
         destruct Hn2x as (Ξ2x & (S0b & xb & ab & mb & S1b & S2b & Ξ2b & Eb & Ub & Lb & ->) & Hg2). apply hghost_empty in Hg2 as ->.
         assert (dom Ξ1 ## dom Ξ2b) as Hdb by (rewrite (hlow_dom _ _ _ _ Lb); exact Hdis).

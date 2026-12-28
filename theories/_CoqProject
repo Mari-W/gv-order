@@ -85,6 +85,7 @@ compat/Occ.v
 compat/CrelRename.v
 compat/Conv.v
 compat/Connect.v
+compat/Repoint.v
 compat/Fusion.v
 compat/ConnectCtx.v
 compat/ConnectSteps.v
