@@ -888,6 +888,14 @@ Section relabel_clauses.
     exists e, σ, e'. done.
   Qed.
 
+  Lemma hrepoint_rl W Ξ Ξ' : hrepoint W (C, M1) Ξ Ξ' → hrepoint W (C, M2) (hrelabel f Ξ) (hrelabel f Ξ').
+  Proof.
+    intros [Hd H]. split; [by rewrite !dom_hrelabel|].
+    intros o [t en] [t' en'] (t0 & E & ->)%hrelabel_Some (t1 & E' & ->)%hrelabel_Some.
+    destruct (H o _ _ E E') as (H1 & H2 & H3 & H4 & H5). simpl in *. subst t1.
+    split_and!; [done..|]. intros s Hw. destruct (waits_rl s o Hw) as [Hw' _]. exact (H5 _ Hw').
+  Qed.
+
   Lemma link_at_rl s e : M2 !! s = Some e → link_at (C, M1) (g s) → link_at (C, M2) s.
   Proof.
     intros Es (e0 & os & e' & E & Hst). destruct (proj2 Hr s e Es) as [E' _]. simpl in E.
@@ -985,7 +993,9 @@ Section relabel.
       apply ev_tau_rl in Hτ. rewrite ev_dis_rl in Hnd. rewrite hifc_hrelabel in Hd.
       destruct (H1 ev1 q1' Hst1 Hτ Hnd Hd) as (W' & Ξ1' & HW' & Ht & A').
       exists W', (hrelabel f' Ξ1'). split_and!; [done| |].
-      + simpl in Ht |- *. rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t))).
+      + simpl in Ht |- *. destruct Ht as (Ξ0 & Hn & Hrp). exists (hrelabel f' Ξ0). split.
+        * rewrite Ef. by apply (hnext_rl q.1 f' (λ t, is_Some (q1'.2 !! t))).
+        * apply (hrepoint_rl f' g' q1'.1 q1'.2 M2' Hr'). by destruct q1'.
       + rewrite ev_cost_rl. by eapply Hac.
     - intros i2 o w q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.

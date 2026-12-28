@@ -90,7 +90,7 @@ Section criterion.
           ∀ s', wt (S k) t s' → s' = s ∨
             ∃ es es', (r k).2 !! s = Some es ∧ (r (S k)).2 !! s' = Some es' ∧ tRs (cerase es') (cerase es))).
   Context (E : Type) (R : E → E → Prop) (we : nat → nat → E) (HR : well_founded R).
-  Context (Hstab : ∀ k t, npend (r k) t → t ∉ lparts (l k) → we (S k) t = we k t).
+  Context (Hstab : ∀ k t, npend (r k) t → t ∉ lparts (l k) → we (S k) t = we k t ∨ R (we (S k) t) (we k t)).
   Context (Hrank : ∀ k t s, npend (r k) t → wt k t s → npend (r k) s →
        tenabled (r k) t ∨ R (we k s) (we k t)).
 
@@ -176,18 +176,26 @@ Section criterion.
   Qed.
 
   (** The core: well-founded induction on the measure and induction on
-      the admin measure of the holder, for a fixed rank. *)
+      the admin measure of the holder, for a fixed rank. A drop of the
+      rank while t waits is covered by the induction on the rank. *)
   Lemma core e
       (IHr : ∀ e', R e' e → ∀ k s, we k s = e' → npend (r k) s → ∃ j, k ≤ j ∧ s ∈ lparts (l j)) :
     ∀ n k t, fu k t = n → we k t = e → npend (r k) t → ∃ j, k ≤ j ∧ t ∈ lparts (l j).
   Proof.
     intros n. induction n as [n IHn] using (well_founded_ind HRm). intros k0 t Hfu0 Hwe0 Hp0.
+    (* the rank stays while t waits, or t takes part later *)
+    assert (∀ m, k0 ≤ m → npend (r m) t → we m t = e → t ∉ lparts (l m) →
+              (∃ j, k0 ≤ j ∧ t ∈ lparts (l j)) ∨ we (S m) t = e) as Hkeep.
+    { intros m Hm Hpm Hwm Ht. destruct (Hstab m t Hpm Ht) as [Ew|HR']; [right; congruence|left].
+      rewrite Hwm in HR'. destruct (IHr _ HR' (S m) t eq_refl (run_npend m t Ht Hpm)) as (j & Hj & Htj).
+      exists j. split; [lia|done]. }
     (* a drop of the measure at any later position closes the goal *)
     assert (∀ m, k0 ≤ m → npend (r m) t → we m t = e → t ∉ lparts (l m) → Rm (fu (S m) t) n →
               ∃ j, k0 ≤ j ∧ t ∈ lparts (l j)) as Hdrop.
     { intros m Hm Hpm Hwm Ht Hlt.
+      destruct (Hkeep m Hm Hpm Hwm Ht) as [?|Hwn]; [done|].
       destruct (IHn (fu (S m) t) Hlt (S m) t eq_refl) as (j & Hj & Htj).
-      - rewrite Hstab; done.
+      - done.
       - by apply run_npend.
       - exists j. split; [lia|done]. }
     destruct (HLP k0 t (proj1 Hp0)) as (u & Hch & Hen).
@@ -205,26 +213,27 @@ Section criterion.
     set (Q := λ m, t ∈ lparts (l m) ∨ Rm (fu (S m) t) (fu m t) ∨ s ∈ lparts (l m)).
     assert (∀ m, Decision (Q m)) by (intros m; unfold Q; apply _).
     destruct (first_hit Q k j1 Hj1 (or_intror (or_intror Hsj1))) as (m & Hm & HQm & Hfirst).
-    (* the invariant up to m *)
-    assert (∀ m', k ≤ m' → m' ≤ m →
-       npend (r m') t ∧ we m' t = e ∧ fu m' t = n ∧ wt m' t s ∧
-       ∃ es', (r m').2 !! s = Some es' ∧ cerase es' = x) as Hinv.
+    (* the invariant up to m, unless t takes part on the way *)
+    assert (∀ m', k ≤ m' → m' ≤ m → (∃ j, k0 ≤ j ∧ t ∈ lparts (l j)) ∨
+       (npend (r m') t ∧ we m' t = e ∧ fu m' t = n ∧ wt m' t s ∧
+        ∃ es', (r m').2 !! s = Some es' ∧ cerase es' = x)) as Hinv.
     { intros m' Hkm' Hm'm. induction Hkm' as [|m' Hkm' IH].
-      - split_and!; [done|done|done|done|]. by exists es.
-      - destruct IH as (Hpm & Hwm & Hfm & Hwsm & es' & Hes' & Hx'); [lia|].
+      - right. split_and!; [done|done|done|done|]. by exists es.
+      - destruct IH as [?|(Hpm & Hwm & Hfm & Hwsm & es' & Hes' & Hx')]; [lia|by left|].
         assert (¬ Q m') as HnQ by (apply Hfirst; lia).
         assert (t ∉ lparts (l m')) as Htm by (intros ?; apply HnQ; by left).
         assert (s ∉ lparts (l m')) as Hsm by (intros ?; apply HnQ; by right; right).
         destruct (Hfuel m' t Hpm Htm) as [Hlt|(Hfeq & Hwiff & _)];
           [destruct HnQ; by right; left|].
+        destruct (Hkeep m' ltac:(lia) Hpm Hwm Htm) as [?|Hwn]; [by left|right].
         split_and!.
         + by apply run_npend.
-        + by rewrite Hstab.
+        + done.
         + congruence.
         + by apply Hwiff.
         + destruct (run_other r l Hmax m' s es' Hsm Hes') as [g Hg].
           exists (emap g es'). split; [done|]. by rewrite cerase_emap. }
-    destruct (Hinv m ltac:(lia) (Nat.le_refl _)) as (Hpm & Hwm & Hfm & Hwsm & es' & Hes' & Hx').
+    destruct (Hinv m ltac:(lia) (Nat.le_refl _)) as [?|(Hpm & Hwm & Hfm & Hwsm & es' & Hes' & Hx')]; [done|].
     destruct (decide (t ∈ lparts (l m))) as [Htm|Htm]; [exists m; split; [lia|done]|].
     destruct (Hfuel m t Hpm Htm) as [Hlt|(Hfeq & Hwiff & Hadm)].
     { apply (Hdrop m); [lia|done|done|done|by rewrite <-Hfm]. }
@@ -232,7 +241,7 @@ Section criterion.
     destruct (Hadm s Hwsm Hsm) as [(es'' & a & Hes'' & Ha & Had) Hnext].
     rewrite Hes' in Hes''. injection Hes'' as <-.
     assert (fu (S m) t = n) as Hfn by congruence.
-    assert (we (S m) t = e) as Hwn by (by rewrite Hstab).
+    destruct (Hkeep m ltac:(lia) Hpm Hwm Htm) as [?|Hwn]; [done|].
     assert (npend (r (S m)) t) as Hpn by (by apply run_npend).
     (* the holder after the step: the same thread, or a child it spawned *)
     destruct (HLP (S m) t (proj1 Hpn)) as (u & Hch & Hen).
