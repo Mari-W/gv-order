@@ -688,6 +688,18 @@ Qed.
 Lemma w_le_mono W W' x y : W ⊑ W' → w_le W x y → w_le W' x y.
 Proof. intros HW [->|H]; [by left|right; by eapply w_lt_mono]. Qed.
 
+(** An extension of a ranked world derives no new fact between its
+    points: the ranks of its points stay. *)
+Lemma wext_conservative W W' x y : W ⊑ W' → wranked W → rin W x → rin W y →
+  W' ⊢ x ≺ y → W ⊢ x ≺ y.
+Proof.
+  intros HW HR Hx Hy [Hp|(_ & _ & Ho)]; [by left|right]. split_and!; [done|done|].
+  apply (w_ord_rank W x y HR Hx Hy).
+  assert (wranked W') as HR' by (by apply (wext_ranked _ _ HW)).
+  apply (w_ord_rank W' x y HR' (rin_mono _ _ _ HW Hx) (rin_mono _ _ _ HW Hy)) in Ho.
+  by rewrite (wext_rank _ _ x HW HR Hx), (wext_rank _ _ y HW HR Hy) in Ho.
+Qed.
+
 (** ** Worlds that model a static world *)
 
 Definition wmodels (R : world) (W : sworld) : Prop :=

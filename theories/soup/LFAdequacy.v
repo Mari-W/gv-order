@@ -632,7 +632,7 @@ Section adequacy.
     - intros k t s s'. apply (wt_uniq W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
     - intros k t. apply (lf_pers W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
     - intros k t. apply (lf_fuel W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
-    - intros k t. apply (lf_stab W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
+    - intros k t Hp Ht. left. by apply (lf_stab W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
     - intros k t s. apply (lf_rank W T a0 r l Ha0 Hmax tcs Hinv Hch HWr).
   Qed.
 

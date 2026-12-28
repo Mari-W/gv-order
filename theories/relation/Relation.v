@@ -1856,6 +1856,23 @@ Definition htau (cm : option mode) (W : world) (ev : event) (q q' : config) (Ξ 
   | Some _ => ∃ Ξ0, hnext q.1 ev Ξ Ξ0 ∧ hrepoint W q' Ξ0 Ξ'
   end.
 
+(** An update with the identity re-choice is a τ step at mode [Some μ]. *)
+Lemma htau_some μ W ev q q' Ξ Ξ' : hnext q.1 ev Ξ Ξ' → htau (Some μ) W ev q q' Ξ Ξ'.
+Proof. intros H. exists Ξ'. split; [done|apply hrepoint_refl]. Qed.
+
+(** Without restricted ends a re-choice is the identity. *)
+Lemma hrepoint_id W q Ξ Ξ' : hrepoint W q Ξ Ξ' → (∀ o, o ∈ dom Ξ → ech o ∉ q.1) → Ξ' = Ξ.
+Proof.
+  intros [Hd H] Hc. apply map_eq. intros o.
+  destruct (Ξ !! o) as [he|] eqn:Ho.
+  - assert (o ∈ dom Ξ') as Ho' by (rewrite Hd; by eapply elem_of_dom_2).
+    apply elem_of_dom in Ho' as [he' Ho']. rewrite Ho'.
+    destruct (H o he he' Ho Ho') as (E1 & E2 & E3 & E4 & _).
+    specialize (E4 (Hc o ltac:(by eapply elem_of_dom_2))).
+    destruct he as [i [[S x] fm]], he' as [i' [[S' x'] fm']]. simpl in *. by subst.
+  - apply not_elem_of_dom. rewrite Hd. by apply not_elem_of_dom.
+Qed.
+
 Abbreviation mprel := (world → held → ty → config → Prop).
 
 Definition mat_cost_P (n : Ix) (c : nat) (Pl : Ix → mprel) (X : mprel)
