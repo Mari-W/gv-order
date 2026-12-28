@@ -2,7 +2,7 @@ From GV.definitions Require Export Syntax.
 
 (* ===== Lifting ===== *)
 
-(* lift k e adds one to every variable of e at or above k *)
+(* not in the paper: lift k e adds one to every variable of e at or above k *)
 Fixpoint lift (k : nat) (e : expr) : expr :=
   match e with
   | Var n => if decide (k ≤ n) then Var (S n) else Var n
@@ -30,7 +30,7 @@ Fixpoint lift (k : nat) (e : expr) : expr :=
 
 (* ===== Substitution ===== *)
 
-(* e[v/n], meant for closed v, so no variable is shifted *)
+(* Def. 10  e[v/n], meant for closed v, so no variable is shifted *)
 Fixpoint subst (n : nat) (v : expr) (e : expr) : expr :=
   match e with
   | Var m => if decide (m = n) then v else Var m
@@ -58,7 +58,7 @@ Fixpoint subst (n : nat) (v : expr) (e : expr) : expr :=
 
 (* ===== Closed terms ===== *)
 
-(* closed n e: every free variable of e is below n *)
+(* not in the paper: closed n e, every free variable of e is below n *)
 Fixpoint closed (n : nat) (e : expr) : Prop :=
   match e with
   | Var m => m < n
@@ -72,6 +72,8 @@ Fixpoint closed (n : nat) (e : expr) : Prop :=
   end.
 
 (* ===== Abbreviations ===== *)
+
+(* Def. 9  abbreviations, in this order *)
 
 (* let x = e₁ in e₂  ≜  let ⟨x, y⟩ = ⟨e₁, ()⟩ in let () = y in e₂ *)
 Definition Let (e1 e2 : expr) : expr :=
