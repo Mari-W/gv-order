@@ -54,3 +54,8 @@ Definition weakly_fair (r : run) : Prop :=
 Definition lock_free (P : proc) : Prop :=
   ∀ r, run_of P r → maximal r → weakly_fair r →
   ∀ n i, pending (at_pos r n) i → ∃ n' I, n ≤ n' ∧ parts r n' = Some I ∧ i ∈ I.
+
+(* from every reachable process, every pending thread can take part after some steps *)
+Definition lock_free_reachable (P : proc) : Prop :=
+  ∀ P', rtc step P P' → ∀ i, pending P' i →
+  ∃ P1 P2, rtc step P' P1 ∧ step_by i P1 P2.
