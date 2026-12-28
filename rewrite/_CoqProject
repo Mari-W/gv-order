@@ -1,0 +1,5 @@
+# paper/  : definitions and theorem statements, everything shown outside
+# proofs/ : proofs and internal lemmas; paper/ theorems are proved by `exact`
+-Q paper Paper
+-Q proofs Proofs
+-arg -w -arg -notation-overridden
