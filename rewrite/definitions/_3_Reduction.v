@@ -4,8 +4,8 @@ From GV.definitions Require Export _2_Subst.
 
 (* σ ::= c!v | c?v | c ◁ b | c ▷ b | link c₁ c₂ *)
 Inductive slabel :=
-  | SSend (c : cpol) (v : expr 0)
-  | SRecv (c : cpol) (v : expr 0)
+  | SSend (c : cpol) (v : val)
+  | SRecv (c : cpol) (v : val)
   | SSelect (c : cpol) (b : bool)
   | SBranch (c : cpol) (b : bool)
   | SLink (c1 c2 : cpol).
@@ -14,7 +14,7 @@ Inductive slabel :=
 Inductive label :=
   | LBeta
   | LNew (a : chan)
-  | LSpawn (v : expr 0)
+  | LSpawn (v : val)
   | LDiscard (c : cpol)
   | LSession (σ : slabel).
 
@@ -22,29 +22,28 @@ Inductive label :=
 
 (* e -ℓ-> e' *)
 Inductive head_step : expr 0 → label → expr 0 → Prop :=
-  | hs_beta e v :                                       (* (λx. e) v -β-> e[v/x] *)
-      value v → head_step (App (Lam e) v) LBeta (subst1 e v)
+  | hs_beta e (v : val) :                               (* (λx. e) v -β-> e[v/x] *)
+      head_step (App (Lam e) v) LBeta (subst1 e v)
   | hs_let_unit e :                                     (* let () = () in e -β-> e *)
       head_step (LetUnit Unit e) LBeta e
-  | hs_let_pair v1 v2 e :                               (* let ⟨x, y⟩ = ⟨v₁, v₂⟩ in e -β-> e[v₁/x, v₂/y] *)
-      value v1 → value v2 →
+  | hs_let_pair (v1 v2 : val) e :                       (* let ⟨x, y⟩ = ⟨v₁, v₂⟩ in e -β-> e[v₁/x, v₂/y] *)
       head_step (LetPair (Pair v1 v2) e) LBeta (subst e (scons v2 (scons v1 Var)))
-  | hs_case b v e1 e2 :                                 (* case (inj_b v) {…} -β-> e_b[v/x] *)
-      value v → head_step (Case (Inj b v) e1 e2) LBeta (subst1 (if b then e2 else e1) v)
+  | hs_case b (v : val) e1 e2 :                         (* case (inj_b v) {…} -β-> e_b[v/x] *)
+      head_step (Case (Inj b v) e1 e2) LBeta (subst1 (if b then e2 else e1) v)
   | hs_force e :                                        (* force !(f = e) -β-> e[!(f = e)/f] *)
       head_step (Force (Box e)) LBeta (subst1 e (Box e))
   | hs_fresh e :                                        (* fresh; e -β-> e *)
       head_step (Fresh e) LBeta e
   | hs_new a :                                          (* new -new a-> ⟨a⁺, a⁻⟩ *)
       head_step New (LNew a) (Pair (Chan (Pos a)) (Chan (Neg a)))
-  | hs_spawn v :                                        (* spawn v -spawn v-> () *)
-      value v → head_step (Spawn v) (LSpawn v) Unit
+  | hs_spawn (v : val) :                                (* spawn v -spawn v-> () *)
+      head_step (Spawn v) (LSpawn v) Unit
   | hs_discard c :                                      (* discard c -discard c-> () *)
       head_step (Discard (Chan c)) (LDiscard c) Unit
-  | hs_send v c :                                       (* send ⟨v, c⟩ -c!v-> c *)
-      value v → head_step (Send (Pair v (Chan c))) (LSession (SSend c v)) (Chan c)
-  | hs_recv v c :                                       (* recv c -c?v-> ⟨v, c⟩ *)
-      value v → head_step (Recv (Chan c)) (LSession (SRecv c v)) (Pair v (Chan c))
+  | hs_send (v : val) c :                               (* send ⟨v, c⟩ -c!v-> c *)
+      head_step (Send (Pair v (Chan c))) (LSession (SSend c v)) (Chan c)
+  | hs_recv (v : val) c :                               (* recv c -c?v-> ⟨v, c⟩ *)
+      head_step (Recv (Chan c)) (LSession (SRecv c v)) (Pair v (Chan c))
   | hs_select b c :                                     (* select_b c -c◁b-> c *)
       head_step (Select b (Chan c)) (LSession (SSelect c b)) (Chan c)
   | hs_branch b c :                                     (* branch c -c▷b-> inj_b c *)
@@ -61,9 +60,9 @@ Inductive head_step : expr 0 → label → expr 0 → Prop :=
        | link [ ] | spawn [ ] | force [ ] | discard [ ] *)
 Inductive frame :=
   | FAppL (e : expr 0)
-  | FAppR (v : expr 0)
+  | FAppR (v : val)
   | FPairL (e : expr 0)
-  | FPairR (v : expr 0)
+  | FPairR (v : val)
   | FLetUnit (e : expr 0)
   | FLetPair (e : expr 2)
   | FInj (b : bool)
@@ -76,10 +75,6 @@ Inductive frame :=
   | FSpawn
   | FForce
   | FDiscard.
-
-(* the frames whose left part is a value *)
-Definition frame_ok (K : frame) : Prop :=
-  match K with FAppR v | FPairR v => value v | _ => True end.
 
 (* K[e] *)
 Definition fill (K : frame) (e : expr 0) : expr 0 :=
@@ -110,7 +105,7 @@ Definition fill_ctx (Ks : list frame) (e : expr 0) : expr 0 := foldl (λ e K, fi
 (* K[e] -ℓ-> K[e'] if e -ℓ-> e' *)
 Inductive step : expr 0 → label → expr 0 → Prop :=
   | step_ctx Ks e ℓ e' :
-      Forall frame_ok Ks → head_step e ℓ e' → step (fill_ctx Ks e) ℓ (fill_ctx Ks e').
+      head_step e ℓ e' → step (fill_ctx Ks e) ℓ (fill_ctx Ks e').
 
 (* ===== Channels of terms ===== *)
 
@@ -134,13 +129,13 @@ Definition chans_threads (E : gmap thread (expr 0)) : gset chan :=
 Definition subj (σ : slabel) : gset chan :=
   match σ with
   | SSend c _ | SSelect c _ | SBranch c _ => {[chan_of c]}
-  | SRecv c v => {[chan_of c]} ∪ chans v
+  | SRecv c v => {[chan_of c]} ∪ chans (of_val v)
   | SLink c1 c2 => {[chan_of c1; chan_of c2]}
   end.
 
 (* the channels σ sends away *)
 Definition sent (σ : slabel) : gset chan :=
-  match σ with SSend _ v => chans v | _ => ∅ end.
+  match σ with SSend _ v => chans (of_val v) | _ => ∅ end.
 
 (* not in the paper *)
 Global Instance cpol_eq_dec : EqDecision cpol.

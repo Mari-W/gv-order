@@ -45,13 +45,25 @@ Inductive expr : nat → Type :=
 (* ===== Values ===== *)
 
 (* v ::= () | c | λx. e | !(f = e) | ⟨v₁, v₂⟩ | inj_b v *)
-Inductive value {n} : expr n → Prop :=
-  | value_unit : value Unit
-  | value_chan c : value (Chan c)
-  | value_lam e : value (Lam e)
-  | value_box e : value (Box e)
-  | value_pair v1 v2 : value v1 → value v2 → value (Pair v1 v2)
-  | value_inj b v : value v → value (Inj b v).
+Inductive val :=
+  | VUnit
+  | VChan (c : cpol)
+  | VLam (e : expr 1)
+  | VBox (e : expr 1)
+  | VPair (v1 v2 : val)
+  | VInj (b : bool) (v : val).
+
+(* a value is a closed term *)
+Fixpoint of_val (v : val) : expr 0 :=
+  match v with
+  | VUnit => Unit
+  | VChan c => Chan c
+  | VLam e => Lam e
+  | VBox e => Box e
+  | VPair v1 v2 => Pair (of_val v1) (of_val v2)
+  | VInj b v => Inj b (of_val v)
+  end.
+Coercion of_val : val >-> expr.
 
 (* ===== Processes ===== *)
 
