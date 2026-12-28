@@ -31,7 +31,6 @@ Inductive expr :=
   | Box (e : expr)                (* !(f = e) *)
   | Send (e : expr)               (* send e *)
   | Recv (e : expr)               (* recv e *)
-  | Close (e : expr)              (* close e *)
   | Select (b : bool) (e : expr)  (* select_b e *)
   | Branch (e : expr)             (* branch e *)
   | Link (e : expr)               (* link e *)

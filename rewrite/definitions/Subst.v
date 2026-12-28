@@ -18,7 +18,6 @@ Fixpoint lift (k : nat) (e : expr) : expr :=
   | Box e => Box (lift (S k) e)
   | Send e => Send (lift k e)
   | Recv e => Recv (lift k e)
-  | Close e => Close (lift k e)
   | Select b e => Select b (lift k e)
   | Branch e => Branch (lift k e)
   | Link e => Link (lift k e)
@@ -47,7 +46,6 @@ Fixpoint subst (n : nat) (v : expr) (e : expr) : expr :=
   | Box e => Box (subst (S n) v e)
   | Send e => Send (subst n v e)
   | Recv e => Recv (subst n v e)
-  | Close e => Close (subst n v e)
   | Select b e => Select b (subst n v e)
   | Branch e => Branch (subst n v e)
   | Link e => Link (subst n v e)
@@ -69,7 +67,7 @@ Fixpoint closed (n : nat) (e : expr) : Prop :=
   | App e1 e2 | Pair e1 e2 | LetUnit e1 e2 => closed n e1 ∧ closed n e2
   | LetPair e1 e2 => closed n e1 ∧ closed (S (S n)) e2
   | Case e e1 e2 => closed n e ∧ closed (S n) e1 ∧ closed (S n) e2
-  | Inj _ e | Send e | Recv e | Close e | Select _ e | Branch e | Link e
+  | Inj _ e | Send e | Recv e | Select _ e | Branch e | Link e
   | Spawn e | Force e | Discard e | Fresh e => closed n e
   end.
 
@@ -88,3 +86,8 @@ Definition LamUnit (e : expr) : expr := Lam (LetUnit (Var 0) (lift 0 e)).
 (* !e  ≜  !(f = e), f not free in e *)
 Definition BoxPlain (e : expr) : expr := Box (lift 0 e).
 
+(* close e  ≜  discard (send ⟨(), e⟩) *)
+Definition Close (e : expr) : expr := Discard (Send (Pair Unit e)).
+
+(* wait e  ≜  let ⟨x, y⟩ = recv e in let () = x in discard y *)
+Definition Wait (e : expr) : expr := LetPair (Recv e) (LetUnit (Var 1) (Discard (Var 0))).
