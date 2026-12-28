@@ -12,3 +12,4 @@ definitions/_1_Syntax.v
 definitions/_2_Subst.v
 theorems/_2_Subst.v
 proofs/_2_Subst.v
+definitions/_3_Reduction.v
