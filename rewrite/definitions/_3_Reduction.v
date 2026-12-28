@@ -145,30 +145,30 @@ Proof. solve_decision. Defined.
 Definition link_cpol (c1 c2 c : cpol) : cpol :=
   if decide (c = dual c1) then c2 else if decide (c = c1) then dual c2 else c.
 
-(* the link substitution on terms *)
-Fixpoint link_subst {n} (c1 c2 : cpol) (e : expr n) : expr n :=
+(* f applied to every channel of e *)
+Fixpoint cmap {n} (f : cpol → cpol) (e : expr n) : expr n :=
   match e with
   | Var x => Var x
   | Unit => Unit
-  | Chan c => Chan (link_cpol c1 c2 c)
-  | Lam e => Lam (link_subst c1 c2 e)
-  | App e1 e2 => App (link_subst c1 c2 e1) (link_subst c1 c2 e2)
-  | Pair e1 e2 => Pair (link_subst c1 c2 e1) (link_subst c1 c2 e2)
-  | LetUnit e1 e2 => LetUnit (link_subst c1 c2 e1) (link_subst c1 c2 e2)
-  | LetPair e1 e2 => LetPair (link_subst c1 c2 e1) (link_subst c1 c2 e2)
-  | Inj b e => Inj b (link_subst c1 c2 e)
-  | Case e e1 e2 => Case (link_subst c1 c2 e) (link_subst c1 c2 e1) (link_subst c1 c2 e2)
-  | Box e => Box (link_subst c1 c2 e)
-  | Send e => Send (link_subst c1 c2 e)
-  | Recv e => Recv (link_subst c1 c2 e)
-  | Select b e => Select b (link_subst c1 c2 e)
-  | Branch e => Branch (link_subst c1 c2 e)
-  | Link e => Link (link_subst c1 c2 e)
-  | Spawn e => Spawn (link_subst c1 c2 e)
-  | Force e => Force (link_subst c1 c2 e)
-  | Discard e => Discard (link_subst c1 c2 e)
+  | Chan c => Chan (f c)
+  | Lam e => Lam (cmap f e)
+  | App e1 e2 => App (cmap f e1) (cmap f e2)
+  | Pair e1 e2 => Pair (cmap f e1) (cmap f e2)
+  | LetUnit e1 e2 => LetUnit (cmap f e1) (cmap f e2)
+  | LetPair e1 e2 => LetPair (cmap f e1) (cmap f e2)
+  | Inj b e => Inj b (cmap f e)
+  | Case e e1 e2 => Case (cmap f e) (cmap f e1) (cmap f e2)
+  | Box e => Box (cmap f e)
+  | Send e => Send (cmap f e)
+  | Recv e => Recv (cmap f e)
+  | Select b e => Select b (cmap f e)
+  | Branch e => Branch (cmap f e)
+  | Link e => Link (cmap f e)
+  | Spawn e => Spawn (cmap f e)
+  | Force e => Force (cmap f e)
+  | Discard e => Discard (cmap f e)
   | New => New
-  | Fresh e => Fresh (link_subst c1 c2 e)
+  | Fresh e => Fresh (cmap f e)
   end.
 
 (* ===== Process steps ===== *)
@@ -204,7 +204,7 @@ Inductive pstep : process → event → process → Prop :=
       pstep (C, E) (ESync i j) (C, <[j := f']> (<[i := e']> E))
   | p_act_link C E i e e' c1 c2 :                                    (* P-Act-Link *)
       E !! i = Some e → step e (LSession (SLink c1 c2)) e' → chan_of c1 ∈ C →
-      pstep (C, E) (ETau i) (C ∖ {[chan_of c1]}, link_subst c1 c2 <$> <[i := e']> E)
+      pstep (C, E) (ETau i) (C ∖ {[chan_of c1]}, cmap (link_cpol c1 c2) <$> <[i := e']> E)
   | p_act_session C E i e e' σ :                                     (* P-Act-Session *)
       E !! i = Some e → step e (LSession σ) e' → subj σ ## C →
       pstep (C, E) (ESession i σ) (C ∖ sent σ, <[i := e']> E).
