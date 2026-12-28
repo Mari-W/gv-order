@@ -1,18 +1,18 @@
 From stdpp Require Export base strings gmap.
 
-Definition chan := string.
+Definition name := string.
 
-Inductive cend := Pos (c : chan) | Neg (c : chan).
+Inductive chan := Pos (a : name) | Neg (a : name).
 
-Definition ech (o : cend) : chan := match o with Pos c | Neg c => c end.
+Definition name_of (c : chan) : name := match c with Pos a | Neg a => a end.
 
-Definition dual (o : cend) : cend :=
-  match o with Pos c => Neg c | Neg c => Pos c end.
+Definition dual (c : chan) : chan :=
+  match c with Pos a => Neg a | Neg a => Pos a end.
 
 Inductive expr :=
   | Var (n : nat)
   | Unit
-  | End (o : cend)
+  | Chan (c : chan)
   | Lam (e : expr)
   | App (e1 e2 : expr)
   | Pair (e1 e2 : expr)
@@ -35,7 +35,7 @@ Inductive expr :=
 
 Inductive value : expr → Prop :=
   | value_unit : value Unit
-  | value_end o : value (End o)
+  | value_chan c : value (Chan c)
   | value_lam e : value (Lam e)
   | value_box e : value (Box e)
   | value_pair v1 v2 : value v1 → value v2 → value (Pair v1 v2)
@@ -45,7 +45,7 @@ Fixpoint lift (k : nat) (e : expr) : expr :=
   match e with
   | Var n => if decide (k ≤ n) then Var (S n) else Var n
   | Unit => Unit
-  | End o => End o
+  | Chan c => Chan c
   | Lam e => Lam (lift (S k) e)
   | App e1 e2 => App (lift k e1) (lift k e2)
   | Pair e1 e2 => Pair (lift k e1) (lift k e2)
@@ -71,7 +71,7 @@ Fixpoint subst (n : nat) (v : expr) (e : expr) : expr :=
   match e with
   | Var m => if decide (m = n) then v else Var m
   | Unit => Unit
-  | End o => End o
+  | Chan c => Chan c
   | Lam e => Lam (subst (S n) v e)
   | App e1 e2 => App (subst n v e1) (subst n v e2)
   | Pair e1 e2 => Pair (subst n v e1) (subst n v e2)
@@ -104,4 +104,4 @@ Definition BoxPlain (e : expr) : expr := Box (lift 0 e).
 
 Definition thread := nat.
 
-Definition process := (gset chan * gmap thread expr)%type.
+Definition process := (gset name * gmap thread expr)%type.
