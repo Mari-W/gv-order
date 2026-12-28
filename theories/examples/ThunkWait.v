@@ -298,7 +298,8 @@ Proof.
   assert (istep (∅, {[0 := e]}) (EvSolo 0 LBeta PickNone) (∅, <[0 := e']> {[0 := e]})) as Hi.
   { apply (p_act_beta _ _ _ _ e); [by rewrite lookup_singleton|done|by left]. }
   destruct (Htau _ _ Hi eq_refl (λ H, H) ltac:(simpl; set_solver)) as (W' & Ξ' & _ & Hn & Hc).
-  destruct Hn as (Ξ0 & Hst & Hg). simpl in Hst, Hg. subst Ξ0. apply hghost_empty in Hg as ->.
+  destruct Hn as (Ξ1 & (Ξ0 & Hst & Hg) & Hrp). simpl in Hst, Hg. subst Ξ0. apply hghost_empty in Hg as ->.
+  rewrite (hrepoint_id _ _ _ _ Hrp ltac:(intros o _; simpl; set_solver)) in Hc.
   exists W'. rewrite insert_singleton in Hc. exact (proj1 Hc eq_refl).
 Qed.
 
@@ -310,7 +311,8 @@ Proof.
   assert (istep (∅, {[0 := e]}) (EvSolo 0 LForce PickNone) (∅, <[0 := e']> {[0 := e]})) as Hi.
   { apply (p_act_beta _ _ _ _ e); [by rewrite lookup_singleton|done|by right]. }
   destruct (Htau _ _ Hi eq_refl (λ H, H) ltac:(simpl; set_solver)) as (W' & Ξ' & _ & Hn & Hc).
-  destruct Hn as (Ξ0 & Hst & Hg). simpl in Hst, Hg. apply hghost_empty in Hg as ->.
+  destruct Hn as (Ξ1 & (Ξ0 & Hst & Hg) & Hrp). simpl in Hst, Hg. apply hghost_empty in Hg as ->.
+  rewrite (hrepoint_id _ _ _ _ Hrp ltac:(intros o _; simpl; set_solver)) in Hc.
   exists W', Ξ0. split; [done|]. rewrite insert_singleton in Hc. exact (proj2 Hc ltac:(done)).
 Qed.
 
