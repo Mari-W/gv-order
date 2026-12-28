@@ -133,11 +133,10 @@ Fixpoint fchans {n} (e : expr n) : gset chan :=
 Definition fchans_pool (E : gmap thread (expr 0)) : gset chan :=
   map_fold (λ _ e X, fchans e ∪ X) ∅ E.
 
-(* fc(σ), the channels σ acts on, together with the channels a received value brings in *)
+(* fc(σ), the channels σ acts on *)
 Definition subjs (σ : slabel) : gset chan :=
   match σ with
-  | SSend c _ | SSelect c _ | SBranch c _ => {[chan_of c]}
-  | SRecv c v => {[chan_of c]} ∪ fchans (of_val v)
+  | SSend c _ | SRecv c _ | SSelect c _ | SBranch c _ => {[chan_of c]}
   | SLink cs => set_map chan_of cs
   end.
 
