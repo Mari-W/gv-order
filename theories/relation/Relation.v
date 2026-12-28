@@ -1472,7 +1472,9 @@ End mbodies.
     action of a thread lowers the credit of each other non-idle end it
     holds, a sent or spawned end moves to the receiver or the child, a
     creation adds both ends to the creator, a link removes its two ends
-    and renames the dual of the removed channel. Every condition on Ξ is
+    and renames the dual of the removed channel. After a τ step the
+    points of restricted ends may be chosen again ([hrepoint]), the end a
+    thread waits on at its point or below. Every condition on Ξ is
     stated through the step labels, [waits], and the ends of a sent or
     spawned value. *)
 
@@ -1826,11 +1828,32 @@ Definition hready (W : world) (q : config) (Ξ : held) : Prop :=
     ∀ e en, Ξ !! e = Some (s, en) → e ≠ o → ¬ idle en.1.1 →
       W ⊢ hpt Ξ o ≺ (en.1.2)‾.
 
-(** A τ step: the same interface at mode None, the update at mode [Some μ]. *)
-Definition htau (cm : option mode) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
+(** The points after a τ step may be chosen again: Ξ' is Ξ with other
+    points on ends of restricted channels of q, each end keeping its
+    holder, protocol, credit and tickets, and the end a thread waits on
+    keeping its point or taking one below it in W. The dual points of a
+    restricted channel are tied by P-Held at q ([hk_dual]). The identity
+    is a re-choice ([hrepoint_refl]). *)
+Definition hrepoint_at (W : world) (q : config) (o : cend) (he he' : hentry) : Prop :=
+  he.1 = he'.1 ∧ he.2.1.1 = he'.2.1.1 ∧ he.2.2 = he'.2.2 ∧
+  (ech o ∉ q.1 → he.2.1.2 = he'.2.1.2) ∧
+  (∀ s, waits q s o → w_le W he'.2.1.2 he.2.1.2).
+
+Definition hrepoint (W : world) (q : config) (Ξ Ξ' : held) : Prop :=
+  dom Ξ' = dom Ξ ∧ ∀ o he he', Ξ !! o = Some he → Ξ' !! o = Some he' → hrepoint_at W q o he he'.
+
+Lemma hrepoint_refl W q Ξ : hrepoint W q Ξ Ξ.
+Proof.
+  split; [done|]. intros o he he' H H'. rewrite H in H'. injection H' as <-.
+  split_and!; [done..|]. intros s _. by left.
+Qed.
+
+(** A τ step to q': the same interface at mode None, the update and a
+    re-choice of points in W at mode [Some μ]. *)
+Definition htau (cm : option mode) (W : world) (ev : event) (q q' : config) (Ξ Ξ' : held) : Prop :=
   match cm with
   | None => mproj (hifc q'.1 Ξ') = mproj (hifc q.1 Ξ)
-  | Some _ => hnext q.1 ev Ξ Ξ'
+  | Some _ => ∃ Ξ0, hnext q.1 ev Ξ Ξ0 ∧ hrepoint W q' Ξ0 Ξ'
   end.
 
 Abbreviation mprel := (world → held → ty → config → Prop).
@@ -1864,7 +1887,7 @@ Section mpbodies.
 
     Definition mq_tau (ev : event) (q' : config) : Prop :=
       q'.1 ## chans_of (mproj (hifc q.1 Ξ)) → ∃ W' Ξ', W ⊑ W' ∧
-        htau cm ev q q' Ξ Ξ' ∧ mat_cost_P n (ev_cost κ ev) Pl X W' Ξ' T q'.
+        htau cm W' ev q q' Ξ Ξ' ∧ mat_cost_P n (ev_cost κ ev) Pl X W' Ξ' T q'.
 
     Definition mq_send (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
       ∃ S0 x fm m U S Ψv Ψr Θe Σe Ψout Ξ', hifc q.1 Ξ !! o = Some ((S0, x), fm) ∧
