@@ -4,3 +4,4 @@
 -Q proofs Proofs
 -arg -w -arg -notation-overridden
 paper/Syntax.v
+paper/Subst.v
