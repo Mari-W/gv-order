@@ -71,17 +71,26 @@ Proof. intros H. apply map_filter_id. intros k he E. simpl. apply H. by eapply e
 
 (** ** The "own" link: the same link removing the other channel, renamed *)
 
+(** A link substitution is injective off the channel it moves to. *)
+Lemma csub_inj_off2 o1 o2 a b : ech o1 ≠ ech o2 → ech a ≠ ech o2 → ech b ≠ ech o2 →
+  csub o1 o2 a = csub o1 o2 b → a = b.
+Proof.
+  intros Hne Ha Hb. unfold csub. repeat case_decide; intros E; subst; try done.
+  all: exfalso; rewrite ?ech_edual in *; try congruence.
+  all: first [by apply (edual_ne o2)|by apply (edual_ne o2); symmetry].
+Qed.
+
 Lemma link_swap κ cm n W1 T (q : config) Ξ (Σ : senv) i e' o1 o2 :
   ech o1 ≠ ech o2 → ech o1 ∈ q.1 → ech o2 ∈ q.1 →
   (∀ N, cm = Some N → hok T q Ξ) →
   mproj (hifc q.1 Ξ) = Σ → q.1 ## chans_of Σ → tfree T → pfree Σ →
   istep q (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o2 o1)) (q.1 ∖ {[ech o2]}, emap (csub o2 o1) <$> (<[i := e']> q.2)) →
   (∃ W' Ξ'', W1 ⊑ W' ∧
-     htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o2 o1)) q
+     htau cm W' (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o2 o1)) q
        (q.1 ∖ {[ech o2]}, emap (csub o2 o1) <$> (<[i := e']> q.2)) Ξ Ξ'' ∧
      mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W' Ξ'' T (q.1 ∖ {[ech o2]}, emap (csub o2 o1) <$> (<[i := e']> q.2))) →
   ∃ W' Ξ', W1 ⊑ W' ∧
-    htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) q
+    htau cm W' (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) q
       (q.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> q.2)) Ξ Ξ' ∧
     mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W' Ξ' T (q.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> q.2)).
 Proof.
@@ -94,7 +103,8 @@ Proof.
   assert (dom Σ'' = dom Σ) as ED.
   { destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm in Hτ; simpl in Hτ.
     - unfold Σ''. simpl. by rewrite Hτ, EΣ.
-    - rewrite <-EΣ. apply senv_eqv_dom. apply (tau_iface T q Ξ _ q2 Ξ'' (Hok N Hcm) Hst eq_refl (λ H, H) Hτ Hg). }
+    - destruct Hτ as (Ξr & Hnr & Hrp0). rewrite <-EΣ. apply senv_eqv_dom. unfold Σ''.
+      rewrite (hrepoint_hifc _ _ _ _ Hrp0). apply (tau_iface T q Ξ _ q2 Ξr (Hok N Hcm) Hst eq_refl (λ H, H) Hnr Hg). }
   assert (chans_of Σ'' = chans_of Σ) as EC by (unfold chans_of; by rewrite ED).
   assert (∀ o, ech o = ech o2 → ¬ pheld Σ'' (erase q2) o) as Np.
   { intros o Eo [Hp|Hp].
@@ -118,7 +128,7 @@ Proof.
     intros o Ho. apply csub_ne. intros Eo. rewrite ED in Ho. apply elem_of_chans_of in Ho. rewrite Eo in Ho. exact (HqΣ _ Ho1 Ho).
   - (* the swapped link and the link o1 o2 differ by the renaming: both
        restricted entries carry sres, a released end releases its channel *)
-    rewrite Hcm in Hτ. simpl in Hτ. destruct Hτ as (Ξ0 & Hs0 & Hg0). apply hghost_empty in Hg0. subst Ξ''.
+    rewrite Hcm in Hτ. simpl in Hτ. destruct Hτ as (Ξr & (Ξ0 & Hs0 & Hg0) & Hrp). apply hghost_empty in Hg0. subst Ξr.
     pose proof (Hok N Hcm) as Hk.
     assert (∀ X : held, (∀ k, k ∈ dom X → ech k ≠ ech o1) → gren h X = X) as Gid.
     { intros X HX. apply gren_id. intros k Hk'. apply csub_ne. by apply HX. }
@@ -128,7 +138,30 @@ Proof.
     assert (∀ o, ech o ∈ q.1 → o ∈ dom Ξ → hsty1 (edual o) sres Ξ = Ξ) as Hid.
     { intros o Ho Hd. pose proof (hk_restr Hk o Ho Hd) as B. apply elem_of_dom in B as [[t [[S0 y0] f0]] B].
       rewrite <-(hk_shape Hk (edual o) t S0 y0 f0 ltac:(by rewrite ech_edual) B). exact (hsty1_id _ _ _ B). }
-    exists W', (gren h Ξ0). split_and!; [done| |exact RC]. rewrite Hcm. simpl. exists (gren h Ξ0). split; [|apply hghost_refl].
+    exists W', (gren h Ξ''). split_and!; [done| |exact RC]. rewrite Hcm. simpl. exists (gren h Ξ0). split.
+    2: { (* the re-choice of the swapped link, renamed *)
+      apply (hrepoint_gren W' q2 _ h Ξ0 Ξ'' Hrp).
+      - apply (kinj_dom h Ξ''); [by rewrite (hrepoint_dom _ _ _ _ Hrp)|]. exact (fuse_kinj_held h ∅ q2 Ξ'' Hfo).
+      - intros o _ Ho. pose proof Hqf as (Hfo' & Eqf & _). simpl in Eqf |- *. rewrite Eqf. apply elem_of_union_l.
+        rewrite (ech_gch h o) by (by destruct Hfo). by apply elem_of_map_2.
+      - intros s o (ex & σx & fx & Hwe & Hws & Hwo2) _ Hwc.
+        simpl in Hwe. rewrite lookup_fmap in Hwe. destruct (<[i := e']> q.2 !! s) as [ew|] eqn:Ew1; simpl in Hwe; [|done].
+        injection Hwe as <-.
+        assert (emap h ew = emap h (emap (csub o2 o1) ew)) as Ee.
+        { symmetry. rewrite emap_emap. apply emap_ext. intros y. simpl. unfold h. by apply csub_csub. }
+        rewrite Ee in Hws.
+        destruct (tstep_emap_sess h _ σx fx Hws) as (σw & fw & Hw0 & Ewσ). rewrite Ewσ in Hwo2.
+        apply elem_of_map in Hwo2 as (o1x & Ewo & Hwo).
+        destruct (tstep_emap_sess (csub o2 o1) ew σw fw Hw0) as (σv & fv & Hw1 & Ewσv).
+        assert (ech o1x ≠ ech o2) as Nw.
+        { rewrite Ewσv in Hwo. apply elem_of_map in Hwo as (y & -> & _).
+          destruct (csub_cases o2 o1 y) as [(-> & ->)|[(-> & ->)|(N1 & N2 & ->)]]; rewrite ?ech_edual; [done|done|].
+          intros Ey. apply ech_eq in Ey as [->| ->]; rewrite ?edual_edual in *; congruence. }
+        assert (ech o ≠ ech o2) as Nwn by (unfold q2 in Hwc; simpl in Hwc; clear -Hwc; set_solver).
+        assert (o1x = o) as -> by (symmetry; apply (csub_inj_off2 o1 o2 o o1x); [done|done|done|exact Ewo]).
+        exists (emap (csub o2 o1) ew), σw, fw. split_and!; [|exact Hw0|exact Hwo].
+        unfold q2. simpl. by rewrite lookup_fmap, Ew1. }
+    exists (gren h Ξ0). split; [|apply hghost_refl].
     simpl. apply (hlink_iff4 q.1 i o1 o2 Ξ (gren h Ξ0) Ho1 (hk_restr Hk)).
     apply (hlink_iff4 q.1 i o2 o1 Ξ Ξ0 Ho2 (hk_restr Hk)) in Hs0.
     destruct Hs0 as [(S1 & S2 & y & a1 & m1 & a2 & m2 & S' & F2 & F1 & G1 & G2 & _ & HS' & EΞ0)|
@@ -819,7 +852,7 @@ Section links.
   (** A link of q1 whose kept end q1 restricts. *)
   Lemma tau_link_own1 i e e' o1 o2 :
     q1.2 !! i = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' → ech o1 ∈ qc.1 → ech o1 ∉ q1.1 → ech o2 ∈ q1.1 →
-    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
+    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm W' (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
         (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W' Ξ' T (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)).
   Proof.
@@ -839,7 +872,7 @@ Section links.
   (** A link of q2 whose kept end q2 restricts. *)
   Lemma tau_link_own2 i e e' o1 o2 :
     q2.2 !! i = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' → ech o1 ∈ qc.1 → ech o1 ∉ q2.1 → ech o2 ∈ q2.1 →
-    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
+    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm W' (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
         (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W' Ξ' T (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)).
   Proof.
@@ -896,7 +929,7 @@ Section links.
   (** A link of q1 on two ends it does not restrict: q1 offers it. *)
   Lemma tau_link_ext1 i e e' o1 o2 :
     q1.2 !! i = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' → ech o1 ∈ qc.1 → ech o1 ∉ q1.1 → ech o2 ∉ q1.1 →
-    ∃ Ξ', htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
+    ∃ Ξ', htau cm W1 (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
         (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)).
   Proof.
@@ -1007,6 +1040,7 @@ Section links.
         * rewrite Hcm in P |- *. eapply mcost_conv; [|exact P]. rewrite EΞ', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc').
           exact (extA_eqv Σ1 ΣC Σ2 ΣD q1.1 q2.1 Hc o1 o2 S1 S1' x L1c L1d Hne S2 L2' Hs12).
       + exists (hforget (chans_of (delete o1 ΣC)) (Ξ1' ∪ gren h Ξ2)). split; [|exact P]. rewrite Hcm. cbn [htau].
+        eexists; split; [|apply hrepoint_refl].
         destruct (Hnx1 N Hcm) as [Hl1 EΞ1'].
         assert (∃ hb1, Ξ2 !! edual o1 = Some hb1) as [hb1 Eb1].
         { apply elem_of_dom, one1; [by apply elem_of_chans_of|exact (proj1 (DΞ N Hcm))]. }
@@ -1063,7 +1097,8 @@ Section links.
       rewrite Eq'. exists (hforget (chans_of (delete o1 (delete o2 ΣC))) (Ξ1' ∪ Ξ2f)). split; [|exact P].
       destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau].
       + rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'). symmetry. exact Ec.
-      + destruct (Hnx1 N Hcm) as [Hl1 EΞ1']. destruct (DΞ N Hcm) as (Do1 & Do2 & _).
+      + eexists; split; [|apply hrepoint_refl].
+        destruct (Hnx1 N Hcm) as [Hl1 EΞ1']. destruct (DΞ N Hcm) as (Do1 & Do2 & _).
         assert (∃ hb1, Ξ2 !! edual o1 = Some hb1) as [hb1 Eb1] by (apply elem_of_dom, one1; [by apply elem_of_chans_of|done]).
         assert (∃ hb2, Ξ2 !! edual o2 = Some hb2) as [hb2 Eb2] by (apply elem_of_dom, one1; done).
         rewrite EΞ1'. unfold Ξ2f.
@@ -1080,7 +1115,7 @@ Section links.
   (** A link of q2 on two ends it does not restrict: q2 offers it. *)
   Lemma tau_link_ext2 i e e' o1 o2 :
     q2.2 !! i = Some e → tstep e (LSess (SLink ({[o1]} ∪ {[o2]}))) e' → ech o1 ∈ qc.1 → ech o1 ∉ q2.1 → ech o2 ∉ q2.1 →
-    ∃ Ξ', htau cm (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
+    ∃ Ξ', htau cm W1 (EvSolo i (LSess (SLink ({[o1]} ∪ {[o2]}))) (PickLink o1 o2)) qc
         (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_link κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1 ∖ {[ech o1]}, emap (csub o1 o2) <$> (<[i := e']> qc.2)).
   Proof.
@@ -1202,6 +1237,7 @@ Section links.
         * rewrite Hcm in P |- *. eapply mcost_conv; [|exact P]. rewrite EΞ', (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'), Ecm, Ecm'.
           exact (extA_eqv Σ2 ΣD Σ1 ΣC q2.1 q1.1 Hcs o1 o2 S1 S1' x L1c L1d Hne S2 L2' Hs12).
       + exists (hforget (chans_of (delete (edual o1) ΣC)) (hforget ∅ (gren h Ξ1) ∪ Ξ2')). split; [|exact P]. rewrite Hcm. cbn [htau].
+        eexists; split; [|apply hrepoint_refl].
         destruct (Hnx2 N Hcm) as [Hl2 EΞ2']. destruct (DΞ N Hcm) as (Do1 & Do2 & No1 & No2).
         assert (ech o1 ∈ K) as K1 by (rewrite <-KD; by apply elem_of_chans_of).
         assert (∃ hb1, Ξ1 !! edual o1 = Some hb1) as [hb1 Eb1] by (apply elem_of_dom, one2; done).
@@ -1261,7 +1297,8 @@ Section links.
       rewrite Eq'. exists (hforget (chans_of (delete (edual o1) (delete (edual o2) ΣC))) (Ξ1f ∪ Ξ2')). split; [|exact P].
       destruct (cm_cases cm) as [Hcm|[N Hcm]]; rewrite Hcm; cbn [htau].
       + rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc'). symmetry. exact Ec.
-      + destruct (Hnx2 N Hcm) as [Hl2 EΞ2']. destruct (DΞ N Hcm) as (Do1 & Do2 & No1 & No2).
+      + eexists; split; [|apply hrepoint_refl].
+        destruct (Hnx2 N Hcm) as [Hl2 EΞ2']. destruct (DΞ N Hcm) as (Do1 & Do2 & No1 & No2).
         assert (ech o1 ∈ K) as K1 by (rewrite <-HKD; by apply elem_of_chans_of).
         assert (∃ hb1, Ξ1 !! edual o1 = Some hb1) as [hb1 Eb1] by (apply elem_of_dom, one2; done).
         assert (∃ hb2, Ξ1 !! edual o2 = Some hb2) as [hb2 Eb2] by (apply elem_of_dom, one2; done).
@@ -1318,17 +1355,17 @@ Section links.
 
   (** Every τ step of the composite (Q-Tau). *)
   Lemma tau_all ev q' : istep qc ev q' → ev_tau ev → ¬ ev_dis ev → q'.1 ## chans_of (mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))) →
-    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ W' Ξ', W1 ⊑ W' ∧ htau cm W' ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q'.
   Proof.
     intros Hst Hτ Hnd Hfr. rewrite Ec in Hfr.
     assert (∀ t g, qc.2 !! t = Some g → (q1.2 !! t = Some g ∧ t ∈ dom q1.2) ∨ (q2.2 !! t = Some g ∧ t ∈ dom q2.2)) as side.
     { intros t g E. apply lookup_union_Some_raw in E as [E|[_ E]]; [left|right]; split; try done; by eapply elem_of_dom_2. }
     assert (∀ ev q', istep qc ev q' → ev_tau ev → ¬ ev_dis ev → ev_local q1.1 q1.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
-      ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L1.
+      ∃ W' Ξ', W1 ⊑ W' ∧ htau cm W' ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L1.
     { exact (tau_l1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). }
     assert (∀ ev q', istep qc ev q' → ev_tau ev → ¬ ev_dis ev → ev_local q2.1 q2.2 ev → q'.1 ## chans_of (Σ1 ∪ Σ2) →
-      ∃ W' Ξ', W1 ⊑ W' ∧ htau cm ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L2.
+      ∃ W' Ξ', W1 ⊑ W' ∧ htau cm W' ev qc q' (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧ mat_cost_P n (ev_cost κ ev) (Pm κ cm) (Pm κ cm n) W' Ξ' T q') as L2.
     { exact (tau_l2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC). }
     pose proof Hst as Hst0. unfold qconn in Hst0.
     inversion Hst0; subst; try (by unfold ev_tau in Hτ); try (exfalso; apply Hnd; exact I).

@@ -23,47 +23,6 @@ Qed.
 Lemma lfit_sym σ σ' : lfit σ σ' → lfit σ' σ.
 Proof. destruct σ, σ'; simpl; tauto. Qed.
 
-(** A session step other than a link: its thread has no link redex. *)
-Lemma notlink_at (q : config) s e σ f : q.2 !! s = Some e → tstep e (LSess σ) f → ¬ slink σ → ¬ link_at q s.
-Proof.
-  intros He Hst Nl (e0 & os & f0 & He0 & Hst0). rewrite He in He0. injection He0 as <-.
-  destruct (act_step _ _ _ Hst) as (a & Ha & Hoa). destruct (act_step _ _ _ Hst0) as (a' & Ha' & Hoa').
-  rewrite Ha in Ha'. injection Ha' as <-. destruct (offers_link _ _ Hoa') as (b1 & b2 & -> & _).
-  destruct σ; simpl in Hoa; try done.
-Qed.
-
-(** A link redex on an end off the restricted channels: the end is held
-    (the τ link and the offered link both read its entry). *)
-Lemma link_held_side κ cm n Vl Pl VN X W Ξ T (q : config) N s e os f o : cm = Some N →
-  MPsteps κ cm n Vl Pl VN X W Ξ T q → q.2 !! s = Some e → tstep e (LSess (SLink os)) f → o ∈ os → ech o ∉ q.1 →
-  o ∈ dom Ξ.
-Proof.
-  intros HN HS He Hst Ho Nc. destruct (act_step _ _ _ Hst) as (a & Ha & Hoa).
-  destruct (offers_link _ _ Hoa) as (b1 & b2 & -> & ->).
-  assert (∃ z, ({[b1]} ∪ {[b2]} : gset cend) = {[o]} ∪ {[z]}) as [z Ez].
-  { apply elem_of_union in Ho as [Ho|Ho]; apply elem_of_singleton in Ho as ->; [by exists b2|exists b1; set_solver]. }
-  rewrite Ez in Hst. pose proof HS as (Htau & _ & _ & _ & _ & _ & Hlnk & _).
-  destruct q as [C M]. simpl in He, Nc.
-  destruct (decide (ech z ∈ C)) as [Hz0|Hz0].
-  - assert (tstep e (LSess (SLink ({[z]} ∪ {[o]}))) f) as Hst' by (by rewrite (comm_L (∪) {[z]})).
-    pose proof (p_act_link C M s e z o f He Hst' Hz0) as St.
-    destruct (Htau _ _ St eq_refl (λ H, H)) as (W' & Ξ' & _ & Hht & _).
-    { simpl. intros c Hc1 Hc2. apply elem_of_difference in Hc1 as [Hc1 _].
-      apply chans_of_elem in Hc2 as (u & Hu & <-). rewrite dom_mproj in Hu. apply dom_hifc in Hu as [Hu _]. done. }
-    rewrite HN in Hht. destruct Hht as (Ξ0 & Hs0 & _). simpl in Hs0.
-    destruct Hs0 as [(S1 & S2 & x & a1 & m1 & a2 & m2 & S' & E1 & E2 & _)|(_ & _ & Hs0)]; [by eapply elem_of_dom_2|].
-    destruct (Hs0 Nc) as (t & j & S2 & x & fm & _ & _ & E & _). by eapply elem_of_dom_2.
-  - assert (istep (C, M) (EvOffer s (SLink ({[o]} ∪ {[z]}))) (C ∖ ∅, <[s := f]> M)) as St.
-    { eapply p_act_session; [done|exact Hst|]. simpl. intros c (u & -> & Hu)%elem_of_map Hc.
-      apply elem_of_union in Hu as [Hu|Hu]; apply elem_of_singleton in Hu as ->; done. }
-    destruct (Hlnk _ _ _ St) as (o1 & o2 & S1 & S2 & x & fm1 & fm2 & Ξ' & Eos & _ & L1 & L2 & _).
-    assert (o = o1 ∨ o = o2) as [->| ->].
-    { assert (o ∈ ({[o1]} ∪ {[o2]} : gset cend)) as A by (rewrite <-Eos; apply elem_of_union_l, elem_of_singleton; done).
-      clear -A. set_solver. }
-    + apply lookup_hifc_Some in L1 as [_ [t L1]]. by eapply elem_of_dom_2.
-    + apply lookup_hifc_Some in L2 as [_ [t L2]]. by eapply elem_of_dom_2.
-Qed.
-
 Section held.
   Context (κ : ctable) (cm : option mode) (n : Ix) (W1 : world) (T : ty) (X1 X2 : mprel).
   Context (Ξ1 Ξ2 : held) (Σ1 ΣC Σ2 ΣD : senv) (q1 q2 : config).
