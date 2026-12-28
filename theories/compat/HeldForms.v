@@ -180,19 +180,21 @@ Section msg.
   (** A message, in the form of the paper: the sender i and the receiver
       j pay on Ξ without o, o‾ and the sent ends, the sent ends that are
       held go to j at Θ within their tickets, a live one at a lower
-      credit, released sent ends are carried unchecked, and o, o‾ take
-      restricted entries back at their tickets. *)
+      credit, released channels whose ends are sent are acquired again
+      at chosen entries Ξn, and o, o‾ take restricted entries back at
+      their tickets. *)
   Theorem hnext_msg C i j o w Ξ Ξ' : i ≠ j →
     hstep C (EvSync i j (SSend o w)) Ξ Ξ' ↔
-    ∃ Mw S0 x a m S0' x' a' m' Ξa Ξb Θ,
+    ∃ Mw S0 x a m S0' x' a' m' Ξa Ξb Θ Ξn,
       Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
       (∀ e, e ∈ Mw → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
       hlow i ({[o]} ∪ Mw) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧
       dom Θ = Mw ∩ dom Ξ ∧
       (∀ e en, Ξ !! e = Some (i, en) → e ∈ Mw →
          ∃ a1, Θ !! e = Some (en.1, (a1, en.2.2)) ∧ (idle en.1.1 ∧ fle a1 en.2.2.1 ∨ flt a1 en.2.1)) ∧
+      hacqs C Mw Ξ Ξn ∧
       Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]>
-             (filter (λ oe : cend * hentry, oe.1 ∉ Mw) Ξb ∪ ((λ en, (j, en)) <$> Θ))).
+             ((filter (λ oe : cend * hentry, oe.1 ∉ Mw) Ξb ∪ ((λ en, (j, en)) <$> Θ)) ∪ Ξn)).
   Proof.
     intros Nij. simpl.
     assert (∀ Mw Ξa Ξb, (∀ e, e ∈ Mw → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) →
@@ -203,19 +205,19 @@ Section msg.
       destruct Lb as (_ & Kb' & _). apply Kb'; [|left; exact Nij].
       destruct La as (_ & Ka & _). apply Ka; [done|]. right. set_solver. }
     split.
-    - intros (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ho & Hd & Hw & La & Lb & Mv & ->).
+    - intros (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc & Ho & Hd & Hw & La & Lb & Mv & Ξn & Hn & ->).
       pose proof (Kb0 Mw Ξa Ξb Hw La Lb) as Kb.
       pose proof (hlow_dom _ _ _ _ La) as Da. pose proof (hlow_dom _ _ _ _ Lb) as Db.
       destruct Mv as (Dc & Kc & Hm).
-      exists Mw, S0, x, a, m, S0', x', a', m', Ξa, Ξb, (hpart Mw Ξc). split_and!; try done.
+      exists Mw, S0, x, a, m, S0', x', a', m', Ξa, Ξb, (hpart Mw Ξc), Ξn. split_and!; try done.
       + apply set_eq. intros k. rewrite elem_of_dom, lookup_hpart, elem_of_intersection. case_decide as Hk.
         * rewrite fmap_is_Some, <-elem_of_dom, Dc, Db, Da. tauto.
         * split; [intros [? ?]; done|tauto].
       + intros e en E He. destruct (Hm e en He (Kb e He _ E)) as (a1 & E1 & Ha1). exists a1. split; [|done].
         by rewrite lookup_hpart, decide_True, E1.
-      + apply map_eq. intros k.
-        destruct (decide (k = o)) as [->|Nko]; [by rewrite !lookup_insert_eq|]. rewrite !(lookup_insert_ne _ o) by done.
-        destruct (decide (k = edual o)) as [->|Nkd]; [by rewrite !lookup_insert_eq|]. rewrite !lookup_insert_ne by done.
+      + set (X := filter (λ oe : cend * hentry, oe.1 ∉ Mw) Ξb ∪ ((λ en, (j, en)) <$> hpart Mw Ξc)).
+        assert (Ξc = X) as EX; [|by rewrite EX]. unfold X.
+        apply map_eq. intros k.
         rewrite lookup_union, lookup_fmap, lookup_hpart. destruct (decide (k ∈ Mw)) as [Hk|Hk].
         * rewrite map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto).
           destruct (Ξc !! k) as [hc|] eqn:Ec; simpl; [|done].
@@ -226,7 +228,7 @@ Section msg.
           -- rewrite (Kc k hb Eb Hk), (map_lookup_filter_Some_2 _ _ _ _ Eb) by done. done.
           -- assert (Ξc !! k = None) as -> by (apply not_elem_of_dom; rewrite Dc; by apply not_elem_of_dom).
              by rewrite map_lookup_filter_None_2 by (by left).
-    - intros (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Θ & Ho & Hd & Hw & La & Lb & DΘ & HΘ & ->).
+    - intros (Mw & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Θ & Ξn & Ho & Hd & Hw & La & Lb & DΘ & HΘ & Hn & ->).
       pose proof (Kb0 Mw Ξa Ξb Hw La Lb) as Kb.
       pose proof (hlow_dom _ _ _ _ La) as Da. pose proof (hlow_dom _ _ _ _ Lb) as Db.
       set (Ξc := map_imap (λ k he, Some (if decide (k ∈ Mw) then (j, default he.2 (Θ !! k)) else he)) Ξb).
@@ -241,9 +243,10 @@ Section msg.
           rewrite (Kb k Hk _ E0) in E. injection E as <-.
           destruct (HΘ k en0 E0 Hk) as (a1 & E1 & H3). exists a1. split; [|done].
           rewrite LC, (Kb k Hk _ E0). simpl. rewrite decide_True by done. by rewrite E1.
-      + apply map_eq. intros k.
-        destruct (decide (k = o)) as [->|Nko]; [by rewrite !lookup_insert_eq|]. rewrite !(lookup_insert_ne _ o) by done.
-        destruct (decide (k = edual o)) as [->|Nkd]; [by rewrite !lookup_insert_eq|]. rewrite !lookup_insert_ne by done.
+      + exists Ξn. split; [done|].
+        set (X := filter (λ oe : cend * hentry, oe.1 ∉ Mw) Ξb ∪ ((λ en, (j, en)) <$> Θ)).
+        assert (X = Ξc) as EX; [|by rewrite EX]. unfold X.
+        apply map_eq. intros k.
         rewrite lookup_union, lookup_fmap, LC. destruct (decide (k ∈ Mw)) as [Hk|Hk].
         * rewrite map_lookup_filter_None_2 by (right; intros ? _; simpl; tauto).
           destruct (Ξb !! k) as [hb|] eqn:Eb; simpl.
@@ -252,7 +255,7 @@ Section msg.
              by rewrite Eθ.
           -- assert (Θ !! k = None) as ->; [|done]. apply not_elem_of_dom. rewrite DΘ, elem_of_intersection, <-Da, <-Db.
              intros [_ A]. apply not_elem_of_dom in Eb. done.
-        * assert (Θ !! k = None) as -> by (apply not_elem_of_dom; rewrite DΘ; set_solver).
+        * assert (Θ !! k = None) as -> by (apply not_elem_of_dom; rewrite DΘ; (clear Hn; set_solver)).
           destruct (Ξb !! k) as [hb|] eqn:Eb; simpl.
           -- by rewrite (map_lookup_filter_Some_2 _ _ _ _ Eb) by done.
           -- by rewrite map_lookup_filter_None_2 by (by left).
@@ -686,10 +689,11 @@ Definition sent_duals (C : gset chan) (M : gset cend) (Ξ : held) : senv :=
     Θe is its part on restricted channels. i pays on the rest, Ξr1 ≤ Ξr
     −_t 1, and Ξr' opens the restricted channels of Ψv' ([hopen]: a held
     end that stays takes a protocol, a released channel whose end stays
-    comes back with that end idle), Σe the ends that stay. Θe and Σe open
+    comes back at a chosen entry), Σe the ends that stay. Θe and Σe open
     the channels and are dual up to ⊑. A held sent end of a restricted
     channel and its dual have tickets within N. A released sent end has
-    its credit within its tickets within N and is idle. *)
+    its credit within its tickets within N, and is idle or has tickets
+    within N with its dual. *)
 Definition mq_send_u (κ : ctable) (n : Ix) (Vl : Ix → mvrel) (VN : mvrel) (Pl : Ix → mprel)
     (X : mprel) (W : world) (Ξ : held) (T : ty) (q : config) (i : nat) (o : cend) (w : expr) (q' : config) : Prop :=
   ∃ S0 x a m ξ U S Ψv Ξr Ψv' Ξr1 Ξr' Θe Σe, Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ (ech o ∉ q.1) ∧
@@ -702,7 +706,8 @@ Definition mq_send_u (κ : ctable) (n : Ix) (Vl : Ix → mvrel) (VN : mvrel) (Pl
     (∀ e en en', ech e ∈ q.1 → e ∈ dom Ψv → Ψv' !! e = Some en → (hview Ξr' ∪ Ψv') !! edual e = Some en' →
        tpair en.2.2 en'.2.2) ∧
     (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
-    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → idle en.1.1) ∧
+    (∀ e en, ech e ∈ q.1 → e ∉ dom Ψv → Ψv' !! e = Some en → idle en.1.1 ∨
+       ∀ en', (hview Ξr' ∪ Ψv') !! edual e = Some en' → tpair en.2.2 en'.2.2) ∧
     mat_cost_V n (c_give κ) Vl VN W Ψv' (payload_at ξ U x) w ∧
     mat_cost_P n (c_give κ) Pl X W (<[o := (i, ((S, x⁺), (m.1, m)))]> Ξr') T (sscope (q.1, q'.2) Θe).
 
@@ -979,8 +984,11 @@ Section send.
           rewrite lookup_union, lookup_hview in E'. rewrite lookup_filter_delete_ne in E' by done. exact E'.
       + intros k en Hc Hk' E. apply (Hrb k en Hc); [|done].
         apply (Hnv k); [by eapply elem_of_dom_2|done].
-      + intros k en Hc Hk' E. apply (Hrp k en Hc); [|done].
-        apply (Hnv k); [by eapply elem_of_dom_2|done].
+      + intros k en Hc Hk' E. assert (k ∉ dom Ξ) as Nk by (apply (Hnv k); [by eapply elem_of_dom_2|done]).
+        destruct (Hrp k en Hc Nk E) as [Ii|Tp]; [by left|right]. intros en' E'.
+        assert (edual k ≠ o) as Nko by (intros Ek; apply Ho; by rewrite <-Ek, ech_edual).
+        apply Tp. rewrite lookup_union, lookup_hview, lookup_insert_ne by done.
+        rewrite lookup_union, lookup_hview in E'. rewrite lookup_filter_delete_ne in E' by done. exact E'.
       + rewrite map_filter_delete, insert_delete_eq. exact HP.
     - intros (S0 & x & a & m & ξ & U & S & Ψv & Ξr & Ψv' & Ξr1 & Ξr' & Θe & Σe & Hol & _ & Uo & Hdj & Hdel &
               Hrl & Hml & HLr & Hqr & EΘ & EΣ & Hss & Hdu & Htk & Hrb & Hrp & HV & HP).
@@ -1027,7 +1035,7 @@ Section send.
         destruct (Ξr1 !! k) as [he1|] eqn:E1.
         - assert (k ∈ dom Ξr1) as Hd by (by eapply elem_of_dom_2). rewrite <-EΞ1 in Hd.
           apply elem_of_dom in Hd as [? Hf]. apply map_lookup_filter_Some in Hf as [_ Hf]. by apply Hf.
-        - destruct Hqr as [_ Hq2]. destruct (Hq2 k he' E E1) as (Hc & _ & Hkw & _).
+        - destruct Hqr as [_ Hq2]. destruct (Hq2 k he' E E1) as (Hc & _ & Hkw).
           unfold X0 in Hk'. apply elem_of_union in Hk' as [->%elem_of_singleton|Hk']; [by apply Ho|by apply Hkw]. }
       assert (∀ k, k ∈ X0 → Ξ2 !! k = Ξ1 !! k) as L2a.
       { intros k Hk'. unfold Ξ2. rewrite lookup_union, NX by done. destruct (Ξ1 !! k) eqn:E.
@@ -1135,8 +1143,12 @@ Section send.
         rewrite lookup_union, lookup_hview. exact E'.
       + intros k en Hc Hk' E. apply (Hrb k en Hc); [|done]. intros [en0 Ev]%elem_of_dom. apply Hk'.
         destruct (Hv0 k en0 Ev) as [E0 _]. by eapply elem_of_dom_2.
-      + intros k en Hc Hk' E. apply (Hrp k en Hc); [|done]. intros [en0 Ev]%elem_of_dom. apply Hk'.
-        destruct (Hv0 k en0 Ev) as [E0 _]. by eapply elem_of_dom_2.
+      + intros k en Hc Hk' E. assert (k ∉ dom Ψv) as Nv.
+        { intros [en0 Ev]%elem_of_dom. apply Hk'. destruct (Hv0 k en0 Ev) as [E0 _]. by eapply elem_of_dom_2. }
+        destruct (Hrp k en Hc Nv E) as [Ii|Tp]; [by left|right]. intros en' E'.
+        assert (edual k ≠ o) as Nko by (intros Ek; apply Ho; by rewrite <-Ek, ech_edual).
+        apply Tp. rewrite EΞ' in E'. rewrite lookup_union, lookup_hview, lookup_insert_ne in E' by done.
+        rewrite lookup_union, lookup_hview. exact E'.
   Qed.
 End send.
 

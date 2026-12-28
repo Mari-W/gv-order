@@ -537,7 +537,8 @@ Proof.
   - apply hlow_hdl; [|done]. intros o0. rewrite fends_fl. set_solver.
   - apply hlow_hdl; [|done]. intros o0. set_solver.
   - rewrite fends_fl. apply hmove_id.
-  - assert (Hc : ∀ k0 c0 L0, Ξl ((k0, c0) :: L0) = <[k0 := decE c0]> (Ξl L0)) by done.
+  - exists ∅. split; [apply hacqs_empty|]. rewrite (right_id_L ∅ (∪)).
+    assert (Hc : ∀ k0 c0 L0, Ξl ((k0, c0) :: L0) = <[k0 := decE c0]> (Ξl L0)) by done.
     by rewrite !Hc.
 Qed.
 
