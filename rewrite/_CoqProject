@@ -8,7 +8,7 @@
 -Q proofs GV.proofs
 -Q examples Examples
 -arg -w -arg -notation-overridden
-definitions/S1_Syntax.v
-definitions/S2_Subst.v
-theorems/S2_Subst.v
-proofs/S2_Subst.v
+definitions/_1_Syntax.v
+definitions/_2_Subst.v
+theorems/_2_Subst.v
+proofs/_2_Subst.v
