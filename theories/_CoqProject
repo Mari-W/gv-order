@@ -85,6 +85,7 @@ compat/Occ.v
 compat/CrelRename.v
 compat/Conv.v
 compat/Connect.v
+compat/Repoint.v
 compat/Fusion.v
 compat/ConnectCtx.v
 compat/ConnectSteps.v
@@ -188,6 +189,7 @@ examples/LFSemSpin.v
 examples/ThunkWait.v
 examples/LFFlagPair.v
 examples/LFValueDep.v
+examples/LFFlagRepoint.v
 test/SoupNotations.v
 algorithmic/Annot.v
 algorithmic/Algo.v

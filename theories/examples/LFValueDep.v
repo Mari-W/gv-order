@@ -1150,7 +1150,7 @@ Proof.
   - (* P-Held *) exact (hok_sound s Hhok).
   - split_and!.
     + (* Q-Tau *) intros ev q' Hst Hτ _. destruct (step_next s ev q' Htr Hst Hτ) as (s' & -> & Hs' & Hm & Hn).
-      exists W1, (vd_Ξ s'). split_and!; [apply wext_refl|exact Hn|].
+      exists W1, (vd_Ξ s'). split_and!; [apply wext_refl|apply htau_some; exact Hn|].
       split; [intros _; exact (IH s' Hm Hs' n W1 HR1)|intros _ j _; exact (IH s' Hm Hs' j W1 HR1)].
     + (* Q-Send: no offered send *) intros i o w q' Hst. exfalso.
       destruct (q_step s _ q' Hst) as [(? & ? & ? & _)|[(? & ? & ? & ? & ? & ? & ? & ? & ? & _)

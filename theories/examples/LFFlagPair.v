@@ -974,7 +974,7 @@ Proof.
   - exact (hok_sound s Hhok).
   - split_and!.
     + intros ev q' Hst Hτ _. destruct (step_next s ev q' Htr Hst) as (s' & -> & Hs' & Hm & _ & Hn).
-      exists W1, (fp_Ξ s'). split_and!; [apply wext_refl|exact Hn|].
+      exists W1, (fp_Ξ s'). split_and!; [apply wext_refl|apply htau_some; exact Hn|].
       assert (wext fp_R W1) as HR1 by (by eapply wext_trans).
       split; [intros _; exact (IH s' Hm Hs' n W1 HR1)|intros _ j _; exact (IH s' Hm Hs' j W1 HR1)].
     + intros i o w q' Hst. destruct (step_next s _ q' Htr Hst) as (? & _ & _ & _ & Hτ & _). done.

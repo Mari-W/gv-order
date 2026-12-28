@@ -300,11 +300,11 @@ Section lf.
           [(j & v & e' & -> & Hji & Hs' & ->)|[(o1 & o2 & e' & -> & Hs' & Hc1 & ->)|[(σ & e' & -> & _)|(od & e' & -> & _)]]]]].
         6: { exfalso. apply Hnd. exact I. }
         + destruct Hα as [->| ->].
-          * exists W1, (hforget C (tag i Θ)). split_and!; [apply wext_refl|simpl; exists (hforget C (tag i Θ)); split; [done|apply hghost_refl]|].
+          * exists W1, (hforget C (tag i Θ)). split_and!; [apply wext_refl|apply htau_some; exists (hforget C (tag i Θ)); split; [done|apply hghost_refl]|].
             eapply acE; [done|exact Hp|apply hcup_refl|by apply H1].
           * destruct (H3 e' Hs') as [[Hfs _] A]. change (ftick None) with (None : fuel) in A.
             exists W1, (hlmax i ∅ (hforget C (tag i Θ))). split_and!; [apply wext_refl| |].
-            -- simpl. exists (hlmax i ∅ (hforget C (tag i Θ))). split; [|apply hghost_refl].
+            -- apply htau_some. exists (hlmax i ∅ (hforget C (tag i Θ))). split; [|apply hghost_refl].
                apply hlmax_hlow, hpay_hforget. eapply hpay_fspare; [|exact Hfs]. clear; set_solver.
             -- eapply acE; [done|by apply pth_tick| |exact A]. rewrite <-hlmax_hforget. apply hcup_hforget, hcup_tick, Hw.
         + cbn [fst] in Hdisj. assert (c ∉ chans_of Σ) as HcΣ by (clear -Hdisj; set_solver).
@@ -313,7 +313,7 @@ Section lf.
           assert (EPos c ∉ dom Θ ∧ ENeg c ∉ dom Θ) as [Np Nn].
           { pose proof (sth_cfresh _ _ _ _ Hs c HcC HcΣ) as [A B]. by rewrite dom_mproj in A, B. }
           exists Wn, (hforget (C ∪ {[c]}) (tag i (mnew c S π m1 m2 Θ))). split_and!; [done| |].
-          * simpl. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new C i c S π m1 m2 Θ Np Nn).
+          * apply htau_some. eexists. split; [exists π, m1, m2; reflexivity|]. exact (ftag_new C i c S π m1 m2 Θ Np Nn).
           * eapply acE; [done| |apply hcup_refl|exact HS]. split_and!.
             -- exists Σ, (new_env c S π ΘB). rewrite mproj_mnew. by apply sth_new.
             -- destruct Hm12 as (Hp12 & F1 & F2). specialize (F1 ltac:(done)). specialize (F2 ltac:(done)).
@@ -331,7 +331,7 @@ Section lf.
                   rewrite !lookup_insert_ne in E2 by (intros E; apply Ec; rewrite <-(ech_edual o), <-E; done).
                   by apply (Hdp o).
         + destruct (Hsp W1 HW1 j v e' Hji Hs') as (Ξ' & HΞ & HA).
-          exists W1, Ξ'. split_and!; [apply wext_refl|exact HΞ|exact HA].
+          exists W1, Ξ'. split_and!; [apply wext_refl|apply htau_some; exact HΞ|exact HA].
         + (* a link of a restricted end *)
           exists W1. destruct (H10 _ _ Hs') as (p1 & p2 & S1 & S2 & x & fm1 & fm2 & Hos & Hne & L1 & L2 & [Hd _] & Hcnt & HA).
           destruct (link_norm_m Θ o1 o2 p1 p2 S1 S2 x fm1 fm2 Hos Hne L1 L2 Hd) as (A1 & A2 & y & g1 & g2 & Hne' & K1 & K2 & Hd' & Edel).
@@ -355,7 +355,7 @@ Section lf.
             simpl in B1, B2. injection B1 as _ <-. injection B2 as _ <-. done. }
           exists (hforget (C ∖ {[ech o1]}) (tag i (mren (csub o1 o2) (delete o1 (delete o2 Θ))))).
           split_and!; [apply wext_refl| |].
-          * simpl. destruct g1 as [a1 m1], g2 as [a2 m2].
+          * apply htau_some. destruct g1 as [a1 m1], g2 as [a2 m2].
             exact (tau_link_ftag C i Θ _ o1 o2 A1 A2 y a1 m1 a2 m2 _ Hdp Hne' Hc1 K1 K2 E1d P1 Hss L12 L21 Hkm).
           * eapply acE; [done| |apply hcup_refl|exact HA']. split; [by exists Σ'', ΘB''|].
             destruct (decide (o2 = edual o1)) as [->|N2].

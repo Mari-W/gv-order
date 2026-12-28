@@ -758,7 +758,7 @@ Section cmsg.
   Lemma tau_msg12 i j o w e e' f f' :
     q1.2 !! i = Some e → q2.2 !! j = Some f →
     tstep e (LSess (SSend o w)) e' → tstep f (LSess (SRecv (edual o) w)) f' →
-    ∃ Ξ', htau cm (EvSync i j (SSend o w)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SSend o w)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -944,7 +944,7 @@ Section cmsg.
       + rewrite Hcm. change (mproj (hifc (qconn q1' q2' (chans_of (fout Σ E1'))).1 (hforget (chans_of (fout Σ E1')) (Ξ1' ∪ Ξ2')))
           = mproj (hifc qc.1 (hforget K (Ξ1 ∪ Ξ2)))).
         rewrite (hc_iface_f _ _ _ _ _ _ _ _ _ Hc''), (hc_iface_f _ _ _ _ _ _ _ _ _ Hm). exact Hif.
-      + rewrite Hcm. simpl. by destruct (SN N Hcm) as (_ & _ & ?).
+      + rewrite Hcm. simpl. eexists; split; [|apply hrepoint_refl]. by destruct (SN N Hcm) as (_ & _ & ?).
     - exact (sync_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ CC (c_give κ) (c_take κ) Ξ1' q1' Ξ2' q2' _ _ _ _ ltac:(lia) ltac:(lia) AP A2 Hc'').
   Qed.
 
@@ -955,7 +955,7 @@ Section cmsg.
   Lemma tau_msg21 i j o w e e' f f' :
     q2.2 !! i = Some e → q1.2 !! j = Some f →
     tstep e (LSess (SSend o w)) e' → tstep f (LSess (SRecv (edual o) w)) f' →
-    ∃ Ξ', htau cm (EvSync i j (SSend o w)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
+    ∃ Ξ', htau cm W1 (EvSync i j (SSend o w)) qc (qc.1, <[j := f']> (<[i := e']> qc.2)) (hforget K (Ξ1 ∪ Ξ2)) Ξ' ∧
       mat_cost_P n (c_give κ + c_take κ) (Pm κ cm) (Pm κ cm n) W1 Ξ' T (qc.1, <[j := f']> (<[i := e']> qc.2)).
   Proof.
     intros Hi Hj He Hf.
@@ -1146,7 +1146,7 @@ Section cmsg.
         destruct Hc' as [_ _ _ _ _ _ D12 _ _ _ _ _].
         rewrite (map_union_comm (ConnectSplit.fin Σ (recv_env E2' (Σv ∪ Θe)))) by (apply chans_disj_map; by symmetry).
         rewrite Hif. unfold Σ. apply map_union_comm, chans_disj_map. by symmetry.
-      + rewrite Hcm. simpl. destruct (SN N Hcm) as (_ & _ & _ & Hx). rewrite HK'.
+      + rewrite Hcm. simpl. eexists; split; [|apply hrepoint_refl]. destruct (SN N Hcm) as (_ & _ & _ & Hx). rewrite HK'.
         rewrite (map_union_comm Ξ1), (map_union_comm Ξ1'); [exact Hx| |].
         * apply map_disjoint_dom. exact (hc_disj _ _ _ _ _ _ _ _ _ Hc'').
         * apply map_disjoint_dom. exact Hdis.
