@@ -188,6 +188,7 @@ examples/LFSemSpin.v
 examples/ThunkWait.v
 examples/LFFlagPair.v
 examples/LFValueDep.v
+examples/LFFlagRepoint.v
 test/SoupNotations.v
 algorithmic/Annot.v
 algorithmic/Algo.v
