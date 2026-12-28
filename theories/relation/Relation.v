@@ -1663,11 +1663,6 @@ Definition hreq_at (C : gset chan) (o : cend) (he he' : hentry) : Prop :=
 Definition hreq (C : gset chan) (Ξ Ξ' : held) : Prop :=
   dom Ξ' = dom Ξ ∧ ∀ o he he', Ξ !! o = Some he → Ξ' !! o = Some he' → hreq_at C o he he'.
 
-(** The restricted channels that an offered send of w opens: a held end
-    that stays takes a protocol, and a released channel whose end stays
-    is acquired again with that end idle, at a chosen holder, point,
-    credit and tickets. P-Held at the result bounds the credit and the
-    tickets ([hk_cap]). *)
 (** The channels of a set of ends. *)
 Definition mchans (M : gset cend) : gset chan := set_map ech M.
 
@@ -1687,11 +1682,25 @@ Proof. rewrite ech_mchans. tauto. Qed.
 Lemma mchans_fends w : mchans (fends w) = fchans w.
 Proof. done. Qed.
 
+(** The restricted channels that an offered send of w opens: a held end
+    that stays takes a protocol, and a released channel whose end stays
+    is acquired again, at a chosen holder, point, protocol, credit and
+    tickets. P-Held at the result bounds the credit and the tickets
+    ([hk_cap]), and Q-Send pairs the tickets with those of the sent end. *)
 Definition hopen (C : gset chan) (M : gset cend) (Ξ Ξ' : held) : Prop :=
   (∀ o he, Ξ !! o = Some he → ∃ S, Ξ' !! o = Some (he.1, ((S, he.2.1.2), he.2.2)) ∧
      ((ech o ∈ C ∧ edual o ∈ M ∧ o ∉ M) ∨ S = he.2.1.1)) ∧
   (∀ o he', Ξ' !! o = Some he' → Ξ !! o = None →
-     ech o ∈ C ∧ edual o ∈ M ∧ o ∉ M ∧ idle he'.2.1.1).
+     ech o ∈ C ∧ edual o ∈ M ∧ o ∉ M).
+
+(** The ends that a synchronised send acquires again: ends, not held
+    before, of restricted channels that the message M carries. P-Held
+    at the result fixes the rest, as for [hopen]. *)
+Definition hacqs (C : gset chan) (M : gset cend) (Ξ Ξn : held) : Prop :=
+  ∀ k, k ∈ dom Ξn → ech k ∈ C ∧ ech k ∈ mchans M ∧ k ∉ dom Ξ.
+
+Lemma hacqs_empty C M Ξ : hacqs C M Ξ ∅.
+Proof. intros k Hk. rewrite dom_empty_L in Hk. set_solver. Qed.
 
 (** An offered send on o by i that moves the ends M: the ends of M held
     by i leave with the value, the others of M are released restricted
@@ -1721,7 +1730,8 @@ Definition hghost (K : gset chan) (Ξ Ξ' : held) : Prop := hrel K Ξ Ξ'.
     C. A β step acts on nothing, a force lowers every live end of its
     thread, a creation adds both ends at chosen tickets (P-Held bounds
     their sum after the ghost step, [hk_tsum], unless it releases the
-    channel), a send carries released ends unchecked. *)
+    channel), a send acquires again released channels whose ends it
+    carries ([hacqs]), at entries that P-Held at the result checks. *)
 Definition hstep (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
   match ev with
   | EvSolo i LForce _ => hlow i ∅ Ξ Ξ'
@@ -1739,7 +1749,8 @@ Definition hstep (C : gset chan) (ev : event) (Ξ Ξ' : held) : Prop :=
         Ξ !! o = Some (i, ((S0, x), (a, m))) ∧ Ξ !! edual o = Some (j, ((S0', x'), (a', m'))) ∧
         (∀ e, e ∈ M → holds Ξ i e ∨ (e ∉ dom Ξ ∧ ech e ∈ C)) ∧
         hlow i ({[o]} ∪ M) Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ hmove i j M Ξb Ξc ∧
-        Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]> Ξc)
+        ∃ Ξn, hacqs C M Ξ Ξn ∧
+        Ξ' = <[o := (i, ((sres, x⁺), (m.1, m)))]> (<[edual o := (j, ((sres, x'⁺), (m'.1, m')))]> (Ξc ∪ Ξn))
   | EvSync i j (SClose o) =>
       ∃ Ξa Ξb, holds Ξ i o ∧ holds Ξ j (edual o) ∧
         hlow i {[o]} Ξ Ξa ∧ hlow j {[edual o]} Ξa Ξb ∧ Ξ' = delete o (delete (edual o) Ξb)
@@ -1879,7 +1890,8 @@ Section mpbodies.
           (∀ e en en', ech e ∈ q.1 → e ∈ dom Ξ → Ψout !! e = Some en → (hview Ξ' ∪ Ψout) !! edual e = Some en' →
             tpair en.2.2 en'.2.2) ∧
           (∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → fle en.2.1 en.2.2.1 ∧ is_Some en.2.2.1) ∧
-          ∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → idle en.1.1) ∧
+          ∀ e en, ech e ∈ q.1 → e ∉ dom Ξ → Ψout !! e = Some en → idle en.1.1 ∨
+            ∀ en', (hview Ξ' ∪ Ψout) !! edual e = Some en' → tpair en.2.2 en'.2.2) ∧
         mat_cost_V n (c_give κ) Vl VN W Ψout (payload_at m U x) w ∧
         mat_cost_P n (c_give κ) Pl X W Ξ' T (sscope (q.1, q'.2) Θe).
 

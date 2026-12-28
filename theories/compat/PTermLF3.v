@@ -469,7 +469,7 @@ Section lf.
                 exists eM2. split; [by eapply lookup_weaken|done]. }
             rewrite Tb. exact (proj1 (mpairi_live _ _ (Hdp e0 _ _ Hq EM' Eb) Hl)).
           * intros e0 en _ _ E0. destruct (mcap_mtick _ (mcap_le _ _ SM Hcap) e0 en E0) as (_ & A & B). done.
-          * intros e0 en _ N0 E0. rewrite lookup_mtick in E0. destruct (ΘM !! e0) as [eM|] eqn:EM; [|done].
+          * intros e0 en _ N0 E0. left. rewrite lookup_mtick in E0. destruct (ΘM !! e0) as [eM|] eqn:EM; [|done].
             simpl in E0. injection E0 as <-. simpl. pose proof (lookup_weaken _ _ _ _ EM SM) as EM'.
             apply not_elem_of_dom, hforget_lookup_None in N0 as [N0|(he1 & E1 & _ & Hi)].
             { by rewrite lookup_tag, EM' in N0. }

@@ -624,7 +624,7 @@ Section relabel_facts.
     - assert (A i) as Hi by (apply Hparts; set_solver). assert (A j) as Hj by (apply Hparts; set_solver).
       destruct σ as [o w|o w|o|o b|o b|os]; simpl; try done.
       + intros (M & S0 & x & a & m & S0' & x' & a' & m' & Ξa & Ξb & Ξc &
-          E1 & E2 & Hw & Ha & Hb & Hc & ->).
+          E1 & E2 & Hw & Ha & Hb & Hc & Ξn & Hn & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha. pose proof (hlow_hth _ _ _ _ _ Hb Htha) as Hthb.
         exists M, S0, x, a, m, S0', x', a', m', (hrelabel f Ξa), (hrelabel f Ξb), (hrelabel f Ξc).
         split_and!.
@@ -635,7 +635,8 @@ Section relabel_facts.
         * by apply (hlow_rl f A).
         * by apply (hlow_rl f A).
         * by apply (hmove_rl f A).
-        * by rewrite !hrelabel_insert.
+        * exists (hrelabel f Ξn). split; [intros k; rewrite !dom_hrelabel; apply Hn|].
+          by rewrite !hrelabel_insert, hrelabel_union.
       + intros (Ξa & Ξb & H1 & H2 & Ha & Hb & ->).
         pose proof (hlow_hth _ _ _ _ _ Ha Hth) as Htha.
         exists (hrelabel f Ξa), (hrelabel f Ξb). split_and!; [by apply holds_rl|by apply holds_rl
@@ -1001,7 +1002,7 @@ Section relabel.
         * done.
         * rewrite hview_hrelabel, dom_hrelabel. exact B4.
         * rewrite dom_hrelabel. exact B5.
-        * rewrite dom_hrelabel. exact B6.
+        * rewrite dom_hrelabel, hview_hrelabel. exact B6.
       + done.
     - intros i2 o w q2' Hst.
       destruct (Hstep _ q2' Hst) as (ev1 & q1' & f' & g' & Hst1 & Hq1 & Hr' & Hev & Ef & Hinj & Hth' & Hp & Hc). destruct q2' as [C2' M2']; simpl in Hq1, Hr'; subst C2'.

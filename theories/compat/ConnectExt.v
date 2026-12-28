@@ -129,7 +129,7 @@ Proof.
         assert (hforget K X2 !! k = X2 !! k ∧ hforget K' X2 !! k = X2 !! k) as [F1 F2]
           by (split; apply hforget_lookup_ifc; unfold K'; set_solver).
         assert (X2 !! k = Some he') as E2 by (case_decide; congruence).
-        destruct (Ho2 k he' E2 N1) as (A & B & Cc & Dd). split_and!; [set_solver|done..].
+        destruct (Ho2 k he' E2 N1) as (A & B & Cc). split_and!; [set_solver|done..].
       * assert (ech k ∉ C) as Hc by set_solver. pose proof (X12 k he0 E0 Hc) as E2.
         case_decide as Hf.
         { exfalso. rewrite lookup_hforget, E2 in E1. simpl in E1. by rewrite !decide_True in E1. }
@@ -139,7 +139,7 @@ Proof.
         assert (k ∈ dom X) as [heX EX]%elem_of_dom by (rewrite <-(hlow_dom _ _ _ _ Hl); by eapply elem_of_dom_2).
         destruct (Hst k heX EX Hk Hc' Hf) as (Hc1 & Hc2).
         pose proof (hlow_idle_back _ _ _ _ _ _ Hl E0 Hi) as E0'. rewrite EX in E0'. injection E0' as ->.
-        split_and!; [set_solver|by apply mchans_out|done|done].
+        split_and!; [set_solver|by apply mchans_out|done].
   - unfold K'. rewrite hforget_insert by set_solver. f_equal. rewrite hforget_filter_key by (intros; simpl; tauto).
     apply map_eq. intros k. rewrite !map_lookup_filter, LY. simpl.
     destruct (decide (k ∈ Mw)) as [Hf|Hf].
@@ -965,11 +965,21 @@ Section offers.
           split; [|done]. destruct H7 as [[_ H7]|H7]; [done|]. eapply fle_trans; [by apply flt_fle|done].
       + intros e0 en Hq D0 E0. pose proof (DF e0 (elem_of_dom_2 _ _ _ E0)) as F0.
         simpl in Hq. apply elem_of_union in Hq as [Hq|Hq]; [apply elem_of_union in Hq as [Hq|Hq]|].
-        * apply (Hpi e0 en Hq); [|done]. intros DA. apply D0. apply elem_of_dom. rewrite LA by done. by apply elem_of_dom.
+        * assert (e0 ∉ dom ΞA) as DA'.
+          { intros DA. apply D0. apply elem_of_dom. rewrite LA by done. by apply elem_of_dom. }
+          destruct (Hpi e0 en Hq DA' E0) as [Ii|Tp]; [by left|right].
+          intros en' E0'.
+          assert (hview (hforget (chans_of (fout Σ' E1)) (ΞA' ∪ ΞB)) !! edual e0 = hview ΞA' !! edual e0) as Ev.
+          { rewrite !lookup_hview, hforget_lookup_ifc.
+            - rewrite lookup_union. destruct (ΞB !! edual e0) eqn:Eb.
+              + exfalso. apply (B_notA (edual e0)); [by eapply elem_of_dom_2|by rewrite ech_edual].
+              + by destruct (ΞA' !! edual e0).
+            - rewrite ech_edual, EK'. intros Z. apply (K_notA e0); [clear -Z; set_solver|done]. }
+          apply Tp. rewrite lookup_union in E0' |- *. by rewrite <-Ev.
         * exfalso. by apply (NB e0 F0).
         * destruct (HKe e0 Hq F0) as [ena Ea].
           destruct (Hso e0 ena Ea F0) as (S7 & a7 & E7 & H7 & _). rewrite E0 in E7. injection E7 as ->. simpl.
-          rewrite H7 by (by apply K_notA). destruct (decide (idle ena.1.1)) as [Hid|Hl]; [done|]. exfalso.
+          rewrite H7 by (by apply K_notA). destruct (decide (idle ena.1.1)) as [Hid|Hl]; [by left|]. exfalso.
           apply D0. apply elem_of_dom. rewrite lookup_hforget, (lookup_union_Some_l _ _ _ _ Ea). simpl.
           rewrite decide_True, decide_False by done. by eexists.
     - exact AV.
