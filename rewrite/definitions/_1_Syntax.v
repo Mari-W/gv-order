@@ -71,4 +71,4 @@ Coercion of_val : val >-> expr.
 Definition thread := nat.
 
 (* P ::= (C, E), C a finite set of restricted channels, E a finite map from thread names to terms *)
-Definition process := (gset chan * gmap thread (expr 0))%type.
+Definition proc := (gset chan * gmap thread (expr 0))%type.
