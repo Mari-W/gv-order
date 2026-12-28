@@ -1,4 +1,4 @@
-From Paper Require Export Syntax.
+From GV.definitions Require Export Syntax.
 
 (* ===== Lifting ===== *)
 
@@ -72,26 +72,6 @@ Fixpoint closed (n : nat) (e : expr) : Prop :=
   | Inj _ e | Send e | Recv e | Close e | Select _ e | Branch e | Link e
   | Spawn e | Force e | Discard e | Fresh e => closed n e
   end.
-
-(* ===== Theorems ===== *)
-
-Lemma subst_closed n m v e : closed n e → n ≤ m → subst m v e = e.
-Proof.
-  induction e in n, m |- *; simpl; intros; try case_decide;
-    naive_solver eauto with f_equal lia.
-Qed.
-
-Lemma lift_closed n k e : closed n e → n ≤ k → lift k e = e.
-Proof.
-  induction e in n, k |- *; simpl; intros; try case_decide;
-    naive_solver eauto with f_equal lia.
-Qed.
-
-Lemma subst_lift k v e : subst k v (lift k e) = lift k e.
-Proof.
-  induction e in k |- *; simpl; f_equal; auto.
-  destruct (decide (k ≤ n)); simpl; case_decide; done || (exfalso; lia).
-Qed.
 
 (* ===== Abbreviations ===== *)
 

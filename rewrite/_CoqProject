@@ -1,7 +1,14 @@
-# paper/  : definitions and theorem statements, everything shown outside
-# proofs/ : proofs and internal lemmas; paper/ theorems are proved by `exact`
--Q paper Paper
--Q proofs Proofs
+# definitions/ : definitions shown outside
+# theorems/    : theorem statements shown outside, as module types; they use only definitions/
+# proofs/      : modules that prove every theorem of theorems/, and internal lemmas
+# examples/    : the examples
+# decisions/   : why we decided as we did, with examples
+-Q definitions GV.definitions
+-Q theorems GV.theorems
+-Q proofs GV.proofs
+-Q examples Examples
 -arg -w -arg -notation-overridden
-paper/Syntax.v
-paper/Subst.v
+definitions/Syntax.v
+definitions/Subst.v
+theorems/Subst.v
+proofs/Subst.v
