@@ -3,3 +3,4 @@
 -Q paper Paper
 -Q proofs Proofs
 -arg -w -arg -notation-overridden
+paper/Syntax.v
