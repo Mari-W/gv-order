@@ -41,14 +41,8 @@
     (both flags) are checked by [vm_compute]. *)
 
 From stdpp Require Import relations.
-From GV Require Export soup.LFRunFacts soup.LinkMaps soup.Relabel relation.MPClosure lockfree.Criterion.
+From GV Require Export lockfree.PAdequacy.
 #[local] Set Default Proof Using "All".
-
-(** The update of an event with no ghost release, as in lockfree/PAdequacy.v,
-    which this file does not import (2026-12-28: compat/Fusion.v, a
-    dependency of it, does not build on repoint). *)
-Lemma hnext_of C ev Ξ Ξ' : hstep C ev Ξ Ξ' → hnext C ev Ξ Ξ'.
-Proof. intros Hs. exists Ξ'. split; [done|]. apply hrel_refl. Qed.
 
 (** ** The program *)
 
