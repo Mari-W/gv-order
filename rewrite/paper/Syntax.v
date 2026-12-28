@@ -1,18 +1,18 @@
 From stdpp Require Export base strings gmap.
 
-Definition name := string.
+Definition chan := string.
 
-Inductive chan := Pos (a : name) | Neg (a : name).
+Inductive cpol := Pos (a : chan) | Neg (a : chan).
 
-Definition name_of (c : chan) : name := match c with Pos a | Neg a => a end.
+Definition chan_of (c : cpol) : chan := match c with Pos a | Neg a => a end.
 
-Definition dual (c : chan) : chan :=
+Definition dual (c : cpol) : cpol :=
   match c with Pos a => Neg a | Neg a => Pos a end.
 
 Inductive expr :=
   | Var (n : nat)
   | Unit
-  | Chan (c : chan)
+  | Chan (c : cpol)
   | Lam (e : expr)
   | App (e1 e2 : expr)
   | Pair (e1 e2 : expr)
@@ -104,4 +104,4 @@ Definition BoxPlain (e : expr) : expr := Box (lift 0 e).
 
 Definition thread := nat.
 
-Definition process := (gset name * gmap thread expr)%type.
+Definition process := (gset chan * gmap thread expr)%type.
