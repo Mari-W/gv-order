@@ -1,4 +1,4 @@
-From GV.definitions Require Import Subst.
+From GV.definitions Require Import S2_Subst.
 
 Module Type Subst.
 

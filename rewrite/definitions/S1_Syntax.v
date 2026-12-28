@@ -2,22 +2,22 @@ From stdpp Require Export base strings gmap.
 
 (* ===== Channels ===== *)
 
-(* Def. 1  a, b : channel names *)
+(* a, b : channel names *)
 Definition chan := string.
 
-(* Def. 2  c ::= a⁺ | a⁻ *)
+(* c ::= a⁺ | a⁻ *)
 Inductive cpol := Pos (a : chan) | Neg (a : chan).
 
-(* Def. 3  c̄, with a⁺‾ = a⁻ and a⁻‾ = a⁺ *)
+(* c̄, with a⁺‾ = a⁻ and a⁻‾ = a⁺ *)
 Definition dual (c : cpol) : cpol :=
   match c with Pos a => Neg a | Neg a => Pos a end.
 
-(* Def. 4  the channel name of c *)
+(* the channel name of c *)
 Definition chan_of (c : cpol) : chan := match c with Pos a | Neg a => a end.
 
 (* ===== Terms ===== *)
 
-(* Def. 5  terms; variables are de Bruijn indices *)
+(* terms; variables are de Bruijn indices *)
 Inductive expr :=
   | Var (n : nat)                 (* x *)
   | Unit                          (* () *)
@@ -43,7 +43,7 @@ Inductive expr :=
 
 (* ===== Values ===== *)
 
-(* Def. 6  v ::= () | c | λx. e | !(f = e) | ⟨v₁, v₂⟩ | inj_b v *)
+(* v ::= () | c | λx. e | !(f = e) | ⟨v₁, v₂⟩ | inj_b v *)
 Inductive value : expr → Prop :=
   | value_unit : value Unit
   | value_chan c : value (Chan c)
@@ -54,8 +54,8 @@ Inductive value : expr → Prop :=
 
 (* ===== Processes ===== *)
 
-(* Def. 7  i, j : thread names *)
+(* i, j : thread names *)
 Definition thread := nat.
 
-(* Def. 8  P ::= (C, E), C a finite set of restricted channels, E a finite map from thread names to terms *)
+(* P ::= (C, E), C a finite set of restricted channels, E a finite map from thread names to terms *)
 Definition process := (gset chan * gmap thread expr)%type.

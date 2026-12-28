@@ -1,4 +1,4 @@
-From GV.definitions Require Export Syntax.
+From GV.definitions Require Export S1_Syntax.
 
 (* ===== Lifting ===== *)
 
@@ -30,7 +30,7 @@ Fixpoint lift (k : nat) (e : expr) : expr :=
 
 (* ===== Substitution ===== *)
 
-(* Def. 10  e[v/n], meant for closed v, so no variable is shifted *)
+(* e[v/n], meant for closed v, so no variable is shifted *)
 Fixpoint subst (n : nat) (v : expr) (e : expr) : expr :=
   match e with
   | Var m => if decide (m = n) then v else Var m
@@ -72,8 +72,6 @@ Fixpoint closed (n : nat) (e : expr) : Prop :=
   end.
 
 (* ===== Abbreviations ===== *)
-
-(* Def. 9  abbreviations, in this order *)
 
 (* let x = e₁ in e₂  ≜  let ⟨x, y⟩ = ⟨e₁, ()⟩ in let () = y in e₂ *)
 Definition Let (e1 e2 : expr) : expr :=

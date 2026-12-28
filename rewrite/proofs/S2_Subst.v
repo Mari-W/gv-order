@@ -1,7 +1,7 @@
-From GV.definitions Require Import Subst.
-From GV.theorems Require Subst.
+From GV.definitions Require Import S2_Subst.
+From GV.theorems Require S2_Subst.
 
-Module Subst <: GV.theorems.Subst.Subst.
+Module Subst <: GV.theorems.S2_Subst.Subst.
 
 Lemma subst_closed n m v e : closed n e → n ≤ m → subst m v e = e.
 Proof.
